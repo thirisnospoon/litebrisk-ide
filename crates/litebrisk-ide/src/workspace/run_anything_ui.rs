@@ -85,12 +85,12 @@ impl Workspace {
         let root = self.root.clone();
         let _ = std::fs::write(root.join("hello.py"), "import sys\nprint('argv:', sys.argv[1:])\n");
         let _ = std::fs::write(root.join("test_ra.py"), "def test_one():\n    assert True\n\ndef test_two():\n    assert 1 == 2\n");
-        let _ = std::fs::create_dir_all(root.join(".litebrisk-ide"));
+        let _ = project::create_state_dir(&root);
         let _ = std::fs::write(
-            root.join(run::CONFIG_FILE),
+            run::config_file(&root),
             "{\n  \"configurations\": [{\"name\": \"Hello cfg\", \"target\": \"hello.py\", \"parameters\": \"cfg\"}]\n}\n",
         );
-        let _ = std::fs::remove_file(root.join(run_anything::HISTORY_FILE));
+        let _ = std::fs::remove_file(run_anything::history_file(&root));
         self.reload_runs(cx);
         self.open_file(&root.join("hello.py"), window, cx);
         cx.spawn_in(window, async move |this, cx| {

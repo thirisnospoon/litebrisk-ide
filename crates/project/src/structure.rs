@@ -63,8 +63,18 @@ impl Structure {
         self.excluded.retain(relative);
     }
 
+    /// Writes the marks. With none left (and none in PyCharm's files to come back from) the
+    /// file goes, and the project's folder with it when nothing else is in it.
     pub fn save(&self, root: &Path) -> std::io::Result<()> {
-        std::fs::create_dir_all(root.join(".litebrisk-ide"))?;
+        if *self == Self::default() && Self::from_idea(root).is_none_or(|s| s == Self::default()) {
+            match std::fs::remove_file(Self::file(root)) {
+                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
+                _ => {}
+            }
+            let _ = std::fs::remove_dir(root.join(crate::FOLDER));
+            return Ok(());
+        }
+        crate::create_folder(root)?;
         let text = serde_json::to_string_pretty(self).map_err(std::io::Error::other)?;
         std::fs::write(Self::file(root), text + "\n")
     }

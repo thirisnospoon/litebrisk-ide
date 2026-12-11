@@ -12,6 +12,37 @@ pub fn to_trash(p: &Path) -> std::io::Result<()> {
     sys::to_trash(p)
 }
 
+/// Creates `dir` (and its parents) for files of Litebrisk IDE's own inside a project, hidden
+/// on Windows as its dot name already hides it elsewhere. A folder that is already there is
+/// left as the user has it.
+pub fn create_hidden_dir(dir: &Path) -> std::io::Result<()> {
+    if dir.is_dir() {
+        return Ok(());
+    }
+    std::fs::create_dir_all(dir)?;
+    hide(dir);
+    Ok(())
+}
+
+/// Hides `p` on Windows (the hidden attribute); elsewhere a dot name is what hides it.
+pub fn hide(p: &Path) {
+    sys::hide(p)
+}
+
+/// Moves a file or folder, also to another drive (copied, then deleted here).
+pub fn move_path(from: &Path, to: &Path) -> std::io::Result<()> {
+    if std::fs::rename(from, to).is_ok() {
+        return Ok(());
+    }
+    if from.is_dir() {
+        crate::dirs::copy_tree(from, to)?;
+        std::fs::remove_dir_all(from)
+    } else {
+        std::fs::copy(from, to)?;
+        std::fs::remove_file(from)
+    }
+}
+
 /// Whether two paths name the same file as the file system compares names (ignoring case on
 /// Windows). Neither path is touched on disk.
 pub fn same_path(a: &Path, b: &Path) -> bool {

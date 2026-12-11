@@ -1,6 +1,6 @@
 //! Run/Debug Configurations dialog (Run › Edit Configurations…, the toolbar configuration
 //! chip, Alt+Shift+F10 › Edit): configurations on the left, the selected one's form on the
-//! right. OK writes `.litebrisk-ide/run.json`.
+//! right. OK writes `run.json` in the project's state folder.
 
 use super::Workspace;
 use crate::theme::ui_px;
@@ -725,7 +725,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// OK (`close`) / Apply: validate, write `.litebrisk-ide/run.json`; OK also closes.
+    /// OK (`close`) / Apply: validate, write `run.json`; OK also closes.
     fn run_dialog_save(&mut self, close: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(d) = self.runs.dialog.as_mut() else { return false };
         let cfgs = match d.validate() {
@@ -752,7 +752,7 @@ impl Workspace {
         self.runs.file.selected = selected;
         d.error = None;
         self.save_runs(cx);
-        self.status = format!("Saved {} run configuration(s) to {}", self.runs.file.configurations.len(), run::CONFIG_FILE);
+        self.status = format!("Saved {} run configuration(s)", self.runs.file.configurations.len());
         if close {
             self.runs.dialog = None;
             self.focus_editor(window, cx);
@@ -1454,9 +1454,9 @@ impl Workspace {
         let root = self.root.clone();
         let _ = std::fs::write(root.join("server.py"), "import time\nprint('server up', flush=True)\ntime.sleep(1)\nprint('server down')\n");
         let _ = std::fs::write(root.join("client.py"), "print('client done')\n");
-        let _ = std::fs::create_dir_all(root.join(".litebrisk-ide"));
+        let _ = project::create_state_dir(&root);
         let _ = std::fs::write(
-            root.join(run::CONFIG_FILE),
+            run::config_file(&root),
             "{\n  \"configurations\": [{\"name\": \"server\", \"target\": \"server.py\"}, {\"name\": \"client\", \"target\": \"client.py\"}]\n}\n",
         );
         self.dispatch(keymap::Action::EditRunConfigurations, window, cx);
@@ -1572,7 +1572,7 @@ impl Workspace {
         self.smoke_press("alt-delete", window, cx);
         self.smoke_press("enter", window, cx);
         eprintln!("smoke-runcfg: removed + enter -> {}", show(self));
-        let json = std::fs::read_to_string(self.root.join(run::CONFIG_FILE)).unwrap_or_default();
+        let json = std::fs::read_to_string(run::config_file(&self.root)).unwrap_or_default();
         eprintln!("smoke-runcfg: run.json:\n{json}");
         let back = run::load(&self.root).0;
         let demo = back.get("demo").cloned();

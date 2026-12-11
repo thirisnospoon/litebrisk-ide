@@ -67,7 +67,7 @@ impl Workspace {
         if stamp.is_some() && stamp == self.runs.stamp {
             return;
         }
-        if let Ok(s) = std::fs::read_to_string(self.root.join(run::CONFIG_FILE)) {
+        if let Ok(s) = std::fs::read_to_string(run::config_file(&self.root)) {
             match serde_json::from_str::<RunFile>(&s) {
                 Ok(mut f) => {
                     run::project_files::merge(&self.root, &mut f);
@@ -76,7 +76,7 @@ impl Workspace {
                     self.runs.file = f;
                     self.runs.stamp = stamp;
                 }
-                Err(e) => self.status = format!("{}: {e}", run::CONFIG_FILE),
+                Err(e) => self.status = format!("{}: {e}", run::config_file(&self.root).display()),
             }
         }
     }
@@ -87,7 +87,7 @@ impl Workspace {
         let file = RunFile { interpreter: env.selected().map(str::to_string), ssh: env.ssh_interpreters().to_vec(), ..self.runs.file.clone() };
         match run::save(&self.root, &file) {
             Ok(()) => self.runs.stamp = run::run_file_stamp(&self.root),
-            Err(e) => self.status = format!("Cannot save {}: {e}", run::CONFIG_FILE),
+            Err(e) => self.status = format!("Cannot save the run configurations: {e}"),
         }
     }
 
@@ -594,12 +594,7 @@ impl Workspace {
                     }
                 }
                 if "edit configurations".contains(&ql) {
-                    v.push(PopupItem {
-                        label: "Edit Configurations…".into(),
-                        detail: run::CONFIG_FILE.into(),
-                        hint: String::new(),
-                        target: Target::EditRunConfigs,
-                    });
+                    v.push(PopupItem { label: "Edit Configurations…".into(), detail: String::new(), hint: String::new(), target: Target::EditRunConfigs });
                 }
                 v
             }
@@ -764,7 +759,7 @@ impl Workspace {
                 eprintln!("smoke-runwin: cannot write {name}: {e}");
             }
         }
-        let _ = std::fs::remove_file(root.join(run::CONFIG_FILE));
+        let _ = std::fs::remove_file(run::config_file(&root));
         self.reload_runs(cx);
         self.runs.file = Default::default();
         cx.spawn_in(window, async move |this, cx| {

@@ -9,7 +9,10 @@ use std::collections::HashMap;
 use std::path::Path;
 
 /// The history file, next to the run configurations.
-pub const HISTORY_FILE: &str = ".litebrisk-ide/run-anything.txt";
+/// Typed commands of the project at `root`.
+pub fn history_file(root: &Path) -> std::path::PathBuf {
+    project::state_file(root, "run-anything.txt")
+}
 const HISTORY_MAX: usize = 30;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -101,7 +104,7 @@ pub fn shell_command(root: &Path, line: &str, activation: HashMap<String, String
 
 /// Typed commands, newest first.
 pub fn load_history(root: &Path) -> Vec<String> {
-    std::fs::read_to_string(root.join(HISTORY_FILE)).map(|t| t.lines().filter(|l| !l.trim().is_empty()).map(str::to_string).collect()).unwrap_or_default()
+    std::fs::read_to_string(history_file(root)).map(|t| t.lines().filter(|l| !l.trim().is_empty()).map(str::to_string).collect()).unwrap_or_default()
 }
 
 /// Put `line` first (once) and save.
@@ -110,7 +113,7 @@ pub fn remember(root: &Path, history: &mut Vec<String>, line: &str) {
     history.retain(|h| *h != line);
     history.insert(0, line);
     history.truncate(HISTORY_MAX);
-    let path = root.join(HISTORY_FILE);
+    let path = history_file(root);
     if let Some(dir) = path.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -148,6 +151,7 @@ mod tests {
 
     #[test]
     fn history_is_newest_first_and_unique() {
+        platform::dirs::use_test_config_dir();
         let dir = std::env::temp_dir().join(format!("litebrisk-ra-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();

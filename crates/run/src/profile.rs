@@ -62,7 +62,7 @@ pub fn sort(rows: &mut [Row], by: SortBy, desc: bool, root: &Path) {
 }
 
 pub fn stats_file(root: &Path) -> PathBuf {
-    root.join(".litebrisk-ide").join("profile.pstats")
+    project::state_file(root, "profile.pstats")
 }
 
 /// `python [opts] -m cProfile -o F <the rest>` (scripts, `-m module` and pytest).

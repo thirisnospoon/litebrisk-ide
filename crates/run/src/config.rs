@@ -1,4 +1,5 @@
-//! Run configurations: `.litebrisk-ide/run.json` in the project. On first open, Python
+//! Run configurations: `run.json` in the project's state folder ([`project::state_file`]);
+//! the shared ones are also the project's `.run/*.run.xml`. On first open, Python
 //! configurations are imported from PyCharm (`.idea/runConfigurations/*.xml` and the
 //! RunManager component of `.idea/workspace.xml`).
 
@@ -6,7 +7,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-pub const CONFIG_FILE: &str = ".litebrisk-ide/run.json";
+/// The run configurations of the project at `root`.
+pub fn config_file(root: &Path) -> std::path::PathBuf {
+    project::state_file(root, "run.json")
+}
 /// PyCharm keeps the last five temporary ("Current File") configurations.
 pub const MAX_TEMPORARY: usize = 5;
 
@@ -380,11 +384,11 @@ pub fn compound_names(target: &str) -> Vec<String> {
     target.split(';').map(str::trim).filter(|n| !n.is_empty()).map(str::to_string).collect()
 }
 
-/// Load `.litebrisk-ide/run.json`, or import from `.idea` when it does not exist yet; the
+/// Load `run.json`, or import from `.idea` when it does not exist yet; the
 /// project files (`.run/*.run.xml`) are taken in either way.
 /// Returns the file and the number of imported configurations.
 pub fn load(root: &Path) -> (RunFile, usize) {
-    let path = root.join(CONFIG_FILE);
+    let path = config_file(root);
     if let Ok(s) = std::fs::read_to_string(&path) {
         match serde_json::from_str::<RunFile>(&s) {
             Ok(mut f) => {
@@ -405,10 +409,10 @@ pub fn load(root: &Path) -> (RunFile, usize) {
     (f, n)
 }
 
-/// `.litebrisk-ide/run.json` and the project files (`.run/*.xml`): the newest change and the total
+/// `run.json` and the project files (`.run/*.xml`): the newest change and the total
 /// size, to tell whether they changed on disk since the last `load` or `save`.
 pub fn run_file_stamp(root: &Path) -> Option<(std::time::SystemTime, u64)> {
-    let m = std::fs::metadata(root.join(CONFIG_FILE)).ok()?;
+    let m = std::fs::metadata(config_file(root)).ok()?;
     let mut stamp = (m.modified().ok()?, m.len());
     for e in std::fs::read_dir(root.join(crate::project_files::DIR)).into_iter().flatten().flatten() {
         if let Ok(m) = e.metadata() {
@@ -419,9 +423,13 @@ pub fn run_file_stamp(root: &Path) -> Option<(std::time::SystemTime, u64)> {
     Some(stamp)
 }
 
-/// Write `.litebrisk-ide/run.json` and the project files of the shared configurations.
+/// Write `run.json` and the project files of the shared configurations. Nothing is written
+/// while there is nothing but defaults to keep.
 pub fn save(root: &Path, f: &RunFile) -> std::io::Result<()> {
-    let path = root.join(CONFIG_FILE);
+    let path = config_file(root);
+    if *f == RunFile::default() && !path.exists() {
+        return crate::project_files::sync(root, f);
+    }
     if let Some(d) = path.parent() {
         std::fs::create_dir_all(d)?;
     }

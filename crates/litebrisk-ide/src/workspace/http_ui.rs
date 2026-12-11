@@ -2,10 +2,10 @@
 //! request, Run All Requests sends every one in order. Requests go out on a background thread
 //! (`http_client::client`); each response gets a row in Services › HTTP Client and the view
 //! on the right (status, time, size, body, headers). The newest responses are saved in the
-//! project's `.litebrisk-ide/http-responses` and listed again after a restart.
+//! project's state folder (`http-responses`) and listed again after a restart.
 //!
 //! The environment (`http-client.env.json` next to the file) is picked in the bar above the
-//! editor; the choice is kept per file in `.litebrisk-ide/http-client.json`.
+//! editor; the choice is kept per file in the state folder (`http-client.json`).
 
 use super::menu_ui::Entry as MenuEntry;
 use super::services_ui::Item;
@@ -44,11 +44,11 @@ pub struct Http {
 }
 
 fn prefs_path(root: &Path) -> PathBuf {
-    root.join(".litebrisk-ide").join("http-client.json")
+    project::state_file(root, "http-client.json")
 }
 
 pub fn history_dir(root: &Path) -> PathBuf {
-    root.join(".litebrisk-ide").join("http-responses")
+    project::state_file(root, "http-responses")
 }
 
 fn now_ms() -> u64 {

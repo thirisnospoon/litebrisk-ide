@@ -666,7 +666,7 @@ impl Drop for TestFeed {
 }
 
 /// The Test History: the last [`history::HISTORY_RUNS`] test runs of a project, as the
-/// plugin's event files in `.litebrisk-ide/test-history` (PyCharm keeps them per project too).
+/// plugin's event files in the project's state folder (PyCharm keeps them per project too).
 pub mod history {
     use super::TestTree;
     use std::path::{Path, PathBuf};
@@ -683,7 +683,7 @@ pub mod history {
     }
 
     pub fn dir(root: &Path) -> PathBuf {
-        root.join(".litebrisk-ide").join("test-history")
+        project::state_file(root, "test-history")
     }
 
     /// Keep a finished run; the oldest beyond [`HISTORY_RUNS`] go.

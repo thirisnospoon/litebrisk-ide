@@ -55,3 +55,16 @@ pub fn to_trash(p: &Path) -> std::io::Result<()> {
 pub fn same_path(a: &Path, b: &Path) -> bool {
     a.to_string_lossy().eq_ignore_ascii_case(&b.to_string_lossy())
 }
+
+/// Sets the hidden attribute; a failure leaves the folder visible, nothing worse.
+pub fn hide(p: &Path) {
+    use windows_sys::Win32::Storage::FileSystem::{GetFileAttributesW, SetFileAttributesW, FILE_ATTRIBUTE_HIDDEN, INVALID_FILE_ATTRIBUTES};
+    let wide: Vec<u16> = p.as_os_str().encode_wide().chain(std::iter::once(0)).collect();
+    // SAFETY: `wide` is a NUL-terminated path that outlives both calls.
+    unsafe {
+        let a = GetFileAttributesW(wide.as_ptr());
+        if a != INVALID_FILE_ATTRIBUTES {
+            SetFileAttributesW(wide.as_ptr(), a | FILE_ATTRIBUTE_HIDDEN);
+        }
+    }
+}

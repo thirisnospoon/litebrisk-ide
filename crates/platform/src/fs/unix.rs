@@ -17,3 +17,6 @@ pub fn to_trash(p: &Path) -> std::io::Result<()> {
 pub fn same_path(a: &Path, b: &Path) -> bool {
     a == b
 }
+
+/// A dot name is what hides a file here.
+pub fn hide(_: &Path) {}

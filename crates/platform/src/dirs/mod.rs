@@ -35,6 +35,42 @@ pub fn cache_dir() -> Option<PathBuf> {
     sys::cache_dir(&|k| std::env::var_os(k))
 }
 
+/// What Litebrisk IDE remembers about one project (run configurations, histories, the state
+/// of its views) lives here, not in the project, so opening a folder leaves it as it was:
+/// `<settings folder>/projects/<folder name>-<hash of its path>`. Nothing creates the folder
+/// until there is something to keep in it.
+pub fn project_state_dir(root: &Path) -> PathBuf {
+    config_dir().join("projects").join(project_key(root))
+}
+
+/// `<folder name>-<16 hex digits>`: the name says which project it is, the hash of the whole
+/// path (compared as the file system compares names) keeps two `app` folders apart.
+fn project_key(root: &Path) -> String {
+    let full = crate::fs::strip_verbatim(root).to_string_lossy().replace('\\', "/");
+    let full = full.trim_end_matches('/');
+    let full = if cfg!(windows) { full.to_lowercase() } else { full.to_string() };
+    // FNV-1a: the same path gives the same folder in every version, unlike std's hasher.
+    let hash = full.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
+    let name: String = root
+        .file_name()
+        .map(|n| n.to_string_lossy().chars().map(|c| if c.is_alphanumeric() || "._-".contains(c) { c } else { '_' }).take(40).collect())
+        .unwrap_or_default();
+    let name = name.trim_start_matches('.');
+    if name.is_empty() {
+        format!("{hash:016x}")
+    } else {
+        format!("{name}-{hash:016x}")
+    }
+}
+
+/// For tests of crates that keep project state: the settings folder becomes one of the test
+/// process's own under the system temp folder, so a test never writes into the user's.
+#[doc(hidden)]
+pub fn use_test_config_dir() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| std::env::set_var(CONFIG_DIR_VAR, std::env::temp_dir().join(format!("litebrisk-test-config-{}", std::process::id()))));
+}
+
 /// The file that says a folder is the settings folder, so an uninstall may delete it.
 pub const SETTINGS_MARKER: &str = ".litebrisk-ide-settings";
 
@@ -80,7 +116,7 @@ pub fn copy_once(old: &Path, new: &Path) -> std::io::Result<usize> {
     Ok(n)
 }
 
-fn copy_tree(from: &Path, to: &Path) -> std::io::Result<usize> {
+pub(crate) fn copy_tree(from: &Path, to: &Path) -> std::io::Result<usize> {
     std::fs::create_dir_all(to)?;
     let mut n = 0;
     for e in std::fs::read_dir(from)? {
@@ -173,6 +209,19 @@ fn config_dir_from(portable: Option<PathBuf>, env: Env) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn project_key_names_the_folder_and_tells_paths_apart() {
+        let a = project_key(Path::new("/work/app"));
+        assert!(a.starts_with("app-") && a.len() == "app-".len() + 16, "{a}");
+        assert_eq!(a, project_key(Path::new("/work/app/")));
+        assert_ne!(a, project_key(Path::new("/other/app")));
+        assert!(project_key(Path::new("/w/my proj:x")).starts_with("my_proj_x-"));
+        assert!(!project_key(Path::new("/w/.hidden")).starts_with('.'));
+        #[cfg(windows)]
+        // One folder however its path is spelled (the file system ignores the name's case too).
+        assert_eq!(project_key(Path::new(r"C:\Work\App")).to_lowercase(), project_key(Path::new("c:/work/app")));
+    }
 
     fn env(vars: &'static [(&'static str, &'static str)]) -> impl Fn(&str) -> Option<OsString> {
         move |k| vars.iter().find(|(n, _)| *n == k).map(|(_, v)| OsString::from(v))

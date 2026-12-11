@@ -1,5 +1,5 @@
 //! Python run support, UI-free: interpreter discovery, PyCharm-style run configurations
-//! (`.litebrisk-ide/run.json`, imported from `.idea`), command lines and traceback links.
+//! (`run.json` in the state folder, imported from `.idea`), command lines and traceback links.
 
 mod config;
 pub mod console;
@@ -23,7 +23,7 @@ pub mod ssh_libs;
 pub mod web;
 
 pub use config::{
-    compound_names, idea_test_runner, import_idea, load, run_file_stamp, save, BeforeStep, OnStart, RunConfig, RunFile, RunKind, TestRunner, CONFIG_FILE,
+    compound_names, config_file, idea_test_runner, import_idea, load, run_file_stamp, save, BeforeStep, OnStart, RunConfig, RunFile, RunKind, TestRunner,
     MAX_TEMPORARY, TEMPLATE_KINDS,
 };
 pub use interp::{discover_all, probe, project_venvs, venv_python, venv_version, InterpKind, Interpreter};

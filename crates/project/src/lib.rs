@@ -3,6 +3,7 @@
 
 use nucleo_matcher::pattern::{CaseMatching, Normalization, Pattern};
 use nucleo_matcher::{Config, Matcher, Utf32Str};
+use std::fs;
 use std::path::{Path, PathBuf};
 
 mod commit_checks;
@@ -29,15 +30,81 @@ const OUTPUT_NAMES: &[&str] = &["build", "dist", "target"];
 const MANIFESTS: &[&str] =
     &["pyproject.toml", "setup.py", "setup.cfg", "package.json", "Cargo.toml", "pom.xml", "build.gradle", "build.gradle.kts", "CMakeLists.txt"];
 
-/// The project's own folder of settings (run configurations, data sources, …).
+/// The project's own folder for settings meant to be shared through version control (data
+/// sources, marked folders). It is created, hidden on Windows, only when one of them is saved;
+/// everything else Litebrisk IDE remembers about a project is kept outside it
+/// ([`state_file`]).
 pub const FOLDER: &str = ".litebrisk-ide";
 
-/// A project last opened by Brisk, the old name, has its settings in `.brisk`: they are
-/// copied to [`FOLDER`] once.
-pub fn migrate_old_folder(root: &Path) {
+/// Creates the project's [`FOLDER`] for a save.
+pub fn create_folder(root: &Path) -> std::io::Result<()> {
+    platform::fs::create_hidden_dir(&root.join(FOLDER))
+}
+
+/// `name` among what Litebrisk IDE remembers about the project outside it: run
+/// configurations, histories, the state of its views.
+pub fn state_file(root: &Path, name: &str) -> PathBuf {
+    platform::dirs::project_state_dir(root).join(name)
+}
+
+/// Creates the folder a state file goes in, before it is written.
+pub fn create_state_dir(root: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(platform::dirs::project_state_dir(root))
+}
+
+/// What versions up to 0.7.4 kept in the project's [`FOLDER`] and is now kept outside it.
+const MOVED_OUT: &[&str] = &[
+    "run.json",
+    "run.json.bak",
+    "run-anything.txt",
+    "run-console.json",
+    "markdown-preview.json",
+    "http-client.json",
+    "http-responses",
+    "commit.json",
+    "commit.json.bak",
+    "test-results",
+    "test-history",
+    "coverage.data",
+    "coverage.json",
+    "profile.pstats",
+];
+
+/// Run as a project opens. Settings of Brisk, the old name, in `.brisk` are copied to
+/// [`FOLDER`] once; what older versions kept in [`FOLDER`] moves to the state folder, and a
+/// folder left empty goes. One that still holds shared settings is hidden.
+pub fn tidy_folder(root: &Path) {
     if let Err(e) = platform::dirs::copy_once(&root.join(".brisk"), &root.join(FOLDER)) {
         eprintln!("cannot copy {}: {e}", root.join(".brisk").display());
     }
+    if let Err(e) = move_out(&root.join(FOLDER), &platform::dirs::project_state_dir(root)) {
+        eprintln!("cannot move {} out of the project: {e}", root.join(FOLDER).display());
+    }
+}
+
+fn move_out(dir: &Path, state: &Path) -> std::io::Result<()> {
+    if !dir.is_dir() {
+        return Ok(());
+    }
+    for name in MOVED_OUT {
+        let from = dir.join(name);
+        if fs::symlink_metadata(&from).is_err() {
+            continue;
+        }
+        let to = state.join(name);
+        if fs::symlink_metadata(&to).is_ok() {
+            // Already moved by an earlier start: what is in the state folder is newer.
+            platform::fs::to_trash(&from)?;
+        } else {
+            fs::create_dir_all(state)?;
+            platform::fs::move_path(&from, &to)?;
+        }
+    }
+    // Fails, as it should, while the folder still holds anything.
+    if fs::remove_dir(dir).is_err() {
+        platform::fs::hide(dir);
+    }
+    Ok(())
 }
 
 pub fn is_hidden(name: &str) -> bool {
@@ -727,6 +794,29 @@ mod tests {
 
     use super::*;
     use std::fs;
+
+    #[test]
+    fn move_out_takes_local_state_out_and_drops_an_empty_folder() {
+        let d = std::env::temp_dir().join(format!("litebrisk-move-out-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        let (only_local, shared, state) = (d.join("a").join(FOLDER), d.join("b").join(FOLDER), d.join("state"));
+        fs::create_dir_all(only_local.join("test-history")).unwrap();
+        fs::write(only_local.join("run.json"), "{}").unwrap();
+        fs::write(only_local.join("test-history").join("1 t.jsonl"), "x").unwrap();
+        move_out(&only_local, &state).unwrap();
+        assert!(!only_local.exists(), "an emptied folder goes");
+        assert_eq!(fs::read_to_string(state.join("run.json")).unwrap(), "{}");
+        assert!(state.join("test-history").join("1 t.jsonl").is_file());
+
+        fs::create_dir_all(&shared).unwrap();
+        fs::write(shared.join("dataSources.json"), "{}").unwrap();
+        fs::write(shared.join("run.json"), "old").unwrap();
+        move_out(&shared, &state).unwrap();
+        assert!(shared.join("dataSources.json").is_file(), "shared settings stay");
+        assert!(!shared.join("run.json").exists());
+        assert_eq!(fs::read_to_string(state.join("run.json")).unwrap(), "{}", "the moved copy is kept");
+        let _ = fs::remove_dir_all(&d);
+    }
 
     /// A fresh sample project; `tag` keeps tests running in parallel apart.
     fn sample(tag: &str) -> PathBuf {

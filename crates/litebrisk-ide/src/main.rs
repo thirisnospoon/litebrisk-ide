@@ -106,7 +106,7 @@ fn main() {
     // on it is not the project's: Windows finds programs started by bare name there.
     platform::process::leave_current_dir();
     // Before the project joins the recent list, which the first trust check trusts.
-    project::migrate_old_folder(&root);
+    project::tidy_folder(&root);
     workspace::decide_trust(&root);
     workspace::project_ui::remember_project(&root);
     // Read while the window is being set up: Search Everywhere works as the project opens.

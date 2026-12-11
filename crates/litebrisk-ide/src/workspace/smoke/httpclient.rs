@@ -134,7 +134,7 @@ impl Workspace {
                     t.http_set_env(&frame, &file, Some("dev".into()), cx);
                 }
             });
-            let pref = std::fs::read_to_string(root.join(".litebrisk-ide").join("http-client.json")).unwrap_or_default();
+            let pref = std::fs::read_to_string(project::state_file(&root, "http-client.json")).unwrap_or_default();
             check(pref.contains("\"api.http\": \"dev\""), "the environment is remembered", &pref);
             let _ = this.update(cx, |t, cx| {
                 if let Some(ed) = t.active_editor().cloned() {
@@ -184,9 +184,9 @@ impl Workspace {
 
             // History: three saved responses, outside the project's files.
             wait(cx, 300).await;
-            let index = std::fs::read_to_string(root.join(".litebrisk-ide").join("http-responses").join("index.json")).unwrap_or_default();
-            let n = http_client::history::index(&root.join(".litebrisk-ide").join("http-responses")).len();
-            check(n == 3, "responses saved in .litebrisk-ide/http-responses", (n, index.len()));
+            let index = std::fs::read_to_string(project::state_file(&root, "http-responses").join("index.json")).unwrap_or_default();
+            let n = http_client::history::index(&project::state_file(&root, "http-responses")).len();
+            check(n == 3, "responses saved in the state folder", (n, index.len()));
             eprintln!("smoke-httpclient: OK");
             let _ = this.update(cx, |_, cx| cx.quit());
         })

@@ -3,7 +3,8 @@
 //! is opened, so nothing of them exists for other files. They hold the editor weakly: the
 //! tab owns it, and a closed tab's wrapper is dropped on the next open.
 //!
-//! Each Markdown file's view mode is kept in `.litebrisk-ide/markdown-preview.json`; the last choice
+//! Each Markdown file's view mode is kept in the project's state folder
+//! (`markdown-preview.json`); the last choice
 //! is the default for files opened later.
 
 use super::Workspace;
@@ -34,7 +35,7 @@ struct MdPrefs {
 }
 
 fn md_prefs_path(root: &Path) -> PathBuf {
-    root.join(".litebrisk-ide").join("markdown-preview.json")
+    project::state_file(root, "markdown-preview.json")
 }
 
 impl MdPrefs {

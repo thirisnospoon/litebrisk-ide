@@ -4,6 +4,7 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 fn tmp(name: &str) -> PathBuf {
+    platform::dirs::use_test_config_dir();
     let d = std::env::temp_dir().join(format!("litebrisk-run-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();
@@ -1050,8 +1051,8 @@ fn project_files_round_trip_and_sync() {
         "{main_xml}"
     );
 
-    // As after a clone (no .litebrisk-ide): the shared configurations come back unchanged.
-    std::fs::remove_file(root.join(CONFIG_FILE)).unwrap();
+    // As after a clone (no run.json): the shared configurations come back unchanged.
+    std::fs::remove_file(config_file(&root)).unwrap();
     let (g, _) = load(&root);
     for c in cfgs.iter().filter(|c| c.project_file) {
         assert_eq!(g.get(&c.name), Some(c), "{}", std::fs::read_to_string(root.join(".run").join(project_files::file_name(&c.name))).unwrap());
@@ -1094,11 +1095,13 @@ fn link_after_a_no_break_space() {
 #[test]
 fn broken_run_json_is_kept() {
     let d = tmp("broken-run-json");
-    std::fs::create_dir_all(d.join(".litebrisk-ide")).unwrap();
+    let file = config_file(&d);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
     let broken = "{\"configurations\": [{\"name\": \"MyKeep\"},]}";
-    std::fs::write(d.join(".litebrisk-ide/run.json"), broken).unwrap();
+    std::fs::write(&file, broken).unwrap();
     let _ = crate::config::load(&d);
-    assert_eq!(std::fs::read_to_string(d.join(".litebrisk-ide/run.json.bak")).unwrap(), broken);
+    assert_eq!(std::fs::read_to_string(file.with_extension("json.bak")).unwrap(), broken);
+    assert!(!d.join(project::FOLDER).exists(), "nothing is written into the project");
 }
 
 /// Runs saved within the same millisecond get `-1`, `-2`, ... `-10` suffixes; the newest is
@@ -1106,7 +1109,7 @@ fn broken_run_json_is_kept() {
 #[test]
 fn test_history_orders_same_millisecond_runs() {
     let root = tmp("test-history-order");
-    let d = root.join(".litebrisk-ide").join("test-history");
+    let d = pytest::history::dir(&root);
     std::fs::create_dir_all(&d).unwrap();
     for (file, name) in [("5 r.jsonl", "first"), ("5-9 r.jsonl", "ninth"), ("5-10 r.jsonl", "tenth"), ("4-11 r.jsonl", "older")] {
         std::fs::write(d.join(file), format!("{{\"event\":\"meta\",\"name\":\"{name}\",\"time\":0}}\n")).unwrap();
@@ -1121,6 +1124,9 @@ fn run_file_stamp_covers_the_project_files() {
     let root = tmp("stamp");
     assert_eq!(run_file_stamp(&root), None);
     save(&root, &RunFile::default()).unwrap();
+    assert!(!config_file(&root).exists(), "nothing but defaults: nothing is written");
+    let one = RunFile { configurations: vec![RunConfig { name: "a".into(), target: "a.py".into(), ..Default::default() }], ..Default::default() };
+    save(&root, &one).unwrap();
     let Some((_, size)) = run_file_stamp(&root) else { panic!("no stamp after save") };
     std::fs::create_dir_all(root.join(project_files::DIR)).unwrap();
     std::fs::write(root.join(project_files::DIR).join("x.run.xml"), "<component/>").unwrap();

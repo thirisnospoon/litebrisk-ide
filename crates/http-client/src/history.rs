@@ -1,6 +1,6 @@
 //! The last responses, kept so they can be opened again after a restart: one JSON file per
 //! response and an `index.json` listing them (newest first) in a folder the caller picks
-//! (the project's `.litebrisk-ide/http-responses`). Only the newest [`KEEP`] stay.
+//! (the project state folder's `http-responses`). Only the newest [`KEEP`] stay.
 
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};

@@ -257,7 +257,7 @@ Runs the file as `Ctrl+Shift+F10` does, prints the interpreter and the Run windo
 
 ### `LITEBRISK_IDE_SMOKE_RUNCFG=1`
 
-Opens Run/Debug Configurations, enters a module configuration, copies it as pytest, reorders, checks the empty-name error, saves and rereads `.litebrisk-ide/run.json`, then checks that `Esc` discards edits.
+Opens Run/Debug Configurations, enters a module configuration, copies it as pytest, reorders, checks the empty-name error, saves and rereads `<state>/run.json`, then checks that `Esc` discards edits.
 
 ### `LITEBRISK_IDE_SMOKE_RUNWIN=1`
 
@@ -367,7 +367,7 @@ Runs the three scripts, opens Services (`Alt+8`), checks the statuses and `↑`,
 
 Folder: empty. Writes `README.md` with every kind of Markdown block, and `notes.md`.
 
-Opens `README.md` and checks: Editor and Preview is the default, the preview has the expected blocks and has painted them, `#install` scrolls to its heading, typing a paragraph at the end shows it in the preview after the pause, the preview takes under 5 ms of any frame while typing and whole frames stay under 60 ms at p95 (printed with the parse time and the slowest frames' parts), and switching to Preview is saved in `.litebrisk-ide/markdown-preview.json`. Then it opens `long.md`, one soft-wrapped 15,000-character line, types at its end and checks the same 60 ms bound. Markdown from 4 KB is parsed off the UI thread, and a wrapped line is shaped row by row, so a keystroke reshapes only the row it changes. On a quiet machine both phases run at 5-15 ms p95; the bound leaves room for a busy one.
+Opens `README.md` and checks: Editor and Preview is the default, the preview has the expected blocks and has painted them, `#install` scrolls to its heading, typing a paragraph at the end shows it in the preview after the pause, the preview takes under 5 ms of any frame while typing and whole frames stay under 60 ms at p95 (printed with the parse time and the slowest frames' parts), and switching to Preview is saved in `<state>/markdown-preview.json`. Then it opens `long.md`, one soft-wrapped 15,000-character line, types at its end and checks the same 60 ms bound. Markdown from 4 KB is parsed off the UI thread, and a wrapped line is shaped row by row, so a keystroke reshapes only the row it changes. On a quiet machine both phases run at 5-15 ms p95; the bound leaves room for a busy one.
 
 ### `LITEBRISK_IDE_SMOKE_FILEOPEN=1`
 
@@ -387,7 +387,7 @@ Checks: the notebook opens in a notebook tab with four cells; typing goes into t
 
 Folder: empty. No network needed: starts its own HTTP server on `127.0.0.1` (a `std::net::TcpListener` on a free port). Writes `api.http` and `http-client.env.json`.
 
-Checks the ▶ marks, that a request with `{{host}}` and no environment is refused with the variable named, that picking the `dev` environment is saved, that ▶ on a JSON POST gives a 200 row in Services with the substituted URL and header and a pretty-printed body, that Cancel stops a request the server holds for 10 s within 3 s, and that the three responses are saved in `.litebrisk-ide/http-responses`.
+Checks the ▶ marks, that a request with `{{host}}` and no environment is refused with the variable named, that picking the `dev` environment is saved, that ▶ on a JSON POST gives a 200 row in Services with the substituted URL and header and a pretty-printed body, that Cancel stops a request the server holds for 10 s within 3 s, and that the three responses are saved in `<state>/http-responses`.
 
 ### `LITEBRISK_IDE_SMOKE_CONSOLEFIND=1`
 
@@ -561,7 +561,7 @@ Chooses Add Interpreter… and the first base Python, waits for `.venv`, checks 
 
 ### `LITEBRISK_IDE_SMOKE_TERMVENV=1`
 
-Folder: no interpreter set in `.litebrisk-ide/run.json`. `.venv` is created with the first base Python if missing.
+Folder: no interpreter set in `<state>/run.json`. `.venv` is created with the first base Python if missing.
 
 Opens Terminal and checks the `(.venv) PS` prompt, `sys.executable` and `VIRTUAL_ENV`. Then switches the interpreter to the system one and checks that a new tab is not activated. `=hold` leaves the terminal open.
 

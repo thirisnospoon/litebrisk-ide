@@ -1,5 +1,5 @@
 //! Soft-Wrap and Scroll to End of the Run console, remembered per run configuration (by name)
-//! in `.litebrisk-ide/run-console.json`: a configuration opens with the toggles it was left with.
+//! in the project's state folder (`run-console.json`): a configuration opens with the toggles it was left with.
 
 use super::TerminalPanel;
 use std::collections::BTreeMap;
@@ -15,7 +15,7 @@ pub struct ConsolePrefs {
 }
 
 fn file(root: &Path) -> PathBuf {
-    root.join(".litebrisk-ide").join("run-console.json")
+    project::state_file(root, "run-console.json")
 }
 
 impl ConsolePrefs {
@@ -35,7 +35,10 @@ impl ConsolePrefs {
     fn save(&self, root: &Path) {
         let o: serde_json::Map<String, serde_json::Value> =
             self.map.iter().map(|(k, &(w, f))| (k.clone(), serde_json::json!({ "softWrap": w, "scrollToEnd": f }))).collect();
-        let _ = std::fs::create_dir_all(root.join(".litebrisk-ide"));
+        if self.map.is_empty() && !file(root).exists() {
+            return;
+        }
+        let _ = project::create_state_dir(root);
         let _ = crate::editor::write_atomic(&file(root), serde_json::to_string_pretty(&o).unwrap_or_default().as_bytes());
     }
 }

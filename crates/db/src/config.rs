@@ -45,7 +45,7 @@ fn with_safe_ids(mut sources: Vec<DataSource>) -> Vec<DataSource> {
 pub fn save(root: &Path, sources: &[DataSource]) -> std::io::Result<()> {
     let path = root.join(CONFIG_FILE);
     if let Some(d) = path.parent() {
-        std::fs::create_dir_all(d)?;
+        platform::fs::create_hidden_dir(d)?;
     }
     let json = serde_json::to_string_pretty(&File { data_sources: sources.to_vec() }).map_err(std::io::Error::other)?;
     platform::fs::write_atomic(&path, (json + "\n").as_bytes())

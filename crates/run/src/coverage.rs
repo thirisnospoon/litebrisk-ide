@@ -30,7 +30,7 @@ impl Report {
 
 /// The data file of a project's coverage runs.
 pub fn data_file(root: &Path) -> PathBuf {
-    root.join(".litebrisk-ide").join("coverage.data")
+    project::state_file(root, "coverage.data")
 }
 
 /// `python [opts] -m coverage run --data-file=F <the rest>`: the run's own arguments follow
@@ -150,8 +150,8 @@ mod tests {
         let cfg = RunConfig { target: "app.py".into(), parameters: "x".into(), interpreter_options: "-X dev".into(), ..Default::default() };
         let mut cmd =
             Command { program: "python".into(), args: vec!["-X".into(), "dev".into(), "/p/app.py".into(), "x".into()], cwd: root.into(), env: HashMap::new() };
-        wrap(&mut cmd, &cfg, Path::new("/p/.litebrisk-ide/coverage.data"));
-        assert_eq!(cmd.args[..6], ["-X", "dev", "-m", "coverage", "run", "--data-file=/p/.litebrisk-ide/coverage.data"]);
+        wrap(&mut cmd, &cfg, Path::new("/p/coverage.data"));
+        assert_eq!(cmd.args[..6], ["-X", "dev", "-m", "coverage", "run", "--data-file=/p/coverage.data"]);
         assert_eq!(cmd.args[6..], ["/p/app.py", "x"]);
     }
 

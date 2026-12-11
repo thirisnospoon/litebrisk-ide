@@ -272,8 +272,8 @@ Releases (Help › Check for Updates).
 
 **Coming from Brisk?** Litebrisk IDE is the new name of Brisk. Brisk does not update
 to it: install Litebrisk IDE anew and uninstall Brisk. On the first start, settings are copied
-from `%APPDATA%\Brisk` to `%USERPROFILE%\Litebrisk IDE`, and each project's `.brisk` folder
-to `.litebrisk-ide`.
+from `%APPDATA%\Brisk` to `%USERPROFILE%\Litebrisk IDE`, and a project's `.brisk` folder
+is read once when the project opens.
 
 Windows SmartScreen will warn you about an unsigned executable from the internet. It is
 right to be suspicious; we are just not paying for a code-signing certificate yet. Choose
