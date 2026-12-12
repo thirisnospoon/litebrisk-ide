@@ -1,25 +1,73 @@
+//! Every child starts in a process group of its own (`setpgid`), so stopping it signals its
+//! whole tree, and the adopted groups are ended when Litebrisk IDE exits ([`end_all`]).
+
+use std::os::unix::process::CommandExt;
 use std::process::{Child, Command};
+use std::sync::Mutex;
+
+/// Process groups of adopted children (each leader's pid is its group's id).
+static GROUPS: Mutex<Vec<u32>> = Mutex::new(Vec::new());
 
 pub fn no_window(c: &mut Command) -> &mut Command {
-    c
+    c.process_group(0)
 }
 
 pub fn harden_dll_search() {}
 
-pub fn adopt(_: &Child) {}
+pub fn adopt(child: &Child) {
+    adopt_pid(child.id());
+}
 
-pub fn adopt_pid(_: u32) {}
+pub fn adopt_pid(pid: u32) {
+    let mut g = GROUPS.lock().unwrap_or_else(|e| e.into_inner());
+    g.retain(|&p| alive(p));
+    g.push(pid);
+}
 
-/// `Child::kill`, which the caller does next, is all there is for now.
-pub fn kill_tree(_: &mut Child) {}
+fn alive(pid: u32) -> bool {
+    // SAFETY: signal 0 only checks that the process exists.
+    unsafe { libc::kill(pid as libc::pid_t, 0) == 0 }
+}
 
-/// The child of a terminal is a session leader on its PTY: signal the whole group.
+/// Signals the group led by `pid`, and only when `pid` really leads a group of its own: a
+/// child left in Litebrisk IDE's group must not take Litebrisk IDE with it.
+fn signal_group(pid: u32, sig: libc::c_int) {
+    let pid = pid as libc::pid_t;
+    // SAFETY: plain syscalls on a pid the caller owns.
+    unsafe {
+        if pid > 1 && libc::getpgid(pid) == pid && pid != libc::getpgrp() {
+            libc::kill(-pid, sig);
+        }
+    }
+}
+
+pub fn kill_tree(child: &mut Child) {
+    signal_group(child.id(), libc::SIGKILL);
+}
+
+/// The child of a terminal is a session leader on its PTY: its group goes. SIGHUP first, as
+/// a closed terminal sends, then SIGKILL for what ignores it.
 pub fn kill_pid_tree(pid: u32) {
-    let _ = Command::new("kill").args(["-TERM", "--", &format!("-{pid}")]).status();
+    signal_group(pid, libc::SIGHUP);
+    signal_group(pid, libc::SIGKILL);
+}
+
+/// Ends every adopted group; called as Litebrisk IDE exits.
+pub fn end_all() {
+    let groups = std::mem::take(&mut *GROUPS.lock().unwrap_or_else(|e| e.into_inner()));
+    for pid in groups {
+        signal_group(pid, libc::SIGKILL);
+    }
+}
+
+pub fn live_children() -> Option<u32> {
+    let mut g = GROUPS.lock().unwrap_or_else(|e| e.into_inner());
+    g.retain(|&p| alive(p));
+    (!g.is_empty()).then_some(g.len() as u32)
 }
 
 pub fn memory() -> Option<(u64, u64)> {
-    None
+    memory_of(std::process::id())
 }
 
 pub fn live_children() -> Option<u32> {
@@ -49,8 +97,16 @@ pub fn memory_of(pid: u32) -> Option<(u64, u64)> {
     Some((kb("VmRSS:")?, kb("RssAnon:").unwrap_or(0)))
 }
 
-pub fn start_unix_ms(_: &Child) -> Option<u64> {
-    None
+/// From the process's start in `/proc/<pid>/stat` (clock ticks after boot) and the boot time
+/// in `/proc/stat`.
+pub fn start_unix_ms(child: &Child) -> Option<u64> {
+    let stat = std::fs::read_to_string(format!("/proc/{}/stat", child.id())).ok()?;
+    // Field 22; the fields after `comm` start with field 3.
+    let ticks: u64 = stat.rsplit_once(')')?.1.split_whitespace().nth(19)?.parse().ok()?;
+    let boot: u64 = std::fs::read_to_string("/proc/stat").ok()?.lines().find_map(|l| l.strip_prefix("btime "))?.trim().parse().ok()?;
+    // SAFETY: sysconf has no preconditions.
+    let hz = unsafe { libc::sysconf(libc::_SC_CLK_TCK) };
+    (hz > 0).then(|| boot * 1000 + ticks * 1000 / hz as u64)
 }
 
 pub fn has_window(_: u32) -> bool {

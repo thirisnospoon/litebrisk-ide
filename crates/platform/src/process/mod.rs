@@ -7,8 +7,8 @@
 //! switch) Windows kills the whole job, grandchildren included. Litebrisk IDE itself is not in the
 //! job, so a browser or a new Litebrisk IDE window it opens is unaffected.
 //!
-//! Elsewhere `adopt` is a no-op: Unix children already get their own process group and are
-//! signalled on stop.
+//! Elsewhere every child starts in a process group of its own, a stop signals that group, and
+//! the adopted groups are ended as Litebrisk IDE exits ([`end_all`]).
 
 use std::process::{Child, Command};
 
@@ -55,6 +55,12 @@ pub fn kill_tree(child: &mut Child) {
 /// must know the process is still running, or its pid may belong to someone else by now.
 pub fn kill_pid_tree(pid: u32) {
     sys::kill_pid_tree(pid);
+}
+
+/// Ends the adopted children; call it as Litebrisk IDE exits. Nothing to do on Windows, where
+/// the job does it even after a crash.
+pub fn end_all() {
+    sys::end_all()
 }
 
 /// Number of live processes in the group (for the memory/handle smoke). `None` where it is

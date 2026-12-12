@@ -121,6 +121,8 @@ pub struct Release {
 fn asset_suffix() -> Option<&'static str> {
     if cfg!(all(windows, target_arch = "x86_64")) {
         Some("-windows-x64.zip")
+    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        Some("-linux-x64.tar.gz")
     } else {
         None
     }
@@ -280,7 +282,7 @@ fn refusal_with(release: &Release, keys: &[[u8; 32]]) -> Option<String> {
 
 /// The platform part of this system's package name: `windows-x64`.
 fn platform() -> Option<&'static str> {
-    asset_suffix().map(|s| s.trim_start_matches('-').trim_end_matches(".zip"))
+    asset_suffix().map(|s| s.trim_start_matches('-').trim_end_matches(".zip").trim_end_matches(".tar.gz"))
 }
 
 /// Whether the verified manifest `m` is the one for `asset` of `release`, newer than

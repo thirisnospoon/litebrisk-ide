@@ -1,8 +1,8 @@
 //! An installed Litebrisk IDE (as opposed to the portable zip): where it goes, what it registers with
 //! the system and how that is undone. The installer writes it, the in-app updater keeps the
 //! version current, the uninstaller removes it. On Windows everything is per user (`HKCU`,
-//! `%LOCALAPPDATA%\Programs\Litebrisk IDE`), so no step needs administrator rights; other systems
-//! have no installer yet and get errors.
+//! `%LOCALAPPDATA%\Programs\Litebrisk IDE`), so no step needs administrator rights; on Linux too
+//! (`~/.local/share/litebrisk-ide`, a menu entry, a link in `~/.local/bin`), so no step needs root.
 
 use std::path::{Path, PathBuf};
 
@@ -79,7 +79,7 @@ pub struct Installed {
     pub options: Options,
 }
 
-/// Where a new install goes: `%LOCALAPPDATA%\Programs\Litebrisk IDE`.
+/// Where a new install goes: `%LOCALAPPDATA%\Programs\Litebrisk IDE`, `~/.local/share/litebrisk-ide`.
 pub fn default_dir() -> Option<PathBuf> {
     sys::default_dir()
 }
@@ -96,6 +96,9 @@ pub fn is_installed_exe() -> bool {
 }
 
 fn same_dir(a: &Path, b: &Path) -> bool {
+    if !cfg!(windows) {
+        return crate::fs::same_path(a, b);
+    }
     let norm = |p: &Path| p.to_string_lossy().trim_end_matches(['\\', '/']).to_lowercase();
     norm(a) == norm(b)
 }
@@ -116,6 +119,50 @@ pub fn set_version(version: &str) -> Result<(), String> {
 /// on past a step that fails; the error names those steps.
 pub fn unregister() -> Result<(), String> {
     sys::unregister()
+}
+
+/// Installs the program folder `from` (an unpacked Linux package) for this user: copies it
+/// to [`default_dir`], replacing an earlier install, and registers it with the options
+/// that install had (else the defaults). Returns the install folder. Windows has the setup
+/// for this.
+pub fn install_from(from: &Path, version: &str) -> Result<PathBuf, String> {
+    if cfg!(windows) {
+        return Err("on Windows, install with litebrisk-ide-<version>-setup.exe".into());
+    }
+    let dir = default_dir().ok_or("no home folder")?;
+    let options = installed().map(|i| i.options).unwrap_or_default();
+    if !crate::fs::same_path(from, &dir) {
+        if !running_in(&dir).is_empty() {
+            return Err(format!("Litebrisk IDE is running from {}: close it first", dir.display()));
+        }
+        // Copied beside the old install and swapped in, so a failed copy leaves it whole
+        // (`std::fs::copy` keeps the executable bits).
+        let part = dir.with_extension("installing");
+        let _ = std::fs::remove_dir_all(&part);
+        crate::dirs::copy_tree(from, &part).map_err(|e| format!("cannot copy {} to {}: {e}", from.display(), part.display()))?;
+        let old = dir.with_extension("old");
+        let _ = std::fs::remove_dir_all(&old);
+        if dir.exists() {
+            std::fs::rename(&dir, &old).map_err(|e| format!("cannot move the old install aside: {e}"))?;
+        }
+        std::fs::rename(&part, &dir).map_err(|e| format!("cannot put the new install in place: {e}"))?;
+        let _ = std::fs::remove_dir_all(&old);
+    }
+    register(&dir, version, &options)?;
+    Ok(dir)
+}
+
+/// Removes the install of [`default_dir`]: what [`register`] set up, then the files. The
+/// settings stay.
+pub fn uninstall() -> Result<(), String> {
+    let i = installed().ok_or("Litebrisk IDE is not installed for this user")?;
+    let others: Vec<u32> = running_in(&i.dir).into_iter().filter(|&p| p != std::process::id()).collect();
+    if !others.is_empty() {
+        return Err(format!("Litebrisk IDE is running from {}: close it first", i.dir.display()));
+    }
+    let unregistered = unregister();
+    std::fs::remove_dir_all(&i.dir).map_err(|e| format!("cannot remove {}: {e}", i.dir.display()))?;
+    unregistered
 }
 
 /// The size of the files under `dir` in KB, for Apps & features.

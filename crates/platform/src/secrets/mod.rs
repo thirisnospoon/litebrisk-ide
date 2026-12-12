@@ -1,7 +1,8 @@
 //! Saved passwords, outside the project: `<config dir>/credentials.json`, a JSON map from an
 //! id to a sealed value. On Windows every value is encrypted with DPAPI for the current user
-//! (what Windows Credential Manager uses underneath) and stored as `dpapi:<hex>`. Elsewhere
-//! there is no keyring support yet: saving a password is refused and nothing is loaded.
+//! (what Windows Credential Manager uses underneath) and stored as `dpapi:<hex>`. On Linux the
+//! password itself goes to the desktop's keyring (Secret Service) and the file keeps the key
+//! it is found by.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -73,7 +74,8 @@ fn load_at(p: &Path, id: &str) -> Option<String> {
 fn forget_at(p: &Path, id: &str) {
     // A damaged file is left as it is (see `read_all`).
     if let Ok(mut m) = read_all(p) {
-        if m.remove(id).is_some() {
+        if let Some(sealed) = m.remove(id) {
+            sys::discard(&sealed);
             let _ = write_all(p, &m);
         }
     }

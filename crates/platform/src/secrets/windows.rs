@@ -78,3 +78,6 @@ mod tests {
         assert_eq!(unhex("zz"), None);
     }
 }
+
+/// The value is all there is: nothing else to remove.
+pub fn discard(_: &str) {}

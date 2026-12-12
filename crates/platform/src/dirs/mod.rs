@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 #[cfg_attr(windows, path = "windows.rs")]
 #[cfg_attr(not(windows), path = "unix.rs")]
-mod sys;
+pub(crate) mod sys;
 
 /// The product's name in folder names on Windows and macOS.
 pub const NAME: &str = "Litebrisk IDE";
@@ -145,6 +145,12 @@ fn pointed(file: &Path) -> Option<PathBuf> {
 pub fn portable() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     portable_in(exe.parent()?, |p| p.is_file())
+}
+
+/// The per-user folder for application data that is not settings: `%LOCALAPPDATA%` on
+/// Windows, `$XDG_DATA_HOME` (`~/.local/share`) elsewhere.
+pub fn data_home() -> Option<PathBuf> {
+    sys::data_home(&|k| std::env::var_os(k))
 }
 
 /// The per-user roaming application data folder (`%APPDATA%`), where Windows tools such as

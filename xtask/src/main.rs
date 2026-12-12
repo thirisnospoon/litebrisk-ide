@@ -1,7 +1,9 @@
 //! `cargo xtask <task>` (the alias is in `.cargo/config.toml`): Litebrisk IDE's release tasks, in Rust
 //! so that they run wherever Cargo does.
 //!
-//! - `package-portable [--no-build]`: `dist/litebrisk-ide-<version>-windows-x64.zip` (see `package.rs`).
+//! - `package-portable [--no-build]`: `dist/litebrisk-ide-<version>-windows-x64.zip`, or
+//!   `-linux-x64.tar.gz` on Linux (see `package.rs`).
+//! - `fetch`: ty, ruff and debugpy into `vendor/` for development builds (see `fetch.rs`).
 //! - `budget [options]`: size, startup and memory of the release build against its limits
 //!   (see `budget.rs`, or `cargo xtask budget --help`).
 //! - `package-setup [--no-build]`: `dist/litebrisk-ide-<version>-setup.exe`, the installer with the
@@ -10,6 +12,7 @@
 //! `scripts\package-portable.ps1` and `scripts\budget.ps1` are wrappers that call these.
 
 mod budget;
+mod fetch;
 mod package;
 mod setup;
 
@@ -19,7 +22,8 @@ use std::process::ExitCode;
 const USAGE: &str = "usage: cargo xtask <task>
 
 tasks:
-  package-portable [--no-build]   build dist/litebrisk-ide-<version>-windows-x64.zip
+  package-portable [--no-build]   build dist/litebrisk-ide-<version>-windows-x64.zip (-linux-x64.tar.gz on Linux)
+  fetch                           put ty, ruff and debugpy into vendor/ for development builds
   package-setup [--no-build]      build dist/litebrisk-ide-<version>-setup.exe (the zip too)
   budget [options]                check size, startup and memory (--help for the options)";
 
@@ -28,6 +32,13 @@ fn main() -> ExitCode {
     match args.first().map(String::as_str) {
         Some("package-portable") => package::run(&args[1..]),
         Some("package-setup") => setup::run(&args[1..]),
+        Some("fetch") => match fetch::tools(&root()).and_then(|()| fetch::debugpy(&root())) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("fetch: {e}");
+                ExitCode::FAILURE
+            }
+        },
         Some("budget") => budget::run(&args[1..]),
         Some("-h" | "--help" | "help") => {
             println!("{USAGE}");

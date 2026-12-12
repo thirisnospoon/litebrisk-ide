@@ -20,6 +20,11 @@ pub fn cache_dir(env: Env) -> Option<PathBuf> {
     super::non_empty(env, "LOCALAPPDATA").map(|l| l.join(super::NAME))
 }
 
+/// `%LOCALAPPDATA%`.
+pub fn data_home(env: Env) -> Option<PathBuf> {
+    super::non_empty(env, "LOCALAPPDATA")
+}
+
 pub fn roaming_app_data(env: Env) -> Option<PathBuf> {
     env("APPDATA").map(PathBuf::from)
 }

@@ -1,8 +1,13 @@
-//! The portable Windows package: `dist/litebrisk-ide-<version>-windows-x64.zip`, holding
-//! litebrisk-ide.exe, the README and licenses, debugpy, ty and ruff in `lib/`, the third-party notices and the
-//! `portable` marker. Entry names use `/`, so unzip and other non-Windows tools read them.
-//! With `LITEBRISK_IDE_UPDATE_KEY_FILE` set, `<zip>.sig.json`, the signed update manifest, goes next
-//! to the zip (`sign_update` in main.rs).
+//! The package of the program for this system:
+//!
+//! - Windows: `dist/litebrisk-ide-<version>-windows-x64.zip`, portable (the `portable` marker
+//!   keeps settings next to the exe); the setup carries it.
+//! - Linux: `dist/litebrisk-ide-<version>-linux-x64.tar.gz`, run from where it is unpacked or
+//!   installed for the user with `litebrisk-ide --install`; settings in `~/.config/litebrisk-ide`.
+//!
+//! Both hold the program, the README and licenses, debugpy, ty and ruff in `lib/`, the icon and
+//! the third-party notices. With `LITEBRISK_IDE_UPDATE_KEY_FILE` set, `<package>.sig.json`, the
+//! signed update manifest, goes next to it (`sign_update` in main.rs).
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -14,7 +19,7 @@ pub fn run(args: &[String]) -> ExitCode {
         match a.as_str() {
             "--no-build" => no_build = true,
             "-h" | "--help" => {
-                println!("usage: cargo xtask package-portable [--no-build]\n\n  --no-build   package the litebrisk-ide.exe already in target/release");
+                println!("usage: cargo xtask package-portable [--no-build]\n\n  --no-build   package the litebrisk-ide already in target/release");
                 return ExitCode::SUCCESS;
             }
             other => {
@@ -44,15 +49,26 @@ pub fn version(cargo_toml: &str) -> Option<String> {
     })
 }
 
-/// The folder and the zip of the package, its contents copied from the repository. Returns
-/// the zip's path.
+/// The system part of the package's name.
+pub fn system() -> Result<&'static str, String> {
+    if cfg!(all(windows, target_arch = "x86_64")) {
+        Ok("windows-x64")
+    } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+        Ok("linux-x64")
+    } else {
+        Err("Litebrisk IDE is packaged for Windows x64 and Linux x64 only".into())
+    }
+}
+
+/// The folder and the archive of the package, its contents copied from the repository.
+/// Returns the archive's path.
 pub fn package(root: &Path, no_build: bool) -> Result<PathBuf, String> {
     let toml = std::fs::read_to_string(root.join("Cargo.toml")).map_err(|e| format!("Cargo.toml: {e}"))?;
     let version = version(&toml).ok_or("no version in Cargo.toml")?;
     if !no_build {
         crate::cargo(&["build", "--release", "-p", "litebrisk-ide"])?;
     }
-    let name = format!("litebrisk-ide-{version}-windows-x64");
+    let name = format!("litebrisk-ide-{version}-{}", system()?);
     let dist = root.join("dist");
     let dir = dist.join(&name);
     if dir.exists() {
@@ -60,61 +76,78 @@ pub fn package(root: &Path, no_build: bool) -> Result<PathBuf, String> {
     }
     std::fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
 
-    let exe = root.join("target").join("release").join("litebrisk-ide.exe");
-    copy(&exe, &dir)?;
-    crate::sign(&dir.join("litebrisk-ide.exe"))?;
+    let program = crate::fetch::exe("litebrisk-ide");
+    copy(&root.join("target").join("release").join(&program), &dir)?;
+    if cfg!(windows) {
+        crate::sign(&dir.join(&program))?;
+    }
     for f in ["README.md", "LICENSE-MIT", "LICENSE-APACHE"] {
         copy(&root.join(f), &dir)?;
     }
-    // The debugger: debugpy next to litebrisk-ide.exe (lib/debugpy), used when the project's Python
+    // The icon of the Linux menu entry (`--install`).
+    if !cfg!(windows) {
+        copy(&root.join("assets").join("litebrisk-ide.png"), &dir)?;
+    }
+    // The debugger: debugpy next to the program (lib/debugpy), used when the project's Python
     // has none.
-    fetch(root, "fetch-debugpy.ps1", &[root.join("vendor").join("debugpy-lib").join("debugpy").join("__init__.py")])?;
+    crate::fetch::debugpy(root)?;
     let lib = dir.join("lib");
     copy_dir(&root.join("vendor").join("debugpy-lib"), &lib)?;
     // Code insight: ty and ruff in lib/, used when neither the project interpreter nor PATH
     // has them.
+    crate::fetch::tools(root)?;
     let tools = root.join("vendor").join("tools");
-    let tool_files: Vec<PathBuf> = ["ty", "ruff"].iter().flat_map(|t| [tools.join(format!("{t}.exe")), tools.join(format!("{t}.LICENSE.txt"))]).collect();
-    fetch(root, "fetch-tools.ps1", &tool_files)?;
-    for f in &tool_files {
-        copy(f, &lib)?;
+    for t in ["ty", "ruff"] {
+        copy(&tools.join(crate::fetch::exe(t)), &lib)?;
+        copy(&tools.join(format!("{t}.LICENSE.txt")), &lib)?;
     }
-    // Licenses of the Rust crates and icons compiled into litebrisk-ide.exe (scripts/third-party-notices.ps1).
+    // Licenses of the Rust crates and icons compiled into the program (scripts/third-party-notices.ps1).
     copy(&root.join("THIRD-PARTY-NOTICES.txt"), &dir)?;
-    std::fs::write(
-        dir.join("portable"),
-        "This file switches Litebrisk IDE to portable mode: settings, database consoles and saved\r\n\
-         passwords are kept in the 'data' folder next to litebrisk-ide.exe instead of\r\n\
-         %USERPROFILE%\\Litebrisk IDE. Delete this file to use %USERPROFILE%\\Litebrisk IDE.\r\n",
-    )
-    .map_err(|e| format!("cannot write the portable marker: {e}"))?;
 
-    let zip = dist.join(format!("{name}.zip"));
-    if zip.exists() {
-        std::fs::remove_file(&zip).map_err(|e| format!("cannot remove {}: {e}", zip.display()))?;
-    }
-    write_zip(&dir, &name, &zip)?;
-    crate::sign_update(&zip, &version)?;
-    Ok(zip)
+    let archive = if cfg!(windows) {
+        std::fs::write(
+            dir.join("portable"),
+            "This file switches Litebrisk IDE to portable mode: settings, database consoles and saved\r\n\
+             passwords are kept in the 'data' folder next to litebrisk-ide.exe instead of\r\n\
+             %USERPROFILE%\\Litebrisk IDE. Delete this file to use %USERPROFILE%\\Litebrisk IDE.\r\n",
+        )
+        .map_err(|e| format!("cannot write the portable marker: {e}"))?;
+        let zip = dist.join(format!("{name}.zip"));
+        remove_file(&zip)?;
+        write_zip(&dir, &name, &zip)?;
+        zip
+    } else {
+        let tgz = dist.join(format!("{name}.tar.gz"));
+        remove_file(&tgz)?;
+        write_tar_gz(&dist, &name, &tgz)?;
+        tgz
+    };
+    crate::sign_update(&archive, &version)?;
+    Ok(archive)
 }
 
-/// The vendored tools, through the fetch script (it does nothing when they are already
-/// there). Without PowerShell they have to be there already.
-fn fetch(root: &Path, script: &str, needed: &[PathBuf]) -> Result<(), String> {
-    let run = platform::process::command("powershell")
-        .args(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"])
-        .arg(root.join("scripts").join(script))
-        .current_dir(root)
-        .status();
-    match run {
-        Ok(s) if !s.success() => return Err(format!("{script} failed")),
-        Ok(_) => {}
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-        Err(e) => return Err(format!("cannot run {script}: {e}")),
+fn remove_file(p: &Path) -> Result<(), String> {
+    match std::fs::remove_file(p) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("cannot remove {}: {e}", p.display())),
+        _ => Ok(()),
     }
-    match needed.iter().find(|p| !p.is_file()) {
-        Some(missing) => Err(format!("{} is missing (scripts/{script} puts it there)", missing.display())),
-        None => Ok(()),
+}
+
+/// `dist/<top>` as a gzipped tar with the system's `tar`: owned by root in the archive, so
+/// unpacking gives the user's own files whoever built it.
+fn write_tar_gz(dist: &Path, top: &str, out: &Path) -> Result<(), String> {
+    let status = platform::process::command("tar")
+        .args(["--owner=0", "--group=0", "--numeric-owner", "--sort=name", "-czf"])
+        .arg(out)
+        .arg("-C")
+        .arg(dist)
+        .arg(top)
+        .status()
+        .map_err(|e| format!("cannot run tar: {e}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("tar could not write {}", out.display()))
     }
 }
 

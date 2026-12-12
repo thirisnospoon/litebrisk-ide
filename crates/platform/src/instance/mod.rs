@@ -57,14 +57,7 @@ pub fn serve(root: &Path, on: impl Fn(Request) + Send + 'static) {
 /// Whether process `pid` is still running (on Linux, whether `/proc/<pid>` exists; false
 /// where that cannot be told).
 pub fn process_alive(pid: u32) -> bool {
-    #[cfg(windows)]
-    {
-        sys::alive(pid)
-    }
-    #[cfg(not(windows))]
-    {
-        Path::new("/proc").join(pid.to_string()).exists()
-    }
+    sys::alive(pid)
 }
 
 /// The running windows: (process id, project root). Entries of processes that are gone are
@@ -89,8 +82,17 @@ fn windows() -> Vec<(u32, PathBuf)> {
         .collect()
 }
 
+/// The separator [`norm`] leaves between folders.
+const SEP: u8 = if cfg!(windows) { b'\\' } else { b'/' };
+
+/// `p` as the file system compares paths: on Windows without case and with one kind of slash.
 fn norm(p: &Path) -> String {
-    crate::fs::strip_verbatim(p).to_string_lossy().trim_end_matches(['\\', '/']).replace('/', "\\").to_lowercase()
+    let s = crate::fs::strip_verbatim(p).to_string_lossy().trim_end_matches(['\\', '/']).to_string();
+    if cfg!(windows) {
+        s.replace('/', "\\").to_lowercase()
+    } else {
+        s
+    }
 }
 
 /// Hands `target` (a file or a folder) to a running window: a file to the window whose
@@ -105,7 +107,7 @@ pub fn hand_over(target: &Path) -> bool {
         wins.iter()
             .filter(|(_, r)| {
                 let r = norm(r);
-                t.starts_with(&r) && t.as_bytes().get(r.len()) == Some(&b'\\')
+                t.starts_with(&r) && t.as_bytes().get(r.len()) == Some(&SEP)
             })
             .max_by_key(|(_, r)| norm(r).len())
             .map(|(pid, _)| (*pid, Request::Open(target.to_path_buf())))

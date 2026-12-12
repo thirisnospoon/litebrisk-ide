@@ -346,3 +346,6 @@ pub fn resources() -> Option<super::Resources> {
         Some(super::Resources { handles, threads, gdi: GetGuiResources(p, GR_GDIOBJECTS), user: GetGuiResources(p, GR_USEROBJECTS) })
     }
 }
+
+/// The job ends the children when Litebrisk IDE exits, however it exits.
+pub fn end_all() {}

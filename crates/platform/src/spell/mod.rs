@@ -1,6 +1,6 @@
 //! Spell checking with the system's own checker, so Litebrisk IDE ships no dictionary: Windows'
-//! spell checking API (in English and the user's language). Elsewhere nothing is checked yet.
-//! The checker lives on one thread of its own, started with the first question.
+//! spell checking API, Hunspell on Linux (both in English and the user's language). The checker
+//! is started with the first question.
 
 #[cfg_attr(windows, path = "windows.rs")]
 #[cfg_attr(not(windows), path = "unix.rs")]

@@ -7,6 +7,7 @@
 
 #[cfg(feature = "smoke")]
 mod alloc_count;
+mod cli;
 mod crash;
 mod data_view;
 mod diff_view;
@@ -48,6 +49,9 @@ fn main() {
         alloc_count::start();
     }
     workspace::budget_probe::mark("main");
+    if let Some(code) = cli::run(std::env::args().nth(1).as_deref()) {
+        std::process::exit(code);
+    }
     // Smokes keep their settings under `APPDATA`, which a smoke run points at a scratch
     // folder; the settings folder itself is in the home folder.
     if smoke::active() && std::env::var_os(platform::dirs::CONFIG_DIR_VAR).is_none() {
@@ -127,6 +131,8 @@ fn main() {
 
     Application::new().with_assets(icons::Assets).run(move |cx: &mut App| {
         workspace::budget_probe::mark("app_run");
+        // Children end with Litebrisk IDE (on Windows the job does it, also after a crash).
+        cx.on_app_quit(|_| async { platform::process::end_all() }).detach();
         // Fonts shipped next to the exe (or in LITEBRISK_IDE_FONT_DIR): .ttf / .otf files are added to
         // the text system, so the UI does not depend on what Windows has installed.
         for dir in platform::fonts::extra_dirs() {
