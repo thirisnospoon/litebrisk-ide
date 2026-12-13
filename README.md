@@ -224,7 +224,7 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
 - No plugins and no WSL interpreters. Notebooks cover running cells and their outputs, not
   widgets, interactive plots or debugging a cell.
 - Windows and Linux x64 only; no macOS build yet. The Linux build is new: it is tested on
-  Ubuntu with X11, less on Wayland and other distributions.
+  Ubuntu with X11. Wayland (supported by GPUI) and other distributions are not tested yet.
 - Far fewer features than PyCharm overall. It covers everyday editing, running,
   debugging, testing and Git for a Python project, not everything a full IDE does.
 
@@ -251,7 +251,7 @@ benchmark.
 
 ## Download and installation
 
-**Requirements:** Windows 10 or 11, 64-bit, or Linux x64 with X11 or Wayland and Vulkan
+**Requirements:** Windows 10 or 11, 64-bit, or Linux x64 with X11 (Wayland is not tested yet) and Vulkan
 (Ubuntu 22.04 or newer, or a distribution of the same age). A Python interpreter on the machine
 to run and debug code (Litebrisk IDE does not bundle Python itself).
 
@@ -393,7 +393,8 @@ been tested on modern hardware so far. Reports from older machines are welcome; 
 promise to read them faster than the old machine boots.
 
 **Which operating systems does Litebrisk IDE support?**
-Windows 10 and 11, 64-bit, and Linux x64 (X11 or Wayland). macOS is not started.
+Windows 10 and 11, 64-bit, and Linux x64 (tested with X11; Wayland is not tested yet).
+macOS is not started.
 
 **Can Litebrisk IDE replace PyCharm for everyday Python development?**
 For everyday editing, running, debugging, testing and Git on a Python project, it is
@@ -408,6 +409,9 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.6:** a Linux x64 build (`.tar.gz`, with `--install` for a menu entry and
+  "Open with"); FastAPI routes reached from requests: gutter icons on handlers, Ctrl+B from a
+  `.http` request or a test client call, Find Requests, and URLs in Search Everywhere.
 - **New in 0.7.5:** opening a folder or a file no longer writes into it; what Litebrisk
   IDE remembers about a project is kept in its settings folder.
 - **New in 0.7.4:** Brisk is now Litebrisk IDE, with a new logo; Jupyter notebooks;
