@@ -88,10 +88,16 @@ pub fn tools(root: &Path) -> Result<(), String> {
         let mut zip = zip::ZipArchive::new(std::fs::File::open(&wheel).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
         let names: Vec<String> = zip.file_names().map(str::to_string).collect();
         let want = exe(name);
-        let bin = names.iter().find(|n| n.contains(".data/scripts/") && n.rsplit('/').next() == Some(want.as_str())).ok_or_else(|| format!("{want} is not in {}", wheel.display()))?;
+        let bin = names
+            .iter()
+            .find(|n| n.contains(".data/scripts/") && n.rsplit('/').next() == Some(want.as_str()))
+            .ok_or_else(|| format!("{want} is not in {}", wheel.display()))?;
         let lic = names
             .iter()
-            .find(|n| n.contains(".dist-info/") && n.rsplit('/').next().is_some_and(|f| f.starts_with("LICENSE") || f.starts_with("LICENCE") || f.starts_with("COPYING")))
+            .find(|n| {
+                n.contains(".dist-info/")
+                    && n.rsplit('/').next().is_some_and(|f| f.starts_with("LICENSE") || f.starts_with("LICENCE") || f.starts_with("COPYING"))
+            })
             .ok_or_else(|| format!("no license file in {}", wheel.display()))?;
         let (bin, lic) = (bin.clone(), lic.clone());
         write_exe(&exe_path, &read_entry(&mut zip, &bin)?)?;

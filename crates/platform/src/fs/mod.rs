@@ -6,6 +6,10 @@ use std::path::{Path, PathBuf};
 #[cfg_attr(not(windows), path = "unix.rs")]
 mod sys;
 
+/// What the system calls the file manager and the trash, for menu items and messages.
+pub const FILE_MANAGER: &str = if cfg!(windows) { "Explorer" } else { "Files" };
+pub const TRASH: &str = if cfg!(windows) { "Recycle Bin" } else { "Trash" };
+
 /// Move a file or folder to the system's trash (the Recycle Bin on Windows) so the delete can
 /// be undone there; deletes it where there is none.
 pub fn to_trash(p: &Path) -> std::io::Result<()> {

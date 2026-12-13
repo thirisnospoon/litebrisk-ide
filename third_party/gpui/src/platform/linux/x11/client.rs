@@ -1604,7 +1604,15 @@ impl LinuxClient for X11Client {
             return;
         };
 
-        event_loop.run(None, &mut self.clone(), |_| {}).log_err();
+        // litebrisk: events that xcb read while waiting for a reply (MapNotify while a window
+        // is created, for one) sit in its queue and do not wake the loop; without this the
+        // window drew nothing until the next input event. Drained after every dispatch.
+        event_loop
+            .run(None, &mut self.clone(), |client| {
+                let xcb_connection = client.0.borrow().xcb_connection.clone();
+                client.process_x11_events(&xcb_connection).log_err();
+            })
+            .log_err();
     }
 
     fn active_window(&self) -> Option<AnyWindowHandle> {

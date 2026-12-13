@@ -349,10 +349,18 @@ impl BladeRenderer {
         window: &I,
         config: BladeSurfaceConfig,
     ) -> anyhow::Result<Self> {
+        // litebrisk: a software renderer (llvmpipe under Xvfb or in a VM without a GPU) holds
+        // MAILBOX images until the X server sends events, so frames stopped until the next
+        // input; FIFO presents each frame.
+        let display_sync = if context.gpu.device_information().is_software_emulated {
+            gpu::DisplaySync::Block
+        } else {
+            gpu::DisplaySync::Recent
+        };
         let surface_config = gpu::SurfaceConfig {
             size: config.size,
             usage: gpu::TextureUsage::TARGET,
-            display_sync: gpu::DisplaySync::Recent,
+            display_sync,
             color_space: gpu::ColorSpace::Srgb,
             allow_exclusive_full_screen: false,
             transparent: config.transparent,

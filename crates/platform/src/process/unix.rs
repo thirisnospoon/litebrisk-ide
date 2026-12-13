@@ -70,10 +70,6 @@ pub fn memory() -> Option<(u64, u64)> {
     memory_of(std::process::id())
 }
 
-pub fn live_children() -> Option<u32> {
-    None
-}
-
 /// From `/proc` on Linux; empty elsewhere.
 pub fn processes() -> Vec<super::ProcessInfo> {
     let Ok(dir) = std::fs::read_dir("/proc") else { return Vec::new() };

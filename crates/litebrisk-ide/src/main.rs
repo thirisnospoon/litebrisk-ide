@@ -20,6 +20,7 @@ mod image_view;
 mod keymap_store;
 mod keys;
 mod links;
+mod log_stderr;
 mod markdown_view;
 mod merge_view;
 mod notebook_view;
@@ -49,6 +50,7 @@ fn main() {
         alloc_count::start();
     }
     workspace::budget_probe::mark("main");
+    log_stderr::install();
     if let Some(code) = cli::run(std::env::args().nth(1).as_deref()) {
         std::process::exit(code);
     }
@@ -157,6 +159,9 @@ fn main() {
             // On Windows the toolbar is the title bar, as in PyCharm's new UI: it drags the window
             // and carries the minimize, maximize and close buttons (`Workspace::render_toolbar`).
             titlebar: Some(TitlebarOptions { title: Some(title.into()), appears_transparent: cfg!(windows), ..Default::default() }),
+            // WM_CLASS on X11 and the app id on Wayland: the menu entry's `StartupWMClass` and
+            // the dock group windows by it (platform::install). Not used on Windows.
+            app_id: Some("litebrisk-ide".into()),
             ..Default::default()
         };
         #[cfg(feature = "smoke")]

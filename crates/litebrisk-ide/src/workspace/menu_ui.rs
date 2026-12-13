@@ -241,7 +241,7 @@ impl Workspace {
             v.extend(self.git_menu_entries(&p, Some(&ed), cx));
             v.push(self.path_entries(p));
             v.push(Entry::Item {
-                label: "Show in Explorer".into(),
+                label: format!("Show in {}", platform::fs::FILE_MANAGER),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new({

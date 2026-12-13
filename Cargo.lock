@@ -3293,6 +3293,7 @@ dependencies = [
  "index",
  "keymap",
  "lint",
+ "log",
  "lsp",
  "markdown",
  "md-5 0.10.6",
@@ -4363,6 +4364,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 name = "platform"
 version = "0.7.5"
 dependencies = [
+ "libc",
  "serde_json",
  "windows-sys 0.59.0",
 ]

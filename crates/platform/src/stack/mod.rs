@@ -19,6 +19,7 @@ pub fn name(addr: usize) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+    #[cfg(windows)]
     #[inline(never)]
     fn here(out: &mut [usize]) -> usize {
         super::capture(out)

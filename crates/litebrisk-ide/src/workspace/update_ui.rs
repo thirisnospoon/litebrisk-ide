@@ -796,7 +796,7 @@ impl Workspace {
             let dir = update::install_dir();
             let marker = dir.as_ref().and_then(|d| std::fs::read_to_string(d.join("UPDATED.txt")).ok());
             check(marker.is_some(), format!("new file in {dir:?}: {marker:?}"));
-            let retired = dir.as_ref().is_some_and(|d| d.join(format!("litebrisk-ide.exe{}", update::OLD_SUFFIX)).is_file());
+            let retired = dir.as_ref().is_some_and(|d| d.join(format!("litebrisk-ide{}{}", std::env::consts::EXE_SUFFIX, update::OLD_SUFFIX)).is_file());
             check(retired, "the running exe was renamed aside".into());
             if hold == "ready" {
                 return;

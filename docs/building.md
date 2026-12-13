@@ -24,19 +24,30 @@ cargo run --release -p litebrisk-ide -- examples/demo_project
 cargo run -p db --example make_demo
 ```
 
-## Bundled tools
+### On Linux
 
-Litebrisk IDE prefers ty, ruff and debugpy from the project interpreter or `PATH`. For machines that have none, a build can carry its own copies. Two scripts fetch them from PyPI with `pip download`; both need a Python with pip.
+The same commands work on Linux x64. GPUI needs these development packages (Ubuntu and Debian names):
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\fetch-tools.ps1     # [-Ty 0.0.105] [-Ruff 0.17.5]
-powershell -ExecutionPolicy Bypass -File scripts\fetch-debugpy.ps1   # [-Version 1.8.22]
+```sh
+sudo apt-get install pkg-config clang cmake libssl-dev libfontconfig-dev libfreetype-dev \
+  libwayland-dev libx11-xcb-dev libxkbcommon-x11-dev libxkbcommon-dev libvulkan-dev libzstd-dev \
+  libsqlite3-dev libasound2-dev
 ```
 
-- `scripts\fetch-tools.ps1` puts `ty.exe` and `ruff.exe` from the Windows x64 wheels into `vendor\tools`, each with its license from the wheel (`ty.LICENSE.txt`, `ruff.LICENSE.txt`). A tool already present at the requested version is not downloaded again.
-- `scripts\fetch-debugpy.ps1` unpacks the pure-Python debugpy wheel into `vendor\debugpy-lib`.
+At run time Litebrisk IDE needs Vulkan (`libvulkan1` and a driver: `mesa-vulkan-drivers` covers Intel, AMD and the llvmpipe software renderer) and X11 or Wayland. Optional: `libsecret-tools` (saved database passwords in the keyring through `secret-tool`), `hunspell` with dictionaries (spell checking), `xdg-utils` (opening links and files).
 
-Development builds look for the tools in these folders. The portable package copies them into `lib\`.
+## Bundled tools
+
+Litebrisk IDE prefers ty, ruff and debugpy from the project interpreter or `PATH`. For machines that have none, a build can carry its own copies, fetched from PyPI with `pip download` (it needs a Python with pip):
+
+```sh
+cargo xtask fetch
+```
+
+- ty and ruff from the wheels for this system (Windows x64 or Linux x64) go into `vendor/tools`, each with its license from the wheel (`ty.LICENSE.txt`, `ruff.LICENSE.txt`). A tool already present at the wanted version is not downloaded again. The versions are in `xtask/src/fetch.rs`.
+- The pure-Python debugpy wheel is unpacked into `vendor/debugpy-lib`.
+
+Development builds look for the tools in these folders. The packages copy them into `lib/`. `scripts\fetch-tools.ps1` and `scripts\fetch-debugpy.ps1` call the same task.
 
 ## Portable Windows package
 
@@ -62,6 +73,34 @@ Unpack it anywhere (a USB stick, a folder without admin rights) and run `litebri
 While the `portable` file sits next to the exe, settings, database consoles and saved passwords are kept in a `data` folder next to the exe instead of `%USERPROFILE%\Litebrisk IDE`. Delete `portable` to go back to `%USERPROFILE%\Litebrisk IDE`.
 
 Saved database passwords are encrypted with DPAPI for the current Windows user. On another computer they have to be entered again.
+
+## Linux package
+
+```sh
+cargo xtask package-portable   # on Linux: dist/litebrisk-ide-<version>-linux-x64.tar.gz
+```
+
+On Linux the same task writes `dist/litebrisk-ide-<version>-linux-x64.tar.gz` (owned by root in the archive, so it unpacks as the user's own files). It holds `litebrisk-ide`, `litebrisk-ide.png` (the menu icon), the README and licenses, `THIRD-PARTY-NOTICES.txt` and `lib/` with debugpy, ty and ruff. There is no `portable` marker: settings live in `~/.config/litebrisk-ide` (`$XDG_CONFIG_HOME`).
+
+Unpack it anywhere and run `./litebrisk-ide`, or install it for the user, without root:
+
+```sh
+tar -xzf litebrisk-ide-<version>-linux-x64.tar.gz
+litebrisk-ide-<version>-linux-x64/litebrisk-ide --install
+```
+
+`--install` copies the folder to `~/.local/share/litebrisk-ide`, writes the menu entry `~/.local/share/applications/litebrisk-ide.desktop` (with "Open with" for Python and the other code types, and for folders), puts the icon into `~/.local/share/icons/hicolor`, and links `~/.local/bin/litebrisk-ide`. A later `--install` of a newer package replaces the files and keeps the options. `litebrisk-ide --uninstall` removes all of that; the settings stay.
+
+The in-app updater updates an installed copy, and an unpacked package in a folder the user can write to, from the `.tar.gz` of the release and its `.sig.json`. The secret update key stays on the maintainer's Windows machine: build the package on Linux, copy it there, and sign it with `update-sign sign <key file> <tar.gz> <version>` (Windows' `tar` reads `.tar.gz`).
+
+Linux specifics, behind the same `platform` interfaces as Windows:
+
+- A second `litebrisk-ide <file>` hands the file to the window that has its project, through a Unix socket in `$XDG_RUNTIME_DIR/litebrisk-ide`.
+- Delete moves files to the freedesktop trash (`~/.local/share/Trash`, or `.Trash-<uid>` on other drives), with the `.trashinfo` file managers use to restore them.
+- Run configurations, terminals and tools run in their own process groups, so Stop ends the whole tree, and all of them end with Litebrisk IDE.
+- Saved database passwords go to the Secret Service keyring (GNOME Keyring, KWallet) through `secret-tool`; the settings file only holds a reference. Without `secret-tool` passwords are not saved.
+- Spell checking runs Hunspell with `en_US` and the dictionary of `$LANG`.
+- The Terminal offers the login shell (`$SHELL`), then bash, zsh and fish where installed.
 
 ## Windows installer
 

@@ -393,12 +393,13 @@ impl Session {
         let pty = tty::new(&pty_opts, ws, 0)?;
         #[cfg(windows)]
         let pid = pty.child_watcher().pid().map(|p| p.get());
-        #[cfg(windows)]
+        // On Unix the shell leads its own session (and process group), which ends with
+        // Litebrisk IDE through `end_all`.
+        #[cfg(unix)]
+        let pid = Some(pty.child().id());
         if let Some(pid) = pid {
             platform::process::adopt_pid(pid);
         }
-        #[cfg(unix)]
-        let pid = Some(pty.child().id());
         let event_loop = EventLoop::new(term.clone(), listener.clone(), pty, true, false)?;
         let tx = event_loop.channel();
         let _ = listener.sender.set(tx.clone());

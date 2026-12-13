@@ -1,5 +1,7 @@
 //! Smoke checks only: real Windows mouse messages posted to our own window, so clicks and drags
-//! travel the same path as the user's (hit testing, occlusion, focus).
+//! travel the same path as the user's (hit testing, occlusion, focus). On X11 the same input
+//! comes from the XTest extension through `xdotool` (the smokes run on a display of their own,
+//! such as Xvfb, where moving the pointer bothers no one).
 
 #[derive(Clone, Copy)]
 pub(in crate::workspace) enum Mouse {
@@ -63,7 +65,47 @@ pub(in crate::workspace) fn post(kind: Mouse, x: f32, y: f32, held: bool) {
 }
 
 #[cfg(not(windows))]
-pub(in crate::workspace) fn post(_: Mouse, _: f32, _: f32, _: bool) {}
+pub(in crate::workspace) fn post(kind: Mouse, x: f32, y: f32, _held: bool) {
+    let Some(w) = x11::window() else { return };
+    // No `--sync`: it waits for the pointer to move, forever when it is already there (a
+    // click where the last one was). The X server keeps XTest events in order anyway.
+    let mut args = vec!["mousemove".to_string(), "--window".into(), w, (x as i32).to_string(), (y as i32).to_string()];
+    let button = match kind {
+        Mouse::Move | Mouse::MiddleMove => None,
+        Mouse::Down => Some(("mousedown", "1")),
+        Mouse::Up => Some(("mouseup", "1")),
+        Mouse::RightDown => Some(("mousedown", "3")),
+        Mouse::RightUp => Some(("mouseup", "3")),
+        Mouse::MiddleDown => Some(("mousedown", "2")),
+        Mouse::MiddleUp => Some(("mouseup", "2")),
+    };
+    if let Some((what, b)) = button {
+        args.extend([what.to_string(), b.to_string()]);
+    }
+    x11::run(&args);
+}
+
+#[cfg(not(windows))]
+mod x11 {
+    use std::sync::OnceLock;
+
+    /// Our visible window's id, found by process id.
+    pub fn window() -> Option<String> {
+        static W: OnceLock<Option<String>> = OnceLock::new();
+        let w = W.get_or_init(|| {
+            let out = std::process::Command::new("xdotool").args(["search", "--onlyvisible", "--pid", &std::process::id().to_string()]).output().ok()?;
+            String::from_utf8_lossy(&out.stdout).lines().last().map(str::to_string)
+        });
+        if w.is_none() {
+            eprintln!("smoke: xdotool found no window of this process (is xdotool installed and DISPLAY set?)");
+        }
+        w.clone()
+    }
+
+    pub fn run<S: AsRef<std::ffi::OsStr>>(args: &[S]) {
+        let _ = std::process::Command::new("xdotool").args(args).status();
+    }
+}
 
 /// One WM_MOUSEWHEEL notch (`delta` 120 = up, -120 = down) at window coordinates in physical
 /// pixels (the message carries screen coordinates).
@@ -109,7 +151,12 @@ pub(in crate::workspace) fn wheel(x: f32, y: f32, delta: i16) {
 }
 
 #[cfg(not(windows))]
-pub(in crate::workspace) fn wheel(_: f32, _: f32, _: i16) {}
+pub(in crate::workspace) fn wheel(x: f32, y: f32, delta: i16) {
+    let Some(w) = x11::window() else { return };
+    // Buttons 4 and 5 are X11's wheel up and down, one notch per click.
+    let b = if delta > 0 { "4" } else { "5" };
+    x11::run(&["mousemove", "--window", &w, &(x as i32).to_string(), &(y as i32).to_string(), "click", b]);
+}
 
 /// A left click: move, press, release.
 pub(in crate::workspace) fn click(x: f32, y: f32) {
@@ -178,7 +225,9 @@ pub(in crate::workspace) fn type_keys(text: &str) {
 }
 
 #[cfg(not(windows))]
-pub(in crate::workspace) fn type_keys(_: &str) {}
+pub(in crate::workspace) fn type_keys(text: &str) {
+    type_chars(text);
+}
 
 /// Types `text` as WM_CHAR messages only (what a keyboard layout produces for each key, so
 /// the window's own layout does not change the text): any character.
@@ -216,4 +265,8 @@ pub(in crate::workspace) fn type_chars(text: &str) {
 }
 
 #[cfg(not(windows))]
-pub(in crate::workspace) fn type_chars(_: &str) {}
+pub(in crate::workspace) fn type_chars(text: &str) {
+    if x11::window().is_some() {
+        x11::run(&["type", "--delay", "0", "--", text]);
+    }
+}

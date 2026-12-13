@@ -11,12 +11,12 @@
 
 <p align="center">
   <a href="https://github.com/thirisnospoon/litebrisk-ide/releases/latest"><img src="https://img.shields.io/github/v/release/thirisnospoon/litebrisk-ide?include_prereleases&label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-blue" alt="Platform: Windows 10/11 x64">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20x64-blue" alt="Platform: Windows and Linux x64">
   <img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green" alt="License: MIT or Apache-2.0">
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/thirisnospoon/litebrisk-ide/releases/latest">Download for Windows</a></b>
+  <b><a href="https://github.com/thirisnospoon/litebrisk-ide/releases/latest">Download for Windows and Linux</a></b>
   · <a href="docs/features.md">Features</a>
   · <a href="#frequently-asked-questions">FAQ</a>
   · <a href="docs/building.md">Build from source</a>
@@ -32,7 +32,7 @@ browser tab you are reading this in.
 
 > [!WARNING]
 > **Litebrisk IDE is in early development (version 0.7.x) and still raw.** Expect bugs, missing
-> features and rough edges. Only Windows builds exist. Settings and file formats may
+> features and rough edges. The Linux build is new and less tested than the Windows one. Settings and file formats may
 > change between versions. The full list of gaps is in
 > [What it does not do (yet)](#what-it-does-not-do-yet).
 > Bug reports are very welcome: [open an issue](https://github.com/thirisnospoon/litebrisk-ide/issues).
@@ -223,8 +223,8 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
   HTML and CSS get highlighting and some navigation, other languages highlighting only.
 - No plugins and no WSL interpreters. Notebooks cover running cells and their outputs, not
   widgets, interactive plots or debugging a cell.
-- Windows only. GPUI runs on macOS and Linux, and Litebrisk IDE's OS-specific code sits behind
-  one interface per concern, but the Linux build is not released yet.
+- Windows and Linux x64 only; no macOS build yet. The Linux build is new: it is tested on
+  Ubuntu with X11, less on Wayland and other distributions.
 - Far fewer features than PyCharm overall. It covers everyday editing, running,
   debugging, testing and Git for a Python project, not everything a full IDE does.
 
@@ -245,17 +245,18 @@ benchmark.
 | Database, Docker, pull requests | Yes, basic | Yes (Professional) | Through extensions |
 | Plugins | No | Large marketplace | Large marketplace |
 | Remote development | SSH and Docker interpreters, dev containers | Yes | Yes |
-| Platforms | Windows 10/11 x64 | Windows, macOS, Linux | Windows, macOS, Linux |
+| Platforms | Windows 10/11 x64, Linux x64 | Windows, macOS, Linux | Windows, macOS, Linux |
 | License | MIT OR Apache-2.0 | Proprietary; free core features, paid Pro | Code - OSS is MIT; Microsoft's builds are proprietary |
 | Maturity | Early (0.7.x) | Mature | Mature |
 
 ## Download and installation
 
-**Requirements:** Windows 10 or 11, 64-bit. A Python interpreter on the machine to run
-and debug code (Litebrisk IDE does not bundle Python itself).
+**Requirements:** Windows 10 or 11, 64-bit, or Linux x64 with X11 or Wayland and Vulkan
+(Ubuntu 22.04 or newer, or a distribution of the same age). A Python interpreter on the machine
+to run and debug code (Litebrisk IDE does not bundle Python itself).
 
 The [latest release](https://github.com/thirisnospoon/litebrisk-ide/releases/latest) has two
-downloads, the same Litebrisk IDE in both:
+Windows downloads, the same Litebrisk IDE in both:
 
 - **`litebrisk-ide-<version>-setup.exe`** installs Litebrisk IDE for your account, with no
   administrator rights: Start menu, "Open Folder in Litebrisk IDE" in Explorer, "Open with" for
@@ -265,7 +266,20 @@ downloads, the same Litebrisk IDE in both:
   run `litebrisk-ide.exe`. Settings stay in a `data` folder next to the executable, so the
   folder can be moved or carried on a USB stick.
 
-Both contain [ty](https://github.com/astral-sh/ty),
+On Linux, **`litebrisk-ide-<version>-linux-x64.tar.gz`** runs from wherever it is unpacked.
+To install it for your account (menu entry, "Open with", the `litebrisk-ide` command in
+`~/.local/bin`), no root needed:
+
+```sh
+tar -xzf litebrisk-ide-<version>-linux-x64.tar.gz
+litebrisk-ide-<version>-linux-x64/litebrisk-ide --install
+```
+
+`litebrisk-ide --uninstall` removes it again; settings stay in `~/.config/litebrisk-ide`. It
+needs Vulkan (`mesa-vulkan-drivers` on Ubuntu and Debian, usually installed with the desktop);
+`libsecret-tools` lets it keep database passwords in the keyring, `hunspell` checks spelling.
+
+All of them contain [ty](https://github.com/astral-sh/ty),
 [ruff](https://github.com/astral-sh/ruff) and
 [debugpy](https://github.com/microsoft/debugpy). Litebrisk IDE updates itself from GitHub
 Releases (Help › Check for Updates).
@@ -281,18 +295,18 @@ right to be suspicious; we are just not paying for a code-signing certificate ye
 
 ### Building from source
 
-You need a stable Rust toolchain (MSVC on Windows) and PowerShell.
+You need a stable Rust toolchain (MSVC on Windows) and a Python with pip. On Linux, GPUI also
+needs a few development packages, listed in [docs/building.md](docs/building.md#on-linux).
 
-```powershell
+```sh
 git clone https://github.com/thirisnospoon/litebrisk-ide
 cd litebrisk-ide
-powershell -ExecutionPolicy Bypass -File scripts\fetch-tools.ps1     # ty and ruff into vendor\tools
-powershell -ExecutionPolicy Bypass -File scripts\fetch-debugpy.ps1   # debugpy for the debugger
-cargo run --release -p litebrisk-ide -- examples\demo_project
+cargo xtask fetch      # ty, ruff and debugpy into vendor/
+cargo run --release -p litebrisk-ide -- examples/demo_project
 ```
 
-`scripts\package-portable.ps1` builds the release zip, and `cargo xtask package-setup`
-builds both the zip and the installer. See
+`cargo xtask package-portable` builds the release zip (the `.tar.gz` on Linux), and
+`cargo xtask package-setup` builds both the zip and the Windows installer. See
 [docs/building.md](docs/building.md) for details and [docs/testing.md](docs/testing.md)
 for the unit and UI smoke tests.
 
@@ -315,7 +329,7 @@ over the Language Server Protocol, [ruff](https://github.com/astral-sh/ruff) for
 linting and formatting, [debugpy](https://github.com/microsoft/debugpy) over the Debug
 Adapter Protocol, and [tree-sitter](https://tree-sitter.github.io/) for highlighting and
 structure. Language servers start when a file needs them and stop when idle or above a
-memory cap. Child processes live in one Windows Job Object, so nothing outlives the IDE.
+memory cap. Child processes live in one Windows Job Object (on Linux, in process groups the IDE ends on exit), so nothing outlives the IDE.
 
 | Crate | Purpose |
 |---|---|
@@ -338,7 +352,7 @@ memory cap. Child processes live in one Windows Job Object, so nothing outlives 
 | `db` | Database access (SQLite, PostgreSQL, MySQL) |
 | `history` | Local History: file revisions and labels |
 | `keymap` | Actions and the PyCharm keymap |
-| `platform` | The OS-specific parts behind one API per concern: processes, Job Object, trash, secrets, thread priority |
+| `platform` | The OS-specific parts behind one API per concern: processes, Job Object and process groups, trash, secrets, thread priority |
 | `update` | Updates from GitHub Releases: check, download, swap in the new files |
 | `setup` | The Windows installer |
 | `vm` | Groundwork for a Linux VM that runs containers without Docker Desktop (experimental, not used yet) |
@@ -379,7 +393,7 @@ been tested on modern hardware so far. Reports from older machines are welcome; 
 promise to read them faster than the old machine boots.
 
 **Which operating systems does Litebrisk IDE support?**
-Windows 10 and 11, 64-bit. A Linux build is in the works; macOS is not started.
+Windows 10 and 11, 64-bit, and Linux x64 (X11 or Wayland). macOS is not started.
 
 **Can Litebrisk IDE replace PyCharm for everyday Python development?**
 For everyday editing, running, debugging, testing and Git on a Python project, it is
@@ -436,7 +450,7 @@ far less mature.
 Issues and pull requests are welcome.
 
 - Bugs and feature requests: [GitHub issues](https://github.com/thirisnospoon/litebrisk-ide/issues).
-  For a bug, include the Litebrisk IDE version, Windows version and steps to reproduce.
+  For a bug, include the Litebrisk IDE version, the OS and its version, and steps to reproduce.
 - Code: build with the steps above, run `cargo test --workspace`, and see
   [docs/testing.md](docs/testing.md) for the UI smoke tests. Keep changes inside the
   size and memory budget (`scripts\budget.ps1`).

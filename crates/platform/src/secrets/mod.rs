@@ -110,9 +110,17 @@ mod tests {
             forget_at(&p, "db");
             assert_eq!(load_at(&p, "db"), None);
         } else {
-            // No keyring: saving is refused, and even a value on disk is not read.
-            let e = sealed.expect_err("saving is refused");
-            assert_eq!(e.kind(), std::io::ErrorKind::Unsupported);
+            // With a keyring (Secret Service) the file holds only a reference; without one
+            // saving is refused.
+            if let Ok(sealed) = sealed {
+                assert!(sealed.starts_with("secret-service:"), "{sealed}");
+                store_at(&p, "db", sealed.clone()).expect("store");
+                assert_eq!(load_at(&p, "db").as_deref(), Some(password));
+                forget_at(&p, "db");
+                assert_eq!(load_at(&p, "db"), None);
+                assert_eq!(sys::open(&sealed), None, "removed from the keyring");
+            }
+            // A value stored in the clear is never read.
             store_at(&p, "db", format!("plain:{}", to_hex(password.as_bytes()))).expect("store");
             assert_eq!(load_at(&p, "db"), None);
         }

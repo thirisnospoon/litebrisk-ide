@@ -254,17 +254,17 @@ pub fn check_tree(root: &Path, files: &[FileEntry]) -> Result<(), String> {
     Ok(())
 }
 
-/// The manifest of `zip` (`litebrisk-ide-<version>-<platform>.zip`), its file list read by
-/// unpacking it the way the update does. Windows (where `tar` reads zips).
+/// The manifest of `zip` (`litebrisk-ide-<version>-<platform>.zip`, or `.tar.gz` for Linux),
+/// its file list read by unpacking it the way the update does, with the system's `tar`.
 pub fn of_zip(zip: &Path, version: &str) -> Result<Manifest, String> {
     let version = version.trim().trim_start_matches(['v', 'V']).to_string();
     let zip_name =
         zip.file_name().and_then(|n| n.to_str()).filter(|n| crate::safe_name(n)).ok_or_else(|| format!("{} has no plain file name", zip.display()))?;
     let platform = zip_name
         .strip_prefix(&format!("litebrisk-ide-{version}-"))
-        .and_then(|r| r.strip_suffix(".zip"))
+        .and_then(|r| r.strip_suffix(".zip").or_else(|| r.strip_suffix(".tar.gz")))
         .filter(|p| !p.is_empty())
-        .ok_or_else(|| format!("{zip_name} is not named litebrisk-ide-{version}-<platform>.zip"))?
+        .ok_or_else(|| format!("{zip_name} is not named litebrisk-ide-{version}-<platform>.zip (or .tar.gz)"))?
         .to_string();
     let tmp = std::env::temp_dir().join(format!("litebrisk-update-sign-{}-{}", std::process::id(), hex(&random::<8>()?)));
     std::fs::create_dir_all(&tmp).map_err(|e| format!("cannot create {}: {e}", tmp.display()))?;
@@ -440,11 +440,11 @@ pub(crate) mod tests {
         let _ = std::fs::remove_dir_all(&d);
     }
 
-    /// A zip made with `tar`, as the release's: `<d>/litebrisk-ide-<version>-windows-x64.zip` holding
-    /// `files` under its top folder.
-    #[cfg(windows)]
+    /// The release's archive made with `tar`, as the package task makes it:
+    /// `<d>/litebrisk-ide-<version>-windows-x64.zip` on Windows, `-linux-x64.tar.gz` on Linux,
+    /// holding `files` under its top folder.
     pub(crate) fn make_zip(d: &Path, version: &str, files: &[(&str, &str)]) -> PathBuf {
-        let top = format!("litebrisk-ide-{version}-windows-x64");
+        let top = format!("litebrisk-ide-{version}-{}", if cfg!(windows) { "windows-x64" } else { "linux-x64" });
         let src = d.join("src");
         let _ = std::fs::remove_dir_all(&src);
         for (p, text) in files {
@@ -452,14 +452,14 @@ pub(crate) mod tests {
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, text).unwrap();
         }
-        let zip = d.join(format!("{top}.zip"));
+        let zip = d.join(format!("{top}{}", if cfg!(windows) { ".zip" } else { ".tar.gz" }));
         let _ = std::fs::remove_file(&zip);
-        let st = std::process::Command::new(crate::system_tool("tar")).current_dir(&src).args(["-a", "-c", "-f"]).arg(&zip).arg(&top).status().unwrap();
+        let flags: &[&str] = if cfg!(windows) { &["-a", "-c", "-f"] } else { &["-czf"] };
+        let st = std::process::Command::new(crate::system_tool("tar")).current_dir(&src).args(flags).arg(&zip).arg(&top).status().unwrap();
         assert!(st.success());
         zip
     }
 
-    #[cfg(windows)]
     #[test]
     fn sign_and_verify_a_zip() {
         let d = std::env::temp_dir().join(format!("litebrisk-update-signzip-{}", std::process::id()));
@@ -468,11 +468,12 @@ pub(crate) mod tests {
         let zip = make_zip(&d, "9.9.9", &[("litebrisk-ide.exe", "new exe"), ("lib/ty.exe", "new ty")]);
         assert!(sign_zip(&SEED, &zip, "8.0.0").unwrap_err().contains("is not named"));
         let sig = sign_zip(&SEED, &zip, "v9.9.9").unwrap();
-        assert_eq!(sig.file_name().unwrap(), "litebrisk-ide-9.9.9-windows-x64.zip.sig.json");
+        let (plat, ext) = if cfg!(windows) { ("windows-x64", ".zip") } else { ("linux-x64", ".tar.gz") };
+        assert_eq!(sig.file_name().unwrap().to_string_lossy(), format!("litebrisk-ide-9.9.9-{plat}{ext}.sig.json"));
         let m = verify_zip(&zip, &[key(&SEED)]).unwrap();
-        assert_eq!((m.version.as_str(), m.platform.as_str()), ("9.9.9", "windows-x64"));
+        assert_eq!((m.version.as_str(), m.platform.as_str()), ("9.9.9", plat));
         let paths: Vec<&str> = m.files.iter().map(|f| f.path.as_str()).collect();
-        assert_eq!(paths, ["litebrisk-ide-9.9.9-windows-x64/lib/ty.exe", "litebrisk-ide-9.9.9-windows-x64/litebrisk-ide.exe"]);
+        assert_eq!(paths, [format!("litebrisk-ide-9.9.9-{plat}/lib/ty.exe"), format!("litebrisk-ide-9.9.9-{plat}/litebrisk-ide.exe")]);
         assert!(verify_zip(&zip, &[key(&OTHER)]).is_err());
         // Another zip under the same name.
         make_zip(&d, "9.9.9", &[("litebrisk-ide.exe", "evil exe"), ("lib/ty.exe", "new ty")]);

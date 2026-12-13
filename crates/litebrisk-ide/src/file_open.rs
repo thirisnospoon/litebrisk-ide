@@ -5,7 +5,6 @@
 //! through the system's `tar` (bsdtar on Windows 10 and later: tar, gzip, bzip2, xz, 7z, rar).
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OpenKind {
@@ -87,13 +86,8 @@ fn extract_tar(archive: &Path, dir: &Path) -> Result<(), String> {
     } else {
         PathBuf::from("tar")
     };
-    let mut cmd = Command::new(&tar);
+    let mut cmd = platform::process::command(&tar);
     cmd.arg("-xf").arg(archive).arg("-C").arg(dir);
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
-    }
     let out = cmd.output().map_err(|e| format!("Cannot run {}: {e}", tar.display()))?;
     if out.status.success() {
         return Ok(());
@@ -267,7 +261,7 @@ mod tests {
         std::fs::write(base.join("in").join("d").join("a.txt"), "a").unwrap();
         let tgz = base.join("src-1.0.tar.gz");
         let tar = if cfg!(windows) { PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32").join("tar.exe") } else { PathBuf::from("tar") };
-        let made = Command::new(&tar).arg("-czf").arg(&tgz).arg("-C").arg(base.join("in")).arg("d").status();
+        let made = std::process::Command::new(&tar).arg("-czf").arg(&tgz).arg("-C").arg(base.join("in")).arg("d").status();
         if !made.is_ok_and(|s| s.success()) {
             return; // no tar here: nothing to check
         }

@@ -9,6 +9,8 @@ name = "litebrisk-ide"
 path = "src/main.rs"
 
 [dependencies]
+# Messages of GPUI and other crates on stderr with LITEBRISK_IDE_LOG (see log_stderr.rs).
+log = "0.4"
 platform.workspace = true
 keymap.workspace = true
 text.workspace = true

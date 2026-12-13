@@ -260,7 +260,12 @@ impl Workspace {
         if let Some(p) = self.tabs.get(i).and_then(|t| Self::tab_path(t, cx)) {
             v.push(Entry::Separator);
             v.push(self.path_entries(p.clone()));
-            v.push(Entry::Item { label: "Show in Explorer".into(), shortcut: String::new(), enabled: true, run: Rc::new(move |_, _, cx| cx.reveal_path(&p)) });
+            v.push(Entry::Item {
+                label: format!("Show in {}", platform::fs::FILE_MANAGER),
+                shortcut: String::new(),
+                enabled: true,
+                run: Rc::new(move |_, _, cx| cx.reveal_path(&p)),
+            });
         }
         self.open_menu(pos, v, cx);
     }

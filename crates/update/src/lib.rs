@@ -473,11 +473,21 @@ pub fn doc_is_ours(dir: &Path, name: &str) -> Option<bool> {
 
 /// The folder that can be updated in place: the running exe's folder when it has the
 /// `portable` marker of the release zip, or when it is the installed Litebrisk IDE (per user, so
-/// writable without administrator rights).
+/// writable without administrator rights). On Linux also an unpacked release package
+/// (the program with its `lib` and notices) in a folder the user can write to.
 pub fn install_dir() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
-    (dir.join("portable").is_file() || platform::install::is_installed_exe()).then(|| dir.to_path_buf())
+    let unpacked = !cfg!(windows) && dir.join("lib").is_dir() && dir.join("THIRD-PARTY-NOTICES.txt").is_file() && writable(dir);
+    (dir.join("portable").is_file() || platform::install::is_installed_exe() || unpacked).then(|| dir.to_path_buf())
+}
+
+/// Whether files can be created in `dir` (tried, not guessed from permissions).
+fn writable(dir: &Path) -> bool {
+    let probe = dir.join(format!(".litebrisk-ide-write-{}", std::process::id()));
+    let ok = std::fs::OpenOptions::new().write(true).create_new(true).open(&probe).is_ok();
+    let _ = std::fs::remove_file(&probe);
+    ok
 }
 
 /// Unpacks the release zip into `dir` and swaps its files in. Returns how many files were
@@ -633,8 +643,8 @@ pub(crate) fn unpack(zip: &Path, dest: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The folder inside the unpacked zip that holds `litebrisk-ide.exe` (the zip has one top folder,
-/// `litebrisk-ide-<version>-windows-x64`).
+/// The folder inside the unpacked archive that holds the program (`litebrisk-ide.exe`, or
+/// `litebrisk-ide` on Linux; the archive has one top folder, `litebrisk-ide-<version>-<system>`).
 fn package_root(staging: &Path) -> Result<PathBuf, String> {
     let exe = if cfg!(windows) { "litebrisk-ide.exe" } else { "litebrisk-ide" };
     if staging.join(exe).is_file() {
@@ -912,6 +922,7 @@ mod tests {
             "published_at": "2026-12-01T10:00:00Z", "body": "## Highlights\r\n\r\n- One",
             "assets": [
                 {"name": "litebrisk-ide-0.5.0-linux-x64.tar.gz", "browser_download_url": "https://x/l", "size": 1},
+                {"name": "litebrisk-ide-0.5.0-linux-x64.tar.gz.sig.json", "browser_download_url": "https://x/ls", "size": 900},
                 {"name": "litebrisk-ide-0.5.0-windows-x64.zip.sig.json", "browser_download_url": "https://x/s", "size": 900},
                 {"name": "litebrisk-ide-0.5.0-windows-x64.zip", "browser_download_url": "https://x/w", "size": 39224176,
                  "digest": "sha256:BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"}
@@ -935,6 +946,15 @@ mod tests {
             // Without its manifest the zip is still found, for the manual download.
             let r = parse_release(&json.replace(".zip.sig.json", ".zip.sig.old")).unwrap();
             assert_eq!(r.asset.map(|a| a.manifest_url), Some(String::new()));
+        } else if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            let a = Asset {
+                name: "litebrisk-ide-0.5.0-linux-x64.tar.gz".into(),
+                url: "https://x/l".into(),
+                size: 1,
+                sha256: String::new(),
+                manifest_url: "https://x/ls".into(),
+            };
+            assert_eq!(r.asset, Some(a));
         } else {
             assert_eq!(r.asset, None);
         }
@@ -1168,23 +1188,35 @@ mod tests {
         assert!(check_manifest(&Manifest { zip_size: 11, ..m.clone() }, &r, &a, "1.1.9", win).is_err());
     }
 
-    #[cfg(windows)]
     fn file_url(p: &Path) -> String {
-        format!("file:///{}", p.to_string_lossy().replace('\\', "/"))
+        if cfg!(windows) {
+            format!("file:///{}", p.to_string_lossy().replace('\\', "/"))
+        } else {
+            format!("file://{}", p.display())
+        }
+    }
+
+    /// The program's file name and the package's system, as on this system.
+    const EXE: &str = if cfg!(windows) { "litebrisk-ide.exe" } else { "litebrisk-ide" };
+    const EXE_OLD: &str = if cfg!(windows) { "litebrisk-ide.exe.litebrisk-ide-old" } else { "litebrisk-ide.litebrisk-ide-old" };
+    const PLAT: &str = if cfg!(windows) { "windows-x64" } else { "linux-x64" };
+
+    fn asset_name(version: &str) -> String {
+        format!("litebrisk-ide-{version}-{PLAT}{}", if cfg!(windows) { ".zip" } else { ".tar.gz" })
     }
 
     /// The whole update from `file://` URLs: only a signed, newer, untouched release goes in.
-    #[cfg(windows)]
+    #[cfg(any(windows, all(target_os = "linux", target_arch = "x86_64")))]
     #[test]
     fn update_installs_only_what_was_signed() {
         use manifest::tests::{key, make_zip, SEED};
         let d = temp("update");
-        let good = [("litebrisk-ide.exe", "new exe"), ("lib/ty.exe", "new ty"), ("portable", "")];
+        let good = [(EXE, "new exe"), ("lib/ty.exe", "new ty"), ("portable", "")];
         let zip = make_zip(&d, "9.9.9", &good);
         let sig = manifest::sign_zip(&SEED, &zip, "9.9.9").unwrap();
         let release_of = |zip: &Path, sig: &Path| Release {
             asset: Some(Asset {
-                name: "litebrisk-ide-9.9.9-windows-x64.zip".into(),
+                name: asset_name("9.9.9"),
                 url: file_url(zip),
                 size: std::fs::metadata(zip).unwrap().len(),
                 sha256: manifest::sha256_file(zip).unwrap(),
@@ -1198,20 +1230,20 @@ mod tests {
         let fresh = || {
             n.set(n.get() + 1);
             let dir = d.join(format!("install{}", n.get()));
-            write(&dir.join("litebrisk-ide.exe"), "old exe");
+            write(&dir.join(EXE), "old exe");
             write(&dir.join("portable"), "");
             // The uninstaller's record of an earlier install: not part of the package, not a problem.
             write(&dir.join(MANIFEST), "");
             dir
         };
         let run = |r: &Release, dir: &Path, keys: &[[u8; 32]], current: &str| {
-            update_with(r, dir, &AtomicU64::new(0), &AtomicBool::new(false), keys, current, Some("windows-x64"))
+            update_with(r, dir, &AtomicU64::new(0), &AtomicBool::new(false), keys, current, Some(PLAT))
         };
         // Nothing changed and nothing left behind but the lock file.
         let untouched = |dir: &Path| {
             let left: Vec<String> = std::fs::read_dir(dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
-            assert_eq!(std::fs::read_to_string(dir.join("litebrisk-ide.exe")).unwrap(), "old exe");
-            assert!(left.iter().all(|n| ["litebrisk-ide.exe", "portable", MANIFEST, LOCK_FILE].contains(&n.as_str())), "{left:?}");
+            assert_eq!(std::fs::read_to_string(dir.join(EXE)).unwrap(), "old exe");
+            assert!(left.iter().all(|n| [EXE, "portable", MANIFEST, LOCK_FILE].contains(&n.as_str())), "{left:?}");
         };
 
         let dir = fresh();
@@ -1233,7 +1265,7 @@ mod tests {
         // the signed manifest does not.
         let evil_dir = d.join("evil");
         std::fs::create_dir_all(&evil_dir).unwrap();
-        let evil = make_zip(&evil_dir, "9.9.9", &[("litebrisk-ide.exe", "evil exe"), ("lib/ty.exe", "new ty"), ("portable", "")]);
+        let evil = make_zip(&evil_dir, "9.9.9", &[(EXE, "evil exe"), ("lib/ty.exe", "new ty"), ("portable", "")]);
         let err = run(&release_of(&evil, &sig), &dir, &k, "0.7.2").unwrap_err();
         assert!(err.contains("does not match the signed manifest") && err.contains(RELEASES_PAGE), "{err}");
         // The same, with GitHub's digest left as the real one: the download fails it.
@@ -1245,8 +1277,8 @@ mod tests {
         // An inner file changed, or one added (a DLL next to the exe), after unpacking.
         let m = manifest::verify_zip(&zip, &k).unwrap();
         let _lock = InstallLock::take(&dir).unwrap();
-        assert!(install_locked(&evil, &dir, Some(&m)).unwrap_err().contains("litebrisk-ide.exe does not match"));
-        let extra = make_zip(&evil_dir, "9.9.9", &[("litebrisk-ide.exe", "new exe"), ("lib/ty.exe", "new ty"), ("portable", ""), ("lib/evil.dll", "x")]);
+        assert!(install_locked(&evil, &dir, Some(&m)).unwrap_err().contains(&format!("{EXE} does not match")));
+        let extra = make_zip(&evil_dir, "9.9.9", &[(EXE, "new exe"), ("lib/ty.exe", "new ty"), ("portable", ""), ("lib/evil.dll", "x")]);
         assert!(install_locked(&extra, &dir, Some(&m)).unwrap_err().contains("evil.dll is not in the signed manifest"));
         // Another window installing.
         assert_eq!(run(&r, &dir, &k, "0.7.2").unwrap_err(), BUSY);
@@ -1255,25 +1287,22 @@ mod tests {
 
         // The real thing.
         assert_eq!(run(&r, &dir, &k, "0.7.2").unwrap(), 3);
-        assert_eq!(std::fs::read_to_string(dir.join("litebrisk-ide.exe")).unwrap(), "new exe");
+        assert_eq!(std::fs::read_to_string(dir.join(EXE)).unwrap(), "new exe");
         assert_eq!(std::fs::read_to_string(dir.join("lib/ty.exe")).unwrap(), "new ty");
         let left: Vec<String> = files(&dir).iter().map(|p| p.to_string_lossy().replace('\\', "/")).collect();
-        assert_eq!(
-            left,
-            [MANIFEST, LOCK_FILE, "lib/ty.exe", "litebrisk-ide.exe", "litebrisk-ide.exe.litebrisk-ide-old", "portable", "portable.litebrisk-ide-old"]
-        );
+        assert_eq!(left, [MANIFEST, LOCK_FILE, "lib/ty.exe", EXE, EXE_OLD, "portable", "portable.litebrisk-ide-old"]);
         let _ = std::fs::remove_dir_all(&d);
     }
 
-    #[cfg(windows)]
+    #[cfg(any(windows, all(target_os = "linux", target_arch = "x86_64")))]
     #[test]
     fn download_from_a_file_url() {
         let d = temp("download");
-        let zip = manifest::tests::make_zip(&d, "9.9.9", &[("litebrisk-ide.exe", "new exe")]);
+        let zip = manifest::tests::make_zip(&d, "9.9.9", &[(EXE, "new exe")]);
         // file:// through curl, as the smoke feed does.
         let size = std::fs::metadata(&zip).unwrap().len();
         let sha256 = manifest::sha256_file(&zip).unwrap();
-        let asset = Asset { name: "litebrisk-ide-9.9.9-windows-x64.zip".into(), url: file_url(&zip), size, sha256, manifest_url: String::new() };
+        let asset = Asset { name: asset_name("9.9.9"), url: file_url(&zip), size, sha256, manifest_url: String::new() };
         let got = AtomicU64::new(0);
         let dl = d.join("dl/update.zip");
         download(&asset, &dl, &got, &AtomicBool::new(false)).unwrap();
@@ -1290,9 +1319,9 @@ mod tests {
         download(&asset, &dl, &got, &AtomicBool::new(false)).unwrap();
         // The setup's install takes the zip as it is.
         let dir = d.join("install");
-        write(&dir.join("litebrisk-ide.exe"), "old exe");
+        write(&dir.join(EXE), "old exe");
         assert_eq!(install(&dl, &dir).unwrap(), 1);
-        assert_eq!(std::fs::read_to_string(dir.join("litebrisk-ide.exe")).unwrap(), "new exe");
+        assert_eq!(std::fs::read_to_string(dir.join(EXE)).unwrap(), "new exe");
         let _ = std::fs::remove_dir_all(&d);
     }
 }

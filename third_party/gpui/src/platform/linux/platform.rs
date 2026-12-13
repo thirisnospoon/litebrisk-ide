@@ -102,6 +102,8 @@ pub(crate) struct LinuxCommon {
     pub(crate) callbacks: PlatformHandlers,
     pub(crate) signal: LoopSignal,
     pub(crate) menus: Vec<OwnedMenu>,
+    /// litebrisk: `quit` was called (see `run`).
+    pub(crate) quit_requested: bool,
 }
 
 impl LinuxCommon {
@@ -128,6 +130,7 @@ impl LinuxCommon {
             callbacks,
             signal,
             menus: Vec::new(),
+            quit_requested: false,
         };
 
         (common, main_receiver)
@@ -162,7 +165,11 @@ impl<P: LinuxClient + 'static> Platform for P {
     fn run(&self, on_finish_launching: Box<dyn FnOnce()>) {
         on_finish_launching();
 
-        LinuxClient::run(self);
+        // litebrisk: a quit while launching (in the first window's setup) came before the event
+        // loop ran, and the loop clears its stop flag when it starts: it would never stop.
+        if !self.with_common(|common| common.quit_requested) {
+            LinuxClient::run(self);
+        }
 
         let quit = self.with_common(|common| common.callbacks.quit.take());
         if let Some(mut fun) = quit {
@@ -171,7 +178,10 @@ impl<P: LinuxClient + 'static> Platform for P {
     }
 
     fn quit(&self) {
-        self.with_common(|common| common.signal.stop());
+        self.with_common(|common| {
+            common.signal.stop();
+            common.quit_requested = true;
+        });
     }
 
     fn compositor_name(&self) -> &'static str {

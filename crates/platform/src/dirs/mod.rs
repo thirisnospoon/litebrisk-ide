@@ -133,13 +133,6 @@ pub(crate) fn copy_tree(from: &Path, to: &Path) -> std::io::Result<usize> {
     Ok(n)
 }
 
-/// The folder named by a pointer file (its first line), when that file exists and names one.
-fn pointed(file: &Path) -> Option<PathBuf> {
-    let text = std::fs::read_to_string(file).ok()?;
-    let line = text.lines().next()?.trim();
-    (!line.is_empty()).then(|| PathBuf::from(line))
-}
-
 /// The settings folder of a portable install: `<exe dir>/data` when a file named `portable`
 /// sits next to the executable.
 pub fn portable() -> Option<PathBuf> {

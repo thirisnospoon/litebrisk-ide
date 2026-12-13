@@ -66,6 +66,9 @@ fn unhex(s: &str) -> Option<Vec<u8>> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(s.get(i..i + 2)?, 16).ok()).collect()
 }
 
+/// The value is all there is: nothing else to remove.
+pub fn discard(_: &str) {}
+
 #[cfg(test)]
 mod tests {
     use super::{hex, unhex};
@@ -78,6 +81,3 @@ mod tests {
         assert_eq!(unhex("zz"), None);
     }
 }
-
-/// The value is all there is: nothing else to remove.
-pub fn discard(_: &str) {}

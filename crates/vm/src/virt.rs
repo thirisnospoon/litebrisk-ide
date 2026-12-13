@@ -53,6 +53,7 @@ pub enum EnableOutcome {
 }
 
 /// Maps DISM's exit code.
+#[cfg_attr(not(windows), allow(dead_code))]
 fn outcome_of(code: u32) -> EnableOutcome {
     match code {
         0 => EnableOutcome::Enabled,

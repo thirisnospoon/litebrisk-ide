@@ -41,8 +41,8 @@ fn install(version: &str) -> Result<String, String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let from = exe.parent().ok_or("the program has no folder")?;
     let dir = platform::install::install_from(from, version)?;
-    let on_path = std::env::var_os("PATH")
-        .is_some_and(|p| std::env::split_paths(&p).any(|d| platform::dirs::home().is_some_and(|h| d == h.join(".local/bin"))));
+    let on_path =
+        std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| platform::dirs::home().is_some_and(|h| d == h.join(".local/bin"))));
     let mut msg = format!("Litebrisk IDE {version} is installed in {}. It is in the applications menu", dir.display());
     msg.push_str(if on_path { " and starts with `litebrisk-ide`." } else { "; add ~/.local/bin to PATH to start it with `litebrisk-ide`." });
     Ok(msg)

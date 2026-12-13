@@ -157,7 +157,7 @@ fn exe(name: &str) -> String {
 
 /// A tool shipped with Litebrisk IDE: `lib/<name>.exe` next to the executable (the portable
 /// package), or `vendor/tools/<name>.exe` above it (development builds; see
-/// scripts/fetch-tools.ps1).
+/// `cargo xtask fetch`).
 pub fn bundled_tool(name: &str) -> Option<PathBuf> {
     let exe_path = std::env::current_exe().ok()?;
     let dir = exe_path.parent()?;

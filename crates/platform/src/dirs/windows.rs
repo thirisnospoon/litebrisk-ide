@@ -1,10 +1,10 @@
 use super::Env;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// `%USERPROFILE%\Litebrisk IDE`, or the folder named in `%LOCALAPPDATA%\Litebrisk IDE\location`
 /// when the user moved it.
 pub fn config_dir(env: Env) -> Option<PathBuf> {
-    if let Some(moved) = super::non_empty(env, "LOCALAPPDATA").and_then(|l| super::pointed(&l.join(super::NAME).join("location"))) {
+    if let Some(moved) = super::non_empty(env, "LOCALAPPDATA").and_then(|l| pointed(&l.join(super::NAME).join("location"))) {
         return Some(moved);
     }
     home(env).map(|h| h.join(super::NAME))
@@ -61,4 +61,11 @@ pub fn known_user_folders() -> Vec<PathBuf> {
         unsafe { windows_sys::Win32::System::Com::CoTaskMemFree(p as *const _) };
     }
     v
+}
+
+/// The folder named by a pointer file (its first line), when that file exists and names one.
+fn pointed(file: &Path) -> Option<PathBuf> {
+    let text = std::fs::read_to_string(file).ok()?;
+    let line = text.lines().next()?.trim();
+    (!line.is_empty()).then(|| PathBuf::from(line))
 }

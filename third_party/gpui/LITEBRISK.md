@@ -38,4 +38,20 @@ Very long lines: `ShapedLine::placed` in `src/text_system/line.rs` puts a piece 
 line, shaped alone, where it sits in the whole line, so the editor shapes only the
 part of a 600 KB line that is in view. Marked `litebrisk:`.
 
+X11 event queue: xcb reads events that arrive while it waits for a reply (the
+`MapNotify` of a new window, say) into its own queue, and the socket then has
+nothing to wake the event loop. A window stayed black until the first mouse move.
+`X11Client::run` in `src/platform/linux/x11/client.rs` now drains the queue after
+every dispatch. Marked `litebrisk:`.
+
+Software rendering on Linux: with llvmpipe (Xvfb, a VM without a GPU) MAILBOX
+presentation held frames back until the X server sent events. `BladeRenderer::new`
+in `src/platform/blade/blade_renderer.rs` uses FIFO when the adapter is software
+emulated. Marked `litebrisk:`.
+
+Quit while launching on Linux: a `quit` from the first window's setup came before
+the event loop ran, and calloop clears its stop flag when `run` starts, so the
+process never ended. `LinuxPlatform::run` in `src/platform/linux/platform.rs`
+skips the loop when a quit was already asked for. Marked `litebrisk:`.
+
 This copy goes once a GPUI release has these fixes.

@@ -44,7 +44,11 @@ pub fn seal(password: &str) -> std::io::Result<String> {
     let out = child.wait_with_output()?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr).trim().to_string();
-        return Err(std::io::Error::other(if why.is_empty() { "the keyring refused the password".into() } else { format!("the keyring refused the password: {why}") }));
+        return Err(std::io::Error::other(if why.is_empty() {
+            "the keyring refused the password".into()
+        } else {
+            format!("the keyring refused the password: {why}")
+        }));
     }
     Ok(format!("{PREFIX}{t}"))
 }

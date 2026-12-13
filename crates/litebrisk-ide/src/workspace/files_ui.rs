@@ -183,7 +183,7 @@ impl Workspace {
             return vec![
                 PopupItem {
                     label: format!("Delete {what} '{}'", name_of(p)),
-                    detail: "to the Recycle Bin".into(),
+                    detail: format!("to the {}", platform::fs::TRASH),
                     hint: String::new(),
                     target: Target::FileDo(p.clone()),
                 },
@@ -306,7 +306,7 @@ impl Workspace {
             self.tree_selected = target.parent().and_then(|p| self.tree.find(p));
         }
         self.status = match &op {
-            FileOp::Delete(p) => format!("Moved {} to the Recycle Bin", self.rel(p)),
+            FileOp::Delete(p) => format!("Moved {} to the {}", self.rel(p), platform::fs::TRASH),
             _ => format!("{}: {}", op.title(), self.rel(&target)),
         };
         if let FileOp::Rename(src) | FileOp::Move(src) = &op {
@@ -633,7 +633,7 @@ impl Workspace {
             label: "Open In".into(),
             entries: vec![
                 Entry::Item {
-                    label: "Explorer".into(),
+                    label: platform::fs::FILE_MANAGER.into(),
                     shortcut: String::new(),
                     enabled: true,
                     run: Rc::new({

@@ -10,11 +10,22 @@ pub struct Shell {
 
 /// The shells on this machine, the default first. On Windows that is Windows PowerShell,
 /// then PowerShell 7, Command Prompt and Git Bash where installed. WSL is not offered:
-/// starting it boots its virtual machine. Elsewhere it is the login shell (`$SHELL`).
+/// starting it boots its virtual machine. Elsewhere it is the login shell (`$SHELL`), then
+/// bash, zsh and fish where installed.
 pub fn shells() -> Vec<Shell> {
     if !cfg!(windows) {
-        let program = std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "/bin/sh".into());
-        return vec![Shell { label: "Shell", program, args: Vec::new() }];
+        let login = std::env::var("SHELL").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "/bin/sh".into());
+        let login_name = login.rsplit('/').next().unwrap_or(&login).to_string();
+        let mut v = vec![Shell { label: "Shell", program: login, args: Vec::new() }];
+        for sh in ["bash", "zsh", "fish"] {
+            if login_name == sh {
+                continue;
+            }
+            if let Some(p) = ["/usr/bin", "/bin", "/usr/local/bin"].iter().map(|d| format!("{d}/{sh}")).find(|p| std::path::Path::new(p).is_file()) {
+                v.push(Shell { label: sh, program: p, args: Vec::new() });
+            }
+        }
+        return v;
     }
     let mut v = vec![Shell { label: "PowerShell", program: powershell(), args: vec!["-NoLogo".into()] }];
     let pf =

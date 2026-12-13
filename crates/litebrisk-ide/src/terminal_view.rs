@@ -1629,8 +1629,9 @@ pub fn pin_button_center() -> Option<(f32, f32)> {
 
 /// A Python interpreter (`python`, `python3.12`, `pythonw`, `py`, `pypy3`), judged by name.
 fn is_python(program: &std::path::Path) -> bool {
-    let Some(stem) = program.file_stem().and_then(|s| s.to_str()) else { return false };
-    let stem = stem.to_ascii_lowercase();
+    // Either separator: a configuration written on Windows may name a Windows path.
+    let Some(name) = program.to_str().and_then(|p| p.rsplit(['/', '\\']).next()) else { return false };
+    let stem = name.split_once('.').map_or(name, |(s, _)| s).to_ascii_lowercase();
     stem == "py" || stem.starts_with("python") || stem.starts_with("pypy")
 }
 
