@@ -60,6 +60,14 @@ pub fn system() -> Result<&'static str, String> {
     }
 }
 
+/// Cargo's target folder: `CARGO_TARGET_DIR` (relative to `root` if relative) or `target`.
+pub fn target_dir(root: &Path) -> PathBuf {
+    match std::env::var_os("CARGO_TARGET_DIR").filter(|v| !v.is_empty()) {
+        Some(dir) => root.join(dir),
+        None => root.join("target"),
+    }
+}
+
 /// The folder and the archive of the package, its contents copied from the repository.
 /// Returns the archive's path.
 pub fn package(root: &Path, no_build: bool) -> Result<PathBuf, String> {
@@ -77,7 +85,7 @@ pub fn package(root: &Path, no_build: bool) -> Result<PathBuf, String> {
     std::fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {e}", dir.display()))?;
 
     let program = crate::fetch::exe("litebrisk-ide");
-    copy(&root.join("target").join("release").join(&program), &dir)?;
+    copy(&target_dir(root).join("release").join(&program), &dir)?;
     if cfg!(windows) {
         crate::sign(&dir.join(&program))?;
     }

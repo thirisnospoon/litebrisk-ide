@@ -34,7 +34,7 @@ sudo apt-get install pkg-config clang cmake libssl-dev libfontconfig-dev libfree
   libsqlite3-dev libasound2-dev
 ```
 
-At run time Litebrisk IDE needs Vulkan (`libvulkan1` and a driver: `mesa-vulkan-drivers` covers Intel, AMD and the llvmpipe software renderer) and X11 or Wayland. Optional: `libsecret-tools` (saved database passwords in the keyring through `secret-tool`), `hunspell` with dictionaries (spell checking), `xdg-utils` (opening links and files).
+At run time Litebrisk IDE needs Vulkan (`libvulkan1` and a driver: `mesa-vulkan-drivers` covers Intel, AMD and the llvmpipe software renderer) and X11 (Wayland is built in but not tested yet). Optional: `libsecret-tools` (saved database passwords in the keyring through `secret-tool`), `hunspell` with dictionaries (spell checking), `xdg-utils` (opening links and files).
 
 ## Bundled tools
 
@@ -79,6 +79,8 @@ Saved database passwords are encrypted with DPAPI for the current Windows user. 
 ```sh
 cargo xtask package-portable   # on Linux: dist/litebrisk-ide-<version>-linux-x64.tar.gz
 ```
+
+For a release, build it with `scripts/package-linux.sh` instead: it runs the same task in an Ubuntu 22.04 container (`scripts/linux-build.Dockerfile`, needs Docker), so the program needs glibc 2.35 and runs on Ubuntu 22.04, Debian 12 and later. Built directly on a newer system it needs that system's glibc. `objdump -T litebrisk-ide | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1` shows the newest glibc a build needs.
 
 On Linux the same task writes `dist/litebrisk-ide-<version>-linux-x64.tar.gz` (owned by root in the archive, so it unpacks as the user's own files). It holds `litebrisk-ide`, `litebrisk-ide.png` (the menu icon), the README and licenses, `THIRD-PARTY-NOTICES.txt` and `lib/` with debugpy, ty and ruff. There is no `portable` marker: settings live in `~/.config/litebrisk-ide` (`$XDG_CONFIG_HOME`).
 

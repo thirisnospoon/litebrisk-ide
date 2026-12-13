@@ -41,7 +41,7 @@ pub fn package(root: &Path, no_build: bool) -> Result<PathBuf, String> {
     }
     let toml = std::fs::read_to_string(root.join("Cargo.toml")).map_err(|e| format!("Cargo.toml: {e}"))?;
     let version = crate::package::version(&toml).ok_or("no version in Cargo.toml")?;
-    let built = root.join("target").join("release").join("litebrisk-ide-setup.exe");
+    let built = crate::package::target_dir(root).join("release").join("litebrisk-ide-setup.exe");
     let exe = root.join("dist").join(format!("litebrisk-ide-{version}-setup.exe"));
     std::fs::copy(&built, &exe).map_err(|e| format!("cannot copy {}: {e}", built.display()))?;
     let manifest = std::fs::read_to_string(root.join("crates").join("setup").join("setup.manifest")).map_err(|e| format!("setup.manifest: {e}"))?;
