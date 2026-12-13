@@ -394,6 +394,8 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.5:** opening a folder or a file no longer writes into it; what Litebrisk
+  IDE remembers about a project is kept in its settings folder.
 - **New in 0.7.4:** Brisk is now Litebrisk IDE, with a new logo; Jupyter notebooks;
   smooth scrolling through very long lines, such as those of a SQL dump.
 - **New in 0.7.3:** partial commit by line and checks before commit; interactive
