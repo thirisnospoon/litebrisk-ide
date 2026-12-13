@@ -483,6 +483,13 @@ impl Workspace {
 
     /// Find Usages results in the Find tool window: `(file, line, char columns)`.
     /// Line text comes from the open editor when the file is open (unsaved edits), else disk.
+    /// The Find window's results as `file:line` (1-based), for smokes.
+    #[cfg(feature = "smoke")]
+    pub(super) fn smoke_find_hits(&self) -> Vec<String> {
+        let files = self.find.files.as_ref();
+        self.find.results.matches.iter().map(|m| format!("{}:{}", files.map(|f| f.files[m.file].clone()).unwrap_or_default(), m.line + 1)).collect()
+    }
+
     pub(super) fn show_usages(
         &mut self,
         title: String,

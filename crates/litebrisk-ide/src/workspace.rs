@@ -2000,7 +2000,10 @@ impl Workspace {
         let kind = p.kind;
         let items = match kind {
             PopupKind::SearchEverywhere(SeTab::All) => {
-                let (mut v, symbols) = self.symbol_items_all(&q, 5, 8);
+                // A URL path (`/items`) finds the routes first.
+                let mut v = self.endpoint_items(&q, 10);
+                let (symbols_first, symbols) = self.symbol_items_all(&q, 5, 8);
+                v.extend(symbols_first);
                 v.extend(self.file_items(&q, 30));
                 if !q.is_empty() {
                     v.extend(symbols);
@@ -2009,7 +2012,11 @@ impl Workspace {
                 v
             }
             PopupKind::SearchEverywhere(SeTab::Classes) => self.symbol_items(&q, true, 50),
-            PopupKind::SearchEverywhere(SeTab::Symbols) => self.symbol_items(&q, false, 50),
+            PopupKind::SearchEverywhere(SeTab::Symbols) => {
+                let mut v = self.endpoint_items(&q, 20);
+                v.extend(self.symbol_items(&q, false, 50));
+                v
+            }
             PopupKind::SearchEverywhere(SeTab::Files) => self.file_items(&q, 50),
             PopupKind::Projects => self.project_items(&q),
             PopupKind::OpenWhere => self.open_where_items(&q),

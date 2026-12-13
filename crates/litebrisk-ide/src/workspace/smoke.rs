@@ -15,6 +15,7 @@ mod console_find;
 mod dataview;
 mod edit;
 mod edit2;
+mod fastapi;
 mod fileopen;
 mod flood;
 mod git;
@@ -330,6 +331,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SSH").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.ssh_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_FASTAPI").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.fastapi_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_WEBNAV").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.webnav_smoke(window, cx));

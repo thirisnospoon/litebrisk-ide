@@ -3,6 +3,8 @@
 //! `package.json` scripts; Compose services and a Dockerfile's `FROM`; the `describe` /
 //! `test` / `it` blocks of a JS / TS test file in a package with Vitest or Jest.
 //! A click asks the workspace for the Run / Debug menu; pytest results color the icon.
+//! Handlers of web routes get an endpoint icon in the same column (from the workspace's
+//! route index), whose menu goes to requests for the route.
 
 use super::Editor;
 use gpui::{px, Pixels, Point};
@@ -249,7 +251,7 @@ impl Editor {
     #[cfg(feature = "smoke")]
     pub fn run_icon_point(&self, line: usize) -> Option<(f32, f32)> {
         let l = self.layout.as_ref()?;
-        if !self.run_marks_now().iter().any(|m| m.line == line) {
+        if !self.run_marks_now().iter().any(|m| m.line == line) && self.route_lines.binary_search(&line).is_err() {
             return None;
         }
         let lh = super::line_height();
@@ -271,7 +273,21 @@ impl Editor {
         }
         let y = f32::from(p.y - l.bounds.top()) + self.scroll_y;
         let line = self.line_of_row((y / super::line_height()).floor().max(0.0) as usize);
-        self.run_marks_now().iter().any(|m| m.line == line).then_some(line)
+        (self.run_marks_now().iter().any(|m| m.line == line) || self.route_lines.binary_search(&line).is_ok()).then_some(line)
+    }
+
+    /// The lines of route handlers in this file (sorted), from the workspace's route index.
+    pub fn set_route_lines(&mut self, lines: Vec<usize>) -> bool {
+        if self.route_lines == lines {
+            return false;
+        }
+        self.route_lines = lines;
+        true
+    }
+
+    /// Whether `line` has a route handler's icon and no run icon.
+    pub fn is_route_line(&self, line: usize) -> bool {
+        self.route_lines.binary_search(&line).is_ok() && !self.run_marks_now().iter().any(|m| m.line == line)
     }
 }
 

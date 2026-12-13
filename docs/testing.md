@@ -431,6 +431,10 @@ Folder: empty. Needs a host reachable with `ssh <host>` without a password, with
 
 Makes the host's first Python the project interpreter, runs `app.py` (it imports `pkg/util.py` and raises), checks the output and that the first traceback link opens the local `app.py`, edits it and runs again (one file uploaded), debugs it with a breakpoint on its `print` line (the stop must be in the local `app.py`), then removes `~/litebrisk-projects/<folder>` on the host. A container works as the host too: `LITEBRISK_IDE_SMOKE_SSH=docker:<container>@<engine host>` (for example a dev container Litebrisk IDE brought up), which checks running and debugging inside it. `cargo test -p run ssh -- --ignored` with `LITEBRISK_IDE_SSH_TEST_HOST=<host>` checks the upload and a run without the UI.
 
+### `LITEBRISK_IDE_SMOKE_FASTAPI=1|hold`
+
+Empty folder. Writes a FastAPI app with a router, `requests.http` and a test, then checks the endpoint icons next to the handlers, `Ctrl+B` from a GET and a POST request line of the `.http` file and from `client.get(...)` in the test, Find Requests of a route, and Search Everywhere by a concrete path and by method and path. Exits with 1 on a failed check. `hold` leaves the window open at the end.
+
 ### `LITEBRISK_IDE_SMOKE_WEBNAV=1`
 
 Folder: empty. Writes a small Django project (`mysite`, app `polls` with templates).

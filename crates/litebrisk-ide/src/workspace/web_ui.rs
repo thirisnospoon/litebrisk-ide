@@ -4,7 +4,11 @@
 //!   `url_for()`), a URLconf in `include("polls.urls")` or a static file opens it;
 //! - Go to Related Symbol (Ctrl+Alt+Home): from a template to the views that render it and
 //!   the templates that extend or include it; from a view to its templates;
-//! - the Endpoints tool window: every route of the project with its methods and view.
+//! - the Endpoints tool window: every route of the project with its methods and view;
+//! - an endpoint icon next to each route handler, whose menu finds the requests that reach
+//!   it (`.http` files, test clients) or writes one;
+//! - Ctrl+B on a request (an `.http` request line, `client.get("/items/1")`) opens the
+//!   handler it reaches.
 //!
 //! The index (`web::Index`) is built in the background on first use and rebuilt
 //! after a Python file or a template is saved.
@@ -89,6 +93,10 @@ impl Workspace {
             this.web.index = Some(idx.clone());
             this.web.scanning = false;
             this.endpoints.index_changed(&idx, cx);
+            let eds: Vec<_> = this.editors().cloned().collect();
+            for ed in eds {
+                this.push_route_lines(&ed, cx);
+            }
             idx
         };
         if let Some(window) = window {
@@ -123,10 +131,122 @@ impl Workspace {
         });
         if relevant && self.web.index.is_some() {
             self.web.stale = true;
-            if self.bottom == Some(BottomTool::Endpoints) {
+            // The endpoint icons follow the routes; a project without routes waits until
+            // someone asks.
+            if self.bottom == Some(BottomTool::Endpoints) || self.web.index.as_ref().is_some_and(|i| !i.routes.is_empty()) {
                 self.scan_web(None, cx);
             }
         }
+    }
+
+    /// Search Everywhere: routes whose path matches a query with a `/` in it (`/items`,
+    /// `/items/42`, `post /items`), opening their handler.
+    pub(super) fn endpoint_items(&self, q: &str, limit: usize) -> Vec<super::PopupItem> {
+        let Some(idx) = self.web.index.as_ref().filter(|_| q.contains('/')) else { return Vec::new() };
+        web::search(&idx.routes, q)
+            .into_iter()
+            .take(limit)
+            .map(|r| {
+                let l = r.handler_at.clone().unwrap_or_else(|| r.at.clone());
+                let rel = l.path.strip_prefix(&self.root).unwrap_or(&l.path).to_string_lossy().replace('\\', "/");
+                let name = r.name.clone().unwrap_or_else(|| r.handler.clone());
+                super::PopupItem {
+                    label: route_label(r),
+                    detail: format!("{} · {name} · {rel}:{}", r.framework.name(), l.line + 1),
+                    hint: String::new(),
+                    target: super::Target::Symbol(l.path, l.line, l.col, syntax::OutlineKind::Function),
+                }
+            })
+            .collect()
+    }
+
+    /// The editor's endpoint icons: the lines of the route handlers in its file.
+    pub(super) fn push_route_lines(&self, ed: &Entity<Editor>, cx: &mut Context<Self>) {
+        let Some(path) = ed.read(cx).path.clone() else { return };
+        let lines: Vec<usize> = self.web.index.as_ref().map(|i| i.route_lines(&path).into_keys().collect()).unwrap_or_default();
+        ed.update(cx, |e, cx| {
+            if e.set_route_lines(lines) {
+                cx.notify();
+            }
+        });
+    }
+
+    /// A click on the endpoint icon of `line`: the routes there, each with Find Requests,
+    /// Generate HTTP Request and Show in Endpoints.
+    pub(super) fn route_mark_menu(&mut self, ed: Entity<Editor>, line: usize, at: gpui::Point<gpui::Pixels>, cx: &mut Context<Self>) {
+        use super::menu_ui::Entry;
+        use std::rc::Rc;
+        let Some(path) = ed.read(cx).path.clone() else { return };
+        let Some(idx) = self.web.index.clone() else { return };
+        let routes: Vec<web::Route> = idx.routes_at(&path, line).into_iter().cloned().collect();
+        let mut entries = Vec::new();
+        for r in routes {
+            let label = route_label(&r);
+            let mut sub = Vec::new();
+            let find = r.clone();
+            sub.push(Entry::Item {
+                label: "Find Requests".into(),
+                shortcut: String::new(),
+                enabled: true,
+                run: Rc::new(move |this: &mut Workspace, window, cx| this.find_requests(find.clone(), window, cx)),
+            });
+            let methods = if r.methods.is_empty() { vec![String::new()] } else { r.methods.clone() };
+            for m in methods {
+                let (p, fw) = (r.path.clone(), r.framework);
+                let label = if r.methods.len() > 1 { format!("Generate HTTP Request ({m})") } else { "Generate HTTP Request".to_string() };
+                sub.push(Entry::Item {
+                    label,
+                    shortcut: String::new(),
+                    enabled: true,
+                    run: Rc::new(move |this: &mut Workspace, window, cx| this.http_generate(&m, &p, fw, window, cx)),
+                });
+            }
+            let shown = r.clone();
+            sub.push(Entry::Item {
+                label: "Show in Endpoints".into(),
+                shortcut: String::new(),
+                enabled: true,
+                run: Rc::new(move |this: &mut Workspace, window, cx| this.show_in_endpoints(&shown, window, cx)),
+            });
+            entries.push(Entry::Submenu { label, entries: sub });
+        }
+        // One route: its actions right away.
+        if let [Entry::Submenu { entries: only, .. }] = entries.as_mut_slice() {
+            let only = std::mem::take(only);
+            entries = only;
+        }
+        if !entries.is_empty() {
+            self.open_menu(at, entries, cx);
+        }
+    }
+
+    /// The requests that reach a route, in the Find window (or the one, opened).
+    pub(super) fn find_requests(&mut self, r: web::Route, window: &mut Window, cx: &mut Context<Self>) {
+        self.with_web(window, cx, move |this, idx, window, cx| {
+            let locs = idx.requests_to(&r);
+            if locs.is_empty() {
+                this.status = format!("No requests to {} in .http files or tests", route_label(&r));
+            } else {
+                this.go_to_locs(format!("Requests to {}", route_label(&r)), locs, window, cx);
+            }
+            cx.notify();
+        });
+    }
+
+    /// Opens the Endpoints window with a route selected.
+    fn show_in_endpoints(&mut self, r: &web::Route, window: &mut Window, cx: &mut Context<Self>) {
+        let model = self.endpoints_model(window, cx);
+        if self.bottom != Some(BottomTool::Endpoints) {
+            self.toggle_bottom(BottomTool::Endpoints, window, cx);
+        }
+        let at = (r.path.clone(), r.methods.clone(), r.at.clone());
+        model.update(cx, |m, cx| {
+            if let Some(i) = m.index.as_ref().and_then(|idx| idx.routes.iter().position(|x| x.path == at.0 && x.methods == at.1 && x.at == at.2)) {
+                m.selected = i;
+                m.scroll.scroll_to_item(i, ScrollStrategy::Center);
+            }
+            cx.notify();
+        });
     }
 
     /// The editor, its file, text and caret (or `at`) as a byte offset.
@@ -143,6 +263,30 @@ impl Workspace {
     pub(super) fn web_goto(&mut self, ed: &Entity<Editor>, at: Option<usize>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some((path, text, byte)) = Self::web_context(ed, at, cx) else { return false };
         let is_py = path.extension().is_some_and(|e| e == "py" || e == "pyi");
+        let is_http = http_client::is_http_path(&path);
+        let request = if is_http {
+            web::http_file_request(&text, byte)
+        } else if is_py {
+            web::python_request(&text, byte)
+        } else {
+            None
+        };
+        if let Some(req) = request {
+            self.with_web(window, cx, move |this, idx, window, cx| {
+                let locs = idx.request_targets(&req);
+                let shown = format!("{} {}", req.method.as_deref().unwrap_or(""), req.path).trim().to_string();
+                if locs.is_empty() {
+                    this.status = format!("No route of the project handles {shown}");
+                } else {
+                    this.go_to_locs(format!("Handlers of {shown}"), locs, window, cx);
+                }
+                cx.notify();
+            });
+            return true;
+        }
+        if is_http {
+            return false;
+        }
         let r = if is_py { web::python_ref(&text, byte) } else { web::template_ref(&text, byte) };
         let Some(r) = r else { return false };
         self.with_web(window, cx, move |this, idx, window, cx| {
@@ -521,6 +665,15 @@ impl Workspace {
             Some(m) => m.clone().into_any_element(),
             None => div().into_any_element(),
         }
+    }
+}
+
+/// `GET /items/{item_id}`; `/polls/<int:pk>/` for a Django route (any method).
+pub(super) fn route_label(r: &web::Route) -> String {
+    if r.methods.is_empty() {
+        r.path.clone()
+    } else {
+        format!("{} {}", r.methods.join(", "), r.path)
     }
 }
 

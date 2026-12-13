@@ -7,11 +7,13 @@
 //! Everything is read from the source with tree-sitter; nothing is imported or run.
 
 pub mod css;
+mod paths;
 mod refs;
 mod scan;
 pub mod tailwind;
 mod ts;
 
+pub use paths::{http_file_request, python_request, route_matches, routes_for, search, url_path, Request};
 pub use refs::{looks_like_template, python_ref, template_ref, templates_in_scope, Ref};
 
 use std::path::{Path, PathBuf};
@@ -71,6 +73,8 @@ pub struct Index {
     pub static_dirs: Vec<PathBuf>,
     pub py_files: Vec<PathBuf>,
     pub template_files: Vec<PathBuf>,
+    /// `.http` / `.rest` files of the HTTP Client.
+    pub http_files: Vec<PathBuf>,
 }
 
 impl Index {
@@ -107,6 +111,93 @@ impl Index {
                 found.into_iter().map(|r| r.at.clone()).collect()
             }
         }
+    }
+
+    /// The routes whose view starts on a line of a file (the `def` of a decorated function),
+    /// or, for a route without a view found, whose declaration is there. For the gutter marks.
+    pub fn routes_at(&self, file: &Path, line: usize) -> Vec<&Route> {
+        self.routes
+            .iter()
+            .filter(|r| {
+                let l = r.handler_at.as_ref().unwrap_or(&r.at);
+                l.path == file && l.line == line
+            })
+            .collect()
+    }
+
+    /// The lines of a file that have routes, for the gutter: line → routes.
+    pub fn route_lines(&self, file: &Path) -> std::collections::BTreeMap<usize, Vec<&Route>> {
+        let mut m: std::collections::BTreeMap<usize, Vec<&Route>> = std::collections::BTreeMap::new();
+        for r in &self.routes {
+            let l = r.handler_at.as_ref().unwrap_or(&r.at);
+            if l.path == file {
+                m.entry(l.line).or_default().push(r);
+            }
+        }
+        m
+    }
+
+    /// The handlers a request reaches (their view, else the route's declaration).
+    pub fn request_targets(&self, req: &Request) -> Vec<Loc> {
+        let mut v: Vec<Loc> = routes_for(&self.routes, req).into_iter().map(|r| r.handler_at.clone().unwrap_or_else(|| r.at.clone())).collect();
+        v.dedup();
+        v
+    }
+
+    /// Requests that reach a route: request lines of `.http` files and test-client calls
+    /// in Python files (`client.get("/items/1")`). `.http` files come first.
+    pub fn requests_to(&self, route: &Route) -> Vec<Loc> {
+        let reaches = |req: &Request| {
+            req.method.as_deref().is_none_or(|m| route.methods.is_empty() || route.methods.iter().any(|x| x.eq_ignore_ascii_case(m)))
+                && route_matches(&route.path, &req.path)
+        };
+        let mut out = Vec::new();
+        for f in &self.http_files {
+            let Ok(text) = std::fs::read_to_string(f) else { continue };
+            let mut at = 0;
+            for (n, line) in text.split('\n').enumerate() {
+                if let Some(req) = http_file_request(&text, at) {
+                    if reaches(&req) {
+                        out.push(Loc { path: f.clone(), line: n, col: line.len() - line.trim_start().len() });
+                    }
+                }
+                at += line.len() + 1;
+            }
+        }
+        // Python: only files that mention a piece of the route's path, then the strings in
+        // calls.
+        let literal = route.path.split('/').filter(|s| !s.is_empty() && !s.contains(['{', '<'])).max_by_key(|s| s.len()).unwrap_or("").to_string();
+        for f in &self.py_files {
+            let Ok(text) = std::fs::read_to_string(f) else { continue };
+            if !literal.is_empty() && !text.contains(&literal) {
+                continue;
+            }
+            if !text.contains(".get(")
+                && !text.contains(".post(")
+                && !text.contains(".put(")
+                && !text.contains(".patch(")
+                && !text.contains(".delete(")
+                && !text.contains(".request(")
+                && !text.contains(".websocket_connect(")
+            {
+                continue;
+            }
+            let Some(tree) = ts::parse(&text) else { continue };
+            for (i, _) in text.match_indices(['"', '\'']) {
+                let rest = &text[i + 1..];
+                if !(rest.starts_with('/') || rest.starts_with("http") || rest.starts_with('{')) {
+                    continue;
+                }
+                if paths::python_request_in(&tree, &text, i + 1).is_some_and(|r| reaches(&r)) {
+                    let (line, col) = line_col(&text, i);
+                    let loc = Loc { path: f.clone(), line, col };
+                    if !out.contains(&loc) {
+                        out.push(loc);
+                    }
+                }
+            }
+        }
+        out
     }
 
     /// The names a template file is known by: `polls/detail.html` under `polls/templates/`.

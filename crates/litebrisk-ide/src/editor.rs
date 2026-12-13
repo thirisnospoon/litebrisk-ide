@@ -250,6 +250,9 @@ pub struct Editor {
     pub disk_conflict: Option<Conflict>,
     /// Run icons of the text: (buffer version, marks).
     run_cache: (u64, Vec<run_marks::RunMark>),
+    /// Lines with a web route's handler (FastAPI, Flask, Django views), as the workspace's
+    /// route index has them; they get the endpoint icon in the run column.
+    route_lines: Vec<usize>,
     /// pytest results of this file by node key, for the run icons.
     test_results: std::collections::HashMap<String, run::TestStatus>,
     /// The outline and the symbols around the caret, for the breadcrumbs.
@@ -573,6 +576,7 @@ impl Editor {
             disk_stamp,
             disk_conflict: None,
             run_cache: (u64::MAX, Vec::new()),
+            route_lines: Vec::new(),
             test_results: Default::default(),
             scope_cache: Default::default(),
             drawn: std::time::Instant::now(),
@@ -683,6 +687,7 @@ impl Editor {
             disk_stamp: None,
             disk_conflict: None,
             run_cache: (u64::MAX, Vec::new()),
+            route_lines: Vec::new(),
             test_results: Default::default(),
             scope_cache: Default::default(),
             drawn: std::time::Instant::now(),
@@ -2131,7 +2136,8 @@ struct Prepaint {
     breakpoint_preview: Option<usize>,
     /// Run icons on screen: (row index, last test status: passed?, under the mouse), and
     /// the width of their column.
-    run_icons: Vec<(usize, Option<bool>, bool)>,
+    /// Row, test result, hovered, endpoint (a route's handler, not a run target).
+    run_icons: Vec<(usize, Option<bool>, bool, bool)>,
     run_slot: Pixels,
     /// Colour swatches of a stylesheet, in the run icons' column: (row index, colour).
     swatches: Vec<(usize, gpui::Hsla)>,
@@ -2481,7 +2487,15 @@ impl Element for EditorElement {
                     Some(run::TestStatus::Failed | run::TestStatus::Error) => Some(false),
                     _ => None,
                 };
-                run_icons.push((i, status, ed.run_hover == Some(m.line)));
+                run_icons.push((i, status, ed.run_hover == Some(m.line), false));
+            }
+        }
+        for &l in ed.route_lines.iter().filter(|_| ed.gutter_shown() && ed.run_slot() > px(0.)) {
+            if ed.run_marks_now().iter().any(|m| m.line == l) {
+                continue;
+            }
+            if let Ok(i) = rows.binary_search(&l) {
+                run_icons.push((i, None, ed.run_hover == Some(l), true));
             }
         }
         let mut swatches = Vec::new();
@@ -3182,7 +3196,7 @@ impl Element for EditorElement {
                 window.paint_quad(fill(inner, Theme::editor_bg()).corner_radii(px(2.)));
                 window.paint_quad(fill(inner, color).corner_radii(px(2.)));
             }
-            for &(i, status, hover) in &pp.run_icons {
+            for &(i, status, hover, endpoint) in &pp.run_icons {
                 // Centered in the column between the line numbers and the fold markers: a play
                 // mark, with a green or red dot once its tests ran.
                 let c = point(text_left - px(31.) - pp.run_slot / 2., line_ys[i] + lh / 2.);
@@ -3190,6 +3204,10 @@ impl Element for EditorElement {
                 if hover {
                     let b = crate::icons::snapped_square(c, 18., scale);
                     window.paint_quad(fill(b, Theme::hover_row()).corner_radii(px(4.)));
+                }
+                if endpoint {
+                    crate::icons::paint_icon(window, cx, "tw-endpoints", c, 13., Theme::text_muted());
+                    continue;
                 }
                 crate::icons::paint_icon(window, cx, "play-solid", c, 12., Theme::run_icon());
                 if let Some(ok) = status {

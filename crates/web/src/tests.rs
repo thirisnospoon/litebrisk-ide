@@ -117,25 +117,24 @@ fn django_references_resolve() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+const FASTAPI: &[(&str, &str)] = &[
+        (
+            "app/main.py",
+            "from fastapi import FastAPI\nfrom fastapi.templating import Jinja2Templates\n\nfrom .routers import items, users\n\napp = FastAPI()\napp.include_router(items.router, prefix=\"/api\")\napp.include_router(users.router)\ntemplates = Jinja2Templates(directory=\"pages\")\n\n\n@app.get(\"/\")\nasync def root():\n    return {}\n",
+        ),
+        ("app/__init__.py", ""),
+        ("app/routers/__init__.py", ""),
+        (
+            "app/routers/items.py",
+            "from fastapi import APIRouter\n\nrouter = APIRouter(prefix=\"/items\", tags=[\"items\"])\n\n\n@router.get(\"/{item_id}\", name=\"item\")\nasync def read_item(item_id: int):\n    ...\n\n\n@router.api_route(\"/\", methods=[\"get\", \"post\"])\ndef items():\n    ...\n",
+        ),
+        ("app/routers/users.py", "from fastapi import APIRouter\n\nrouter = APIRouter()\n\n@router.websocket(\"/ws\")\nasync def ws(socket):\n    ...\n"),
+        ("pages/index.html", "<p>{{ url_for('item', item_id=1) }}</p>\n"),
+];
+
 #[test]
 fn fastapi_routes_with_router_prefixes() {
-    let root = project(
-        "fastapi",
-        &[
-            (
-                "app/main.py",
-                "from fastapi import FastAPI\nfrom fastapi.templating import Jinja2Templates\n\nfrom .routers import items, users\n\napp = FastAPI()\napp.include_router(items.router, prefix=\"/api\")\napp.include_router(users.router)\ntemplates = Jinja2Templates(directory=\"pages\")\n\n\n@app.get(\"/\")\nasync def root():\n    return {}\n",
-            ),
-            ("app/__init__.py", ""),
-            ("app/routers/__init__.py", ""),
-            (
-                "app/routers/items.py",
-                "from fastapi import APIRouter\n\nrouter = APIRouter(prefix=\"/items\", tags=[\"items\"])\n\n\n@router.get(\"/{item_id}\", name=\"item\")\nasync def read_item(item_id: int):\n    ...\n\n\n@router.api_route(\"/\", methods=[\"get\", \"post\"])\ndef items():\n    ...\n",
-            ),
-            ("app/routers/users.py", "from fastapi import APIRouter\n\nrouter = APIRouter()\n\n@router.websocket(\"/ws\")\nasync def ws(socket):\n    ...\n"),
-            ("pages/index.html", "<p>{{ url_for('item', item_id=1) }}</p>\n"),
-        ],
-    );
+    let root = project("fastapi", FASTAPI);
     let idx = Index::scan(&root);
     let routes: Vec<String> = idx.routes.iter().map(|r| format!("{} {} {}", r.methods.join(","), r.path, r.name.clone().unwrap_or_default())).collect();
     assert_eq!(routes, ["GET / root", "GET,POST /api/items/ items", "GET /api/items/{item_id} item", "WS /ws ws"]);
@@ -192,4 +191,84 @@ fn template_references_at_the_caret() {
     assert_eq!(template_ref(src, at(src, "'b.css")), Some(Ref::Static("b.css".into())));
     assert_eq!(template_ref(src, at(src, "'not/a")), None);
     assert_eq!(template_ref(src, at(src, "q }}")), None);
+}
+
+#[test]
+fn concrete_paths_reach_their_routes() {
+    assert!(route_matches("/items/{item_id}", "/items/42"));
+    assert!(route_matches("/items/{item_id}", "/items/42/"));
+    assert!(!route_matches("/items/{item_id}", "/items"));
+    assert!(!route_matches("/items/{item_id}", "/items/42/x"));
+    assert!(route_matches("/files/{p:path}", "/files/a/b/c.txt"));
+    assert!(route_matches("/files/{p:path}/raw", "/files/a/b/raw"));
+    assert!(!route_matches("/files/{p:path}", "/files"));
+    assert!(route_matches("/polls/<int:pk>/", "/polls/7/"));
+    assert!(!route_matches("/polls/<int:pk>/", "/polls/seven/"));
+    assert!(route_matches("/polls/<int:pk>/", "/polls/{{id}}/"));
+    assert!(route_matches("/", "/"));
+    assert!(route_matches("/users/{id}/items", "/users/{}/items"));
+    assert!(route_matches("/report-{year}.csv", "/report-2026.csv"));
+}
+
+#[test]
+fn urls_lose_origin_query_and_variables() {
+    assert_eq!(url_path("http://localhost:8000/items/1?q=2").as_deref(), Some("/items/1"));
+    assert_eq!(url_path("{{host}}/items#top").as_deref(), Some("/items"));
+    assert_eq!(url_path("/a").as_deref(), Some("/a"));
+    assert_eq!(url_path("http://localhost:8000"), None);
+    assert_eq!(url_path("items"), None);
+}
+
+#[test]
+fn requests_in_http_files_and_test_clients() {
+    let http = "### Item\nGET http://localhost:8000/api/items/1 HTTP/1.1\nAccept: */*\n\n###\n{{host}}/ws\n";
+    let at = http.find("api").unwrap();
+    assert_eq!(http_file_request(http, at), Some(Request { method: Some("GET".into()), path: "/api/items/1".into() }));
+    assert_eq!(http_file_request(http, http.find("{{host}}").unwrap()), Some(Request { method: Some("GET".into()), path: "/ws".into() }));
+    assert_eq!(http_file_request(http, http.find("Accept").unwrap()), None);
+
+    let py = "def test_x(client):\n    r = client.post(\"/api/items/\", json={})\n    client.request(\"PUT\", \"/api/items/3\")\n    requests.get(f\"{BASE}/api/items/{n}\")\n    print(\"/api/items\")\n";
+    let req = |needle: &str| python_request(py, py.find(needle).unwrap() + 2);
+    assert_eq!(req("/api/items/\""), Some(Request { method: Some("POST".into()), path: "/api/items/".into() }));
+    assert_eq!(req("/api/items/3"), Some(Request { method: Some("PUT".into()), path: "/api/items/3".into() }));
+    assert_eq!(req("/api/items/{n}"), Some(Request { method: Some("GET".into()), path: "/api/items/{}".into() }));
+    assert_eq!(req("/api/items\")"), None);
+}
+
+#[test]
+fn requests_find_fastapi_handlers() {
+    let root = project("requests", FASTAPI);
+    let idx = Index::scan(&root);
+    let to = |m: &str, p: &str| idx.request_targets(&Request { method: Some(m.into()), path: p.into() }).iter().map(|l| rel(&root, l)).collect::<Vec<_>>();
+    assert_eq!(to("GET", "/api/items/5"), vec!["app/routers/items.py:7"]);
+    assert_eq!(to("POST", "/api/items/"), vec!["app/routers/items.py:12"]);
+    assert_eq!(to("DELETE", "/api/items/5"), Vec::<String>::new());
+    assert_eq!(to("WS", "/ws"), vec!["app/routers/users.py:6"]);
+    let found: Vec<String> = search(&idx.routes, "/api/items/5").iter().map(|r| r.path.clone()).collect();
+    assert_eq!(found, vec!["/api/items/{item_id}"]);
+    let found: Vec<String> = search(&idx.routes, "items post").iter().map(|r| r.path.clone()).collect();
+    assert_eq!(found, vec!["/api/items/"]);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn requests_to_a_route() {
+    let mut files = FASTAPI.to_vec();
+    files.push((
+        "requests.http",
+        "### Item\nGET http://localhost:8000/api/items/1\n\n### Create\nPOST {{host}}/api/items/\nContent-Type: application/json\n\n{}\n",
+    ));
+    files.push((
+        "tests/test_items.py",
+        "def test_item(client):\n    assert client.get(\"/api/items/7\").status_code == 200\n    client.post('/api/items/', json={})\n",
+    ));
+    let root = project("requests-to", &files);
+    let idx = Index::scan(&root);
+    let item = idx.routes.iter().find(|r| r.path == "/api/items/{item_id}").unwrap();
+    let got: Vec<String> = idx.requests_to(item).iter().map(|l| rel(&root, l)).collect();
+    assert_eq!(got, ["requests.http:2", "tests/test_items.py:2"]);
+    let list = idx.routes.iter().find(|r| r.path == "/api/items/").unwrap();
+    let got: Vec<String> = idx.requests_to(list).iter().map(|l| rel(&root, l)).collect();
+    assert_eq!(got, ["requests.http:5", "tests/test_items.py:3"]);
+    let _ = std::fs::remove_dir_all(&root);
 }

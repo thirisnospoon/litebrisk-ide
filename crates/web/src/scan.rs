@@ -96,6 +96,8 @@ pub fn scan_files(list: &project::FileList) -> Index {
         }
         if rel.ends_with(".py") {
             idx.py_files.push(root.join(rel));
+        } else if rel.ends_with(".http") || rel.ends_with(".rest") {
+            idx.http_files.push(root.join(rel));
         }
     }
     let mut infos: Vec<FileInfo> = Vec::new();

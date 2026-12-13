@@ -87,6 +87,10 @@ pub fn merge_results(marks: &mut TestMarks, root: &Path, results: &[(Option<Path
 impl Workspace {
     /// A click on the run icon of `line`: Run '…' / Debug '…'.
     pub(super) fn run_mark_menu(&mut self, ed: Entity<Editor>, line: usize, at: Point<Pixels>, cx: &mut Context<Self>) {
+        if ed.read(cx).is_route_line(line) {
+            self.route_mark_menu(ed, line, at, cx);
+            return;
+        }
         let (path, mark) = ed.update(cx, |e, _| (e.path.clone(), e.run_marks().into_iter().find(|m| m.line == line)));
         let (Some(path), Some(mark)) = (path, mark) else { return };
         if let RunTarget::Docker(m) = &mark.target {
