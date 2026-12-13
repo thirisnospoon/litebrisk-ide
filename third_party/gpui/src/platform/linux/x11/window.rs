@@ -402,10 +402,16 @@ impl X11WindowState {
 
         let visual_set = find_visuals(xcb, x_screen_index);
 
-        let visual = match visual_set.transparent {
+        // litebrisk: the 32-bit visual only under a compositor, the only thing that blends it.
+        // Without one Mesa before 24 (Ubuntu 22.04) presented nothing to such a window: it
+        // stayed black.
+        let compositor = super::client::check_compositor_present(xcb, visual_set.root);
+        let visual = match visual_set.transparent.filter(|_| compositor) {
             Some(visual) => visual,
             None => {
-                log::warn!("Unable to find a transparent visual",);
+                if compositor {
+                    log::warn!("Unable to find a transparent visual",);
+                }
                 visual_set.inherit
             }
         };

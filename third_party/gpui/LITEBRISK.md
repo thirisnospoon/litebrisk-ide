@@ -54,4 +54,10 @@ the event loop ran, and calloop clears its stop flag when `run` starts, so the
 process never ended. `LinuxPlatform::run` in `src/platform/linux/platform.rs`
 skips the loop when a quit was already asked for. Marked `litebrisk:`.
 
+X11 visual: windows took the 32-bit (alpha) visual whenever the server had one. With
+no compositor nothing blends it, and Mesa before 24 (Ubuntu 22.04, llvmpipe) then
+presented nothing: the window stayed black. `X11WindowState::new` in
+`src/platform/linux/x11/window.rs` takes it only when a compositor runs. Marked
+`litebrisk:`.
+
 This copy goes once a GPUI release has these fixes.
