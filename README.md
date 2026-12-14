@@ -409,6 +409,9 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.7:** fuller refactorings: Extract Method on blocks with early returns, Inline
+  Function for functions of several statements, and parameter renames in Change Signature
+  (`value as amount`).
 - **New in 0.7.6:** a Linux x64 build (`.tar.gz`, with `--install` for a menu entry and
   "Open with"); FastAPI routes reached from requests: gutter icons on handlers, Ctrl+B from a
   `.http` request or a test client call, Find Requests, and URLs in Search Everywhere.
