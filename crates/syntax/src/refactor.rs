@@ -251,10 +251,17 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
             return Err("The selection contains 'break' or 'continue' outside a loop".into());
         }
     }
-    let returns_in = stmts.iter().filter(|s| s.kind() == "return_statement" || contains(**s, &["return_statement"], false)).count();
-    let ends_with_return = stmts.last().is_some_and(|s| s.kind() == "return_statement");
-    if returns_in > 1 || returns_in == 1 && !ends_with_return {
-        return Err("The selection returns from the middle of the function".into());
+    let returns_in = stmts.iter().any(|s| s.kind() == "return_statement" || contains(*s, &["return_statement"], false));
+    // With a `return` inside, the call becomes `return extracted(…)`. That keeps the behaviour
+    // when nothing runs after the selection: it is the end of the function's body, or every
+    // path through it leaves by `return` or `raise`.
+    let body = (scope.kind() == "function_definition").then(|| scope.child_by_field_name("body")).flatten();
+    let at_tail = expr.is_none()
+        && body
+            .is_some_and(|b| stmts[0].parent().is_some_and(|p| p.id() == b.id()) && last_statement(b).is_some_and(|l| l.id() == stmts[stmts.len() - 1].id()));
+    let exits = returns_in && (at_tail || stmts.last().is_some_and(|s| always_returns(*s)));
+    if returns_in && !exits {
+        return Err("The selection returns from the middle and the code after it still runs; select through the end of the function".into());
     }
     let is_async = stmts.iter().any(|s| s.kind() == "await" || contains(*s, &["await"], false));
     // Names: set before the selection in this scope, used inside, used after.
@@ -290,10 +297,8 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
         }
     }
     let after: std::collections::HashSet<String> = all.iter().filter(|n| n.start_byte() >= end && !binding_of(**n)).map(name_of).collect();
-    let returns: Vec<String> = if expr.is_some() { Vec::new() } else { bound_inside.iter().filter(|s| after.contains(*s)).cloned().collect() };
-    if ends_with_return && !returns.is_empty() {
-        return Err("The selection both returns and sets variables used after it".into());
-    }
+    // After a selection that always returns nothing runs, so nothing needs its variables.
+    let returns: Vec<String> = if expr.is_some() || exits { Vec::new() } else { bound_inside.iter().filter(|s| after.contains(*s)).cloned().collect() };
     // A method using `self` (or `cls`) stays a method.
     let class_method = scope.kind() == "function_definition"
         && scope.parent().is_some_and(|b| b.kind() == "block" && b.parent().is_some_and(|c| c.kind() == "class_definition"));
@@ -338,13 +343,47 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
         None => name.to_string(),
     };
     let call = format!("{}{callee}({})", if is_async { "await " } else { "" }, params.join(", "));
-    let call = match (expr, ends_with_return, returns.len()) {
+    let call = match (expr, exits, returns.len()) {
         (Some(_), _, _) => call,
         (None, true, _) => format!("{here}return {call}"),
         (None, false, 0) => format!("{here}{call}"),
         (None, false, _) => format!("{here}{} = {call}", returns.join(", ")),
     };
     Ok(MethodPlan { rows: rows_r, expr: expr.map(|e| e.byte_range()), call, def, def_row, blank, params, returns })
+}
+
+/// The last statement of a block, comments aside.
+fn last_statement(block: Node) -> Option<Node> {
+    (0..block.named_child_count()).rev().filter_map(|i| block.named_child(i as _)).find(|c| c.kind() != "comment")
+}
+
+/// Every path through `n` ends in `return` or `raise`.
+fn always_returns(n: Node) -> bool {
+    let block_returns = |b: Option<Node>| b.and_then(last_statement).is_some_and(always_returns);
+    match n.kind() {
+        "return_statement" | "raise_statement" => true,
+        "block" => block_returns(Some(n)),
+        "if_statement" => {
+            let mut w = n.walk();
+            let alternatives: Vec<Node> = n.children_by_field_name("alternative", &mut w).collect();
+            let has_else = alternatives.iter().any(|a| a.kind() == "else_clause");
+            has_else
+                && block_returns(n.child_by_field_name("consequence"))
+                && alternatives.iter().all(|a| block_returns(a.child_by_field_name(if a.kind() == "else_clause" { "body" } else { "consequence" })))
+        }
+        "with_statement" => block_returns(n.child_by_field_name("body")),
+        "try_statement" => {
+            let mut w = n.walk();
+            let handlers: Vec<Node> = n.named_children(&mut w).filter(|c| c.kind() == "except_clause" || c.kind() == "except_group_clause").collect();
+            fn handler_block(h: Node) -> Option<Node> {
+                let mut w = h.walk();
+                let b = h.named_children(&mut w).filter(|c| c.kind() == "block").last();
+                b
+            }
+            block_returns(n.child_by_field_name("body")) && handlers.iter().all(|h| block_returns(handler_block(*h)))
+        }
+        _ => false,
+    }
 }
 
 /// The statements of the block (or module) whose children exactly cover `r`.
@@ -391,7 +430,7 @@ fn wrap(value: &str, kind: &str, at: Node) -> String {
 pub enum Inline {
     /// A variable set once: its uses get the value and the assignment goes.
     Variable { name: String, edits: Vec<Edit>, uses: usize },
-    /// A function whose body is one `return`: every call (and the `def`), or only `this`.
+    /// A function: every call (and the `def`), or only `this`.
     Function { name: String, all: Option<Vec<Edit>>, this: Option<Vec<Edit>>, calls: usize },
 }
 
@@ -441,12 +480,14 @@ fn inline_function(def: Node, nodes: &[Node], at: Node, text: &str, name: String
     let body = def.child_by_field_name("body").ok_or("No body")?;
     let stmts: Vec<Node> = (0..body.named_child_count()).filter_map(|i| body.named_child(i as _)).filter(|s| s.kind() != "comment").collect();
     let docstring = |s: &Node| s.kind() == "expression_statement" && s.named_child(0).is_some_and(|x| x.kind() == "string");
-    let ret = match &stmts[..] {
-        [r] => *r,
-        [d, r] if docstring(d) => *r,
-        _ => return Err(format!("Function '{name}' has more than a single 'return'")),
+    let stmts: Vec<Node> = match &stmts[..] {
+        [d, rest @ ..] if docstring(d) && !rest.is_empty() => rest.to_vec(),
+        _ => stmts,
     };
-    let value = (ret.kind() == "return_statement").then(|| ret.named_child(0)).flatten().ok_or(format!("Function '{name}' has more than a single 'return'"))?;
+    let single = match &stmts[..] {
+        [r] if r.kind() == "return_statement" => r.named_child(0),
+        _ => None,
+    };
     // Parameters: plain names with optional defaults.
     let mut params: Vec<(String, Option<String>)> = Vec::new();
     if let Some(ps) = def.child_by_field_name("parameters") {
@@ -463,6 +504,7 @@ fn inline_function(def: Node, nodes: &[Node], at: Node, text: &str, name: String
             }
         }
     }
+    let Some(value) = single else { return inline_statements(def, &stmts, &params, nodes, at, text, name) };
     // Identifiers of the returned value that name a parameter.
     let mut ids = Vec::new();
     names(value, &mut ids);
@@ -507,9 +549,6 @@ fn inline_function(def: Node, nodes: &[Node], at: Node, text: &str, name: String
         }
         Some(wrap(&out, value.kind(), call))
     };
-    fn call_of<'t>(n: &Node<'t>) -> Option<Node<'t>> {
-        n.parent().filter(|p| p.kind() == "call" && p.child_by_field_name("function").is_some_and(|f| f.id() == n.id()))
-    }
     let uses: Vec<&Node> = nodes.iter().filter(|n| n.id() != def.child_by_field_name("name").map(|x| x.id()).unwrap_or(0)).collect();
     let calls: Vec<Node> = uses.iter().filter_map(|n| call_of(n)).collect();
     let this = call_of(&at).and_then(|c| Some(vec![(c.byte_range(), substitute(c)?)]));
@@ -527,6 +566,208 @@ fn inline_function(def: Node, nodes: &[Node], at: Node, text: &str, name: String
         return Err(format!("Function '{name}' is used other than in plain calls"));
     }
     Ok(Inline::Function { name, all, this, calls: calls.len() })
+}
+
+fn call_of<'t>(n: &Node<'t>) -> Option<Node<'t>> {
+    n.parent().filter(|p| p.kind() == "call" && p.child_by_field_name("function").is_some_and(|f| f.id() == n.id()))
+}
+
+/// The call's arguments matched to `params` (text and kind), defaults filling the rest; None
+/// when they cannot be matched (`*args`, unknown keyword, too many, a missing argument).
+fn arguments_of(call: Node, params: &[(String, Option<String>)], text: &str) -> Option<Vec<(String, &'static str)>> {
+    let args = call.child_by_field_name("arguments")?;
+    let mut given: Vec<Option<(String, &'static str)>> = vec![None; params.len()];
+    let kind_of = |n: Node| -> &'static str { EXPRS.iter().find(|k| **k == n.kind()).copied().unwrap_or("parenthesized_expression") };
+    let mut pos = 0;
+    for i in 0..args.named_child_count() {
+        let a = args.named_child(i as _)?;
+        match a.kind() {
+            "keyword_argument" => {
+                let k = src(a.child_by_field_name("name")?, text);
+                let v = a.child_by_field_name("value")?;
+                let idx = params.iter().position(|(p, _)| p == k)?;
+                given[idx] = Some((src(v, text).into(), kind_of(v)));
+            }
+            "list_splat" | "dictionary_splat" => return None,
+            "comment" => {}
+            _ => {
+                *given.get_mut(pos)? = Some((src(a, text).into(), kind_of(a)));
+                pos += 1;
+            }
+        }
+    }
+    given.into_iter().zip(params).map(|(g, (_, d))| g.or_else(|| d.clone().map(|d| (d, "parenthesized_expression")))).collect()
+}
+
+/// Inline Function for a body of several statements: a call that is a statement of its own
+/// (`f(x)`, `y = f(x)`, `return f(x)`) becomes the body, its final `return` turned into the
+/// value. Arguments that are names or literals replace the parameters; others are assigned
+/// to them first. Refused when the body returns early, yields, or binds a name the caller
+/// already uses.
+fn inline_statements(
+    def: Node,
+    stmts: &[Node],
+    params: &[(String, Option<String>)],
+    nodes: &[Node],
+    at: Node,
+    text: &str,
+    name: String,
+) -> Result<Inline, String> {
+    let (last, init) = stmts.split_last().ok_or(format!("Function '{name}' has no body"))?;
+    if stmts.iter().any(|s| contains(*s, &["yield"], false)) {
+        return Err(format!("Function '{name}' is a generator"));
+    }
+    if stmts.iter().any(|s| matches!(s.kind(), "global_statement" | "nonlocal_statement") || contains(*s, &["global_statement", "nonlocal_statement"], false)) {
+        return Err(format!("Function '{name}' uses 'global' or 'nonlocal'"));
+    }
+    let early = init.iter().any(|s| s.kind() == "return_statement" || contains(*s, &["return_statement"], false))
+        || last.kind() != "return_statement" && contains(*last, &["return_statement"], false);
+    if early {
+        return Err(format!("Function '{name}' returns from the middle"));
+    }
+    let (ret, body_end) = match last.kind() {
+        "return_statement" => (Some(last.named_child(0)), init.last().map(|s| s.end_byte())),
+        _ => (None, Some(last.end_byte())),
+    };
+    let value = ret.flatten();
+    let span_start = text[..stmts[0].start_byte()].rfind('\n').map_or(0, |i| i + 1);
+    let base = indent_of(&text[span_start..]).len();
+    // Identifiers of the body, outside nested scopes; what it binds.
+    let mut ids = Vec::new();
+    for s in stmts {
+        names(*s, &mut ids);
+    }
+    let bound: Vec<String> = ids.iter().filter(|n| binding_of(**n)).map(|n| src(*n, text).to_string()).collect();
+    let nested = stmts.iter().any(|s| contains(*s, &["function_definition", "class_definition", "lambda"], false));
+    let simple = |k: &str| matches!(k, "identifier" | "integer" | "float" | "string" | "true" | "false" | "none");
+    let site = |call: Node| -> Result<Edit, String> {
+        let line = |n: Node| text[..n.start_byte()].matches('\n').count() + 1;
+        if call.start_byte() >= def.start_byte() && call.end_byte() <= def.end_byte() {
+            return Err(format!("line {}: a call inside '{name}' itself", line(call)));
+        }
+        let parent = call.parent().ok_or("no statement")?;
+        let (stmt, shape) = match parent.kind() {
+            "expression_statement" if parent.named_child_count() == 1 => (parent, 0),
+            "return_statement" => (parent, 2),
+            "assignment" if parent.child_by_field_name("right").is_some_and(|r| r.id() == call.id()) && parent.child_by_field_name("type").is_none() => (
+                parent
+                    .parent()
+                    .filter(|p| p.kind() == "expression_statement" && p.named_child_count() == 1)
+                    .ok_or(format!("line {}: not a statement of its own", line(call)))?,
+                1,
+            ),
+            _ => return Err(format!("line {}: the call is part of an expression", line(call))),
+        };
+        let ls = text[..stmt.start_byte()].rfind('\n').map_or(0, |i| i + 1);
+        let le = text[stmt.end_byte()..].find('\n').map_or(text.len(), |i| stmt.end_byte() + i);
+        if !text[ls..stmt.start_byte()].trim().is_empty() || !text[stmt.end_byte()..le].trim().is_empty() {
+            return Err(format!("line {}: share the line with other code", line(call)));
+        }
+        let indent = &text[ls..stmt.start_byte()];
+        let args = arguments_of(call, params, text).ok_or(format!("line {}: the arguments do not match the parameters", line(call)))?;
+        // Parameters replaced in place, and those assigned first.
+        let mut reps: Vec<(Range<usize>, String)> = Vec::new();
+        let mut prelude = Vec::new();
+        for ((p, _), (v, kind)) in params.iter().zip(&args) {
+            if v == p {
+                continue;
+            }
+            if simple(kind) && !bound.contains(p) && !nested {
+                reps.extend(ids.iter().filter(|n| src(**n, text) == p).map(|n| (n.byte_range(), v.clone())));
+            } else {
+                prelude.push((p.clone(), v.clone()));
+            }
+        }
+        // Names the inlined code binds must be new in the caller's scope.
+        let mut used = Vec::new();
+        let scope = scope_of(stmt);
+        names(scope, &mut used);
+        let mine = |n: &Node| n.start_byte() >= stmt.start_byte() && n.end_byte() <= stmt.end_byte();
+        let target: Vec<String> = match shape {
+            1 => {
+                let mut t = Vec::new();
+                if let Some(l) = parent.child_by_field_name("left") {
+                    names(l, &mut t);
+                    if l.kind() == "identifier" {
+                        t.push(l);
+                    }
+                }
+                t.iter().map(|n| src(*n, text).to_string()).collect()
+            }
+            _ => Vec::new(),
+        };
+        for b in bound.iter().chain(prelude.iter().map(|(p, _)| p)) {
+            if target.contains(b) {
+                continue;
+            }
+            if let Some(n) = used.iter().find(|n| !mine(n) && src(**n, text) == b) {
+                return Err(format!("line {}: '{b}' is already used there (line {})", line(call), line(*n)));
+            }
+        }
+        let subst = |r: Range<usize>| -> String {
+            let mut out = text[r.clone()].to_string();
+            let mut mine: Vec<&(Range<usize>, String)> = reps.iter().filter(|(x, _)| x.start >= r.start && x.end <= r.end).collect();
+            mine.sort_by_key(|(x, _)| std::cmp::Reverse(x.start));
+            for (x, v) in mine {
+                out.replace_range(x.start - r.start..x.end - r.start, v);
+            }
+            out
+        };
+        let mut lines: Vec<String> = prelude.iter().map(|(p, v)| format!("{indent}{p} = {v}")).collect();
+        if let Some(end) = body_end {
+            for l in subst(span_start..end).split('\n') {
+                if l.trim().is_empty() {
+                    lines.push(String::new());
+                } else {
+                    let ws = indent_of(l).len().min(base);
+                    lines.push(format!("{indent}{}", &l[ws..]));
+                }
+            }
+        }
+        let v = value.map(|v| subst(v.byte_range()));
+        match (shape, v) {
+            (0, Some(v)) if !simple(value.map_or("", |n| n.kind())) => lines.push(format!("{indent}{v}")),
+            (0, _) => {}
+            (1, v) => lines.push(format!("{indent}{} = {}", src(parent.child_by_field_name("left").ok_or("no target")?, text), v.unwrap_or("None".into()))),
+            (_, Some(v)) => lines.push(format!("{indent}return {v}")),
+            (_, None) => lines.push(format!("{indent}return")),
+        }
+        if lines.is_empty() {
+            lines.push(format!("{indent}pass"));
+        }
+        Ok((ls..le, lines.join("\n")))
+    };
+    let def_name = def.child_by_field_name("name").map(|x| x.id()).unwrap_or(0);
+    let uses: Vec<&Node> = nodes.iter().filter(|n| n.id() != def_name).collect();
+    let calls: Vec<Node> = uses.iter().filter_map(|n| call_of(n)).collect();
+    let this = call_of(&at).map(|c| site(c).map(|e| vec![e]));
+    let all = if calls.len() == uses.len() && !calls.is_empty() {
+        let mut e: Vec<Edit> = Vec::new();
+        let mut err = None;
+        for c in &calls {
+            match site(*c) {
+                Ok(x) => e.push(x),
+                Err(x) => {
+                    err.get_or_insert(x);
+                }
+            }
+        }
+        match err {
+            None => {
+                let span = line_span(text, def.byte_range());
+                let tail = text[span.end..].len() - text[span.end..].trim_start_matches('\n').len();
+                e.push((span.start..span.end + tail, String::new()));
+                Ok(e)
+            }
+            Some(x) => Err(x),
+        }
+    } else {
+        Err(format!("Function '{name}' is used other than in plain calls"))
+    };
+    match (all, this) {
+        (Err(a), None | Some(Err(_))) => Err(format!("Cannot inline '{name}': {a}")),
+        (all, this) => Ok(Inline::Function { name, all: all.ok(), this: this.and_then(Result::ok), calls: calls.len() }),
+    }
 }
 
 /// Whole-word occurrences of `name` in comments and strings (Rename's "Search in comments and
@@ -620,6 +861,28 @@ mod tests {
     }
 
     #[test]
+    fn extract_method_with_several_exits() {
+        // Through the end of the function: early returns become `return extracted(…)`.
+        let s = "def f(a):\n    b = a * 2\n    if b > 10:\n        return 'big'\n    log(b)\n    return 'small'\n";
+        let sel = s.find("if b").unwrap() - 4..s.len();
+        let p = extract_method(&tree(s), s, sel, "size").unwrap();
+        assert_eq!(p.call, "    return size(b)");
+        assert_eq!(p.def, ["def size(b):", "    if b > 10:", "        return 'big'", "    log(b)", "    return 'small'"]);
+        // The tail without a final return: falling off the end stays falling off the end.
+        let s = "def f(a):\n    if a:\n        return 1\n    print(a)\n";
+        let sel = s.find("if a").unwrap() - 4..s.len();
+        assert_eq!(extract_method(&tree(s), s, sel, "m").unwrap().call, "    return m(a)");
+        // Not the tail, but every branch returns or raises.
+        let s = "def f(a):\n    for x in a:\n        if x:\n            return x\n        else:\n            raise ValueError(x)\n    return None\n";
+        let sel = s.find("if x").unwrap() - 8..s.find("    return None").unwrap();
+        assert_eq!(extract_method(&tree(s), s, sel, "m").unwrap().call, "        return m(x)");
+        // A return in the middle with code running after: refused.
+        let s = "def f(a):\n    if a:\n        return 1\n    b = 2\n    return b + a\n";
+        let sel = s.find("if a").unwrap() - 4..s.find("    return b").unwrap();
+        assert!(extract_method(&tree(s), s, sel, "m").unwrap_err().contains("code after it"));
+    }
+
+    #[test]
     fn inline_variable_and_function() {
         let s = "def f(a):\n    t = a + 1\n    return t * t\n";
         let Ok(Inline::Variable { edits, uses, .. }) = inline_at(&tree(s), s, s.find("t =").unwrap()) else { panic!() };
@@ -627,6 +890,25 @@ mod tests {
         let s = "def sq(x, k=2):\n    return x ** k\n\n\nprint(sq(a + 1), sq(3, k=4))\n";
         let Ok(Inline::Function { all: Some(all), calls, .. }) = inline_at(&tree(s), s, 4) else { panic!() };
         assert_eq!((calls, apply(s, all).as_str()), (2, "print((a + 1) ** 2, 3 ** 4)\n"));
+    }
+
+    #[test]
+    fn inline_a_function_of_several_statements() {
+        let s = "def area(w, h):\n    \"\"\"Area.\"\"\"\n    s = w * h\n    log(s)\n    return s\n\n\ndef main(n):\n    a = area(n, 2)\n    print(a)\n    return area(n + 1, 3)\n";
+        let Ok(Inline::Function { all: Some(all), calls, .. }) = inline_at(&tree(s), s, 4) else { panic!() };
+        assert_eq!(calls, 2);
+        assert_eq!(apply(s, all), "def main(n):\n    s = n * 2\n    log(s)\n    a = s\n    print(a)\n    w = n + 1\n    s = w * 3\n    log(s)\n    return s\n");
+        // A call as a statement drops a plain returned value; no return at all works too.
+        let s = "def hello(name):\n    msg = 'hi ' + name\n    print(msg)\n\n\nhello('bob')\n";
+        let Ok(Inline::Function { all: Some(all), .. }) = inline_at(&tree(s), s, 4) else { panic!() };
+        assert_eq!(apply(s, all), "msg = 'hi ' + 'bob'\nprint(msg)\n");
+        // A clash with a name the caller already uses, a call inside an expression, an early return.
+        let s = "def f(x):\n    t = x + 1\n    return t * 2\n\n\ndef g():\n    t = 5\n    f(t)\n";
+        assert!(matches!(inline_at(&tree(s), s, 4), Err(e) if e.contains("'t' is already used")));
+        let s = "def f(x):\n    t = x + 1\n    return t * 2\n\n\nprint(f(1))\n";
+        assert!(matches!(inline_at(&tree(s), s, 4), Err(e) if e.contains("part of an expression")));
+        let s = "def f(x):\n    if x:\n        return 1\n    return 2\n\n\nf(1)\n";
+        assert!(matches!(inline_at(&tree(s), s, 4), Err(e) if e.contains("returns from the middle")));
     }
 
     #[test]

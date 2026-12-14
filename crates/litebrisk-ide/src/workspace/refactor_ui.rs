@@ -255,29 +255,49 @@ impl Workspace {
         let Some((_, d)) = &self.refactor.sig else { return Vec::new() };
         let note = |label: String| PopupItem { label, detail: String::new(), hint: String::new(), target: Target::Note };
         let q = q.trim();
-        match sig::parse_params(q) {
+        match sig::parse_signature(q) {
             Err(e) => vec![note(format!("Not a parameter list: {e}"))],
-            Ok(new) => match sig::signature_problems(&d.params, &new) {
-                Some(p) => vec![note(format!("Cannot change: {p}"))],
-                None => vec![PopupItem {
-                    label: format!("def {}({q})", d.name),
-                    detail: "and update the calls".into(),
-                    hint: "Enter".into(),
-                    target: Target::Intention(Box::new(Intent::ChangeSignature(q.to_string()))),
-                }],
-            },
+            Ok(new) => {
+                match sig::rename_problems(&d.params, &new.renames).or_else(|| sig::signature_problems(&sig::renamed(&d.params, &new.renames), &new.params)) {
+                    Some(p) => vec![note(format!("Cannot change: {p}"))],
+                    None => {
+                        let renames: Vec<String> = new.renames.iter().map(|(o, n)| format!("{o} → {n}")).collect();
+                        let detail = match renames.is_empty() {
+                            true => "and update the calls; 'old as new' renames a parameter".into(),
+                            false => format!("rename {} and update the calls", renames.join(", ")),
+                        };
+                        vec![PopupItem {
+                            label: format!("def {}({})", d.name, new.text.trim()),
+                            detail,
+                            hint: "Enter".into(),
+                            target: Target::Intention(Box::new(Intent::ChangeSignature(q.to_string()))),
+                        }]
+                    }
+                }
+            }
         }
     }
 
     pub(super) fn apply_signature(&mut self, q: String, window: &mut Window, cx: &mut Context<Self>) {
         let Some((path, d)) = self.refactor.sig.take() else { return };
-        let (Ok(new), Some(params_range)) = (sig::parse_params(&q), d.params_range.clone()) else { return };
+        let (Ok(new), Some(params_range)) = (sig::parse_signature(&q), d.params_range.clone()) else { return };
+        let old_params = sig::renamed(&d.params, &new.renames);
         let Some(ed) = self.editors().find(|e| e.read(cx).path.as_deref() == Some(path.as_path())).cloned() else { return };
         let text = ed.read(cx).text_string();
         if text.get(d.name_range.clone()) != Some(d.name.as_str()) {
             self.status = "Change Signature: the file changed; start again".into();
             return;
         }
+        // The parameters renamed in the body first: a recursive call's arguments then use the
+        // new names too.
+        let body = match parse(&text).map(|t| sig::rename_in_body(&t, &text, d.name_range.start, &new.renames)) {
+            Some(Ok(e)) => e,
+            Some(Err(e)) => {
+                self.status = format!("Change Signature: {e}");
+                return;
+            }
+            None => Vec::new(),
+        };
         let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty("Change Signature") };
         let fut = ty.references(&path, pos_of(&text, d.name_range.start));
         self.status = format!("Changing the signature of '{}'…", d.name);
@@ -300,13 +320,22 @@ impl Workspace {
                 }
                 let (mut files, mut calls, mut skipped) = (Vec::new(), 0, Vec::new());
                 for (file, at) in by_file {
-                    let Some(t) = this.file_text(&file, cx) else { continue };
+                    let Some(original) = this.file_text(&file, cx) else { continue };
+                    // In the function's own file the body renames come first; the usages
+                    // (function names, untouched by them) move by what precedes them.
+                    let own = file == path;
+                    let t = if own { apply_bytes(&original, body.clone()) } else { original.clone() };
+                    let shift = |b: usize| -> usize {
+                        let grow: isize = body.iter().filter(|(r, _)| own && r.end <= b).map(|(r, v)| v.len() as isize - r.len() as isize).sum();
+                        (b as isize + grow) as usize
+                    };
                     let Some(tree) = parse(&t) else { continue };
                     let mut edits = Vec::new();
                     for p in at {
-                        let Some(call) = byte_of(&t, p).and_then(|b| sig::call_at(&tree, &t, b)) else { continue };
+                        let Some(call) = byte_of(&original, p).map(shift).and_then(|b| sig::call_at(&tree, &t, b)) else { continue };
+                        let call = sig::call_renamed(&call, &new.renames);
                         let skip_self = d.method && call.through_attribute && d.params.first().is_some_and(|p| p.name == "self" || p.name == "cls");
-                        match sig::rewrite_args(&d.params, &new, &call, skip_self) {
+                        match sig::rewrite_args(&old_params, &new.params, &call, skip_self) {
                             Ok(args) if t[call.args_range.clone()] != args => {
                                 calls += 1;
                                 edits.push((call.args_range.clone(), args));
@@ -315,15 +344,18 @@ impl Workspace {
                             Err(e) => skipped.push(format!("{}:{} {e}", file.file_name().map(|f| f.to_string_lossy()).unwrap_or_default(), p.line + 1)),
                         }
                     }
-                    if file == path {
-                        edits.push((params_range.clone(), q.clone()));
+                    if own {
+                        edits.push((params_range.clone(), new.text.clone()));
                     }
-                    if let Some(e) = diff_edit(&t, &apply_bytes(&t, edits)) {
+                    if let Some(e) = diff_edit(&original, &apply_bytes(&t, edits)) {
                         files.push((file, vec![e]));
                     }
                 }
                 let (_, failed) = this.apply_file_edits(files, cx);
                 let mut s = format!("Changed the signature of '{}': {} updated", d.name, plural(calls, "call"));
+                if !new.renames.is_empty() {
+                    s.push_str(&format!(", {} renamed", plural(new.renames.len(), "parameter")));
+                }
                 if !skipped.is_empty() {
                     s.push_str(&format!("; not updated: {}", skipped.join(", ")));
                 }

@@ -276,6 +276,133 @@ pub fn signature_problems(old: &[Param], new: &[Param]) -> Option<String> {
     None
 }
 
+/// A parameter list as the user typed it in Change Signature, where `old as new` renames a
+/// parameter (`self, value as amount, k=1`).
+#[derive(Clone, Debug, PartialEq)]
+pub struct NewSignature {
+    /// The list with the renames applied: what goes between the parentheses.
+    pub text: String,
+    pub params: Vec<Param>,
+    /// (old name, new name).
+    pub renames: Vec<(String, String)>,
+}
+
+/// The pieces of a parameter list between top-level commas.
+fn split_params(list: &str) -> Vec<&str> {
+    let (mut out, mut depth, mut quote, mut start) = (Vec::new(), 0i32, None::<char>, 0);
+    let mut chars = list.char_indices().peekable();
+    while let Some((i, c)) = chars.next() {
+        match (quote, c) {
+            (Some(_), '\\') => {
+                chars.next();
+            }
+            (Some(q), c) if c == q => quote = None,
+            (Some(_), _) => {}
+            (None, '\'' | '"') => quote = Some(c),
+            (None, '(' | '[' | '{') => depth += 1,
+            (None, ')' | ']' | '}') => depth -= 1,
+            (None, ',') if depth == 0 => {
+                out.push(&list[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    out.push(&list[start..]);
+    out
+}
+
+pub fn parse_signature(list: &str) -> Result<NewSignature, String> {
+    let ident = |w: &str| !w.is_empty() && !w.starts_with(|c: char| c.is_ascii_digit()) && w.chars().all(|c| c.is_alphanumeric() || c == '_');
+    let mut renames = Vec::new();
+    let mut pieces = Vec::new();
+    for piece in split_params(list) {
+        let lead = &piece[..piece.len() - piece.trim_start().len()];
+        let body = piece.trim_start();
+        let stars = &body[..body.len() - body.trim_start_matches('*').len()];
+        let rest = &body[stars.len()..];
+        let word = |t: &str| t.chars().take_while(|c| c.is_alphanumeric() || *c == '_').collect::<String>();
+        let old = word(rest);
+        let after_old = &rest[old.len()..];
+        let tail = after_old.trim_start();
+        let renaming = ident(&old) && after_old.len() > tail.len() && tail.starts_with("as") && tail[2..].starts_with(char::is_whitespace);
+        if !renaming {
+            pieces.push(piece.to_string());
+            continue;
+        }
+        let after = tail[2..].trim_start();
+        let new = word(after);
+        if !ident(&new) {
+            return Err(format!("'{old} as …' needs a new name"));
+        }
+        if old != new {
+            renames.push((old.clone(), new.clone()));
+        }
+        pieces.push(format!("{lead}{stars}{new}{}", &after[new.len()..]));
+    }
+    let text = pieces.join(",");
+    let params = parse_params(&text)?;
+    Ok(NewSignature { text, params, renames })
+}
+
+/// The old parameters under their new names, for matching the call arguments.
+pub fn renamed(old: &[Param], renames: &[(String, String)]) -> Vec<Param> {
+    old.iter()
+        .map(|p| match renames.iter().find(|(o, _)| *o == p.name) {
+            Some((_, n)) => Param { name: n.clone(), ..p.clone() },
+            None => p.clone(),
+        })
+        .collect()
+}
+
+/// The call with its keyword arguments under the new parameter names.
+pub fn call_renamed(call: &Call, renames: &[(String, String)]) -> Call {
+    let mut c = call.clone();
+    for a in &mut c.args {
+        if let Some(k) = a.keyword.as_mut() {
+            if let Some((_, n)) = renames.iter().find(|(o, _)| o == k) {
+                *k = n.clone();
+            }
+        }
+    }
+    c
+}
+
+/// Why the renames cannot be done: a name the function does not take, or a new name that is
+/// another parameter.
+pub fn rename_problems(old: &[Param], renames: &[(String, String)]) -> Option<String> {
+    for (o, n) in renames {
+        if !old.iter().any(|p| p.name == *o && p.kind != ParamKind::Separator) {
+            return Some(format!("there is no parameter '{o}' to rename"));
+        }
+        if old.iter().any(|p| p.name == *n) {
+            return Some(format!("'{n}' is a parameter already"));
+        }
+    }
+    None
+}
+
+/// The edits renaming parameters in the body of the function whose name starts at `name_at`
+/// (the parameter list itself is rewritten by the caller). Refused when a new name is
+/// already used in the function.
+pub fn rename_in_body(tree: &Tree, text: &str, name_at: usize, renames: &[(String, String)]) -> Result<Vec<Edit>, String> {
+    let f = tree.root_node().descendant_for_byte_range(name_at, name_at).and_then(|n| n.parent()).filter(|f| f.kind() == "function_definition");
+    let f = f.ok_or("the function is not where it was")?;
+    let (Some(params), Some(body)) = (f.child_by_field_name("parameters"), f.child_by_field_name("body")) else { return Ok(Vec::new()) };
+    let used = names_in(tree, text, body.byte_range());
+    let mut edits = Vec::new();
+    for (o, n) in renames {
+        if used.contains(n) {
+            return Err(format!("'{n}' is already used in the function"));
+        }
+        let Some(p) = params_of(params, text).into_iter().find(|p| p.name == *o) else { continue };
+        let at = p.range.start + p.text.find(o.as_str()).unwrap_or(0);
+        let refs = crate::name_refs_of(crate::Lang::Python, tree, text, at).ok_or(format!("cannot resolve '{o}'"))?;
+        edits.extend(refs.ranges.into_iter().filter(|r| r.start >= body.start_byte()).map(|r| (r, n.clone())));
+    }
+    Ok(edits)
+}
+
 /// An import statement at the top of a module.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Import {
@@ -577,6 +704,36 @@ mod tests {
         assert_eq!((m.name.as_str(), m.method, m.top_level), ("m", true, false));
         assert_eq!(top_definition(&t, s, "C").map(|d| d.class), Some(true));
         assert_eq!(&s[removal_range(s, d.range.clone())], "@dec\ndef area(self, w, h=2, *a, k, **kw):\n    return w\n\n\n");
+    }
+
+    #[test]
+    fn renames_parameters() {
+        let n = parse_signature("self, value as amount, k = 1").unwrap();
+        assert_eq!((n.text.as_str(), n.renames.clone()), ("self, amount, k = 1", vec![("value".to_string(), "amount".to_string())]));
+        let n = parse_signature("*items as rest, **kw").unwrap();
+        assert_eq!((n.text.as_str(), n.renames[0].1.as_str()), ("*rest, **kw", "rest"));
+        assert_eq!(parse_signature("a, b='x, y'").unwrap().params.len(), 2);
+        let s = "def f(a, b=2):\n    c = a + b\n    return c\n\n\nf(1, b=3)\nf(a=4)\n";
+        let t = tree(s);
+        let d = definition_at(&t, s, 4).unwrap();
+        let n = parse_signature("x as first, b as second=2").unwrap();
+        assert_eq!(n.text, "first, second=2");
+        assert_eq!(rename_problems(&d.params, &n.renames).as_deref(), Some("there is no parameter 'x' to rename"));
+        let n = parse_signature("a as first, b as second=2").unwrap();
+        let old = renamed(&d.params, &n.renames);
+        let c = call_renamed(&call_at(&t, s, s.find("f(1, b=3)").unwrap()).unwrap(), &n.renames);
+        assert_eq!(rewrite_args(&old, &n.params, &c, false).unwrap(), "1, second=3");
+        let c = call_renamed(&call_at(&t, s, s.find("f(a=4)").unwrap()).unwrap(), &n.renames);
+        assert_eq!(rewrite_args(&old, &n.params, &c, false).unwrap(), "first=4");
+        let mut e = rename_in_body(&t, s, 4, &n.renames).unwrap();
+        e.sort_by_key(|x| std::cmp::Reverse(x.0.start));
+        let mut out = s.to_string();
+        for (r, v) in e {
+            out.replace_range(r, &v);
+        }
+        assert!(out.contains("    c = first + second\n"));
+        assert_eq!(rename_problems(&d.params, &[("zz".into(), "q".into())]).as_deref(), Some("there is no parameter 'zz' to rename"));
+        assert!(rename_in_body(&t, s, 4, &[("a".into(), "c".into())]).unwrap_err().contains("'c' is already used"));
     }
 
     #[test]

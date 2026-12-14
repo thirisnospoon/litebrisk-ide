@@ -119,6 +119,14 @@ Checks imports folded on open, Collapse All / Expand All, usage highlighting at 
 
 `LITEBRISK_IDE_SMOKE_SCOPE_HOLD=1` leaves the window open.
 
+### `LITEBRISK_IDE_SMOKE_REFACTOR=1`
+
+Folder: empty. Writes `refactor.py`. Exits with code 1 when a check fails.
+
+Checks the refactorings through the UI: Extract Method on a block with an early `return` through the end of the function (the call becomes `return extracted(b)`), Inline Function on a function of three statements (both calls, the `def` removed), and Change Signature renaming a parameter with `value as amount` (body and a keyword argument). The Change Signature check needs ty; without it only the status message is printed.
+
+`LITEBRISK_IDE_SMOKE_REFACTOR_HOLD=1` leaves the window open.
+
 ### `LITEBRISK_IDE_SMOKE_TEMPLATES=1`
 
 Writes `tpl.py`, `tpl.toml`, `tpl.yaml`, `tpl.json`, `tpl.css`. With real key presses, checks live templates on `Tab`, `Ctrl+J`, Surround With, `Ctrl+/` and `Ctrl+Shift+/`.

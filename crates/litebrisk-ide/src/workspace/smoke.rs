@@ -44,6 +44,7 @@ mod probe;
 mod projmem;
 mod pycon;
 mod pyproj;
+mod refactor;
 mod reformat;
 mod run_term;
 mod run_tpl;
@@ -104,6 +105,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_W7").is_some() {
         cx.defer_in(window, move |this: &mut Workspace, window, cx| this.w7_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_REFACTOR").is_some() {
+        cx.defer_in(window, move |this: &mut Workspace, window, cx| this.refactorings_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SCOPE").is_some() {
         cx.defer_in(window, move |this: &mut Workspace, window, cx| this.scope_smoke(window, cx));

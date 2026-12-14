@@ -867,8 +867,9 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Inline (Ctrl+Alt+N): a variable set once, or a function whose body is one `return`
-    /// (PyCharm asks: all invocations and remove it, or this one only).
+    /// Inline (Ctrl+Alt+N): a variable set once, or a function (one `return`, or statements
+    /// inlined where its call is a statement; PyCharm asks: all invocations and remove it, or
+    /// this one only).
     pub(super) fn inline_action(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use super::problems_ui::Intent;
         use super::{PopupItem, PopupKind, Target};
