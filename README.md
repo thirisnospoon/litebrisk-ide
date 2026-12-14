@@ -443,6 +443,11 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.8:** stability: refactorings checked against 10,000 real Python files
+  (CPython's library and popular packages, two million refactorings), which found and
+  fixed a dozen cases where Inline or Extract could break code or change what it does;
+  random editing sessions in the tests; panics on odd input fixed; UI freezes over 200 ms
+  are written to `stall.log`. The Islands look is now called Floating.
 - **New in 0.7.7:** fuller refactorings: Extract Method on blocks with early returns, Inline
   Function for functions of several statements, and parameter renames in Change Signature
   (`value as amount`).
@@ -478,12 +483,10 @@ far less mature.
 - **New in 0.3.0:** uv and Poetry projects; Django, FastAPI and Flask navigation with an
   Endpoints window; SSH interpreters; Mark Directory as; a configurable keymap with
   PyCharm keymap import; animations and a round of interface polish.
-- **In progress:** stability: refactorings tested against the whole Python standard library,
-  random editing sessions in the tests, hour-long sessions on big projects, and a log of
-  every UI freeze. Boring, and exactly what an IDE you rely on needs.
-- **Next:** class refactorings (Pull Members Up, Push Members Down, Extract Superclass),
-  Shelve and patches, then a batch of small things PyCharm users have been asking for, such
-  as clickable paths in the Terminal and searching the Git log by what a commit changed.
+- **In progress:** class refactorings (Pull Members Up, Push Members Down, Extract
+  Superclass, Copy Class), Shelve and patches.
+- **Next:** a batch of small things PyCharm users have been asking for, such as clickable
+  paths in the Terminal and searching the Git log by what a commit changed.
 - **Planned:** WSL interpreters; a local PostgreSQL with one click; Docker containers
   without Docker Desktop or WSL ([design](docs/design/containers.md)).
 - **Idea:** LitebriskAPI, a FastAPI application generated from a visual model of entities
