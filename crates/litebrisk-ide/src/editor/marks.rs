@@ -1,4 +1,4 @@
-//! Caret marks, as in PyCharm: the bracket next to the caret and its partner, and, once the
+//! Caret marks: the bracket next to the caret and its partner, and, once the
 //! caret has rested for `OCCURRENCE_DELAY`, the other usages of the identifier under it (also
 //! as marks on the scrollbar). In Python the usages come from the syntax tree's scopes (a
 //! local `x` in one function does not light up `x` in another); elsewhere, and for attribute

@@ -56,7 +56,7 @@ export default class LitebriskVitestReporter {
     return [relative(this.root, this.file(file)).split(sep).join('/'), ...names].join('::')
   }
 
-  /** Left out by `-t` (Vitest reports those as skipped): not shown at all, as in PyCharm. */
+  /** Left out by `-t` (Vitest reports those as skipped): not shown at all. */
   excluded(file, names) {
     const p = this.ctx?.config?.testNamePattern
     if (!p) return false

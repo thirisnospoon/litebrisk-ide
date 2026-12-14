@@ -1,4 +1,4 @@
-//! Django, FastAPI and Flask support in the editor, like PyCharm's:
+//! Django, FastAPI and Flask support in the editor:
 //! - Ctrl+B / Ctrl+Click on a template name (`render(request, "polls/detail.html")`,
 //!   `{% extends "base.html" %}`), a URL name (`reverse("polls:detail")`, `{% url %}`,
 //!   `url_for()`), a URLconf in `include("polls.urls")` or a static file opens it;

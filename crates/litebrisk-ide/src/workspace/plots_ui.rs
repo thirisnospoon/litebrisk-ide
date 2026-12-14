@@ -1,4 +1,4 @@
-//! The Plots tool window (right side), as PyCharm's: the matplotlib figures that runs and
+//! The Plots tool window (right side): the matplotlib figures that runs and
 //! debug sessions showed with `plt.show()` (see `run::plots`), the selected one fitted
 //! to the window, the others as thumbnails. The folder is read while a run or debug session
 //! is alive (once a second) and when it ends; nothing else watches it.
@@ -82,7 +82,7 @@ impl Workspace {
         let new = files.len() > self.plots.files.len();
         self.plots.files = files;
         if new {
-            // As PyCharm: the newest plot, in the window, which opens.
+            // The newest plot, in the window, which opens.
             self.plots.sel = self.plots.files.len() - 1;
             self.plots.open = true;
             self.db.open = false;

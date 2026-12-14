@@ -1,4 +1,4 @@
-//! Markdown files as in PyCharm: the tab shows the editor, the editor and a preview side by
+//! Markdown files: the tab shows the editor, the editor and a preview side by
 //! side, or the preview alone (the three buttons in its top-right corner). The preview is
 //! drawn by GPUI from `markdown`'s blocks: headings, paragraphs with bold, italics,
 //! inline code, strikethrough and links, nested and task lists, quotes, tables, rules, code

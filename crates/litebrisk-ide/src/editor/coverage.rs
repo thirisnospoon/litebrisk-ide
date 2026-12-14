@@ -1,5 +1,5 @@
 //! Coverage marks in the gutter (Run with Coverage): green for executed lines, red for
-//! missed ones, like PyCharm. They belong to the text they were measured on, so an edit
+//! missed ones. They belong to the text they were measured on, so an edit
 //! hides them until the next coverage run.
 
 use super::Editor;

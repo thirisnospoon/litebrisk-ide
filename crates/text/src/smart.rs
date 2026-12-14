@@ -1,4 +1,4 @@
-//! Python-aware typing, as PyCharm does it: Enter in docstrings, strings, comments and open
+//! Python-aware typing: Enter in docstrings, strings, comments and open
 //! brackets, dedent after `return` / `pass` / …, `"""` closed by itself, and `else:` /
 //! `except:` moved back to their block's indent when the colon is typed.
 
@@ -128,7 +128,7 @@ pub(crate) fn scan(before: &str) -> Scan {
     s
 }
 
-/// The keywords after which PyCharm puts the next line one level back.
+/// The keywords after which the next line goes one level back.
 fn ends_block(line: &str) -> bool {
     let t = line.trim();
     ["return", "pass", "break", "continue", "raise"].iter().any(|k| t == *k || t.strip_prefix(k).is_some_and(|r| r.starts_with([' ', '(', '\t'])))
@@ -219,7 +219,7 @@ impl Buffer {
         let sc = scan(&before);
         let trimmed = before.trim_end();
 
-        // `"""|"""`: the docstring's own line between the quotes, with PyCharm's stub
+        // `"""|"""`: the docstring's own line between the quotes, with the reST stub
         // (`:param a:`, `:return:`) when it opens a function's body.
         for q in ["\"\"\"", "'''"] {
             if trimmed.ends_with(q) && after.starts_with(q) && sc.triple {
@@ -228,7 +228,7 @@ impl Buffer {
                 return Some((ins, base.chars().count() + 1));
             }
         }
-        // `"""|` opening a docstring right under `def` / `class`: close it, like PyCharm's stub.
+        // `"""|` opening a docstring right under `def` / `class`: close it, with the stub.
         for q in ["\"\"\"", "'''"] {
             if sc.triple && trimmed.trim_start() == q && after.trim().is_empty() && !self.closed_below(line, q, base.chars().count()) {
                 let stub = self.docstring_stub(line, &base);
@@ -368,7 +368,7 @@ impl Buffer {
         false
     }
 
-    /// Typing `c` in Python where PyCharm does more than insert it. True if handled.
+    /// Typing `c` in Python where it does more than insert it. True if handled.
     pub(crate) fn py_type(&mut self, c: char) -> bool {
         if self.selections.len() != 1 || !self.primary().is_empty() {
             return false;
@@ -433,7 +433,7 @@ fn indent_width(l: &str, tab: usize) -> usize {
 }
 
 impl Buffer {
-    /// Paste in Python, PyCharm's "Indent block on paste": a block of several lines pasted where
+    /// Paste in Python, "Indent block on paste": a block of several lines pasted where
     /// only whitespace is before the caret keeps its inner structure and gets the caret's
     /// indent. The first line may have been copied without its indent (from its first char): it
     /// is then taken as one level above the next line if it ends with `:`, else level with it.

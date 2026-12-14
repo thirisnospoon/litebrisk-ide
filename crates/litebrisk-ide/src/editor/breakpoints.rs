@@ -215,7 +215,7 @@ impl Editor {
     }
 
     /// The pointer moved (`in_gutter`: over the gutter). Over the line numbers: a faint
-    /// breakpoint where a click would set one, or the tooltip of the one there, as in PyCharm;
+    /// breakpoint where a click would set one, or the tooltip of the one there;
     /// the hand cursor over whatever takes a click (line numbers, ▶, fold markers). True when
     /// something to draw changed.
     pub(super) fn gutter_pointer_move(&mut self, p: gpui::Point<gpui::Pixels>, in_gutter: bool) -> bool {

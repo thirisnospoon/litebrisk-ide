@@ -1,7 +1,7 @@
 //! Convert GPUI keystrokes into keymap keystrokes.
 //!
 //! On Windows GPUI reports shifted punctuation as the produced character with `shift` cleared
-//! (Ctrl+Shift+/ arrives as "ctrl-?"). PyCharm bindings are written against the physical key,
+//! (Ctrl+Shift+/ arrives as "ctrl-?"). Keymap bindings are written against the physical key,
 //! so we map those back. Letters come from the virtual key code, so shortcuts keep working
 //! with non-Latin layouts (e.g. Russian).
 

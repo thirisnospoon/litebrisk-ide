@@ -111,7 +111,7 @@ fn compose_lines(text: &str) -> Vec<(usize, Option<String>)> {
     out
 }
 
-/// A run icon of a Compose file or a Dockerfile, as PyCharm puts them in the gutter.
+/// A run icon of a Compose file or a Dockerfile in the gutter.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DockerMark {
     /// `docker compose up -d`: every service (on `services:`) or one.
@@ -206,8 +206,10 @@ pub fn parse_jsonc(s: &str) -> Option<Value> {
         let c = b[i];
         if in_str {
             if c == b'\\' && i + 1 < b.len() {
-                out.push_str(&s[i..i + 2]);
-                i += 2;
+                // The escaped character may be any character, not one byte.
+                let next = s[i + 1..].chars().next().map_or(1, char::len_utf8);
+                out.push_str(&s[i..i + 1 + next]);
+                i += 1 + next;
                 continue;
             }
             if c == b'"' {
@@ -951,5 +953,11 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         let out = got.unwrap().unwrap();
         assert!(out.starts_with("git version"), "{out}");
+    }
+
+    #[test]
+    fn an_escape_before_a_multibyte_character() {
+        // Not valid JSON, but it must be refused, not crash.
+        assert!(parse_jsonc("{\"name\": \"caf\\é\"}").is_none());
     }
 }

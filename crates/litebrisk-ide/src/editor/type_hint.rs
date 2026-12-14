@@ -1,7 +1,7 @@
 //! Adding type hints to Python variables without typing them out.
 //!
 //! - Type `:` after a variable that has a value (`total = 0` → `total: = 0`) and the type ty
-//!   inferred appears in grey after the colon, as PyCharm's inline completion does; Tab
+//!   inferred appears in grey after the colon, as an inline completion; Tab
 //!   writes it, typing its first letters keeps it, anything else drops it.
 //! - Quick Documentation on such a variable offers "Add type hint" with the type.
 //!

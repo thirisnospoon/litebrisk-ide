@@ -22,12 +22,12 @@ pub struct Settings {
     pub line_spacing: f32,
     /// Inlay hints (inferred types, parameter names) in the editor.
     pub inlay_hints: bool,
-    /// UI style: "Islands" (rounded panels on a darker frame) instead of "Classic".
-    pub islands: bool,
+    /// UI style: "Floating" (rounded panels on a darker frame) instead of "Classic".
+    pub floating: bool,
     /// Editor Tabs: how many tabs a group keeps open; past it the least recently used
     /// unpinned, unmodified tab closes.
     pub tab_limit: u32,
-    /// Database: rows per page of a result or a table's data (PyCharm's "Limit page size").
+    /// Database: rows per page of a result or a table's data.
     pub db_page_size: u32,
     /// Editor Tabs: "Show tabs in multiple rows" instead of one scrolling row.
     pub tab_rows: bool,
@@ -35,14 +35,14 @@ pub struct Settings {
     pub ui_font_size: f32,
     /// View › Appearance › Zoom IDE (Ctrl+Alt+= / Ctrl+Alt+- / Ctrl+Alt+0): 1.0 = 100%.
     pub ui_zoom: f32,
-    /// Tools › Actions on Save (PyCharm): Reformat code and Optimize imports, with ruff.
+    /// Tools › Actions on Save: Reformat code and Optimize imports, with ruff.
     pub reformat_on_save: bool,
     pub optimize_imports_on_save: bool,
     /// Editor › General › Scrolling: "Enable smooth scrolling".
     pub smooth_scrolling: bool,
     /// Editor › General › Appearance: "Caret blinking".
     pub caret_blinking: bool,
-    /// The caret slides to its new place instead of jumping (off: PyCharm's caret jumps).
+    /// The caret slides to its new place instead of jumping (off: it jumps).
     pub smooth_caret: bool,
     /// Editor › General › Sticky Lines: "Show sticky lines".
     pub sticky_lines: bool,
@@ -58,7 +58,7 @@ pub struct Settings {
     pub soft_wrap_indent: bool,
     pub soft_wrap_extra_indent: u32,
     /// Code Style › Python › Code Generation: "Line comment at first column" and
-    /// "Add a space at line comment start" (both on in PyCharm).
+    /// "Add a space at line comment start" (both on by default).
     pub line_comment_first_column: bool,
     pub line_comment_space: bool,
     /// Appearance: popups, dialogs and tool windows ease in (off: they appear at once).
@@ -109,7 +109,7 @@ impl MapWidth {
     }
 }
 
-/// PyCharm's default for "Soft-wrap these files".
+/// The default for "Soft-wrap these files".
 pub const DEFAULT_SOFT_WRAP_FILES: &str = "*.md; *.txt; *.rst; *.adoc";
 
 impl Default for Settings {
@@ -120,7 +120,7 @@ impl Default for Settings {
             font_size: DEFAULT_FONT_SIZE,
             line_spacing: 1.0,
             inlay_hints: true,
-            islands: false,
+            floating: false,
             tab_limit: DEFAULT_TAB_LIMIT,
             db_page_size: DEFAULT_DB_PAGE_SIZE,
             tab_rows: false,
@@ -155,7 +155,7 @@ static INLAY_HINTS: AtomicBool = AtomicBool::new(true);
 static BIOME_EVERYWHERE: AtomicBool = AtomicBool::new(false);
 static SPELL_CHECK: AtomicBool = AtomicBool::new(true);
 static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
-static ISLANDS: AtomicBool = AtomicBool::new(false);
+static FLOATING: AtomicBool = AtomicBool::new(false);
 static TAB_LIMIT: AtomicU32 = AtomicU32::new(DEFAULT_TAB_LIMIT);
 static DB_PAGE_SIZE: AtomicU32 = AtomicU32::new(DEFAULT_DB_PAGE_SIZE);
 pub const DEFAULT_DB_PAGE_SIZE: u32 = 500;
@@ -237,7 +237,8 @@ fn read(p: &Path) -> Settings {
                 s.inlay_hints = b;
             }
             if let Some(t) = v.get("ui_style").and_then(|t| t.as_str()) {
-                s.islands = t == "islands";
+                // "islands" is what 0.7.7 and earlier wrote.
+                s.floating = t == "floating" || t == "islands";
             }
             if let Some(n) = v.get("db_page_size").and_then(|t| t.as_u64()) {
                 s.db_page_size = (n as u32).clamp(MIN_DB_PAGE_SIZE, MAX_DB_PAGE_SIZE);
@@ -305,7 +306,7 @@ pub fn apply(s: &Settings) {
     BIOME_EVERYWHERE.store(s.biome_everywhere, Ordering::Relaxed);
     SPELL_CHECK.store(s.spell_check, Ordering::Relaxed);
     CODE_VISION_USAGES.store(s.code_vision_usages, Ordering::Relaxed);
-    ISLANDS.store(s.islands, Ordering::Relaxed);
+    FLOATING.store(s.floating, Ordering::Relaxed);
     TAB_LIMIT.store(s.tab_limit.clamp(1, 100), Ordering::Relaxed);
     DB_PAGE_SIZE.store(s.db_page_size.clamp(MIN_DB_PAGE_SIZE, MAX_DB_PAGE_SIZE), Ordering::Relaxed);
     TAB_ROWS.store(s.tab_rows, Ordering::Relaxed);
@@ -367,7 +368,7 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "font_size": (s.font_size as f64 * 10.0).round() / 10.0,
         "line_spacing": (s.line_spacing as f64 * 10.0).round() / 10.0,
         "inlay_hints": s.inlay_hints,
-        "ui_style": if s.islands { "islands" } else { "classic" },
+        "ui_style": if s.floating { "floating" } else { "classic" },
         "tab_limit": s.tab_limit,
         "db_page_size": s.db_page_size,
         "tab_rows": s.tab_rows,
@@ -433,9 +434,9 @@ pub fn is_light() -> bool {
     LIGHT.load(Ordering::Relaxed)
 }
 
-/// The UI style setting (`theme::islands()` is what is in effect: LITEBRISK_IDE_DESIGN overrides it).
-pub fn islands() -> bool {
-    ISLANDS.load(Ordering::Relaxed)
+/// The UI style setting (`theme::floating()` is what is in effect: LITEBRISK_IDE_DESIGN overrides it).
+pub fn floating() -> bool {
+    FLOATING.load(Ordering::Relaxed)
 }
 
 /// The UI scale: the UI font size against the default 13, times the IDE zoom. The editor
@@ -448,7 +449,7 @@ pub fn ui_scale() -> f32 {
     f / DEFAULT_UI_FONT_SIZE * z
 }
 
-/// Zoom IDE: `delta` (±0.1 = ±10%) or back to 100% with `None`; saved like PyCharm's.
+/// Zoom IDE: `delta` (±0.1 = ±10%) or back to 100% with `None`; saved.
 /// Returns the new zoom.
 pub fn zoom_ide(delta: Option<f32>) -> f32 {
     let mut s = current();
@@ -550,7 +551,7 @@ pub fn editor_font() -> String {
     CURRENT.read().ok().and_then(|s| s.as_ref().map(|s| s.editor_font.clone())).unwrap_or_else(|| platform::fonts::mono().to_string())
 }
 
-/// Zoom all editors (not saved, like PyCharm's "Change Font Size"): `delta` points, or back
+/// Zoom all editors (not saved): `delta` points, or back
 /// to the setting with `None`.
 pub fn zoom(delta: Option<f32>) -> f32 {
     let size = match delta {
@@ -607,7 +608,7 @@ mod tests {
             font_size: 15.5,
             line_spacing: 1.2,
             inlay_hints: false,
-            islands: true,
+            floating: true,
             tab_limit: 25,
             db_page_size: 1000,
             tab_rows: true,
@@ -692,7 +693,7 @@ mod tests {
         // An old file with a few keys: those are read, the rest are defaults; values out of
         // range are clamped.
         std::fs::write(&p, r#"{"theme": "light", "font_size": 99, "ui_style": "islands"}"#).unwrap();
-        assert_eq!(read(&p), Settings { light: true, font_size: MAX_FONT_SIZE, islands: true, ..Settings::default() });
+        assert_eq!(read(&p), Settings { light: true, font_size: MAX_FONT_SIZE, floating: true, ..Settings::default() });
         cleanup(&p);
     }
 

@@ -1,4 +1,4 @@
-//! Profile (cProfile), like PyCharm's: the run goes through `python -m cProfile -o F`, then
+//! Profile (cProfile): the run goes through `python -m cProfile -o F`, then
 //! a small pstats dump gives a row per function (calls, own time, total time).
 
 use crate::{split_args, Command, RunConfig};
@@ -20,7 +20,7 @@ pub struct Row {
 }
 
 impl Row {
-    /// `func (file:line)` as PyCharm's Name column shows it.
+    /// `func (file:line)` as the Name column shows it.
     pub fn name(&self, root: &Path) -> String {
         if self.file == "~" {
             return self.func.clone();

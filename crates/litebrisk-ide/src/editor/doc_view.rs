@@ -1,4 +1,4 @@
-//! Documentation from ty drawn as PyCharm does: signatures and examples highlighted as
+//! Documentation from ty, drawn with signatures and examples highlighted as
 //! Python, prose with inline code, emphasis and clickable links. Shared by Quick
 //! Documentation (Ctrl+Q / hover) and the completion list's documentation panel.
 

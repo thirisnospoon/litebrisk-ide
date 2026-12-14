@@ -1,4 +1,4 @@
-//! The keymap in use: PyCharm's default plus the user's changes from `keymap.json` in the
+//! The keymap in use: the default keymap plus the user's changes from `keymap.json` in the
 //! settings folder. Every window rebuilds its key resolver when the generation changes.
 //!
 //! Each project window is its own process, so a change is a read-modify-write of the file

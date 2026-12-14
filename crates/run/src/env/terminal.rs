@@ -1,4 +1,4 @@
-//! The Terminal with the project interpreter's environment activated, like PyCharm's: a venv
+//! The Terminal with the project interpreter's environment activated: a venv
 //! (wherever it lives) or a conda environment goes first on PATH with VIRTUAL_ENV /
 //! CONDA_PREFIX set, and PowerShell's prompt starts with `(name)` as after `activate`.
 

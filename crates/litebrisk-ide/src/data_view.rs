@@ -3,7 +3,7 @@
 //! (`data_view.py` runs in the program), only for the pages on screen, so a 1M-row frame opens
 //! as fast as a 10-row one. A filter (`df.eval` expression, or `x[:, 0] > 5` for arrays), a
 //! sort by a column header click and a float format ("%.3f") are applied in the program too.
-//! On every stop the view evaluates its expression again in the selected frame, as PyCharm's.
+//! On every stop the view evaluates its expression again in the selected frame.
 
 use crate::editor::Editor;
 use crate::theme::{mono_font, ui_font, Theme};

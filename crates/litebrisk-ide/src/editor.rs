@@ -70,7 +70,7 @@ pub use disk::{Conflict, DiskCheck};
 pub use lsp::Anchor;
 pub use quick_def::definition_source;
 
-/// PyCharm's default "Hard wrap at" for Python.
+/// The default "Hard wrap at" column for Python.
 const RIGHT_MARGIN: usize = 120;
 /// Files shorter than this are diffed against HEAD on every edit, longer ones in the
 /// background after `VCS_DEBOUNCE` without typing.
@@ -143,7 +143,7 @@ pub struct Editor {
     column_anchor: Option<(usize, usize)>,
     /// Column selection mode (Shift+Alt+Insert) and its block: anchor and head (line, column).
     column_mode: bool,
-    /// The right margin's column (PyCharm: 120, `.editorconfig` max_line_length); None: not drawn.
+    /// The right margin's column (120 by default, `.editorconfig` max_line_length); None: not drawn.
     pub right_margin: Option<usize>,
     /// Soft wraps (`wrap.rs`).
     wrap: wrap::Wrap,
@@ -966,7 +966,7 @@ impl Editor {
         hits.first().copied()
     }
 
-    /// F2 / Shift+F2: next / previous problem, errors first like PyCharm ("Go to high
+    /// F2 / Shift+F2: next / previous problem, errors first ("Go to high
     /// priority problems only" when there are any). Shows its tooltip at the caret.
     pub fn goto_problem(&mut self, forward: bool, cx: &mut Context<Self>) -> Option<String> {
         let any_err = self.diagnostics.iter().any(|d| d.severity == Severity::Error);
@@ -1422,7 +1422,7 @@ impl Editor {
                 }
             }
             A::Copy | A::Cut => {
-                // PyCharm: with no selection, copy/cut the whole line.
+                // With no selection, copy/cut the whole line.
                 let whole_line = b.selections.iter().all(|s| s.is_empty());
                 let text = if whole_line {
                     // Every caret's line (each once), so pasting into as many carets spreads them.
@@ -1629,7 +1629,7 @@ impl Editor {
             }
             (None, None) => {}
             // Leaving the problem: the tooltip stays a moment, so the mouse can travel to it
-            // (PyCharm does the same) and click its action.
+            // and click its action.
             (None, Some(_)) => self.hide_tooltip_later(cx),
         }
         if hit.is_some() {
@@ -1726,7 +1726,7 @@ impl Editor {
 }
 
 impl Editor {
-    /// PyCharm's inspection widget in the editor's top-right corner.
+    /// The inspection widget in the editor's top-right corner.
     fn render_widget(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let (e, w) = self.problem_counts();
         let stale = self.diag_version != self.buffer.version();
@@ -2648,7 +2648,7 @@ impl Element for EditorElement {
         if let Some(l) = ed.exec_line.filter(|l| idx_of(*l).is_some()) {
             under.push(fill(Bounds::new(point(bounds.left(), y_of(l)), size(bounds.size.width, lh * n_rows(l) as f32)), Theme::exec_line()));
         }
-        // In a diff viewer: the changed lines' backgrounds, as in PyCharm's diff.
+        // In a diff viewer: the changed lines' backgrounds.
         if self.diff_bg && !self.diff_blocks.is_empty() {
             let x0 = bounds.left() + pp.gutter_w - px(4.);
             let x1 = bounds.right() - px(14.);
@@ -2667,7 +2667,7 @@ impl Element for EditorElement {
                 use git::LineChangeKind as K;
                 match ch.kind {
                     K::Added | K::Modified => {
-                        // One rounded block per change, as in PyCharm's diff.
+                        // One rounded block per change.
                         let color = if ch.kind == K::Added { Theme::diff_added_bg() } else { Theme::diff_modified_bg() };
                         if ch.lines.start < last && ch.lines.end > first {
                             let (y0, y1) = (y_of(ch.lines.start), y_of(ch.lines.end));
@@ -2716,7 +2716,7 @@ impl Element for EditorElement {
                 under.push(fill(Bounds::new(point(x, y_of(l) - above), size(px(1. / scale), lh * n_rows(l) as f32 + above)), color));
             }
         }
-        // The right margin (PyCharm's "Hard wrap at" column), a thin line across the text area.
+        // The right margin (the "Hard wrap at" column), a thin line across the text area.
         if let Some(m) = ed.right_margin.filter(|_| !ed.is_field && !wrapping && !ed.centered()) {
             let x = text_x + pp.char_w * m as f32;
             if x > text_left && x < bounds.right() {
@@ -2821,7 +2821,7 @@ impl Element for EditorElement {
             let key = (b.version(), b.primary().head, b.selections.len());
             let mut look = ed.motion.caret_look(key, target, point(px(ed.scroll_x), px(ed.scroll_y)));
             // Behind another application the caret stays solid and nothing wakes the window
-            // (PyCharm stops blinking too); activation repaints it and the blink resumes. Smoke
+            // at all; activation repaints it and the blink resumes. Smoke
             // windows run in the background without focus and still check the blink.
             if !window.is_window_active() && !crate::smoke::active() {
                 look.alpha = 1.0;
@@ -2842,7 +2842,7 @@ impl Element for EditorElement {
                 }
             }
         }
-        // VCS change markers (PyCharm: colored bar right of the line numbers).
+        // VCS change markers (a colored bar right of the line numbers).
         let mut markers: Vec<gpui::PaintQuad> = Vec::new();
         let mx = bounds.left() + pp.gutter_w - px(23.);
         for ch in ed.vcs_changes.iter().filter(|_| ed.gutter_shown()) {
@@ -3118,7 +3118,7 @@ impl Element for EditorElement {
                 window.paint_quad(fill(Bounds::new(bounds.origin, size(text_left - bounds.left() - px(2.), bounds.size.height)), Theme::editor_bg()));
             }
             if !pp.annotations.is_empty() {
-                // Newer lines get a stronger tint, like PyCharm's annotation colors.
+                // Newer lines get a stronger tint.
                 for (i, label, age) in &pp.annotations {
                     let y = line_ys[*i];
                     window.paint_quad(fill(Bounds::new(point(ann_x0, y), size(ann_w, lh)), Theme::accent().opacity(0.06 + 0.22 * (1.0 - age))));
@@ -3126,7 +3126,7 @@ impl Element for EditorElement {
                 }
             }
             for (row, (n, y)) in pp.numbers.iter().zip(&line_ys).enumerate() {
-                // A breakpoint takes the number's place, as in PyCharm.
+                // A breakpoint takes the number's place.
                 if pp.breakpoint_marks.iter().any(|b| b.0 == row) || pp.breakpoint_preview == Some(row) {
                     continue;
                 }
@@ -3137,7 +3137,7 @@ impl Element for EditorElement {
                 // A circle over the line number: an analytic quad on whole device pixels, even
                 // at 125% / 150% (see `icons::paint_dot`): a ring when disabled or the debugger
                 // cannot stop there, a hole in it when it has a condition; amber for a logpoint
-                // (it does not stop), as PyCharm draws a non-suspending breakpoint.
+                // (it does not stop): a non-suspending breakpoint.
                 let d = 11.;
                 let c = point(bounds.left() + pp.gutter_w - px(30.) - pp.run_slot - px(1. + d / 2.), line_ys[i] + lh / 2.);
                 let color = match (enabled, log) {
@@ -3154,7 +3154,7 @@ impl Element for EditorElement {
                 crate::icons::paint_dot(window, c, d, color, ring);
             }
             if let Some(i) = pp.breakpoint_preview {
-                // Where a click would set a breakpoint, as in PyCharm: a faint one.
+                // Where a click would set a breakpoint: a faint one.
                 let d = 11.;
                 let c = point(bounds.left() + pp.gutter_w - px(30.) - pp.run_slot - px(1. + d / 2.), line_ys[i] + lh / 2.);
                 crate::icons::paint_dot(window, c, d, Theme::breakpoint().opacity(0.4), None);
@@ -3188,7 +3188,7 @@ impl Element for EditorElement {
                 }
             }
             for &(i, color) in &pp.swatches {
-                // A rounded square with a thin frame, like PyCharm's colour preview.
+                // A rounded square with a thin frame.
                 let c = point(text_left - px(31.) - pp.run_slot / 2., line_ys[i] + lh / 2.);
                 let b = crate::icons::snapped_square(c, 12., window.scale_factor());
                 window.paint_quad(fill(b, Theme::text_dim()).corner_radii(px(3.)));

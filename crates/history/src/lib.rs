@@ -1,4 +1,4 @@
-//! Local History, like PyCharm's: a copy of a file at every save, when it is opened with
+//! Local History: a copy of a file at every save, when it is opened with
 //! contents we have not seen, after an external change, before a revert, a refactoring, a
 //! reformat or a delete. Kept for 5 days (at most 200 revisions per file, 200 MB in all) in
 //! `<config dir>/LocalHistory/<hash of the path>/` as gzip (`<ms>-<label>.txt.gz`; older

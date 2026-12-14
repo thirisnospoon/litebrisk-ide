@@ -1,4 +1,4 @@
-//! Projects, as in PyCharm's project widget: New Project…, Open…, recent projects, opening in
+//! Projects, the project widget: New Project…, Open…, recent projects, opening in
 //! this window or a new one. Also the Classes and Symbols tabs of Search Everywhere, backed by
 //! the persistent symbol index of `index`.
 
@@ -235,7 +235,7 @@ impl NameQuery {
     }
 }
 
-/// PyCharm-like name matching: exact, prefix, word/camel-hump starts (`gcw` → `get_current_window`),
+/// Name matching: exact, prefix, word/camel-hump starts (`gcw` → `get_current_window`),
 /// then substring. Higher is better.
 pub(super) fn name_score(name: &str, q: &str) -> Option<i32> {
     NameQuery::new(q).score(name)
@@ -278,7 +278,7 @@ fn hits_in(list: &Arc<SymIndex>, last: &std::cell::RefCell<Option<LastHits>>, q:
         return Vec::new();
     }
     // `Repo.add` (or `Re.ad`): the member part against the name, the rest against the
-    // innermost container, as in PyCharm.
+    // innermost container.
     let (outer, member) = match q.rsplit_once('.') {
         Some((o, m)) if !o.is_empty() => (Some(o.rsplit('.').next().unwrap_or(o)), m),
         _ => (None, q),
@@ -435,7 +435,7 @@ impl Workspace {
         let mut hits = self.symbol_hits(q, classes_only);
         top(&mut hits, limit);
         let mut items = self.symbol_popup_items(&hits);
-        // The packages' symbols fill the rest, as PyCharm's non-project items.
+        // The packages' symbols fill the rest, as non-project items.
         if items.len() < limit {
             let mut lib = self.lib_hits(q, classes_only);
             top(&mut lib, limit - items.len());

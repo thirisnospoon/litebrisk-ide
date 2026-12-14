@@ -1,4 +1,4 @@
-//! Inlay hints from ty, as PyCharm draws them: inferred types after names (`x: list[int]`)
+//! Inlay hints from ty: inferred types after names (`x: list[int]`)
 //! and parameter names before arguments (`f(a=1)`), inside the line but not part of the text.
 //! Each hint is a chip: the UI font in `Theme::inlay_fg` on a rounded `Theme::inlay_bg`, so it
 //! does not read as code. Useless hints are dropped (`Any`, `Unknown`, a type already visible

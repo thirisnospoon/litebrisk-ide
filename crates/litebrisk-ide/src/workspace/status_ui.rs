@@ -1,4 +1,4 @@
-//! The Islands status bar, PyCharm new UI style: the background tasks indicator and the last
+//! The Floating status bar: the background tasks indicator and the last
 //! message on the left; widgets on the right (line:col, line separator, encoding, indent,
 //! language, interpreter, branch), each a pill on hover, the clickable ones opening their
 //! popup. Classic keeps its own status bar (`Workspace::render_status`).
@@ -151,7 +151,7 @@ impl Workspace {
             .collect()
     }
 
-    pub(super) fn render_status_islands(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
+    pub(super) fn render_status_floating(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let ed = self.active_editor().map(|e| e.read(cx));
         // The routine `git status` after every save and window switch is not shown in the bar:
         // its spinner would redraw the whole window at the display's rate while it runs. It

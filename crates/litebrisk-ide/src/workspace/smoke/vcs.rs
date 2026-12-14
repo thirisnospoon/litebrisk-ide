@@ -395,7 +395,7 @@ f = 1
         let _ = this.update_in(cx, |this, _, cx| {
             let Some(ed) = this.active_editor().cloned() else { return };
             eprintln!("smoke-vcs: annotate ann.py -> {:?}", labels(&ed, cx));
-            // Right click on line 3's annotation (Carol): PyCharm's annotation menu.
+            // Right click on line 3's annotation (Carol): the annotation menu.
             if let Some(p) = ed.read(cx).annotation_point(2) {
                 this.open_gutter_menu(ed.clone(), p, cx);
                 eprintln!("smoke-vcs: annotation menu -> {:?}", this.menu_labels());

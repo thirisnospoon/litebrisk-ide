@@ -1,5 +1,5 @@
 //! Files that are not text: what opening one does, and Extract for archives. Pictures open
-//! in an image tab, PDF and office documents in the system's app for them (as PyCharm does),
+//! in an image tab, PDF and office documents in the system's app for them,
 //! and an archive asks to be extracted next to itself. Nothing here adds to the binary: the
 //! picture decoders come with gpui, `zip` with the settings export, and other archives go
 //! through the system's `tar` (bsdtar on Windows 10 and later: tar, gzip, bzip2, xz, 7z, rar).

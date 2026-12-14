@@ -112,7 +112,7 @@ fn comment_toggle_blank_lines_and_partial_selection() {
     b.selections = vec![Selection { anchor: 0, head: 12, goal_col: None }];
     b.toggle_line_comment();
     assert_eq!(b.text(), "# a = 1\n# b = 2\nc = 3");
-    // Only blank lines: they get the marker (PyCharm does the same).
+    // Only blank lines: they get the marker.
     let mut b = buf("x\n\n\ny");
     b.selections = vec![Selection { anchor: 2, head: 4, goal_col: None }];
     b.toggle_line_comment();
@@ -443,7 +443,7 @@ fn python_enter_rules() {
     let mut b = py("def f():\n    \"\"\"\nx = 1", 16);
     b.newline();
     assert_eq!(caret_marked(&b), "def f():\n    \"\"\"\n    |\n    \"\"\"\nx = 1");
-    // Under a function with parameters or a returned value: PyCharm's reST stub.
+    // Under a function with parameters or a returned value: the reST stub.
     let mut b = py("def f(self, a: int = 1, *args, b=(1, 2), **kw) -> str:\n    ", 59);
     for c in "\"\"\"".chars() {
         b.type_char(c);
@@ -834,4 +834,16 @@ fn ranges_follow_later_edits() {
     assert_eq!(map_range_through(4..4, &[(3, 2, 0)]), None);
     let r = Rope::from_str("ab\ncd\n");
     assert_eq!((rope_pos(&r, 1, 1), rope_pos(&r, 0, 9), rope_pos(&r, 7, 0)), (4, 2, 6));
+}
+
+#[test]
+fn select_next_occurrence_never_selects_a_word_twice() {
+    // A caret inside a word another caret has already selected: Alt+J drops the caret
+    // instead of making a second selection of the same word (typing would insert twice).
+    let mut b = buf("ab cd ab");
+    b.selections = vec![Selection { anchor: 0, head: 2, goal_col: None }, Selection::caret(1)];
+    b.add_next_occurrence();
+    assert_eq!(b.selections, vec![Selection { anchor: 0, head: 2, goal_col: None }]);
+    b.type_char('x');
+    assert_eq!(b.text(), "x cd ab");
 }

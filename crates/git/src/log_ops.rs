@@ -1,10 +1,10 @@
-//! The Log's commit actions (PyCharm's commit context menu): Cherry-Pick, Checkout Revision,
+//! The Log's commit actions (the commit context menu): Cherry-Pick, Checkout Revision,
 //! Reset Current Branch to Here, Revert Commit, Undo Commit.
 
 use crate::{GitError, Repo, Result};
 use std::path::PathBuf;
 
-/// `git reset` modes, as PyCharm's Git Reset dialog names them.
+/// `git reset` modes, as the Git Reset dialog names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ResetMode {
     Soft,

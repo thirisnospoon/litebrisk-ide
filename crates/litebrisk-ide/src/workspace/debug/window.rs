@@ -130,7 +130,7 @@ impl DebugModel {
                     .when(!r.var.type_name.is_empty(), |x| x.child(div().text_color(Theme::text_dim()).child(format!("{{{}}}", r.var.type_name))))
                     .child(div().flex_1().min_w_0().overflow_hidden().child(value))
             })
-            // PyCharm's "...View as DataFrame" link at the end of a frame or array row.
+            // The "...View as DataFrame" link at the end of a frame or array row.
             .when_some(viewable(&r.var.type_name).filter(|_| paused && !header), |x, label| {
                 x.child(
                     div()

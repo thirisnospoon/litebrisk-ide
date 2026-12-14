@@ -14,7 +14,7 @@ mod structure;
 pub use commit_checks::CommitChecks;
 pub use structure::{rel_path, Mark, Structure};
 
-/// Names hidden from the tree (PyCharm's default "Ignored files and folders", plus the IDE
+/// Names hidden from the tree (the usual ignored files and folders, plus the IDE
 /// folders: Litebrisk IDE's own `.litebrisk-ide` and PyCharm's `.idea`).
 const HIDDEN: &[&str] =
     &[".git", ".hg", ".svn", "__pycache__", ".DS_Store", ".mypy_cache", ".ruff_cache", ".pytest_cache", ".litebrisk-ide", ".brisk", ".idea"];
@@ -181,7 +181,7 @@ pub struct ProjectTree {
 /// One folder entry: (name, path, is_dir).
 pub type Entry = (String, PathBuf, bool);
 
-/// A folder's visible entries, folders first, then case-insensitive name (as PyCharm shows
+/// A folder's visible entries, folders first, then case-insensitive name (as an IDE shows
 /// them). Plain filesystem work, safe to call off the UI thread.
 pub fn read_entries(dir: &Path) -> Vec<Entry> {
     let mut entries: Vec<Entry> = std::fs::read_dir(dir)
@@ -303,7 +303,7 @@ impl ProjectTree {
         }
         self.load_children(id);
         self.nodes[id].expanded = true;
-        // PyCharm auto-expands chains of single folders ("compact middle packages" is off by default,
+        // Chains of single folders auto-expand ("compact middle packages" is off by default,
         // but single-child chains are expanded on open).
         if let Some(ch) = &self.nodes[id].children {
             if ch.len() == 1 && self.nodes[ch[0]].is_dir && !self.nodes[ch[0]].excluded {

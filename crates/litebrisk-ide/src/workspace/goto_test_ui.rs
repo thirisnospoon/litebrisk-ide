@@ -1,4 +1,4 @@
-//! Navigate → Test (Ctrl+Shift+T), as in PyCharm: from `shapes.py` to `test_shapes.py` and
+//! Navigate → Test (Ctrl+Shift+T): from `shapes.py` to `test_shapes.py` and
 //! back, to `test_area` from `area`, and Create New Test… when there is none. File names
 //! only, from the project's file list: nothing is indexed for it.
 
@@ -137,7 +137,7 @@ fn def_line(text: &str, name: &str) -> Option<(usize, usize)> {
     })
 }
 
-/// A new test module in PyCharm's shape: pytest functions, or a `TestCase` for unittest.
+/// A new test module: pytest functions, or a `TestCase` for unittest.
 fn test_template(module: &str, sym: Option<(&str, bool)>, unittest: bool) -> String {
     let import = match sym {
         Some((n, _)) => format!("from {module} import {n}\n"),

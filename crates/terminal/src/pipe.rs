@@ -1,6 +1,6 @@
 //! Pipe backend for the Run console: the program's stdout and stderr go straight into the
 //! log (no ConPTY, so nothing is lost when the process exits), stderr in red, input is
-//! edited locally and sent a line at a time, like PyCharm's Run window.
+//! edited locally and sent a line at a time, like a Run window.
 
 use crate::log::Log;
 use crate::{Callback, TermEvent};

@@ -1,4 +1,4 @@
-//! Editor tabs and the split editor, as in PyCharm: a tab context menu (Close, Close Others,
+//! Editor tabs and the split editor: a tab context menu (Close, Close Others,
 //! Close All, to the Left / Right, Split Right / Down, Move to Opposite Group, Unsplit),
 //! Reopen Closed Tab, and two editor groups side by side or stacked.
 //!
@@ -151,7 +151,7 @@ impl Workspace {
         self.tabs.iter().take_while(|t| self.pinned.contains(&t.entity_id())).count()
     }
 
-    /// Close the picked tabs of the focused group; pinned tabs stay (as in PyCharm).
+    /// Close the picked tabs of the focused group; pinned tabs stay.
     fn close_where(&mut self, pick: impl Fn(usize) -> bool, window: &mut Window, cx: &mut Context<Self>) {
         let n = self.tabs.len();
         let had_split = self.split.is_some();
@@ -293,12 +293,12 @@ impl Workspace {
             .flex_col()
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, _, window, cx| this.focus_pane(second, window, cx)))
             .when(!tabs.is_empty() && !self.zen_on(), |d| d.child(self.render_tabs(tabs, active, focused, second, cx)))
-            .when(crate::theme::islands() && !self.zen_on(), |d| d.children(self.render_crumbs(tabs, active, cx)))
+            .when(crate::theme::floating() && !self.zen_on(), |d| d.children(self.render_crumbs(tabs, active, cx)))
             .child(div().flex_1().min_h_0().font_family(mono_font()).child(self.pane_content(tabs, active, cx)))
             .into_any_element()
     }
 
-    /// Islands: the active file's path as breadcrumbs under the tabs (Classic shows it in the
+    /// Floating: the active file's path as breadcrumbs under the tabs (Classic shows it in the
     /// status bar).
     fn render_crumbs(&self, tabs: &[Tab], active: Option<usize>, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let Some(Tab::Editor(e)) = active.and_then(|i| tabs.get(i)) else { return None };
@@ -374,7 +374,7 @@ impl Workspace {
     }
 
     /// Past the tab limit (Settings › Editor Tabs) the least recently used tab of the group
-    /// closes: never the active one, a pinned one or one with unsaved changes, as in PyCharm.
+    /// closes: never the active one, a pinned one or one with unsaved changes.
     pub(super) fn enforce_tab_limit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let limit = settings::tab_limit();
         while self.tabs.len() > limit {
@@ -517,7 +517,7 @@ impl Workspace {
     }
 
     /// A breadcrumb was clicked: its level's neighbours (the same parent) in a popup, the
-    /// clicked one selected, as in PyCharm. `level`: the index in the caret's chain, `None` for
+    /// clicked one selected. `level`: the index in the caret's chain, `None` for
     /// the file (the top level).
     fn open_crumb_popup(&mut self, e: &Entity<Editor>, level: Option<usize>, _window: &mut Window, cx: &mut Context<Self>) {
         let Some(path) = e.read(cx).path.clone() else { return };
@@ -549,11 +549,11 @@ impl Workspace {
 
     /// The editor area: one group, or two with a divider.
     pub(super) fn render_editor_area(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
-        // Islands: every editor group is an island of its own (rounded on all four corners),
+        // Floating: every editor group is an island of its own (rounded on all four corners),
         // with the frame's gap between two groups instead of a divider line.
-        let islands = crate::theme::islands();
+        let floating = crate::theme::floating();
         let island = |pane: gpui::AnyElement| -> gpui::AnyElement {
-            if islands {
+            if floating {
                 crate::ui_kit::island(div().flex_1().min_h_0().min_w_0().flex().flex_col().bg(Theme::editor_bg()).child(pane)).into_any_element()
             } else {
                 pane
@@ -573,9 +573,9 @@ impl Workspace {
             .flex()
             .when(s.vertical, |d| d.flex_row())
             .when(!s.vertical, |d| d.flex_col())
-            .when(islands, |d| d.gap(px(crate::ui_kit::ISLAND_GAP)))
+            .when(floating, |d| d.gap(px(crate::ui_kit::ISLAND_GAP)))
             .child(a)
-            .when(!islands, |d| d.child(if s.vertical { line.w(px(1.)).h_full() } else { line.h(ui_px(1.)).w_full() }))
+            .when(!floating, |d| d.child(if s.vertical { line.w(px(1.)).h_full() } else { line.h(ui_px(1.)).w_full() }))
             .child(b)
             .into_any_element()
     }

@@ -152,7 +152,7 @@ const KEYWORDS: &[&str] = &[
     "with",
     "without",
     "zone",
-    // Types are keywords in PyCharm's SQL highlighting.
+    // Types highlight as keywords.
     "bigint",
     "bigserial",
     "binary",

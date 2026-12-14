@@ -1,4 +1,4 @@
-//! Find in the Run console, like PyCharm's (Ctrl+F): a search bar over the output, every
+//! Find in the Run console (Ctrl+F): a search bar over the output, every
 //! match highlighted, Enter / Shift+Enter (F3 / Shift+F3) go through them, and Filter shows
 //! only the matching lines (a click on one jumps to it).
 

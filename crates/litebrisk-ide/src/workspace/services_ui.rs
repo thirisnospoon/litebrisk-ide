@@ -1,4 +1,4 @@
-//! Services (Alt+8), like PyCharm's Run Dashboard: every Run tab on the left with its
+//! Services (Alt+8), a Run Dashboard: every Run tab on the left with its
 //! status, ↻ Rerun and ■ Stop per row; the selected run's console (or the database
 //! console's results) on the right. Docker engines follow, with their containers and images
 //! (see `docker_ui.rs`).
@@ -305,7 +305,7 @@ impl Workspace {
         // The shared tool window header: the title, then how many runs are live.
         let running = runs.iter().filter(|r| r.running).count() + self.http.running(cx);
         let header = crate::ui_kit::tool_header()
-            .when(!crate::theme::islands(), |d| d.border_b_1().border_color(Theme::divider()))
+            .when(!crate::theme::floating(), |d| d.border_b_1().border_color(Theme::divider()))
             .child(crate::ui_kit::tool_title("Services"))
             .when(running > 0, |d| d.child(div().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(format!("{running} running"))));
         div()

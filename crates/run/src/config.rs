@@ -11,17 +11,17 @@ use std::path::Path;
 pub fn config_file(root: &Path) -> std::path::PathBuf {
     project::state_file(root, "run.json")
 }
-/// PyCharm keeps the last five temporary ("Current File") configurations.
+/// The last five temporary ("Current File") configurations are kept.
 pub const MAX_TEMPORARY: usize = 5;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RunConfig {
     pub name: String,
-    /// Python script/module or pytest (PyCharm's "Python" and "Python tests > pytest").
+    /// Python script/module or pytest (the "Python" and "Python tests > pytest" types).
     #[serde(default, rename = "type", skip_serializing_if = "RunKind::is_python")]
     pub kind: RunKind,
-    /// Run `target` as a module (`python -m target`), PyCharm's "module name" mode.
+    /// Run `target` as a module (`python -m target`), the "module name" mode.
     #[serde(default, skip_serializing_if = "is_false")]
     pub module: bool,
     /// Script path (relative to the project, `$PROJECT_DIR$/…` or absolute) or module name.
@@ -43,7 +43,7 @@ pub struct RunConfig {
     pub working_directory: String,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub env: BTreeMap<String, String>,
-    /// PyCharm's "Paths to .env files": `;`-separated, relative to the project or absolute;
+    /// "Paths to .env files": `;`-separated, relative to the project or absolute;
     /// `env` overrides their variables.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub env_files: String,
@@ -64,25 +64,25 @@ pub struct RunConfig {
     /// What the IDE shows when the configuration starts.
     #[serde(default, skip_serializing_if = "OnStart::is_default")]
     pub on_start: OnStart,
-    /// PyCharm's "Allow multiple instances": a new run starts next to a running one instead
+    /// "Allow multiple instances": a new run starts next to a running one instead
     /// of asking to stop it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub allow_multiple: bool,
-    /// PyCharm's "Run with Python Console": `python -i`, an interactive prompt after the
+    /// "Run with Python Console": `python -i`, an interactive prompt after the
     /// script ends (with its variables).
     #[serde(default, skip_serializing_if = "is_false")]
     pub python_console: bool,
-    /// PyCharm's "Emulate terminal in output console": the process gets a pseudo-terminal
+    /// "Emulate terminal in output console": the process gets a pseudo-terminal
     /// instead of pipes (colors, `\r` progress bars, `getpass`).
     #[serde(default, skip_serializing_if = "is_false")]
     pub emulate_terminal: bool,
-    /// PyCharm's "Store as project file": also kept in `.run/<name>.run.xml` (PyCharm's
+    /// "Store as project file": also kept in `.run/<name>.run.xml` (PyCharm's
     /// format), which goes to VCS; that file wins over `run.json` when they differ.
     #[serde(default, skip_serializing_if = "is_false")]
     pub project_file: bool,
 }
 
-/// When a configuration starts: PyCharm's "Activate tool window" / "Focus tool window",
+/// When a configuration starts: "Activate tool window" / "Focus tool window",
 /// or its run shown in Services.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -123,35 +123,35 @@ pub enum RunKind {
     #[default]
     Python,
     Pytest,
-    /// PyCharm's Compound: `target` lists other configurations (`;`-separated names), all
+    /// Compound: `target` lists other configurations (`;`-separated names), all
     /// started together, each in its own Run tab.
     Compound,
-    /// PyCharm's FastAPI template: `python -m uvicorn <target>`; `target` is `module:app`.
+    /// FastAPI: `python -m uvicorn <target>`; `target` is `module:app`.
     FastApi,
-    /// PyCharm's Flask server: `python -m flask --app <target> run`.
+    /// Flask server: `python -m flask --app <target> run`.
     Flask,
-    /// PyCharm's Django Server: `python <target> runserver <parameters>`; `target` is `manage.py`.
+    /// Django Server: `python <target> runserver <parameters>`; `target` is `manage.py`.
     Django,
-    /// PyCharm's Django tests: `python <target> test <parameters>` (labels and options).
+    /// Django tests: `python <target> test <parameters>` (labels and options).
     #[serde(rename = "djangotests")]
     DjangoTests,
-    /// PyCharm's Unittests: `python -m unittest <names>`; `target` like pytest's
+    /// Unittests: `python -m unittest <names>`; `target` like pytest's
     /// (`tests/test_x.py::TestA::test_b`, a folder, or empty for discovery).
     Unittest,
-    /// PyCharm's Doctests: `python -m doctest <files>`.
+    /// Doctests: `python -m doctest <files>`.
     Doctest,
-    /// PyCharm's npm: a `package.json` script (`script`) through npm, pnpm, yarn or bun.
+    /// npm: a `package.json` script (`script`) through npm, pnpm, yarn or bun.
     Npm,
-    /// PyCharm's Node.js: a JS / TS file (`target`) with node; `interpreter` is node's path.
+    /// Node.js: a JS / TS file (`target`) with node; `interpreter` is node's path.
     Node,
-    /// PyCharm's JavaScript Debug: the page at `target` (a URL) in Chrome or Edge, debugged
+    /// JavaScript Debug: the page at `target` (a URL) in Chrome or Edge, debugged
     /// (dap::cdp); `interpreter` is the browser's path (empty: the first found).
     #[serde(rename = "jsdebug")]
     JsDebug,
-    /// PyCharm's Vitest: the project's vitest on `target` (files, folders or
+    /// Vitest: the project's vitest on `target` (files, folders or
     /// `file::suite::test` blocks, like pytest's), through node (`interpreter`).
     Vitest,
-    /// PyCharm's Jest, as Vitest.
+    /// Jest, as Vitest.
     Jest,
 }
 
@@ -176,7 +176,7 @@ impl RunKind {
     }
 }
 
-/// PyCharm's "Default test runner" (Python Integrated Tools): what Ctrl+Shift+F10 and the
+/// The "Default test runner": what Ctrl+Shift+F10 and the
 /// gutter's run icons use for test files. `None` in the run file is Autodetect: pytest when
 /// the interpreter has it, else unittest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -196,21 +196,21 @@ fn quote_target(t: String) -> String {
 }
 
 impl RunConfig {
-    /// The temporary configuration PyCharm creates for "Run 'file'": named after the file.
+    /// The temporary configuration for "Run 'file'": named after the file.
     pub fn for_file(root: &Path, file: &Path) -> Self {
         let name = file.file_stem().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "script".into());
         RunConfig { name, target: crate::relativize(root, file), temporary: true, ..Default::default() }
     }
 
     /// The temporary pytest configuration for a folder, a test file, or a class/test in it
-    /// (`scope` is the node path, e.g. `["TestA", "test_b"]`), named like PyCharm does:
+    /// (`scope` is the node path, e.g. `["TestA", "test_b"]`), named:
     /// "pytest in tests", "pytest in test_x.py", "pytest for test_x.TestA.test_b".
     pub fn for_tests(root: &Path, path: &Path, scope: &[String]) -> Self {
         Self::for_tests_with(root, path, scope, RunKind::Pytest)
     }
 
     /// A context test configuration with the given runner (pytest, unittest or doctest),
-    /// named as PyCharm does: "pytest in test_x.py", "Unittests for test_x.TestA.test_b".
+    /// named: "pytest in test_x.py", "Unittests for test_x.TestA.test_b".
     pub fn for_tests_with(root: &Path, path: &Path, scope: &[String], kind: RunKind) -> Self {
         if let Some(r) = crate::jstest::Runner::of(kind) {
             return Self::for_js_tests(root, path, scope, r);
@@ -345,7 +345,7 @@ impl RunFile {
     }
 
     /// Add or refresh a temporary configuration and select it. A permanent configuration
-    /// with the same target is reused instead (PyCharm does the same).
+    /// with the same target is reused instead.
     pub fn use_for_file(&mut self, cfg: RunConfig) -> String {
         if let Some(c) = self.configurations.iter().find(|c| c.kind == cfg.kind && !c.module && c.target == cfg.target && c.script == cfg.script) {
             let n = c.name.clone();
@@ -441,7 +441,7 @@ pub fn save(root: &Path, f: &RunFile) -> std::io::Result<()> {
     crate::project_files::sync(root, f)
 }
 
-/// PyCharm stores pytest options as Python string literals: `"tests/test_x.py"`.
+/// The `.idea` format stores pytest options as Python string literals: `"tests/test_x.py"`.
 fn unquote(v: &str) -> String {
     let v = v.trim();
     let inner = v.strip_prefix('"').and_then(|v| v.strip_suffix('"')).or_else(|| v.strip_prefix('\'').and_then(|v| v.strip_suffix('\'')));
@@ -451,7 +451,7 @@ fn unquote(v: &str) -> String {
     }
 }
 
-/// `tests.test_x.TestA.test_b` (PyCharm's "Module name" target) as a pytest node:
+/// `tests.test_x.TestA.test_b` (a "Module name" target) as a pytest node:
 /// the longest dotted prefix that is a file in the project, the rest as `::` parts.
 fn python_target(root: &Path, dotted: &str) -> String {
     let parts: Vec<&str> = dotted.split('.').collect();
@@ -479,7 +479,7 @@ fn parse_configuration(root: &Path, node: roxmltree::Node) -> Option<RunConfig> 
     parse_node(root, node, false)
 }
 
-/// PyCharm's templates: `<configuration default="true" type="PythonConfigurationType">`.
+/// Templates in the `.idea` format: `<configuration default="true" type="PythonConfigurationType">`.
 fn parse_template(root: &Path, node: roxmltree::Node) -> Option<RunConfig> {
     let c = parse_node(root, node, true)?;
     let name = TEMPLATE_KINDS.iter().find(|(k, _)| *k == c.kind)?.1;

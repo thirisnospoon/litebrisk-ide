@@ -1,4 +1,4 @@
-//! A click on a change marker in the gutter, as in PyCharm: a popup under the change with
+//! A click on a change marker in the gutter: a popup under the change with
 //! the lines as they are in HEAD (changed words marked) and Previous / Next Change, Rollback
 //! Lines, Show Diff, Copy. Esc, a click elsewhere or an edit closes it. Ctrl+Alt+Z with the
 //! caret in a change rolls just those lines back.

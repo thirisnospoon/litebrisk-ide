@@ -1,4 +1,4 @@
-//! Quick fixes PyCharm offers that ty does not: Install package for an unresolved import and
+//! Quick fixes that ty does not offer: Install package for an unresolved import and
 //! for a requirement that is not installed (requirements files are checked against the
 //! interpreter's site-packages folder, no Python started), Create class for a call of an
 //! unknown capitalized name, Create parameter for an unknown name in a function, Create

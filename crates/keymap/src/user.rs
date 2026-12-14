@@ -101,7 +101,7 @@ impl UserKeymap {
     }
 
     /// Adds a shortcut to `action` and takes it away from the actions it conflicts with
-    /// (PyCharm's "Remove" answer). Returns those actions.
+    /// (the "Remove" answer). Returns those actions.
     pub fn assign(&mut self, base: &Keymap, action: Action, chord: Vec<Keystroke>) -> Vec<Action> {
         let current = self.apply(base);
         let taken = current.conflicts(action, &chord);

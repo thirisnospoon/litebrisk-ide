@@ -513,7 +513,7 @@ impl Workspace {
             }
             let text = cache.as_ref().and_then(|c| c.1.get(line).cloned()).unwrap_or_default();
             let byte = |c: usize| text.char_indices().nth(c).map(|(b, _)| b).unwrap_or(text.len());
-            // As in PyCharm, the definition itself (`def add`, `class A`) is not a usage.
+            // The definition itself (`def add`, `class A`) is not a usage.
             let before: String = text.chars().take(cols.start).collect();
             let before = before.trim();
             if before == "def" || before == "class" || before.ends_with(" def") {
@@ -591,7 +591,7 @@ impl Workspace {
                         let (files, m) = (w.files.clone(), w.results.matches[i].clone());
                         self.open_match(&files, &m, window, cx);
                     }
-                    // Enter on a group or file folds it, as in PyCharm's trees.
+                    // Enter on a group or file folds it.
                     Some(_) if k.key == "enter" => {
                         let at = w.selected;
                         w.toggle(at);

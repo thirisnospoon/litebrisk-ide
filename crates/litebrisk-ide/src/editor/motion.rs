@@ -2,7 +2,7 @@
 //! display's refresh rate):
 //! - smooth scrolling: wheel notches, Page Up / Page Down and jumps (Ctrl+Home, Go to Line,
 //!   Find Next) glide there with an ease-out; touchpads scroll 1:1. Small moves (an arrow key
-//!   at the edge, Enter on the last line) stay instant, as in PyCharm.
+//!   at the edge, Enter on the last line) stay instant.
 //! - the caret blinks by fading out and in (solid while typing or moving it), 2 px wide and
 //!   snapped to device pixels;
 //! - optional smooth caret movement: the caret slides to its new place in ~60 ms.
@@ -19,7 +19,7 @@ const WHEEL: Duration = Duration::from_millis(120);
 const JUMP: Duration = Duration::from_millis(150);
 /// Changes up to this many rows do not animate.
 const INSTANT_ROWS: f32 = 2.0;
-/// Caret blink: PyCharm's 500 ms on, 500 ms off; the fades take part of each.
+/// Caret blink: 500 ms on, 500 ms off; the fades take part of each.
 const BLINK: f32 = 1000.0;
 const SOLID_UNTIL: f32 = 430.0;
 const FADE: f32 = 140.0;
@@ -142,7 +142,7 @@ impl Editor {
     }
 
     /// Page Up / Page Down: the view moves a page with the caret, which keeps its place on
-    /// screen (PyCharm).
+    /// screen.
     pub(super) fn page_scroll(&mut self, down: bool, rows: usize) {
         let shown = self.begin_scroll();
         let d = rows as f32 * line_height();

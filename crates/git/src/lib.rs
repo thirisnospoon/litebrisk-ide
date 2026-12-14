@@ -1,7 +1,7 @@
 //! Git integration via the `git` CLI (porcelain formats). UI-free.
 //!
 //! Using the CLI keeps us in sync with whatever git the user has (credentials helpers, hooks,
-//! LFS, config) — the same approach PyCharm takes.
+//! LFS, config) — the usual approach for an IDE.
 
 mod blame;
 mod branch_ops;
@@ -358,7 +358,7 @@ impl Repo {
         Ok(Refs { branches: v, tags })
     }
 
-    /// Commits of all branches, newest first (like PyCharm's Log tab).
+    /// Commits of all branches, newest first (the Log tab).
     pub fn log(&self, limit: usize) -> Result<Vec<Commit>> {
         let n = format!("-n{limit}");
         let out = match self.git(&["log", "--date-order", "--branches", "--remotes", "--tags", "HEAD", &n, LOG_FORMAT]) {
@@ -436,7 +436,7 @@ impl Repo {
         Ok(Some(String::from_utf8_lossy(&out.stdout).replace("\r\n", "\n")))
     }
 
-    /// Commit exactly `files` (PyCharm semantics: other staged changes stay out).
+    /// Commit exactly `files` (other staged changes stay out).
     pub fn commit(&self, message: &str, files: &[String], amend: bool, untracked: &[String]) -> Result<String> {
         if message.trim().is_empty() && !amend {
             return Err(GitError("Commit message is empty".into()));
@@ -475,7 +475,7 @@ impl Repo {
     }
 
     /// Ctrl+Alt+Z: discard changes. Tracked files are restored from HEAD; added files are unstaged
-    /// and kept on disk (like PyCharm's Rollback); untracked files are left alone.
+    /// and kept on disk (Rollback); untracked files are left alone.
     pub fn rollback(&self, changes: &[FileChange]) -> Result<()> {
         // A rename is undone by restoring both names: the new one goes (it is not in HEAD),
         // the old one comes back.
@@ -496,7 +496,7 @@ impl Repo {
 
     pub fn checkout(&self, branch: &Branch) -> Result<()> {
         if branch.remote {
-            // origin/feature → local "feature" tracking it (PyCharm "Checkout" on a remote branch).
+            // origin/feature → local "feature" tracking it ("Checkout" on a remote branch).
             let local = branch.name.split_once('/').map(|(_, n)| n).unwrap_or(&branch.name);
             if self.run(&["rev-parse", "--verify", "--quiet", &format!("refs/heads/{local}")])?.status.success() {
                 self.git(&["switch", "--end-of-options", local])?;
@@ -517,7 +517,7 @@ impl Repo {
         self.git(&["fetch", "--all", "--prune"])
     }
 
-    /// Ctrl+T "Update Project": pull with merge (PyCharm's default).
+    /// Ctrl+T "Update Project": pull with merge (the default).
     pub fn pull(&self) -> Result<String> {
         self.git(&["pull", "--no-rebase", "--no-edit"])
     }
@@ -558,7 +558,7 @@ fn parse_status(out: &str) -> Status {
         }
         let kind = e.as_bytes()[0];
         match kind {
-            b'?' => st.changes.push(FileChange { path: e[2..].to_string(), old_path: None, status: FileStatus::Untracked }),
+            b'?' => st.changes.push(FileChange { path: e.get(2..).unwrap_or("").to_string(), old_path: None, status: FileStatus::Untracked }),
             b'1' | b'2' | b'u' => {
                 let fields = match kind {
                     b'1' => 8,

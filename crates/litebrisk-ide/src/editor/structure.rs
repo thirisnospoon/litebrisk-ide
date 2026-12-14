@@ -13,7 +13,7 @@ impl Editor {
     }
 
     /// The whole statement(s) under the carets swap with the neighbouring statement of the
-    /// same block, as PyCharm does; at the block's edge nothing moves.
+    /// same block; at the block's edge nothing moves.
     pub(super) fn move_statement(&mut self, up: bool) {
         let p = self.buffer.primary();
         let r = p.range();

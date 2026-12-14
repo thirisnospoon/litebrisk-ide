@@ -1,4 +1,4 @@
-//! Django configurations, like PyCharm's Django Server and Django tests: `manage.py
+//! Django configurations, Django Server and Django tests: `manage.py
 //! runserver` / `manage.py test`, with `manage.py` and the settings module found in the project.
 
 use crate::{relativize, resolve, split_args, RunConfig, RunKind};
@@ -49,8 +49,7 @@ pub fn find_manage(root: &Path) -> Option<(PathBuf, Option<String>)> {
 
 impl RunConfig {
     /// A Django Server / Django tests configuration for a `manage.py`, with
-    /// `DJANGO_SETTINGS_MODULE` set to the settings module it names (as PyCharm's Django
-    /// support does).
+    /// `DJANGO_SETTINGS_MODULE` set to the settings module it names.
     pub fn for_django(root: &Path, kind: RunKind, manage: &Path, temporary: bool) -> Self {
         let name = if kind == RunKind::DjangoTests { "Django tests" } else { "Django server" };
         let mut cfg = RunConfig { name: name.into(), kind, target: relativize(root, manage), temporary, ..Default::default() };

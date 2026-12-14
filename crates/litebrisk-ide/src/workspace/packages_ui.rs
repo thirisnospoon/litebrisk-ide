@@ -356,7 +356,7 @@ impl Workspace {
             let op = op.clone();
             async move {
                 // In a uv or Poetry project the change goes into pyproject.toml and the lock
-                // file, as PyCharm does; elsewhere straight into the environment.
+                // file; elsewhere straight into the environment.
                 match (&op, &project) {
                     (Op::Install(n, v), Some(pt)) => {
                         pt.install(&py_packages::requirement(n, v)).map(|_| format!("Added {} to pyproject.toml", py_packages::requirement(n, v)))

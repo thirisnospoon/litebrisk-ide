@@ -1,4 +1,4 @@
-//! The error stripe, as in PyCharm: marks on the vertical scrollbar for errors, warnings, TODO
+//! The error stripe: marks on the vertical scrollbar for errors, warnings, TODO
 //! comments, search hits and changed lines, and a tick for the caret line. The marks are built
 //! from cached data (problems, VCS changes, find matches, a TODO scan per text version) only when
 //! one of those changes; a frame just places them. A click on a mark goes to it, hovering shows
@@ -137,7 +137,7 @@ impl Editor {
             let kind = match d.severity {
                 Severity::Error => Kind::Error,
                 Severity::Warning => Kind::Warning,
-                // Unused code is greyed out in the text; PyCharm marks it in the stripe as a
+                // Unused code is greyed out in the text; the stripe marks it as a
                 // weak warning.
                 Severity::Unused => Kind::Warning,
                 // Typos stay in the text only.

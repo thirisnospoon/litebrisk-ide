@@ -1,4 +1,4 @@
-//! Litebrisk IDE — a lightweight IDE with PyCharm's layout, keymap and behavior.
+//! Litebrisk IDE — a lightweight IDE.
 //!
 //! Usage: `litebrisk-ide [project-dir | file]`: a file opens in the window of its project when one
 //! runs, else in a new window of its project folder; nothing reopens the last project.
@@ -80,7 +80,7 @@ fn main() {
     let (root, initial_file) = match arg {
         Some(f) if f.is_file() => (platform::instance::project_root_of(&f), Some(f)),
         Some(d) => (d, None),
-        // Without an argument, reopen the last project like PyCharm; the current directory
+        // Without an argument, reopen the last project; the current directory
         // otherwise, unless it is the home or install folder.
         None => {
             let root = match workspace::project_ui::recent_projects().into_iter().next() {
@@ -156,7 +156,7 @@ fn main() {
         let title = format!("{} - Litebrisk IDE", root.file_name().map(|n| n.to_string_lossy()).unwrap_or_default());
         let options = WindowOptions {
             window_bounds: Some(window_bounds),
-            // On Windows the toolbar is the title bar, as in PyCharm's new UI: it drags the window
+            // On Windows the toolbar is the title bar: it drags the window
             // and carries the minimize, maximize and close buttons (`Workspace::render_toolbar`).
             titlebar: Some(TitlebarOptions { title: Some(title.into()), appears_transparent: cfg!(windows), ..Default::default() }),
             // WM_CLASS on X11 and the app id on Wayland: the menu entry's `StartupWMClass` and

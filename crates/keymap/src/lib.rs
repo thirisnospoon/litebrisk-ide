@@ -1,7 +1,7 @@
-//! Actions and PyCharm-compatible key bindings.
+//! Actions and key bindings.
 //!
 //! The UI layer converts platform key events into [`Keystroke`]s and feeds them to
-//! [`KeyResolver`], which handles multi-stroke chords and the PyCharm "double Shift" gesture.
+//! [`KeyResolver`], which handles multi-stroke chords and the "double Shift" gesture.
 
 mod action;
 mod context;
@@ -81,7 +81,7 @@ impl Keystroke {
 }
 
 impl fmt::Display for Keystroke {
-    /// PyCharm-style label: "Ctrl+Shift+A".
+    /// Label: "Ctrl+Shift+A".
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let mut parts: Vec<String> = Vec::new();
         if self.mods.ctrl {
@@ -122,7 +122,7 @@ impl fmt::Display for Keystroke {
 /// What triggers an action.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Trigger {
-    /// One or more keystrokes pressed in sequence (PyCharm "second stroke").
+    /// One or more keystrokes pressed in sequence (a "second stroke").
     Keys(Vec<Keystroke>),
     /// Modifier pressed twice quickly with nothing in between (Shift Shift).
     DoubleTap(&'static str),

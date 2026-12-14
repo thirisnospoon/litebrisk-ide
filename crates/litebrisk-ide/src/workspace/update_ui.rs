@@ -1,4 +1,4 @@
-//! Updates, as in PyCharm: once a day Litebrisk IDE asks GitHub for the latest release, and a newer
+//! Updates: once a day Litebrisk IDE asks GitHub for the latest release, and a newer
 //! one shows a balloon. Its dialog has the version, the date, the size and the release notes;
 //! Update downloads the zip, swaps the files of the portable install (`update`) and
 //! offers to restart. Help › Check for Updates asks at once, Help › What's New in Litebrisk IDE shows

@@ -1,4 +1,4 @@
-//! Compare files, as in PyCharm: two files selected in the Project view (Ctrl+click or
+//! Compare files: two files selected in the Project view (Ctrl+click or
 //! Shift+click) and Ctrl+D, or Compare Files in the right-click menu, open the side-by-side
 //! diff. With one file selected Ctrl+D asks for the other one. Compare with Clipboard
 //! (editor menu, Find Action) diffs the clipboard against the selection or the whole file.

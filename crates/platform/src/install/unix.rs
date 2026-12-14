@@ -116,7 +116,7 @@ fn mime_types(exts: &[String], folders: bool) -> Vec<&'static str> {
 fn desktop_file(exe: &Path, icon: &Path, o: &Options) -> String {
     let mimes = mime_types(&o.file_types, o.context_menu);
     let mut s = String::from("[Desktop Entry]\nType=Application\nName=Litebrisk IDE\nGenericName=Python IDE\n");
-    s.push_str("Comment=A lightweight IDE with PyCharm's behaviour\n");
+    s.push_str("Comment=A fast, light Python IDE with a familiar workflow\n");
     s.push_str(&format!("Exec=\"{}\" %F\n", exe.display()));
     s.push_str(&format!("Icon={}\n", icon.display()));
     s.push_str("Terminal=false\nCategories=Development;IDE;\nStartupWMClass=litebrisk-ide\nStartupNotify=true\n");

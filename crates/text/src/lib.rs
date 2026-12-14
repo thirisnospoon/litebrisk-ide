@@ -1,4 +1,4 @@
-//! Text buffer: rope storage, multi-caret selections, undo/redo, PyCharm-style editing ops.
+//! Text buffer: rope storage, multi-caret selections, undo/redo, editing ops.
 //!
 //! Positions are **char indices** into the rope. The UI converts to (line, column) for display.
 
@@ -103,7 +103,7 @@ pub struct Buffer {
     pub line_comment: Option<String>,
     /// Typing `(` inserts `()` and so on. Off in search fields.
     pub auto_pairs: bool,
-    /// Python file: Enter and typing follow PyCharm's Python rules (`smart.rs`).
+    /// Python file: Enter and typing follow the Python rules (`smart.rs`).
     pub python: bool,
     /// No edits at all (a file at a revision): every change and undo is ignored.
     pub read_only: bool,
@@ -390,7 +390,7 @@ impl Buffer {
         (pos < self.len_chars()).then(|| self.rope.char(pos))
     }
 
-    /// Selected text, joined by newlines for multiple carets in text order (like PyCharm copy).
+    /// Selected text, joined by newlines for multiple carets in text order.
     pub fn selected_text(&self) -> String {
         let mut sels: Vec<&Selection> = self.selections.iter().filter(|s| !s.is_empty()).collect();
         sels.sort_by_key(|s| s.range().start);
@@ -652,7 +652,7 @@ impl Buffer {
     }
 
     /// Paste with as many carets as pieces: the i-th caret in text order gets `texts[i]`
-    /// (PyCharm spreads a multi-caret copy over the same number of carets). Falls back to
+    /// (a multi-caret copy spreads over the same number of carets). Falls back to
     /// [`Self::insert`] of the joined text when the counts differ.
     pub fn insert_each(&mut self, texts: &[String]) {
         if texts.len() != self.selections.len() {
@@ -681,7 +681,7 @@ impl Buffer {
 
     /// Ctrl+V with `text` from the clipboard, as its own undo step. A multi-caret copy with
     /// as many lines as carets gives each caret its line; one whole line (copied with no
-    /// selection) goes above the caret's line, like PyCharm; Python blocks take the indent of
+    /// selection) goes above the caret's line; Python blocks take the indent of
     /// where they go.
     pub fn paste(&mut self, text: &str) {
         let t = text.replace("\r\n", "\n");
@@ -749,7 +749,7 @@ impl Buffer {
         });
     }
 
-    /// Type a char with PyCharm-like auto-pairing for brackets and quotes.
+    /// Type a char with auto-pairing for brackets and quotes.
     pub fn type_char(&mut self, c: char) {
         if self.python && self.py_type(c) {
             return;
@@ -883,7 +883,7 @@ impl Buffer {
             }
             let (line, col) = self.pos_to_line_col(p);
             let before: String = self.line(line).chars().take(col).collect();
-            // In leading whitespace: delete back to previous indent stop (PyCharm smart backspace).
+            // In leading whitespace: delete back to previous indent stop (smart backspace).
             if col > 0 && before.chars().all(|c| c == ' ') {
                 let unit = self.indent_unit.chars().count().max(1);
                 let target = (col - 1) / unit * unit;
@@ -1050,7 +1050,7 @@ impl Buffer {
         self.apply(vec![(range, replacement)], EditKind::Other, |_, _| vec![Selection { anchor: a as usize, head: h as usize, goal_col: s.goal_col }]);
     }
 
-    /// Ctrl+/: toggle line comment on selected lines, PyCharm style (comment at column 0).
+    /// Ctrl+/: toggle line comment on selected lines (comment at column 0).
     pub fn toggle_line_comment(&mut self) {
         let Some(prefix) = self.line_comment.clone() else { return };
         // One caret on a blank line: the mark there and the caret after it, ready to type.
@@ -1104,7 +1104,7 @@ impl Buffer {
         let sels = self.selections.clone();
         self.apply(edits, EditKind::Other, |map, b| {
             if single_caret {
-                // PyCharm moves the caret to the next line after commenting.
+                // The caret moves to the next line after commenting.
                 let (line, col) = b.pos_to_line_col(map(sels[0].head, true));
                 let next = (line + 1).min(b.len_lines().saturating_sub(1));
                 vec![Selection::caret(b.line_col_to_pos(next, col))]
@@ -1163,7 +1163,7 @@ impl Buffer {
         });
     }
 
-    /// Ctrl+Shift+J, as in PyCharm: the caret's line with the next one, or all the lines a
+    /// Ctrl+Shift+J: the caret's line with the next one, or all the lines a
     /// selection covers, for every caret. The next line's indent goes; a line continuation
     /// (`\`) goes; two string literals with the same quotes merge (`'a' 'b'` → `'ab'`); two
     /// comment lines become one comment; no space after an opening bracket or before a closing
@@ -1251,7 +1251,7 @@ impl Buffer {
         c.is_alphanumeric() || c == '_'
     }
 
-    /// PyCharm-style word boundary (camel humps off): stops at word/punctuation/whitespace transitions.
+    /// Word boundary (camel humps off): stops at word/punctuation/whitespace transitions.
     pub fn word_boundary(&self, pos: usize, forward: bool) -> usize {
         let len = self.len_chars();
         let class = |c: char| {
@@ -1307,7 +1307,7 @@ impl Buffer {
 
     fn move_one(&self, s: Selection, m: Movement, extend: bool) -> Selection {
         let len = self.len_chars();
-        // Collapsing a selection with Left/Right goes to its edge, like PyCharm.
+        // Collapsing a selection with Left/Right goes to its edge.
         if !extend && !s.is_empty() {
             match m {
                 Movement::Left => return Selection::caret(s.range().start),
@@ -1372,7 +1372,7 @@ impl Buffer {
     }
 
     /// Alt+Shift+click: a caret there, or, when one is already there (and not the only one),
-    /// remove it, as in PyCharm.
+    /// remove it.
     pub fn toggle_caret(&mut self, pos: usize) {
         let pos = pos.min(self.len_chars());
         if self.selections.len() > 1 {
@@ -1439,7 +1439,13 @@ impl Buffer {
                 return;
             }
             let last = self.selections.len() - 1;
-            self.selections[last] = Selection { anchor: r.start, head: r.end, goal_col: None };
+            // Another caret may already have selected this word: then the caret just goes,
+            // or the next edit would be made twice.
+            if self.selections[..last].iter().any(|s| s.range().start < r.end && r.start < s.range().end || s.range() == r) {
+                self.selections.pop();
+            } else {
+                self.selections[last] = Selection { anchor: r.start, head: r.end, goal_col: None };
+            }
             return;
         }
         let needle = self.slice(p.range());

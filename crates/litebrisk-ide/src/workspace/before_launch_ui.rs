@@ -1,4 +1,4 @@
-//! Before launch, like PyCharm's: other configurations and a shell command run first, one
+//! Before launch: other configurations and a shell command run first, one
 //! after another, each in its own Run tab; a non-zero exit (or Stop) cancels the launch.
 
 use super::Workspace;

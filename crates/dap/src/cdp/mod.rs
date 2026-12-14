@@ -1,4 +1,4 @@
-//! Debugging a page in Chrome or Edge, as PyCharm's "JavaScript Debug" configuration: an
+//! Debugging a page in Chrome or Edge (the "JavaScript Debug" configuration): an
 //! adapter that runs inside Litebrisk IDE, speaks the Debug Adapter Protocol to the Debug window
 //! (through [`Client::in_process`], so the window works as with debugpy) and the Chrome
 //! DevTools Protocol to the browser.

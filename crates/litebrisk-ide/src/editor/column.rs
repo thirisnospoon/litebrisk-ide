@@ -1,4 +1,4 @@
-//! Column selection mode (Shift+Alt+Insert), like PyCharm's: while it is on, Shift+arrows
+//! Column selection mode (Shift+Alt+Insert): while it is on, Shift+arrows
 //! and a plain mouse drag select a rectangle — one selection per line between the anchor
 //! and the head columns (a line shorter than the block gets an empty caret at its end).
 

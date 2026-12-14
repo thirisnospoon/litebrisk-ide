@@ -28,7 +28,7 @@ impl Interpreter {
         self.version.split('.').take(2).collect::<Vec<_>>().join(".")
     }
 
-    /// Status bar label, PyCharm style: "Python 3.12 (myproject)" for a project venv,
+    /// Status bar label: "Python 3.12 (myproject)" for a project venv,
     /// "Python 3.12 (envname)" for other venvs, "Python 3.12" for a system interpreter.
     pub fn label(&self, root: &Path) -> String {
         let v = if self.version.is_empty() { "Python".to_string() } else { format!("Python {}", self.short_version()) };
@@ -89,7 +89,7 @@ fn pyvenv_version(dir: &Path) -> String {
     found
 }
 
-/// Virtualenvs inside the project, in PyCharm's order of preference. No process is started.
+/// Virtualenvs inside the project, in order of preference. No process is started.
 pub fn project_venvs(root: &Path) -> Vec<Interpreter> {
     let mut out = Vec::new();
     for name in [".venv", "venv", "env", ".env"] {

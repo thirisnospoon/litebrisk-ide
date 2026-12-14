@@ -1,5 +1,5 @@
 //! Annotate with Git Blame (the gutter menu, Find Action) and its commit diffs. A right click
-//! on an annotation gives PyCharm's menu: Annotate Previous Revision (the file as it was
+//! on an annotation gives a menu: Annotate Previous Revision (the file as it was
 //! before that commit, annotated, in a read-only tab), Show Diff, Copy Revision Number,
 //! Close Annotations.
 
@@ -13,7 +13,7 @@ use gpui::{ClipboardItem, Context, Entity, Pixels, Point, Window};
 use std::rc::Rc;
 
 impl Workspace {
-    /// Right click on the line numbers: PyCharm's gutter menu; on an annotation, its own menu.
+    /// Right click on the line numbers: the gutter menu; on an annotation, its own menu.
     pub(super) fn open_gutter_menu(&mut self, ed: Entity<Editor>, pos: Point<Pixels>, cx: &mut Context<Self>) {
         let shown = ed.read(cx).annotation_shown();
         let tracked = self.annotate_target(&ed, cx).is_some();
@@ -128,7 +128,7 @@ impl Workspace {
         }
     }
 
-    /// A click on an annotation: that commit's diff of the file (PyCharm: Show Diff).
+    /// A click on an annotation: that commit's diff of the file (Show Diff).
     pub(super) fn show_annotation_commit(&mut self, ed: Entity<Editor>, hash: String, window: &mut Window, cx: &mut Context<Self>) {
         let Some(rel) = self.annotate_target(&ed, cx) else { return };
         let Some(repo) = self.git(cx).map(|g| g.repo.clone()) else { return };

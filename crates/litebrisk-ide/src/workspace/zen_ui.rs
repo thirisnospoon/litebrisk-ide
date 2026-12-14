@@ -1,4 +1,4 @@
-//! View › Appearance › Distraction Free Mode and Zen Mode, as in PyCharm. Distraction Free
+//! View › Appearance › Distraction Free Mode and Zen Mode. Distraction Free
 //! hides the tool windows, their stripes and the editor tabs, and centers the code at the
 //! right margin's width without line numbers or gutter icons. Zen does the same, hides the
 //! toolbar and the status bar too, and makes the window full screen. The same action (or the

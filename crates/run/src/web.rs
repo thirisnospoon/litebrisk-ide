@@ -1,4 +1,4 @@
-//! FastAPI (uvicorn) and Flask server configurations, like PyCharm's templates: finding the
+//! FastAPI (uvicorn) and Flask server configurations: finding the
 //! application object in the project and the server's command line.
 
 use crate::{split_args, RunConfig, RunKind};

@@ -70,7 +70,7 @@ fn indent_of(line: &str) -> &str {
     &line[..line.len() - line.trim_start().len()]
 }
 
-/// `block`'s lines moved to `indent` (the statement's own), as PyCharm unwraps.
+/// `block`'s lines moved to `indent` (the statement's own).
 fn dedented(lines: &[&str], text: &str, block: Node, indent: &str) -> String {
     let r = rows(&block);
     // `if x: y`: the body shares the header's row.

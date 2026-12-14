@@ -68,6 +68,8 @@ The zip contains:
 
 `THIRD-PARTY-NOTICES.txt` is committed to the repository. After changing dependencies, regenerate it with `scripts\third-party-notices.ps1`, which reads `cargo metadata` and the license files in the crate sources.
 
+Before a release, `cargo deny check licenses` (with [cargo-deny](https://github.com/EmbarkStudios/cargo-deny)) checks every crate compiled for Windows and Linux against the licenses allowed in `deny.toml`: permissive ones and MPL-2.0. A new dependency under GPL, LGPL or AGPL fails the check. Where a crate offers a choice (`self_cell` is Apache-2.0 OR GPL-2.0), the permissive license applies.
+
 Unpack it anywhere (a USB stick, a folder without admin rights) and run `litebrisk-ide.exe`. Nothing is installed.
 
 While the `portable` file sits next to the exe, settings, database consoles and saved passwords are kept in a `data` folder next to the exe instead of `%USERPROFILE%\Litebrisk IDE`. Delete `portable` to go back to `%USERPROFILE%\Litebrisk IDE`.

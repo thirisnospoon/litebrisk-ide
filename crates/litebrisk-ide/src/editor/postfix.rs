@@ -1,4 +1,4 @@
-//! Postfix completion, as in PyCharm: after `expr.` the completion list also offers `if`,
+//! Postfix completion: after `expr.` the completion list also offers `if`,
 //! `not`, `for`, `print`, `return` and `par`, which rewrite the expression in place
 //! (`x > 0.if` → `if x > 0:` on the next line's indent).
 

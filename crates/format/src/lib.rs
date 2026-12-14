@@ -1,6 +1,6 @@
 //! Reformat Code (`Ctrl+Alt+L`) for files that have no formatter in the project: JSON and
 //! JSONC, CSS / SCSS / Less, HTML / XML / SVG, SQL and TOML. Small, dependency-free
-//! formatters in PyCharm's default style; Python goes to ruff and JS / TS to Prettier or
+//! formatters in the common default style; Python goes to ruff and JS / TS to Prettier or
 //! TypeScript's server in the app. A text that does not parse is an error, never mangled.
 
 mod css;

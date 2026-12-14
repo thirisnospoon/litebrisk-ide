@@ -1,4 +1,4 @@
-//! Reading and writing files in their own encoding, as PyCharm does: UTF-8 (with or without a
+//! Reading and writing files in their own encoding: UTF-8 (with or without a
 //! BOM), UTF-16 with a BOM, and the system's legacy code page (e.g. windows-1251) for files that
 //! are not valid UTF-8. Binary files are detected and not opened as text.
 

@@ -1,9 +1,9 @@
-//! Diff viewer tab (PyCharm's "Show Diff", Ctrl+D): side-by-side or unified, with syntax
+//! Diff viewer tab ("Show Diff", Ctrl+D): side-by-side or unified, with syntax
 //! colors, changed words highlighted inside changed lines, unchanged fragments collapsed
 //! ("⋯ 37 unchanged lines", click to expand) and F7 / Shift+F7 between differences.
 //! Rows are virtualized; the per-row word diff is computed when a row is first shown.
 //!
-//! A working-copy diff is live, as in PyCharm: the right side is the file's editor (the open
+//! A working-copy diff is live: the right side is the file's editor (the open
 //! tab's own, or one the view opened), edits re-align the diff as you type, the left side
 //! follows the editor's scrolling, and a strip between them connects the changed ranges.
 
@@ -22,7 +22,7 @@ use std::ops::Range;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-/// Unchanged lines kept around a change when the rest is collapsed (PyCharm shows 4).
+/// Unchanged lines kept around a change when the rest is collapsed.
 const CONTEXT: usize = 4;
 
 /// The viewer's remembered options (`<config dir>/diff.json`).
@@ -612,7 +612,7 @@ impl DiffView {
         cx.notify();
     }
 
-    /// F7 / Shift+F7 in PyCharm's diff: jump between differences.
+    /// F7 / Shift+F7 in the diff: jump between differences.
     pub fn jump(&mut self, forward: bool, cx: &mut Context<Self>) {
         if self.blocks.is_empty() {
             return;

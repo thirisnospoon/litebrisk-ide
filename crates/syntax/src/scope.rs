@@ -33,6 +33,16 @@ pub(crate) fn is_member(n: Node) -> bool {
     match p.kind() {
         "attribute" => same(p.child_by_field_name("attribute"), n),
         "keyword_argument" => same(p.child_by_field_name("name"), n),
+        // `case C(value=...)`: the keyword names an attribute of the class.
+        "keyword_pattern" => same(p.named_child(0), n),
+        // A name of another module: `from a.b import c` (a, b), `from m import x as y` (x),
+        // `import a.b` (b). The names an import binds are bindings, see is_binding.
+        "dotted_name" => match p.parent() {
+            Some(g) if g.kind() == "import_from_statement" => same(g.child_by_field_name("module_name"), p),
+            Some(g) if g.kind() == "import_statement" => !same(p.named_child(0), n),
+            Some(g) => matches!(g.kind(), "aliased_import" | "relative_import" | "future_import_statement"),
+            None => false,
+        },
         _ => false,
     }
 }
@@ -59,7 +69,23 @@ pub(crate) fn is_binding(n: Node) -> bool {
             "named_expression" => return same(p.child_by_field_name("name"), cur),
             "function_definition" | "class_definition" => return same(p.child_by_field_name("name"), cur),
             "aliased_import" => return same(p.child_by_field_name("alias"), cur),
-            "as_pattern" => return same(p.child_by_field_name("alias"), cur),
+            // `from m import x` binds x; `import a.b` binds a.
+            "dotted_name" => {
+                return match p.parent() {
+                    Some(g) if g.kind() == "import_from_statement" => !same(g.child_by_field_name("module_name"), p),
+                    Some(g) if g.kind() == "import_statement" => same(p.named_child(0), cur),
+                    // A capture pattern: `case x:`, `case [x, *_]:`, `case C(value=x):`.
+                    Some(g) if matches!(g.kind(), "case_pattern" | "keyword_pattern" | "splat_pattern") => p.named_child_count() == 1,
+                    _ => false,
+                };
+            }
+            // `with a as b` and `except E as b` name it the alias; `case P as b` has it last.
+            "as_pattern" => {
+                return match p.child_by_field_name("alias") {
+                    Some(a) => same(Some(a), cur),
+                    None => cur.kind() == "identifier" && same(p.named_child(p.named_child_count().saturating_sub(1) as _), cur),
+                }
+            }
             _ => return false,
         }
     }

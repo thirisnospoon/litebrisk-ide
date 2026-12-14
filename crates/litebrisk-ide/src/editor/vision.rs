@@ -1,4 +1,4 @@
-//! Code Vision's usage counts, as in PyCharm: a grey "3 usages" line above each module-level
+//! Code Vision's usage counts: a grey "3 usages" line above each module-level
 //! class and function and each method of a module-level class in a Python file. A click on it
 //! is Find Usages of that name.
 //!

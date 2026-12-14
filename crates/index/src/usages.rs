@@ -1,5 +1,5 @@
 //! Approximate usage counts for the editor's "N usages" line above Python definitions
-//! (PyCharm's Code Vision). Asking ty for the references of every definition on screen is too
+//! (Code Vision). Asking ty for the references of every definition on screen is too
 //! slow, so a count is a scan of the source: identifiers with the definition's name outside
 //! comments and string literals, not counting the names that `def` and `class` introduce.
 //! A method counts only attribute accesses (`obj.name`); a module-level function or class

@@ -12,7 +12,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-/// Pause after the last keystroke before re-checking, like PyCharm's daemon delay.
+/// Pause after the last keystroke before re-checking.
 const LINT_DELAY: Duration = Duration::from_millis(300);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -72,7 +72,7 @@ pub(super) enum Intent {
     Install(Vec<String>),
 }
 
-/// ty's action titles the way PyCharm words them: "import collections.defaultdict" ->
+/// ty's action titles reworded: "import collections.defaultdict" ->
 /// "Import 'collections.defaultdict'".
 fn lsp_title(t: &str) -> String {
     if let Some(rest) = t.strip_prefix("import ") {
@@ -493,7 +493,7 @@ impl Workspace {
         self.problems.focus.is_focused(window)
     }
 
-    /// Alt+6, PyCharm semantics: show and focus; hide when it already has focus.
+    /// Alt+6: show and focus; hide when it already has focus.
     pub(super) fn toggle_problems(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.bottom == Some(BottomTool::Problems) && self.problems_focused(window) {
             self.bottom = None;
@@ -804,7 +804,7 @@ impl Workspace {
         };
         let (mut front, mut back, hint) = self.syntax_intentions(&ed, &probs, cx);
         back.extend(conv);
-        // Create class comes before Create function, as in PyCharm.
+        // Create class comes before Create function.
         let created = self.create_items(&ed, &probs, cx);
         let at = front.iter().position(|i| i.label.starts_with("Create function")).unwrap_or(front.len());
         front.splice(at..at, created);
@@ -873,7 +873,7 @@ impl Workspace {
                                 types.push(t);
                             }
                         }
-                        // `X | None`, as PyCharm writes optional types.
+                        // Optional types as `X | None`.
                         types.sort_by_key(|t| t == "None");
                         Some(types.join(" | "))
                     }
@@ -992,7 +992,7 @@ impl Workspace {
         (front, back, hint)
     }
 
-    /// The Alt+Enter list as in PyCharm: the quick fixes for the problem (ty's, imports from
+    /// The Alt+Enter list: the quick fixes for the problem (ty's, imports from
     /// the project index and Create function in `front`), ruff's, then the intentions (`back`),
     /// then suppressions.
     fn open_intentions(&mut self, probs: &[Diagnostic], mut actions: Vec<lsp::CodeAction>, front: Vec<PopupItem>, back: Vec<PopupItem>) {
@@ -1236,7 +1236,7 @@ impl Workspace {
 }
 
 impl Workspace {
-    /// Settings › Tools › Actions on Save, as in PyCharm: Optimize imports, then Reformat code,
+    /// Settings › Tools › Actions on Save: Optimize imports, then Reformat code,
     /// on the modified Python files being saved (Ctrl+S and the autosave on leaving the
     /// window). ruff runs in the background: the file is saved as typed now, and the cleaned
     /// text is applied and saved when ruff answers, unless the file was edited meanwhile. A
@@ -1315,9 +1315,9 @@ impl Workspace {
     }
 
     /// Ctrl+Alt+L (the selected lines, else the file), Ctrl+Alt+O and Code Cleanup (every safe
-    /// ruff fix in the file, PyCharm's "fix all problems"), with ruff.
+    /// ruff fix in the file, "fix all problems"), with ruff.
     /// Reformat Code / Optimize Imports with a folder or file selected in the Project tree, as
-    /// in PyCharm: every Python file under it, open ones in their editors (one undo step each),
+    /// every Python file under it, open ones in their editors (one undo step each),
     /// the rest on disk; ruff runs off the UI thread. False when the tree is not focused.
     fn format_tree_action(&mut self, action: keymap::Action, window: &mut Window, cx: &mut Context<Self>) -> bool {
         use keymap::Action as A;
@@ -1484,7 +1484,7 @@ impl Workspace {
                 } else if reformat {
                     self.status = if changed { format!("{what} (ruff)") } else { "No changes: the code is already formatted".into() };
                 } else {
-                    // PyCharm reports what Optimize Imports did in a balloon.
+                    // What Optimize Imports did is reported in a balloon.
                     let msg = lint::imports_summary(&text, &out);
                     self.status = msg.clone();
                     self.show_toast(msg, false, cx);
@@ -1496,7 +1496,7 @@ impl Workspace {
     }
 }
 
-/// How a file other than Python is reformatted, in PyCharm's order: Biome when the project
+/// How a file other than Python is reformatted, in order: Biome when the project
 /// uses it, Prettier when the project has it, Biome when Settings turns it on everywhere,
 /// then TypeScript's server for JS / TS, then Litebrisk IDE's own formatter for the type.
 enum Reformatter {

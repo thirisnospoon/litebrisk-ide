@@ -1,4 +1,4 @@
-//! Litebrisk IDE's own folder browser for Open… and New Project…, like PyCharm's file chooser: places
+//! Litebrisk IDE's own folder browser for Open… and New Project…: places
 //! on the left (home, Desktop, Documents, Downloads, the drives, recent projects), the current
 //! folder's subfolders on the right, an editable path above them and, for a new project, the
 //! new folder's name below. Folders are listed in the background, so a slow drive never holds

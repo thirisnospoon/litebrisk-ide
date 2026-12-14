@@ -1,4 +1,4 @@
-//! The merge window, as in PyCharm's "Merge Revisions for <file>": Your version | Result |
+//! The merge window, "Merge Revisions for <file>": Your version | Result |
 //! Changes from <branch>, left to right. The result is an editor you can type in; every
 //! change has » / « to accept that side (on the other side afterwards: append it) and × to
 //! ignore it. "Apply non-conflicting changes" (left, all, right) and "Resolve simple
@@ -349,7 +349,7 @@ impl MergeView {
             focus: cx.focus_handle(),
             _sub: sub,
         };
-        // Start at the first conflict (else the first change), as PyCharm does.
+        // Start at the first conflict (else the first change).
         let first = (0..v.model.chunks.len()).find(|&i| v.model.is_conflict(i)).or_else(|| (0..v.model.chunks.len()).find(|&i| v.model.is_change(i)));
         if let Some(i) = first {
             v.current = Some(i);
@@ -888,7 +888,7 @@ mod tests {
     #[test]
     fn decisions_and_result() {
         let mut m = MergeModel::new("a\nx\nb\nc\n", "a\nx\nB1\nc\nd\n", "A\nx\nB2\nc\n");
-        // Nothing is applied by itself: the result starts as the base (PyCharm).
+        // Nothing is applied by itself: the result starts as the base.
         assert_eq!(m.result_text(true), "a\nx\nb\nc\n");
         assert_eq!((m.changes(), m.unresolved(), m.unresolved_conflicts()), (3, 3, 1));
         // A (theirs only) and d (ours only) are not conflicts.

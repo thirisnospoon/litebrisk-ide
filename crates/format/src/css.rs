@@ -209,7 +209,7 @@ pub fn format(text: &str, indent: &str) -> Result<String, String> {
                         o.push_str(";");
                         k += 1;
                     }
-                    // The last declaration of a block: PyCharm adds the `;`.
+                    // The last declaration of a block: the `;` is added.
                     _ => {
                         o.push_str(&declaration(t));
                         o.push_str(";");

@@ -94,7 +94,7 @@ pub struct SpawnOptions {
 }
 
 impl SpawnOptions {
-    /// PyCharm-like defaults: start in the project root and activate its virtualenv
+    /// Defaults: start in the project root and activate its virtualenv
     /// by putting `.venv` first on PATH (works for every shell, no activate script needed).
     pub fn for_project(root: &Path) -> Self {
         let mut env = HashMap::new();
@@ -134,7 +134,7 @@ pub use platform::shell::default_shell;
 enum Io {
     /// The flag is set once the child exited (its pid may then be reused).
     Pty(EventLoopSender, Arc<AtomicBool>),
-    /// Plain pipes (PyCharm's Run console without "Emulate terminal"): exact output, stderr
+    /// Plain pipes (the Run console without "Emulate terminal"): exact output, stderr
     /// in red, line-buffered input echoed locally.
     Pipe(pipe::PipeIo),
     /// No process: a saved run shown again (input goes nowhere).
@@ -341,7 +341,7 @@ impl Session {
         Self::spawn_pty(opts, cols, rows, cell_w, cell_h, 10_000, "", on_event)
     }
 
-    /// A Run process through a pseudo-terminal (PyCharm's "Emulate terminal in output
+    /// A Run process through a pseudo-terminal ("Emulate terminal in output
     /// console"): like [`Session::spawn_process`], `header` (the command line) comes first.
     pub fn spawn_process_pty(
         opts: SpawnOptions,
@@ -572,7 +572,7 @@ impl Session {
     }
 
     /// Start a program with pipes instead of a PTY; its output goes into a log of lines.
-    /// `header` is printed first (PyCharm shows the command line there).
+    /// `header` (the command line) is printed first.
     pub fn spawn_process(
         cmd: std::process::Command,
         header: &str,

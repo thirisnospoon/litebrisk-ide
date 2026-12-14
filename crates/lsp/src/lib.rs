@@ -544,7 +544,7 @@ pub fn parse_completion(v: &Value) -> Vec<CompletionItem> {
             };
             let mut detail = i["detail"].as_str().or_else(|| i.pointer("/labelDetails/description").and_then(Value::as_str)).unwrap_or("").to_string();
             // ty labels auto-import items "OrderedDict (import collections)": show the name,
-            // with the module on the right like PyCharm.
+            // with the module on the right.
             let label = match label.strip_suffix(')').and_then(|l| l.split_once(" (import ")) {
                 Some((name, module)) => {
                     if detail.is_empty() {
@@ -803,7 +803,7 @@ impl Server {
 
     /// TypeScript 7's native server (`tsc --lsp --stdio`) for JS and TS.
     pub fn start_typescript(tsc: &Path, root: &Path) -> Result<Server, String> {
-        // Rename renames: no `name as old` aliases at the usages (PyCharm's behaviour).
+        // Rename renames: no `name as old` aliases at the usages.
         let prefs = json!({ "useAliasesForRenames": false });
         let settings = json!({ "preferences": prefs, "typescript": { "preferences": prefs }, "javascript": { "preferences": prefs } });
         Self::launch("TypeScript", tsc, &["--lsp", "--stdio"], root, &[], settings)

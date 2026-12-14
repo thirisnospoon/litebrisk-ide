@@ -1,4 +1,4 @@
-//! The test runner part of a Run tab, like PyCharm's: a live tree of tests on the left,
+//! The test runner part of a Run tab: a live tree of tests on the left,
 //! the console (or the selected test's output and failure) on the right.
 
 use super::{RunEvent, TermEvent, TerminalPanel, LINK};
@@ -151,7 +151,7 @@ impl TestsView {
         self.feed.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    /// The process exited: read the rest and select the first failed test, as PyCharm does.
+    /// The process exited: read the rest and select the first failed test.
     pub fn finish(&mut self) -> TestsOutcome {
         self.stop.store(true, Ordering::SeqCst);
         self.finished = true;
@@ -346,7 +346,7 @@ impl TerminalPanel {
     }
 
     /// The temporary configuration that runs node `i` of the active tab's tree on its own
-    /// (a test, one parameter set, a class, a module), like PyCharm's Run on a tree node.
+    /// (a test, one parameter set, a class, a module).
     pub fn node_config(&self, i: usize) -> Option<run::RunConfig> {
         let r = self.tabs.get(self.active)?.run.as_ref()?;
         let t = r.tests.as_ref()?;

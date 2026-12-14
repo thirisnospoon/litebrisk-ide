@@ -1,4 +1,4 @@
-//! `.env` files of a run configuration (PyCharm's "Paths to .env files"): `KEY=VALUE` lines
+//! `.env` files of a run configuration ("Paths to .env files"): `KEY=VALUE` lines
 //! mixed into the run's environment before the configuration's own variables, which win.
 //!
 //! Syntax as python-dotenv reads it: `#` comments, blank lines, `export KEY=…`, values in

@@ -5,7 +5,7 @@ use super::Editor;
 use std::sync::Mutex;
 use text::Selection;
 
-/// Copied texts, newest first (shared by all editors, like PyCharm).
+/// Copied texts, newest first (shared by all editors).
 static CLIPBOARD_HISTORY: Mutex<Vec<String>> = Mutex::new(Vec::new());
 const HISTORY_MAX: usize = 30;
 

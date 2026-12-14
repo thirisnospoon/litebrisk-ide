@@ -1,4 +1,4 @@
-//! Dark and light themes. Layout and density follow PyCharm's New UI; colors and icons are
+//! Dark and light themes. Layout, density, colors and icons are
 //! our own. The theme in use comes from Settings (`settings::is_light`).
 
 use gpui::{rgb, Hsla};
@@ -19,7 +19,7 @@ impl Theme {
     pub fn bg() -> Hsla {
         ui("bg", 0x1e1f22, 0xf7f8fa)
     }
-    /// The window frame around the islands: a little darker than everything on it.
+    /// The window frame around the floating: a little darker than everything on it.
     pub fn frame() -> Hsla {
         let mut c = Self::bg();
         c.l = if settings::is_light() { (c.l - 0.06).max(0.) } else { c.l * 0.66 };
@@ -255,11 +255,11 @@ impl Theme {
     pub fn error() -> Hsla {
         pick(0xe55765, 0xd5301f)
     }
-    /// Warning underlines and marks (PyCharm's "Warning" effect color).
+    /// Warning underlines and marks (the "Warning" effect color).
     pub fn warning_wave() -> Hsla {
         ui("warning_wave", 0xc9a032, 0xc98a00)
     }
-    /// A misspelled word's wave (PyCharm's typo green).
+    /// A misspelled word's wave (the typo green).
     pub fn typo() -> Hsla {
         ui("typo", 0x5f9e5f, 0x3f8f3f)
     }
@@ -307,7 +307,7 @@ impl Theme {
             Operator => (0xbcbec4, 0x080808),
             Punctuation => (0xbcbec4, 0x080808),
             SelfParam => (0x94558d, 0x94558d),
-            // PyCharm: calls keep the text color; keyword arguments are orange-brown; f-string
+            // Calls keep the text color; keyword arguments are orange-brown; f-string
             // braces are colored like keywords.
             Call => (0xbcbec4, 0x080808),
             KeywordArg => (0xaa4926, 0x660099),
@@ -323,10 +323,10 @@ impl Theme {
 }
 
 /// A design variant of the dark theme, picked with `LITEBRISK_IDE_DESIGN` (graphite, midnight, mocha)
-/// to compare looks; 0 is the default PyCharm-like palette.
+/// to compare looks; 0 is the default palette.
 fn design() -> u8 {
     static D: std::sync::OnceLock<u8> = std::sync::OnceLock::new();
-    // "islands" is a layout, not a palette: it combines with one ("islands,graphite").
+    // "floating" is a layout, not a palette: it combines with one ("floating,graphite").
     *D.get_or_init(|| {
         let v = std::env::var("LITEBRISK_IDE_DESIGN").unwrap_or_default();
         v.split(',')
@@ -351,20 +351,20 @@ pub fn ui_px(x: f32) -> gpui::Pixels {
     gpui::px(x * ui_scale())
 }
 
-/// The "Islands" layout: tool windows and the editor are rounded panels with gaps between
+/// The "Floating" layout: tool windows and the editor are rounded panels with gaps between
 /// them on a darker frame, and editor tabs are pills. The UI style setting picks it (live);
-/// `LITEBRISK_IDE_DESIGN=islands` or `=classic` overrides the setting.
-pub fn islands() -> bool {
-    islands_override().unwrap_or_else(settings::islands)
+/// `LITEBRISK_IDE_DESIGN=floating` or `=classic` overrides the setting.
+pub fn floating() -> bool {
+    floating_override().unwrap_or_else(settings::floating)
 }
 
-/// The UI style forced by `LITEBRISK_IDE_DESIGN` ("islands" / "classic"), if any.
-pub fn islands_override() -> Option<bool> {
+/// The UI style forced by `LITEBRISK_IDE_DESIGN` ("floating" / "classic"), if any.
+pub fn floating_override() -> Option<bool> {
     static I: std::sync::OnceLock<Option<bool>> = std::sync::OnceLock::new();
     *I.get_or_init(|| {
         let v = std::env::var("LITEBRISK_IDE_DESIGN").unwrap_or_default();
         let parts: Vec<&str> = v.split(',').map(str::trim).collect();
-        if parts.contains(&"islands") {
+        if parts.contains(&"floating") || parts.contains(&"islands") {
             Some(true)
         } else if parts.contains(&"classic") {
             Some(false)

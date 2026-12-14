@@ -37,7 +37,7 @@ class LitebriskJestReporter {
     return [rel, ...(r.ancestorTitles || []), r.title].join('::')
   }
 
-  /** Left out by `-t` (Jest reports those as skipped): not shown at all, as in PyCharm. */
+  /** Left out by `-t` (Jest reports those as skipped): not shown at all. */
   excluded(r) {
     return !!this.pattern && !this.pattern.test([...(r.ancestorTitles || []), r.title].join(' '))
   }

@@ -45,7 +45,7 @@ impl Field {
     }
 }
 
-/// The three kinds the dialog offers: PyCharm's Python (script / module) and pytest.
+/// The three kinds the dialog offers: Python (script / module) and pytest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Script,
@@ -180,7 +180,7 @@ impl Kind {
     }
 }
 
-/// One configuration being edited; environment variables as PyCharm shows them in one
+/// One configuration being edited; environment variables shown in one
 /// line: `KEY=VALUE;KEY2=VALUE2`.
 #[derive(Clone, Debug)]
 pub(super) struct Draft {
@@ -933,7 +933,7 @@ impl Workspace {
                 .text_color(Theme::text_dim())
                 .child("Templates: what new configurations start with")
                 .child(
-                    // PyCharm's Python Integrated Tools › Default test runner.
+                    // The project's default test runner.
                     div()
                         .id("rc-test-runner")
                         .flex()

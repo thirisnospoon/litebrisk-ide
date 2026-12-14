@@ -1,4 +1,4 @@
-//! Python run support, UI-free: interpreter discovery, PyCharm-style run configurations
+//! Python run support, UI-free: interpreter discovery, run configurations
 //! (`run.json` in the state folder, imported from `.idea`), command lines and traceback links.
 
 mod config;
@@ -43,7 +43,7 @@ pub struct Command {
 }
 
 impl Command {
-    /// The command line PyCharm prints as the first console line.
+    /// The command line printed as the first console line.
     pub fn display(&self) -> String {
         let mut s = self.program.display().to_string();
         for a in &self.args {
@@ -171,7 +171,7 @@ pub fn relativize(root: &Path, p: &Path) -> String {
     }
 }
 
-/// Split a parameters string the way PyCharm does: whitespace separates, double quotes group,
+/// Split a parameters string: whitespace separates, double quotes group,
 /// `\"` is a literal quote.
 pub fn split_args(s: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -208,7 +208,7 @@ pub fn split_args(s: &str) -> Vec<String> {
     out
 }
 
-/// Build the process for a configuration, like PyCharm's Python run configuration:
+/// Build the process for a configuration:
 /// unbuffered UTF-8 output, project root on `PYTHONPATH`, the virtualenv first on `PATH`.
 /// A Before launch command line through the shell (`cmd /C` on Windows, `sh -c` elsewhere),
 /// in the configuration's working directory and environment (so `pip` is the venv's).
@@ -346,8 +346,7 @@ fn finish(root: &Path, cfg: &RunConfig, python: &Path, args: Vec<String>, cwd: P
     let mut env = HashMap::new();
     env.insert("PYTHONUNBUFFERED".into(), "1".into());
     env.insert("PYTHONIOENCODING".into(), "UTF-8".into());
-    // The project root, then the folders marked as source and test roots (as PyCharm's
-    // "Add source roots to PYTHONPATH").
+    // The project root, then the folders marked as source and test roots.
     let mut pp: Vec<String> =
         std::iter::once(root.to_path_buf()).chain(project::Structure::load(root).import_roots(root)).map(|p| p.display().to_string()).collect();
     if let Ok(old) = std::env::var("PYTHONPATH") {

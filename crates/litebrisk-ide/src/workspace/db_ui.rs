@@ -1,5 +1,4 @@
-//! Database tool window (right stripe), Data Source dialog, query consoles and result grids,
-//! following PyCharm Professional / DataGrip.
+//! Database tool window (right stripe), Data Source dialog, query consoles and result grids.
 //!
 //! Connections live for the session, one per data source, opened lazily (on expand, console
 //! or query). Every driver call runs on the background executor; a connection is a mutex,
@@ -342,7 +341,7 @@ impl DbModel {
     }
 
     /// Data source of a SQL file: consoles live in `<config>/consoles/<id>/`; other .sql files
-    /// use the last data source used (PyCharm asks to attach one; we remember the last).
+    /// use the last data source used (rather than asking to attach one).
     pub fn source_for_file(&self, path: &Path) -> Option<usize> {
         for dir in ["consoles", "ddl"] {
             if let Ok(rel) = path.strip_prefix(db::config_dir().join(dir)) {
@@ -401,7 +400,7 @@ impl DbModel {
             _ => {}
         }
         let Some(password) = self.password_for(&ds) else {
-            // "Save: Never" and nothing entered this session: ask, like PyCharm's password prompt.
+            // "Save: Never" and nothing entered this session: ask.
             self.open_dialog(Some(di), Some("Enter the password to connect".into()), Some(after), cx);
             return;
         };
@@ -867,7 +866,7 @@ impl DbModel {
     }
 
     /// The console file of data source `di`, created if missing; it connects in the
-    /// background, like PyCharm does when a console opens. `None` (with a toast) when the
+    /// background when a console opens. `None` (with a toast) when the
     /// file cannot be created.
     pub fn console(&mut self, di: usize, cx: &mut Context<Self>) -> Option<PathBuf> {
         let ds = self.sources.get(di)?.clone();

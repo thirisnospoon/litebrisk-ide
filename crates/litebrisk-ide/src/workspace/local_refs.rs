@@ -30,7 +30,7 @@ impl Workspace {
     }
 
     /// Shift+F6 without ty: a local variable or parameter is renamed in place, every use
-    /// selected (multiple carets) so typing replaces them together, as PyCharm does for locals.
+    /// selected (multiple carets) so typing replaces them together.
     pub(super) fn local_rename(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
         let Some(refs) = ed.update(cx, |e, _| e.name_refs_at_caret()) else { return self.no_ty("Rename") };
         if !refs.local {

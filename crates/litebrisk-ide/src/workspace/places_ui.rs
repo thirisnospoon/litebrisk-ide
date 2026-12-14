@@ -1,4 +1,4 @@
-//! Where the caret has been, as PyCharm keeps it: a caret that moves to another file or more
+//! Where the caret has been: a caret that moves to another file or more
 //! than a few lines away starts a new place (and the old one goes on the Back list), an edit
 //! marks the place as changed. Recent Locations (Ctrl+Shift+E; again: changed only) lists them
 //! with the line's code, Last Edit Location (Ctrl+Shift+Backspace) steps back through the
@@ -94,7 +94,7 @@ impl Workspace {
     }
 
     pub(super) fn recent_locations(&mut self, cx: &mut Context<Self>) {
-        // Pressed again while open: changed places only (PyCharm's "Show changed only").
+        // Pressed again while open: changed places only.
         let again = self.popup.as_ref().is_some_and(|p| p.kind == PopupKind::RecentLocations);
         self.places.changed_only = again && !self.places.changed_only;
         self.structure = self.place_items(cx);

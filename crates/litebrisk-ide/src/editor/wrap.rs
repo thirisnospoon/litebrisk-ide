@@ -1,4 +1,4 @@
-//! Soft wraps, as in PyCharm (View › Active Editor › Soft-Wrap; on by default for the files in
+//! Soft wraps (View › Active Editor › Soft-Wrap; on by default for the files in
 //! Settings › Editor › General › Soft Wraps): a line longer than the text area continues on
 //! the next rows, broken after a space when there is one, the continuation rows indented like
 //! the line ("Use original line's indent for wrapped parts").

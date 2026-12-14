@@ -27,7 +27,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-/// PyCharm's default page size for result sets.
+/// Default page size for result sets.
 pub const DEFAULT_LIMIT: usize = 500;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -134,7 +134,7 @@ pub struct DataSource {
     /// Empty: the system's trusted roots.
     #[serde(default, rename = "sslRootCert", skip_serializing_if = "String::is_empty")]
     pub ssl_root_cert: String,
-    /// PyCharm "Save: Forever" (true) or "Never" (false, asked once per session).
+    /// "Save: Forever" (true) or "Never" (false, asked once per session).
     #[serde(default = "yes")]
     pub save_password: bool,
 }
@@ -197,7 +197,7 @@ impl DataSource {
         }
     }
 
-    /// Connection URL without the password, shown under the fields like PyCharm's URL line.
+    /// Connection URL without the password, shown under the fields.
     pub fn url(&self) -> String {
         match self.driver {
             Driver::Sqlite => format!("sqlite:{}", self.file),
@@ -400,7 +400,7 @@ impl QueryOutput {
         !self.columns.is_empty()
     }
 
-    /// PyCharm-style summary for the output pane.
+    /// Summary for the output pane.
     pub fn summary(&self) -> String {
         let ms = self.elapsed.as_millis();
         if self.has_rows() {
@@ -610,7 +610,7 @@ pub fn introspect(conn: &mut dyn Connection) -> Result<Vec<Schema>, String> {
         }
         tables.last_mut().unwrap().columns.push(col);
     }
-    // Tables first, then views, alphabetical, as in PyCharm's tree.
+    // Tables first, then views, alphabetical.
     for sc in &mut schemas {
         sc.tables.sort_by(|a, b| (a.kind == TableKind::View).cmp(&(b.kind == TableKind::View)).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
     }

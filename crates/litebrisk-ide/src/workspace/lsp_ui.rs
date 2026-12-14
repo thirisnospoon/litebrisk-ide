@@ -417,7 +417,7 @@ pub(super) struct Nav {
     pub rename: Option<(PathBuf, Pos, String)>,
     /// Shift+F6 on a module name: its file (or package folder), renamed along with the usages.
     pub rename_module: Option<PathBuf>,
-    /// Rename also changes the name in comments and strings (PyCharm's checkbox, remembered).
+    /// Rename also changes the name in comments and strings (a checkbox, remembered).
     pub rename_text: bool,
     /// A rename waiting in the Find window's Refactoring Preview: edits, old and new name.
     pub pending: Option<(Vec<lsp::FileEdits>, String, String)>,
@@ -687,8 +687,8 @@ impl Workspace {
         }
     }
 
-    /// Ctrl+B / Ctrl+Click; on the declaration itself it shows usages (PyCharm's
-    /// "Go to Declaration or Usages"). Ctrl+Shift+B goes to the type's declaration.
+    /// Ctrl+B / Ctrl+Click; on the declaration itself it shows usages ("Go to
+    /// Declaration or Usages"). Ctrl+Shift+B goes to the type's declaration.
     fn goto_declaration(&mut self, ed: Entity<Editor>, at: Option<usize>, type_def: bool, window: &mut Window, cx: &mut Context<Self>) {
         if !type_def && self.fixture_goto(&ed, at, window, cx) {
             return;
@@ -746,7 +746,7 @@ impl Workspace {
         let root = self.root.clone();
         cx.spawn(async move |this, cx| {
             let (res, def) = futures::join!(fut, def);
-            // PyCharm's header link: the module (or file) and line of the definition.
+            // The header link: the module (or file) and line of the definition.
             let source = def.ok().and_then(|d| d.into_iter().next()).map(|l| {
                 let name = lsp::module_name(&root, &l.path).unwrap_or_else(|| l.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                 (l.path, l.start.line, format!("{name}:{}", l.start.line + 1))
@@ -787,7 +787,7 @@ impl Workspace {
         .detach();
     }
 
-    /// Ctrl+Shift+P Type Info: the type of the name at the caret in a small popup, as PyCharm:
+    /// Ctrl+Shift+P Type Info: the type of the name at the caret in a small popup:
     /// a variable's type, `(a: int) -> str` for a function, `type[C]` for a class.
     fn type_info(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
         let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.no_ty("Type Info") };
@@ -809,8 +809,8 @@ impl Workspace {
         .detach();
     }
 
-    /// Extract Variable (Ctrl+Alt+V), Constant (Ctrl+Alt+C) and Method (Ctrl+Alt+M), as in
-    /// PyCharm: without a selection the "Expressions" popup picks one of the expressions at the
+    /// Extract Variable (Ctrl+Alt+V), Constant (Ctrl+Alt+C) and Method (Ctrl+Alt+M):
+    /// without a selection the "Expressions" popup picks one of the expressions at the
     /// caret; with several identical ones a popup asks whether to replace this one or all.
     pub(super) fn extract_action(&mut self, action: keymap::Action, window: &mut Window, cx: &mut Context<Self>) {
         use super::problems_ui::Intent;
@@ -868,7 +868,7 @@ impl Workspace {
     }
 
     /// Inline (Ctrl+Alt+N): a variable set once, or a function (one `return`, or statements
-    /// inlined where its call is a statement; PyCharm asks: all invocations and remove it, or
+    /// inlined where its call is a statement; it asks: all invocations and remove it, or
     /// this one only).
     pub(super) fn inline_action(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         use super::problems_ui::Intent;
@@ -1064,7 +1064,7 @@ impl Workspace {
         .detach();
     }
 
-    /// Alt+F7: usages in the Find tool window, like PyCharm's Find Usages.
+    /// Alt+F7: usages in the Find tool window (Find Usages).
     fn find_usages(&mut self, ed: Entity<Editor>, at: Option<Pos>, window: &mut Window, cx: &mut Context<Self>) {
         if self.fixture_find_usages(&ed, at, window, cx) {
             return;
@@ -1105,7 +1105,7 @@ impl Workspace {
         .detach();
     }
 
-    /// Shift+F6, as in PyCharm: a local variable or parameter is renamed in place; another
+    /// Shift+F6: a local variable or parameter is renamed in place; another
     /// symbol through the Rename popup (with "Search in comments and strings" and a preview);
     /// a module name also renames its file.
     fn start_rename(&mut self, ed: Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
@@ -1136,6 +1136,8 @@ impl Workspace {
             let _ = this.update_in(cx, |this, _, cx| {
                 let old = match (&module, prep) {
                     (Some(_), _) => Ok(word.clone()),
+                    // The file may have changed while ty was answering.
+                    (None, Ok(Some((s, _)))) if s.line >= ed.read(cx).buffer.len_lines() => Err("The file changed; try again".to_string()),
                     (None, Ok(Some((s, e)))) => Ok(ed.read(cx).buffer.line(s.line).chars().skip(s.col).take(e.col.saturating_sub(s.col)).collect::<String>()),
                     (None, Ok(None)) => Err("Cannot rename this element".to_string()),
                     (None, Err(e)) => Err(format!("ty: {e}")),
@@ -1319,7 +1321,7 @@ impl Workspace {
     }
 
     /// Ctrl+Z in a file the last refactoring changed, while every file it changed is still as
-    /// it left them: undo it in all of them at once (PyCharm's global undo).
+    /// it left them: undo it in all of them at once (global undo).
     pub(super) fn undo_refactor(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return false };
         let Some(p) = ed.read(cx).path.clone() else { return false };

@@ -1,4 +1,4 @@
-//! How problems look in the text, as in PyCharm: wavy underlines for errors and warnings that
+//! How problems look in the text: wavy underlines for errors and warnings that
 //! cover only the code (from the first non-blank character to the end of the text on each line,
 //! never the indentation of a continuation line), drawn on whole device pixels so they stay crisp
 //! at 100 / 125 / 150 %; unused code greyed out; deprecated names struck through.
@@ -7,7 +7,7 @@ use gpui::{point, px, Hsla, Pixels, StrikethroughStyle, TextRun, UnderlineStyle,
 use lint::Diagnostic;
 use std::ops::Range;
 
-/// ty reports uses of deprecated functions and classes under this rule; PyCharm strikes them
+/// ty reports uses of deprecated functions and classes under this rule; they are struck
 /// through instead of underlining.
 pub(super) fn is_deprecated(d: &Diagnostic) -> bool {
     d.code == "deprecated"

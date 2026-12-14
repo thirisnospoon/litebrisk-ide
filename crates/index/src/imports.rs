@@ -1,4 +1,4 @@
-//! Where an unresolved name can be imported from, as PyCharm's "Import this name": the
+//! Where an unresolved name can be imported from: the
 //! modules of the project and of the installed packages that define it at their top level,
 //! the project's first.
 
@@ -89,7 +89,7 @@ const STDLIB: &str = concat!(
     "wsgiref xml xmlrpc zipapp zipfile zipimport zlib zoneinfo ",
 );
 
-/// The section an import belongs to, in the order isort and PyCharm put them.
+/// The section an import belongs to, in the order isort puts them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Section {
     Future,

@@ -107,11 +107,11 @@ pub fn button_states(d: Stateful<Div>, primary: bool) -> Stateful<Div> {
     }
 }
 
-/// Islands: the corner radius of a panel and the gap between panels.
+/// Floating: the corner radius of a panel and the gap between panels.
 pub const ISLAND_R: f32 = 8.;
 pub const ISLAND_GAP: f32 = 6.;
 
-/// Islands: makes `d` a rounded panel. GPUI clips children to a rectangle, so caps in the
+/// Floating: makes `d` a rounded panel. GPUI clips children to a rectangle, so caps in the
 /// frame color over the four corners round whatever the panel's content paints there; call
 /// it after the content children (the caps must paint last).
 pub fn island(d: Div) -> Div {
@@ -125,9 +125,9 @@ pub fn island(d: Div) -> Div {
         .child(div().absolute().bottom_0().right_0().child(cap("island-br")))
 }
 
-/// Height of a tool window's header row (Islands: 32, Classic: 34).
+/// Height of a tool window's header row (Floating: 32, Classic: 34).
 pub fn header_h() -> f32 {
-    (if crate::theme::islands() { 32. } else { 34. }) * crate::theme::ui_scale()
+    (if crate::theme::floating() { 32. } else { 34. }) * crate::theme::ui_scale()
 }
 
 /// A tool window's header row: one height, padding and text size in every tool window.
@@ -156,7 +156,7 @@ pub fn header_action(id: impl Into<gpui::ElementId>) -> Stateful<Div> {
         .active(|s| s.bg(Theme::press()))
 }
 
-/// An empty tool window or editor: the message centered; in Islands with a muted icon above.
+/// An empty tool window or editor: the message centered; in Floating with a muted icon above.
 pub fn empty_state(icon: &'static str, text: impl Into<gpui::SharedString>) -> Div {
     div()
         .flex_1()
@@ -169,16 +169,16 @@ pub fn empty_state(icon: &'static str, text: impl Into<gpui::SharedString>) -> D
         .px(px(16.))
         .text_size(ui_px(13.))
         .text_color(Theme::text_muted())
-        .when(crate::theme::islands(), |d| d.child(crate::icons::ui_icon(icon, 32., Theme::text_dim().opacity(0.7))))
+        .when(crate::theme::floating(), |d| d.child(crate::icons::ui_icon(icon, 32., Theme::text_dim().opacity(0.7))))
         .child(div().max_w(px(460.)).text_center().child(text.into()))
 }
 
-/// Islands: a pill that just became active fades its highlight in (140 ms, ease-out). The
+/// Floating: a pill that just became active fades its highlight in (140 ms, ease-out). The
 /// animation is keyed by `id`, which is only rendered while the pill is active, so it plays
 /// on every switch and costs nothing afterwards.
 pub fn pill_in<E: IntoElement + Styled + 'static>(e: E, id: impl Into<gpui::ElementId>, active: bool, color: gpui::Hsla) -> gpui::AnyElement {
     use gpui::{Animation, AnimationExt};
-    if !(active && crate::theme::islands()) {
+    if !(active && crate::theme::floating()) {
         return e.into_any_element();
     }
     e.with_animation(id.into(), Animation::new(std::time::Duration::from_millis(140)).with_easing(gpui::ease_out_quint()), move |d, t| {
@@ -187,10 +187,10 @@ pub fn pill_in<E: IntoElement + Styled + 'static>(e: E, id: impl Into<gpui::Elem
     .into_any_element()
 }
 
-/// Popups, menus, dialogs and notices: in Islands, radius 10 and a soft two-layer shadow;
+/// Popups, menus, dialogs and notices: in Floating, radius 10 and a soft two-layer shadow;
 /// in Classic, the usual large shadow (the element keeps its own radius).
 pub fn floating<E: Styled>(e: E) -> E {
-    if !crate::theme::islands() {
+    if !crate::theme::floating() {
         return e.shadow_lg();
     }
     let a = if settings::is_light() { 0.5 } else { 1. };

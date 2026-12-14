@@ -200,8 +200,29 @@ pub fn take_frames() -> Vec<f32> {
 /// `let _s = stall::span("editor.reparse");` adds the time until the guard drops.
 pub struct Span(&'static str, Option<Instant>);
 
+/// A span that takes longer than [`REPORT`] is also appended to `stall.log` in the settings
+/// folder, in every build: reading the clock twice is cheap, and the log names the part of
+/// the UI that froze, which a user can send along with a report.
 pub fn span(name: &'static str) -> Span {
-    Span(name, frames_enabled().then(Instant::now))
+    Span(name, Some(Instant::now()))
+}
+
+const MAX_STALL_LOG: u64 = 256 << 10;
+
+pub fn log_path() -> std::path::PathBuf {
+    db::config_dir().join("stall.log")
+}
+
+fn log_slow(name: &str, ms: f32) {
+    use std::io::Write;
+    eprintln!("stall: '{name}' took {ms:.0} ms");
+    let path = log_path();
+    // Start over once the log passes 256 KiB.
+    let append = std::fs::metadata(&path).map(|m| m.len() < MAX_STALL_LOG).unwrap_or(false);
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).write(true).append(append).truncate(!append).open(&path) {
+        let when = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        let _ = writeln!(f, "unix {when} Litebrisk IDE {}: '{name}' took {ms:.0} ms", env!("CARGO_PKG_VERSION"));
+    }
 }
 
 /// name -> (total ms, calls, max ms)
@@ -211,6 +232,12 @@ impl Drop for Span {
     fn drop(&mut self) {
         let Some(t) = self.1 else { return };
         let ms = t.elapsed().as_secs_f32() * 1000.0;
+        if ms > REPORT.as_secs_f32() * 1000.0 {
+            log_slow(self.0, ms);
+        }
+        if !frames_enabled() {
+            return;
+        }
         if let Ok(mut f) = FRAME_SPANS.lock() {
             match f.iter_mut().find(|e| e.0 == self.0) {
                 Some(e) => e.1 += ms,

@@ -198,7 +198,7 @@ impl Workspace {
         self.open_menu(pos, v, cx);
     }
 
-    /// PyCharm's Date filter: All, Last 24 hours, Last 7 days, and so on.
+    /// The Date filter: All, Last 24 hours, Last 7 days, and so on.
     pub(super) fn date_filter_menu(&mut self, pos: gpui::Point<gpui::Pixels>, cx: &mut Context<Self>) {
         let Some(g) = self.git(cx) else { return };
         let cur = g.filter.query.since_days;
@@ -263,7 +263,7 @@ impl Workspace {
             .pl(px(6.))
             .child(crate::icons::ui_icon("search", 14., Theme::text_dim()))
             .child(crate::ui_kit::editor_slot(&g.filter.field, "Text or hash", focused_hint, h - 2.));
-        // An unset filter is only its name ("Branch"), as in PyCharm; a set one shows its value.
+        // An unset filter is only its name ("Branch"); a set one shows its value.
         let chip = |id: &'static str, label: String, active: bool| {
             div()
                 .id(id)

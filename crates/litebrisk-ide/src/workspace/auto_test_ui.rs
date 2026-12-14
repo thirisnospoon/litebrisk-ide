@@ -1,4 +1,4 @@
-//! Toggle Auto-test (the Run window's toolbar on a test run, as in PyCharm): while it is on for
+//! Toggle Auto-test (the Run window's toolbar on a test run): while it is on for
 //! a tab, saving a file of the project runs that tab's tests again a second later. Saves in
 //! that second push the run back; a run still going is stopped and started over. The toggle
 //! belongs to the tab: closing the tab ends it, and it is not kept across restarts.

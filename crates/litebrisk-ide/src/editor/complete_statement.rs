@@ -1,4 +1,4 @@
-//! Code → Complete Current Statement (Ctrl+Shift+Enter), as in PyCharm for Python: closes
+//! Code → Complete Current Statement (Ctrl+Shift+Enter) for Python: closes
 //! the open string and brackets of the line, adds the `:` a block statement needs, and starts
 //! the next line (indented after the `:`). In other files it starts a new line.
 

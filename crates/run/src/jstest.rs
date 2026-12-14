@@ -1,4 +1,4 @@
-//! Vitest and Jest, as PyCharm's configurations of the same names: the runner the project
+//! Vitest and Jest configurations: the runner the project
 //! already has (nothing is downloaded), the `test` / `it` / `describe` blocks of a test file
 //! for the gutter, the command line, and a reporter that writes the pytest plugin's events so
 //! the Run window's test tree, Rerun Failed and the Test History work as they do for pytest.
@@ -502,7 +502,7 @@ fn quote(t: String) -> String {
 
 impl RunConfig {
     /// The temporary Vitest / Jest configuration of a folder, a test file or a block in it,
-    /// named as PyCharm does: the file name, or the block's names joined by `›`.
+    /// named: the file name, or the block's names joined by `›`.
     pub fn for_js_tests(root: &Path, path: &Path, scope: &[String], r: Runner) -> Self {
         let rel = crate::relativize(root, path);
         let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| rel.clone());

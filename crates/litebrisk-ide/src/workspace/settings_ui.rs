@@ -219,7 +219,7 @@ impl Workspace {
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
             SetCtl::CommentSpace => self.settings_edit(|s| s.line_comment_space = !s.line_comment_space, window),
             SetCtl::Theme(light) => self.settings_edit(|s| s.light = light, window),
-            SetCtl::Style(islands) => self.settings_edit(|s| s.islands = islands, window),
+            SetCtl::Style(floating) => self.settings_edit(|s| s.floating = floating, window),
             SetCtl::UiSize(d) => self.settings_edit(|s| s.ui_font_size += d as f32, window),
             SetCtl::Font(i) => {
                 let Some(n) = self.settings_dialog.as_ref().and_then(|d| d.fonts.get(i).cloned()) else { return };
@@ -319,15 +319,15 @@ impl Workspace {
         let theme =
             choices("set-theme", vec![("Dark".into(), !s.light, SetCtl::Theme(false)), ("Light".into(), s.light, SetCtl::Theme(true))], cx).into_any_element();
         // UI style: the setting; LITEBRISK_IDE_DESIGN, when it names a style, wins (and says so).
-        let forced = crate::theme::islands_override();
-        let style = choices("set-style", vec![("Classic".into(), !s.islands, SetCtl::Style(false)), ("Islands".into(), s.islands, SetCtl::Style(true))], cx)
+        let forced = crate::theme::floating_override();
+        let style = choices("set-style", vec![("Classic".into(), !s.floating, SetCtl::Style(false)), ("Floating".into(), s.floating, SetCtl::Style(true))], cx)
             .when_some(forced, |d, on| {
                 d.child(
                     div()
                         .pl(px(6.))
                         .text_size(ui_px(11.5))
                         .text_color(Theme::text_dim())
-                        .child(format!("LITEBRISK_IDE_DESIGN sets {} for this run", if on { "Islands" } else { "Classic" })),
+                        .child(format!("LITEBRISK_IDE_DESIGN sets {} for this run", if on { "Floating" } else { "Classic" })),
                 )
             })
             .into_any_element();
@@ -628,8 +628,8 @@ impl Workspace {
         self.dispatch(Action::Settings, window, cx);
         self.settings_edit(|s| s.inlay_hints = false, window);
         eprintln!("smoke-settings: inlay hints off (live) -> {}", settings::inlay_hints());
-        self.settings_edit(|s| s.islands = true, window);
-        eprintln!("smoke-settings: ui style islands (live) -> islands={}", crate::theme::islands());
+        self.settings_edit(|s| s.floating = true, window);
+        eprintln!("smoke-settings: ui style floating (live) -> floating={}", crate::theme::floating());
         self.settings_edit(|s| (s.smooth_scrolling, s.caret_blinking, s.smooth_caret) = (false, false, true), window);
         eprintln!(
             "smoke-settings: smooth scrolling / caret blinking / smooth caret (live) -> {} {} {}",
@@ -639,9 +639,9 @@ impl Workspace {
         );
         self.smoke_press("escape", window, cx);
         eprintln!(
-            "smoke-settings: escape -> inlay hints {} islands={} smooth scrolling {} caret blinking {} smooth caret {}",
+            "smoke-settings: escape -> inlay hints {} floating={} smooth scrolling {} caret blinking {} smooth caret {}",
             settings::inlay_hints(),
-            crate::theme::islands(),
+            crate::theme::floating(),
             settings::smooth_scrolling(),
             settings::caret_blinking(),
             settings::smooth_caret()

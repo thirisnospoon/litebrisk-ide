@@ -117,7 +117,7 @@ pub enum DiskCheck {
     Conflict,
 }
 
-/// Larger files are not opened as text (PyCharm's limit is similar).
+/// Larger files are not opened as text.
 pub const MAX_TEXT_BYTES: u64 = 20 * 1024 * 1024;
 
 pub fn stamp(p: &Path) -> Stamp {

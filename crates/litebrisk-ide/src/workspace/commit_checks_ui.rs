@@ -1,4 +1,4 @@
-//! Before Commit checks in the Commit window, as PyCharm's commit options (the gear by
+//! Before Commit checks in the Commit window, the commit options (the gear by
 //! Amend): Reformat code, Optimize imports, Analyze code and Run tests, on the files being
 //! committed. They run one after another in the background; a problem stops the commit with
 //! a question (Review / Commit Anyway / Cancel). The options are kept per project in

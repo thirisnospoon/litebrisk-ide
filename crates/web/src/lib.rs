@@ -1,4 +1,4 @@
-//! Web framework awareness, like PyCharm's Django and FastAPI support: the project's URL
+//! Web framework awareness: the project's URL
 //! routes (Django `urls.py` with `include()` and namespaces, FastAPI and Flask decorators with
 //! router and blueprint prefixes), its template and static folders, and the references
 //! between them (`render(request, "polls/detail.html")`, `{% url 'polls:detail' %}`,
@@ -206,7 +206,7 @@ impl Index {
     }
 
     /// Python files and templates that mention a template by name (`render(...)`,
-    /// `template_name = ...`, `{% extends %}`, `{% include %}`): PyCharm's "related views".
+    /// `template_name = ...`, `{% extends %}`, `{% include %}`): the "related views".
     /// Views come first.
     pub fn template_usages(&self, file: &Path) -> Vec<Loc> {
         let names = self.template_names(file);

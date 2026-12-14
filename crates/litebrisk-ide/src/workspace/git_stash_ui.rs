@@ -62,7 +62,7 @@ impl Workspace {
         }
     }
 
-    /// Stash Changes…: nothing to stash → a toast, like PyCharm.
+    /// Stash Changes…: nothing to stash → a toast.
     pub(super) fn open_stash_push(&mut self, cx: &mut Context<Self>) {
         let Some(g) = self.git(cx) else { return };
         if g.status.changes.is_empty() {

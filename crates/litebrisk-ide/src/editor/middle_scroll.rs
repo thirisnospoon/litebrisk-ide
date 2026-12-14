@@ -1,4 +1,4 @@
-//! Scrolling with the middle button held, as in Windows and PyCharm: press the wheel, move
+//! Scrolling with the middle button held, as in Windows: press the wheel, move
 //! the mouse away from the press point (an anchor mark shows it) and the text scrolls that
 //! way, faster the further the mouse is, on both axes; releasing the button stops. A press
 //! and release without moving past `THRESHOLD` is a click: Go to Declaration (middle_click.rs).

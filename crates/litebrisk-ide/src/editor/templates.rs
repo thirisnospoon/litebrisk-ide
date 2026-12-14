@@ -1,5 +1,5 @@
 //! Live templates (an abbreviation then Tab, or Ctrl+J), Surround With (Ctrl+Alt+T) and block
-//! comments (Ctrl+Shift+/), the PyCharm way. Bodies use 4-space indents (rewritten to the
+//! comments (Ctrl+Shift+/). Bodies use 4-space indents (rewritten to the
 //! file's indent unit) and fields `${1:default}`, `${2:}`, ... plus `$END$`: the first field
 //! is selected, Tab / Shift+Tab move between them, the last Tab goes to `$END$`.
 
@@ -14,7 +14,7 @@ pub struct Template {
     pub body: &'static str,
 }
 
-/// Python live templates (PyCharm's names where it has them).
+/// Python live templates.
 pub const TEMPLATES: &[Template] = &[
     Template { key: "main", desc: "if __name__ == '__main__'", body: "if __name__ == \"__main__\":\n    ${1:main()}$END$" },
     Template { key: "ifmain", desc: "if __name__ == '__main__'", body: "if __name__ == \"__main__\":\n    ${1:main()}$END$" },
@@ -33,7 +33,7 @@ pub const TEMPLATES: &[Template] = &[
 ];
 
 /// Surround With: (name, header, footer). The selected lines go between, one level deeper
-/// (a comment pair keeps their indent). PyCharm's order, so the 1-7 mnemonics match.
+/// (a comment pair keeps their indent). The order fixes the 1-7 mnemonics.
 pub const SURROUNDERS: &[(&str, &str, &str)] = &[
     ("if", "if ${1:condition}:", ""),
     ("if / else", "if ${1:condition}:", "else:\n    ${2:pass}"),
@@ -323,7 +323,7 @@ impl Editor {
 
     /// Ctrl+Shift+/: wrap the selection in a block comment or unwrap it; with no selection,
     /// insert an empty one at the caret. Languages without block comments (Python, TOML,
-    /// YAML) have nothing to do, as in PyCharm, where the action is unavailable there.
+    /// YAML) have nothing to do; the action is unavailable there.
     pub fn toggle_block_comment(&mut self, cx: &mut Context<Self>) {
         let Some((open, close)) = block_markers(self.path.as_deref()) else {
             let _ = cx;

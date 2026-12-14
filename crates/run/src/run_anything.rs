@@ -1,5 +1,5 @@
-//! Run Anything (double Ctrl): a typed command becomes a run in the Run window, like
-//! PyCharm's. `python x.py …`, `python -m mod …`, `pytest …` and `pip …` run with the project
+//! Run Anything (double Ctrl): a typed command becomes a run in the Run window. `python
+//! x.py …`, `python -m mod …`, `pytest …` and `pip …` run with the project
 //! interpreter as Python configurations (pytest gets the test tree); the name of a run
 //! configuration runs it; anything else runs through the shell with the project venv
 //! activated. Typed commands are remembered per project.
@@ -64,7 +64,7 @@ pub fn parse(root: &Path, text: &str) -> Option<Parsed> {
             keywords: String::new(),
             parameters: params.iter().map(|t| quote(t)).collect::<Vec<_>>().join(" "),
             interpreter_options: String::new(),
-            // PyCharm's Run Anything runs in the project root.
+            // Run Anything runs in the project root.
             working_directory: root.display().to_string(),
             env: Default::default(),
             env_files: String::new(),

@@ -196,7 +196,7 @@ impl DebugModel {
         cx.spawn(async move |this, cx| {
             let Ok(Ok(v)) = rx.await else { return };
             let scopes = dap::parse_scopes(&v);
-            // The first scope (locals) opens right away, like PyCharm's flat list.
+            // The first scope (locals) opens right away, as a flat list.
             let mut first = match scopes.first() {
                 Some(s) => {
                     client.request("variables", json!({"variablesReference": s.reference})).await.ok().and_then(Result::ok).map(|v| dap::parse_variables(&v))

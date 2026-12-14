@@ -52,7 +52,7 @@ pub fn to_csv(o: &QueryOutput) -> String {
     delimited(o, ',', true)
 }
 
-/// Tab-separated values without a header: what Copy puts on the clipboard, as PyCharm does.
+/// Tab-separated values without a header: what Copy puts on the clipboard.
 pub fn to_tsv(o: &QueryOutput) -> String {
     let s = delimited(o, '\t', false);
     s.strip_suffix("\r\n").unwrap_or(&s).replace("\r\n", "\n")

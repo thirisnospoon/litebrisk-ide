@@ -58,7 +58,7 @@ impl Workspace {
         if !user.is_empty() && (ql.is_empty() || "reset all shortcuts".contains(&ql)) {
             v.push(PopupItem {
                 label: "Reset All Shortcuts".into(),
-                detail: format!("{} changed action(s) back to PyCharm's defaults", user.bindings.len()),
+                detail: format!("{} changed action(s) back to the defaults", user.bindings.len()),
                 hint: String::new(),
                 target: Target::KeymapResetAll,
             });
@@ -156,7 +156,7 @@ impl Workspace {
             }
             Target::KeymapResetAll => {
                 self.popup = None;
-                self.keymap_change(|u| *u = Default::default(), "All shortcuts are PyCharm's defaults again".into(), cx);
+                self.keymap_change(|u| *u = Default::default(), "All shortcuts are the defaults again".into(), cx);
                 self.focus_editor(window, cx);
             }
             Target::KeymapImport => {
@@ -187,7 +187,7 @@ impl Workspace {
                     msg.push_str(&format!(", {} skipped (actions or keys Litebrisk IDE does not have)", imp.skipped));
                 }
                 if let Some(p) = &imp.foreign_parent {
-                    msg.push_str(&format!(". It is based on '{p}'; only its own changes were taken, on top of PyCharm's default keymap"));
+                    msg.push_str(&format!(". It is based on '{p}'; only its own changes were taken, on top of the default keymap"));
                 }
                 if self.keymap_change(|u| u.bindings.extend(imp.keymap.bindings), msg.clone(), cx).is_some() {
                     self.show_toast(msg, false, cx);

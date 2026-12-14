@@ -1,5 +1,5 @@
 //! Show Whitespaces (View › Active Editor, and Settings › Editor › General › Appearance as the
-//! default), as in PyCharm: a small dot in the middle of each space and an arrow across each tab.
+//! default): a small dot in the middle of each space and an arrow across each tab.
 //! Where the whitespace is on a line is cached per line for the current text version; a frame
 //! only places the marks.
 

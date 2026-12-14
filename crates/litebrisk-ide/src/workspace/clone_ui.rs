@@ -1,4 +1,4 @@
-//! File › Get from Version Control…, as in PyCharm: a URL, the directory to clone into (by
+//! File › Get from Version Control…: a URL, the directory to clone into (by
 //! default a folder named after the repository next to the recent projects), and, when the
 //! GitHub CLI is signed in, the user's repositories with a filter. `git clone --progress`
 //! runs in the background with its progress shown and Cancel; the clone then opens as a

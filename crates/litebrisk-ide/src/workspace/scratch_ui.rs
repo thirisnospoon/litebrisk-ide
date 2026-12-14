@@ -1,4 +1,4 @@
-//! Scratch files, as in PyCharm: File › New › Scratch File (Ctrl+Alt+Shift+Insert) asks for a
+//! Scratch files: File › New › Scratch File (Ctrl+Alt+Shift+Insert) asks for a
 //! language and creates `scratch.py`, `scratch_1.py`, … in `<config>/scratches` (outside the
 //! project), filled with the editor's selection if there is one. The folder is the
 //! "Scratches and Consoles" node under the project in the Project view.
@@ -10,7 +10,7 @@ use super::{PopupItem, PopupKind, Target, Workspace};
 use gpui::{Context, Window};
 use std::path::{Path, PathBuf};
 
-/// (title, extension) in the order of PyCharm's "New Scratch File" list (the current file's
+/// (title, extension) in the order of the "New Scratch File" list (the current file's
 /// language goes first).
 const LANGS: &[(&str, &str)] = &[
     ("Python", "py"),
@@ -52,14 +52,14 @@ fn free_name(dir: &Path, ext: &str) -> PathBuf {
     (0..).map(name).find(|p| !p.exists()).unwrap()
 }
 
-/// Fill `${NAME}`-style variables, PyCharm's names. Unknown ones stay as typed.
+/// Fill `${NAME}`-style variables, the usual file-template names. Unknown ones stay as typed.
 pub(super) fn fill_template(text: &str, name: &str, project: &str) -> String {
     let now = chrono_like_now();
     let user = std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default();
     text.replace("${NAME}", name).replace("${DATE}", &now.0).replace("${TIME}", &now.1).replace("${USER}", &user).replace("${PROJECT_NAME}", project)
 }
 
-/// Local date `dd.mm.yyyy` and time `HH:MM` (PyCharm's defaults for ${DATE}/${TIME}), from the
+/// Local date `dd.mm.yyyy` and time `HH:MM` (the defaults for ${DATE}/${TIME}), from the
 /// system clock and the local UTC offset, without a date crate.
 fn chrono_like_now() -> (String, String) {
     let secs =
@@ -87,7 +87,7 @@ impl Workspace {
     }
 
     fn new_scratch_items(&self, cx: &gpui::App) -> Vec<PopupItem> {
-        // The current file's language first, as PyCharm does.
+        // The current file's language first.
         let cur = self.active_editor().and_then(|e| e.read(cx).path.as_ref().and_then(|p| p.extension()).map(|x| x.to_string_lossy().to_lowercase()));
         let mut langs: Vec<&(&str, &str)> = LANGS.iter().collect();
         if let Some(c) = cur {

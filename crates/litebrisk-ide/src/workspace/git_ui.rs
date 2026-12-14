@@ -63,7 +63,7 @@ pub struct Git {
     details_sel: Option<usize>,
     log_scroll: UniformListScrollHandle,
     /// The commit list's width at the last paint: a narrow list drops the author and date
-    /// columns, as PyCharm's does.
+    /// columns.
     log_width: std::rc::Rc<std::cell::Cell<f32>>,
     pub log_focus: FocusHandle,
     pub(super) busy: Option<&'static str>,
@@ -82,7 +82,7 @@ pub struct Git {
     confirmed: bool,
     /// Bumped per refresh: a slower, older refresh must not overwrite a newer one.
     refresh_gen: u64,
-    /// PyCharm: tracked changes are included by default, unversioned files are not.
+    /// Tracked changes are included by default, unversioned files are not.
     excluded: HashSet<String>,
     included_untracked: HashSet<String>,
     /// Hunks left out of the commit, per file (keys of `git::hunk_key`), shared with
@@ -242,7 +242,7 @@ impl Git {
         }
     }
 
-    /// A click on a row checkbox; a partial file becomes whole again, as in PyCharm.
+    /// A click on a row checkbox; a partial file becomes whole again.
     fn toggle(&mut self, c: &FileChange) {
         let on = !self.included(c) || self.partial(c);
         self.set_included(c, on);
@@ -630,7 +630,7 @@ impl Workspace {
             }
         }
         self.refresh_annotations(head_changed, cx);
-        // New conflicts (a merge, pull or rebase stopped): show them, like PyCharm.
+        // New conflicts (a merge, pull or rebase stopped): show them.
         let show = self.git_mut(cx).is_some_and(|mut g| {
             let n = g.status.changes.iter().filter(|c| c.status == FileStatus::Conflict).count();
             let appeared = n > 0 && g.conflicts_seen == 0;
@@ -912,7 +912,7 @@ impl Workspace {
 
     /// HEAD ↔ working copy (unsaved editor text included).
     pub(super) fn show_change_diff(&mut self, c: &FileChange, window: &mut Window, cx: &mut Context<Self>) {
-        // A conflicted file opens the merge window, as in PyCharm.
+        // A conflicted file opens the merge window.
         if c.status == FileStatus::Conflict {
             return self.merge_file(c.path.clone(), window, cx);
         }
@@ -948,7 +948,7 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 let title = format!("{name} (HEAD ↔ Local)");
                 let left_label = format!("HEAD: {base_path}");
-                // The working copy is editable in the diff (PyCharm): the tab's editor if the
+                // The working copy is editable in the diff: the tab's editor if the
                 // file is open, else one the diff opens and saves. A deleted file is read-only.
                 let editor = if status == FileStatus::Deleted || !abs.is_file() {
                     None
@@ -1086,7 +1086,7 @@ impl Workspace {
                 Ok(format!("{n} file{s} committed: {subject} ({short})"))
             },
             move |this, cx| {
-                // Commit and Push…: the Push dialog follows, like PyCharm.
+                // Commit and Push…: the Push dialog follows.
                 if push {
                     this.open_push_dialog(cx);
                 }
@@ -1111,7 +1111,7 @@ impl Workspace {
         );
     }
 
-    /// Amend, as in PyCharm: checked with an empty message box, the last commit's message
+    /// Amend: checked with an empty message box, the last commit's message
     /// fills it (read off the UI thread); unchecked with that text unedited, the box is
     /// empty again.
     pub(super) fn toggle_amend(&mut self, cx: &mut Context<Self>) {
@@ -1795,7 +1795,7 @@ impl Workspace {
                         };
                         let head = c.refs.iter().any(|r| r == "HEAD" || r.starts_with("HEAD -> "));
                         // As wide as this row's lanes (up to 16), so text starts right after
-                        // the graph as in PyCharm, not after the widest row of the history.
+                        // the graph, not after the widest row of the history.
                         let lanes =
                             row.top.iter().chain(&row.bottom).flat_map(|s| [s.from, s.to]).chain([row.node, row.width.saturating_sub(1)]).max().unwrap_or(0)
                                 + 1;

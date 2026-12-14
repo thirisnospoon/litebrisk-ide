@@ -1,4 +1,4 @@
-//! Middle click on a name goes to its declaration, as Ctrl+Click does (PyCharm's default
+//! Middle click on a name goes to its declaration, as Ctrl+Click does (the default
 //! mouse shortcut for Go to Declaration or Usages). The press arms middle-button scrolling
 //! (middle_scroll.rs); the declaration opens on release if the mouse did not move.
 

@@ -1,4 +1,4 @@
-//! Partial commit (PyCharm: the checkboxes on the changes of a diff in the Commit window).
+//! Partial commit (the checkboxes on the changes of a diff in the Commit window).
 //! Each change block (hunk) can be left out of the commit, and so can single lines of it.
 //! The commit is built in a temporary index: HEAD, plus the whole files, plus each partial
 //! file as HEAD with just its included changes applied. The working tree and the real index

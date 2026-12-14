@@ -1,4 +1,4 @@
-//! Find / Replace in the current file (Ctrl+F / Ctrl+R), PyCharm's search bar above the editor.
+//! Find / Replace in the current file (Ctrl+F / Ctrl+R): a search bar above the editor.
 //!
 //! The query and replacement fields are small editors, so selection, clipboard and undo work in
 //! them as anywhere else. Matching is shared with Find in Files (`search::Query`).
@@ -88,7 +88,7 @@ impl Editor {
     /// Ctrl+F (`replace` false) / Ctrl+R: open the bar, prefilled with a one-line selection.
     pub fn open_find(&mut self, replace: bool, window: &mut Window, cx: &mut Context<Self>) {
         let seed = self.search_seed();
-        // A selection over several lines: search in it (PyCharm turns "In Selection" on).
+        // A selection over several lines: search in it ("In Selection" turns on).
         let sel = self.buffer.primary().range();
         let multiline = !sel.is_empty() && self.buffer.pos_to_line_col(sel.start).0 != self.buffer.pos_to_line_col(sel.end).0;
         let scope = multiline.then(|| (self.buffer.version(), sel.clone()));
@@ -247,7 +247,7 @@ impl Editor {
             if self.last_find.query.is_empty() {
                 return self.open_find(false, window, cx);
             }
-            // Search without showing the bar, like PyCharm's F3 after Esc.
+            // Search without showing the bar (F3 after Esc).
             let opts = self.last_find.clone();
             let query = field(&opts.query, window, cx);
             self.find = Some(FindBar {
@@ -403,7 +403,7 @@ impl Editor {
     }
 
     /// What Replace would put in place of the current match (regex groups expanded, case kept),
-    /// when that differs from the typed replacement: shown next to the field, like PyCharm.
+    /// when that differs from the typed replacement: shown next to the field.
     fn replace_preview(&mut self, cx: &mut Context<Self>) -> Option<String> {
         let f = self.find.as_ref()?;
         if !(f.opts.regex || f.opts.preserve_case || f.opts.extended) {

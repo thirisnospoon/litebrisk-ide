@@ -1,4 +1,4 @@
-//! A Jupyter notebook (`.ipynb`) in an editor tab, as PyCharm shows one: a column of code and
+//! A Jupyter notebook (`.ipynb`) in an editor tab: a column of code and
 //! Markdown cells, each code cell with its `[n]:` count and its outputs under it (text,
 //! errors, pictures, Markdown). Cells are Litebrisk IDE editors that grow with their text.
 //!

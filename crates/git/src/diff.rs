@@ -86,7 +86,7 @@ pub fn line_ops(old: &str, new: &str) -> Vec<(Range<usize>, Range<usize>, bool)>
 }
 
 /// Word tokens for an inline diff: identifier runs, whitespace runs, and single other chars
-/// (PyCharm highlights `foo(bar)` → `foo(baz)` as just `bar`→`baz`, not the whole word).
+/// (`foo(bar)` → `foo(baz)` highlights just `bar`→`baz`, not the whole word).
 pub(crate) fn tokens(s: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut start = 0;
@@ -172,7 +172,7 @@ pub struct UnifiedRow {
 }
 
 /// The unified layout of aligned rows: a modified block lists its old lines, then its new
-/// ones, as `git diff` and PyCharm's "Unified viewer" do.
+/// ones, as `git diff` does.
 pub fn unified(rows: &[AlignedRow]) -> Vec<UnifiedRow> {
     let mut out = Vec::with_capacity(rows.len());
     let mut i = 0;

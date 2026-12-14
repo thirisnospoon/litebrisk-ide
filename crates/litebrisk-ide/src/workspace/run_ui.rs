@@ -1,5 +1,5 @@
 //! Run: interpreter selection, run configurations (toolbar widget, Alt+Shift+F10), the Run
-//! tool window (Alt+4) and PyCharm's Shift+F10 / Ctrl+Shift+F10 / Ctrl+F5 / Ctrl+F2.
+//! tool window (Alt+4) and Shift+F10 / Ctrl+Shift+F10 / Ctrl+F5 / Ctrl+F2.
 
 use super::before_launch_ui;
 use super::{BottomTool, PopupItem, PopupKind, Target, Workspace};
@@ -144,7 +144,7 @@ impl Workspace {
                 };
                 this.before_finished(name, *code, window, cx);
                 this.commit_checks_run_finished(name, *code, tests.as_ref().map(|t| (t.failed, t.summary.clone())), cx);
-                // PyCharm shows a balloon for failed tests when the Run window is hidden.
+                // A balloon for failed tests for failed tests when the Run window is hidden.
                 if let Some(t) = tests.as_ref().filter(|t| t.failed && this.bottom != Some(BottomTool::Run)) {
                     this.show_toast(t.summary.clone(), true, cx);
                 }
@@ -196,7 +196,7 @@ impl Workspace {
         }
     }
 
-    /// What Ctrl+Shift+F10 runs, like PyCharm's context configuration: the file selected in
+    /// What Ctrl+Shift+F10 runs (the context configuration): the file selected in
     /// the Project view when it has focus (a folder runs pytest in it), else the active
     /// editor. Test files run with pytest, narrowed to the test or class at the caret.
     pub(super) fn context_config(&self, window: &Window, cx: &mut gpui::App) -> Option<RunConfig> {
@@ -259,7 +259,7 @@ impl Workspace {
             return;
         }
         if cfg.kind == RunKind::JsDebug {
-            // A JavaScript Debug configuration only debugs (as in PyCharm, Run starts it too).
+            // A JavaScript Debug configuration only debugs (Run starts it too).
             self.start_debug(cfg, window, cx);
             return;
         }
@@ -315,7 +315,7 @@ impl Workspace {
     }
 
     /// Run or debug what a context action points at (Ctrl+Shift+F10 / F9, a gutter ▶, a test
-    /// tree ▶) the way PyCharm does: through the saved configuration of the same target, with
+    /// tree ▶): through the saved configuration of the same target, with
     /// its parameters, environment and interpreter, else a new temporary one from the template.
     pub(super) fn launch_context(&mut self, ctx: RunConfig, debug: bool, window: &mut Window, cx: &mut Context<Self>) {
         if !self.require_trust(cx) {
@@ -333,7 +333,7 @@ impl Workspace {
     }
 
     /// Without "Allow multiple instances", running a configuration that is still running asks
-    /// first, like PyCharm: Stop and Rerun, or Cancel. Returns whether it asked.
+    /// first: Stop and Rerun, or Cancel. Returns whether it asked.
     fn ask_stop_running(&mut self, cfg: &RunConfig, cx: &mut Context<Self>) -> bool {
         if cfg.allow_multiple || self.runs.stop_confirmed.take().as_deref() == Some(cfg.name.as_str()) {
             return false;
@@ -419,7 +419,7 @@ impl Workspace {
         self.status = format!("Running '{}': {n} configurations", cfg.name);
     }
 
-    /// A configuration's `.env` files must be readable (PyCharm refuses to start otherwise).
+    /// A configuration's `.env` files must be readable, else the run does not start.
     pub(super) fn env_files_ok(&mut self, cfg: &RunConfig, cx: &mut Context<Self>) -> bool {
         match run::envfile::load(&self.root, cfg) {
             Ok(_) => true,
@@ -463,7 +463,7 @@ impl Workspace {
                         self.bottom = Some(BottomTool::Services);
                         self.services.selected = panel.read(cx).runs_info().into_iter().find(|r| r.active).map(|r| super::services_ui::Item::Run(r.id));
                     }
-                    // PyCharm shows the Run window but keeps the caret in the editor
+                    // The Run window shows but keeps the caret in the editor
                     // ("Focus tool window" moves it to the console).
                     o => {
                         self.bottom = Some(BottomTool::Run);
@@ -581,7 +581,7 @@ impl Workspace {
                         target: Target::RunConfig(Some(c.name.clone()), run),
                     });
                 }
-                // PyCharm: "Save 'x' Configuration" for the selected temporary one.
+                // "Save 'x' Configuration" for the selected temporary one.
                 if let Some(c) = self.runs.file.selected_config().filter(|c| c.temporary) {
                     let label = format!("Save '{}' Configuration", c.name);
                     if label.to_lowercase().contains(&ql) {
@@ -886,10 +886,10 @@ impl Workspace {
 /// The pytest node path at a caret line: `["TestA", "test_b"]` inside a test method,
 /// `["TestA"]` elsewhere in a test class, `[]` outside tests.
 /// A file that defines a FastAPI / Flask application and has no `__main__` block runs as a
-/// server (PyCharm offers its FastAPI / Flask configuration for it).
+/// server (a FastAPI / Flask configuration).
 fn web_config(root: &Path, file: &Path) -> Option<RunConfig> {
     let src = std::fs::read_to_string(file).ok()?;
-    // Django's manage.py runs the development server (PyCharm's Django Server).
+    // Django's manage.py runs the development server (Django Server).
     if file.file_name().is_some_and(|n| n == "manage.py") && src.contains("django") {
         return Some(RunConfig::for_django(root, RunKind::Django, file, true));
     }

@@ -274,7 +274,7 @@ fn split_params(params: &str) -> Vec<String> {
     out
 }
 
-/// An override of `m` from class `base` calling the base version, as PyCharm writes it.
+/// An override of `m` from class `base` calling the base version.
 pub fn gen_override(m: &Method, base: &str) -> String {
     let is_static = m.decorators.iter().any(|d| d.contains("staticmethod"));
     let mut args = Vec::new();

@@ -1,5 +1,5 @@
-//! PyCharm's "Store as project file": a configuration is also kept in `.run/<name>.run.xml`
-//! (PyCharm's own format), so it goes to VCS and a teammate's PyCharm or Litebrisk IDE picks it up.
+//! "Store as project file": a configuration is also kept in `.run/<name>.run.xml`
+//! (PyCharm's format), so it goes to VCS and a teammate's PyCharm or Litebrisk IDE picks it up.
 //! Saving writes the files of such configurations and deletes the ones that are no longer
 //! shared; loading takes every `.run/*.run.xml` Litebrisk IDE understands as the source of truth
 //! (a `git pull` that changes or removes one shows up in the run configurations).
@@ -20,12 +20,12 @@ fn esc(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
-/// PyCharm keeps test options as Python string literals.
+/// The `.run` format keeps test options as Python string literals.
 fn py_str(s: &str) -> String {
     format!("\"{}\"", s.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
-/// A project-relative path as PyCharm writes it.
+/// A project-relative path as the `.run` format writes it.
 fn project_path(p: &str) -> String {
     let p = p.trim();
     if p.is_empty() || p.starts_with("$PROJECT_DIR$") || Path::new(p).is_absolute() {
@@ -35,7 +35,7 @@ fn project_path(p: &str) -> String {
     }
 }
 
-/// PyCharm's configuration type (and factory) of a kind.
+/// The `.run` format's configuration type (and factory) of a kind.
 pub fn idea_type(kind: RunKind) -> (&'static str, &'static str) {
     match kind {
         RunKind::Python => ("PythonConfigurationType", "Python"),
@@ -232,7 +232,7 @@ pub fn merge(root: &Path, f: &mut RunFile) {
     for (_, c) in shared {
         match f.configurations.iter_mut().find(|o| o.name == c.name) {
             Some(o) => {
-                // Settings of our own without a place in PyCharm's file stay as they were.
+                // Settings of our own without a place in the `.run` file stay as they were.
                 let before_command = std::mem::take(&mut o.before_command);
                 let on_start = if o.on_start == OnStart::Services && c.on_start == OnStart::Show { OnStart::Services } else { c.on_start };
                 *o = RunConfig { before_command, on_start, ..c };

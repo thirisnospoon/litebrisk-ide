@@ -1,4 +1,4 @@
-//! Sticky lines (PyCharm: Settings › Editor › General › Sticky Lines): the headers of the
+//! Sticky lines: the headers of the
 //! classes and functions enclosing the top of the view stay pinned above the text, at most
 //! three, the innermost lowest. When a block ends its header is pushed up by the next line.
 //! A click on one goes to that header (it lands where it was shown); the row under the mouse

@@ -1,4 +1,4 @@
-//! Biome for JS, TS, JSON, CSS and GraphQL files, as PyCharm's Biome plugin: on in projects
+//! Biome for JS, TS, JSON, CSS and GraphQL files: on in projects
 //! that use it (`biome.json` or the package in `node_modules`), or everywhere when Settings
 //! says so. Its server starts with the first such file and reports problems as you type;
 //! Alt+Enter offers its quick fixes and suppressions; Reformat Code and Fix All run its

@@ -1,4 +1,4 @@
-//! pytest support: the reporting plugin, the live test tree PyCharm shows in the Run window,
+//! pytest support: the reporting plugin, the live test tree in the Run window,
 //! and helpers for context configurations and "Rerun Failed Tests".
 
 use crate::Command;
@@ -260,7 +260,7 @@ impl TestTree {
         }
         let parts = split_nodeid(id);
         let last = parts[parts.len() - 1];
-        // `test_x[1-2]`: PyCharm groups the parameter sets under `test_x`.
+        // `test_x[1-2]`: the parameter sets are grouped under `test_x`.
         let param = (parts.len() > 1).then(|| last.find('[')).flatten().filter(|&b| b > 0 && last.ends_with(']'));
         let parent = if let Some(b) = param {
             self.ensure(&id[..id.len() - last.len() + b])
@@ -272,7 +272,7 @@ impl TestTree {
         let name = if let Some(b) = param {
             last[b..].to_string()
         } else if parts.len() == 1 {
-            // Module: PyCharm shows its name without the directory and extension.
+            // Module: its name without the directory and extension.
             Path::new(last).file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| last.to_string())
         } else {
             last.to_string()
@@ -413,7 +413,7 @@ impl TestTree {
         self.nodes.len() == 1
     }
 
-    /// PyCharm's status line: "Tests failed: 1, passed: 5 of 6 tests – 120 ms".
+    /// The status line: "Tests failed: 1, passed: 5 of 6 tests – 120 ms".
     /// `finished` is whether the process has exited.
     pub fn summary(&self, finished: bool) -> String {
         let c = self.counts();
@@ -545,7 +545,7 @@ impl TestTree {
         b
     }
 
-    /// First failed test in tree order (PyCharm selects it when the run finishes).
+    /// First failed test in tree order (selected when the run finishes).
     pub fn first_failed(&self) -> Option<usize> {
         self.rows(&HashSet::new()).into_iter().find(|&i| self.nodes[i].is_test && matches!(self.nodes[i].status, TestStatus::Failed | TestStatus::Error))
     }
@@ -568,7 +568,7 @@ impl TestTree {
         v
     }
 
-    /// What PyCharm prints for a selected test: captured output, then the failure.
+    /// What is printed for a selected test: captured output, then the failure.
     pub fn details(&self, i: usize) -> String {
         let n = &self.nodes[i];
         let mut s = String::new();
@@ -595,7 +595,7 @@ impl TestTree {
     }
 }
 
-/// "120 ms", "2 sec 340 ms", like PyCharm's test runner.
+/// "120 ms", "2 sec 340 ms".
 pub fn format_duration(secs: f64) -> String {
     let ms = (secs * 1000.0).round() as u64;
     if ms < 1000 {
@@ -666,7 +666,7 @@ impl Drop for TestFeed {
 }
 
 /// The Test History: the last [`history::HISTORY_RUNS`] test runs of a project, as the
-/// plugin's event files in the project's state folder (PyCharm keeps them per project too).
+/// plugin's event files in the project's state folder.
 pub mod history {
     use super::TestTree;
     use std::path::{Path, PathBuf};

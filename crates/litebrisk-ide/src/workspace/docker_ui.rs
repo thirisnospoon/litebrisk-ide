@@ -1,4 +1,4 @@
-//! Docker in Services, like PyCharm's: connections to engines that already run (the local
+//! Docker in Services: connections to engines that already run (the local
 //! Docker Desktop or Podman pipe, or a machine's engine over ssh), each with its containers
 //! and images. A container shows its log (followed while it runs) and can be started,
 //! stopped, restarted, removed and opened in a terminal; an image can be removed.

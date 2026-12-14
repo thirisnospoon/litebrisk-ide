@@ -1,4 +1,4 @@
-//! The main menu (☰ in the title bar, as in PyCharm's new UI): File, Edit, View, Navigate,
+//! The main menu (☰ in the title bar): File, Edit, View, Navigate,
 //! Code, Refactor, Run, Git, Tools, Window, Help. File is laid out by hand; the others list the
 //! actions of their keymap groups, so every action is reachable with the mouse.
 
@@ -68,7 +68,7 @@ impl Workspace {
                 v
             }),
             sub("View", {
-                // View › Active Editor, as in PyCharm (Show Whitespaces, Soft-Wrap).
+                // View › Active Editor (Show Whitespaces, Soft-Wrap).
                 let mut v = group(&["View"], false);
                 v.push(sub("Active Editor", group(&["Active Editor"], true)));
                 // Appearance: the labels say whether the mode is on (Enter / Exit).

@@ -1,4 +1,4 @@
-//! Indent guides as in PyCharm: one at each enclosing block's indentation level. A line that
+//! Indent guides: one at each enclosing block's indentation level. A line that
 //! continues a bracketed expression from an earlier line (arguments, a tuple over several
 //! lines) has no guides of its own: it takes those of the line the expression starts on.
 //! Blank lines inside a block keep the guides going. The guide of the block holding the caret

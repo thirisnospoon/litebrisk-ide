@@ -1,6 +1,6 @@
 # Goals and design
 
-Litebrisk IDE is a lightweight IDE with PyCharm's behaviour. Someone coming from PyCharm should be able to open a project and work with the same habits (tool windows, shortcuts, behaviour), but the IDE should start in under a second and not use gigabytes of memory.
+Litebrisk IDE is a lightweight Python IDE with a familiar workflow. Someone coming from PyCharm should be able to open a project and work with the same habits (tool windows, shortcuts, behaviour), but the IDE should start in under a second and not use gigabytes of memory.
 
 The focus is Python first, followed by modern frontend work (TS / JS, React / Vue, CSS, Tailwind). Frontend support beyond syntax highlighting is planned.
 
@@ -24,7 +24,7 @@ The focus is Python first, followed by modern frontend work (TS / JS, React / Vu
 3. Processes are the main source of bloat. Each external server should start lazily, one per project, and stop when idle. ty, TypeScript and Biome start with the first file that needs them and stop after a quiet period (30, 15 and 10 minutes) or above a memory cap, then start again on the next need (`lsp::manager`). Prettier runs once per format and keeps nothing running.
 4. Virtualize everything. Trees, lists, tables and the log draw only what is visible.
 5. A core without UI. Logic lives in crates that do not depend on the GUI and are tested on their own. The UI layer is thin.
-6. Compatible with PyCharm in behaviour, not in appearance. Icons and graphics are Litebrisk IDE's own, since JetBrains' are copyrighted. Window layout, shortcuts and logic are the same. Litebrisk IDE reads `.idea/` for run configurations, data sources and the test runner.
+6. Familiar habits, its own look. Icons, graphics, texts and code are Litebrisk IDE's own; nothing is taken from JetBrains products. The keymap and the everyday workflow are compatible, and Litebrisk IDE reads `.idea/` for run configurations, data sources and the test runner.
 
 ## Crates
 
@@ -66,7 +66,7 @@ These exist to keep the IDE light.
 | Memory discipline | Unload buffers and tree-sitter trees of inactive files, a budget per subsystem | Editors not drawn for 5 minutes drop their tree-sitter trees and the copies around them, and the least recently drawn ones do so above 48 MB in all; the text and undo history stay. Language servers have their own caps (see above). |
 | Remote agent | A small binary instead of the whole IDE on the remote side | Planned |
 
-## PyCharm compatibility
+## Keymap and tool windows
 
 ### Tool windows
 
@@ -93,7 +93,7 @@ Implemented:
 - Double `Shift` for Search Everywhere, `Ctrl+Shift+A` for Find Action.
 - `Alt+Enter` for quick fixes and intentions, `Ctrl+B` / `Ctrl+Click` for Go to Declaration.
 - Live templates and postfix completion (`.if`, `.for`, `.not`, `main`).
-- Local History, TODO, breadcrumbs (in the Islands style), sticky lines, inlay hints, `Ctrl+P`.
+- Local History, TODO, breadcrumbs (in the Floating style), sticky lines, inlay hints, `Ctrl+P`.
 - Import of run configurations, data sources and the default test runner from `.idea/`.
 
 Planned:
@@ -125,15 +125,17 @@ Everything that could grow without bound is capped:
 
 On Windows, every long-lived child process (ty, ruff, debugpy, runs, terminal shells, Python Console, git blame) is placed in one Job Object created with `KILL_ON_JOB_CLOSE`. If Litebrisk IDE crashes or is killed from Task Manager, Windows ends them together with their own children. A browser or a new Litebrisk IDE window opened from Litebrisk IDE is not part of the job.
 
-## Crash log
+## Crash and stall logs
 
 A panic on any thread is appended to `crash.log` in the settings folder (`%USERPROFILE%\Litebrisk IDE`, or `data` for the portable build): the thread, the location and a backtrace. The file starts over after 1 MB.
+
+A part of the UI that keeps the main thread for more than 200 ms (typing, reparsing, painting the editor, rendering the panels) is appended to `stall.log` in the same folder, with its name and how long it took. The file starts over after 256 KB. Both files are worth attaching to a bug report.
 
 ## Risks
 
 - GPUI changes its API quickly. The version is pinned and the UI layer is kept thin.
 - Weak hardware without a GPU: on Windows, DirectX 11 falls back to WARP (software rendering). It works, but slower.
-- PyCharm-level refactorings (Change Signature, Move) will be partly Litebrisk IDE's own, built on the index.
+- Refactorings that need the whole project (Change Signature, Move) will be partly Litebrisk IDE's own, built on the index.
 - Framework knowledge (Django ORM, templates) needs its own logic.
 
 ## Roadmap

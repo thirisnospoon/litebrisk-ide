@@ -1,4 +1,4 @@
-//! Node.js runs, as PyCharm's npm and Node.js configurations: a `package.json` script through
+//! Node.js runs (npm and Node.js configurations): a `package.json` script through
 //! the project's package manager (npm, pnpm, yarn or bun, chosen by the lock file), and a
 //! JS / TS file with node (TypeScript through the project's `tsx` when it has one, else
 //! node's own type stripping). No Node code ships with Litebrisk IDE: the tools come from the project

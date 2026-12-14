@@ -1,4 +1,4 @@
-//! SSH interpreters, like PyCharm's: a Python on another machine reached through the system
+//! SSH interpreters: a Python on another machine reached through the system
 //! `ssh` (so `~/.ssh/config`, keys and the agent work as in a terminal; Litebrisk IDE never asks for
 //! or stores a password). The project is uploaded to a folder on the host before each run
 //! (only what changed), the run executes there, and paths in its output map back to the

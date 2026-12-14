@@ -1,12 +1,12 @@
 //! Code inspections through ruff, UI-free: finding the executable, checking unsaved text or
-//! the whole project, PyCharm-style severities, quick fixes and `# noqa` suppression.
+//! the whole project, severities, quick fixes and `# noqa` suppression.
 
 use platform::python::Layout;
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-/// How a problem is shown, like PyCharm's highlighting levels.
+/// How a problem is shown: the highlighting levels.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Severity {
     /// Red wavy underline: syntax errors, undefined names.
@@ -37,8 +37,8 @@ pub struct Edit {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Fix {
     pub message: String,
-    /// ruff marks some fixes "unsafe" (may change behavior); PyCharm's ruff plugin still
-    /// offers them, labelled.
+    /// ruff marks some fixes "unsafe" (may change behavior); they are still
+    /// offered, labelled.
     pub safe: bool,
     pub edits: Vec<Edit>,
 }
@@ -168,7 +168,7 @@ pub fn bundled_tool(name: &str) -> Option<PathBuf> {
     dir.ancestors().map(|a| a.join("vendor").join("tools").join(exe(name))).find(|p| p.is_file())
 }
 
-/// ruff the way PyCharm's ruff integration finds it: next to the project interpreter (its
+/// Finding ruff: next to the project interpreter (its
 /// virtualenv or Scripts folder), then on `PATH`; `None` also tries the bundled copy.
 pub fn find_ruff(python: Option<&Path>) -> Option<PathBuf> {
     // Restricted mode: an interpreter folder may be the project's own virtual environment.
@@ -438,7 +438,7 @@ pub fn apply_edits(text: &str, edits: &[Edit]) -> String {
 }
 
 /// The line with a `# noqa: CODE` comment added (or the code appended to an existing one),
-/// PyCharm's "Suppress for line".
+/// "Suppress for line".
 pub fn noqa_line(line: &str, code: &str) -> String {
     if let Some(i) = line.find("# noqa") {
         let (head, tail) = line.split_at(i);

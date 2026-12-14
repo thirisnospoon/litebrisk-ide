@@ -70,7 +70,7 @@ These are not smokes. They open something at startup, for screenshots and measur
 - `LITEBRISK_IDE_OPEN_TERMINAL=1` opens the terminal.
 - `LITEBRISK_IDE_TY=<ty.exe>` sets the ty executable explicitly.
 - `LITEBRISK_IDE_PYPI_INDEX=<url or file>` sets the index for package name suggestions in Python Packages.
-- `LITEBRISK_IDE_DESIGN=islands|classic` overrides the UI style setting (it can be combined with a palette, e.g. `islands,graphite`).
+- `LITEBRISK_IDE_DESIGN=floating|classic` overrides the UI style setting (it can be combined with a palette, e.g. `floating,graphite`).
 
 ## Budget probe
 
@@ -104,7 +104,7 @@ Checks, in order:
 - A scratch file (`Ctrl+Alt+Shift+Insert`, the Scratches and Consoles node in the tree), New → Python Package (`pkg.sub` gives two `__init__.py`) and a Python File from the template `<config>/fileTemplates/Python Script.py` (`${NAME}`, `${PROJECT_NAME}`, `${DATE}`, `${TIME}`, `${USER}`).
 - Typing: `"""` and `Enter` (docstring), `else:` (dedents to `if`), `Enter` inside a call and inside a string, pasting a block into a class with the indent of the paste position.
 - Join Lines (`Ctrl+Shift+J`): `if x:` + `y = 1` → `if x: y = 1`, `('abc'` + `'def')` → `('abcdef')`, a line ending in `\`, two carets.
-- `Ctrl+/` on an empty line (`# ` and the caret after it), `Ctrl+Shift+/` in Python (does nothing, as in PyCharm), the right margin (120 or `max_line_length` from `.editorconfig`).
+- `Ctrl+/` on an empty line (`# ` and the caret after it), `Ctrl+Shift+/` in Python (does nothing), the right margin (120 or `max_line_length` from `.editorconfig`).
 - Back / Forward, Recent Locations (`Ctrl+Shift+E`, pressed again for changed locations only), Last Edit Location (`Ctrl+Shift+Backspace`), Go to Line:Column `3:5`.
 - Soft wraps (View → Active Editor → Soft-Wrap, default patterns from Settings → Editor → General → Soft Wraps): `a.py` is not wrapped, `notes.md` with long lines wraps to the window width. `End` / `Home` stop at the visual row edge first, then the logical line. `↑` / `↓` and `Shift+↓` move by visual rows, a click lands on the right visual row, `Ctrl+End` scrolls to the caret on a wrapped line, the action turns wrapping off. Sticky class and method headers show inside a method of a wrapped `wrapsticky.py`.
 - Mouse (through the same handlers): double click selects a word, double click and drag extends by words, triple click and drag by lines, `Alt+Shift+Click` adds a caret and removes it on a second click, `Alt+Drag` selects a block.

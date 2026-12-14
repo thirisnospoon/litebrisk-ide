@@ -1,4 +1,4 @@
-//! Refactorings across files, as in PyCharm: Safe Delete (Alt+Delete), Change Signature
+//! Refactorings across files: Safe Delete (Alt+Delete), Change Signature
 //! (Ctrl+F6), Move (F6) of a top-level function or class, Introduce Parameter (Ctrl+Alt+P),
 //! Introduce Field (Ctrl+Alt+F) and Refactor This (Ctrl+Alt+Shift+T). ty finds the usages,
 //! the syntax tree says what to change. Each file changes as one undo step, and Local History

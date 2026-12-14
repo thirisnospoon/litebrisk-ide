@@ -35,7 +35,7 @@ impl LogQuery {
     }
 }
 
-/// The Date filter's choices (PyCharm's list), as days back.
+/// The Date filter's choices, as days back.
 pub const DATES: [(&str, Option<u32>); 6] =
     [("All", None), ("Last 24 hours", Some(1)), ("Last 7 days", Some(7)), ("Last 30 days", Some(30)), ("Last 90 days", Some(90)), ("Last year", Some(365))];
 

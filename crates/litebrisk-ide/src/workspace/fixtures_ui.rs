@@ -1,4 +1,4 @@
-//! pytest fixtures, as PyCharm knows them: Ctrl+B on a test's parameter (or a
+//! pytest fixtures: Ctrl+B on a test's parameter (or a
 //! `usefixtures("…")` string) goes to the fixture, in the test file or the nearest
 //! `conftest.py` above it; Ctrl+B or Alt+F7 on a fixture shows the tests that ask for it;
 //! completion in a test's parameter list offers the fixtures it can ask for. Only the test

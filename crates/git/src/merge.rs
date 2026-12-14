@@ -1,5 +1,5 @@
 //! Merge conflicts: the three versions of a conflicted file, a line-based three-way merge
-//! (PyCharm's "Merge Revisions" dialog works on its chunks), and resolving files.
+//! (the "Merge Revisions" dialog works on its chunks), and resolving files.
 
 use crate::{GitError, Repo, Result};
 
@@ -81,7 +81,7 @@ pub fn merge3(base: &str, ours: &str, theirs: &str) -> Vec<Chunk> {
     merge_seq(&lines_of(base), &lines_of(ours), &lines_of(theirs))
 }
 
-/// PyCharm's "Resolve Simple Conflicts": a conflict whose sides change different words of
+/// "Resolve Simple Conflicts": a conflict whose sides change different words of
 /// it merges word by word. `None` when the changes touch the same words (a real conflict).
 pub fn resolve_simple(base: &[String], ours: &[String], theirs: &[String]) -> Option<Vec<String>> {
     let join = |v: &[String]| v.iter().map(|l| format!("{l}\n")).collect::<String>();

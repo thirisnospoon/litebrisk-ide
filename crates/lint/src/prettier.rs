@@ -1,4 +1,4 @@
-//! Prettier from the project's `node_modules`, as PyCharm uses it for Reformat Code when a
+//! Prettier from the project's `node_modules`, used for Reformat Code when a
 //! project has it: the project's own version and config (`.prettierrc`, `package.json`),
 //! run with Node.js on the text, never installed by Litebrisk IDE.
 

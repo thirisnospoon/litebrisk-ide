@@ -200,7 +200,7 @@ impl Setup {
         };
         let (title, line) = match self.mode {
             Mode::Install if self.existing.is_some() => ("Update Litebrisk IDE", "Your settings and projects stay as they are."),
-            Mode::Install => ("Litebrisk IDE", "A fast, light IDE that feels like PyCharm."),
+            Mode::Install => ("Litebrisk IDE", "A fast, light Python IDE with a familiar workflow."),
             Mode::Uninstall => ("Litebrisk IDE", "Sorry to see you go."),
             Mode::Modify => ("Litebrisk IDE", "Change how Litebrisk IDE fits into Windows."),
         };

@@ -1,4 +1,4 @@
-//! Run with Coverage, like PyCharm's (coverage.py): the run's command goes through
+//! Run with Coverage (coverage.py): the run's command goes through
 //! `python -m coverage run`, then `coverage json` gives covered / missed lines per file.
 
 use crate::{split_args, Command, RunConfig};

@@ -1,4 +1,4 @@
-//! File operations in the Project tool window, as in PyCharm: New File / Python File / Directory
+//! File operations in the Project tool window: New File / Python File / Directory
 //! (Alt+Insert), Rename (Shift+F6), Copy (F5), Move (F6), Delete (to the Recycle Bin), plus the
 //! tree's context menu. Open tabs follow renames and moves; deleted files' tabs close unsaved.
 
@@ -314,7 +314,7 @@ impl Workspace {
         }
         self.reindex_files(cx);
         self.refresh_git(cx);
-        // A new or copied file opens in the editor, like PyCharm.
+        // A new or copied file opens in the editor.
         if matches!(op, FileOp::New(_, NewKind::File | NewKind::Python) | FileOp::Copy(_)) && target.is_file() {
             self.open_file(&target, window, cx);
         } else {
@@ -472,7 +472,7 @@ impl Workspace {
                 run: Rc::new(move |this: &mut Workspace, _, cx| this.start_file_op(FileOp::New(dir.clone(), kind), cx)),
             }
         };
-        // PyCharm's New menu order: File, Scratch File, Directory, Python Package, Python File.
+        // New menu order: File, Scratch File, Directory, Python Package, Python File.
         let scratch = Entry::Item {
             label: "Scratch File".into(),
             shortcut: self.resolver.keymap().shortcut_label(Action::NewScratchFile).unwrap_or_default(),
@@ -627,7 +627,7 @@ impl Workspace {
             ],
         });
         v.push(self.path_entries(path.clone()));
-        // Open in ▸ Explorer / Terminal (PyCharm's Open In).
+        // Open in ▸ Explorer / Terminal (Open In).
         let dir = if is_dir { path.clone() } else { path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| self.root.clone()) };
         v.push(Entry::Submenu {
             label: "Open In".into(),

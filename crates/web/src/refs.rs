@@ -130,7 +130,7 @@ pub fn template_ref(src: &str, offset: usize) -> Option<Ref> {
 }
 
 /// Template names used in the function or class around a byte offset of Python source:
-/// PyCharm's "related templates" of a view.
+/// The "related templates" of a view.
 pub fn templates_in_scope(src: &str, offset: usize) -> Vec<String> {
     let Some(tree) = ts::parse(src) else { return Vec::new() };
     let Some(mut n) = tree.root_node().descendant_for_byte_range(offset, offset) else { return Vec::new() };

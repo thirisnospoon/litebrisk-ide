@@ -1,4 +1,4 @@
-//! Run icons in the gutter, like PyCharm's: `if __name__ == "__main__":`, pytest tests and
+//! Run icons in the gutter: `if __name__ == "__main__":`, pytest tests and
 //! `Test*` classes in test files, and `def main` when the file has no `__main__` block;
 //! `package.json` scripts; Compose services and a Dockerfile's `FROM`; the `describe` /
 //! `test` / `it` blocks of a JS / TS test file in a package with Vitest or Jest.

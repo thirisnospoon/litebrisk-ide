@@ -1,4 +1,4 @@
-//! Debugging with debugpy, as in PyCharm: Shift+F9 / Ctrl+Shift+F9 start, breakpoints
+//! Debugging with debugpy: Shift+F9 / Ctrl+Shift+F9 start, breakpoints
 //! (Ctrl+F8 or a click on the line numbers; right click for a condition), F8 / F7 / Shift+F8
 //! step, F9 resume, Alt+F9 run to cursor, Ctrl+F2 stop, Alt+F8 evaluate. The Debug window
 //! shows frames, variables (expandable) and the console with an evaluate line.
@@ -649,7 +649,7 @@ fn exc_path() -> PathBuf {
     db::config_dir().join("exception_breakpoints.json")
 }
 
-/// (on raised, on uncaught) for the project; PyCharm's default stops on uncaught only.
+/// (on raised, on uncaught) for the project; the default stops on uncaught only.
 fn load_exc(root: &Path) -> (bool, bool) {
     let v = std::fs::read_to_string(exc_path()).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok());
     let p = v.as_ref().and_then(|v| v.get(root.to_string_lossy().to_lowercase()));

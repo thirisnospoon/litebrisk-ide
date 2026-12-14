@@ -11,7 +11,7 @@ use std::time::Duration;
 /// Rows the completion list shows at once.
 const VISIBLE: usize = 12;
 const ROW_H: f32 = 22.0;
-/// Mouse rest before documentation shows, like PyCharm's "Show quick documentation on hover".
+/// Mouse rest before documentation shows on hover.
 const HOVER_DELAY: Duration = Duration::from_millis(500);
 
 pub struct Completion {
@@ -61,7 +61,7 @@ fn is_ident(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
-/// PyCharm-style matching: prefix (any case) first, then camel-hump / subsequence matches.
+/// Matching: prefix (any case) first, then camel-hump / subsequence matches.
 fn matches(label: &str, prefix: &str) -> Option<u8> {
     if prefix.is_empty() {
         return Some(1);
@@ -85,7 +85,7 @@ fn matches(label: &str, prefix: &str) -> Option<u8> {
     it.peek().is_none().then_some(2)
 }
 
-/// One-letter kind badge and its color, like PyCharm's completion icons.
+/// One-letter kind badge and its color.
 fn kind_badge(kind: u32) -> (&'static str, u32) {
     match kind {
         // Method, function, constructor.
@@ -182,7 +182,7 @@ impl Editor {
             return;
         };
         let mut ranked: Vec<(u8, usize)> = c.items.iter().enumerate().filter_map(|(i, it)| matches(&it.label, &prefix).map(|r| (r, i))).collect();
-        // Names already in scope before auto-imports of the same match quality (PyCharm).
+        // Names already in scope before auto-imports of the same match quality.
         ranked.sort_by_key(|&(r, i)| (r, !c.items[i].extra.is_empty() && c.items[i].kind != 15, i));
         let shown: Vec<usize> = ranked.into_iter().map(|(_, i)| i).collect();
         // A single exact match needs no list.
@@ -211,8 +211,8 @@ impl Editor {
             "pageup" => c.selected = c.selected.saturating_sub(VISIBLE),
             "pagedown" => c.selected = (c.selected + VISIBLE).min(n - 1),
             // Tab on a live template's abbreviation ("def" is also a keyword item): expand
-            // the template, as PyCharm does.
-            // In a template's field Tab goes on to the next field, as in PyCharm.
+            // the template.
+            // In a template's field Tab goes on to the next field.
             "tab" if self.template_active() => {
                 self.insight.completion = None;
                 if !self.template_next(true, cx) {
@@ -243,7 +243,7 @@ impl Editor {
         true
     }
 
-    /// Insert the selected item. Tab replaces the rest of the identifier too (PyCharm).
+    /// Insert the selected item. Tab replaces the rest of the identifier too.
     /// Functions get `()` with the caret inside, unless a `(` already follows.
     pub fn accept_completion(&mut self, replace: bool, cx: &mut Context<Self>) {
         let Some(c) = self.insight.completion.take() else { return };
@@ -497,7 +497,7 @@ impl Editor {
                         HighlightStyle { font_weight: Some(gpui::FontWeight::BOLD), color: Some(Theme::text()), ..Default::default() },
                     ));
                 }
-                // As in PyCharm: every overload on its own line, the matching one in full colour
+                // Every overload on its own line, the matching one in full colour
                 // with the current parameter in bold; `<no parameters>` for a call without any.
                 let active_line = if sig.params.is_empty() && sig.overloads.is_empty() {
                     gpui::div().child("<no parameters>").into_any_element()
@@ -585,7 +585,7 @@ impl Editor {
                             }),
                         )
                 });
-                // Documentation of the selected item, beside the list (PyCharm's preview).
+                // Documentation of the selected item, beside the list.
                 let doc = c.shown.get(c.selected).map(|&i| c.items[i].doc.trim()).filter(|d| !d.is_empty());
                 if let Some(doc) = doc {
                     let blocks = lsp::doc_blocks(doc);
@@ -664,7 +664,7 @@ impl Editor {
                     .min(620.);
                 rel.x = fit(rel.x, guess).max(px(4.));
                 let blocks = super::doc_view::doc_elements(&d.blocks, "quick-doc-text", false);
-                // The definition's module and line on top, as PyCharm's header link.
+                // The definition's module and line on top.
                 let source = d.source.clone().map(|(path, line, label)| {
                     gpui::div()
                         .id("quick-doc-source")

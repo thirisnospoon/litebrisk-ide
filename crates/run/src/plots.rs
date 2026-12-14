@@ -1,4 +1,4 @@
-//! Plots of a run in Litebrisk IDE's Plots tool window, as PyCharm's "Show plots in tool window": a
+//! Plots of a run in Litebrisk IDE's Plots tool window ("Show plots in tool window"): a
 //! small matplotlib backend (`litebrisk_mpl`, on PYTHONPATH and chosen with MPLBACKEND) whose
 //! `plt.show()` saves the open figures as PNG files into a folder Litebrisk IDE reads. Nothing runs
 //! when the program does not use matplotlib.

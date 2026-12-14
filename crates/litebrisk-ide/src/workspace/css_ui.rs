@@ -222,7 +222,7 @@ impl Workspace {
     /// Ctrl+B / Ctrl+Click on a class, id or variable; false when the caret is on none.
     pub(super) fn css_goto(&mut self, ed: &Entity<Editor>, at: Option<usize>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some((path, hit, own)) = Self::css_hit(ed, at, cx) else { return false };
-        // On a definition, PyCharm shows the usages.
+        // On a definition, show the usages.
         if hit.def {
             self.css_show_usages(path, hit, own, window, cx);
             return true;

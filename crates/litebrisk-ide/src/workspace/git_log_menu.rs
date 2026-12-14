@@ -1,4 +1,4 @@
-//! Right click on a commit in the Git log: PyCharm's commit menu (lite). Copy Revision Number
+//! Right click on a commit in the Git log: the commit menu. Copy Revision Number
 //! (Ctrl+Alt+Shift+C), Cherry-Pick, Checkout Revision, Reset Current Branch to Here…
 //! (Soft / Mixed / Hard / Keep), Revert Commit, Undo Commit, Interactively Rebase from Here….
 
@@ -66,7 +66,7 @@ impl Workspace {
     }
 
     /// Cherry-Pick / Revert. The draft in the Commit window is left alone, except when the
-    /// command stops on conflicts: the commit that finishes it needs `message` (PyCharm).
+    /// command stops on conflicts: the commit that finishes it needs `message`.
     fn history_command(
         &mut self,
         title: &'static str,

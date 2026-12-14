@@ -1,4 +1,4 @@
-//! HTTP Client for `.http` and `.rest` files, as in PyCharm: the requests in the file
+//! HTTP Client for `.http` and `.rest` files: the requests in the file
 //! ([`parse`]), `{{variables}}` from the file and its environment files ([`vars`]), sending
 //! one ([`client`]), drawing its response ([`body`]) and keeping the last responses
 //! ([`history`]). Highlighting of the file is in [`highlight`].

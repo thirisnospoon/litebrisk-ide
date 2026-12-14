@@ -1,4 +1,4 @@
-//! Tag editing in HTML, Vue, Svelte and JSX, as PyCharm does it: the closing tag added when
+//! Tag editing in HTML, Vue, Svelte and JSX: the closing tag added when
 //! `>` ends an opening tag, `</` completed to the innermost open tag, the paired tag renamed
 //! with the one being edited, and a small Emmet (`ul>li.item*3`, `a[href=#]{Home}`). Plain
 //! text work, no syntax tree: it runs on every key.

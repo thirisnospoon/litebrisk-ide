@@ -1,5 +1,5 @@
-//! Quick Definition (Ctrl+Shift+I): the definition's source in a popup at the caret, as in
-//! PyCharm, without leaving the file.
+//! Quick Definition (Ctrl+Shift+I): the definition's source in a popup at the caret,
+//! without leaving the file.
 
 use super::{Anchor, Editor};
 use gpui::Context;

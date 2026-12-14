@@ -1,4 +1,4 @@
-//! Docker in Litebrisk IDE, like PyCharm's Docker plugin: Litebrisk IDE talks the Docker Engine API to an
+//! Docker in Litebrisk IDE: Litebrisk IDE talks the Docker Engine API to an
 //! engine that already runs (Docker Desktop's or Podman's pipe, a Unix socket, or another
 //! machine's engine through `ssh`). No `docker` CLI is needed and Litebrisk IDE does not start a VM.
 //! Every call blocks: run them in the background.
@@ -255,6 +255,9 @@ pub fn parse_stamp(s: &str) -> Option<Stamp> {
     let (hms, frac) = time.split_once('.').unwrap_or((time, ""));
     let mut t = hms.split(':').map(|x| x.parse::<i64>().ok());
     let (h, mi, se) = (t.next()??, t.next()??, t.next()??);
+    if !frac.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
     let nanos = if frac.is_empty() { 0 } else { format!("{frac:0<9}")[..9].parse::<u32>().ok()? };
     // Days since 1970 (Howard Hinnant's days_from_civil).
     let y2 = if m <= 2 { y - 1 } else { y };
@@ -463,5 +466,11 @@ mod tests {
         assert!(!c.containers().unwrap().iter().any(|x| x.name == name && x.running()));
         c.remove(&name, false).unwrap();
         assert!(!c.containers().unwrap().iter().any(|x| x.name == name));
+    }
+
+    #[test]
+    fn stamps_with_odd_fractions() {
+        assert!(parse_stamp("2026-01-01T00:00:00.12345678éZ").is_none());
+        assert!(parse_stamp("2026-01-01T00:00:00.5Z").is_some());
     }
 }

@@ -1,5 +1,5 @@
 //! Biome, the Rust linter and formatter for JS, TS, JSON, CSS and GraphQL. Litebrisk IDE uses it the
-//! way PyCharm's Biome plugin does: in projects that have it (a `biome.json` or the package
+//! usual way: in projects that have it (a `biome.json` or the package
 //! in `node_modules`), or everywhere when Settings asks for that. The executable comes from
 //! the project's `node_modules`, then `PATH`, then the copy Litebrisk IDE downloaded into its
 //! settings folder (one platform package from the npm registry, about 38 MB).

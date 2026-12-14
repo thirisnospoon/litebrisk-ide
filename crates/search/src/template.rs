@@ -2,7 +2,7 @@
 
 /// A regex replacement: `$1`, `${1}`, `$name`, `${name}` and `$$` as in the `regex` crate,
 /// plus `\U` / `\L` (upper / lower case until `\E` or the end), `\u` / `\l` (the next
-/// character only), and `\n`, `\t`, `\r`, `\\` (as in Notepad++ and PyCharm).
+/// character only), and `\n`, `\t`, `\r`, `\\`.
 pub fn expand_template(caps: &regex::Captures, with: &str, out: &mut String) {
     let mut case = Case::Keep;
     let mut next = Case::Keep;

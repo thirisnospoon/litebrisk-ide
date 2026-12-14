@@ -132,7 +132,7 @@ impl Workspace {
 
     /// Ctrl+H (`calls` false): the base classes of the class at the caret and its
     /// subclasses, as trees. Ctrl+Alt+H: the callers of the function at the caret and what it
-    /// calls. A popup like PyCharm's hierarchy view, built when asked and then dropped.
+    /// calls. A popup hierarchy view, built when asked and then dropped.
     pub(super) fn hierarchy(&mut self, ed: Entity<Editor>, calls: bool, window: &mut Window, cx: &mut Context<Self>) {
         let what = if calls { "Call Hierarchy" } else { "Type Hierarchy" };
         let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(what) };
@@ -281,7 +281,7 @@ impl Workspace {
         }
     }
 
-    /// A popup of places to go to, labelled the way PyCharm's choosers are: `Class`,
+    /// A popup of places to go to, labelled `Class`,
     /// `Class.method` or `function`, with the file and line on the right.
     pub(super) fn choose_place(&mut self, title: &'static str, mut places: Vec<(PathBuf, Pos)>, cx: &mut Context<Self>) {
         places.sort_by(|a, b| (&a.0, a.1.line).cmp(&(&b.0, b.1.line)));

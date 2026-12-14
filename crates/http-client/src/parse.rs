@@ -136,7 +136,7 @@ fn seconds(v: &str) -> Option<Duration> {
     Some(match unit {
         "" | "s" => Duration::from_secs(n),
         "ms" => Duration::from_millis(n),
-        "m" => Duration::from_secs(n * 60),
+        "m" => Duration::from_secs(n.checked_mul(60)?),
         _ => return None,
     })
 }

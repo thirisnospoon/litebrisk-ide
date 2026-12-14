@@ -1,4 +1,4 @@
-//! Alt+Enter intentions from the syntax tree, worded as in PyCharm: Convert to f-string literal,
+//! Alt+Enter intentions from the syntax tree: Convert to f-string literal,
 //! Invert 'if' condition, Split into 2 'if' statements, Merge nested 'if's; and the places the
 //! quick fixes write to: a created function, an import, a type hint. Edits are byte ranges.
 
@@ -72,7 +72,7 @@ fn indent_at(text: &str, byte: usize) -> &str {
     &line[..line.len() - line.trim_start_matches([' ', '\t']).len()]
 }
 
-/// The intentions that apply at `byte`, in PyCharm's order.
+/// The intentions that apply at `byte`, in the usual order.
 pub fn intentions_at(tree: &Tree, text: &str, byte: usize) -> Vec<Intention> {
     let n = node_at(tree, text, byte);
     let mut out = Vec::new();
@@ -115,7 +115,7 @@ const ATOMS: &[&str] = &[
     "set",
 ];
 
-/// `cond` negated the way PyCharm writes it: `a == b` → `a != b`, `not x` → `x`, else `not x`.
+/// `cond` negated: `a == b` → `a != b`, `not x` → `x`, else `not x`.
 pub fn negate(cond: Node, text: &str) -> String {
     let s = src(cond, text);
     match cond.kind() {
@@ -451,7 +451,7 @@ fn for_call(tree: &Tree, text: &str, byte: usize) -> Option<(String, Vec<String>
     // Decorators and comments right above stay with their statement.
     let top = top.parent().filter(|p| p.kind() == "decorated_definition").unwrap_or(top);
     let at = line_start(text, top.start_byte());
-    // Two blank lines around it, as PEP 8 (and PyCharm) puts them.
+    // Two blank lines around it, as PEP 8 puts them.
     let blank = text[..at].split('\n').rev().skip(1).take_while(|l| l.trim().is_empty()).count();
     let gap = if at == 0 { "" } else { &"\n\n"[blank.min(2)..] };
     Some((name, params, at, gap))

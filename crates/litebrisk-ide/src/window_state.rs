@@ -1,7 +1,7 @@
 //! Where the main window opens: the last size (and whether it was maximized), else 1400 × 900,
 //! always fitted into the primary monitor's work area (the screen minus the taskbar, in
-//! logical pixels at its scaling). A window that would not fit opens maximized, as PyCharm
-//! does on small or highly scaled screens, so the title bar is never off screen.
+//! logical pixels at its scaling). A window that would not fit opens maximized, as it
+//! should on small or highly scaled screens, so the title bar is never off screen.
 
 use gpui::{px, size, App, Bounds, WindowBounds};
 use platform::screen::{self, Rect};

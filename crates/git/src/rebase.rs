@@ -11,7 +11,7 @@
 use crate::{git_cmd, GitError, Repo, Result};
 use std::path::PathBuf;
 
-/// What happens to one commit, as in PyCharm's rebase dialog.
+/// What happens to one commit, as in the rebase dialog.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RebaseAction {
     Pick,

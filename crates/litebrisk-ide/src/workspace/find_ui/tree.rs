@@ -1,4 +1,4 @@
-//! The Find tool window's results as a tree, as in PyCharm: for Find Usages first the usage
+//! The Find tool window's results as a tree: for Find Usages first the usage
 //! groups ("Import statements", "Value write", "Usages in code", and for a rename preview
 //! "Usages in comments and strings"), then files, then lines.
 //! Groups and files fold with a click on the arrow, a double click, Enter, or Left / Right.

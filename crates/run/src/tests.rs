@@ -407,7 +407,7 @@ fn stdout_stderr_lines_whole() {
     let text = s.text();
     let lines: Vec<&str> = text.lines().skip(1).collect();
     // Every line arrives whole (no "out 3 xerr 3" + " y"). Two pipes carry no global order,
-    // so a stderr line may rarely overtake the stdout line before it (PyCharm does the same).
+    // so a stderr line may rarely overtake the stdout line before it.
     let mut swapped = 0;
     for i in 0..30 {
         let o = lines.iter().position(|l| *l == format!("out {i} x y")).unwrap_or_else(|| panic!("broken out {i}:\n{text}"));

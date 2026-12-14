@@ -52,12 +52,15 @@ pub enum ParamKind {
     Separator,
 }
 
+// Byte-wise: `b` may fall inside a character (the last byte of a node ending in one).
 fn line_start(text: &str, b: usize) -> usize {
-    text[..b].rfind('\n').map_or(0, |i| i + 1)
+    let b = b.min(text.len());
+    text.as_bytes()[..b].iter().rposition(|&c| c == b'\n').map_or(0, |i| i + 1)
 }
 
 fn line_end(text: &str, b: usize) -> usize {
-    text[b..].find('\n').map_or(text.len(), |i| b + i + 1)
+    let b = b.min(text.len());
+    text.as_bytes()[b..].iter().position(|&c| c == b'\n').map_or(text.len(), |i| b + i + 1)
 }
 
 fn definition_of(n: Node, text: &str) -> Option<Definition> {
@@ -679,6 +682,13 @@ mod tests {
 
     fn tree(s: &str) -> Tree {
         crate::parse_full(crate::Lang::Python, s, None).unwrap()
+    }
+
+    #[test]
+    fn a_definition_ending_in_a_wide_character() {
+        let s = "def f():\n    \u{ff57}\u{ff48}\n";
+        let d = definition_at(&tree(s), s, s.find('f').unwrap() + 1).unwrap();
+        assert_eq!(&s[d.range], s);
     }
 
     #[test]

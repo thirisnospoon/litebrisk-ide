@@ -1,4 +1,4 @@
-//! Code folding, as in PyCharm: Ctrl+- / Ctrl+= at the caret, Ctrl+Shift+- / Ctrl+Shift+=
+//! Code folding: Ctrl+- / Ctrl+= at the caret, Ctrl+Shift+- / Ctrl+Shift+=
 //! for the whole file, ▸/▾ markers in the gutter, a "..." placeholder after the header line.
 //! A collapsed region hides the lines after its header; folds follow edits and open when a
 //! caret lands inside them.
@@ -287,7 +287,7 @@ impl Editor {
         }
     }
 
-    /// On opening a Python file, as PyCharm does by default: fold the first group of imports
+    /// On opening a Python file, by default: fold the first group of imports
     /// (two or more lines) down to its first line.
     pub fn collapse_imports(&mut self) {
         if !self.is_python() {

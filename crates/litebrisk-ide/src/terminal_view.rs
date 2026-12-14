@@ -1,4 +1,4 @@
-//! Terminal tool window (Alt+F12): tabs of shell sessions, grid rendering, PyCharm key behavior.
+//! Terminal tool window (Alt+F12): tabs of shell sessions, grid rendering, terminal key behavior.
 
 use crate::theme::{mono_font, Theme};
 use futures::channel::mpsc;
@@ -318,7 +318,7 @@ impl TerminalPanel {
                                         if r.stopped {
                                             r.code = None;
                                         }
-                                        // PyCharm's line and how long it ran; the tab's icon shows how it ended.
+                                        // The exit line and how long it ran; the tab's icon shows how it ended.
                                         let took = took(r.started.elapsed());
                                         let end = match r.code {
                                             Some(c) => format!("Process finished with exit code {c} \x1b[90min {took}\x1b[0m"),
@@ -477,7 +477,7 @@ sys.exit(r)";
             .and_then(|id| self.tabs.iter().position(|t| t.id == id && t.run.is_some()))
             .or_else(|| self.tabs.iter().position(|t| t.run.as_ref().is_some_and(|r| r.name == name && !r.pinned && !(multiple && r.running))));
         if let Some(i) = reuse {
-            // PyCharm reuses the configuration's tab (stopping a run still in progress).
+            // Reuse the configuration's tab (stopping a run still in progress).
             self.tabs[i].session.kill();
             let (pinned, auto_test) = self.tabs[i].run.as_ref().map_or((false, false), |r| (r.pinned, r.auto_test));
             self.tabs[i] = tab;
@@ -910,7 +910,7 @@ sys.exit(r)";
         if self.search.open && self.search_key(k, cx) {
             return true;
         }
-        // Tab management, PyCharm terminal shortcuts.
+        // Tab management, terminal shortcuts.
         match (m.control, m.shift, m.alt, key.as_str()) {
             (true, true, false, "t") if !self.run_mode => {
                 self.new_tab();
@@ -1031,7 +1031,7 @@ sys.exit(r)";
         if lines == 0 {
             return;
         }
-        // Scrolling up stops following the output, like PyCharm's Scroll to End.
+        // Scrolling up stops following the output (Scroll to End).
         let unfollow = self.run_mode && lines > 0;
         if s.alt_screen() {
             // Full-screen apps (less, vim, htop): wheel sends arrow keys.
@@ -1084,7 +1084,7 @@ sys.exit(r)";
                         window.focus(&this.focus);
                         cx.notify();
                     }))
-                    // A middle click closes the tab, as in the editor and PyCharm.
+                    // A middle click closes the tab, as in the editor.
                     .on_mouse_down(MouseButton::Middle, |_, _, cx| cx.stop_propagation())
                     .on_mouse_up(
                         MouseButton::Middle,
@@ -1473,7 +1473,7 @@ impl Element for TerminalElement {
         });
         let Some((mut snap, run_mode)) = snap else { return Prepaint { rects: vec![], texts: vec![], cursor: None } };
         if run_mode {
-            // Traceback and `file.py:12` links: blue and underlined, like PyCharm. Found in whole
+            // Traceback and `file.py:12` links: blue and underlined. Found in whole
             // lines, so a long path wrapped onto the next row is still one link.
             for cell in snap.cells.iter_mut().filter(|c| c.link) {
                 cell.underline = true;

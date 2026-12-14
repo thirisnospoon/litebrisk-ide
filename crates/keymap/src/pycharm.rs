@@ -1,4 +1,4 @@
-//! Default PyCharm keymap for Windows / Linux ("Windows" keymap in IntelliJ terms).
+//! Default keymap for Windows / Linux.
 
 use crate::{Action as A, KeyContext, Keymap};
 
@@ -204,7 +204,7 @@ pub fn pycharm_keymap() -> Keymap {
     k.bind("ctrl-d", A::ShowDiff, Some(KeyContext::CommitView));
     k.bind("ctrl-d", A::ShowDiff, Some(KeyContext::GitLog));
 
-    // --- Database (PyCharm Professional / DataGrip) ----------------------------
+    // --- Database --------------------------------------------------------------
     const DB: Option<KeyContext> = Some(KeyContext::DatabaseView);
     const SQL: Option<KeyContext> = Some(KeyContext::SqlConsole);
     const GRID: Option<KeyContext> = Some(KeyContext::DataGrid);

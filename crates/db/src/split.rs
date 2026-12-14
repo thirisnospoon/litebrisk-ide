@@ -184,7 +184,7 @@ fn skip_dollar(sql: &str, i: usize) -> usize {
     i + 1
 }
 
-/// The statement the caret is in, PyCharm-style: the caret may also sit right after the `;`
+/// The statement the caret is in: the caret may also sit right after the `;`
 /// or on blank space after a statement on the same line.
 pub fn statement_at(sql: &str, offset: usize, driver: Driver) -> Option<Range<usize>> {
     let stmts = split_statements(sql, driver);

@@ -208,7 +208,7 @@ impl Workspace {
     }
 
     pub(in crate::workspace) fn open_bp_dialog(&mut self, cx: &mut Context<Self>) {
-        // The first line breakpoint is selected, as in PyCharm.
+        // The first line breakpoint is selected.
         let sel = self.bp_rows(cx).iter().position(|r| matches!(r, BpRow::Line(..))).unwrap_or(0);
         self.debug.as_mut(cx).bp_dialog = Some(BpDialog { sel, editing: false, field: BpField::Condition });
         cx.notify();

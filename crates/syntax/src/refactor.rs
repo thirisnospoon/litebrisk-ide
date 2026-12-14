@@ -81,7 +81,7 @@ fn leaf_at(tree: &Tree, byte: usize) -> Option<Node<'_>> {
 }
 
 /// Extract Variable / Constant without a selection: the expressions around `byte`, innermost
-/// first, up to the statement (PyCharm's "Expressions" choice). Assignment targets, attribute
+/// first, up to the statement (the "Expressions" choice). Assignment targets, attribute
 /// names and keyword names are not expressions.
 pub fn expressions_at(tree: &Tree, text: &str, byte: usize) -> Vec<Range<usize>> {
     let mut out: Vec<Range<usize>> = Vec::new();
@@ -237,6 +237,23 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
             if v.is_empty() {
                 return Err("Select whole statements or an expression".into());
             }
+            // `def f(): ...` or `if x: y()`: the lines also hold code that is not selected.
+            let (s, e) = (v[0].start_byte(), v[v.len() - 1].end_byte());
+            let ls = text[..s].rfind('\n').map(|n| n + 1).unwrap_or(0);
+            let le = text[e..].find('\n').map(|n| e + n).unwrap_or(text.len());
+            let after = text[e..le].trim_start();
+            if !text[ls..s].trim().is_empty() || !(after.is_empty() || after.starts_with('#')) {
+                return Err("The selected statements share a line with other code".into());
+            }
+            // The selection is the body of `def f(): ...` and the lines grew to the whole `def`.
+            let mut c = root.descendant_for_byte_range(sel.start, sel.start);
+            while let Some(p) = c.and_then(|c| c.parent()) {
+                let one_line = p.kind() == "block" && p.parent().is_some_and(|h| h.start_position().row == p.start_position().row && h.start_byte() >= s);
+                if one_line && sel.start >= p.start_byte() {
+                    return Err("The selected statements share a line with other code".into());
+                }
+                c = Some(p);
+            }
             (v, r)
         }
     };
@@ -321,7 +338,35 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
     };
     let mut def = vec![format!("{def_indent}{}def {name}({}):", if is_async { "async " } else { "" }, sig.join(", "))];
     match expr {
-        Some(e) => def.push(format!("{def_indent}    return {}", src(e, text))),
+        Some(e) => {
+            // An expression that spans lines was inside brackets where it stood; after
+            // `return` it needs its own.
+            let v = src(e, text);
+            let bracketed = matches!(
+                e.kind(),
+                "parenthesized_expression"
+                    | "list"
+                    | "dictionary"
+                    | "set"
+                    | "list_comprehension"
+                    | "dictionary_comprehension"
+                    | "set_comprehension"
+                    | "generator_expression"
+            );
+            // Continuation lines move with the expression into the new body.
+            let moved;
+            let v = if v.contains('\n') && !multiline_string(e) {
+                moved = reindent(v, &here, &format!("{def_indent}    "));
+                moved.as_str()
+            } else {
+                v
+            };
+            if v.contains('\n') && !bracketed {
+                def.push(format!("{def_indent}    return ({v})"));
+            } else {
+                def.push(format!("{def_indent}    return {v}"));
+            }
+        }
         None => {
             let own = here.len();
             for l in &lines[rows_r.clone()] {
@@ -418,11 +463,106 @@ fn wrap(value: &str, kind: &str, at: Node) -> String {
     let free = at.parent().is_some_and(|p| {
         matches!(p.kind(), "argument_list" | "expression_statement" | "return_statement" | "keyword_argument" | "list" | "set" | "pair" | "assignment")
     });
-    if ATOMS.contains(&kind) || free {
+    // `a, b` is a tuple only on its own; `1.real` would read as a float; `{{` in an f-string
+    // is an escaped brace.
+    let integer_object = kind == "integer" && at.parent().is_some_and(|p| p.kind() == "attribute");
+    let braces = value.starts_with('{') && {
+        // The value would open the `{}` of an f-string: `{d[k]}` with d = {...}.
+        let mut c = at;
+        loop {
+            match c.parent() {
+                Some(p) if p.kind() == "interpolation" => break true,
+                Some(p) if p.start_byte() == at.start_byte() => c = p,
+                _ => break false,
+            }
+        }
+    };
+    if kind == "expression_list" || integer_object || braces {
+        format!("({value})")
+    } else if ATOMS.contains(&kind) || free {
         value.to_string()
     } else {
         format!("({value})")
     }
+}
+
+/// Whether `value` can go into an f-string's `{}` where `at` stands: before Python 3.12 the
+/// expression of a single-quoted f-string has no line breaks, backslashes or its own quote.
+fn fits_fstring(value: &str, at: Node, text: &str) -> bool {
+    let mut cur = at;
+    while let Some(p) = cur.parent() {
+        if p.kind() == "interpolation" {
+            let Some(string) = p.parent() else { return true };
+            let start = string.child(0).map(|s| src(s, text)).unwrap_or("");
+            let Some(quote) = start.chars().last() else { return true };
+            let triple = start.ends_with(&quote.to_string().repeat(3));
+            return triple || !(value.contains('\n') || value.contains('\\') || value.contains(quote));
+        }
+        if is_statement(p.kind()) {
+            return true;
+        }
+        cur = p;
+    }
+    true
+}
+
+/// The value read here is changed in place: `x[k] = v`, `x.a += 1`, `del x[k]`. Inlining
+/// would change a fresh copy of the value each time instead.
+fn changed_in_place(u: Node) -> bool {
+    let mut cur = u;
+    while let Some(p) = cur.parent() {
+        let object = match p.kind() {
+            "subscript" => p.child_by_field_name("value"),
+            "attribute" => p.child_by_field_name("object"),
+            _ => None,
+        };
+        if object.is_none_or(|o| o.id() != cur.id()) {
+            return false;
+        }
+        cur = p;
+        let Some(g) = cur.parent() else { return false };
+        let mut target = g;
+        let mut inner = cur;
+        while matches!(target.kind(), "pattern_list" | "tuple_pattern" | "list_pattern" | "expression_list" | "tuple") {
+            inner = target;
+            match target.parent() {
+                Some(t) => target = t,
+                None => return false,
+            }
+        }
+        let left = target.child_by_field_name("left").is_some_and(|l| l.id() == inner.id());
+        if matches!(target.kind(), "assignment" | "augmented_assignment" | "for_statement") && left || target.kind() == "delete_statement" {
+            return true;
+        }
+    }
+    false
+}
+
+/// What to delete for the statement `r`: its whole lines when it has them to itself, or the
+/// statement and its `;` when it shares a line; None when it shares one some other way
+/// (`if x: a = 1`).
+fn statement_span(text: &str, r: Range<usize>) -> Option<Range<usize>> {
+    let ls = text[..r.start].rfind('\n').map(|n| n + 1).unwrap_or(0);
+    let le = text[r.end..].find('\n').map(|n| r.end + n).unwrap_or(text.len());
+    let (before, after) = (&text[ls..r.start], &text[r.end..le]);
+    let after_t = after.trim_start();
+    if before.trim().is_empty() && (after_t.is_empty() || after_t.starts_with('#')) {
+        return Some(line_span(text, r));
+    }
+    if let Some(rest) = after_t.strip_prefix(';') {
+        return Some(r.start..le - rest.trim_start().len());
+    }
+    let b = before.trim_end();
+    if b.ends_with(';') {
+        return Some(ls + b.len() - 1..r.end);
+    }
+    None
+}
+
+fn overlapping(edits: &[Edit]) -> bool {
+    let mut r: Vec<&Range<usize>> = edits.iter().map(|e| &e.0).collect();
+    r.sort_by_key(|r| (r.start, r.end));
+    r.windows(2).any(|w| w[0].end > w[1].start)
 }
 
 /// Inline (Ctrl+Alt+N) at `byte`.
@@ -452,6 +592,15 @@ pub fn inline_at(tree: &Tree, text: &str, byte: usize) -> Result<Inline, String>
         .filter(|p| p.kind() == "assignment" && p.child_by_field_name("left").is_some_and(|l| l.id() == b.id()))
         .ok_or("Only a variable set by a simple assignment can be inlined")?;
     let value = assign.child_by_field_name("right").ok_or("The variable has no value")?;
+    if nodes.iter().any(|n| n.parent().is_some_and(|p| matches!(p.kind(), "global_statement" | "nonlocal_statement"))) {
+        return Err(format!("'{}' is declared global or nonlocal in a function", refs.name));
+    }
+    if value.kind() == "assignment" {
+        return Err(format!("'{}' is set in a chained assignment", refs.name));
+    }
+    if value.kind() == "yield" || contains(value, &["yield"], false) {
+        return Err(format!("The value of '{}' comes from 'yield'", refs.name));
+    }
     let stmt = assign.parent().filter(|s| s.kind() == "expression_statement").ok_or("Only a variable set by a simple assignment can be inlined")?;
     let uses: Vec<&Node> = nodes.iter().filter(|n| !binding_of(**n)).collect();
     if uses.is_empty() {
@@ -460,10 +609,90 @@ pub fn inline_at(tree: &Tree, text: &str, byte: usize) -> Result<Inline, String>
     if uses.iter().any(|u| u.start_byte() < stmt.start_byte()) {
         return Err(format!("Variable '{}' is used before it is set", refs.name));
     }
+    if uses.iter().any(|u| stmt.start_byte() <= u.start_byte() && u.end_byte() <= stmt.end_byte() && !(value.start_byte() <= u.start_byte())) {
+        return Err(format!("'{}' is used in its own assignment", refs.name));
+    }
+    // `case X.A:` takes a dotted name, not an expression.
+    if uses.iter().any(|u| u.parent().is_some_and(|p| p.kind() == "dotted_name" && p.parent().is_some_and(|g| g.kind().ends_with("_pattern")))) {
+        return Err(format!("'{}' is used in a case pattern", refs.name));
+    }
+    if uses.iter().any(|u| value.start_byte() <= u.start_byte() && u.end_byte() <= value.end_byte()) {
+        return Err(format!("The value of '{}' uses '{}' itself", refs.name, refs.name));
+    }
+    if uses.iter().any(|u| changed_in_place(**u)) {
+        return Err(format!("'{}' is changed in place after it is set", refs.name));
+    }
     let v = src(value, text);
-    let mut edits: Vec<Edit> = uses.iter().map(|u| (u.byte_range(), wrap(v, value.kind(), **u))).collect();
-    edits.push((line_span(text, stmt.byte_range()), String::new()));
+    if uses.iter().any(|u| !fits_fstring(v, **u, text)) {
+        return Err(format!("The value of '{}' cannot go into an f-string here", refs.name));
+    }
+    // `X = dict[K, V]` used as `X[T]`: the arguments would land on the alias' own.
+    let generic = |u: &Node| {
+        u.parent().is_some_and(|p| p.kind() == "generic_type" || p.kind() == "subscript" && p.child_by_field_name("value").is_some_and(|x| x.id() == u.id()))
+    };
+    if matches!(value.kind(), "subscript" | "generic_type") && uses.iter().any(|u| generic(u)) {
+        return Err(format!("'{}' is a generic alias used with type arguments", refs.name));
+    }
+    let span = statement_span(text, stmt.byte_range()).ok_or_else(|| format!("The assignment to '{}' shares its line with other code", refs.name))?;
+    let line_indent = |b: usize| indent_of(&text[text[..b].rfind('\n').map_or(0, |n| n + 1)..]).to_string();
+    let from = line_indent(value.start_byte());
+    // A multi-line string keeps its lines as they are.
+    let strings = multiline_string(value);
+    let mut edits: Vec<Edit> = uses
+        .iter()
+        .map(|u| {
+            let to = line_indent(u.start_byte());
+            let v = if strings || to == from { v.to_string() } else { reindent(v, &from, &to) };
+            (u.byte_range(), wrap(&v, value.kind(), **u))
+        })
+        .collect();
+    edits.push((span, String::new()));
     Ok(Inline::Variable { name: refs.name, edits, uses: uses.len() })
+}
+
+/// `n` holds a string over several lines, whose lines must not be re-indented.
+fn multiline_string(n: Node) -> bool {
+    let mut st = vec![n];
+    while let Some(k) = st.pop() {
+        if k.kind() == "string" && k.start_position().row != k.end_position().row {
+            return true;
+        }
+        let mut c = k.walk();
+        st.extend(k.children(&mut c));
+    }
+    false
+}
+
+/// The backslash line continuations inside `n` (each with its line break).
+fn continuations(n: Node) -> Vec<Range<usize>> {
+    let mut out = Vec::new();
+    let mut stack = vec![n];
+    while let Some(k) = stack.pop() {
+        if k.kind() == "line_continuation" {
+            out.push(k.byte_range());
+            continue;
+        }
+        let mut c = k.walk();
+        stack.extend(k.children(&mut c));
+    }
+    out
+}
+
+/// The lines of `v` after its first, moved from the indentation `from` to `to`.
+fn reindent(v: &str, from: &str, to: &str) -> String {
+    let mut out = String::new();
+    for (i, line) in v.split('\n').enumerate() {
+        if i > 0 {
+            out.push('\n');
+            if let Some(rest) = line.strip_prefix(from) {
+                out.push_str(to);
+                out.push_str(rest);
+                continue;
+            }
+        }
+        out.push_str(line);
+    }
+    out
 }
 
 /// Whole lines of `r` with the line break after them.
@@ -541,13 +770,27 @@ fn inline_function(def: Node, nodes: &[Node], at: Node, text: &str, name: String
                 Some((v, k)) => (v.clone(), *k),
                 None => (params[i].1.clone()?, "parenthesized_expression"),
             };
-            reps.push((id.start_byte() - base..id.end_byte() - base, if ATOMS.contains(&kind) { v } else { format!("({v})") }));
+            let dot = kind == "integer" && id.parent().is_some_and(|p| p.kind() == "attribute");
+            reps.push((id.start_byte() - base..id.end_byte() - base, if ATOMS.contains(&kind) && !dot { v } else { format!("({v})") }));
+        }
+        // `a and \` + line break: inside the parentheses it gets, the break alone will do.
+        let breaks = continuations(value);
+        for r in &breaks {
+            reps.push((r.start - base..r.end - base, "\n".into()));
         }
         reps.sort_by_key(|r| std::cmp::Reverse(r.0.start));
         for (r, v) in reps {
             out.replace_range(r, &v);
         }
-        Some(wrap(&out, value.kind(), call))
+        // Continuation lines take the indentation of the call.
+        let line_indent = |b: usize| indent_of(&text[text[..b].rfind('\n').map_or(0, |n| n + 1)..]).to_string();
+        let out = if out.contains('\n') && !multiline_string(value) {
+            reindent(&out, &line_indent(value.start_byte()), &line_indent(call.start_byte()))
+        } else {
+            out
+        };
+        let out = if breaks.is_empty() { wrap(&out, value.kind(), call) } else { format!("({out})") };
+        fits_fstring(&out, call, text).then_some(out)
     };
     let uses: Vec<&Node> = nodes.iter().filter(|n| n.id() != def.child_by_field_name("name").map(|x| x.id()).unwrap_or(0)).collect();
     let calls: Vec<Node> = uses.iter().filter_map(|n| call_of(n)).collect();
@@ -559,7 +802,8 @@ fn inline_function(def: Node, nodes: &[Node], at: Node, text: &str, name: String
             let span = line_span(text, def.byte_range());
             let tail = text[span.end..].len() - text[span.end..].trim_start_matches('\n').len();
             e.push((span.start..span.end + tail, String::new()));
-            Some(e)
+            // `f(f(x))`: one call inside another's arguments.
+            (!overlapping(&e)).then_some(e)
         })
         .flatten();
     if all.is_none() && this.is_none() {
@@ -665,6 +909,10 @@ fn inline_statements(
         }
         let indent = &text[ls..stmt.start_byte()];
         let args = arguments_of(call, params, text).ok_or(format!("line {}: the arguments do not match the parameters", line(call)))?;
+        // Re-indenting the body would change the lines of a multi-line string argument.
+        if args.iter().any(|(v, _)| v.contains('\n')) {
+            return Err(format!("line {}: an argument spans several lines", line(call)));
+        }
         // Parameters replaced in place, and those assigned first.
         let mut reps: Vec<(Range<usize>, String)> = Vec::new();
         let mut prelude = Vec::new();
@@ -673,7 +921,9 @@ fn inline_statements(
                 continue;
             }
             if simple(kind) && !bound.contains(p) && !nested {
-                reps.extend(ids.iter().filter(|n| src(**n, text) == p).map(|n| (n.byte_range(), v.clone())));
+                // `1.real` would read as a float.
+                let dot = |n: &Node| *kind == "integer" && n.parent().is_some_and(|x| x.kind() == "attribute");
+                reps.extend(ids.iter().filter(|n| src(**n, text) == p).map(|n| (n.byte_range(), if dot(n) { format!("({v})") } else { v.clone() })));
             } else {
                 prelude.push((p.clone(), v.clone()));
             }
@@ -890,6 +1140,49 @@ mod tests {
         let s = "def sq(x, k=2):\n    return x ** k\n\n\nprint(sq(a + 1), sq(3, k=4))\n";
         let Ok(Inline::Function { all: Some(all), calls, .. }) = inline_at(&tree(s), s, 4) else { panic!() };
         assert_eq!((calls, apply(s, all).as_str()), (2, "print((a + 1) ** 2, 3 ** 4)\n"));
+    }
+
+    #[test]
+    fn inline_variable_corner_cases() {
+        let ok = |s: &str, at: &str| match inline_at(&tree(s), s, s.find(at).unwrap()) {
+            Ok(Inline::Variable { edits, .. }) => apply(s, edits),
+            other => panic!("{other:?}"),
+        };
+        let err = |s: &str, at: &str| match inline_at(&tree(s), s, s.find(at).unwrap()) {
+            Err(e) => e,
+            other => panic!("{other:?}"),
+        };
+        // A value that is changed in place, or comes from `yield`, stays a variable.
+        assert!(err("def f():\n    m = {}\n    m['a'] = 1\n    return m\n", "m =").contains("changed in place"));
+        assert!(err("def f():\n    m = []\n    del m[0]\n    return m\n", "m =").contains("changed in place"));
+        assert!(err("def f():\n    r = yield\n    return r\n", "r =").contains("'yield'"));
+        // f-strings: a leading brace gets parentheses; a quote of the f-string cannot go in.
+        assert_eq!(ok("def f(k):\n    d = {1: 2}\n    return f'{d[k]}'\n", "d ="), "def f(k):\n    return f'{({1: 2})[k]}'\n");
+        assert!(err("def f(k):\n    d = {\"a\": 1}\n    return f\"{d[k]}\"\n", "d =").contains("f-string"));
+        // A tuple keeps its parentheses; an integer before a dot gets them.
+        assert_eq!(ok("def f():\n    t = 1, 2\n    g(t, 3)\n", "t ="), "def f():\n    g((1, 2), 3)\n");
+        assert_eq!(ok("def f():\n    n = 1\n    return n.real\n", "n ="), "def f():\n    return (1).real\n");
+        // A statement that shares its line.
+        assert_eq!(ok("x = 1; print(x)\n", "x ="), "print(1)\n");
+        assert!(err("if c: x = 1\nprint(x)\n", "x =").contains("shares its line"));
+        // `case P as x` and `case x` bind x.
+        assert!(err("x = 1\nmatch v:\n    case str() as x:\n        print(x)\n", "x =").contains("more than once"));
+        assert!(err("x = 1\nmatch v:\n    case [x]:\n        print(x)\n", "x =").contains("more than once"));
+        // A multi-line value takes the indentation of where it goes; a generic alias with
+        // its own type arguments stays.
+        assert_eq!(
+            ok("def f(c):\n    v = (\n        a\n        if c\n        else b\n    )\n    for _ in c:\n        yield v\n", "v ="),
+            "def f(c):\n    for _ in c:\n        yield (\n            a\n            if c\n            else b\n        )\n"
+        );
+        assert!(err("P = dict[str, T]\ndef f(x: P[int]): pass\n", "P =").contains("generic alias"));
+        assert!(err("class D:\n    C: C = field()\n    print(C)\n", "C:").contains("own assignment"));
+        assert!(err("X = E()\nmatch v:\n    case X.A:\n        pass\n", "X =").contains("case pattern"));
+        // Inline Function: a call inside another call's arguments is not inlined everywhere.
+        let s = "def g(x):\n    return x + 1\n\n\nprint(g(g(2)))\n";
+        assert!(!matches!(inline_at(&tree(s), s, 4), Ok(Inline::Function { all: Some(_), .. })));
+        // Extract Method: the body of a one-line `def` shares its line with the header.
+        let s = "def f(self): pass\n";
+        assert!(extract_method(&tree(s), s, s.find("pass").unwrap()..s.len() - 1, "g").is_err());
     }
 
     #[test]

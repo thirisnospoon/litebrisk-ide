@@ -1,4 +1,4 @@
-//! Extract Variable (Ctrl+Alt+V), as in PyCharm: the selected expression goes into a new
+//! Extract Variable (Ctrl+Alt+V): the selected expression goes into a new
 //! variable on the line above its statement, optionally replacing every identical occurrence
 //! in the same function. The new name is then selected everywhere (multiple carets), so
 //! typing renames it in place.

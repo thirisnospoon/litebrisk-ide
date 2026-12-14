@@ -1,4 +1,4 @@
-//! Resizing tool windows, as in PyCharm: the gap between an island and the editor (a 1 px
+//! Resizing tool windows: the gap between an island and the editor (a 1 px
 //! line in Classic) is a splitter, invisible until hovered (a resize cursor), dragged to set
 //! the tool window's width or height. Sizes are kept per project, the bottom ones per tool
 //! window.
@@ -114,7 +114,7 @@ impl Workspace {
     }
 
     /// The height of bottom tool window `b`: its own default until dragged, at most 40% of
-    /// a short window (as PyCharm's third of the frame), and never more than leaves the
+    /// a short window (a third of the frame), and never more than leaves the
     /// editor its share, so a size dragged on a big monitor does not bury the editor on a
     /// laptop. The saved size is kept for when the window is large again.
     pub(super) fn bottom_height(&mut self, b: BottomTool) -> f32 {
@@ -162,19 +162,19 @@ impl Workspace {
     /// The splitter between the tool window on `side` and the editor: the island gap (a
     /// 1 px line in Classic, grabbed 3 px around it).
     pub(super) fn splitter(&self, side: ToolSide, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let islands = crate::theme::islands();
+        let floating = crate::theme::floating();
         let across = side == ToolSide::Bottom;
         let (id, line) = match side {
             ToolSide::Left => ("split-left", Theme::border()),
             ToolSide::Right => ("split-right", Theme::border()),
             ToolSide::Bottom => ("split-bottom", Theme::divider()),
         };
-        let thick = if islands { crate::ui_kit::ISLAND_GAP } else { 1. };
+        let thick = if floating { crate::ui_kit::ISLAND_GAP } else { 1. };
         let grab = div()
             .id(id)
             .absolute()
             .cursor(if across { CursorStyle::ResizeUpDown } else { CursorStyle::ResizeLeftRight })
-            .map(|d| match (islands, across) {
+            .map(|d| match (floating, across) {
                 (true, _) => d.top_0().left_0().size_full(),
                 (false, true) => d.left_0().w_full().top(px(-3.)).h(px(7.)),
                 (false, false) => d.top_0().h_full().left(px(-3.)).w(px(7.)),
@@ -192,7 +192,7 @@ impl Workspace {
             .relative()
             .flex_none()
             .map(|d| if across { d.w_full().h(px(thick)) } else { d.h_full().w(px(thick)) })
-            .when(!islands, |d| d.bg(line))
+            .when(!floating, |d| d.bg(line))
             .child(grab)
             .into_any_element()
     }

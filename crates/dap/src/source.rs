@@ -92,7 +92,7 @@ fn line_names(line: &str) -> Vec<&str> {
     out
 }
 
-/// PyCharm's inline values: for the lines of the current function up to the stop line,
+/// Inline values: for the lines of the current function up to the stop line,
 /// `name: value` of the frame's variables used there. `lines` are the file's lines.
 pub fn inline_values(lines: &[String], stop: usize, vars: &[Variable]) -> std::collections::HashMap<usize, String> {
     let mut out = std::collections::HashMap::new();

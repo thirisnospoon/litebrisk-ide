@@ -4,7 +4,7 @@
 //! - Pages: ◀ ▶ in the header, the page size (a setting) next to them.
 //! - Sort by a header click and a WHERE field, on a table's tab and on a console's results
 //!   (which are then queried as `SELECT * FROM (statement)`).
-//! - A table with a primary key can be edited, as PyCharm's data editor: Enter or a double click
+//! - A table with a primary key can be edited: Enter or a double click
 //!   edits a cell, Alt+Insert adds a row, Ctrl+Y deletes rows, Ctrl+Alt+N sets NULL. The
 //!   changes stay in the grid until Ctrl+Enter (or Submit) shows their SQL and runs it in one
 //!   transaction; Ctrl+Alt+Z reverts them.

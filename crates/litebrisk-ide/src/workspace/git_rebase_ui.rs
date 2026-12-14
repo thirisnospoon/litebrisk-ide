@@ -1,4 +1,4 @@
-//! Interactive rebase, as in PyCharm: Git log › right click › Interactively Rebase from
+//! Interactive rebase: Git log › right click › Interactively Rebase from
 //! Here… lists the commits from that one to HEAD (oldest at the top) with an action each
 //! (Pick, Reword, Edit, Squash, Fixup, Drop), reorders them with `Alt+↑/↓`, and runs the
 //! prepared rebase (`git::Repo::rebase_interactive`). While a rebase is stopped, VCS
@@ -364,7 +364,7 @@ impl Workspace {
             let on = i == d.selected;
             let a = r.action;
             let dropped = a == RebaseAction::Drop;
-            // A group with its own message shows the new subject, as PyCharm does inline.
+            // A group with its own message shows the new subject inline.
             let subject = match d.head_of(i) {
                 Some(h) if h == i && d.needs_message(h) => {
                     let m = if d.editing.as_deref() == Some(r.commit.hash.as_str()) { live.clone() } else { d.message_of(h) };

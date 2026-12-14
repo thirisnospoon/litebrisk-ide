@@ -1,4 +1,4 @@
-//! File › Manage IDE Settings › Export Settings / Import Settings (PyCharm's settings zip):
+//! File › Manage IDE Settings › Export Settings / Import Settings (a settings zip):
 //! the parts of the settings folder a user may want on another machine, packed in one zip.
 //!
 //! Only files that hold no secrets are parts: saved database passwords, GitHub tokens, recent

@@ -1,4 +1,4 @@
-//! The Commit window's Before Commit options (PyCharm's commit options gear), kept per
+//! The Commit window's Before Commit options (the commit options gear), kept per
 //! project in its state folder ([`crate::state_file`]): `commit.json`.
 
 use serde::{Deserialize, Serialize};

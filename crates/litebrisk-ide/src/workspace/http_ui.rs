@@ -1,4 +1,4 @@
-//! HTTP Client, as in PyCharm: ▶ in the gutter of an `.http` / `.rest` file sends that
+//! HTTP Client: ▶ in the gutter of an `.http` / `.rest` file sends that
 //! request, Run All Requests sends every one in order. Requests go out on a background thread
 //! (`http_client::client`); each response gets a row in Services › HTTP Client and the view
 //! on the right (status, time, size, body, headers). The newest responses are saved in the

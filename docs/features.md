@@ -1,17 +1,17 @@
 # Features
 
-This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap and behaviour, so action names and shortcuts below are PyCharm's unless noted.
+This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap and the usual names for IDE actions, so the shortcuts below are the familiar ones unless noted.
 
 ## Interface
 
 ### Layout
 
-- The window layout follows PyCharm's New UI: a toolbar with the project, the Git branch (read from `.git/HEAD`) and the run configuration; tool window stripes on the left and right; a status bar with `Ln:Col`, line separator (LF/CRLF), encoding, indent, language and interpreter.
+- The window has a toolbar with the project, the Git branch (read from `.git/HEAD`) and the run configuration; tool window stripes on the left and right; a status bar with `Ln:Col`, line separator (LF/CRLF), encoding, indent, language and interpreter.
 - On Windows the toolbar is also the title bar: its empty space drags the window (double click maximizes) and it ends with the minimize, maximize and close buttons.
 - Popups, menus and toasts fade in and rise the last few pixels (120 to 200 ms); modal dialogs also dim the window behind them. A tool window slides the last 14 px in from its edge while the editor takes its new size at once. Nothing waits for an animation: keys go to the new window from the first frame. Settings → Appearance → Animations turns them off.
 - Status bar messages fade out after about 6 s. A click on the message area opens Recent Messages, the last messages with how long ago they came. The language is not repeated when it is just "Python".
 - The project root in Project shows its folder next to the name, shortened (`~\…\work`); the full path is in the tooltip.
-- Tool windows resize by dragging their edge. In Islands the gap between a tool window and the editor is the splitter, in Classic it is a line. The width of the left and right tool windows and the height of each bottom one are saved per project.
+- Tool windows resize by dragging their edge. In Floating the gap between a tool window and the editor is the splitter, in Classic it is a line. The width of the left and right tool windows and the height of each bottom one are saved per project.
 - All tool window headers have the same height, with the title on the left and 24 px buttons on the right.
 - The active editor tab is underlined. The close button on inactive tabs shows on hover.
 - Popups close on a click outside them, and that click does not reach the element underneath. The data source dialog is modal: an outside click does not close it, `Esc` does.
@@ -21,11 +21,12 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 - File → Manage IDE Settings → Export Settings… writes a zip with the parts you tick: Settings (`settings.json`), Keymap, File templates, Replace sets, Spelling dictionary. Only parts that exist are offered. Recent projects, window layout, per-project files (`.litebrisk-ide`, data sources) and passwords are never exported.
 - Import Settings… asks for the zip, lists the parts it holds and applies the ones you tick. A file it replaces is kept next to it with `.bak` added. Settings and the keymap apply at once; the dictionary after a restart, which the dialog offers. Both the installed and the portable layout (`data` folder) use their own settings folder. Zips from elsewhere: entries that are not one of these parts, or that point outside the folder, are ignored; files over 16 MB are refused.
 
-### UI style: Islands and Classic
+### UI style: Floating and Classic
 
-- Settings → Appearance → UI style switches between Classic and Islands. The change applies immediately and is saved in `settings.json`.
-- Islands: tool windows and the editor are rounded islands (radius 8, gap 6 px) on a slightly darker frame. Tabs are pills. Each group of a split editor has its own island. The file path is shown as breadcrumbs in the editor island header. Active stripe buttons are pills. Popups, menus and dialogs have radius 10 and a soft shadow.
-- `LITEBRISK_IDE_DESIGN=islands` or `LITEBRISK_IDE_DESIGN=classic` overrides the setting. It can be combined with a palette, e.g. `islands,graphite`.
+- Settings → Appearance → UI style switches between Classic and Floating. The change applies immediately and is saved in `settings.json`.
+- Floating: tool windows and the editor are rounded panels (radius 8, gap 6 px) on a slightly darker frame. Tabs are pills. Each group of a split editor has its own panel. The file path is shown as breadcrumbs in the editor panel header. Active stripe buttons are pills. Popups, menus and dialogs have radius 10 and a soft shadow.
+- Called Islands before 0.7.8; a saved `"ui_style": "islands"` still means Floating.
+- `LITEBRISK_IDE_DESIGN=floating` or `LITEBRISK_IDE_DESIGN=classic` overrides the setting. It can be combined with a palette, e.g. `floating,graphite`.
 
 ### Scaling
 
@@ -39,14 +40,14 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 - Sizes: 16 px in toolbars and tool window stripes, 12 to 14 px in the gutter. Breakpoint circles and gutter icons snap to the physical pixel grid, so their edges stay sharp at any Windows scale.
 - File type icons (16 px): Python, stubs, Jupyter, JSON, TOML, YAML, ini / cfg / `.env`, Markdown, text, requirements, Rust, JS / TS, HTML, CSS / SCSS, SQL, shell / bat / PowerShell, XML, CSV, lock files, `.gitignore` / `.dockerignore`, Dockerfile, images, archives. Folders: plain, sources (`src`), tests (`tests`), excluded (`.venv`, `node_modules`, `__pycache__`, `build`, `dist` and similar). The same icons are used in Project, tabs, Commit, Log, Find, Recent Files, Search Everywhere and breadcrumbs.
 - Tool window and Run / Debug toolbar icons use the same line style (24×24 grid, stroke 1.6) and scale with the UI.
-- Differences from PyCharm: icons and graphics are Litebrisk IDE's own, not JetBrains'. Layout, shortcuts and behaviour are the same.
+- Icons and graphics are Litebrisk IDE's own (Lucide icons and its own artwork).
 
 ### Projects
 
 - Clicking the project name in the toolbar opens a menu with New Project…, Open… (pick a folder, then This Window or New Window) and recent projects (they open in a new window).
 - Open… and New Project… show a folder browser: places on the left (Home, Desktop, Documents, Downloads, the drives, recent projects), the folder's subfolders on the right (projects marked), an editable path above them. Arrows move, `→` or a double click steps into a folder, `←` / `Backspace` goes up, `Ctrl+H` shows hidden folders, `Enter` opens the selected folder (or the one shown). New Project adds a Name field and creates that folder in the selected one.
 - Started without an argument, Litebrisk IDE opens the last project.
-- Opening a folder or a file writes nothing into it. What Litebrisk IDE remembers about a project (run configurations, Run Anything and test history, view modes, saved responses, coverage and profiler data) is kept in `<state>`: `projects\<folder name>-<hash>` in the settings folder (`%USERPROFILE%\Litebrisk IDE`, or `data` of a portable copy), created only when there is something to keep. The project's own `.litebrisk-ide` folder (hidden on Windows) is made only for settings meant to be committed: data sources and marked folders. Shared run configurations go to `.run/*.run.xml`, as in PyCharm. Files older versions left in `.litebrisk-ide` move out when the project opens, and an emptied folder is removed.
+- Opening a folder or a file writes nothing into it. What Litebrisk IDE remembers about a project (run configurations, Run Anything and test history, view modes, saved responses, coverage and profiler data) is kept in `<state>`: `projects\<folder name>-<hash>` in the settings folder (`%USERPROFILE%\Litebrisk IDE`, or `data` of a portable copy), created only when there is something to keep. The project's own `.litebrisk-ide` folder (hidden on Windows) is made only for settings meant to be committed: data sources and marked folders. Shared run configurations go to `.run/*.run.xml`. Files older versions left in `.litebrisk-ide` move out when the project opens, and an emptied folder is removed.
 
 ### Updates
 
@@ -64,7 +65,7 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 
 - Syntax highlighting by tree-sitter, computed only for the visible range: Python, JSON, TOML, YAML, Markdown, HTML, CSS, JavaScript, TypeScript / TSX, shell. SQL uses its own lexer.
 - Line numbers, indent guides, multiple carets, IME input.
-- The default dark colour scheme is Litebrisk IDE's own, kept close to what PyCharm users are used to so that code reads the same at a glance: keywords orange, strings green, numbers cyan, comments grey, function declarations blue, decorators olive, `self` purple. Calls, attributes and class names use the plain text colour.
+- The default dark colour scheme is Litebrisk IDE's own, tuned so that code reads well at a glance: keywords orange, strings green, numbers cyan, comments grey, function declarations blue, decorators olive, `self` purple. Calls, attributes and class names use the plain text colour.
 - Indent guides follow blocks: continuation lines inside brackets get no guides of their own, guides do not break on empty lines, and the guide of the block with the caret is brighter.
 - The selection is drawn as one shape with rounded (3 px) outer corners. Search matches, occurrences of the name under the caret and matching brackets are small rounded boxes inset 1 px from the line edges. All edges are aligned to screen pixels.
 - The caret is 2 px wide, pixel-aligned, and blinks with a fade.
@@ -82,13 +83,13 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 
 ### Scrolling and mouse
 
-- Smooth scrolling as in PyCharm (Settings → Editor → General → Enable smooth scrolling): the mouse wheel, `Page Up` / `Page Down`, `Ctrl+Home` / `Ctrl+End`, Go to Line and Find Next animate over 120 to 150 ms. Shifts of one or two lines are immediate, touchpads scroll 1:1.
-- `Page Up` / `Page Down` move the text by a page and keep the caret on the same screen row, as in PyCharm.
-- Caret blinking and Smooth caret movement (off by default, as in PyCharm) are separate settings.
+- Smooth scrolling (Settings → Editor → General → Enable smooth scrolling): the mouse wheel, `Page Up` / `Page Down`, `Ctrl+Home` / `Ctrl+End`, Go to Line and Find Next animate over 120 to 150 ms. Shifts of one or two lines are immediate, touchpads scroll 1:1.
+- `Page Up` / `Page Down` move the text by a page and keep the caret on the same screen row.
+- Caret blinking and Smooth caret movement (off by default) are separate settings.
 - Horizontal scrolling with `Shift+Wheel` or a touchpad.
 - Scrollbars widen and lighten on hover and drag. A click on the track next to the thumb scrolls one page in that direction. The vertical scrollbar of the editor is also the error stripe (see Code insight).
 - The same scrollbars are used in Project, the test tree, Find in Files (window and popup), the Run and Terminal consoles, and Python Console.
-- Middle-button autoscroll, as in Windows and PyCharm: press the middle button and move the mouse more than 6 px, and the text scrolls in that direction on both axes, faster the further the mouse is from the anchor. Release to stop. A middle click without movement is Go to Declaration.
+- Middle-button autoscroll, as elsewhere in Windows: press the middle button and move the mouse more than 6 px, and the text scrolls in that direction on both axes, faster the further the mouse is from the anchor. Release to stop. A middle click without movement is Go to Declaration.
 - Mouse selection: drag with autoscroll at the edges, double click selects a word (drag to extend by words), triple click selects a line (drag to extend by lines), `Alt+Drag` selects a column, `Alt+Shift+Click` adds a caret (again on the same spot removes it).
 - Right click opens the context menu: Context Actions, Go to Declaration, Find Usages, Rename, Cut / Copy / Paste, Find, Replace, Comment, Run, Copy Path, Show in Explorer.
 
@@ -119,7 +120,7 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 - `Ctrl+Shift+V` Paste from History: the last 30 copied or pasted fragments, with a filter.
 - Undo / redo with typing grouped into steps, up to 1000 steps per file.
 - Brace matching at the caret. After the caret rests for 300 ms, other usages of the name under it are highlighted, with marks on the right edge. In Python this respects scopes and does not need ty.
-- Code folding: markers in the gutter for classes, functions, blocks, multi-line brackets and import groups (other languages fold by syntax or indentation). `Ctrl+-` / `Ctrl+=` collapse / expand, `Ctrl+Shift+-` / `Ctrl+Shift+=` collapse / expand all. Folds move with edits. When a Python file opens, the first import group is folded to its first line, as in PyCharm.
+- Code folding: markers in the gutter for classes, functions, blocks, multi-line brackets and import groups (other languages fold by syntax or indentation). `Ctrl+-` / `Ctrl+=` collapse / expand, `Ctrl+Shift+-` / `Ctrl+Shift+=` collapse / expand all. Folds move with edits. When a Python file opens, the first import group is folded to its first line.
 
 ### Files, saving and encodings
 
@@ -127,7 +128,7 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 - Files open in their own encoding (UTF-8, UTF-8 with BOM, UTF-16 with BOM, the system ANSI code page such as windows-1251) and are saved in it. If a character does not fit the encoding, the file is saved as UTF-8 with a notification. The encoding is shown in the status bar.
 - Binary files and files over 20 MB are not opened as text.
 - Pictures (PNG, JPEG, GIF, WebP, BMP, ICO, TIFF) open in an image tab: fitted to the tab and never enlarged, a click shows 100% and back, and a line under the picture gives its size in pixels, the format and the file size. SVG opens as text.
-- PDF, Word, Excel, PowerPoint and OpenDocument files, signed containers (`.asice`), audio and video open in the app the system has for them, as in PyCharm.
+- PDF, Word, Excel, PowerPoint and OpenDocument files, signed containers (`.asice`), audio and video open in the app the system has for them.
 - An archive (`.zip`, `.whl`, `.jar`, `.tar`, `.tar.gz`, `.tgz`, `.tar.bz2`, `.tar.xz`, `.7z`, `.rar`) offers Extract to a new folder next to it (`name`, or `name (2)` when that is taken), Open in System App, or Cancel. Extraction runs in the background, then the Project tree shows the folder. Zip files are read by Litebrisk IDE itself; the others by the system's `tar` (on Windows 10 and later, its built-in bsdtar). Entries that would land outside the folder are refused.
 - Changes made on disk (terminal, Git, scripts) are picked up about every 1.5 s. An open file without edits is reloaded (`Ctrl+Z` undoes the reload). With unsaved edits, a banner offers Reload from Disk or Keep Mine, and autosave does not overwrite the file. A file deleted on disk closes its tab, or shows a Save Again banner if it has edits. New and deleted files appear in expanded folders of the Project tree.
 
@@ -217,7 +218,7 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 
 ### Inspections (ruff)
 
-- Works like the Ruff plugin for PyCharm. Open Python files are checked as you type (0.3 s after you pause; unsaved text goes to ruff through stdin), with the project's settings from `pyproject.toml` or `ruff.toml`.
+- Open Python files are checked as you type (0.3 s after you pause; unsaved text goes to ruff through stdin), with the project's settings from `pyproject.toml` or `ruff.toml`.
 - Errors (syntax, unknown name) get a red wavy underline, other problems a yellow one. Unused imports and variables are shown as grey text. Deprecated names (reported by ty) are struck through.
 - The wavy line runs only under code: on multi-line problems it starts at the first non-blank character of each line. It is one screen pixel thick and pixel-aligned at 100, 125 and 150 % scale.
 - A widget in the top-right corner of the editor shows counts ("✗ 1 ⚠ 3"). Clicking it opens Problems.
@@ -238,8 +239,8 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 ### Formatting
 
 - `Ctrl+Alt+L` Reformat Code (`ruff format`; with a selection, only the selected lines).
-- `Ctrl+Alt+L` on other files formats the whole file, as PyCharm does. The order: Biome when the project uses it (`biome.json` or Biome in `node_modules`) for JS, TS, JSON, CSS and GraphQL; the project's own Prettier (from `node_modules`, with its config) for JS, TS, JSON, CSS, HTML, Vue, YAML and Markdown; Biome everywhere when Settings turns it on; TypeScript's language server for JS and TS; Litebrisk IDE's built-in formatters for JSON / JSONC, CSS / SCSS / Less, HTML, XML / SVG, SQL and TOML. A file that does not parse is left as it is and the status bar says why. Reformat on Save covers these files too (except JS and TS with neither Biome nor Prettier).
-- `Ctrl+Alt+O` Optimize Imports (ruff `F401` and `I001`): removes unused imports and sorts them with the isort profile PyCharm uses. `from __future__` comes first, then standard library, third-party, project and relative imports as separate groups; `from x import a` and `from x import b` are merged. Lines with `# noqa` and imports inside `try` are left alone. Reports what it did, e.g. "Removed 2 unused imports; imports sorted" or "Imports are already optimized".
+- `Ctrl+Alt+L` on other files formats the whole file. The order: Biome when the project uses it (`biome.json` or Biome in `node_modules`) for JS, TS, JSON, CSS and GraphQL; the project's own Prettier (from `node_modules`, with its config) for JS, TS, JSON, CSS, HTML, Vue, YAML and Markdown; Biome everywhere when Settings turns it on; TypeScript's language server for JS and TS; Litebrisk IDE's built-in formatters for JSON / JSONC, CSS / SCSS / Less, HTML, XML / SVG, SQL and TOML. A file that does not parse is left as it is and the status bar says why. Reformat on Save covers these files too (except JS and TS with neither Biome nor Prettier).
+- `Ctrl+Alt+O` Optimize Imports (ruff `F401` and `I001`): removes unused imports and sorts them with the default isort profile. `from __future__` comes first, then standard library, third-party, project and relative imports as separate groups; `from x import a` and `from x import b` are merged. Lines with `# noqa` and imports inside `try` are left alone. Reports what it did, e.g. "Removed 2 unused imports; imports sorted" or "Imports are already optimized".
 - With focus in the Project tree, `Ctrl+Alt+O` and `Ctrl+Alt+L` work on the selected file or folder (recursively). Open files change in their editors, closed ones on disk; ruff runs in the background and the status bar reports e.g. "Optimized imports in 2 of 2 file(s)".
 - Code → Code Cleanup applies all safe ruff fixes in the file.
 - Actions on Save (Settings → Tools → Actions on Save): Reformat code and Optimize imports run on changed `.py` files when saving (`Ctrl+S` and autosave), imports first. A file ruff cannot parse is saved as is. Both are off by default.
@@ -255,7 +256,7 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 - `Ctrl+Alt+B` Go to Implementation: the subclasses of a class, the overrides of a method. One goes straight there; several open Choose Implementation (`Square.area  shapes.py:6`).
 - `Ctrl+U` Go to Super Method: in a method, the method it overrides, looked up through the base classes; in a class, its base classes.
 - `Ctrl+H` Type Hierarchy and `Ctrl+Alt+H` Call Hierarchy, in a popup: the base classes and the subclasses of the class at the caret, as trees; the callers of the function at the caret (three levels) and what it calls. `Enter` opens the selected one. Subclasses come from ty's implementations of the class, not from its subtypes request, which goes through every module of the environment and leaves ty some 170 MB larger.
-- `Ctrl+Q` Quick Documentation, also shown when the mouse rests on a name for 0.5 s. ty's Markdown is rendered as in PyCharm: signatures and examples highlighted as Python, inline code, bold, italics and clickable links. The top line links to the definition (`pkg.util:3`); clicking it opens the file there.
+- `Ctrl+Q` Quick Documentation, also shown when the mouse rests on a name for 0.5 s. ty's Markdown is rendered: signatures and examples highlighted as Python, inline code, bold, italics and clickable links. The top line links to the definition (`pkg.util:3`); clicking it opens the file there.
 - `Ctrl+Shift+P` Type Info (View → Type Info): the type of the name at the caret from ty, such as the variable's type, `(a: int) -> str` for a function or `type[C]` for a class, in a popup and in the status bar.
 - `Ctrl+Shift+I` Quick Definition: the source of the definition (a function or class with decorators and body, up to 40 lines; for a variable, its assignment) in a popup with file and line.
 - `Alt+F7` Find Usages, as a tree in the Find tool window: groups Import statements, Value write and Usages in code, then files, then lines. The definition itself is not listed.
@@ -275,7 +276,7 @@ This page lists what works today. Litebrisk IDE follows PyCharm's layout, keymap
 
 ### Intentions (`Alt+Enter`)
 
-Next to ruff's fixes, `Alt+Enter` offers PyCharm's intentions. Without ty only the purely syntactic ones are available. Each is one undo step.
+Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely syntactic ones are available. Each is one undo step.
 
 - Import `'pkg.mod.name'` from the symbol indexes, when ty did not already offer the same import: the project's modules first, then the installed packages' (with the package on the right); in each, public modules before `_private` ones, modules outside tests first, shallower first.
 - Create function `'name'` on a call to an unknown name: `def name(arg, …): pass` before the current top-level statement, with PEP 8 blank lines. For a capitalized name, Create class `'Name'` comes first: a class whose `__init__` takes the arguments and stores them.
@@ -344,7 +345,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - In CSS, SCSS and Less files the gutter shows a swatch of the first colour on each line: `#rgb` / `#rrggbb` (with alpha too), `rgb()` / `rgba()`, `hsl()` / `hsla()` and named colours. Variables (`var(--x)`, `$x`) are not resolved.
 - Inside a rule, typing a property name lists the common properties (accepting one adds `: `), and after the colon the property's keyword values; colour properties also list the named colours. `Ctrl+Space` opens the same list. The table is built in, about 140 properties, so newer or rare ones are not offered.
 - Classes, ids and CSS variables are followed between markup and stylesheets: `class` / `className` / `id` values in HTML, Vue, Svelte, Astro, JSX and TSX (also `className={"…"}`, template literals and the strings in `clsx()`, `cn()`, `classnames()`, `cva()` and `twMerge()` calls), selectors and `--name:` declarations in CSS, SCSS, Less and `<style>` blocks, `var(--name)` anywhere, and Tailwind's `@apply`.
-- `Ctrl+B` / `Ctrl+Click` on a class, id or variable where it is used goes to its definition (several: listed in the Find tool window); on a selector it lists the usages, as PyCharm does. `Alt+F7` lists the usages across the project.
+- `Ctrl+B` / `Ctrl+Click` on a class, id or variable where it is used goes to its definition (several: listed in the Find tool window); on a selector it lists the usages. `Alt+F7` lists the usages across the project.
 - Typing in a `class` / `className` value lists the project's classes (with the file that defines them), in an `id` value its ids; after `var(` the custom properties. `Ctrl+Space` opens the same lists.
 
 ### Tailwind CSS
@@ -365,7 +366,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 ## Refactoring
 
 - `Shift+F6` Rename. A local variable or parameter is renamed in place, with or without ty: all its occurrences in the function are selected and change together as you type (`Esc` to finish). Other names need ty and open a popup with the new name: `Enter` renames in all files, Preview... shows the changes in the Find tool window (Import statements, Usages in code, Usages in comments and strings) with Do Refactor and Cancel. The Search in comments and strings check box (remembered) adds whole-word matches in comments and string literals. Open files change in the editor, closed files on disk. `Ctrl+Z` in any of the changed files, while none of them has been edited since, undoes the rename in all of them.
-- `Shift+F6` on the name of a project module (`import greeter`) offers Rename module 'greeter' and its usages, which renames the file (or package folder) and updates imports. Unlike PyCharm, `Ctrl+Z` does not move the file back afterwards; rename it again to restore the old name.
+- `Shift+F6` on the name of a project module (`import greeter`) offers Rename module 'greeter' and its usages, which renames the file (or package folder) and updates imports. `Ctrl+Z` does not move the file back afterwards; rename it again to restore the old name.
 - Renaming or moving a module or package in Project (`Shift+F6`, `F6` on a `.py` file or folder) updates imports in other files through ty's `willRenameFiles`. The status bar shows how many references were updated. When ty offers no edits (ty 0.0.104 does this for any folder rename and for moving a module to another folder), Litebrisk IDE updates `from …` / `import …` lines and `pkg.mod.attr` references itself.
 - Litebrisk IDE notifies ty about new and deleted `.py` files (ty does not watch the disk), so imports of just-created modules resolve right away.
 - `Ctrl+Alt+V` Extract Variable: the selected expression moves into a variable on the line above. Without a selection, an Expressions popup lets you pick one of the expressions around the caret, innermost first. The name is derived from the expression (`get_total(x)` → `total`, `order.price` → `price`) and is selected in all places for editing. If the same expression occurs again in the function, a "Multiple occurrences found" popup offers to replace this one or all.
@@ -387,9 +388,9 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Live templates for Python: type an abbreviation at the start of a line and press `Tab`. Available: `main` / `ifmain` (`if __name__ == "__main__":`), `def`, `class`, `for`, `iter`, `while`, `try` / `tryexcept`, `ifn` (`if name is None:`), `ifnn` (`is not None`), `with`, `prop`, `super`. Indentation follows the file's settings.
 - Template fields (name, parameters, body) are visited with `Tab` and `Shift+Tab`. The current field is selected for replacement. After the last field the caret goes to `$END$`. `Esc` or `Enter` finishes.
 - `Ctrl+J` lists templates, or expands the abbreviation before the caret.
-- `Ctrl+Alt+T` Surround With for the selected lines (or the caret line), in PyCharm's order and numbering 1 to 7: if, if / else, while, try / except, try / finally, for, with, then def and region...endregion Comments. The condition is selected. One undo step.
+- `Ctrl+Alt+T` Surround With for the selected lines (or the caret line), numbered 1 to 7: if, if / else, while, try / except, try / finally, for, with, then def and region...endregion Comments. The condition is selected. One undo step.
 - `Alt+Insert` Generate inside a Python class: Override Methods..., Implement Methods..., `__init__` from class fields (`x: int`, `y: int = 0`; fields without defaults first), `__repr__` and `__eq__` from class fields and `self.x` in `__init__`, Property `'x'` (getter and setter for `self._x`). Methods that already exist are not offered. The new member goes after the method at the caret, otherwise at the end of the class (replacing a lone `pass`).
-- `Ctrl+O` Override Methods... / `Ctrl+I` Implement Methods...: methods of base classes (nearest first, then `object`), or only abstract ones (`@abstractmethod`). Base classes come from ty, including library classes; without ty from the same file, its `from … import` lines and the project index. The body is `return super().m(a, key=key)` as in PyCharm, or `pass` for abstract methods. One method at a time.
+- `Ctrl+O` Override Methods... / `Ctrl+I` Implement Methods...: methods of base classes (nearest first, then `object`), or only abstract ones (`@abstractmethod`). Base classes come from ty, including library classes; without ty from the same file, its `from … import` lines and the project index. The body is `return super().m(a, key=key)`, or `pass` for abstract methods. One method at a time.
 - Limitations: template fields are single-line (a newline in a field finishes the template). Optimize Imports and ruff fixes are Python only.
 
 ## Run
@@ -432,14 +433,14 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - A project uses uv when it has `uv.lock` or a `[tool.uv]` table, and Poetry when it has `poetry.lock` or `[tool.poetry]`. uv and Poetry are looked up next to the project interpreter, on `PATH`, and in the folders of their official installers (`%USERPROFILE%\.local\bin`, `%APPDATA%\Python\Scripts`, `%APPDATA%\pypoetry`).
 - Add Interpreter… starts with uv sync (creates or updates `.venv` from `pyproject.toml` and `uv.lock`) or poetry install (creates or updates the Poetry environment, running `poetry lock` first when the lock file is older than `pyproject.toml`). The environment becomes the project interpreter. Tools → Sync Python Environment does the same at any time.
 - A Poetry environment that lives in Poetry's cache, outside the project, is found through `poetry env info` and shown as "Python 3.12 Poetry (myproject)".
-- In Python Packages, when the interpreter is the project's own environment, Install, Uninstall and Upgrade go through the project manager, as in PyCharm: `uv add` / `uv remove` / `uv sync --upgrade-package`, or `poetry add` / `poetry remove` / `poetry update`. `pyproject.toml` and the lock file change with the environment. A development dependency (`[dependency-groups] dev`, `[tool.poetry.group.dev.dependencies]`) is removed from its own group. The toolbar shows "uv · pyproject.toml" or "Poetry · pyproject.toml".
+- In Python Packages, when the interpreter is the project's own environment, Install, Uninstall and Upgrade go through the project manager: `uv add` / `uv remove` / `uv sync --upgrade-package`, or `poetry add` / `poetry remove` / `poetry update`. `pyproject.toml` and the lock file change with the environment. A development dependency (`[dependency-groups] dev`, `[tool.poetry.group.dev.dependencies]`) is removed from its own group. The toolbar shows "uv · pyproject.toml" or "Poetry · pyproject.toml".
 - After `pyproject.toml` is saved with changed dependencies while the lock file is older, a balloon offers to lock and sync (uv sync, or poetry lock and install). Edits that do not affect the lock file, such as `[tool.ruff]` or the description, do not trigger it.
 
 ### Running
 
-- `Ctrl+Shift+F10` runs the current file (or the one selected in Project). It creates a temporary configuration named after the file, as PyCharm does, and keeps the last 5. If the file already has a configuration, that one is used.
+- `Ctrl+Shift+F10` runs the current file (or the one selected in Project). It creates a temporary configuration named after the file, and keeps the last 5. If the file already has a configuration, that one is used.
 - `Shift+F10` runs the selected configuration. Current File means the file in the editor. The toolbar widget selects a configuration, `Alt+Shift+F10` selects and runs one. A selected temporary configuration has Save '…' Configuration, which makes it permanent.
-- The environment matches PyCharm: `PYTHONUNBUFFERED=1`, `PYTHONIOENCODING=UTF-8`, the project root on `PYTHONPATH`, the venv first on `PATH`. All unsaved files are saved before a run.
+- The environment: `PYTHONUNBUFFERED=1`, `PYTHONIOENCODING=UTF-8`, the project root on `PYTHONPATH`, the venv first on `PATH`. All unsaved files are saved before a run.
 - Run Anything (double `Ctrl`, Run → Run Anything, Find Action): `python x.py …`, `python -m mod …`, `pytest …` and `pip …` run with the project interpreter (pytest with a test tree). A configuration name runs that configuration. Anything else (`git status`, `echo %OS%`) runs in a shell with the project environment activated, as in Terminal. Each command gets its own Run tab, and Rerun repeats it. The first item shows the typed command and how it will run, then history and configurations. The project history (last 30) is in `<state>/run-anything.txt`. `Ctrl`, then `Ctrl+↑/↓` still clones the caret.
 
 ### Run configurations
@@ -464,7 +465,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - FastAPI and Flask: the target is `module:app`. Litebrisk IDE runs `python -m uvicorn main:app …` (with `--factory` for a `create_app()` factory) or `python -m flask --app app run …`. Parameters are uvicorn or `flask run` options. The working directory defaults to the project root.
 - A new configuration gets the first `app = FastAPI(...)` / `app = Flask(...)` (or `create_app` factory) found in the project. `Ctrl+Shift+F10` on a file with such an app and no `__main__` block creates a temporary "FastAPI (main)" or "Flask (app)" configuration.
 - Django: the target is the path to `manage.py`. Litebrisk IDE runs `python manage.py runserver …` or `python manage.py test …`. Parameters are the address (`127.0.0.1:8001`) and runserver options, or test labels (`polls -v 2`). The working directory defaults to the folder of `manage.py`.
-- `manage.py` is found automatically (up to three levels deep, skipping venvs and service folders, only files that mention django). The settings module it sets is added to the configuration's environment as `DJANGO_SETTINGS_MODULE=mysite.settings`, as PyCharm's Django settings do. `Ctrl+Shift+F10` on such a `manage.py` creates a temporary "Django server" configuration.
+- `manage.py` is found automatically (up to three levels deep, skipping venvs and service folders, only files that mention django). The settings module it sets is added to the configuration's environment as `DJANGO_SETTINGS_MODULE=mysite.settings`. `Ctrl+Shift+F10` on such a `manage.py` creates a temporary "Django server" configuration.
 - If uvicorn, flask or Django is not installed in the venv, Litebrisk IDE shows a message instead of starting.
 - `http://…` addresses in Run output are links that open in the browser (`0.0.0.0` is opened as `127.0.0.1`).
 
@@ -504,11 +505,11 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Search in output (`Ctrl+F` in the Run console): all matches highlighted, the current one brighter, a counter ("3/12"). `Enter` / `Shift+Enter` (or `F3` / `Shift+F3`, `↓` / `↑`) move between matches, scrolling to them (horizontally too when Soft-Wrap is off). `Alt+C` Match Case. Filter shows only matching lines (clicking a line shows the full output at that line). `Esc` closes. A single-line selection becomes the query. A match split by Soft-Wrap is found and highlighted on both parts. The search updates as output arrives (at most every 300 ms during a flood). Clicking in the console returns input to the process.
 - Each tab keeps the last 20,000 lines of output.
 - Heavy output (a `for` loop printing tens of thousands of lines a second) does not freeze the window: the console redraws at most once a frame and the parser yields every 32 KB, so typing in the editor stays responsive. "Process finished" arrives after all output.
-- As in PyCharm without Emulate terminal, the process runs through pipes: no output is lost on exit and stdout and stderr lines are not mixed internally (ordering between the two streams can occasionally differ, as in PyCharm).
+- Without Emulate terminal, the process runs through pipes: no output is lost on exit and stdout and stderr lines are not mixed internally (ordering between the two streams can occasionally differ).
 
 ### Services
 
-- Services (`Alt+8`), like PyCharm's Run Dashboard. The tree on the left has a "Run · N running" node with all Run tabs (status, name, "running" or "exit code N · 1.2 s", pytest totals) and Rerun and Stop buttons on each row, and a Database node with database consoles. The right side shows the selected run's console (the whole Run panel) or query results.
+- Services (`Alt+8`): a dashboard of everything running. The tree on the left has a "Run · N running" node with all Run tabs (status, name, "running" or "exit code N · 1.2 s", pytest totals) and Rerun and Stop buttons on each row, and a Database node with database consoles. The right side shows the selected run's console (the whole Run panel) or query results.
 - `↑↓` select, `Delete` stops, `Esc` returns to the editor. Rerun from Services stays in Services.
 
 ### HTTP Client
@@ -516,7 +517,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - `.http` and `.rest` files are highlighted: methods, URLs, headers, bodies (JSON keys, strings and numbers), `###` separators, `#` and `//` comments, `{{variables}}` and `# @name` tags.
 - Each request has ▶ in the gutter, which sends it at once; `Ctrl+Shift+F10` sends the request at the caret. Requests are separated by `###`. Run All Requests in the bar above the editor (also Find Action) sends them one after another.
 - Variables: `@name = value` lines in the file (for the requests below them), and environments from `http-client.env.json` and `http-client.private.env.json` next to the file, in PyCharm's format (a `$shared` environment applies to all). The environment is picked in the bar above the editor and kept per file in `<state>/http-client.json`. The menu also opens or creates the environment files. `{{$uuid}}`, `{{$timestamp}}`, `{{$isoTimestamp}}` and `{{$randomInt}}` are generated. A request with a variable that has no value is not sent, and the response row names the variable.
-- Bodies can be written inline or read from a file with `< ./body.json`. `# @no-redirect`, `# @timeout 5` and `# @connection-timeout 2` (seconds) work as in PyCharm. Redirects are followed (up to 10), gzip and deflate are decoded.
+- Bodies can be written inline or read from a file with `< ./body.json`. `# @no-redirect`, `# @timeout 5` and `# @connection-timeout 2` (seconds) work. Redirects are followed (up to 10), gzip and deflate are decoded.
 - Requests are sent on a background thread. Each one gets a row under HTTP Client in Services with its status and time; the right side shows the status line, time, size and the request, a Body tab (JSON pretty-printed and highlighted, HTML, XML and text as they are) and a Headers tab with the response and request headers, plus Copy, Rerun and, while it waits, Cancel. `Delete` on the row cancels too.
 - The last 50 responses are saved in `<state>/http-responses` and listed again after a restart.
 - Endpoints: right-click a route → Generate HTTP Request appends a request for it to `requests.http` in the project root (path parameters become `{{variables}}`) and opens it there.
@@ -541,7 +542,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 
 ### Plots
 
-- `plt.show()` in a script you run or debug puts its matplotlib figures into the Plots tool window (right side, under Database) instead of opening windows, as PyCharm's "Show plots in tool window". The window opens on the newest plot; the others are thumbnails below it.
+- `plt.show()` in a script you run or debug puts its matplotlib figures into the Plots tool window (right side, under Database) instead of opening windows. The window opens on the newest plot; the others are thumbnails below it.
 - Arrows or the ‹ › buttons switch plots, `Delete` removes one, `Ctrl+C` copies it as an image. Buttons on top: Save As (PNG), Copy, Delete, Delete All.
 - How: Litebrisk IDE sets `MPLBACKEND=module://litebrisk_mpl` and puts a small backend module last on `PYTHONPATH`. Its `show()` saves the figures as PNG files into a temporary folder and closes them. Litebrisk IDE reads the folder once a second while a run or debug session is alive, and once after it ends; a run that does not use matplotlib costs nothing.
 - A configuration that sets its own `MPLBACKEND` keeps it. Settings → Tools → Python Plots → Show plots in tool window turns it off. Plots from the Python Console, and interactive figures (zoom, pan), are not supported. The plots of the last session are gone when the project is opened again.
@@ -580,7 +581,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 
 ### Debugging in the browser
 
-- A JavaScript Debug configuration (Run > Edit Configurations > + JavaScript Debug) debugs a page in Chrome or Edge, as PyCharm's does: URL is the page (usually the dev server's, `http://localhost:5173`), Browser is empty for Chrome, else Edge, or the path of another Chromium browser. Run and Debug both start it. The dev server is started separately, by hand or as the configuration's Before launch step.
+- A JavaScript Debug configuration (Run > Edit Configurations > + JavaScript Debug) debugs a page in Chrome or Edge: URL is the page (usually the dev server's, `http://localhost:5173`), Browser is empty for Chrome, else Edge, or the path of another Chromium browser. Run and Debug both start it. The dev server is started separately, by hand or as the configuration's Before launch step.
 - The browser starts with its own temporary profile (removed afterwards), next to the one you use, with its DevTools port open to Litebrisk IDE only. Nothing is downloaded.
 - Breakpoints set in the editor work in the original files: Vite's and webpack's source maps (inline or as `.map` files) take them to the code the browser runs, also for code that runs while the page loads. Files the server serves as they are (`/src/main.js`) need no map.
 - When stopped, the Debug window shows the frames at their original files and lines, the scopes (Locals, Closure, Block, Globals) with objects and arrays expandable, and Evaluate and Watches run in the selected frame. `F8`, `F7`, `Shift+F8`, `F9` and Pause work as for Python; conditional breakpoints too. The exception breakpoints pause on uncaught exceptions, or on every one when raised exceptions are on.
@@ -615,7 +616,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 
 ### Vitest and Jest
 
-- JavaScript and TypeScript tests run with the project's own Vitest or Jest, as PyCharm's Vitest and Jest configurations do. The runner comes from the package the test file is in (or a workspace root above it): a `vitest.config.*` or `jest.config.*`, a `vitest` / `jest` dependency, the `jest` key of `package.json` or a script that calls one; otherwise one installed in its `node_modules`. Vitest wins when a package has both. Nothing is downloaded: without the package in `node_modules`, Litebrisk IDE says to run `npm install`.
+- JavaScript and TypeScript tests run with the project's own Vitest or Jest. The runner comes from the package the test file is in (or a workspace root above it): a `vitest.config.*` or `jest.config.*`, a `vitest` / `jest` dependency, the `jest` key of `package.json` or a script that calls one; otherwise one installed in its `node_modules`. Vitest wins when a package has both. Nothing is downloaded: without the package in `node_modules`, Litebrisk IDE says to run `npm install`.
 - Test files are `*.test.*` and `*.spec.*` (`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.cjs`, `.mts`, `.cts`) and JS / TS files in a `__tests__` folder.
 - Run marks in the gutter on `describe`, `test` and `it` blocks (with `.only`, `.skip`, `.each`, `.concurrent` and the like), nested as the blocks are. A click opens Run / Debug for that block; the block's name goes to the runner's `-t`, with `.each` placeholders (`%i`, `$a`) matching any case. After a run the marks show the results, as for pytest.
 - `Ctrl+Shift+F10` in a test file runs the block at the caret, or the whole file outside any block; on a test file in Project, the file.
@@ -656,11 +657,11 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Push (`Ctrl+Shift+K`): the Push Commits dialog lists outgoing commits of the current branch and the files of the selected one (double click for the diff). `Enter` pushes. A branch without an upstream is published and the upstream is set. Without a remote, Litebrisk IDE explains how to add one.
 - Update Project (`Ctrl+T`, pull with merge) reports how many commits and files arrived. Fetch (in VCS Operations) reports how many incoming commits the upstream has.
 - Rollback (`Ctrl+Alt+Z`, with confirmation). In the Commit window it rolls back the checked files, or the selected one if none is checked.
-- VCS Operations popup: `` Alt+` ``. Items are grouped as in PyCharm and numbered; `1`–`9` run an item at once.
+- VCS Operations popup: `` Alt+` ``. Items are grouped and numbered; `1`–`9` run an item at once.
 - Compare with Branch… (VCS Operations, or Git: Compare with Branch… in a file's context menu): the file in the chosen branch against the local version, including unsaved edits. Compare with Local in Show History compares the selected commit with the local version.
 - Annotate with Git Blame (VCS Operations or right click on the gutter): author and date for each line, shaded lighter for older changes. The tooltip shows hash, author and message, and a click opens that commit's diff. Unsaved lines have no annotation. The column is recomputed after save, commit and checkout.
 - Conflicts opens by itself when a merge, pull or rebase stops on conflicts (or via Resolve Conflicts in VCS Operations): Accept Yours, Accept Theirs and Merge…. Merge… is a three-pane dialog (yours, result, theirs) with non-conflicting changes already merged. `»` and `«` take a side (again to append the other side), `×` keeps the base, `↑/↓` and `F7` move between changes, `Alt+→` / `Alt+←`, `Ctrl+Enter` Apply (writes the file and runs `git add`).
-- Interactively Rebase from Here… (right click on a commit in the Git log): the commits from that one to `HEAD`, oldest at the top, as in PyCharm. Each gets an action: Pick, Reword, Edit, Squash, Fixup or Drop (the toolbar buttons, or `P`, `R`, `E`, `S`, `F`, `D` / `Delete`). `Alt+↑/↓` or ↑ Up / ↓ Down reorder them. Reword, and a commit with Squash rows under it, show a message editor below the list (`Tab` goes there and back): Squash starts with the messages combined, Fixup keeps the first one. Start Rebasing (`Ctrl+Enter`) runs `git rebase -i` with the prepared list; git needs no editor. A range that contains merge commits is refused. Pushed commits are marked and the dialog warns that the branch will need a force push. With uncommitted changes the button reads Stash and Rebase: they are stashed before and put back after (`--autostash`).
+- Interactively Rebase from Here… (right click on a commit in the Git log): the commits from that one to `HEAD`, oldest at the top. Each gets an action: Pick, Reword, Edit, Squash, Fixup or Drop (the toolbar buttons, or `P`, `R`, `E`, `S`, `F`, `D` / `Delete`). `Alt+↑/↓` or ↑ Up / ↓ Down reorder them. Reword, and a commit with Squash rows under it, show a message editor below the list (`Tab` goes there and back): Squash starts with the messages combined, Fixup keeps the first one. Start Rebasing (`Ctrl+Enter`) runs `git rebase -i` with the prepared list; git needs no editor. A range that contains merge commits is refused. Pushed commits are marked and the dialog warns that the branch will need a force push. With uncommitted changes the button reads Stash and Rebase: they are stashed before and put back after (`--autostash`).
 - While a rebase is stopped (conflicts, an Edit, a failed step) the branch widget reads "Rebasing main 2/5", and VCS Operations starts with Continue Rebase, Skip Commit and Abort Rebase (also in the Git menu). Conflicts opens by itself; after the last file is resolved, the notification says to continue. An Edit stop leaves the repository mid-rebase: amend the commit (Amend in the Commit window), then Continue Rebase. New messages are applied by `exec git commit --amend` lines in the rebase's todo list, so `git rebase --continue` in a terminal works too.
 - Get from Version Control… (File menu, Find Action, or the link on the empty editor area): a URL and a directory. The directory follows the URL (`<folder>\<repository name>`) until you type one; the folder defaults to where the recent projects are, and Browse… picks another with Litebrisk IDE's folder picker. If the GitHub CLI is signed in (`gh auth login`), your repositories (`gh repo list`, up to 200) are listed with a filter: a click puts the URL in, a double click clones. `git clone --progress` runs in the background with its phase and percentage, and Cancel stops it and removes the half-made folder. A folder that exists and is not empty is refused before git starts. Authentication errors say to sign in first; the credential manager may show its own window. After the clone, Litebrisk IDE asks This Window / New Window.
 - Limitations of these two: the rebase does not keep merge commits (no `--rebase-merges`), and lines such as `update-ref` that git may add to the todo list are left out. The GitHub list shows only repositories of your own account, not of organizations.
@@ -670,7 +671,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 
 ### GitHub pull requests
 
-- Pull Requests tool window, as in PyCharm. Open it from Git › View Pull Requests, View › Tool Windows, or the stripe button (shown when a remote is on github.com). It works through the GitHub CLI (`gh`), so `gh auth login` is the only sign-in and Litebrisk IDE stores no token. Without `gh`, the window says how to install it. `LITEBRISK_IDE_GH` points to another `gh`.
+- Pull Requests tool window. Open it from Git › View Pull Requests, View › Tool Windows, or the stripe button (shown when a remote is on github.com). It works through the GitHub CLI (`gh`), so `gh auth login` is the only sign-in and Litebrisk IDE stores no token. Without `gh`, the window says how to install it. `LITEBRISK_IDE_GH` points to another `gh`.
 - The list on the left shows Open, Merged, Closed or All (the 100 most recently updated). Each row has the number, title, author and last update. `↑/↓` move through it, `Esc` returns to the editor, and ↻ reads it again.
 - On the right is the selected pull request. Its header has the state, the review decision and the branches. Checkout puts its branch in the working tree (`gh pr checkout`), and ↗ opens it on GitHub. It has three tabs:
   - Overview: the description, then the conversation (comments and reviews with their verdicts) in time order, then the review comment threads with their file and line.
@@ -686,7 +687,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 
 ## Database
 
-- A Database tool window like PyCharm Professional and DataGrip. Open it with the button on the right stripe or Find Action → Database.
+- A Database tool window. Open it with the button on the right stripe or Find Action → Database.
 - PostgreSQL, MySQL / MariaDB and SQLite, with native Rust / C drivers.
 - Data Source dialog (`Alt+Insert` new, `Shift+Enter` or `Ctrl+Alt+Shift+S` properties): Name, Driver, Host, Port, User, Password, Database, SSL mode (disable / prefer / require), Save password Forever / Never, Test Connection (`Alt+T`). Pasting a URL such as `postgresql://user:pass@host:5432/db?sslmode=require` or `jdbc:…` into Host fills the form.
 - Data sources are stored in the project's `.litebrisk-ide/dataSources.json`, without passwords. On first open they are imported from PyCharm's `.idea/dataSources.xml`.
@@ -704,7 +705,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Submit (`Ctrl+Enter` or the Submit button) first shows the SQL it will run: UPDATEs and DELETEs by primary key, then INSERTs. `Ctrl+Enter` again runs them in one transaction. If any statement fails, or an UPDATE or DELETE finds no row (someone changed it meanwhile), everything is rolled back and the changes stay in the grid. Revert (`Ctrl+Alt+Z`) drops them. Values are sent as quoted literals, which the server converts to the column's type. Views, console results and tables without a primary key are read-only, and the grid says why.
 - Selection and copy: `Shift` with arrows or a click selects a range. `Ctrl+C` copies one value, or a range as tab-separated values that paste into a spreadsheet.
 - Export (⤓ in the grid's header): all rows of the result, not just the page, as CSV (with a header row), JSON (an array of objects; values are text or null) or SQL INSERTs into the table (`result` for a console's query). Copy page as TSV copies the loaded rows with a header row.
-- Differences from PyCharm: no JDBC and no JVM. Changing a page, sort or filter drops unsubmitted edits without asking. Editing needs a primary key (PyCharm also edits by all columns or by SQLite's rowid). Export always writes text values (no typed JSON numbers) and has no settings for quoting or separators.
+- No JDBC and no JVM. Changing a page, sort or filter drops unsubmitted edits without asking. Editing needs a primary key (editing by all columns or by SQLite's rowid is not supported yet). Export always writes text values (no typed JSON numbers) and has no settings for quoting or separators.
 
 ## Terminal
 
@@ -729,7 +730,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Settings (`Ctrl+Alt+S`): Dark / Light theme, editor font (from installed monospace fonts such as JetBrains Mono, Cascadia, Consolas, Fira Code), size and line spacing, Show inlay hints (Editor → Appearance, on by default), Actions on Save (Reformat code, Optimize imports; off by default), and the appearance, editor and tab settings described above.
 - Changes preview immediately. OK saves, `Esc` or Cancel reverts.
 - Keymap (main menu → Keymap…, or Find Action → Keymap): every action with its shortcuts, filtered by name, group or shortcut (type `ctrl+d` to see what uses it). Changed actions are marked. `Enter` on an action: Add Keyboard Shortcut…, Remove `<shortcut>`, Reset to Default. Add Keyboard Shortcut opens a box that records up to two keystrokes (`Ctrl+K, Ctrl+C`); it lists the actions that already use them, and `Enter` takes the shortcut away from them, as PyCharm's Remove does. `Esc` cancels. Double Shift stays as it is.
-- Import PyCharm Keymap (in the same list): the active custom keymap of the newest PyCharm in `%APPDATA%\JetBrains` (and the custom keymaps it is based on). PyCharm action ids are mapped to Litebrisk IDE's; actions Litebrisk IDE does not have and numpad keys are skipped and counted. A keymap based on Eclipse, VS Code or another built-in keymap brings only its own changes, on top of PyCharm's default. Reset All Shortcuts goes back to PyCharm's defaults.
+- Import PyCharm Keymap (in the same list): the active custom keymap of the newest PyCharm in `%APPDATA%\JetBrains` (and the custom keymaps it is based on). PyCharm action ids are mapped to Litebrisk IDE's; actions Litebrisk IDE does not have and numpad keys are skipped and counted. A keymap based on Eclipse, VS Code or another built-in keymap brings only its own changes, on top of the default keymap. Reset All Shortcuts goes back to the defaults.
 - Changes are saved in `keymap.json` in the settings folder and apply to all open windows at once.
 - Stored in `%APPDATA%/Litebrisk IDE/settings.json` (in the `data` folder for the portable build, see [building.md](building.md)).
 - `Alt+Shift+.` / `Alt+Shift+,` or `Ctrl+Wheel` change the font size in all editors until restart. Reset Font Size and Switch Light / Dark Theme are in Find Action.

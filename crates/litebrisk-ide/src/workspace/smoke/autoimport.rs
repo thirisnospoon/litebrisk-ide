@@ -121,7 +121,7 @@ impl Workspace {
                 let t = text(this, cx);
                 let head: Vec<&str> = t.lines().take(8).collect();
                 // The standard library, then the installed package, then the project, each
-                // group after the one before and apart by a blank line (isort / PyCharm order).
+                // group after the one before and apart by a blank line (isort order).
                 let want = [
                     "\"\"\"Entry point.\"\"\"",
                     "import os",

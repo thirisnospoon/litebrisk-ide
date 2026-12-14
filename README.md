@@ -30,6 +30,9 @@ and the IDE process itself uses about 70 MB of memory while idle (the language s
 separate processes; [details](#performance-and-memory-usage)). Probably less than the
 browser tab you are reading this in.
 
+Litebrisk IDE is an independent project, not affiliated with or endorsed by JetBrains
+([details](#independence-and-trademarks)).
+
 > [!WARNING]
 > **Litebrisk IDE is in early development (version 0.7.x) and still raw.** Expect bugs, missing
 > features and rough edges. The Linux build is new and less tested than the Windows one. Settings and file formats may
@@ -44,7 +47,31 @@ time to try it is now, while your bug report still changes the plan instead of l
 a backlog of 4,000 issues. Star the repository so you do not lose it, or click **Watch →
 Custom → Releases** to hear when a new version is out.
 
-![Litebrisk IDE lightweight Python IDE with the project tree, a Python file open in the editor, inlay hints and the PyCharm-style toolbar](docs/images/litebrisk-ide.png)
+## Help build the IDE you actually want
+
+> [!TIP]
+> **Your idea can be in the next release.** Litebrisk IDE is young, small and has no
+> committee, no quarterly roadmap review and no "we'll consider it for 2029". If a feature
+> is missing, a shortcut feels wrong or something annoys you every day,
+> [open an issue](https://github.com/thirisnospoon/litebrisk-ide/issues). Every
+> suggestion is read, the good ones are built as fast as possible, and you will usually
+> get an answer before your coffee gets cold. Pull requests are welcome too.
+
+### Inspired by PyCharm, not a clone of it
+
+PyCharm got a lot right: the workflow, the shortcuts, the feeling that the IDE knows your
+code. Litebrisk IDE takes those ideas as a starting point and does not stop there. The goal
+is not to rebuild PyCharm pixel by pixel, but to make an IDE that does what you expect from
+PyCharm and then a little more: faster, lighter, and with the small things people have been
+asking JetBrains for, some of them for over a decade. We checked. Some of those feature
+requests are old enough to drive.
+
+That also sets the rules of the game. Litebrisk IDE borrows ideas, workflows and keyboard
+habits, which nobody owns. It does not borrow JetBrains' code, icons, artwork or text, and it
+is built from public documentation and years of using IDEs, not by taking PyCharm apart.
+Its look is its own and keeps moving further from the original with every release.
+
+![Litebrisk IDE lightweight Python IDE with the project tree, a Python file open in the editor, inlay hints and the toolbar](docs/images/litebrisk-ide.png)
 
 ## Why Litebrisk IDE?
 
@@ -58,9 +85,10 @@ Litebrisk IDE aims at the middle:
 - **Native and small.** Compiled Rust, no JVM, no Electron. One executable plus the
   Python tools it drives; an installer if you want Start menu entries, a portable zip
   if you do not.
-- **Familiar.** PyCharm's layout, keymap (Ctrl+B, Shift+F6, Alt+Enter, double Shift
-  and the rest), run configurations and tool windows. It can import your existing
-  `.idea` run configurations and data sources.
+- **Familiar.** A PyCharm-compatible keymap (Ctrl+B, Shift+F6, Alt+Enter, double Shift
+  and the rest), the usual tool windows and run configurations. It can import your
+  existing `.idea` run configurations and data sources, so moving in takes minutes, not a
+  weekend.
 - **Python first.** Completion, navigation, inspections, refactoring, the debugger,
   test runners and the package manager are built in and work out of the box. The web
   side of a Python project (JS, TS, Vue, HTML, CSS) gets real code insight too.
@@ -68,8 +96,8 @@ Litebrisk IDE aims at the middle:
   every release (see below), and leaks with a long-session soak test. If the IDE gets
   fatter, we notice before you do.
 
-Litebrisk IDE is an independent project and is not a copy of PyCharm's code. It reproduces
-behaviour and shortcuts; the code, icons and artwork are its own.
+Litebrisk IDE is an independent project and is not a copy of PyCharm's code. It follows
+PyCharm's workflow and shortcuts; the code, icons and artwork are its own.
 
 ## Performance and memory usage
 
@@ -221,7 +249,7 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
 
 - Full code insight covers Python, JavaScript, TypeScript and Vue. JSON, TOML, YAML,
   HTML and CSS get highlighting and some navigation, other languages highlighting only.
-- No plugins and no WSL interpreters. Notebooks cover running cells and their outputs, not
+- No plugins (on the bright side, no plugin can slow it down either) and no WSL interpreters. Notebooks cover running cells and their outputs, not
   widgets, interactive plots or debugging a cell.
 - Windows and Linux x64 only; no macOS build yet. The Linux build is new: it is tested on
   Ubuntu with X11. Wayland (supported by GPUI) and other distributions are not tested yet.
@@ -314,11 +342,13 @@ for the unit and UI smoke tests.
 
 - Python developers who know PyCharm's shortcuts and want them in a lighter tool.
 - People on laptops or machines with limited memory who need a low-memory Python IDE,
-  or who keep several projects and other heavy apps open at once.
+  or who keep several projects, Docker, Slack and 40 browser tabs open at once and would
+  like the IDE not to be the reason the fan takes off.
 - Developers who prefer native desktop applications to Electron or JVM ones.
 - Anyone who wants a free, open-source, portable Python IDE they can unpack and run.
 
-If you need plugins, macOS or Linux, it is not there yet (Linux is next).
+If you need plugins or macOS, they are not there yet. Linux is, since 0.7.6, which
+surprised us as much as anyone.
 
 ## Architecture and technology
 
@@ -362,8 +392,8 @@ Design notes are in [docs/architecture.md](docs/architecture.md).
 ## Frequently asked questions
 
 **What is Litebrisk IDE?**
-A lightweight, open-source Python IDE for Windows, written in Rust. It follows
-PyCharm's layout, keymap and behaviour.
+A lightweight, open-source Python IDE for Windows and Linux, written in Rust. It has
+a familiar workflow and a PyCharm-compatible keymap, and it is free of JVMs, Electron and guilt.
 
 **Is Litebrisk IDE a free and open-source PyCharm alternative?**
 Yes. It is free and licensed under MIT OR Apache-2.0. It is an alternative for
@@ -395,6 +425,10 @@ promise to read them faster than the old machine boots.
 **Which operating systems does Litebrisk IDE support?**
 Windows 10 and 11, 64-bit, and Linux x64 (tested with X11; Wayland is not tested yet).
 macOS is not started.
+
+**Why does it look a bit like PyCharm, but not quite?**
+Because your fingers should feel at home and your eyes should not feel déjà vu. Litebrisk
+IDE keeps the habits and draws its own look.
 
 **Can Litebrisk IDE replace PyCharm for everyday Python development?**
 For everyday editing, running, debugging, testing and Git on a Python project, it is
@@ -444,7 +478,12 @@ far less mature.
 - **New in 0.3.0:** uv and Poetry projects; Django, FastAPI and Flask navigation with an
   Endpoints window; SSH interpreters; Mark Directory as; a configurable keymap with
   PyCharm keymap import; animations and a round of interface polish.
-- **In progress:** the Linux build.
+- **In progress:** stability: refactorings tested against the whole Python standard library,
+  random editing sessions in the tests, hour-long sessions on big projects, and a log of
+  every UI freeze. Boring, and exactly what an IDE you rely on needs.
+- **Next:** class refactorings (Pull Members Up, Push Members Down, Extract Superclass),
+  Shelve and patches, then a batch of small things PyCharm users have been asking for, such
+  as clickable paths in the Terminal and searching the Git log by what a commit changed.
 - **Planned:** WSL interpreters; a local PostgreSQL with one click; Docker containers
   without Docker Desktop or WSL ([design](docs/design/containers.md)).
 - **Idea:** LitebriskAPI, a FastAPI application generated from a visual model of entities
@@ -463,13 +502,25 @@ Issues and pull requests are welcome.
   size and memory budget (`scripts\budget.ps1`).
 - Code, comments and docs are in English. Bug reports may be emotional, as long as they
   include steps to reproduce.
+- If the IDE crashed or froze, attach `crash.log` and `stall.log` from the settings folder
+  (`%USERPROFILE%\Litebrisk IDE` or `~/.config/litebrisk-ide`). They say where it happened,
+  which beats "it broke" by a comfortable margin.
 
-## Relationship to JetBrains
+## Independence and trademarks
 
-Litebrisk IDE is an independent project and is not affiliated with, endorsed by or sponsored
-by JetBrains. PyCharm is a trademark of JetBrains s.r.o. Litebrisk IDE reproduces PyCharm's
-behaviour and shortcuts so that habits carry over; the code, icons and artwork are
-its own.
+Litebrisk IDE is an independently developed software project. It is not affiliated with,
+endorsed by, sponsored by or otherwise associated with JetBrains s.r.o.
+
+References to PyCharm and other third-party products are made only to identify them, to
+describe compatibility (such as the keymap and `.idea` run configurations) and to compare.
+Litebrisk IDE follows familiar workflows so that habits carry over; its source code, icons,
+artwork and texts are its own and contain no JetBrains code or assets.
+
+PyCharm, IntelliJ and JetBrains are trademarks of JetBrains s.r.o. All other trademarks are
+the property of their respective owners.
+
+Third-party components are distributed under their own licenses, listed in
+[THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 ## License
 

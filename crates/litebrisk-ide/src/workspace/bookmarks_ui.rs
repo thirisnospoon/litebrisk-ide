@@ -1,5 +1,5 @@
 //! Bookmarks (F11, Ctrl+F11 with a mnemonic, Ctrl+<digit> to jump, Shift+F11 list, Alt+2
-//! window) and the File Structure popup (Ctrl+F12), as in PyCharm. Bookmarks of open files
+//! window) and the File Structure popup (Ctrl+F12). Bookmarks of open files
 //! live in their editors (and follow edits); the rest are kept here. They are saved per
 //! project in the config folder.
 

@@ -1,5 +1,5 @@
 //! Main window: tool window stripes, project tree, editor tabs, popups, status bar.
-//! All shortcuts go through keymap's PyCharm keymap.
+//! All shortcuts go through keymap's default keymap.
 
 mod bookmarks_ui;
 pub(crate) mod budget_probe;
@@ -621,7 +621,7 @@ fn caption_buttons(maximized: bool) -> impl IntoElement {
             glyph(fg)
                 .relative()
                 .child(div().absolute().top(px(-2.)).left(px(2.)).child(square(8.)))
-                .child(div().absolute().top(px(0.)).left(px(0.)).bg(if crate::theme::islands() { Theme::frame() } else { Theme::panel() }).child(square(8.)))
+                .child(div().absolute().top(px(0.)).left(px(0.)).bg(if crate::theme::floating() { Theme::frame() } else { Theme::panel() }).child(square(8.)))
         } else {
             glyph(fg).child(square(10.))
         }))
@@ -703,7 +703,7 @@ impl Workspace {
         })
         .detach();
 
-        // Autosave when the window loses focus (PyCharm "Save files when switching to a different application").
+        // Autosave when the window loses focus.
         cx.observe_window_activation(window, |this: &mut Self, window, cx| {
             this.window_active = window.is_window_active();
             if !window.is_window_active() {
@@ -742,7 +742,7 @@ impl Workspace {
         }
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_memory_trim(window, cx));
         cx.defer_in(window, |this: &mut Self, _, cx| this.update_on_start(cx));
-        // Closing the window saves everything first (PyCharm never asks).
+        // Closing the window saves everything first, without asking.
         let me = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_, cx| me.update(cx, |this, cx| this.save_all_for_quit(cx)).unwrap_or(true));
         #[cfg(feature = "smoke")]
@@ -1151,7 +1151,7 @@ impl Workspace {
         self.terminal.as_ref().is_some_and(|t| t.read(cx).focus_handle(cx).is_focused(window))
     }
 
-    /// Alt+F12, PyCharm semantics: open+focus; if open but unfocused, focus; if focused, hide.
+    /// Alt+F12: open+focus; if open but unfocused, focus; if focused, hide.
     pub(super) fn toggle_terminal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.bottom == Some(BottomTool::Terminal) && self.terminal_focused(window, cx) {
             self.bottom = None;
@@ -1455,7 +1455,7 @@ impl Workspace {
         }
     }
 
-    /// PyCharm's "Override IDE shortcuts" mode: the shell gets the keys, except a short list of
+    /// "Override IDE shortcuts" mode: the shell gets the keys, except a short list of
     /// IDE actions (tool windows, Find Action, run/debug). Esc returns to the editor unless a
     /// full-screen app (vim, less, htop) is running.
     fn terminal_key(
@@ -1521,7 +1521,7 @@ impl Workspace {
     fn on_modifiers(&mut self, e: &ModifiersChangedEvent, window: &mut Window, cx: &mut Context<Self>) {
         let m = e.modifiers;
         if self.track_ctrl(m) {
-            // Ctrl tapped twice with nothing in between: Run Anything, like PyCharm.
+            // Ctrl tapped twice with nothing in between: Run Anything.
             self.dispatch(Action::RunAnything, window, cx);
             return;
         }
@@ -1916,7 +1916,7 @@ impl Workspace {
 
     fn open_popup(&mut self, kind: PopupKind) {
         // In an open Search Everywhere another tab's shortcut switches to that tab; the same
-        // shortcut again goes to the next tab, like PyCharm.
+        // shortcut again goes to the next tab.
         if let (Some(p), PopupKind::SearchEverywhere(want)) = (&mut self.popup, kind) {
             if let PopupKind::SearchEverywhere(t) = p.kind {
                 p.kind = PopupKind::SearchEverywhere(if want == t { t.next() } else { want });
@@ -2036,7 +2036,7 @@ impl Workspace {
                     .collect()
             }
             PopupKind::GotoLine => {
-                // `line`, `line:column` or `:column` (PyCharm's Go to Line:Column).
+                // `line`, `line:column` or `:column`.
                 let mut parts = q.splitn(2, ':').map(|s| s.trim().parse::<usize>().ok());
                 let (line, col) = (parts.next().flatten(), parts.next().flatten());
                 match (line, col) {
@@ -2092,7 +2092,7 @@ impl Workspace {
     pub(super) fn popup_key(&mut self, e: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let k = &e.keystroke;
         let Some(p) = self.popup.as_mut() else { return };
-        // VCS Operations: 1–9 run the numbered row, as in PyCharm.
+        // VCS Operations: 1–9 run the numbered row.
         let plain = !k.modifiers.control && !k.modifiers.alt && !k.modifiers.shift && !k.modifiers.platform;
         if p.kind == PopupKind::VcsOperations && p.query.is_empty() && plain {
             if let Some(n) = k.key.parse::<usize>().ok().filter(|n| (1..=9).contains(n) && *n <= p.items.len()) {
@@ -2325,9 +2325,9 @@ impl Workspace {
             .items_center()
             .justify_center()
             .rounded(px(5.))
-            .when(active && !crate::theme::islands(), |d| d.bg(Theme::selection_row()))
-            .when(crate::theme::islands(), |d| d.size(ui_px(32.)).rounded(px(8.)))
-            .when(active && crate::theme::islands(), |d| d.bg(Theme::text().opacity(0.14)))
+            .when(active && !crate::theme::floating(), |d| d.bg(Theme::selection_row()))
+            .when(crate::theme::floating(), |d| d.size(ui_px(32.)).rounded(px(8.)))
+            .when(active && crate::theme::floating(), |d| d.bg(Theme::text().opacity(0.14)))
             .when(!active, |d| d.hover(|s| s.bg(Theme::hover_row())))
             .active(|s| s.bg(Theme::press()))
             .cursor_pointer()
@@ -2357,7 +2357,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// A narrow column on a tool window's edge with its "Hide" button (—), as in PyCharm's
+    /// A narrow column on a tool window's edge with its "Hide" button (—), as in a
     /// tool window header.
     fn hide_column(&self, side: ToolSide, cx: &mut Context<Self>) -> impl IntoElement {
         let id = match side {
@@ -2414,11 +2414,11 @@ impl Workspace {
             .pl(px(10.))
             .pr(px(if caption { 0. } else { 10. }))
             .gap(px(6.))
-            .bg(if crate::theme::islands() { Theme::frame() } else { Theme::panel() })
-            .when(!crate::theme::islands(), |d| d.border_b_1().border_color(Theme::border()))
+            .bg(if crate::theme::floating() { Theme::frame() } else { Theme::panel() })
+            .when(!crate::theme::floating(), |d| d.border_b_1().border_color(Theme::border()))
             .text_size(ui_px(13.))
             .text_color(Theme::text())
-            // The main menu, as in PyCharm's new UI.
+            // The main menu.
             .child(
                 div()
                     .id("tb-main-menu")
@@ -2484,8 +2484,8 @@ impl Workspace {
             .items_center()
             .py(px(6.))
             .gap(px(4.))
-            .bg(if crate::theme::islands() { Theme::frame() } else { Theme::panel() })
-            .when(!crate::theme::islands(), |d| d.border_r_1().border_color(Theme::border()))
+            .bg(if crate::theme::floating() { Theme::frame() } else { Theme::panel() })
+            .when(!crate::theme::floating(), |d| d.border_r_1().border_color(Theme::border()))
             .child(self.stripe_button("st-project", "project", "Project", self.left == Some(LeftTool::Project), Action::ToggleProjectWindow, cx))
             .child(self.stripe_button("st-commit", "commit", "Commit", self.left == Some(LeftTool::Commit), Action::ToggleCommitWindow, cx))
             .child(self.stripe_button("st-structure", "structure", "Structure", self.left == Some(LeftTool::Structure), Action::ToggleStructureWindow, cx))
@@ -2550,8 +2550,8 @@ impl Workspace {
             .items_center()
             .py(px(6.))
             .gap(px(4.))
-            .bg(if crate::theme::islands() { Theme::frame() } else { Theme::panel() })
-            .when(!crate::theme::islands(), |d| d.border_l_1().border_color(Theme::border()))
+            .bg(if crate::theme::floating() { Theme::frame() } else { Theme::panel() })
+            .when(!crate::theme::floating(), |d| d.border_l_1().border_color(Theme::border()))
             .child(self.stripe_button("st-database", "database", "Database", self.db.open, Action::ToggleDatabaseWindow, cx))
             .child(self.stripe_button("st-plots", "plots", "Plots", self.plots.open, Action::TogglePlotsWindow, cx))
     }
@@ -2666,7 +2666,7 @@ impl Workspace {
                         )
                         .track_scroll(self.tree_scroll.clone())
                         .flex_1()
-                        // Below the last row: the project root's menu, as in PyCharm.
+                        // Below the last row: the project root's menu.
                         .on_mouse_down(
                             gpui::MouseButton::Right,
                             cx.listener(|this, e: &gpui::MouseDownEvent, window, cx| this.tree_menu(0, e.position, window, cx)),
@@ -2690,7 +2690,7 @@ impl Workspace {
     }
 
     /// Structure (Alt+7): the file's classes and functions. The item around the caret is
-    /// highlighted and scrolled into view as the caret moves (PyCharm's Autoscroll from Source).
+    /// highlighted and scrolled into view as the caret moves (Autoscroll from Source).
     fn render_structure(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
         let ed = self.active_editor().cloned();
         let (items, chain) = ed.as_ref().map(|e| e.update(cx, |e, _| e.caret_scope_view())).unwrap_or_default();
@@ -2780,7 +2780,7 @@ impl Workspace {
             .size_full()
             .child(Self::panel_header(title))
             .map(|d| {
-                if crate::theme::islands() {
+                if crate::theme::floating() {
                     d.child(crate::ui_kit::empty_state("list-todo", body.to_string()))
                 } else {
                     d.child(div().px(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(body.to_string()))
@@ -2806,7 +2806,7 @@ impl Workspace {
             }
         }
         let wheel = scroll.clone();
-        let islands = crate::theme::islands();
+        let floating = crate::theme::floating();
         let rows = settings::tab_rows();
         // Some tabs do not fit (as of the last layout): the ▾ list at the strip's end.
         let overflow = !rows && scroll.max_offset().width > px(0.5);
@@ -2817,13 +2817,13 @@ impl Workspace {
             .flex()
             .map(|d| {
                 if rows {
-                    d.flex_wrap().min_h(ui_px(36.)).when(islands, |d| d.py(px(4.)).gap_y(px(2.)))
+                    d.flex_wrap().min_h(ui_px(36.)).when(floating, |d| d.py(px(4.)).gap_y(px(2.)))
                 } else {
                     d.h(ui_px(36.)).overflow_x_scroll().track_scroll(&scroll)
                 }
             })
             .items_end()
-            // A plain mouse wheel scrolls the strip sideways, as in PyCharm.
+            // A plain mouse wheel scrolls the strip sideways.
             .on_scroll_wheel(move |e, window, cx| {
                 let d = e.delta.pixel_delta(px(20.));
                 if d.x == px(0.) && d.y != px(0.) {
@@ -2835,7 +2835,7 @@ impl Workspace {
                     cx.stop_propagation();
                 }
             })
-            .when(islands, |d| d.px(px(4.)))
+            .when(floating, |d| d.px(px(4.)))
             .children(tabs.iter().enumerate().map(|(i, t)| {
                 let active = current == Some(i);
                 let (title, icon, color, name_color, dirty) = match t {
@@ -2870,10 +2870,10 @@ impl Workspace {
                 let dragged = tabs_ui::DraggedTab { ix: i, second, title: title.clone().into() };
                 let tab = div()
                     .id(("tab", i))
-                    .h(ui_px(if islands { 34. } else { 36. }))
+                    .h(ui_px(if floating { 34. } else { 36. }))
                     .group("tab")
                     .flex_shrink_0()
-                    // Long names are cut with an ellipsis, as in PyCharm, so one tab cannot
+                    // Long names are cut with an ellipsis, so one tab cannot
                     // take the whole strip.
                     .max_w(px(260.))
                     .whitespace_nowrap()
@@ -2893,7 +2893,7 @@ impl Workspace {
                     } else {
                         Theme::text_dim()
                     })
-                    .when(active && !islands, |d| d.bg(Theme::editor_bg()))
+                    .when(active && !floating, |d| d.bg(Theme::editor_bg()))
                     .when(!active, |d| d.hover(|s| s.bg(Theme::hover_row())))
                     .cursor_pointer()
                     .on_mouse_down(
@@ -2964,7 +2964,7 @@ impl Workspace {
                                 .text_color(Theme::text_dim())
                                 .hover(|s| s.bg(Theme::press()))
                                 .group("close-x")
-                                // Shown on the active tab and under the pointer, as in PyCharm.
+                                // Shown on the active tab and under the pointer.
                                 .when(!active, |d| d.opacity(0.).group_hover("tab", |s| s.opacity(1.)))
                                 .child(crate::icons::close_x("close-x", 12.))
                                 // The press must not also activate the tab underneath.
@@ -2992,8 +2992,8 @@ impl Workspace {
             .flex_shrink_0()
             .flex()
             .items_center()
-            .when(!islands, |d| d.bg(Theme::panel_alt()).border_b_1().border_color(Theme::divider()))
-            .when(islands, |d| d.bg(Theme::editor_bg()))
+            .when(!floating, |d| d.bg(Theme::panel_alt()).border_b_1().border_color(Theme::divider()))
+            .when(floating, |d| d.bg(Theme::editor_bg()))
             .child(strip)
             .when(overflow, |d| {
                 d.child(
@@ -3046,7 +3046,7 @@ impl Workspace {
             .bg(Theme::editor_bg())
             .font_family(ui_font())
             .text_size(ui_px(13.))
-            .when(crate::theme::islands(), |d| d.gap(px(20.)).child(crate::icons::ui_icon("file-text", 40., Theme::text_dim().opacity(0.6))))
+            .when(crate::theme::floating(), |d| d.gap(px(20.)).child(crate::icons::ui_icon("file-text", 40., Theme::text_dim().opacity(0.6))))
             .child(
                 div()
                     .flex()
@@ -3084,8 +3084,8 @@ impl Workspace {
     }
 
     fn render_status(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
-        if crate::theme::islands() {
-            return self.render_status_islands(cx);
+        if crate::theme::floating() {
+            return self.render_status_floating(cx);
         }
         let enc = self.active_editor().map(|e| e.read(cx).encoding_label()).unwrap_or_default();
         let indent = self.active_editor().map(|e| e.read(cx).indent_label()).unwrap_or_default();
@@ -3103,7 +3103,7 @@ impl Workspace {
                     .and_then(|p| p.strip_prefix(&self.root).ok())
                     .map(|p| format!("{} › {}", self.project_name(), p.to_string_lossy().replace(['\\', '/'], " › ")))
                     .unwrap_or_default();
-                // PyCharm: "3 carets" with several, and the column selection mode.
+                // "3 carets" with several, and the column selection mode.
                 let n = e.buffer.selections.len();
                 let carets = if n > 1 { format!("{n} carets  ") } else { String::new() };
                 let pos = format!("{carets}{}:{}{}", l + 1, c + 1, if e.column_mode() { "  Column" } else { "" });
@@ -3117,11 +3117,11 @@ impl Workspace {
             .flex()
             .items_center()
             .px(px(8.))
-            .bg(if crate::theme::islands() { Theme::frame() } else { Theme::panel() })
-            .when(!crate::theme::islands(), |d| d.border_t_1().border_color(Theme::border()))
+            .bg(if crate::theme::floating() { Theme::frame() } else { Theme::panel() })
+            .when(!crate::theme::floating(), |d| d.border_t_1().border_color(Theme::border()))
             .text_size(ui_px(12.))
             .text_color(Theme::text_muted())
-            .when(!crate::theme::islands(), |d| d.child(div().child(crumbs)))
+            .when(!crate::theme::floating(), |d| d.child(div().child(crumbs)))
             .child(div().flex_1())
             .children(self.render_replace_progress(cx))
             .child(div().px(px(8.)).min_w_0().child(self.status_message(cx)))
@@ -3220,7 +3220,7 @@ impl Workspace {
                 .child(
                     div()
                         .id("popup")
-                        // A click outside the popup closes it, as in PyCharm; the backdrop keeps the
+                        // A click outside the popup closes it; the backdrop keeps the
                         // click from reaching what is underneath.
                         .on_mouse_down_out(cx.listener(|this, _, window, cx| {
                             this.popup = None;
@@ -3535,7 +3535,7 @@ struct RowLook {
 }
 
 /// VCS Operations: where its groups start (Commit…Fetch | Branches…Rollback | Annotate…
-/// Compare | Resolve…Unstash | the tool windows), as in PyCharm's Alt+` list.
+/// Compare | Resolve…Unstash | the tool windows) of the Alt+` list.
 const VCS_GROUP_STARTS: [usize; 4] = [4, 7, 10, 13];
 
 /// The width of `text` in the UI font at `size` px (for layouts that must not clip).
@@ -3653,7 +3653,7 @@ impl Render for Workspace {
         });
         drop(bottom_span);
         let center = self.render_editor_area(cx);
-        let islands = crate::theme::islands();
+        let floating = crate::theme::floating();
 
         div()
             .id("workspace")
@@ -3666,7 +3666,7 @@ impl Render for Workspace {
             .size_full()
             .flex()
             .flex_col()
-            .bg(if islands { Theme::frame() } else { Theme::bg() })
+            .bg(if floating { Theme::frame() } else { Theme::bg() })
             .text_color(Theme::text())
             .font_family(ui_font())
             .when(!self.zen_bars_hidden(), |d| d.child(self.render_toolbar(window.is_maximized(), cx)))
@@ -3675,9 +3675,9 @@ impl Render for Workspace {
                     .flex_1()
                     .flex()
                     .min_h_0()
-                    .when(islands, |d| d.pb(px(crate::ui_kit::ISLAND_GAP)))
+                    .when(floating, |d| d.pb(px(crate::ui_kit::ISLAND_GAP)))
                     .when(!self.zen_on(), |d| d.child(self.render_left_stripe(cx)))
-                    .when(islands, |d| d.child(island_gap()))
+                    .when(floating, |d| d.child(island_gap()))
                     // The gaps next to the editor are splitters (see `splitter_ui`).
                     .when_some(left, |d, panel| {
                         let p = div()
@@ -3692,7 +3692,7 @@ impl Render for Workspace {
                                 panel,
                             )))
                             .child(self.hide_column(ToolSide::Left, cx));
-                        d.child(if islands { crate::ui_kit::island(p) } else { p }).child(split_l)
+                        d.child(if floating { crate::ui_kit::island(p) } else { p }).child(split_l)
                     })
                     .child(div().flex_1().min_w_0().flex().flex_col().child(center).when_some(bottom, |d, panel| {
                         let p = div()
@@ -3706,7 +3706,7 @@ impl Render for Workspace {
                                 panel,
                             )))
                             .child(self.hide_column(ToolSide::Bottom, cx));
-                        d.child(split_b).child(if islands { crate::ui_kit::island(p) } else { p })
+                        d.child(split_b).child(if floating { crate::ui_kit::island(p) } else { p })
                     }))
                     .when_some(right, |d, panel| {
                         let p = div()
@@ -3717,9 +3717,9 @@ impl Render for Workspace {
                             .bg(Theme::panel())
                             .child(div().flex_1().min_w_0().h_full().child(panel_in("panel-in-database", ToolSide::Right, panel)))
                             .child(self.hide_column(ToolSide::Right, cx));
-                        d.child(split_r).child(if islands { crate::ui_kit::island(p) } else { p })
+                        d.child(split_r).child(if floating { crate::ui_kit::island(p) } else { p })
                     })
-                    .when(islands, |d| d.child(island_gap()))
+                    .when(floating, |d| d.child(island_gap()))
                     .when(!self.zen_on(), |d| d.child(self.render_right_stripe(cx))),
             )
             .children(self.split_cursor())

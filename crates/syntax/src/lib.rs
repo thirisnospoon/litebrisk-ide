@@ -68,7 +68,7 @@ pub enum Highlight {
     Operator,
     Punctuation,
     SelfParam,
-    /// A function or method call (PyCharm leaves calls in the text color; definitions are
+    /// A function or method call (calls stay in the text color; definitions are
     /// colored).
     Call,
     /// `name=` in a call.
@@ -84,7 +84,7 @@ fn classify(lang: Lang, capture: &str) -> Option<Highlight> {
         "function.call" => Call,
         "keyword.argument" => KeywordArg,
         "string.fbrace" => FStringBrace,
-        // PyCharm leaves attributes, class names and capitalized names in the text color.
+        // Attributes, class names and capitalized names stay in the text color.
         "property" | "constructor" if lang == Lang::Python => return None,
         c if c.starts_with("keyword") => Keyword,
         // HTML/CSS tags, CSS at-rules, Markdown headings.
@@ -236,7 +236,7 @@ impl Lang {
             Lang::Shell => tree_sitter_bash::HIGHLIGHT_QUERY.into(),
         }
     }
-    /// Extra patterns on top of the grammar's query, to look closer to PyCharm.
+    /// Extra patterns on top of the grammar's query.
     fn extra_query(self) -> &'static str {
         match self {
             Lang::Python => {
@@ -250,7 +250,7 @@ impl Lang {
                 (call function: (identifier) @function.call)
                 (call function: (attribute attribute: (identifier) @function.call))
                 (interpolation "{" @string.fbrace "}" @string.fbrace)
-                ; Builtin types in annotations look like builtins elsewhere, as in PyCharm.
+                ; Builtin types in annotations look like builtins elsewhere.
                 ((type (identifier) @function.builtin) (#match? @function.builtin "^(int|float|str|bool|bytes|bytearray|complex|list|dict|set|frozenset|tuple|type|object)$"))
                 ((generic_type (identifier) @function.builtin) (#match? @function.builtin "^(int|float|str|bool|bytes|bytearray|complex|list|dict|set|frozenset|tuple|type|object)$"))
                 ((type (binary_operator (identifier) @function.builtin)) (#match? @function.builtin "^(int|float|str|bool|bytes|bytearray|complex|list|dict|set|frozenset|tuple|type|object)$"))
@@ -667,8 +667,8 @@ impl SyntaxTree {
         None
     }
 
-    /// Extend Selection: the smallest node that strictly contains `bytes` (byte range); as in
-    /// PyCharm, the inside of brackets comes before the brackets (`a, b` then `(a, b)`).
+    /// Extend Selection: the smallest node that strictly contains `bytes` (byte range); the
+    /// inside of brackets comes before the brackets (`a, b` then `(a, b)`).
     pub fn enclosing_range(&self, bytes: Range<usize>) -> Option<Range<usize>> {
         let tree = self.tree.as_ref()?;
         let mut node = tree.root_node().descendant_for_byte_range(bytes.start, bytes.end)?;
@@ -790,7 +790,7 @@ fn outline_of(tree: &Tree, lang: Lang, text: &str) -> Vec<OutlineItem> {
 
 impl SyntaxTree {
     /// Module-level assignments (`NAME = ...`, `x: int = ...`, `a, b = ...`), each name once,
-    /// for Go to Symbol (PyCharm lists module variables and constants there too). In JS / TS:
+    /// for Go to Symbol. In JS / TS:
     /// top-level `const` / `let` / `var` names (exported or not) that are not functions.
     pub fn module_variables(&self, text: &str) -> Vec<OutlineItem> {
         let mut out: Vec<OutlineItem> = Vec::new();
@@ -1067,7 +1067,7 @@ mod tests {
     }
 
     #[test]
-    fn python_like_pycharm() {
+    fn python_builtin_types_and_calls() {
         let src = "u = User(name=f\"{a.b}\")\nu.save(1)\nx = (1,\n     2)\n";
         let mut s = SyntaxTree::new(Lang::Python);
         s.parse(src);

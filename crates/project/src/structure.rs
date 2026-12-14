@@ -1,4 +1,4 @@
-//! Folders marked by the user (PyCharm's Mark Directory as): source roots and test source
+//! Folders marked by the user (Mark Directory as): source roots and test source
 //! roots go on the import path of runs and ty, excluded folders are left out of search,
 //! the file index and ty. Stored in `.litebrisk-ide/structure.json`; on first use the marks are
 //! taken from PyCharm's `.idea/*.iml` when there is one.

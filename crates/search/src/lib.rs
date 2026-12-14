@@ -27,7 +27,7 @@ pub struct Options {
     pub case_sensitive: bool,
     pub whole_words: bool,
     pub regex: bool,
-    /// PyCharm "File mask": `*.py, *.pyi`; `!*.txt` excludes.
+    /// "File mask": `*.py, *.pyi`; `!*.txt` excludes.
     pub file_mask: String,
 }
 
