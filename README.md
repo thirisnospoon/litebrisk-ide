@@ -197,7 +197,7 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
   File / Class / Symbol, File Structure, Recent Files and Locations, bookmarks.
 - Find in Files narrowed by a trigram index, so large projects search fast.
 - Rename (in place, or project-wide with a preview), Extract Variable / Constant /
-  Method, Inline, Generate (`__init__`, `__repr__`, `__eq__`, properties),
+  Method, Inline, Pull Members Up / Push Members Down, Extract Superclass, Copy Class, Generate (`__init__`, `__repr__`, `__eq__`, properties),
   Override / Implement Methods, Move Statement, Surround With.
 
 **Running and debugging**
@@ -223,7 +223,7 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
 **Git and GitHub**
 - Commit with partial commits by change or by line, checks before commit (reformat,
   optimize imports, ruff, tests), diff, three-way merge, annotate (blame), log with
-  graph and filters, interactive rebase, branches, stash, push and pull, cherry-pick,
+  graph and filters, interactive rebase, branches, stash, shelf and patches, push and pull, cherry-pick,
   reset, revert, and clone (Get from Version Control, with your GitHub repositories).
   Git runs through your own `git`, so credentials, hooks and LFS work as usual. The log
   stays fast on repositories with hundreds of thousands of commits.
@@ -444,6 +444,10 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.9:** class refactorings: Pull Members Up, Push Members Down, Extract
+  Superclass and Copy Class (F5 on a class); Shelve Changes and Unshelve for any set of
+  files, kept outside the repository; Create Patch and Apply Patch, to a file or the
+  clipboard.
 - **New in 0.7.8:** stability: refactorings checked against 10,000 real Python files
   (CPython's library and popular packages, two million refactorings), which found and
   fixed a dozen cases where Inline or Extract could break code or change what it does;
@@ -484,11 +488,11 @@ far less mature.
 - **New in 0.3.0:** uv and Poetry projects; Django, FastAPI and Flask navigation with an
   Endpoints window; SSH interpreters; Mark Directory as; a configurable keymap with
   PyCharm keymap import; animations and a round of interface polish.
-- **In progress:** class refactorings (Pull Members Up, Push Members Down, Extract
-  Superclass, Copy Class), Shelve and patches.
+- **In progress:** interface translations, Simplified Chinese first (help with
+  translating is welcome).
 - **Next:** a batch of small things PyCharm users have been asking for, such as clickable
   paths in the Terminal and searching the Git log by what a commit changed.
-- **Planned:** WSL interpreters; a local PostgreSQL with one click; Docker containers
+- **Planned:** a macOS build; WSL interpreters; a local PostgreSQL with one click; Docker containers
   without Docker Desktop or WSL ([design](docs/design/containers.md)).
 - **Idea:** LitebriskAPI, a FastAPI application generated from a visual model of entities
   and relations, which stays editable visually and by hand: an API in two clicks, three
