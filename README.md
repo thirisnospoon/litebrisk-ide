@@ -17,6 +17,7 @@
 
 <p align="center">
   <b><a href="https://github.com/thirisnospoon/litebrisk-ide/releases/latest">Download for Windows and Linux</a></b>
+  · <a href="https://litebrisk.com/">Website</a>
   · <a href="docs/features.md">Features</a>
   · <a href="#frequently-asked-questions">FAQ</a>
   · <a href="docs/building.md">Build from source</a>
