@@ -66,6 +66,8 @@ pub(super) enum Intent {
     ChangeSignature(String),
     /// Move the function or class to this module (a project path).
     MoveTo(String),
+    /// A class refactoring with the popup's text and, for Pull Members Up, the base's index.
+    ClassRefactor(super::class_refactor_ui::ClassOp, String, usize),
     /// Introduce Parameter (`false`) or Field (`true`) for this expression (chars).
     PickIntroduce(std::ops::Range<usize>, bool),
     /// Install these packages (requirement specs) into the project interpreter.
@@ -1128,6 +1130,7 @@ impl Workspace {
             }
             Intent::ChangeSignature(q) => self.apply_signature(q, window, cx),
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
+            Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
             Intent::PickIntroduce(r, field) => self.introduce_at(&ed, r, field, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {

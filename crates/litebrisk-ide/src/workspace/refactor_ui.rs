@@ -4,6 +4,7 @@
 //! the syntax tree says what to change. Each file changes as one undo step, and Local History
 //! keeps every file as it was before.
 
+use super::class_refactor_ui::ClassOp;
 use super::problems_ui::Intent;
 use super::{PopupItem, PopupKind, Target, Workspace};
 use crate::editor::Editor;
@@ -21,6 +22,8 @@ pub(super) struct Refactor {
     sig: Option<(PathBuf, Definition)>,
     /// Move: the same for the function or class to move.
     mv: Option<(PathBuf, Definition)>,
+    /// A class refactoring's class, while its popup is open.
+    pub(super) class: Option<super::class_refactor_ui::ClassJob>,
 }
 
 /// A usage for the Find window: file, line, columns.
@@ -46,12 +49,12 @@ pub(super) fn parse(text: &str) -> Option<syntax::Tree> {
     syntax::parse_full(syntax::Lang::Python, text, None)
 }
 
-fn same_file(a: &Path, b: &Path) -> bool {
+pub(super) fn same_file(a: &Path, b: &Path) -> bool {
     a == b || a.to_string_lossy().replace('/', "\\").eq_ignore_ascii_case(&b.to_string_lossy().replace('/', "\\"))
 }
 
 /// Byte edits applied to a copy of `text` (the last first); overlapping ones are dropped.
-fn apply_bytes(text: &str, mut edits: Vec<(Range<usize>, String)>) -> String {
+pub(super) fn apply_bytes(text: &str, mut edits: Vec<(Range<usize>, String)>) -> String {
     edits.sort_by_key(|e| (e.0.start, e.0.end));
     let mut kept: Vec<(Range<usize>, String)> = Vec::new();
     for e in edits {
@@ -67,7 +70,7 @@ fn apply_bytes(text: &str, mut edits: Vec<(Range<usize>, String)>) -> String {
 }
 
 /// One edit turning `old` into `new`: the part between their common start and end.
-fn diff_edit(old: &str, new: &str) -> Option<Edit> {
+pub(super) fn diff_edit(old: &str, new: &str) -> Option<Edit> {
     if old == new {
         return None;
     }
@@ -83,7 +86,7 @@ fn diff_edit(old: &str, new: &str) -> Option<Edit> {
 }
 
 /// New import lines that start a module's imports: two blank lines before the code after them.
-fn with_gap(mut lines: String, first: bool, after: &str) -> String {
+pub(super) fn with_gap(mut lines: String, first: bool, after: &str) -> String {
     if first && !after.is_empty() && !after.starts_with('\n') {
         lines.push_str("\n\n");
     }
@@ -94,12 +97,12 @@ fn one_line(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ").replace("( ", "(").replace(" )", ")").trim_end_matches(',').to_string()
 }
 
-fn plural(n: usize, what: &str) -> String {
+pub(super) fn plural(n: usize, what: &str) -> String {
     format!("{n} {what}{}", if n == 1 { "" } else { "s" })
 }
 
 impl Workspace {
-    fn python_editor(&self, window: &Window, cx: &gpui::App) -> Option<Entity<Editor>> {
+    pub(super) fn python_editor(&self, window: &Window, cx: &gpui::App) -> Option<Entity<Editor>> {
         self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()).filter(|e| e.read(cx).is_python())
     }
 
@@ -133,6 +136,12 @@ impl Workspace {
             Action::IntroduceParameter => self.introduce(false, window, cx),
             Action::IntroduceField => self.introduce(true, window, cx),
             Action::RefactorThis => self.refactor_this(window, cx),
+            Action::PullMembersUp => self.class_refactor(ClassOp::PullUp, window, cx),
+            Action::PushMembersDown => self.class_refactor(ClassOp::PushDown, window, cx),
+            Action::ExtractSuperclass => self.class_refactor(ClassOp::ExtractSuperclass, window, cx),
+            Action::CopyClass => self.class_refactor(ClassOp::Copy, window, cx),
+            // F5 on a class in the editor copies the class, as F5 elsewhere copies the file.
+            Action::CopyElement if !self.tree_focus.is_focused(window) && self.caret_in_class(window, cx) => self.class_refactor(ClassOp::Copy, window, cx),
             _ => return false,
         }
         true
@@ -143,6 +152,10 @@ impl Workspace {
             Action::Rename,
             Action::ChangeSignature,
             Action::Move,
+            Action::CopyClass,
+            Action::PullMembersUp,
+            Action::PushMembersDown,
+            Action::ExtractSuperclass,
             Action::SafeDelete,
             Action::ExtractVariable,
             Action::ExtractConstant,
@@ -373,7 +386,7 @@ impl Workspace {
 
     /// The dotted module name of a project file (`pkg/util.py` → `pkg.util`; a `src/` layout
     /// without `src/__init__.py` drops `src`).
-    fn module_name(&self, path: &Path) -> Option<String> {
+    pub(super) fn module_name(&self, path: &Path) -> Option<String> {
         let rel = path.strip_prefix(&self.root).ok()?;
         let mut parts: Vec<String> = rel.components().map(|c| c.as_os_str().to_string_lossy().to_string()).collect();
         if parts.len() > 1 && parts[0] == "src" && !self.root.join("src").join("__init__.py").exists() {

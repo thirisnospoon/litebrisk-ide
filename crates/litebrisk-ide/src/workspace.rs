@@ -45,6 +45,7 @@ pub(crate) use trust_ui::decide as decide_trust;
 mod auto_test_ui;
 mod before_launch_ui;
 mod biome_ui;
+mod class_refactor_ui;
 mod code_vision_ui;
 mod coverage_ui;
 mod fixtures_ui;
@@ -213,6 +214,14 @@ enum PopupKind {
     Signature,
     /// F6 in the editor: the module to move the function or class to.
     MoveTo,
+    /// Pull Members Up: the members to move.
+    PullUp,
+    /// Push Members Down: the members to move.
+    PushDown,
+    /// Extract Superclass: `Name: members`.
+    ExtractSuperclass,
+    /// Copy Class (F5 on a class): the new name.
+    CopyClass,
     /// Litebrisk IDE's folder picker (Open…, New Project…): a path and its subfolders.
     /// The project widget: New Project…, Open…, recent projects.
     Projects,
@@ -2077,6 +2086,7 @@ impl Workspace {
             PopupKind::Rename => self.rename_items(&q),
             PopupKind::Signature => self.signature_items(&q),
             PopupKind::MoveTo => self.move_items(&q),
+            k @ (PopupKind::PullUp | PopupKind::PushDown | PopupKind::ExtractSuperclass | PopupKind::CopyClass) => self.class_items(k, &q),
             PopupKind::FolderCrumb => self.folder_items(&q),
             PopupKind::PutLabel => self.put_label_items(&q),
             PopupKind::NewScratch | PopupKind::RecentLocations => self.structure_items(&q),
@@ -3173,6 +3183,10 @@ impl Workspace {
             PopupKind::Rename => ("Rename", "New name"),
             PopupKind::Signature => ("Change Signature", "Parameters, as in the def: new ones need a default (x=1)"),
             PopupKind::MoveTo => ("Move", "To module (a path in the project)"),
+            PopupKind::PullUp => ("Pull Members Up", "Members to move, separated by commas"),
+            PopupKind::PushDown => ("Push Members Down", "Members to move, separated by commas"),
+            PopupKind::ExtractSuperclass => ("Extract Superclass", "Name: members to move (Base: a, b)"),
+            PopupKind::CopyClass => ("Copy Class", "Name of the copy"),
             PopupKind::Projects => ("Projects", "Type to filter"),
             PopupKind::OpenWhere => ("Open Project", "Type to filter"),
             PopupKind::FileStructure => ("File Structure", "Type to filter"),

@@ -2,8 +2,9 @@
 //! refactorings through the UI. Extract Method on a block with an early `return` through the
 //! end of the function; Inline Function on a function of several statements (all calls,
 //! the `def` removed); Change Signature renaming a parameter (`value as amount`) in the body
-//! and in a keyword argument of a call. Change Signature needs ty; without it the status
-//! says so. Exits with code 1 when a check fails.
+//! and in a keyword argument of a call; the class refactorings: Pull Members Up, Push Members
+//! Down, Extract Superclass and Copy Class (F5) on classes in the same file. Change Signature
+//! needs ty; without it the status says so. Exits with code 1 when a check fails.
 
 use crate::workspace::Workspace;
 use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
@@ -31,6 +32,18 @@ def scale(value, k=2):
 def main(n):
     x = area(n, 2)
     print(size(x), scale(value=n), scale(3))
+
+
+class Shape:
+    def name(self):
+        return 'shape'
+
+
+class Square(Shape):
+    side = 1
+
+    def perimeter(self):
+        return 4 * self.side
 ";
 
 impl Workspace {
@@ -117,6 +130,57 @@ impl Workspace {
                 eprintln!("smoke-refactor: rename parameter {}", if renamed { "ok" } else { "FAIL" });
                 ok &= renamed;
             }
+
+            // The class refactorings: caret at `at` in the text, the action, the popup's query
+            // (None keeps the prefilled one), Enter on the first item.
+            let class_step = async |this: &WeakEntity<Self>, cx: &mut AsyncWindowContext, at: &str, action: Action, query: Option<&str>| {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    let t = ed.read(cx).text_string();
+                    let b = t.find(at).map_or(0, |i| i + 1);
+                    ed.update(cx, |e, cx| e.select_for_smoke(b, b, window, cx));
+                    this.dispatch(action, window, cx);
+                });
+                // Push Members Down asks ty for subclasses in other files first.
+                wait(this, cx, &|this, _| this.popup.is_some() || !this.status.starts_with("Looking")).await;
+                let _ = this.update_in(cx, |this, window, cx| {
+                    if let (Some(q), Some(p)) = (query, this.popup.as_mut()) {
+                        p.query = q.into();
+                    }
+                    this.refresh_popup();
+                    let items: Vec<String> =
+                        this.popup.as_ref().map(|p| p.items.iter().map(|i| format!("{} | {}", i.label, i.detail)).collect()).unwrap_or_default();
+                    eprintln!("smoke-refactor: {action:?} popup {items:?}");
+                    this.smoke_press("enter", window, cx);
+                    eprintln!("smoke-refactor: {action:?} -> {:?}", this.status);
+                });
+                pause(200).await;
+            };
+            class_step(&this, cx, "def perimeter", Action::PullMembersUp, None).await;
+            let t = text(&this, cx);
+            let pulled =
+                t.contains("        return 'shape'\n\n    def perimeter(self):\n        return 4 * self.side\n\n\nclass Square(Shape):\n    side = 1\n");
+            eprintln!("smoke-refactor: pull members up {}", if pulled { "ok" } else { "FAIL" });
+            ok &= pulled;
+
+            class_step(&this, cx, "def name", Action::PushMembersDown, Some("name")).await;
+            let t = text(&this, cx);
+            let pushed = t.contains("class Shape:\n    def perimeter(self):") && t.contains("    side = 1\n\n    def name(self):\n        return 'shape'\n");
+            eprintln!("smoke-refactor: push members down {}", if pushed { "ok" } else { "FAIL" });
+            ok &= pushed;
+
+            class_step(&this, cx, "class Square", Action::ExtractSuperclass, Some("Sided: side")).await;
+            let t = text(&this, cx);
+            let extracted = t.contains("class Sided(Shape):\n    side = 1\n\n\nclass Square(Sided):\n    def name(self):");
+            eprintln!("smoke-refactor: extract superclass {}", if extracted { "ok" } else { "FAIL" });
+            ok &= extracted;
+
+            // F5 in the editor on a class: Copy Class with the prefilled name.
+            class_step(&this, cx, "class Square", Action::CopyElement, None).await;
+            let t = text(&this, cx);
+            let copied = t.ends_with("class SquareCopy(Sided):\n    def name(self):\n        return 'shape'\n");
+            eprintln!("smoke-refactor: copy class {}", if copied { "ok" } else { "FAIL" });
+            ok &= copied;
+
             eprintln!("smoke-refactor: text {:?}", t.lines().collect::<Vec<_>>());
             eprintln!("smoke-refactor: {} in {:.1?}", if ok { "PASS" } else { "FAIL" }, t0.elapsed());
             if !ok {

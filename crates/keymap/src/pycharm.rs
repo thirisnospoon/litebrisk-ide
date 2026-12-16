@@ -169,6 +169,7 @@ pub fn pycharm_keymap() -> Keymap {
     k.bind("enter", A::OpenSelected, PV);
     k.bind("f4", A::OpenSelected, PV);
     k.bind("f5", A::CopyElement, PV);
+    k.bind("f5", A::CopyElement, ED);
     k.bind("delete", A::DeleteElement, PV);
     k.bind("ctrl-d", A::CompareFiles, PV);
 

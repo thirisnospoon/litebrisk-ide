@@ -417,10 +417,15 @@ impl Workspace {
 
     /// Rename, Copy, Move and Delete from the keymap (Shift+F6, F5, F6, Delete by default):
     /// on the selected row while the Project view has the focus; Copy and Delete also on the
-    /// active file from elsewhere. True if handled.
+    /// active file from elsewhere (Copy on a class in the editor copies the class). True if
+    /// handled.
     pub(super) fn file_action(&mut self, action: Action, window: &Window, cx: &mut Context<Self>) -> bool {
         let in_tree = self.tree_focus.is_focused(window);
         if !in_tree && !matches!(action, Action::CopyElement | Action::DeleteElement) {
+            return false;
+        }
+        // F5 on a class in the editor copies the class (see refactor_ui).
+        if !in_tree && action == Action::CopyElement && self.caret_in_class(window, cx) {
             return false;
         }
         let target = if in_tree {

@@ -28,6 +28,8 @@ fn our_id(pycharm: &str) -> Option<&'static str> {
         "CollapseAllRegions" => "CollapseAll",
         "Refactorings.QuickListPopupAction" => "RefactorThis",
         "RenameElement" => "Rename",
+        "MembersPullUp" => "PullMembersUp",
+        "MemberPushDown" => "PushMembersDown",
         "IntroduceVariable" => "ExtractVariable",
         "IntroduceConstant" => "ExtractConstant",
         "$Undo" => "Undo",

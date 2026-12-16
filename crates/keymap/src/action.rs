@@ -112,6 +112,10 @@ actions! {
     IntroduceField => "Introduce Field", "Refactor";
     Inline => "Inline", "Refactor";
     Move => "Move", "Refactor";
+    CopyClass => "Copy Class", "Refactor";
+    PullMembersUp => "Pull Members Up", "Refactor";
+    PushMembersDown => "Push Members Down", "Refactor";
+    ExtractSuperclass => "Extract Superclass", "Refactor";
     SafeDelete => "Safe Delete", "Refactor";
 
     // Editing

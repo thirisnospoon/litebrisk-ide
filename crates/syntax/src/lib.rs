@@ -2,6 +2,7 @@
 //!
 //! Highlighting is computed only for the visible byte range, so cost does not grow with file size.
 
+pub mod classes;
 pub mod css;
 pub mod fixtures;
 mod generate;
