@@ -23,6 +23,8 @@
   · <a href="docs/building.md">Build from source</a>
 </p>
 
+![Litebrisk IDE lightweight Python IDE with the project tree, a Python file open in the editor, inlay hints and the toolbar](docs/images/litebrisk-ide.png)
+
 Litebrisk IDE is a free, open-source Python IDE. It keeps PyCharm's window layout, default
 keymap and action names, so your habits carry over, and it is written from scratch
 in Rust on [GPUI](https://www.gpui.rs/), the GPU-rendered UI framework behind the Zed
@@ -71,8 +73,6 @@ That also sets the rules of the game. Litebrisk IDE borrows ideas, workflows and
 habits, which nobody owns. It does not borrow JetBrains' code, icons, artwork or text, and it
 is built from public documentation and years of using IDEs, not by taking PyCharm apart.
 Its look is its own and keeps moving further from the original with every release.
-
-![Litebrisk IDE lightweight Python IDE with the project tree, a Python file open in the editor, inlay hints and the toolbar](docs/images/litebrisk-ide.png)
 
 ## Why Litebrisk IDE?
 
