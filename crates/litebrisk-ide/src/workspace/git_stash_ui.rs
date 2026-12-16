@@ -1,5 +1,7 @@
 //! Git > Stash Changes… (a message, keep untracked files) and Unstash Changes… (the stash
 //! list with Apply / Pop / Drop and the files of the selected stash; a file opens its diff).
+//! Shelve Changes… and Unshelve Changes… use the same dialogs for the IDE's own shelf
+//! (`git::Repo::shelve`): any set of files, kept in the project's settings folder.
 
 use super::git_merge_ui::{button, dialog_frame, GitDialog};
 use super::git_ui::{dir_name, file_name, fmt_time, status_color};
@@ -13,17 +15,22 @@ use gpui::{div, px, Context, KeyDownEvent, Window};
 
 #[derive(Clone)]
 pub enum StashDialog {
-    Push {
-        message: String,
-        untracked: bool,
-    },
+    /// `shelf`: Shelve Changes of these files instead of a stash.
+    Push { message: String, untracked: bool, shelf: Option<Vec<FileChange>> },
     /// `confirm_drop`: Drop was asked for; the dialog shows its confirmation (Enter / Esc).
     List {
         entries: Vec<StashEntry>,
         selected: usize,
         files: Vec<FileChange>,
         confirm_drop: bool,
+        /// The shelf's lists rather than the stashes.
+        shelf: bool,
     },
+}
+
+/// Where the project's shelved changes are kept.
+pub(super) fn shelf_dir(root: &std::path::Path) -> std::path::PathBuf {
+    platform::dirs::project_state_dir(root).join("shelf")
 }
 
 impl Workspace {
@@ -56,6 +63,10 @@ impl Workspace {
         match action {
             A::StashChanges => self.open_stash_push(cx),
             A::UnstashChanges => self.open_unstash(cx),
+            A::ShelveChanges => self.open_shelve(window, cx),
+            A::UnshelveChanges => self.open_unshelve_at(0, cx),
+            A::CreatePatch => self.open_create_patch(window, cx),
+            A::ApplyPatch => self.open_apply_patch(),
             A::ShowFileHistory => self.show_file_history_action(cx),
             A::CompareWithBranch => self.compare_with_branch_action(window, cx),
             _ => {}
@@ -70,7 +81,45 @@ impl Workspace {
         }
         // Only unversioned files changed: without them the stash would be empty.
         let untracked = g.status.changes.iter().all(|c| c.status == FileStatus::Untracked);
-        self.set_stash_dialog(Some(StashDialog::Push { message: String::new(), untracked }), cx);
+        self.set_stash_dialog(Some(StashDialog::Push { message: String::new(), untracked, shelf: None }), cx);
+    }
+
+    /// Shelve Changes…: the checked files of the Commit window (else the selected one; from
+    /// elsewhere every change).
+    pub(super) fn open_shelve(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let files = self.picked_changes(window, cx);
+        if files.is_empty() {
+            return self.show_toast("No local changes to shelve".into(), false, cx);
+        }
+        self.set_stash_dialog(Some(StashDialog::Push { message: String::new(), untracked: false, shelf: Some(files) }), cx);
+    }
+
+    /// Unshelve Changes…: the shelved lists, row `keep` selected.
+    fn open_unshelve_at(&mut self, keep: usize, cx: &mut Context<Self>) {
+        let Some(repo) = self.git(cx).map(|g| g.repo.clone()) else { return };
+        let dir = shelf_dir(&self.root);
+        let task = cx.background_executor().spawn(async move {
+            let _ = repo;
+            let entries = git::Repo::shelf_list(&dir);
+            let keep = keep.min(entries.len().saturating_sub(1));
+            let files = entries.get(keep).map(|e| git::Repo::shelf_files(&dir, &e.name)).unwrap_or_default();
+            (entries, keep, files)
+        });
+        cx.spawn(async move |this, cx| {
+            let (entries, selected, files) = task.await;
+            let _ = this.update(cx, |this, cx| {
+                if entries.is_empty() {
+                    this.set_stash_dialog(None, cx);
+                    return this.show_toast("There are no shelved changes".into(), false, cx);
+                }
+                this.set_stash_dialog(Some(StashDialog::List { entries, selected, files, confirm_drop: false, shelf: true }), cx);
+            });
+        })
+        .detach();
+    }
+
+    fn shelf_open(&self, cx: &mut gpui::App) -> bool {
+        matches!(self.stash_dialog(cx).as_deref(), Some(StashDialog::List { shelf: true, .. }) | Some(StashDialog::Push { shelf: Some(_), .. }))
     }
 
     /// Unstash Changes…: the stash list, the newest selected.
@@ -94,7 +143,7 @@ impl Workspace {
                     this.set_stash_dialog(None, cx);
                     return this.show_toast("There are no stashes".into(), false, cx);
                 }
-                this.set_stash_dialog(Some(StashDialog::List { entries, selected, files, confirm_drop: false }), cx);
+                this.set_stash_dialog(Some(StashDialog::List { entries, selected, files, confirm_drop: false, shelf: false }), cx);
             });
         })
         .detach();
@@ -103,19 +152,26 @@ impl Workspace {
     fn stash_select(&mut self, i: usize, cx: &mut Context<Self>) {
         let repo = self.git(cx).map(|g| g.repo.clone());
         let mut fetch = None;
+        let dir = shelf_dir(&self.root);
         if let (Some(repo), Some(mut dialog)) = (repo, self.stash_dialog(cx)) {
-            if let StashDialog::List { entries, selected, files, confirm_drop } = &mut *dialog {
+            if let StashDialog::List { entries, selected, files, confirm_drop, shelf } = &mut *dialog {
                 *confirm_drop = false;
                 let i = i.min(entries.len().saturating_sub(1));
                 if *selected != i || files.is_empty() {
                     *selected = i;
                     files.clear();
-                    fetch = Some((repo, entries[i].name.clone(), i));
+                    fetch = Some((repo, entries[i].name.clone(), i, *shelf));
                 }
             }
         }
-        if let Some((repo, name, i)) = fetch {
-            let task = cx.background_executor().spawn(async move { repo.stash_files(&name).unwrap_or_default() });
+        if let Some((repo, name, i, shelf)) = fetch {
+            let task = cx.background_executor().spawn(async move {
+                if shelf {
+                    git::Repo::shelf_files(&dir, &name)
+                } else {
+                    repo.stash_files(&name).unwrap_or_default()
+                }
+            });
             cx.spawn(async move |this, cx| {
                 let got = task.await;
                 let _ = this.update(cx, |this, cx| {
@@ -136,11 +192,22 @@ impl Workspace {
     /// Create the stash: open files are saved first so their edits go into it.
     pub(super) fn stash_push(&mut self, cx: &mut Context<Self>) {
         let Some(dialog) = self.stash_dialog(cx) else { return };
-        let StashDialog::Push { message, untracked } = &*dialog else { return };
-        let (message, untracked) = (message.trim().to_string(), *untracked);
+        let StashDialog::Push { message, untracked, shelf } = &*dialog else { return };
+        let (message, untracked, shelf) = (message.trim().to_string(), *untracked, shelf.clone());
         drop(dialog);
         self.save_all(cx);
         self.set_stash_dialog(None, cx);
+        if let Some(files) = shelf {
+            let dir = shelf_dir(&self.root);
+            let n = files.len();
+            self.git_op(
+                "Shelve",
+                move |r| r.shelve(&dir, &files, &message).map(|_| format!("Shelved {n} file{}", if n == 1 { "" } else { "s" })),
+                |_, _| {},
+                cx,
+            );
+            return;
+        }
         self.git_op("Stash", move |r| r.stash_push(&message, untracked).map(|_| "Changes stashed".to_string()), |_, _| {}, cx);
     }
 
@@ -159,8 +226,17 @@ impl Workspace {
     pub(super) fn stash_apply(&mut self, pop: bool, cx: &mut Context<Self>) {
         // By its commit: `stash@{N}` may have shifted since the list was read.
         let Some(e) = self.selected_stash_entry(cx) else { return };
+        let shelf = self.shelf_open(cx);
         self.save_all(cx);
         self.set_stash_dialog(None, cx);
+        if shelf {
+            // Enter unshelves and removes the list when it went back cleanly; Shift+Enter
+            // keeps it.
+            let dir = shelf_dir(&self.root);
+            let keep = pop;
+            self.git_op("Unshelve", move |r| r.unshelve(&dir, &e.name, keep), |_, _| {}, cx);
+            return;
+        }
         let title = if pop { "Pop Stash" } else { "Apply Stash" };
         let name = e.name;
         self.git_op(title, move |r| r.stash_apply(&e.hash, pop).map(|_| format!("{name} {}", if pop { "popped" } else { "applied" })), |_, _| {}, cx);
@@ -193,12 +269,22 @@ impl Workspace {
     /// addressed by its commit: `stash@{N}` may have shifted since the list was read.
     fn stash_drop_confirmed(&mut self, cx: &mut Context<Self>) {
         let Some(mut dialog) = self.stash_dialog(cx) else { return };
-        let StashDialog::List { entries, selected, confirm_drop, .. } = &mut *dialog else { return };
+        let StashDialog::List { entries, selected, confirm_drop, shelf, .. } = &mut *dialog else { return };
         *confirm_drop = false;
         let Some(e) = entries.get(*selected).cloned() else { return };
         // The list stays open on the next stash (or closes when none is left).
         let keep = *selected;
+        let shelf = *shelf;
         drop(dialog);
+        if shelf {
+            let dir = shelf_dir(&self.root);
+            let what = e.message.clone();
+            match git::Repo::shelf_delete(&dir, &e.name) {
+                Ok(()) => self.status = format!("Deleted the shelved changes “{what}”"),
+                Err(err) => self.show_toast(err.0, true, cx),
+            }
+            return self.open_unshelve_at(keep, cx);
+        }
         let name = e.name.clone();
         self.git_op("Drop Stash", move |r| r.stash_drop(&e.hash).map(|_| format!("Dropped {name}")), move |this, cx| this.open_unstash_at(keep, cx), cx);
     }
@@ -206,23 +292,34 @@ impl Workspace {
     /// The diff of one file of the selected stash: the commit it was made on vs the stash.
     pub(super) fn stash_file_diff(&mut self, fi: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(name) = self.selected_stash(cx) else { return };
-        let Some(c) = self.stash_dialog(cx).and_then(|d| match &*d {
-            StashDialog::List { files, .. } => files.get(fi).cloned(),
+        let Some((c, shelf, label)) = self.stash_dialog(cx).and_then(|d| match &*d {
+            StashDialog::List { files, shelf, entries, selected, .. } => {
+                files.get(fi).cloned().map(|c| (c, *shelf, entries.get(*selected).map(|e| e.message.clone()).unwrap_or_default()))
+            }
             StashDialog::Push { .. } => None,
         }) else {
             return;
         };
         let Some(repo) = self.git(cx).map(|g| g.repo.clone()) else { return };
         let abs = repo.abs(&c.path);
-        let title = format!("{} ({name})", file_name(&c.path));
+        let shown = if shelf { format!("shelf: {label}") } else { name.clone() };
+        let title = format!("{} ({shown})", file_name(&c.path));
         // The tab shows behind the modal otherwise.
         self.set_stash_dialog(None, cx);
         let n = name.clone();
-        let task = cx.background_executor().spawn(async move { repo.stash_file_versions(&n, &c) });
+        let dir = shelf_dir(&self.root);
+        let task = cx.background_executor().spawn(async move {
+            if shelf {
+                repo.shelf_file_versions(&dir, &n, &c)
+            } else {
+                repo.stash_file_versions(&n, &c)
+            }
+        });
         cx.spawn_in(window, async move |this, cx| {
             let (left, right) = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
-                let view = cx.new(|cx| DiffView::new(title, Some(abs), format!("{name}^"), &left, name.clone(), &right, cx));
+                let (l, r) = if shelf { ("Base".to_string(), "Shelved".to_string()) } else { (format!("{name}^"), name.clone()) };
+                let view = cx.new(|cx| DiffView::new(title, Some(abs), l, &left, r, &right, cx));
                 this.open_diff(view, window, cx);
             });
         })
@@ -249,7 +346,7 @@ impl Workspace {
             Some(Open::Push) => {
                 let pasted = if key == "v" && m.control { cx.read_from_clipboard().and_then(|c| c.text()) } else { None };
                 if let Some(mut dialog) = self.stash_dialog(cx) {
-                    if let StashDialog::Push { message, untracked } = &mut *dialog {
+                    if let StashDialog::Push { message, untracked, shelf } = &mut *dialog {
                         match key {
                             "backspace" => {
                                 if m.control {
@@ -260,7 +357,7 @@ impl Workspace {
                                     message.pop();
                                 }
                             }
-                            "u" if m.alt => *untracked = !*untracked,
+                            "u" if m.alt && shelf.is_none() => *untracked = !*untracked,
                             "v" if m.control => {
                                 if let Some(t) = pasted {
                                     message.push_str(t.lines().next().unwrap_or(""));
@@ -303,14 +400,15 @@ impl Workspace {
             _ => return self.render_history_dialog(cx),
         };
         Some(match &d {
-            StashDialog::Push { message, untracked } => self.render_stash_push(message, *untracked, cx),
-            StashDialog::List { entries, selected, files, confirm_drop } => self.render_unstash(entries, *selected, files, *confirm_drop, cx),
+            StashDialog::Push { message, untracked, shelf } => self.render_stash_push(message, *untracked, shelf.as_ref().map(Vec::len), cx),
+            StashDialog::List { entries, selected, files, confirm_drop, shelf } => self.render_unstash(entries, *selected, files, *confirm_drop, *shelf, cx),
         })
     }
 
-    fn render_stash_push(&self, message: &str, untracked: bool, cx: &mut Context<Self>) -> gpui::AnyElement {
+    /// `shelf`: Shelve Changes of that many files.
+    fn render_stash_push(&self, message: &str, untracked: bool, shelf: Option<usize>, cx: &mut Context<Self>) -> gpui::AnyElement {
         let branch = self.git(cx).and_then(|g| g.status.branch.clone()).unwrap_or_else(|| "HEAD".into());
-        let n = self.git(cx).map(|g| g.status.changes.len()).unwrap_or(0);
+        let n = shelf.unwrap_or_else(|| self.git(cx).map(|g| g.status.changes.len()).unwrap_or(0));
         let field = div()
             .id("stash-message")
             .h(ui_px(30.))
@@ -321,7 +419,9 @@ impl Workspace {
             .border_1()
             .border_color(Theme::accent())
             .bg(Theme::editor_bg())
-            .when(message.is_empty(), |x| x.child(div().text_color(Theme::text_dim()).child(format!("WIP on {branch}"))))
+            .when(message.is_empty(), |x| {
+                x.child(div().text_color(Theme::text_dim()).child(if shelf.is_some() { format!("{n} file(s)") } else { format!("WIP on {branch}") }))
+            })
             .when(!message.is_empty(), |x| x.child(message.to_string()))
             .child(div().w(px(1.5)).h(ui_px(16.)).bg(Theme::accent()));
         let check = div()
@@ -355,27 +455,44 @@ impl Workspace {
                     cx.notify();
                 }),
             );
-        dialog_frame("stash-dialog", 480., "Stash Changes")
-            .child(div().pb(px(6.)).text_color(Theme::text_muted()).child(format!("{n} changed file(s) on {branch} go to a new stash. Message:")))
+        let (title, intro, keys, create) = match shelf {
+            Some(_) => ("Shelve Changes", format!("{n} changed file(s) go to the shelf and are rolled back. Message:"), "Enter shelve · Esc cancel", "Shelve"),
+            None => (
+                "Stash Changes",
+                format!("{n} changed file(s) on {branch} go to a new stash. Message:"),
+                "Enter create · Alt+U untracked · Esc cancel",
+                "Create Stash",
+            ),
+        };
+        dialog_frame("stash-dialog", 480., title)
+            .child(div().pb(px(6.)).text_color(Theme::text_muted()).child(intro))
             .child(field)
-            .child(check)
+            .when(shelf.is_none(), |x| x.child(check))
             .child(
                 div()
                     .pt(px(14.))
                     .flex()
                     .items_center()
                     .gap(px(8.))
-                    .child(div().flex_1().text_size(ui_px(11.)).text_color(Theme::text_dim()).child("Enter create · Alt+U untracked · Esc cancel"))
+                    .child(div().flex_1().text_size(ui_px(11.)).text_color(Theme::text_dim()).child(keys))
                     .child(button("stash-cancel", "Cancel", false).on_click(cx.listener(|this, _, w, cx| {
                         this.set_stash_dialog(None, cx);
                         this.focus_editor(w, cx);
                     })))
-                    .child(button("stash-create", "Create Stash", true).on_click(cx.listener(|this, _, _, cx| this.stash_push(cx)))),
+                    .child(button("stash-create", create, true).on_click(cx.listener(|this, _, _, cx| this.stash_push(cx)))),
             )
             .into_any_element()
     }
 
-    fn render_unstash(&self, entries: &[StashEntry], selected: usize, files: &[FileChange], confirm_drop: bool, cx: &mut Context<Self>) -> gpui::AnyElement {
+    fn render_unstash(
+        &self,
+        entries: &[StashEntry],
+        selected: usize,
+        files: &[FileChange],
+        confirm_drop: bool,
+        shelf: bool,
+        cx: &mut Context<Self>,
+    ) -> gpui::AnyElement {
         let rows = entries.iter().enumerate().map(|(i, e)| {
             let on = i == selected;
             div()
@@ -390,7 +507,7 @@ impl Workspace {
                 .cursor_pointer()
                 .when(on, |x| x.bg(Theme::selection_row()))
                 .when(!on, |x| x.hover(|s| s.bg(Theme::hover_row())))
-                .child(div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child(e.name.clone()))
+                .when(!shelf, |x| x.child(div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child(e.name.clone())))
                 .child(div().flex_1().min_w_0().overflow_hidden().whitespace_nowrap().child(e.message.clone()))
                 .child(div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child(fmt_time(e.time)))
                 .on_mouse_down(
@@ -425,19 +542,25 @@ impl Workspace {
             .flex()
             .flex_col()
             .gap(px(6.))
-            .child(button("st-apply", "Apply", true).on_click(cx.listener(|this, _, _, cx| this.stash_apply(false, cx))))
-            .child(button("st-pop", "Pop", false).on_click(cx.listener(|this, _, _, cx| this.stash_apply(true, cx))))
-            .child(button("st-drop", "Drop", false).on_click(cx.listener(|this, _, _, cx| this.stash_drop(cx))));
+            .child(button("st-apply", if shelf { "Unshelve" } else { "Apply" }, true).on_click(cx.listener(|this, _, _, cx| this.stash_apply(false, cx))))
+            .child(button("st-pop", if shelf { "Apply, keep" } else { "Pop" }, false).on_click(cx.listener(|this, _, _, cx| this.stash_apply(true, cx))))
+            .child(button("st-drop", if shelf { "Delete" } else { "Drop" }, false).on_click(cx.listener(|this, _, _, cx| this.stash_drop(cx))));
         let branch = self.git(cx).and_then(|g| g.status.branch.clone()).unwrap_or_else(|| "HEAD".into());
-        dialog_frame("unstash-dialog", 720., "Unstash Changes")
-            .child(div().pb(px(8.)).text_color(Theme::text_muted()).child(format!("{} stash(es) · changes go to {branch}", entries.len())))
+        let (title, intro) = if shelf {
+            ("Unshelve Changes", format!("{} shelved list(s) · changes go to {branch}", entries.len()))
+        } else {
+            ("Unstash Changes", format!("{} stash(es) · changes go to {branch}", entries.len()))
+        };
+        let label = |e: &StashEntry| if shelf { format!("“{}”", e.message) } else { e.name.clone() };
+        dialog_frame("unstash-dialog", 720., title)
+            .child(div().pb(px(8.)).text_color(Theme::text_muted()).child(intro))
             .child(div().flex().gap(px(12.)).child(div().id("stash-list").flex_1().max_h(ui_px(220.)).overflow_y_scroll().children(rows)).child(side))
             .child(
                 div()
                     .pt(px(12.))
                     .pb(px(4.))
                     .text_color(Theme::text_muted())
-                    .child(format!("Files in {} (click: diff)", entries.get(selected).map(|e| e.name.as_str()).unwrap_or(""))),
+                    .child(format!("Files in {} (click: diff)", entries.get(selected).map(label).unwrap_or_default())),
             )
             .child(
                 div()
@@ -451,7 +574,10 @@ impl Workspace {
                     .children(file_rows),
             )
             .when(confirm_drop, |x| {
-                let what = entries.get(selected).map(|e| format!("{} “{}”", e.name, e.message)).unwrap_or_default();
+                let what = entries
+                    .get(selected)
+                    .map(|e| if shelf { format!("the shelved “{}”", e.message) } else { format!("{} “{}”", e.name, e.message) })
+                    .unwrap_or_default();
                 x.child(
                     div()
                         .mt(px(12.))
@@ -462,11 +588,20 @@ impl Workspace {
                         .rounded(px(5.))
                         .border_1()
                         .border_color(Theme::divider())
-                        .child(div().flex_1().min_w_0().overflow_hidden().child(format!("Drop {what}? This cannot be undone.")))
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .overflow_hidden()
+                                .child(format!("{} {what}? This cannot be undone.", if shelf { "Delete" } else { "Drop" })),
+                        )
                         .child(button("st-drop-no", "Cancel", false).on_click(cx.listener(|this, _, _, cx| {
                             this.stash_cancel_drop(cx);
                         })))
-                        .child(button("st-drop-yes", "Drop", true).on_click(cx.listener(|this, _, _, cx| this.stash_drop_confirmed(cx)))),
+                        .child(
+                            button("st-drop-yes", if shelf { "Delete" } else { "Drop" }, true)
+                                .on_click(cx.listener(|this, _, _, cx| this.stash_drop_confirmed(cx))),
+                        ),
                 )
             })
             .child(
@@ -474,13 +609,11 @@ impl Workspace {
                     .pt(px(12.))
                     .flex()
                     .items_center()
-                    .child(
-                        div()
-                            .flex_1()
-                            .text_size(ui_px(11.))
-                            .text_color(Theme::text_dim())
-                            .child("↑↓ select · Enter Apply · Shift+Enter Pop · Delete Drop · Ctrl+D diff · Esc close"),
-                    )
+                    .child(div().flex_1().text_size(ui_px(11.)).text_color(Theme::text_dim()).child(if shelf {
+                        "↑↓ select · Enter Unshelve · Shift+Enter apply and keep · Delete · Ctrl+D diff · Esc close"
+                    } else {
+                        "↑↓ select · Enter Apply · Shift+Enter Pop · Delete Drop · Ctrl+D diff · Esc close"
+                    }))
                     .child(button("st-close", "Close", false).on_click(cx.listener(|this, _, w, cx| {
                         this.set_stash_dialog(None, cx);
                         this.focus_editor(w, cx);

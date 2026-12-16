@@ -50,6 +50,7 @@ mod code_vision_ui;
 mod coverage_ui;
 mod fixtures_ui;
 mod generate_ui;
+mod git_patch_ui;
 mod goto_test_ui;
 mod hierarchy_ui;
 mod history_ui;
@@ -222,6 +223,10 @@ enum PopupKind {
     ExtractSuperclass,
     /// Copy Class (F5 on a class): the new name.
     CopyClass,
+    /// Create Patch: where to save it.
+    CreatePatch,
+    /// Apply Patch: the patch file.
+    ApplyPatch,
     /// Litebrisk IDE's folder picker (Open…, New Project…): a path and its subfolders.
     /// The project widget: New Project…, Open…, recent projects.
     Projects,
@@ -465,6 +470,8 @@ pub struct Workspace {
     problems: problems_ui::Problems,
     spell: spell_ui::Spell,
     refactor: refactor_ui::Refactor,
+    /// Create Patch: the changes the popup saves.
+    patch_files: Vec<git::FileChange>,
     lsp: lsp_ui::Lsp,
     nav: lsp_ui::Nav,
     places: places_ui::Places,
@@ -764,6 +771,7 @@ impl Workspace {
             problems: problems_ui::Problems::new(cx),
             spell: Default::default(),
             refactor: Default::default(),
+            patch_files: Vec::new(),
             lsp: lsp_ui::Lsp::new(),
             nav: lsp_ui::Nav::default(),
             places: places_ui::Places::default(),
@@ -1616,6 +1624,10 @@ impl Workspace {
             | A::ResolveConflicts
             | A::StashChanges
             | A::UnstashChanges
+            | A::ShelveChanges
+            | A::UnshelveChanges
+            | A::CreatePatch
+            | A::ApplyPatch
             | A::ShowFileHistory
             | A::CompareWithBranch
             | A::Fetch => self.git_action(action, window, cx),
@@ -2086,6 +2098,8 @@ impl Workspace {
             PopupKind::Rename => self.rename_items(&q),
             PopupKind::Signature => self.signature_items(&q),
             PopupKind::MoveTo => self.move_items(&q),
+            PopupKind::CreatePatch => self.create_patch_items(&q),
+            PopupKind::ApplyPatch => self.apply_patch_items(&q),
             k @ (PopupKind::PullUp | PopupKind::PushDown | PopupKind::ExtractSuperclass | PopupKind::CopyClass) => self.class_items(k, &q),
             PopupKind::FolderCrumb => self.folder_items(&q),
             PopupKind::PutLabel => self.put_label_items(&q),
@@ -3187,6 +3201,8 @@ impl Workspace {
             PopupKind::PushDown => ("Push Members Down", "Members to move, separated by commas"),
             PopupKind::ExtractSuperclass => ("Extract Superclass", "Name: members to move (Base: a, b)"),
             PopupKind::CopyClass => ("Copy Class", "Name of the copy"),
+            PopupKind::CreatePatch => ("Create Patch", "File to save it to (in the project), or the clipboard"),
+            PopupKind::ApplyPatch => ("Apply Patch", "Patch file (in the project), or the clipboard"),
             PopupKind::Projects => ("Projects", "Type to filter"),
             PopupKind::OpenWhere => ("Open Project", "Type to filter"),
             PopupKind::FileStructure => ("File Structure", "Type to filter"),

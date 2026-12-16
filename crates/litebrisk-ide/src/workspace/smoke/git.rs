@@ -109,6 +109,7 @@ impl Workspace {
             }
             if !hold("annotate") && !hold("merge") {
                 Self::smoke_stash(&this, cx, &bg, &root).await;
+                Self::smoke_shelf(&this, cx, &bg, &root).await;
             }
             if !hold("annotate") && !hold("merge") && !hold("stash") {
                 Self::smoke_history(&this, cx, &bg, &root).await;
@@ -308,7 +309,7 @@ impl Workspace {
                 this.on_key_down(&gpui::KeyDownEvent { keystroke, is_held: false }, window, cx);
             }
             this.smoke_press("backspace alt-u", window, cx);
-            if let Some(StashDialog::Push { message, untracked }) = dialog(this, cx) {
+            if let Some(StashDialog::Push { message, untracked, .. }) = dialog(this, cx) {
                 eprintln!("smoke-gitx: stash dialog -> message {message:?}, untracked {untracked}");
             }
             this.smoke_press("enter", window, cx);
@@ -393,6 +394,87 @@ impl Workspace {
                 sh(&this.root, &["stash", "list"])
             );
         });
+    }
+
+    /// Shelve Changes (a tracked change and an unversioned file), Create Patch to a file,
+    /// Apply Patch from it, then Unshelve.
+    async fn smoke_shelf(this: &WeakEntity<Self>, cx: &mut AsyncWindowContext, bg: &gpui::BackgroundExecutor, root: &Path) {
+        use crate::workspace::git_stash_ui::StashDialog;
+        let listed = |this: &Workspace, cx: &gpui::App| {
+            matches!(
+                this.git(cx).and_then(|g| g.dialog.as_ref()),
+                Some(crate::workspace::git_merge_ui::GitDialog::Stash(StashDialog::List { shelf: true, .. }))
+            )
+        };
+        let idle = |this: &Workspace, cx: &gpui::App| this.git(cx).is_some_and(|g| g.busy.is_none());
+        let check = |what: &str, ok: bool, detail: String| eprintln!("smoke-gitx: {what} {}{detail}", if ok { "ok " } else { "FAIL " });
+        let before = std::fs::read_to_string(root.join("other.py")).unwrap_or_default();
+        let _ = std::fs::write(root.join("other.py"), "v = 'shelved'\n");
+        let _ = std::fs::write(root.join("idea.py"), "idea = 1\n");
+        let _ = this.update(cx, |this, cx| this.refresh_git(cx));
+        pause(bg, 1200).await;
+        let _ = this.update_in(cx, |this, window, cx| {
+            this.dispatch(Action::ShelveChanges, window, cx);
+            this.smoke_press("enter", window, cx);
+        });
+        pause(bg, 200).await;
+        wait_for(this, cx, bg, 5000, "the shelve", idle).await;
+        let back = std::fs::read_to_string(root.join("other.py")).unwrap_or_default();
+        let head = sh(root, &["show", "HEAD:other.py"]);
+        check("shelve", back == head && !root.join("idea.py").exists(), format!("-> other.py {back:?}, idea.py exists {}", root.join("idea.py").exists()));
+
+        // Create Patch of a new change to a file, roll it back, Apply Patch from the file.
+        let _ = std::fs::write(root.join("other.py"), "v = 'patched'\n");
+        let _ = this.update(cx, |this, cx| this.refresh_git(cx));
+        pause(bg, 1200).await;
+        let _ = this.update_in(cx, |this, window, cx| {
+            this.dispatch(Action::CreatePatch, window, cx);
+            if let Some(p) = this.popup.as_mut() {
+                p.query = "out/x.patch".into();
+            }
+            this.refresh_popup();
+            this.smoke_press("enter", window, cx);
+        });
+        pause(bg, 200).await;
+        wait_for(this, cx, bg, 5000, "the patch", idle).await;
+        let patch = std::fs::read_to_string(root.join("out/x.patch")).unwrap_or_default();
+        check("create patch", patch.contains("+v = 'patched'"), format!("-> {} bytes", patch.len()));
+        sh(root, &["checkout", "--", "other.py"]);
+        let _ = this.update_in(cx, |this, window, cx| {
+            this.dispatch(Action::ApplyPatch, window, cx);
+            if let Some(p) = this.popup.as_mut() {
+                p.query = "out/x.patch".into();
+            }
+            this.refresh_popup();
+            this.smoke_press("enter", window, cx);
+        });
+        pause(bg, 200).await;
+        wait_for(this, cx, bg, 5000, "the patch apply", idle).await;
+        let applied = std::fs::read_to_string(root.join("other.py")).unwrap_or_default();
+        check("apply patch", applied == "v = 'patched'\n", format!("-> other.py {applied:?}"));
+        sh(root, &["checkout", "--", "other.py"]);
+        let _ = std::fs::remove_dir_all(root.join("out"));
+        let _ = this.update(cx, |this, cx| this.refresh_git(cx));
+        pause(bg, 1200).await;
+
+        // Unshelve: everything back, the list removed.
+        let _ = this.update_in(cx, |this, window, cx| this.dispatch(Action::UnshelveChanges, window, cx));
+        wait_for(this, cx, bg, 5000, "the unshelve dialog", listed).await;
+        let _ = this.update_in(cx, |this, window, cx| this.smoke_press("enter", window, cx));
+        pause(bg, 200).await;
+        wait_for(this, cx, bg, 5000, "the unshelve", idle).await;
+        let got = std::fs::read_to_string(root.join("other.py")).unwrap_or_default();
+        let left = git::Repo::shelf_list(&crate::workspace::git_stash_ui::shelf_dir(root)).len();
+        check(
+            "unshelve",
+            got == "v = 'shelved'\n" && root.join("idea.py").exists() && left == 0,
+            format!("-> other.py {got:?}, idea.py exists {}, lists left {left}", root.join("idea.py").exists()),
+        );
+        // Leave the tree as the next phases expect it.
+        let _ = std::fs::write(root.join("other.py"), &before);
+        let _ = std::fs::remove_file(root.join("idea.py"));
+        let _ = this.update(cx, |this, cx| this.refresh_git(cx));
+        pause(bg, 1200).await;
     }
 
     async fn smoke_history(this: &WeakEntity<Self>, cx: &mut AsyncWindowContext, bg: &gpui::BackgroundExecutor, root: &Path) {

@@ -838,7 +838,14 @@ impl Workspace {
                 }
             }
             A::ResolveConflicts => self.open_conflicts(cx),
-            A::StashChanges | A::UnstashChanges | A::ShowFileHistory | A::CompareWithBranch => self.git_more_action(action, window, cx),
+            A::StashChanges
+            | A::UnstashChanges
+            | A::ShelveChanges
+            | A::UnshelveChanges
+            | A::CreatePatch
+            | A::ApplyPatch
+            | A::ShowFileHistory
+            | A::CompareWithBranch => self.git_more_action(action, window, cx),
             A::Annotate => match self.active_editor().cloned() {
                 Some(ed) => self.toggle_annotate(ed, cx),
                 None => self.status = "Annotate: open a file first".into(),
@@ -876,6 +883,20 @@ impl Workspace {
             }
             _ => {}
         }
+    }
+
+    /// The changes a Shelve or Create Patch works on: in the Commit window the checked files
+    /// (else the selected one); elsewhere every change.
+    pub(super) fn picked_changes(&self, window: &Window, cx: &App) -> Vec<FileChange> {
+        let Some(g) = self.git(cx) else { return Vec::new() };
+        if self.commit_focused(window, cx) {
+            let checked: Vec<FileChange> = g.rows().into_iter().filter(|c| g.included(c)).collect();
+            if !checked.is_empty() {
+                return checked;
+            }
+            return self.selected_change(cx).into_iter().collect();
+        }
+        g.status.changes.clone()
     }
 
     fn selected_change(&self, cx: &App) -> Option<FileChange> {
@@ -1219,6 +1240,10 @@ impl Workspace {
                         A::ResolveConflicts,
                         A::StashChanges,
                         A::UnstashChanges,
+                        A::ShelveChanges,
+                        A::UnshelveChanges,
+                        A::CreatePatch,
+                        A::ApplyPatch,
                         A::ToggleGitWindow,
                         A::ToggleCommitWindow,
                     ])

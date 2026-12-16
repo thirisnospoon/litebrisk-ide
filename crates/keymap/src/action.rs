@@ -284,6 +284,10 @@ actions! {
     ResolveConflicts => "Resolve Conflicts", "Git";
     StashChanges => "Stash Changes", "Git";
     UnstashChanges => "Unstash Changes", "Git";
+    ShelveChanges => "Shelve Changes", "Git";
+    UnshelveChanges => "Unshelve Changes", "Git";
+    CreatePatch => "Create Patch", "Git";
+    ApplyPatch => "Apply Patch", "Git";
     ShowFileHistory => "Show History", "Git";
     CompareWithBranch => "Compare with Branch…", "Git";
     Fetch => "Fetch", "Git";

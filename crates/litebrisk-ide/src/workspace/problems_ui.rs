@@ -68,6 +68,10 @@ pub(super) enum Intent {
     MoveTo(String),
     /// A class refactoring with the popup's text and, for Pull Members Up, the base's index.
     ClassRefactor(super::class_refactor_ui::ClassOp, String, usize),
+    /// Create Patch to this file (in the project); empty: to the clipboard.
+    SavePatch(String),
+    /// Apply Patch from this file, or the clipboard.
+    ApplyPatchFrom(Option<String>),
     /// Introduce Parameter (`false`) or Field (`true`) for this expression (chars).
     PickIntroduce(std::ops::Range<usize>, bool),
     /// Install these packages (requirement specs) into the project interpreter.
@@ -1080,6 +1084,12 @@ impl Workspace {
     }
 
     pub(super) fn apply_intent(&mut self, intent: Intent, window: &mut Window, cx: &mut Context<Self>) {
+        // Patches need no editor (Create Patch also runs from the Commit window).
+        let intent = match intent {
+            Intent::SavePatch(p) => return self.save_patch(p, cx),
+            Intent::ApplyPatchFrom(p) => return self.apply_patch_from(p, window, cx),
+            other => other,
+        };
         self.focus_editor(window, cx);
         let Some(ed) = self.active_editor().cloned() else { return };
         match intent {
@@ -1131,6 +1141,7 @@ impl Workspace {
             Intent::ChangeSignature(q) => self.apply_signature(q, window, cx),
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
+            Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) => {}
             Intent::PickIntroduce(r, field) => self.introduce_at(&ed, r, field, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {

@@ -18,6 +18,7 @@ mod partial;
 mod rebase;
 mod remote;
 mod restrict;
+mod shelf;
 mod stash;
 
 pub use blame::{parse_blame, BlameLine};
