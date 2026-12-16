@@ -1092,7 +1092,15 @@ mod tests {
         assert!(left.is_dir(), "kept while the lock is held");
         drop(lock);
         drop(b);
-        clean_old(&dir);
+        // Another test spawning a process can hold the lock for a moment on Linux (the child
+        // has the file open between fork and exec): a few tries.
+        for _ in 0..50 {
+            clean_old(&dir);
+            if !left.exists() {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
         assert!(!left.exists());
         InstallLock::take(&dir).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
