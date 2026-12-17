@@ -444,6 +444,10 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.10:** the interface in ten languages: Simplified and Traditional Chinese,
+  Japanese, Korean, Russian, Ukrainian, German, French, Spanish and Brazilian Portuguese
+  (Settings › Appearance › Language; it follows the system by default). Corrections from
+  native speakers are welcome ([docs/translations.md](docs/translations.md)).
 - **New in 0.7.9:** class refactorings: Pull Members Up, Push Members Down, Extract
   Superclass and Copy Class (F5 on a class); Shelve Changes and Unshelve for any set of
   files, kept outside the repository; Create Patch and Apply Patch, to a file or the
@@ -488,9 +492,6 @@ far less mature.
 - **New in 0.3.0:** uv and Poetry projects; Django, FastAPI and Flask navigation with an
   Endpoints window; SSH interpreters; Mark Directory as; a configurable keymap with
   PyCharm keymap import; animations and a round of interface polish.
-- **In progress:** interface translations: Simplified and Traditional Chinese, Japanese,
-  Korean, Russian, Ukrainian, German, French, Spanish and Brazilian Portuguese. Corrections
-  from native speakers are welcome, see [docs/translations.md](docs/translations.md).
 - **Next:** a batch of small things PyCharm users have been asking for, such as clickable
   paths in the Terminal and searching the Git log by what a commit changed.
 - **Planned:** a macOS build; WSL interpreters; a local PostgreSQL with one click; Docker containers
