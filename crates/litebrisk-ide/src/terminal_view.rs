@@ -9,6 +9,7 @@ use gpui::{
     FontWeight, GlobalElementId, Hsla, LayoutId, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Point, ScrollWheelEvent, ShapedLine, SharedString, Style,
     TextRun, UnderlineStyle, Window,
 };
+use i18n::{tr, trf};
 use std::path::PathBuf;
 use terminal::{encode_key, KeyMods, SelectKind, Session, Snapshot, SpawnOptions, TermEvent};
 
@@ -321,8 +322,12 @@ impl TerminalPanel {
                                         // The exit line and how long it ran; the tab's icon shows how it ended.
                                         let took = took(r.started.elapsed());
                                         let end = match r.code {
-                                            Some(c) => format!("Process finished with exit code {c} \x1b[90min {took}\x1b[0m"),
-                                            None => format!("Process terminated \x1b[90mafter {took}\x1b[0m"),
+                                            Some(c) => format!(
+                                                "{} \x1b[90m{}\x1b[0m",
+                                                trf("Process finished with exit code {code}", &[("code", &c.to_string())]),
+                                                trf("in {time}", &[("time", &took)])
+                                            ),
+                                            None => format!("{} \x1b[90m{}\x1b[0m", tr("Process terminated"), trf("after {time}", &[("time", &took)])),
                                         };
                                         t.session.inject(format!("\r\n\x1b[0m{end}\r\n\x1b[?25l").as_bytes());
                                         // The last events of a remote run are still on their way.
@@ -407,11 +412,14 @@ impl TerminalPanel {
         let mut follower = None;
         let remote = run::ssh::is_remote(&cmd);
         let tests = if cfg.kind.is_tests() && remote {
-            let events = run::pytest::new_events_file().map_err(|e| format!("Cannot prepare the test runner: {e}"))?;
-            follower = run::ssh::follow_events(&cmd, &events).transpose().map_err(|e| format!("Cannot follow the tests on the host: {e}"))?;
+            let events = run::pytest::new_events_file().map_err(|e| trf("Cannot prepare the test runner: {err}", &[("err", &e.to_string())]))?;
+            follower = run::ssh::follow_events(&cmd, &events)
+                .transpose()
+                .map_err(|e| trf("Cannot follow the tests on the host: {err}", &[("err", &e.to_string())]))?;
             Some(tests_view::TestsView::start(events, id, self.events.clone()))
         } else if cfg.kind.is_tests() {
-            let events = run::pytest::attach_runner(&mut spawn, cfg.kind).map_err(|e| format!("Cannot prepare the test runner: {e}"))?;
+            let events =
+                run::pytest::attach_runner(&mut spawn, cfg.kind).map_err(|e| trf("Cannot prepare the test runner: {err}", &[("err", &e.to_string())]))?;
             if self.failed_first {
                 let failed = run::pytest::history::last_failed(&self.root, &cfg.name);
                 let list = events.with_extension("first");
@@ -448,7 +456,7 @@ sys.exit(r)";
         } else {
             Session::spawn_process(spawn.to_std(), &short_command(&cmd, &self.root), cols, rows, on_event)
         }
-        .map_err(|e| format!("Cannot run {}: {e}", cmd.program.display()))?;
+        .map_err(|e| trf("Cannot run {program}: {err}", &[("program", &cmd.program.display().to_string()), ("err", &e.to_string())]))?;
         let name = cfg.name.clone();
         // "Allow multiple instances": a running tab of the configuration stays.
         let multiple = cfg.allow_multiple;
@@ -863,7 +871,7 @@ sys.exit(r)";
                 self.active = self.tabs.len() - 1;
                 self.error = None;
             }
-            Err(e) => self.error = Some(format!("Cannot start shell: {e}")),
+            Err(e) => self.error = Some(trf("Cannot start shell: {err}", &[("err", &e.to_string())])),
         }
     }
 
@@ -1052,7 +1060,7 @@ sys.exit(r)";
     fn render_tabs(&self, cx: &mut Context<Self>) -> impl IntoElement {
         crate::ui_kit::tool_header()
             .gap(px(2.))
-            .child(crate::ui_kit::tool_title(if self.run_mode { "Run" } else { "Terminal" }))
+            .child(crate::ui_kit::tool_title(if self.run_mode { tr("Run") } else { tr("Terminal") }))
             .children(self.tabs.iter().enumerate().map(|(i, t)| {
                 let active = i == self.active;
                 let name = match &t.run {
@@ -1146,7 +1154,7 @@ impl TerminalPanel {
                     .cursor_pointer()
                     .hover(|s| s.bg(Theme::hover_row()))
                     .child(sh.label)
-                    .when(i == 0, |d| d.child(div().text_color(Theme::text_dim()).child("default")))
+                    .when(i == 0, |d| d.child(div().text_color(Theme::text_dim()).child(tr("default"))))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         this.shell_menu = false;
                         this.new_tab_with(Some(i));
@@ -1219,7 +1227,7 @@ impl TerminalPanel {
                 .cursor_pointer()
                 .child(crate::icons::tool_icon(glyph, 16., color))
         };
-        let tip = |t: &'static str| move |_: &mut Window, cx: &mut App| cx.new(|_| crate::workspace::Tip(t.into())).into();
+        let tip = |t: gpui::SharedString| move |_: &mut Window, cx: &mut App| cx.new(|_| crate::workspace::Tip(t.clone())).into();
         let toggle = |id: &'static str, glyph: &'static str, on: bool| {
             div()
                 .id(id)
@@ -1246,58 +1254,60 @@ impl TerminalPanel {
             .border_color(Theme::border())
             .child(
                 button("run-rerun", "rerun", Theme::run_icon())
-                    .tooltip(tip("Rerun  Ctrl+F5"))
+                    .tooltip(tip(format!("{}  Ctrl+F5", tr("Rerun")).into()))
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(RunEvent::RerunRequested))),
             )
             .when(self.tests().is_some(), |d| {
                 let any_failed = self.tests().is_some_and(|t| t.finished && t.tree().tree.counts().failed > 0);
                 d.child(
                     button("run-rerun-failed", "rerun-failed", if any_failed { Theme::error() } else { Theme::text_dim().opacity(0.5) })
-                        .tooltip(tip("Rerun Failed Tests"))
+                        .tooltip(tip(tr("Rerun Failed Tests").into()))
                         .on_click(cx.listener(|_, _, _, cx| cx.emit(RunEvent::RerunFailedRequested))),
                 )
             })
             .when_some(self.active_auto_test(), |d, on| {
-                d.child(toggle("run-auto-test", "auto-test", on).tooltip(tip("Toggle Auto-test: saving a file runs the tests again")).on_click(cx.listener(
-                    |this, _, _, cx| {
+                d.child(toggle("run-auto-test", "auto-test", on).tooltip(tip(tr("Toggle Auto-test: saving a file runs the tests again").into())).on_click(
+                    cx.listener(|this, _, _, cx| {
                         let (on, name) = this.toggle_auto_test();
                         cx.emit(RunEvent::AutoTestToggled(on, name));
                         cx.notify();
-                    },
-                )))
+                    }),
+                ))
             })
-            .child(button("run-stop", "stop", if running { Theme::error() } else { Theme::text_dim().opacity(0.5) }).tooltip(tip("Stop  Ctrl+F2")).on_click(
-                cx.listener(|this, _, _, cx| {
-                    this.stop();
-                    cx.notify();
-                }),
-            ))
+            .child(
+                button("run-stop", "stop", if running { Theme::error() } else { Theme::text_dim().opacity(0.5) })
+                    .tooltip(tip(format!("{}  Ctrl+F2", tr("Stop")).into()))
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        this.stop();
+                        cx.notify();
+                    })),
+            )
             .child(div().w(px(18.)).h(px(1.)).my(px(3.)).bg(Theme::divider()))
             .child(
                 button("run-copy-cmd", "copy", Theme::text_muted())
-                    .tooltip(tip("Copy command line"))
+                    .tooltip(tip(tr("Copy command line").into()))
                     .on_click(cx.listener(|this, _, _, cx| this.copy_command_line(cx))),
             )
             .child(
                 button("run-open-term", "terminal", Theme::text_muted())
-                    .tooltip(tip("Open in Terminal"))
+                    .tooltip(tip(tr("Open in Terminal").into()))
                     .on_click(cx.listener(|this, _, _, cx| this.open_in_terminal(cx))),
             )
-            .child(toggle("run-pin", "pin", self.active_pinned()).tooltip(tip("Pin Tab: the next run opens a new tab")).child(pin_track()).on_click(
+            .child(toggle("run-pin", "pin", self.active_pinned()).tooltip(tip(tr("Pin Tab: the next run opens a new tab").into())).child(pin_track()).on_click(
                 cx.listener(|this, _, _, cx| {
                     this.toggle_pin();
                     cx.notify();
                 }),
             ))
-            .child(toggle("run-wrap", "soft-wrap", self.soft_wrap).tooltip(tip("Soft-Wrap")).on_click(cx.listener(|this, _, _, cx| {
+            .child(toggle("run-wrap", "soft-wrap", self.soft_wrap).tooltip(tip(tr("Soft-Wrap").into())).on_click(cx.listener(|this, _, _, cx| {
                 this.toggle_soft_wrap();
                 cx.notify();
             })))
-            .child(toggle("run-follow", "scroll-end", self.scroll_to_end).tooltip(tip("Scroll to End")).on_click(cx.listener(|this, _, _, cx| {
+            .child(toggle("run-follow", "scroll-end", self.scroll_to_end).tooltip(tip(tr("Scroll to End").into())).on_click(cx.listener(|this, _, _, cx| {
                 this.toggle_scroll_to_end();
                 cx.notify();
             })))
-            .child(button("run-clear", "clear", Theme::text_muted()).tooltip(tip("Clear All")).on_click(cx.listener(|this, _, _, cx| {
+            .child(button("run-clear", "clear", Theme::text_muted()).tooltip(tip(tr("Clear All").into())).on_click(cx.listener(|this, _, _, cx| {
                 this.clear();
                 cx.notify();
             })))
@@ -1335,7 +1345,10 @@ impl Render for TerminalPanel {
                         .justify_center()
                         .text_color(Theme::text_muted())
                         .text_size(px(13.))
-                        .child("Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."),
+                        .px(px(16.))
+                        .child(div().max_w(px(460.)).text_center().child(tr(
+                            "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10.",
+                        ))),
                 )
             })
             .when(!(self.run_mode && self.tabs.is_empty()), |d| {

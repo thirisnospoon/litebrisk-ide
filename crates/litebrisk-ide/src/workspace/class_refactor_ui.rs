@@ -4,7 +4,7 @@
 //! `syntax::classes` computes the edits; each file changes as one undo step.
 
 use super::problems_ui::Intent;
-use super::refactor_ui::{apply_bytes, diff_edit, parse, plural, pos_of, same_file, with_gap};
+use super::refactor_ui::{apply_bytes, diff_edit, parse, pos_of, same_file, with_gap};
 use super::{PopupItem, PopupKind, Target, Workspace};
 use gpui::{Context, Window};
 use std::ops::Range;
@@ -44,10 +44,10 @@ pub(super) enum ClassOp {
 impl ClassOp {
     fn title(self) -> &'static str {
         match self {
-            ClassOp::PullUp => "Pull Members Up",
-            ClassOp::PushDown => "Push Members Down",
-            ClassOp::ExtractSuperclass => "Extract Superclass",
-            ClassOp::Copy => "Copy Class",
+            ClassOp::PullUp => i18n::tr("Pull Members Up"),
+            ClassOp::PushDown => i18n::tr("Push Members Down"),
+            ClassOp::ExtractSuperclass => i18n::tr("Extract Superclass"),
+            ClassOp::Copy => i18n::tr("Copy Class"),
         }
     }
 }
@@ -124,7 +124,7 @@ impl Workspace {
 
     pub(super) fn class_refactor(&mut self, op: ClassOp, window: &mut Window, cx: &mut Context<Self>) {
         let Some((path, text, tree, c, member)) = self.class_here(window, cx) else {
-            self.status = format!("{}: put the caret in a class", op.title());
+            self.status = i18n::trf("{action}: put the caret in a class", &[("action", op.title())]);
             return;
         };
         let mut job = ClassJob {
@@ -151,7 +151,7 @@ impl Workspace {
                     }
                 }
                 if job.bases.is_empty() {
-                    self.status = format!("Pull Members Up: no base class of '{}' is in the project", c.name);
+                    self.status = i18n::trf("Pull Members Up: no base class of '{name}' is in the project", &[("name", &c.name)]);
                     return;
                 }
                 self.open_class_popup(PopupKind::PullUp, job, members());
@@ -189,14 +189,14 @@ impl Workspace {
         let ty = self.ty_at_caret(&ed, cx).map(|(t, _, _)| t);
         let Some(ty) = ty else {
             if job.subs.is_empty() {
-                self.status = format!("Push Members Down: no subclasses of '{}' in this file, and ty is not running to look further", job.name);
+                self.status = i18n::trf("Push Members Down: no subclasses of '{name}' in this file, and ty is not running to look further", &[("name", &job.name)]);
                 return;
             }
-            self.status = "Push Members Down: only this file was searched (ty is not running)".into();
+            self.status = i18n::tr("Push Members Down: only this file was searched (ty is not running)").into();
             return self.open_class_popup(PopupKind::PushDown, job, query);
         };
         let fut = ty.references(&job.path, pos_of(text, job.at));
-        self.status = format!("Looking for subclasses of '{}'…", job.name);
+        self.status = i18n::trf("Looking for subclasses of '{name}'…", &[("name", &job.name)]);
         cx.spawn_in(window, async move |this, cx| {
             let res = fut.await;
             let _ = this.update_in(cx, |this, _, cx| {
@@ -220,7 +220,7 @@ impl Workspace {
                     }
                 }
                 if job.subs.is_empty() {
-                    this.status = format!("Push Members Down: no subclasses of '{}' found", job.name);
+                    this.status = i18n::trf("Push Members Down: no subclasses of '{name}' found", &[("name", &job.name)]);
                 } else {
                     this.status.clear();
                     this.open_class_popup(PopupKind::PushDown, job, query);
@@ -240,7 +240,7 @@ impl Workspace {
 
     fn rel_to(&self, p: &Path, own: &Path) -> String {
         if same_file(p, own) {
-            return "this file".into();
+            return i18n::tr("this file").into();
         }
         p.strip_prefix(&self.root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_else(|_| p.to_string_lossy().to_string())
     }
@@ -248,7 +248,7 @@ impl Workspace {
     pub(super) fn class_items(&self, kind: PopupKind, q: &str) -> Vec<PopupItem> {
         let Some(job) = self.refactor.class.clone() else { return Vec::new() };
         let Some(text) = job.text_of(&job.path).cloned() else { return Vec::new() };
-        let Some((tree, c)) = Self::job_class(&job, &text) else { return vec![note("The file changed; start again".into())] };
+        let Some((tree, c)) = Self::job_class(&job, &text) else { return vec![note(i18n::tr("The file changed; start again").into())] };
         match kind {
             PopupKind::PullUp => {
                 let names = cls::parse_members(q);
@@ -262,7 +262,7 @@ impl Workspace {
                             bt.as_ref().and_then(|t| parse(t).map(|tr| (t, tr))).and_then(|(t, tr)| cls::top_class(&tr, t, base).map(|b| (t.clone(), b)));
                         match plan.map(|(t, b)| cls::pull_up(&text, &c, &names, &t, &b, same)) {
                             Some(Ok(p)) => PopupItem {
-                                label: format!("Pull {} up to {base}", names_text(&names)),
+                                label: i18n::trf("Pull {members} up to {base}", &[("members", &names_text(&names)), ("base", base)]),
                                 detail: match p.warnings.first() {
                                     Some(w) => format!("{}; {w}", self.rel_to(file, &job.path)),
                                     None => self.rel_to(file, &job.path),
@@ -270,8 +270,8 @@ impl Workspace {
                                 hint: "Enter".into(),
                                 target: Target::Intention(Box::new(Intent::ClassRefactor(ClassOp::PullUp, q.to_string(), i))),
                             },
-                            Some(Err(e)) => note(format!("Cannot pull up to {base}: {e}")),
-                            None => note(format!("{base} is no longer in {}", self.rel_to(file, &job.path))),
+                            Some(Err(e)) => note(i18n::trf("Cannot pull up to {base}: {error}", &[("base", base), ("error", &e.to_string())])),
+                            None => note(i18n::trf("{base} is no longer in {file}", &[("base", base), ("file", &self.rel_to(file, &job.path))])),
                         }
                     })
                     .collect()
@@ -280,10 +280,14 @@ impl Workspace {
                 let names = cls::parse_members(q);
                 let subs: Vec<String> = job.subs.iter().map(|(_, s)| s.clone()).collect();
                 match cls::push_down(&text, &c, &names, &[]).map(|_| ()).or_else(|e| if e.starts_with("No subclasses") { Ok(()) } else { Err(e) }) {
-                    Err(e) => vec![note(format!("Cannot push down: {e}"))],
+                    Err(e) => vec![note(i18n::trf("Cannot push down: {error}", &[("error", &e.to_string())]))],
                     Ok(()) => vec![PopupItem {
-                        label: format!("Push {} down to {}", names_text(&names), subs.join(", ")),
-                        detail: format!("{} {} of '{}'", subs.len(), if subs.len() == 1 { "subclass" } else { "subclasses" }, c.name),
+                        label: i18n::trf("Push {members} down to {classes}", &[("members", &names_text(&names)), ("classes", &subs.join(", "))]),
+                        detail: if subs.len() == 1 {
+                            i18n::trf("1 subclass of '{name}'", &[("name", &c.name)])
+                        } else {
+                            i18n::trf("{n} subclasses of '{name}'", &[("n", &subs.len().to_string()), ("name", &c.name)])
+                        },
                         hint: "Enter".into(),
                         target: Target::Intention(Box::new(Intent::ClassRefactor(ClassOp::PushDown, q.to_string(), 0))),
                     }],
@@ -294,15 +298,15 @@ impl Workspace {
                 let taken = sig::top_names(&tree, &text);
                 match cls::extract_superclass(&text, &c, &name, &names, &taken) {
                     Ok(_) => {
-                        let what = if names.is_empty() { "no members".to_string() } else { names_text(&names) };
+                        let what = if names.is_empty() { i18n::tr("no members").to_string() } else { names_text(&names) };
                         vec![PopupItem {
-                            label: format!("class {name} with {what}"),
-                            detail: format!("{} then derives from {name}", c.name),
+                            label: i18n::trf("class {name} with {members}", &[("name", &name), ("members", &what)]),
+                            detail: i18n::trf("{class} then derives from {name}", &[("class", &c.name), ("name", &name)]),
                             hint: "Enter".into(),
                             target: Target::Intention(Box::new(Intent::ClassRefactor(ClassOp::ExtractSuperclass, q.to_string(), 0))),
                         }]
                     }
-                    Err(e) => vec![note(format!("Cannot extract: {e}"))],
+                    Err(e) => vec![note(i18n::trf("Cannot extract: {error}", &[("error", &e.to_string())]))],
                 }
             }
             PopupKind::CopyClass => {
@@ -310,12 +314,12 @@ impl Workspace {
                 let taken = sig::top_names(&tree, &text);
                 match cls::copy_class(&tree, &text, &c, name, &taken) {
                     Ok(_) => vec![PopupItem {
-                        label: format!("Copy '{}' as '{name}'", c.name),
-                        detail: "right after it, in this file".into(),
+                        label: i18n::trf("Copy '{class}' as '{name}'", &[("class", &c.name), ("name", name)]),
+                        detail: i18n::tr("right after it, in this file").into(),
                         hint: "Enter".into(),
                         target: Target::Intention(Box::new(Intent::ClassRefactor(ClassOp::Copy, name.to_string(), 0))),
                     }],
-                    Err(e) => vec![note(format!("Cannot copy: {e}"))],
+                    Err(e) => vec![note(i18n::trf("Cannot copy: {error}", &[("error", &e.to_string())]))],
                 }
             }
             _ => Vec::new(),
@@ -359,7 +363,7 @@ impl Workspace {
         let Some(job) = self.refactor.class.take() else { return };
         let Some(text) = self.file_text(&job.path, cx) else { return };
         let Some((tree, c)) = Self::job_class(&job, &text) else {
-            self.status = format!("{}: the file changed; start again", op.title());
+            self.status = i18n::trf("{action}: the file changed; start again", &[("action", op.title())]);
             return;
         };
         let mut files: Vec<lsp::FileEdits> = Vec::new();
@@ -374,7 +378,7 @@ impl Workspace {
                 let plan = match cls::pull_up(&text, &c, &names, &bt, &b, same) {
                     Ok(p) => p,
                     Err(e) => {
-                        self.status = format!("Pull Members Up: {e}");
+                        self.status = i18n::trf("Pull Members Up: {error}", &[("error", &e.to_string())]);
                         return;
                     }
                 };
@@ -386,17 +390,16 @@ impl Workspace {
                     let ranges: Vec<Range<usize>> = names.iter().filter_map(|n| c.member(n).map(|m| m.range.clone())).collect();
                     let (imports, missing) = Self::imports_for(&tree, &text, &ranges, None, std::slice::from_ref(&c.name), &bt);
                     if !missing.is_empty() {
-                        warnings.push(format!(
-                            "{} not imported into {}",
-                            missing.iter().map(|m| format!("'{m}'")).collect::<Vec<_>>().join(", "),
-                            self.rel_to(&file, &job.path)
+                        warnings.push(i18n::trf(
+                            "{names} not imported into {file}",
+                            &[("names", &missing.iter().map(|m| format!("'{m}'")).collect::<Vec<_>>().join(", ")), ("file", &self.rel_to(&file, &job.path))],
                         ));
                     }
                     let mut other = plan.other;
                     other.extend(Self::import_edit(&bt, &imports));
                     files.extend(diff_edit(&bt, &apply_bytes(&bt, other)).map(|e| (file.clone(), vec![e])));
                 }
-                format!("Pulled {} up to {base}", names_text(&names))
+                i18n::trf("Pulled {members} up to {base}", &[("members", &names_text(&names)), ("base", &base)])
             }
             ClassOp::PushDown => {
                 let names = cls::parse_members(&q);
@@ -413,7 +416,7 @@ impl Workspace {
                 let (plan, per) = match cls::push_down(&text, &c, &names, &pairs) {
                     Ok(x) => x,
                     Err(e) => {
-                        self.status = format!("Push Members Down: {e}");
+                        self.status = i18n::trf("Push Members Down: {error}", &[("error", &e.to_string())]);
                         return;
                     }
                 };
@@ -441,7 +444,7 @@ impl Workspace {
                 }
                 files.insert(0, (job.path.clone(), diff_edit(&text, &apply_bytes(&text, own)).into_iter().collect()));
                 let subs: Vec<String> = loaded.iter().map(|(_, _, s)| s.name.clone()).collect();
-                format!("Pushed {} down to {}", names_text(&names), subs.join(", "))
+                i18n::trf("Pushed {members} down to {classes}", &[("members", &names_text(&names)), ("classes", &subs.join(", "))])
             }
             ClassOp::ExtractSuperclass => {
                 let (name, names) = cls::parse_extract(&q);
@@ -449,11 +452,11 @@ impl Workspace {
                 match cls::extract_superclass(&text, &c, &name, &names, &taken) {
                     Ok(e) => files.extend(diff_edit(&text, &apply_bytes(&text, e)).map(|e| (job.path.clone(), vec![e]))),
                     Err(e) => {
-                        self.status = format!("Extract Superclass: {e}");
+                        self.status = i18n::trf("Extract Superclass: {error}", &[("error", &e.to_string())]);
                         return;
                     }
                 }
-                format!("Extracted superclass '{name}' from '{}'", c.name)
+                i18n::trf("Extracted superclass '{name}' from '{class}'", &[("name", &name), ("class", &c.name)])
             }
             ClassOp::Copy => {
                 let name = q.trim().to_string();
@@ -461,11 +464,11 @@ impl Workspace {
                 match cls::copy_class(&tree, &text, &c, &name, &taken) {
                     Ok(e) => files.extend(diff_edit(&text, &apply_bytes(&text, vec![e])).map(|e| (job.path.clone(), vec![e]))),
                     Err(e) => {
-                        self.status = format!("Copy Class: {e}");
+                        self.status = i18n::trf("Copy Class: {error}", &[("error", &e.to_string())]);
                         return;
                     }
                 }
-                format!("Copied '{}' as '{name}'", c.name)
+                i18n::trf("Copied '{class}' as '{name}'", &[("class", &c.name), ("name", &name)])
             }
         };
         files.retain(|(_, e)| !e.is_empty());
@@ -473,13 +476,16 @@ impl Workspace {
         let (_, failed) = self.apply_file_edits(files, cx);
         let mut s = status;
         if n > 1 {
-            s.push_str(&format!(" ({} changed)", plural(n, "file")));
+            s.push(' ');
+            s.push_str(&i18n::trf("({n} files changed)", &[("n", &n.to_string())]));
         }
         if !warnings.is_empty() {
-            s.push_str(&format!("; check: {}", warnings.join("; ")));
+            s.push_str("; ");
+            s.push_str(&i18n::trf("check: {warnings}", &[("warnings", &warnings.join("; "))]));
         }
         if !failed.is_empty() {
-            s.push_str(&format!("; could not write: {}", failed.join("; ")));
+            s.push_str("; ");
+            s.push_str(&i18n::trf("could not write: {files}", &[("files", &failed.join("; "))]));
         }
         self.status = s;
     }

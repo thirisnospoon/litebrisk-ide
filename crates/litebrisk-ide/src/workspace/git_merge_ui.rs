@@ -7,6 +7,7 @@ use crate::theme::ui_px;
 use crate::theme::Theme;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, KeyDownEvent, Window};
+use i18n::{tr, trf};
 
 #[derive(Clone)]
 pub struct ConflictsDialog {
@@ -41,7 +42,7 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 let files = match res {
                     Ok(files) => files,
-                    Err(e) => return this.show_toast(format!("Cannot list the conflicts: {e}"), true, cx),
+                    Err(e) => return this.show_toast(trf("Cannot list the conflicts: {error}", &[("error", &e.to_string())]), true, cx),
                 };
                 let Some(mut g) = this.git_mut(cx) else { return };
                 // Another dialog opened meanwhile: it stays.
@@ -51,7 +52,7 @@ impl Workspace {
                 if files.is_empty() {
                     g.dialog = None;
                     drop(g);
-                    this.show_toast("No conflicts to resolve".into(), false, cx);
+                    this.show_toast(tr("No conflicts to resolve").into(), false, cx);
                     return;
                 }
                 g.dialog = Some(GitDialog::Conflicts(ConflictsDialog { files, selected: 0 }));
@@ -75,14 +76,21 @@ impl Workspace {
         if files.is_empty() {
             return;
         }
-        let Some(task) = self.resolve_in_background("Resolve", cx, move |r| {
-            r.accept(&files, ours).map(|_| format!("Resolved {} using {}", files.join(", "), if ours { "yours" } else { "theirs" }))
+        let Some(task) = self.resolve_in_background(tr("Resolve"), cx, move |r| {
+            r.accept(&files, ours).map(|_| {
+                let files = files.join(", ");
+                if ours {
+                    trf("Resolved {files} using yours", &[("files", &files)])
+                } else {
+                    trf("Resolved {files} using theirs", &[("files", &files)])
+                }
+            })
         }) else {
             return;
         };
         cx.spawn(async move |this, cx| {
             let (res, left) = task.await;
-            let _ = this.update(cx, |this, cx| this.finish_resolve(res, left, "Cannot resolve", cx));
+            let _ = this.update(cx, |this, cx| this.finish_resolve(res, left, tr("Cannot resolve"), cx));
         })
         .detach();
     }
@@ -98,7 +106,7 @@ impl Workspace {
         let mut g = self.git_mut(cx)?;
         if let Some(b) = g.busy {
             drop(g);
-            self.show_toast(format!("Wait for “{b}” to finish"), true, cx);
+            self.show_toast(trf("Wait for “{task}” to finish", &[("task", b)]), true, cx);
             return None;
         }
         g.busy = Some(title);
@@ -150,15 +158,15 @@ impl Workspace {
                         // In a rebase "Your version" is the commit being replayed (git's
                         // `--theirs`); the other side is where it is being replayed onto.
                         let label = match (v.rebase, source) {
-                            (true, Some(b)) => format!("Already rebased commits and {b}"),
-                            (true, None) => "Already rebased commits".to_string(),
-                            (false, Some(b)) => format!("Changes from {b}"),
-                            (false, None) => "Their version".to_string(),
+                            (true, Some(b)) => trf("Already rebased commits and {branch}", &[("branch", &b)]),
+                            (true, None) => tr("Already rebased commits").to_string(),
+                            (false, Some(b)) => trf("Changes from {branch}", &[("branch", &b)]),
+                            (false, None) => tr("Their version").to_string(),
                         };
                         let view = cx.new(|cx| MergeView::new(rel, abs, label, v, cx));
                         this.open_merge(view, window, cx);
                     }
-                    Err(e) => this.show_toast(format!("Cannot read the versions of {rel}: {e}"), true, cx),
+                    Err(e) => this.show_toast(trf("Cannot read the versions of {file}: {error}", &[("file", &rel), ("error", &e.to_string())]), true, cx),
                 }
                 cx.notify();
             });
@@ -176,7 +184,7 @@ impl Workspace {
             match ev {
                 MergeEvent::Apply(text) => {
                     let text = text.clone();
-                    let Some(task) = this.resolve_in_background("Merge", cx, move |r| r.resolve_with(&rel, &text).map(|_| format!("Merged {rel}"))) else {
+                    let Some(task) = this.resolve_in_background(tr("Merge"), cx, move |r| r.resolve_with(&rel, &text).map(|_| trf("Merged {file}", &[("file", &rel)]))) else {
                         return;
                     };
                     let view = view.clone();
@@ -184,7 +192,7 @@ impl Workspace {
                         let (res, left) = task.await;
                         let _ = this.update_in(cx, |this, window, cx| {
                             // A failed save keeps the merge window open with the user's work.
-                            if this.finish_resolve(res, left, "Cannot save the merge", cx) {
+                            if this.finish_resolve(res, left, tr("Cannot save the merge"), cx) {
                                 if let Some(i) = this.tabs.iter().position(|t| matches!(t, Tab::Merge(m) if *m == view)) {
                                     this.close_tab(i, window, cx);
                                 }
@@ -220,9 +228,13 @@ impl Workspace {
         let Some(mut g) = self.git_mut(cx) else { return };
         if files.is_empty() {
             g.dialog = None;
-            let next = if g.status.rebase.is_some() { "Continue Rebase to go on" } else { "Commit to finish the merge" };
+            let msg = if g.status.rebase.is_some() {
+                tr("All conflicts are resolved. Continue Rebase to go on.")
+            } else {
+                tr("All conflicts are resolved. Commit to finish the merge.")
+            };
             drop(g);
-            self.show_toast(format!("All conflicts are resolved. {next}."), false, cx);
+            self.show_toast(msg.into(), false, cx);
         } else {
             let selected = match &g.dialog {
                 Some(GitDialog::Conflicts(d)) => d.selected.min(files.len() - 1),
@@ -318,17 +330,17 @@ impl Workspace {
             .flex()
             .flex_col()
             .gap(px(6.))
-            .child(button("cf-yours", "Accept Yours", false).on_click(cx.listener(|this, _, _, cx| this.conflicts_accept(true, cx))))
-            .child(button("cf-theirs", "Accept Theirs", false).on_click(cx.listener(|this, _, _, cx| this.conflicts_accept(false, cx))))
-            .child(button("cf-merge", "Merge…", true).on_click(cx.listener(|this, _, w, cx| this.conflicts_merge(w, cx))));
+            .child(button("cf-yours", tr("Accept Yours"), false).on_click(cx.listener(|this, _, _, cx| this.conflicts_accept(true, cx))))
+            .child(button("cf-theirs", tr("Accept Theirs"), false).on_click(cx.listener(|this, _, _, cx| this.conflicts_accept(false, cx))))
+            .child(button("cf-merge", tr("Merge…"), true).on_click(cx.listener(|this, _, w, cx| this.conflicts_merge(w, cx))));
         // git's "ours" in a rebase is the branch being rebased onto: say which side is which.
         let rebase = self.git(cx).is_some_and(|g| g.status.rebase.is_some());
         let summary = if rebase {
-            format!("{} file(s) with conflicts. Yours: the commit being rebased; Theirs: the branch it is rebased onto", d.files.len())
+            trf("{n} file(s) with conflicts. Yours: the commit being rebased; Theirs: the branch it is rebased onto", &[("n", &d.files.len().to_string())])
         } else {
-            format!("{} file(s) with merge conflicts", d.files.len())
+            trf("{n} file(s) with merge conflicts", &[("n", &d.files.len().to_string())])
         };
-        dialog_frame("conflicts-dialog", 640., "Conflicts")
+        dialog_frame("conflicts-dialog", 640., tr("Conflicts"))
             .child(div().pb(px(8.)).text_color(Theme::text_muted()).child(summary))
             .child(div().flex().gap(px(12.)).child(div().id("conflict-list").flex_1().max_h(ui_px(320.)).overflow_y_scroll().children(rows)).child(side))
             .child(
@@ -336,8 +348,8 @@ impl Workspace {
                     .pt(px(12.))
                     .flex()
                     .items_center()
-                    .child(div().flex_1().text_size(ui_px(11.)).text_color(Theme::text_dim()).child("↑↓ select · Enter or double click: Merge… · Esc close"))
-                    .child(button("cf-close", "Close", false).on_click(cx.listener(|this, _, w, cx| this.close_git_dialog(w, cx)))),
+                    .child(div().flex_1().text_size(ui_px(11.)).text_color(Theme::text_dim()).child(tr("↑↓ select · Enter or double click: Merge… · Esc close")))
+                    .child(button("cf-close", tr("Close"), false).on_click(cx.listener(|this, _, w, cx| this.close_git_dialog(w, cx)))),
             )
             .into_any_element()
     }

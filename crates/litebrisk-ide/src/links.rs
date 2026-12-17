@@ -69,7 +69,7 @@ pub fn open_url(cx: &App, url: &str) -> Result<(), String> {
 /// The message for a link that is not opened.
 pub fn refused(url: &str) -> String {
     let shown: String = url.trim().chars().filter(|c| !c.is_control()).take(120).collect();
-    format!("Not opened: {shown} (Litebrisk IDE opens only http, https and mailto links)")
+    i18n::trf("Not opened: {url} (Litebrisk IDE opens only http, https and mailto links)", &[("url", &shown)])
 }
 
 /// Opens an HTML file Litebrisk IDE itself wrote (an exported report) in the browser: only an
@@ -78,7 +78,7 @@ pub fn open_report(cx: &App, path: &Path) -> Result<(), String> {
     let s = path.to_string_lossy();
     let html = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("html") || e.eq_ignore_ascii_case("htm"));
     if !html || !path.is_absolute() || !path.is_file() {
-        return Err(format!("Not opened: {s}"));
+        return Err(i18n::trf("Not opened: {path}", &[("path", &s)]));
     }
     cx.open_url(&format!("file:///{}", s.replace('\\', "/")));
     Ok(())

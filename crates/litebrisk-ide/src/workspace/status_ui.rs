@@ -26,9 +26,9 @@ pub struct StatusLog {
 fn ago(t: Instant) -> String {
     let s = t.elapsed().as_secs();
     match s {
-        0..=59 => "just now".into(),
-        60..=3599 => format!("{} min ago", s / 60),
-        _ => format!("{} h ago", s / 3600),
+        0..=59 => i18n::tr("just now").into(),
+        60..=3599 => i18n::trf("{n} min ago", &[("n", &(s / 60).to_string())]),
+        _ => i18n::trf("{n} h ago", &[("n", &(s / 3600).to_string())]),
     }
 }
 
@@ -97,10 +97,10 @@ impl Workspace {
     pub(super) fn bg_tasks(&self, env: &[&str], cx: &gpui::App) -> Vec<String> {
         let mut v: Vec<String> = Vec::new();
         if self.files.is_none() {
-            v.push("Indexing files…".into());
+            v.push(i18n::tr("Indexing files…").into());
         }
         if self.symbols_indexing() {
-            v.push("Indexing symbols…".into());
+            v.push(i18n::tr("Indexing symbols…").into());
         }
         if let Some(g) = self.git(cx) {
             if let Some(b) = g.busy {
@@ -114,7 +114,7 @@ impl Workspace {
             if let Some(b) = &p.busy {
                 v.push(b.clone());
             } else if p.loading {
-                v.push("Loading packages…".into());
+                v.push(i18n::tr("Loading packages…").into());
             }
         }
         v.extend(env.iter().map(|t| t.to_string()));
@@ -142,7 +142,7 @@ impl Workspace {
         let ql = q.to_lowercase();
         let tasks = self.bg_tasks(&self.env.read(cx).tasks(), cx);
         if tasks.is_empty() {
-            return vec![PopupItem { label: "No background tasks".into(), detail: String::new(), hint: String::new(), target: Target::Task }];
+            return vec![PopupItem { label: i18n::tr("No background tasks").into(), detail: String::new(), hint: String::new(), target: Target::Task }];
         }
         tasks
             .into_iter()

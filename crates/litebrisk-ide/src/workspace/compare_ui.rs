@@ -11,6 +11,7 @@ use super::{PopupItem, PopupKind, Target, Workspace};
 use crate::diff_view::DiffView;
 use gpui::prelude::*;
 use gpui::{Context, Modifiers, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 use project::NodeId;
 use std::path::{Path, PathBuf};
@@ -34,12 +35,12 @@ fn name_of(p: &Path) -> String {
 
 /// A file's text for a diff, or why it cannot be shown.
 fn read_text(p: &Path) -> Result<String, String> {
-    let meta = std::fs::metadata(p).map_err(|e| format!("Cannot read {}: {e}", name_of(p)))?;
+    let meta = std::fs::metadata(p).map_err(|e| trf("Cannot read {file}: {err}", &[("file", &name_of(p)), ("err", &e.to_string())]))?;
     if meta.len() > MAX_COMPARE {
-        return Err(format!("{} is too large to compare", name_of(p)));
+        return Err(trf("{file} is too large to compare", &[("file", &name_of(p))]));
     }
-    let bytes = std::fs::read(p).map_err(|e| format!("Cannot read {}: {e}", name_of(p)))?;
-    let s = String::from_utf8(bytes).map_err(|_| format!("{} is a binary file", name_of(p)))?;
+    let bytes = std::fs::read(p).map_err(|e| trf("Cannot read {file}: {err}", &[("file", &name_of(p)), ("err", &e.to_string())]))?;
+    let s = String::from_utf8(bytes).map_err(|_| trf("{file} is a binary file", &[("file", &name_of(p))]))?;
     Ok(s.replace("\r\n", "\n"))
 }
 
@@ -99,9 +100,9 @@ impl Workspace {
                     [a] => self.compare_with(a.clone()),
                     [] => match self.active_editor().and_then(|e| e.read(cx).path.clone()) {
                         Some(p) if !self.tree_focus.is_focused(window) => self.compare_with(p),
-                        _ => self.status = "Select one or two files to compare".into(),
+                        _ => self.status = tr("Select one or two files to compare").into(),
                     },
-                    _ => self.status = "Select two files to compare".into(),
+                    _ => self.status = tr("Select two files to compare").into(),
                 }
                 true
             }
@@ -115,7 +116,7 @@ impl Workspace {
 
     /// Compare With…: pick the second file.
     fn compare_with(&mut self, base: PathBuf) {
-        self.status = format!("Compare {} with…", name_of(&base));
+        self.status = trf("Compare {file} with…", &[("file", &name_of(&base))]);
         self.compare.base = Some(base);
         self.open_popup(PopupKind::CompareWith);
     }
@@ -184,24 +185,24 @@ impl Workspace {
     /// The clipboard (left) against the selection or the whole file (right).
     fn compare_with_clipboard(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.active_editor().cloned() else {
-            self.status = "Open a file to compare with the clipboard".into();
+            self.status = tr("Open a file to compare with the clipboard").into();
             return;
         };
         let Some(clip) = cx.read_from_clipboard().and_then(|c| c.text()) else {
-            return self.show_toast("The clipboard has no text".into(), true, cx);
+            return self.show_toast(tr("The clipboard has no text").into(), true, cx);
         };
         let clip = clip.replace("\r\n", "\n");
         let (path, sel) = {
             let e = ed.read(cx);
             (e.path.clone(), e.buffer.selected_text())
         };
-        let name = path.as_deref().map(name_of).unwrap_or_else(|| "Untitled".into());
+        let name = path.as_deref().map(name_of).unwrap_or_else(|| tr("Untitled").into());
         let view = if sel.is_empty() {
-            let title = format!("Clipboard ↔ {name}");
-            cx.new(|cx| DiffView::new_live(title, path.clone(), "Clipboard".into(), clip, name.clone(), ed, false, cx))
+            let title = format!("{} ↔ {name}", tr("Clipboard"));
+            cx.new(|cx| DiffView::new_live(title, path.clone(), tr("Clipboard").into(), clip, name.clone(), ed, false, cx))
         } else {
-            let title = format!("Clipboard ↔ selection of {name}");
-            cx.new(|cx| DiffView::new(title, path.clone(), "Clipboard".into(), &clip, format!("Selection of {name}"), &sel, cx))
+            let title = trf("Clipboard ↔ selection of {file}", &[("file", &name)]);
+            cx.new(|cx| DiffView::new(title, path.clone(), tr("Clipboard").into(), &clip, trf("Selection of {file}", &[("file", &name)]), &sel, cx))
         };
         self.open_diff(view, window, cx);
     }
@@ -227,8 +228,8 @@ impl Workspace {
             this.compare_action(Action::CompareFiles, window, cx);
         });
         match files.len() {
-            2 => vec![Entry::Item { label: "Compare Files".into(), shortcut, enabled: true, run }],
-            1 => vec![Entry::Item { label: "Compare With…".into(), shortcut, enabled: true, run }],
+            2 => vec![Entry::Item { label: tr("Compare Files").into(), shortcut, enabled: true, run }],
+            1 => vec![Entry::Item { label: tr("Compare With…").into(), shortcut, enabled: true, run }],
             _ => Vec::new(),
         }
     }

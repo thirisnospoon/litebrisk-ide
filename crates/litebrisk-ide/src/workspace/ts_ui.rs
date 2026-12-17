@@ -7,6 +7,7 @@ use super::Workspace;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context};
+use i18n::{tr, trf};
 use lsp::manager::Policy;
 use lsp::{typescript, Ty};
 use std::collections::HashMap;
@@ -75,7 +76,7 @@ impl Workspace {
                         this.relint_all(cx);
                     }
                     Err(e) => {
-                        this.status = format!("TypeScript: {e}");
+                        this.status = trf("TypeScript: {error}", &[("error", &e.to_string())]);
                         this.lsp.ts.state = TyState::Failed(e);
                     }
                 }
@@ -88,7 +89,7 @@ impl Workspace {
     fn ts_download(&mut self, cx: &mut Context<Self>) {
         self.lsp.ts.offer = false;
         self.lsp.ts.downloading = true;
-        self.status = "Downloading TypeScript…".into();
+        self.status = tr("Downloading TypeScript…").into();
         let task = cx.background_executor().spawn(async move { typescript::download() });
         cx.spawn(async move |this, cx| {
             let res = task.await;
@@ -96,12 +97,12 @@ impl Workspace {
                 this.lsp.ts.downloading = false;
                 match res {
                     Ok(_) => {
-                        this.status = "TypeScript downloaded".into();
+                        this.status = tr("TypeScript downloaded").into();
                         this.lsp.ts.state = TyState::Unknown;
                         this.ensure_ts(cx);
                     }
                     Err(e) => {
-                        this.show_toast(format!("Cannot download TypeScript: {e}"), true, cx);
+                        this.show_toast(trf("Cannot download TypeScript: {error}", &[("error", &e.to_string())]), true, cx);
                         this.lsp.ts.state = TyState::Failed(e);
                     }
                 }
@@ -148,24 +149,24 @@ impl Workspace {
                 .map(crate::ui_kit::floating)
                 .text_size(ui_px(13.))
                 .text_color(Theme::text())
-                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("Code insight for JavaScript and TypeScript"))
+                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("Code insight for JavaScript and TypeScript")))
                 .child(
                     div()
                         .text_size(ui_px(12.5))
                         .text_color(Theme::text_muted())
-                        .child("Download TypeScript 7 (about 10 MB) for type errors, completion, navigation and rename in JS and TS files?"),
+                        .child(tr("Download TypeScript 7 (about 10 MB) for type errors, completion, navigation and rename in JS and TS files?")),
                 )
                 .child(
                     div()
                         .flex()
                         .justify_end()
                         .gap(px(8.))
-                        .child(button("ts-offer-no", "Not Now", false).on_click(cx.listener(|this, _, _, cx| {
+                        .child(button("ts-offer-no", tr("Not Now"), false).on_click(cx.listener(|this, _, _, cx| {
                             this.lsp.ts.offer = false;
                             this.lsp.ts.declined = true;
                             cx.notify();
                         })))
-                        .child(button("ts-offer-yes", "Download", true).on_click(cx.listener(|this, _, _, cx| this.ts_download(cx)))),
+                        .child(button("ts-offer-yes", tr("Download"), true).on_click(cx.listener(|this, _, _, cx| this.ts_download(cx)))),
                 )
                 .into_any_element(),
         )

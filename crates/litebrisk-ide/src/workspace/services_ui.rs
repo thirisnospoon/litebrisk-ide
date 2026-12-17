@@ -10,6 +10,7 @@ use crate::theme::Theme;
 use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 use gpui::{div, px, Context, FocusHandle, Window};
+use i18n::{tr, trf};
 use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -65,10 +66,12 @@ fn took(d: std::time::Duration) -> String {
 /// Status glyph, its color and the detail after the name.
 fn status(r: &RunInfo) -> (&'static str, gpui::Hsla, String) {
     match (r.running, r.code) {
-        (true, _) => ("▶", Theme::file_added(), "running".into()),
-        (false, Some(0)) => ("✓", Theme::file_added(), r.tests.clone().unwrap_or_else(|| format!("exit code 0 · {}", took(r.elapsed)))),
-        (false, Some(c)) => ("✗", Theme::error(), r.tests.clone().unwrap_or_else(|| format!("exit code {c} · {}", took(r.elapsed)))),
-        (false, None) => ("■", Theme::text_muted(), format!("terminated · {}", took(r.elapsed))),
+        (true, _) => ("▶", Theme::file_added(), tr("running").into()),
+        (false, Some(0)) => ("✓", Theme::file_added(), r.tests.clone().unwrap_or_else(|| format!("{} · {}", tr("exit code 0"), took(r.elapsed)))),
+        (false, Some(c)) => {
+            ("✗", Theme::error(), r.tests.clone().unwrap_or_else(|| format!("{} · {}", trf("exit code {code}", &[("code", &c.to_string())]), took(r.elapsed))))
+        }
+        (false, None) => ("■", Theme::text_muted(), format!("{} · {}", tr("terminated"), took(r.elapsed))),
     }
 }
 
@@ -193,10 +196,10 @@ impl Workspace {
                 .text_color(color)
                 .hover(|s| s.bg(Theme::hover_row()))
                 .active(|s| s.bg(Theme::press()))
-                .tooltip(move |_, cx| cx.new(|_| super::Tip(tip.into())).into())
+                .tooltip(move |_, cx| cx.new(|_| super::Tip(tr(tip).into())).into())
                 .child(crate::icons::glyph(glyph, 14., color))
         };
-        let group = |title: &str| div().px(px(8.)).pt(px(6.)).pb(px(2.)).text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(title.to_string());
+        let group = |title: &str| div().px(px(8.)).pt(px(6.)).pb(px(2.)).text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(tr(title).to_string());
         let mut tree = div()
             .id("services-tree")
             .track_focus(&self.services.focus)
@@ -207,9 +210,9 @@ impl Workspace {
             .border_r_1()
             .border_color(Theme::divider())
             .text_size(ui_px(12.5))
-            .child(group("Run"));
+            .child(group(i18n::mark("Run")));
         if runs.is_empty() {
-            tree = tree.child(div().px(px(14.)).py(px(4.)).text_color(Theme::text_muted()).child("Nothing has run yet"));
+            tree = tree.child(div().px(px(14.)).py(px(4.)).text_color(Theme::text_muted()).child(tr("Nothing has run yet")));
         }
         for r in &runs {
             let id = r.id;
@@ -238,23 +241,25 @@ impl Workspace {
                     .child(div().w(px(14.)).flex().items_center().child(crate::icons::glyph(glyph, 12., color)))
                     .child(div().flex_shrink_0().whitespace_nowrap().child(r.name.clone()))
                     .child(div().flex_1().min_w_0().overflow_hidden().one_line().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(detail))
-                    .child(small(("svc-rerun", id), "↻", Theme::file_added(), "Rerun").child(track(id, "rerun")).on_click(cx.listener(
+                    .child(small(("svc-rerun", id), "↻", Theme::file_added(), i18n::mark("Rerun")).child(track(id, "rerun")).on_click(cx.listener(
                         move |this, _, w, cx| {
                             cx.stop_propagation();
                             this.services_rerun(id, w, cx);
                         },
                     )))
-                    .child(small(("svc-stop", id), "■", if r.running { Theme::error() } else { Theme::text_dim() }, "Stop").child(track(id, "stop")).on_click(
-                        cx.listener(move |this, _, _, cx| {
-                            cx.stop_propagation();
-                            this.services_stop(id, cx);
-                        }),
-                    )),
+                    .child(
+                        small(("svc-stop", id), "■", if r.running { Theme::error() } else { Theme::text_dim() }, i18n::mark("Stop"))
+                            .child(track(id, "stop"))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                cx.stop_propagation();
+                                this.services_stop(id, cx);
+                            })),
+                    ),
             );
         }
         if let Some(title) = self.db.results(cx).map(|g| g.read(cx).title.clone()) {
             let on = sel == Some(Item::Database);
-            tree = tree.child(group("Database")).child(
+            tree = tree.child(group(i18n::mark("Database"))).child(
                 div()
                     .id("svc-db")
                     .w_full()
@@ -274,24 +279,24 @@ impl Workspace {
                         }),
                     )
                     .child(crate::icons::ui_icon("database", 12., Theme::accent()))
-                    .child(format!("{title} · console")),
+                    .child(format!("{title} · {}", tr("console"))),
             );
         }
         let http_rows = self.http_rows(sel, cx);
         if !http_rows.is_empty() {
-            tree = tree.child(group("HTTP Client")).children(http_rows);
+            tree = tree.child(group(i18n::mark("HTTP Client"))).children(http_rows);
         }
         let docker_rows = self.docker_rows(sel, cx);
         tree = tree
-            .child(group("Docker").flex().items_center().pr(px(4.)).child(div().flex_1()).child(
-                small(("svc-docker-add", 0), "+", Theme::text_muted(), "Add Docker Connection").on_click(cx.listener(|this, _, _, cx| {
+            .child(group(i18n::mark("Docker")).flex().items_center().pr(px(4.)).child(div().flex_1()).child(
+                small(("svc-docker-add", 0), "+", Theme::text_muted(), i18n::mark("Add Docker Connection")).on_click(cx.listener(|this, _, _, cx| {
                     cx.stop_propagation();
                     this.open_popup(super::PopupKind::DockerConnections);
                     cx.notify();
                 })),
             ))
             .when(docker_rows.is_empty(), |t| {
-                t.child(div().px(px(14.)).py(px(4.)).text_color(Theme::text_muted()).child("No engine found: + adds Docker on a host over ssh"))
+                t.child(div().px(px(14.)).py(px(4.)).text_color(Theme::text_muted()).child(tr("No engine found: + adds Docker on a host over ssh")))
             })
             .children(docker_rows);
         let right: gpui::AnyElement = match (sel, &self.runs.panel) {
@@ -299,15 +304,17 @@ impl Workspace {
             (Some(Item::Database), _) => self.render_db_results(cx),
             (Some(Item::Http(id)), _) => self.render_http_pane(id),
             (Some(d), _) if d.is_docker() => self.render_docker_pane(d, cx),
-            _ => crate::ui_kit::empty_state("play", "Select a run to see its console. Runs appear here as you start them (Shift+F10, Ctrl+Shift+F10).")
+            _ => crate::ui_kit::empty_state("play", tr("Select a run to see its console. Runs appear here as you start them (Shift+F10, Ctrl+Shift+F10)."))
                 .into_any_element(),
         };
         // The shared tool window header: the title, then how many runs are live.
         let running = runs.iter().filter(|r| r.running).count() + self.http.running(cx);
         let header = crate::ui_kit::tool_header()
             .when(!crate::theme::floating(), |d| d.border_b_1().border_color(Theme::divider()))
-            .child(crate::ui_kit::tool_title("Services"))
-            .when(running > 0, |d| d.child(div().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(format!("{running} running"))));
+            .child(crate::ui_kit::tool_title(tr("Services")))
+            .when(running > 0, |d| {
+                d.child(div().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(trf("{n} running", &[("n", &running.to_string())])))
+            });
         div()
             .id("services-window")
             .size_full()

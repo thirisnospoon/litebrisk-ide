@@ -15,6 +15,7 @@ use gpui::prelude::*;
 use gpui::{
     canvas, div, point, px, uniform_list, App, Context, Entity, EventEmitter, FocusHandle, Focusable, Hsla, Subscription, UniformListScrollHandle, Window,
 };
+use i18n::{tr, trf};
 use settings::{font_size, line_height};
 use std::ops::Range;
 use std::path::PathBuf;
@@ -324,7 +325,7 @@ impl MergeView {
         let sub = cx.observe(&editor, |this: &mut Self, _, cx| this.editor_changed(cx));
         let name = rel.rsplit('/').next().unwrap_or(&rel).to_string();
         let mut v = Self {
-            title: format!("Merge Revisions for {name}"),
+            title: trf("Merge Revisions for {file}", &[("file", &name)]),
             rel,
             path,
             theirs_label,
@@ -645,10 +646,10 @@ impl MergeView {
                 continue;
             }
             let other_applied = self.side_state(i, !ours) == SideState::Applied;
-            let accept_tip = if other_applied { "Append" } else { "Accept" };
+            let accept_tip = if other_applied { tr("Append") } else { tr("Accept") };
             let accept = mini(("merge-accept", i * 2 + ours as usize), if ours { "chevrons-right" } else { "chevrons-left" }, Theme::accent(), accept_tip)
                 .on_click(cx.listener(move |this, _, _, cx| this.apply(i, ours, cx)));
-            let ignore = mini(("merge-ignore", i * 2 + ours as usize), "x", Theme::text_muted(), "Ignore")
+            let ignore = mini(("merge-ignore", i * 2 + ours as usize), "x", Theme::text_muted(), tr("Ignore"))
                 .on_click(cx.listener(move |this, _, _, cx| this.ignore(i, ours, cx)));
             let pair = div().absolute().top(px(s0.max(0.) + 1.)).flex().gap(px(2.));
             buttons.push(if ours { pair.left(px(2.)).child(accept).child(ignore) } else { pair.right(px(2.)).child(ignore).child(accept) }.into_any_element());
@@ -762,8 +763,14 @@ impl Render for MergeView {
         let changes = self.model.changes();
         let left = self.model.unresolved();
         let conflicts = self.model.unresolved_conflicts();
-        let status =
-            if left == 0 { "All changes have been processed".to_string() } else { format!("{left} of {changes} change(s) left, {conflicts} conflict(s)") };
+        let status = if left == 0 {
+            tr("All changes have been processed").to_string()
+        } else {
+            trf(
+                "{left} of {changes} change(s) left, {conflicts} conflict(s)",
+                &[("left", &left.to_string()), ("changes", &changes.to_string()), ("conflicts", &conflicts.to_string())],
+            )
+        };
         let label = |t: String| div().flex_1().min_w_0().px(px(12.)).overflow_hidden().whitespace_nowrap().child(t);
         let ours_pane = self.render_pane(true, ours_y, cx);
         let theirs_pane = self.render_pane(false, theirs_y, cx);
@@ -790,23 +797,26 @@ impl Render for MergeView {
                     .font_family(ui_font())
                     .text_size(ui_px(12.))
                     .text_color(Theme::text_muted())
-                    .child(tool("merge-prev", "arrow-up", "Previous Difference (Shift+F7)", false).on_click(cx.listener(|this, _, _, cx| this.jump(false, cx))))
-                    .child(tool("merge-next", "arrow-down", "Next Difference (F7)", false).on_click(cx.listener(|this, _, _, cx| this.jump(true, cx))))
+                    .child(
+                        tool("merge-prev", "arrow-up", tr("Previous Difference (Shift+F7)"), false)
+                            .on_click(cx.listener(|this, _, _, cx| this.jump(false, cx))),
+                    )
+                    .child(tool("merge-next", "arrow-down", tr("Next Difference (F7)"), false).on_click(cx.listener(|this, _, _, cx| this.jump(true, cx))))
                     .child(div().w(px(1.)).h(ui_px(16.)).mx(px(4.)).bg(Theme::divider()))
                     .child(
-                        tool("merge-nc-left", "arrow-right-to-line", "Apply Non-Conflicting Changes from the Left Side", false)
+                        tool("merge-nc-left", "arrow-right-to-line", tr("Apply Non-Conflicting Changes from the Left Side"), false)
                             .on_click(cx.listener(|this, _, _, cx| this.apply_non_conflicting(Some(true), cx))),
                     )
                     .child(
-                        tool("merge-nc-all", "check-check", "Apply All Non-Conflicting Changes", false)
+                        tool("merge-nc-all", "check-check", tr("Apply All Non-Conflicting Changes"), false)
                             .on_click(cx.listener(|this, _, _, cx| this.apply_non_conflicting(None, cx))),
                     )
                     .child(
-                        tool("merge-nc-right", "arrow-left-to-line", "Apply Non-Conflicting Changes from the Right Side", false)
+                        tool("merge-nc-right", "arrow-left-to-line", tr("Apply Non-Conflicting Changes from the Right Side"), false)
                             .on_click(cx.listener(|this, _, _, cx| this.apply_non_conflicting(Some(false), cx))),
                     )
                     .child(div().w(px(1.)).h(ui_px(16.)).mx(px(4.)).bg(Theme::divider()))
-                    .child(tool("merge-simple", "wand-sparkles", "Resolve Simple Conflicts", false).on_click(cx.listener(|this, _, _, cx| {
+                    .child(tool("merge-simple", "wand-sparkles", tr("Resolve Simple Conflicts"), false).on_click(cx.listener(|this, _, _, cx| {
                         this.resolve_simple(cx);
                     })))
                     .child(div().flex_1())
@@ -822,9 +832,9 @@ impl Render for MergeView {
                     .text_color(Theme::text_muted())
                     .border_b_1()
                     .border_color(Theme::divider())
-                    .child(label("Your version".into()))
+                    .child(label(tr("Your version").into()))
                     .child(div().w(px(STRIP)))
-                    .child(label("Result".into()))
+                    .child(label(tr("Result").into()))
                     .child(div().w(px(STRIP)))
                     .child(label(self.theirs_label.clone())),
             )
@@ -852,8 +862,8 @@ impl Render for MergeView {
                     .font_family(ui_font())
                     .text_size(ui_px(13.))
                     .text_color(Theme::text())
-                    .child(button("merge-accept-left", "Accept Left", false).on_click(cx.listener(|this, _, _, cx| this.accept_all(true, cx))))
-                    .child(button("merge-accept-right", "Accept Right", false).on_click(cx.listener(|this, _, _, cx| this.accept_all(false, cx))))
+                    .child(button("merge-accept-left", tr("Accept Left"), false).on_click(cx.listener(|this, _, _, cx| this.accept_all(true, cx))))
+                    .child(button("merge-accept-right", tr("Accept Right"), false).on_click(cx.listener(|this, _, _, cx| this.accept_all(false, cx))))
                     .child(
                         div()
                             .flex_1()
@@ -863,13 +873,13 @@ impl Render for MergeView {
                             .text_size(ui_px(12.))
                             .text_color(if confirm { Theme::error() } else { Theme::text_dim() })
                             .child(if confirm {
-                                format!("{left} change(s) are not resolved. Apply again to save the result as it is.")
+                                trf("{n} change(s) are not resolved. Apply again to save the result as it is.", &[("n", &left.to_string())])
                             } else {
-                                "» / « accept a side · × ignore it · F7 / Shift+F7 changes · Alt+Shift+→ / ← · Ctrl+Enter Apply".to_string()
+                                tr("» / « accept a side · × ignore it · F7 / Shift+F7 changes · Alt+Shift+→ / ← · Ctrl+Enter Apply").to_string()
                             }),
                     )
-                    .child(button("merge-cancel", "Cancel", false).on_click(cx.listener(|_, _, _, cx| cx.emit(MergeEvent::Cancel))))
-                    .child(button("merge-apply", "Apply", true).on_click(cx.listener(|this, _, _, cx| this.press_apply(cx)))),
+                    .child(button("merge-cancel", tr("Cancel"), false).on_click(cx.listener(|_, _, _, cx| cx.emit(MergeEvent::Cancel))))
+                    .child(button("merge-apply", tr("Apply"), true).on_click(cx.listener(|this, _, _, cx| this.press_apply(cx)))),
             )
     }
 }

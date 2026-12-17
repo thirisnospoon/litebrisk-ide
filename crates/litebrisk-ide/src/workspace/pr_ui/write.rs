@@ -12,6 +12,7 @@ use crate::ui_kit::{self, OneLine, CONTROL_H};
 use git::github::{self, LineNote, MergeMethod, MergeSettings, PrState, ReviewEvent, ThreadState, Write};
 use gpui::prelude::*;
 use gpui::{div, px, AnyElement, Context, Entity, Focusable, SharedString, Stateful, Window};
+use i18n::{mark, tr, trf};
 use std::collections::HashMap;
 
 /// What the bar is open for.
@@ -240,9 +241,9 @@ impl PrModel {
         };
         let no_commit = matches!(&w, Write::LineComment { commit, .. } | Write::Review { commit, .. } if commit.is_empty());
         self.w.error = if empty {
-            Some("Write something first".into())
+            Some(tr("Write something first").into())
         } else if no_commit {
-            Some("The pull request is still loading".into())
+            Some(tr("The pull request is still loading").into())
         } else {
             None
         };
@@ -257,13 +258,18 @@ impl PrModel {
         let (Some(Compose::Line { path, line, left }), Some(number)) = (self.w.compose.clone(), self.number()) else { return };
         let body = self.text(cx);
         if body.trim().is_empty() {
-            self.w.error = Some("Write something first".into());
+            self.w.error = Some(tr("Write something first").into());
             return cx.notify();
         }
         self.w.pending.push((number, LineNote { path, line, left, body }));
         self.rows_cache = None;
         let n = self.pending_here().len();
-        cx.emit(PrEvent::Toast(format!("Added to the review: {n} pending comment{} (Review › Submit sends them)", if n == 1 { "" } else { "s" }), false));
+        let msg = if n == 1 {
+            mark("Added to the review: {n} pending comment (Review › Submit sends them)")
+        } else {
+            mark("Added to the review: {n} pending comments (Review › Submit sends them)")
+        };
+        cx.emit(PrEvent::Toast(trf(msg, &[("n", &n.to_string())]), false));
         self.w.compose = None;
         self.close_compose(window, cx);
     }
@@ -313,7 +319,7 @@ impl PrModel {
                         }
                     }
                     Err(e) => {
-                        cx.emit(PrEvent::Toast(format!("GitHub: {}", e.lines().next().unwrap_or(&e)), true));
+                        cx.emit(PrEvent::Toast(trf("GitHub: {e}", &[("e", e.lines().next().unwrap_or(&e))]), true));
                         t.w.error = Some(e);
                     }
                 }
@@ -359,21 +365,21 @@ impl PrModel {
     pub(super) fn header_buttons(&self, state: PrState, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let open = state == PrState::Open && !self.w.sending;
         let pending = self.pending_here().len();
-        let review = if pending > 0 { format!("Review {pending}") } else { "Review".into() };
+        let review = if pending > 0 { format!("{} {pending}", tr("Review")) } else { tr("Review").into() };
         vec![
-            button("pr-w-comment", "Comment", !self.w.sending, false)
+            button("pr-w-comment", tr("Comment"), !self.w.sending, false)
                 .px(px(7.))
-                .tooltip(|_, cx| cx.new(|_| super::super::Tip("Comment on the conversation".into())).into())
+                .tooltip(|_, cx| cx.new(|_| super::super::Tip(tr("Comment on the conversation").into())).into())
                 .on_click(cx.listener(|t, _, w, cx| t.open_compose(Compose::Comment, w, cx)))
                 .into_any_element(),
             button("pr-w-review", review, open, false)
                 .px(px(7.))
-                .tooltip(|_, cx| cx.new(|_| super::super::Tip("Approve, request changes or comment; sends the pending line comments".into())).into())
+                .tooltip(|_, cx| cx.new(|_| super::super::Tip(tr("Approve, request changes or comment; sends the pending line comments").into())).into())
                 .when(open, |d| d.on_click(cx.listener(|t, _, w, cx| t.open_compose(Compose::Review, w, cx))))
                 .into_any_element(),
-            button("pr-w-merge", "Merge", open, false)
+            button("pr-w-merge", tr("Merge"), open, false)
                 .px(px(7.))
-                .tooltip(|_, cx| cx.new(|_| super::super::Tip("Merge the pull request (gh pr merge)".into())).into())
+                .tooltip(|_, cx| cx.new(|_| super::super::Tip(tr("Merge the pull request (gh pr merge)").into())).into())
                 .when(open, |d| d.on_click(cx.listener(|t, _, w, cx| t.open_compose(Compose::Merge, w, cx))))
                 .into_any_element(),
         ]
@@ -389,7 +395,7 @@ impl PrModel {
         Some(match b.iter().find(|(_, hard)| *hard).or(b.first()) {
             Some((t, true)) => (t.split(':').next().unwrap_or(t).to_string(), Theme::error()),
             Some((t, false)) => (t.split(':').next().unwrap_or(t).to_string(), Theme::warning()),
-            None => ("Ready to merge".into(), Theme::file_added()),
+            None => (tr("Ready to merge").into(), Theme::file_added()),
         })
     }
 
@@ -399,22 +405,30 @@ impl PrModel {
         let number = self.number()?;
         let sending = self.w.sending;
         let title = match &c {
-            Compose::Comment => format!("Comment on #{number}"),
-            Compose::Line { path, line, left } => format!("Comment on {path}:{line}{}", if *left { " (old)" } else { "" }),
+            Compose::Comment => trf("Comment on #{n}", &[("n", &number.to_string())]),
+            Compose::Line { path, line, left } => trf(
+                if *left { mark("Comment on {path}:{line} (old)") } else { mark("Comment on {path}:{line}") },
+                &[("path", path), ("line", &line.to_string())],
+            ),
             Compose::Reply { to, author } => {
                 let resolved = self.thread_state(*to).is_some_and(|s| s.resolved);
-                format!("Reply to {author}{}", if resolved { " · resolved" } else { "" })
+                trf(if resolved { mark("Reply to {author} · resolved") } else { mark("Reply to {author}") }, &[("author", author)])
             }
             Compose::Review => {
                 let n = self.pending_here().len();
-                format!("Review #{number}{}", if n > 0 { format!(" · {n} pending comment{}", if n == 1 { "" } else { "s" }) } else { String::new() })
+                let text = match n {
+                    0 => mark("Review #{number}"),
+                    1 => mark("Review #{number} · {n} pending comment"),
+                    _ => mark("Review #{number} · {n} pending comments"),
+                };
+                trf(text, &[("number", &number.to_string()), ("n", &n.to_string())])
             }
-            Compose::Merge => format!("Merge #{number}"),
+            Compose::Merge => trf("Merge #{n}", &[("n", &number.to_string())]),
         };
         let mut row = div().flex().items_center().gap(px(6.));
         if let Some(w) = &self.w.confirm {
             // The question, in place of the title: nothing is sent before Send.
-            let go = if matches!(w, Write::Merge { .. }) { "Merge" } else { "Send" };
+            let go = if matches!(w, Write::Merge { .. }) { tr("Merge") } else { tr("Send") };
             row = row
                 .child(
                     div()
@@ -427,15 +441,15 @@ impl PrModel {
                         .child(w.question()),
                 )
                 .child(
-                    button("pr-w-send", if sending { "Sending…" } else { go }, !sending, true)
+                    button("pr-w-send", if sending { tr("Sending…") } else { go }, !sending, true)
                         .when(!sending, |d| d.on_click(cx.listener(|t, _, _, cx| t.send(cx)))),
                 )
-                .child(button("pr-w-back", "Back", !sending, false).when(!sending, |d| d.on_click(cx.listener(|t, _, w, cx| t.close_compose(w, cx)))));
+                .child(button("pr-w-back", tr("Back"), !sending, false).when(!sending, |d| d.on_click(cx.listener(|t, _, w, cx| t.close_compose(w, cx)))));
         } else {
             let hint = match c {
                 Compose::Merge => String::new(),
-                Compose::Line { .. } => "Ctrl+Enter: single comment · Esc: cancel".into(),
-                _ => "Ctrl+Enter: send · Esc: cancel".into(),
+                Compose::Line { .. } => tr("Ctrl+Enter: single comment · Esc: cancel").into(),
+                _ => tr("Ctrl+Enter: send · Esc: cancel").into(),
             };
             row = row.child(
                 div()
@@ -450,16 +464,16 @@ impl PrModel {
                     .when(!hint.is_empty(), |d| d.tooltip(move |_, cx| cx.new(|_| super::super::Tip(hint.clone().into())).into())),
             );
             row = match &c {
-                Compose::Comment => row.child(button("pr-w-go", "Comment", true, true).on_click(cx.listener(|t, _, _, cx| t.primary(cx)))),
+                Compose::Comment => row.child(button("pr-w-go", tr("Comment"), true, true).on_click(cx.listener(|t, _, _, cx| t.primary(cx)))),
                 Compose::Line { .. } => row
-                    .child(button("pr-w-go", "Add single comment", true, true).on_click(cx.listener(|t, _, _, cx| t.primary(cx))))
-                    .child(button("pr-w-add", "Add to review", true, false).on_click(cx.listener(|t, _, w, cx| t.add_to_review(w, cx)))),
+                    .child(button("pr-w-go", tr("Add single comment"), true, true).on_click(cx.listener(|t, _, _, cx| t.primary(cx))))
+                    .child(button("pr-w-add", tr("Add to review"), true, false).on_click(cx.listener(|t, _, w, cx| t.add_to_review(w, cx)))),
                 Compose::Reply { to, .. } => {
                     let to = *to;
                     let st = self.thread_state(to).map(|s| s.resolved);
-                    row.child(button("pr-w-go", "Reply", true, true).on_click(cx.listener(|t, _, _, cx| t.primary(cx)))).when_some(st, |r, resolved| {
+                    row.child(button("pr-w-go", tr("Reply"), true, true).on_click(cx.listener(|t, _, _, cx| t.primary(cx)))).when_some(st, |r, resolved| {
                         r.child(
-                            button("pr-w-resolve", if resolved { "Unresolve" } else { "Resolve" }, true, false)
+                            button("pr-w-resolve", if resolved { tr("Unresolve") } else { tr("Resolve") }, true, false)
                                 .on_click(cx.listener(move |t, _, _, cx| t.resolve(to, cx))),
                         )
                     })
@@ -467,14 +481,14 @@ impl PrModel {
                 Compose::Review => {
                     let n = self.pending_here().len();
                     row.children(ReviewEvent::ALL.map(|e| {
-                        pill(format!("pr-w-ev-{}", e.label()), e.label(), self.w.event == e).on_click(cx.listener(move |t, _, _, cx| {
+                        pill(format!("pr-w-ev-{}", e.label()), tr(e.label()), self.w.event == e).on_click(cx.listener(move |t, _, _, cx| {
                             t.w.event = e;
                             cx.notify();
                         }))
                     }))
-                    .child(button("pr-w-go", "Submit", true, true).on_click(cx.listener(|t, _, _, cx| t.primary(cx))))
+                    .child(button("pr-w-go", tr("Submit"), true, true).on_click(cx.listener(|t, _, _, cx| t.primary(cx))))
                     .when(n > 0, |r| {
-                        r.child(button("pr-w-discard", "Discard pending", true, false).on_click(cx.listener(|t, _, _, cx| {
+                        r.child(button("pr-w-discard", tr("Discard pending"), true, false).on_click(cx.listener(|t, _, _, cx| {
                             let n = t.number();
                             t.w.pending.retain(|(p, _)| Some(*p) != n);
                             t.rows_cache = None;
@@ -485,10 +499,10 @@ impl PrModel {
                 Compose::Merge => {
                     let blocked = self.shown.as_ref().and_then(|s| s.detail.as_ref()).is_some_and(|d| github::merge_blockers(d).iter().any(|b| b.1));
                     let can = !blocked && self.w.method.is_some();
-                    row.child(button("pr-w-go", "Merge…", can, true).when(can, |d| d.on_click(cx.listener(|t, _, _, cx| t.primary(cx)))))
+                    row.child(button("pr-w-go", tr("Merge…"), can, true).when(can, |d| d.on_click(cx.listener(|t, _, _, cx| t.primary(cx)))))
                 }
             };
-            row = row.child(button("pr-w-cancel", "Cancel", true, false).on_click(cx.listener(|t, _, w, cx| {
+            row = row.child(button("pr-w-cancel", tr("Cancel"), true, false).on_click(cx.listener(|t, _, w, cx| {
                 t.w.confirm = None;
                 t.close_compose(w, cx)
             })));
@@ -535,14 +549,18 @@ impl PrModel {
         let blockers = self.shown.as_ref().and_then(|s| s.detail.as_ref()).map(github::merge_blockers).unwrap_or_default();
         let mut col = div().flex().flex_col().gap(px(3.)).text_size(ui_px(12.));
         if blockers.is_empty() {
-            col = col.child(div().text_color(Theme::file_added()).child("✓ No conflicts, checks passed, reviews in order"));
+            col = col.child(div().text_color(Theme::file_added()).child(tr("✓ No conflicts, checks passed, reviews in order")));
         }
         for (t, hard) in blockers {
             col = col.child(div().text_color(if hard { Theme::error() } else { Theme::warning() }).child(format!("{} {t}", if hard { "✗" } else { "!" })));
         }
         let methods = match &self.w.settings {
-            None => div().text_color(Theme::text_dim()).child("Reading the repository's merge settings…").into_any_element(),
-            Some(Err(e)) => div().text_color(Theme::error()).whitespace_normal().child(format!("Cannot read the merge settings: {e}")).into_any_element(),
+            None => div().text_color(Theme::text_dim()).child(tr("Reading the repository's merge settings…")).into_any_element(),
+            Some(Err(e)) => div()
+                .text_color(Theme::error())
+                .whitespace_normal()
+                .child(trf("Cannot read the merge settings: {e}", &[("e", &e.to_string())]))
+                .into_any_element(),
             Some(Ok(s)) => {
                 let del = self.w.delete_branch;
                 div()
@@ -551,7 +569,7 @@ impl PrModel {
                     .items_center()
                     .gap(px(4.))
                     .children(s.methods.iter().map(|&m| {
-                        pill(format!("pr-w-m-{}", m.label()), m.label(), self.w.method == Some(m)).on_click(cx.listener(move |t, _, _, cx| {
+                        pill(format!("pr-w-m-{}", m.label()), tr(m.label()), self.w.method == Some(m)).on_click(cx.listener(move |t, _, _, cx| {
                             t.w.method = Some(m);
                             cx.notify();
                         }))
@@ -579,7 +597,7 @@ impl PrModel {
                                     .text_color(gpui::white())
                                     .when(del, |d| d.child("✓")),
                             )
-                            .child("Delete branch")
+                            .child(tr("Delete branch"))
                             .on_click(cx.listener(|t, _, _, cx| {
                                 t.w.delete_branch = !t.w.delete_branch;
                                 cx.notify();

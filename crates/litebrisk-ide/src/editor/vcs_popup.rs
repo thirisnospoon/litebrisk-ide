@@ -160,9 +160,9 @@ impl Editor {
         let side = Side::new(&old, self.syntax.as_ref().map(|s| s.lang()));
         let n = self.vcs_changes.len();
         let kind = match c.kind {
-            git::LineChangeKind::Added => "Added lines",
-            git::LineChangeKind::Deleted => "Deleted lines",
-            git::LineChangeKind::Modified => "Modified lines",
+            git::LineChangeKind::Added => i18n::tr("Added lines"),
+            git::LineChangeKind::Deleted => i18n::tr("Deleted lines"),
+            git::LineChangeKind::Modified => i18n::tr("Modified lines"),
         };
         let old_box = (!old_lines.is_empty()).then(|| {
             div()
@@ -205,21 +205,21 @@ impl Editor {
                         .font_family(ui_font())
                         .text_size(ui_px(12.))
                         .text_color(Theme::text_muted())
-                        .child(tool("vcs-prev", "arrow-up", "Previous Change", false).on_click(cx.listener(|this, _, _, cx| this.move_vcs_popup(false, cx))))
-                        .child(tool("vcs-next", "arrow-down", "Next Change", false).on_click(cx.listener(|this, _, _, cx| this.move_vcs_popup(true, cx))))
-                        .child(tool("vcs-rollback", "undo-2", "Rollback Lines (Ctrl+Alt+Z)", false).on_click(cx.listener(move |this, _, _, cx| {
+                        .child(tool("vcs-prev", "arrow-up", i18n::tr("Previous Change"), false).on_click(cx.listener(|this, _, _, cx| this.move_vcs_popup(false, cx))))
+                        .child(tool("vcs-next", "arrow-down", i18n::tr("Next Change"), false).on_click(cx.listener(|this, _, _, cx| this.move_vcs_popup(true, cx))))
+                        .child(tool("vcs-rollback", "undo-2", i18n::tr("Rollback Lines (Ctrl+Alt+Z)"), false).on_click(cx.listener(move |this, _, _, cx| {
                             this.rollback_change(i, cx);
                         })))
-                        .child(tool("vcs-diff", "columns-2", "Show Diff", false).on_click(cx.listener(|this, _, _, cx| {
+                        .child(tool("vcs-diff", "columns-2", i18n::tr("Show Diff"), false).on_click(cx.listener(|this, _, _, cx| {
                             this.vcs_popup = None;
                             cx.emit(EditorEvent::ShowVcsDiff);
                             cx.notify();
                         })))
-                        .child(tool("vcs-copy", "copy", "Copy the Lines as They Were", false).on_click(cx.listener(move |_, _, _, cx| {
+                        .child(tool("vcs-copy", "copy", i18n::tr("Copy the Lines as They Were"), false).on_click(cx.listener(move |_, _, _, cx| {
                             cx.write_to_clipboard(ClipboardItem::new_string(old.clone()));
                         })))
-                        .child(div().flex_1().px(px(8.)).child(format!("{kind} · {} of {n}", i + 1)))
-                        .child(tool("vcs-close", "x", "Close (Esc)", false).on_click(cx.listener(|this, _, _, cx| {
+                        .child(div().flex_1().px(px(8.)).child(i18n::trf("{kind} · {i} of {n}", &[("kind", kind), ("i", &(i + 1).to_string()), ("n", &n.to_string())])))
+                        .child(tool("vcs-close", "x", i18n::tr("Close (Esc)"), false).on_click(cx.listener(|this, _, _, cx| {
                             this.vcs_popup = None;
                             cx.notify();
                         }))),

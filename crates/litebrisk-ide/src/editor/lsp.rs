@@ -500,7 +500,7 @@ impl Editor {
                 // Every overload on its own line, the matching one in full colour
                 // with the current parameter in bold; `<no parameters>` for a call without any.
                 let active_line = if sig.params.is_empty() && sig.overloads.is_empty() {
-                    gpui::div().child("<no parameters>").into_any_element()
+                    gpui::div().child(i18n::tr("<no parameters>")).into_any_element()
                 } else {
                     gpui::div().child(StyledText::new(sig.label.clone()).with_highlights(hl)).into_any_element()
                 };
@@ -698,7 +698,7 @@ impl Editor {
                         .cursor_pointer()
                         .hover(|s| s.bg(Theme::selection()))
                         .child(crate::icons::icon("plus", 13., Theme::accent()))
-                        .child(gpui::div().text_size(px(12.5)).text_color(Theme::text()).child("Add type hint"))
+                        .child(gpui::div().text_size(px(12.5)).text_color(Theme::text()).child(i18n::tr("Add type hint")))
                         .child(gpui::div().text_size(px(12.5)).font_family(mono_font()).text_color(Theme::text_dim()).child(shown))
                         .on_click(cx.listener(move |e, _, _, cx| e.add_type_hint(at, &ty, cx)))
                 });

@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+i18n.workspace = true
 platform.workspace = true
 project.workspace = true
 serde = { version = "1", features = ["derive"] }

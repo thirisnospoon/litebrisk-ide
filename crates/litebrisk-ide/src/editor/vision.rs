@@ -147,9 +147,9 @@ fn hash_lines(v: &[usize]) -> u64 {
 /// "3 usages", "1 usage", "no usages".
 pub fn label(n: usize) -> String {
     match n {
-        0 => "no usages".into(),
-        1 => "1 usage".into(),
-        n => format!("{n} usages"),
+        0 => i18n::tr("no usages").into(),
+        1 => i18n::tr("1 usage").into(),
+        n => i18n::trf("{n} usages", &[("n", &n.to_string())]),
     }
 }
 

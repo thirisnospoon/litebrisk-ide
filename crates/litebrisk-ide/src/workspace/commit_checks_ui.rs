@@ -12,6 +12,7 @@ use crate::ui_kit::OneLine as _;
 use git::FileStatus;
 use gpui::prelude::*;
 use gpui::{div, px, Context, SharedString, Window};
+use i18n::{mark, tr, trf};
 use lint::{Diagnostic, Severity};
 use project::CommitChecks;
 use std::collections::HashMap;
@@ -68,13 +69,16 @@ fn problems_summary(diags: &[Diagnostic]) -> String {
         f.dedup();
         f.len()
     };
-    let n = |k: usize, what: &str| format!("{k} {what}{}", if k == 1 { "" } else { "s" });
+    let n = |k: usize, one: &str, many: &str| trf(if k == 1 { one } else { many }, &[("n", &k.to_string())]);
     let what = match (errors, warnings) {
-        (0, w) => n(w, "warning"),
-        (e, 0) => n(e, "error"),
-        (e, w) => format!("{} and {}", n(e, "error"), n(w, "warning")),
+        (0, w) => n(w, mark("{n} warning"), mark("{n} warnings")),
+        (e, 0) => n(e, mark("{n} error"), mark("{n} errors")),
+        (e, w) => trf(
+            "{errors} and {warnings}",
+            &[("errors", &n(e, mark("{n} error"), mark("{n} errors"))), ("warnings", &n(w, mark("{n} warning"), mark("{n} warnings")))],
+        ),
     };
-    format!("Code analysis found {what} in {}", n(files, "file"))
+    trf("Code analysis found {what} in {files}", &[("what", &what), ("files", &n(files, mark("{n} file"), mark("{n} files")))])
 }
 
 fn is_python(rel: &str) -> bool {
@@ -108,7 +112,7 @@ impl Workspace {
         });
         cx.spawn(async move |this, cx| {
             if let Err(e) = task.await {
-                let _ = this.update(cx, |this, cx| this.show_toast(format!("Cannot save the commit options: {e}"), true, cx));
+                let _ = this.update(cx, |this, cx| this.show_toast(trf("Cannot save the commit options: {e}", &[("e", &e.to_string())]), true, cx));
             }
         })
         .detach();
@@ -172,10 +176,10 @@ impl Workspace {
             return self.checks_analyze(gen, window, cx);
         }
         let Some(ruff) = self.ruff(cx) else {
-            self.show_toast("ruff not found: Reformat code and Optimize imports were skipped (pip install ruff)".into(), true, cx);
+            self.show_toast(tr("ruff not found: Reformat code and Optimize imports were skipped (pip install ruff)").into(), true, cx);
             return self.checks_analyze(gen, window, cx);
         };
-        self.status = "Before commit: reformatting…".into();
+        self.status = tr("Before commit: reformatting…").into();
         let open: HashMap<PathBuf, String> = self.editors().filter_map(|e| Some((e.read(cx).path.clone()?, e.read(cx).text_string()))).collect();
         let root = self.root.clone();
         let task = cx.background_executor().spawn(async move {
@@ -222,13 +226,13 @@ impl Workspace {
             return self.checks_tests(gen, window, cx);
         }
         let Some(ruff) = self.ruff(cx) else {
-            self.show_toast("ruff not found: Analyze code was skipped (pip install ruff)".into(), true, cx);
+            self.show_toast(tr("ruff not found: Analyze code was skipped (pip install ruff)").into(), true, cx);
             return self.checks_tests(gen, window, cx);
         };
         if !self.checks_stage(gen, Stage::Analyzing, cx) {
             return;
         }
-        self.status = "Before commit: analyzing code…".into();
+        self.status = tr("Before commit: analyzing code…").into();
         let root = self.root.clone();
         let task = cx.background_executor().spawn(async move {
             let mut all = Vec::new();
@@ -247,7 +251,7 @@ impl Workspace {
                 let stage = match res {
                     Ok(d) if d.is_empty() => return this.checks_tests(gen, window, cx),
                     Ok(d) => Stage::Ask { text: problems_summary(&d), review: Some(Review::Problems(d)), after_tests: false },
-                    Err(e) => Stage::Ask { text: format!("Code analysis failed: {e}"), review: None, after_tests: false },
+                    Err(e) => Stage::Ask { text: trf("Code analysis failed: {e}", &[("e", &e.to_string())]), review: None, after_tests: false },
                 };
                 this.status.clear();
                 this.checks_stage(gen, stage, cx);
@@ -264,11 +268,11 @@ impl Workspace {
         self.reload_runs(cx);
         let ask = |text: String| Stage::Ask { text, review: None, after_tests: true };
         let Some(cfg) = self.runs.file.get(&name).cloned() else {
-            self.checks_stage(gen, ask(format!("Run tests: there is no run configuration '{name}'")), cx);
+            self.checks_stage(gen, ask(trf("Run tests: there is no run configuration '{name}'", &[("name", &name)])), cx);
             return;
         };
         if self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_named(&name)) {
-            self.checks_stage(gen, ask(format!("Run tests: '{name}' is already running")), cx);
+            self.checks_stage(gen, ask(trf("Run tests: '{name}' is already running", &[("name", &name)])), cx);
             return;
         }
         if !self.checks_stage(gen, Stage::Tests(name.clone()), cx) {
@@ -278,9 +282,9 @@ impl Workspace {
         // A run that did not start (no interpreter, pytest missing…) has said why already.
         let started = self.before.is_some() || self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_named(&name));
         if !started {
-            self.checks_stage(gen, ask(format!("Run tests: '{name}' did not start")), cx);
+            self.checks_stage(gen, ask(trf("Run tests: '{name}' did not start", &[("name", &name)])), cx);
         } else {
-            self.status = format!("Before commit: running '{name}'…");
+            self.status = trf("Before commit: running '{name}'…", &[("name", &name)]);
         }
     }
 
@@ -290,10 +294,10 @@ impl Workspace {
             return;
         };
         let failed = match (&tests, code) {
-            (Some((true, summary)), _) => Some(format!("Tests failed: {summary}")),
+            (Some((true, summary)), _) => Some(trf("Tests failed: {summary}", &[("summary", summary)])),
             (_, Some(0)) => None,
-            (_, Some(c)) => Some(format!("'{name}' exited with code {c}")),
-            (_, None) => Some(format!("'{name}' was stopped")),
+            (_, Some(c)) => Some(trf("'{name}' exited with code {code}", &[("name", name), ("code", &c.to_string())])),
+            (_, None) => Some(trf("'{name}' was stopped", &[("name", name)])),
         };
         match failed {
             None => self.checks_commit(gen, cx),
@@ -314,7 +318,7 @@ impl Workspace {
             c.run = None;
             c.gen += 1;
         });
-        self.status = "Commit cancelled".into();
+        self.status = tr("Commit cancelled").into();
         cx.notify();
     }
 
@@ -353,7 +357,7 @@ impl Workspace {
             Some(Review::RunWindow) => self.bottom = Some(BottomTool::Run),
             None => {}
         }
-        self.status = "Commit cancelled".into();
+        self.status = tr("Commit cancelled").into();
         cx.notify();
     }
 
@@ -369,10 +373,10 @@ impl Workspace {
     /// What the checks are doing, for the Commit window's status line.
     pub(super) fn commit_checks_status(&self, cx: &gpui::App) -> Option<String> {
         Some(match &self.git(cx)?.checks.run.as_ref()?.stage {
-            Stage::Fixing => "reformatting".into(),
-            Stage::Analyzing => "analyzing code".into(),
-            Stage::Tests(n) => format!("running '{n}'"),
-            Stage::Ask { .. } => "waiting for an answer".into(),
+            Stage::Fixing => tr("reformatting").into(),
+            Stage::Analyzing => tr("analyzing code").into(),
+            Stage::Tests(n) => trf("running '{name}'", &[("name", n)]),
+            Stage::Ask { .. } => tr("waiting for an answer").into(),
         })
     }
 
@@ -391,7 +395,7 @@ impl Workspace {
             .cursor_pointer()
             .when(open, |d| d.bg(Theme::selection_row()))
             .when(!open, |d| d.hover(|s| s.bg(Theme::hover_row())))
-            .tooltip(|_, cx| cx.new(|_| super::Tip("Commit Options: Before Commit checks".into())).into())
+            .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Commit Options: Before Commit checks").into())).into())
             .child(crate::icons::ui_icon("settings-2", 14., if open { Theme::text() } else { Theme::text_muted() }))
             .on_click(cx.listener(|this, _, _, cx| this.toggle_commit_options(cx)))
             .into_any_element()
@@ -424,7 +428,7 @@ impl Workspace {
                 .h(ui_px(22.))
                 .cursor_pointer()
                 .child(checkbox(Some(on)))
-                .child(label)
+                .child(tr(label))
                 .on_click(cx.listener(move |this, _, _, cx| this.set_commit_option(|o| set(o, !on), cx)))
         };
         let configs: Vec<String> = if picking {
@@ -432,13 +436,13 @@ impl Workspace {
         } else {
             Vec::new()
         };
-        let chosen: SharedString = o.test_config.clone().unwrap_or_else(|| "Choose configuration".into()).into();
+        let chosen: SharedString = o.test_config.clone().unwrap_or_else(|| tr("Choose configuration").into()).into();
         let tests_row = div()
             .flex()
             .items_center()
             .gap(px(6.))
             .min_w_0()
-            .child(row("opt-tests", "Run tests:", o.run_tests, |o, v| o.run_tests = v, cx).flex_shrink_0())
+            .child(row("opt-tests", mark("Run tests:"), o.run_tests, |o, v| o.run_tests = v, cx).flex_shrink_0())
             .child(
                 div()
                     .id("opt-tests-config")
@@ -463,7 +467,11 @@ impl Workspace {
             );
         let list = picking.then(|| {
             let items: Vec<gpui::AnyElement> = if configs.is_empty() {
-                vec![div().px(px(6.)).text_color(Theme::text_muted()).child("No run configurations: add one in Run › Edit Configurations…").into_any_element()]
+                vec![div()
+                    .px(px(6.))
+                    .text_color(Theme::text_muted())
+                    .child(tr("No run configurations: add one in Run › Edit Configurations…"))
+                    .into_any_element()]
             } else {
                 configs
                     .into_iter()
@@ -513,10 +521,10 @@ impl Workspace {
                 .flex()
                 .flex_col()
                 .text_size(ui_px(13.))
-                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).child("BEFORE COMMIT"))
-                .child(row("opt-reformat", "Reformat code", o.reformat, |o, v| o.reformat = v, cx))
-                .child(row("opt-imports", "Optimize imports", o.optimize_imports, |o, v| o.optimize_imports = v, cx))
-                .child(row("opt-analyze", "Analyze code", o.analyze, |o, v| o.analyze = v, cx))
+                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).child(tr("BEFORE COMMIT")))
+                .child(row("opt-reformat", mark("Reformat code"), o.reformat, |o, v| o.reformat = v, cx))
+                .child(row("opt-imports", mark("Optimize imports"), o.optimize_imports, |o, v| o.optimize_imports = v, cx))
+                .child(row("opt-analyze", mark("Analyze code"), o.analyze, |o, v| o.analyze = v, cx))
                 .child(tests_row)
                 .children(list)
                 .into_any_element(),
@@ -527,21 +535,25 @@ impl Workspace {
     pub(super) fn render_commit_checks_bar(&mut self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let (text, ask, review) = match &self.git(cx)?.checks.run.as_ref()?.stage {
             Stage::Ask { text, review, .. } => (text.clone(), true, review.is_some()),
-            _ => (format!("Before commit: {}", self.commit_checks_status(cx)?), false, false),
+            _ => (trf("Before commit: {what}", &[("what", &self.commit_checks_status(cx)?)]), false, false),
         };
         // Smaller than dialog buttons: three of them fit the narrow Commit window in two rows.
         let button = |id: &'static str, label: &'static str, primary: bool| {
-            crate::ui_kit::button(id, label, true, primary).h(ui_px(24.)).px(px(8.)).text_size(ui_px(12.))
+            crate::ui_kit::button(id, tr(label), true, primary).h(ui_px(24.)).px(px(8.)).text_size(ui_px(12.))
         };
         let buttons = div()
             .flex()
             .flex_wrap()
             .gap(px(4.))
-            .when(review, |d| d.child(button("checks-review", "Review", true).on_click(cx.listener(|this, _, window, cx| this.checks_review(window, cx)))))
-            .when(ask, |d| {
-                d.child(button("checks-anyway", "Commit Anyway", !review).on_click(cx.listener(|this, _, window, cx| this.checks_commit_anyway(window, cx))))
+            .when(review, |d| {
+                d.child(button("checks-review", mark("Review"), true).on_click(cx.listener(|this, _, window, cx| this.checks_review(window, cx))))
             })
-            .child(button("checks-cancel", "Cancel", false).on_click(cx.listener(|this, _, _, cx| this.checks_cancel(cx))));
+            .when(ask, |d| {
+                d.child(
+                    button("checks-anyway", mark("Commit Anyway"), !review).on_click(cx.listener(|this, _, window, cx| this.checks_commit_anyway(window, cx))),
+                )
+            })
+            .child(button("checks-cancel", mark("Cancel"), false).on_click(cx.listener(|this, _, _, cx| this.checks_cancel(cx))));
         Some(
             div()
                 .flex()

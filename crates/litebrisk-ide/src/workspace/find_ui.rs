@@ -108,26 +108,46 @@ impl ReplaceOutcome {
 
     /// The summary, and whether it reports a problem.
     fn message(&self) -> (String, bool) {
-        let s = |n: usize| if n == 1 { "" } else { "s" };
-        let mut msg = format!("Replaced {} occurrence{} in {} file{}", self.occurrences, s(self.occurrences), self.files, s(self.files));
+        let files = files_text;
+        let occurrences = if self.occurrences == 1 { tr("1 occurrence").to_string() } else { trf("{n} occurrences", &[("n", &self.occurrences.to_string())]) };
+        let mut msg = trf("Replaced {occurrences} in {files}", &[("occurrences", &occurrences), ("files", &files(self.files))]);
         if self.skipped > 0 {
-            msg.push_str(&format!("; cancelled, {} file{} left unchanged", self.skipped, s(self.skipped)));
+            msg.push_str(&trf("; cancelled, {files} left unchanged", &[("files", &files(self.skipped))]));
         }
         let names = |files: &[String]| {
             const SHOWN: usize = 5;
             let mut names = files.iter().take(SHOWN).cloned().collect::<Vec<_>>().join(", ");
             if files.len() > SHOWN {
-                names.push_str(&format!(" and {} more", files.len() - SHOWN));
+                names.push_str(&trf(" and {n} more", &[("n", &(files.len() - SHOWN).to_string())]));
             }
             names
         };
         if !self.failed.is_empty() {
-            msg.push_str(&format!("; could not change: {}", names(&self.failed)));
+            msg.push_str(&trf("; could not change: {files}", &[("files", &names(&self.failed))]));
         }
         if !self.changed.is_empty() {
-            msg.push_str(&format!("; changed meanwhile, left alone: {}", names(&self.changed)));
+            msg.push_str(&trf("; changed meanwhile, left alone: {files}", &[("files", &names(&self.changed))]));
         }
         (msg, self.skipped > 0 || !self.failed.is_empty() || !self.changed.is_empty())
+    }
+}
+
+/// "1 file" or "{n} files", in the interface language.
+fn files_text(n: usize) -> String {
+    if n == 1 {
+        tr("1 file").to_string()
+    } else {
+        trf("{n} files", &[("n", &n.to_string())])
+    }
+}
+
+/// "1 match" or "{n} matches"; usages instead of matches for Find Usages.
+fn matches_text(n: usize, usages: bool) -> String {
+    match (n, usages) {
+        (1, false) => tr("1 match").to_string(),
+        (1, true) => tr("1 usage").to_string(),
+        (_, false) => trf("{n} matches", &[("n", &n.to_string())]),
+        (_, true) => trf("{n} usages", &[("n", &n.to_string())]),
     }
 }
 
@@ -359,7 +379,7 @@ impl Workspace {
             return;
         }
         let Some(files) = self.files.clone() else {
-            f.error = Some("Indexing…".into());
+            f.error = Some(tr("Indexing…").into());
             return;
         };
         let cancel = Arc::new(AtomicBool::new(false));
@@ -458,7 +478,7 @@ impl Workspace {
             return;
         }
         let results = f.results.clone();
-        let title = format!("“{}” in Project", f.opts.query);
+        let title = trf("“{query}” in Project", &[("query", &f.opts.query)]);
         let focus = cx.focus_handle();
         let mut w = FindWindow {
             title,
@@ -615,7 +635,7 @@ impl Workspace {
             return;
         }
         if f.results.truncated {
-            return self.show_toast(format!("More than {LIMIT} matches: narrow the search before replacing"), true, cx);
+            return self.show_toast(trf("More than {n} matches: narrow the search before replacing", &[("n", &LIMIT.to_string())]), true, cx);
         }
         let mut targets: Vec<usize> = f.results.matches.iter().map(|m| m.file).collect();
         targets.dedup();
@@ -629,7 +649,7 @@ impl Workspace {
             Err(e) => return self.show_toast(e, true, cx),
         };
         if self.find.replacing.is_some() {
-            return self.show_toast("Replace All is still running: wait for it, or cancel it in the status bar".into(), true, cx);
+            return self.show_toast(tr("Replace All is still running: wait for it, or cancel it in the status bar").into(), true, cx);
         }
         let with = f.replace.clone();
         let mut out = ReplaceOutcome::default();
@@ -669,7 +689,7 @@ impl Workspace {
         let job = Replacing { done: Arc::new(AtomicUsize::new(0)), total: closed.len(), cancel: Arc::new(AtomicBool::new(false)) };
         let (done, cancel) = (job.done.clone(), job.cancel.clone());
         self.find.replacing = Some(job);
-        self.status = "Replacing in files…".into();
+        self.status = tr("Replacing in files…").into();
         let bg = cx.background_executor().clone();
         let work = bg.spawn(async move {
             // Closed files have no undo: Local History keeps the old text.
@@ -723,7 +743,11 @@ impl Workspace {
                 .items_center()
                 .gap(px(6.))
                 .px(px(6.))
-                .child(if cancelled { "Cancelling Replace All…".to_string() } else { format!("Replacing in files {done} / {}", r.total) })
+                .child(if cancelled {
+                    tr("Cancelling Replace All…").to_string()
+                } else {
+                    trf("Replacing in files {done} / {total}", &[("done", &done.to_string()), ("total", &r.total.to_string())])
+                })
                 .when(!cancelled, |d| {
                     d.child(
                         div()
@@ -733,7 +757,7 @@ impl Workspace {
                             .cursor_pointer()
                             .text_color(Theme::accent())
                             .hover(|s| s.bg(Theme::hover_row()))
-                            .child("Cancel")
+                            .child(tr("Cancel"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 if let Some(r) = &this.find.replacing {
                                     r.cancel.store(true, Ordering::Relaxed);
@@ -856,23 +880,20 @@ impl Workspace {
         let count = if f.opts.query.is_empty() {
             String::new()
         } else if f.searching {
-            "Searching…".into()
+            tr("Searching…").into()
         } else if let Some(e) = &f.error {
             e.clone()
         } else if n == 0 {
-            "No matches".into()
+            tr("No matches").into()
         } else {
-            format!(
-                "{}{} match{} in {} file{} · {:.0?}",
-                n,
-                if f.results.truncated { "+" } else { "" },
-                if n == 1 { "" } else { "es" },
-                f.results.files_with_matches,
-                if f.results.files_with_matches == 1 { "" } else { "s" },
-                f.took
-            )
+            let matches = if n == 1 && !f.results.truncated {
+                tr("1 match").to_string()
+            } else {
+                trf("{n} matches", &[("n", &format!("{n}{}", if f.results.truncated { "+" } else { "" }))])
+            };
+            format!("{} · {:.0?}", trf("{matches} in {files}", &[("matches", &matches), ("files", &files_text(f.results.files_with_matches))]), f.took)
         };
-        let toggle = |id: &'static str, label: &'static str, on: bool, tip: &'static str, which: u8, cx: &mut Context<Self>| {
+        let toggle = |id: &'static str, label: &'static str, on: bool, tip: String, which: u8, cx: &mut Context<Self>| {
             let tip: SharedString = tip.into();
             div()
                 .id(id)
@@ -943,13 +964,13 @@ impl Workspace {
             .px(px(14.))
             .pt(px(10.))
             .pb(px(6.))
-            .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(if f.replace_mode { "Replace in Files" } else { "Find in Files" }))
+            .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr(if f.replace_mode { "Replace in Files" } else { "Find in Files" })))
             .child(div().pl(px(8.)).text_size(ui_px(12.)).text_color(if f.error.is_some() { Theme::error() } else { Theme::text_muted() }).child(count))
             .child(div().flex_1())
-            .child(toggle("ft-case", "Cc", f.opts.case_sensitive, "Match Case  Alt+C", 0, cx))
-            .child(toggle("ft-words", "W", f.opts.whole_words, "Words  Alt+W", 1, cx))
-            .child(toggle("ft-regex", ".*", f.opts.regex, "Regex  Alt+X", 2, cx))
-            .child(toggle("ft-mask", "File mask", f.mask_on, "File mask  Alt+M  (*.py, !test_*)", 3, cx));
+            .child(toggle("ft-case", "Cc", f.opts.case_sensitive, format!("{}  Alt+C", tr("Match Case")), 0, cx))
+            .child(toggle("ft-words", "W", f.opts.whole_words, format!("{}  Alt+W", tr("Words")), 1, cx))
+            .child(toggle("ft-regex", ".*", f.opts.regex, format!("{}  Alt+X", tr("Regex")), 2, cx))
+            .child(toggle("ft-mask", tr("File mask"), f.mask_on, format!("{}  Alt+M  (*.py, !test_*)", tr("File mask")), 3, cx));
         let scope = div()
             .flex()
             .gap(px(4.))
@@ -965,7 +986,7 @@ impl Workspace {
                     .cursor_pointer()
                     .when(f.dir.is_none(), |d| d.bg(Theme::selection_row()))
                     .when(f.dir.is_some(), |d| d.hover(|s| s.bg(Theme::hover_row())))
-                    .child("In Project")
+                    .child(tr("In Project"))
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.find.dir = None;
                         this.schedule_search(cx);
@@ -973,7 +994,14 @@ impl Workspace {
                     })),
             )
             .when_some(f.dir.clone(), |d, dir| {
-                d.child(div().px(px(10.)).py(px(3.)).rounded(px(5.)).bg(Theme::selection_row()).child(format!("Directory: {}", dir.trim_end_matches('/'))))
+                d.child(
+                    div()
+                        .px(px(10.))
+                        .py(px(3.))
+                        .rounded(px(5.))
+                        .bg(Theme::selection_row())
+                        .child(trf("Directory: {dir}", &[("dir", dir.trim_end_matches('/'))])),
+                )
             })
             .when(f.mask_on, |d| {
                 d.child(div().flex_1()).child(div().w(px(220.)).child(field_box(
@@ -1075,8 +1103,11 @@ impl Workspace {
         });
 
         let replace_bar = f.replace_mode.then(|| {
-            let label =
-                if f.confirm_replace { format!("Confirm: replace {} in {} files", n, f.results.files_with_matches) } else { "Replace All  Alt+A".to_string() };
+            let label = if f.confirm_replace {
+                trf("Confirm: replace {n} in {files} files", &[("n", &n.to_string()), ("files", &f.results.files_with_matches.to_string())])
+            } else {
+                format!("{}  Alt+A", tr("Replace All"))
+            };
             div()
                 .flex()
                 .items_center()
@@ -1084,7 +1115,9 @@ impl Workspace {
                 .px(px(10.))
                 .pt(px(6.))
                 .child(
-                    div().flex_1().child(field_box("fx-replace", &f.replace, "Replace with", f.field == Field::Replace, false, Field::Replace, cx).mx(px(0.))),
+                    div()
+                        .flex_1()
+                        .child(field_box("fx-replace", &f.replace, tr("Replace with"), f.field == Field::Replace, false, Field::Replace, cx).mx(px(0.))),
                 )
                 .child(
                     div()
@@ -1131,7 +1164,7 @@ impl Workspace {
                         .text_color(Theme::text())
                         .child(header)
                         .child(scope)
-                        .child(field_box("fx-query", &f.opts.query, "Text to find", f.field == Field::Query, f.seed_selected, Field::Query, cx))
+                        .child(field_box("fx-query", &f.opts.query, tr("Text to find"), f.field == Field::Query, f.seed_selected, Field::Query, cx))
                         .children(replace_bar)
                         .child(div().h(ui_px(6.)))
                         .child(list)
@@ -1147,10 +1180,10 @@ impl Workspace {
                                 .border_color(Theme::divider())
                                 .text_size(ui_px(11.))
                                 .text_color(Theme::text_dim())
-                                .child("Enter — open")
-                                .child("Ctrl+Enter — open in Find window")
-                                .child("Tab — next field")
-                                .child("Esc — close"),
+                                .child(format!("Enter — {}", tr("open")))
+                                .child(format!("Ctrl+Enter — {}", tr("open in Find window")))
+                                .child(format!("Tab — {}", tr("next field")))
+                                .child(format!("Esc — {}", tr("close"))),
                         ),
                 )
                 .into_any_element(),
@@ -1159,18 +1192,15 @@ impl Workspace {
 
     pub(super) fn render_find_window(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let Some(w) = &self.find.window else {
-            return Self::render_placeholder("Find", "Search with Ctrl+Shift+F, then Ctrl+Enter to show results here.");
+            return Self::render_placeholder("Find", tr("Search with Ctrl+Shift+F, then Ctrl+Enter to show results here."));
         };
         let n = w.rows.len();
         let focus = w.focus.clone();
-        let (one, many) = if w.group_of.is_empty() { ("match", "matches") } else { ("usage", "usages") };
+        let usages = !w.group_of.is_empty();
         let header = format!(
-            "{}   {} {} in {} file{}",
+            "{}   {}",
             w.title,
-            w.results.matches.len(),
-            if w.results.matches.len() == 1 { one } else { many },
-            w.results.files_with_matches,
-            if w.results.files_with_matches == 1 { "" } else { "s" }
+            trf("{matches} in {files}", &[("matches", &matches_text(w.results.matches.len(), usages)), ("files", &files_text(w.results.files_with_matches))])
         );
         let list = uniform_list(
             "find-window",
@@ -1216,14 +1246,20 @@ impl Workspace {
                                 }
                             }),
                         );
-                        let (one, many) = if w.group_of.is_empty() { ("match", "matches") } else { ("usage", "usages") };
-                        let count_label = move |n: usize| format!("{n} {}", if n == 1 { one } else { many });
+                        let usages = !w.group_of.is_empty();
+                        let count_label = move |n: usize| matches_text(n, usages);
                         match row {
                             WRow::Group(g, count) => base
                                 .pl(px(indent))
                                 .on_click(node_click)
                                 .child(arrow)
-                                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tree::USAGE_GROUPS[g as usize]))
+                                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(match g {
+                                    // `tree::USAGE_GROUPS`, translated.
+                                    0 => tr("Import statements"),
+                                    1 => tr("Value write"),
+                                    2 => tr("Usages in code"),
+                                    _ => tr("Usages in comments and strings"),
+                                }))
                                 .child(div().text_color(Theme::text_muted()).text_size(ui_px(12.)).child(count_label(count))),
                             WRow::File(_, fi, count) => {
                                 let (name, dir) = split_rel(&w.files.files[fi]);
@@ -1289,7 +1325,7 @@ impl Workspace {
                     .gap(px(12.))
                     .border_b_1()
                     .border_color(Theme::divider())
-                    .child(crate::ui_kit::tool_title("Find").pr(px(0.)))
+                    .child(crate::ui_kit::tool_title(tr("Find")).pr(px(0.)))
                     .child(div().text_color(Theme::text_muted()).child(header))
                     .child(div().flex_1())
                     .when(self.nav.pending.is_some(), |d| {
@@ -1307,14 +1343,16 @@ impl Workspace {
                                 .hover(|s| s.bg(Theme::hover_row()))
                                 .child(label)
                         };
-                        d.child(button("fw-do-refactor", "Do Refactor", true).on_click(cx.listener(|this, _, window, cx| this.do_pending_refactor(window, cx))))
-                            .child(button("fw-cancel-refactor", "Cancel", false).on_click(cx.listener(|this, _, window, cx| {
-                                this.nav.pending = None;
-                                this.find.window = None;
-                                this.bottom = None;
-                                this.focus_editor(window, cx);
-                                cx.notify();
-                            })))
+                        d.child(
+                            button("fw-do-refactor", tr("Do Refactor"), true).on_click(cx.listener(|this, _, window, cx| this.do_pending_refactor(window, cx))),
+                        )
+                        .child(button("fw-cancel-refactor", tr("Cancel"), false).on_click(cx.listener(|this, _, window, cx| {
+                            this.nav.pending = None;
+                            this.find.window = None;
+                            this.bottom = None;
+                            this.focus_editor(window, cx);
+                            cx.notify();
+                        })))
                     })
                     .child(crate::ui_kit::header_action("fw-rerun").child(crate::icons::ui_icon("rotate-cw", 14., Theme::text_muted())).on_click(cx.listener(
                         |this, _, window, cx| {

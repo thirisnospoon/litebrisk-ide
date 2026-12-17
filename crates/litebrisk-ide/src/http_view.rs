@@ -9,6 +9,7 @@ use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, Pixels, Point, SharedString, WeakEntity, Window};
 use http_client::body::{self, Kind};
 use http_client::history::Saved;
+use i18n::{tr, trf};
 use std::path::PathBuf;
 
 pub enum HttpFrameEvent {
@@ -59,8 +60,8 @@ impl Render for HttpFrame {
         let Some(ed) = self.editor.upgrade() else { return div().into_any_element() };
         let env = match &self.env {
             Some(e) => e.clone(),
-            None if self.env_names.is_empty() => "No environment files".into(),
-            None => "No environment".into(),
+            None if self.env_names.is_empty() => tr("No environment files").into(),
+            None => tr("No environment").into(),
         };
         let bar = div()
             .flex_none()
@@ -75,11 +76,11 @@ impl Render for HttpFrame {
             .child(
                 bar_button("http-run-all")
                     .child(crate::icons::ui_icon("play-solid", 11., Theme::run_icon()))
-                    .child("Run All Requests")
+                    .child(tr("Run All Requests"))
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(HttpFrameEvent::RunAll))),
             )
             .child(div().flex_1())
-            .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child("Environment:"))
+            .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(tr("Environment:")))
             .child(
                 bar_button("http-env")
                     .text_color(if self.env.is_some() { Theme::text() } else { Theme::text_muted() })
@@ -153,7 +154,7 @@ impl HttpResponseView {
                 e.set_language(syntax::Lang::from_path(std::path::Path::new(&format!("response.{}", kind.ext()))));
                 e.show_gutter = true;
                 e.buffer.read_only = true;
-                e.title_override = Some(format!("{} (response)", self.title));
+                e.title_override = Some(trf("{title} (response)", &[("title", &self.title)]));
                 e
             })
         });
@@ -197,7 +198,7 @@ impl HttpResponseView {
             .text_color(if on { Theme::text() } else { Theme::text_muted() })
             .when(on, |d| d.bg(Theme::selection_row()))
             .when(!on, |d| d.hover(|s| s.bg(Theme::hover_row())))
-            .child(label)
+            .child(tr(label))
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.pane = pane;
                 cx.notify();
@@ -216,14 +217,14 @@ impl HttpResponseView {
         let section = |t: String| div().pt(px(8.)).pb(px(2.)).text_color(Theme::text_dim()).child(t);
         let mut col = div().id("http-headers").size_full().overflow_y_scroll().px(px(12.)).py(px(4.)).font_family(mono_font()).text_size(ui_px(12.5)).child(
             section(match s.status {
-                Some(st) => format!("Response: HTTP {st} {}", s.reason),
-                None => "Response: none".into(),
+                Some(st) => trf("Response: HTTP {status} {reason}", &[("status", &st.to_string()), ("reason", &s.reason)]),
+                None => tr("Response: none").into(),
             }),
         );
         for (k, v) in &s.headers {
             col = col.child(row(k, v));
         }
-        col = col.child(section(format!("Request: {}", self.request_line)));
+        col = col.child(section(trf("Request: {request}", &[("request", &self.request_line)])));
         for (k, v) in &s.request_headers {
             col = col.child(row(k, v));
         }
@@ -236,8 +237,8 @@ impl Render for HttpResponseView {
         let status = self.saved.as_ref().and_then(|s| s.status);
         let failed = self.saved.as_ref().is_some_and(|s| s.error.is_some());
         let (chip, color): (SharedString, gpui::Hsla) = match &self.saved {
-            None => (format!("Sending… {:.1} s", self.started.elapsed().as_secs_f32()).into(), Theme::text_muted()),
-            Some(s) if s.error.is_some() => ("Failed".into(), Theme::error()),
+            None => (trf("Sending… {seconds} s", &[("seconds", &format!("{:.1}", self.started.elapsed().as_secs_f32()))]).into(), Theme::text_muted()),
+            Some(s) if s.error.is_some() => (tr("Failed").into(), Theme::error()),
             Some(s) => (format!("{} {}", s.status.unwrap_or(0), s.reason).into(), status_color(status)),
         };
         let detail = match &self.saved {
@@ -259,33 +260,33 @@ impl Render for HttpResponseView {
             .child(div().flex_none().text_size(ui_px(12.5)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(color).child(chip))
             .when(!detail.is_empty(), |d| d.child(div().flex_none().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(detail)))
             .child(div().flex_1().min_w_0().overflow_hidden().one_line().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(self.request_line.clone()))
-            .when(!failed && !running, |d| d.child(self.tab(Pane::Body, "Body", cx)).child(self.tab(Pane::Headers, "Headers", cx)))
+            .when(!failed && !running, |d| d.child(self.tab(Pane::Body, i18n::mark("Body"), cx)).child(self.tab(Pane::Headers, i18n::mark("Headers"), cx)))
             .when(!running && !failed, |d| {
                 d.child(
                     crate::ui_kit::header_action("http-copy")
-                        .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip("Copy the response body".into())).into())
+                        .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Copy the response body").into())).into())
                         .child(crate::icons::ui_icon("copy", 13., Theme::text_muted()))
                         .on_click(cx.listener(|this, _, _, cx| {
                             if let Some(t) = this.body_text(cx) {
                                 cx.write_to_clipboard(gpui::ClipboardItem::new_string(t));
-                                cx.emit(ResponseEvent::Status("Copied the response body".into()));
+                                cx.emit(ResponseEvent::Status(tr("Copied the response body").into()));
                             }
                         })),
                 )
             })
             .child(if running {
                 crate::ui_kit::header_action("http-cancel")
-                    .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip("Cancel the request".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Cancel the request").into())).into())
                     .child(crate::icons::ui_icon("stop-solid", 12., Theme::error()))
                     .on_click(cx.listener(move |_, _, _, cx| cx.emit(ResponseEvent::Cancel(id))))
             } else {
                 crate::ui_kit::header_action("http-rerun")
-                    .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip("Send the request again".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Send the request again").into())).into())
                     .child(crate::icons::ui_icon("rotate-cw", 13., Theme::file_added()))
                     .on_click(cx.listener(move |_, _, _, cx| cx.emit(ResponseEvent::Rerun(file.clone(), line))))
             });
         let content = match (&self.saved, &self.body, self.pane) {
-            (None, _, _) => crate::ui_kit::empty_state("loader-circle", format!("Sending {}", self.request_line)).into_any_element(),
+            (None, _, _) => crate::ui_kit::empty_state("loader-circle", trf("Sending {request}", &[("request", &self.request_line)])).into_any_element(),
             (Some(s), _, _) if s.error.is_some() => div()
                 .p(px(14.))
                 .flex()

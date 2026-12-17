@@ -5,6 +5,7 @@
 use super::{Tab, Workspace};
 use crate::notebook_view::{NbEvent, NotebookView};
 use gpui::{AppContext as _, Context, Entity, KeyDownEvent, Window};
+use i18n::{tr, trf};
 use run::{InterpKind, Interpreter};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -44,7 +45,7 @@ impl Workspace {
             NbEvent::NeedKernel => self.start_notebook_kernel(nb, cx),
             NbEvent::Install(m) => {
                 self.queue_install(m.clone(), cx);
-                self.show_toast(format!("Installing {m} into the project interpreter. Run the cell again when it is done."), false, cx);
+                self.show_toast(trf("Installing {m} into the project interpreter. Run the cell again when it is done.", &[("m", m)]), false, cx);
             }
             NbEvent::Status(msg, error) => {
                 self.status = msg.clone();
@@ -56,11 +57,11 @@ impl Workspace {
 
     fn start_notebook_kernel(&mut self, nb: Entity<NotebookView>, cx: &mut Context<Self>) {
         if !self.require_trust(cx) {
-            nb.update(cx, |v, cx| v.kernel_refused("Restricted mode: trust this project to run its notebooks.".into(), cx));
+            nb.update(cx, |v, cx| v.kernel_refused(tr("Restricted mode: trust this project to run its notebooks.").into(), cx));
             return;
         }
         if self.env.read(cx).ssh().is_some() {
-            nb.update(cx, |v, cx| v.kernel_refused("Notebooks run with a local interpreter; the project interpreter is on an SSH host.".into(), cx));
+            nb.update(cx, |v, cx| v.kernel_refused(tr("Notebooks run with a local interpreter; the project interpreter is on an SSH host.").into(), cx));
             return;
         }
         let python = self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| PathBuf::from("python"));

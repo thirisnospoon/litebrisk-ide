@@ -7,6 +7,7 @@ use crate::theme::ui_px;
 use crate::ui_kit::OneLine as _;
 use git::{Branch, Commit, FileChange, FileStatus, GraphRow, Repo, Status};
 use gpui::{canvas, fill, point, size, Bounds, Hsla, PathBuilder};
+use i18n::{tr, trf};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
@@ -301,13 +302,17 @@ pub(crate) fn fmt_time(t: i64) -> String {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     let d = now - t;
     if (0..60).contains(&d) {
-        return "Moments ago".into();
+        return tr("Moments ago").into();
     }
     if (0..3600).contains(&d) {
-        return format!("{} minute{} ago", d / 60, if d / 60 == 1 { "" } else { "s" });
+        let n = (d / 60).to_string();
+        let n = [("n", n.as_str())];
+        return if d / 60 == 1 { trf("{n} minute ago", &n) } else { trf("{n} minutes ago", &n) };
     }
     if (0..86400).contains(&d) {
-        return format!("{} hour{} ago", d / 3600, if d / 3600 == 1 { "" } else { "s" });
+        let n = (d / 3600).to_string();
+        let n = [("n", n.as_str())];
+        return if d / 3600 == 1 { trf("{n} hour ago", &n) } else { trf("{n} hours ago", &n) };
     }
     // Civil date from days since epoch (Howard Hinnant's algorithm).
     let z = t.div_euclid(86400) + 719468;
@@ -352,15 +357,15 @@ impl Workspace {
             Some(g) if g.status.rebase.is_some() => {
                 let r = g.status.rebase.as_ref().expect("checked");
                 let step = if r.total > 0 { format!(" {}/{}", r.step, r.total) } else { String::new() };
-                format!("Rebasing {}{step}", r.branch.as_deref().unwrap_or("HEAD"))
+                trf("Rebasing {branch}{step}", &[("branch", r.branch.as_deref().unwrap_or("HEAD")), ("step", &step)])
             }
             Some(g) => match (&g.status.branch, &g.status.head) {
                 (Some(b), _) => b.clone(),
-                (None, Some(h)) => format!("{} (detached)", &h[..h.len().min(8)]),
+                (None, Some(h)) => trf("{commit} (detached)", &[("commit", &h[..h.len().min(8)])]),
                 (None, None) if g.loaded => "main".into(),
                 _ => self.start_branch(cx).unwrap_or_default(),
             },
-            None => "Version Control".into(),
+            None => tr("Version Control").into(),
         }
     }
 
@@ -379,7 +384,7 @@ impl Workspace {
             return;
         }
         self.set_git_init_running(true, cx);
-        self.status = "Creating Git repository…".into();
+        self.status = tr("Creating Git repository…").into();
         let root = self.root.clone();
         let task = cx.background_executor().spawn(async move { git::Repo::init(&root) });
         cx.spawn(async move |this, cx| {
@@ -389,11 +394,11 @@ impl Workspace {
                 match res {
                     Ok(repo) => {
                         this.set_git(Some(Git::new(repo, cx)), cx);
-                        this.status = "Created Git repository; reading status…".into();
-                        this.show_toast("Created Git repository".into(), false, cx);
+                        this.status = tr("Created Git repository; reading status…").into();
+                        this.show_toast(tr("Created Git repository").into(), false, cx);
                         this.refresh_git(cx);
                     }
-                    Err(e) => this.show_toast(format!("git init failed: {e}"), true, cx),
+                    Err(e) => this.show_toast(trf("git init failed: {error}", &[("error", &e.to_string())]), true, cx),
                 }
                 cx.notify();
             });
@@ -711,12 +716,12 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> bool {
         let Some(mut g) = self.git_mut(cx) else {
-            self.show_toast("Version control is not enabled for this project".into(), true, cx);
+            self.show_toast(tr("Version control is not enabled for this project").into(), true, cx);
             return false;
         };
         if let Some(b) = g.busy {
             drop(g);
-            self.show_toast(format!("Wait for “{b}” to finish"), true, cx);
+            self.show_toast(trf("Wait for “{operation}” to finish", &[("operation", b)]), true, cx);
             return false;
         }
         g.busy = Some(title);
@@ -734,7 +739,7 @@ impl Workspace {
                 let ok = res.is_ok();
                 match res {
                     Ok(msg) => this.show_toast(msg, false, cx),
-                    Err(e) => this.show_toast(format!("{title} failed: {e}"), true, cx),
+                    Err(e) => this.show_toast(trf("{operation} failed: {error}", &[("operation", title), ("error", &e.to_string())]), true, cx),
                 }
                 done(this, ok, v, cx);
                 this.reload_editors(cx);
@@ -752,7 +757,7 @@ impl Workspace {
         }
         self.save_all(cx);
         let name = b.name.clone();
-        self.git_op("Checkout", move |r| r.checkout(&b).map(|_| format!("Checked out {name}")), |_, _| {}, cx);
+        self.git_op(tr("Checkout"), move |r| r.checkout(&b).map(|_| trf("Checked out {branch}", &[("branch", &name)])), |_, _| {}, cx);
     }
 
     pub(super) fn run_pending(&mut self, p: Pending, cx: &mut Context<Self>) {
@@ -760,10 +765,24 @@ impl Workspace {
             Pending::Rollback(files) => {
                 self.save_all(cx);
                 let n = files.len();
-                self.git_op("Rollback", move |r| r.rollback(&files).map(|_| format!("Rolled back {n} file{}", if n == 1 { "" } else { "s" })), |_, _| {}, cx);
+                let done = move |_| {
+                    let count = n.to_string();
+                    let count = [("n", count.as_str())];
+                    if n == 1 {
+                        trf("Rolled back {n} file", &count)
+                    } else {
+                        trf("Rolled back {n} files", &count)
+                    }
+                };
+                self.git_op(tr("Rollback"), move |r| r.rollback(&files).map(done), |_, _| {}, cx);
             }
             Pending::CreateBranch(name) => {
-                self.git_op("New Branch", move |r| r.create_branch(&name).map(|_| format!("Created and checked out {name}")), |_, _| {}, cx);
+                self.git_op(
+                    tr("New Branch"),
+                    move |r| r.create_branch(&name).map(|_| trf("Created and checked out {branch}", &[("branch", &name)])),
+                    |_, _| {},
+                    cx,
+                );
             }
             Pending::Branch(op) => self.run_branch_op(op, cx),
             Pending::Reset(hash, mode) => self.run_reset(hash, mode, cx),
@@ -773,7 +792,7 @@ impl Workspace {
     fn confirm(&mut self, label: String, detail: String, p: Pending) {
         let items = vec![
             PopupItem { label, detail, hint: "Enter".into(), target: Target::Confirm(p) },
-            PopupItem { label: "Cancel".into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel },
+            PopupItem { label: tr("Cancel").into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel },
         ];
         self.popup = Some(Popup { kind: PopupKind::Confirm, query: String::new(), selected: 0, items });
     }
@@ -782,7 +801,7 @@ impl Workspace {
         use Action as A;
         if self.git(cx).is_none() && action != A::Commit {
             self.left = Some(LeftTool::Commit);
-            return self.show_toast("Version control is not enabled. Use “Create Git Repository” in the Commit window.".into(), true, cx);
+            return self.show_toast(tr("Version control is not enabled. Use “Create Git Repository” in the Commit window.").into(), true, cx);
         }
         match action {
             A::Commit => {
@@ -801,7 +820,7 @@ impl Workspace {
             // remotes (ssh commands, credential helpers, upload-pack).
             A::Fetch => {
                 if self.require_trust(cx) {
-                    self.git_op("Fetch", |r| r.fetch_summary(), |_, _| {}, cx);
+                    self.git_op(tr("Fetch"), |r| r.fetch_summary(), |_, _| {}, cx);
                 }
             }
             A::UpdateProject => {
@@ -809,7 +828,7 @@ impl Workspace {
                     return;
                 }
                 self.save_all(cx);
-                self.git_op("Update Project", |r| r.update_project(), |_, _| {}, cx);
+                self.git_op(tr("Update Project"), |r| r.update_project(), |_, _| {}, cx);
             }
             A::VcsQuickList => {
                 self.open_popup(PopupKind::VcsOperations);
@@ -848,7 +867,7 @@ impl Workspace {
             | A::CompareWithBranch => self.git_more_action(action, window, cx),
             A::Annotate => match self.active_editor().cloned() {
                 Some(ed) => self.toggle_annotate(ed, cx),
-                None => self.status = "Annotate: open a file first".into(),
+                None => self.status = tr("Annotate: open a file first").into(),
             },
             // Ctrl+Alt+Z with the caret in a changed block of the editor: Rollback Lines.
             A::RollbackChanges
@@ -876,10 +895,13 @@ impl Workspace {
                 };
                 let files: Vec<FileChange> = files.into_iter().filter(|c| c.status != FileStatus::Untracked).collect();
                 if files.is_empty() {
-                    return self.show_toast("No changes to roll back".into(), false, cx);
+                    return self.show_toast(tr("No changes to roll back").into(), false, cx);
                 }
                 let names = files.iter().map(|c| file_name(&c.path)).collect::<Vec<_>>().join(", ");
-                self.confirm(format!("Rollback {} file{}", files.len(), if files.len() == 1 { "" } else { "s" }), names, Pending::Rollback(files));
+                let n = files.len().to_string();
+                let n = [("n", n.as_str())];
+                let label = if files.len() == 1 { trf("Rollback {n} file", &n) } else { trf("Rollback {n} files", &n) };
+                self.confirm(label, names, Pending::Rollback(files));
             }
             _ => {}
         }
@@ -967,7 +989,7 @@ impl Workspace {
         cx.spawn_in(window, async move |this, cx| {
             let (left, right) = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
-                let title = format!("{name} (HEAD ↔ Local)");
+                let title = trf("{file} (HEAD ↔ Local)", &[("file", &name)]);
                 let left_label = format!("HEAD: {base_path}");
                 // The working copy is editable in the diff: the tab's editor if the
                 // file is open, else one the diff opens and saves. A deleted file is read-only.
@@ -981,7 +1003,7 @@ impl Workspace {
                 };
                 let view = match editor {
                     Some((e, owned)) => {
-                        let v = cx.new(|cx| DiffView::new_live(title, Some(abs), left_label, left, "Your version".into(), e, owned, cx));
+                        let v = cx.new(|cx| DiffView::new_live(title, Some(abs), left_label, left, tr("Your version").into(), e, owned, cx));
                         if let Some(h) = hunks {
                             v.update(cx, |v, cx| v.set_hunks(h, cx));
                             // A checkbox click: the Commit window shows the file as partial.
@@ -989,7 +1011,7 @@ impl Workspace {
                         }
                         v
                     }
-                    None => cx.new(|cx| DiffView::new(title, Some(abs), left_label, &left, "Your version".into(), &right, cx)),
+                    None => cx.new(|cx| DiffView::new(title, Some(abs), left_label, &left, tr("Your version").into(), &right, cx)),
                 };
                 this.open_diff(view, window, cx);
             });
@@ -1056,7 +1078,7 @@ impl Workspace {
 
     pub(super) fn do_commit(&mut self, push: bool, window: &mut Window, cx: &mut Context<Self>) {
         if self.commit_checks_running(cx) {
-            return self.show_toast("Before Commit checks are running: wait for them or cancel them".into(), true, cx);
+            return self.show_toast(tr("Before Commit checks are running: wait for them or cancel them").into(), true, cx);
         }
         let Some(g) = self.git(cx) else { return };
         let msg = g.message.read(cx).text_string();
@@ -1066,12 +1088,12 @@ impl Workspace {
         let partial: Vec<(String, HashSet<String>)> =
             files.iter().filter(|c| partial_kind(c.status) && g.partial(c)).map(|c| (c.path.clone(), g.hunks[&c.path].borrow().clone())).collect();
         if files.is_empty() && !amend {
-            return self.show_toast("No changes selected for commit".into(), true, cx);
+            return self.show_toast(tr("No changes selected for commit").into(), true, cx);
         }
         if msg.trim().is_empty() && !amend {
             let f = g.message.read(cx).focus_handle(cx);
             window.focus(&f);
-            return self.show_toast("Commit message is empty".into(), true, cx);
+            return self.show_toast(tr("Commit message is empty").into(), true, cx);
         }
         let repo = g.repo.clone();
         self.save_all(cx);
@@ -1083,7 +1105,7 @@ impl Workspace {
             (e.buffer.is_dirty() && files.iter().any(|c| c.path == rel)).then(|| e.title())
         });
         if let Some(title) = unsaved {
-            return self.show_toast(format!("{title} could not be saved, so nothing was committed"), true, cx);
+            return self.show_toast(trf("{file} could not be saved, so nothing was committed", &[("file", &title)]), true, cx);
         }
         let req = CommitRequest { msg, files, partial, amend, push };
         if let Some(req) = self.start_commit_checks(req, window, cx) {
@@ -1100,11 +1122,12 @@ impl Workspace {
         let n = files.len();
         let subject = msg.lines().next().unwrap_or("").to_string();
         self.git_op(
-            if push { "Commit and Push" } else { "Commit" },
+            if push { tr("Commit and Push") } else { tr("Commit") },
             move |r| {
                 let short = if partial.is_empty() { r.commit(&msg, &paths, amend, &untracked)? } else { r.commit_partial(&msg, &whole, &partial, amend)? };
-                let s = if n == 1 { "" } else { "s" };
-                Ok(format!("{n} file{s} committed: {subject} ({short})"))
+                let count = n.to_string();
+                let args = [("n", count.as_str()), ("subject", subject.as_str()), ("commit", short.as_str())];
+                Ok(if n == 1 { trf("{n} file committed: {subject} ({commit})", &args) } else { trf("{n} files committed: {subject} ({commit})", &args) })
             },
             move |this, cx| {
                 // Commit and Push…: the Push dialog follows.
@@ -1169,7 +1192,7 @@ impl Workspace {
                         }
                     }
                     Ok(_) => {}
-                    Err(e) => this.show_toast(format!("Cannot read the last commit message: {e}"), true, cx),
+                    Err(e) => this.show_toast(trf("Cannot read the last commit message: {error}", &[("error", &e.to_string())]), true, cx),
                 }
                 cx.notify();
             });
@@ -1187,7 +1210,7 @@ impl Workspace {
                 let Some(g) = cx.and_then(|cx| self.git(cx)) else { return Vec::new() };
                 let mut v = Vec::new();
                 if ql.is_empty() {
-                    v.push(PopupItem { label: "New Branch…".into(), detail: String::new(), hint: String::new(), target: Target::NewBranch });
+                    v.push(PopupItem { label: tr("New Branch…").into(), detail: String::new(), hint: String::new(), target: Target::NewBranch });
                 }
                 for b in g.branches.iter().filter(|b| b.name.to_lowercase().contains(&ql)) {
                     // "origin/<same name>" says nothing new: just the remote.
@@ -1196,10 +1219,10 @@ impl Workspace {
                         _ => u.clone(),
                     });
                     let detail = match (b.current, b.remote, &upstream) {
-                        (true, _, Some(u)) => format!("current · tracks {u}"),
-                        (true, _, None) => "current".into(),
-                        (false, true, _) => "remote".into(),
-                        (false, false, Some(u)) => format!("tracks {u}"),
+                        (true, _, Some(u)) => trf("current · tracks {upstream}", &[("upstream", u)]),
+                        (true, _, None) => tr("current").into(),
+                        (false, true, _) => tr("remote").into(),
+                        (false, false, Some(u)) => trf("tracks {upstream}", &[("upstream", u)]),
                         _ => String::new(),
                     };
                     v.push(PopupItem { label: b.name.clone(), detail, hint: b.hash[..b.hash.len().min(8)].to_string(), target: Target::Branch(b.clone()) });
@@ -1211,11 +1234,11 @@ impl Workspace {
                 if name.is_empty() {
                     Vec::new()
                 } else if name.contains(char::is_whitespace) || name.contains("..") || name.starts_with('-') {
-                    vec![PopupItem { label: "Invalid branch name".into(), detail: String::new(), hint: String::new(), target: Target::Cancel }]
+                    vec![PopupItem { label: tr("Invalid branch name").into(), detail: String::new(), hint: String::new(), target: Target::Cancel }]
                 } else {
                     vec![PopupItem {
-                        label: format!("Create branch “{name}” and check it out"),
-                        detail: cx.map(|cx| format!("from {}", self.branch_label(cx))).unwrap_or_default(),
+                        label: trf("Create branch “{name}” and check it out", &[("name", name)]),
+                        detail: cx.map(|cx| trf("from {branch}", &[("branch", &self.branch_label(cx))])).unwrap_or_default(),
                         hint: "Enter".into(),
                         target: Target::Confirm(Pending::CreateBranch(name.to_string())),
                     }]
@@ -1247,12 +1270,12 @@ impl Workspace {
                         A::ToggleGitWindow,
                         A::ToggleCommitWindow,
                     ])
-                    .filter(|a| a.info().title.to_lowercase().contains(&ql))
+                    .filter(|a| tr(a.info().title).to_lowercase().contains(&ql))
                     .map(|a| PopupItem {
                         label: match a {
-                            A::ToggleGitWindow => "Show Git Log".into(),
-                            A::ToggleCommitWindow => "Commit Tool Window".into(),
-                            _ => a.info().title.to_string(),
+                            A::ToggleGitWindow => tr("Show Git Log").into(),
+                            A::ToggleCommitWindow => tr("Commit Tool Window").into(),
+                            _ => tr(a.info().title).to_string(),
                         },
                         detail: String::new(),
                         hint: self.resolver.keymap().shortcut_label(a).unwrap_or_default(),
@@ -1497,7 +1520,15 @@ impl Workspace {
                 cx.notify();
             })))
             .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(title))
-            .child(div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child(format!("{n} file{}", if n == 1 { "" } else { "s" })))
+            .child(div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child({
+                let count = n.to_string();
+                let count = [("n", count.as_str())];
+                if n == 1 {
+                    trf("{n} file", &count)
+                } else {
+                    trf("{n} files", &count)
+                }
+            }))
     }
 
     pub(super) fn render_commit(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
@@ -1507,8 +1538,8 @@ impl Workspace {
                 .flex()
                 .flex_col()
                 .size_full()
-                .child(Self::panel_header("Commit"))
-                .child(div().px(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child("Version control is not enabled for this project."))
+                .child(Self::panel_header(i18n::mark("Commit")))
+                .child(div().px(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(tr("Version control is not enabled for this project.")))
                 .child(
                     div()
                         .id("git-init")
@@ -1519,7 +1550,7 @@ impl Workspace {
                         .bg(Theme::accent())
                         .text_size(ui_px(13.))
                         .cursor_pointer()
-                        .child("Create Git Repository…")
+                        .child(tr("Create Git Repository…"))
                         .on_click(cx.listener(|this, _, _, cx| this.create_git_repo(cx))),
                 )
                 .into_any_element();
@@ -1537,9 +1568,9 @@ impl Workspace {
         let mut list = div().id("commit-list").track_focus(&focused_list).key_context("CommitView").flex().flex_col().flex_1().min_h_0();
         if n_rows == 0 {
             list = list.child(div().px(px(12.)).py(px(8.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(if g.loaded {
-                "No changes"
+                tr("No changes")
             } else {
-                "Loading…"
+                tr("Loading…")
             }));
         } else {
             // Only the visible rows are built: 50k unversioned files cost the same as 50.
@@ -1569,9 +1600,9 @@ impl Workspace {
                         rows.into_iter()
                             .map(|r| match r {
                                 Ok((i, c, state)) => Self::commit_file_row(i, &c, state, sel == Some(i), cx).into_any_element(),
-                                Err(false) => Self::commit_group_row("grp-changes", "Changes", state(inc_t, n_t), n_t, false, cx).into_any_element(),
+                                Err(false) => Self::commit_group_row("grp-changes", tr("Changes"), state(inc_t, n_t), n_t, false, cx).into_any_element(),
                                 Err(true) => {
-                                    Self::commit_group_row("grp-unversioned", "Unversioned Files", state(inc_u, n_u), n_u, true, cx).into_any_element()
+                                    Self::commit_group_row("grp-unversioned", tr("Unversioned Files"), state(inc_u, n_u), n_u, true, cx).into_any_element()
                                 }
                             })
                             .collect()
@@ -1596,15 +1627,15 @@ impl Workspace {
         let checks_status = self.commit_checks_status(cx);
         let shortcut = |a: Action| self.resolver.keymap().shortcut_label(a).unwrap_or_default();
         let header = crate::ui_kit::tool_header()
-            .child(crate::ui_kit::tool_title("Commit"))
+            .child(crate::ui_kit::tool_title(tr("Commit")))
             .child(div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child(self.branch_label(cx)))
             .child(div().flex_1())
-            .child(tool("cm-refresh", "⟳", "Refresh").on_click(cx.listener(|this, _, _, cx| this.reload_git(cx))))
-            .child(tool("cm-rollback", "↶", "Rollback  Ctrl+Alt+Z").on_click(cx.listener(|this, _, window, cx| {
+            .child(tool("cm-refresh", "⟳", tr("Refresh")).on_click(cx.listener(|this, _, _, cx| this.reload_git(cx))))
+            .child(tool("cm-rollback", "↶", tr("Rollback  Ctrl+Alt+Z")).on_click(cx.listener(|this, _, window, cx| {
                 window.focus(&this.commit_focus(cx));
                 this.dispatch(Action::RollbackChanges, window, cx);
             })))
-            .child(tool("cm-diff", "⇆", "Show Diff  Ctrl+D").on_click(cx.listener(|this, _, window, cx| {
+            .child(tool("cm-diff", "⇆", tr("Show Diff  Ctrl+D")).on_click(cx.listener(|this, _, window, cx| {
                 if let Some(c) = this.selected_change(cx) {
                     this.show_change_diff(&c, window, cx);
                 }
@@ -1656,7 +1687,7 @@ impl Workspace {
                                     .text_size(ui_px(13.))
                                     .cursor_pointer()
                                     .child(checkbox(Some(amend)))
-                                    .child("Amend")
+                                    .child(tr("Amend"))
                                     .on_click(cx.listener(|this, _, _, cx| this.toggle_amend(cx))),
                             )
                             .child(options_button)
@@ -1664,7 +1695,7 @@ impl Workspace {
                             .child(div().min_w_0().overflow_hidden().one_line().text_size(ui_px(11.)).text_color(Theme::text_dim()).child(
                                 match (busy, checks_status) {
                                     (Some(b), _) => format!("{b}…"),
-                                    (None, Some(s)) => format!("Before commit: {s}"),
+                                    (None, Some(s)) => trf("Before commit: {status}", &[("status", &s)]),
                                     (None, None) => format!("Ctrl+Enter · {}", shortcut(Action::Commit)),
                                 },
                             )),
@@ -1689,8 +1720,14 @@ impl Workspace {
                             .flex()
                             .items_center()
                             .gap(px(8.))
-                            .child(commit_btn("btn-commit", if included_n > 0 { format!("Commit ({included_n})") } else { "Commit".into() }, true, false, cx))
-                            .child(commit_btn("btn-commit-push", "Commit and Push…".into(), false, true, cx)),
+                            .child(commit_btn(
+                                "btn-commit",
+                                if included_n > 0 { trf("Commit ({n})", &[("n", &included_n.to_string())]) } else { tr("Commit").into() },
+                                true,
+                                false,
+                                cx,
+                            ))
+                            .child(commit_btn("btn-commit-push", tr("Commit and Push…").into(), false, true, cx)),
                     ),
             )
             .into_any_element()
@@ -1699,8 +1736,8 @@ impl Workspace {
     pub(super) fn render_git_log(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let Some(g) = self.git(cx) else {
             return Self::render_placeholder(
-                "Git",
-                "Version control is not enabled for this project. Use “Create Git Repository” in the Commit window (Alt+0).",
+                i18n::mark("Git"),
+                tr("Version control is not enabled for this project. Use “Create Git Repository” in the Commit window (Alt+0)."),
             );
         };
         let log_focused = g.log_focus.clone();
@@ -1764,7 +1801,7 @@ impl Workspace {
             .pl(px(10.))
             .text_size(ui_px(13.))
             .text_color(Theme::text())
-            .child(div().min_w_0().overflow_hidden().one_line().child(format!("HEAD ({})", self.branch_label(cx))));
+            .child(div().min_w_0().overflow_hidden().one_line().child(trf("HEAD ({branch})", &[("branch", &self.branch_label(cx))])));
         branches = branches.child(head);
         let local: Vec<Branch> = g.branches.iter().filter(|b| !b.remote).cloned().collect();
         let remote: Vec<Branch> = g.branches.iter().filter(|b| b.remote).cloned().collect();
@@ -1781,13 +1818,13 @@ impl Workspace {
                 .child(t)
         };
         if !local.is_empty() {
-            branches = branches.child(section("Local"));
+            branches = branches.child(section(tr("Local")));
             for b in &local {
                 branches = branches.child(branch_row(b, cx));
             }
         }
         if !remote.is_empty() {
-            branches = branches.child(section("Remote"));
+            branches = branches.child(section(tr("Remote")));
             for b in &remote {
                 branches = branches.child(branch_row(b, cx));
             }
@@ -2023,11 +2060,11 @@ impl Workspace {
             .flex_col()
             .when(n == 0, |d| {
                 d.child(div().p(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(if !g.loaded {
-                    "Loading…"
+                    tr("Loading…")
                 } else if g.filter.query.is_empty() {
-                    "No commits yet"
+                    tr("No commits yet")
                 } else {
-                    "No commits match the filters"
+                    tr("No commits match the filters")
                 }))
             })
             .child(commits);
@@ -2059,11 +2096,15 @@ impl Workspace {
                     c.email,
                     fmt_time(c.time)
                 )))
-                .child(div().pt(px(6.)).text_color(Theme::text_muted()).text_size(ui_px(12.)).child(format!(
-                    "{} file{} changed",
-                    d.files.len(),
-                    if d.files.len() == 1 { "" } else { "s" }
-                )));
+                .child(div().pt(px(6.)).text_color(Theme::text_muted()).text_size(ui_px(12.)).child({
+                    let count = d.files.len().to_string();
+                    let count = [("n", count.as_str())];
+                    if d.files.len() == 1 {
+                        trf("{n} file changed", &count)
+                    } else {
+                        trf("{n} files changed", &count)
+                    }
+                }));
             let dsel = g.details_sel;
             for (fi, f) in d.files.iter().enumerate() {
                 let f2 = f.clone();
@@ -2115,8 +2156,8 @@ impl Workspace {
                     .gap(px(12.))
                     .border_b_1()
                     .border_color(Theme::divider())
-                    .child(crate::ui_kit::tool_title("Git").pr(px(0.)))
-                    .child(div().flex_none().text_color(Theme::text()).child("Log"))
+                    .child(crate::ui_kit::tool_title(tr("Git")).pr(px(0.)))
+                    .child(div().flex_none().text_color(Theme::text()).child(tr("Log")))
                     .child(self.render_log_filters(cx))
                     .child(div().flex_1())
                     // The count gives way first when the panel is narrow, so the filters stay whole.
@@ -2130,7 +2171,7 @@ impl Workspace {
                             .one_line()
                             .text_color(Theme::text_dim())
                             .text_size(ui_px(12.))
-                            .child(format!("{n} commits")),
+                            .child(trf("{n} commits", &[("n", &n.to_string())])),
                     )
                     .child(
                         div()
@@ -2167,9 +2208,9 @@ fn ref_pills(refs: &[String], remotes: &[&str]) -> Vec<(&'static str, String, St
     let mut out = Vec::new();
     for r in refs {
         let (icon, label, tip, color) = if let Some(t) = r.strip_prefix("tag: ") {
-            ("tag", t.to_string(), format!("Tag {t}"), TAG)
+            ("tag", t.to_string(), trf("Tag {name}", &[("name", t)]), TAG)
         } else if r == "HEAD" {
-            ("star", "HEAD".to_string(), "HEAD (detached)".to_string(), HEAD)
+            ("star", "HEAD".to_string(), tr("HEAD (detached)").to_string(), HEAD)
         } else if r.ends_with("/HEAD") {
             // origin/HEAD only says which branch the remote checks out.
             continue;
@@ -2177,20 +2218,20 @@ fn ref_pills(refs: &[String], remotes: &[&str]) -> Vec<(&'static str, String, St
             if r.split_once('/').is_some_and(|(_, b)| local.contains(&b)) {
                 continue;
             }
-            ("cloud", r.clone(), format!("Remote branch {r}"), REMOTE)
+            ("cloud", r.clone(), trf("Remote branch {name}", &[("name", r)]), REMOTE)
         } else {
             let (b, head) = match r.strip_prefix("HEAD -> ") {
                 Some(b) => (b, true),
                 None => (r.as_str(), false),
             };
             let (label, also) = match twin_of(b) {
-                Some((full, origin)) => (format!("{origin} & {b}"), format!(", also {full}")),
+                Some((full, origin)) => (format!("{origin} & {b}"), trf(", also {name}", &[("name", &full)])),
                 None => (b.to_string(), String::new()),
             };
             if head {
-                ("star", label, format!("Current branch {b}{also}"), HEAD)
+                ("star", label, trf("Current branch {name}{also}", &[("name", b), ("also", &also)]), HEAD)
             } else {
-                ("git-branch", label, format!("Branch {b}{also}"), BRANCH)
+                ("git-branch", label, trf("Branch {name}{also}", &[("name", b), ("also", &also)]), BRANCH)
             }
         };
         out.push((icon, label, tip, gpui::rgb(color)));

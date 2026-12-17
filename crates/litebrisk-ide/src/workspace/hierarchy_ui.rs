@@ -4,6 +4,7 @@
 use super::{PopupItem, PopupKind, Target, Workspace};
 use crate::editor::Editor;
 use gpui::{Context, Entity, Window};
+use i18n::{tr, trf};
 use lint::Pos;
 use lsp::{HierItem, Location};
 use std::path::{Path, PathBuf};
@@ -22,7 +23,7 @@ impl Workspace {
     /// Ctrl+Alt+B: the subclasses of a class, the overrides of a method. One goes straight
     /// there, several open "Choose Implementation".
     pub(super) fn goto_implementation(&mut self, ed: Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.no_ty("Go to Implementation") };
+        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Go to Implementation")) };
         let fut = ty.implementation(&path, p);
         cx.spawn_in(window, async move |this, cx| {
             let res = fut.await;
@@ -32,7 +33,7 @@ impl Workspace {
                         // The declaration under the caret is not one of its implementations.
                         let locs: Vec<Location> = locs.into_iter().filter(|l| !(l.path == path && l.start.line == p.line)).collect();
                         match locs.len() {
-                            0 => this.status = "No implementations found".into(),
+                            0 => this.status = tr("No implementations found").into(),
                             1 => this.navigate_to(
                                 super::lsp_ui::NavPos { path: locs[0].path.clone(), line: locs[0].start.line, col: locs[0].start.col },
                                 window,
@@ -40,7 +41,7 @@ impl Workspace {
                             ),
                             _ => {
                                 let places = locs.into_iter().map(|l| (l.path, l.start)).collect();
-                                this.choose_place("Choose Implementation", places, cx);
+                                this.choose_place(tr("Choose Implementation"), places, cx);
                             }
                         }
                     }
@@ -59,7 +60,7 @@ impl Workspace {
         let inner: Vec<&syntax::OutlineItem> = chain.iter().map(|&i| &outline[i]).collect();
         // The innermost class, and the method directly inside it (if the caret is in one).
         let Some(ci) = inner.iter().rposition(|o| o.kind == OutlineKind::Class) else {
-            self.status = "Go to Super Method works in a method or a class".into();
+            self.status = tr("Go to Super Method works in a method or a class").into();
             return cx.notify();
         };
         let class = inner[ci];
@@ -70,12 +71,12 @@ impl Workspace {
             let col = name_col(&line, "class", &class.name).unwrap_or(0);
             Pos { line: class.line, col }
         };
-        let Some((ty, path, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty("Go to Super Method") };
+        let Some((ty, path, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Go to Super Method")) };
         let prep = ty.prepare_hierarchy(&path, at, false);
         cx.spawn_in(window, async move |this, cx| {
             let Ok(Some(start)) = prep.await.map(|v| v.into_iter().next()) else {
                 let _ = this.update(cx, |this, cx| {
-                    this.status = "ty does not know this class".into();
+                    this.status = tr("ty does not know this class").into();
                     cx.notify();
                 });
                 return;
@@ -85,10 +86,10 @@ impl Workspace {
             let Some(method) = method else {
                 let _ = this.update(cx, |this, cx| {
                     match supers.len() {
-                        0 => this.status = "No super classes found".into(),
+                        0 => this.status = tr("No super classes found").into(),
                         _ => {
                             let places = supers.into_iter().map(|s| (s.path, s.at)).collect();
-                            this.choose_place("Choose Super Class", places, cx);
+                            this.choose_place(tr("Choose Super Class"), places, cx);
                         }
                     }
                     cx.notify();
@@ -122,7 +123,7 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 match found {
                     Some((path, p)) => this.navigate_to(super::lsp_ui::NavPos { path, line: p.line, col: p.col }, window, cx),
-                    None => this.status = format!("No super method of '{method}' found"),
+                    None => this.status = trf("No super method of '{name}' found", &[("name", &method)]),
                 }
                 cx.notify();
             });
@@ -134,7 +135,7 @@ impl Workspace {
     /// subclasses, as trees. Ctrl+Alt+H: the callers of the function at the caret and what it
     /// calls. A popup hierarchy view, built when asked and then dropped.
     pub(super) fn hierarchy(&mut self, ed: Entity<Editor>, calls: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let what = if calls { "Call Hierarchy" } else { "Type Hierarchy" };
+        let what = if calls { tr("Call Hierarchy") } else { tr("Type Hierarchy") };
         let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(what) };
         // Without a name under the caret: the enclosing class or function.
         let fallback = {
@@ -162,7 +163,7 @@ impl Workspace {
             }
             let Some(root) = root else {
                 let _ = this.update(cx, |this, cx| {
-                    this.status = if calls { "No function or method at the caret".into() } else { "No class at the caret".into() };
+                    this.status = if calls { tr("No function or method at the caret").into() } else { tr("No class at the caret").into() };
                     cx.notify();
                 });
                 return;
@@ -210,11 +211,12 @@ impl Workspace {
                         stack.push((d + 1, k));
                     }
                 }
+                let name = [("name", root.name.as_str())];
                 let title = match (calls, up) {
-                    (true, true) => format!("Callers of '{}'", root.name),
-                    (true, false) => format!("Callees of '{}'", root.name),
-                    (false, true) => format!("Supertypes of '{}'", root.name),
-                    (false, false) => format!("Subtypes of '{}'", root.name),
+                    (true, true) => trf("Callers of '{name}'", &name),
+                    (true, false) => trf("Callees of '{name}'", &name),
+                    (false, true) => trf("Supertypes of '{name}'", &name),
+                    (false, false) => trf("Subtypes of '{name}'", &name),
                 };
                 sections.push((title, rows));
             }
@@ -224,7 +226,7 @@ impl Workspace {
                     let empty = rows.is_empty();
                     items.push(PopupItem {
                         label: title,
-                        detail: if empty { "none".into() } else { String::new() },
+                        detail: if empty { tr("none").into() } else { String::new() },
                         hint: String::new(),
                         target: Target::Heading,
                     });

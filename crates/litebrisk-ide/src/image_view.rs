@@ -73,11 +73,18 @@ impl Render for ImageView {
                 .min_h_0()
                 .p(px(12.))
                 .child(img(self.path.clone()).size_full().object_fit(ObjectFit::ScaleDown).with_fallback(|| {
-                    div().size_full().flex().items_center().justify_center().text_color(Theme::text_muted()).child("Cannot show this image").into_any_element()
+                    div()
+                        .size_full()
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .text_color(Theme::text_muted())
+                        .child(i18n::tr("Cannot show this image"))
+                        .into_any_element()
                 }))
                 .into_any_element(),
         };
-        let mode = if self.actual { "100% · click to fit" } else { "Fitted · click for 100%" };
+        let mode = if self.actual { i18n::tr("100% · click to fit") } else { i18n::tr("Fitted · click for 100%") };
         div()
             .id("image-view")
             .key_context("ImageView")

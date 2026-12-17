@@ -493,9 +493,9 @@ impl Editor {
         let n = f.matches.len();
         let total = if n >= MAX_MATCHES { format!("{n}+") } else { n.to_string() };
         match (n, f.current) {
-            (0, _) => "0 results".into(),
+            (0, _) => i18n::tr("0 results").into(),
             (_, Some(i)) => format!("{}/{total}", i + 1),
-            _ => format!("{total} results"),
+            _ => i18n::trf("{n} results", &[("n", &total)]),
         }
     }
 
@@ -550,7 +550,7 @@ impl Editor {
             .child(toggle("find-words", "W", f.opts.whole_words, 'w', cx))
             .child(toggle("find-regex", ".*", f.opts.regex, 'x', cx))
             .when(!f.opts.regex, |d| d.child(toggle("find-extended", "\\n", f.opts.extended, 'n', cx)))
-            .child(toggle("find-in-sel", "In selection", f.opts.in_selection, 'e', cx))
+            .child(toggle("find-in-sel", i18n::tr("In selection"), f.opts.in_selection, 'e', cx))
             .child(
                 div()
                     .flex_none()
@@ -571,9 +571,9 @@ impl Editor {
         // How many Replace All would change.
         let all_count = match f.matches.len() {
             0 => String::new(),
-            n if n >= MAX_MATCHES => format!("{n}+ matches"),
-            1 => "1 match".to_string(),
-            n => format!("{n} matches"),
+            n if n >= MAX_MATCHES => i18n::trf("{n}+ matches", &[("n", &n.to_string())]),
+            1 => i18n::tr("1 match").to_string(),
+            n => i18n::trf("{n} matches", &[("n", &n.to_string())]),
         };
         let row2 = f.replace.clone().map(|r| {
             div()
@@ -582,12 +582,12 @@ impl Editor {
                 .gap(px(4.))
                 .child(div().w(px(16.)))
                 .child(input(r, false))
-                .child(toggle("find-preserve", "Preserve case", preserve, 'p', cx))
+                .child(toggle("find-preserve", i18n::tr("Preserve case"), preserve, 'p', cx))
                 .children(
                     preview
                         .map(|p| div().max_w(px(220.)).overflow_hidden().one_line().text_size(px(12.)).text_color(Theme::text_muted()).child(format!("→ {p}"))),
                 )
-                .child(button("find-replace", "Replace", cx, |e, _, cx| e.replace_current(cx)))
+                .child(button("find-replace", i18n::tr("Replace"), cx, |e, _, cx| e.replace_current(cx)))
                 .child(
                     div()
                         .id("find-replace-sets")
@@ -604,9 +604,9 @@ impl Editor {
                             gpui::MouseButton::Left,
                             cx.listener(|_, e: &gpui::MouseDownEvent, _, cx| cx.emit(super::EditorEvent::ReplaceSetsMenu(e.position))),
                         )
-                        .child("Sets ▾"),
+                        .child(i18n::trf("{sets} ▾", &[("sets", i18n::tr("Sets"))])),
                 )
-                .child(button("find-replace-all", "Replace All", cx, |e, _, cx| {
+                .child(button("find-replace-all", i18n::tr("Replace All"), cx, |e, _, cx| {
                     e.replace_all(cx);
                 }))
                 .when(!all_count.is_empty(), |d| d.child(div().text_size(px(12.)).text_color(Theme::text_muted()).child(all_count)))

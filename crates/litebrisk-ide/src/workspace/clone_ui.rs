@@ -15,6 +15,7 @@ use git::github::GhRepo;
 use git::CloneProgress;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, FocusHandle, Focusable, KeyDownEvent, ScrollHandle, Window};
+use i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -134,8 +135,8 @@ impl Workspace {
             let root = self.root.clone();
             let task = cx.background_executor().spawn(async move {
                 match git::github::Gh::find(&root) {
-                    None => Err("Install the GitHub CLI (gh) and run gh auth login to list your GitHub repositories here".to_string()),
-                    Some(gh) => gh.repo_list(REPO_LIMIT).map_err(|_| "Run gh auth login to list your GitHub repositories here".to_string()),
+                    None => Err(tr("Install the GitHub CLI (gh) and run gh auth login to list your GitHub repositories here").to_string()),
+                    Some(gh) => gh.repo_list(REPO_LIMIT).map_err(|_| tr("Run gh auth login to list your GitHub repositories here").to_string()),
                 }
             });
             cx.spawn(async move |this, cx| {
@@ -233,11 +234,11 @@ impl Workspace {
         let url = d.url.read(cx).text_string().trim().to_string();
         let dir = PathBuf::from(d.dir.read(cx).text_string().trim().trim_matches('"'));
         if url.is_empty() {
-            d.error = Some("Enter the URL of the repository".into());
+            d.error = Some(tr("Enter the URL of the repository").into());
             return cx.notify();
         }
         if !dir.is_absolute() {
-            d.error = Some("Enter the full path of the directory".into());
+            d.error = Some(tr("Enter the full path of the directory").into());
             return cx.notify();
         }
         if let Some(p) = git::clone_target_problem(&dir) {
@@ -245,7 +246,7 @@ impl Workspace {
             return cx.notify();
         }
         let cancel = Arc::new(AtomicBool::new(false));
-        let progress = Arc::new(Mutex::new(CloneProgress { phase: "Starting".into(), percent: None }));
+        let progress = Arc::new(Mutex::new(CloneProgress { phase: tr("Starting").into(), percent: None }));
         d.running = Some(Running { cancel: cancel.clone(), progress: progress.clone() });
         d.error = None;
         let p = progress.clone();
@@ -284,7 +285,7 @@ impl Workspace {
         match res {
             Ok(()) => {
                 self.clone_dialog = None;
-                self.show_toast(format!("Cloned into {}", dir.display()), false, cx);
+                self.show_toast(trf("Cloned into {path}", &[("path", &dir.display().to_string())]), false, cx);
                 self.ask_open_where(dir, cx);
             }
             Err(e) => d.error = Some(e.0),
@@ -343,21 +344,21 @@ impl Workspace {
             ui_kit::editor_field(e, placeholder, focused, false, ui_kit::CONTROL_H, cx).flex_1().min_w_0()
         };
         let running = d.running.as_ref().map(|r| r.progress.lock().map(|p| p.clone()).unwrap_or_default());
-        let url_row = div().flex().items_center().gap(px(8.)).child(label("URL:")).child(field_el(&d.url, "https://github.com/owner/repository.git", cx));
+        let url_row = div().flex().items_center().gap(px(8.)).child(label(tr("URL:"))).child(field_el(&d.url, "https://github.com/owner/repository.git", cx));
         let dir_row = div()
             .pt(px(8.))
             .flex()
             .items_center()
             .gap(px(8.))
-            .child(label("Directory:"))
-            .child(field_el(&d.dir, "Folder to clone into", cx))
-            .child(button("clone-browse", "Browse…", false).on_click(cx.listener(|this, _, _, cx| this.clone_browse(cx))));
+            .child(label(tr("Directory:")))
+            .child(field_el(&d.dir, tr("Folder to clone into"), cx))
+            .child(button("clone-browse", tr("Browse…"), false).on_click(cx.listener(|this, _, _, cx| this.clone_browse(cx))));
         let visible = d.visible(cx);
         let list: gpui::AnyElement = match &d.repos {
-            Repos::Loading => div().p(px(8.)).text_color(Theme::text_dim()).child("Loading your GitHub repositories…").into_any_element(),
+            Repos::Loading => div().p(px(8.)).text_color(Theme::text_dim()).child(tr("Loading your GitHub repositories…")).into_any_element(),
             Repos::Unavailable(why) => div().p(px(8.)).text_color(Theme::text_dim()).child(why.clone()).into_any_element(),
             Repos::Ready(all) if all.is_empty() => {
-                div().p(px(8.)).text_color(Theme::text_dim()).child("No repositories on your GitHub account").into_any_element()
+                div().p(px(8.)).text_color(Theme::text_dim()).child(tr("No repositories on your GitHub account")).into_any_element()
             }
             Repos::Ready(_) => div()
                 .id("clone-repos")
@@ -405,7 +406,7 @@ impl Workspace {
                     .items_center()
                     .gap(px(8.))
                     .child(div().flex_shrink_0().font_weight(gpui::FontWeight::SEMIBOLD).child("GitHub"))
-                    .when(matches!(d.repos, Repos::Ready(_)), |x| x.child(field_el(&d.filter, "Filter repositories", cx))),
+                    .when(matches!(d.repos, Repos::Ready(_)), |x| x.child(field_el(&d.filter, tr("Filter repositories"), cx))),
             )
             .child(
                 div()
@@ -429,8 +430,8 @@ impl Workspace {
                     .flex_col()
                     .gap(px(4.))
                     .child(div().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(match p.percent {
-                        Some(n) => format!("Cloning: {} {n}%", p.phase),
-                        None => format!("Cloning: {}…", p.phase),
+                        Some(n) => trf("Cloning: {phase} {n}%", &[("phase", &p.phase), ("n", &n.to_string())]),
+                        None => trf("Cloning: {phase}…", &[("phase", &p.phase)]),
                     }))
                     .child(
                         div()
@@ -446,7 +447,7 @@ impl Workspace {
             (None, None) => None,
         };
         let busy = running.is_some();
-        let body = dialog_frame("clone-dialog", 640., "Get from Version Control")
+        let body = dialog_frame("clone-dialog", 640., tr("Get from Version Control"))
             .track_focus(&d.focus)
             .child(url_row)
             .child(dir_row)
@@ -465,10 +466,10 @@ impl Workspace {
                             .one_line()
                             .text_size(ui_px(11.))
                             .text_color(Theme::text_dim())
-                            .child("Enter clone · Tab next field · ↑↓ repositories · Esc cancel"),
+                            .child(tr("Enter clone · Tab next field · ↑↓ repositories · Esc cancel")),
                     )
-                    .child(button("clone-cancel", "Cancel", false).on_click(cx.listener(|this, _, w, cx| this.close_clone(w, cx))))
-                    .when(!busy, |x| x.child(button("clone-go", "Clone", true).on_click(cx.listener(|this, _, _, cx| this.clone_start(cx))))),
+                    .child(button("clone-cancel", tr("Cancel"), false).on_click(cx.listener(|this, _, w, cx| this.close_clone(w, cx))))
+                    .when(!busy, |x| x.child(button("clone-go", tr("Clone"), true).on_click(cx.listener(|this, _, _, cx| this.clone_start(cx))))),
             );
         Some(div().absolute().top_0().left_0().size_full().flex().justify_center().items_start().pt(px(40.)).occlude().child(body).into_any_element())
     }

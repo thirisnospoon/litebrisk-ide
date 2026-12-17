@@ -23,7 +23,7 @@ impl Workspace {
     /// The toggle was clicked in the Run window.
     pub(super) fn auto_test_toggled(&mut self, on: bool, name: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.auto_test.window = Some(window.window_handle());
-        self.status = if on { format!("Auto-test is on for '{name}': saving a file runs it again") } else { format!("Auto-test is off for '{name}'") };
+        self.status = if on { i18n::trf("Auto-test is on for '{name}': saving a file runs it again", &[("name", name)]) } else { i18n::trf("Auto-test is off for '{name}'", &[("name", name)]) };
         cx.notify();
     }
 
@@ -58,7 +58,7 @@ impl Workspace {
         }
         let runs = self.runs.panel.as_ref().map(|p| p.read(cx).auto_test_runs()).unwrap_or_default();
         for (cfg, cmd, tab) in runs {
-            self.status = format!("Auto-test: running '{}' again", cfg.name);
+            self.status = i18n::trf("Auto-test: running '{name}' again", &[("name", &cfg.name)]);
             if self.before_launch(&cfg, before_launch_ui::Then::Rerun(cmd.clone(), tab), window, cx) {
                 continue;
             }

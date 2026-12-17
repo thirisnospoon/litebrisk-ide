@@ -9,6 +9,7 @@ use crate::theme::ui_px;
 use crate::theme::Theme;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, Keystroke, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 use std::path::{Path, PathBuf};
 
@@ -166,9 +167,9 @@ impl Workspace {
         });
         let line = ed.read(cx).caret_line_col().0 + 1;
         self.status = match (on, mnemonic) {
-            (true, Some(c)) => format!("Bookmark {c} set on line {line}"),
-            (true, None) => format!("Bookmark set on line {line}"),
-            (false, _) => format!("Bookmark removed from line {line}"),
+            (true, Some(c)) => trf("Bookmark {mnemonic} set on line {line}", &[("mnemonic", &c.to_string()), ("line", &line.to_string())]),
+            (true, None) => trf("Bookmark set on line {line}", &[("line", &line.to_string())]),
+            (false, _) => trf("Bookmark removed from line {line}", &[("line", &line.to_string())]),
         };
         self.persist_bookmarks(cx);
         cx.notify();
@@ -299,14 +300,14 @@ impl Workspace {
             .flex_col()
             .size_full()
             .overflow_y_scroll()
-            .child(Self::panel_header("Bookmarks"))
+            .child(Self::panel_header(tr("Bookmarks")))
             .when(rows.is_empty(), |d| {
                 d.child(
                     div()
                         .px(px(12.))
                         .text_size(ui_px(13.))
                         .text_color(Theme::text_muted())
-                        .child("No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."),
+                        .child(tr("No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit.")),
                 )
             })
             .children(rows.into_iter().enumerate().map(|(i, (b, text))| {

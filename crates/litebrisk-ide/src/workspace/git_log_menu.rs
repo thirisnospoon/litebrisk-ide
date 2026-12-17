@@ -7,6 +7,7 @@ use super::menu_ui::{Entry, MenuFn};
 use super::{Popup, PopupItem, PopupKind, Target, Workspace};
 use git::{Commit, ResetMode};
 use gpui::{ClipboardItem, Context, Pixels, Point};
+use i18n::{tr, trf};
 use std::rc::Rc;
 
 impl Workspace {
@@ -16,26 +17,26 @@ impl Workspace {
         let item = |label: &str, sc: String, enabled: bool, run: MenuFn| Entry::Item { label: label.into(), shortcut: sc, enabled, run };
         let (c1, c2, c3, c4, c5, c6, c7) = (c.clone(), c.clone(), c.clone(), c.clone(), c.clone(), c.clone(), c.clone());
         let entries = vec![
-            item("Copy Revision Number", shortcut("Ctrl+Alt+Shift+C"), true, Rc::new(move |this, _, cx| this.copy_revision(&c1.hash, cx))),
+            item(tr("Copy Revision Number"), shortcut("Ctrl+Alt+Shift+C"), true, Rc::new(move |this, _, cx| this.copy_revision(&c1.hash, cx))),
             Entry::Separator,
-            item("Cherry-Pick", String::new(), !is_head, Rc::new(move |this, _, cx| this.cherry_pick(c2.clone(), cx))),
+            item(tr("Cherry-Pick"), String::new(), !is_head, Rc::new(move |this, _, cx| this.cherry_pick(c2.clone(), cx))),
             item(
-                "Checkout Revision",
+                tr("Checkout Revision"),
                 String::new(),
                 true,
                 Rc::new(move |this, _, cx| {
                     this.save_all(cx);
                     let h = c3.hash.clone();
-                    this.git_op("Checkout Revision", move |r| r.checkout_revision(&h), |_, _| {}, cx);
+                    this.git_op(tr("Checkout Revision"), move |r| r.checkout_revision(&h), |_, _| {}, cx);
                 }),
             ),
             Entry::Separator,
-            item("Reset Current Branch to Here…", String::new(), true, Rc::new(move |this, _, cx| this.open_reset(&c4, cx))),
-            item("Revert Commit", String::new(), true, Rc::new(move |this, _, cx| this.revert_commit(c5.clone(), cx))),
-            item("Undo Commit", String::new(), is_head && !c.parents.is_empty(), Rc::new(move |this, _, cx| this.undo_commit(c6.clone(), cx))),
+            item(tr("Reset Current Branch to Here…"), String::new(), true, Rc::new(move |this, _, cx| this.open_reset(&c4, cx))),
+            item(tr("Revert Commit"), String::new(), true, Rc::new(move |this, _, cx| this.revert_commit(c5.clone(), cx))),
+            item(tr("Undo Commit"), String::new(), is_head && !c.parents.is_empty(), Rc::new(move |this, _, cx| this.undo_commit(c6.clone(), cx))),
             Entry::Separator,
             item(
-                "Interactively Rebase from Here…",
+                tr("Interactively Rebase from Here…"),
                 String::new(),
                 c.parents.len() < 2,
                 Rc::new(move |this, window, cx| this.open_rebase(c7.hash.clone(), window, cx)),
@@ -46,7 +47,7 @@ impl Workspace {
 
     pub(super) fn copy_revision(&mut self, hash: &str, cx: &mut Context<Self>) {
         cx.write_to_clipboard(ClipboardItem::new_string(hash.to_string()));
-        self.show_toast(format!("Copied revision number {}", &hash[..hash.len().min(8)]), false, cx);
+        self.show_toast(trf("Copied revision number {rev}", &[("rev", &hash[..hash.len().min(8)])]), false, cx);
     }
 
     /// Put `text` into the commit message. With `keep_draft` a non-empty draft stays, with
@@ -94,13 +95,13 @@ impl Workspace {
 
     pub(super) fn cherry_pick(&mut self, c: Commit, cx: &mut Context<Self>) {
         let h = c.hash.clone();
-        self.history_command("Cherry-Pick", "cherry-pick", c.subject.clone(), move |r| r.cherry_pick(&h), cx);
+        self.history_command(tr("Cherry-Pick"), "cherry-pick", c.subject.clone(), move |r| r.cherry_pick(&h), cx);
     }
 
     pub(super) fn revert_commit(&mut self, c: Commit, cx: &mut Context<Self>) {
         let h = c.hash.clone();
         let message = format!("Revert \"{}\"\n\nThis reverts commit {}.", c.subject, c.hash);
-        self.history_command("Revert Commit", "revert", message, move |r| r.revert_commit(&h), cx);
+        self.history_command(tr("Revert Commit"), "revert", message, move |r| r.revert_commit(&h), cx);
     }
 
     /// Undo Commit: its changes become local changes, its full message goes back to the
@@ -109,7 +110,7 @@ impl Workspace {
         let h = c.hash.clone();
         let subject = c.subject.clone();
         self.git_op_with(
-            "Undo Commit",
+            tr("Undo Commit"),
             move |r| {
                 let message = r.commit_message(&h).unwrap_or(subject);
                 (r.undo_commit(&h), message)
@@ -129,18 +130,38 @@ impl Workspace {
         let mut items: Vec<PopupItem> = ResetMode::ALL
             .into_iter()
             .map(|m| PopupItem {
-                label: format!("{} reset to {short}", m.label()),
-                detail: m.detail().into(),
+                label: trf("{mode} reset to {rev}", &[("mode", reset_mode_label(m)), ("rev", &short)]),
+                detail: reset_mode_detail(m).into(),
                 hint: String::new(),
                 target: Target::Confirm(Pending::Reset(c.hash.clone(), m)),
             })
             .collect();
-        items.push(PopupItem { label: "Cancel".into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel });
+        items.push(PopupItem { label: tr("Cancel").into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel });
         self.popup = Some(Popup { kind: PopupKind::Confirm, query: String::new(), selected: 1, items });
     }
 
     pub(super) fn run_reset(&mut self, hash: String, mode: ResetMode, cx: &mut Context<Self>) {
         self.save_all(cx);
-        self.git_op("Reset", move |r| r.reset_to(&hash, mode), |_, _| {}, cx);
+        self.git_op(tr("Reset"), move |r| r.reset_to(&hash, mode), |_, _| {}, cx);
+    }
+}
+
+/// `ResetMode::label` in the interface language.
+fn reset_mode_label(m: ResetMode) -> &'static str {
+    match m {
+        ResetMode::Soft => tr("Soft"),
+        ResetMode::Mixed => tr("Mixed"),
+        ResetMode::Hard => tr("Hard"),
+        ResetMode::Keep => tr("Keep"),
+    }
+}
+
+/// `ResetMode::detail` in the interface language.
+fn reset_mode_detail(m: ResetMode) -> &'static str {
+    match m {
+        ResetMode::Soft => tr("Files won't change, differences will be staged for commit"),
+        ResetMode::Mixed => tr("Files won't change, differences won't be staged"),
+        ResetMode::Hard => tr("Files will be reverted to the state of the selected commit. Any local changes will be lost"),
+        ResetMode::Keep => tr("Files will be reverted to the state of the selected commit, local changes will be kept"),
     }
 }

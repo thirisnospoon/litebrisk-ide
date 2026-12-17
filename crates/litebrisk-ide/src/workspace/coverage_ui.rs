@@ -11,6 +11,7 @@ use gpui::prelude::*;
 #[cfg(feature = "smoke")]
 use gpui::EntityInputHandler;
 use gpui::{div, px, App, Context, Entity, EventEmitter, FocusHandle, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 use run::coverage::{self, Report};
 use run::{RunConfig, RunKind};
@@ -83,11 +84,11 @@ impl Workspace {
         }
         self.reload_runs(cx);
         let Some(cfg) = self.runs.file.selected_config().cloned().or_else(|| self.context_config(window, cx)) else {
-            self.status = "Nothing to run with coverage: open a Python file or select a configuration".into();
+            self.status = tr("Nothing to run with coverage: open a Python file or select a configuration").into();
             return;
         };
         if cfg.kind == RunKind::Compound {
-            self.show_toast(format!("'{}' is a Compound: run its configurations with coverage one at a time", cfg.name), true, cx);
+            self.show_toast(trf("'{name}' is a Compound: run its configurations with coverage one at a time", &[("name", &cfg.name)]), true, cx);
             return;
         }
         if let Some(r) = self.ssh_for(&cfg, cx) {
@@ -103,16 +104,14 @@ impl Workspace {
                     match res {
                         Ok(_) => this.start_coverage_run(cfg, PathBuf::from(&r.python), window, cx),
                         Err(e) if e.contains("No module named") => this.show_toast(
-                            format!(
-                                "coverage is not installed for {} on {}: run `{} -m pip install coverage` there",
-                                r.python,
-                                run::ssh::place(&r.host),
-                                r.python
+                            trf(
+                                "coverage is not installed for {python} on {host}: run `{python} -m pip install coverage` there",
+                                &[("python", &r.python), ("host", &run::ssh::place(&r.host))],
                             ),
                             true,
                             cx,
                         ),
-                        Err(e) => this.show_toast(format!("Cannot reach {}: {e}", run::ssh::place(&r.host)), true, cx),
+                        Err(e) => this.show_toast(trf("Cannot reach {host}: {error}", &[("host", &run::ssh::place(&r.host)), ("error", &e)]), true, cx),
                     }
                     cx.notify();
                 });
@@ -120,11 +119,11 @@ impl Workspace {
             .detach();
             return;
         }
-        if self.remote_blocks(&cfg, "Coverage", cx) {
+        if self.remote_blocks(&cfg, tr("Coverage"), cx) {
             return;
         }
         let Some(python) = self.config_python(&cfg, cx) else {
-            self.show_toast("No Python interpreter configured: create a .venv or install Python".into(), true, cx);
+            self.show_toast(tr("No Python interpreter configured: create a .venv or install Python").into(), true, cx);
             return;
         };
         // coverage.py must be importable by the run's interpreter.
@@ -186,7 +185,7 @@ impl Workspace {
         self.cov_pending = Some(Pending { name: cfg.name.clone(), python, cwd, remote });
         let name = cfg.name.clone();
         self.run_command(cfg, cmd, window, cx);
-        self.status = format!("Running '{name}' with coverage");
+        self.status = trf("Running '{name}' with coverage", &[("name", &name)]);
     }
 
     /// A Run tab finished: if it was the coverage run, read the report.
@@ -202,7 +201,7 @@ impl Workspace {
             if let Some((r, rcwd, rdata)) = &p.remote {
                 let text = run::ssh::run_script(&r.host, &coverage::remote_json_script(&r.python, rdata, rcwd), None).map_err(|e| {
                     if e.contains("No data") {
-                        "the run produced no coverage data".to_string()
+                        tr("the run produced no coverage data").to_string()
                     } else {
                         e
                     }
@@ -210,12 +209,12 @@ impl Workspace {
                 return coverage::parse_remote(&text, &root, &r.remote_root, rcwd);
             }
             if !data.is_file() {
-                return Err("the run produced no coverage data".to_string());
+                return Err(tr("the run produced no coverage data").to_string());
             }
-            let res = coverage::json_command(&p.python, &data, &out, &p.cwd).output().map_err(|e| format!("cannot run coverage: {e}"))?;
+            let res = coverage::json_command(&p.python, &data, &out, &p.cwd).output().map_err(|e| trf("cannot run coverage: {error}", &[("error", &e.to_string())]))?;
             if !res.status.success() {
                 let err = String::from_utf8_lossy(&res.stderr);
-                return Err(err.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("coverage json failed").trim().to_string());
+                return Err(err.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or(tr("coverage json failed")).trim().to_string());
             }
             let text = std::fs::read_to_string(&out).map_err(|e| e.to_string())?;
             coverage::parse(&text, &root, &p.cwd)
@@ -225,7 +224,10 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 match res {
                     Ok(report) => {
-                        this.status = format!("Coverage of '{name}': {:.0}% of lines in {} files", report.percent, report.files.len());
+                        this.status = trf(
+                            "Coverage of '{name}': {percent}% of lines in {n} files",
+                            &[("name", &name), ("percent", &format!("{:.0}", report.percent)), ("n", &report.files.len().to_string())],
+                        );
                         let m = this.coverage_model(window, cx);
                         m.update(cx, |m, cx| m.set_report(report, name, cx));
                         this.bottom = Some(BottomTool::Coverage);
@@ -234,7 +236,7 @@ impl Workspace {
                             this.push_coverage(&ed, cx);
                         }
                     }
-                    Err(e) => this.show_toast(format!("Coverage of '{name}': {e}"), true, cx),
+                    Err(e) => this.show_toast(trf("Coverage of '{name}': {error}", &[("name", &name), ("error", &e)]), true, cx),
                 }
                 cx.notify();
             });
@@ -481,7 +483,7 @@ impl CoverageModel {
 
 /// The window before the first report.
 fn no_report() -> gpui::Div {
-    div().p(px(10.)).text_size(ui_px(13.)).text_color(Theme::text_dim()).child("No coverage data: Run › Run with Coverage")
+    div().p(px(10.)).text_size(ui_px(13.)).text_color(Theme::text_dim()).child(tr("No coverage data: Run › Run with Coverage"))
 }
 
 impl Render for CoverageModel {
@@ -498,7 +500,7 @@ impl Render for CoverageModel {
             .h(px(crate::ui_kit::header_h()))
             .border_b_1()
             .border_color(Theme::divider())
-            .child(crate::ui_kit::tool_title("Coverage"))
+            .child(crate::ui_kit::tool_title(tr("Coverage")))
             .child(
                 div()
                     .id("cov-rerun")
@@ -512,7 +514,7 @@ impl Render for CoverageModel {
                     .hover(|s| s.bg(Theme::hover_row()))
                     .active(|s| s.bg(Theme::press()))
                     .child("↻")
-                    .tooltip(|_, cx| cx.new(|_| super::Tip("Run with Coverage again".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Run with Coverage again").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(CoverageEvent::Dispatch(Action::RunWithCoverage)))),
             )
             .child(
@@ -528,10 +530,10 @@ impl Render for CoverageModel {
                     .hover(|s| s.bg(Theme::hover_row()))
                     .active(|s| s.bg(Theme::press()))
                     .child("✕")
-                    .tooltip(|_, cx| cx.new(|_| super::Tip("Hide coverage (gutter marks and this report)".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Hide coverage (gutter marks and this report)").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(CoverageEvent::Clear))),
             )
-            .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(format!("'{}': {:.0}% of lines covered", self.name, report.percent)));
+            .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(trf("'{name}': {percent}% of lines covered", &[("name", &self.name), ("percent", &format!("{:.0}", report.percent))])));
         let header = div()
             .flex()
             .flex_shrink_0()
@@ -542,9 +544,9 @@ impl Render for CoverageModel {
             .text_color(Theme::text_dim())
             .border_b_1()
             .border_color(Theme::divider())
-            .child(div().flex_1().child("File"))
-            .child(div().w(px(120.)).child("% Lines"))
-            .child(div().w(px(110.)).child("Covered / Total"));
+            .child(div().flex_1().child(tr("File")))
+            .child(div().w(px(120.)).child(tr("% Lines")))
+            .child(div().w(px(110.)).child(tr("Covered / Total")));
         let bar = |pct: f64| {
             let w = 60.0f64;
             div()
@@ -569,7 +571,7 @@ impl Render for CoverageModel {
                     }
                 }
             }))
-            .when(report.files.is_empty(), |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child("No project files were executed")))
+            .when(report.files.is_empty(), |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child(tr("No project files were executed"))))
             .children(report.files.iter().enumerate().map(|(i, f)| {
                 let sel = i == self.selected;
                 div()

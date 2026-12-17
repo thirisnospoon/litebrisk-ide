@@ -9,6 +9,7 @@
 //! [`Write`]s: comments, review comments on lines and replies, resolving threads, reviews and
 //! merging. Text goes to gh on its standard input, never on the command line.
 
+use i18n::{tr, trf};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -28,10 +29,10 @@ impl PrFilter {
 
     pub fn label(self) -> &'static str {
         match self {
-            PrFilter::Open => "Open",
-            PrFilter::Closed => "Closed",
-            PrFilter::Merged => "Merged",
-            PrFilter::All => "All",
+            PrFilter::Open => i18n::mark("Open"),
+            PrFilter::Closed => i18n::mark("Closed"),
+            PrFilter::Merged => i18n::mark("Merged"),
+            PrFilter::All => i18n::mark("All"),
         }
     }
 
@@ -547,30 +548,30 @@ pub fn merge_blockers(d: &PrDetail) -> Vec<(String, bool)> {
     let p = &d.summary;
     let mut out = Vec::new();
     match p.state {
-        PrState::Merged => return vec![("Merged".into(), true)],
-        PrState::Closed => return vec![("Closed".into(), true)],
+        PrState::Merged => return vec![(tr("Merged").into(), true)],
+        PrState::Closed => return vec![(tr("Closed").into(), true)],
         PrState::Open => {}
     }
     if p.draft || d.merge_state == "DRAFT" {
-        out.push(("Draft: mark it ready for review on GitHub first".into(), true));
+        out.push((tr("Draft: mark it ready for review on GitHub first").into(), true));
     }
     if d.mergeable == "CONFLICTING" || d.merge_state == "DIRTY" {
-        out.push((format!("Conflicts with {}: resolve them first", p.base), true));
+        out.push((trf("Conflicts with {base}: resolve them first", &[("base", &p.base)]), true));
     }
     let (_, bad, run) = d.check_counts();
     if bad > 0 {
-        out.push((format!("{bad} check{} failing", if bad == 1 { "" } else { "s" }), false));
+        out.push((if bad == 1 { tr("1 check failing").into() } else { trf("{n} checks failing", &[("n", &bad.to_string())]) }, false));
     }
     if run > 0 {
-        out.push((format!("{run} check{} still running", if run == 1 { "" } else { "s" }), false));
+        out.push((if run == 1 { tr("1 check still running").into() } else { trf("{n} checks still running", &[("n", &run.to_string())]) }, false));
     }
     match p.review.as_str() {
-        "CHANGES_REQUESTED" => out.push(("Changes requested".into(), false)),
-        "REVIEW_REQUIRED" => out.push(("Review required".into(), false)),
+        "CHANGES_REQUESTED" => out.push((tr("Changes requested").into(), false)),
+        "REVIEW_REQUIRED" => out.push((tr("Review required").into(), false)),
         _ => {}
     }
     if d.merge_state == "BEHIND" {
-        out.push((format!("Behind {}: update the branch first", p.base), false));
+        out.push((trf("Behind {base}: update the branch first", &[("base", &p.base)]), false));
     }
     if d.merge_state == "BLOCKED" {
         out.push(("Blocked by the branch's protection rules".into(), true));
@@ -592,9 +593,9 @@ pub enum MergeMethod {
 impl MergeMethod {
     pub fn label(self) -> &'static str {
         match self {
-            MergeMethod::Merge => "Merge commit",
-            MergeMethod::Squash => "Squash and merge",
-            MergeMethod::Rebase => "Rebase and merge",
+            MergeMethod::Merge => i18n::mark("Merge commit"),
+            MergeMethod::Squash => i18n::mark("Squash and merge"),
+            MergeMethod::Rebase => i18n::mark("Rebase and merge"),
         }
     }
 
@@ -669,9 +670,9 @@ impl ReviewEvent {
 
     pub fn label(self) -> &'static str {
         match self {
-            ReviewEvent::Approve => "Approve",
-            ReviewEvent::RequestChanges => "Request changes",
-            ReviewEvent::Comment => "Comment",
+            ReviewEvent::Approve => i18n::mark("Approve"),
+            ReviewEvent::RequestChanges => i18n::mark("Request changes"),
+            ReviewEvent::Comment => i18n::mark("Comment"),
         }
     }
 
@@ -792,23 +793,32 @@ impl Write {
 
     /// The confirmation asked before it is sent.
     pub fn question(&self) -> String {
-        let n_notes = |n: usize| if n == 0 { String::new() } else { format!(" with {n} line comment{}", if n == 1 { "" } else { "s" }) };
         match self {
-            Write::Comment { number, .. } => format!("Post this comment on #{number}?"),
-            Write::LineComment { number, note, .. } => format!("Post this comment on {}:{} in #{number}?", note.path, note.line),
-            Write::Reply { number, .. } => format!("Post this reply in #{number}?"),
-            Write::Resolve { resolve: true, .. } => "Resolve this thread?".into(),
-            Write::Resolve { resolve: false, .. } => "Unresolve this thread?".into(),
+            Write::Comment { number, .. } => trf("Post this comment on #{number}?", &[("number", &number.to_string())]),
+            Write::LineComment { number, note, .. } => trf(
+                "Post this comment on {path}:{line} in #{number}?",
+                &[("path", &note.path), ("line", &note.line.to_string()), ("number", &number.to_string())],
+            ),
+            Write::Reply { number, .. } => trf("Post this reply in #{number}?", &[("number", &number.to_string())]),
+            Write::Resolve { resolve: true, .. } => tr("Resolve this thread?").into(),
+            Write::Resolve { resolve: false, .. } => tr("Unresolve this thread?").into(),
             Write::Review { number, event, notes, .. } => {
-                let what = match event {
-                    ReviewEvent::Approve => "Approve",
-                    ReviewEvent::RequestChanges => "Request changes on",
-                    ReviewEvent::Comment => "Submit a review of",
+                let text = match (event, notes.len()) {
+                    (ReviewEvent::Approve, 0) => i18n::mark("Approve #{number}?"),
+                    (ReviewEvent::Approve, 1) => i18n::mark("Approve #{number} with 1 line comment?"),
+                    (ReviewEvent::Approve, _) => i18n::mark("Approve #{number} with {n} line comments?"),
+                    (ReviewEvent::RequestChanges, 0) => i18n::mark("Request changes on #{number}?"),
+                    (ReviewEvent::RequestChanges, 1) => i18n::mark("Request changes on #{number} with 1 line comment?"),
+                    (ReviewEvent::RequestChanges, _) => i18n::mark("Request changes on #{number} with {n} line comments?"),
+                    (ReviewEvent::Comment, 0) => i18n::mark("Submit a review of #{number}?"),
+                    (ReviewEvent::Comment, 1) => i18n::mark("Submit a review of #{number} with 1 line comment?"),
+                    (ReviewEvent::Comment, _) => i18n::mark("Submit a review of #{number} with {n} line comments?"),
                 };
-                format!("{what} #{number}{}?", n_notes(notes.len()))
+                trf(text, &[("number", &number.to_string()), ("n", &notes.len().to_string())])
             }
             Write::Merge { number, method, delete_branch } => {
-                format!("{} #{number}{}?", method.label(), if *delete_branch { " and delete its branch" } else { "" })
+                let text = if *delete_branch { i18n::mark("{method} #{number} and delete its branch?") } else { i18n::mark("{method} #{number}?") };
+                trf(text, &[("method", tr(method.label())), ("number", &number.to_string())])
             }
         }
     }
@@ -816,13 +826,15 @@ impl Write {
     /// What the status says once it went through.
     pub fn done(&self) -> String {
         match self {
-            Write::Comment { number, .. } => format!("Commented on #{number}"),
-            Write::LineComment { note, .. } => format!("Commented on {}:{}", note.path, note.line),
-            Write::Reply { .. } => "Replied".into(),
-            Write::Resolve { resolve: true, .. } => "Thread resolved".into(),
-            Write::Resolve { resolve: false, .. } => "Thread unresolved".into(),
-            Write::Review { number, event, .. } => format!("{} #{number}: review submitted", event.label()),
-            Write::Merge { number, .. } => format!("Merged #{number}"),
+            Write::Comment { number, .. } => trf("Commented on #{number}", &[("number", &number.to_string())]),
+            Write::LineComment { note, .. } => trf("Commented on {path}:{line}", &[("path", &note.path), ("line", &note.line.to_string())]),
+            Write::Reply { .. } => tr("Replied").into(),
+            Write::Resolve { resolve: true, .. } => tr("Thread resolved").into(),
+            Write::Resolve { resolve: false, .. } => tr("Thread unresolved").into(),
+            Write::Review { number, event, .. } => {
+                trf("{event} #{number}: review submitted", &[("event", tr(event.label())), ("number", &number.to_string())])
+            }
+            Write::Merge { number, .. } => trf("Merged #{number}", &[("number", &number.to_string())]),
         }
     }
 }

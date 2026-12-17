@@ -6,6 +6,7 @@
 
 use super::{BottomTool, LeftTool, Workspace};
 use gpui::{Context, Window};
+use i18n::{tr, trf};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(super) enum Mode {
@@ -16,8 +17,8 @@ pub(super) enum Mode {
 impl Mode {
     fn name(self) -> &'static str {
         match self {
-            Mode::DistractionFree => "Distraction Free Mode",
-            Mode::Zen => "Zen Mode",
+            Mode::DistractionFree => tr("Distraction Free Mode"),
+            Mode::Zen => tr("Zen Mode"),
         }
     }
 }
@@ -49,7 +50,7 @@ impl Workspace {
             }
         }
         if same {
-            self.status = format!("Left {}", mode.name());
+            self.status = trf("Left {mode}", &[("mode", mode.name())]);
         } else {
             let fullscreen = mode == Mode::Zen && !window.is_fullscreen() && !crate::smoke::active();
             if fullscreen {
@@ -60,7 +61,7 @@ impl Workspace {
             self.bottom = None;
             self.db.open = false;
             self.plots.open = false;
-            self.status = format!("{}: run the same action again (View › Appearance, or Ctrl+Shift+A) to leave it", mode.name());
+            self.status = trf("{mode}: run the same action again (View › Appearance, or Ctrl+Shift+A) to leave it", &[("mode", mode.name())]);
         }
         crate::editor::set_distraction_free(self.zen.is_some());
         self.focus_editor(window, cx);
@@ -81,7 +82,13 @@ impl Workspace {
     /// The menu label of a mode's action: Enter … / Exit ….
     pub(super) fn zen_label(&self, mode: Mode) -> String {
         let on = self.zen.as_ref().is_some_and(|z| z.mode == mode);
-        format!("{} {}", if on { "Exit" } else { "Enter" }, mode.name())
+        match (mode, on) {
+            (Mode::DistractionFree, false) => tr("Enter Distraction Free Mode"),
+            (Mode::DistractionFree, true) => tr("Exit Distraction Free Mode"),
+            (Mode::Zen, false) => tr("Enter Zen Mode"),
+            (Mode::Zen, true) => tr("Exit Zen Mode"),
+        }
+        .to_string()
     }
 
     /// Smokes: the mode and what is hidden.

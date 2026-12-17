@@ -12,6 +12,7 @@ use crate::markdown_view::{OnLink, Prepared};
 use crate::theme::{mono_font, ui_font, ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, img, px, AnyElement, App, Context, Entity, EventEmitter, FocusHandle, Focusable, ObjectFit, ScrollHandle, SharedString, Subscription, Window};
+use i18n::{tr, trf};
 use notebook::{output, Cell, CellKind, Event, Kernel, Notebook, Shown};
 use serde_json::{Map, Value};
 use std::collections::HashMap;
@@ -225,7 +226,8 @@ impl NotebookView {
             return Ok(false);
         }
         let text = self.notebook(cx).to_text();
-        platform::fs::write_atomic(&self.path, text.as_bytes()).map_err(|e| format!("Cannot save {}: {e}", self.title))?;
+        platform::fs::write_atomic(&self.path, text.as_bytes())
+            .map_err(|e| trf("Cannot save {file}: {error}", &[("file", &self.title), ("error", &e.to_string())]))?;
         self.changed = false;
         for c in &self.cells {
             c.editor.update(cx, |e, _| e.buffer.mark_saved());
@@ -298,7 +300,7 @@ impl NotebookView {
         match (&self.kstate, self.kernel.as_mut()) {
             (KState::Idle(_) | KState::Busy(_), Some(k)) => {
                 if let Err(e) = k.execute(uid, &code) {
-                    self.kernel_failed(format!("Cannot reach the kernel: {e}"), cx);
+                    self.kernel_failed(trf("Cannot reach the kernel: {error}", &[("error", &e.to_string())]), cx);
                 }
             }
             (KState::Starting, Some(_)) => self.waiting.push(uid),
@@ -342,7 +344,7 @@ impl NotebookView {
     pub fn interrupt(&mut self, cx: &mut Context<Self>) {
         if let Some(k) = self.kernel.as_mut() {
             if let Err(e) = k.interrupt() {
-                self.kernel_failed(format!("Cannot reach the kernel: {e}"), cx);
+                self.kernel_failed(trf("Cannot reach the kernel: {error}", &[("error", &e.to_string())]), cx);
             }
         }
     }
@@ -350,7 +352,7 @@ impl NotebookView {
     pub fn restart(&mut self, cx: &mut Context<Self>) {
         let Some(k) = self.kernel.as_mut() else { return };
         if let Err(e) = k.restart() {
-            self.kernel_failed(format!("Cannot reach the kernel: {e}"), cx);
+            self.kernel_failed(trf("Cannot reach the kernel: {error}", &[("error", &e.to_string())]), cx);
             return;
         }
         self.kstate = KState::Starting;
@@ -381,7 +383,7 @@ impl NotebookView {
                 self.generation += 1;
                 self.poll(self.generation, cx);
             }
-            Err(e) => self.kernel_failed(format!("Cannot start {}: {e}", python.display()), cx),
+            Err(e) => self.kernel_failed(trf("Cannot start {program}: {error}", &[("program", &python.display().to_string()), ("error", &e.to_string())]), cx),
         }
         cx.notify();
     }
@@ -485,9 +487,9 @@ impl NotebookView {
                     for c in &mut self.cells {
                         c.run = Run::Idle;
                     }
-                    cx.emit(NbEvent::Status("Kernel restarted".into(), false));
+                    cx.emit(NbEvent::Status(tr("Kernel restarted").into(), false));
                 }
-                Event::Died => self.kernel_failed("The kernel stopped: it crashed or ran out of memory. Run a cell to start a new one.".into(), cx),
+                Event::Died => self.kernel_failed(tr("The kernel stopped: it crashed or ran out of memory. Run a cell to start a new one.").into(), cx),
                 Event::Fail(msg) => {
                     if self.kstate == KState::Starting {
                         self.kernel_failed(msg, cx);
@@ -506,8 +508,14 @@ impl NotebookView {
                 Event::Exited(code) => {
                     if self.kernel.is_some() && !matches!(self.kstate, KState::Failed(_) | KState::Off) {
                         let tail = self.stderr.trim().lines().last().unwrap_or("").to_string();
-                        let code = code.map_or(String::new(), |c| format!(" (exit code {c})"));
-                        let why = if tail.is_empty() { format!("The kernel stopped{code}") } else { format!("The kernel stopped{code}: {tail}") };
+                        let exit = code.map_or(String::new(), |c| c.to_string());
+                        let args = [("code", exit.as_str()), ("error", tail.as_str())];
+                        let why = match (code.is_some(), tail.is_empty()) {
+                            (false, true) => tr("The kernel stopped").to_string(),
+                            (false, false) => trf("The kernel stopped: {error}", &args),
+                            (true, true) => trf("The kernel stopped (exit code {code})", &args),
+                            (true, false) => trf("The kernel stopped (exit code {code}): {error}", &args),
+                        };
                         self.kernel_failed(why, cx);
                     }
                     self.kernel = None;
@@ -701,8 +709,8 @@ fn out_of(o: &Value, dir: &Path) -> Out {
         Shown::Svg(b) => Out::Image(Arc::new(gpui::Image::from_bytes(gpui::ImageFormat::Svg, b))),
         Shown::Markdown(t) => Out::Markdown(Rc::new(Prepared::new(&t, dir))),
         Shown::Html(h) => Out::Html(h),
-        Shown::Other(m) if m.is_empty() => Out::Note("(empty output)".into()),
-        Shown::Other(m) => Out::Note(format!("Output Litebrisk IDE cannot show: {}", m.join(", ")).into()),
+        Shown::Other(m) if m.is_empty() => Out::Note(tr("(empty output)").into()),
+        Shown::Other(m) => Out::Note(trf("Output Litebrisk IDE cannot show: {types}", &[("types", &m.join(", "))]).into()),
     }
 }
 
@@ -760,11 +768,11 @@ impl NotebookView {
         let up = self.kernel.is_some();
         let busy = matches!(self.kstate, KState::Busy(_)) || self.cells.iter().any(|c| c.run != Run::Idle);
         let status = match &self.kstate {
-            KState::Off => "Kernel not started".to_string(),
-            KState::Starting => "Starting kernel…".to_string(),
-            KState::Idle(v) => format!("Python {v} · idle"),
-            KState::Busy(v) => format!("Python {v} · busy"),
-            KState::Failed(_) => "Kernel stopped".to_string(),
+            KState::Off => tr("Kernel not started").to_string(),
+            KState::Starting => tr("Starting kernel…").to_string(),
+            KState::Idle(v) => trf("Python {version} · idle", &[("version", &v.to_string())]),
+            KState::Busy(v) => trf("Python {version} · busy", &[("version", &v.to_string())]),
+            KState::Failed(_) => tr("Kernel stopped").to_string(),
         };
         div()
             .flex_none()
@@ -777,13 +785,13 @@ impl NotebookView {
             .border_color(Theme::divider())
             .bg(Theme::panel())
             .font_family(ui_font())
-            .child(tool("nb-run-all", "tw-run", "Run All", true).on_click(cx.listener(|v, _, _, cx| v.run_all(cx))))
-            .child(tool("nb-interrupt", "tw-stop", "Interrupt Kernel", up && busy).on_click(cx.listener(|v, _, _, cx| v.interrupt(cx))))
-            .child(tool("nb-restart", "tw-rerun", "Restart Kernel", up).on_click(cx.listener(|v, _, _, cx| v.restart(cx))))
-            .child(tool("nb-clear", "eraser", "Clear All Outputs", true).on_click(cx.listener(|v, _, _, cx| v.clear_outputs(cx))))
+            .child(tool("nb-run-all", "tw-run", tr("Run All"), true).on_click(cx.listener(|v, _, _, cx| v.run_all(cx))))
+            .child(tool("nb-interrupt", "tw-stop", tr("Interrupt Kernel"), up && busy).on_click(cx.listener(|v, _, _, cx| v.interrupt(cx))))
+            .child(tool("nb-restart", "tw-rerun", tr("Restart Kernel"), up).on_click(cx.listener(|v, _, _, cx| v.restart(cx))))
+            .child(tool("nb-clear", "eraser", tr("Clear All Outputs"), true).on_click(cx.listener(|v, _, _, cx| v.clear_outputs(cx))))
             .child(div().w(px(1.)).h(ui_px(18.)).mx(px(6.)).bg(Theme::divider()))
-            .child(text_tool("nb-add-code", "Code").on_click(cx.listener(|v, _, window, cx| v.add_below(CellKind::Code, window, cx))))
-            .child(text_tool("nb-add-md", "Markdown").on_click(cx.listener(|v, _, window, cx| v.add_below(CellKind::Markdown, window, cx))))
+            .child(text_tool("nb-add-code", tr("Code")).on_click(cx.listener(|v, _, window, cx| v.add_below(CellKind::Code, window, cx))))
+            .child(text_tool("nb-add-md", tr("Markdown")).on_click(cx.listener(|v, _, window, cx| v.add_below(CellKind::Markdown, window, cx))))
             .child(div().flex_1())
             .when(matches!(self.kstate, KState::Starting | KState::Busy(_)), |d| d.child(crate::icons::ui_icon("loader-circle", 14., Theme::text_muted())))
             .child(div().pl(px(6.)).pr(px(4.)).text_size(ui_px(12.)).text_color(Theme::text_muted()).child(status))
@@ -792,7 +800,13 @@ impl NotebookView {
     fn render_banner(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (text, install) = if let Some(m) = &self.missing {
             let py = self.python.as_ref().map(|p| p.display().to_string()).unwrap_or_default();
-            (format!("{m} is not installed in {py}. Notebooks run in a Jupyter kernel of the project interpreter."), Some(m.clone()))
+            (
+                trf(
+                    "{package} is not installed in {python}. Notebooks run in a Jupyter kernel of the project interpreter.",
+                    &[("package", m), ("python", &py)],
+                ),
+                Some(m.clone()),
+            )
         } else if let KState::Failed(why) = &self.kstate {
             (why.clone(), None)
         } else {
@@ -814,7 +828,7 @@ impl NotebookView {
                 .child(crate::icons::ui_icon("triangle-alert", 14., Theme::warning()))
                 .child(div().flex_1().min_w_0().child(text))
                 .when_some(install, |d, m| {
-                    let label: SharedString = format!("Install {m}").into();
+                    let label: SharedString = trf("Install {package}", &[("package", &m)]).into();
                     d.child(
                         div()
                             .id("nb-install")
@@ -855,7 +869,7 @@ impl NotebookView {
                 .cursor_pointer()
                 .bg(Theme::panel())
                 .hover(|s| s.bg(Theme::hover_row()))
-                .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip("Copy Output".into())).into())
+                .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Copy Output").into())).into())
                 .child(crate::icons::ui_icon("copy", 13., Theme::text_muted()))
                 .on_click(move |_, _, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string(text.clone())))
         };
@@ -864,7 +878,9 @@ impl NotebookView {
             Out::Text { text, err, more } => mono(div().w_full().px(px(6.)).py(px(3.)))
                 .when(*err, |d| d.bg(Theme::diff_deleted_bg()).rounded(px(3.)))
                 .child(text.clone())
-                .when(*more > 0, |d| d.child(div().pt(px(4.)).text_color(Theme::text_muted()).font_family(ui_font()).child(format!("… {more} more lines"))))
+                .when(*more > 0, |d| {
+                    d.child(div().pt(px(4.)).text_color(Theme::text_muted()).font_family(ui_font()).child(trf("… {n} more lines", &[("n", &more.to_string())])))
+                })
                 .child(copy(text.to_string()))
                 .into_any_element(),
             Out::Error { head, traceback } => mono(div().w_full().px(px(6.)).py(px(4.)).rounded(px(3.)).bg(Theme::diff_deleted_bg()))
@@ -883,7 +899,7 @@ impl NotebookView {
                     .px(px(6.))
                     .text_size(ui_px(12.5))
                     .text_color(Theme::text_muted())
-                    .child("HTML output")
+                    .child(tr("HTML output"))
                     .child(
                         div()
                             .id(SharedString::from(format!("nb-html-{uid}-{ix}")))
@@ -893,12 +909,15 @@ impl NotebookView {
                             .text_color(Theme::accent())
                             .cursor_pointer()
                             .child(crate::icons::ui_icon("external-link", 12., Theme::accent()))
-                            .child("Open in Browser")
+                            .child(tr("Open in Browser"))
                             .on_click(cx.listener(move |_, _, _, cx| {
                                 let file = std::env::temp_dir().join(format!("litebrisk-notebook-output-{uid}-{ix}.html"));
                                 match std::fs::write(&file, html.as_bytes()) {
                                     Ok(()) => cx.open_with_system(&file),
-                                    Err(e) => cx.emit(NbEvent::Status(format!("Cannot write {}: {e}", file.display()), true)),
+                                    Err(e) => cx.emit(NbEvent::Status(
+                                        trf("Cannot write {file}: {error}", &[("file", &file.display().to_string()), ("error", &e.to_string())]),
+                                        true,
+                                    )),
                                 }
                             })),
                     )
@@ -987,25 +1006,25 @@ impl NotebookView {
                     .hover(|s| s.bg(Theme::hover_row()))
                     .text_size(ui_px(11.5))
                     .text_color(Theme::text_muted())
-                    .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip("Switch between code and Markdown".into())).into())
-                    .child(if kind == CellKind::Markdown { "Markdown" } else { "Code" })
+                    .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Switch between code and Markdown").into())).into())
+                    .child(if kind == CellKind::Markdown { tr("Markdown") } else { tr("Code") })
                     .on_click(cx.listener(move |v, _, window, cx| {
                         let Some(i) = v.cells.iter().position(|c| c.uid == uid) else { return };
                         let to = if v.cells[i].kind == CellKind::Markdown { CellKind::Code } else { CellKind::Markdown };
                         v.set_kind(i, to, window, cx);
                     })),
             )
-            .child(tool_small(uid, "up", "arrow-up", "Move Cell Up").on_click(cx.listener(move |v, _, window, cx| {
+            .child(tool_small(uid, "up", "arrow-up", tr("Move Cell Up")).on_click(cx.listener(move |v, _, window, cx| {
                 if let Some(i) = v.cells.iter().position(|c| c.uid == uid) {
                     v.move_cell(i, true, window, cx);
                 }
             })))
-            .child(tool_small(uid, "down", "arrow-down", "Move Cell Down").on_click(cx.listener(move |v, _, window, cx| {
+            .child(tool_small(uid, "down", "arrow-down", tr("Move Cell Down")).on_click(cx.listener(move |v, _, window, cx| {
                 if let Some(i) = v.cells.iter().position(|c| c.uid == uid) {
                     v.move_cell(i, false, window, cx);
                 }
             })))
-            .child(tool_small(uid, "delete", "x", "Delete Cell").on_click(cx.listener(move |v, _, window, cx| {
+            .child(tool_small(uid, "delete", "x", tr("Delete Cell")).on_click(cx.listener(move |v, _, window, cx| {
                 if let Some(i) = v.cells.iter().position(|c| c.uid == uid) {
                     v.delete_cell(i, window, cx);
                 }
@@ -1019,7 +1038,7 @@ impl NotebookView {
             .rounded(px(4.))
             .cursor_pointer()
             .hover(|s| s.bg(Theme::hover_row()))
-            .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip("Run Cell (Ctrl+Enter)".into())).into())
+            .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Run Cell (Ctrl+Enter)").into())).into())
             .child(crate::icons::ui_icon("play", 13., Theme::run_icon()))
             .on_click(cx.listener(move |v, _, window, cx| {
                 if let Some(i) = v.cells.iter().position(|c| c.uid == uid) {
@@ -1099,7 +1118,7 @@ impl Render for NotebookView {
                         .font_family(ui_font())
                         .text_size(ui_px(13.))
                         .text_color(Theme::text_muted())
-                        .child(format!("Cannot show {}: {err}", self.title)),
+                        .child(trf("Cannot show {file}: {error}", &[("file", &self.title), ("error", &err.to_string())])),
                 )
                 .into_any_element();
         }

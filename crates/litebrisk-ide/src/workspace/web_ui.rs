@@ -19,6 +19,7 @@ use crate::editor::Editor;
 use crate::theme::{mono_font, ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, uniform_list, Context, Entity, EventEmitter, FocusHandle, KeyDownEvent, ScrollStrategy, UniformListScrollHandle, Window};
+use i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use web::{Index, Loc, Ref};
@@ -185,7 +186,7 @@ impl Workspace {
             let mut sub = Vec::new();
             let find = r.clone();
             sub.push(Entry::Item {
-                label: "Find Requests".into(),
+                label: tr("Find Requests").into(),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this: &mut Workspace, window, cx| this.find_requests(find.clone(), window, cx)),
@@ -193,7 +194,8 @@ impl Workspace {
             let methods = if r.methods.is_empty() { vec![String::new()] } else { r.methods.clone() };
             for m in methods {
                 let (p, fw) = (r.path.clone(), r.framework);
-                let label = if r.methods.len() > 1 { format!("Generate HTTP Request ({m})") } else { "Generate HTTP Request".to_string() };
+                let label =
+                    if r.methods.len() > 1 { trf("Generate HTTP Request ({method})", &[("method", &m)]) } else { tr("Generate HTTP Request").to_string() };
                 sub.push(Entry::Item {
                     label,
                     shortcut: String::new(),
@@ -203,7 +205,7 @@ impl Workspace {
             }
             let shown = r.clone();
             sub.push(Entry::Item {
-                label: "Show in Endpoints".into(),
+                label: tr("Show in Endpoints").into(),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this: &mut Workspace, window, cx| this.show_in_endpoints(&shown, window, cx)),
@@ -225,9 +227,9 @@ impl Workspace {
         self.with_web(window, cx, move |this, idx, window, cx| {
             let locs = idx.requests_to(&r);
             if locs.is_empty() {
-                this.status = format!("No requests to {} in .http files or tests", route_label(&r));
+                this.status = trf("No requests to {route} in .http files or tests", &[("route", &route_label(&r))]);
             } else {
-                this.go_to_locs(format!("Requests to {}", route_label(&r)), locs, window, cx);
+                this.go_to_locs(trf("Requests to {route}", &[("route", &route_label(&r))]), locs, window, cx);
             }
             cx.notify();
         });
@@ -276,9 +278,9 @@ impl Workspace {
                 let locs = idx.request_targets(&req);
                 let shown = format!("{} {}", req.method.as_deref().unwrap_or(""), req.path).trim().to_string();
                 if locs.is_empty() {
-                    this.status = format!("No route of the project handles {shown}");
+                    this.status = trf("No route of the project handles {request}", &[("request", &shown)]);
                 } else {
-                    this.go_to_locs(format!("Handlers of {shown}"), locs, window, cx);
+                    this.go_to_locs(trf("Handlers of {request}", &[("request", &shown)]), locs, window, cx);
                 }
                 cx.notify();
             });
@@ -291,21 +293,19 @@ impl Workspace {
         let Some(r) = r else { return false };
         self.with_web(window, cx, move |this, idx, window, cx| {
             let locs = idx.resolve(&path, &r);
-            let (what, name) = match &r {
-                Ref::Template(n) => ("template", n),
-                Ref::Url(n) => ("URL name", n),
-                Ref::Module(n) => ("module", n),
-                Ref::Static(n) => ("static file", n),
+            let (missing, title, name) = match &r {
+                Ref::Template(n) if idx.template_dirs.is_empty() => {
+                    (i18n::mark("Cannot find template '{name}': the project has no templates folder"), i18n::mark("Template '{name}'"), n)
+                }
+                Ref::Template(n) => (i18n::mark("Cannot find template '{name}'"), i18n::mark("Template '{name}'"), n),
+                Ref::Url(n) => (i18n::mark("Cannot find URL name '{name}'"), i18n::mark("URL name '{name}'"), n),
+                Ref::Module(n) => (i18n::mark("Cannot find module '{name}'"), i18n::mark("Module '{name}'"), n),
+                Ref::Static(n) => (i18n::mark("Cannot find static file '{name}'"), i18n::mark("Static file '{name}'"), n),
             };
             if locs.is_empty() {
-                this.status = format!("Cannot find {what} '{name}'");
-                if let Ref::Template(_) = r {
-                    if idx.template_dirs.is_empty() {
-                        this.status.push_str(": the project has no templates folder");
-                    }
-                }
+                this.status = trf(missing, &[("name", name)]);
             } else {
-                this.go_to_locs(format!("{} '{name}'", capitalize(what)), locs, window, cx);
+                this.go_to_locs(trf(title, &[("name", name)]), locs, window, cx);
             }
             cx.notify();
         });
@@ -339,9 +339,9 @@ impl Workspace {
                 idx.template_usages(&path)
             };
             if locs.is_empty() {
-                this.status = if is_py { "No templates used here".into() } else { format!("No views or templates use {name}") };
+                this.status = if is_py { tr("No templates used here").into() } else { trf("No views or templates use {file}", &[("file", &name)]) };
             } else {
-                let title = if is_py { "Templates".to_string() } else { format!("Related to {name}") };
+                let title = if is_py { tr("Templates").to_string() } else { trf("Related to {file}", &[("file", &name)]) };
                 this.go_to_locs(title, locs, window, cx);
             }
             cx.notify();
@@ -518,11 +518,12 @@ impl Render for EndpointsModel {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let n = self.count();
         let summary = match &self.index {
-            None => "Scanning…".to_string(),
+            None => tr("Scanning…").to_string(),
             Some(idx) => {
                 let mut fws: Vec<&str> = idx.routes.iter().map(|r| r.framework.name()).collect();
                 fws.dedup();
-                format!("{n} endpoint{}{}", if n == 1 { "" } else { "s" }, if fws.is_empty() { String::new() } else { format!(" · {}", fws.join(", ")) })
+                let count = if n == 1 { tr("1 endpoint").to_string() } else { trf("{n} endpoints", &[("n", &n.to_string())]) };
+                format!("{count}{}", if fws.is_empty() { String::new() } else { format!(" · {}", fws.join(", ")) })
             }
         };
         let toolbar = div()
@@ -535,7 +536,7 @@ impl Render for EndpointsModel {
             .h(px(crate::ui_kit::header_h()))
             .border_b_1()
             .border_color(Theme::divider())
-            .child(crate::ui_kit::tool_title("Endpoints"))
+            .child(crate::ui_kit::tool_title(tr("Endpoints")))
             .child(
                 div()
                     .id("endpoints-refresh")
@@ -549,7 +550,7 @@ impl Render for EndpointsModel {
                     .hover(|s| s.bg(Theme::hover_row()))
                     .active(|s| s.bg(Theme::press()))
                     .child("↻")
-                    .tooltip(|_, cx| cx.new(|_| super::Tip("Rescan the project".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Rescan the project").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(EndpointsEvent::Rescan))),
             )
             .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(summary));
@@ -562,7 +563,7 @@ impl Render for EndpointsModel {
             .flex()
             .flex_col()
             .text_size(ui_px(13.))
-            .when(empty, |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child("No Django, FastAPI or Flask routes found in the project")))
+            .when(empty, |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child(tr("No Django, FastAPI or Flask routes found in the project"))))
             .when(n > 0, |d| {
                 d.child(
                     uniform_list(
@@ -609,7 +610,7 @@ impl Workspace {
         use std::rc::Rc;
         let l = r.handler_at.clone().unwrap_or_else(|| r.at.clone());
         let mut entries = vec![Entry::Item {
-            label: "Jump to Source".into(),
+            label: tr("Jump to Source").into(),
             shortcut: "Enter".into(),
             enabled: true,
             run: Rc::new(move |this: &mut Workspace, window, cx| this.navigate_to(NavPos { path: l.path.clone(), line: l.line, col: l.col }, window, cx)),
@@ -618,7 +619,7 @@ impl Workspace {
         let methods = if r.methods.is_empty() { vec![String::new()] } else { r.methods.clone() };
         for m in methods {
             let (path, fw) = (r.path.clone(), r.framework);
-            let label = if r.methods.len() > 1 { format!("Generate HTTP Request ({m})") } else { "Generate HTTP Request".to_string() };
+            let label = if r.methods.len() > 1 { trf("Generate HTTP Request ({method})", &[("method", &m)]) } else { tr("Generate HTTP Request").to_string() };
             entries.push(Entry::Item {
                 label,
                 shortcut: String::new(),
@@ -675,9 +676,4 @@ pub(super) fn route_label(r: &web::Route) -> String {
     } else {
         format!("{} {}", r.methods.join(", "), r.path)
     }
-}
-
-fn capitalize(s: &str) -> String {
-    let mut c = s.chars();
-    c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
 }

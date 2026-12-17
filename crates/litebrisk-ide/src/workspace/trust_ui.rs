@@ -6,6 +6,7 @@ use super::Workspace;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context};
+use i18n::{tr, trf};
 use std::path::Path;
 
 /// Decide the mode for `root` before anything of the project starts. The recent projects are
@@ -26,18 +27,18 @@ impl Workspace {
             return true;
         }
         self.trust_balloon = true;
-        self.status = "Restricted mode: trust this project to run its code".into();
+        self.status = tr("Restricted mode: trust this project to run its code").into();
         cx.notify();
         false
     }
 
     fn trust_project(&mut self, cx: &mut Context<Self>) {
         if let Err(e) = platform::trust::trust(&self.root) {
-            self.show_toast(format!("Cannot save the trusted projects list: {e}"), true, cx);
+            self.show_toast(trf("Cannot save the trusted projects list: {e}", &[("e", &e.to_string())]), true, cx);
         }
         platform::trust::set_restricted(false);
         self.trust_balloon = false;
-        self.status = "Project trusted: its tools, interpreters and run configurations are used from now on".into();
+        self.status = tr("Project trusted: its tools, interpreters and run configurations are used from now on").into();
         // ty picks its executable when it starts: from the project interpreter now.
         self.restart_ty(cx);
         self.sync_terminal_env(cx);
@@ -81,18 +82,16 @@ impl Workspace {
                 .map(crate::ui_kit::floating)
                 .text_size(ui_px(13.))
                 .text_color(Theme::text())
-                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("Do you trust this project?"))
-                .child(div().child(
-                    "Litebrisk IDE is in restricted mode: it does not run tools from the project's node_modules or virtual environment, \
+                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("Do you trust this project?")))
+                .child(div().child(tr("Litebrisk IDE is in restricted mode: it does not run tools from the project's node_modules or virtual environment, \
                      its interpreter, run configurations, Python console, package manager or Git hooks. \
-                     Trust the project only if you trust where its files came from.",
-                ))
+                     Trust the project only if you trust where its files came from.")))
                 .child(
                     div()
                         .flex()
                         .gap(px(8.))
-                        .child(button("trust-yes", "Trust Project", true).on_click(cx.listener(|this, _, _, cx| this.trust_project(cx))))
-                        .child(button("trust-no", "Stay Restricted", false).on_click(cx.listener(|this, _, _, cx| {
+                        .child(button("trust-yes", tr("Trust Project"), true).on_click(cx.listener(|this, _, _, cx| this.trust_project(cx))))
+                        .child(button("trust-no", tr("Stay Restricted"), false).on_click(cx.listener(|this, _, _, cx| {
                             this.trust_balloon = false;
                             cx.notify();
                         }))),

@@ -27,11 +27,11 @@ impl Parsed {
     /// What the popup says the command will do.
     pub fn describe(&self) -> &'static str {
         match self {
-            Parsed::Config(c) if c.kind == RunKind::Pytest => "pytest with the project interpreter",
-            Parsed::Config(c) if c.module && c.target == "pip" => "pip of the project interpreter",
-            Parsed::Config(c) if c.module => "a module with the project interpreter",
-            Parsed::Config(_) => "a script with the project interpreter",
-            Parsed::Shell(_) => "a shell command, project venv activated",
+            Parsed::Config(c) if c.kind == RunKind::Pytest => i18n::mark("pytest with the project interpreter"),
+            Parsed::Config(c) if c.module && c.target == "pip" => i18n::mark("pip of the project interpreter"),
+            Parsed::Config(c) if c.module => i18n::mark("a module with the project interpreter"),
+            Parsed::Config(_) => i18n::mark("a script with the project interpreter"),
+            Parsed::Shell(_) => i18n::mark("a shell command, project venv activated"),
         }
     }
 }

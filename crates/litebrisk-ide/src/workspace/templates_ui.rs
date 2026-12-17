@@ -5,16 +5,17 @@ use super::problems_ui::Intent;
 use super::{PopupItem, PopupKind, Target, Workspace};
 use crate::editor::templates::{SURROUNDERS, TEMPLATES};
 use gpui::{Context, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 #[cfg(feature = "smoke")]
 use std::time::Duration;
 
 impl Workspace {
     pub(super) fn template_action(&mut self, action: Action, window: &mut Window, cx: &mut Context<Self>) {
-        let title = if action == Action::SurroundWith { "Surround With" } else { "Insert Live Template" };
+        let title = if action == Action::SurroundWith { tr("Surround With") } else { tr("Insert Live Template") };
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return };
         if !ed.read(cx).is_python() {
-            self.status = format!("{title}: Litebrisk IDE has Python templates only");
+            self.status = trf("{title}: Litebrisk IDE has Python templates only", &[("title", title)]);
             cx.notify();
             return;
         }
@@ -29,7 +30,7 @@ impl Workspace {
             TEMPLATES
                 .iter()
                 .filter(|t| t.key != "ifmain")
-                .map(|t| item(t.key.to_string(), t.desc.to_string(), String::new(), Intent::Template(t.key)))
+                .map(|t| item(t.key.to_string(), tr(t.desc).to_string(), String::new(), Intent::Template(t.key)))
                 .collect()
         };
         self.problems.intents = items;
@@ -44,7 +45,7 @@ impl Workspace {
         let options = ed.update(cx, |e, _| e.unwrap_options());
         if options.is_empty() {
             self.problems.intents.clear();
-            self.status = "Nothing here to unwrap or remove".into();
+            self.status = tr("Nothing here to unwrap or remove").into();
             cx.notify();
             return;
         }
@@ -52,7 +53,7 @@ impl Workspace {
             .into_iter()
             .map(|u| PopupItem { label: u.label.clone(), detail: String::new(), hint: String::new(), target: Target::Intention(Box::new(Intent::Unwrap(u))) })
             .collect();
-        self.problems.intents_title = Some("Choose the statement to unwrap/remove");
+        self.problems.intents_title = Some(tr("Choose the statement to unwrap/remove"));
         self.open_popup(PopupKind::Intentions);
         cx.notify();
     }

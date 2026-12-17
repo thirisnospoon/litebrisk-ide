@@ -84,7 +84,7 @@ impl Workspace {
                     prefs.default = Some(*m);
                     prefs.files.insert(rel.clone(), *m);
                     if let Err(e) = prefs.save(&this.root) {
-                        this.status = format!("Cannot save the preview mode: {e}");
+                        this.status = i18n::trf("Cannot save the preview mode: {error}", &[("error", &e.to_string())]);
                     }
                 }
                 MdEvent::OpenFile(p, anchor) => {

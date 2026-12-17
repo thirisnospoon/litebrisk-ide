@@ -5,6 +5,7 @@ use super::ts_ui::is_ts_path;
 use super::Workspace;
 use crate::editor::{DiagSource, Editor};
 use gpui::{Context, Entity, Window};
+use i18n::{tr, trf};
 use lint::Pos;
 use lsp::manager::{Manager, Policy, Reason, Restart, Stop};
 use lsp::Ty;
@@ -104,7 +105,7 @@ impl Workspace {
         }
         let Some(tool) = self.ty_tool(cx) else {
             self.lsp.state = TyState::Missing;
-            let msg = "Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter";
+            let msg = tr("Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter");
             self.status = msg.into();
             self.show_toast(msg.into(), false, cx);
             return;
@@ -120,7 +121,7 @@ impl Workspace {
         let mut extra = marks.import_roots(&root);
         let excluded = marks.excluded.clone();
         if let Some(r) = &remote {
-            self.status = format!("Reading the packages of {}…", r.label());
+            self.status = trf("Reading the packages of {interpreter}…", &[("interpreter", &r.label())]);
         }
         let task = cx.background_executor().spawn(async move {
             let mut note = None;
@@ -128,12 +129,18 @@ impl Workspace {
                 match run::ssh_libs::mirror(r) {
                     Ok(m) => {
                         if m.fetched {
-                            note = Some(format!("Copied the packages of {} for code insight ({} KB)", r.label(), m.bytes.div_ceil(1024)));
+                            note = Some(trf(
+                                "Copied the packages of {interpreter} for code insight ({kb} KB)",
+                                &[("interpreter", &r.label()), ("kb", &m.bytes.div_ceil(1024).to_string())],
+                            ));
                         }
                         extra.extend(m.dirs);
                     }
                     Err(e) => {
-                        note = Some(format!("Cannot read the packages of {} ({e}): code insight uses the last copy", run::ssh::place(&r.host)));
+                        note = Some(trf(
+                            "Cannot read the packages of {host} ({error}): code insight uses the last copy",
+                            &[("host", &run::ssh::place(&r.host)), ("error", &e.to_string())],
+                        ));
                         extra.extend(run::ssh_libs::cached(r));
                     }
                 }
@@ -440,16 +447,16 @@ impl Workspace {
         let ts = self.lsp.ts.last;
         if ts {
             self.status = match &self.lsp.ts.state {
-                TyState::Missing => format!("{what} needs TypeScript 7: add it to the project or download it when Litebrisk IDE offers"),
+                TyState::Missing => trf("{what} needs TypeScript 7: add it to the project or download it when Litebrisk IDE offers", &[("what", what)]),
                 TyState::Failed(e) => format!("{what}: {e}"),
-                _ => format!("{what}: TypeScript is starting…"),
+                _ => trf("{what}: TypeScript is starting…", &[("what", what)]),
             };
             return;
         }
         self.status = match &self.lsp.state {
-            TyState::Missing => format!("{what} needs ty: install it in the project interpreter (pip install ty)"),
+            TyState::Missing => trf("{what} needs ty: install it in the project interpreter (pip install ty)", &[("what", what)]),
             TyState::Failed(e) => format!("{what}: {e}"),
-            _ => format!("{what}: ty is starting…"),
+            _ => trf("{what}: ty is starting…", &[("what", what)]),
         };
     }
 
@@ -483,7 +490,7 @@ impl Workspace {
     fn nav_step(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) {
         let target = if back { self.nav.back.pop() } else { self.nav.forward.pop() };
         let Some(target) = target else {
-            self.status = if back { "No place to go back to".into() } else { "No place to go forward to".into() };
+            self.status = if back { tr("No place to go back to").into() } else { tr("No place to go forward to").into() };
             return;
         };
         if let Some(h) = self.here(cx) {
@@ -563,7 +570,7 @@ impl Workspace {
             }
         }
         let Some(ed) = self.editor_for_lsp(window, cx) else {
-            self.status = format!("{} works in Python files", action.info().title);
+            self.status = trf("{action} works in Python files", &[("action", tr(action.info().title))]);
             return true;
         };
         match action {
@@ -698,7 +705,7 @@ impl Workspace {
             let found = ed.read(cx).local_declaration(at.unwrap_or_else(|| ed.read(cx).buffer.primary().head));
             match (found, ed.read(cx).path.clone()) {
                 (Some((line, col)), Some(path)) if !type_def => self.navigate_to(NavPos { path, line, col }, window, cx),
-                _ => self.no_ty("Go to Declaration"),
+                _ => self.no_ty(tr("Go to Declaration")),
             }
             return;
         };
@@ -709,7 +716,7 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 match res {
                     Ok(locs) if locs.is_empty() => {
-                        this.status = if type_def { "Cannot find type declaration to go to".into() } else { "Cannot find declaration to go to".into() }
+                        this.status = if type_def { tr("Cannot find type declaration to go to").into() } else { tr("Cannot find declaration to go to").into() }
                     }
                     Ok(locs) => {
                         let l = &locs[0];
@@ -736,7 +743,7 @@ impl Workspace {
         }
         let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else {
             if mouse.is_none() {
-                self.no_ty("Quick Documentation");
+                self.no_ty(tr("Quick Documentation"));
             }
             return;
         };
@@ -772,13 +779,13 @@ impl Workspace {
                     });
                 }
                 Ok(None) if mouse.is_none() => {
-                    this.status = "No documentation found".into();
+                    this.status = tr("No documentation found").into();
                     cx.notify();
                 }
                 // Ctrl+Q says why it failed; a hover that fails stays quiet, as a hover with
                 // no documentation does.
                 Err(e) if mouse.is_none() => {
-                    this.status = format!("Quick Documentation: ty: {e}");
+                    this.status = trf("Quick Documentation: ty: {error}", &[("error", &e.to_string())]);
                     cx.notify();
                 }
                 _ => {}
@@ -790,7 +797,7 @@ impl Workspace {
     /// Ctrl+Shift+P Type Info: the type of the name at the caret in a small popup:
     /// a variable's type, `(a: int) -> str` for a function, `type[C]` for a class.
     fn type_info(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
-        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.no_ty("Type Info") };
+        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Type Info")) };
         let fut = ty.hover(&path, p);
         let lang = if is_ts_path(&path) { "typescript" } else { "python" };
         cx.spawn(async move |this, cx| {
@@ -798,10 +805,10 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 match t {
                     Some(t) => {
-                        this.status = format!("Type: {t}");
+                        this.status = trf("Type: {type}", &[("type", &t)]);
                         ed.update(cx, |e, cx| e.show_doc(&format!("```{lang}\n{t}\n```"), crate::editor::Anchor::Caret, cx));
                     }
-                    None => this.status = "No type information here".into(),
+                    None => this.status = tr("No type information here").into(),
                 }
                 cx.notify();
             });
@@ -816,14 +823,14 @@ impl Workspace {
         use super::problems_ui::Intent;
         use super::{PopupItem, PopupKind, Target};
         use keymap::Action as A;
-        let title = action.info().title;
+        let title = tr(action.info().title);
         let Some(ed) = self.editor_for_lsp(window, cx) else {
-            self.status = format!("{title} works in Python files");
+            self.status = trf("{action} works in Python files", &[("action", title)]);
             cx.notify();
             return;
         };
         if action == A::ExtractMethod {
-            self.status = ed.update(cx, |e, cx| e.extract_method(cx)).unwrap_or_else(|e| format!("Extract Method: {e}"));
+            self.status = ed.update(cx, |e, cx| e.extract_method(cx)).unwrap_or_else(|e| trf("Extract Method: {error}", &[("error", &e.to_string())]));
             cx.notify();
             return;
         }
@@ -832,7 +839,7 @@ impl Workspace {
         if ed.read(cx).extract_count() == 0 {
             let choices = ed.update(cx, |e, _| e.expression_choices());
             match choices.len() {
-                0 => self.status = format!("{title}: no expression here"),
+                0 => self.status = trf("{action}: no expression here", &[("action", title)]),
                 1 => {
                     ed.update(cx, |e, _| e.buffer.selections = vec![text::Selection { anchor: choices[0].start, head: choices[0].end, goal_col: None }]);
                     return self.extract_action(action, window, cx);
@@ -848,7 +855,7 @@ impl Workspace {
                             item(label, Intent::PickExpression(r, constant))
                         })
                         .collect();
-                    self.problems.intents_title = Some("Expressions");
+                    self.problems.intents_title = Some(tr("Expressions"));
                     self.open_popup(PopupKind::Intentions);
                 }
             }
@@ -860,8 +867,11 @@ impl Workspace {
             ed.update(cx, |e, cx| if constant { e.extract_constant(false, cx) } else { e.extract_variable(false, cx) });
         } else {
             let pick = |all: bool| if constant { Intent::ExtractConstant(all) } else { Intent::ExtractVariable(all) };
-            self.problems.intents = vec![item("Replace this occurrence only".into(), pick(false)), item(format!("Replace all {n} occurrences"), pick(true))];
-            self.problems.intents_title = Some("Multiple occurrences found");
+            self.problems.intents = vec![
+                item(tr("Replace this occurrence only").into(), pick(false)),
+                item(trf("Replace all {n} occurrences", &[("n", &n.to_string())]), pick(true)),
+            ];
+            self.problems.intents_title = Some(tr("Multiple occurrences found"));
             self.open_popup(PopupKind::Intentions);
         }
         cx.notify();
@@ -875,15 +885,19 @@ impl Workspace {
         use super::{PopupItem, PopupKind, Target};
         use syntax::Inline;
         let Some(ed) = self.editor_for_lsp(window, cx) else {
-            self.status = "Inline works in Python files".into();
+            self.status = tr("Inline works in Python files").into();
             cx.notify();
             return;
         };
         match ed.update(cx, |e, _| e.inline_at_caret()) {
-            Err(e) => self.status = format!("Inline: {e}"),
+            Err(e) => self.status = trf("Inline: {error}", &[("error", &e.to_string())]),
             Ok(Inline::Variable { name, edits, uses }) => {
                 ed.update(cx, |e, cx| e.apply_byte_edits(edits, cx));
-                self.status = format!("Inlined variable '{name}' ({uses} usage{})", if uses == 1 { "" } else { "s" });
+                self.status = if uses == 1 {
+                    trf("Inlined variable '{name}' (1 usage)", &[("name", &name)])
+                } else {
+                    trf("Inlined variable '{name}' ({n} usages)", &[("name", &name), ("n", &uses.to_string())])
+                };
             }
             Ok(Inline::Function { name, all, this, calls }) => {
                 let item = |label: String, edits: Vec<_>| PopupItem {
@@ -894,13 +908,18 @@ impl Workspace {
                 };
                 let mut items = Vec::new();
                 if let Some(a) = all {
-                    items.push(item(format!("Inline all {calls} invocation{} and remove '{name}'", if calls == 1 { "" } else { "s" }), a));
+                    let label = if calls == 1 {
+                        trf("Inline all 1 invocation and remove '{name}'", &[("name", &name)])
+                    } else {
+                        trf("Inline all {n} invocations and remove '{name}'", &[("n", &calls.to_string()), ("name", &name)])
+                    };
+                    items.push(item(label, a));
                 }
                 if let Some(t) = this {
-                    items.push(item("Inline this invocation only and keep the function".into(), t));
+                    items.push(item(tr("Inline this invocation only and keep the function").into(), t));
                 }
                 self.problems.intents = items;
-                self.problems.intents_title = Some("Inline Function");
+                self.problems.intents_title = Some(tr("Inline Function"));
                 self.open_popup(PopupKind::Intentions);
             }
         }
@@ -919,7 +938,7 @@ impl Workspace {
             };
             match (found.and_then(|(line, _)| crate::editor::definition_source(&text, line)), path) {
                 (Some((first, src)), Some(path)) => ed.update(cx, |e, cx| e.show_definition(&place(&path, first), &src, cx)),
-                _ => self.no_ty("Quick Definition"),
+                _ => self.no_ty(tr("Quick Definition")),
             }
             return;
         };
@@ -935,10 +954,10 @@ impl Workspace {
                         let text = open.or_else(|| std::fs::read_to_string(&l.path).ok()).unwrap_or_default();
                         match crate::editor::definition_source(&text, l.start.line) {
                             Some((first, src)) => ed.update(cx, |e, cx| e.show_definition(&place(&l.path, first), &src, cx)),
-                            None => this.status = "Cannot find definition".into(),
+                            None => this.status = tr("Cannot find definition").into(),
                         }
                     }
-                    Ok(_) => this.status = "Cannot find definition".into(),
+                    Ok(_) => this.status = tr("Cannot find definition").into(),
                     Err(e) => this.status = format!("ty: {e}"),
                 }
                 cx.notify();
@@ -953,7 +972,7 @@ impl Workspace {
             // No ty: a `def` in this file or a builtin.
             let sig = ed.read(cx).local_signature();
             if sig.is_none() && explicit {
-                self.status = "No parameter info here (without ty only functions of this file and builtins are known)".into();
+                self.status = tr("No parameter info here (without ty only functions of this file and builtins are known)").into();
             }
             ed.update(cx, |e, cx| e.show_signature(sig, cx));
             return;
@@ -982,7 +1001,7 @@ impl Workspace {
                 .unwrap_or(false);
             if none && explicit {
                 let _ = this.update(cx, |this, cx| {
-                    this.status = "No parameter info here".into();
+                    this.status = tr("No parameter info here").into();
                     cx.notify();
                 });
             }
@@ -1004,7 +1023,7 @@ impl Workspace {
             self.nav.completion_gen += 1;
             let shown = ed.update(cx, |e, cx| e.show_word_completion(cx));
             if explicit && !shown {
-                self.status = "No suggestions".into();
+                self.status = tr("No suggestions").into();
             }
             return;
         };
@@ -1054,7 +1073,7 @@ impl Workspace {
                         }
                     }
                     Ok(_) if explicit => {
-                        this.status = "No suggestions".into();
+                        this.status = tr("No suggestions").into();
                         cx.notify();
                     }
                     _ => {}
@@ -1085,7 +1104,7 @@ impl Workspace {
             let res = fut.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 match res {
-                    Ok(locs) if locs.is_empty() => this.status = format!("No usages of '{name}' found"),
+                    Ok(locs) if locs.is_empty() => this.status = trf("No usages of '{name}' found", &[("name", &name)]),
                     Ok(locs) => {
                         let usages: Vec<(PathBuf, usize, std::ops::Range<usize>)> = locs
                             .into_iter()
@@ -1094,8 +1113,12 @@ impl Workspace {
                                 (l.path, l.start.line, l.start.col..end)
                             })
                             .collect();
-                        let n = this.show_usages(format!("Usages of '{name}'"), usages, window, cx);
-                        this.status = if n == 0 { format!("No usages of '{name}' found") } else { format!("{n} usage(s) of '{name}'") };
+                        let n = this.show_usages(trf("Usages of '{name}'", &[("name", &name)]), usages, window, cx);
+                        this.status = if n == 0 {
+                            trf("No usages of '{name}' found", &[("name", &name)])
+                        } else {
+                            trf("{n} usage(s) of '{name}'", &[("n", &n.to_string()), ("name", &name)])
+                        };
                     }
                     Err(e) => this.status = format!("ty: {e}"),
                 }
@@ -1137,9 +1160,9 @@ impl Workspace {
                 let old = match (&module, prep) {
                     (Some(_), _) => Ok(word.clone()),
                     // The file may have changed while ty was answering.
-                    (None, Ok(Some((s, _)))) if s.line >= ed.read(cx).buffer.len_lines() => Err("The file changed; try again".to_string()),
+                    (None, Ok(Some((s, _)))) if s.line >= ed.read(cx).buffer.len_lines() => Err(tr("The file changed; try again").to_string()),
                     (None, Ok(Some((s, e)))) => Ok(ed.read(cx).buffer.line(s.line).chars().skip(s.col).take(e.col.saturating_sub(s.col)).collect::<String>()),
-                    (None, Ok(None)) => Err("Cannot rename this element".to_string()),
+                    (None, Ok(None)) => Err(tr("Cannot rename this element").to_string()),
                     (None, Err(e)) => Err(format!("ty: {e}")),
                 };
                 match old {
@@ -1171,7 +1194,7 @@ impl Workspace {
             if valid && q != old {
                 let file = |n: &str| if m.is_dir() { format!("{n}/") } else { format!("{n}.{}", m.extension().and_then(|e| e.to_str()).unwrap_or("py")) };
                 items.push(item(
-                    format!("Rename module '{old}' and its usages to '{q}'"),
+                    trf("Rename module '{old}' and its usages to '{new}'", &[("old", old), ("new", q)]),
                     format!("{} → {}", file(old), file(q)),
                     "Enter",
                     Target::Rename(q.to_string()),
@@ -1180,17 +1203,17 @@ impl Workspace {
             return items;
         }
         if valid && q != old {
-            let detail = if self.nav.rename_text { "in all files, comments and strings" } else { "in all files" };
-            items.push(item(format!("Rename '{old}' to '{q}'"), detail.into(), "Enter", Target::Rename(q.to_string())));
+            let detail = if self.nav.rename_text { tr("in all files, comments and strings") } else { tr("in all files") };
+            items.push(item(trf("Rename '{old}' to '{new}'", &[("old", old), ("new", q)]), detail.into(), "Enter", Target::Rename(q.to_string())));
             items.push(item(
-                "Preview…".into(),
-                "usages in the Find window, then Do Refactor".into(),
+                tr("Preview…").into(),
+                tr("usages in the Find window, then Do Refactor").into(),
                 "",
                 Target::Intention(Box::new(Intent::RenamePreview(q.to_string()))),
             ));
         }
         let mark = if self.nav.rename_text { "☑" } else { "☐" };
-        items.push(item(format!("{mark} Search in comments and strings"), String::new(), "", Target::Intention(Box::new(Intent::RenameText(q.to_string())))));
+        items.push(item(format!("{mark} {}", tr("Search in comments and strings")), String::new(), "", Target::Intention(Box::new(Intent::RenameText(q.to_string())))));
         items
     }
 
@@ -1220,13 +1243,13 @@ impl Workspace {
                 m.with_file_name(format!("{new_name}.{}", m.extension().and_then(|e| e.to_str()).unwrap_or("py")))
             };
             if target.exists() {
-                self.status = format!("Rename: {} already exists", target.display());
+                self.status = trf("Rename: {path} already exists", &[("path", &target.display().to_string())]);
                 return;
             }
             self.file_op = Some(super::files_ui::FileOp::Rename(m));
             return self.run_file_op(target, window, cx);
         }
-        let Some(ty) = self.server_for(&path) else { return self.no_ty("Rename") };
+        let Some(ty) = self.server_for(&path) else { return self.no_ty(tr("Rename")) };
         let fut = ty.rename(&path, p, &new_name);
         let text = self.nav.rename_text;
         cx.spawn_in(window, async move |this, cx| {
@@ -1239,7 +1262,7 @@ impl Workspace {
                             files = this.with_text_occurrences(files, &old, &new_name, cx);
                         }
                         if files.is_empty() {
-                            this.status = "Nothing to rename".into();
+                            this.status = tr("Nothing to rename").into();
                         } else if preview {
                             let usages = files
                                 .iter()
@@ -1247,7 +1270,7 @@ impl Workspace {
                                     es.iter().filter(|e| e.start.line == e.end.line).map(move |e| (f.clone(), e.start.line, e.start.col..e.end.col))
                                 })
                                 .collect();
-                            this.show_usages(format!("Refactoring Preview: rename '{old}' to '{new_name}'"), usages, window, cx);
+                            this.show_usages(trf("Refactoring Preview: rename '{old}' to '{new}'", &[("old", &old), ("new", &new_name)]), usages, window, cx);
                             this.nav.pending = Some((files, old, new_name));
                         } else {
                             this.do_rename(files, &old, &new_name, cx);
@@ -1302,10 +1325,13 @@ impl Workspace {
         let n = files.len();
         let (count, failed) = self.apply_file_edits(files, cx);
         let undo = before.into_iter().filter_map(|(f, b, open)| Some((f.clone(), b?, self.file_text_now(&f, cx)?, open))).collect();
-        self.nav.last_refactor = Some((format!("Rename '{old}' to '{new}'"), undo));
-        self.status = format!("Renamed '{old}' to '{new}': {count} occurrence(s) in {n} file(s)");
+        self.nav.last_refactor = Some((trf("Rename '{old}' to '{new}'", &[("old", old), ("new", new)]), undo));
+        self.status = trf(
+            "Renamed '{old}' to '{new}': {count} occurrence(s) in {n} file(s)",
+            &[("old", old), ("new", new), ("count", &count.to_string()), ("n", &n.to_string())],
+        );
         if !failed.is_empty() {
-            self.show_toast(format!("Rename could not write: {}", failed.join("; ")), true, cx);
+            self.show_toast(trf("Rename could not write: {files}", &[("files", &failed.join("; "))]), true, cx);
         }
         self.refresh_git(cx);
     }
@@ -1355,7 +1381,7 @@ impl Workspace {
         if let (Some(ty), false) = (self.lsp.ty(), on_disk.is_empty()) {
             ty.files_changed(&on_disk);
         }
-        self.status = format!("Undo {what}: {n} file(s)");
+        self.status = trf("Undo {action}: {n} file(s)", &[("action", &what), ("n", &n.to_string())]);
         self.refresh_git(cx);
         cx.notify();
         true
@@ -1481,9 +1507,13 @@ impl Workspace {
         }
         let files = edits.len();
         let (count, failed) = self.apply_file_edits(edits, cx);
-        self.status = format!("{}; updated {count} import reference(s) in {files} file(s)", self.status);
+        self.status = format!(
+            "{}; {}",
+            self.status,
+            trf("updated {count} import reference(s) in {files} file(s)", &[("count", &count.to_string()), ("files", &files.to_string())])
+        );
         if !failed.is_empty() {
-            self.show_toast(format!("Could not update imports: {}", failed.join("; ")), true, cx);
+            self.show_toast(trf("Could not update imports: {files}", &[("files", &failed.join("; "))]), true, cx);
         }
     }
 }
@@ -1705,7 +1735,7 @@ impl Workspace {
             }
             let _ = ed.update(cx, |e, cx| {
                 if !e.apply_edits_at(&edits, &base, cx) {
-                    cx.emit(crate::editor::EditorEvent::Status("The code changed where the import goes; it was not added".into()));
+                    cx.emit(crate::editor::EditorEvent::Status(tr("The code changed where the import goes; it was not added").into()));
                 }
             });
         })

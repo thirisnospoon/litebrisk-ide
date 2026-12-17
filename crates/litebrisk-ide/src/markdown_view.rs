@@ -352,13 +352,13 @@ impl MarkdownView {
         let url = url.trim();
         if let Some(anchor) = url.strip_prefix('#') {
             if !self.scroll_to_anchor(anchor) {
-                cx.emit(MdEvent::Status(format!("No heading #{anchor} in this file")));
+                cx.emit(MdEvent::Status(i18n::trf("No heading #{anchor} in this file", &[("anchor", anchor)])));
             }
             cx.notify();
             return;
         }
         if let Some(url) = crate::links::external_url(url) {
-            cx.emit(MdEvent::Status(format!("Opening {url}")));
+            cx.emit(MdEvent::Status(i18n::trf("Opening {url}", &[("url", &url)])));
             if !crate::smoke::active() {
                 let _ = crate::links::open_url(cx, &url);
             }
@@ -378,9 +378,9 @@ impl MarkdownView {
         if full.is_file() {
             cx.emit(MdEvent::OpenFile(full, anchor));
         } else if full.is_dir() {
-            cx.emit(MdEvent::Status(format!("{path} is a folder")));
+            cx.emit(MdEvent::Status(i18n::trf("{path} is a folder", &[("path", &path)])));
         } else {
-            cx.emit(MdEvent::Status(format!("Cannot find {path}")));
+            cx.emit(MdEvent::Status(i18n::trf("Cannot find {path}", &[("path", &path)])));
         }
     }
 
@@ -413,7 +413,7 @@ impl MarkdownView {
         // Each code block's index in document order, for its highlights.
         let code_ix = Arc::new(code_starts(&doc));
         let body = if doc.blocks.is_empty() {
-            let msg = if self.parsed == u64::MAX { "" } else { "Nothing to preview" };
+            let msg = if self.parsed == u64::MAX { "" } else { i18n::tr("Nothing to preview") };
             div().size_full().p(px(24.)).text_color(Theme::text_muted()).child(msg).into_any_element()
         } else {
             list(self.list.clone(), move |ix, _, _| {
@@ -628,7 +628,7 @@ impl Render<'_> {
     }
 
     fn image(&mut self, im: &markdown::Image) -> AnyElement {
-        let alt: SharedString = if im.alt.is_empty() { "image".into() } else { im.alt.clone().into() };
+        let alt: SharedString = if im.alt.is_empty() { i18n::tr("image").into() } else { im.alt.clone().into() };
         let placeholder = {
             let alt = alt.clone();
             move || {
@@ -835,9 +835,9 @@ impl gpui::Render for MarkdownView {
             .bg(Theme::panel())
             .border_1()
             .border_color(Theme::divider())
-            .child(self.mode_button(Mode::Editor, "align-justify", "Editor Only", cx))
-            .child(self.mode_button(Mode::Split, "columns-2", "Editor and Preview", cx))
-            .child(self.mode_button(Mode::Preview, "eye", "Preview Only", cx));
+            .child(self.mode_button(Mode::Editor, "align-justify", i18n::tr("Editor Only"), cx))
+            .child(self.mode_button(Mode::Split, "columns-2", i18n::tr("Editor and Preview"), cx))
+            .child(self.mode_button(Mode::Preview, "eye", i18n::tr("Preview Only"), cx));
         let content = match self.mode {
             Mode::Editor => ed.into_any_element(),
             Mode::Preview => self.render_preview(cx),

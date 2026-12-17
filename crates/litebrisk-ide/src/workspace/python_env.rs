@@ -17,6 +17,7 @@ use super::Workspace;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, EventEmitter, Window};
+use i18n::{tr, trf};
 use run::env::manager as py_manager;
 use run::env::venv as py_venv;
 use run::pyproj::{self, Manager};
@@ -155,8 +156,8 @@ impl PythonEnv {
         }
         match self.interpreter() {
             Some(i) => i.label(&self.root),
-            None if self.all.is_none() => "Detecting interpreter…".into(),
-            None => "<No interpreter>".into(),
+            None if self.all.is_none() => tr("Detecting interpreter…").into(),
+            None => tr("<No interpreter>").into(),
         }
     }
 
@@ -279,8 +280,8 @@ impl PythonEnv {
             let _ = this.update(cx, |this, cx| {
                 this.busy = false;
                 match res {
-                    Ok(python) => this.use_new_environment(python, format!("{what}: done"), cx),
-                    Err(e) => this.tell(format!("{what} failed: {e}"), true, cx),
+                    Ok(python) => this.use_new_environment(python, trf("{command}: done", &[("command", &what)]), cx),
+                    Err(e) => this.tell(trf("{command} failed: {error}", &[("command", &what), ("error", &e.to_string())]), true, cx),
                 }
                 cx.notify();
             });
@@ -296,13 +297,13 @@ impl PythonEnv {
             return;
         }
         let Some(dir) = py_venv::free_dir(&self.root) else {
-            cx.emit(EnvEvent::Toast("The project already has .venv and venv".into(), true));
+            cx.emit(EnvEvent::Toast(tr("The project already has .venv and venv").into(), true));
             return;
         };
         let name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let base_label = self.lookup(&base).label(&self.root);
         self.busy = true;
-        cx.emit(EnvEvent::Status(format!("Creating {name} with {base_label}…")));
+        cx.emit(EnvEvent::Status(trf("Creating {name} with {python}…", &[("name", &name), ("python", &base_label)])));
         let root = self.root.clone();
         let task = cx.background_executor().spawn(async move {
             let python = py_venv::create(&base, &dir)?;
@@ -314,10 +315,10 @@ impl PythonEnv {
                 this.busy = false;
                 match res {
                     Ok((python, req)) => {
-                        this.use_new_environment(python.clone(), format!("Created {name}"), cx);
+                        this.use_new_environment(python.clone(), trf("Created {name}", &[("name", &name)]), cx);
                         this.offer = req.map(|req| VenvOffer { python, what: OfferKind::Install(req), installing: false });
                     }
-                    Err(e) => this.tell(format!("Cannot create {name}: {e}"), true, cx),
+                    Err(e) => this.tell(trf("Cannot create {name}: {error}", &[("name", &name), ("error", &e.to_string())]), true, cx),
                 }
                 cx.notify();
             });
@@ -337,7 +338,7 @@ impl PythonEnv {
         cx.emit(EnvEvent::InterpreterChanged);
         self.start_discovery(cx);
         let label = self.lookup(&python).label(&self.root);
-        self.tell(format!("{msg}; the project interpreter is {label}"), false, cx);
+        self.tell(trf("{message}; the project interpreter is {interpreter}", &[("message", &msg), ("interpreter", &label)]), false, cx);
     }
 
     /// The balloon's primary button: install the requirements (or sync with uv / Poetry).
@@ -357,15 +358,15 @@ impl PythonEnv {
         };
         o.installing = true;
         let (python, root) = (o.python.clone(), self.root.clone());
-        cx.emit(EnvEvent::Status(format!("Installing requirements from {}…", req.label())));
+        cx.emit(EnvEvent::Status(trf("Installing requirements from {file}…", &[("file", &req.label())])));
         let task = cx.background_executor().spawn(async move { py_venv::install(&python, &root, &req) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |this, cx| {
                 this.offer = None;
                 match res {
-                    Ok(()) => this.tell("Requirements installed".into(), false, cx),
-                    Err(e) => this.tell(format!("Installing requirements failed: {e}"), true, cx),
+                    Ok(()) => this.tell(tr("Requirements installed").into(), false, cx),
+                    Err(e) => this.tell(trf("Installing requirements failed: {error}", &[("error", &e.to_string())]), true, cx),
                 }
                 cx.emit(EnvEvent::PackagesChanged);
                 cx.notify();
@@ -434,13 +435,13 @@ impl PythonEnv {
                 .text_color(Theme::text())
                 .child(div().child(o.text()))
                 .child(if o.installing {
-                    div().text_color(Theme::text_muted()).child("Installing… (progress in the status bar)").into_any_element()
+                    div().text_color(Theme::text_muted()).child(tr("Installing… (progress in the status bar)")).into_any_element()
                 } else {
                     div()
                         .flex()
                         .gap(px(8.))
                         .child(button("venv-install", o.button(), true).on_click(cx.listener(|this, _, _, cx| this.install_requirements(cx))))
-                        .child(button("venv-dismiss", "Not now", false).on_click(cx.listener(|this, _, _, cx| this.dismiss_offer(cx))))
+                        .child(button("venv-dismiss", tr("Not now"), false).on_click(cx.listener(|this, _, _, cx| this.dismiss_offer(cx))))
                         .into_any_element()
                 })
                 .into_any_element(),
@@ -485,13 +486,13 @@ impl PythonEnv {
     pub fn tasks(&self) -> Vec<&'static str> {
         let mut v = Vec::new();
         if self.busy {
-            v.push("Creating virtual environment…");
+            v.push(tr("Creating virtual environment…"));
         }
         if self.offer.as_ref().is_some_and(|o| o.installing) {
-            v.push("Installing requirements…");
+            v.push(tr("Installing requirements…"));
         }
         if self.all.is_none() {
-            v.push("Detecting interpreters…");
+            v.push(tr("Detecting interpreters…"));
         }
         v
     }

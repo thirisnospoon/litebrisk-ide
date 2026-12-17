@@ -7,6 +7,7 @@ use gpui::{
     FocusHandle, Focusable, GlobalElementId, LayoutId, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, ScrollWheelEvent, ShapedLine,
     SharedString, Style, TextRun, UTF16Selection, Window,
 };
+use i18n::{tr, trf};
 use keymap::Action;
 use lint::{Diagnostic, Fix, Severity};
 use std::ops::Range;
@@ -817,7 +818,7 @@ impl Editor {
         if let Some(t) = &self.title_override {
             return t.clone();
         }
-        self.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "untitled".into())
+        self.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| tr("untitled").into())
     }
 
     fn text(&mut self) -> &str {
@@ -1033,7 +1034,7 @@ impl Editor {
         // A fix from a list of problems that has been replaced since: no text to place it in.
         let base = self.diag_base(|d| d.fix.as_ref() == Some(fix));
         let Some(edits) = base.and_then(|(version, rope)| self.map_edits(&fix.edits, version, &rope)) else {
-            cx.emit(EditorEvent::Status("The code changed since the problem was found; the fix was not applied".into()));
+            cx.emit(EditorEvent::Status(tr("The code changed since the problem was found; the fix was not applied").into()));
             return false;
         };
         self.buffer.replace_ranges(edits);
@@ -1066,7 +1067,7 @@ impl Editor {
         let base = self.diag_base(|x| x == d);
         let mapped = base.and_then(|(version, rope)| self.map_edits(&[whole], version, &rope));
         let Some(line) = mapped.and_then(|m| m.first().map(|(r, _)| self.buffer.pos_to_line_col(r.start).0)) else {
-            cx.emit(EditorEvent::Status("The code changed since the problem was found; it was not suppressed".into()));
+            cx.emit(EditorEvent::Status(tr("The code changed since the problem was found; it was not suppressed").into()));
             return;
         };
         let old = self.buffer.line(line);
@@ -1094,8 +1095,8 @@ impl Editor {
     /// "4 spaces" / "2 spaces" / "Tab" for the status bar.
     pub fn indent_label(&self) -> String {
         match self.buffer.indent_unit.as_str() {
-            "\t" => "Tab".into(),
-            u => format!("{} spaces", u.chars().count()),
+            "\t" => tr("Tab").into(),
+            u => trf("{n} spaces", &[("n", &u.chars().count().to_string())]),
         }
     }
 
@@ -1898,7 +1899,7 @@ impl Editor {
                                 .text_color(Theme::accent())
                                 .cursor_pointer()
                                 .hover(|s| s.underline())
-                                .child(fix.unwrap_or_else(|| "More actions…".into()))
+                                .child(fix.unwrap_or_else(|| tr("More actions…").into()))
                                 .on_click(cx.listener(move |this, _, window, cx| this.tooltip_action(i, window, cx))),
                         )
                         .child(gpui::div().text_color(Theme::text_muted()).child("Alt+Enter")),

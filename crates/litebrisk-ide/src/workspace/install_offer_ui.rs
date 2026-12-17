@@ -5,6 +5,7 @@ use super::Workspace;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Window};
+use i18n::{tr, trf};
 use run::RunConfig;
 use std::path::PathBuf;
 
@@ -35,9 +36,17 @@ impl Workspace {
             p => p,
         };
         let question = match &offer.then {
-            Then::Coverage(cfg) => format!("{shown} is not installed in {label}. Install it and run '{}' with coverage?", cfg.name),
-            Then::Debug(cfg) => format!("{shown} is not installed in {label}. Install it and debug '{}'?", cfg.name),
-            Then::Attach(_, process) => format!("{shown} is not installed in {label}. Install it and attach to {process}?"),
+            Then::Coverage(cfg) => trf(
+                "{package} is not installed in {env}. Install it and run '{config}' with coverage?",
+                &[("package", shown), ("env", &label), ("config", &cfg.name)],
+            ),
+            Then::Debug(cfg) => {
+                trf("{package} is not installed in {env}. Install it and debug '{config}'?", &[("package", shown), ("env", &label), ("config", &cfg.name)])
+            }
+            Then::Attach(_, process) => trf(
+                "{package} is not installed in {env}. Install it and attach to {process}?",
+                &[("package", shown), ("env", &label), ("process", &process.to_string())],
+            ),
         };
         let button = |id: &'static str, text: String, primary: bool| {
             div()
@@ -78,10 +87,10 @@ impl Workspace {
                         .flex()
                         .gap(px(8.))
                         .child(
-                            button("install-offer-ok", format!("Install {}", offer.package), true)
+                            button("install-offer-ok", trf("Install {package}", &[("package", offer.package)]), true)
                                 .on_click(cx.listener(|this, _, w, cx| this.install_offered(w, cx))),
                         )
-                        .child(button("install-offer-cancel", "Cancel".into(), false).on_click(cx.listener(|this, _, _, cx| {
+                        .child(button("install-offer-cancel", tr("Cancel").into(), false).on_click(cx.listener(|this, _, _, cx| {
                             this.install_offer = None;
                             cx.notify();
                         }))),
@@ -97,7 +106,7 @@ impl Workspace {
             return;
         }
         let Some(InstallOffer { package, python, then }) = self.install_offer.take() else { return };
-        self.status = format!("Installing {package}…");
+        self.status = trf("Installing {package}…", &[("package", package)]);
         let (py, root) = (python.clone(), self.root.clone());
         let task =
             cx.background_executor().spawn(async move { run::env::venv::install(&py, &root, &run::env::venv::Requirements::Pyproject(vec![package.into()])) });
@@ -106,7 +115,7 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 match res {
                     Ok(()) => {
-                        this.status = format!("{package} installed");
+                        this.status = trf("{package} installed", &[("package", package)]);
                         match then {
                             Then::Coverage(cfg) => this.start_coverage_run(cfg, python, window, cx),
                             Then::Debug(cfg) => {
@@ -119,7 +128,7 @@ impl Workspace {
                         }
                     }
                     Err(e) => {
-                        let msg = format!("Installing {package} failed: {e}");
+                        let msg = trf("Installing {package} failed: {err}", &[("package", package), ("err", &e.to_string())]);
                         this.status = msg.clone();
                         this.show_toast(msg, true, cx);
                     }

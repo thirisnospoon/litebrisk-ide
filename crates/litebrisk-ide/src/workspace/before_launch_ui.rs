@@ -3,6 +3,7 @@
 
 use super::Workspace;
 use gpui::{Context, Window};
+use i18n::trf;
 #[cfg(feature = "smoke")]
 use keymap::Action;
 use run::{BeforeStep, RunConfig};
@@ -46,7 +47,7 @@ impl Workspace {
             return false;
         }
         if let Some(c) = &self.before {
-            self.show_toast(format!("Before launch of '{}' is still running", c.cfg.name), true, cx);
+            self.show_toast(trf("Before launch of '{name}' is still running", &[("name", &c.cfg.name)]), true, cx);
             return true;
         }
         self.reload_runs(cx);
@@ -102,13 +103,13 @@ impl Workspace {
         let started = self.runs.panel.as_ref().is_some_and(|p| p.read(cx).run_tabs().iter().any(|(n, running)| *n == tab && *running));
         if !started {
             self.before = None;
-            self.status = format!("Before launch: '{tab}' did not start, '{}' was not started", cfg.name);
+            self.status = trf("Before launch: '{tab}' did not start, '{name}' was not started", &[("tab", &tab), ("name", &cfg.name)]);
             return;
         }
         if let Some(c) = self.before.as_mut() {
             c.waiting = Some(tab.clone());
         }
-        self.status = format!("Before launch of '{}': running '{tab}'", cfg.name);
+        self.status = trf("Before launch of '{name}': running '{tab}'", &[("name", &cfg.name), ("tab", &tab)]);
     }
 
     /// A Run tab finished: the next Before launch step, or the end of the chain.
@@ -121,11 +122,13 @@ impl Workspace {
             return;
         }
         let Some(c) = self.before.take() else { return };
-        let why = match code {
-            Some(n) => format!("exited with code {n}"),
-            None => "was stopped".into(),
+        let msg = match code {
+            Some(n) => trf(
+                "Before launch: '{tab}' exited with code {code}, '{name}' was not started",
+                &[("tab", name), ("code", &n.to_string()), ("name", &c.cfg.name)],
+            ),
+            None => trf("Before launch: '{tab}' was stopped, '{name}' was not started", &[("tab", name), ("name", &c.cfg.name)]),
         };
-        let msg = format!("Before launch: '{name}' {why}, '{}' was not started", c.cfg.name);
         self.show_toast(msg.clone(), true, cx);
         self.status = msg;
     }

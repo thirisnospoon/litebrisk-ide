@@ -5,6 +5,7 @@
 
 use super::Editor;
 use gpui::Context;
+use i18n::mark;
 use std::ops::Range;
 use text::Selection;
 
@@ -18,18 +19,18 @@ pub struct Template {
 pub const TEMPLATES: &[Template] = &[
     Template { key: "main", desc: "if __name__ == '__main__'", body: "if __name__ == \"__main__\":\n    ${1:main()}$END$" },
     Template { key: "ifmain", desc: "if __name__ == '__main__'", body: "if __name__ == \"__main__\":\n    ${1:main()}$END$" },
-    Template { key: "def", desc: "Function", body: "def ${1:name}(${2:}):\n    ${3:pass}$END$" },
-    Template { key: "class", desc: "Class with __init__", body: "class ${1:Name}:\n    def __init__(self${2:}):\n        ${3:pass}$END$" },
-    Template { key: "for", desc: "for loop", body: "for ${1:item} in ${2:items}:\n    ${3:pass}$END$" },
-    Template { key: "iter", desc: "for item in iterable", body: "for ${1:item} in ${2:iterable}:\n    ${3:pass}$END$" },
-    Template { key: "while", desc: "while loop", body: "while ${1:condition}:\n    ${2:pass}$END$" },
-    Template { key: "try", desc: "try / except", body: "try:\n    ${1:pass}\nexcept ${2:Exception} as ${3:e}:\n    ${4:raise}$END$" },
-    Template { key: "tryexcept", desc: "try / except", body: "try:\n    ${1:pass}\nexcept ${2:Exception} as ${3:e}:\n    ${4:raise}$END$" },
-    Template { key: "ifn", desc: "if name is None", body: "if ${1:name} is None:\n    ${2:pass}$END$" },
-    Template { key: "ifnn", desc: "if name is not None", body: "if ${1:name} is not None:\n    ${2:pass}$END$" },
-    Template { key: "with", desc: "with statement", body: "with ${1:open(path)} as ${2:f}:\n    ${3:pass}$END$" },
-    Template { key: "prop", desc: "Property", body: "@property\ndef ${1:name}(self):\n    return self._${2:name}$END$" },
-    Template { key: "super", desc: "super() call", body: "super().${1:__init__}(${2:})$END$" },
+    Template { key: "def", desc: mark("Function"), body: "def ${1:name}(${2:}):\n    ${3:pass}$END$" },
+    Template { key: "class", desc: mark("Class with __init__"), body: "class ${1:Name}:\n    def __init__(self${2:}):\n        ${3:pass}$END$" },
+    Template { key: "for", desc: mark("for loop"), body: "for ${1:item} in ${2:items}:\n    ${3:pass}$END$" },
+    Template { key: "iter", desc: mark("for item in iterable"), body: "for ${1:item} in ${2:iterable}:\n    ${3:pass}$END$" },
+    Template { key: "while", desc: mark("while loop"), body: "while ${1:condition}:\n    ${2:pass}$END$" },
+    Template { key: "try", desc: mark("try / except"), body: "try:\n    ${1:pass}\nexcept ${2:Exception} as ${3:e}:\n    ${4:raise}$END$" },
+    Template { key: "tryexcept", desc: mark("try / except"), body: "try:\n    ${1:pass}\nexcept ${2:Exception} as ${3:e}:\n    ${4:raise}$END$" },
+    Template { key: "ifn", desc: mark("if name is None"), body: "if ${1:name} is None:\n    ${2:pass}$END$" },
+    Template { key: "ifnn", desc: mark("if name is not None"), body: "if ${1:name} is not None:\n    ${2:pass}$END$" },
+    Template { key: "with", desc: mark("with statement"), body: "with ${1:open(path)} as ${2:f}:\n    ${3:pass}$END$" },
+    Template { key: "prop", desc: mark("Property"), body: "@property\ndef ${1:name}(self):\n    return self._${2:name}$END$" },
+    Template { key: "super", desc: mark("super() call"), body: "super().${1:__init__}(${2:})$END$" },
 ];
 
 /// Surround With: (name, header, footer). The selected lines go between, one level deeper

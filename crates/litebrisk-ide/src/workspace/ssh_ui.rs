@@ -4,6 +4,7 @@
 
 use super::{PopupItem, PopupKind, Target, Workspace};
 use gpui::{Context, Window};
+use i18n::{tr, trf};
 use run::ssh::{self, HostInfo, SshInterpreter};
 use run::{Command, RunConfig};
 
@@ -21,7 +22,7 @@ impl Workspace {
     /// say so instead of quietly using a local Python. True when blocked.
     pub(super) fn remote_blocks(&mut self, cfg: &RunConfig, what: &str, cx: &mut Context<Self>) -> bool {
         if cfg.kind.is_node() {
-            self.show_toast(format!("{what} is not available for npm and Node.js configurations yet: run '{}' instead", cfg.name), true, cx);
+            self.show_toast(trf("{what} is not available for npm and Node.js configurations yet: run '{name}' instead", &[("what", what), ("name", &cfg.name)]), true, cx);
             return true;
         }
         false
@@ -41,16 +42,16 @@ impl Workspace {
     /// A remote command: upload what changed, then start it. False for a local command.
     pub(super) fn run_remote_command(&mut self, cfg: RunConfig, cmd: Command, tab: Option<u64>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some((host, local, rr)) = ssh::sync_target(&cmd) else { return false };
-        self.status = format!("Uploading the project to {}…", ssh::place(&host));
+        self.status = trf("Uploading the project to {host}…", &[("host", &ssh::place(&host))]);
         cx.notify();
         let tests = ssh::test_events(&cmd).is_some();
         let mut cmd = cmd;
         let task = cx.background_executor().spawn(async move {
             let s = ssh::sync(&host, &local, &rr)?;
             if tests {
-                ssh::ensure_test_runner(&host).map_err(|e| format!("cannot upload the test runner: {e}"))?;
+                ssh::ensure_test_runner(&host).map_err(|e| trf("cannot upload the test runner: {error}", &[("error", &e.to_string())]))?;
             }
-            ssh::resolve_forward(&mut cmd).map_err(|e| format!("cannot find the container's address: {e}"))?;
+            ssh::resolve_forward(&mut cmd).map_err(|e| trf("cannot find the container's address: {error}", &[("error", &e.to_string())]))?;
             Ok::<_, String>((ssh::place(&host), s, cmd))
         });
         cx.spawn_in(window, async move |this, cx| {
@@ -60,12 +61,15 @@ impl Workspace {
                     Ok((host, s, cmd)) => {
                         this.run_command_now(cfg, cmd, tab, window, cx);
                         if s.uploaded + s.deleted > 0 {
-                            this.status = format!("Uploaded {} file(s) ({} KB) to {host}, removed {}; running", s.uploaded, s.bytes.div_ceil(1024), s.deleted);
+                            this.status = trf(
+                                "Uploaded {n} file(s) ({kb} KB) to {host}, removed {removed}; running",
+                                &[("n", &s.uploaded.to_string()), ("kb", &s.bytes.div_ceil(1024).to_string()), ("host", &host), ("removed", &s.deleted.to_string())],
+                            );
                         }
                     }
                     Err(e) => {
-                        this.status = format!("Upload failed: {e}");
-                        this.show_toast(format!("Cannot upload the project: {e}"), true, cx);
+                        this.status = trf("Upload failed: {error}", &[("error", &e)]);
+                        this.show_toast(trf("Cannot upload the project: {error}", &[("error", &e)]), true, cx);
                     }
                 }
                 cx.notify();
@@ -85,23 +89,23 @@ impl Workspace {
             .filter(|s| s.label().to_lowercase().contains(ql) || s.uri().to_lowercase().contains(ql))
             .map(|s| PopupItem {
                 label: s.label(),
-                detail: format!("{} · project in {}", s.uri(), s.remote_root),
+                detail: trf("{uri} · project in {dir}", &[("uri", &s.uri()), ("dir", &s.remote_root)]),
                 hint: if current.as_deref() == Some(s.uri().as_str()) { "✓".into() } else { String::new() },
                 target: Target::SshUse(s.uri()),
             })
             .collect();
-        if "add ssh interpreter".contains(ql) {
+        if "add ssh interpreter".contains(ql) || tr("Add SSH Interpreter…").to_lowercase().contains(ql) {
             v.push(PopupItem {
-                label: "Add SSH Interpreter…".into(),
-                detail: "a Python on another machine, through ssh".into(),
+                label: tr("Add SSH Interpreter…").into(),
+                detail: tr("a Python on another machine, through ssh").into(),
                 hint: String::new(),
                 target: Target::AddSsh,
             });
         }
-        if "add docker interpreter".contains(ql) {
+        if "add docker interpreter".contains(ql) || tr("Add Docker Interpreter…").to_lowercase().contains(ql) {
             v.push(PopupItem {
-                label: "Add Docker Interpreter…".into(),
-                detail: "a Python in a container or one of the project's dev containers".into(),
+                label: tr("Add Docker Interpreter…").into(),
+                detail: tr("a Python in a container or one of the project's dev containers").into(),
                 hint: String::new(),
                 target: Target::AddDocker,
             });
@@ -123,7 +127,7 @@ impl Workspace {
             v.insert(
                 0,
                 PopupItem {
-                    label: format!("Connect to {typed}"),
+                    label: trf("Connect to {host}", &[("host", typed)]),
                     detail: "user@host or user@host:port".into(),
                     hint: "Enter".into(),
                     target: Target::SshHost(typed.to_string()),
@@ -132,8 +136,8 @@ impl Workspace {
         }
         if v.is_empty() {
             v.push(PopupItem {
-                label: "Type user@host".into(),
-                detail: "keys and the ssh agent are used; passwords are not supported".into(),
+                label: tr("Type user@host").into(),
+                detail: tr("keys and the ssh agent are used; passwords are not supported").into(),
                 hint: String::new(),
                 target: Target::Cancel,
             });
@@ -157,11 +161,11 @@ impl Workspace {
             .collect();
         if v.is_empty() {
             v.push(PopupItem {
-                label: format!("No Python found on {}", ssh::place(host)),
+                label: trf("No Python found on {host}", &[("host", &ssh::place(host))]),
                 detail: if ssh::container_of(host).is_some() {
-                    "use an image with Python (python:3.12-slim or the project's own)"
+                    tr("use an image with Python (python:3.12-slim or the project's own)")
                 } else {
-                    "install python3 there"
+                    tr("install python3 there")
                 }
                 .into(),
                 hint: String::new(),
@@ -174,7 +178,7 @@ impl Workspace {
     /// A picked host: connect and list its Pythons.
     pub(super) fn ssh_pick_host(&mut self, host: String, window: &mut Window, cx: &mut Context<Self>) {
         self.popup = None;
-        self.status = format!("Connecting to {}…", ssh::place(&host));
+        self.status = trf("Connecting to {host}…", &[("host", &ssh::place(&host))]);
         let h = host.clone();
         let task = cx.background_executor().spawn(async move { ssh::probe(&h) });
         cx.spawn_in(window, async move |this, cx| {
@@ -182,14 +186,15 @@ impl Workspace {
             let _ = this.update_in(cx, |this, _, cx| {
                 match res {
                     Ok(info) => {
-                        this.status = format!("{}: {} Python interpreter(s)", ssh::place(&host), info.pythons.len());
+                        this.status = trf("{host}: {n} Python interpreter(s)", &[("host", &ssh::place(&host)), ("n", &info.pythons.len().to_string())]);
                         this.env.update(cx, |e, _| e.ssh_found = Some((host, info)));
                         this.open_env_popup(PopupKind::SshPythons, cx);
                     }
                     Err(e) => {
                         let place = ssh::place(&host);
-                        this.status = format!("Cannot connect to {place}: {e}");
-                        this.show_toast(format!("Cannot connect to {place}: {e}"), true, cx);
+                        let msg = trf("Cannot connect to {host}: {error}", &[("host", &place), ("error", &e)]);
+                        this.status = msg.clone();
+                        this.show_toast(msg, true, cx);
                     }
                 }
                 cx.notify();
@@ -211,8 +216,11 @@ impl Workspace {
         let remote_root = mounted.or(existing).unwrap_or_else(|| ssh::default_remote_root(&home, &self.root));
         let s = SshInterpreter { host, python, version, remote_root };
         self.env.update(cx, |e, cx| e.add_ssh(s.clone(), cx));
-        self.status = format!("Interpreter: {}", s.label());
-        self.show_toast(format!("Runs use {} on {}. The project is uploaded to {} before each run.", s.label(), ssh::place(&s.host), s.remote_root), false, cx);
+        self.status = trf("Interpreter: {name}", &[("name", &s.label())]);
+        self.show_toast(trf(
+                "Runs use {python} on {host}. The project is uploaded to {dir} before each run.",
+                &[("python", &s.label()), ("host", &ssh::place(&s.host)), ("dir", &s.remote_root)],
+            ), false, cx);
         self.focus_editor(window, cx);
         cx.notify();
     }
@@ -220,7 +228,7 @@ impl Workspace {
     pub(super) fn ssh_use(&mut self, uri: String, window: &mut Window, cx: &mut Context<Self>) {
         self.popup = None;
         self.env.update(cx, |e, cx| e.select(Some(uri), cx));
-        self.status = format!("Interpreter: {}", self.interpreter_label(cx));
+        self.status = trf("Interpreter: {name}", &[("name", &self.interpreter_label(cx))]);
         self.focus_editor(window, cx);
         cx.notify();
     }

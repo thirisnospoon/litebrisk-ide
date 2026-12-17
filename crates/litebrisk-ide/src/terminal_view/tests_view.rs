@@ -6,6 +6,7 @@ use crate::theme::{mono_font, Theme};
 use futures::channel::mpsc;
 use gpui::prelude::*;
 use gpui::{div, font, px, rgb, uniform_list, Context, Hsla, ScrollHandle, ScrollStrategy, UniformListScrollHandle};
+use i18n::{tr, trf};
 use run::pytest::history;
 use run::{TestFeed, TestStatus, TestTree, TreeView};
 use std::collections::HashSet;
@@ -291,14 +292,14 @@ impl TerminalPanel {
     /// "Export Test Results": the active tab's tree as an HTML page in
     /// the project's state folder (`test-results`); returns its path.
     pub fn export_tests(&self) -> Result<PathBuf, String> {
-        let t = self.tests().ok_or("No test results in this tab")?;
+        let t = self.tests().ok_or_else(|| tr("No test results in this tab"))?;
         let name = self.tabs.get(self.active).and_then(|t| t.run.as_ref()).map(|r| r.name.clone()).unwrap_or_default();
-        let html = t.tree().tree.to_html(&format!("Test Results: {name}"));
+        let html = t.tree().tree.to_html(&trf("Test Results: {name}", &[("name", &name)]));
         let dir = project::state_file(&self.root, "test-results");
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let safe: String = name.chars().map(|c| if c.is_alphanumeric() || " _-.".contains(c) { c } else { '_' }).collect();
         let p = dir.join(format!("{}.html", if safe.is_empty() { "tests".into() } else { safe }));
-        std::fs::write(&p, html).map_err(|e| format!("Cannot write {}: {e}", p.display()))?;
+        std::fs::write(&p, html).map_err(|e| trf("Cannot write {path}: {error}", &[("path", &p.display().to_string()), ("error", &e.to_string())]))?;
         Ok(p)
     }
 
@@ -312,11 +313,11 @@ impl TerminalPanel {
 
     /// Open a run from the Test History in a tab of its own.
     pub fn open_history(&mut self, e: &history::Entry) -> Result<(), String> {
-        let tree = history::load(e).ok_or_else(|| format!("Cannot read {}", e.path.display()))?;
+        let tree = history::load(e).ok_or_else(|| trf("Cannot read {path}", &[("path", &e.path.display().to_string())]))?;
         let summary = tree.summary(true);
         let (cols, rows) = self.tabs.get(self.active).map(|t| t.session.size()).unwrap_or((120, 12));
         let when = crate::workspace::fmt_time(e.time);
-        let session = terminal::Session::offline(&format!("Test History: '{}', {when}\n{summary}\n", e.name), cols, rows);
+        let session = terminal::Session::offline(&format!("{}\n{summary}\n", trf("Test History: '{name}', {when}", &[("name", &e.name), ("when", &when)])), cols, rows);
         let id = self.next_id;
         self.next_id += 1;
         let name = format!("{} ({when})", e.name);
@@ -468,7 +469,7 @@ impl TerminalPanel {
         let n_rows = t.rows().len();
         let root_icon = status_icon(root_status);
         let view = t.view;
-        let tip = |s: &'static str| move |_: &mut gpui::Window, cx: &mut gpui::App| cx.new(|_| crate::workspace::Tip(s.into())).into();
+        let tip = |s: &'static str| move |_: &mut gpui::Window, cx: &mut gpui::App| cx.new(|_| crate::workspace::Tip(tr(s).into())).into();
         let tool = |id: &'static str, glyph: &'static str, on: bool| {
             let color = if on { Theme::text() } else { Theme::text_muted() };
             div()
@@ -507,30 +508,30 @@ impl TerminalPanel {
                     .px(px(4.))
                     .border_b_1()
                     .border_color(Theme::divider())
-                    .child(tool("tests-show-passed", "✓", view.show_passed).tooltip(tip("Show Passed")).on_click(cx.listener(|this, _, _, cx| {
+                    .child(tool("tests-show-passed", "✓", view.show_passed).tooltip(tip(i18n::mark("Show Passed"))).on_click(cx.listener(|this, _, _, cx| {
                         this.set_tests_view(|v| v.show_passed = !v.show_passed);
                         cx.notify();
                     })))
-                    .child(tool("tests-show-ignored", "⊘", view.show_ignored).tooltip(tip("Show Ignored")).on_click(cx.listener(|this, _, _, cx| {
+                    .child(tool("tests-show-ignored", "⊘", view.show_ignored).tooltip(tip(i18n::mark("Show Ignored"))).on_click(cx.listener(|this, _, _, cx| {
                         this.set_tests_view(|v| v.show_ignored = !v.show_ignored);
                         cx.notify();
                     })))
-                    .child(tool("tests-by-duration", "⏱", view.by_duration).tooltip(tip("Sort by Duration")).on_click(cx.listener(|this, _, _, cx| {
+                    .child(tool("tests-by-duration", "⏱", view.by_duration).tooltip(tip(i18n::mark("Sort by Duration"))).on_click(cx.listener(|this, _, _, cx| {
                         this.set_tests_view(|v| v.by_duration = !v.by_duration);
                         cx.notify();
                     })))
-                    .child(tool("tests-failed-first", "✗↑", self.failed_first).tooltip(tip("Rerun Failed Tests First")).on_click(cx.listener(
+                    .child(tool("tests-failed-first", "✗↑", self.failed_first).tooltip(tip(i18n::mark("Rerun Failed Tests First"))).on_click(cx.listener(
                         |this, _, _, cx| {
                             this.failed_first = !this.failed_first;
                             cx.notify();
                         },
                     )))
                     .child(div().flex_1())
-                    .child(tool("tests-history", "🕘", self.history_open).tooltip(tip("Test History")).on_click(cx.listener(|this, _, _, cx| {
+                    .child(tool("tests-history", "🕘", self.history_open).tooltip(tip(i18n::mark("Test History"))).on_click(cx.listener(|this, _, _, cx| {
                         this.history_open = !this.history_open;
                         cx.notify();
                     })))
-                    .child(tool("tests-export", "⇪", false).tooltip(tip("Export Test Results (HTML)")).on_click(cx.listener(|this, _, _, cx| {
+                    .child(tool("tests-export", "⇪", false).tooltip(tip(i18n::mark("Export Test Results (HTML)"))).on_click(cx.listener(|this, _, _, cx| {
                         match this.export_tests() {
                             Ok(p) => {
                                 this.error = None;
@@ -618,7 +619,7 @@ impl TerminalPanel {
                                                     .group_hover("test-row", |s| s.text_color(rgb(0x5fb865)))
                                                     .hover(|s| s.bg(Theme::hover_row()))
                                                     .active(|s| s.bg(Theme::press()))
-                                                    .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip("Run this node (Ctrl+Shift+F10)".into())).into())
+                                                    .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tr("Run this node (Ctrl+Shift+F10)").into())).into())
                                                     .child("▶")
                                                     .on_click(cx.listener(move |this, _, _, cx| {
                                                         cx.stop_propagation();
@@ -666,7 +667,7 @@ impl TerminalPanel {
                         .bg(Theme::panel())
                         .shadow_md()
                         .text_size(px(12.))
-                        .when(history.is_empty(), |d| d.child(div().px(px(8.)).py(px(4.)).text_color(Theme::text_muted()).child("No test runs yet")))
+                        .when(history.is_empty(), |d| d.child(div().px(px(8.)).py(px(4.)).text_color(Theme::text_muted()).child(tr("No test runs yet"))))
                         .children(history.into_iter().enumerate().map(|(k, e)| {
                             let when = crate::workspace::fmt_time(e.time);
                             div()

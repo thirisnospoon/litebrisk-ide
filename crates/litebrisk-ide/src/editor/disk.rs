@@ -130,17 +130,17 @@ pub fn load(p: &Path) -> (String, TextEncoding, Option<String>) {
     if let Ok(m) = std::fs::metadata(p) {
         if m.len() > MAX_TEXT_BYTES {
             let mb = m.len() as f64 / 1_048_576.0;
-            return (String::new(), TextEncoding::default(), Some(format!("File too large to open as text ({mb:.1} MB)")));
+            return (String::new(), TextEncoding::default(), Some(i18n::trf("File too large to open as text ({mb} MB)", &[("mb", &format!("{mb:.1}"))])));
         }
     }
     match std::fs::read(p) {
         Ok(bytes) => match encoding::decode(&bytes, encoding::system_legacy()) {
             // Read-only, so a save cannot turn those bytes into U+FFFD for good.
             Decoded::Text { text, encoding, lossy: true } => {
-                (text, encoding, Some(format!("Contains bytes that are not valid {}: opened read-only so saving cannot change them", encoding.label())))
+                (text, encoding, Some(i18n::trf("Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them", &[("encoding", &encoding.label())])))
             }
             Decoded::Text { text, encoding, lossy: false } => (text, encoding, None),
-            Decoded::Binary => (String::new(), TextEncoding::default(), Some("Binary file: not shown as text".into())),
+            Decoded::Binary => (String::new(), TextEncoding::default(), Some(i18n::tr("Binary file: not shown as text").into())),
         },
         Err(e) => (String::new(), TextEncoding::default(), Some(e.to_string())),
     }
@@ -178,7 +178,7 @@ impl Editor {
             Ok(b) => b,
             Err(e) => {
                 // A character the legacy encoding lacks: keep the text, switch the file to UTF-8.
-                self.encoding_note = Some(format!("{e}; saved as UTF-8"));
+                self.encoding_note = Some(i18n::trf("{error}; saved as UTF-8", &[("error", &e.to_string())]));
                 self.encoding = TextEncoding::default();
                 encoding::encode(&text, self.encoding).map_err(std::io::Error::other)?
             }
@@ -350,9 +350,9 @@ impl Editor {
     /// What the banner asks the user to choose, for a message about a tab that cannot close.
     pub fn conflict_hint(&self) -> Option<&'static str> {
         Some(match self.disk_conflict.as_ref()? {
-            Conflict::Changed | Conflict::Unreadable { .. } => "it changed on disk: choose Reload or Keep Mine first",
-            Conflict::Deleted => "it was deleted on disk: choose Save Again or Discard first",
-            Conflict::SaveFailed(_) => "it cannot be saved: choose Save Again or Discard first",
+            Conflict::Changed | Conflict::Unreadable { .. } => i18n::tr("it changed on disk: choose Reload or Keep Mine first"),
+            Conflict::Deleted => i18n::tr("it was deleted on disk: choose Save Again or Discard first"),
+            Conflict::SaveFailed(_) => i18n::tr("it cannot be saved: choose Save Again or Discard first"),
         })
     }
 
@@ -367,22 +367,22 @@ impl Editor {
         }
         let (msg, buttons): (String, Vec<(&'static str, &'static str, Act)>) = match (&self.disk_conflict, &self.read_error) {
             (Some(Conflict::Changed), _) => (
-                "The file was changed on disk, and this editor has unsaved changes.".into(),
-                vec![("disk-reload", "Reload from Disk", Act::TakeDisk), ("disk-keep", "Keep Mine", Act::KeepMine)],
+                i18n::tr("The file was changed on disk, and this editor has unsaved changes.").into(),
+                vec![("disk-reload", i18n::tr("Reload from Disk"), Act::TakeDisk), ("disk-keep", i18n::tr("Keep Mine"), Act::KeepMine)],
             ),
             (Some(Conflict::Deleted), _) => (
-                "The file was deleted on disk. Your text is still here.".into(),
-                vec![("disk-keep", "Save Again", Act::KeepMine), ("disk-discard", "Discard", Act::Discard)],
+                i18n::tr("The file was deleted on disk. Your text is still here.").into(),
+                vec![("disk-keep", i18n::tr("Save Again"), Act::KeepMine), ("disk-discard", i18n::tr("Discard"), Act::Discard)],
             ),
             (Some(Conflict::SaveFailed(err)), _) => (
-                format!("Cannot save the file: {err}. Your text is still here."),
-                vec![("disk-keep", "Save Again", Act::KeepMine), ("disk-discard", "Discard", Act::Discard)],
+                i18n::trf("Cannot save the file: {error}. Your text is still here.", &[("error", err.as_str())]),
+                vec![("disk-keep", i18n::tr("Save Again"), Act::KeepMine), ("disk-discard", i18n::tr("Discard"), Act::Discard)],
             ),
             (Some(Conflict::Unreadable { reason, .. }), _) => (
-                format!("The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text."),
-                vec![("disk-reload", "Retry", Act::TakeDisk), ("disk-keep", "Keep Mine", Act::KeepMine)],
+                i18n::trf("The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text.", &[("reason", reason.as_str())]),
+                vec![("disk-reload", i18n::tr("Retry"), Act::TakeDisk), ("disk-keep", i18n::tr("Keep Mine"), Act::KeepMine)],
             ),
-            (None, Some(err)) => (format!("Read-only: {err}"), vec![("disk-retry", "Retry", Act::Retry)]),
+            (None, Some(err)) => (i18n::trf("Read-only: {error}", &[("error", err.as_str())]), vec![("disk-retry", i18n::tr("Retry"), Act::Retry)]),
             (None, None) => return None,
         };
         let button = |id: &'static str, label: &'static str, act: Act, cx: &mut Context<Self>| {

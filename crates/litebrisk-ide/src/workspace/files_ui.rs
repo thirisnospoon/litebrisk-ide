@@ -5,6 +5,7 @@
 use super::menu_ui::Entry;
 use super::{PopupItem, PopupKind, Tab, Target, Workspace};
 use gpui::{Context, Pixels, Point, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 use project::{FileList, Mark, NodeId};
 use std::path::{Path, PathBuf};
@@ -33,27 +34,44 @@ pub(super) enum FileOp {
 impl FileOp {
     pub(super) fn title(&self) -> &'static str {
         match self {
-            FileOp::New(_, NewKind::File) => "New File",
-            FileOp::New(_, NewKind::Python) => "New Python File",
-            FileOp::New(_, NewKind::Package) => "New Python Package",
-            FileOp::New(_, NewKind::Dir) => "New Directory",
-            FileOp::Rename(p) if p.is_dir() => "Rename Directory",
-            FileOp::Rename(_) => "Rename File",
-            FileOp::Copy(_) => "Copy",
-            FileOp::Move(_) => "Move",
-            FileOp::Delete(_) => "Delete",
+            FileOp::New(_, NewKind::File) => tr("New File"),
+            FileOp::New(_, NewKind::Python) => tr("New Python File"),
+            FileOp::New(_, NewKind::Package) => tr("New Python Package"),
+            FileOp::New(_, NewKind::Dir) => tr("New Directory"),
+            FileOp::Rename(p) if p.is_dir() => tr("Rename Directory"),
+            FileOp::Rename(_) => tr("Rename File"),
+            FileOp::Copy(_) => tr("Copy"),
+            FileOp::Move(_) => tr("Move"),
+            FileOp::Delete(_) => tr("Delete"),
         }
     }
 
     pub(super) fn placeholder(&self) -> &'static str {
         match self {
-            FileOp::New(_, NewKind::Dir) => "Name (a/b creates nested directories)",
-            FileOp::New(_, NewKind::Package) => "Name (a.b or a/b creates nested packages)",
-            FileOp::New(..) => "Name (dir/name.ext creates folders too)",
-            FileOp::Rename(_) => "New name",
-            FileOp::Copy(_) | FileOp::Move(_) => "Target path, relative to the project",
+            FileOp::New(_, NewKind::Dir) => tr("Name (a/b creates nested directories)"),
+            FileOp::New(_, NewKind::Package) => tr("Name (a.b or a/b creates nested packages)"),
+            FileOp::New(..) => tr("Name (dir/name.ext creates folders too)"),
+            FileOp::Rename(_) => tr("New name"),
+            FileOp::Copy(_) | FileOp::Move(_) => tr("Target path, relative to the project"),
             FileOp::Delete(_) => "",
         }
+    }
+}
+
+/// The system's trash and file manager, as the interface language names them.
+fn trash_name() -> &'static str {
+    if cfg!(windows) {
+        tr("Recycle Bin")
+    } else {
+        tr("Trash")
+    }
+}
+
+fn file_manager_name() -> &'static str {
+    if cfg!(windows) {
+        tr("Explorer")
+    } else {
+        tr("Files")
     }
 }
 
@@ -125,7 +143,7 @@ impl Workspace {
             return Err(String::new());
         }
         if q.contains(['<', '>', ':', '"', '|', '?', '*']) {
-            return Err("A name cannot contain < > : \" | ? *".into());
+            return Err(tr("A name cannot contain < > : \" | ? *").into());
         }
         let t = match op {
             FileOp::New(dir, NewKind::Package) => dir.join(q.replace('.', "/")),
@@ -138,7 +156,7 @@ impl Workspace {
             }
             FileOp::Rename(p) => {
                 if q.contains(['/', '\\']) {
-                    return Err("Use Move (F6) to move to another folder".into());
+                    return Err(tr("Use Move (F6) to move to another folder").into());
                 }
                 p.with_file_name(q)
             }
@@ -166,11 +184,11 @@ impl Workspace {
         // Foo.py → foo.py on Windows: the "existing" file is the source itself.
         let same_file = matches!(op, FileOp::Rename(src) if src.to_string_lossy().to_lowercase() == t.to_string_lossy().to_lowercase());
         if !matches!(op, FileOp::Delete(_)) && t.exists() && !same_file {
-            return Err(format!("{} already exists", self.rel(&t)));
+            return Err(trf("{file} already exists", &[("file", &self.rel(&t))]));
         }
         if let FileOp::Move(src) | FileOp::Copy(src) = op {
             if src.is_dir() && under(&t, src) {
-                return Err("Cannot put a folder inside itself".into());
+                return Err(tr("Cannot put a folder inside itself").into());
             }
         }
         Ok(t)
@@ -179,29 +197,32 @@ impl Workspace {
     pub(super) fn file_op_items(&self, q: &str) -> Vec<PopupItem> {
         let Some(op) = self.file_op.as_ref() else { return Vec::new() };
         if let FileOp::Delete(p) = op {
-            let what = if p.is_dir() { "directory" } else { "file" };
+            let name = name_of(p);
+            let name = [("name", name.as_str())];
             return vec![
                 PopupItem {
-                    label: format!("Delete {what} '{}'", name_of(p)),
-                    detail: format!("to the {}", platform::fs::TRASH),
+                    label: if p.is_dir() { trf("Delete directory '{name}'", &name) } else { trf("Delete file '{name}'", &name) },
+                    detail: trf("to the {trash}", &[("trash", trash_name())]),
                     hint: String::new(),
                     target: Target::FileDo(p.clone()),
                 },
-                PopupItem { label: "Cancel".into(), detail: String::new(), hint: String::new(), target: Target::Cancel },
+                PopupItem { label: tr("Cancel").into(), detail: String::new(), hint: String::new(), target: Target::Cancel },
             ];
         }
         match self.file_op_target(q) {
             Ok(t) => {
-                let verb = match op {
-                    FileOp::New(_, NewKind::Dir) => "Create directory",
-                    FileOp::New(_, NewKind::Package) => "Create package",
-                    FileOp::New(..) => "Create",
-                    FileOp::Rename(_) => "Rename to",
-                    FileOp::Copy(_) => "Copy to",
-                    FileOp::Move(_) => "Move to",
-                    FileOp::Delete(_) => "Delete",
+                let rel = self.rel(&t);
+                let path = [("path", rel.as_str())];
+                let label = match op {
+                    FileOp::New(_, NewKind::Dir) => trf("Create directory {path}", &path),
+                    FileOp::New(_, NewKind::Package) => trf("Create package {path}", &path),
+                    FileOp::New(..) => trf("Create {path}", &path),
+                    FileOp::Rename(_) => trf("Rename to {path}", &path),
+                    FileOp::Copy(_) => trf("Copy to {path}", &path),
+                    FileOp::Move(_) => trf("Move to {path}", &path),
+                    FileOp::Delete(_) => trf("Delete {path}", &path),
                 };
-                vec![PopupItem { label: format!("{verb} {}", self.rel(&t)), detail: String::new(), hint: "Enter".into(), target: Target::FileDo(t) }]
+                vec![PopupItem { label, detail: String::new(), hint: "Enter".into(), target: Target::FileDo(t) }]
             }
             Err(e) if e.is_empty() => Vec::new(),
             Err(e) => vec![PopupItem { label: e, detail: String::new(), hint: String::new(), target: Target::Note }],
@@ -269,7 +290,7 @@ impl Workspace {
         })();
         if let Err(e) = result {
             self.lsp.moved = None;
-            self.status = format!("{} failed: {e}", op.title());
+            self.status = trf("{action} failed: {error}", &[("action", op.title()), ("error", &e.to_string())]);
             cx.notify();
             return;
         }
@@ -306,7 +327,7 @@ impl Workspace {
             self.tree_selected = target.parent().and_then(|p| self.tree.find(p));
         }
         self.status = match &op {
-            FileOp::Delete(p) => format!("Moved {} to the {}", self.rel(p), platform::fs::TRASH),
+            FileOp::Delete(p) => trf("Moved {file} to the {trash}", &[("file", &self.rel(p)), ("trash", trash_name())]),
             _ => format!("{}: {}", op.title(), self.rel(&target)),
         };
         if let FileOp::Rename(src) | FileOp::Move(src) = &op {
@@ -444,7 +465,7 @@ impl Workspace {
             _ => return false,
         };
         if root {
-            self.status = format!("{}: not for the project root", op.title());
+            self.status = trf("{action}: not for the project root", &[("action", op.title())]);
         } else {
             self.start_file_op(op, cx);
         }
@@ -479,17 +500,17 @@ impl Workspace {
         };
         // New menu order: File, Scratch File, Directory, Python Package, Python File.
         let scratch = Entry::Item {
-            label: "Scratch File".into(),
+            label: tr("Scratch File").into(),
             shortcut: self.resolver.keymap().shortcut_label(Action::NewScratchFile).unwrap_or_default(),
             enabled: true,
             run: Rc::new(|this: &mut Workspace, _, cx| this.start_new_scratch(cx)),
         };
         vec![
-            item("New File…", NewKind::File, self.resolver.keymap().shortcut_label(Action::NewElement).unwrap_or_default()),
+            item(tr("New File…"), NewKind::File, self.resolver.keymap().shortcut_label(Action::NewElement).unwrap_or_default()),
             scratch,
-            item("New Directory…", NewKind::Dir, String::new()),
-            item("New Python Package…", NewKind::Package, String::new()),
-            item("New Python File…", NewKind::Python, String::new()),
+            item(tr("New Directory…"), NewKind::Dir, String::new()),
+            item(tr("New Python Package…"), NewKind::Package, String::new()),
+            item(tr("New Python File…"), NewKind::Python, String::new()),
         ]
     }
 
@@ -508,14 +529,14 @@ impl Workspace {
             }
         };
         let mut entries = Vec::new();
-        for (label, mark) in [("Sources Root", Mark::Sources), ("Test Sources Root", Mark::Tests), ("Excluded", Mark::Excluded)] {
+        for (label, mark) in [(tr("Sources Root"), Mark::Sources), (tr("Test Sources Root"), Mark::Tests), (tr("Excluded"), Mark::Excluded)] {
             if current == Some(mark) {
-                entries.push(item(&format!("Unmark as {label}"), None));
+                entries.push(item(&trf("Unmark as {mark}", &[("mark", label)]), None));
             } else {
                 entries.push(item(label, Some(mark)));
             }
         }
-        Some(Entry::Submenu { label: "Mark Directory as".into(), entries })
+        Some(Entry::Submenu { label: tr("Mark Directory as").into(), entries })
     }
 
     /// Marks a folder (or unmarks it) and applies it: the tree, the file index, search, ty
@@ -525,17 +546,18 @@ impl Workspace {
         let mut s = self.tree.structure.clone();
         s.set(&rel, mark);
         if let Err(e) = s.save(&self.root) {
-            self.show_toast(format!("Cannot save folder marks: {e}"), true, cx);
+            self.show_toast(trf("Cannot save folder marks: {error}", &[("error", &e.to_string())]), true, cx);
             return;
         }
         self.tree.set_structure(s);
         self.reindex_files(cx);
         self.restart_ty(cx);
+        let folder = [("folder", rel.as_str())];
         self.status = match mark {
-            Some(Mark::Sources) => format!("{rel} is a sources root: on the import path of ty and runs"),
-            Some(Mark::Tests) => format!("{rel} is a test sources root: on the import path of ty and runs"),
-            Some(Mark::Excluded) => format!("{rel} is excluded from search, the file index and ty"),
-            None => format!("{rel} is no longer marked"),
+            Some(Mark::Sources) => trf("{folder} is a sources root: on the import path of ty and runs", &folder),
+            Some(Mark::Tests) => trf("{folder} is a test sources root: on the import path of ty and runs", &folder),
+            Some(Mark::Excluded) => trf("{folder} is excluded from search, the file index and ty", &folder),
+            None => trf("{folder} is no longer marked", &folder),
         };
         cx.notify();
     }
@@ -559,7 +581,7 @@ impl Workspace {
         if is_dir {
             let d = path.clone();
             v.push(Entry::Item {
-                label: "Find in Directory…".into(),
+                label: tr("Find in Directory…").into(),
                 shortcut: self.resolver.keymap().shortcut_label(Action::FindInFiles).unwrap_or_default(),
                 enabled: true,
                 run: Rc::new(move |this: &mut Workspace, window, cx| this.find_in_dir(&d, window, cx)),
@@ -569,7 +591,7 @@ impl Workspace {
                 let d = path.clone();
                 let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 v.push(Entry::Item {
-                    label: format!("Run Tests in '{name}'"),
+                    label: trf("Run Tests in '{folder}'", &[("folder", &name)]),
                     shortcut: self.resolver.keymap().shortcut_label(Action::RunContext).unwrap_or_default(),
                     enabled: true,
                     run: Rc::new(move |this: &mut Workspace, window, cx| {
@@ -583,22 +605,22 @@ impl Workspace {
         {
             let p = path.clone();
             v.push(Entry::Item {
-                label: "Inspect Code…".into(),
+                label: tr("Inspect Code…").into(),
                 shortcut: self.resolver.keymap().shortcut_label(Action::InspectCode).unwrap_or_default(),
                 enabled: true,
                 run: Rc::new(move |this: &mut Workspace, window, cx| this.inspect_code_in(Some(p.clone()), window, cx)),
             });
             v.push(Entry::Separator);
         }
-        v.push(op("Rename…", Action::Rename, !root, FileOp::Rename(path.clone())));
-        v.push(op("Copy…", Action::CopyElement, !root, FileOp::Copy(path.clone())));
-        v.push(op("Move…", Action::Move, !root, FileOp::Move(path.clone())));
-        v.push(op("Delete…", Action::DeleteElement, !root, FileOp::Delete(path.clone())));
+        v.push(op(tr("Rename…"), Action::Rename, !root, FileOp::Rename(path.clone())));
+        v.push(op(tr("Copy…"), Action::CopyElement, !root, FileOp::Copy(path.clone())));
+        v.push(op(tr("Move…"), Action::Move, !root, FileOp::Move(path.clone())));
+        v.push(op(tr("Delete…"), Action::DeleteElement, !root, FileOp::Delete(path.clone())));
         v.push(Entry::Separator);
         if !is_dir {
             let p = path.clone();
             v.push(Entry::Item {
-                label: "Open".into(),
+                label: tr("Open").into(),
                 shortcut: self.resolver.keymap().shortcut_label(Action::OpenSelected).unwrap_or_default(),
                 enabled: true,
                 run: Rc::new(move |this: &mut Workspace, window, cx| this.open_file(&p, window, cx)),
@@ -612,10 +634,10 @@ impl Workspace {
             v.push(m);
         }
         v.push(Entry::Submenu {
-            label: "Local History".into(),
+            label: tr("Local History").into(),
             entries: vec![
                 Entry::Item {
-                    label: "Show History".into(),
+                    label: tr("Show History").into(),
                     shortcut: String::new(),
                     enabled: true,
                     run: Rc::new({
@@ -624,7 +646,7 @@ impl Workspace {
                     }),
                 },
                 Entry::Item {
-                    label: "Put Label…".into(),
+                    label: tr("Put Label…").into(),
                     shortcut: String::new(),
                     enabled: true,
                     run: Rc::new(|this: &mut Workspace, _, _| this.start_put_label()),
@@ -635,10 +657,10 @@ impl Workspace {
         // Open in ▸ Explorer / Terminal (Open In).
         let dir = if is_dir { path.clone() } else { path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| self.root.clone()) };
         v.push(Entry::Submenu {
-            label: "Open In".into(),
+            label: tr("Open In").into(),
             entries: vec![
                 Entry::Item {
-                    label: platform::fs::FILE_MANAGER.into(),
+                    label: file_manager_name().into(),
                     shortcut: String::new(),
                     enabled: true,
                     run: Rc::new({
@@ -647,7 +669,7 @@ impl Workspace {
                     }),
                 },
                 Entry::Item {
-                    label: "Terminal".into(),
+                    label: tr("Terminal").into(),
                     shortcut: String::new(),
                     enabled: true,
                     run: Rc::new(move |this: &mut Workspace, window, cx| this.open_terminal_in(dir.clone(), window, cx)),
@@ -656,7 +678,7 @@ impl Workspace {
         });
         v.push(Entry::Separator);
         v.push(Entry::Item {
-            label: "Reload from Disk".into(),
+            label: tr("Reload from Disk").into(),
             shortcut: String::new(),
             enabled: true,
             run: Rc::new(move |this: &mut Workspace, _, cx| {

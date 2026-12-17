@@ -107,6 +107,7 @@ use gpui::{
     div, px, uniform_list, App, ClickEvent, Context, Entity, FocusHandle, Focusable, KeyDownEvent, ModifiersChangedEvent, MouseButton, SharedString,
     UniformListScrollHandle, Window,
 };
+use i18n::{tr, trf};
 use keymap::{Action, KeyContext, KeyResolver, Resolution, ALL_ACTIONS};
 use project::{FileList, NodeId, ProjectTree};
 use std::path::{Path, PathBuf};
@@ -142,30 +143,30 @@ pub enum BottomTool {
 impl BottomTool {
     fn title(self) -> &'static str {
         match self {
-            BottomTool::Terminal => "Terminal",
-            BottomTool::Run => "Run",
-            BottomTool::Debug => "Debug",
-            BottomTool::Problems => "Problems",
-            BottomTool::Git => "Git",
-            BottomTool::Services => "Services",
-            BottomTool::Find => "Find",
-            BottomTool::PythonConsole => "Python Console",
-            BottomTool::Packages => "Python Packages",
-            BottomTool::Todo => "TODO",
-            BottomTool::Endpoints => "Endpoints",
-            BottomTool::Coverage => "Coverage",
-            BottomTool::Profiler => "Profiler",
-            BottomTool::PullRequests => "Pull Requests",
+            BottomTool::Terminal => i18n::mark("Terminal"),
+            BottomTool::Run => i18n::mark("Run"),
+            BottomTool::Debug => i18n::mark("Debug"),
+            BottomTool::Problems => i18n::mark("Problems"),
+            BottomTool::Git => i18n::mark("Git"),
+            BottomTool::Services => i18n::mark("Services"),
+            BottomTool::Find => i18n::mark("Find"),
+            BottomTool::PythonConsole => i18n::mark("Python Console"),
+            BottomTool::Packages => i18n::mark("Python Packages"),
+            BottomTool::Todo => i18n::mark("TODO"),
+            BottomTool::Endpoints => i18n::mark("Endpoints"),
+            BottomTool::Coverage => i18n::mark("Coverage"),
+            BottomTool::Profiler => i18n::mark("Profiler"),
+            BottomTool::PullRequests => i18n::mark("Pull Requests"),
         }
     }
     fn stage(self) -> &'static str {
         match self {
             BottomTool::Terminal => "",
-            BottomTool::Run => "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10.",
-            BottomTool::Debug => "Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file.",
-            BottomTool::Problems => "Stage 2: ruff + ty diagnostics.",
+            BottomTool::Run => tr("Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."),
+            BottomTool::Debug => tr("Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."),
+            BottomTool::Problems => tr("Stage 2: ruff + ty diagnostics."),
             BottomTool::Git => "",
-            BottomTool::Services => "Stage 5: Docker and databases.",
+            BottomTool::Services => tr("Stage 5: Docker and databases."),
             BottomTool::Find => "",
             BottomTool::PythonConsole
             | BottomTool::Packages
@@ -325,11 +326,11 @@ impl SeTab {
 
     fn title(self) -> &'static str {
         match self {
-            SeTab::All => "All",
-            SeTab::Classes => "Classes",
-            SeTab::Files => "Files",
-            SeTab::Symbols => "Symbols",
-            SeTab::Actions => "Actions",
+            SeTab::All => tr("All"),
+            SeTab::Classes => tr("Classes"),
+            SeTab::Files => tr("Files"),
+            SeTab::Symbols => tr("Symbols"),
+            SeTab::Actions => tr("Actions"),
         }
     }
 
@@ -661,7 +662,14 @@ fn title_button(id: &'static str, icon: &'static str, color: gpui::Hsla, tip: &'
         .cursor_pointer()
         .hover(|s| s.bg(Theme::hover_row()))
         .active(|s| s.bg(Theme::press()))
-        .tooltip(move |_, cx| cx.new(|_| Tip(tip.into())).into())
+        .tooltip(move |_, cx| {
+            // "Search Everywhere  Double Shift": the keys after the two spaces stay as they are.
+            let text = match tip.split_once("  ") {
+                Some((text, keys)) => format!("{}  {keys}", tr(text)),
+                None => tr(tip).to_string(),
+            };
+            cx.new(|_| Tip(text.into())).into()
+        })
         .child(crate::icons::ui_icon(icon, 16., color))
 }
 
@@ -679,7 +687,9 @@ impl Workspace {
         let env = Self::new_env(&root, choice, window, cx);
         budget_probe::mark("runs");
         if imported_runs > 0 {
-            cx.defer_in(window, move |this: &mut Self, _, cx| this.show_toast(format!("Imported {imported_runs} run configuration(s) from .idea"), false, cx));
+            cx.defer_in(window, move |this: &mut Self, _, cx| {
+                this.show_toast(trf("Imported {n} run configuration(s) from .idea", &[("n", &imported_runs.to_string())]), false, cx)
+            });
         }
         cx.defer_in(window, |this: &mut Self, _, cx| {
             this.remember_pyproject(cx);
@@ -692,7 +702,7 @@ impl Workspace {
         }
         budget_probe::mark("smoke_hooks");
         let mut tree = ProjectTree::new(&root);
-        tree.add_root(scratch_ui::ROOT_NAME, &scratch_ui::scratch_dir());
+        tree.add_root(tr(scratch_ui::ROOT_NAME), &scratch_ui::scratch_dir());
         budget_probe::mark("tree");
         let focus = cx.focus_handle();
         let tree_focus = cx.focus_handle();
@@ -709,7 +719,7 @@ impl Workspace {
                 // The Endpoints stripe button shows only in a web project; the scan reads
                 // the Python files of this list.
                 this.scan_web_from(this.files.clone(), None, cx);
-                this.status = format!("Indexed {n} files in {:.0?}", this.started.elapsed());
+                this.status = trf("Indexed {n} files in {time}", &[("n", &n.to_string()), ("time", &format!("{:.0?}", this.started.elapsed()))]);
                 this.refresh_popup_in(cx);
                 if this.find.open {
                     this.schedule_search(cx);
@@ -850,7 +860,7 @@ impl Workspace {
             ctrl_alone: false,
             ctrl_clone: false,
             settings_dialog: None,
-            status: "Indexing…".into(),
+            status: tr("Indexing…").into(),
             status_log: Default::default(),
             reindex_gen: 0,
             reindex_full: None,
@@ -895,9 +905,9 @@ impl Workspace {
             return None;
         }
         Some(match (saved, ed.conflict_hint()) {
-            (Err(err), _) => format!("Cannot save {}: {err}", ed.title()),
-            (Ok(_), Some(hint)) => format!("{} has unsaved changes, and {hint}", ed.title()),
-            (Ok(_), None) => format!("{} could not be saved", ed.title()),
+            (Err(err), _) => trf("Cannot save {file}: {err}", &[("file", &ed.title()), ("err", &err.to_string())]),
+            (Ok(_), Some(hint)) => trf("{file} has unsaved changes, and {hint}", &[("file", &ed.title()), ("hint", hint)]),
+            (Ok(_), None) => trf("{file} could not be saved", &[("file", &ed.title())]),
         })
     }
 
@@ -941,7 +951,7 @@ impl Workspace {
     pub(crate) fn save_all_for_quit(&mut self, cx: &mut Context<Self>) -> bool {
         // Replace All in Files writes files in the background: quitting would stop it halfway.
         if self.find.replace_running() {
-            self.show_toast("Replace All in Files is still running: wait for it, or cancel it in the status bar, then close".into(), true, cx);
+            self.show_toast(tr("Replace All in Files is still running: wait for it, or cancel it in the status bar, then close").into(), true, cx);
             cx.notify();
             return false;
         }
@@ -980,7 +990,7 @@ impl Workspace {
                         saved_paths.extend(e.path.clone());
                     }
                     Ok(false) => {}
-                    Err(err) => problem = Some(format!("Cannot save {}: {err}", e.title())),
+                    Err(err) => problem = Some(trf("Cannot save {file}: {err}", &[("file", &e.title()), ("err", &err.to_string())])),
                 }
                 if let Some(n) = e.encoding_note.take() {
                     problem = Some(format!("{}: {n}", e.title()));
@@ -1008,7 +1018,7 @@ impl Workspace {
         self.todo_files_saved(saved_paths, cx);
         if saved > 0 {
             self.persist_bookmarks(cx);
-            self.status = format!("Saved {saved} file(s)");
+            self.status = trf("Saved {n} file(s)", &[("n", &saved.to_string())]);
             self.refresh_git(cx);
             if self.bottom == Some(BottomTool::Problems) && self.problems.tab == problems_ui::ProblemsTab::Project {
                 self.check_project(cx);
@@ -1055,8 +1065,10 @@ impl Workspace {
                 self.show_toast(format!("{}: {err}", ed.read(cx).title()), true, cx);
             }
             if ed.read(cx).is_big() {
-                let msg =
-                    format!("Large file ({} lines): inlay hints are off; fold markers and completion words update lazily", ed.read(cx).buffer.len_lines());
+                let msg = trf(
+                    "Large file ({n} lines): inlay hints are off; fold markers and completion words update lazily",
+                    &[("n", &ed.read(cx).buffer.len_lines().to_string())],
+                );
                 self.status = msg.clone();
                 self.show_toast(msg, false, cx);
             }
@@ -1660,7 +1672,7 @@ impl Workspace {
             A::SyncPythonEnvironment => match run::pyproj::detect(&self.root) {
                 Some(m) => self.sync_env(m, cx),
                 None => {
-                    let msg = "The project uses neither uv nor Poetry: no uv.lock, poetry.lock, [tool.uv] or [tool.poetry]".to_string();
+                    let msg = tr("The project uses neither uv nor Poetry: no uv.lock, poetry.lock, [tool.uv] or [tool.poetry]").to_string();
                     self.status = msg.clone();
                     self.show_toast(msg, false, cx);
                 }
@@ -1699,7 +1711,7 @@ impl Workspace {
                 if let Some(c) = self.db.running(cx) {
                     c.cancel();
                 }
-                self.status = "Cancelling the running statement…".into();
+                self.status = tr("Cancelling the running statement…").into();
             }
             A::Stop if self.debug.read(cx).is_live() && self.stop_targets_debug(window, cx) => {
                 self.debug_action(action, window, cx);
@@ -1791,7 +1803,7 @@ impl Workspace {
             A::SaveAll => {
                 self.save_all(cx);
                 if self.status.is_empty() {
-                    self.status = "All files are up to date".into();
+                    self.status = tr("All files are up to date").into();
                 }
             }
             A::CloseTab => {
@@ -1850,7 +1862,7 @@ impl Workspace {
             A::CopyPath => self.copy_current_path(window, cx),
             A::ReloadFromDisk => self.reload_all_from_disk(window, cx),
             A::ProjectStructure => {
-                self.status = format!("{} — coming soon", action.info().title);
+                self.status = trf("{action} — coming soon", &[("action", tr(action.info().title))]);
             }
             A::Undo if self.undo_refactor(window, cx) => {}
             _ => {
@@ -1865,7 +1877,7 @@ impl Workspace {
                 };
                 if !handled {
                     let sc = self.resolver.keymap().shortcut_label(action).map(|s| format!(" ({s})")).unwrap_or_default();
-                    self.status = format!("{}{sc} — not implemented yet", action.info().title);
+                    self.status = trf("{action}{shortcut} — not implemented yet", &[("action", tr(action.info().title)), ("shortcut", &sc)]);
                 }
             }
         }
@@ -2067,8 +2079,8 @@ impl Workspace {
                 match (line, col) {
                     (l, Some(c)) => {
                         let label = match l {
-                            Some(l) => format!("Go to line {l}, column {c}"),
-                            None => format!("Go to column {c}"),
+                            Some(l) => trf("Go to line {line}, column {column}", &[("line", &l.to_string()), ("column", &c.to_string())]),
+                            None => trf("Go to column {column}", &[("column", &c.to_string())]),
                         };
                         vec![PopupItem {
                             label,
@@ -2078,7 +2090,7 @@ impl Workspace {
                         }]
                     }
                     (Some(l), None) => vec![PopupItem {
-                        label: format!("Go to line {l}"),
+                        label: trf("Go to line {line}", &[("line", &l.to_string())]),
                         detail: String::new(),
                         hint: String::new(),
                         target: Target::Line(l.saturating_sub(1)),
@@ -2344,7 +2356,7 @@ impl Workspace {
 
     fn stripe_button(&self, id: &'static str, icon: &'static str, tip: &'static str, active: bool, action: Action, cx: &mut Context<Self>) -> impl IntoElement {
         let shortcut = self.resolver.keymap().shortcut_label(action).unwrap_or_default();
-        let tooltip: SharedString = format!("{tip}  {shortcut}").into();
+        let tooltip: SharedString = format!("{}  {shortcut}", tr(tip)).into();
         div()
             .id(id)
             .w(px(30.))
@@ -2396,7 +2408,7 @@ impl Workspace {
         let top = (crate::ui_kit::header_h() - 24. * crate::theme::ui_scale()) / 2.;
         div().w(ui_px(30.)).h_full().flex_shrink_0().flex().flex_col().items_center().pt(px(top)).child(
             crate::ui_kit::header_action(id)
-                .tooltip(|_, cx| cx.new(|_| Tip("Hide  Shift+Esc".into())).into())
+                .tooltip(|_, cx| cx.new(|_| Tip(format!("{}  Shift+Esc", tr("Hide")).into())).into())
                 .child(crate::icons::ui_icon("minus", 14., Theme::text_muted()))
                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                 .on_click(cx.listener(move |this, _, window, cx| this.hide_tool_window(side, window, cx))),
@@ -2459,7 +2471,7 @@ impl Workspace {
                     .cursor_pointer()
                     .hover(|s| s.bg(Theme::hover_row()))
                     .active(|s| s.bg(Theme::press()))
-                    .tooltip(|_, cx| cx.new(|_| Tip("Main Menu".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| Tip(tr("Main Menu").into())).into())
                     .child(crate::icons::ui_icon("menu", 16., Theme::text_muted()))
                     .on_mouse_down(
                         MouseButton::Left,
@@ -2585,7 +2597,7 @@ impl Workspace {
     }
 
     fn panel_header(title: &str) -> impl IntoElement {
-        crate::ui_kit::tool_header().child(crate::ui_kit::tool_title(title.to_string()))
+        crate::ui_kit::tool_header().child(crate::ui_kit::tool_title(tr(title).to_string()))
     }
 
     fn render_project(&mut self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -2967,7 +2979,7 @@ impl Workspace {
                                 .text_size(ui_px(11.))
                                 .text_color(Theme::accent())
                                 .hover(|s| s.bg(Theme::press()))
-                                .tooltip(|_, cx| cx.new(|_| Tip("Unpin Tab".into())).into())
+                                .tooltip(|_, cx| cx.new(|_| Tip(tr("Unpin Tab").into())).into())
                                 .child("⚲")
                                 .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                 .on_click(cx.listener(move |this, _, window, cx| {
@@ -3036,7 +3048,7 @@ impl Workspace {
                         .rounded(px(5.))
                         .cursor_pointer()
                         .hover(|s| s.bg(Theme::hover_row()))
-                        .tooltip(|_, cx| cx.new(|_| Tip("Show Hidden Tabs".into())).into())
+                        .tooltip(|_, cx| cx.new(|_| Tip(tr("Show Hidden Tabs").into())).into())
                         .child(crate::icons::ui_icon("chevron-down", 14., Theme::text_muted()))
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                         .on_click(cx.listener(move |this, _, window, cx| {
@@ -3056,12 +3068,12 @@ impl Workspace {
         // A two-column grid: labels right-aligned, shortcuts left-aligned, equal rows.
         let km = self.resolver.keymap();
         let items = [
-            ("Search Everywhere", Action::SearchEverywhere),
-            ("Go to File", Action::GotoFile),
-            ("Recent Files", Action::RecentFiles),
-            ("Find Action", Action::FindAction),
-            ("Project View", Action::ToggleProjectWindow),
-            ("Terminal", Action::ToggleTerminalWindow),
+            (tr("Search Everywhere"), Action::SearchEverywhere),
+            (tr("Go to File"), Action::GotoFile),
+            (tr("Recent Files"), Action::RecentFiles),
+            (tr("Find Action"), Action::FindAction),
+            (tr("Project View"), Action::ToggleProjectWindow),
+            (tr("Terminal"), Action::ToggleTerminalWindow),
         ];
         let cell = || div().h(ui_px(30.)).flex().items_center();
         div()
@@ -3106,7 +3118,7 @@ impl Workspace {
                     .cursor_pointer()
                     .text_color(Theme::accent())
                     .hover(|s| s.bg(Theme::hover_row()))
-                    .child("Get from Version Control…")
+                    .child(tr("Get from Version Control…"))
                     .on_click(cx.listener(|this, _, window, cx| this.open_clone_dialog(window, cx))),
             )
     }
@@ -3133,8 +3145,8 @@ impl Workspace {
                     .unwrap_or_default();
                 // "3 carets" with several, and the column selection mode.
                 let n = e.buffer.selections.len();
-                let carets = if n > 1 { format!("{n} carets  ") } else { String::new() };
-                let pos = format!("{carets}{}:{}{}", l + 1, c + 1, if e.column_mode() { "  Column" } else { "" });
+                let carets = if n > 1 { format!("{}  ", trf("{n} carets", &[("n", &n.to_string())])) } else { String::new() };
+                let pos = format!("{carets}{}:{}{}", l + 1, c + 1, if e.column_mode() { format!("  {}", tr("Column")) } else { String::new() });
                 (pos, eol, e.language_name(), crumbs)
             }
             None => (String::new(), "", "", self.project_name()),
@@ -3175,56 +3187,57 @@ impl Workspace {
     fn render_popup(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let p = self.popup.as_ref()?;
         let (title, placeholder) = match p.kind {
-            PopupKind::SearchEverywhere(_) => ("", "Type / to see commands"),
-            PopupKind::FindAction => ("Actions", "Enter action name"),
-            PopupKind::RecentFiles => ("Recent Files", "Type to filter"),
-            PopupKind::GotoLine => ("Go to Line:Column", "[Line] [:column]"),
-            PopupKind::Branches => ("Git Branches", "Search branches"),
-            PopupKind::NewBranch => ("Create New Branch", "New branch name"),
-            PopupKind::VcsOperations => ("VCS Operations", "Type to filter"),
-            PopupKind::Confirm => ("Confirm", ""),
-            PopupKind::RunConfigs(true) => ("Run", "Type to filter"),
-            PopupKind::RunConfigs(false) => ("Run Configurations", "Type to filter"),
-            PopupKind::Interpreters => ("Python Interpreter", "Type to filter"),
-            PopupKind::AddInterpreter => ("Add Interpreter", "A new virtual environment in the project from this Python"),
-            PopupKind::SshHosts => ("Add SSH Interpreter", "Host from ~/.ssh/config, or user@host[:port]"),
-            PopupKind::DockerConnections => ("Add Docker Connection", "Docker Desktop, Podman, or a host with Docker over ssh"),
-            PopupKind::DockerContainers => ("Add Docker Interpreter", "A running container with Python"),
-            PopupKind::Keymap => ("Keymap", "Filter by action or by shortcut (ctrl+d)"),
-            PopupKind::KeymapAction(_) => ("Keymap", "Shortcuts of this action"),
+            PopupKind::SearchEverywhere(_) => ("", tr("Type / to see commands")),
+            PopupKind::FindAction => (tr("Actions"), tr("Enter action name")),
+            PopupKind::RecentFiles => (tr("Recent Files"), tr("Type to filter")),
+            PopupKind::GotoLine => (tr("Go to Line:Column"), tr("[Line] [:column]")),
+            PopupKind::Branches => (tr("Git Branches"), tr("Search branches")),
+            PopupKind::NewBranch => (tr("Create New Branch"), tr("New branch name")),
+            PopupKind::VcsOperations => (tr("VCS Operations"), tr("Type to filter")),
+            PopupKind::Confirm => (tr("Confirm"), ""),
+            PopupKind::RunConfigs(true) => (tr("Run"), tr("Type to filter")),
+            PopupKind::RunConfigs(false) => (tr("Run Configurations"), tr("Type to filter")),
+            PopupKind::Interpreters => (tr("Python Interpreter"), tr("Type to filter")),
+            PopupKind::AddInterpreter => (tr("Add Interpreter"), tr("A new virtual environment in the project from this Python")),
+            PopupKind::SshHosts => (tr("Add SSH Interpreter"), tr("Host from ~/.ssh/config, or user@host[:port]")),
+            PopupKind::DockerConnections => (tr("Add Docker Connection"), tr("Docker Desktop, Podman, or a host with Docker over ssh")),
+            PopupKind::DockerContainers => (tr("Add Docker Interpreter"), tr("A running container with Python")),
+            PopupKind::Keymap => (tr("Keymap"), tr("Filter by action or by shortcut (ctrl+d)")),
+            PopupKind::KeymapAction(_) => (tr("Keymap"), tr("Shortcuts of this action")),
             PopupKind::SshPythons if self.env_view.ssh_found.as_ref().is_some_and(|(h, _)| run::ssh::container_of(h).is_some()) => {
-                ("Add Docker Interpreter", "Python in the container")
+                (tr("Add Docker Interpreter"), tr("Python in the container"))
             }
-            PopupKind::SshPythons => ("Add SSH Interpreter", "Python on the host"),
-            PopupKind::RunAnything => ("Run Anything", "python x.py, pytest …, pip install …, a configuration or any command"),
-            PopupKind::Intentions => (self.problems.intents_title.unwrap_or("Context Actions"), "Type to filter"),
-            PopupKind::Rename => ("Rename", "New name"),
-            PopupKind::Signature => ("Change Signature", "Parameters, as in the def: new ones need a default (x=1)"),
-            PopupKind::MoveTo => ("Move", "To module (a path in the project)"),
-            PopupKind::PullUp => ("Pull Members Up", "Members to move, separated by commas"),
-            PopupKind::PushDown => ("Push Members Down", "Members to move, separated by commas"),
-            PopupKind::ExtractSuperclass => ("Extract Superclass", "Name: members to move (Base: a, b)"),
-            PopupKind::CopyClass => ("Copy Class", "Name of the copy"),
-            PopupKind::CreatePatch => ("Create Patch", "File to save it to (in the project), or the clipboard"),
-            PopupKind::ApplyPatch => ("Apply Patch", "Patch file (in the project), or the clipboard"),
-            PopupKind::Projects => ("Projects", "Type to filter"),
-            PopupKind::OpenWhere => ("Open Project", "Type to filter"),
-            PopupKind::FileStructure => ("File Structure", "Type to filter"),
-            PopupKind::BackgroundTasks => ("Background Tasks", "Type to filter"),
-            PopupKind::StatusHistory => ("Recent Messages", "Type to filter"),
-            PopupKind::TabList => ("Open Tabs", "Type to filter · hidden tabs are marked"),
-            PopupKind::CompareWith => ("Compare With", "Type a file name"),
-            PopupKind::FolderCrumb => (self.crumb_dir.1.as_str(), "Type to filter · → opens a folder · ← goes up"),
-            PopupKind::Bookmarks => ("Bookmarks", "Type to filter"),
-            PopupKind::BookmarkMnemonic => ("Add Bookmark with Mnemonic", "Type a digit or letter, then Enter"),
-            PopupKind::PasteHistory => ("Paste from History", "Type to filter"),
-            PopupKind::LocalHistory => ("Local History", "Enter: show diff · Ctrl+Enter: revert or restore"),
-            PopupKind::PutLabel => ("Put Label", "Label name"),
-            PopupKind::NewScratch => ("New Scratch File", "Type to filter languages"),
-            PopupKind::RecentLocations => {
-                (if self.places.changed_only { "Recent Locations (changed only)" } else { "Recent Locations" }, "Type to filter · Ctrl+Shift+E: changed only")
-            }
-            PopupKind::BreakpointCondition => ("Breakpoint Condition", "Python expression, e.g. i == 3"),
+            PopupKind::SshPythons => (tr("Add SSH Interpreter"), tr("Python on the host")),
+            PopupKind::RunAnything => (tr("Run Anything"), tr("python x.py, pytest …, pip install …, a configuration or any command")),
+            PopupKind::Intentions => (self.problems.intents_title.unwrap_or(tr("Context Actions")), tr("Type to filter")),
+            PopupKind::Rename => (tr("Rename"), tr("New name")),
+            PopupKind::Signature => (tr("Change Signature"), tr("Parameters, as in the def: new ones need a default (x=1)")),
+            PopupKind::MoveTo => (tr("Move"), tr("To module (a path in the project)")),
+            PopupKind::PullUp => (tr("Pull Members Up"), tr("Members to move, separated by commas")),
+            PopupKind::PushDown => (tr("Push Members Down"), tr("Members to move, separated by commas")),
+            PopupKind::ExtractSuperclass => (tr("Extract Superclass"), tr("Name: members to move (Base: a, b)")),
+            PopupKind::CopyClass => (tr("Copy Class"), tr("Name of the copy")),
+            PopupKind::CreatePatch => (tr("Create Patch"), tr("File to save it to (in the project), or the clipboard")),
+            PopupKind::ApplyPatch => (tr("Apply Patch"), tr("Patch file (in the project), or the clipboard")),
+            PopupKind::Projects => (tr("Projects"), tr("Type to filter")),
+            PopupKind::OpenWhere => (tr("Open Project"), tr("Type to filter")),
+            PopupKind::FileStructure => (tr("File Structure"), tr("Type to filter")),
+            PopupKind::BackgroundTasks => (tr("Background Tasks"), tr("Type to filter")),
+            PopupKind::StatusHistory => (tr("Recent Messages"), tr("Type to filter")),
+            PopupKind::TabList => (tr("Open Tabs"), tr("Type to filter · hidden tabs are marked")),
+            PopupKind::CompareWith => (tr("Compare With"), tr("Type a file name")),
+            PopupKind::FolderCrumb => (self.crumb_dir.1.as_str(), tr("Type to filter · → opens a folder · ← goes up")),
+            PopupKind::Bookmarks => (tr("Bookmarks"), tr("Type to filter")),
+            PopupKind::BookmarkMnemonic => (tr("Add Bookmark with Mnemonic"), tr("Type a digit or letter, then Enter")),
+            PopupKind::PasteHistory => (tr("Paste from History"), tr("Type to filter")),
+            PopupKind::LocalHistory => (tr("Local History"), tr("Enter: show diff · Ctrl+Enter: revert or restore")),
+            PopupKind::PutLabel => (tr("Put Label"), tr("Label name")),
+            PopupKind::NewScratch => (tr("New Scratch File"), tr("Type to filter languages")),
+            PopupKind::RecentLocations => (
+                if self.places.changed_only { tr("Recent Locations (changed only)") } else { tr("Recent Locations") },
+                tr("Type to filter · Ctrl+Shift+E: changed only"),
+            ),
+            PopupKind::BreakpointCondition => (tr("Breakpoint Condition"), tr("Python expression, e.g. i == 3")),
             PopupKind::FileName | PopupKind::FileDelete => match &self.file_op {
                 Some(op) => (op.title(), op.placeholder()),
                 None => ("", ""),
@@ -3298,7 +3311,7 @@ impl Workspace {
                                             .child(tab.title())
                                     }))
                                     .child(div().flex_1())
-                                    .child(div().text_color(Theme::text_dim()).text_size(ui_px(11.)).child("Tab to switch")),
+                                    .child(div().text_color(Theme::text_dim()).text_size(ui_px(11.)).child(tr("Tab to switch"))),
                             )
                         })
                         .when(!title.is_empty(), |d| d.child(div().px(px(14.)).pt(px(10.)).font_weight(gpui::FontWeight::SEMIBOLD).child(title.to_string())))
@@ -3328,9 +3341,9 @@ impl Workspace {
                                 .flex_col()
                                 .overflow_y_scroll()
                                 .pb(px(6.))
-                                .when(indexing, |d| d.child(div().px(px(14.)).py(px(6.)).text_color(Theme::text_muted()).child("Indexing…")))
+                                .when(indexing, |d| d.child(div().px(px(14.)).py(px(6.)).text_color(Theme::text_muted()).child(tr("Indexing…"))))
                                 .when(p.items.is_empty() && !indexing && !p.query.is_empty(), |d| {
-                                    d.child(div().px(px(14.)).py(px(6.)).text_color(Theme::text_muted()).child("Nothing found"))
+                                    d.child(div().px(px(14.)).py(px(6.)).text_color(Theme::text_muted()).child(tr("Nothing found")))
                                 })
                                 .when(
                                     p.items.is_empty()
@@ -3343,7 +3356,7 @@ impl Workspace {
                                                 .px(px(14.))
                                                 .py(px(6.))
                                                 .text_color(Theme::text_dim())
-                                                .child("Type a name: a prefix, or word starts like gcw for get_current_window"),
+                                                .child(tr("Type a name: a prefix, or word starts like gcw for get_current_window")),
                                         )
                                     },
                                 )
@@ -3982,7 +3995,7 @@ fn clip_items(q: &str) -> Vec<PopupItem> {
             let n = t.trim_end_matches('\n').lines().count();
             PopupItem {
                 label: first.chars().take(90).collect(),
-                detail: if n > 1 { format!("{n} lines") } else { String::new() },
+                detail: if n > 1 { trf("{n} lines", &[("n", &n.to_string())]) } else { String::new() },
                 hint: String::new(),
                 target: Target::Clip(i),
             }

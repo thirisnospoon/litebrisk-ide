@@ -12,6 +12,7 @@ use crate::theme::Theme;
 use git::{Commit, FileChange, FileStatus};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, KeyDownEvent, Window};
+use i18n::{tr, trf};
 use std::path::Path;
 use std::rc::Rc;
 
@@ -69,14 +70,14 @@ impl Workspace {
         let mut v = vec![Entry::Separator];
         let p = path.to_path_buf();
         v.push(Entry::Item {
-            label: "Git: Show History".into(),
+            label: tr("Git: Show History").into(),
             shortcut: String::new(),
             enabled: true,
             run: Rc::new(move |this, _, cx| this.show_history(&p, None, cx)),
         });
         let p = path.to_path_buf();
         v.push(Entry::Item {
-            label: "Git: Compare with Branch…".into(),
+            label: tr("Git: Compare with Branch…").into(),
             shortcut: String::new(),
             enabled: g.branches.iter().any(|b| !b.current),
             run: Rc::new(move |this, window, cx| {
@@ -87,14 +88,14 @@ impl Workspace {
         if let Some(lines) = editor.and_then(|ed| Self::selected_lines(ed, cx)) {
             let p = path.to_path_buf();
             v.push(Entry::Item {
-                label: format!("Git: Show History for Selection (lines {}–{})", lines.0, lines.1),
+                label: trf("Git: Show History for Selection (lines {from}–{to})", &[("from", &lines.0.to_string()), ("to", &lines.1.to_string())]),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this, _, cx| this.show_history(&p, Some(lines), cx)),
             });
         }
         if editor.is_some() {
-            v.push(self.action_entry("Git: Annotate with Git Blame", keymap::Action::Annotate, true, true));
+            v.push(self.action_entry(tr("Git: Annotate with Git Blame"), keymap::Action::Annotate, true, true));
         }
         v
     }
@@ -102,7 +103,7 @@ impl Workspace {
     /// Git > Show History: the active editor's file (its selection, if any).
     pub(super) fn show_file_history_action(&mut self, cx: &mut Context<Self>) {
         let Some(ed) = self.active_editor().cloned() else {
-            return self.show_toast("Open a file to see its history".into(), false, cx);
+            return self.show_toast(tr("Open a file to see its history").into(), false, cx);
         };
         let Some(path) = ed.read(cx).path.clone() else { return };
         let lines = Self::selected_lines(&ed, cx);
@@ -113,7 +114,7 @@ impl Workspace {
         let Some(mut g) = self.git_mut(cx) else { return };
         let Some(rel) = g.repo.rel(path) else {
             drop(g);
-            return self.show_toast(format!("{} is not in the repository", path.display()), true, cx);
+            return self.show_toast(trf("{file} is not in the repository", &[("file", &path.display().to_string())]), true, cx);
         };
         g.dialog = Some(GitDialog::History(HistoryDialog {
             rel: rel.clone(),
@@ -146,7 +147,7 @@ impl Workspace {
                     }
                     Err(e) => {
                         drop(d);
-                        this.show_toast(format!("Cannot read the history: {e}"), true, cx)
+                        this.show_toast(trf("Cannot read the history: {err}", &[("err", &e.to_string())]), true, cx)
                     }
                 }
                 cx.notify();
@@ -166,7 +167,7 @@ impl Workspace {
             (Some(p), _) => d.patch = p,
             (None, Some(repo)) => {
                 fetch = Some((repo, hash, d.rel.clone(), d.selected));
-                d.patch = "Loading…".into();
+                d.patch = tr("Loading…").into();
             }
             _ => d.patch = String::new(),
         }
@@ -306,15 +307,15 @@ impl Workspace {
             });
         let selected = d.commits.get(d.selected);
         let what = match d.lines {
-            Some((a, b)) => format!("History for {} lines {a}–{b}", file_name(&d.rel)),
-            None => format!("History for {}", file_name(&d.rel)),
+            Some((a, b)) => trf("History for {file} lines {from}–{to}", &[("file", file_name(&d.rel)), ("from", &a.to_string()), ("to", &b.to_string())]),
+            None => trf("History for {file}", &[("file", file_name(&d.rel))]),
         };
         let info = if d.loading {
-            "Loading…".to_string()
+            tr("Loading…").to_string()
         } else if d.commits.is_empty() {
-            "No commits: the file is not committed yet".to_string()
+            tr("No commits: the file is not committed yet").to_string()
         } else {
-            format!("{} commit(s) · {}", d.commits.len(), d.rel)
+            format!("{} · {}", trf("{n} commit(s)", &[("n", &d.commits.len().to_string())]), d.rel)
         };
         Some(
             dialog_frame("history-dialog", 1100., &what)
@@ -368,11 +369,11 @@ impl Workspace {
                                 .flex_1()
                                 .text_size(ui_px(11.))
                                 .text_color(Theme::text_dim())
-                                .child("↑↓ select · Enter, Ctrl+D or double click: full diff · Esc close"),
+                                .child(tr("↑↓ select · Enter, Ctrl+D or double click: full diff · Esc close")),
                         )
-                        .child(button("hist-local", "Compare with Local", false).on_click(cx.listener(|this, _, w, cx| this.history_compare_local(w, cx))))
-                        .child(button("hist-diff", "Show Diff", false).on_click(cx.listener(|this, _, w, cx| this.history_open_diff(w, cx))))
-                        .child(button("hist-close", "Close", true).on_click(cx.listener(|this, _, w, cx| {
+                        .child(button("hist-local", tr("Compare with Local"), false).on_click(cx.listener(|this, _, w, cx| this.history_compare_local(w, cx))))
+                        .child(button("hist-diff", tr("Show Diff"), false).on_click(cx.listener(|this, _, w, cx| this.history_open_diff(w, cx))))
+                        .child(button("hist-close", tr("Close"), true).on_click(cx.listener(|this, _, w, cx| {
                             if let Some(mut g) = this.git_mut(cx) {
                                 g.dialog = None;
                             }

@@ -20,6 +20,7 @@ use gpui::{
     div, px, uniform_list, App, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, Keystroke, ScrollHandle, ScrollStrategy,
     Task, UniformListScrollHandle, Window,
 };
+use i18n::{tr, trf};
 use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -270,7 +271,7 @@ impl GridView {
         let now = settings::db_page_size() as u32;
         let next = PAGE_SIZES.iter().copied().find(|n| *n > now).unwrap_or(PAGE_SIZES[0]);
         if let Err(e) = settings::set_db_page_size(next) {
-            self.note = Some((format!("Cannot save the page size: {e}"), true));
+            self.note = Some((trf("Cannot save the page size: {error}", &[("error", &e.to_string())]), true));
         }
         if let Some(o) = self.output() {
             cx.emit(GridEvent::Page(o.offset));
@@ -417,7 +418,7 @@ impl GridView {
         let Some(out) = self.output().cloned() else { return };
         let text = format!("{}\n{}", out.columns.join("\t"), db::to_tsv(&out));
         cx.write_to_clipboard(ClipboardItem::new_string(text));
-        self.note = Some((format!("Copied {} rows as TSV", out.rows.len()), false));
+        self.note = Some((trf("Copied {n} rows as TSV", &[("n", &out.rows.len().to_string())]), false));
         self.export_open = false;
         cx.notify();
     }
@@ -508,12 +509,12 @@ impl GridView {
         match &self.table {
             Some(t) if t.base.is_none() && self.driver.is_some() => {
                 if self.pk.is_empty() {
-                    Err(format!("Read-only: {} has no primary key", t.table))
+                    Err(trf("Read-only: {table} has no primary key", &[("table", &t.table)]))
                 } else {
                     Ok(())
                 }
             }
-            _ => Err("Read-only: query results. Open the table (F4 in the Database tree) to edit its data".into()),
+            _ => Err(tr("Read-only: query results. Open the table (F4 in the Database tree) to edit its data").into()),
         }
     }
 
@@ -639,7 +640,7 @@ impl GridView {
                 self.edits = Edits::default();
                 self.editing = None;
                 self.preview = None;
-                self.note = Some(("Changes reverted".into(), false));
+                self.note = Some((tr("Changes reverted").into(), false));
                 cx.notify();
             }
             A::GridSubmit => {
@@ -648,7 +649,7 @@ impl GridView {
                 }
                 let stmts = self.change_sql();
                 if stmts.is_empty() {
-                    self.note = Some(("No changes to submit".into(), false));
+                    self.note = Some((tr("No changes to submit").into(), false));
                 } else if self.preview.as_ref() == Some(&stmts) {
                     self.preview = None;
                     cx.emit(GridEvent::Submit(stmts));
@@ -706,9 +707,12 @@ impl GridView {
 
     fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let (text, color) = match (&self.note, &self.state) {
-            (_, GridState::Running { sql, since }) => (format!("Running {:.1} s… {}", since.elapsed().as_secs_f32(), one_line(sql, 80)), Theme::text_muted()),
+            (_, GridState::Running { sql, since }) => (
+                trf("Running {seconds} s… {sql}", &[("seconds", &format!("{:.1}", since.elapsed().as_secs_f32())), ("sql", &one_line(sql, 80))]),
+                Theme::text_muted(),
+            ),
             (Some((n, err)), _) => (one_line(n, 400), if *err { Theme::error() } else { Theme::text_muted() }),
-            (None, GridState::Empty) => ("Run a statement with Ctrl+Enter in a query console".to_string(), Theme::text_muted()),
+            (None, GridState::Empty) => (tr("Run a statement with Ctrl+Enter in a query console").to_string(), Theme::text_muted()),
             (None, GridState::Done { message, .. }) => (message.clone(), Theme::text_muted()),
             (None, GridState::Failed(e)) => (one_line(e, 400), Theme::error()),
         };
@@ -739,8 +743,8 @@ impl GridView {
             .when(reload, |d| d.child(btn("grid-reload", "⟳").on_click(cx.listener(|_, _, _, cx| cx.emit(GridEvent::Reload)))))
             .when(running, |d| d.child(btn("grid-cancel", "■").text_color(Theme::error()).on_click(cx.listener(|_, _, _, cx| cx.emit(GridEvent::Cancel)))))
             .when(changes, |d| {
-                d.child(small_button("grid-submit", "Submit").on_click(cx.listener(|this, _, w, cx| this.action(keymap::Action::GridSubmit, w, cx))))
-                    .child(small_button("grid-revert", "Revert").on_click(cx.listener(|this, _, w, cx| this.action(keymap::Action::GridRevert, w, cx))))
+                d.child(small_button("grid-submit", tr("Submit")).on_click(cx.listener(|this, _, w, cx| this.action(keymap::Action::GridSubmit, w, cx))))
+                    .child(small_button("grid-revert", tr("Revert")).on_click(cx.listener(|this, _, w, cx| this.action(keymap::Action::GridRevert, w, cx))))
             })
             .child(div().flex_1().min_w_0().overflow_hidden().whitespace_nowrap().text_color(color).child(text))
             .when_some(paging, |d, (offset, more)| {
@@ -763,7 +767,7 @@ impl GridView {
                         .cursor_pointer()
                         .text_color(Theme::text_muted())
                         .hover(|s| s.bg(Theme::hover_row()))
-                        .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip("Page size: click for the next size".into())).into())
+                        .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Page size: click for the next size").into())).into())
                         .child(format!("{size} ▾"))
                         .on_click(cx.listener(|this, _, _, cx| this.cycle_page_size(cx))),
                 )
@@ -789,12 +793,12 @@ impl GridView {
                 .border_color(Theme::divider())
                 .font_family(ui_font())
                 .text_size(px(12.))
-                .child(div().text_color(Theme::text_muted()).child("Export all rows:"))
+                .child(div().text_color(Theme::text_muted()).child(tr("Export all rows:")))
                 .child(choice("exp-csv", "CSV").on_click(cx.listener(|this, _, _, cx| this.export(ExportFormat::Csv, cx))))
                 .child(choice("exp-json", "JSON").on_click(cx.listener(|this, _, _, cx| this.export(ExportFormat::Json, cx))))
                 .child(choice("exp-sql", "SQL INSERTs").on_click(cx.listener(|this, _, _, cx| this.export(ExportFormat::Inserts, cx))))
                 .child(div().w(px(8.)))
-                .child(choice("exp-tsv", "Copy page as TSV").on_click(cx.listener(|this, _, _, cx| this.copy_all(cx)))),
+                .child(choice("exp-tsv", tr("Copy page as TSV")).on_click(cx.listener(|this, _, _, cx| this.copy_all(cx)))),
         )
     }
 
@@ -802,7 +806,7 @@ impl GridView {
     fn render_filter(&self, window: &Window, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let f = self.filter.as_ref()?;
         let focused = f.read(cx).focus_handle(cx).is_focused(window);
-        let hint = if self.table.as_ref().is_some_and(|t| t.base.is_some()) { "filter the results: total > 10" } else { "price > 10 and name like 'a%'" };
+        let hint = if self.table.as_ref().is_some_and(|t| t.base.is_some()) { tr("filter the results: total > 10") } else { "price > 10 and name like 'a%'" };
         Some(
             div()
                 .h(px(32.))
@@ -851,12 +855,17 @@ impl GridView {
                         .px(px(8.))
                         .font_family(ui_font())
                         .text_size(px(12.))
-                        .child(div().flex_1().text_color(Theme::text_muted()).child(format!("{} statement(s) will run in one transaction", stmts.len())))
                         .child(
-                            small_button("prev-submit", "Submit (Ctrl+Enter)")
+                            div()
+                                .flex_1()
+                                .text_color(Theme::text_muted())
+                                .child(trf("{n} statement(s) will run in one transaction", &[("n", &stmts.len().to_string())])),
+                        )
+                        .child(
+                            small_button("prev-submit", tr("Submit (Ctrl+Enter)"))
                                 .on_click(cx.listener(|this, _, w, cx| this.action(keymap::Action::GridSubmit, w, cx))),
                         )
-                        .child(small_button("prev-cancel", "Cancel").on_click(cx.listener(|this, _, _, cx| {
+                        .child(small_button("prev-cancel", tr("Cancel")).on_click(cx.listener(|this, _, _, cx| {
                             this.preview = None;
                             cx.notify();
                         }))),

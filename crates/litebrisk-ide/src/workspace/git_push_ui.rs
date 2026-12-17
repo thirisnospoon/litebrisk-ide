@@ -10,6 +10,7 @@ use crate::theme::Theme;
 use git::{FileChange, Outgoing};
 use gpui::prelude::*;
 use gpui::{div, px, Context, KeyDownEvent, Window};
+use i18n::{tr, trf};
 
 pub struct PushDialog {
     pub outgoing: Option<Outgoing>,
@@ -95,7 +96,7 @@ impl Workspace {
         if let Some(mut g) = self.git_mut(cx) {
             g.dialog = None;
         }
-        self.git_op("Push", move |r| r.push_outgoing(&o), |_, _| {}, cx);
+        self.git_op(tr("Push"), move |r| r.push_outgoing(&o), |_, _| {}, cx);
     }
 
     fn push_file_diff(&mut self, fi: usize, window: &mut Window, cx: &mut Context<Self>) {
@@ -127,13 +128,13 @@ impl Workspace {
             _ => return None,
         };
         let title = match &d.outgoing {
-            Some(o) => format!("Push Commits to {}", o.target),
-            None => "Push Commits".to_string(),
+            Some(o) => trf("Push Commits to {target}", &[("target", &o.target.to_string())]),
+            None => tr("Push Commits").to_string(),
         };
         let mut body = div().flex_1().min_h_0().flex().gap(px(10.));
         let info = match (&d.outgoing, &d.error) {
             (_, Some(e)) => div().text_color(Theme::error()).child(e.clone()),
-            (None, None) => div().text_color(Theme::text_muted()).child("Loading…"),
+            (None, None) => div().text_color(Theme::text_muted()).child(tr("Loading…")),
             (Some(o), None) => {
                 let rows = o.commits.iter().enumerate().map(|(i, c)| {
                     let on = i == d.selected;
@@ -199,9 +200,9 @@ impl Workspace {
                             .children(files),
                     );
                 let what = if o.commits.is_empty() {
-                    "Nothing to push: the remote branch has all commits".to_string()
+                    tr("Nothing to push: the remote branch has all commits").to_string()
                 } else {
-                    format!("{} commit(s) from {}", o.commits.len(), o.branch)
+                    trf("{n} commit(s) from {branch}", &[("n", &o.commits.len().to_string()), ("branch", &o.branch.to_string())])
                 };
                 div().flex().gap(px(8.)).text_color(Theme::text_muted()).child(what).when(o.new_branch, |x| {
                     x.child(
@@ -211,7 +212,7 @@ impl Workspace {
                             .bg(Theme::diff_added_bg())
                             .text_color(Theme::text())
                             .text_size(ui_px(12.))
-                            .child("New branch, upstream will be set"),
+                            .child(tr("New branch, upstream will be set")),
                     )
                 })
             }
@@ -232,16 +233,18 @@ impl Workspace {
                                 .flex_1()
                                 .text_size(ui_px(11.))
                                 .text_color(Theme::text_dim())
-                                .child("↑↓ commits · double click a file: diff · Enter Push · Esc cancel"),
+                                .child(tr("↑↓ commits · double click a file: diff · Enter Push · Esc cancel")),
                         )
-                        .child(button("push-cancel", "Cancel", false).on_click(cx.listener(|this, _, w, cx| {
+                        .child(button("push-cancel", tr("Cancel"), false).on_click(cx.listener(|this, _, w, cx| {
                             if let Some(mut g) = this.git_mut(cx) {
                                 g.dialog = None;
                             }
                             this.focus_editor(w, cx);
                             cx.notify();
                         })))
-                        .when(d.outgoing.is_some(), |x| x.child(button("push-go", "Push", true).on_click(cx.listener(|this, _, _, cx| this.push_confirm(cx))))),
+                        .when(d.outgoing.is_some(), |x| {
+                            x.child(button("push-go", tr("Push"), true).on_click(cx.listener(|this, _, _, cx| this.push_confirm(cx))))
+                        }),
                 )
                 .into_any_element(),
         )

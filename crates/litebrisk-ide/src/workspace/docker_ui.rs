@@ -11,6 +11,7 @@ use crate::ui_kit::OneLine as _;
 use docker::{Client, Container, Engine, Image, Info, Stamp};
 use gpui::prelude::*;
 use gpui::{div, px, uniform_list, Context, Focusable, UniformListScrollHandle, Window};
+use i18n::{tr, trf};
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
@@ -416,7 +417,7 @@ impl Workspace {
             }
             other => {
                 let Some(docker) = docker_cli() else {
-                    self.show_toast("A terminal in a container needs the docker command (install the Docker CLI)".into(), true, cx);
+                    self.show_toast(tr("A terminal in a container needs the docker command (install the Docker CLI)").into(), true, cx);
                     return;
                 };
                 (docker, vec!["-H".into(), other.spec(), "exec".into(), "-it".into(), c.id.clone(), "sh".into(), "-c".into(), shell.into()])
@@ -472,11 +473,11 @@ impl Workspace {
             }
             let mut rebuild = Vec::new();
             for (i, t) in self.docker.project.iter().enumerate() {
-                let label = format!("Rebuild {}", t.label());
+                let label = trf("Rebuild {target}", &[("target", &t.label())]);
                 if matches!(t, run::devcontainer::Target::Dev { .. }) && label.to_lowercase().contains(&ql) {
                     rebuild.push(PopupItem {
                         label,
-                        detail: format!("a new container from a fresh image · {}", e.engine.label()),
+                        detail: trf("a new container from a fresh image · {engine}", &[("engine", &e.engine.label())]),
                         hint: String::new(),
                         target: Target::DockerUp(i, via.clone(), true),
                     });
@@ -501,15 +502,15 @@ impl Workspace {
             v.extend(rebuild);
         }
         if waiting {
-            v.push(PopupItem { label: "Loading containers…".into(), detail: String::new(), hint: String::new(), target: Target::Cancel });
+            v.push(PopupItem { label: tr("Loading containers…").into(), detail: String::new(), hint: String::new(), target: Target::Cancel });
         } else if v.is_empty() {
             let none = self.docker.engines.iter().all(|e| exec_via(&e.engine).is_none());
             v.push(PopupItem {
-                label: if none { "No Docker engine".into() } else { "No running container".into() },
+                label: if none { tr("No Docker engine").into() } else { tr("No running container").into() },
                 detail: if none {
-                    "add one in Services (Alt+8) with + on Docker; a local engine needs the docker command".into()
+                    tr("add one in Services (Alt+8) with + on Docker; a local engine needs the docker command").into()
                 } else {
-                    "start the project's container (docker compose up), then add it here".into()
+                    tr("start the project's container (docker compose up), then add it here").into()
                 },
                 hint: String::new(),
                 target: Target::Cancel,
@@ -527,9 +528,9 @@ impl Workspace {
         }
         self.popup = None;
         let Some(target) = self.docker.project.get(i).cloned() else { return };
-        let place = via.clone().unwrap_or_else(|| "this machine".into());
-        let what = if rebuild { "rebuilding" } else { "starting" };
-        self.status = format!("{}: {what} on {place}…", target.label());
+        let place = via.clone().unwrap_or_else(|| tr("this machine").into());
+        let what = if rebuild { "{target}: rebuilding on {place}…" } else { "{target}: starting on {place}…" };
+        self.status = trf(what, &[("target", &target.label()), ("place", &place)]);
         cx.notify();
         let (tx, mut rx) = futures::channel::mpsc::unbounded::<String>();
         let root = self.root.clone();
@@ -561,7 +562,7 @@ impl Workspace {
                 }
                 Err(e) => {
                     this.status = format!("{label}: {e}");
-                    this.show_toast(format!("Cannot start {label} on {place}: {e}"), true, cx);
+                    this.show_toast(trf("Cannot start {target} on {place}: {error}", &[("target", &label), ("place", &place), ("error", &e.to_string())]), true, cx);
                     cx.notify();
                 }
             });
@@ -581,17 +582,17 @@ impl Workspace {
         use super::menu_ui::Entry;
         use run::devcontainer::DockerMark;
         self.docker.load();
-        let what = match &mark {
-            DockerMark::Compose(Some(s)) => format!("Up '{s}'"),
-            DockerMark::Compose(None) => "Up All Services".to_string(),
-            DockerMark::Build => "Build Image".to_string(),
+        let (what, service) = match &mark {
+            DockerMark::Compose(Some(s)) => ("Up '{service}' in {engine}", s.clone()),
+            DockerMark::Compose(None) => ("Up All Services in {engine}", String::new()),
+            DockerMark::Build => ("Build Image in {engine}", String::new()),
         };
         let mut entries = Vec::new();
         for e in &self.docker.engines {
             let Some(via) = exec_via(&e.engine) else { continue };
             let (path, mark) = (path.clone(), mark.clone());
             entries.push(Entry::Item {
-                label: format!("{what} in {}", e.engine.label()),
+                label: trf(what, &[("service", &service), ("engine", &e.engine.label())]),
                 shortcut: String::new(),
                 enabled: true,
                 run: std::rc::Rc::new(move |this: &mut Workspace, w: &mut Window, cx: &mut Context<Workspace>| {
@@ -601,7 +602,7 @@ impl Workspace {
         }
         if entries.is_empty() {
             entries.push(Entry::Item {
-                label: "No Docker engine: add one in Services (Alt+8)".into(),
+                label: tr("No Docker engine: add one in Services (Alt+8)").into(),
                 shortcut: String::new(),
                 enabled: false,
                 run: std::rc::Rc::new(|_: &mut Workspace, _: &mut Window, _: &mut Context<Workspace>| {}),
@@ -626,7 +627,7 @@ impl Workspace {
             return;
         }
         let Ok(rel) = path.strip_prefix(&self.root) else {
-            self.show_toast("Only files of the project can be run on a Docker engine".into(), true, cx);
+            self.show_toast(tr("Only files of the project can be run on a Docker engine").into(), true, cx);
             return;
         };
         let rel = rel.to_string_lossy().replace('\\', "/");
@@ -637,7 +638,7 @@ impl Workspace {
         };
         let root = self.root.clone();
         if via.is_some() {
-            self.status = format!("'{name}': uploading the project…");
+            self.status = trf("'{name}': uploading the project…", &[("name", &name)]);
             cx.notify();
         }
         let v = via.clone();
@@ -670,7 +671,7 @@ impl Workspace {
                     platform::process::adopt(&child);
                     this.docker.tunnels.insert(host, Tunnel(child));
                 }
-                Err(e) => this.show_toast(format!("Cannot forward the dev container's ports: {e}"), true, cx),
+                Err(e) => this.show_toast(trf("Cannot forward the dev container's ports: {error}", &[("error", &e.to_string())]), true, cx),
             });
         })
         .detach();
@@ -704,7 +705,7 @@ impl Workspace {
             let e = Engine::Ssh(h.clone());
             if !have.contains(&e) && h.to_lowercase().contains(&ql) {
                 v.push(PopupItem {
-                    label: format!("Docker on {h}"),
+                    label: trf("Docker on {host}", &[("host", &h)]),
                     detail: "ssh, ~/.ssh/config".into(),
                     hint: String::new(),
                     target: Target::DockerConnect(e.spec()),
@@ -721,8 +722,8 @@ impl Workspace {
                 v.insert(
                     0,
                     PopupItem {
-                        label: format!("Connect to {}", e.spec()),
-                        detail: "DOCKER_HOST form, or user@host".into(),
+                        label: trf("Connect to {engine}", &[("engine", &e.spec())]),
+                        detail: tr("DOCKER_HOST form, or user@host").into(),
                         hint: "Enter".into(),
                         target: Target::DockerConnect(e.spec()),
                     },
@@ -731,8 +732,8 @@ impl Workspace {
         }
         if v.is_empty() {
             v.push(PopupItem {
-                label: "Type user@host".into(),
-                detail: "an engine on another machine, reached with ssh (keys or the agent)".into(),
+                label: tr("Type user@host").into(),
+                detail: tr("an engine on another machine, reached with ssh (keys or the agent)").into(),
                 hint: String::new(),
                 target: Target::Cancel,
             });
@@ -798,9 +799,9 @@ impl Workspace {
         let chevron = |open: bool| crate::icons::ui_icon(if open { "chevron-down" } else { "chevron-right" }, 12., Theme::text_muted());
         for (i, e) in self.docker.engines.iter().enumerate() {
             let state = match (&e.error, &e.info) {
-                (Some(_), _) => "cannot connect".to_string(),
-                (None, Some(info)) => format!("{} running · {}", info.running, info.version),
-                (None, None) => "connecting…".to_string(),
+                (Some(_), _) => tr("cannot connect").to_string(),
+                (None, Some(info)) => trf("{n} running · {version}", &[("n", &info.running.to_string()), ("version", &info.version)]),
+                (None, None) => tr("connecting…").to_string(),
             };
             rows.push(
                 row(("dk-engine", i).into(), Item::DockerEngine(i), 4., cx)
@@ -843,7 +844,7 @@ impl Workspace {
                 rows.push(
                     row(("dk-images", i).into(), Item::Images(i), 20., cx)
                         .child(chevron(open))
-                        .child(div().flex_shrink_0().child("Images"))
+                        .child(div().flex_shrink_0().child(tr("Images")))
                         .child(detail(e.images.len().to_string()))
                         .into_any_element(),
                 );
@@ -891,7 +892,7 @@ impl Workspace {
             div()
                 .flex()
                 .gap(px(10.))
-                .child(div().w(px(110.)).flex_shrink_0().text_color(Theme::text_muted()).child(k.to_string()))
+                .child(div().w(px(110.)).flex_shrink_0().text_color(Theme::text_muted()).child(tr(k).to_string()))
                 .child(div().flex_1().min_w_0().child(v))
         };
         let confirm = |this: &Self, cx: &mut Context<Self>| -> Option<gpui::AnyElement> {
@@ -901,11 +902,11 @@ impl Workspace {
                 bar()
                     .bg(Theme::panel())
                     .child(crate::icons::ui_icon("triangle-alert", 14., Theme::warning()))
-                    .child(format!("Remove {} {name}?", if image { "image" } else { "container" }))
-                    .child(ui_kit::button("dk-yes", "Remove", true, true).on_click(cx.listener(move |this, _, _, cx| {
+                    .child(trf(if image { "Remove image {name}?" } else { "Remove container {name}?" }, &[("name", &name)]))
+                    .child(ui_kit::button("dk-yes", tr("Remove"), true, true).on_click(cx.listener(move |this, _, _, cx| {
                         this.docker_action(e, id.clone(), if image { "remove-image" } else { "remove" }, cx);
                     })))
-                    .child(ui_kit::button("dk-no", "Cancel", true, false).on_click(cx.listener(|this, _, _, cx| {
+                    .child(ui_kit::button("dk-no", tr("Cancel"), true, false).on_click(cx.listener(|this, _, _, cx| {
                         this.docker.confirm = None;
                         cx.notify();
                     })))
@@ -916,14 +917,17 @@ impl Workspace {
             Item::DockerEngine(i) => {
                 let Some(e) = self.docker.engines.get(i) else { return div().into_any_element() };
                 let saved = e.saved;
-                let mut body = div().flex().flex_col().gap(px(4.)).p(px(12.)).text_size(ui_px(12.5)).child(line("Engine", e.engine.spec()));
+                let mut body = div().flex().flex_col().gap(px(4.)).p(px(12.)).text_size(ui_px(12.5)).child(line(i18n::mark("Engine"), e.engine.spec()));
                 if let Some(info) = &e.info {
                     body = body
-                        .child(line("Version", format!("Docker {}", info.version)))
-                        .child(line("System", info.os.clone()))
-                        .child(line("Resources", format!("{} CPUs, {:.1} GB memory", info.cpus, info.memory as f64 / 1073741824.)))
-                        .child(line("Containers", format!("{} ({} running)", info.containers, info.running)))
-                        .child(line("Images", info.images.to_string()));
+                        .child(line(i18n::mark("Version"), format!("Docker {}", info.version)))
+                        .child(line(i18n::mark("System"), info.os.clone()))
+                        .child(line(
+                            "Resources",
+                            trf("{cpus} CPUs, {memory} GB memory", &[("cpus", &info.cpus.to_string()), ("memory", &format!("{:.1}", info.memory as f64 / 1073741824.))]),
+                        ))
+                        .child(line(i18n::mark("Containers"), trf("{n} ({running} running)", &[("n", &info.containers.to_string()), ("running", &info.running.to_string())])))
+                        .child(line(i18n::mark("Images"), info.images.to_string()));
                 }
                 if let Some(err) = &e.error {
                     body = body.child(div().pt(px(6.)).text_color(Theme::error()).child(err.clone()));
@@ -933,7 +937,7 @@ impl Workspace {
                     .child(ui_kit::icon_button("dk-refresh", "rotate-cw", !e.loading).on_click(cx.listener(move |this, _, _, cx| this.docker_refresh(i, cx))))
                     .when(saved, |d| {
                         d.child(
-                            ui_kit::button("dk-forget", "Remove Connection", true, false)
+                            ui_kit::button("dk-forget", tr("Remove Connection"), true, false)
                                 .on_click(cx.listener(move |this, _, _, cx| this.docker_remove_connection(i, cx))),
                         )
                     });
@@ -941,36 +945,36 @@ impl Workspace {
             }
             Item::Images(i) => {
                 let n = self.docker.engines.get(i).map(|e| e.images.len()).unwrap_or(0);
-                crate::ui_kit::empty_state("file", format!("{n} images. Select one to see it, or press Enter to fold the list.")).into_any_element()
+                crate::ui_kit::empty_state("file", trf("{n} images. Select one to see it, or press Enter to fold the list.", &[("n", &n.to_string())])).into_any_element()
             }
             Item::Image(i, k) => {
                 let Some(im) = self.docker.image(i, k).cloned() else { return div().into_any_element() };
                 let busy = self.docker.engines.get(i).is_some_and(|e| e.busy.contains(&im.id));
                 let (id, name) = (im.id.clone(), im.name());
-                let toolbar = bar().child(ui_kit::tool_title(name.clone())).child(ui_kit::button("dk-rmi", "Remove", !busy, false).on_click(cx.listener(
+                let toolbar = bar().child(ui_kit::tool_title(name.clone())).child(ui_kit::button("dk-rmi", tr("Remove"), !busy, false).on_click(cx.listener(
                     move |this, _, _, cx| {
                         this.docker.confirm = Some((i, id.clone(), name.clone()));
                         cx.notify();
                     },
                 )));
-                let tags = if im.tags.is_empty() { "<none>".to_string() } else { im.tags.join(", ") };
+                let tags = if im.tags.is_empty() { tr("<none>").to_string() } else { im.tags.join(", ") };
                 let body = div()
                     .flex()
                     .flex_col()
                     .gap(px(4.))
                     .p(px(12.))
                     .text_size(ui_px(12.5))
-                    .child(line("Tags", tags))
-                    .child(line("ID", im.id.clone()))
-                    .child(line("Size", docker::size_text(im.size)))
-                    .child(line("Created", ago(im.created)));
+                    .child(line(i18n::mark("Tags"), tags))
+                    .child(line(i18n::mark("ID"), im.id.clone()))
+                    .child(line(i18n::mark("Size"), docker::size_text(im.size)))
+                    .child(line(i18n::mark("Created"), ago(im.created)));
                 div().size_full().flex().flex_col().child(toolbar).children(confirm(self, cx)).child(body).into_any_element()
             }
             Item::Container(i, k) => {
                 let Some(c) = self.docker.container(i, k).cloned() else { return div().into_any_element() };
                 let busy = self.docker.engines.get(i).is_some_and(|e| e.busy.contains(&c.id));
                 let running = c.running();
-                let tip = |t: &'static str| move |_: &mut gpui::Window, cx: &mut gpui::App| cx.new(|_| super::Tip(t.into())).into();
+                let tip = |t: &'static str| move |_: &mut gpui::Window, cx: &mut gpui::App| cx.new(|_| super::Tip(tr(t).into())).into();
                 // Icons first, in a fixed order, so they stay put as the state changes and fit
                 // a small screen; the name and the status take what is left.
                 let act =
@@ -986,10 +990,10 @@ impl Workspace {
                 let inspecting = self.docker.inspect.as_ref().is_some_and(|(x, _)| *x == c.id);
                 let toolbar = bar()
                     .flex_nowrap()
-                    .child(act("dk-start", "play", "Start", "start", !running, c.id.clone(), cx))
-                    .child(act("dk-stop", "stop-solid", "Stop", "stop", running, c.id.clone(), cx))
-                    .child(act("dk-restart", "rotate-cw", "Restart", "restart", running, c.id.clone(), cx))
-                    .child(ui_kit::icon_button("dk-term", "terminal", running).tooltip(tip("Terminal (exec a shell)")).on_click(cx.listener(
+                    .child(act("dk-start", "play", i18n::mark("Start"), "start", !running, c.id.clone(), cx))
+                    .child(act("dk-stop", "stop-solid", i18n::mark("Stop"), "stop", running, c.id.clone(), cx))
+                    .child(act("dk-restart", "rotate-cw", i18n::mark("Restart"), "restart", running, c.id.clone(), cx))
+                    .child(ui_kit::icon_button("dk-term", "terminal", running).tooltip(tip(i18n::mark("Terminal (exec a shell)"))).on_click(cx.listener(
                         move |this, _, w, cx| {
                             if term_c.running() {
                                 this.docker_terminal(i, &term_c, w, cx);
@@ -998,10 +1002,10 @@ impl Workspace {
                     )))
                     .child(
                         ui_kit::icon_button("dk-inspect", if inspecting { "list" } else { "file-text" }, true)
-                            .tooltip(tip(if inspecting { "Show Log" } else { "Inspect" }))
+                            .tooltip(tip(if inspecting { i18n::mark("Show Log") } else { i18n::mark("Inspect") }))
                             .on_click(cx.listener(move |this, _, _, cx| this.docker_inspect(i, id1.clone(), cx))),
                     )
-                    .child(ui_kit::icon_button("dk-rm", "x", !running && !busy).tooltip(tip("Remove")).on_click(cx.listener(move |this, _, _, cx| {
+                    .child(ui_kit::icon_button("dk-rm", "x", !running && !busy).tooltip(tip(i18n::mark("Remove"))).on_click(cx.listener(move |this, _, _, cx| {
                         if !running {
                             this.docker.confirm = Some((i, id2.clone(), name.clone()));
                             cx.notify();
@@ -1021,8 +1025,8 @@ impl Workspace {
                     .border_b_1()
                     .border_color(Theme::divider())
                     .child(format!("{} · {}", c.image, c.short_id()))
-                    .when(!ports.is_empty(), |d| d.child(format!("ports {ports}")))
-                    .when_some(c.compose.clone(), |d, (p, s)| d.child(format!("compose {p}/{s}")));
+                    .when(!ports.is_empty(), |d| d.child(trf("ports {ports}", &[("ports", &ports)])))
+                    .when_some(c.compose.clone(), |d, (p, s)| d.child(trf("compose {project}/{service}", &[("project", &p), ("service", &s)])));
                 let content: gpui::AnyElement = if let Some((_, text)) = self.docker.inspect.as_ref().filter(|(x, _)| *x == c.id) {
                     div()
                         .id("dk-inspect-text")
@@ -1050,7 +1054,7 @@ impl Workspace {
             return div().p(px(12.)).text_color(Theme::error()).child(e.clone()).into_any_element();
         }
         if l.lines.is_empty() {
-            let t = if l.last.is_none() { "Reading the log…" } else { "The container has written nothing yet" };
+            let t = if l.last.is_none() { tr("Reading the log…") } else { tr("The container has written nothing yet") };
             return div().p(px(12.)).text_color(Theme::text_muted()).child(t).into_any_element();
         }
         let n = l.lines.len();
@@ -1085,10 +1089,10 @@ fn ago(t: i64) -> String {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
     let s = (now - t).max(0);
     match s {
-        0..=59 => "just now".into(),
-        60..=3599 => format!("{} minutes ago", s / 60),
-        3600..=86399 => format!("{} hours ago", s / 3600),
-        _ => format!("{} days ago", s / 86400),
+        0..=59 => tr("just now").into(),
+        60..=3599 => trf("{n} minutes ago", &[("n", &(s / 60).to_string())]),
+        3600..=86399 => trf("{n} hours ago", &[("n", &(s / 3600).to_string())]),
+        _ => trf("{n} days ago", &[("n", &(s / 86400).to_string())]),
     }
 }
 

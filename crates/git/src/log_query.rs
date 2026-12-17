@@ -37,7 +37,7 @@ impl LogQuery {
 
 /// The Date filter's choices, as days back.
 pub const DATES: [(&str, Option<u32>); 6] =
-    [("All", None), ("Last 24 hours", Some(1)), ("Last 7 days", Some(7)), ("Last 30 days", Some(30)), ("Last 90 days", Some(90)), ("Last year", Some(365))];
+    [(i18n::mark("All"), None), (i18n::mark("Last 24 hours"), Some(1)), (i18n::mark("Last 7 days"), Some(7)), (i18n::mark("Last 30 days"), Some(30)), (i18n::mark("Last 90 days"), Some(90)), (i18n::mark("Last year"), Some(365))];
 
 /// The top-level folders of `root` for the Paths filter (`name/`, hidden ones left out),
 /// sorted case-insensitively.

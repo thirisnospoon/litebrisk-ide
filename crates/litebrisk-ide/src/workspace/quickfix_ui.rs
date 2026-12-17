@@ -39,7 +39,7 @@ impl Workspace {
                 .map(|r: Requirement| Diagnostic {
                     file: PathBuf::new(),
                     code: MISSING.into(),
-                    message: format!("Package requirement '{}' is not satisfied", r.spec),
+                    message: i18n::trf("Package requirement '{spec}' is not satisfied", &[("spec", &r.spec)]),
                     severity: Severity::Warning,
                     start: pos_of(&text, r.range.start),
                     end: pos_of(&text, r.range.end),
@@ -76,11 +76,11 @@ impl Workspace {
         };
         let mut out = Vec::new();
         if let Some(s) = e.problems_at_caret().iter().filter(|d| d.code == MISSING).find_map(spec_of) {
-            out.push(item(format!("Install requirement '{s}'"), String::new(), Intent::Install(vec![s])));
+            out.push(item(i18n::trf("Install requirement '{spec}'", &[("spec", &s)]), String::new(), Intent::Install(vec![s])));
         }
         let all: Vec<String> = e.diagnostics.iter().filter(|d| d.code == MISSING).filter_map(spec_of).collect();
         if all.len() > 1 {
-            out.push(item(format!("Install all missing requirements ({})", all.len()), String::new(), Intent::Install(all)));
+            out.push(item(i18n::trf("Install all missing requirements ({n})", &[("n", &all.len().to_string())]), String::new(), Intent::Install(all)));
         }
         out
     }
@@ -106,18 +106,22 @@ impl Workspace {
                         continue;
                     }
                     let dist = installed::dist_for_module(&module);
-                    out.push(item(format!("Install package '{dist}'"), String::new(), Intent::Install(vec![dist])));
+                    out.push(item(i18n::trf("Install package '{package}'", &[("package", &dist)]), String::new(), Intent::Install(vec![dist])));
                 }
                 "F821" | "unresolved-reference" => {
                     let name = &text[a..z];
                     if let Some((n, edit)) = syntax::create_class(&tree, &text, a).filter(|(n, _)| n == name) {
-                        out.push(item(format!("Create class '{n}'"), String::new(), Intent::Edits(vec![edit])));
+                        out.push(item(i18n::trf("Create class '{name}'", &[("name", &n)]), String::new(), Intent::Edits(vec![edit])));
                     }
                     let called = syntax::create_function(&tree, &text, a).is_some();
                     let def = sig::definition_at(&tree, &text, a).filter(|d| !d.class && d.params_range.is_some());
                     if let Some(def) = def.filter(|_| !called) {
                         if let Some(edit) = sig::add_param(&def, &format!("{name}=None")) {
-                            out.push(item(format!("Create parameter '{name}'"), format!("in '{}'", def.name), Intent::Edits(vec![edit])));
+                            out.push(item(
+                                i18n::trf("Create parameter '{name}'", &[("name", name)]),
+                                i18n::trf("in '{function}'", &[("function", &def.name)]),
+                                Intent::Edits(vec![edit]),
+                            ));
                         }
                     }
                 }
@@ -128,7 +132,7 @@ impl Workspace {
                         let indent: String = text[stmt..].chars().take_while(|c| *c == ' ' || *c == '\t').collect();
                         (stmt..stmt, format!("{indent}{set}\n"))
                     });
-                    out.push(item(format!("Create attribute '{attr}'"), String::new(), Intent::Edits(vec![edit])));
+                    out.push(item(i18n::trf("Create attribute '{name}'", &[("name", &attr)]), String::new(), Intent::Edits(vec![edit])));
                 }
                 _ => {}
             }
@@ -141,7 +145,7 @@ impl Workspace {
     /// pyproject.toml for a uv or Poetry project), the window does not have to be open.
     pub(super) fn install_specs(&mut self, specs: Vec<String>, cx: &mut Context<Self>) {
         if self.interpreter(cx).is_none() {
-            self.status = "No Python interpreter: set one for the project to install packages".into();
+            self.status = i18n::tr("No Python interpreter: set one for the project to install packages").into();
             return;
         }
         for s in specs {

@@ -2,6 +2,7 @@
 
 use super::{PopupItem, PopupKind, Target, Workspace};
 use gpui::{Context, Window};
+use i18n::tr;
 use run::run_anything::{self, Parsed};
 use run::RunConfig;
 
@@ -21,21 +22,21 @@ impl Workspace {
         let mut v = Vec::new();
         if !q.is_empty() {
             if self.runs.file.get(q).is_some() {
-                v.push(item(q, "run configuration".into()));
+                v.push(item(q, tr("run configuration").into()));
             } else if let Some(p) = run_anything::parse(&self.root, q) {
-                v.push(item(q, p.describe().into()));
+                v.push(item(q, tr(p.describe()).into()));
             }
         }
         for h in self.ra_history.iter().filter(|h| h.as_str() != q && h.to_lowercase().contains(&ql)) {
-            v.push(item(h, "recent".into()));
+            v.push(item(h, tr("recent").into()));
         }
         for c in self.runs.file.configurations.iter().filter(|c| c.name != q && c.name.to_lowercase().contains(&ql)) {
-            v.push(item(&c.name, "run configuration".into()));
+            v.push(item(&c.name, tr("run configuration").into()));
         }
         if v.is_empty() {
             v.push(PopupItem {
-                label: "Type a command: python x.py, pytest …, pip install …".into(),
-                detail: "or the name of a run configuration".into(),
+                label: tr("Type a command: python x.py, pytest …, pip install …").into(),
+                detail: tr("or the name of a run configuration").into(),
                 hint: String::new(),
                 target: Target::Cancel,
             });

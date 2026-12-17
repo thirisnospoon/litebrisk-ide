@@ -2196,6 +2196,7 @@ dependencies = [
 name = "git"
 version = "0.7.9"
 dependencies = [
+ "i18n",
  "platform",
  "serde_json",
  "similar",
@@ -5044,6 +5045,7 @@ name = "run"
 version = "0.7.9"
 dependencies = [
  "flate2",
+ "i18n",
  "platform",
  "project",
  "roxmltree",
@@ -7905,6 +7907,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 name = "xtask"
 version = "0.7.9"
 dependencies = [
+ "i18n",
  "platform",
  "serde_json",
  "update",

@@ -8,6 +8,7 @@ use crate::theme::ui_px;
 use crate::theme::{mono_font, Theme};
 use gpui::prelude::*;
 use gpui::{div, list, px, Context, Entity, FocusHandle, Focusable, KeyDownEvent, ListAlignment, ListOffset, ListState, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 use run::console::{Console, Event, Var};
 use run::ssh;
@@ -202,7 +203,7 @@ impl Workspace {
         let python = Some(self.console_python(cx));
         let label = self.interpreter_label(cx);
         let Some(p) = self.pyc.as_mut().filter(|p| p.running() && p.python.is_some() && p.python != python) else { return };
-        p.info(format!("The project interpreter is now {label}. Rerun the console to use it."));
+        p.info(trf("The project interpreter is now {interpreter}. Rerun the console to use it.", &[("interpreter", &label)]));
         cx.notify();
     }
 
@@ -248,10 +249,10 @@ impl Workspace {
         p.python = Some(python.clone());
         if let Some(r) = remote {
             // The project goes up first, so the console imports what is open here.
-            p.info(format!("Uploading the project to {}…", run::ssh::place(&r.host)));
+            p.info(trf("Uploading the project to {host}…", &[("host", &run::ssh::place(&r.host).to_string())]));
             let task = cx.background_executor().spawn(async move {
                 ssh::sync(&r.host, &root, &r.remote_root)?;
-                Console::start_remote(&root, &r).map_err(|e| format!("Cannot start ssh: {e}"))
+                Console::start_remote(&root, &r).map_err(|e| trf("Cannot start ssh: {error}", &[("error", &e.to_string())]))
             });
             cx.spawn(async move |this, cx| {
                 let res = task.await;
@@ -264,7 +265,7 @@ impl Workspace {
                         }
                         Err(e) => {
                             p.busy = false;
-                            p.info(format!("Cannot start the console on the host: {e}"));
+                            p.info(trf("Cannot start the console on the host: {error}", &[("error", &e.to_string())]));
                         }
                     }
                     cx.notify();
@@ -277,7 +278,7 @@ impl Workspace {
             Ok(c) => p.console = Some(c),
             Err(e) => {
                 p.busy = false;
-                p.info(format!("Cannot start {}: {e}", python.display()));
+                p.info(trf("Cannot start {program}: {error}", &[("program", &python.display().to_string()), ("error", &e.to_string())]));
                 return;
             }
         }
@@ -364,12 +365,12 @@ impl Workspace {
                     p.busy = false;
                     p.waiting_input = None;
                     if exit {
-                        p.info("The console process has finished. Rerun to start a new one.");
+                        p.info(tr("The console process has finished. Rerun to start a new one."));
                     }
                 }
                 Event::Exited(code) => {
                     if p.busy || p.version.is_empty() {
-                        p.info(format!("Process finished with exit code {}", code.map(|c| c.to_string()).unwrap_or_else(|| "?".into())));
+                        p.info(trf("Process finished with exit code {code}", &[("code", &code.map(|c| c.to_string()).unwrap_or_else(|| "?".into()))]));
                     }
                     p.console = None;
                     p.busy = false;
@@ -398,14 +399,14 @@ impl Workspace {
             cx.notify();
         });
         let Some(c) = p.console.as_mut() else {
-            p.info("The console is not running. Rerun to start it.");
+            p.info(tr("The console is not running. Rerun to start it."));
             return;
         };
         p.busy = true;
         kick(&p.kick);
         if let Err(e) = c.run(&code) {
             p.busy = false;
-            p.info(format!("Cannot send the command: {e}"));
+            p.info(trf("Cannot send the command: {error}", &[("error", &e.to_string())]));
         }
     }
 
@@ -534,7 +535,7 @@ impl Workspace {
                 }
                 p.busy = false;
                 p.waiting_input = None;
-                p.info("The command did not stop on KeyboardInterrupt; the console process was killed. Rerun to start a new one.");
+                p.info(tr("The command did not stop on KeyboardInterrupt; the console process was killed. Rerun to start a new one."));
                 cx.notify();
             });
         })
@@ -548,7 +549,7 @@ impl Workspace {
                     if let Some(mut c) = p.console.take() {
                         c.kill();
                     }
-                    p.info("Restarting the console…");
+                    p.info(tr("Restarting the console…"));
                 }
                 self.start_python_console(cx);
             }
@@ -560,7 +561,7 @@ impl Workspace {
                         p.busy = false;
                         p.waiting_input = None;
                         p.checking = None;
-                        p.info("The console process was stopped.");
+                        p.info(tr("The console process was stopped."));
                     }
                 }
             }
@@ -595,7 +596,7 @@ impl Workspace {
                 .text_color(if on { color } else { Theme::text_dim() })
                 .when(on, |x| x.cursor_pointer().hover(|s| s.bg(Theme::hover_row())).active(|s| s.bg(Theme::press())))
                 .child(crate::icons::glyph(glyph, 14., if on { color } else { Theme::text_dim() }))
-                .tooltip(move |_, cx| cx.new(|_| super::Tip(tip.into())).into())
+                .tooltip(move |_, cx| cx.new(|_| super::Tip(tr(tip).into())).into())
                 .on_click(cx.listener(move |this, _, w, cx| {
                     if on {
                         this.dispatch(action, w, cx);
@@ -604,13 +605,13 @@ impl Workspace {
         };
         let green: gpui::Hsla = gpui::rgb(0x5fb865).into();
         let state = if !running {
-            "not running".to_string()
+            tr("not running").to_string()
         } else if p.waiting_input.is_some() {
-            "waiting for input()".into()
+            tr("waiting for input()").into()
         } else if p.busy && p.version.is_empty() {
-            "starting…".into()
+            tr("starting…").into()
         } else if p.busy {
-            "running…".into()
+            tr("running…").into()
         } else {
             format!("Python {}", p.version)
         };
@@ -624,10 +625,10 @@ impl Workspace {
             .flex_shrink_0()
             .border_b_1()
             .border_color(Theme::divider())
-            .child(crate::ui_kit::tool_title("Python Console"))
-            .child(tool("pyc-rerun", "↻", "Rerun (restart the console)", true, green, Action::RerunPythonConsole, cx))
-            .child(tool("pyc-stop", "■", "Stop the console", running, Theme::error(), Action::StopPythonConsole, cx))
-            .child(tool("pyc-clear", "⌫", "Clear All", !p.lines.is_empty(), Theme::text_muted(), Action::ClearPythonConsole, cx))
+            .child(crate::ui_kit::tool_title(tr("Python Console")))
+            .child(tool("pyc-rerun", "↻", i18n::mark("Rerun (restart the console)"), true, green, Action::RerunPythonConsole, cx))
+            .child(tool("pyc-stop", "■", i18n::mark("Stop the console"), running, Theme::error(), Action::StopPythonConsole, cx))
+            .child(tool("pyc-clear", "⌫", i18n::mark("Clear All"), !p.lines.is_empty(), Theme::text_muted(), Action::ClearPythonConsole, cx))
             .child(div().pl(px(10.)).text_size(ui_px(12.)).text_color(Theme::text_muted()).child(state));
         let lines =
             div().id("pyc-output").flex_1().min_h_0().py(px(4.)).font_family(mono_font()).text_size(ui_px(12.5)).child(
@@ -637,7 +638,7 @@ impl Workspace {
         let n_lines = p.input.read(cx).buffer.len_lines().clamp(1, 6);
         let empty = p.input.read(cx).buffer.len_chars() == 0;
         let prompt = if p.waiting_input.is_some() { "?" } else { ">>>" };
-        let hint = if p.waiting_input.is_some() { "Type a line for input() and press Enter" } else { "Enter runs · Shift+Enter new line · ↑/↓ history" };
+        let hint = if p.waiting_input.is_some() { tr("Type a line for input() and press Enter") } else { tr("Enter runs · Shift+Enter new line · ↑/↓ history") };
         let input = div()
             .flex()
             .flex_shrink_0()
@@ -671,7 +672,7 @@ impl Workspace {
             .text_size(ui_px(12.5))
             .when(p.vars.is_empty(), |x| {
                 x.child(
-                    div().p(px(8.)).text_color(Theme::text_dim()).font_family(crate::theme::ui_font()).child("Variables appear after a command defines them"),
+                    div().p(px(8.)).text_color(Theme::text_dim()).font_family(crate::theme::ui_font()).child(tr("Variables appear after a command defines them")),
                 )
             })
             .children(p.vars.iter().enumerate().map(|(i, v)| {

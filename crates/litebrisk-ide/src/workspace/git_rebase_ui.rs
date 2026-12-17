@@ -13,6 +13,7 @@ use crate::ui_kit::OneLine as _;
 use git::{RebaseAction, RebaseCommit, RebaseOutcome, RebaseRange, RebaseStep};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, FocusHandle, Focusable, KeyDownEvent, ScrollHandle, Window};
+use i18n::{mark, tr, trf};
 use keymap::Action;
 
 struct Row {
@@ -155,7 +156,7 @@ impl Workspace {
             let res = task.await;
             let _ = this.update_in(cx, |this, window, cx| match res {
                 Ok(range) => this.show_rebase_dialog(range, window, cx),
-                Err(e) => this.show_toast(format!("Cannot rebase: {e}"), true, cx),
+                Err(e) => this.show_toast(trf("Cannot rebase: {e}", &[("e", &e.to_string())]), true, cx),
             });
         })
         .detach();
@@ -163,7 +164,7 @@ impl Workspace {
 
     fn show_rebase_dialog(&mut self, range: RebaseRange, window: &mut Window, cx: &mut Context<Self>) {
         if range.commits.is_empty() {
-            return self.show_toast("There are no commits to rebase".into(), false, cx);
+            return self.show_toast(tr("There are no commits to rebase").into(), false, cx);
         }
         let message = cx.new(|cx| {
             let mut e = Editor::scratch("", cx);
@@ -250,7 +251,7 @@ impl Workspace {
         self.focus_editor(window, cx);
         self.save_all(cx);
         let started = self.git_op_with(
-            "Rebase",
+            tr("Rebase"),
             move |r| match r.rebase_interactive(base.as_deref(), &head, branch.as_deref(), &steps, autostash) {
                 Ok(RebaseOutcome::Done(m)) | Ok(RebaseOutcome::Stopped(m)) => (Ok(m), ()),
                 Err(e) => (Err(e), ()),
@@ -279,9 +280,9 @@ impl Workspace {
             }
         };
         let title = match action {
-            Action::ContinueRebase => "Continue Rebase",
-            Action::SkipRebaseCommit => "Skip Commit",
-            Action::AbortRebase => "Abort Rebase",
+            Action::ContinueRebase => tr("Continue Rebase"),
+            Action::SkipRebaseCommit => tr("Skip Commit"),
+            Action::AbortRebase => tr("Abort Rebase"),
             Action::GetFromVcs => {
                 self.open_clone_dialog(window, cx);
                 return true;
@@ -289,7 +290,7 @@ impl Workspace {
             _ => return false,
         };
         if self.git(cx).is_some_and(|g| g.status.rebase.is_none()) {
-            self.show_toast("No rebase is in progress".into(), false, cx);
+            self.show_toast(tr("No rebase is in progress").into(), false, cx);
             return true;
         }
         self.save_all(cx);
@@ -385,7 +386,7 @@ impl Workspace {
                 .cursor_pointer()
                 .when(on, |x| x.bg(Theme::selection_row()))
                 .when(!on, |x| x.hover(|s| s.bg(Theme::hover_row())))
-                .child(div().w(px(56.)).flex_shrink_0().text_color(if invalid { Theme::error() } else { action_color(a) }).child(a.label()))
+                .child(div().w(px(56.)).flex_shrink_0().text_color(if invalid { Theme::error() } else { action_color(a) }).child(tr(a.label())))
                 .child(
                     div()
                         .w(px(64.))
@@ -404,7 +405,7 @@ impl Workspace {
                         .when(a.melds(), |x| x.pl(px(14.)))
                         .child(subject),
                 )
-                .when(r.commit.pushed, |x| x.child(div().flex_shrink_0().text_size(ui_px(11.)).text_color(Theme::text_dim()).child("pushed")))
+                .when(r.commit.pushed, |x| x.child(div().flex_shrink_0().text_size(ui_px(11.)).text_color(Theme::text_dim()).child(tr("pushed"))))
                 .child(div().w(px(84.)).flex_shrink_0().one_line().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(r.commit.author.clone()))
                 .child(div().w(px(104.)).flex_shrink_0().one_line().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(fmt_time(r.commit.time)))
                 .on_mouse_down(
@@ -418,7 +419,7 @@ impl Workspace {
                 )
         });
         let tool = |id: &'static str, label: &'static str, a: RebaseAction| {
-            button(id, label, false).h(ui_px(24.)).px(px(9.)).on_click(cx.listener(move |this, _, _, cx| this.rebase_set_action(a, cx)))
+            button(id, tr(label), false).h(ui_px(24.)).px(px(9.)).on_click(cx.listener(move |this, _, _, cx| this.rebase_set_action(a, cx)))
         };
         let toolbar = div()
             .flex()
@@ -426,31 +427,36 @@ impl Workspace {
             .items_center()
             .gap(px(4.))
             .pb(px(8.))
-            .child(tool("rb-pick", "Pick", RebaseAction::Pick))
-            .child(tool("rb-reword", "Reword", RebaseAction::Reword))
-            .child(tool("rb-edit", "Edit", RebaseAction::Edit))
-            .child(tool("rb-squash", "Squash", RebaseAction::Squash))
-            .child(tool("rb-fixup", "Fixup", RebaseAction::Fixup))
-            .child(tool("rb-drop", "Drop", RebaseAction::Drop))
+            .child(tool("rb-pick", mark("Pick"), RebaseAction::Pick))
+            .child(tool("rb-reword", mark("Reword"), RebaseAction::Reword))
+            .child(tool("rb-edit", mark("Edit"), RebaseAction::Edit))
+            .child(tool("rb-squash", mark("Squash"), RebaseAction::Squash))
+            .child(tool("rb-fixup", mark("Fixup"), RebaseAction::Fixup))
+            .child(tool("rb-drop", mark("Drop"), RebaseAction::Drop))
             .child(div().w(px(8.)))
-            .child(button("rb-up", "↑ Up", false).h(ui_px(24.)).px(px(9.)).on_click(cx.listener(|this, _, _, cx| this.rebase_move(true, cx))))
-            .child(button("rb-down", "↓ Down", false).h(ui_px(24.)).px(px(9.)).on_click(cx.listener(|this, _, _, cx| this.rebase_move(false, cx))));
-        let title = format!(
-            "Rebasing {} commit{}{}",
-            d.rows.len(),
-            if d.rows.len() == 1 { "" } else { "s" },
-            d.branch.as_ref().map(|b| format!(" of {b}")).unwrap_or_default()
-        );
+            .child(button("rb-up", tr("↑ Up"), false).h(ui_px(24.)).px(px(9.)).on_click(cx.listener(|this, _, _, cx| this.rebase_move(true, cx))))
+            .child(button("rb-down", tr("↓ Down"), false).h(ui_px(24.)).px(px(9.)).on_click(cx.listener(|this, _, _, cx| this.rebase_move(false, cx))));
+        let n = d.rows.len().to_string();
+        let title = match (&d.branch, d.rows.len() == 1) {
+            (Some(b), true) => trf("Rebasing {n} commit of {branch}", &[("n", &n), ("branch", b)]),
+            (Some(b), false) => trf("Rebasing {n} commits of {branch}", &[("n", &n), ("branch", b)]),
+            (None, true) => trf("Rebasing {n} commit", &[("n", &n)]),
+            (None, false) => trf("Rebasing {n} commits", &[("n", &n)]),
+        };
         let pushed = d.pushed();
         let note = |text: String, color: gpui::Hsla| div().pt(px(6.)).text_size(ui_px(12.)).text_color(color).child(text);
         let message = target.map(|h| {
-            let what = if d.rows[h].action == RebaseAction::Reword && d.members(h).is_empty() { "New message for" } else { "Message of the combined commit" };
+            let what = if d.rows[h].action == RebaseAction::Reword && d.members(h).is_empty() {
+                mark("New message for {commit}")
+            } else {
+                mark("Message of the combined commit {commit}")
+            };
             div()
                 .pt(px(8.))
                 .flex()
                 .flex_col()
                 .gap(px(4.))
-                .child(div().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(format!("{what} {}", d.rows[h].commit.short())))
+                .child(div().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(trf(what, &[("commit", d.rows[h].commit.short())])))
                 .child(
                     div()
                         .h(ui_px(84.))
@@ -464,7 +470,7 @@ impl Workspace {
                         .child(d.message.clone()),
                 )
         });
-        let start_label = if d.dirty { "Stash and Rebase" } else { "Start Rebasing" };
+        let start_label = if d.dirty { tr("Stash and Rebase") } else { tr("Start Rebasing") };
         let body = dialog_frame("rebase-dialog", 780., &title)
             .child(toolbar)
             .child(
@@ -485,15 +491,19 @@ impl Workspace {
             .children(message)
             .when(pushed > 0, |x| {
                 x.child(note(
-                    format!(
-                        "{pushed} of these commits {} already pushed: rebasing rewrites published history, and the branch will need a force push.",
-                        if pushed == 1 { "is" } else { "are" }
+                    trf(
+                        if pushed == 1 {
+                            mark("{n} of these commits is already pushed: rebasing rewrites published history, and the branch will need a force push.")
+                        } else {
+                            mark("{n} of these commits are already pushed: rebasing rewrites published history, and the branch will need a force push.")
+                        },
+                        &[("n", &pushed.to_string())],
                     ),
                     Theme::warning(),
                 ))
             })
             .when(d.dirty, |x| {
-                x.child(note("You have uncommitted changes. They will be stashed before the rebase and put back after it.".into(), Theme::warning()))
+                x.child(note(tr("You have uncommitted changes. They will be stashed before the rebase and put back after it.").into(), Theme::warning()))
             })
             .children(d.error.clone().map(|e| note(e, Theme::error())))
             .child(
@@ -509,9 +519,9 @@ impl Workspace {
                             .one_line()
                             .text_size(ui_px(11.))
                             .text_color(Theme::text_dim())
-                            .child("P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel"),
+                            .child(tr("P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel")),
                     )
-                    .child(button("rb-cancel", "Cancel", false).on_click(cx.listener(|this, _, w, cx| this.close_rebase(w, cx))))
+                    .child(button("rb-cancel", tr("Cancel"), false).on_click(cx.listener(|this, _, w, cx| this.close_rebase(w, cx))))
                     .child(button("rb-start", start_label, true).on_click(cx.listener(|this, _, w, cx| this.rebase_start(w, cx)))),
             );
         Some(div().absolute().top_0().left_0().size_full().flex().justify_center().items_start().pt(px(40.)).occlude().child(body).into_any_element())

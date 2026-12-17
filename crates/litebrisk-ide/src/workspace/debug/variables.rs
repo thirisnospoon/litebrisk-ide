@@ -1,6 +1,7 @@
 //! Threads, frames, variables and watches: loading, editing, copying and viewing values.
 
 use super::*;
+use i18n::{tr, trf};
 
 impl Workspace {
     /// Mouse rest on a name while paused: its value in the editor's hover popup. False when
@@ -55,7 +56,7 @@ impl Workspace {
         let paused = d.paused_thread().is_some();
         let has_expr = d.row_expression(i).is_some();
         let item = |label: &str, shortcut: &str, enabled: bool, run: crate::workspace::menu_ui::MenuFn| Entry::Item {
-            label: label.into(),
+            label: tr(label).into(),
             shortcut: shortcut.into(),
             enabled,
             run,
@@ -66,7 +67,7 @@ impl Workspace {
             v.push(Entry::Separator);
         }
         v.push(item(
-            "Set Value…",
+            i18n::mark("Set Value…"),
             "F2",
             paused && r.kind == RowKind::Var && r.parent > 0,
             Rc::new(move |this, _, cx| {
@@ -74,14 +75,14 @@ impl Workspace {
                 cx.notify();
             }),
         ));
-        v.push(item("Copy Value", "Ctrl+C", true, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_value(i, cx)))));
-        v.push(item("Copy as Expression", "", has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_as_expression(i, cx)))));
-        v.push(item("View Value", "", paused && has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.view_value(i, cx)))));
+        v.push(item(i18n::mark("Copy Value"), "Ctrl+C", true, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_value(i, cx)))));
+        v.push(item(i18n::mark("Copy as Expression"), "", has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_as_expression(i, cx)))));
+        v.push(item(i18n::mark("View Value"), "", paused && has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.view_value(i, cx)))));
         v.push(Entry::Separator);
         if let RowKind::Watch(w) = r.kind {
-            v.push(item("Remove Watch", "Delete", true, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.remove_watch(w, cx)))));
+            v.push(item(i18n::mark("Remove Watch"), "Delete", true, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.remove_watch(w, cx)))));
         } else {
-            v.push(item("Add to Watches", "", has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.add_row_to_watches(i, cx)))));
+            v.push(item(i18n::mark("Add to Watches"), "", has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.add_row_to_watches(i, cx)))));
         }
         self.open_menu(pos, v, cx);
     }
@@ -124,7 +125,7 @@ impl DebugModel {
         if self.threads.len() < 2 {
             return None;
         }
-        let name = |id: i64| self.threads.iter().find(|t| t.0 == id).map(|t| t.1.clone()).unwrap_or_else(|| format!("Thread {id}"));
+        let name = |id: i64| self.threads.iter().find(|t| t.0 == id).map(|t| t.1.clone()).unwrap_or_else(|| trf("Thread {id}", &[("id", &id.to_string())]));
         let head = div()
             .id("dbg-thread")
             .h(ui_px(24.))
@@ -136,7 +137,7 @@ impl DebugModel {
             .border_b_1()
             .border_color(Theme::divider())
             .hover(|s| s.bg(Theme::hover_row()))
-            .child(div().text_color(Theme::text_dim()).child("Thread"))
+            .child(div().text_color(Theme::text_dim()).child(tr("Thread")))
             .child(div().flex_1().child(name(cur)))
             .child(crate::icons::ui_icon(if self.threads_open { "chevron-up" } else { "chevron-down" }, 12., Theme::text_dim()))
             .on_click(cx.listener(|this, _, _, cx| {
@@ -337,7 +338,7 @@ impl DebugModel {
                         Ok(Variable { name: e.clone(), value, type_name, reference, evaluate_name: e.clone() })
                     }
                     Ok(Err(e)) => Err(e),
-                    Err(_) => Err("no reply".into()),
+                    Err(_) => Err(tr("no reply").into()),
                 });
             }
             let _ = this.update(cx, |this, cx| {
@@ -428,8 +429,8 @@ impl DebugModel {
                         this.evaluate_watches(cx);
                     }
                     Ok(Err(e)) => {
-                        cx.emit(DebugEvent::Status(format!("Cannot set value: {e}")));
-                        this.info(format!("Cannot set {}: {e}", row.var.name));
+                        cx.emit(DebugEvent::Status(trf("Cannot set value: {error}", &[("error", &e)])));
+                        this.info(trf("Cannot set {name}: {error}", &[("name", &row.var.name), ("error", &e)]));
                     }
                     Err(_) => {}
                 }
@@ -446,12 +447,12 @@ impl DebugModel {
         }
         let (name, shown) = (r.var.name.clone(), r.var.value.clone());
         cx.write_to_clipboard(gpui::ClipboardItem::new_string(shown));
-        cx.emit(DebugEvent::Status(format!("Copied the value of {name}")));
+        cx.emit(DebugEvent::Status(trf("Copied the value of {name}", &[("name", &name)])));
         // The tree shows debugpy's short repr: replace it with the whole value when it comes.
         self.full_value(i, cx, move |_, full, cx| {
             if let Ok(full) = full {
                 cx.write_to_clipboard(gpui::ClipboardItem::new_string(full));
-                cx.emit(DebugEvent::Status(format!("Copied the value of {name}")));
+                cx.emit(DebugEvent::Status(trf("Copied the value of {name}", &[("name", &name)])));
             }
         });
     }
@@ -470,9 +471,9 @@ impl DebugModel {
             let res = rx.await;
             let _ = this.update(cx, |this, cx| {
                 let v = match res {
-                    Ok(Ok(v)) => decode_hex_repr(v.get("result").and_then(Value::as_str).unwrap_or("")).ok_or_else(|| "unexpected reply".to_string()),
+                    Ok(Ok(v)) => decode_hex_repr(v.get("result").and_then(Value::as_str).unwrap_or("")).ok_or_else(|| tr("unexpected reply").to_string()),
                     Ok(Err(e)) => Err(e),
-                    Err(_) => Err("no reply".into()),
+                    Err(_) => Err(tr("no reply").into()),
                 };
                 done(this, v, cx);
                 cx.notify();
@@ -484,7 +485,7 @@ impl DebugModel {
     pub(in crate::workspace) fn copy_as_expression(&mut self, i: usize, cx: &mut Context<Self>) {
         let Some(expr) = self.row_expression(i) else { return };
         cx.write_to_clipboard(gpui::ClipboardItem::new_string(expr.clone()));
-        cx.emit(DebugEvent::Status(format!("Copied {expr}")));
+        cx.emit(DebugEvent::Status(trf("Copied {expression}", &[("expression", &expr)])));
     }
 
     pub(in crate::workspace) fn add_row_to_watches(&mut self, i: usize, cx: &mut Context<Self>) {
@@ -498,8 +499,8 @@ impl DebugModel {
     pub(in crate::workspace) fn view_value(&mut self, i: usize, cx: &mut Context<Self>) {
         let Some(expr) = self.row_expression(i) else { return };
         self.full_value(i, cx, move |_, full, cx| match full {
-            Ok(text) => cx.emit(DebugEvent::OpenText(format!("{expr} (value)"), text)),
-            Err(e) => cx.emit(DebugEvent::Status(format!("Cannot view {expr}: {e}"))),
+            Ok(text) => cx.emit(DebugEvent::OpenText(trf("{expression} (value)", &[("expression", &expr)]), text)),
+            Err(e) => cx.emit(DebugEvent::Status(trf("Cannot view {expression}: {error}", &[("expression", &expr), ("error", &e)]))),
         });
     }
 

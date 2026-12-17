@@ -460,13 +460,13 @@ impl Workspace {
         l.building = true;
         l.site = Some((site.clone(), fp));
         // A first build takes a while (two threads in background mode); reading back is quick.
-        const INDEXING: &str = "Indexing packages…";
-        self.status = INDEXING.into();
+        let indexing = i18n::tr("Indexing packages…");
+        self.status = indexing.into();
         let task = cx.background_executor().spawn(async move { index::env::load_or_build(&index::cache_dir(), &site) });
         cx.spawn(async move |this, cx| {
             let env = task.await;
             let _ = this.update(cx, |this, cx| {
-                if this.status == INDEXING {
+                if this.status == indexing {
                     this.status.clear();
                 }
                 let l = &mut this.symbols.lib;
@@ -575,17 +575,19 @@ impl Workspace {
         let ql = q.to_lowercase();
         let item = |label: &str, detail: String, cmd: ProjectCmd| PopupItem { label: label.into(), detail, hint: String::new(), target: Target::Project(cmd) };
         let mut v = Vec::new();
-        if "new project".contains(&ql) {
-            v.push(item("New Project…", "create a folder and open it".into(), ProjectCmd::New));
+        let new_project = i18n::tr("New Project…");
+        if "new project".contains(&ql) || new_project.to_lowercase().contains(&ql) {
+            v.push(item(new_project, i18n::tr("create a folder and open it").into(), ProjectCmd::New));
         }
-        if "open".contains(&ql) {
-            v.push(item("Open…", "a folder with your code".into(), ProjectCmd::Open));
+        let open = i18n::tr("Open…");
+        if "open".contains(&ql) || open.to_lowercase().contains(&ql) {
+            v.push(item(open, i18n::tr("a folder with your code").into(), ProjectCmd::Open));
         }
         for p in recent_projects().into_iter().filter(|p| !same_path(p, &self.root)) {
             let name = folder_name(&p);
             let path = p.to_string_lossy().into_owned();
             if name.to_lowercase().contains(&ql) || path.to_lowercase().contains(&ql) {
-                v.push(PopupItem { label: name, detail: path, hint: "new window".into(), target: Target::Project(ProjectCmd::Go(p, true)) });
+                v.push(PopupItem { label: name, detail: path, hint: i18n::tr("new window").into(), target: Target::Project(ProjectCmd::Go(p, true)) });
             }
         }
         v
@@ -594,7 +596,7 @@ impl Workspace {
     pub(super) fn open_where_items(&self, q: &str) -> Vec<PopupItem> {
         let Some(path) = self.project_pending.clone() else { return Vec::new() };
         let ql = q.to_lowercase();
-        [("This Window", false), ("New Window", true)]
+        [(i18n::tr("This Window"), false), (i18n::tr("New Window"), true)]
             .into_iter()
             .filter(|(l, _)| l.to_lowercase().contains(&ql))
             .map(|(l, new)| PopupItem {
@@ -616,7 +618,7 @@ impl Workspace {
 
     pub(super) fn ask_open_where(&mut self, p: PathBuf, cx: &mut Context<Self>) {
         if same_path(&p, &self.root) {
-            self.status = "This project is already open".into();
+            self.status = i18n::tr("This project is already open").into();
             cx.notify();
             return;
         }
@@ -635,7 +637,7 @@ impl Workspace {
         let exe = match std::env::current_exe() {
             Ok(e) => e,
             Err(e) => {
-                self.status = format!("Cannot open project: {e}");
+                self.status = i18n::trf("Cannot open project: {error}", &[("error", &e.to_string())]);
                 return;
             }
         };
@@ -653,10 +655,10 @@ impl Workspace {
                 if !new_window {
                     cx.quit();
                 } else {
-                    self.status = format!("Opening {} in a new window", folder_name(p));
+                    self.status = i18n::trf("Opening {name} in a new window", &[("name", &folder_name(p))]);
                 }
             }
-            Err(e) => self.status = format!("Cannot open project: {e}"),
+            Err(e) => self.status = i18n::trf("Cannot open project: {error}", &[("error", &e.to_string())]),
         }
         cx.notify();
     }

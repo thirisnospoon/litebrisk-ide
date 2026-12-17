@@ -77,7 +77,7 @@ impl Workspace {
         if let Some(spec) = jsmod::reference_at(&text, byte).filter(|s| !s.is_empty()) {
             match jsmod::resolve(&spec, &path, &self.root) {
                 Some(p) => self.navigate_to(NavPos { path: p, line: 0, col: 0 }, window, cx),
-                None => self.status = format!("Cannot find '{spec}'"),
+                None => self.status = i18n::trf("Cannot find '{name}'", &[("name", &spec)]),
             }
             cx.notify();
             return true;
@@ -89,7 +89,7 @@ impl Workspace {
         // An imported name: its module, at the export.
         if let Some((module, exported)) = jsmod::import_of(&text, &word) {
             let Some(file) = jsmod::resolve(&module, &path, &self.root) else {
-                self.status = format!("Cannot find module '{module}'");
+                self.status = i18n::trf("Cannot find module '{module}'", &[("module", &module)]);
                 cx.notify();
                 return true;
             };
@@ -120,11 +120,11 @@ impl Workspace {
             _ => Vec::new(),
         };
         match found.as_slice() {
-            [] => self.status = format!("Cannot find declaration of '{word}'"),
+            [] => self.status = i18n::trf("Cannot find declaration of '{name}'", &[("name", &word)]),
             [(p, l, c)] => self.navigate_to(NavPos { path: p.clone(), line: *l, col: *c }, window, cx),
             _ => {
                 let usages = found.into_iter().map(|(p, l, c)| (p, l, c..c)).collect();
-                self.show_usages(format!("Declarations of '{word}'"), usages, window, cx);
+                self.show_usages(i18n::trf("Declarations of '{name}'", &[("name", &word)]), usages, window, cx);
             }
         }
         cx.notify();

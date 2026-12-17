@@ -18,6 +18,7 @@ use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, Pixels, Point, Window};
 use http_client::history::{self, Saved};
 use http_client::{Cancel, Envs, HttpFile};
+use i18n::{tr, trf};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -133,7 +134,7 @@ impl Workspace {
             run: Rc::new(move |this: &mut Workspace, _, cx| this.http_set_env(&frame, &path, env.clone(), cx)),
         };
         let mark = |on: bool, s: &str| if on { format!("✓ {s}") } else { format!("   {s}") };
-        let mut v = vec![pick(mark(current.is_none(), "No environment"), None, frame.clone(), path.clone())];
+        let mut v = vec![pick(mark(current.is_none(), tr("No environment")), None, frame.clone(), path.clone())];
         for n in names {
             v.push(pick(mark(current.as_deref() == Some(n.as_str()), &n), Some(n.clone()), frame.clone(), path.clone()));
         }
@@ -142,14 +143,18 @@ impl Workspace {
         for file in [http_client::vars::ENV_FILE, http_client::vars::PRIVATE_ENV_FILE] {
             let p = dir.join(file);
             v.push(MenuEntry::Item {
-                label: if p.exists() { format!("Open {file}") } else { format!("Create {file}") },
+                label: if p.exists() { trf("Open {file}", &[("file", file)]) } else { trf("Create {file}", &[("file", file)]) },
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this: &mut Workspace, window, cx| {
                     if !p.exists() {
                         let sample = "{\n  \"dev\": {\n    \"host\": \"http://127.0.0.1:8000\"\n  }\n}\n";
                         if let Err(e) = platform::fs::write_atomic(&p, sample.as_bytes()) {
-                            return this.show_toast(format!("Cannot create {}: {e}", p.display()), true, cx);
+                            return this.show_toast(
+                                trf("Cannot create {file}: {error}", &[("file", &p.display().to_string()), ("error", &e.to_string())]),
+                                true,
+                                cx,
+                            );
                         }
                     }
                     this.open_file(&p, window, cx);
@@ -177,7 +182,7 @@ impl Workspace {
             .map_or(Ok(()), std::fs::create_dir_all)
             .and_then(|_| platform::fs::write_atomic(&p, serde_json::to_string_pretty(&v).unwrap_or_default().as_bytes()));
         if let Err(e) = res {
-            self.status = format!("Cannot save the environment choice: {e}");
+            self.status = trf("Cannot save the environment choice: {error}", &[("error", &e.to_string())]);
         }
     }
 
@@ -214,7 +219,7 @@ impl Workspace {
         let file = http_client::parse(&text);
         match file.request_at(line) {
             Some(ix) => self.http_send(path, file, vec![ix], cx),
-            None => self.status = "No request here".into(),
+            None => self.status = tr("No request here").into(),
         }
     }
 
@@ -226,7 +231,7 @@ impl Workspace {
         let Some(path) = path else { return };
         let file = http_client::parse(&text);
         if file.requests.is_empty() {
-            self.status = "No requests in this file".into();
+            self.status = tr("No requests in this file").into();
             return;
         }
         let all = (0..file.requests.len()).collect();
@@ -250,7 +255,7 @@ impl Workspace {
             keymap::Action::RunAllHttpRequests => {
                 match self.active_editor().cloned().filter(|e| e.read(cx).path.as_deref().is_some_and(http_client::is_http_path)) {
                     Some(ed) => self.http_run_all(&ed, cx),
-                    None => self.status = "Open an .http file to run its requests".into(),
+                    None => self.status = tr("Open an .http file to run its requests").into(),
                 }
                 true
             }
@@ -263,11 +268,13 @@ impl Workspace {
     fn http_rerun(&mut self, path: &Path, line: usize, cx: &mut Context<Self>) {
         let text =
             self.editors().find(|e| e.read(cx).path.as_deref() == Some(path)).map(|e| e.read(cx).text_string()).or_else(|| std::fs::read_to_string(path).ok());
-        let Some(text) = text else { return self.show_toast(format!("Cannot read {}", path.display()), true, cx) };
+        let Some(text) = text else { return self.show_toast(trf("Cannot read {file}", &[("file", &path.display().to_string())]), true, cx) };
         let file = http_client::parse(&text);
         match file.request_at(line) {
             Some(ix) => self.http_send(path.to_path_buf(), file, vec![ix], cx),
-            None => self.show_toast(format!("No request at line {} of {} any more", line + 1, self.rel(path)), true, cx),
+            None => {
+                self.show_toast(trf("No request at line {line} of {file} any more", &[("line", &(line + 1).to_string()), ("file", &self.rel(path))]), true, cx)
+            }
         }
     }
 
@@ -293,7 +300,7 @@ impl Workspace {
                         Saved { id, file: rel.clone(), line: r.line, title: title.clone(), method: r.method.clone(), url: r.url.clone(), ..Default::default() };
                     this.http.entries.insert(0, Entry { id, meta, view: Some(view.clone()), cancel: Some(cancel.clone()) });
                     this.services.selected = Some(Item::Http(id));
-                    this.status = format!("Sending {title}…");
+                    this.status = trf("Sending {request}…", &[("request", &title)]);
                     cx.notify();
                     (id, view)
                 }) else {
@@ -395,7 +402,7 @@ impl Workspace {
     pub(super) fn http_cancel(&mut self, id: u64) {
         if let Some(c) = self.http.entries.iter().find(|e| e.id == id).and_then(|e| e.cancel.as_ref()) {
             c.cancel();
-            self.status = "Cancelling the request…".into();
+            self.status = tr("Cancelling the request…").into();
         }
     }
 
@@ -431,7 +438,7 @@ impl Workspace {
             let running = view.is_some_and(|v| v.is_running());
             let meta = view.and_then(|v| v.saved.as_ref()).unwrap_or(&e.meta);
             let (glyph, color, detail) = if running {
-                ("▶", Theme::file_added(), "sending…".to_string())
+                ("▶", Theme::file_added(), tr("sending…").to_string())
             } else if let Some(err) = &meta.error {
                 ("✗", Theme::error(), err.clone())
             } else {
@@ -473,7 +480,7 @@ impl Workspace {
     pub(super) fn render_http_pane(&self, id: u64) -> gpui::AnyElement {
         match self.http.view(id) {
             Some(v) => div().flex_1().min_w_0().h_full().child(v).into_any_element(),
-            None => crate::ui_kit::empty_state("play", "Select a response").into_any_element(),
+            None => crate::ui_kit::empty_state("play", tr("Select a response")).into_any_element(),
         }
     }
 
@@ -515,12 +522,13 @@ impl Workspace {
         };
         let line = cur.lines().count() + sep.matches('\n').count();
         if let Err(e) = platform::fs::write_atomic(&path, format!("{cur}{sep}{text}").as_bytes()) {
-            return self.show_toast(format!("Cannot write requests.http: {e}"), true, cx);
+            return self.show_toast(trf("Cannot write {file}: {error}", &[("file", "requests.http"), ("error", &e.to_string())]), true, cx);
         }
         self.open_file(&path, window, cx);
         if let Some(ed) = self.active_editor().cloned() {
             ed.update(cx, |e, cx| e.go_to_line(line, cx));
         }
-        self.status = format!("Added {} {route} to requests.http", if method.is_empty() { "GET" } else { method });
+        let request = format!("{} {route}", if method.is_empty() { "GET" } else { method });
+        self.status = trf("Added {request} to {file}", &[("request", &request), ("file", "requests.http")]);
     }
 }

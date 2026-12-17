@@ -7,6 +7,7 @@ use super::Workspace;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, KeyDownEvent, PathPromptOptions, Window};
+use i18n::{tr, trf};
 use settings::transfer::{self, Part};
 use std::path::{Path, PathBuf};
 
@@ -39,7 +40,7 @@ impl Transfer {
 }
 
 fn labels(ids: &[&str]) -> String {
-    ids.iter().filter_map(|id| transfer::part(id)).map(|p| p.label).collect::<Vec<_>>().join(", ")
+    ids.iter().filter_map(|id| transfer::part(id)).map(|p| tr(p.label)).collect::<Vec<_>>().join(", ")
 }
 
 impl Workspace {
@@ -51,7 +52,7 @@ impl Workspace {
     pub(super) fn export_settings(&mut self, cx: &mut Context<Self>) {
         let parts: Vec<_> = transfer::available(&db::config_dir()).into_iter().map(|p| (p, true)).collect();
         if parts.is_empty() {
-            self.show_toast("There are no settings to export yet: every setting is at its default".into(), false, cx);
+            self.show_toast(tr("There are no settings to export yet: every setting is at its default").into(), false, cx);
             return;
         }
         self.transfer = Some(Transfer { from: None, parts, focus: 0, done: None });
@@ -60,7 +61,7 @@ impl Workspace {
 
     /// Import Settings…: pick the zip, then the parts.
     pub(super) fn import_settings(&mut self, cx: &mut Context<Self>) {
-        let rx = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some("Import".into()) });
+        let rx = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, multiple: false, prompt: Some(tr("Import").into()) });
         cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(paths))) = rx.await {
                 if let Some(p) = paths.into_iter().next() {
@@ -77,7 +78,7 @@ impl Workspace {
             Ok(parts) => {
                 self.transfer = Some(Transfer { from: Some(zip.to_path_buf()), parts: parts.into_iter().map(|p| (p, true)).collect(), focus: 0, done: None });
             }
-            Err(e) => self.show_toast(format!("Cannot import settings: {e}"), true, cx),
+            Err(e) => self.show_toast(trf("Cannot import settings: {e}", &[("e", &e.to_string())]), true, cx),
         }
         cx.notify();
     }
@@ -102,10 +103,12 @@ impl Workspace {
         match transfer::export(&db::config_dir(), ids, &to) {
             Ok(n) => {
                 self.transfer = None;
-                self.status = format!("Exported {} ({n} file{}) to {}", labels(ids), if n == 1 { "" } else { "s" }, to.display());
-                self.show_toast(format!("Settings exported to {}", to.display()), false, cx);
+                let args = [("parts", labels(ids)), ("n", n.to_string()), ("path", to.display().to_string())];
+                let args: Vec<(&str, &str)> = args.iter().map(|(k, v)| (*k, v.as_str())).collect();
+                self.status = if n == 1 { trf("Exported {parts} ({n} file) to {path}", &args) } else { trf("Exported {parts} ({n} files) to {path}", &args) };
+                self.show_toast(trf("Settings exported to {path}", &[("path", &to.display().to_string())]), false, cx);
             }
-            Err(e) => self.show_toast(format!("Cannot export settings: {e}"), true, cx),
+            Err(e) => self.show_toast(trf("Cannot export settings: {e}", &[("e", &e.to_string())]), true, cx),
         }
         cx.notify();
     }
@@ -125,18 +128,20 @@ impl Workspace {
                 if r.parts.contains(&"keymap") {
                     crate::keymap_store::reload();
                 }
-                let mut msg = format!("Imported {}.", labels(&r.parts));
                 let restart = !r.restart.is_empty();
-                if restart {
-                    let verb = if r.restart.len() == 1 { "takes" } else { "take" };
-                    msg.push_str(&format!(" {} {verb} effect after a restart.", labels(&r.restart)));
-                }
+                let args = [("parts", labels(&r.parts)), ("restart", labels(&r.restart))];
+                let args: Vec<(&str, &str)> = args.iter().map(|(k, v)| (*k, v.as_str())).collect();
+                let msg = match r.restart.len() {
+                    0 => trf("Imported {parts}.", &args),
+                    1 => trf("Imported {parts}. {restart} takes effect after a restart.", &args),
+                    _ => trf("Imported {parts}. {restart} take effect after a restart.", &args),
+                };
                 self.status = msg.clone();
                 if let Some(t) = self.transfer.as_mut() {
                     t.done = Some((msg, restart));
                 }
             }
-            Err(e) => self.show_toast(format!("Cannot import settings: {e}"), true, cx),
+            Err(e) => self.show_toast(trf("Cannot import settings: {e}", &[("e", &e.to_string())]), true, cx),
         }
         cx.notify();
     }
@@ -148,7 +153,7 @@ impl Workspace {
         }
         match std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg(&self.root).spawn()) {
             Ok(_) => cx.quit(),
-            Err(e) => self.show_toast(format!("Cannot start Litebrisk IDE again: {e}. Start it yourself."), true, cx),
+            Err(e) => self.show_toast(trf("Cannot start Litebrisk IDE again: {e}. Start it yourself.", &[("e", &e.to_string())]), true, cx),
         }
     }
 
@@ -201,11 +206,11 @@ impl Workspace {
     pub(super) fn render_transfer(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let t = self.transfer.as_ref()?;
         let import = t.from.is_some();
-        let title = if import { "Import Settings" } else { "Export Settings" };
+        let title = if import { tr("Import Settings") } else { tr("Export Settings") };
         let note = match (&t.from, &t.done) {
             (_, Some((msg, _))) => msg.clone(),
-            (Some(z), None) => format!("From {}. Replaced files keep a copy ending in .bak.", z.display()),
-            (None, None) => "Passwords, tokens, recent projects and window layout are never exported.".into(),
+            (Some(z), None) => trf("From {path}. Replaced files keep a copy ending in .bak.", &[("path", &z.display().to_string())]),
+            (None, None) => tr("Passwords, tokens, recent projects and window layout are never exported.").into(),
         };
         let mut list = div().flex().flex_col().gap(px(6.)).px(px(18.)).pb(px(12.));
         if t.done.is_none() {
@@ -232,17 +237,17 @@ impl Workspace {
                                 .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 12., gpui::white())))
                                 .when(focused, |x| x.child(crate::ui_kit::focus_ring(3., if on { 3. } else { 0. }))),
                         )
-                        .child(p.label)
-                        .when(p.restart && import, |x| x.child(div().text_color(Theme::text_dim()).child("(after a restart)")))
+                        .child(tr(p.label))
+                        .when(p.restart && import, |x| x.child(div().text_color(Theme::text_dim()).child(tr("(after a restart)"))))
                         .on_click(cx.listener(move |this, _, _, cx| this.transfer_toggle(i, cx))),
                 );
             }
         }
         let (ok_label, ok_enabled) = match (&t.done, import) {
-            (Some((_, true)), _) => ("Restart", true),
-            (Some(_), _) => ("Close", true),
-            (None, true) => ("Import", !t.picked().is_empty()),
-            (None, false) => ("Export…", !t.picked().is_empty()),
+            (Some((_, true)), _) => (tr("Restart"), true),
+            (Some(_), _) => (tr("Close"), true),
+            (None, true) => (tr("Import"), !t.picked().is_empty()),
+            (None, false) => (tr("Export…"), !t.picked().is_empty()),
         };
         let restart_later = matches!(t.done, Some((_, true)));
         Some(
@@ -282,12 +287,14 @@ impl Workspace {
                                 .px(px(18.))
                                 .pb(px(16.))
                                 .when(t.done.is_none() || restart_later, |d| {
-                                    d.child(crate::ui_kit::button("transfer-cancel", if restart_later { "Later" } else { "Cancel" }, true, false).on_click(
-                                        cx.listener(|this, _, _, cx| {
-                                            this.transfer = None;
-                                            cx.notify();
-                                        }),
-                                    ))
+                                    d.child(
+                                        crate::ui_kit::button("transfer-cancel", if restart_later { tr("Later") } else { tr("Cancel") }, true, false).on_click(
+                                            cx.listener(|this, _, _, cx| {
+                                                this.transfer = None;
+                                                cx.notify();
+                                            }),
+                                        ),
+                                    )
                                 })
                                 .child(
                                     crate::ui_kit::button("transfer-ok", ok_label, ok_enabled, true)

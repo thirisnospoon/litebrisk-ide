@@ -13,6 +13,7 @@ use crate::theme::ui_px;
 use crate::theme::{mono_font, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, MouseButton, Pixels, Point, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -92,7 +93,7 @@ impl Workspace {
         if self.tabs.len() < 2 {
             let open: Vec<PathBuf> = self.all_tabs().filter_map(|t| Self::tab_path(t, cx)).collect();
             let Some(p) = self.recent.iter().find(|p| !open.contains(p) && p.is_file()).cloned() else {
-                self.status = "Open another file to split the editor".into();
+                self.status = tr("Open another file to split the editor").into();
                 cx.notify();
                 return;
             };
@@ -203,7 +204,7 @@ impl Workspace {
                 let at = self.pinned_count();
                 self.tabs.insert(at, tab);
                 self.active = Some(at);
-                self.status = if pin { "Tab pinned" } else { "Tab unpinned" }.into();
+                self.status = if pin { tr("Tab pinned") } else { tr("Tab unpinned") }.into();
             }
             A::ReopenClosedTab => {
                 while let Some(p) = self.closed.pop() {
@@ -237,31 +238,31 @@ impl Workspace {
         let split = self.split.is_some();
         let mut v = vec![
             self.action_entry(
-                if self.tabs.get(i).is_some_and(|t| self.pinned.contains(&t.entity_id())) { "Unpin Tab" } else { "Pin Tab" },
+                if self.tabs.get(i).is_some_and(|t| self.pinned.contains(&t.entity_id())) { tr("Unpin Tab") } else { tr("Pin Tab") },
                 Action::PinTab,
                 true,
                 false,
             ),
             Entry::Separator,
-            self.action_entry("Close", Action::CloseTab, true, false),
-            self.action_entry("Close Other Tabs", Action::CloseOtherTabs, n > 1, false),
-            self.action_entry("Close All Tabs", Action::CloseAllTabs, true, false),
-            self.action_entry("Close Tabs to the Left", Action::CloseTabsToLeft, i > 0, false),
-            self.action_entry("Close Tabs to the Right", Action::CloseTabsToRight, i + 1 < n, false),
-            self.action_entry("Reopen Closed Tab", Action::ReopenClosedTab, !self.closed.is_empty(), false),
+            self.action_entry(tr("Close"), Action::CloseTab, true, false),
+            self.action_entry(tr("Close Other Tabs"), Action::CloseOtherTabs, n > 1, false),
+            self.action_entry(tr("Close All Tabs"), Action::CloseAllTabs, true, false),
+            self.action_entry(tr("Close Tabs to the Left"), Action::CloseTabsToLeft, i > 0, false),
+            self.action_entry(tr("Close Tabs to the Right"), Action::CloseTabsToRight, i + 1 < n, false),
+            self.action_entry(tr("Reopen Closed Tab"), Action::ReopenClosedTab, !self.closed.is_empty(), false),
             Entry::Separator,
-            self.action_entry("Split Right", Action::SplitVertically, true, false),
-            self.action_entry("Split Down", Action::SplitHorizontally, true, false),
+            self.action_entry(tr("Split Right"), Action::SplitVertically, true, false),
+            self.action_entry(tr("Split Down"), Action::SplitHorizontally, true, false),
         ];
         if split {
-            v.push(self.action_entry("Move to Opposite Group", Action::MoveToOppositeGroup, true, false));
-            v.push(self.action_entry("Unsplit", Action::Unsplit, true, false));
+            v.push(self.action_entry(tr("Move to Opposite Group"), Action::MoveToOppositeGroup, true, false));
+            v.push(self.action_entry(tr("Unsplit"), Action::Unsplit, true, false));
         }
         if let Some(p) = self.tabs.get(i).and_then(|t| Self::tab_path(t, cx)) {
             v.push(Entry::Separator);
             v.push(self.path_entries(p.clone()));
             v.push(Entry::Item {
-                label: format!("Show in {}", platform::fs::FILE_MANAGER),
+                label: trf("Show in {file_manager}", &[("file_manager", platform::fs::FILE_MANAGER)]),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |_, _, cx| cx.reveal_path(&p)),
@@ -431,7 +432,7 @@ impl Workspace {
                 .and_then(|r| r.parent())
                 .map(|d| d.to_string_lossy().replace('\\', "/"))
                 .unwrap_or_default();
-            v.push(PopupItem { label, detail, hint: if hidden { "hidden".into() } else { String::new() }, target: Target::Tab(i) });
+            v.push(PopupItem { label, detail, hint: if hidden { tr("hidden").into() } else { String::new() }, target: Target::Tab(i) });
         }
         v
     }

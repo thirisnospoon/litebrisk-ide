@@ -3,6 +3,7 @@
 
 use super::Workspace;
 use gpui::{Context, Window};
+use i18n::trf;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::time::Duration;
@@ -122,15 +123,15 @@ impl Workspace {
                 }
                 let mut msg = Vec::new();
                 if crashed {
-                    msg.push(format!("Litebrisk IDE closed unexpectedly last time. The report is in {}", crate::crash::log_path().display()));
+                    msg.push(trf("Litebrisk IDE closed unexpectedly last time. The report is in {path}", &[("path", &crate::crash::log_path().display().to_string())]));
                 }
                 if !restored.is_empty() {
-                    msg.push(format!("Unsaved changes recovered in {} (not saved yet; Undo returns the file's text)", restored.join(", ")));
+                    msg.push(trf("Unsaved changes recovered in {files} (not saved yet; Undo returns the file's text)", &[("files", &restored.join(", "))]));
                 }
                 if kept > 0 {
-                    msg.push(format!(
-                        "{kept} recovered file(s) could not be put back (deleted, or unreadable); their text is in {}",
-                        crate::recovery::kept_dir(&crate::recovery::dir()).display()
+                    msg.push(trf(
+                        "{kept} recovered file(s) could not be put back (deleted, or unreadable); their text is in {path}",
+                        &[("kept", &kept.to_string()), ("path", &crate::recovery::kept_dir(&crate::recovery::dir()).display().to_string())],
                     ));
                 }
                 if !msg.is_empty() {

@@ -8,6 +8,7 @@ use super::lsp_ui::NavPos;
 use super::{PopupItem, PopupKind, Target, Workspace};
 use crate::editor::Editor;
 use gpui::{Context, Entity, Window};
+use i18n::tr;
 use std::path::PathBuf;
 
 /// Caret moves within this many lines stay the same place.
@@ -143,7 +144,7 @@ impl Workspace {
         // Skip the place the caret is at (the first press from inside the last edit goes on).
         let skip = usize::from(here.as_ref().is_some_and(|(f, l)| changed.first().is_some_and(|p| p.near(f, *l)))).max(self.places.edit_steps);
         let Some(to) = changed.get(skip).or(changed.last()).cloned() else {
-            self.status = "No edit locations".into();
+            self.status = tr("No edit locations").into();
             return cx.notify();
         };
         self.places.edit_steps = skip + 1;

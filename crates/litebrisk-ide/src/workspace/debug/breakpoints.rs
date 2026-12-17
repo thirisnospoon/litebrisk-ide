@@ -1,6 +1,7 @@
 //! Breakpoints: the stored list, the gutter, the debugger's copy and the Breakpoints dialog.
 
 use super::*;
+use i18n::{tr, trf};
 
 impl Workspace {
     // --- Breakpoints ------------------------------------------------------------------
@@ -76,7 +77,7 @@ impl Workspace {
         if self.debug.read(cx).session.as_ref().is_some_and(|s| s.state != State::Ended) {
             self.debug.update(cx, |d, cx| d.request("setExceptionBreakpoints", d.exception_args(), cx));
         }
-        self.status = if muted { "Breakpoints muted".into() } else { "Breakpoints unmuted".into() };
+        self.status = if muted { tr("Breakpoints muted").into() } else { tr("Breakpoints unmuted").into() };
         cx.notify();
     }
 
@@ -135,7 +136,7 @@ impl Workspace {
     pub(super) fn toggle_breakpoint_here(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return };
         if !ed.read(cx).can_debug() {
-            self.status = "Breakpoints are for Python files".into();
+            self.status = tr("Breakpoints are for Python files").into();
             return;
         }
         let line = ed.read(cx).caret_line_col().0;
@@ -157,20 +158,20 @@ impl Workspace {
     pub(in crate::workspace) fn condition_items(&self, q: &str) -> Vec<PopupItem> {
         let q = q.trim();
         let mut v = vec![PopupItem {
-            label: if q.is_empty() { "Stop always (no condition)".into() } else { format!("Stop when: {q}") },
+            label: if q.is_empty() { tr("Stop always (no condition)").into() } else { trf("Stop when: {condition}", &[("condition", q)]) },
             detail: String::new(),
             hint: "Enter".into(),
             target: Target::BpCondition(q.to_string()),
         }];
         if !q.is_empty() {
             v.push(PopupItem {
-                label: format!("Log instead of stopping: {q}"),
-                detail: "{expr} is replaced by its value".into(),
+                label: trf("Log instead of stopping: {message}", &[("message", q)]),
+                detail: tr("{expr} is replaced by its value").into(),
                 hint: String::new(),
                 target: Target::BpLog(q.to_string()),
             });
         }
-        v.push(PopupItem { label: "Remove breakpoint".into(), detail: String::new(), hint: String::new(), target: Target::BpRemove });
+        v.push(PopupItem { label: tr("Remove breakpoint").into(), detail: String::new(), hint: String::new(), target: Target::BpRemove });
         v
     }
 
@@ -468,31 +469,31 @@ impl Workspace {
                 .border_color(if on { Theme::accent() } else { Theme::text_dim() })
                 .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 10., gpui::white())))
         };
-        let group = |label: &'static str| div().px(px(8.)).pt(px(6.)).pb(px(2.)).text_size(ui_px(11.)).text_color(Theme::text_dim()).child(label);
-        let mut list: Vec<gpui::AnyElement> = vec![group("PYTHON EXCEPTION BREAKPOINTS").into_any_element()];
+        let group = |label: &'static str| div().px(px(8.)).pt(px(6.)).pb(px(2.)).text_size(ui_px(11.)).text_color(Theme::text_dim()).child(tr(label));
+        let mut list: Vec<gpui::AnyElement> = vec![group(i18n::mark("PYTHON EXCEPTION BREAKPOINTS")).into_any_element()];
         let first_line = rows.iter().position(|r| matches!(r, BpRow::Line(..)));
         for (i, r) in rows.iter().enumerate() {
             if Some(i) == first_line {
-                list.push(group("PYTHON LINE BREAKPOINTS").into_any_element());
+                list.push(group(i18n::mark("PYTHON LINE BREAKPOINTS")).into_any_element());
             }
             let (on, label, detail) = match r {
-                BpRow::Raised => (self.debug.read(cx).exc_raised, "On raised exceptions".to_string(), "even when handled".to_string()),
-                BpRow::Uncaught => (self.debug.read(cx).exc_uncaught, "On uncaught exceptions".to_string(), String::new()),
+                BpRow::Raised => (self.debug.read(cx).exc_raised, tr("On raised exceptions").to_string(), tr("even when handled").to_string()),
+                BpRow::Uncaught => (self.debug.read(cx).exc_uncaught, tr("On uncaught exceptions").to_string(), String::new()),
                 BpRow::Class(_, c) => (
                     c.enabled,
-                    if c.name.is_empty() { "<class name>".to_string() } else { c.name.clone() },
+                    if c.name.is_empty() { tr("<class name>").to_string() } else { c.name.clone() },
                     match (c.raised, c.uncaught) {
-                        (true, _) => "on raise".to_string(),
-                        (false, true) => "on termination".to_string(),
-                        _ => "never".to_string(),
+                        (true, _) => tr("on raise").to_string(),
+                        (false, true) => tr("on termination").to_string(),
+                        _ => tr("never").to_string(),
                     },
                 ),
                 BpRow::Line(p, l, b) => {
                     let rel = p.strip_prefix(&self.root).unwrap_or(p).to_string_lossy().replace('\\', "/");
                     let mut d: Vec<String> = Vec::new();
-                    d.extend(b.condition.as_ref().map(|c| format!("if {c}")));
-                    d.extend(b.hits.as_ref().map(|h| format!("hits {}", h.trim())));
-                    d.extend(b.log.as_ref().map(|m| format!("log \"{m}\"")));
+                    d.extend(b.condition.as_ref().map(|c| trf("if {condition}", &[("condition", c)])));
+                    d.extend(b.hits.as_ref().map(|h| trf("hits {count}", &[("count", h.trim())])));
+                    d.extend(b.log.as_ref().map(|m| trf("log \"{message}\"", &[("message", m)])));
                     (b.enabled, format!("{rel}:{}", l + 1), d.join(" · "))
                 }
             };
@@ -542,7 +543,7 @@ impl Workspace {
                 .when(on, |b| b.cursor_pointer().active(|s| s.bg(Theme::press())))
                 .when(on && primary, |b| b.bg(Theme::accent()).text_color(gpui::white()))
                 .when(on && !primary, |b| b.border_1().border_color(Theme::divider()).hover(|st| st.bg(Theme::hover_row())))
-                .child(label)
+                .child(tr(label))
         };
         let cur = rows.get(sel).cloned();
         let details: gpui::AnyElement = match &cur {
@@ -555,7 +556,7 @@ impl Workspace {
                         .flex()
                         .flex_col()
                         .gap(px(4.))
-                        .child(div().text_color(Theme::text_muted()).child(label))
+                        .child(div().text_color(Theme::text_muted()).child(tr(label)))
                         .child(
                             div()
                                 .id(id)
@@ -580,7 +581,7 @@ impl Workspace {
                                     cx.notify();
                                 })),
                         )
-                        .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(hint))
+                        .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(tr(hint)))
                 };
                 div()
                     .flex()
@@ -591,7 +592,7 @@ impl Workspace {
                         p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
                         l + 1
                     )))
-                    .child(div().id("bp-enabled").flex().items_center().gap(px(8.)).cursor_pointer().child(check(b.enabled)).child("Enabled").on_click(
+                    .child(div().id("bp-enabled").flex().items_center().gap(px(8.)).cursor_pointer().child(check(b.enabled)).child(tr("Enabled")).on_click(
                         cx.listener(move |this, _, _, cx| {
                             if let Some(BpRow::Line(p, l, b)) = this.bp_rows(cx).into_iter().find(|r| matches!(r, BpRow::Line(p, l, _) if *p == p2 && *l == l2))
                             {
@@ -599,13 +600,13 @@ impl Workspace {
                             }
                         }),
                     ))
-                    .child(text_field(BpField::Condition, "bp-condition", "Condition:", "A Python expression: stop only when it is true. Empty: always."))
-                    .child(text_field(BpField::Hits, "bp-hits", "Hit count:", "5: on the 5th hit only · >= 5: from the 5th on · % 5: every 5th."))
+                    .child(text_field(BpField::Condition, "bp-condition", i18n::mark("Condition:"), i18n::mark("A Python expression: stop only when it is true. Empty: always.")))
+                    .child(text_field(BpField::Hits, "bp-hits", i18n::mark("Hit count:"), i18n::mark("5: on the 5th hit only · >= 5: from the 5th on · % 5: every 5th.")))
                     .child(text_field(
                         BpField::Log,
                         "bp-log",
-                        "Log message:",
-                        "Not empty: print it to the console and go on, without stopping. {expr} is replaced by its value.",
+                        i18n::mark("Log message:"),
+                        i18n::mark("Not empty: print it to the console and go on, without stopping. {expr} is replaced by its value."),
                     ))
                     .into_any_element()
             }
@@ -619,14 +620,14 @@ impl Workspace {
                         .gap(px(8.))
                         .cursor_pointer()
                         .child(check(on))
-                        .child(label)
+                        .child(tr(label))
                         .on_click(cx.listener(move |this, _, _, cx| this.bp_update_class(i, f, cx)))
                 };
                 div()
                     .flex()
                     .flex_col()
                     .gap(px(10.))
-                    .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("Python exception class"))
+                    .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("Python exception class")))
                     .child(
                         div()
                             .id("bp-class-name")
@@ -650,29 +651,29 @@ impl Workspace {
                                 cx.notify();
                             })),
                     )
-                    .child(flag("bp-class-enabled", c.enabled, "Enabled", |c| c.enabled = !c.enabled))
-                    .child(flag("bp-class-raise", c.raised, "On raise (even when handled)", |c| c.raised = !c.raised))
-                    .child(flag("bp-class-uncaught", c.uncaught, "On termination (uncaught)", |c| c.uncaught = !c.uncaught))
-                    .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child("A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy."))
+                    .child(flag("bp-class-enabled", c.enabled, i18n::mark("Enabled"), |c| c.enabled = !c.enabled))
+                    .child(flag("bp-class-raise", c.raised, i18n::mark("On raise (even when handled)"), |c| c.raised = !c.raised))
+                    .child(flag("bp-class-uncaught", c.uncaught, i18n::mark("On termination (uncaught)"), |c| c.uncaught = !c.uncaught))
+                    .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(tr("A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy.")))
                     .into_any_element()
             }
             Some(BpRow::Raised) => div()
                 .flex()
                 .flex_col()
                 .gap(px(8.))
-                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("On raised exceptions"))
+                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("On raised exceptions")))
                 .child(
                     div()
                         .text_color(Theme::text_muted())
-                        .child("Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\")."),
+                        .child(tr("Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\").")),
                 )
                 .into_any_element(),
             Some(BpRow::Uncaught) => div()
                 .flex()
                 .flex_col()
                 .gap(px(8.))
-                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("On uncaught exceptions"))
-                .child(div().text_color(Theme::text_muted()).child("Stop where an exception nothing handles is raised (debugpy filter \"uncaught\")."))
+                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("On uncaught exceptions")))
+                .child(div().text_color(Theme::text_muted()).child(tr("Stop where an exception nothing handles is raised (debugpy filter \"uncaught\").")))
                 .into_any_element(),
             None => div().into_any_element(),
         };
@@ -707,7 +708,7 @@ impl Workspace {
                         .map(crate::ui_kit::floating)
                         .text_size(ui_px(13.))
                         .text_color(Theme::text())
-                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("Breakpoints"))
+                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("Breakpoints")))
                         .child(
                             div()
                                 .flex()
@@ -734,21 +735,21 @@ impl Workspace {
                                 .gap(px(8.))
                                 .child(
                                     div().flex_1().min_w_0().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(
-                                        "Space: on/off · type: edit · Tab: next field · Insert: + exception · Delete: remove · Enter: go to · Esc: close",
+                                        tr("Space: on/off · type: edit · Tab: next field · Insert: + exception · Delete: remove · Enter: go to · Esc: close"),
                                     ),
                                 )
-                                .child(button("bp-add-class", "+ Exception", false, true).on_click(cx.listener(|this, _, _, cx| this.bp_add_class(cx))))
-                                .child(button("bp-remove", "Remove", false, removable).on_click(cx.listener(move |this, _, _, cx| match cur_rm.clone() {
+                                .child(button("bp-add-class", i18n::mark("+ Exception"), false, true).on_click(cx.listener(|this, _, _, cx| this.bp_add_class(cx))))
+                                .child(button("bp-remove", i18n::mark("Remove"), false, removable).on_click(cx.listener(move |this, _, _, cx| match cur_rm.clone() {
                                     Some(BpRow::Line(p, l, _)) => this.bp_remove(&p, l, cx),
                                     Some(BpRow::Class(i, _)) => this.bp_remove_class(i, cx),
                                     _ => {}
                                 })))
-                                .child(button("bp-goto", "Go to", false, is_line).on_click(cx.listener(move |this, _, w, cx| {
+                                .child(button("bp-goto", i18n::mark("Go to"), false, is_line).on_click(cx.listener(move |this, _, w, cx| {
                                     if let Some(r) = cur_go.clone() {
                                         this.bp_go_to(&r, w, cx);
                                     }
                                 })))
-                                .child(button("bp-done", "Done", true, true).on_click(cx.listener(|this, _, _, cx| {
+                                .child(button("bp-done", i18n::mark("Done"), true, true).on_click(cx.listener(|this, _, _, cx| {
                                     this.debug.as_mut(cx).bp_dialog = None;
                                     this.bp_drop_empty_classes(cx);
                                     cx.notify();

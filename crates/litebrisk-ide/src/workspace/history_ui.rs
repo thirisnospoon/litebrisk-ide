@@ -8,6 +8,7 @@ use crate::diff_view::DiffView;
 use gpui::prelude::*;
 use gpui::{Context, Window};
 use history::Label;
+use i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 
 /// Rows a folder's history shows.
@@ -17,7 +18,7 @@ impl Workspace {
     /// The active editor's file.
     pub(super) fn show_local_history(&mut self, cx: &mut Context<Self>) {
         let Some(path) = self.active_editor().and_then(|e| e.read(cx).path.clone()) else {
-            self.status = "Local History: open a file first".into();
+            self.status = tr("Local History: open a file first").into();
             return;
         };
         self.show_path_history(path, cx);
@@ -28,7 +29,7 @@ impl Workspace {
         let labels = history::labels_for(&path);
         let items = if path.is_dir() { self.folder_history_items(&path, &labels) } else { self.file_history_items(&path, &labels, cx) };
         if items.is_empty() {
-            self.status = format!("Local History: no revisions of {} yet (they are kept on save)", self.rel(&path));
+            self.status = trf("Local History: no revisions of {file} yet (they are kept on save)", &[("file", &self.rel(&path))]);
             return;
         }
         self.structure = items;
@@ -48,7 +49,7 @@ impl Workspace {
             // A label goes above the newest revision not after it: that is the text it marks.
             while let Some(l) = labels.next_if(|l| l.at >= r.at) {
                 items.push(PopupItem {
-                    label: format!("Label: {}  —  {}", l.name, history::age(l.at)),
+                    label: trf("Label: {name}  —  {age}", &[("name", &l.name), ("age", &history::age(l.at))]),
                     detail: summary.clone(),
                     hint: String::new(),
                     target: Target::History(path.to_path_buf(), r.at),
@@ -71,7 +72,7 @@ impl Workspace {
         for c in &changes {
             while let Some(l) = labels.next_if(|l| l.at >= c.rev.at) {
                 items.push(PopupItem {
-                    label: format!("Label: {}  —  {}", l.name, history::age(l.at)),
+                    label: trf("Label: {name}  —  {age}", &[("name", &l.name), ("age", &history::age(l.at))]),
                     detail: String::new(),
                     hint: String::new(),
                     target: Target::History(c.path.clone(), c.rev.at),
@@ -80,7 +81,7 @@ impl Workspace {
             let gone = !c.path.exists();
             items.push(PopupItem {
                 label: format!("{}  —  {}", self.rel(&c.path), c.rev.label.title()),
-                detail: if gone { format!("{} · deleted, Ctrl+Enter restores", c.rev.age()) } else { c.rev.age() },
+                detail: if gone { trf("{age} · deleted, Ctrl+Enter restores", &[("age", &c.rev.age())]) } else { c.rev.age() },
                 hint: String::new(),
                 target: Target::History(c.path.clone(), c.rev.at),
             });
@@ -116,9 +117,9 @@ impl Workspace {
         let Some(rev) = Self::history_revision(&path, at) else { return };
         let current = self.current_text(&path, cx);
         let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        let title = format!("{name} (Local History ↔ Current)");
+        let title = trf("{file} (Local History ↔ Current)", &[("file", &name)]);
         let left = format!("{} — {}", rev.age(), rev.label.title());
-        let right = if path.exists() { "Current".to_string() } else { "Current (deleted)".to_string() };
+        let right = if path.exists() { tr("Current") } else { tr("Current (deleted)") }.to_string();
         let text = match rev.text() {
             Ok(t) => t,
             Err(e) => {
@@ -137,7 +138,7 @@ impl Workspace {
         let text = match rev.text() {
             Ok(t) => t,
             Err(e) => {
-                self.status = format!("{e}: nothing was reverted");
+                self.status = trf("{error}: nothing was reverted", &[("error", &e)]);
                 return;
             }
         };
@@ -145,12 +146,12 @@ impl Workspace {
         if !path.exists() && open(self, cx).is_none() {
             let r = path.parent().map(std::fs::create_dir_all).unwrap_or(Ok(())).and_then(|_| std::fs::write(&path, &text));
             if let Err(e) = r {
-                self.status = format!("Could not restore {}: {e}", self.rel(&path));
+                self.status = trf("Could not restore {file}: {error}", &[("file", &self.rel(&path)), ("error", &e.to_string())]);
                 return;
             }
             self.reload_tree_for(&path, cx);
             self.open_file(&path, window, cx);
-            self.status = format!("Restored {} from Local History ({})", self.rel(&path), rev.age());
+            self.status = trf("Restored {file} from Local History ({age})", &[("file", &self.rel(&path)), ("age", &rev.age())]);
             return;
         }
         if open(self, cx).is_none() {
@@ -160,7 +161,7 @@ impl Workspace {
         let current = ed.read(cx).buffer.text();
         history::record(&path, &current, Label::BeforeRevert);
         ed.update(cx, |e, cx| e.replace_all_text(&text, cx));
-        self.status = format!("Reverted to the revision from {} (Ctrl+Z undoes)", rev.age());
+        self.status = trf("Reverted to the revision from {age} (Ctrl+Z undoes)", &[("age", &rev.age())]);
         self.focus_editor(window, cx);
     }
 
@@ -175,8 +176,8 @@ impl Workspace {
             return Vec::new();
         }
         vec![PopupItem {
-            label: format!("Put label '{name}'"),
-            detail: "on the whole project, now".into(),
+            label: trf("Put label '{name}'", &[("name", name)]),
+            detail: tr("on the whole project, now").into(),
             hint: "Enter".into(),
             target: Target::PutLabel(name.to_string()),
         }]
@@ -193,8 +194,8 @@ impl Workspace {
             }
         }
         self.status = match history::put_label(&self.root, &name) {
-            Ok(()) => format!("Local History: label '{name}' put"),
-            Err(e) => format!("Local History: could not put the label: {e}"),
+            Ok(()) => trf("Local History: label '{name}' put", &[("name", &name)]),
+            Err(e) => trf("Local History: could not put the label: {error}", &[("error", &e.to_string())]),
         };
         cx.notify();
     }

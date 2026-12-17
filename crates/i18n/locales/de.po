@@ -1,0 +1,7128 @@
+# German translation of Litebrisk IDE.
+# Corrections are welcome: edit this file (Poedit and similar tools open it) and open a pull request.
+msgid ""
+msgstr ""
+"Language: de\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Search Everywhere"
+msgstr "Überall suchen"
+
+msgid "Navigate"
+msgstr "Navigieren"
+
+msgid "Find Action"
+msgstr "Aktion suchen"
+
+msgid "Go to Class"
+msgstr "Zu Klasse gehen"
+
+msgid "Go to File"
+msgstr "Zu Datei gehen"
+
+msgid "Go to Symbol"
+msgstr "Zu Symbol gehen"
+
+msgid "Recent Files"
+msgstr "Zuletzt geöffnete Dateien"
+
+msgid "Recent Locations"
+msgstr "Letzte Positionen"
+
+msgid "Last Edit Location"
+msgstr "Letzte Bearbeitungsposition"
+
+msgid "Go to Line:Column"
+msgstr "Zu Zeile:Spalte gehen"
+
+msgid "Go to Declaration or Usages"
+msgstr "Zu Deklaration oder Verwendungen gehen"
+
+msgid "Go to Implementation(s)"
+msgstr "Zu Implementierung(en) gehen"
+
+msgid "Go to Type Declaration"
+msgstr "Zu Typdeklaration gehen"
+
+msgid "Go to Super Method"
+msgstr "Zu Super-Methode gehen"
+
+msgid "Go to Related Symbol"
+msgstr "Zu verwandtem Symbol gehen"
+
+msgid "Type Hierarchy"
+msgstr "Typhierarchie"
+
+msgid "Go to Test"
+msgstr "Zu Test gehen"
+
+msgid "Call Hierarchy"
+msgstr "Aufrufhierarchie"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "Forward"
+msgstr "Vorwärts"
+
+msgid "Next Method"
+msgstr "Nächste Methode"
+
+msgid "Previous Method"
+msgstr "Vorherige Methode"
+
+msgid "Next Highlighted Error"
+msgstr "Nächster markierter Fehler"
+
+msgid "Previous Highlighted Error"
+msgstr "Vorheriger markierter Fehler"
+
+msgid "File Structure"
+msgstr "Dateistruktur"
+
+msgid "Select In..."
+msgstr "Auswählen in..."
+
+msgid "Quick Definition"
+msgstr "Schnelldefinition"
+
+msgid "Quick Documentation"
+msgstr "Schnelldokumentation"
+
+msgid "Parameter Info"
+msgstr "Parameterinfo"
+
+msgid "Type Info"
+msgstr "Typinfo"
+
+msgid "View"
+msgstr "Ansicht"
+
+msgid "Find Usages"
+msgstr "Verwendungen suchen"
+
+msgid "Show Usages"
+msgstr "Verwendungen anzeigen"
+
+msgid "Toggle Bookmark"
+msgstr "Lesezeichen umschalten"
+
+msgid "Toggle Bookmark with Mnemonic"
+msgstr "Lesezeichen mit Kürzel umschalten"
+
+msgid "Show Bookmarks"
+msgstr "Lesezeichen anzeigen"
+
+msgid "Find"
+msgstr "Suchen"
+
+msgid "Replace"
+msgstr "Ersetzen"
+
+msgid "Find in Files"
+msgstr "In Dateien suchen"
+
+msgid "Replace in Files"
+msgstr "In Dateien ersetzen"
+
+msgid "Find Next Occurrence"
+msgstr "Nächstes Vorkommen suchen"
+
+msgid "Find Previous Occurrence"
+msgstr "Vorheriges Vorkommen suchen"
+
+msgid "Show Context Actions"
+msgstr "Kontextaktionen anzeigen"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Basic Completion"
+msgstr "Standardvervollständigung"
+
+msgid "Type-Matching Completion"
+msgstr "Typbasierte Vervollständigung"
+
+msgid "Complete Current Statement"
+msgstr "Aktuelle Anweisung vervollständigen"
+
+msgid "Insert Live Template"
+msgstr "Live-Template einfügen"
+
+msgid "Surround With"
+msgstr "Umgeben mit"
+
+msgid "Generate..."
+msgstr "Generieren..."
+
+msgid "Override Methods..."
+msgstr "Methoden überschreiben..."
+
+msgid "Implement Methods..."
+msgstr "Methoden implementieren..."
+
+msgid "Comment with Line Comment"
+msgstr "Mit Zeilenkommentar auskommentieren"
+
+msgid "Comment with Block Comment"
+msgstr "Mit Blockkommentar auskommentieren"
+
+msgid "Reformat Code"
+msgstr "Code neu formatieren"
+
+msgid "Optimize Imports"
+msgstr "Imports optimieren"
+
+msgid "Code Cleanup"
+msgstr "Code-Bereinigung"
+
+msgid "Inspect Code..."
+msgstr "Code prüfen..."
+
+msgid "Unwrap/Remove..."
+msgstr "Entpacken/Entfernen..."
+
+msgid "Expand"
+msgstr "Aufklappen"
+
+msgid "Collapse"
+msgstr "Zuklappen"
+
+msgid "Expand All"
+msgstr "Alle aufklappen"
+
+msgid "Collapse All"
+msgstr "Alle zuklappen"
+
+msgid "Refactor This"
+msgstr "Dies refaktorieren"
+
+msgid "Refactor"
+msgstr "Refaktorieren"
+
+msgid "Rename"
+msgstr "Umbenennen"
+
+msgid "Change Signature"
+msgstr "Signatur ändern"
+
+msgid "Extract Variable"
+msgstr "Variable extrahieren"
+
+msgid "Extract Method"
+msgstr "Methode extrahieren"
+
+msgid "Extract Constant"
+msgstr "Konstante extrahieren"
+
+msgid "Introduce Parameter"
+msgstr "Parameter einführen"
+
+msgid "Introduce Field"
+msgstr "Feld einführen"
+
+msgid "Inline"
+msgstr "Inline"
+
+msgid "Move"
+msgstr "Verschieben"
+
+msgid "Copy Class"
+msgstr "Klasse kopieren"
+
+msgid "Pull Members Up"
+msgstr "Member nach oben ziehen"
+
+msgid "Push Members Down"
+msgstr "Member nach unten schieben"
+
+msgid "Extract Superclass"
+msgstr "Superklasse extrahieren"
+
+msgid "Safe Delete"
+msgstr "Sicher löschen"
+
+msgid "Undo"
+msgstr "Rückgängig"
+
+msgid "Edit"
+msgstr "Bearbeiten"
+
+msgid "Redo"
+msgstr "Wiederherstellen"
+
+msgid "Cut"
+msgstr "Ausschneiden"
+
+msgid "Copy"
+msgstr "Kopieren"
+
+msgid "Paste"
+msgstr "Einfügen"
+
+msgid "Paste from History"
+msgstr "Aus Verlauf einfügen"
+
+msgid "Copy Path/Reference"
+msgstr "Pfad/Referenz kopieren"
+
+msgid "Select All"
+msgstr "Alles auswählen"
+
+msgid "Duplicate Line or Selection"
+msgstr "Zeile oder Auswahl duplizieren"
+
+msgid "Delete Line"
+msgstr "Zeile löschen"
+
+msgid "Join Lines"
+msgstr "Zeilen verbinden"
+
+msgid "Toggle Case"
+msgstr "Groß-/Kleinschreibung umschalten"
+
+msgid "Insert Sequence…"
+msgstr "Sequenz einfügen…"
+
+msgid "Convert Selection…"
+msgstr "Auswahl konvertieren…"
+
+msgid "Move Line Up"
+msgstr "Zeile nach oben verschieben"
+
+msgid "Move Line Down"
+msgstr "Zeile nach unten verschieben"
+
+msgid "Move Statement Up"
+msgstr "Anweisung nach oben verschieben"
+
+msgid "Move Statement Down"
+msgstr "Anweisung nach unten verschieben"
+
+msgid "Extend Selection"
+msgstr "Auswahl erweitern"
+
+msgid "Shrink Selection"
+msgstr "Auswahl verkleinern"
+
+msgid "Sort Lines Ascending"
+msgstr "Zeilen aufsteigend sortieren"
+
+msgid "Lines"
+msgstr "Zeilen"
+
+msgid "Sort Lines Descending"
+msgstr "Zeilen absteigend sortieren"
+
+msgid "Sort Lines Ignoring Case"
+msgstr "Zeilen ohne Beachtung der Groß-/Kleinschreibung sortieren"
+
+msgid "Sort Lines as Numbers"
+msgstr "Zeilen als Zahlen sortieren"
+
+msgid "Sort Lines by Length"
+msgstr "Zeilen nach Länge sortieren"
+
+msgid "Remove Duplicate Lines"
+msgstr "Doppelte Zeilen entfernen"
+
+msgid "Remove Duplicate Lines and Sort"
+msgstr "Doppelte Zeilen entfernen und sortieren"
+
+msgid "Remove Empty Lines"
+msgstr "Leere Zeilen entfernen"
+
+msgid "Trim Trailing Whitespace"
+msgstr "Nachfolgende Leerzeichen entfernen"
+
+msgid "Reverse Lines"
+msgstr "Zeilen umkehren"
+
+msgid "Shuffle Lines"
+msgstr "Zeilen mischen"
+
+msgid "Keep Lines Matching Find"
+msgstr "Zeilen behalten, die der Suche entsprechen"
+
+msgid "Delete Lines Matching Find"
+msgstr "Zeilen löschen, die der Suche entsprechen"
+
+msgid "Add Selection for Next Occurrence"
+msgstr "Nächstes Vorkommen zur Auswahl hinzufügen"
+
+msgid "Unselect Occurrence"
+msgstr "Vorkommen abwählen"
+
+msgid "Select All Occurrences"
+msgstr "Alle Vorkommen auswählen"
+
+msgid "Clone Caret Above"
+msgstr "Cursor darüber klonen"
+
+msgid "Clone Caret Below"
+msgstr "Cursor darunter klonen"
+
+msgid "Column Selection Mode"
+msgstr "Spaltenauswahlmodus"
+
+msgid "Start New Line"
+msgstr "Neue Zeile beginnen"
+
+msgid "Start New Line Before Current"
+msgstr "Neue Zeile davor beginnen"
+
+msgid "Enter"
+msgstr "Eingabe"
+
+msgid "Backspace"
+msgstr "Rücktaste"
+
+msgid "Delete"
+msgstr "Entfernen"
+
+msgid "Tab"
+msgstr "Tabulator"
+
+msgid "Unindent"
+msgstr "Einzug verkleinern"
+
+msgid "Delete to Word Start"
+msgstr "Bis Wortanfang löschen"
+
+msgid "Delete to Word End"
+msgstr "Bis Wortende löschen"
+
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Left"
+msgstr "Links"
+
+msgid "Caret"
+msgstr "Cursor"
+
+msgid "Right"
+msgstr "Rechts"
+
+msgid "Up"
+msgstr "Hoch"
+
+msgid "Down"
+msgstr "Runter"
+
+msgid "Move Caret to Previous Word"
+msgstr "Cursor zum vorherigen Wort"
+
+msgid "Move Caret to Next Word"
+msgstr "Cursor zum nächsten Wort"
+
+msgid "Move Caret to Line Start"
+msgstr "Cursor zum Zeilenanfang"
+
+msgid "Move Caret to Line End"
+msgstr "Cursor zum Zeilenende"
+
+msgid "Move Caret to Text Start"
+msgstr "Cursor zum Textanfang"
+
+msgid "Move Caret to Text End"
+msgstr "Cursor zum Textende"
+
+msgid "Page Up"
+msgstr "Bild auf"
+
+msgid "Page Down"
+msgstr "Bild ab"
+
+msgid "Left with Selection"
+msgstr "Links mit Auswahl"
+
+msgid "Right with Selection"
+msgstr "Rechts mit Auswahl"
+
+msgid "Up with Selection"
+msgstr "Hoch mit Auswahl"
+
+msgid "Down with Selection"
+msgstr "Runter mit Auswahl"
+
+msgid "Previous Word with Selection"
+msgstr "Vorheriges Wort mit Auswahl"
+
+msgid "Next Word with Selection"
+msgstr "Nächstes Wort mit Auswahl"
+
+msgid "Line Start with Selection"
+msgstr "Zeilenanfang mit Auswahl"
+
+msgid "Line End with Selection"
+msgstr "Zeilenende mit Auswahl"
+
+msgid "Text Start with Selection"
+msgstr "Textanfang mit Auswahl"
+
+msgid "Text End with Selection"
+msgstr "Textende mit Auswahl"
+
+msgid "Scroll Up"
+msgstr "Nach oben scrollen"
+
+msgid "Scroll Down"
+msgstr "Nach unten scrollen"
+
+msgid "Save All"
+msgstr "Alle speichern"
+
+msgid "File"
+msgstr "Datei"
+
+msgid "Open..."
+msgstr "Öffnen..."
+
+msgid "Open File..."
+msgstr "Datei öffnen..."
+
+msgid "Main Menu"
+msgstr "Hauptmenü"
+
+msgid "New Project..."
+msgstr "Neues Projekt..."
+
+msgid "Get from Version Control…"
+msgstr "Aus Versionskontrolle holen…"
+
+msgid "Recent Projects"
+msgstr "Zuletzt geöffnete Projekte"
+
+msgid "New..."
+msgstr "Neu..."
+
+msgid "Copy..."
+msgstr "Kopieren..."
+
+msgid "Delete..."
+msgstr "Löschen..."
+
+msgid "Close Tab"
+msgstr "Tab schließen"
+
+msgid "Select Next Tab"
+msgstr "Nächsten Tab auswählen"
+
+msgid "Select Previous Tab"
+msgstr "Vorherigen Tab auswählen"
+
+msgid "Close Other Tabs"
+msgstr "Andere Tabs schließen"
+
+msgid "Close All Tabs"
+msgstr "Alle Tabs schließen"
+
+msgid "Close Tabs to the Right"
+msgstr "Tabs rechts schließen"
+
+msgid "Close Tabs to the Left"
+msgstr "Tabs links schließen"
+
+msgid "Reopen Closed Tab"
+msgstr "Geschlossenen Tab erneut öffnen"
+
+msgid "Pin Tab"
+msgstr "Tab anheften"
+
+msgid "Split Right"
+msgstr "Nach rechts teilen"
+
+msgid "Window"
+msgstr "Fenster"
+
+msgid "Split Down"
+msgstr "Nach unten teilen"
+
+msgid "Unsplit"
+msgstr "Teilung aufheben"
+
+msgid "Move to Opposite Group"
+msgstr "In gegenüberliegende Gruppe verschieben"
+
+msgid "Go to Next Splitter"
+msgstr "Zum nächsten Teiler gehen"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Keymap"
+msgstr "Tastenzuordnung"
+
+msgid "Check for Updates"
+msgstr "Nach Updates suchen"
+
+msgid "Help"
+msgstr "Hilfe"
+
+msgid "What's New in Litebrisk IDE"
+msgstr "Neuigkeiten in Litebrisk IDE"
+
+msgid "Increase Font Size in All Editors"
+msgstr "Schriftgröße in allen Editoren erhöhen"
+
+msgid "Decrease Font Size in All Editors"
+msgstr "Schriftgröße in allen Editoren verringern"
+
+msgid "Reset Font Size"
+msgstr "Schriftgröße zurücksetzen"
+
+msgid "Zoom In IDE"
+msgstr "IDE vergrößern"
+
+msgid "Zoom Out IDE"
+msgstr "IDE verkleinern"
+
+msgid "Reset IDE Zoom"
+msgstr "IDE-Zoom zurücksetzen"
+
+msgid "Switch Light / Dark Theme"
+msgstr "Zwischen hellem und dunklem Design wechseln"
+
+msgid "Toggle Distraction Free Mode"
+msgstr "Ablenkungsfreien Modus umschalten"
+
+msgid "Appearance"
+msgstr "Darstellung"
+
+msgid "Toggle Zen Mode"
+msgstr "Zen-Modus umschalten"
+
+msgid "Export Settings..."
+msgstr "Einstellungen exportieren..."
+
+msgid "Import Settings..."
+msgstr "Einstellungen importieren..."
+
+msgid "Show Whitespaces"
+msgstr "Leerzeichen anzeigen"
+
+msgid "Active Editor"
+msgstr "Aktiver Editor"
+
+msgid "Soft-Wrap"
+msgstr "Zeilenumbruch"
+
+msgid "Project Structure"
+msgstr "Projektstruktur"
+
+msgid "Reload All from Disk"
+msgstr "Alles von der Festplatte neu laden"
+
+msgid "Open / Jump to Source"
+msgstr "Öffnen / Zur Quelle springen"
+
+msgid "Run"
+msgstr "Ausführen"
+
+msgid "Debug"
+msgstr "Debuggen"
+
+msgid "Run Context Configuration"
+msgstr "Kontextkonfiguration ausführen"
+
+msgid "Debug Context Configuration"
+msgstr "Kontextkonfiguration debuggen"
+
+msgid "Stop"
+msgstr "Stoppen"
+
+msgid "Rerun"
+msgstr "Erneut ausführen"
+
+msgid "Run Anything"
+msgstr "Alles ausführen"
+
+msgid "Run with Coverage"
+msgstr "Mit Abdeckung ausführen"
+
+msgid "Profile"
+msgstr "Profil"
+
+msgid "Run..."
+msgstr "Ausführen..."
+
+msgid "Edit Configurations"
+msgstr "Konfigurationen bearbeiten"
+
+msgid "Toggle Line Breakpoint"
+msgstr "Zeilen-Haltepunkt umschalten"
+
+msgid "View Breakpoints"
+msgstr "Haltepunkte anzeigen"
+
+msgid "Mute Breakpoints"
+msgstr "Haltepunkte stummschalten"
+
+msgid "Step Over"
+msgstr "Überspringen"
+
+msgid "Step Into"
+msgstr "Einzelschritt hinein"
+
+msgid "Smart Step Into"
+msgstr "Intelligenter Einzelschritt hinein"
+
+msgid "Attach to Process..."
+msgstr "An Prozess anhängen..."
+
+msgid "Step Out"
+msgstr "Herausspringen"
+
+msgid "Resume Program"
+msgstr "Programm fortsetzen"
+
+msgid "Jump to Cursor (Set Next Statement)"
+msgstr "Zum Cursor springen (nächste Anweisung festlegen)"
+
+msgid "Run to Cursor"
+msgstr "Bis zum Cursor ausführen"
+
+msgid "Step Into My Code"
+msgstr "In meinen Code springen"
+
+msgid "Force Step Over"
+msgstr "Überspringen erzwingen"
+
+msgid "Force Run to Cursor"
+msgstr "Ausführung bis Cursor erzwingen"
+
+msgid "Evaluate Expression"
+msgstr "Ausdruck auswerten"
+
+msgid "Pause Program"
+msgstr "Programm pausieren"
+
+msgid "Rerun Debug Session"
+msgstr "Debug-Sitzung erneut ausführen"
+
+msgid "Add to Watches"
+msgstr "Zu Überwachungen hinzufügen"
+
+msgid "Commit"
+msgstr "Commit"
+
+msgid "Git"
+msgstr "Git"
+
+msgid "Push"
+msgstr "Push"
+
+msgid "Update Project"
+msgstr "Projekt aktualisieren"
+
+msgid "VCS Operations"
+msgstr "VCS-Operationen"
+
+msgid "Branches"
+msgstr "Branches"
+
+msgid "Show Diff"
+msgstr "Diff anzeigen"
+
+msgid "Rollback"
+msgstr "Zurücksetzen"
+
+msgid "Annotate with Git Blame"
+msgstr "Mit Git Blame annotieren"
+
+msgid "Resolve Conflicts"
+msgstr "Konflikte lösen"
+
+msgid "Stash Changes"
+msgstr "Änderungen stashen"
+
+msgid "Unstash Changes"
+msgstr "Stash anwenden"
+
+msgid "Shelve Changes"
+msgstr "Änderungen zurückstellen"
+
+msgid "Unshelve Changes"
+msgstr "Zurückgestellte Änderungen wiederherstellen"
+
+msgid "Create Patch"
+msgstr "Patch erstellen"
+
+msgid "Apply Patch"
+msgstr "Patch anwenden"
+
+msgid "Show History"
+msgstr "Verlauf anzeigen"
+
+msgid "Compare with Branch…"
+msgstr "Mit Branch vergleichen…"
+
+msgid "Fetch"
+msgstr "Fetch"
+
+msgid "Show Local History"
+msgstr "Lokalen Verlauf anzeigen"
+
+msgid "Local History: Put Label…"
+msgstr "Lokaler Verlauf: Label setzen…"
+
+msgid "View Pull Requests"
+msgstr "Pull Requests anzeigen"
+
+msgid "Create Pull Request…"
+msgstr "Pull Request erstellen…"
+
+msgid "Continue Rebase"
+msgstr "Rebase fortsetzen"
+
+msgid "Abort Rebase"
+msgstr "Rebase abbrechen"
+
+msgid "Skip Commit"
+msgstr "Commit überspringen"
+
+msgid "Scratch File"
+msgstr "Notizdatei"
+
+msgid "Execute"
+msgstr "Ausführen"
+
+msgid "Database"
+msgstr "Datenbank"
+
+msgid "New Data Source"
+msgstr "Neue Datenquelle"
+
+msgid "Data Source Properties"
+msgstr "Datenquelleneigenschaften"
+
+msgid "Jump to Query Console"
+msgstr "Zur Abfragekonsole springen"
+
+msgid "Edit Data"
+msgstr "Daten bearbeiten"
+
+msgid "Refresh Database"
+msgstr "Datenbank aktualisieren"
+
+msgid "Disconnect"
+msgstr "Trennen"
+
+msgid "Jump to DDL"
+msgstr "Zu DDL springen"
+
+msgid "Add Row"
+msgstr "Zeile hinzufügen"
+
+msgid "Delete Rows"
+msgstr "Zeilen löschen"
+
+msgid "Set NULL"
+msgstr "NULL setzen"
+
+msgid "Submit Changes"
+msgstr "Änderungen übermitteln"
+
+msgid "Revert Changes"
+msgstr "Änderungen verwerfen"
+
+msgid "Export Data…"
+msgstr "Daten exportieren…"
+
+msgid "Compare Files"
+msgstr "Dateien vergleichen"
+
+msgid "Compare"
+msgstr "Vergleichen"
+
+msgid "Compare with Clipboard"
+msgstr "Mit Zwischenablage vergleichen"
+
+msgid "Run All Requests in File"
+msgstr "Alle Anfragen in Datei ausführen"
+
+msgid "HTTP Client"
+msgstr "HTTP-Client"
+
+msgid "Python Console"
+msgstr "Python-Konsole"
+
+msgid "Tools"
+msgstr "Werkzeuge"
+
+msgid "Rerun Python Console"
+msgstr "Python-Konsole neu starten"
+
+msgid "Stop Python Console"
+msgstr "Python-Konsole stoppen"
+
+msgid "Clear Python Console"
+msgstr "Python-Konsole leeren"
+
+msgid "Python Packages"
+msgstr "Python-Pakete"
+
+msgid "Sync Python Environment (uv / Poetry)"
+msgstr "Python-Umgebung synchronisieren (uv / Poetry)"
+
+msgid "Python Environment"
+msgstr "Python-Umgebung"
+
+msgid "Reload Python Packages"
+msgstr "Python-Pakete neu laden"
+
+msgid "Install Package…"
+msgstr "Paket installieren…"
+
+msgid "Uninstall Package"
+msgstr "Paket deinstallieren"
+
+msgid "Tool Windows"
+msgstr "Werkzeugfenster"
+
+msgid "Plots"
+msgstr "Plots"
+
+msgid "Project"
+msgstr "Projekt"
+
+msgid "Bookmarks"
+msgstr "Lesezeichen"
+
+msgid "Problems"
+msgstr "Probleme"
+
+msgid "Structure"
+msgstr "Struktur"
+
+msgid "Services"
+msgstr "Dienste"
+
+msgid "Terminal"
+msgstr "Terminal"
+
+msgid "TODO"
+msgstr "TODO"
+
+msgid "Endpoints"
+msgstr "Endpunkte"
+
+msgid "Coverage"
+msgstr "Abdeckung"
+
+msgid "Profiler"
+msgstr "Profiler"
+
+msgid "Pull Requests"
+msgstr "Pull Requests"
+
+msgid "Hide All Tool Windows"
+msgstr "Alle Werkzeugfenster ausblenden"
+
+msgid "Hide Active Tool Window"
+msgstr "Aktives Werkzeugfenster ausblenden"
+
+msgid "Focus Editor"
+msgstr "Editor fokussieren"
+
+msgid "Open"
+msgstr "Offen"
+
+msgid "Closed"
+msgstr "Geschlossen"
+
+msgid "Merged"
+msgstr "Gemergt"
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Draft: mark it ready for review on GitHub first"
+msgstr "Entwurf: Zuerst auf GitHub als bereit zur Prüfung markieren"
+
+msgid "Conflicts with {base}: resolve them first"
+msgstr "Konflikte mit {base}: Zuerst lösen"
+
+msgid "1 check failing"
+msgstr "1 Prüfung fehlgeschlagen"
+
+msgid "{n} checks failing"
+msgstr "{n} Prüfungen fehlgeschlagen"
+
+msgid "1 check still running"
+msgstr "1 Prüfung läuft noch"
+
+msgid "{n} checks still running"
+msgstr "{n} Prüfungen laufen noch"
+
+msgid "Changes requested"
+msgstr "Änderungen angefordert"
+
+msgid "Review required"
+msgstr "Review erforderlich"
+
+msgid "Behind {base}: update the branch first"
+msgstr "Hinter {base}: Zuerst den Branch aktualisieren"
+
+msgid "Merge commit"
+msgstr "Merge-Commit"
+
+msgid "Squash and merge"
+msgstr "Squash und Merge"
+
+msgid "Rebase and merge"
+msgstr "Rebase und Merge"
+
+msgid "Approve"
+msgstr "Genehmigen"
+
+msgid "Request changes"
+msgstr "Änderungen anfordern"
+
+msgid "Comment"
+msgstr "Kommentieren"
+
+msgid "Post this comment on #{number}?"
+msgstr "Diesen Kommentar zu #{number} senden?"
+
+msgid "Post this comment on {path}:{line} in #{number}?"
+msgstr "Diesen Kommentar zu {path}:{line} in #{number} senden?"
+
+msgid "Post this reply in #{number}?"
+msgstr "Diese Antwort in #{number} senden?"
+
+msgid "Resolve this thread?"
+msgstr "Diesen Thread als gelöst markieren?"
+
+msgid "Unresolve this thread?"
+msgstr "Diesen Thread wieder öffnen?"
+
+msgid "Approve #{number}?"
+msgstr "#{number} genehmigen?"
+
+msgid "Approve #{number} with 1 line comment?"
+msgstr "#{number} mit 1 Zeilenkommentar genehmigen?"
+
+msgid "Approve #{number} with {n} line comments?"
+msgstr "#{number} mit {n} Zeilenkommentaren genehmigen?"
+
+msgid "Request changes on #{number}?"
+msgstr "Änderungen an #{number} anfordern?"
+
+msgid "Request changes on #{number} with 1 line comment?"
+msgstr "Änderungen an #{number} mit 1 Zeilenkommentar anfordern?"
+
+msgid "Request changes on #{number} with {n} line comments?"
+msgstr "Änderungen an #{number} mit {n} Zeilenkommentaren anfordern?"
+
+msgid "Submit a review of #{number}?"
+msgstr "Review für #{number} abschicken?"
+
+msgid "Submit a review of #{number} with 1 line comment?"
+msgstr "Review für #{number} mit 1 Zeilenkommentar abschicken?"
+
+msgid "Submit a review of #{number} with {n} line comments?"
+msgstr "Review für #{number} mit {n} Zeilenkommentaren abschicken?"
+
+msgid "{method} #{number} and delete its branch?"
+msgstr "{method} #{number} und zugehörigen Branch löschen?"
+
+msgid "{method} #{number}?"
+msgstr "{method} #{number}?"
+
+msgid "Commented on #{number}"
+msgstr "#{number} kommentiert"
+
+msgid "Commented on {path}:{line}"
+msgstr "{path}:{line} kommentiert"
+
+msgid "Replied"
+msgstr "Beantwortet"
+
+msgid "Thread resolved"
+msgstr "Thread gelöst"
+
+msgid "Thread unresolved"
+msgstr "Thread wieder geöffnet"
+
+msgid "{event} #{number}: review submitted"
+msgstr "{event} #{number}: Review abgeschickt"
+
+msgid "Merged #{number}"
+msgstr "#{number} gemergt"
+
+msgid "Soft"
+msgstr "Soft"
+
+msgid "Mixed"
+msgstr "Mixed"
+
+msgid "Hard"
+msgstr "Hard"
+
+msgid "Keep"
+msgstr "Behalten"
+
+msgid "Files won't change, differences will be staged for commit"
+msgstr "Dateien bleiben unverändert, Unterschiede werden für den Commit vorgemerkt"
+
+msgid "Files won't change, differences won't be staged"
+msgstr "Dateien bleiben unverändert, Unterschiede werden nicht vorgemerkt"
+
+msgid "Files will be reverted to the state of the selected commit. Any local changes will be lost"
+msgstr "Dateien werden auf den Stand des gewählten Commits zurückgesetzt. Alle lokalen Änderungen gehen verloren"
+
+msgid "Files will be reverted to the state of the selected commit, local changes will be kept"
+msgstr "Dateien werden auf den Stand des gewählten Commits zurückgesetzt, lokale Änderungen bleiben erhalten"
+
+msgid "Last 24 hours"
+msgstr "Letzte 24 Stunden"
+
+msgid "Last 7 days"
+msgstr "Letzte 7 Tage"
+
+msgid "Last 30 days"
+msgstr "Letzte 30 Tage"
+
+msgid "Last 90 days"
+msgstr "Letzte 90 Tage"
+
+msgid "Last year"
+msgstr "Letztes Jahr"
+
+msgid "Pick"
+msgstr "Pick"
+
+msgid "Reword"
+msgstr "Reword"
+
+msgid "Squash"
+msgstr "Squash"
+
+msgid "Fixup"
+msgstr "Fixup"
+
+msgid "Drop"
+msgstr "Drop"
+
+msgid "Unexpected reply: {reply}"
+msgstr "Unerwartete Antwort: {reply}"
+
+msgid "View as DataFrame"
+msgstr "Als DataFrame anzeigen"
+
+msgid "View as Array"
+msgstr "Als Array anzeigen"
+
+msgid "The debug session ended"
+msgstr "Die Debug-Sitzung wurde beendet"
+
+msgid "{kind} {shape}, {n} rows match"
+msgstr "{kind} {shape}, {n} Zeilen stimmen überein"
+
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+msgid "Filter"
+msgstr "Filtern"
+
+msgid "Format"
+msgstr "Formatieren"
+
+msgid "{dtype} · click to sort"
+msgstr "{dtype} · zum Sortieren klicken"
+
+msgid "{n} unchanged line"
+msgstr "{n} unveränderte Zeile"
+
+msgid "{n} unchanged lines"
+msgstr "{n} unveränderte Zeilen"
+
+msgid "Previous Difference (Shift+F7)"
+msgstr "Vorheriger Unterschied (Shift+F7)"
+
+msgid "Next Difference (F7)"
+msgstr "Nächster Unterschied (F7)"
+
+msgid "Side-by-side viewer"
+msgstr "Nebeneinander-Ansicht"
+
+msgid "Unified viewer"
+msgstr "Einheitliche Ansicht"
+
+msgid "Collapse Unchanged Fragments"
+msgstr "Unveränderte Abschnitte einklappen"
+
+msgid "Contents are identical"
+msgstr "Inhalte sind identisch"
+
+msgid "{n} difference"
+msgstr "{n} Unterschied"
+
+msgid "{n} differences"
+msgstr "{n} Unterschiede"
+
+msgid "Click to show the diff of this commit"
+msgstr "Klicken, um den Diff dieses Commits anzuzeigen"
+
+msgid "Line {line} in {file}"
+msgstr "Zeile {line} in {file}"
+
+msgid "Condition: {condition}"
+msgstr "Bedingung: {condition}"
+
+msgid "Hit count: {count}"
+msgstr "Trefferanzahl: {count}"
+
+msgid "Logs: {message} (does not stop)"
+msgstr "Logs: {message} (hält nicht an)"
+
+msgid "Breakpoints are muted"
+msgstr "Haltepunkte sind stummgeschaltet"
+
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+msgid "The debugger cannot stop on this line"
+msgstr "Der Debugger kann in dieser Zeile nicht anhalten"
+
+msgid "Base64 Encode"
+msgstr "Base64-Kodierung"
+
+msgid "Base64 Decode"
+msgstr "Base64-Dekodierung"
+
+msgid "URL Encode"
+msgstr "URL-Kodierung"
+
+msgid "URL Decode"
+msgstr "URL-Dekodierung"
+
+msgid "JSON Pretty Print"
+msgstr "JSON formatiert ausgeben"
+
+msgid "JSON Minify"
+msgstr "JSON minimieren"
+
+msgid "Escape as Python String"
+msgstr "Als Python-String escapen"
+
+msgid "Unescape Python String"
+msgstr "Python-String unescapen"
+
+msgid "Escape as JSON String"
+msgstr "Als JSON-String escapen"
+
+msgid "Unescape JSON String"
+msgstr "JSON-String unescapen"
+
+msgid "Copy MD5"
+msgstr "MD5 kopieren"
+
+msgid "Copy SHA-256"
+msgstr "SHA-256 kopieren"
+
+msgid "The decoded bytes are not UTF-8 text"
+msgstr "Die dekodierten Bytes sind kein UTF-8-Text"
+
+msgid "Not a JSON string: {error}"
+msgstr "Kein JSON-String: {error}"
+
+msgid "Not valid Base64"
+msgstr "Kein gültiges Base64"
+
+msgid "Bad escape at {pos}: not %XX"
+msgstr "Ungültiges Escape bei {pos}: nicht %XX"
+
+msgid "Not valid JSON: {error}"
+msgstr "Kein gültiges JSON: {error}"
+
+msgid "Ends with a lone backslash"
+msgstr "Endet mit einem einzelnen Backslash"
+
+msgid "Bad \\{what} escape: \\{what}{digits}"
+msgstr "Ungültiges \\{what}-Escape: \\{what}{digits}"
+
+msgid "Select the text to convert first"
+msgstr "Zuerst den zu konvertierenden Text auswählen"
+
+msgid "{error} (selection {n})"
+msgstr "{error} (Auswahl {n})"
+
+msgid "The file is read-only"
+msgstr "Die Datei ist schreibgeschützt"
+
+msgid "File too large to open as text ({mb} MB)"
+msgstr "Datei zu groß, um als Text geöffnet zu werden ({mb} MB)"
+
+msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
+msgstr "Enthält Bytes, die kein gültiges {encoding} sind: schreibgeschützt geöffnet, damit beim Speichern nichts verändert wird"
+
+msgid "Binary file: not shown as text"
+msgstr "Binärdatei: nicht als Text angezeigt"
+
+msgid "{error}; saved as UTF-8"
+msgstr "{error}; als UTF-8 gespeichert"
+
+msgid "it changed on disk: choose Reload or Keep Mine first"
+msgstr "Sie wurde auf der Festplatte geändert: zuerst Neu laden oder Meine behalten wählen"
+
+msgid "it was deleted on disk: choose Save Again or Discard first"
+msgstr "Sie wurde auf der Festplatte gelöscht: zuerst Erneut speichern oder Verwerfen wählen"
+
+msgid "it cannot be saved: choose Save Again or Discard first"
+msgstr "Sie kann nicht gespeichert werden: zuerst Erneut speichern oder Verwerfen wählen"
+
+msgid "The file was changed on disk, and this editor has unsaved changes."
+msgstr "Die Datei wurde auf der Festplatte geändert, und dieser Editor enthält nicht gespeicherte Änderungen."
+
+msgid "Reload from Disk"
+msgstr "Von Festplatte neu laden"
+
+msgid "Keep Mine"
+msgstr "Meine behalten"
+
+msgid "The file was deleted on disk. Your text is still here."
+msgstr "Die Datei wurde auf der Festplatte gelöscht. Ihr Text ist noch vorhanden."
+
+msgid "Save Again"
+msgstr "Erneut speichern"
+
+msgid "Discard"
+msgstr "Verwerfen"
+
+msgid "Cannot save the file: {error}. Your text is still here."
+msgstr "Die Datei kann nicht gespeichert werden: {error}. Ihr Text ist noch vorhanden."
+
+msgid "The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text."
+msgstr "Die Datei wurde auf der Festplatte geändert und kann nicht angezeigt werden: {reason}. Dieser Editor behält den bisherigen Text."
+
+msgid "Retry"
+msgstr "Wiederholen"
+
+msgid "Read-only: {error}"
+msgstr "Schreibgeschützt: {error}"
+
+msgid "Extract Method works in Python files"
+msgstr "Methode extrahieren funktioniert in Python-Dateien"
+
+msgid "no parameters"
+msgstr "keine Parameter"
+
+msgid "parameters {list}"
+msgstr "Parameter {list}"
+
+msgid ", returns {list}"
+msgstr ", gibt {list} zurück"
+
+msgid "Extracted method '{name}' ({details}): type to rename"
+msgstr "Methode „{name}“ extrahiert ({details}): Zum Umbenennen tippen"
+
+msgid "Extracted function '{name}' ({details}): type to rename"
+msgstr "Funktion „{name}“ extrahiert ({details}): Zum Umbenennen tippen"
+
+msgid "Inline works in Python files"
+msgstr "Inline funktioniert in Python-Dateien"
+
+msgid "0 results"
+msgstr "0 Ergebnisse"
+
+msgid "{n} results"
+msgstr "{n} Ergebnisse"
+
+msgid "In selection"
+msgstr "In Auswahl"
+
+msgid "{n}+ matches"
+msgstr "{n}+ Treffer"
+
+msgid "1 match"
+msgstr "1 Treffer"
+
+msgid "{n} matches"
+msgstr "{n} Treffer"
+
+msgid "Preserve case"
+msgstr "Groß-/Kleinschreibung beibehalten"
+
+msgid "{sets} ▾"
+msgstr "{sets} ▾"
+
+msgid "Sets"
+msgstr "Sets"
+
+msgid "Replace All"
+msgstr "Alle ersetzen"
+
+msgid "Find query: {error}"
+msgstr "Suchanfrage: {error}"
+
+msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
+msgstr "Zuerst eine Suchanfrage eingeben (Ctrl+F): Die Zeilen werden damit abgeglichen"
+
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "Der Text hat sich während der Verarbeitung der Zeilen geändert: nichts getan"
+
+msgid "Lines: nothing to change"
+msgstr "Zeilen: nichts zu ändern"
+
+msgid "{operation}: {removed} of {before} lines removed"
+msgstr "{operation}: {removed} von {before} Zeilen entfernt"
+
+msgid "{operation}: {before} lines"
+msgstr "{operation}: {before} Zeilen"
+
+msgid "Sorted"
+msgstr "Sortiert"
+
+msgid "Duplicates removed"
+msgstr "Duplikate entfernt"
+
+msgid "Empty lines removed"
+msgstr "Leere Zeilen entfernt"
+
+msgid "Trailing whitespace trimmed"
+msgstr "Nachfolgende Leerzeichen entfernt"
+
+msgid "Reversed"
+msgstr "Umgekehrt"
+
+msgid "Shuffled"
+msgstr "Gemischt"
+
+msgid "Kept the matching lines"
+msgstr "Passende Zeilen behalten"
+
+msgid "Deleted the matching lines"
+msgstr "Passende Zeilen gelöscht"
+
+msgid "<no parameters>"
+msgstr "<keine Parameter>"
+
+msgid "Add type hint"
+msgstr "Typhinweis hinzufügen"
+
+msgid "step {n}: {error}"
+msgstr "Schritt {n}: {error}"
+
+msgid "The text changed while the replace set ran: nothing done"
+msgstr "Der Text hat sich während der Ausführung des Ersetzungssets geändert: nichts getan"
+
+msgid "Replace set '{name}': {error}"
+msgstr "Ersetzungsset „{name}“: {error}"
+
+msgid "Added lines"
+msgstr "Hinzugefügte Zeilen"
+
+msgid "Modified lines"
+msgstr "Geänderte Zeilen"
+
+msgid "Deleted lines"
+msgstr "Gelöschte Zeilen"
+
+msgid "and {n} more"
+msgstr "und {n} weitere"
+
+msgid "Function"
+msgstr "Funktion"
+
+msgid "Class with __init__"
+msgstr "Klasse mit __init__"
+
+msgid "for loop"
+msgstr "for-Schleife"
+
+msgid "for item in iterable"
+msgstr "for item in iterable"
+
+msgid "while loop"
+msgstr "while-Schleife"
+
+msgid "try / except"
+msgstr "try / except"
+
+msgid "if name is None"
+msgstr "if name is None"
+
+msgid "if name is not None"
+msgstr "if name is not None"
+
+msgid "with statement"
+msgstr "with-Anweisung"
+
+msgid "Property"
+msgstr "Property"
+
+msgid "super() call"
+msgstr "super()-Aufruf"
+
+msgid "Previous Change"
+msgstr "Vorherige Änderung"
+
+msgid "Next Change"
+msgstr "Nächste Änderung"
+
+msgid "Rollback Lines (Ctrl+Alt+Z)"
+msgstr "Zeilen zurücksetzen (Ctrl+Alt+Z)"
+
+msgid "Copy the Lines as They Were"
+msgstr "Zeilen im ursprünglichen Zustand kopieren"
+
+msgid "{kind} · {i} of {n}"
+msgstr "{kind} · {i} von {n}"
+
+msgid "Close (Esc)"
+msgstr "Schließen (Esc)"
+
+msgid "no usages"
+msgstr "keine Verwendungen"
+
+msgid "1 usage"
+msgstr "1 Verwendung"
+
+msgid "{n} usages"
+msgstr "{n} Verwendungen"
+
+msgid "untitled"
+msgstr "unbenannt"
+
+msgid "The code changed since the problem was found; the fix was not applied"
+msgstr "Der Code hat sich seit dem Fund des Problems geändert; die Korrektur wurde nicht angewendet"
+
+msgid "The code changed since the problem was found; it was not suppressed"
+msgstr "Der Code hat sich seit dem Fund des Problems geändert; es wurde nicht unterdrückt"
+
+msgid "{n} spaces"
+msgstr "{n} Leerzeichen"
+
+msgid "More actions…"
+msgstr "Weitere Aktionen…"
+
+msgid "Cannot create {path}: {error}"
+msgstr "{path} kann nicht erstellt werden: {error}"
+
+msgid "Cannot run {program}: {error}"
+msgstr "{program} kann nicht ausgeführt werden: {error}"
+
+msgid "tar failed"
+msgstr "tar fehlgeschlagen"
+
+msgid "{n} MB"
+msgstr "{n} MB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} bytes"
+msgstr "{n} Bytes"
+
+msgid "Cannot save the page size: {error}"
+msgstr "Die Seitengröße kann nicht gespeichert werden: {error}"
+
+msgid "Copied {n} rows as TSV"
+msgstr "{n} Zeilen als TSV kopiert"
+
+msgid "Read-only: {table} has no primary key"
+msgstr "Schreibgeschützt: {table} hat keinen Primärschlüssel"
+
+msgid "Read-only: query results. Open the table (F4 in the Database tree) to edit its data"
+msgstr "Schreibgeschützt: Abfrageergebnisse. Öffnen Sie die Tabelle (F4 im Datenbankbaum), um ihre Daten zu bearbeiten"
+
+msgid "Changes reverted"
+msgstr "Änderungen verworfen"
+
+msgid "No changes to submit"
+msgstr "Keine Änderungen zum Übermitteln"
+
+msgid "Running {seconds} s… {sql}"
+msgstr "Läuft seit {seconds} s… {sql}"
+
+msgid "Run a statement with Ctrl+Enter in a query console"
+msgstr "Eine Anweisung mit Ctrl+Enter in einer Abfragekonsole ausführen"
+
+msgid "Submit"
+msgstr "Übermitteln"
+
+msgid "Revert"
+msgstr "Verwerfen"
+
+msgid "Page size: click for the next size"
+msgstr "Seitengröße: Klicken für die nächste Größe"
+
+msgid "Export all rows:"
+msgstr "Alle Zeilen exportieren:"
+
+msgid "Copy page as TSV"
+msgstr "Seite als TSV kopieren"
+
+msgid "filter the results: total > 10"
+msgstr "Ergebnisse filtern: total > 10"
+
+msgid "{n} statement(s) will run in one transaction"
+msgstr "{n} Anweisung(en) werden in einer Transaktion ausgeführt"
+
+msgid "Submit (Ctrl+Enter)"
+msgstr "Übermitteln (Ctrl+Enter)"
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "No environment files"
+msgstr "Keine Umgebungsdateien"
+
+msgid "No environment"
+msgstr "Keine Umgebung"
+
+msgid "Run All Requests"
+msgstr "Alle Anfragen ausführen"
+
+msgid "Environment:"
+msgstr "Umgebung:"
+
+msgid "{title} (response)"
+msgstr "{title} (Antwort)"
+
+msgid "Response: HTTP {status} {reason}"
+msgstr "Antwort: HTTP {status} {reason}"
+
+msgid "Response: none"
+msgstr "Antwort: keine"
+
+msgid "Request: {request}"
+msgstr "Anfrage: {request}"
+
+msgid "Sending… {seconds} s"
+msgstr "Wird gesendet… {seconds} s"
+
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+msgid "Body"
+msgstr "Body"
+
+msgid "Headers"
+msgstr "Header"
+
+msgid "Copy the response body"
+msgstr "Antwort-Body kopieren"
+
+msgid "Copied the response body"
+msgstr "Antwort-Body kopiert"
+
+msgid "Cancel the request"
+msgstr "Anfrage abbrechen"
+
+msgid "Send the request again"
+msgstr "Anfrage erneut senden"
+
+msgid "Sending {request}"
+msgstr "{request} wird gesendet"
+
+msgid "Cannot show this image"
+msgstr "Dieses Bild kann nicht angezeigt werden"
+
+msgid "100% · click to fit"
+msgstr "100 % · Klicken zum Einpassen"
+
+msgid "Fitted · click for 100%"
+msgstr "Eingepasst · Klicken für 100 %"
+
+msgid "{file} is not a valid keymap ({error}); fix or delete it"
+msgstr "{file} ist keine gültige Tastenzuordnung ({error}); korrigieren oder löschen"
+
+msgid "Cannot read {file}: {error}"
+msgstr "{file} kann nicht gelesen werden: {error}"
+
+msgid "Not opened: {url} (Litebrisk IDE opens only http, https and mailto links)"
+msgstr "Nicht geöffnet: {url} (Litebrisk IDE öffnet nur http-, https- und mailto-Links)"
+
+msgid "Not opened: {path}"
+msgstr "Nicht geöffnet: {path}"
+
+msgid "No heading #{anchor} in this file"
+msgstr "Keine Überschrift #{anchor} in dieser Datei"
+
+msgid "Opening {url}"
+msgstr "{url} wird geöffnet"
+
+msgid "{path} is a folder"
+msgstr "{path} ist ein Ordner"
+
+msgid "Cannot find {path}"
+msgstr "{path} wurde nicht gefunden"
+
+msgid "Nothing to preview"
+msgstr "Nichts in der Vorschau anzuzeigen"
+
+msgid "image"
+msgstr "Bild"
+
+msgid "Editor Only"
+msgstr "Nur Editor"
+
+msgid "Editor and Preview"
+msgstr "Editor und Vorschau"
+
+msgid "Preview Only"
+msgstr "Nur Vorschau"
+
+msgid "Merge Revisions for {file}"
+msgstr "Revisionen für {file} zusammenführen"
+
+msgid "Append"
+msgstr "Anhängen"
+
+msgid "Accept"
+msgstr "Übernehmen"
+
+msgid "Ignore"
+msgstr "Ignorieren"
+
+msgid "All changes have been processed"
+msgstr "Alle Änderungen wurden verarbeitet"
+
+msgid "{left} of {changes} change(s) left, {conflicts} conflict(s)"
+msgstr "{left} von {changes} Änderung(en) übrig, {conflicts} Konflikt(e)"
+
+msgid "Apply Non-Conflicting Changes from the Left Side"
+msgstr "Nicht konfligierende Änderungen von links anwenden"
+
+msgid "Apply All Non-Conflicting Changes"
+msgstr "Alle nicht konfligierenden Änderungen anwenden"
+
+msgid "Apply Non-Conflicting Changes from the Right Side"
+msgstr "Nicht konfligierende Änderungen von rechts anwenden"
+
+msgid "Resolve Simple Conflicts"
+msgstr "Einfache Konflikte lösen"
+
+msgid "Your version"
+msgstr "Ihre Version"
+
+msgid "Result"
+msgstr "Ergebnis"
+
+msgid "Accept Left"
+msgstr "Links übernehmen"
+
+msgid "Accept Right"
+msgstr "Rechts übernehmen"
+
+msgid "{n} change(s) are not resolved. Apply again to save the result as it is."
+msgstr "{n} Änderung(en) sind nicht gelöst. Erneut anwenden, um das Ergebnis unverändert zu speichern."
+
+msgid "» / « accept a side · × ignore it · F7 / Shift+F7 changes · Alt+Shift+→ / ← · Ctrl+Enter Apply"
+msgstr "» / « Seite übernehmen · × ignorieren · F7 / Shift+F7 Änderungen · Alt+Shift+→ / ← · Ctrl+Enter Anwenden"
+
+msgid "Apply"
+msgstr "Anwenden"
+
+msgid "Cannot save {file}: {error}"
+msgstr "{file} kann nicht gespeichert werden: {error}"
+
+msgid "Cannot reach the kernel: {error}"
+msgstr "Der Kernel ist nicht erreichbar: {error}"
+
+msgid "Cannot start {program}: {error}"
+msgstr "{program} kann nicht gestartet werden: {error}"
+
+msgid "Kernel restarted"
+msgstr "Kernel neu gestartet"
+
+msgid "The kernel stopped: it crashed or ran out of memory. Run a cell to start a new one."
+msgstr "Der Kernel wurde beendet: Er ist abgestürzt oder hatte keinen Speicher mehr. Führen Sie eine Zelle aus, um einen neuen zu starten."
+
+msgid "The kernel stopped"
+msgstr "Der Kernel wurde beendet"
+
+msgid "The kernel stopped: {error}"
+msgstr "Der Kernel wurde beendet: {error}"
+
+msgid "The kernel stopped (exit code {code})"
+msgstr "Der Kernel wurde beendet (Exit-Code {code})"
+
+msgid "The kernel stopped (exit code {code}): {error}"
+msgstr "Der Kernel wurde beendet (Exit-Code {code}): {error}"
+
+msgid "(empty output)"
+msgstr "(keine Ausgabe)"
+
+msgid "Output Litebrisk IDE cannot show: {types}"
+msgstr "Ausgabe, die Litebrisk IDE nicht anzeigen kann: {types}"
+
+msgid "Kernel not started"
+msgstr "Kernel nicht gestartet"
+
+msgid "Starting kernel…"
+msgstr "Kernel wird gestartet…"
+
+msgid "Python {version} · idle"
+msgstr "Python {version} · inaktiv"
+
+msgid "Python {version} · busy"
+msgstr "Python {version} · beschäftigt"
+
+msgid "Kernel stopped"
+msgstr "Kernel beendet"
+
+msgid "Run All"
+msgstr "Alle ausführen"
+
+msgid "Interrupt Kernel"
+msgstr "Kernel unterbrechen"
+
+msgid "Restart Kernel"
+msgstr "Kernel neu starten"
+
+msgid "Clear All Outputs"
+msgstr "Alle Ausgaben löschen"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "{package} is not installed in {python}. Notebooks run in a Jupyter kernel of the project interpreter."
+msgstr "{package} ist in {python} nicht installiert. Notebooks laufen in einem Jupyter-Kernel des Projektinterpreters."
+
+msgid "Install {package}"
+msgstr "{package} installieren"
+
+msgid "Copy Output"
+msgstr "Ausgabe kopieren"
+
+msgid "… {n} more lines"
+msgstr "… {n} weitere Zeilen"
+
+msgid "HTML output"
+msgstr "HTML-Ausgabe"
+
+msgid "Open in Browser"
+msgstr "Im Browser öffnen"
+
+msgid "Cannot write {file}: {error}"
+msgstr "{file} kann nicht geschrieben werden: {error}"
+
+msgid "Switch between code and Markdown"
+msgstr "Zwischen Code und Markdown wechseln"
+
+msgid "Move Cell Up"
+msgstr "Zelle nach oben verschieben"
+
+msgid "Move Cell Down"
+msgstr "Zelle nach unten verschieben"
+
+msgid "Delete Cell"
+msgstr "Zelle löschen"
+
+msgid "Run Cell (Ctrl+Enter)"
+msgstr "Zelle ausführen (Ctrl+Enter)"
+
+msgid "Cannot show {file}: {error}"
+msgstr "{file} kann nicht angezeigt werden: {error}"
+
+msgid "No matches"
+msgstr "Keine Treffer"
+
+msgid "Find in output"
+msgstr "In Ausgabe suchen"
+
+msgid "No lines match"
+msgstr "Keine Zeilen stimmen überein"
+
+msgid "No test results in this tab"
+msgstr "Keine Testergebnisse in diesem Tab"
+
+msgid "Test Results: {name}"
+msgstr "Testergebnisse: {name}"
+
+msgid "Cannot write {path}: {error}"
+msgstr "{path} kann nicht geschrieben werden: {error}"
+
+msgid "Cannot read {path}"
+msgstr "{path} kann nicht gelesen werden"
+
+msgid "Test History: '{name}', {when}"
+msgstr "Testverlauf: „{name}“, {when}"
+
+msgid "Show Passed"
+msgstr "Bestandene anzeigen"
+
+msgid "Show Ignored"
+msgstr "Ignorierte anzeigen"
+
+msgid "Sort by Duration"
+msgstr "Nach Dauer sortieren"
+
+msgid "Rerun Failed Tests First"
+msgstr "Fehlgeschlagene Tests zuerst erneut ausführen"
+
+msgid "Test History"
+msgstr "Testverlauf"
+
+msgid "Export Test Results (HTML)"
+msgstr "Testergebnisse exportieren (HTML)"
+
+msgid "Run this node (Ctrl+Shift+F10)"
+msgstr "Diesen Knoten ausführen (Ctrl+Shift+F10)"
+
+msgid "No test runs yet"
+msgstr "Noch keine Testläufe"
+
+msgid "Process finished with exit code {code}"
+msgstr "Prozess mit Exit-Code {code} beendet"
+
+msgid "in {time}"
+msgstr "in {time}"
+
+msgid "Process terminated"
+msgstr "Prozess abgebrochen"
+
+msgid "after {time}"
+msgstr "nach {time}"
+
+msgid "Cannot prepare the test runner: {err}"
+msgstr "Der Test-Runner kann nicht vorbereitet werden: {err}"
+
+msgid "Cannot follow the tests on the host: {err}"
+msgstr "Die Tests auf dem Host können nicht verfolgt werden: {err}"
+
+msgid "Cannot run {program}: {err}"
+msgstr "{program} kann nicht ausgeführt werden: {err}"
+
+msgid "Cannot start shell: {err}"
+msgstr "Die Shell kann nicht gestartet werden: {err}"
+
+msgid "default"
+msgstr "Standard"
+
+msgid "Rerun Failed Tests"
+msgstr "Fehlgeschlagene Tests erneut ausführen"
+
+msgid "Toggle Auto-test: saving a file runs the tests again"
+msgstr "Auto-Test umschalten: Beim Speichern einer Datei werden die Tests erneut ausgeführt"
+
+msgid "Copy command line"
+msgstr "Befehlszeile kopieren"
+
+msgid "Open in Terminal"
+msgstr "Im Terminal öffnen"
+
+msgid "Pin Tab: the next run opens a new tab"
+msgstr "Tab anheften: Der nächste Lauf öffnet einen neuen Tab"
+
+msgid "Scroll to End"
+msgstr "Zum Ende scrollen"
+
+msgid "Clear All"
+msgstr "Alle löschen"
+
+msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
+msgstr "Nichts läuft. Führen Sie eine Datei mit Ctrl+Shift+F10 aus, die gewählte Konfiguration mit Shift+F10."
+
+msgid "Auto-test is on for '{name}': saving a file runs it again"
+msgstr "Auto-Test ist für „{name}“ aktiv: Beim Speichern einer Datei wird sie erneut ausgeführt"
+
+msgid "Auto-test is off for '{name}'"
+msgstr "Auto-Test ist für „{name}“ aus"
+
+msgid "Auto-test: running '{name}' again"
+msgstr "Auto-Test: „{name}“ wird erneut ausgeführt"
+
+msgid "Before launch of '{name}' is still running"
+msgstr "Vor dem Start von „{name}“ läuft noch etwas"
+
+msgid "Before launch: '{tab}' did not start, '{name}' was not started"
+msgstr "Vor dem Start: „{tab}“ wurde nicht gestartet, „{name}“ wurde nicht gestartet"
+
+msgid "Before launch of '{name}': running '{tab}'"
+msgstr "Vor dem Start von „{name}“: „{tab}“ wird ausgeführt"
+
+msgid "Before launch: '{tab}' exited with code {code}, '{name}' was not started"
+msgstr "Vor dem Start: „{tab}“ wurde mit Exit-Code {code} beendet, „{name}“ wurde nicht gestartet"
+
+msgid "Before launch: '{tab}' was stopped, '{name}' was not started"
+msgstr "Vor dem Start: „{tab}“ wurde gestoppt, „{name}“ wurde nicht gestartet"
+
+msgid "Biome exited"
+msgstr "Biome wurde beendet"
+
+msgid "Biome exited; reopen the project to restart it"
+msgstr "Biome wurde beendet; öffnen Sie das Projekt erneut, um es neu zu starten"
+
+msgid "Biome: {err}"
+msgstr "Biome: {err}"
+
+msgid "Biome: fix all safe problems in file"
+msgstr "Biome: Alle sicheren Probleme in der Datei beheben"
+
+msgid "No context actions available here"
+msgstr "Hier sind keine Kontextaktionen verfügbar"
+
+msgid "Biome is not installed"
+msgstr "Biome ist nicht installiert"
+
+msgid "Imports sorted (Biome)"
+msgstr "Imports sortiert (Biome)"
+
+msgid "Imports are already optimized"
+msgstr "Imports sind bereits optimiert"
+
+msgid "Biome: applied the safe fixes"
+msgstr "Biome: Sichere Korrekturen angewendet"
+
+msgid "Biome: nothing to fix"
+msgstr "Biome: Nichts zu beheben"
+
+msgid "Downloading Biome…"
+msgstr "Biome wird heruntergeladen…"
+
+msgid "Biome downloaded"
+msgstr "Biome heruntergeladen"
+
+msgid "Cannot download Biome: {err}"
+msgstr "Biome kann nicht heruntergeladen werden: {err}"
+
+msgid "This project uses Biome, but it is not installed here. Download Biome (about 38 MB) to see its problems as you type and to format with it?"
+msgstr "Dieses Projekt verwendet Biome, es ist hier aber nicht installiert. Biome herunterladen (ca. 38 MB), um Probleme beim Tippen zu sehen und damit zu formatieren?"
+
+msgid "Download Biome (about 38 MB) to check and format JS, TS, CSS and JSON files?"
+msgstr "Biome herunterladen (ca. 38 MB), um JS-, TS-, CSS- und JSON-Dateien zu prüfen und zu formatieren?"
+
+msgid "Lint and format with Biome"
+msgstr "Mit Biome linten und formatieren"
+
+msgid "Not Now"
+msgstr "Nicht jetzt"
+
+msgid "Download"
+msgstr "Herunterladen"
+
+msgid "Bookmark {mnemonic} set on line {line}"
+msgstr "Lesezeichen {mnemonic} in Zeile {line} gesetzt"
+
+msgid "Bookmark set on line {line}"
+msgstr "Lesezeichen in Zeile {line} gesetzt"
+
+msgid "Bookmark removed from line {line}"
+msgstr "Lesezeichen aus Zeile {line} entfernt"
+
+msgid "No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."
+msgstr "Keine Lesezeichen. F11 setzt eines in der Cursor-Zeile, Ctrl+F11 mit einem Buchstaben oder einer Ziffer."
+
+msgid "{action}: put the caret in a class"
+msgstr "{action}: Setzen Sie den Cursor in eine Klasse"
+
+msgid "Pull Members Up: no base class of '{name}' is in the project"
+msgstr "Member nach oben ziehen: Keine Basisklasse von „{name}“ befindet sich im Projekt"
+
+msgid "Push Members Down: no subclasses of '{name}' in this file, and ty is not running to look further"
+msgstr "Member nach unten schieben: Keine Unterklassen von „{name}“ in dieser Datei, und ty läuft nicht, um weiter zu suchen"
+
+msgid "Push Members Down: only this file was searched (ty is not running)"
+msgstr "Member nach unten schieben: Es wurde nur diese Datei durchsucht (ty läuft nicht)"
+
+msgid "Looking for subclasses of '{name}'…"
+msgstr "Unterklassen von „{name}“ werden gesucht…"
+
+msgid "Push Members Down: no subclasses of '{name}' found"
+msgstr "Member nach unten schieben: Keine Unterklassen von „{name}“ gefunden"
+
+msgid "this file"
+msgstr "diese Datei"
+
+msgid "The file changed; start again"
+msgstr "Die Datei hat sich geändert; beginnen Sie von vorn"
+
+msgid "Pull {members} up to {base}"
+msgstr "{members} nach {base} hochziehen"
+
+msgid "Cannot pull up to {base}: {error}"
+msgstr "Hochziehen nach {base} nicht möglich: {error}"
+
+msgid "{base} is no longer in {file}"
+msgstr "{base} ist nicht mehr in {file}"
+
+msgid "Cannot push down: {error}"
+msgstr "Nach unten schieben nicht möglich: {error}"
+
+msgid "Push {members} down to {classes}"
+msgstr "{members} nach {classes} herunterschieben"
+
+msgid "1 subclass of '{name}'"
+msgstr "1 Unterklasse von „{name}“"
+
+msgid "{n} subclasses of '{name}'"
+msgstr "{n} Unterklassen von „{name}“"
+
+msgid "no members"
+msgstr "keine Member"
+
+msgid "class {name} with {members}"
+msgstr "Klasse {name} mit {members}"
+
+msgid "{class} then derives from {name}"
+msgstr "{class} erbt dann von {name}"
+
+msgid "Cannot extract: {error}"
+msgstr "Extrahieren nicht möglich: {error}"
+
+msgid "Copy '{class}' as '{name}'"
+msgstr "„{class}“ als „{name}“ kopieren"
+
+msgid "right after it, in this file"
+msgstr "direkt danach, in dieser Datei"
+
+msgid "Cannot copy: {error}"
+msgstr "Kopieren nicht möglich: {error}"
+
+msgid "{action}: the file changed; start again"
+msgstr "{action}: Die Datei hat sich geändert; beginnen Sie von vorn"
+
+msgid "Pull Members Up: {error}"
+msgstr "Member nach oben ziehen: {error}"
+
+msgid "{names} not imported into {file}"
+msgstr "{names} nicht in {file} importiert"
+
+msgid "Pulled {members} up to {base}"
+msgstr "{members} nach {base} hochgezogen"
+
+msgid "Push Members Down: {error}"
+msgstr "Member nach unten schieben: {error}"
+
+msgid "Pushed {members} down to {classes}"
+msgstr "{members} nach {classes} heruntergeschoben"
+
+msgid "Extract Superclass: {error}"
+msgstr "Superklasse extrahieren: {error}"
+
+msgid "Extracted superclass '{name}' from '{class}'"
+msgstr "Superklasse „{name}“ aus „{class}“ extrahiert"
+
+msgid "Copy Class: {error}"
+msgstr "Klasse kopieren: {error}"
+
+msgid "Copied '{class}' as '{name}'"
+msgstr "„{class}“ als „{name}“ kopiert"
+
+msgid "({n} files changed)"
+msgstr "({n} Dateien geändert)"
+
+msgid "check: {warnings}"
+msgstr "Prüfen: {warnings}"
+
+msgid "could not write: {files}"
+msgstr "Schreiben nicht möglich: {files}"
+
+msgid "Install the GitHub CLI (gh) and run gh auth login to list your GitHub repositories here"
+msgstr "Installieren Sie die GitHub CLI (gh) und führen Sie gh auth login aus, um Ihre GitHub-Repositories hier aufzulisten"
+
+msgid "Run gh auth login to list your GitHub repositories here"
+msgstr "Führen Sie gh auth login aus, um Ihre GitHub-Repositories hier aufzulisten"
+
+msgid "Enter the URL of the repository"
+msgstr "URL des Repositorys eingeben"
+
+msgid "Enter the full path of the directory"
+msgstr "Vollständigen Pfad des Verzeichnisses eingeben"
+
+msgid "Starting"
+msgstr "Wird gestartet"
+
+msgid "Cloned into {path}"
+msgstr "In {path} geklont"
+
+msgid "URL:"
+msgstr "URL:"
+
+msgid "Directory:"
+msgstr "Verzeichnis:"
+
+msgid "Folder to clone into"
+msgstr "Zielordner zum Klonen"
+
+msgid "Browse…"
+msgstr "Durchsuchen…"
+
+msgid "Loading your GitHub repositories…"
+msgstr "Ihre GitHub-Repositories werden geladen…"
+
+msgid "No repositories on your GitHub account"
+msgstr "Keine Repositories in Ihrem GitHub-Konto"
+
+msgid "Filter repositories"
+msgstr "Repositories filtern"
+
+msgid "Cloning: {phase} {n}%"
+msgstr "Klonen: {phase} {n} %"
+
+msgid "Cloning: {phase}…"
+msgstr "Klonen: {phase}…"
+
+msgid "Get from Version Control"
+msgstr "Aus Versionskontrolle holen"
+
+msgid "Enter clone · Tab next field · ↑↓ repositories · Esc cancel"
+msgstr "Enter klonen · Tab nächstes Feld · ↑↓ Repositories · Esc abbrechen"
+
+msgid "Clone"
+msgstr "Klonen"
+
+msgid "{n} warning"
+msgstr "{n} Warnung"
+
+msgid "{n} warnings"
+msgstr "{n} Warnungen"
+
+msgid "{n} error"
+msgstr "{n} Fehler"
+
+msgid "{n} errors"
+msgstr "{n} Fehler"
+
+msgid "{errors} and {warnings}"
+msgstr "{errors} und {warnings}"
+
+msgid "Code analysis found {what} in {files}"
+msgstr "Die Codeanalyse hat {what} in {files} gefunden"
+
+msgid "{n} file"
+msgstr "{n} Datei"
+
+msgid "{n} files"
+msgstr "{n} Dateien"
+
+msgid "Cannot save the commit options: {e}"
+msgstr "Die Commit-Optionen können nicht gespeichert werden: {e}"
+
+msgid "ruff not found: Reformat code and Optimize imports were skipped (pip install ruff)"
+msgstr "ruff nicht gefunden: Code neu formatieren und Imports optimieren wurden übersprungen (pip install ruff)"
+
+msgid "Before commit: reformatting…"
+msgstr "Vor dem Commit: Wird neu formatiert…"
+
+msgid "ruff not found: Analyze code was skipped (pip install ruff)"
+msgstr "ruff nicht gefunden: Code analysieren wurde übersprungen (pip install ruff)"
+
+msgid "Before commit: analyzing code…"
+msgstr "Vor dem Commit: Code wird analysiert…"
+
+msgid "Code analysis failed: {e}"
+msgstr "Die Codeanalyse ist fehlgeschlagen: {e}"
+
+msgid "Run tests: there is no run configuration '{name}'"
+msgstr "Tests ausführen: Es gibt keine Ausführungskonfiguration „{name}“"
+
+msgid "Run tests: '{name}' is already running"
+msgstr "Tests ausführen: „{name}“ läuft bereits"
+
+msgid "Run tests: '{name}' did not start"
+msgstr "Tests ausführen: „{name}“ wurde nicht gestartet"
+
+msgid "Before commit: running '{name}'…"
+msgstr "Vor dem Commit: „{name}“ wird ausgeführt…"
+
+msgid "Tests failed: {summary}"
+msgstr "Tests fehlgeschlagen: {summary}"
+
+msgid "'{name}' exited with code {code}"
+msgstr "„{name}“ wurde mit Exit-Code {code} beendet"
+
+msgid "'{name}' was stopped"
+msgstr "„{name}“ wurde gestoppt"
+
+msgid "Commit cancelled"
+msgstr "Commit abgebrochen"
+
+msgid "reformatting"
+msgstr "Neuformatierung"
+
+msgid "analyzing code"
+msgstr "Codeanalyse"
+
+msgid "running '{name}'"
+msgstr "„{name}“ wird ausgeführt"
+
+msgid "waiting for an answer"
+msgstr "Warten auf eine Antwort"
+
+msgid "Commit Options: Before Commit checks"
+msgstr "Commit-Optionen: Prüfungen vor dem Commit"
+
+msgid "Choose configuration"
+msgstr "Konfiguration wählen"
+
+msgid "Run tests:"
+msgstr "Tests ausführen:"
+
+msgid "No run configurations: add one in Run › Edit Configurations…"
+msgstr "Keine Ausführungskonfigurationen: Fügen Sie unter Ausführen › Konfigurationen bearbeiten… eine hinzu"
+
+msgid "BEFORE COMMIT"
+msgstr "VOR DEM COMMIT"
+
+msgid "Reformat code"
+msgstr "Code neu formatieren"
+
+msgid "Optimize imports"
+msgstr "Imports optimieren"
+
+msgid "Analyze code"
+msgstr "Code analysieren"
+
+msgid "Before commit: {what}"
+msgstr "Vor dem Commit: {what}"
+
+msgid "Review"
+msgstr "Prüfen"
+
+msgid "Commit Anyway"
+msgstr "Trotzdem committen"
+
+msgid "Cannot save the preview mode: {error}"
+msgstr "Der Vorschaumodus kann nicht gespeichert werden: {error}"
+
+msgid "Cannot read {file}: {err}"
+msgstr "{file} kann nicht gelesen werden: {err}"
+
+msgid "{file} is too large to compare"
+msgstr "{file} ist zu groß zum Vergleichen"
+
+msgid "{file} is a binary file"
+msgstr "{file} ist eine Binärdatei"
+
+msgid "Select one or two files to compare"
+msgstr "Eine oder zwei Dateien zum Vergleichen auswählen"
+
+msgid "Select two files to compare"
+msgstr "Zwei Dateien zum Vergleichen auswählen"
+
+msgid "Compare {file} with…"
+msgstr "{file} vergleichen mit…"
+
+msgid "Open a file to compare with the clipboard"
+msgstr "Öffnen Sie eine Datei, um sie mit der Zwischenablage zu vergleichen"
+
+msgid "The clipboard has no text"
+msgstr "Die Zwischenablage enthält keinen Text"
+
+msgid "Untitled"
+msgstr "Unbenannt"
+
+msgid "Clipboard"
+msgstr "Zwischenablage"
+
+msgid "Clipboard ↔ selection of {file}"
+msgstr "Zwischenablage ↔ Auswahl in {file}"
+
+msgid "Selection of {file}"
+msgstr "Auswahl in {file}"
+
+msgid "Compare With…"
+msgstr "Vergleichen mit…"
+
+msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
+msgstr "Der Projektinterpreter ist jetzt {interpreter}. Starten Sie die Konsole neu, um ihn zu verwenden."
+
+msgid "Uploading the project to {host}…"
+msgstr "Das Projekt wird auf {host} hochgeladen…"
+
+msgid "Cannot start ssh: {error}"
+msgstr "ssh kann nicht gestartet werden: {error}"
+
+msgid "Cannot start the console on the host: {error}"
+msgstr "Die Konsole auf dem Host kann nicht gestartet werden: {error}"
+
+msgid "The console process has finished. Rerun to start a new one."
+msgstr "Der Konsolenprozess ist beendet. Führen Sie sie erneut aus, um einen neuen zu starten."
+
+msgid "The console is not running. Rerun to start it."
+msgstr "Die Konsole läuft nicht. Führen Sie sie erneut aus, um sie zu starten."
+
+msgid "Cannot send the command: {error}"
+msgstr "Der Befehl kann nicht gesendet werden: {error}"
+
+msgid "The command did not stop on KeyboardInterrupt; the console process was killed. Rerun to start a new one."
+msgstr "Der Befehl wurde nicht durch KeyboardInterrupt gestoppt; der Konsolenprozess wurde beendet. Führen Sie sie erneut aus, um einen neuen zu starten."
+
+msgid "Restarting the console…"
+msgstr "Konsole wird neu gestartet…"
+
+msgid "The console process was stopped."
+msgstr "Der Konsolenprozess wurde gestoppt."
+
+msgid "not running"
+msgstr "läuft nicht"
+
+msgid "waiting for input()"
+msgstr "wartet auf input()"
+
+msgid "starting…"
+msgstr "wird gestartet…"
+
+msgid "running…"
+msgstr "läuft…"
+
+msgid "Rerun (restart the console)"
+msgstr "Erneut ausführen (Konsole neu starten)"
+
+msgid "Stop the console"
+msgstr "Konsole stoppen"
+
+msgid "Type a line for input() and press Enter"
+msgstr "Eine Zeile für input() eingeben und Enter drücken"
+
+msgid "Enter runs · Shift+Enter new line · ↑/↓ history"
+msgstr "Enter führt aus · Shift+Enter neue Zeile · ↑/↓ Verlauf"
+
+msgid "Variables appear after a command defines them"
+msgstr "Variablen erscheinen, nachdem ein Befehl sie definiert hat"
+
+msgid "Nothing to run with coverage: open a Python file or select a configuration"
+msgstr "Nichts mit Abdeckung auszuführen: Öffnen Sie eine Python-Datei oder wählen Sie eine Konfiguration"
+
+msgid "'{name}' is a Compound: run its configurations with coverage one at a time"
+msgstr "„{name}“ ist ein Compound: Führen Sie seine Konfigurationen nacheinander mit Abdeckung aus"
+
+msgid "coverage is not installed for {python} on {host}: run `{python} -m pip install coverage` there"
+msgstr "coverage ist für {python} auf {host} nicht installiert: Führen Sie dort `{python} -m pip install coverage` aus"
+
+msgid "Cannot reach {host}: {error}"
+msgstr "{host} ist nicht erreichbar: {error}"
+
+msgid "No Python interpreter configured: create a .venv or install Python"
+msgstr "Kein Python-Interpreter konfiguriert: Erstellen Sie eine .venv oder installieren Sie Python"
+
+msgid "Running '{name}' with coverage"
+msgstr "„{name}“ wird mit Abdeckung ausgeführt"
+
+msgid "the run produced no coverage data"
+msgstr "Der Lauf hat keine Abdeckungsdaten erzeugt"
+
+msgid "cannot run coverage: {error}"
+msgstr "coverage kann nicht ausgeführt werden: {error}"
+
+msgid "coverage json failed"
+msgstr "coverage json fehlgeschlagen"
+
+msgid "Coverage of '{name}': {percent}% of lines in {n} files"
+msgstr "Abdeckung von „{name}“: {percent} % der Zeilen in {n} Dateien"
+
+msgid "Coverage of '{name}': {error}"
+msgstr "Abdeckung von „{name}“: {error}"
+
+msgid "No coverage data: Run › Run with Coverage"
+msgstr "Keine Abdeckungsdaten: Ausführen › Mit Abdeckung ausführen"
+
+msgid "Run with Coverage again"
+msgstr "Erneut mit Abdeckung ausführen"
+
+msgid "Hide coverage (gutter marks and this report)"
+msgstr "Abdeckung ausblenden (Markierungen am Rand und dieser Bericht)"
+
+msgid "'{name}': {percent}% of lines covered"
+msgstr "„{name}“: {percent} % der Zeilen abgedeckt"
+
+msgid "% Lines"
+msgstr "% Zeilen"
+
+msgid "Covered / Total"
+msgstr "Abgedeckt / Gesamt"
+
+msgid "No project files were executed"
+msgstr "Es wurden keine Projektdateien ausgeführt"
+
+msgid "Cannot find declaration of '{name}'"
+msgstr "Deklaration von „{name}“ nicht gefunden"
+
+msgid "Declarations of '{name}'"
+msgstr "Deklarationen von „{name}“"
+
+msgid "No usages of '{name}' found"
+msgstr "Keine Verwendungen von „{name}“ gefunden"
+
+msgid "Usages of '{name}'"
+msgstr "Verwendungen von „{name}“"
+
+msgid "{n} usage(s) of '{name}'"
+msgstr "{n} Verwendung(en) von „{name}“"
+
+msgid "Name:"
+msgstr "Name:"
+
+msgid "Driver:"
+msgstr "Treiber:"
+
+msgid "Host:"
+msgstr "Host:"
+
+msgid "Port:"
+msgstr "Port:"
+
+msgid "User:"
+msgstr "Benutzer:"
+
+msgid "Password:"
+msgstr "Passwort:"
+
+msgid "Save:"
+msgstr "Speichern:"
+
+msgid "Database:"
+msgstr "Datenbank:"
+
+msgid "SSL mode:"
+msgstr "SSL-Modus:"
+
+msgid "File:"
+msgstr "Datei:"
+
+msgid "Imported {n} data source(s) from .idea/dataSources.xml"
+msgstr "{n} Datenquelle(n) aus .idea/dataSources.xml importiert"
+
+msgid "Found data source {name} in {file} ({var})"
+msgstr "Datenquelle {name} in {file} gefunden ({var})"
+
+msgid "Connecting…"
+msgstr "Verbindung wird hergestellt…"
+
+msgid "No schemas"
+msgstr "Keine Schemas"
+
+msgid "Loading keys and indexes…"
+msgstr "Schlüssel und Indizes werden geladen…"
+
+msgid "Cannot save {file}: {e}"
+msgstr "{file} kann nicht gespeichert werden: {e}"
+
+msgid "Enter the password to connect"
+msgstr "Passwort für die Verbindung eingeben"
+
+msgid "Disconnected before the connection was made"
+msgstr "Getrennt, bevor die Verbindung hergestellt wurde"
+
+msgid "Connected: {version}, {n} tables"
+msgstr "Verbunden: {version}, {n} Tabellen"
+
+msgid "Connection failed: {e}"
+msgstr "Verbindung fehlgeschlagen: {e}"
+
+msgid "(line {line}, column {col})"
+msgstr "(Zeile {line}, Spalte {col})"
+
+msgid "({n} statement(s) succeeded before the error)"
+msgstr "({n} Anweisung(en) vor dem Fehler erfolgreich)"
+
+msgid "{summary} · {n} statements"
+msgstr "{summary} · {n} Anweisungen"
+
+msgid "Nothing to execute"
+msgstr "Nichts auszuführen"
+
+msgid "Disconnected from {name}"
+msgstr "Von {name} getrennt"
+
+msgid "Database refreshed in {ms} ms"
+msgstr "Datenbank in {ms} ms aktualisiert"
+
+msgid "Refresh failed: {e}"
+msgstr "Aktualisierung fehlgeschlagen: {e}"
+
+msgid "Not connected: refresh the data (Ctrl+F5) first"
+msgstr "Nicht verbunden: Aktualisieren Sie zuerst die Daten (Ctrl+F5)"
+
+msgid "{n} row(s) changed"
+msgstr "{n} Zeile(n) geändert"
+
+msgid "Nothing was changed: {e}"
+msgstr "Nichts wurde geändert: {e}"
+
+msgid "Exporting to {path}…"
+msgstr "Export nach {path}…"
+
+msgid "Cannot write {path}: {e}"
+msgstr "{path} kann nicht geschrieben werden: {e}"
+
+msgid "Exported only the {n} rows shown to {path}: the statement changes data, so it was not run again for the rest"
+msgstr "Nur die {n} angezeigten Zeilen nach {path} exportiert: Die Anweisung ändert Daten und wurde für den Rest nicht erneut ausgeführt"
+
+msgid "Exported {n} rows to {path}"
+msgstr "{n} Zeilen nach {path} exportiert"
+
+msgid "Select a table or view to jump to its DDL"
+msgstr "Wählen Sie eine Tabelle oder Ansicht aus, um zu ihrem DDL zu springen"
+
+msgid "Cannot get the DDL: {e}"
+msgstr "Das DDL kann nicht abgerufen werden: {e}"
+
+msgid "This statement changes data: it does not run again for another page"
+msgstr "Diese Anweisung ändert Daten: Sie wird für eine andere Seite nicht erneut ausgeführt"
+
+msgid "Not connected: refresh the results (Ctrl+F5) first"
+msgstr "Nicht verbunden: Aktualisieren Sie zuerst die Ergebnisse (Ctrl+F5)"
+
+msgid "Output"
+msgstr "Ausgabe"
+
+msgid "Cannot create console: {e}"
+msgstr "Die Konsole kann nicht erstellt werden: {e}"
+
+msgid "Removed data source {name}"
+msgstr "Datenquelle {name} entfernt"
+
+msgid "Press Delete again to remove data source '{name}'"
+msgstr "Drücken Sie erneut Entf, um die Datenquelle „{name}“ zu entfernen"
+
+msgid "Specify the database file"
+msgstr "Datenbankdatei angeben"
+
+msgid "Specify the host"
+msgstr "Host angeben"
+
+msgid "Cannot save password: {e}"
+msgstr "Das Passwort kann nicht gespeichert werden: {e}"
+
+msgid "Filled from the pasted URL"
+msgstr "Aus der eingefügten URL ausgefüllt"
+
+msgid "connecting…"
+msgstr "Verbindung wird hergestellt…"
+
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+msgid "No data sources"
+msgstr "Keine Datenquellen"
+
+msgid "+ New Data Source  (Alt+Insert)"
+msgstr "+ Neue Datenquelle  (Alt+Insert)"
+
+msgid "PostgreSQL, MySQL / MariaDB, SQLite. Paste a connection URL into Host to fill the form."
+msgstr "PostgreSQL, MySQL / MariaDB, SQLite. Fügen Sie eine Verbindungs-URL in Host ein, um das Formular auszufüllen."
+
+msgid "Forever"
+msgstr "Für immer"
+
+msgid "Never"
+msgstr "Nie"
+
+msgid "localhost, or paste a URL"
+msgstr "localhost oder eine URL einfügen"
+
+msgid "path/to/db.sqlite3 (relative to the project)"
+msgstr "pfad/zu/db.sqlite3 (relativ zum Projekt)"
+
+msgid "<saved>"
+msgstr "<gespeichert>"
+
+msgid "Testing connection…"
+msgstr "Verbindung wird getestet…"
+
+msgid "✓ Succeeded: {version}"
+msgstr "✓ Erfolgreich: {version}"
+
+msgid "Test Connection  Alt+T"
+msgstr "Verbindung testen  Alt+T"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Tab / ↑↓ fields · ←→ or Space switch options · Enter OK · Esc Cancel"
+msgstr "Tab / ↑↓ Felder · ←→ oder Leertaste Optionen wechseln · Enter OK · Esc Abbrechen"
+
+msgid "No data sources. Add one in the Database tool window (Alt+Insert)."
+msgstr "Keine Datenquellen. Fügen Sie im Werkzeugfenster Datenbank eine hinzu (Alt+Insert)."
+
+msgid "No data source for this file. Add one in the Database tool window (Alt+Insert)."
+msgstr "Keine Datenquelle für diese Datei. Fügen Sie im Werkzeugfenster Datenbank eine hinzu (Alt+Insert)."
+
+msgid "{title} · console"
+msgstr "{title} · Konsole"
+
+msgid "Query results appear here. Open a console from the Database tool window (Ctrl+Shift+F10) and run a statement with Ctrl+Enter."
+msgstr "Abfrageergebnisse erscheinen hier. Öffnen Sie im Werkzeugfenster Datenbank eine Konsole (Ctrl+Shift+F10) und führen Sie eine Anweisung mit Ctrl+Enter aus."
+
+msgid "primary"
+msgstr "primär"
+
+msgid "unique"
+msgstr "eindeutig"
+
+msgid "keys"
+msgstr "Schlüssel"
+
+msgid "foreign keys"
+msgstr "Fremdschlüssel"
+
+msgid "indexes"
+msgstr "Indizes"
+
+msgid "triggers"
+msgstr "Trigger"
+
+msgid "Breakpoints muted"
+msgstr "Haltepunkte stummgeschaltet"
+
+msgid "Breakpoints unmuted"
+msgstr "Haltepunkte aktiviert"
+
+msgid "Breakpoints are for Python files"
+msgstr "Haltepunkte gibt es für Python-Dateien"
+
+msgid "Stop always (no condition)"
+msgstr "Immer anhalten (keine Bedingung)"
+
+msgid "Stop when: {condition}"
+msgstr "Anhalten, wenn: {condition}"
+
+msgid "Log instead of stopping: {message}"
+msgstr "Protokollieren statt anzuhalten: {message}"
+
+msgid "{expr} is replaced by its value"
+msgstr "{expr} wird durch seinen Wert ersetzt"
+
+msgid "Remove breakpoint"
+msgstr "Haltepunkt entfernen"
+
+msgid "PYTHON EXCEPTION BREAKPOINTS"
+msgstr "PYTHON-EXCEPTION-HALTEPUNKTE"
+
+msgid "PYTHON LINE BREAKPOINTS"
+msgstr "PYTHON-ZEILEN-HALTEPUNKTE"
+
+msgid "On raised exceptions"
+msgstr "Bei ausgelösten Exceptions"
+
+msgid "even when handled"
+msgstr "auch wenn behandelt"
+
+msgid "On uncaught exceptions"
+msgstr "Bei nicht abgefangenen Exceptions"
+
+msgid "<class name>"
+msgstr "<Klassenname>"
+
+msgid "on raise"
+msgstr "beim Auslösen"
+
+msgid "on termination"
+msgstr "beim Beenden"
+
+msgid "never"
+msgstr "nie"
+
+msgid "if {condition}"
+msgstr "wenn {condition}"
+
+msgid "hits {count}"
+msgstr "Treffer {count}"
+
+msgid "log \"{message}\""
+msgstr "Log \"{message}\""
+
+msgid "Enabled"
+msgstr "Aktiviert"
+
+msgid "Condition:"
+msgstr "Bedingung:"
+
+msgid "A Python expression: stop only when it is true. Empty: always."
+msgstr "Ein Python-Ausdruck: Nur anhalten, wenn er wahr ist. Leer: immer."
+
+msgid "Hit count:"
+msgstr "Trefferanzahl:"
+
+msgid "5: on the 5th hit only · >= 5: from the 5th on · % 5: every 5th."
+msgstr "5: nur beim 5. Treffer · >= 5: ab dem 5. · % 5: bei jedem 5."
+
+msgid "Log message:"
+msgstr "Log-Nachricht:"
+
+msgid "Not empty: print it to the console and go on, without stopping. {expr} is replaced by its value."
+msgstr "Nicht leer: In der Konsole ausgeben und weitermachen, ohne anzuhalten. {expr} wird durch seinen Wert ersetzt."
+
+msgid "Python exception class"
+msgstr "Python-Exception-Klasse"
+
+msgid "On raise (even when handled)"
+msgstr "Beim Auslösen (auch wenn behandelt)"
+
+msgid "On termination (uncaught)"
+msgstr "Beim Beenden (nicht abgefangen)"
+
+msgid "A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy."
+msgstr "Ein eingebauter Name (ValueError) oder der vollständige Name einer importierbaren Klasse (mypkg.errors.MyError); ihre Unterklassen halten ebenfalls an. Eine im ausgeführten Skript definierte Klasse kann von debugpy nicht gefunden werden."
+
+msgid "Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\")."
+msgstr "Überall anhalten, wo eine Exception ausgelöst wird, auch wenn ein try-Block sie behandelt (debugpy-Filter \"raised\")."
+
+msgid "Stop where an exception nothing handles is raised (debugpy filter \"uncaught\")."
+msgstr "Dort anhalten, wo eine Exception ausgelöst wird, die niemand behandelt (debugpy-Filter \"uncaught\")."
+
+msgid "Breakpoints"
+msgstr "Haltepunkte"
+
+msgid "Space: on/off · type: edit · Tab: next field · Insert: + exception · Delete: remove · Enter: go to · Esc: close"
+msgstr "Leertaste: an/aus · Tippen: bearbeiten · Tab: nächstes Feld · Einfg: + Exception · Entf: entfernen · Enter: hingehen · Esc: schließen"
+
+msgid "+ Exception"
+msgstr "+ Exception"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Go to"
+msgstr "Hingehen"
+
+msgid "Done"
+msgstr "Fertig"
+
+msgid "The debugger is not running"
+msgstr "Der Debugger läuft nicht"
+
+msgid "Completion works while the program is paused"
+msgstr "Die Vervollständigung funktioniert, solange das Programm pausiert ist"
+
+msgid "No completions"
+msgstr "Keine Vervollständigungen"
+
+msgid "Watches"
+msgstr "Überwachungen"
+
+msgid "error"
+msgstr "Fehler"
+
+msgid "Nothing to debug: open a Python file or select a configuration"
+msgstr "Nichts zu debuggen: Öffnen Sie eine Python-Datei oder wählen Sie eine Konfiguration"
+
+msgid "Debug: open a Python file first"
+msgstr "Debuggen: Öffnen Sie zuerst eine Python-Datei"
+
+msgid "The debugger is not paused"
+msgstr "Der Debugger ist nicht pausiert"
+
+msgid "Pause: the program is not running"
+msgstr "Pause: Das Programm läuft nicht"
+
+msgid "Rerun: nothing has been debugged yet"
+msgstr "Erneut ausführen: Es wurde noch nichts debuggt"
+
+msgid "Evaluate: the debugger is not paused"
+msgstr "Auswerten: Der Debugger ist nicht pausiert"
+
+msgid "'{name}' is a Compound: run it, or debug its configurations one at a time"
+msgstr "„{name}“ ist ein Compound: Führen Sie es aus oder debuggen Sie seine Konfigurationen nacheinander"
+
+msgid "Debugging"
+msgstr "Debugging"
+
+msgid "Debugging '{name}'"
+msgstr "„{name}“ wird debuggt"
+
+msgid "{command} (on {host})"
+msgstr "{command} (auf {host})"
+
+msgid "Debugging '{name}' in the browser"
+msgstr "„{name}“ wird im Browser debuggt"
+
+msgid "Debugging '{name}' with {runner}"
+msgstr "„{name}“ wird mit {runner} debuggt"
+
+msgid "Starting {runner}"
+msgstr "{runner} wird gestartet"
+
+msgid "Jump to Cursor: the debugger is not paused"
+msgstr "Zum Cursor springen: Der Debugger ist nicht pausiert"
+
+msgid "Attaching to process {pid}"
+msgstr "Anhängen an Prozess {pid}"
+
+msgid "Attaching to {process}"
+msgstr "Anhängen an {process}"
+
+msgid "Debugger: {command} failed: {error}"
+msgstr "Debugger: {command} fehlgeschlagen: {error}"
+
+msgid "Running: rows of the last stop"
+msgstr "Läuft: Zeilen des letzten Halts"
+
+msgid "Cannot pause: {error}"
+msgstr "Pausieren nicht möglich: {error}"
+
+msgid "Pausing…"
+msgstr "Wird pausiert…"
+
+msgid "cannot start the browser debugger: {error}"
+msgstr "Der Browser-Debugger kann nicht gestartet werden: {error}"
+
+msgid "cannot start debugpy: {error}"
+msgstr "debugpy kann nicht gestartet werden: {error}"
+
+msgid "no reply"
+msgstr "keine Antwort"
+
+msgid "The debugger did not start: {error}"
+msgstr "Der Debugger wurde nicht gestartet: {error}"
+
+msgid "Cannot {command}: {error}"
+msgstr "{command} nicht möglich: {error}"
+
+msgid "Detached: the process keeps running"
+msgstr "Getrennt: Der Prozess läuft weiter"
+
+msgid "Stopped"
+msgstr "Gestoppt"
+
+msgid "Debugger disconnected"
+msgstr "Debugger getrennt"
+
+msgid "Process finished"
+msgstr "Prozess beendet"
+
+msgid "Cannot jump to line {line}: only in the file where the program is paused"
+msgstr "Sprung zu Zeile {line} nicht möglich: nur in der Datei, in der das Programm pausiert ist"
+
+msgid "no target on this line"
+msgstr "kein Ziel in dieser Zeile"
+
+msgid "Next statement: line {line}"
+msgstr "Nächste Anweisung: Zeile {line}"
+
+msgid "Cannot jump to line {line}: {error}"
+msgstr "Sprung zu Zeile {line} nicht möglich: {error}"
+
+msgid "Looking for Python processes…"
+msgstr "Python-Prozesse werden gesucht…"
+
+msgid "No Python processes to attach to"
+msgstr "Keine Python-Prozesse zum Anhängen"
+
+msgid "Process {pid} has exited: use Attach to Process (Ctrl+Alt+F5) to choose another"
+msgstr "Prozess {pid} wurde beendet: Wählen Sie mit An Prozess anhängen (Ctrl+Alt+F5) einen anderen"
+
+msgid "Smart Step Into  (Enter: step into · Esc: cancel)"
+msgstr "Intelligenter Einzelschritt hinein  (Enter: hinein · Esc: abbrechen)"
+
+msgid "Attach to Process  (Enter: attach · Esc: cancel)"
+msgstr "An Prozess anhängen  (Enter: anhängen · Esc: abbrechen)"
+
+msgid "Cannot upload the project: {error}"
+msgstr "Das Projekt kann nicht hochgeladen werden: {error}"
+
+msgid "debugpy is not bundled with this build of Litebrisk IDE"
+msgstr "debugpy ist in diesem Build von Litebrisk IDE nicht enthalten"
+
+msgid "Cannot put debugpy on {host}: {error}"
+msgstr "debugpy kann nicht auf {host} bereitgestellt werden: {error}"
+
+msgid "cannot start ssh: {error}"
+msgstr "ssh kann nicht gestartet werden: {error}"
+
+msgid "Set Value…"
+msgstr "Wert festlegen…"
+
+msgid "Copy Value"
+msgstr "Wert kopieren"
+
+msgid "Copy as Expression"
+msgstr "Als Ausdruck kopieren"
+
+msgid "View Value"
+msgstr "Wert anzeigen"
+
+msgid "Remove Watch"
+msgstr "Überwachung entfernen"
+
+msgid "Thread {id}"
+msgstr "Thread {id}"
+
+msgid "Thread"
+msgstr "Thread"
+
+msgid "Cannot set value: {error}"
+msgstr "Der Wert kann nicht festgelegt werden: {error}"
+
+msgid "Cannot set {name}: {error}"
+msgstr "{name} kann nicht festgelegt werden: {error}"
+
+msgid "Copied the value of {name}"
+msgstr "Wert von {name} kopiert"
+
+msgid "unexpected reply"
+msgstr "unerwartete Antwort"
+
+msgid "Copied {expression}"
+msgstr "{expression} kopiert"
+
+msgid "{expression} (value)"
+msgstr "{expression} (Wert)"
+
+msgid "Cannot view {expression}: {error}"
+msgstr "{expression} kann nicht angezeigt werden: {error}"
+
+msgid "not available: the program is not paused"
+msgstr "nicht verfügbar: Das Programm ist nicht pausiert"
+
+msgid "Frames appear when the program is paused"
+msgstr "Frames erscheinen, wenn das Programm pausiert ist"
+
+msgid "+ Watch"
+msgstr "+ Überwachung"
+
+msgid "New Watch  Insert"
+msgstr "Neue Überwachung  Einfg"
+
+msgid "− Watch"
+msgstr "− Überwachung"
+
+msgid "Remove Watch  Delete"
+msgstr "Überwachung entfernen  Entf"
+
+msgid "Set Value"
+msgstr "Wert festlegen"
+
+msgid "Set Value  F2"
+msgstr "Wert festlegen  F2"
+
+msgid "Copy Value  Ctrl+C"
+msgstr "Wert kopieren  Ctrl+C"
+
+msgid "Variables appear when the program is paused. Insert adds a watch."
+msgstr "Variablen erscheinen, wenn das Programm pausiert ist. Einfg fügt eine Überwachung hinzu."
+
+msgid "Exception"
+msgstr "Exception"
+
+msgid "Evaluate an expression in the selected frame (Alt+F8)"
+msgstr "Einen Ausdruck im gewählten Frame auswerten (Alt+F8)"
+
+msgid "Expressions can be evaluated while the program is paused"
+msgstr "Ausdrücke können ausgewertet werden, solange das Programm pausiert ist"
+
+msgid "{name} — starting debugpy…"
+msgstr "{name} — debugpy wird gestartet…"
+
+msgid "{name} — paused at {location}"
+msgstr "{name} — pausiert bei {location}"
+
+msgid "{name} — paused"
+msgstr "{name} — pausiert"
+
+msgid "{name} — running"
+msgstr "{name} — läuft"
+
+msgid "{name} — finished"
+msgstr "{name} — beendet"
+
+msgid "No debug session. Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
+msgstr "Keine Debug-Sitzung. Shift+F9 debuggt die gewählte Konfiguration, Ctrl+Shift+F9 die aktuelle Datei."
+
+msgid "Resume Program  F9"
+msgstr "Programm fortsetzen  F9"
+
+msgid "Stop  Ctrl+F2"
+msgstr "Stoppen  Ctrl+F2"
+
+msgid "Step Over  F8"
+msgstr "Überspringen  F8"
+
+msgid "Step Into  F7"
+msgstr "Einzelschritt hinein  F7"
+
+msgid "Step Out  Shift+F8"
+msgstr "Herausspringen  Shift+F8"
+
+msgid "Run to Cursor  Alt+F9"
+msgstr "Bis zum Cursor ausführen  Alt+F9"
+
+msgid "Evaluate Expression  Alt+F8"
+msgstr "Ausdruck auswerten  Alt+F8"
+
+msgid "View Breakpoints  Ctrl+Shift+F8"
+msgstr "Haltepunkte anzeigen  Ctrl+Shift+F8"
+
+msgid "Debugger"
+msgstr "Debugger"
+
+msgid "Console"
+msgstr "Konsole"
+
+msgid "Reloading from disk…"
+msgstr "Wird von der Festplatte neu geladen…"
+
+msgid "Reloaded all files from disk"
+msgstr "Alle Dateien von der Festplatte neu geladen"
+
+msgid "{file} was deleted on disk; its tab was closed"
+msgstr "{file} wurde auf der Festplatte gelöscht; der Tab wurde geschlossen"
+
+msgid "A terminal in a container needs the docker command (install the Docker CLI)"
+msgstr "Ein Terminal in einem Container benötigt den Befehl docker (installieren Sie die Docker CLI)"
+
+msgid "Rebuild {target}"
+msgstr "{target} neu erstellen"
+
+msgid "a new container from a fresh image · {engine}"
+msgstr "ein neuer Container aus einem frischen Image · {engine}"
+
+msgid "Loading containers…"
+msgstr "Container werden geladen…"
+
+msgid "No Docker engine"
+msgstr "Keine Docker-Engine"
+
+msgid "No running container"
+msgstr "Kein laufender Container"
+
+msgid "add one in Services (Alt+8) with + on Docker; a local engine needs the docker command"
+msgstr "fügen Sie unter Dienste (Alt+8) mit + bei Docker eine hinzu; eine lokale Engine benötigt den Befehl docker"
+
+msgid "start the project's container (docker compose up), then add it here"
+msgstr "starten Sie den Container des Projekts (docker compose up) und fügen Sie ihn hier hinzu"
+
+msgid "this machine"
+msgstr "dieser Rechner"
+
+msgid "Cannot start {target} on {place}: {error}"
+msgstr "{target} kann auf {place} nicht gestartet werden: {error}"
+
+msgid "No Docker engine: add one in Services (Alt+8)"
+msgstr "Keine Docker-Engine: Fügen Sie unter Dienste (Alt+8) eine hinzu"
+
+msgid "Only files of the project can be run on a Docker engine"
+msgstr "Auf einer Docker-Engine können nur Dateien des Projekts ausgeführt werden"
+
+msgid "'{name}': uploading the project…"
+msgstr "„{name}“: Das Projekt wird hochgeladen…"
+
+msgid "Cannot forward the dev container's ports: {error}"
+msgstr "Die Ports des Dev-Containers können nicht weitergeleitet werden: {error}"
+
+msgid "Docker on {host}"
+msgstr "Docker auf {host}"
+
+msgid "Connect to {engine}"
+msgstr "Mit {engine} verbinden"
+
+msgid "DOCKER_HOST form, or user@host"
+msgstr "DOCKER_HOST-Form oder user@host"
+
+msgid "Type user@host"
+msgstr "user@host eingeben"
+
+msgid "an engine on another machine, reached with ssh (keys or the agent)"
+msgstr "eine Engine auf einem anderen Rechner, erreichbar über ssh (Schlüssel oder Agent)"
+
+msgid "cannot connect"
+msgstr "Verbindung nicht möglich"
+
+msgid "{n} running · {version}"
+msgstr "{n} laufen · {version}"
+
+msgid "Images"
+msgstr "Images"
+
+msgid "Engine"
+msgstr "Engine"
+
+msgid "Version"
+msgstr "Version"
+
+msgid "System"
+msgstr "System"
+
+msgid "{cpus} CPUs, {memory} GB memory"
+msgstr "{cpus} CPUs, {memory} GB Arbeitsspeicher"
+
+msgid "Containers"
+msgstr "Container"
+
+msgid "{n} ({running} running)"
+msgstr "{n} ({running} laufen)"
+
+msgid "Remove Connection"
+msgstr "Verbindung entfernen"
+
+msgid "{n} images. Select one to see it, or press Enter to fold the list."
+msgstr "{n} Images. Wählen Sie eines aus, um es anzuzeigen, oder drücken Sie Enter, um die Liste einzuklappen."
+
+msgid "<none>"
+msgstr "<keine>"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "Created"
+msgstr "Erstellt"
+
+msgid "Start"
+msgstr "Starten"
+
+msgid "Restart"
+msgstr "Neu starten"
+
+msgid "Terminal (exec a shell)"
+msgstr "Terminal (Shell per exec)"
+
+msgid "Show Log"
+msgstr "Log anzeigen"
+
+msgid "Inspect"
+msgstr "Untersuchen"
+
+msgid "ports {ports}"
+msgstr "Ports {ports}"
+
+msgid "compose {project}/{service}"
+msgstr "compose {project}/{service}"
+
+msgid "Reading the log…"
+msgstr "Log wird gelesen…"
+
+msgid "The container has written nothing yet"
+msgstr "Der Container hat noch nichts geschrieben"
+
+msgid "just now"
+msgstr "gerade eben"
+
+msgid "{n} minutes ago"
+msgstr "vor {n} Minuten"
+
+msgid "{n} hours ago"
+msgstr "vor {n} Stunden"
+
+msgid "{n} days ago"
+msgstr "vor {n} Tagen"
+
+msgid "New File"
+msgstr "Neue Datei"
+
+msgid "New Python File"
+msgstr "Neue Python-Datei"
+
+msgid "New Python Package"
+msgstr "Neues Python-Paket"
+
+msgid "New Directory"
+msgstr "Neues Verzeichnis"
+
+msgid "Rename Directory"
+msgstr "Verzeichnis umbenennen"
+
+msgid "Rename File"
+msgstr "Datei umbenennen"
+
+msgid "Name (a/b creates nested directories)"
+msgstr "Name (a/b erstellt verschachtelte Verzeichnisse)"
+
+msgid "Name (a.b or a/b creates nested packages)"
+msgstr "Name (a.b oder a/b erstellt verschachtelte Pakete)"
+
+msgid "Name (dir/name.ext creates folders too)"
+msgstr "Name (verz/name.ext erstellt auch Ordner)"
+
+msgid "New name"
+msgstr "Neuer Name"
+
+msgid "Target path, relative to the project"
+msgstr "Zielpfad, relativ zum Projekt"
+
+msgid "Recycle Bin"
+msgstr "Papierkorb"
+
+msgid "Trash"
+msgstr "Papierkorb"
+
+msgid "Explorer"
+msgstr "Explorer"
+
+msgid "Files"
+msgstr "Dateien"
+
+msgid "A name cannot contain < > : \" | ? *"
+msgstr "Ein Name darf folgende Zeichen nicht enthalten: < > : \" | ? *"
+
+msgid "Use Move (F6) to move to another folder"
+msgstr "Verwenden Sie Verschieben (F6), um in einen anderen Ordner zu verschieben"
+
+msgid "{file} already exists"
+msgstr "{file} existiert bereits"
+
+msgid "Cannot put a folder inside itself"
+msgstr "Ein Ordner kann nicht in sich selbst abgelegt werden"
+
+msgid "Delete directory '{name}'"
+msgstr "Verzeichnis „{name}“ löschen"
+
+msgid "Delete file '{name}'"
+msgstr "Datei „{name}“ löschen"
+
+msgid "to the {trash}"
+msgstr "in den {trash}"
+
+msgid "Create directory {path}"
+msgstr "Verzeichnis {path} erstellen"
+
+msgid "Create package {path}"
+msgstr "Paket {path} erstellen"
+
+msgid "Create {path}"
+msgstr "{path} erstellen"
+
+msgid "Rename to {path}"
+msgstr "In {path} umbenennen"
+
+msgid "Copy to {path}"
+msgstr "Nach {path} kopieren"
+
+msgid "Move to {path}"
+msgstr "Nach {path} verschieben"
+
+msgid "Delete {path}"
+msgstr "{path} löschen"
+
+msgid "{action} failed: {error}"
+msgstr "{action} fehlgeschlagen: {error}"
+
+msgid "Moved {file} to the {trash}"
+msgstr "{file} in den {trash} verschoben"
+
+msgid "{action}: not for the project root"
+msgstr "{action}: nicht für das Projektstammverzeichnis"
+
+msgid "New File…"
+msgstr "Neue Datei…"
+
+msgid "New Directory…"
+msgstr "Neues Verzeichnis…"
+
+msgid "New Python Package…"
+msgstr "Neues Python-Paket…"
+
+msgid "New Python File…"
+msgstr "Neue Python-Datei…"
+
+msgid "Sources Root"
+msgstr "Quellstammverzeichnis"
+
+msgid "Test Sources Root"
+msgstr "Teststammverzeichnis"
+
+msgid "Excluded"
+msgstr "Ausgeschlossen"
+
+msgid "Unmark as {mark}"
+msgstr "Markierung „{mark}“ aufheben"
+
+msgid "Mark Directory as"
+msgstr "Verzeichnis markieren als"
+
+msgid "Cannot save folder marks: {error}"
+msgstr "Die Ordnermarkierungen können nicht gespeichert werden: {error}"
+
+msgid "{folder} is a sources root: on the import path of ty and runs"
+msgstr "{folder} ist ein Quellstammverzeichnis: im Importpfad von ty und bei Ausführungen"
+
+msgid "{folder} is a test sources root: on the import path of ty and runs"
+msgstr "{folder} ist ein Teststammverzeichnis: im Importpfad von ty und bei Ausführungen"
+
+msgid "{folder} is excluded from search, the file index and ty"
+msgstr "{folder} ist von der Suche, dem Dateiindex und ty ausgeschlossen"
+
+msgid "{folder} is no longer marked"
+msgstr "{folder} ist nicht mehr markiert"
+
+msgid "Find in Directory…"
+msgstr "In Verzeichnis suchen…"
+
+msgid "Run Tests in '{folder}'"
+msgstr "Tests in „{folder}“ ausführen"
+
+msgid "Inspect Code…"
+msgstr "Code prüfen…"
+
+msgid "Rename…"
+msgstr "Umbenennen…"
+
+msgid "Copy…"
+msgstr "Kopieren…"
+
+msgid "Move…"
+msgstr "Verschieben…"
+
+msgid "Delete…"
+msgstr "Löschen…"
+
+msgid "Local History"
+msgstr "Lokaler Verlauf"
+
+msgid "Put Label…"
+msgstr "Label setzen…"
+
+msgid "Open In"
+msgstr "Öffnen in"
+
+msgid "1 occurrence"
+msgstr "1 Vorkommen"
+
+msgid "{n} occurrences"
+msgstr "{n} Vorkommen"
+
+msgid "Replaced {occurrences} in {files}"
+msgstr "{occurrences} in {files} ersetzt"
+
+msgid "; cancelled, {files} left unchanged"
+msgstr "; abgebrochen, {files} unverändert gelassen"
+
+msgid " and {n} more"
+msgstr " und {n} weitere"
+
+msgid "; could not change: {files}"
+msgstr "; konnte nicht geändert werden: {files}"
+
+msgid "; changed meanwhile, left alone: {files}"
+msgstr "; zwischenzeitlich geändert, unberührt gelassen: {files}"
+
+msgid "1 file"
+msgstr "1 Datei"
+
+msgid "Indexing…"
+msgstr "Indizierung…"
+
+msgid "“{query}” in Project"
+msgstr "„{query}“ im Projekt"
+
+msgid "More than {n} matches: narrow the search before replacing"
+msgstr "Mehr als {n} Treffer: Grenzen Sie die Suche vor dem Ersetzen ein"
+
+msgid "Replace All is still running: wait for it, or cancel it in the status bar"
+msgstr "Alle ersetzen läuft noch: Warten Sie darauf oder brechen Sie es in der Statusleiste ab"
+
+msgid "Replacing in files…"
+msgstr "Ersetzen in Dateien…"
+
+msgid "Cancelling Replace All…"
+msgstr "Alle ersetzen wird abgebrochen…"
+
+msgid "Replacing in files {done} / {total}"
+msgstr "Ersetzen in Dateien {done} / {total}"
+
+msgid "Searching…"
+msgstr "Suche läuft…"
+
+msgid "{matches} in {files}"
+msgstr "{matches} in {files}"
+
+msgid "Match Case"
+msgstr "Groß-/Kleinschreibung"
+
+msgid "Words"
+msgstr "Wörter"
+
+msgid "Regex"
+msgstr "Regex"
+
+msgid "File mask"
+msgstr "Dateimaske"
+
+msgid "In Project"
+msgstr "Im Projekt"
+
+msgid "Directory: {dir}"
+msgstr "Verzeichnis: {dir}"
+
+msgid "Confirm: replace {n} in {files} files"
+msgstr "Bestätigen: {n} in {files} Dateien ersetzen"
+
+msgid "Replace with"
+msgstr "Ersetzen durch"
+
+msgid "Text to find"
+msgstr "Zu suchender Text"
+
+msgid "open"
+msgstr "öffnen"
+
+msgid "open in Find window"
+msgstr "im Suchfenster öffnen"
+
+msgid "next field"
+msgstr "nächstes Feld"
+
+msgid "close"
+msgstr "schließen"
+
+msgid "Search with Ctrl+Shift+F, then Ctrl+Enter to show results here."
+msgstr "Suchen Sie mit Ctrl+Shift+F, dann Ctrl+Enter, um die Ergebnisse hier anzuzeigen."
+
+msgid "Import statements"
+msgstr "Import-Anweisungen"
+
+msgid "Value write"
+msgstr "Schreibzugriff auf Wert"
+
+msgid "Usages in code"
+msgstr "Verwendungen im Code"
+
+msgid "Usages in comments and strings"
+msgstr "Verwendungen in Kommentaren und Strings"
+
+msgid "Do Refactor"
+msgstr "Refaktorierung ausführen"
+
+msgid "'{name}' is a pytest built-in fixture"
+msgstr "„{name}“ ist eine eingebaute pytest-Fixture"
+
+msgid "No usages of fixture '{name}' found"
+msgstr "Keine Verwendungen der Fixture „{name}“ gefunden"
+
+msgid "Usages of fixture '{name}'"
+msgstr "Verwendungen der Fixture „{name}“"
+
+msgid "{n} usage(s) of fixture '{name}'"
+msgstr "{n} Verwendung(en) der Fixture „{name}“"
+
+msgid "Home"
+msgstr "Home"
+
+msgid "Places"
+msgstr "Orte"
+
+msgid "Desktop"
+msgstr "Desktop"
+
+msgid "Documents"
+msgstr "Dokumente"
+
+msgid "Downloads"
+msgstr "Downloads"
+
+msgid "Drives"
+msgstr "Laufwerke"
+
+msgid "Recent"
+msgstr "Zuletzt verwendet"
+
+msgid "No folder {path}"
+msgstr "Kein Ordner {path}"
+
+msgid "Type the new project's folder name"
+msgstr "Ordnernamen des neuen Projekts eingeben"
+
+msgid "'{name}' cannot be a folder name"
+msgstr "„{name}“ kann kein Ordnername sein"
+
+msgid "{path} already exists"
+msgstr "{path} existiert bereits"
+
+msgid "Cannot create {path}: {e}"
+msgstr "{path} kann nicht erstellt werden: {e}"
+
+msgid "New Project"
+msgstr "Neues Projekt"
+
+msgid "Open Folder or Project"
+msgstr "Ordner oder Projekt öffnen"
+
+msgid "Directory to Clone Into"
+msgstr "Zielverzeichnis zum Klonen"
+
+msgid "Cannot read this folder: {e}"
+msgstr "Dieser Ordner kann nicht gelesen werden: {e}"
+
+msgid "No folders here"
+msgstr "Keine Ordner vorhanden"
+
+msgid "project"
+msgstr "Projekt"
+
+msgid "In {path}"
+msgstr "In {path}"
+
+msgid "Creates {path}"
+msgstr "Erstellt {path}"
+
+msgid "Opens {path}"
+msgstr "Öffnet {path}"
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "Select"
+msgstr "Auswählen"
+
+msgid "Up (Backspace)"
+msgstr "Nach oben (Rücktaste)"
+
+msgid "Refresh (F5)"
+msgstr "Aktualisieren (F5)"
+
+msgid "Folder path"
+msgstr "Ordnerpfad"
+
+msgid "Hidden"
+msgstr "Versteckt"
+
+msgid "Show hidden folders (Ctrl+H)"
+msgstr "Versteckte Ordner anzeigen (Ctrl+H)"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "new project folder"
+msgstr "neuer Projektordner"
+
+msgid "Generate: put the caret inside a Python class"
+msgstr "Generieren: Setzen Sie den Cursor in eine Python-Klasse"
+
+msgid "from class fields"
+msgstr "aus Klassenfeldern"
+
+msgid "Property '{name}'"
+msgstr "Property „{name}“"
+
+msgid "Generate"
+msgstr "Generieren"
+
+msgid "Implement Methods"
+msgstr "Methoden implementieren"
+
+msgid "Override Methods"
+msgstr "Methoden überschreiben"
+
+msgid "{action}: put the caret inside a Python class"
+msgstr "{action}: Setzen Sie den Cursor in eine Python-Klasse"
+
+msgid "Implement Methods: nothing to implement"
+msgstr "Methoden implementieren: Nichts zu implementieren"
+
+msgid "Override Methods: nothing to override"
+msgstr "Methoden überschreiben: Nichts zu überschreiben"
+
+msgid "Select Methods to Implement"
+msgstr "Zu implementierende Methoden auswählen"
+
+msgid "Select Methods to Override"
+msgstr "Zu überschreibende Methoden auswählen"
+
+msgid "Close Annotations"
+msgstr "Annotationen schließen"
+
+msgid "Annotate Previous Revision"
+msgstr "Vorherige Revision annotieren"
+
+msgid "Copy Revision Number"
+msgstr "Revisionsnummer kopieren"
+
+msgid "Copied {rev}"
+msgstr "{rev} kopiert"
+
+msgid "Version control is not enabled for this project"
+msgstr "Die Versionskontrolle ist für dieses Projekt nicht aktiviert"
+
+msgid "Annotate: the file is not under Git"
+msgstr "Annotieren: Die Datei steht nicht unter Git"
+
+msgid "Annotate failed: {e}"
+msgstr "Annotieren fehlgeschlagen: {e}"
+
+msgid "The file was added in this commit: it has no previous revision"
+msgstr "Die Datei wurde in diesem Commit hinzugefügt: Es gibt keine vorherige Revision"
+
+msgid "{path} is not in {rev}"
+msgstr "{path} ist nicht in {rev}"
+
+msgid "Annotate Previous Revision: {e}"
+msgstr "Vorherige Revision annotieren: {e}"
+
+msgid "Checkout {branch}"
+msgstr "{branch} auschecken"
+
+msgid "Merge '{branch}' into '{current}'"
+msgstr "„{branch}“ in „{current}“ mergen"
+
+msgid "Show in Log"
+msgstr "Im Log anzeigen"
+
+msgid "Delete {branch}"
+msgstr "{branch} löschen"
+
+msgid "Merge"
+msgstr "Mergen"
+
+msgid "Delete Branch"
+msgstr "Branch löschen"
+
+msgid "Deleted branch {name}"
+msgstr "Branch {name} gelöscht"
+
+msgid "not merged into {branch}: {n} commit(s) will be lost"
+msgstr "nicht in {branch} gemergt: {n} Commit(s) gehen verloren"
+
+msgid "Force Delete {name}"
+msgstr "{name} erzwungen löschen"
+
+msgid "Deleted branch {name} (it was not merged)"
+msgstr "Branch {name} gelöscht (er war nicht gemergt)"
+
+msgid "{file} ({rev} ↔ Local)"
+msgstr "{file} ({rev} ↔ Lokal)"
+
+msgid "{file} does not exist in {rev}"
+msgstr "{file} existiert in {rev} nicht"
+
+msgid "Cannot read {path} in {rev}: {error}"
+msgstr "{path} in {rev} kann nicht gelesen werden: {error}"
+
+msgid "Local: {path}"
+msgstr "Lokal: {path}"
+
+msgid "There is no other branch to compare with"
+msgstr "Es gibt keinen anderen Branch zum Vergleichen"
+
+msgid "Open a file to compare it with a branch"
+msgstr "Öffnen Sie eine Datei, um sie mit einem Branch zu vergleichen"
+
+msgid "Double click"
+msgstr "Doppelklick"
+
+msgid "Show Diff with Working Tree"
+msgstr "Diff mit Arbeitsverzeichnis anzeigen"
+
+msgid "Git: Show History"
+msgstr "Git: Verlauf anzeigen"
+
+msgid "Git: Compare with Branch…"
+msgstr "Git: Mit Branch vergleichen…"
+
+msgid "Git: Show History for Selection (lines {from}–{to})"
+msgstr "Git: Verlauf der Auswahl anzeigen (Zeilen {from}–{to})"
+
+msgid "Git: Annotate with Git Blame"
+msgstr "Git: Mit Git Blame annotieren"
+
+msgid "Open a file to see its history"
+msgstr "Öffnen Sie eine Datei, um ihren Verlauf zu sehen"
+
+msgid "{file} is not in the repository"
+msgstr "{file} ist nicht im Repository"
+
+msgid "Cannot read the history: {err}"
+msgstr "Der Verlauf kann nicht gelesen werden: {err}"
+
+msgid "History for {file} lines {from}–{to}"
+msgstr "Verlauf von {file}, Zeilen {from}–{to}"
+
+msgid "History for {file}"
+msgstr "Verlauf von {file}"
+
+msgid "No commits: the file is not committed yet"
+msgstr "Keine Commits: Die Datei ist noch nicht committet"
+
+msgid "{n} commit(s)"
+msgstr "{n} Commit(s)"
+
+msgid "↑↓ select · Enter, Ctrl+D or double click: full diff · Esc close"
+msgstr "↑↓ auswählen · Enter, Ctrl+D oder Doppelklick: vollständiger Diff · Esc schließen"
+
+msgid "Compare with Local"
+msgstr "Mit Lokal vergleichen"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "All branches"
+msgstr "Alle Branches"
+
+msgid "{name} (current)"
+msgstr "{name} (aktuell)"
+
+msgid "All users"
+msgstr "Alle Benutzer"
+
+msgid "Text or hash"
+msgstr "Text oder Hash"
+
+msgid "Branch"
+msgstr "Branch"
+
+msgid "Branch: {branch}"
+msgstr "Branch: {branch}"
+
+msgid "User"
+msgstr "Benutzer"
+
+msgid "User: {user}"
+msgstr "Benutzer: {user}"
+
+msgid "Date: {date}"
+msgstr "Datum: {date}"
+
+msgid "Date"
+msgstr "Datum"
+
+msgid "Paths: {paths}"
+msgstr "Pfade: {paths}"
+
+msgid "Paths"
+msgstr "Pfade"
+
+msgid "Cherry-Pick"
+msgstr "Cherry-Pick"
+
+msgid "Checkout Revision"
+msgstr "Revision auschecken"
+
+msgid "Reset Current Branch to Here…"
+msgstr "Aktuellen Branch hierher zurücksetzen…"
+
+msgid "Revert Commit"
+msgstr "Commit revertieren"
+
+msgid "Undo Commit"
+msgstr "Commit rückgängig machen"
+
+msgid "Interactively Rebase from Here…"
+msgstr "Ab hier interaktiv rebasen…"
+
+msgid "Copied revision number {rev}"
+msgstr "Revisionsnummer {rev} kopiert"
+
+msgid "{mode} reset to {rev}"
+msgstr "{mode}-Reset auf {rev}"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Cannot list the conflicts: {error}"
+msgstr "Die Konflikte können nicht aufgelistet werden: {error}"
+
+msgid "No conflicts to resolve"
+msgstr "Keine Konflikte zu lösen"
+
+msgid "Resolve"
+msgstr "Lösen"
+
+msgid "Resolved {files} using yours"
+msgstr "{files} mit Ihrer Version gelöst"
+
+msgid "Resolved {files} using theirs"
+msgstr "{files} mit deren Version gelöst"
+
+msgid "Cannot resolve"
+msgstr "Lösen nicht möglich"
+
+msgid "Wait for “{task}” to finish"
+msgstr "Warten Sie, bis „{task}“ abgeschlossen ist"
+
+msgid "Already rebased commits and {branch}"
+msgstr "Bereits rebasete Commits und {branch}"
+
+msgid "Already rebased commits"
+msgstr "Bereits rebasete Commits"
+
+msgid "Changes from {branch}"
+msgstr "Änderungen aus {branch}"
+
+msgid "Their version"
+msgstr "Deren Version"
+
+msgid "Cannot read the versions of {file}: {error}"
+msgstr "Die Versionen von {file} können nicht gelesen werden: {error}"
+
+msgid "Merged {file}"
+msgstr "{file} gemergt"
+
+msgid "Cannot save the merge"
+msgstr "Der Merge kann nicht gespeichert werden"
+
+msgid "All conflicts are resolved. Continue Rebase to go on."
+msgstr "Alle Konflikte sind gelöst. Rebase fortsetzen, um weiterzumachen."
+
+msgid "All conflicts are resolved. Commit to finish the merge."
+msgstr "Alle Konflikte sind gelöst. Committen Sie, um den Merge abzuschließen."
+
+msgid "Accept Yours"
+msgstr "Ihre übernehmen"
+
+msgid "Accept Theirs"
+msgstr "Deren übernehmen"
+
+msgid "Merge…"
+msgstr "Mergen…"
+
+msgid "{n} file(s) with conflicts. Yours: the commit being rebased; Theirs: the branch it is rebased onto"
+msgstr "{n} Datei(en) mit Konflikten. Ihre: der Commit, der gerade rebaset wird; Deren: der Branch, auf den rebaset wird"
+
+msgid "{n} file(s) with merge conflicts"
+msgstr "{n} Datei(en) mit Merge-Konflikten"
+
+msgid "Conflicts"
+msgstr "Konflikte"
+
+msgid "↑↓ select · Enter or double click: Merge… · Esc close"
+msgstr "↑↓ auswählen · Enter oder Doppelklick: Mergen… · Esc schließen"
+
+msgid "No local changes for a patch"
+msgstr "Keine lokalen Änderungen für einen Patch"
+
+msgid "Save the patch to {path}"
+msgstr "Patch in {path} speichern"
+
+msgid "{what}; replaces the file"
+msgstr "{what}; ersetzt die Datei"
+
+msgid "Copy the patch to the clipboard"
+msgstr "Patch in die Zwischenablage kopieren"
+
+msgid "Apply {path}"
+msgstr "{path} anwenden"
+
+msgid "to the working tree"
+msgstr "auf das Arbeitsverzeichnis"
+
+msgid "No file {path}"
+msgstr "Keine Datei {path}"
+
+msgid "Apply the patch from the clipboard"
+msgstr "Patch aus der Zwischenablage anwenden"
+
+msgid "Saved a patch of {n} file(s) to {path}"
+msgstr "Patch mit {n} Datei(en) in {path} gespeichert"
+
+msgid "Copied a patch of {n} file(s)"
+msgstr "Patch mit {n} Datei(en) kopiert"
+
+msgid "Could not read {path}: {e}"
+msgstr "{path} konnte nicht gelesen werden: {e}"
+
+msgid "That is not a patch"
+msgstr "Das ist kein Patch"
+
+msgid "Push Commits to {target}"
+msgstr "Commits nach {target} pushen"
+
+msgid "Push Commits"
+msgstr "Commits pushen"
+
+msgid "Nothing to push: the remote branch has all commits"
+msgstr "Nichts zu pushen: Der Remote-Branch hat alle Commits"
+
+msgid "{n} commit(s) from {branch}"
+msgstr "{n} Commit(s) aus {branch}"
+
+msgid "New branch, upstream will be set"
+msgstr "Neuer Branch, Upstream wird gesetzt"
+
+msgid "↑↓ commits · double click a file: diff · Enter Push · Esc cancel"
+msgstr "↑↓ Commits · Doppelklick auf eine Datei: Diff · Enter Push · Esc abbrechen"
+
+msgid "Cannot rebase: {e}"
+msgstr "Rebase nicht möglich: {e}"
+
+msgid "There are no commits to rebase"
+msgstr "Es gibt keine Commits zum Rebasen"
+
+msgid "Rebase"
+msgstr "Rebase"
+
+msgid "No rebase is in progress"
+msgstr "Es läuft kein Rebase"
+
+msgid "pushed"
+msgstr "gepusht"
+
+msgid "↑ Up"
+msgstr "↑ Hoch"
+
+msgid "↓ Down"
+msgstr "↓ Runter"
+
+msgid "Rebasing {n} commit of {branch}"
+msgstr "{n} Commit von {branch} wird rebaset"
+
+msgid "Rebasing {n} commits of {branch}"
+msgstr "{n} Commits von {branch} werden rebaset"
+
+msgid "Rebasing {n} commit"
+msgstr "{n} Commit wird rebaset"
+
+msgid "Rebasing {n} commits"
+msgstr "{n} Commits werden rebaset"
+
+msgid "New message for {commit}"
+msgstr "Neue Nachricht für {commit}"
+
+msgid "Message of the combined commit {commit}"
+msgstr "Nachricht des kombinierten Commits {commit}"
+
+msgid "Stash and Rebase"
+msgstr "Stashen und Rebase"
+
+msgid "Start Rebasing"
+msgstr "Rebase starten"
+
+msgid "{n} of these commits is already pushed: rebasing rewrites published history, and the branch will need a force push."
+msgstr "{n} dieser Commits ist bereits gepusht: Ein Rebase schreibt veröffentlichte Historie um, und der Branch muss anschließend per Force-Push gepusht werden."
+
+msgid "{n} of these commits are already pushed: rebasing rewrites published history, and the branch will need a force push."
+msgstr "{n} dieser Commits sind bereits gepusht: Ein Rebase schreibt veröffentlichte Historie um, und der Branch muss anschließend per Force-Push gepusht werden."
+
+msgid "You have uncommitted changes. They will be stashed before the rebase and put back after it."
+msgstr "Sie haben nicht committete Änderungen. Sie werden vor dem Rebase gestasht und danach wiederhergestellt."
+
+msgid "P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel"
+msgstr "P R E S F D legen die Aktion fest · Alt+↑↓ verschieben · Tab Nachricht · Ctrl+Enter starten · Esc abbrechen"
+
+msgid "No local changes to stash"
+msgstr "Keine lokalen Änderungen zum Stashen"
+
+msgid "No local changes to shelve"
+msgstr "Keine lokalen Änderungen zum Zurückstellen"
+
+msgid "There are no shelved changes"
+msgstr "Es gibt keine zurückgestellten Änderungen"
+
+msgid "There are no stashes"
+msgstr "Es gibt keine Stashes"
+
+msgid "Shelve"
+msgstr "Zurückstellen"
+
+msgid "Stash"
+msgstr "Stash"
+
+msgid "Changes stashed"
+msgstr "Änderungen gestasht"
+
+msgid "Unshelve"
+msgstr "Wiederherstellen"
+
+msgid "Pop Stash"
+msgstr "Stash entnehmen"
+
+msgid "Apply Stash"
+msgstr "Stash anwenden"
+
+msgid "Deleted the shelved changes “{message}”"
+msgstr "Die zurückgestellten Änderungen „{message}“ gelöscht"
+
+msgid "Drop Stash"
+msgstr "Stash verwerfen"
+
+msgid "Dropped {name}"
+msgstr "{name} verworfen"
+
+msgid "shelf: {name}"
+msgstr "Ablage: {name}"
+
+msgid "Base"
+msgstr "Basis"
+
+msgid "Shelved"
+msgstr "Zurückgestellt"
+
+msgid "{n} file(s)"
+msgstr "{n} Datei(en)"
+
+msgid "Include untracked files"
+msgstr "Nicht verfolgte Dateien einbeziehen"
+
+msgid "{n} changed file(s) go to the shelf and are rolled back. Message:"
+msgstr "{n} geänderte Datei(en) kommen in die Ablage und werden zurückgesetzt. Nachricht:"
+
+msgid "Enter shelve · Esc cancel"
+msgstr "Enter zurückstellen · Esc abbrechen"
+
+msgid "{n} changed file(s) on {branch} go to a new stash. Message:"
+msgstr "{n} geänderte Datei(en) auf {branch} kommen in einen neuen Stash. Nachricht:"
+
+msgid "Enter create · Alt+U untracked · Esc cancel"
+msgstr "Enter erstellen · Alt+U nicht verfolgte · Esc abbrechen"
+
+msgid "Create Stash"
+msgstr "Stash erstellen"
+
+msgid "new"
+msgstr "neu"
+
+msgid "Apply, keep"
+msgstr "Anwenden, behalten"
+
+msgid "Pop"
+msgstr "Entnehmen"
+
+msgid "{n} shelved list(s) · changes go to {branch}"
+msgstr "{n} Ablage(n) · Änderungen gehen nach {branch}"
+
+msgid "{n} stash(es) · changes go to {branch}"
+msgstr "{n} Stash(es) · Änderungen gehen nach {branch}"
+
+msgid "Files in {name} (click: diff)"
+msgstr "Dateien in {name} (Klick: Diff)"
+
+msgid "Delete the shelved “{message}”? This cannot be undone."
+msgstr "Die zurückgestellten „{message}“ löschen? Das kann nicht rückgängig gemacht werden."
+
+msgid "Drop {name} “{message}”? This cannot be undone."
+msgstr "{name} „{message}“ verwerfen? Das kann nicht rückgängig gemacht werden."
+
+msgid "↑↓ select · Enter Unshelve · Shift+Enter apply and keep · Delete · Ctrl+D diff · Esc close"
+msgstr "↑↓ auswählen · Enter Wiederherstellen · Shift+Enter anwenden und behalten · Entf · Ctrl+D Diff · Esc schließen"
+
+msgid "↑↓ select · Enter Apply · Shift+Enter Pop · Delete Drop · Ctrl+D diff · Esc close"
+msgstr "↑↓ auswählen · Enter Anwenden · Shift+Enter Entnehmen · Entf Verwerfen · Ctrl+D Diff · Esc schließen"
+
+msgid "Moments ago"
+msgstr "Gerade eben"
+
+msgid "{n} minute ago"
+msgstr "vor {n} Minute"
+
+msgid "{n} hour ago"
+msgstr "vor {n} Stunde"
+
+msgid "Rebasing {branch}{step}"
+msgstr "{branch}{step} wird rebaset"
+
+msgid "{commit} (detached)"
+msgstr "{commit} (losgelöst)"
+
+msgid "Version Control"
+msgstr "Versionskontrolle"
+
+msgid "Creating Git repository…"
+msgstr "Git-Repository wird erstellt…"
+
+msgid "Created Git repository; reading status…"
+msgstr "Git-Repository erstellt; Status wird gelesen…"
+
+msgid "Created Git repository"
+msgstr "Git-Repository erstellt"
+
+msgid "git init failed: {error}"
+msgstr "git init fehlgeschlagen: {error}"
+
+msgid "Wait for “{operation}” to finish"
+msgstr "Warten Sie, bis „{operation}“ abgeschlossen ist"
+
+msgid "{operation} failed: {error}"
+msgstr "{operation} fehlgeschlagen: {error}"
+
+msgid "Checkout"
+msgstr "Auschecken"
+
+msgid "Checked out {branch}"
+msgstr "{branch} ausgecheckt"
+
+msgid "Rolled back {n} file"
+msgstr "{n} Datei zurückgesetzt"
+
+msgid "Rolled back {n} files"
+msgstr "{n} Dateien zurückgesetzt"
+
+msgid "New Branch"
+msgstr "Neuer Branch"
+
+msgid "Created and checked out {branch}"
+msgstr "{branch} erstellt und ausgecheckt"
+
+msgid "Version control is not enabled. Use “Create Git Repository” in the Commit window."
+msgstr "Die Versionskontrolle ist nicht aktiviert. Verwenden Sie „Git-Repository erstellen“ im Commit-Fenster."
+
+msgid "Annotate: open a file first"
+msgstr "Annotieren: Öffnen Sie zuerst eine Datei"
+
+msgid "No changes to roll back"
+msgstr "Keine Änderungen zum Zurücksetzen"
+
+msgid "Rollback {n} file"
+msgstr "{n} Datei zurücksetzen"
+
+msgid "Rollback {n} files"
+msgstr "{n} Dateien zurücksetzen"
+
+msgid "{file} (HEAD ↔ Local)"
+msgstr "{file} (HEAD ↔ Lokal)"
+
+msgid "Before Commit checks are running: wait for them or cancel them"
+msgstr "Prüfungen vor dem Commit laufen: Warten Sie darauf oder brechen Sie sie ab"
+
+msgid "No changes selected for commit"
+msgstr "Keine Änderungen für den Commit ausgewählt"
+
+msgid "Commit message is empty"
+msgstr "Die Commit-Nachricht ist leer"
+
+msgid "{file} could not be saved, so nothing was committed"
+msgstr "{file} konnte nicht gespeichert werden, daher wurde nichts committet"
+
+msgid "Commit and Push"
+msgstr "Committen und pushen"
+
+msgid "{n} file committed: {subject} ({commit})"
+msgstr "{n} Datei committet: {subject} ({commit})"
+
+msgid "{n} files committed: {subject} ({commit})"
+msgstr "{n} Dateien committet: {subject} ({commit})"
+
+msgid "Cannot read the last commit message: {error}"
+msgstr "Die letzte Commit-Nachricht kann nicht gelesen werden: {error}"
+
+msgid "New Branch…"
+msgstr "Neuer Branch…"
+
+msgid "current · tracks {upstream}"
+msgstr "aktuell · folgt {upstream}"
+
+msgid "current"
+msgstr "aktuell"
+
+msgid "remote"
+msgstr "Remote"
+
+msgid "tracks {upstream}"
+msgstr "folgt {upstream}"
+
+msgid "Invalid branch name"
+msgstr "Ungültiger Branch-Name"
+
+msgid "Create branch “{name}” and check it out"
+msgstr "Branch „{name}“ erstellen und auschecken"
+
+msgid "from {branch}"
+msgstr "von {branch}"
+
+msgid "Show Git Log"
+msgstr "Git-Log anzeigen"
+
+msgid "Commit Tool Window"
+msgstr "Commit-Werkzeugfenster"
+
+msgid "Version control is not enabled for this project."
+msgstr "Die Versionskontrolle ist für dieses Projekt nicht aktiviert."
+
+msgid "Create Git Repository…"
+msgstr "Git-Repository erstellen…"
+
+msgid "No changes"
+msgstr "Keine Änderungen"
+
+msgid "Changes"
+msgstr "Änderungen"
+
+msgid "Unversioned Files"
+msgstr "Nicht versionierte Dateien"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Rollback  Ctrl+Alt+Z"
+msgstr "Zurücksetzen  Ctrl+Alt+Z"
+
+msgid "Show Diff  Ctrl+D"
+msgstr "Diff anzeigen  Ctrl+D"
+
+msgid "Amend"
+msgstr "Amend"
+
+msgid "Before commit: {status}"
+msgstr "Vor dem Commit: {status}"
+
+msgid "Commit ({n})"
+msgstr "Committen ({n})"
+
+msgid "Commit and Push…"
+msgstr "Committen und pushen…"
+
+msgid "Version control is not enabled for this project. Use “Create Git Repository” in the Commit window (Alt+0)."
+msgstr "Die Versionskontrolle ist für dieses Projekt nicht aktiviert. Verwenden Sie „Git-Repository erstellen“ im Commit-Fenster (Alt+0)."
+
+msgid "HEAD ({branch})"
+msgstr "HEAD ({branch})"
+
+msgid "Local"
+msgstr "Lokal"
+
+msgid "Remote"
+msgstr "Remote"
+
+msgid "No commits yet"
+msgstr "Noch keine Commits"
+
+msgid "No commits match the filters"
+msgstr "Keine Commits entsprechen den Filtern"
+
+msgid "{n} file changed"
+msgstr "{n} Datei geändert"
+
+msgid "{n} files changed"
+msgstr "{n} Dateien geändert"
+
+msgid "Log"
+msgstr "Log"
+
+msgid "{n} commits"
+msgstr "{n} Commits"
+
+msgid "Tag {name}"
+msgstr "Tag {name}"
+
+msgid "HEAD (detached)"
+msgstr "HEAD (losgelöst)"
+
+msgid "Remote branch {name}"
+msgstr "Remote-Branch {name}"
+
+msgid ", also {name}"
+msgstr ", außerdem {name}"
+
+msgid "Current branch {name}{also}"
+msgstr "Aktueller Branch {name}{also}"
+
+msgid "Branch {name}{also}"
+msgstr "Branch {name}{also}"
+
+msgid "Go to Test works in Python files"
+msgstr "Zu Test gehen funktioniert in Python-Dateien"
+
+msgid "No source file found for {file}"
+msgstr "Keine Quelldatei für {file} gefunden"
+
+msgid "Choose Subject for Test"
+msgstr "Testgegenstand wählen"
+
+msgid "Choose Test"
+msgstr "Test wählen"
+
+msgid "Create New Test…"
+msgstr "Neuen Test erstellen…"
+
+msgid "Cannot create {file}: {e}"
+msgstr "{file} kann nicht erstellt werden: {e}"
+
+msgid "Created {file}"
+msgstr "{file} erstellt"
+
+msgid "Go to Implementation"
+msgstr "Zu Implementierung gehen"
+
+msgid "No implementations found"
+msgstr "Keine Implementierungen gefunden"
+
+msgid "Choose Implementation"
+msgstr "Implementierung wählen"
+
+msgid "Go to Super Method works in a method or a class"
+msgstr "Zu Super-Methode gehen funktioniert in einer Methode oder Klasse"
+
+msgid "ty does not know this class"
+msgstr "ty kennt diese Klasse nicht"
+
+msgid "No super classes found"
+msgstr "Keine Superklassen gefunden"
+
+msgid "Choose Super Class"
+msgstr "Superklasse wählen"
+
+msgid "No super method of '{name}' found"
+msgstr "Keine Super-Methode von „{name}“ gefunden"
+
+msgid "No function or method at the caret"
+msgstr "Keine Funktion oder Methode am Cursor"
+
+msgid "No class at the caret"
+msgstr "Keine Klasse am Cursor"
+
+msgid "Callers of '{name}'"
+msgstr "Aufrufer von „{name}“"
+
+msgid "Callees of '{name}'"
+msgstr "Aufgerufene von „{name}“"
+
+msgid "Supertypes of '{name}'"
+msgstr "Supertypen von „{name}“"
+
+msgid "Subtypes of '{name}'"
+msgstr "Subtypen von „{name}“"
+
+msgid "none"
+msgstr "keine"
+
+msgid "Local History: open a file first"
+msgstr "Lokaler Verlauf: Öffnen Sie zuerst eine Datei"
+
+msgid "Local History: no revisions of {file} yet (they are kept on save)"
+msgstr "Lokaler Verlauf: Noch keine Revisionen von {file} (sie werden beim Speichern angelegt)"
+
+msgid "Label: {name}  —  {age}"
+msgstr "Label: {name}  —  {age}"
+
+msgid "{age} · deleted, Ctrl+Enter restores"
+msgstr "{age} · gelöscht, Ctrl+Enter stellt wieder her"
+
+msgid "{file} (Local History ↔ Current)"
+msgstr "{file} (Lokaler Verlauf ↔ Aktuell)"
+
+msgid "Current"
+msgstr "Aktuell"
+
+msgid "Current (deleted)"
+msgstr "Aktuell (gelöscht)"
+
+msgid "{error}: nothing was reverted"
+msgstr "{error}: Nichts wurde zurückgesetzt"
+
+msgid "Could not restore {file}: {error}"
+msgstr "{file} konnte nicht wiederhergestellt werden: {error}"
+
+msgid "Restored {file} from Local History ({age})"
+msgstr "{file} aus dem lokalen Verlauf wiederhergestellt ({age})"
+
+msgid "Reverted to the revision from {age} (Ctrl+Z undoes)"
+msgstr "Auf die Revision von {age} zurückgesetzt (Ctrl+Z macht es rückgängig)"
+
+msgid "Put label '{name}'"
+msgstr "Label „{name}“ setzen"
+
+msgid "on the whole project, now"
+msgstr "auf das gesamte Projekt, jetzt"
+
+msgid "Local History: label '{name}' put"
+msgstr "Lokaler Verlauf: Label „{name}“ gesetzt"
+
+msgid "Local History: could not put the label: {error}"
+msgstr "Lokaler Verlauf: Das Label konnte nicht gesetzt werden: {error}"
+
+msgid "Open {file}"
+msgstr "{file} öffnen"
+
+msgid "Create {file}"
+msgstr "{file} erstellen"
+
+msgid "Cannot create {file}: {error}"
+msgstr "{file} kann nicht erstellt werden: {error}"
+
+msgid "Cannot save the environment choice: {error}"
+msgstr "Die Umgebungsauswahl kann nicht gespeichert werden: {error}"
+
+msgid "No request here"
+msgstr "Hier keine Anfrage"
+
+msgid "No requests in this file"
+msgstr "Keine Anfragen in dieser Datei"
+
+msgid "Open an .http file to run its requests"
+msgstr "Öffnen Sie eine .http-Datei, um ihre Anfragen auszuführen"
+
+msgid "Cannot read {file}"
+msgstr "{file} kann nicht gelesen werden"
+
+msgid "No request at line {line} of {file} any more"
+msgstr "In Zeile {line} von {file} gibt es keine Anfrage mehr"
+
+msgid "Sending {request}…"
+msgstr "{request} wird gesendet…"
+
+msgid "Cancelling the request…"
+msgstr "Anfrage wird abgebrochen…"
+
+msgid "sending…"
+msgstr "wird gesendet…"
+
+msgid "Select a response"
+msgstr "Antwort auswählen"
+
+msgid "Added {request} to {file}"
+msgstr "{request} zu {file} hinzugefügt"
+
+msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
+msgstr "{package} ist in {env} nicht installiert. Installieren und „{config}“ mit Abdeckung ausführen?"
+
+msgid "{package} is not installed in {env}. Install it and debug '{config}'?"
+msgstr "{package} ist in {env} nicht installiert. Installieren und „{config}“ debuggen?"
+
+msgid "{package} is not installed in {env}. Install it and attach to {process}?"
+msgstr "{package} ist in {env} nicht installiert. Installieren und an {process} anhängen?"
+
+msgid "Installing {package}…"
+msgstr "{package} wird installiert…"
+
+msgid "{package} installed"
+msgstr "{package} installiert"
+
+msgid "Installing {package} failed: {err}"
+msgstr "Installation von {package} fehlgeschlagen: {err}"
+
+msgid "Cannot find '{name}'"
+msgstr "„{name}“ nicht gefunden"
+
+msgid "Cannot find module '{module}'"
+msgstr "Modul „{module}“ nicht gefunden"
+
+msgid "Your keymap.json could not be read: the defaults are in use"
+msgstr "Ihre keymap.json konnte nicht gelesen werden: Es werden die Standardwerte verwendet"
+
+msgid "Import PyCharm Keymap"
+msgstr "PyCharm-Tastenzuordnung importieren"
+
+msgid "your active custom keymap from PyCharm's settings"
+msgstr "Ihre aktive benutzerdefinierte Tastenzuordnung aus den PyCharm-Einstellungen"
+
+msgid "Reset All Shortcuts"
+msgstr "Alle Tastenkürzel zurücksetzen"
+
+msgid "{n} changed action(s) back to the defaults"
+msgstr "{n} geänderte Aktion(en) auf die Standardwerte zurückgesetzt"
+
+msgid "changed"
+msgstr "geändert"
+
+msgid "Add Keyboard Shortcut…"
+msgstr "Tastenkürzel hinzufügen…"
+
+msgid "Remove {shortcut}"
+msgstr "{shortcut} entfernen"
+
+msgid "no shortcut"
+msgstr "kein Tastenkürzel"
+
+msgid "Reset to Default"
+msgstr "Auf Standard zurücksetzen"
+
+msgid "Cannot save the keymap: {err}"
+msgstr "Die Tastenzuordnung kann nicht gespeichert werden: {err}"
+
+msgid "Removed {shortcut} from {action}"
+msgstr "{shortcut} von {action} entfernt"
+
+msgid "{action}: default shortcuts"
+msgstr "{action}: Standardtastenkürzel"
+
+msgid "All shortcuts are the defaults again"
+msgstr "Alle Tastenkürzel sind wieder die Standardwerte"
+
+msgid "No PyCharm settings found in %APPDATA%\\JetBrains"
+msgstr "Keine PyCharm-Einstellungen in %APPDATA%\\JetBrains gefunden"
+
+msgid "PyCharm uses its built-in keymap, which is Litebrisk IDE's default already. Nothing to import."
+msgstr "PyCharm verwendet seine eingebaute Tastenzuordnung, die bereits der Standard von Litebrisk IDE ist. Nichts zu importieren."
+
+msgid "Imported '{name}' from {version}: {n} action(s)"
+msgstr "„{name}“ aus {version} importiert: {n} Aktion(en)"
+
+msgid ", {n} skipped (actions or keys Litebrisk IDE does not have)"
+msgstr ", {n} übersprungen (Aktionen oder Tasten, die Litebrisk IDE nicht hat)"
+
+msgid ". It is based on '{parent}'; only its own changes were taken, on top of the default keymap"
+msgstr ". Sie basiert auf „{parent}“; nur ihre eigenen Änderungen wurden übernommen, auf Basis der Standardtastenzuordnung"
+
+msgid "Cannot read the PyCharm keymap '{name}': {err}"
+msgstr "Die PyCharm-Tastenzuordnung „{name}“ kann nicht gelesen werden: {err}"
+
+msgid "{shortcut}: {action} (removed from {others})"
+msgstr "{shortcut}: {action} (entfernt von {others})"
+
+msgid "Press the keys…"
+msgstr "Tasten drücken…"
+
+msgid "Keyboard Shortcut for '{action}'"
+msgstr "Tastenkürzel für „{action}“"
+
+msgid "Already used by {actions}; Enter takes it away from them."
+msgstr "Bereits belegt durch {actions}; Enter nimmt es ihnen weg."
+
+msgid "Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."
+msgstr "Bis zu zwei Tastenanschläge (Ctrl+K, Ctrl+C). Enter übernimmt, Esc bricht ab, ein dritter Tastenanschlag beginnt von vorn."
+
+msgid "Usages of '{name}' (file only, without ty)"
+msgstr "Verwendungen von „{name}“ (nur Datei, ohne ty)"
+
+msgid "{n} usage(s) of '{name}' in this file (file only: without ty other files are not searched)"
+msgstr "{n} Verwendung(en) von „{name}“ in dieser Datei (nur Datei: Ohne ty werden andere Dateien nicht durchsucht)"
+
+msgid "Rename without ty works for local variables and parameters; '{name}' is not local (other files may use it)"
+msgstr "Umbenennen ohne ty funktioniert für lokale Variablen und Parameter; „{name}“ ist nicht lokal (andere Dateien können es verwenden)"
+
+msgid "Rename '{name}': type the new name ({n} occurrence(s) in the function), Esc when done"
+msgstr "„{name}“ umbenennen: Neuen Namen eingeben ({n} Vorkommen in der Funktion), Esc zum Beenden"
+
+msgid "Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter"
+msgstr "Code Insight ist aus: ty nicht gefunden. Die Vervollständigung bietet Wörter aus der Datei an; für Typen, Navigation und Quick-Fixes führen Sie `pip install ty` im Projektinterpreter aus"
+
+msgid "Reading the packages of {interpreter}…"
+msgstr "Pakete von {interpreter} werden gelesen…"
+
+msgid "Copied the packages of {interpreter} for code insight ({kb} KB)"
+msgstr "Pakete von {interpreter} für Code Insight kopiert ({kb} KB)"
+
+msgid "Cannot read the packages of {host} ({error}): code insight uses the last copy"
+msgstr "Die Pakete von {host} können nicht gelesen werden ({error}): Code Insight verwendet die letzte Kopie"
+
+msgid "{what} needs TypeScript 7: add it to the project or download it when Litebrisk IDE offers"
+msgstr "{what} benötigt TypeScript 7: Fügen Sie es dem Projekt hinzu oder laden Sie es herunter, wenn Litebrisk IDE es anbietet"
+
+msgid "{what}: TypeScript is starting…"
+msgstr "{what}: TypeScript wird gestartet…"
+
+msgid "{what} needs ty: install it in the project interpreter (pip install ty)"
+msgstr "{what} benötigt ty: Installieren Sie es im Projektinterpreter (pip install ty)"
+
+msgid "{what}: ty is starting…"
+msgstr "{what}: ty wird gestartet…"
+
+msgid "No place to go back to"
+msgstr "Keine Position, zu der zurückgegangen werden kann"
+
+msgid "No place to go forward to"
+msgstr "Keine Position, zu der vorwärts gegangen werden kann"
+
+msgid "{action} works in Python files"
+msgstr "{action} funktioniert in Python-Dateien"
+
+msgid "Go to Declaration"
+msgstr "Zu Deklaration gehen"
+
+msgid "Cannot find type declaration to go to"
+msgstr "Typdeklaration zum Hingehen nicht gefunden"
+
+msgid "Cannot find declaration to go to"
+msgstr "Deklaration zum Hingehen nicht gefunden"
+
+msgid "No documentation found"
+msgstr "Keine Dokumentation gefunden"
+
+msgid "Quick Documentation: ty: {error}"
+msgstr "Schnelldokumentation: ty: {error}"
+
+msgid "Type: {type}"
+msgstr "Typ: {type}"
+
+msgid "No type information here"
+msgstr "Hier keine Typinformationen"
+
+msgid "Extract Method: {error}"
+msgstr "Methode extrahieren: {error}"
+
+msgid "{action}: no expression here"
+msgstr "{action}: Hier kein Ausdruck"
+
+msgid "Expressions"
+msgstr "Ausdrücke"
+
+msgid "Replace this occurrence only"
+msgstr "Nur dieses Vorkommen ersetzen"
+
+msgid "Replace all {n} occurrences"
+msgstr "Alle {n} Vorkommen ersetzen"
+
+msgid "Multiple occurrences found"
+msgstr "Mehrere Vorkommen gefunden"
+
+msgid "Inline: {error}"
+msgstr "Inline: {error}"
+
+msgid "Inlined variable '{name}' (1 usage)"
+msgstr "Variable „{name}“ eingebettet (1 Verwendung)"
+
+msgid "Inlined variable '{name}' ({n} usages)"
+msgstr "Variable „{name}“ eingebettet ({n} Verwendungen)"
+
+msgid "Inline all 1 invocation and remove '{name}'"
+msgstr "Alle (1) Aufrufe einbetten und „{name}“ entfernen"
+
+msgid "Inline all {n} invocations and remove '{name}'"
+msgstr "Alle {n} Aufrufe einbetten und „{name}“ entfernen"
+
+msgid "Inline this invocation only and keep the function"
+msgstr "Nur diesen Aufruf einbetten und die Funktion behalten"
+
+msgid "Inline Function"
+msgstr "Funktion einbetten"
+
+msgid "Cannot find definition"
+msgstr "Definition nicht gefunden"
+
+msgid "No parameter info here (without ty only functions of this file and builtins are known)"
+msgstr "Hier keine Parameterinfo (ohne ty sind nur Funktionen dieser Datei und Built-ins bekannt)"
+
+msgid "No parameter info here"
+msgstr "Hier keine Parameterinfo"
+
+msgid "No suggestions"
+msgstr "Keine Vorschläge"
+
+msgid "The file changed; try again"
+msgstr "Die Datei hat sich geändert; versuchen Sie es erneut"
+
+msgid "Cannot rename this element"
+msgstr "Dieses Element kann nicht umbenannt werden"
+
+msgid "Rename module '{old}' and its usages to '{new}'"
+msgstr "Modul „{old}“ und seine Verwendungen in „{new}“ umbenennen"
+
+msgid "in all files, comments and strings"
+msgstr "in allen Dateien, Kommentaren und Strings"
+
+msgid "in all files"
+msgstr "in allen Dateien"
+
+msgid "Rename '{old}' to '{new}'"
+msgstr "„{old}“ in „{new}“ umbenennen"
+
+msgid "Preview…"
+msgstr "Vorschau…"
+
+msgid "usages in the Find window, then Do Refactor"
+msgstr "Verwendungen im Suchfenster, dann Refaktorierung ausführen"
+
+msgid "Search in comments and strings"
+msgstr "In Kommentaren und Strings suchen"
+
+msgid "Rename: {path} already exists"
+msgstr "Umbenennen: {path} existiert bereits"
+
+msgid "Nothing to rename"
+msgstr "Nichts umzubenennen"
+
+msgid "Refactoring Preview: rename '{old}' to '{new}'"
+msgstr "Refaktorierungsvorschau: „{old}“ in „{new}“ umbenennen"
+
+msgid "Renamed '{old}' to '{new}': {count} occurrence(s) in {n} file(s)"
+msgstr "„{old}“ in „{new}“ umbenannt: {count} Vorkommen in {n} Datei(en)"
+
+msgid "Rename could not write: {files}"
+msgstr "Beim Umbenennen konnte nicht geschrieben werden: {files}"
+
+msgid "Undo {action}: {n} file(s)"
+msgstr "{action} rückgängig machen: {n} Datei(en)"
+
+msgid "updated {count} import reference(s) in {files} file(s)"
+msgstr "{count} Import-Referenz(en) in {files} Datei(en) aktualisiert"
+
+msgid "Could not update imports: {files}"
+msgstr "Imports konnten nicht aktualisiert werden: {files}"
+
+msgid "The code changed where the import goes; it was not added"
+msgstr "Der Code hat sich dort geändert, wo der Import hinkommt; er wurde nicht hinzugefügt"
+
+msgid "New Project…"
+msgstr "Neues Projekt…"
+
+msgid "New…"
+msgstr "Neu…"
+
+msgid "Open…"
+msgstr "Öffnen…"
+
+msgid "Open File…"
+msgstr "Datei öffnen…"
+
+msgid "Settings…"
+msgstr "Einstellungen…"
+
+msgid "Keymap…"
+msgstr "Tastenzuordnung…"
+
+msgid "Manage IDE Settings"
+msgstr "IDE-Einstellungen verwalten"
+
+msgid "Export Settings…"
+msgstr "Einstellungen exportieren…"
+
+msgid "Import Settings…"
+msgstr "Einstellungen importieren…"
+
+msgid "Exit"
+msgstr "Beenden"
+
+msgid "Run '{name}' (1 step)"
+msgstr "„{name}“ ausführen (1 Schritt)"
+
+msgid "Run '{name}' ({n} steps)"
+msgstr "„{name}“ ausführen ({n} Schritte)"
+
+msgid "No replace sets yet"
+msgstr "Noch keine Ersetzungssets"
+
+msgid "Saved to replace set '{name}'"
+msgstr "In Ersetzungsset „{name}“ gespeichert"
+
+msgid "Could not save the replace sets: {err}"
+msgstr "Die Ersetzungssets konnten nicht gespeichert werden: {err}"
+
+msgid "Save Pair as New Set"
+msgstr "Paar als neues Set speichern"
+
+msgid "Add Pair to Set"
+msgstr "Paar zu Set hinzufügen"
+
+msgid "Edit Replace Sets…"
+msgstr "Ersetzungssets bearbeiten…"
+
+msgid "Find…"
+msgstr "Suchen…"
+
+msgid "Replace…"
+msgstr "Ersetzen…"
+
+msgid "Run '{name}'"
+msgstr "„{name}“ ausführen"
+
+msgid "Show in {file_manager}"
+msgstr "In {file_manager} anzeigen"
+
+msgid "Copy Path"
+msgstr "Pfad kopieren"
+
+msgid "Copied {path}"
+msgstr "{path} kopiert"
+
+msgid "No file to copy the path of"
+msgstr "Keine Datei, deren Pfad kopiert werden kann"
+
+msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
+msgstr "{m} wird im Projektinterpreter installiert. Führen Sie die Zelle danach erneut aus."
+
+msgid "Restricted mode: trust this project to run its notebooks."
+msgstr "Eingeschränkter Modus: Vertrauen Sie diesem Projekt, um seine Notebooks auszuführen."
+
+msgid "Notebooks run with a local interpreter; the project interpreter is on an SSH host."
+msgstr "Notebooks laufen mit einem lokalen Interpreter; der Projektinterpreter befindet sich auf einem SSH-Host."
+
+msgid "{file} opened in its system app"
+msgstr "{file} in der System-App geöffnet"
+
+msgid "Extract to “{folder}”"
+msgstr "Nach „{folder}“ entpacken"
+
+msgid "a new folder next to the archive ({size})"
+msgstr "ein neuer Ordner neben dem Archiv ({size})"
+
+msgid "Open in System App"
+msgstr "In System-App öffnen"
+
+msgid "Extracting {file}…"
+msgstr "{file} wird entpackt…"
+
+msgid "Extracted {n} file to {folder}"
+msgstr "{n} Datei nach {folder} entpackt"
+
+msgid "Extracted {n} files to {folder}"
+msgstr "{n} Dateien nach {folder} entpackt"
+
+msgid "Cannot extract {file}: {error}"
+msgstr "{file} kann nicht entpackt werden: {error}"
+
+msgid "Uninstalling {package} {version}…"
+msgstr "{package} {version} wird deinstalliert…"
+
+msgid "Upgrading {package}…"
+msgstr "{package} wird aktualisiert…"
+
+msgid "Installing…"
+msgstr "Wird installiert…"
+
+msgid "Uninstalling…"
+msgstr "Wird deinstalliert…"
+
+msgid "Upgrading…"
+msgstr "Wird aktualisiert…"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "Kein Python-Interpreter: Legen Sie für das Projekt einen fest, um seine Pakete zu verwalten."
+
+msgid "Added {package} to pyproject.toml"
+msgstr "{package} zu pyproject.toml hinzugefügt"
+
+msgid "Removed {package} from pyproject.toml"
+msgstr "{package} aus pyproject.toml entfernt"
+
+msgid "Upgraded {package}"
+msgstr "{package} aktualisiert"
+
+msgid "Installed {package}"
+msgstr "{package} installiert"
+
+msgid "Uninstalled {package}"
+msgstr "{package} deinstalliert"
+
+msgid "Failed: {error}"
+msgstr "Fehlgeschlagen: {error}"
+
+msgid "Type a package name to install."
+msgstr "Geben Sie einen Paketnamen zum Installieren ein."
+
+msgid "Queued"
+msgstr "In Warteschlange"
+
+msgid "Upgrade"
+msgstr "Aktualisieren"
+
+msgid "<No interpreter>"
+msgstr "<Kein Interpreter>"
+
+msgid "Loading the PyPI package list…"
+msgstr "Die PyPI-Paketliste wird geladen…"
+
+msgid "Filter packages"
+msgstr "Pakete filtern"
+
+msgid "Reload the list"
+msgstr "Liste neu laden"
+
+msgid "Package name"
+msgstr "Paketname"
+
+msgid "Install"
+msgstr "Installieren"
+
+msgid "Uninstall"
+msgstr "Deinstallieren"
+
+msgid "Uninstall {package} {version} from this interpreter?"
+msgstr "{package} {version} aus diesem Interpreter deinstallieren?"
+
+msgid "Enter — uninstall, Esc — cancel"
+msgstr "Enter — deinstallieren, Esc — abbrechen"
+
+msgid "Loading packages…"
+msgstr "Pakete werden geladen…"
+
+msgid "No packages"
+msgstr "Keine Pakete"
+
+msgid "No packages match the filter"
+msgstr "Keine Pakete entsprechen dem Filter"
+
+msgid "{task} ({n} more queued)"
+msgstr "{task} ({n} weitere in der Warteschlange)"
+
+msgid "Checking for updates…"
+msgstr "Suche nach Updates…"
+
+msgid "Package ({n})"
+msgstr "Paket ({n})"
+
+msgid "No edit locations"
+msgstr "Keine Bearbeitungspositionen"
+
+msgid "Plot deleted"
+msgstr "Plot gelöscht"
+
+msgid "{n} plots deleted"
+msgstr "{n} Plots gelöscht"
+
+msgid "Plot saved to {file}"
+msgstr "Plot in {file} gespeichert"
+
+msgid "Cannot save the plot: {error}"
+msgstr "Der Plot kann nicht gespeichert werden: {error}"
+
+msgid "Plot copied to the clipboard"
+msgstr "Plot in die Zwischenablage kopiert"
+
+msgid "{i} of {n}"
+msgstr "{i} von {n}"
+
+msgid "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."
+msgstr "Plots von matplotlib erscheinen hier: Führen Sie ein Skript aus oder debuggen Sie es, das plt.show() aufruft. Unter Einstellungen → Werkzeuge → Python-Plots lässt es sich abschalten."
+
+msgid "Write something first"
+msgstr "Schreiben Sie zuerst etwas"
+
+msgid "The pull request is still loading"
+msgstr "Der Pull Request wird noch geladen"
+
+msgid "Added to the review: {n} pending comment (Review › Submit sends them)"
+msgstr "Zum Review hinzugefügt: {n} ausstehender Kommentar (Review › Abschicken sendet ihn)"
+
+msgid "Added to the review: {n} pending comments (Review › Submit sends them)"
+msgstr "Zum Review hinzugefügt: {n} ausstehende Kommentare (Review › Abschicken sendet sie)"
+
+msgid "GitHub: {e}"
+msgstr "GitHub: {e}"
+
+msgid "Comment on the conversation"
+msgstr "Die Unterhaltung kommentieren"
+
+msgid "Approve, request changes or comment; sends the pending line comments"
+msgstr "Genehmigen, Änderungen anfordern oder kommentieren; sendet die ausstehenden Zeilenkommentare"
+
+msgid "Merge the pull request (gh pr merge)"
+msgstr "Pull Request mergen (gh pr merge)"
+
+msgid "Ready to merge"
+msgstr "Bereit zum Mergen"
+
+msgid "Comment on #{n}"
+msgstr "#{n} kommentieren"
+
+msgid "Comment on {path}:{line} (old)"
+msgstr "{path}:{line} kommentieren (alt)"
+
+msgid "Comment on {path}:{line}"
+msgstr "{path}:{line} kommentieren"
+
+msgid "Reply to {author} · resolved"
+msgstr "{author} antworten · gelöst"
+
+msgid "Reply to {author}"
+msgstr "{author} antworten"
+
+msgid "Review #{number}"
+msgstr "Review #{number}"
+
+msgid "Review #{number} · {n} pending comment"
+msgstr "Review #{number} · {n} ausstehender Kommentar"
+
+msgid "Review #{number} · {n} pending comments"
+msgstr "Review #{number} · {n} ausstehende Kommentare"
+
+msgid "Merge #{n}"
+msgstr "#{n} mergen"
+
+msgid "Send"
+msgstr "Senden"
+
+msgid "Sending…"
+msgstr "Wird gesendet…"
+
+msgid "Ctrl+Enter: single comment · Esc: cancel"
+msgstr "Ctrl+Enter: Einzelkommentar · Esc: abbrechen"
+
+msgid "Ctrl+Enter: send · Esc: cancel"
+msgstr "Ctrl+Enter: senden · Esc: abbrechen"
+
+msgid "Add single comment"
+msgstr "Einzelkommentar hinzufügen"
+
+msgid "Add to review"
+msgstr "Zum Review hinzufügen"
+
+msgid "Reply"
+msgstr "Antworten"
+
+msgid "Unresolve"
+msgstr "Wieder öffnen"
+
+msgid "Discard pending"
+msgstr "Ausstehende verwerfen"
+
+msgid "✓ No conflicts, checks passed, reviews in order"
+msgstr "✓ Keine Konflikte, Prüfungen bestanden, Reviews in Ordnung"
+
+msgid "Reading the repository's merge settings…"
+msgstr "Die Merge-Einstellungen des Repositorys werden gelesen…"
+
+msgid "Cannot read the merge settings: {e}"
+msgstr "Die Merge-Einstellungen können nicht gelesen werden: {e}"
+
+msgid "Delete branch"
+msgstr "Branch löschen"
+
+msgid "Draft"
+msgstr "Entwurf"
+
+msgid "Approved"
+msgstr "Genehmigt"
+
+msgid "Cannot read the diff: {e}"
+msgstr "Der Diff kann nicht gelesen werden: {e}"
+
+msgid "Checking out #{n}…"
+msgstr "#{n} wird ausgecheckt…"
+
+msgid "Checked out pull request #{n}"
+msgstr "Pull Request #{n} ausgecheckt"
+
+msgid "Cannot check out #{n}: {e}"
+msgstr "#{n} kann nicht ausgecheckt werden: {e}"
+
+msgid "The project is not a Git repository"
+msgstr "Das Projekt ist kein Git-Repository"
+
+msgid "No branch is checked out (detached HEAD)"
+msgstr "Es ist kein Branch ausgecheckt (losgelöster HEAD)"
+
+msgid "You are on {base}, the base branch: create a branch for the changes first"
+msgstr "Sie sind auf {base}, dem Basis-Branch: Erstellen Sie zuerst einen Branch für die Änderungen"
+
+msgid "{branch} is not on GitHub yet: push it first (Git › Push)"
+msgstr "{branch} ist noch nicht auf GitHub: Pushen Sie ihn zuerst (Git › Push)"
+
+msgid "{n} commit(s) of {branch} are not pushed yet: push them first (Git › Push)"
+msgstr "{n} Commit(s) von {branch} sind noch nicht gepusht: Pushen Sie sie zuerst (Git › Push)"
+
+msgid "Enter a title"
+msgstr "Titel eingeben"
+
+msgid "Created {url}"
+msgstr "{url} erstellt"
+
+msgid "{n} pull request"
+msgstr "{n} Pull Request"
+
+msgid "{n} pull requests"
+msgstr "{n} Pull Requests"
+
+msgid "New pull request from the current branch"
+msgstr "Neuer Pull Request vom aktuellen Branch"
+
+msgid "Draft · "
+msgstr "Entwurf · "
+
+msgid "No open pull requests"
+msgstr "Keine offenen Pull Requests"
+
+msgid "No merged pull requests"
+msgstr "Keine gemergten Pull Requests"
+
+msgid "No closed pull requests"
+msgstr "Keine geschlossenen Pull Requests"
+
+msgid "No all pull requests"
+msgstr "Keine Pull Requests"
+
+msgid "Select a pull request"
+msgstr "Pull Request auswählen"
+
+msgid "Check out the pull request's branch (gh pr checkout)"
+msgstr "Branch des Pull Requests auschecken (gh pr checkout)"
+
+msgid "Open on GitHub"
+msgstr "Auf GitHub öffnen"
+
+msgid "{author} wants to merge {head} into {base}"
+msgstr "{author} möchte {head} in {base} mergen"
+
+msgid "Checks"
+msgstr "Prüfungen"
+
+msgid "Overview"
+msgstr "Übersicht"
+
+msgid "No description provided."
+msgstr "Keine Beschreibung angegeben."
+
+msgid "{n} file changed, +{add} −{del} · opened {ago}"
+msgstr "{n} Datei geändert, +{add} −{del} · geöffnet {ago}"
+
+msgid "{n} files changed, +{add} −{del} · opened {ago}"
+msgstr "{n} Dateien geändert, +{add} −{del} · geöffnet {ago}"
+
+msgid "approved"
+msgstr "genehmigt"
+
+msgid "requested changes"
+msgstr "hat Änderungen angefordert"
+
+msgid "reviewed"
+msgstr "hat geprüft"
+
+msgid "review dismissed"
+msgstr "Review verworfen"
+
+msgid "Conversation"
+msgstr "Unterhaltung"
+
+msgid "Review comments ({n} thread)"
+msgstr "Review-Kommentare ({n} Thread)"
+
+msgid "Review comments ({n} threads)"
+msgstr "Review-Kommentare ({n} Threads)"
+
+msgid "{path} (outdated)"
+msgstr "{path} (veraltet)"
+
+msgid "✓ Resolved"
+msgstr "✓ Gelöst"
+
+msgid "Reply or resolve"
+msgstr "Antworten oder lösen"
+
+msgid "Loading the diff…"
+msgstr "Diff wird geladen…"
+
+msgid "No checks"
+msgstr "Keine Prüfungen"
+
+msgid "New Pull Request"
+msgstr "Neuer Pull Request"
+
+msgid "from {branch} · Ctrl+Enter creates, Esc cancels"
+msgstr "von {branch} · Ctrl+Enter erstellt, Esc bricht ab"
+
+msgid "Creating…"
+msgstr "Wird erstellt…"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "Default branch"
+msgstr "Standard-Branch"
+
+msgid "Import '{name}'"
+msgstr "„{name}“ importieren"
+
+msgid "Qualify as '{name}'"
+msgstr "Als „{name}“ qualifizieren"
+
+msgid "ruff not found: install it in the project interpreter (pip install ruff)"
+msgstr "ruff nicht gefunden: Installieren Sie es im Projektinterpreter (pip install ruff)"
+
+msgid "Inspect Code: a check is already running"
+msgstr "Code prüfen: Eine Prüfung läuft bereits"
+
+msgid "File: {name}"
+msgstr "Datei: {name}"
+
+msgid "Project: {scope}"
+msgstr "Projekt: {scope}"
+
+msgid "Checking…"
+msgstr "Wird geprüft…"
+
+msgid "Checking the project…"
+msgstr "Das Projekt wird geprüft…"
+
+msgid "No file is open"
+msgstr "Es ist keine Datei geöffnet"
+
+msgid "No problems found"
+msgstr "Keine Probleme gefunden"
+
+msgid "1 problem"
+msgstr "1 Problem"
+
+msgid "{n} problems"
+msgstr "{n} Probleme"
+
+msgid "Create function '{name}'"
+msgstr "Funktion „{name}“ erstellen"
+
+msgid "Looking for imports…"
+msgstr "Imports werden gesucht…"
+
+msgid "Add type hint for variable '{name}'"
+msgstr "Typhinweis für Variable „{name}“ hinzufügen"
+
+msgid "Specify return type using annotation"
+msgstr "Rückgabetyp per Annotation angeben"
+
+msgid "unsafe fix"
+msgstr "unsichere Korrektur"
+
+msgid "Ruff: fix all '{code}' problems in file"
+msgstr "Ruff: Alle „{code}“-Probleme in der Datei beheben"
+
+msgid "Ruff: fix all auto-fixable problems in file"
+msgstr "Ruff: Alle automatisch behebbaren Probleme in der Datei beheben"
+
+msgid "Suppress '{code}' for line"
+msgstr "„{code}“ für Zeile unterdrücken"
+
+msgid "Could not write: {files}"
+msgstr "Schreiben nicht möglich: {files}"
+
+msgid "No problems in this file"
+msgstr "Keine Probleme in dieser Datei"
+
+msgid "Actions on Save (Reformat code, Optimize imports) need ruff, which was not found. Install it into the project interpreter: pip install ruff"
+msgstr "Aktionen beim Speichern (Code neu formatieren, Imports optimieren) benötigen ruff, das nicht gefunden wurde. Installieren Sie es im Projektinterpreter: pip install ruff"
+
+msgid "{action}: no Python files in {path}"
+msgstr "{action}: Keine Python-Dateien in {path}"
+
+msgid "{action}: {n} file(s)…"
+msgstr "{action}: {n} Datei(en)…"
+
+msgid "No changes: {total} file(s) already formatted"
+msgstr "Keine Änderungen: {total} Datei(en) bereits formatiert"
+
+msgid "Imports are already optimized in {total} file(s)"
+msgstr "Imports sind in {total} Datei(en) bereits optimiert"
+
+msgid "Reformatted {n} of {total} file(s) (ruff)"
+msgstr "{n} von {total} Datei(en) neu formatiert (ruff)"
+
+msgid "Optimized imports in {n} of {total} file(s)"
+msgstr "Imports in {n} von {total} Datei(en) optimiert"
+
+msgid "Optimize Imports and Code Cleanup work on Python files (ruff)"
+msgstr "Imports optimieren und Code-Bereinigung funktionieren in Python-Dateien (ruff)"
+
+msgid "Reformatted the selected lines"
+msgstr "Ausgewählte Zeilen neu formatiert"
+
+msgid "Reformatted the file"
+msgstr "Datei neu formatiert"
+
+msgid "Optimized imports"
+msgstr "Imports optimiert"
+
+msgid "ruff returned nothing; the file was not changed"
+msgstr "ruff hat nichts zurückgegeben; die Datei wurde nicht geändert"
+
+msgid "Code Cleanup: applied ruff's fixes"
+msgstr "Code-Bereinigung: Korrekturen von ruff angewendet"
+
+msgid "Code Cleanup: nothing to fix"
+msgstr "Code-Bereinigung: Nichts zu beheben"
+
+msgid "No changes: the code is already formatted"
+msgstr "Keine Änderungen: Der Code ist bereits formatiert"
+
+msgid "Reformat Code: no formatter for .{ext} files"
+msgstr "Code neu formatieren: Kein Formatierer für .{ext}-Dateien"
+
+msgid "Reformat Code for JavaScript and TypeScript needs Prettier in the project or TypeScript's language server, which is not running yet"
+msgstr "Code neu formatieren für JavaScript und TypeScript benötigt Prettier im Projekt oder den Language Server von TypeScript, der noch nicht läuft"
+
+msgid "Reformatting…"
+msgstr "Wird neu formatiert…"
+
+msgid "Reformat Code: the file changed meanwhile; run it again"
+msgstr "Code neu formatieren: Die Datei hat sich zwischenzeitlich geändert; führen Sie es erneut aus"
+
+msgid "Reformat Code{by}: nothing came back; the file was not changed"
+msgstr "Code neu formatieren{by}: Es kam nichts zurück; die Datei wurde nicht geändert"
+
+msgid "Reformatted the file{by}"
+msgstr "Datei neu formatiert{by}"
+
+msgid "Reformat Code{by}: {error}; the file was not changed"
+msgstr "Code neu formatieren{by}: {error}; die Datei wurde nicht geändert"
+
+msgid "Nothing to profile: open a Python file or select a configuration"
+msgstr "Nichts zu profilieren: Öffnen Sie eine Python-Datei oder wählen Sie eine Konfiguration"
+
+msgid "'{name}' is a Compound: profile its configurations one at a time"
+msgstr "„{name}“ ist ein Compound: Profilieren Sie seine Konfigurationen nacheinander"
+
+msgid "Profiling"
+msgstr "Profilierung"
+
+msgid "Profiling '{name}'"
+msgstr "„{name}“ wird profiliert"
+
+msgid "the run wrote no profile (did it exit through os._exit?)"
+msgstr "Der Lauf hat kein Profil geschrieben (wurde er über os._exit beendet?)"
+
+msgid "cannot read the profile on {host}: {e}"
+msgstr "Das Profil auf {host} kann nicht gelesen werden: {e}"
+
+msgid "cannot read the profile: {e}"
+msgstr "Das Profil kann nicht gelesen werden: {e}"
+
+msgid "Profile of '{name}': {n} functions, {ms} ms"
+msgstr "Profil von „{name}“: {n} Funktionen, {ms} ms"
+
+msgid "Profile of '{name}': {e}"
+msgstr "Profil von „{name}“: {e}"
+
+msgid "{func} has no Python source"
+msgstr "{func} hat keinen Python-Quellcode"
+
+msgid "No profile yet: Run › Profile"
+msgstr "Noch kein Profil: Ausführen › Profil"
+
+msgid "Profile again"
+msgstr "Erneut profilieren"
+
+msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
+msgstr "„{name}“: {n} Funktionen, {ms} ms gesamt (Zeiten in ms)"
+
+msgid "Call Count"
+msgstr "Aufrufanzahl"
+
+msgid "Own Time"
+msgstr "Eigene Zeit"
+
+msgid "Time"
+msgstr "Zeit"
+
+msgid "Indexing packages…"
+msgstr "Pakete werden indiziert…"
+
+msgid "create a folder and open it"
+msgstr "einen Ordner erstellen und öffnen"
+
+msgid "a folder with your code"
+msgstr "einen Ordner mit Ihrem Code"
+
+msgid "new window"
+msgstr "neues Fenster"
+
+msgid "This Window"
+msgstr "Dieses Fenster"
+
+msgid "New Window"
+msgstr "Neues Fenster"
+
+msgid "This project is already open"
+msgstr "Dieses Projekt ist bereits geöffnet"
+
+msgid "Cannot open project: {error}"
+msgstr "Das Projekt kann nicht geöffnet werden: {error}"
+
+msgid "Opening {name} in a new window"
+msgstr "{name} wird in einem neuen Fenster geöffnet"
+
+msgid "Detecting interpreter…"
+msgstr "Interpreter wird erkannt…"
+
+msgid "{command}: done"
+msgstr "{command}: fertig"
+
+msgid "{command} failed: {error}"
+msgstr "{command} fehlgeschlagen: {error}"
+
+msgid "The project already has .venv and venv"
+msgstr "Das Projekt hat bereits .venv und venv"
+
+msgid "Creating {name} with {python}…"
+msgstr "{name} wird mit {python} erstellt…"
+
+msgid "Created {name}"
+msgstr "{name} erstellt"
+
+msgid "Cannot create {name}: {error}"
+msgstr "{name} kann nicht erstellt werden: {error}"
+
+msgid "{message}; the project interpreter is {interpreter}"
+msgstr "{message}; der Projektinterpreter ist {interpreter}"
+
+msgid "Installing requirements from {file}…"
+msgstr "Abhängigkeiten aus {file} werden installiert…"
+
+msgid "Requirements installed"
+msgstr "Abhängigkeiten installiert"
+
+msgid "Installing requirements failed: {error}"
+msgstr "Installation der Abhängigkeiten fehlgeschlagen: {error}"
+
+msgid "Installing… (progress in the status bar)"
+msgstr "Wird installiert… (Fortschritt in der Statusleiste)"
+
+msgid "Not now"
+msgstr "Nicht jetzt"
+
+msgid "Creating virtual environment…"
+msgstr "Virtuelle Umgebung wird erstellt…"
+
+msgid "Installing requirements…"
+msgstr "Abhängigkeiten werden installiert…"
+
+msgid "Detecting interpreters…"
+msgstr "Interpreter werden erkannt…"
+
+msgid "Package requirement '{spec}' is not satisfied"
+msgstr "Paketanforderung „{spec}“ ist nicht erfüllt"
+
+msgid "Install requirement '{spec}'"
+msgstr "Anforderung „{spec}“ installieren"
+
+msgid "Install all missing requirements ({n})"
+msgstr "Alle fehlenden Anforderungen installieren ({n})"
+
+msgid "Install package '{package}'"
+msgstr "Paket „{package}“ installieren"
+
+msgid "Create class '{name}'"
+msgstr "Klasse „{name}“ erstellen"
+
+msgid "Create parameter '{name}'"
+msgstr "Parameter „{name}“ erstellen"
+
+msgid "in '{function}'"
+msgstr "in „{function}“"
+
+msgid "Create attribute '{name}'"
+msgstr "Attribut „{name}“ erstellen"
+
+msgid "No Python interpreter: set one for the project to install packages"
+msgstr "Kein Python-Interpreter: Legen Sie für das Projekt einen fest, um Pakete zu installieren"
+
+msgid "Litebrisk IDE closed unexpectedly last time. The report is in {path}"
+msgstr "Litebrisk IDE wurde beim letzten Mal unerwartet beendet. Der Bericht liegt in {path}"
+
+msgid "Unsaved changes recovered in {files} (not saved yet; Undo returns the file's text)"
+msgstr "Nicht gespeicherte Änderungen in {files} wiederhergestellt (noch nicht gespeichert; Rückgängig stellt den Text der Datei wieder her)"
+
+msgid "{kept} recovered file(s) could not be put back (deleted, or unreadable); their text is in {path}"
+msgstr "{kept} wiederhergestellte Datei(en) konnten nicht zurückgeschrieben werden (gelöscht oder nicht lesbar); ihr Text liegt in {path}"
+
+msgid "Refactor This works in Python files"
+msgstr "Dies refaktorieren funktioniert in Python-Dateien"
+
+msgid "Safe Delete works on Python functions and classes"
+msgstr "Sicher löschen funktioniert bei Python-Funktionen und -Klassen"
+
+msgid "Safe Delete: put the caret on a function or class"
+msgstr "Sicher löschen: Setzen Sie den Cursor auf eine Funktion oder Klasse"
+
+msgid "Looking for usages of '{name}'…"
+msgstr "Verwendungen von „{name}“ werden gesucht…"
+
+msgid "Safe Delete: the file changed meanwhile; try again"
+msgstr "Sicher löschen: Die Datei hat sich zwischenzeitlich geändert; versuchen Sie es erneut"
+
+msgid "Deleted class '{name}': no usages"
+msgstr "Klasse „{name}“ gelöscht: keine Verwendungen"
+
+msgid "Deleted function '{name}': no usages"
+msgstr "Funktion „{name}“ gelöscht: keine Verwendungen"
+
+msgid "{n} usage"
+msgstr "{n} Verwendung"
+
+msgid "Delete anyway ({usages} left without the class)"
+msgstr "Trotzdem löschen ({usages} ohne die Klasse übrig)"
+
+msgid "Delete anyway ({usages} left without the function)"
+msgstr "Trotzdem löschen ({usages} ohne die Funktion übrig)"
+
+msgid "View {usages}"
+msgstr "{usages} anzeigen"
+
+msgid "Safe Delete: usages found"
+msgstr "Sicher löschen: Verwendungen gefunden"
+
+msgid "'{name}' has {usages}"
+msgstr "„{name}“ hat {usages}"
+
+msgid "Change Signature: put the caret on a function"
+msgstr "Signatur ändern: Setzen Sie den Cursor auf eine Funktion"
+
+msgid "Not a parameter list: {e}"
+msgstr "Keine Parameterliste: {e}"
+
+msgid "Cannot change: {problem}"
+msgstr "Änderung nicht möglich: {problem}"
+
+msgid "and update the calls; 'old as new' renames a parameter"
+msgstr "und die Aufrufe aktualisieren; „alt as neu“ benennt einen Parameter um"
+
+msgid "rename {renames} and update the calls"
+msgstr "{renames} umbenennen und die Aufrufe aktualisieren"
+
+msgid "Change Signature: the file changed; start again"
+msgstr "Signatur ändern: Die Datei hat sich geändert; beginnen Sie von vorn"
+
+msgid "Change Signature: {e}"
+msgstr "Signatur ändern: {e}"
+
+msgid "Changing the signature of '{name}'…"
+msgstr "Signatur von „{name}“ wird geändert…"
+
+msgid "Changed the signature of '{name}': {calls} updated"
+msgstr "Signatur von „{name}“ geändert: {calls} aktualisiert"
+
+msgid "{n} call"
+msgstr "{n} Aufruf"
+
+msgid "{n} calls"
+msgstr "{n} Aufrufe"
+
+msgid ", {params} renamed"
+msgstr ", {params} umbenannt"
+
+msgid "{n} parameter"
+msgstr "{n} Parameter"
+
+msgid "{n} parameters"
+msgstr "{n} Parameter"
+
+msgid "; not updated: {calls}"
+msgstr "; nicht aktualisiert: {calls}"
+
+msgid "; could not write: {files}"
+msgstr "; Schreiben nicht möglich: {files}"
+
+msgid "Move: put the caret on a top-level function or class"
+msgstr "Verschieben: Setzen Sie den Cursor auf eine Funktion oder Klasse der obersten Ebene"
+
+msgid "The target module: a .py file in the project"
+msgstr "Das Zielmodul: eine .py-Datei im Projekt"
+
+msgid "'{name}' is already in {path}"
+msgstr "„{name}“ ist bereits in {path}"
+
+msgid "Not a module of the project"
+msgstr "Kein Modul des Projekts"
+
+msgid "existing module, imports updated"
+msgstr "vorhandenes Modul, Imports aktualisiert"
+
+msgid "new module, imports updated"
+msgstr "neues Modul, Imports aktualisiert"
+
+msgid "Move class '{name}' to {path}"
+msgstr "Klasse „{name}“ nach {path} verschieben"
+
+msgid "Move function '{name}' to {path}"
+msgstr "Funktion „{name}“ nach {path} verschieben"
+
+msgid "Move: the file changed; start again"
+msgstr "Verschieben: Die Datei hat sich geändert; beginnen Sie von vorn"
+
+msgid "Moving '{name}'…"
+msgstr "„{name}“ wird verschoben…"
+
+msgid "Move: cannot create {path}: {e}"
+msgstr "Verschieben: {path} kann nicht erstellt werden: {e}"
+
+msgid "Moved '{name}' to {module}"
+msgstr "„{name}“ nach {module} verschoben"
+
+msgid ", {imports} updated"
+msgstr ", {imports} aktualisiert"
+
+msgid "{n} import"
+msgstr "{n} Import"
+
+msgid "{n} imports"
+msgstr "{n} Imports"
+
+msgid "; check the usages in {files} (not a from-import)"
+msgstr "; prüfen Sie die Verwendungen in {files} (kein from-Import)"
+
+msgid "{title} works in Python files"
+msgstr "{title} funktioniert in Python-Dateien"
+
+msgid "{title}: select an expression"
+msgstr "{title}: Wählen Sie einen Ausdruck aus"
+
+msgid "Introduce Field works inside a method"
+msgstr "Feld einführen funktioniert innerhalb einer Methode"
+
+msgid "Introduce Parameter works inside a function"
+msgstr "Parameter einführen funktioniert innerhalb einer Funktion"
+
+msgid "{title}: the expression uses the local '{name}'"
+msgstr "{title}: Der Ausdruck verwendet die lokale Variable „{name}“"
+
+msgid "Introduced field '{name}'"
+msgstr "Feld „{name}“ eingeführt"
+
+msgid "Introduced parameter '{name}' (type to rename)"
+msgstr "Parameter „{name}“ eingeführt (zum Umbenennen tippen)"
+
+msgid "run configuration"
+msgstr "Ausführungskonfiguration"
+
+msgid "recent"
+msgstr "zuletzt"
+
+msgid "Type a command: python x.py, pytest …, pip install …"
+msgstr "Befehl eingeben: python x.py, pytest …, pip install …"
+
+msgid "or the name of a run configuration"
+msgstr "oder den Namen einer Ausführungskonfiguration"
+
+msgid "Script path"
+msgstr "Skriptpfad"
+
+msgid "Module name"
+msgstr "Modulname"
+
+msgid "pytest"
+msgstr "pytest"
+
+msgid "Unittests"
+msgstr "Unittests"
+
+msgid "Doctests"
+msgstr "Doctests"
+
+msgid "Compound"
+msgstr "Compound"
+
+msgid "FastAPI"
+msgstr "FastAPI"
+
+msgid "Flask"
+msgstr "Flask"
+
+msgid "Django server"
+msgstr "Django-Server"
+
+msgid "Django tests"
+msgstr "Django-Tests"
+
+msgid "npm"
+msgstr "npm"
+
+msgid "Node.js"
+msgstr "Node.js"
+
+msgid "Vitest"
+msgstr "Vitest"
+
+msgid "Jest"
+msgstr "Jest"
+
+msgid "JavaScript Debug"
+msgstr "JavaScript-Debug"
+
+msgid "Script"
+msgstr "Skript"
+
+msgid "Module"
+msgstr "Modul"
+
+msgid "JS Debug"
+msgstr "JS-Debug"
+
+msgid "python script.py"
+msgstr "python script.py"
+
+msgid "python -m package.module"
+msgstr "python -m package.module"
+
+msgid "python -m pytest tests"
+msgstr "python -m pytest tests"
+
+msgid "python -m unittest tests.test_x"
+msgstr "python -m unittest tests.test_x"
+
+msgid "python -m doctest module.py"
+msgstr "python -m doctest module.py"
+
+msgid "several configurations together"
+msgstr "mehrere Konfigurationen zusammen"
+
+msgid "uvicorn main:app"
+msgstr "uvicorn main:app"
+
+msgid "flask --app app run"
+msgstr "flask --app app run"
+
+msgid "manage.py runserver"
+msgstr "manage.py runserver"
+
+msgid "manage.py test"
+msgstr "manage.py test"
+
+msgid "npm run dev (pnpm, yarn, bun by the lock file)"
+msgstr "npm run dev (pnpm, yarn, bun je nach Lock-Datei)"
+
+msgid "node app.js, tsx app.ts"
+msgstr "node app.js, tsx app.ts"
+
+msgid "vitest run src/math.test.ts (the project's vitest)"
+msgstr "vitest run src/math.test.ts (das vitest des Projekts)"
+
+msgid "jest src/math.test.js (the project's jest)"
+msgstr "jest src/math.test.js (das jest des Projekts)"
+
+msgid "a page in Chrome or Edge, with breakpoints"
+msgstr "eine Seite in Chrome oder Edge, mit Haltepunkten"
+
+msgid "Run:"
+msgstr "Ausführen:"
+
+msgid "Script:"
+msgstr "Skript:"
+
+msgid "Module:"
+msgstr "Modul:"
+
+msgid "Target:"
+msgstr "Ziel:"
+
+msgid "Configurations:"
+msgstr "Konfigurationen:"
+
+msgid "Application:"
+msgstr "Anwendung:"
+
+msgid "manage.py:"
+msgstr "manage.py:"
+
+msgid "package.json:"
+msgstr "package.json:"
+
+msgid "JavaScript file:"
+msgstr "JavaScript-Datei:"
+
+msgid "Tests:"
+msgstr "Tests:"
+
+msgid "Keywords (-k):"
+msgstr "Stichwörter (-k):"
+
+msgid "Arguments:"
+msgstr "Argumente:"
+
+msgid "Parameters:"
+msgstr "Parameter:"
+
+msgid "Node options:"
+msgstr "Node-Optionen:"
+
+msgid "Interpreter options:"
+msgstr "Interpreter-Optionen:"
+
+msgid "Working directory:"
+msgstr "Arbeitsverzeichnis:"
+
+msgid "Paths to .env files:"
+msgstr "Pfade zu .env-Dateien:"
+
+msgid "Package manager:"
+msgstr "Paketmanager:"
+
+msgid "Node interpreter:"
+msgstr "Node-Interpreter:"
+
+msgid "Browser:"
+msgstr "Browser:"
+
+msgid "Interpreter:"
+msgstr "Interpreter:"
+
+msgid "Before launch, run:"
+msgstr "Vor dem Start ausführen:"
+
+msgid "Before launch, command:"
+msgstr "Vor dem Start, Befehl:"
+
+msgid "When started:"
+msgstr "Beim Start:"
+
+msgid "Multiple instances:"
+msgstr "Mehrere Instanzen:"
+
+msgid "Python Console:"
+msgstr "Python-Konsole:"
+
+msgid "Terminal:"
+msgstr "Terminal:"
+
+msgid "Project file:"
+msgstr "Projektdatei:"
+
+msgid "Temporary:"
+msgstr "Temporär:"
+
+msgid "Name is empty"
+msgstr "Der Name ist leer"
+
+msgid "Saved {n} run configuration(s)"
+msgstr "{n} Ausführungskonfiguration(en) gespeichert"
+
+msgid "Add New Configuration (Alt+Insert)"
+msgstr "Neue Konfiguration hinzufügen (Alt+Insert)"
+
+msgid "Copy configuration (Ctrl+D)"
+msgstr "Konfiguration kopieren (Ctrl+D)"
+
+msgid "Remove configuration (Alt+Delete)"
+msgstr "Konfiguration entfernen (Alt+Entf)"
+
+msgid "Move up (Alt+Shift+↑)"
+msgstr "Nach oben (Alt+Shift+↑)"
+
+msgid "Move down (Alt+Shift+↓)"
+msgstr "Nach unten (Alt+Shift+↓)"
+
+msgid "Edit Configuration Templates"
+msgstr "Konfigurationsvorlagen bearbeiten"
+
+msgid "Autodetect"
+msgstr "Automatisch erkennen"
+
+msgid "Templates: what new configurations start with"
+msgstr "Vorlagen: womit neue Konfigurationen beginnen"
+
+msgid "Default test runner:"
+msgstr "Standard-Test-Runner:"
+
+msgid "← Back to configurations"
+msgstr "← Zurück zu den Konfigurationen"
+
+msgid "Edit configuration templates…"
+msgstr "Konfigurationsvorlagen bearbeiten…"
+
+msgid "<unnamed>"
+msgstr "<unbenannt>"
+
+msgid "No configurations. Add one with + above (Alt+Insert)."
+msgstr "Keine Konfigurationen. Fügen Sie oben mit + eine hinzu (Alt+Insert)."
+
+msgid "Add New Configuration"
+msgstr "Neue Konfiguration hinzufügen"
+
+msgid "allowed: a new run starts next to a running one"
+msgstr "erlaubt: Ein neuer Lauf startet neben einem laufenden"
+
+msgid "a new run asks to stop the running one"
+msgstr "ein neuer Lauf fragt, ob der laufende gestoppt werden soll"
+
+msgid "Run with Python Console (python -i: a prompt after the script, with its variables)"
+msgstr "Mit Python-Konsole ausführen (python -i: ein Prompt nach dem Skript, mit seinen Variablen)"
+
+msgid "Store as project file (.run/<name>.run.xml, shared through VCS, PyCharm reads it too)"
+msgstr "Als Projektdatei speichern (.run/<name>.run.xml, per VCS geteilt, PyCharm liest sie auch)"
+
+msgid "Emulate terminal in output console (colors, progress bars, getpass)"
+msgstr "Terminal in der Ausgabekonsole emulieren (Farben, Fortschrittsbalken, getpass)"
+
+msgid "yes — replaced after 5 newer ones"
+msgstr "ja — ersetzt nach 5 neueren"
+
+msgid "no"
+msgstr "nein"
+
+msgid "Save configuration"
+msgstr "Konfiguration speichern"
+
+msgid "main.py (relative to the project)"
+msgstr "main.py (relativ zum Projekt)"
+
+msgid "tests, tests/test_x.py::test_y (empty: everything)"
+msgstr "tests, tests/test_x.py::test_y (leer: alles)"
+
+msgid "tests, tests/test_x.py::TestA::test_b (empty: discover)"
+msgstr "tests, tests/test_x.py::TestA::test_b (leer: automatisch finden)"
+
+msgid "module.py or docs.txt (module.py::module.func: one docstring)"
+msgstr "module.py oder docs.txt (module.py::module.func: ein Docstring)"
+
+msgid "server;client (names of other configurations)"
+msgstr "server;client (Namen anderer Konfigurationen)"
+
+msgid "main:app (module:variable; no app found in the project)"
+msgstr "main:app (Modul:Variable; keine App im Projekt gefunden)"
+
+msgid "app:app or app:create_app() (no app found in the project)"
+msgstr "app:app oder app:create_app() (keine App im Projekt gefunden)"
+
+msgid "manage.py (no Django manage.py found in the project)"
+msgstr "manage.py (kein Django-manage.py im Projekt gefunden)"
+
+msgid "package.json (relative to the project)"
+msgstr "package.json (relativ zum Projekt)"
+
+msgid "app.js or src/main.ts (relative to the project)"
+msgstr "app.js oder src/main.ts (relativ zum Projekt)"
+
+msgid "src, src/math.test.ts::math::adds (empty: everything)"
+msgstr "src, src/math.test.ts::math::adds (leer: alles)"
+
+msgid "http://localhost:5173 (the dev server's page)"
+msgstr "http://localhost:5173 (die Seite des Dev-Servers)"
+
+msgid "dev, build, test (a key of \"scripts\")"
+msgstr "dev, build, test (ein Schlüssel von \"scripts\")"
+
+msgid "passed to the script, e.g. --port 3000"
+msgstr "an das Skript übergeben, z. B. --port 3000"
+
+msgid "from the lock file: npm, pnpm, yarn or bun on PATH"
+msgstr "aus der Lock-Datei: npm, pnpm, yarn oder bun im PATH"
+
+msgid "node on PATH (TypeScript: the project's tsx)"
+msgstr "node im PATH (TypeScript: das tsx des Projekts)"
+
+msgid "node on PATH"
+msgstr "node im PATH"
+
+msgid "vitest options, e.g. --bail 1"
+msgstr "vitest-Optionen, z. B. --bail 1"
+
+msgid "jest options, e.g. --bail"
+msgstr "jest-Optionen, z. B. --bail"
+
+msgid "Chrome, else Edge (or the path of another Chromium browser)"
+msgstr "Chrome, sonst Edge (oder der Pfad eines anderen Chromium-Browsers)"
+
+msgid "uvicorn options, e.g. --reload --port 8001"
+msgstr "uvicorn-Optionen, z. B. --reload --port 8001"
+
+msgid "flask run options, e.g. --debug --port 5001"
+msgstr "flask-run-Optionen, z. B. --debug --port 5001"
+
+msgid "runserver address and options, e.g. 127.0.0.1:8001 --noreload"
+msgstr "runserver-Adresse und -Optionen, z. B. 127.0.0.1:8001 --noreload"
+
+msgid "test labels and options, e.g. polls.tests -v 2 (empty: all)"
+msgstr "Testlabels und Optionen, z. B. polls.tests -v 2 (leer: alle)"
+
+msgid "the script's folder"
+msgstr "der Ordner des Skripts"
+
+msgid "the package.json folder"
+msgstr "der package.json-Ordner"
+
+msgid "the folder of the package that has the runner"
+msgstr "der Ordner des Pakets mit dem Runner"
+
+msgid "the project root"
+msgstr "das Projektstammverzeichnis"
+
+msgid "KEY=VALUE;KEY2=VALUE2 (wins over .env files)"
+msgstr "KEY=VALUE;KEY2=VALUE2 (hat Vorrang vor .env-Dateien)"
+
+msgid ".env;config/dev.env (KEY=VALUE lines)"
+msgstr ".env;config/dev.env (KEY=VALUE-Zeilen)"
+
+msgid "migrate;build (configurations, in order; a failure stops)"
+msgstr "migrate;build (Konfigurationen, der Reihe nach; ein Fehler stoppt)"
+
+msgid "e.g. pip install -e . (shell, in the working directory)"
+msgstr "z. B. pip install -e . (Shell, im Arbeitsverzeichnis)"
+
+msgid "project default: {interpreter}"
+msgstr "Projektstandard: {interpreter}"
+
+msgid "e.g. slow and not network"
+msgstr "z. B. slow and not network"
+
+msgid "Run/Debug Configurations"
+msgstr "Ausführungs-/Debug-Konfigurationen"
+
+msgid "Tab / ↑↓ fields · Alt+↑↓ configurations · Enter OK · Esc Cancel"
+msgstr "Tab / ↑↓ Felder · Alt+↑↓ Konfigurationen · Enter OK · Esc Abbrechen"
+
+msgid "runs together, each in its own tab: {names}"
+msgstr "laufen zusammen, jeweils in einem eigenen Tab: {names}"
+
+msgid "Chrome or Edge"
+msgstr "Chrome oder Edge"
+
+msgid "{browser} {url} (debugging, temporary profile)"
+msgstr "{browser} {url} (Debugging, temporäres Profil)"
+
+msgid "Debug '{name}'"
+msgstr "„{name}“ debuggen"
+
+msgid "Run {test}"
+msgstr "{test} ausführen"
+
+msgid "Current File"
+msgstr "Aktuelle Datei"
+
+msgid "Cannot save the run configurations: {error}"
+msgstr "Die Ausführungskonfigurationen können nicht gespeichert werden: {error}"
+
+msgid "'{name}' finished with exit code {code}"
+msgstr "„{name}“ mit Exit-Code {code} beendet"
+
+msgid "'{name}' terminated"
+msgstr "„{name}“ abgebrochen"
+
+msgid "No failed tests to rerun"
+msgstr "Keine fehlgeschlagenen Tests zum erneuten Ausführen"
+
+msgid "Still looking for Python interpreters, try again in a moment"
+msgstr "Python-Interpreter werden noch gesucht, versuchen Sie es gleich noch einmal"
+
+msgid "pytest is not installed in {interpreter}: run `pip install pytest` in the Terminal"
+msgstr "pytest ist in {interpreter} nicht installiert: Führen Sie `pip install pytest` im Terminal aus"
+
+msgid "{package} is not installed in {interpreter}: run `pip install {package}` in the Terminal"
+msgstr "{package} ist in {interpreter} nicht installiert: Führen Sie `pip install {package}` im Terminal aus"
+
+msgid "Stop and Rerun '{name}'"
+msgstr "„{name}“ stoppen und erneut ausführen"
+
+msgid "it is still running; allow multiple instances in its configuration to run both"
+msgstr "läuft noch; erlauben Sie in der Konfiguration mehrere Instanzen, um beide auszuführen"
+
+msgid "Opened the run's command line in the Terminal"
+msgstr "Die Befehlszeile des Laufs im Terminal geöffnet"
+
+msgid "'{name}' has no configurations to run"
+msgstr "„{name}“ hat keine Konfigurationen zum Ausführen"
+
+msgid "Running '{name}': {n} configurations"
+msgstr "„{name}“ wird ausgeführt: {n} Konfigurationen"
+
+msgid "Running '{name}'"
+msgstr "„{name}“ wird ausgeführt"
+
+msgid "Nothing to run: open a Python file or select a configuration"
+msgstr "Nichts auszuführen: Öffnen Sie eine Python-Datei oder wählen Sie eine Konfiguration"
+
+msgid "Run: open a Python file first"
+msgstr "Ausführen: Öffnen Sie zuerst eine Python-Datei"
+
+msgid "Nothing to stop"
+msgstr "Nichts zu stoppen"
+
+msgid "runs the file in the editor"
+msgstr "führt die Datei im Editor aus"
+
+msgid "compound: {names}"
+msgstr "Compound: {names}"
+
+msgid "temporary"
+msgstr "temporär"
+
+msgid "Save '{name}' Configuration"
+msgstr "Konfiguration „{name}“ speichern"
+
+msgid "keep it: temporary ones are replaced after five newer"
+msgstr "behalten: Temporäre werden nach fünf neueren ersetzt"
+
+msgid "Edit Configurations…"
+msgstr "Konfigurationen bearbeiten…"
+
+msgid "system"
+msgstr "System"
+
+msgid "conda"
+msgstr "conda"
+
+msgid "project venv"
+msgstr "Projekt-venv"
+
+msgid "venv"
+msgstr "venv"
+
+msgid "Add Interpreter…"
+msgstr "Interpreter hinzufügen…"
+
+msgid "a new .venv in the project"
+msgstr "eine neue .venv im Projekt"
+
+msgid "Saved run configuration '{name}'"
+msgstr "Ausführungskonfiguration „{name}“ gespeichert"
+
+msgid "Interpreter: {name}"
+msgstr "Interpreter: {name}"
+
+msgid "Plain text"
+msgstr "Nur Text"
+
+msgid "Shell Script"
+msgstr "Shell-Skript"
+
+msgid "Batch"
+msgstr "Batch"
+
+msgid "Scratches and Consoles"
+msgstr "Notizen und Konsolen"
+
+msgid "Cannot create a scratch file: {error}"
+msgstr "Eine Notizdatei kann nicht erstellt werden: {error}"
+
+msgid "Created scratch file {name}"
+msgstr "Notizdatei {name} erstellt"
+
+msgid "running"
+msgstr "läuft"
+
+msgid "exit code 0"
+msgstr "Exit-Code 0"
+
+msgid "exit code {code}"
+msgstr "Exit-Code {code}"
+
+msgid "terminated"
+msgstr "abgebrochen"
+
+msgid "Nothing has run yet"
+msgstr "Es wurde noch nichts ausgeführt"
+
+msgid "console"
+msgstr "Konsole"
+
+msgid "Docker"
+msgstr "Docker"
+
+msgid "Add Docker Connection"
+msgstr "Docker-Verbindung hinzufügen"
+
+msgid "No engine found: + adds Docker on a host over ssh"
+msgstr "Keine Engine gefunden: + fügt Docker auf einem Host per ssh hinzu"
+
+msgid "Select a run to see its console. Runs appear here as you start them (Shift+F10, Ctrl+Shift+F10)."
+msgstr "Wählen Sie einen Lauf aus, um seine Konsole zu sehen. Läufe erscheinen hier, sobald Sie sie starten (Shift+F10, Ctrl+Shift+F10)."
+
+msgid "{n} running"
+msgstr "{n} laufen"
+
+msgid "There are no settings to export yet: every setting is at its default"
+msgstr "Es gibt noch keine Einstellungen zum Exportieren: Jede Einstellung hat ihren Standardwert"
+
+msgid "Import"
+msgstr "Importieren"
+
+msgid "Cannot import settings: {e}"
+msgstr "Die Einstellungen können nicht importiert werden: {e}"
+
+msgid "Exported {parts} ({n} file) to {path}"
+msgstr "{parts} ({n} Datei) nach {path} exportiert"
+
+msgid "Exported {parts} ({n} files) to {path}"
+msgstr "{parts} ({n} Dateien) nach {path} exportiert"
+
+msgid "Settings exported to {path}"
+msgstr "Einstellungen nach {path} exportiert"
+
+msgid "Cannot export settings: {e}"
+msgstr "Die Einstellungen können nicht exportiert werden: {e}"
+
+msgid "Imported {parts}."
+msgstr "{parts} importiert."
+
+msgid "Imported {parts}. {restart} takes effect after a restart."
+msgstr "{parts} importiert. {restart} wird nach einem Neustart wirksam."
+
+msgid "Imported {parts}. {restart} take effect after a restart."
+msgstr "{parts} importiert. {restart} werden nach einem Neustart wirksam."
+
+msgid "Cannot start Litebrisk IDE again: {e}. Start it yourself."
+msgstr "Litebrisk IDE kann nicht erneut gestartet werden: {e}. Starten Sie es selbst."
+
+msgid "Import Settings"
+msgstr "Einstellungen importieren"
+
+msgid "Export Settings"
+msgstr "Einstellungen exportieren"
+
+msgid "From {path}. Replaced files keep a copy ending in .bak."
+msgstr "Aus {path}. Ersetzte Dateien behalten eine Kopie mit der Endung .bak."
+
+msgid "Passwords, tokens, recent projects and window layout are never exported."
+msgstr "Passwörter, Token, zuletzt geöffnete Projekte und das Fensterlayout werden nie exportiert."
+
+msgid "(after a restart)"
+msgstr "(nach einem Neustart)"
+
+msgid "Export…"
+msgstr "Exportieren…"
+
+msgid "Later"
+msgstr "Später"
+
+msgid "Dark"
+msgstr "Dunkel"
+
+msgid "Light"
+msgstr "Hell"
+
+msgid "Classic"
+msgstr "Klassisch"
+
+msgid "Floating"
+msgstr "Schwebend"
+
+msgid "Bar"
+msgstr "Leiste"
+
+msgid "Map"
+msgstr "Karte"
+
+msgid "Narrow"
+msgstr "Schmal"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "Wide"
+msgstr "Breit"
+
+msgid "One row"
+msgstr "Eine Zeile"
+
+msgid "Multiple rows"
+msgstr "Mehrere Zeilen"
+
+msgid "Show inlay hints"
+msgstr "Inlay-Hinweise anzeigen"
+
+msgid "(inferred types, parameter names)"
+msgstr "(abgeleitete Typen, Parameternamen)"
+
+msgid "Show usages"
+msgstr "Verwendungen anzeigen"
+
+msgid "(“N usages” above Python definitions)"
+msgstr "(„N Verwendungen“ über Python-Definitionen)"
+
+msgid "Use Biome without biome.json"
+msgstr "Biome ohne biome.json verwenden"
+
+msgid "(its recommended rules for JS, TS, CSS, JSON)"
+msgstr "(seine empfohlenen Regeln für JS, TS, CSS, JSON)"
+
+msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
+msgstr "(ruff für Python; Biome, Prettier oder Litebrisk IDE für den Rest)"
+
+msgid "(ruff: unused, sorted)"
+msgstr "(ruff: ungenutzt, sortiert)"
+
+msgid "Animate popups, dialogs and tool windows"
+msgstr "Popups, Dialoge und Werkzeugfenster animieren"
+
+msgid "(off: they appear at once)"
+msgstr "(aus: Sie erscheinen sofort)"
+
+msgid "Show plots in tool window"
+msgstr "Plots im Werkzeugfenster anzeigen"
+
+msgid "(matplotlib figures of runs and debug sessions)"
+msgstr "(matplotlib-Abbildungen aus Läufen und Debug-Sitzungen)"
+
+msgid "Check for updates automatically"
+msgstr "Automatisch nach Updates suchen"
+
+msgid "(once a day, on GitHub)"
+msgstr "(einmal täglich, auf GitHub)"
+
+msgid "Enable smooth scrolling"
+msgstr "Sanftes Scrollen aktivieren"
+
+msgid "Caret blinking"
+msgstr "Blinkender Cursor"
+
+msgid "Smooth caret movement"
+msgstr "Sanfte Cursorbewegung"
+
+msgid "(the caret slides to its new place)"
+msgstr "(der Cursor gleitet an seine neue Stelle)"
+
+msgid "Show whitespaces"
+msgstr "Leerzeichen anzeigen"
+
+msgid "(· for spaces, → for tabs)"
+msgstr "(· für Leerzeichen, → für Tabs)"
+
+msgid "Check spelling"
+msgstr "Rechtschreibung prüfen"
+
+msgid "(comments and strings, with the system's dictionaries)"
+msgstr "(Kommentare und Strings, mit den Wörterbüchern des Systems)"
+
+msgid "Show sticky lines"
+msgstr "Haftende Zeilen anzeigen"
+
+msgid "(enclosing class and def headers stay on top)"
+msgstr "(umschließende class- und def-Köpfe bleiben oben)"
+
+msgid "Use original line's indent for wrapped parts"
+msgstr "Einzug der Originalzeile für umbrochene Teile verwenden"
+
+msgid "Line comment at first column"
+msgstr "Zeilenkommentar in der ersten Spalte"
+
+msgid "Add a space at line comment start"
+msgstr "Leerzeichen am Anfang des Zeilenkommentars einfügen"
+
+msgid "APPEARANCE"
+msgstr "DARSTELLUNG"
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Theme"
+msgstr "Design"
+
+msgid "UI style"
+msgstr "UI-Stil"
+
+msgid "UI font size"
+msgstr "UI-Schriftgröße"
+
+msgid "Animations"
+msgstr "Animationen"
+
+msgid "Updates"
+msgstr "Updates"
+
+msgid "EDITOR › GENERAL"
+msgstr "EDITOR › ALLGEMEIN"
+
+msgid "Scrolling"
+msgstr "Scrollen"
+
+msgid "Scrollbar"
+msgstr "Scrollleiste"
+
+msgid "Sticky lines"
+msgstr "Haftende Zeilen"
+
+msgid "EDITOR › FONT"
+msgstr "EDITOR › SCHRIFT"
+
+msgid "Font"
+msgstr "Schrift"
+
+msgid "Line spacing"
+msgstr "Zeilenabstand"
+
+msgid "EDITOR › APPEARANCE"
+msgstr "EDITOR › DARSTELLUNG"
+
+msgid "Inlay hints"
+msgstr "Inlay-Hinweise"
+
+msgid "Code Vision"
+msgstr "Code Vision"
+
+msgid "Whitespaces"
+msgstr "Leerzeichen"
+
+msgid "EDITOR › NATURAL LANGUAGES"
+msgstr "EDITOR › NATÜRLICHE SPRACHEN"
+
+msgid "Spelling"
+msgstr "Rechtschreibung"
+
+msgid "EDITOR › EDITOR TABS"
+msgstr "EDITOR › EDITOR-TABS"
+
+msgid "Show tabs in"
+msgstr "Tabs anzeigen in"
+
+msgid "Tab limit"
+msgstr "Tab-Limit"
+
+msgid "EDITOR › GENERAL › SOFT WRAPS"
+msgstr "EDITOR › ALLGEMEIN › ZEILENUMBRÜCHE"
+
+msgid "Soft-wrap files"
+msgstr "Zeilenumbruch in Dateien"
+
+msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
+msgstr "EDITOR › CODESTIL › PYTHON › CODEGENERIERUNG"
+
+msgid "Comment code"
+msgstr "Code auskommentieren"
+
+msgid "LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME"
+msgstr "SPRACHEN & FRAMEWORKS › JAVASCRIPT › BIOME"
+
+msgid "TOOLS › PYTHON PLOTS"
+msgstr "WERKZEUGE › PYTHON-PLOTS"
+
+msgid "TOOLS › ACTIONS ON SAVE"
+msgstr "WERKZEUGE › AKTIONEN BEIM SPEICHERN"
+
+msgid "Alt+Shift+. / Alt+Shift+, or Ctrl+wheel: zoom all editors"
+msgstr "Alt+Shift+. / Alt+Shift+, oder Ctrl+Mausrad: alle Editoren zoomen"
+
+msgid "System ({language})"
+msgstr "System ({language})"
+
+msgid "Typo: In word '{word}'"
+msgstr "Tippfehler: Im Wort „{word}“"
+
+msgid "Typo: Change to '{word}'"
+msgstr "Tippfehler: Ändern in „{word}“"
+
+msgid "Save '{word}' to dictionary"
+msgstr "„{word}“ im Wörterbuch speichern"
+
+msgid "Cannot save the dictionary: {error}"
+msgstr "Das Wörterbuch kann nicht gespeichert werden: {error}"
+
+msgid "'{word}' saved to the dictionary"
+msgstr "„{word}“ im Wörterbuch gespeichert"
+
+msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
+msgstr "{what} ist für npm- und Node.js-Konfigurationen noch nicht verfügbar: Führen Sie stattdessen „{name}“ aus"
+
+msgid "cannot upload the test runner: {error}"
+msgstr "Der Test-Runner kann nicht hochgeladen werden: {error}"
+
+msgid "cannot find the container's address: {error}"
+msgstr "Die Adresse des Containers wurde nicht gefunden: {error}"
+
+msgid "Uploaded {n} file(s) ({kb} KB) to {host}, removed {removed}; running"
+msgstr "{n} Datei(en) ({kb} KB) auf {host} hochgeladen, {removed} entfernt; läuft"
+
+msgid "Upload failed: {error}"
+msgstr "Hochladen fehlgeschlagen: {error}"
+
+msgid "{uri} · project in {dir}"
+msgstr "{uri} · Projekt in {dir}"
+
+msgid "Add SSH Interpreter…"
+msgstr "SSH-Interpreter hinzufügen…"
+
+msgid "a Python on another machine, through ssh"
+msgstr "ein Python auf einem anderen Rechner, über ssh"
+
+msgid "Add Docker Interpreter…"
+msgstr "Docker-Interpreter hinzufügen…"
+
+msgid "a Python in a container or one of the project's dev containers"
+msgstr "ein Python in einem Container oder einem der Dev-Container des Projekts"
+
+msgid "Connect to {host}"
+msgstr "Mit {host} verbinden"
+
+msgid "keys and the ssh agent are used; passwords are not supported"
+msgstr "Schlüssel und der ssh-Agent werden verwendet; Passwörter werden nicht unterstützt"
+
+msgid "No Python found on {host}"
+msgstr "Kein Python auf {host} gefunden"
+
+msgid "use an image with Python (python:3.12-slim or the project's own)"
+msgstr "verwenden Sie ein Image mit Python (python:3.12-slim oder das eigene des Projekts)"
+
+msgid "install python3 there"
+msgstr "installieren Sie dort python3"
+
+msgid "Connecting to {host}…"
+msgstr "Verbindung zu {host} wird hergestellt…"
+
+msgid "{host}: {n} Python interpreter(s)"
+msgstr "{host}: {n} Python-Interpreter"
+
+msgid "Cannot connect to {host}: {error}"
+msgstr "Verbindung zu {host} nicht möglich: {error}"
+
+msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
+msgstr "Läufe verwenden {python} auf {host}. Das Projekt wird vor jedem Lauf nach {dir} hochgeladen."
+
+msgid "{n} min ago"
+msgstr "vor {n} Min."
+
+msgid "{n} h ago"
+msgstr "vor {n} Std."
+
+msgid "Indexing files…"
+msgstr "Dateien werden indiziert…"
+
+msgid "Indexing symbols…"
+msgstr "Symbole werden indiziert…"
+
+msgid "No background tasks"
+msgstr "Keine Hintergrundaufgaben"
+
+msgid "Open another file to split the editor"
+msgstr "Öffnen Sie eine weitere Datei, um den Editor zu teilen"
+
+msgid "Tab pinned"
+msgstr "Tab angeheftet"
+
+msgid "Tab unpinned"
+msgstr "Tab nicht mehr angeheftet"
+
+msgid "Unpin Tab"
+msgstr "Tab lösen"
+
+msgid "hidden"
+msgstr "versteckt"
+
+msgid "{title}: Litebrisk IDE has Python templates only"
+msgstr "{title}: Litebrisk IDE hat nur Python-Templates"
+
+msgid "Nothing here to unwrap or remove"
+msgstr "Hier gibt es nichts zu entpacken oder zu entfernen"
+
+msgid "Choose the statement to unwrap/remove"
+msgstr "Wählen Sie die zu entpackende/entfernende Anweisung"
+
+msgid "Step"
+msgstr "Schritt"
+
+msgid "Width"
+msgstr "Breite"
+
+msgid "Insert Sequence works in an editor"
+msgstr "Sequenz einfügen funktioniert in einem Editor"
+
+msgid "not a hex number"
+msgstr "keine Hexadezimalzahl"
+
+msgid "not a whole number"
+msgstr "keine ganze Zahl"
+
+msgid "0 to 64"
+msgstr "0 bis 64"
+
+msgid "Insert Sequence: nothing inserted"
+msgstr "Sequenz einfügen: Nichts eingefügt"
+
+msgid "One caret: add more with Alt+Shift+drag or Alt+click"
+msgstr "Ein Cursor: Fügen Sie weitere mit Alt+Shift+Ziehen oder Alt+Klick hinzu"
+
+msgid "{n} carets · Enter inserts, Esc takes back"
+msgstr "{n} Cursor · Enter fügt ein, Esc nimmt zurück"
+
+msgid "Insert Sequence"
+msgstr "Sequenz einfügen"
+
+msgid "Decimal"
+msgstr "Dezimal"
+
+msgid "Hex"
+msgstr "Hex"
+
+msgid "to the clipboard"
+msgstr "in die Zwischenablage"
+
+msgid "Convert Selection"
+msgstr "Auswahl konvertieren"
+
+msgid "Convert Selection works in an editor"
+msgstr "Auswahl konvertieren funktioniert in einem Editor"
+
+msgid "{what} copied: {value}…"
+msgstr "{what} kopiert: {value}…"
+
+msgid "{action}: done"
+msgstr "{action}: fertig"
+
+msgid "Scanning…"
+msgstr "Wird durchsucht…"
+
+msgid "Found {n} TODO items in {files} files"
+msgstr "{n} TODO-Einträge in {files} Dateien gefunden"
+
+msgid "Rescan the project"
+msgstr "Projekt erneut durchsuchen"
+
+msgid "No TODO or FIXME comments in the project"
+msgstr "Keine TODO- oder FIXME-Kommentare im Projekt"
+
+msgid "Restricted mode: trust this project to run its code"
+msgstr "Eingeschränkter Modus: Vertrauen Sie diesem Projekt, um seinen Code auszuführen"
+
+msgid "Cannot save the trusted projects list: {e}"
+msgstr "Die Liste der vertrauenswürdigen Projekte kann nicht gespeichert werden: {e}"
+
+msgid "Project trusted: its tools, interpreters and run configurations are used from now on"
+msgstr "Projekt vertraut: Seine Werkzeuge, Interpreter und Ausführungskonfigurationen werden ab jetzt verwendet"
+
+msgid "Do you trust this project?"
+msgstr "Vertrauen Sie diesem Projekt?"
+
+msgid "Litebrisk IDE is in restricted mode: it does not run tools from the project's node_modules or virtual environment, its interpreter, run configurations, Python console, package manager or Git hooks. Trust the project only if you trust where its files came from."
+msgstr "Litebrisk IDE befindet sich im eingeschränkten Modus: Es führt keine Werkzeuge aus dem node_modules-Ordner oder der virtuellen Umgebung des Projekts aus, auch nicht seinen Interpreter, seine Ausführungskonfigurationen, die Python-Konsole, den Paketmanager oder Git-Hooks. Vertrauen Sie dem Projekt nur, wenn Sie der Herkunft seiner Dateien vertrauen."
+
+msgid "Trust Project"
+msgstr "Projekt vertrauen"
+
+msgid "Stay Restricted"
+msgstr "Eingeschränkt bleiben"
+
+msgid "TypeScript: {error}"
+msgstr "TypeScript: {error}"
+
+msgid "Downloading TypeScript…"
+msgstr "TypeScript wird heruntergeladen…"
+
+msgid "TypeScript downloaded"
+msgstr "TypeScript heruntergeladen"
+
+msgid "Cannot download TypeScript: {error}"
+msgstr "TypeScript kann nicht heruntergeladen werden: {error}"
+
+msgid "Code insight for JavaScript and TypeScript"
+msgstr "Code Insight für JavaScript und TypeScript"
+
+msgid "Download TypeScript 7 (about 10 MB) for type errors, completion, navigation and rename in JS and TS files?"
+msgstr "TypeScript 7 (ca. 10 MB) für Typfehler, Vervollständigung, Navigation und Umbenennen in JS- und TS-Dateien herunterladen?"
+
+msgid "Litebrisk IDE {version} is the latest version"
+msgstr "Litebrisk IDE {version} ist die neueste Version"
+
+msgid "Cannot check for updates: {error}"
+msgstr "Die Suche nach Updates ist nicht möglich: {error}"
+
+msgid "Loading the release notes…"
+msgstr "Die Versionshinweise werden geladen…"
+
+msgid "Litebrisk IDE {version} is being installed; its notes are in the update dialog"
+msgstr "Litebrisk IDE {version} wird installiert; die Hinweise stehen im Update-Dialog"
+
+msgid "Cannot load the release notes: {error}"
+msgstr "Die Versionshinweise können nicht geladen werden: {error}"
+
+msgid "Cannot start {program}: {error}. Start Litebrisk IDE again yourself."
+msgstr "{program} kann nicht gestartet werden: {error}. Starten Sie Litebrisk IDE selbst erneut."
+
+msgid "{got} of {total}"
+msgstr "{got} von {total}"
+
+msgid "Restart Now"
+msgstr "Jetzt neu starten"
+
+msgid "Skip This Version"
+msgstr "Diese Version überspringen"
+
+msgid "What's New"
+msgstr "Neuigkeiten"
+
+msgid "Try Again"
+msgstr "Erneut versuchen"
+
+msgid "Update and Restart"
+msgstr "Aktualisieren und neu starten"
+
+msgid "Update"
+msgstr "Aktualisieren"
+
+msgid "Downloading… {progress}"
+msgstr "Wird heruntergeladen… {progress}"
+
+msgid "Litebrisk IDE {version} is installed. Restart to use it."
+msgstr "Litebrisk IDE {version} ist installiert. Starten Sie neu, um es zu verwenden."
+
+msgid "The update failed: {error}"
+msgstr "Das Update ist fehlgeschlagen: {error}"
+
+msgid "This is the version you have"
+msgstr "Das ist Ihre Version"
+
+msgid "released {date}"
+msgstr "veröffentlicht am {date}"
+
+msgid "You have {version}"
+msgstr "Sie haben {version}"
+
+msgid "Downloading Litebrisk IDE {version}"
+msgstr "Litebrisk IDE {version} wird heruntergeladen"
+
+msgid "Installing"
+msgstr "Wird installiert"
+
+msgid "Installing Litebrisk IDE {version}"
+msgstr "Litebrisk IDE {version} wird installiert"
+
+msgid "Litebrisk IDE {version} is available. You have {current}."
+msgstr "Litebrisk IDE {version} ist verfügbar. Sie haben {current}."
+
+msgid "Update installed"
+msgstr "Update installiert"
+
+msgid "Litebrisk IDE {version} is available"
+msgstr "Litebrisk IDE {version} ist verfügbar"
+
+msgid "What's New in Litebrisk IDE {version}"
+msgstr "Neuigkeiten in Litebrisk IDE {version}"
+
+msgid "This release has no notes."
+msgstr "Dieses Release hat keine Hinweise."
+
+msgid "View on GitHub"
+msgstr "Auf GitHub ansehen"
+
+msgid "The project lists its requirements in {file}. Install them into the new environment?"
+msgstr "Das Projekt listet seine Anforderungen in {file} auf. In die neue Umgebung installieren?"
+
+msgid "pyproject.toml changed and {lock} is out of date. Lock and sync the environment with {tool}?"
+msgstr "pyproject.toml wurde geändert und {lock} ist veraltet. Die Umgebung mit {tool} sperren und synchronisieren?"
+
+msgid "Install requirements"
+msgstr "Anforderungen installieren"
+
+msgid "create or update .venv from pyproject.toml and uv.lock"
+msgstr ".venv aus pyproject.toml und uv.lock erstellen oder aktualisieren"
+
+msgid "create or update the Poetry environment from poetry.lock"
+msgstr "die Poetry-Umgebung aus poetry.lock erstellen oder aktualisieren"
+
+msgid "select one of them in the interpreter list"
+msgstr "wählen Sie eine davon in der Interpreterliste aus"
+
+msgid "New {dir} with {python}"
+msgstr "Neues {dir} mit {python}"
+
+msgid "No base Python found"
+msgstr "Kein Basis-Python gefunden"
+
+msgid "install Python from python.org"
+msgstr "installieren Sie Python von python.org"
+
+msgid "Find Requests"
+msgstr "Anfragen suchen"
+
+msgid "Generate HTTP Request ({method})"
+msgstr "HTTP-Anfrage generieren ({method})"
+
+msgid "Generate HTTP Request"
+msgstr "HTTP-Anfrage generieren"
+
+msgid "Show in Endpoints"
+msgstr "In Endpunkten anzeigen"
+
+msgid "No requests to {route} in .http files or tests"
+msgstr "Keine Anfragen an {route} in .http-Dateien oder Tests"
+
+msgid "Requests to {route}"
+msgstr "Anfragen an {route}"
+
+msgid "No route of the project handles {request}"
+msgstr "Keine Route des Projekts verarbeitet {request}"
+
+msgid "Handlers of {request}"
+msgstr "Handler von {request}"
+
+msgid "Cannot find template '{name}': the project has no templates folder"
+msgstr "Template „{name}“ nicht gefunden: Das Projekt hat keinen Templates-Ordner"
+
+msgid "Template '{name}'"
+msgstr "Template „{name}“"
+
+msgid "Cannot find template '{name}'"
+msgstr "Template „{name}“ nicht gefunden"
+
+msgid "Cannot find URL name '{name}'"
+msgstr "URL-Name „{name}“ nicht gefunden"
+
+msgid "URL name '{name}'"
+msgstr "URL-Name „{name}“"
+
+msgid "Cannot find module '{name}'"
+msgstr "Modul „{name}“ nicht gefunden"
+
+msgid "Module '{name}'"
+msgstr "Modul „{name}“"
+
+msgid "Cannot find static file '{name}'"
+msgstr "Statische Datei „{name}“ nicht gefunden"
+
+msgid "Static file '{name}'"
+msgstr "Statische Datei „{name}“"
+
+msgid "No templates used here"
+msgstr "Hier werden keine Templates verwendet"
+
+msgid "No views or templates use {file}"
+msgstr "Keine Views oder Templates verwenden {file}"
+
+msgid "Templates"
+msgstr "Templates"
+
+msgid "Related to {file}"
+msgstr "Verwandt mit {file}"
+
+msgid "1 endpoint"
+msgstr "1 Endpunkt"
+
+msgid "{n} endpoints"
+msgstr "{n} Endpunkte"
+
+msgid "No Django, FastAPI or Flask routes found in the project"
+msgstr "Keine Django-, FastAPI- oder Flask-Routen im Projekt gefunden"
+
+msgid "Jump to Source"
+msgstr "Zur Quelle springen"
+
+msgid "Distraction Free Mode"
+msgstr "Ablenkungsfreier Modus"
+
+msgid "Zen Mode"
+msgstr "Zen-Modus"
+
+msgid "Left {mode}"
+msgstr "{mode} verlassen"
+
+msgid "{mode}: run the same action again (View › Appearance, or Ctrl+Shift+A) to leave it"
+msgstr "{mode}: Führen Sie dieselbe Aktion erneut aus (Ansicht › Darstellung oder Ctrl+Shift+A), um ihn zu verlassen"
+
+msgid "Enter Distraction Free Mode"
+msgstr "Ablenkungsfreien Modus aktivieren"
+
+msgid "Exit Distraction Free Mode"
+msgstr "Ablenkungsfreien Modus beenden"
+
+msgid "Enter Zen Mode"
+msgstr "Zen-Modus aktivieren"
+
+msgid "Exit Zen Mode"
+msgstr "Zen-Modus beenden"
+
+msgid "Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
+msgstr "Shift+F9 debuggt die gewählte Konfiguration, Ctrl+Shift+F9 die aktuelle Datei."
+
+msgid "Stage 2: ruff + ty diagnostics."
+msgstr "Stufe 2: ruff- und ty-Diagnosen."
+
+msgid "Stage 5: Docker and databases."
+msgstr "Stufe 5: Docker und Datenbanken."
+
+msgid "Classes"
+msgstr "Klassen"
+
+msgid "Symbols"
+msgstr "Symbole"
+
+msgid "Actions"
+msgstr "Aktionen"
+
+msgid "Imported {n} run configuration(s) from .idea"
+msgstr "{n} Ausführungskonfiguration(en) aus .idea importiert"
+
+msgid "Indexed {n} files in {time}"
+msgstr "{n} Dateien in {time} indiziert"
+
+msgid "Cannot save {file}: {err}"
+msgstr "{file} kann nicht gespeichert werden: {err}"
+
+msgid "{file} has unsaved changes, and {hint}"
+msgstr "{file} hat nicht gespeicherte Änderungen, und {hint}"
+
+msgid "{file} could not be saved"
+msgstr "{file} konnte nicht gespeichert werden"
+
+msgid "Replace All in Files is still running: wait for it, or cancel it in the status bar, then close"
+msgstr "Alle in Dateien ersetzen läuft noch: Warten Sie darauf oder brechen Sie es in der Statusleiste ab, und schließen Sie dann"
+
+msgid "Saved {n} file(s)"
+msgstr "{n} Datei(en) gespeichert"
+
+msgid "Large file ({n} lines): inlay hints are off; fold markers and completion words update lazily"
+msgstr "Große Datei ({n} Zeilen): Inlay-Hinweise sind aus; Faltmarken und Vervollständigungswörter werden verzögert aktualisiert"
+
+msgid "The project uses neither uv nor Poetry: no uv.lock, poetry.lock, [tool.uv] or [tool.poetry]"
+msgstr "Das Projekt verwendet weder uv noch Poetry: kein uv.lock, poetry.lock, [tool.uv] oder [tool.poetry]"
+
+msgid "Cancelling the running statement…"
+msgstr "Die laufende Anweisung wird abgebrochen…"
+
+msgid "All files are up to date"
+msgstr "Alle Dateien sind aktuell"
+
+msgid "{action} — coming soon"
+msgstr "{action} — demnächst verfügbar"
+
+msgid "{action}{shortcut} — not implemented yet"
+msgstr "{action}{shortcut} — noch nicht implementiert"
+
+msgid "Go to line {line}, column {column}"
+msgstr "Zu Zeile {line}, Spalte {column} gehen"
+
+msgid "Go to column {column}"
+msgstr "Zu Spalte {column} gehen"
+
+msgid "Go to line {line}"
+msgstr "Zu Zeile {line} gehen"
+
+msgid "Hide"
+msgstr "Ausblenden"
+
+msgid "Show Hidden Tabs"
+msgstr "Versteckte Tabs anzeigen"
+
+msgid "Project View"
+msgstr "Projektansicht"
+
+msgid "{n} carets"
+msgstr "{n} Cursor"
+
+msgid "Column"
+msgstr "Spalte"
+
+msgid "Type / to see commands"
+msgstr "/ eingeben, um Befehle zu sehen"
+
+msgid "Enter action name"
+msgstr "Aktionsnamen eingeben"
+
+msgid "Type to filter"
+msgstr "Zum Filtern tippen"
+
+msgid "[Line] [:column]"
+msgstr "[Zeile] [:Spalte]"
+
+msgid "Git Branches"
+msgstr "Git-Branches"
+
+msgid "Search branches"
+msgstr "Branches suchen"
+
+msgid "Create New Branch"
+msgstr "Neuen Branch erstellen"
+
+msgid "New branch name"
+msgstr "Name des neuen Branches"
+
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgid "Run Configurations"
+msgstr "Ausführungskonfigurationen"
+
+msgid "Python Interpreter"
+msgstr "Python-Interpreter"
+
+msgid "Add Interpreter"
+msgstr "Interpreter hinzufügen"
+
+msgid "A new virtual environment in the project from this Python"
+msgstr "Eine neue virtuelle Umgebung im Projekt aus diesem Python"
+
+msgid "Add SSH Interpreter"
+msgstr "SSH-Interpreter hinzufügen"
+
+msgid "Host from ~/.ssh/config, or user@host[:port]"
+msgstr "Host aus ~/.ssh/config oder user@host[:port]"
+
+msgid "Docker Desktop, Podman, or a host with Docker over ssh"
+msgstr "Docker Desktop, Podman oder ein Host mit Docker über ssh"
+
+msgid "Add Docker Interpreter"
+msgstr "Docker-Interpreter hinzufügen"
+
+msgid "A running container with Python"
+msgstr "Ein laufender Container mit Python"
+
+msgid "Filter by action or by shortcut (ctrl+d)"
+msgstr "Nach Aktion oder Tastenkürzel filtern (ctrl+d)"
+
+msgid "Shortcuts of this action"
+msgstr "Tastenkürzel dieser Aktion"
+
+msgid "Python in the container"
+msgstr "Python im Container"
+
+msgid "Python on the host"
+msgstr "Python auf dem Host"
+
+msgid "python x.py, pytest …, pip install …, a configuration or any command"
+msgstr "python x.py, pytest …, pip install …, eine Konfiguration oder ein beliebiger Befehl"
+
+msgid "Context Actions"
+msgstr "Kontextaktionen"
+
+msgid "Parameters, as in the def: new ones need a default (x=1)"
+msgstr "Parameter wie im def: Neue brauchen einen Standardwert (x=1)"
+
+msgid "To module (a path in the project)"
+msgstr "In Modul (ein Pfad im Projekt)"
+
+msgid "Members to move, separated by commas"
+msgstr "Zu verschiebende Member, durch Kommas getrennt"
+
+msgid "Name: members to move (Base: a, b)"
+msgstr "Name: zu verschiebende Member (Base: a, b)"
+
+msgid "Name of the copy"
+msgstr "Name der Kopie"
+
+msgid "File to save it to (in the project), or the clipboard"
+msgstr "Datei zum Speichern (im Projekt) oder die Zwischenablage"
+
+msgid "Patch file (in the project), or the clipboard"
+msgstr "Patch-Datei (im Projekt) oder die Zwischenablage"
+
+msgid "Projects"
+msgstr "Projekte"
+
+msgid "Open Project"
+msgstr "Projekt öffnen"
+
+msgid "Background Tasks"
+msgstr "Hintergrundaufgaben"
+
+msgid "Recent Messages"
+msgstr "Letzte Meldungen"
+
+msgid "Open Tabs"
+msgstr "Geöffnete Tabs"
+
+msgid "Type to filter · hidden tabs are marked"
+msgstr "Zum Filtern tippen · versteckte Tabs sind markiert"
+
+msgid "Compare With"
+msgstr "Vergleichen mit"
+
+msgid "Type a file name"
+msgstr "Dateinamen eingeben"
+
+msgid "Type to filter · → opens a folder · ← goes up"
+msgstr "Zum Filtern tippen · → öffnet einen Ordner · ← geht nach oben"
+
+msgid "Add Bookmark with Mnemonic"
+msgstr "Lesezeichen mit Kürzel hinzufügen"
+
+msgid "Type a digit or letter, then Enter"
+msgstr "Ziffer oder Buchstaben eingeben, dann Enter"
+
+msgid "Enter: show diff · Ctrl+Enter: revert or restore"
+msgstr "Enter: Diff anzeigen · Ctrl+Enter: zurücksetzen oder wiederherstellen"
+
+msgid "Put Label"
+msgstr "Label setzen"
+
+msgid "Label name"
+msgstr "Labelname"
+
+msgid "New Scratch File"
+msgstr "Neue Notizdatei"
+
+msgid "Type to filter languages"
+msgstr "Zum Filtern der Sprachen tippen"
+
+msgid "Recent Locations (changed only)"
+msgstr "Letzte Positionen (nur geänderte)"
+
+msgid "Type to filter · Ctrl+Shift+E: changed only"
+msgstr "Zum Filtern tippen · Ctrl+Shift+E: nur geänderte"
+
+msgid "Breakpoint Condition"
+msgstr "Haltepunktbedingung"
+
+msgid "Python expression, e.g. i == 3"
+msgstr "Python-Ausdruck, z. B. i == 3"
+
+msgid "Tab to switch"
+msgstr "Tab zum Wechseln"
+
+msgid "Nothing found"
+msgstr "Nichts gefunden"
+
+msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
+msgstr "Namen eingeben: ein Präfix oder Wortanfänge wie gcw für get_current_window"
+
+msgid "{n} lines"
+msgstr "{n} Zeilen"
+
+msgid "Show Run window"
+msgstr "Run-Fenster anzeigen"
+
+msgid "Focus Run window"
+msgstr "Run-Fenster fokussieren"
+
+msgid "Show in Services"
+msgstr "In Diensten anzeigen"
+
+msgid "Don't show"
+msgstr "Nicht anzeigen"
+
+msgid "pytest with the project interpreter"
+msgstr "pytest mit dem Projektinterpreter"
+
+msgid "pip of the project interpreter"
+msgstr "pip des Projektinterpreters"
+
+msgid "a module with the project interpreter"
+msgstr "ein Modul mit dem Projektinterpreter"
+
+msgid "a script with the project interpreter"
+msgstr "ein Skript mit dem Projektinterpreter"
+
+msgid "a shell command, project venv activated"
+msgstr "ein Shell-Befehl, Projekt-venv aktiviert"
+
+msgid "Settings (settings.json)"
+msgstr "Einstellungen (settings.json)"
+
+msgid "Keymap (keymap.json)"
+msgstr "Tastenzuordnung (keymap.json)"
+
+msgid "File templates"
+msgstr "Dateivorlagen"
+
+msgid "Replace Sets"
+msgstr "Ersetzungssets"
+
+msgid "Spelling dictionary"
+msgstr "Rechtschreibwörterbuch"

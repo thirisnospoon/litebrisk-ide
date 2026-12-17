@@ -5,12 +5,13 @@
 use super::Workspace;
 use crate::editor::Editor;
 use gpui::{Context, Entity, Window};
+use i18n::{tr, trf};
 use std::path::PathBuf;
 
 impl Workspace {
     /// Alt+F7 without ty: usages in this file.
     pub(super) fn local_usages(&mut self, ed: Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(refs) = ed.update(cx, |e, _| e.name_refs_at_caret()) else { return self.no_ty("Find Usages") };
+        let Some(refs) = ed.update(cx, |e, _| e.name_refs_at_caret()) else { return self.no_ty(tr("Find Usages")) };
         let e = ed.read(cx);
         let path = e.path.clone().unwrap_or_else(|| PathBuf::from(e.title()));
         let rope = e.buffer.rope();
@@ -25,16 +26,16 @@ impl Workspace {
             })
             .collect();
         let name = refs.name;
-        let n = self.show_usages(format!("Usages of '{name}' (file only, without ty)"), usages, window, cx);
-        self.status = format!("{n} usage(s) of '{name}' in this file (file only: without ty other files are not searched)");
+        let n = self.show_usages(trf("Usages of '{name}' (file only, without ty)", &[("name", &name)]), usages, window, cx);
+        self.status = trf("{n} usage(s) of '{name}' in this file (file only: without ty other files are not searched)", &[("n", &n.to_string()), ("name", &name)]);
     }
 
     /// Shift+F6 without ty: a local variable or parameter is renamed in place, every use
     /// selected (multiple carets) so typing replaces them together.
     pub(super) fn local_rename(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
-        let Some(refs) = ed.update(cx, |e, _| e.name_refs_at_caret()) else { return self.no_ty("Rename") };
+        let Some(refs) = ed.update(cx, |e, _| e.name_refs_at_caret()) else { return self.no_ty(tr("Rename")) };
         if !refs.local {
-            self.status = format!("Rename without ty works for local variables and parameters; '{}' is not local (other files may use it)", refs.name);
+            self.status = trf("Rename without ty works for local variables and parameters; '{name}' is not local (other files may use it)", &[("name", &refs.name)]);
             return;
         }
         let n = refs.ranges.len();
@@ -51,6 +52,6 @@ impl Workspace {
             e.buffer.selections = sels;
             cx.notify();
         });
-        self.status = format!("Rename '{}': type the new name ({n} occurrence(s) in the function), Esc when done", refs.name);
+        self.status = trf("Rename '{name}': type the new name ({n} occurrence(s) in the function), Esc when done", &[("name", &refs.name), ("n", &n.to_string())]);
     }
 }

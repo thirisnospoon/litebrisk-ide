@@ -13,29 +13,29 @@ use std::rc::Rc;
 impl Workspace {
     pub(super) fn main_menu_entries(&self) -> Vec<Entry> {
         use Action as A;
-        let a = |label: &str, act: Action| self.action_entry(tr(label), act, true, false);
+        let a = |label: &str, act: Action| self.action_entry(label, act, true, false);
         let file = vec![
-            a("New Project…", A::NewProject),
-            a("New…", A::NewElement),
-            a("Scratch File", A::NewScratchFile),
+            a(tr("New Project…"), A::NewProject),
+            a(tr("New…"), A::NewElement),
+            a(tr("Scratch File"), A::NewScratchFile),
             Entry::Separator,
-            a("Open…", A::OpenProject),
-            a("Get from Version Control…", A::GetFromVcs),
-            a("Open File…", A::OpenFile),
-            a("Recent Projects", A::RecentProjects),
+            a(tr("Open…"), A::OpenProject),
+            a(tr("Get from Version Control…"), A::GetFromVcs),
+            a(tr("Open File…"), A::OpenFile),
+            a(tr("Recent Projects"), A::RecentProjects),
             Entry::Separator,
-            a("Close Tab", A::CloseTab),
-            a("Reopen Closed Tab", A::ReopenClosedTab),
+            a(tr("Close Tab"), A::CloseTab),
+            a(tr("Reopen Closed Tab"), A::ReopenClosedTab),
             Entry::Separator,
-            a("Settings…", A::Settings),
-            a("Keymap…", A::Keymap),
+            a(tr("Settings…"), A::Settings),
+            a(tr("Keymap…"), A::Keymap),
             Entry::Submenu {
                 label: tr("Manage IDE Settings").into(),
-                entries: vec![a("Export Settings…", A::ExportSettings), a("Import Settings…", A::ImportSettings)],
+                entries: vec![a(tr("Export Settings…"), A::ExportSettings), a(tr("Import Settings…"), A::ImportSettings)],
             },
             Entry::Separator,
-            a("Save All", A::SaveAll),
-            a("Reload All from Disk", A::ReloadFromDisk),
+            a(tr("Save All"), A::SaveAll),
+            a(tr("Reload All from Disk"), A::ReloadFromDisk),
             Entry::Separator,
             Entry::Item {
                 label: tr("Exit").into(),
@@ -59,23 +59,23 @@ impl Workspace {
             }
             v
         };
-        let sub = |label: &str, entries: Vec<Entry>| Entry::Submenu { label: tr(label).into(), entries };
+        let sub = |label: &str, entries: Vec<Entry>| Entry::Submenu { label: label.into(), entries };
         vec![
-            sub("File", file),
-            sub("Edit", {
+            sub(tr("File"), file),
+            sub(tr("Edit"), {
                 let mut v = group(&["Edit"], true);
-                v.push(sub("Lines", group(&["Lines"], true)));
+                v.push(sub(tr("Lines"), group(&["Lines"], true)));
                 v.push(Entry::Separator);
                 v.extend(group(&["Find"], true));
                 v
             }),
-            sub("View", {
+            sub(tr("View"), {
                 // View › Active Editor (Show Whitespaces, Soft-Wrap).
                 let mut v = group(&["View"], false);
-                v.push(sub("Active Editor", group(&["Active Editor"], true)));
+                v.push(sub(tr("Active Editor"), group(&["Active Editor"], true)));
                 // Appearance: the labels say whether the mode is on (Enter / Exit).
                 v.push(sub(
-                    "Appearance",
+                    tr("Appearance"),
                     vec![
                         a(&self.zen_label(super::zen_ui::Mode::DistractionFree), A::ToggleDistractionFreeMode),
                         a(&self.zen_label(super::zen_ui::Mode::Zen), A::ToggleZenMode),
@@ -85,14 +85,14 @@ impl Workspace {
                 v.extend(group(&["Tool Windows"], false));
                 v
             }),
-            sub("Navigate", group(&["Navigate"], false)),
-            sub("Code", group(&["Code"], true)),
-            sub("Refactor", group(&["Refactor"], true)),
-            sub("Run", group(&["Run"], false)),
-            sub("Git", group(&["Git"], false)),
-            sub("Tools", group(&["Tools", "Python Console", "Python Packages", "Python Environment", "Database"], false)),
-            sub("Window", group(&["Window"], false)),
-            sub("Help", group(&["Help"], false)),
+            sub(tr("Navigate"), group(&["Navigate"], false)),
+            sub(tr("Code"), group(&["Code"], true)),
+            sub(tr("Refactor"), group(&["Refactor"], true)),
+            sub(tr("Run"), group(&["Run"], false)),
+            sub(tr("Git"), group(&["Git"], false)),
+            sub(tr("Tools"), group(&["Tools", "Python Console", "Python Packages", "Python Environment", "Database"], false)),
+            sub(tr("Window"), group(&["Window"], false)),
+            sub(tr("Help"), group(&["Help"], false)),
         ]
     }
 

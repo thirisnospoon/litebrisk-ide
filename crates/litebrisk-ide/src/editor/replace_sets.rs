@@ -9,6 +9,7 @@
 use super::find::{search_options, FindOpts};
 use super::{Editor, EditorEvent};
 use gpui::Context;
+use i18n::{tr, trf};
 use std::path::PathBuf;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -138,7 +139,7 @@ pub fn run_steps(text: &str, steps: &[Step]) -> (String, usize, Option<String>) 
     for (i, s) in steps.iter().enumerate() {
         let q = match search::Query::new(&search_options(&s.opts())) {
             Ok(q) => q,
-            Err(e) => return (cur, total, Some(format!("step {}: {e}", i + 1))),
+            Err(e) => return (cur, total, Some(trf("step {n}: {error}", &[("n", &(i + 1).to_string()), ("error", &e.to_string())]))),
         };
         let with = if s.extended && !s.regex { search::unescape_extended(&s.replace) } else { s.replace.clone() };
         let (out, n) = q.replace(&cur, &with);
@@ -194,11 +195,11 @@ impl Editor {
             let (bytes, middle, n, err) = job.await;
             let _ = this.update(cx, |e, cx| {
                 if e.buffer.version() != version {
-                    cx.emit(EditorEvent::Status("The text changed while the replace set ran: nothing done".into()));
+                    cx.emit(EditorEvent::Status(tr("The text changed while the replace set ran: nothing done").into()));
                     return;
                 }
                 if let Some(err) = err {
-                    cx.emit(EditorEvent::Status(format!("Replace set '{}': {err}", set.name)));
+                    cx.emit(EditorEvent::Status(trf("Replace set '{name}': {error}", &[("name", &set.name), ("error", &err)])));
                     return;
                 }
                 if n > 0 && (!bytes.is_empty() || !middle.is_empty()) {
@@ -210,7 +211,10 @@ impl Editor {
                     e.refresh_find(false, cx);
                 }
                 let steps = set.steps.len();
-                cx.emit(EditorEvent::Status(format!("Replace set '{}': {n} replacements in {steps} step{}", set.name, if steps == 1 { "" } else { "s" })));
+                cx.emit(EditorEvent::Status(trf(
+                    if steps == 1 { "Replace set '{name}': {n} replacements in {steps} step" } else { "Replace set '{name}': {n} replacements in {steps} steps" },
+                    &[("name", &set.name), ("n", &n.to_string()), ("steps", &steps.to_string())],
+                )));
                 cx.notify();
             });
         })

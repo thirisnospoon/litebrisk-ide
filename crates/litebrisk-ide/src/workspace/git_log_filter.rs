@@ -10,6 +10,7 @@ use crate::theme::Theme;
 use git::log_query::{self, LogQuery, DATES};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, Focusable, KeyDownEvent, Subscription, Window};
+use i18n::{tr, trf};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -161,11 +162,11 @@ impl Workspace {
             enabled: true,
             run: Rc::new(move |this: &mut Workspace, _, cx| this.set_log_branch(value.clone(), cx)),
         };
-        let mut v = vec![item("All branches".into(), None, cur.is_none()), Entry::Separator];
+        let mut v = vec![item(tr("All branches").into(), None, cur.is_none()), Entry::Separator];
         for b in g.branches.iter() {
             let name = b.name.clone();
             let on = cur.as_deref() == Some(name.as_str());
-            v.push(item(if b.current { format!("{name} (current)") } else { name.clone() }, Some(name), on));
+            v.push(item(if b.current { trf("{name} (current)", &[("name", &name)]) } else { name.clone() }, Some(name), on));
         }
         self.open_menu(pos, v, cx);
     }
@@ -190,7 +191,7 @@ impl Workspace {
             enabled: true,
             run: Rc::new(move |this: &mut Workspace, _, cx| this.set_log_author(value.clone(), cx)),
         };
-        let mut v = vec![item("All users".into(), None, cur.is_none()), Entry::Separator];
+        let mut v = vec![item(tr("All users").into(), None, cur.is_none()), Entry::Separator];
         for a in authors.into_iter().take(40) {
             let on = cur.as_deref() == Some(a.as_str());
             v.push(item(a.clone(), Some(a), on));
@@ -205,7 +206,7 @@ impl Workspace {
         let v = DATES
             .iter()
             .map(|&(label, days)| Entry::Item {
-                label: if cur == days { format!("✓ {label}") } else { format!("   {label}") },
+                label: if cur == days { format!("✓ {}", tr(label)) } else { format!("   {}", tr(label)) },
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this: &mut Workspace, _, cx| this.set_log_since(days, cx)),
@@ -235,7 +236,7 @@ impl Workspace {
             enabled: true,
             run: Rc::new(move |this: &mut Workspace, _, cx| this.set_log_path(value.clone(), cx)),
         };
-        let mut v = vec![item("All".into(), None), Entry::Separator];
+        let mut v = vec![item(tr("All").into(), None), Entry::Separator];
         let file = self.active_editor().and_then(|e| e.read(cx).path.clone()).and_then(|p| g.repo.rel(&p));
         let (shown, n) = log_query::path_choices(file, cur.as_deref(), dirs);
         for (i, p) in shown.into_iter().enumerate() {
@@ -262,7 +263,7 @@ impl Workspace {
             .min_w(px(110.))
             .pl(px(6.))
             .child(crate::icons::ui_icon("search", 14., Theme::text_dim()))
-            .child(crate::ui_kit::editor_slot(&g.filter.field, "Text or hash", focused_hint, h - 2.));
+            .child(crate::ui_kit::editor_slot(&g.filter.field, tr("Text or hash"), focused_hint, h - 2.));
         // An unset filter is only its name ("Branch"); a set one shows its value.
         let chip = |id: &'static str, label: String, active: bool| {
             div()
@@ -281,24 +282,24 @@ impl Workspace {
                 .gap(px(3.))
                 .child(crate::icons::glyph(label, 14., if active { Theme::text() } else { Theme::text_muted() }))
         };
-        let branch = chip("log-filter-branch", q.branch.as_deref().map_or("Branch".to_string(), |b| format!("Branch: {b}")), q.branch.is_some())
+        let branch = chip("log-filter-branch", q.branch.as_deref().map_or(tr("Branch").to_string(), |b| trf("Branch: {branch}", &[("branch", b)])), q.branch.is_some())
             .child(crate::icons::ui_icon("chevron-down", 12., Theme::text_muted()))
             .relative()
             .child(track(0))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, e: &gpui::MouseDownEvent, _, cx| this.branch_filter_menu(e.position, cx)));
-        let user = chip("log-filter-user", q.author.as_deref().map_or("User".to_string(), |a| format!("User: {a}")), q.author.is_some())
+        let user = chip("log-filter-user", q.author.as_deref().map_or(tr("User").to_string(), |a| trf("User: {user}", &[("user", a)])), q.author.is_some())
             .child(crate::icons::ui_icon("chevron-down", 12., Theme::text_muted()))
             .relative()
             .child(track(1))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, e: &gpui::MouseDownEvent, _, cx| this.author_filter_menu(e.position, cx)));
-        let date_label = q.date_label();
-        let date = chip("log-filter-date", if q.since_days.is_some() { format!("Date: {date_label}") } else { "Date".to_string() }, q.since_days.is_some())
+        let date_label = tr(q.date_label());
+        let date = chip("log-filter-date", if q.since_days.is_some() { trf("Date: {date}", &[("date", date_label)]) } else { tr("Date").to_string() }, q.since_days.is_some())
             .child(crate::icons::ui_icon("chevron-down", 12., Theme::text_muted()))
             .relative()
             .child(track(2))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, e: &gpui::MouseDownEvent, _, cx| this.date_filter_menu(e.position, cx)));
         let path_label = q.path_label();
-        let paths = chip("log-filter-path", if q.path.is_some() { format!("Paths: {path_label}") } else { "Paths".to_string() }, q.path.is_some())
+        let paths = chip("log-filter-path", if q.path.is_some() { trf("Paths: {paths}", &[("paths", &path_label)]) } else { tr("Paths").to_string() }, q.path.is_some())
             .child(crate::icons::ui_icon("chevron-down", 12., Theme::text_muted()))
             .relative()
             .child(track(3))

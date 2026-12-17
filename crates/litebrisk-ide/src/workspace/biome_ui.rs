@@ -11,6 +11,7 @@ use crate::editor::{DiagSource, Editor};
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, Window};
+use i18n::{tr, trf};
 use lsp::manager::Policy;
 use lsp::{biome, Ty};
 use std::collections::HashMap;
@@ -64,8 +65,8 @@ impl Workspace {
             if self.lsp.servers.get(BIOME).is_none() {
                 self.lsp.servers.remove(BIOME);
                 self.lsp.biome.synced.clear();
-                self.lsp.biome.state = TyState::Failed("Biome exited".into());
-                self.status = "Biome exited; reopen the project to restart it".into();
+                self.lsp.biome.state = TyState::Failed(tr("Biome exited").into());
+                self.status = tr("Biome exited; reopen the project to restart it").into();
             }
             return;
         }
@@ -97,7 +98,7 @@ impl Workspace {
                         this.relint_all(cx);
                     }
                     Err(e) => {
-                        this.status = format!("Biome: {e}");
+                        this.status = trf("Biome: {err}", &[("err", &e.to_string())]);
                         this.lsp.biome.state = TyState::Failed(e);
                     }
                 }
@@ -174,7 +175,7 @@ impl Workspace {
         let fixall = move |items: &mut Vec<PopupItem>| {
             if any_biome {
                 items.push(PopupItem {
-                    label: "Biome: fix all safe problems in file".into(),
+                    label: tr("Biome: fix all safe problems in file").into(),
                     detail: String::new(),
                     hint: String::new(),
                     target: Target::Intention(Box::new(Intent::BiomeFixAll)),
@@ -214,7 +215,7 @@ impl Workspace {
 
     fn open_biome_intentions(&mut self, items: Vec<PopupItem>) {
         if items.is_empty() {
-            self.status = "No context actions available here".into();
+            self.status = tr("No context actions available here").into();
             return;
         }
         self.problems.intents = items;
@@ -227,7 +228,7 @@ impl Workspace {
     pub(super) fn biome_fix_all(&mut self, ed: Entity<Editor>, imports: bool, cx: &mut Context<Self>) {
         let Some(path) = ed.read(cx).path.clone() else { return };
         let Some(exe) = biome::find(&self.root) else {
-            self.status = "Biome is not installed".into();
+            self.status = tr("Biome is not installed").into();
             self.lsp.biome.offer = !self.lsp.biome.downloading;
             cx.notify();
             return;
@@ -248,10 +249,10 @@ impl Workspace {
                             ed.update(cx, |e, cx| e.replace_all_text(&after, cx));
                         }
                         this.status = match (imports, changed) {
-                            (true, true) => "Imports sorted (Biome)".into(),
-                            (true, false) => "Imports are already optimized".into(),
-                            (false, true) => "Biome: applied the safe fixes".into(),
-                            (false, false) => "Biome: nothing to fix".into(),
+                            (true, true) => tr("Imports sorted (Biome)").into(),
+                            (true, false) => tr("Imports are already optimized").into(),
+                            (false, true) => tr("Biome: applied the safe fixes").into(),
+                            (false, false) => tr("Biome: nothing to fix").into(),
                         };
                     }
                     Ok(_) => {}
@@ -266,7 +267,7 @@ impl Workspace {
     fn biome_download(&mut self, cx: &mut Context<Self>) {
         self.lsp.biome.offer = false;
         self.lsp.biome.downloading = true;
-        self.status = "Downloading Biome…".into();
+        self.status = tr("Downloading Biome…").into();
         let task = cx.background_executor().spawn(async move { biome::download() });
         cx.spawn(async move |this, cx| {
             let res = task.await;
@@ -274,12 +275,12 @@ impl Workspace {
                 this.lsp.biome.downloading = false;
                 match res {
                     Ok(_) => {
-                        this.status = "Biome downloaded".into();
+                        this.status = tr("Biome downloaded").into();
                         this.lsp.biome.state = TyState::Unknown;
                         this.ensure_biome(cx);
                     }
                     Err(e) => {
-                        this.show_toast(format!("Cannot download Biome: {e}"), true, cx);
+                        this.show_toast(trf("Cannot download Biome: {err}", &[("err", &e.to_string())]), true, cx);
                         this.lsp.biome.state = TyState::Failed(e);
                     }
                 }
@@ -308,9 +309,9 @@ impl Workspace {
                 .child(text)
         };
         let why = if biome::in_use(&self.root) {
-            "This project uses Biome, but it is not installed here. Download Biome (about 38 MB) to see its problems as you type and to format with it?"
+            tr("This project uses Biome, but it is not installed here. Download Biome (about 38 MB) to see its problems as you type and to format with it?")
         } else {
-            "Download Biome (about 38 MB) to check and format JS, TS, CSS and JSON files?"
+            tr("Download Biome (about 38 MB) to check and format JS, TS, CSS and JSON files?")
         };
         Some(
             div()
@@ -331,19 +332,19 @@ impl Workspace {
                 .map(crate::ui_kit::floating)
                 .text_size(ui_px(13.))
                 .text_color(Theme::text())
-                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("Lint and format with Biome"))
+                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("Lint and format with Biome")))
                 .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(why))
                 .child(
                     div()
                         .flex()
                         .justify_end()
                         .gap(px(8.))
-                        .child(button("biome-offer-no", "Not Now", false).on_click(cx.listener(|this, _, _, cx| {
+                        .child(button("biome-offer-no", tr("Not Now"), false).on_click(cx.listener(|this, _, _, cx| {
                             this.lsp.biome.offer = false;
                             this.lsp.biome.declined = true;
                             cx.notify();
                         })))
-                        .child(button("biome-offer-yes", "Download", true).on_click(cx.listener(|this, _, _, cx| this.biome_download(cx)))),
+                        .child(button("biome-offer-yes", tr("Download"), true).on_click(cx.listener(|this, _, _, cx| this.biome_download(cx)))),
                 )
                 .into_any_element(),
         )

@@ -6,6 +6,7 @@
 use super::problems_ui::Intent;
 use super::{PopupItem, PopupKind, Target, Workspace};
 use gpui::{Context, Window};
+use i18n::{tr, trf};
 use lint::Pos;
 use std::path::{Path, PathBuf};
 use syntax::{ClassInfo, Lang, Method, OutlineKind, SyntaxTree};
@@ -85,17 +86,17 @@ impl Workspace {
     pub(super) fn generate_action(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return };
         let Some(c) = ed.update(cx, |e, _| e.class_at_caret()) else {
-            self.status = "Generate: put the caret inside a Python class".into();
+            self.status = tr("Generate: put the caret inside a Python class").into();
             cx.notify();
             return;
         };
         let has = |n: &str| c.methods.iter().any(|m| m.name == n);
         let mut items = vec![
-            item("Override Methods...".into(), "Ctrl+O".into(), Intent::Overrides(false)),
-            item("Implement Methods...".into(), "Ctrl+I".into(), Intent::Overrides(true)),
+            item(tr("Override Methods...").into(), "Ctrl+O".into(), Intent::Overrides(false)),
+            item(tr("Implement Methods...").into(), "Ctrl+I".into(), Intent::Overrides(true)),
         ];
         if !has("__init__") {
-            items.push(item("__init__".into(), "from class fields".into(), Intent::Member(syntax::gen_init(&c))));
+            items.push(item("__init__".into(), tr("from class fields").into(), Intent::Member(syntax::gen_init(&c))));
         }
         let fields = syntax::data_fields(&c);
         if !has("__repr__") {
@@ -105,10 +106,10 @@ impl Workspace {
             items.push(item("__eq__".into(), String::new(), Intent::Member(syntax::gen_eq(&c))));
         }
         for f in syntax::property_candidates(&c) {
-            items.push(item(format!("Property '{}'", f.trim_start_matches('_')), format!("self.{f}"), Intent::Member(syntax::gen_property(&f))));
+            items.push(item(trf("Property '{name}'", &[("name", f.trim_start_matches('_'))]), format!("self.{f}"), Intent::Member(syntax::gen_property(&f))));
         }
         self.problems.intents = items;
-        self.problems.intents_title = Some("Generate");
+        self.problems.intents_title = Some(tr("Generate"));
         self.open_popup(PopupKind::Intentions);
         cx.notify();
     }
@@ -116,11 +117,11 @@ impl Workspace {
     /// Ctrl+O / Ctrl+I: the bases' methods (and `object`'s) to override, or the abstract
     /// ones to implement.
     pub(super) fn override_methods(&mut self, implement: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let what = if implement { "Implement Methods" } else { "Override Methods" };
+        let what = if implement { tr("Implement Methods") } else { tr("Override Methods") };
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return };
         let (c, path, text) = ed.update(cx, |e, _| (e.class_at_caret(), e.path.clone(), e.text_string()));
         let (Some(c), Some(path)) = (c, path) else {
-            self.status = format!("{what}: put the caret inside a Python class");
+            self.status = trf("{action}: put the caret inside a Python class", &[("action", what)]);
             self.problems.intents.clear();
             cx.notify();
             return;
@@ -162,13 +163,13 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 if found.is_empty() {
                     this.problems.intents.clear();
-                    this.status = format!("{what}: nothing to {}", if implement { "implement" } else { "override" });
+                    this.status = if implement { tr("Implement Methods: nothing to implement") } else { tr("Override Methods: nothing to override") }.into();
                 } else {
                     this.problems.intents = found
                         .iter()
                         .map(|(m, base)| item(format!("{}({})", m.name, m.params), base.clone(), Intent::Member(syntax::gen_override(m, base))))
                         .collect();
-                    this.problems.intents_title = Some(if implement { "Select Methods to Implement" } else { "Select Methods to Override" });
+                    this.problems.intents_title = Some(if implement { tr("Select Methods to Implement") } else { tr("Select Methods to Override") });
                     this.open_popup(PopupKind::Intentions);
                 }
                 cx.notify();

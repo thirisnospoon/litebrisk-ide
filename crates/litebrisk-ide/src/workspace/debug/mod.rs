@@ -554,12 +554,18 @@ impl DebugModel {
         if self.watches.is_empty() {
             return Vec::new();
         }
-        let head = Variable { name: "Watches".into(), value: String::new(), type_name: String::new(), reference: 0, evaluate_name: String::new() };
+        let head = Variable { name: i18n::tr("Watches").into(), value: String::new(), type_name: String::new(), reference: 0, evaluate_name: String::new() };
         let mut v = vec![VarRow { depth: 0, var: head, expanded: true, kind: RowKind::WatchHeader, parent: 0 }];
         for (i, w) in self.watches.iter().enumerate() {
             let var = match vals.as_ref().and_then(|v| v.get(i)) {
                 Some(Ok(x)) => Variable { name: w.clone(), evaluate_name: w.clone(), ..x.clone() },
-                Some(Err(e)) => Variable { name: w.clone(), value: format!("<error: {e}>"), type_name: String::new(), reference: -1, evaluate_name: w.clone() },
+                Some(Err(e)) => Variable {
+                    name: w.clone(),
+                    value: format!("<{}: {e}>", i18n::tr("error")),
+                    type_name: String::new(),
+                    reference: -1,
+                    evaluate_name: w.clone(),
+                },
                 None => Variable { name: w.clone(), value: String::new(), type_name: String::new(), reference: 0, evaluate_name: w.clone() },
             };
             v.push(VarRow { depth: 1, var, expanded: false, kind: RowKind::Watch(i), parent: 0 });

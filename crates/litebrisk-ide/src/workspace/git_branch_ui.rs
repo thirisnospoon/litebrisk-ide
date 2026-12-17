@@ -7,6 +7,7 @@ use super::menu_ui::Entry;
 use super::{BottomTool, Popup, PopupItem, PopupKind, Target, Workspace};
 use git::Branch;
 use gpui::{Context, Pixels, Point};
+use i18n::{tr, trf};
 use std::rc::Rc;
 
 #[derive(Clone, Debug)]
@@ -23,12 +24,12 @@ impl Workspace {
         let cur = self.branch_label(cx);
         let mut v = Vec::new();
         if !b.current {
-            v.push((format!("Checkout {}", b.name), BranchOp::Checkout(b.clone())));
-            v.push((format!("Merge '{}' into '{cur}'", b.name), BranchOp::Merge(b.name.clone())));
+            v.push((trf("Checkout {branch}", &[("branch", &b.name)]), BranchOp::Checkout(b.clone())));
+            v.push((trf("Merge '{branch}' into '{current}'", &[("branch", &b.name), ("current", &cur)]), BranchOp::Merge(b.name.clone())));
         }
-        v.push(("Show in Log".to_string(), BranchOp::ShowInLog(b.name.clone())));
+        v.push((tr("Show in Log").to_string(), BranchOp::ShowInLog(b.name.clone())));
         if !b.current && !b.remote {
-            v.push((format!("Delete {}", b.name), BranchOp::Delete(b.name.clone())));
+            v.push((trf("Delete {branch}", &[("branch", &b.name)]), BranchOp::Delete(b.name.clone())));
         }
         v
     }
@@ -65,7 +66,7 @@ impl Workspace {
             BranchOp::Merge(name) => {
                 self.save_all(cx);
                 // A conflict fails the merge; refresh_git then opens the Conflicts dialog.
-                self.git_op("Merge", move |r| r.merge_into_current(&name), |_, _| {}, cx);
+                self.git_op(tr("Merge"), move |r| r.merge_into_current(&name), |_, _| {}, cx);
             }
             BranchOp::ShowInLog(name) => {
                 self.bottom = Some(BottomTool::Git);
@@ -89,22 +90,22 @@ impl Workspace {
                     let _ = this.update(cx, |this, cx| {
                         let Some(n) = unmerged else {
                             return this.git_op(
-                                "Delete Branch",
-                                move |r| r.delete_branch(&name, false).map(|_| format!("Deleted branch {name}")),
+                                tr("Delete Branch"),
+                                move |r| r.delete_branch(&name, false).map(|_| trf("Deleted branch {name}", &[("name", &name)])),
                                 |_, _| {},
                                 cx,
                             );
                         };
                         let cur = this.branch_label(cx);
-                        let detail = format!("not merged into {cur}: {n} commit(s) will be lost");
+                        let detail = trf("not merged into {branch}: {n} commit(s) will be lost", &[("branch", &cur), ("n", &n.to_string())]);
                         let items = vec![
                             PopupItem {
-                                label: format!("Force Delete {name}"),
+                                label: trf("Force Delete {name}", &[("name", &name)]),
                                 detail,
                                 hint: "Enter".into(),
                                 target: Target::Confirm(Pending::Branch(BranchOp::ForceDelete(name))),
                             },
-                            PopupItem { label: "Cancel".into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel },
+                            PopupItem { label: tr("Cancel").into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel },
                         ];
                         this.popup = Some(Popup { kind: PopupKind::Confirm, query: String::new(), selected: 1, items });
                         cx.notify();
@@ -114,8 +115,8 @@ impl Workspace {
             }
             BranchOp::ForceDelete(name) => {
                 self.git_op(
-                    "Delete Branch",
-                    move |r| r.delete_branch(&name, true).map(|_| format!("Deleted branch {name} (it was not merged)")),
+                    tr("Delete Branch"),
+                    move |r| r.delete_branch(&name, true).map(|_| trf("Deleted branch {name} (it was not merged)", &[("name", &name)])),
                     |_, _| {},
                     cx,
                 );

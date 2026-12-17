@@ -1,0 +1,7128 @@
+# Japanese translation of Litebrisk IDE.
+# Corrections are welcome: edit this file (Poedit and similar tools open it) and open a pull request.
+msgid ""
+msgstr ""
+"Language: ja\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Search Everywhere"
+msgstr "どこでも検索"
+
+msgid "Navigate"
+msgstr "ナビゲート"
+
+msgid "Find Action"
+msgstr "アクションを検索"
+
+msgid "Go to Class"
+msgstr "クラスへ移動"
+
+msgid "Go to File"
+msgstr "ファイルへ移動"
+
+msgid "Go to Symbol"
+msgstr "シンボルへ移動"
+
+msgid "Recent Files"
+msgstr "最近使ったファイル"
+
+msgid "Recent Locations"
+msgstr "最近の場所"
+
+msgid "Last Edit Location"
+msgstr "最後の編集位置"
+
+msgid "Go to Line:Column"
+msgstr "行:列へ移動"
+
+msgid "Go to Declaration or Usages"
+msgstr "宣言または使用箇所へ移動"
+
+msgid "Go to Implementation(s)"
+msgstr "実装へ移動"
+
+msgid "Go to Type Declaration"
+msgstr "型の宣言へ移動"
+
+msgid "Go to Super Method"
+msgstr "スーパーメソッドへ移動"
+
+msgid "Go to Related Symbol"
+msgstr "関連シンボルへ移動"
+
+msgid "Type Hierarchy"
+msgstr "型階層"
+
+msgid "Go to Test"
+msgstr "テストへ移動"
+
+msgid "Call Hierarchy"
+msgstr "呼び出し階層"
+
+msgid "Back"
+msgstr "戻る"
+
+msgid "Forward"
+msgstr "進む"
+
+msgid "Next Method"
+msgstr "次のメソッド"
+
+msgid "Previous Method"
+msgstr "前のメソッド"
+
+msgid "Next Highlighted Error"
+msgstr "次のエラー箇所"
+
+msgid "Previous Highlighted Error"
+msgstr "前のエラー箇所"
+
+msgid "File Structure"
+msgstr "ファイル構造"
+
+msgid "Select In..."
+msgstr "選択して表示..."
+
+msgid "Quick Definition"
+msgstr "定義をクイック表示"
+
+msgid "Quick Documentation"
+msgstr "ドキュメントをクイック表示"
+
+msgid "Parameter Info"
+msgstr "パラメーター情報"
+
+msgid "Type Info"
+msgstr "型情報"
+
+msgid "View"
+msgstr "表示"
+
+msgid "Find Usages"
+msgstr "使用箇所を検索"
+
+msgid "Show Usages"
+msgstr "使用箇所を表示"
+
+msgid "Toggle Bookmark"
+msgstr "ブックマークを切り替え"
+
+msgid "Toggle Bookmark with Mnemonic"
+msgstr "ニーモニック付きブックマークを切り替え"
+
+msgid "Show Bookmarks"
+msgstr "ブックマークを表示"
+
+msgid "Find"
+msgstr "検索"
+
+msgid "Replace"
+msgstr "置換"
+
+msgid "Find in Files"
+msgstr "ファイル内を検索"
+
+msgid "Replace in Files"
+msgstr "ファイル内を置換"
+
+msgid "Find Next Occurrence"
+msgstr "次の出現箇所を検索"
+
+msgid "Find Previous Occurrence"
+msgstr "前の出現箇所を検索"
+
+msgid "Show Context Actions"
+msgstr "コンテキストアクションを表示"
+
+msgid "Code"
+msgstr "コード"
+
+msgid "Basic Completion"
+msgstr "基本補完"
+
+msgid "Type-Matching Completion"
+msgstr "型一致補完"
+
+msgid "Complete Current Statement"
+msgstr "現在の文を補完"
+
+msgid "Insert Live Template"
+msgstr "ライブテンプレートを挿入"
+
+msgid "Surround With"
+msgstr "囲む"
+
+msgid "Generate..."
+msgstr "生成..."
+
+msgid "Override Methods..."
+msgstr "メソッドをオーバーライド..."
+
+msgid "Implement Methods..."
+msgstr "メソッドを実装..."
+
+msgid "Comment with Line Comment"
+msgstr "行コメントでコメント化"
+
+msgid "Comment with Block Comment"
+msgstr "ブロックコメントでコメント化"
+
+msgid "Reformat Code"
+msgstr "コードを整形"
+
+msgid "Optimize Imports"
+msgstr "インポートを最適化"
+
+msgid "Code Cleanup"
+msgstr "コードクリーンアップ"
+
+msgid "Inspect Code..."
+msgstr "コードをインスペクション..."
+
+msgid "Unwrap/Remove..."
+msgstr "ラップ解除/削除..."
+
+msgid "Expand"
+msgstr "展開"
+
+msgid "Collapse"
+msgstr "折りたたむ"
+
+msgid "Expand All"
+msgstr "すべて展開"
+
+msgid "Collapse All"
+msgstr "すべて折りたたむ"
+
+msgid "Refactor This"
+msgstr "リファクタリング"
+
+msgid "Refactor"
+msgstr "リファクタリング"
+
+msgid "Rename"
+msgstr "名前の変更"
+
+msgid "Change Signature"
+msgstr "シグネチャの変更"
+
+msgid "Extract Variable"
+msgstr "変数の抽出"
+
+msgid "Extract Method"
+msgstr "メソッドの抽出"
+
+msgid "Extract Constant"
+msgstr "定数の抽出"
+
+msgid "Introduce Parameter"
+msgstr "パラメーターの導入"
+
+msgid "Introduce Field"
+msgstr "フィールドの導入"
+
+msgid "Inline"
+msgstr "インライン化"
+
+msgid "Move"
+msgstr "移動"
+
+msgid "Copy Class"
+msgstr "クラスをコピー"
+
+msgid "Pull Members Up"
+msgstr "メンバーを上へ移動"
+
+msgid "Push Members Down"
+msgstr "メンバーを下へ移動"
+
+msgid "Extract Superclass"
+msgstr "スーパークラスの抽出"
+
+msgid "Safe Delete"
+msgstr "安全な削除"
+
+msgid "Undo"
+msgstr "元に戻す"
+
+msgid "Edit"
+msgstr "編集"
+
+msgid "Redo"
+msgstr "やり直し"
+
+msgid "Cut"
+msgstr "切り取り"
+
+msgid "Copy"
+msgstr "コピー"
+
+msgid "Paste"
+msgstr "貼り付け"
+
+msgid "Paste from History"
+msgstr "履歴から貼り付け"
+
+msgid "Copy Path/Reference"
+msgstr "パス/参照をコピー"
+
+msgid "Select All"
+msgstr "すべて選択"
+
+msgid "Duplicate Line or Selection"
+msgstr "行または選択範囲を複製"
+
+msgid "Delete Line"
+msgstr "行を削除"
+
+msgid "Join Lines"
+msgstr "行を結合"
+
+msgid "Toggle Case"
+msgstr "大文字/小文字を切り替え"
+
+msgid "Insert Sequence…"
+msgstr "連番を挿入…"
+
+msgid "Convert Selection…"
+msgstr "選択範囲を変換…"
+
+msgid "Move Line Up"
+msgstr "行を上へ移動"
+
+msgid "Move Line Down"
+msgstr "行を下へ移動"
+
+msgid "Move Statement Up"
+msgstr "文を上へ移動"
+
+msgid "Move Statement Down"
+msgstr "文を下へ移動"
+
+msgid "Extend Selection"
+msgstr "選択範囲を拡張"
+
+msgid "Shrink Selection"
+msgstr "選択範囲を縮小"
+
+msgid "Sort Lines Ascending"
+msgstr "行を昇順に並べ替え"
+
+msgid "Lines"
+msgstr "行"
+
+msgid "Sort Lines Descending"
+msgstr "行を降順に並べ替え"
+
+msgid "Sort Lines Ignoring Case"
+msgstr "大文字/小文字を無視して行を並べ替え"
+
+msgid "Sort Lines as Numbers"
+msgstr "数値として行を並べ替え"
+
+msgid "Sort Lines by Length"
+msgstr "長さで行を並べ替え"
+
+msgid "Remove Duplicate Lines"
+msgstr "重複行を削除"
+
+msgid "Remove Duplicate Lines and Sort"
+msgstr "重複行を削除して並べ替え"
+
+msgid "Remove Empty Lines"
+msgstr "空行を削除"
+
+msgid "Trim Trailing Whitespace"
+msgstr "行末の空白を削除"
+
+msgid "Reverse Lines"
+msgstr "行を逆順にする"
+
+msgid "Shuffle Lines"
+msgstr "行をシャッフル"
+
+msgid "Keep Lines Matching Find"
+msgstr "検索に一致する行を残す"
+
+msgid "Delete Lines Matching Find"
+msgstr "検索に一致する行を削除"
+
+msgid "Add Selection for Next Occurrence"
+msgstr "次の出現箇所を選択に追加"
+
+msgid "Unselect Occurrence"
+msgstr "出現箇所の選択を解除"
+
+msgid "Select All Occurrences"
+msgstr "すべての出現箇所を選択"
+
+msgid "Clone Caret Above"
+msgstr "上にキャレットを複製"
+
+msgid "Clone Caret Below"
+msgstr "下にキャレットを複製"
+
+msgid "Column Selection Mode"
+msgstr "矩形選択モード"
+
+msgid "Start New Line"
+msgstr "新しい行を開始"
+
+msgid "Start New Line Before Current"
+msgstr "現在の行の前に新しい行を開始"
+
+msgid "Enter"
+msgstr "Enter"
+
+msgid "Backspace"
+msgstr "Backspace"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Unindent"
+msgstr "インデント解除"
+
+msgid "Delete to Word Start"
+msgstr "単語の先頭まで削除"
+
+msgid "Delete to Word End"
+msgstr "単語の末尾まで削除"
+
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Caret"
+msgstr "キャレット"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Up"
+msgstr "上"
+
+msgid "Down"
+msgstr "下"
+
+msgid "Move Caret to Previous Word"
+msgstr "キャレットを前の単語へ移動"
+
+msgid "Move Caret to Next Word"
+msgstr "キャレットを次の単語へ移動"
+
+msgid "Move Caret to Line Start"
+msgstr "キャレットを行頭へ移動"
+
+msgid "Move Caret to Line End"
+msgstr "キャレットを行末へ移動"
+
+msgid "Move Caret to Text Start"
+msgstr "キャレットをテキストの先頭へ移動"
+
+msgid "Move Caret to Text End"
+msgstr "キャレットをテキストの末尾へ移動"
+
+msgid "Page Up"
+msgstr "Page Up"
+
+msgid "Page Down"
+msgstr "Page Down"
+
+msgid "Left with Selection"
+msgstr "選択しながら左へ"
+
+msgid "Right with Selection"
+msgstr "選択しながら右へ"
+
+msgid "Up with Selection"
+msgstr "選択しながら上へ"
+
+msgid "Down with Selection"
+msgstr "選択しながら下へ"
+
+msgid "Previous Word with Selection"
+msgstr "選択しながら前の単語へ"
+
+msgid "Next Word with Selection"
+msgstr "選択しながら次の単語へ"
+
+msgid "Line Start with Selection"
+msgstr "選択しながら行頭へ"
+
+msgid "Line End with Selection"
+msgstr "選択しながら行末へ"
+
+msgid "Text Start with Selection"
+msgstr "選択しながらテキストの先頭へ"
+
+msgid "Text End with Selection"
+msgstr "選択しながらテキストの末尾へ"
+
+msgid "Scroll Up"
+msgstr "上へスクロール"
+
+msgid "Scroll Down"
+msgstr "下へスクロール"
+
+msgid "Save All"
+msgstr "すべて保存"
+
+msgid "File"
+msgstr "ファイル"
+
+msgid "Open..."
+msgstr "開く..."
+
+msgid "Open File..."
+msgstr "ファイルを開く..."
+
+msgid "Main Menu"
+msgstr "メインメニュー"
+
+msgid "New Project..."
+msgstr "新規プロジェクト..."
+
+msgid "Get from Version Control…"
+msgstr "バージョン管理から取得…"
+
+msgid "Recent Projects"
+msgstr "最近のプロジェクト"
+
+msgid "New..."
+msgstr "新規..."
+
+msgid "Copy..."
+msgstr "コピー..."
+
+msgid "Delete..."
+msgstr "削除..."
+
+msgid "Close Tab"
+msgstr "タブを閉じる"
+
+msgid "Select Next Tab"
+msgstr "次のタブを選択"
+
+msgid "Select Previous Tab"
+msgstr "前のタブを選択"
+
+msgid "Close Other Tabs"
+msgstr "他のタブを閉じる"
+
+msgid "Close All Tabs"
+msgstr "すべてのタブを閉じる"
+
+msgid "Close Tabs to the Right"
+msgstr "右側のタブを閉じる"
+
+msgid "Close Tabs to the Left"
+msgstr "左側のタブを閉じる"
+
+msgid "Reopen Closed Tab"
+msgstr "閉じたタブを再度開く"
+
+msgid "Pin Tab"
+msgstr "タブを固定"
+
+msgid "Split Right"
+msgstr "右に分割"
+
+msgid "Window"
+msgstr "ウィンドウ"
+
+msgid "Split Down"
+msgstr "下に分割"
+
+msgid "Unsplit"
+msgstr "分割を解除"
+
+msgid "Move to Opposite Group"
+msgstr "反対側のグループへ移動"
+
+msgid "Go to Next Splitter"
+msgstr "次のスプリッターへ移動"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Keymap"
+msgstr "キーマップ"
+
+msgid "Check for Updates"
+msgstr "更新を確認"
+
+msgid "Help"
+msgstr "ヘルプ"
+
+msgid "What's New in Litebrisk IDE"
+msgstr "Litebrisk IDE の新機能"
+
+msgid "Increase Font Size in All Editors"
+msgstr "すべてのエディターのフォントサイズを拡大"
+
+msgid "Decrease Font Size in All Editors"
+msgstr "すべてのエディターのフォントサイズを縮小"
+
+msgid "Reset Font Size"
+msgstr "フォントサイズをリセット"
+
+msgid "Zoom In IDE"
+msgstr "IDE を拡大"
+
+msgid "Zoom Out IDE"
+msgstr "IDE を縮小"
+
+msgid "Reset IDE Zoom"
+msgstr "IDE の拡大率をリセット"
+
+msgid "Switch Light / Dark Theme"
+msgstr "ライト/ダークテーマを切り替え"
+
+msgid "Toggle Distraction Free Mode"
+msgstr "気を散らさないモードを切り替え"
+
+msgid "Appearance"
+msgstr "外観"
+
+msgid "Toggle Zen Mode"
+msgstr "Zen モードを切り替え"
+
+msgid "Export Settings..."
+msgstr "設定をエクスポート..."
+
+msgid "Import Settings..."
+msgstr "設定をインポート..."
+
+msgid "Show Whitespaces"
+msgstr "空白文字を表示"
+
+msgid "Active Editor"
+msgstr "アクティブなエディター"
+
+msgid "Soft-Wrap"
+msgstr "ソフトラップ"
+
+msgid "Project Structure"
+msgstr "プロジェクト構造"
+
+msgid "Reload All from Disk"
+msgstr "すべてディスクから再読み込み"
+
+msgid "Open / Jump to Source"
+msgstr "ソースを開く/ジャンプ"
+
+msgid "Run"
+msgstr "実行"
+
+msgid "Debug"
+msgstr "デバッグ"
+
+msgid "Run Context Configuration"
+msgstr "コンテキスト構成で実行"
+
+msgid "Debug Context Configuration"
+msgstr "コンテキスト構成でデバッグ"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Rerun"
+msgstr "再実行"
+
+msgid "Run Anything"
+msgstr "何でも実行"
+
+msgid "Run with Coverage"
+msgstr "カバレッジ付きで実行"
+
+msgid "Profile"
+msgstr "プロファイル"
+
+msgid "Run..."
+msgstr "実行..."
+
+msgid "Edit Configurations"
+msgstr "構成を編集"
+
+msgid "Toggle Line Breakpoint"
+msgstr "行ブレークポイントを切り替え"
+
+msgid "View Breakpoints"
+msgstr "ブレークポイントを表示"
+
+msgid "Mute Breakpoints"
+msgstr "ブレークポイントをミュート"
+
+msgid "Step Over"
+msgstr "ステップオーバー"
+
+msgid "Step Into"
+msgstr "ステップイン"
+
+msgid "Smart Step Into"
+msgstr "スマートステップイン"
+
+msgid "Attach to Process..."
+msgstr "プロセスにアタッチ..."
+
+msgid "Step Out"
+msgstr "ステップアウト"
+
+msgid "Resume Program"
+msgstr "プログラムを再開"
+
+msgid "Jump to Cursor (Set Next Statement)"
+msgstr "カーソル位置へジャンプ (次の文を設定)"
+
+msgid "Run to Cursor"
+msgstr "カーソル位置まで実行"
+
+msgid "Step Into My Code"
+msgstr "自分のコードにステップイン"
+
+msgid "Force Step Over"
+msgstr "強制ステップオーバー"
+
+msgid "Force Run to Cursor"
+msgstr "カーソル位置まで強制実行"
+
+msgid "Evaluate Expression"
+msgstr "式を評価"
+
+msgid "Pause Program"
+msgstr "プログラムを一時停止"
+
+msgid "Rerun Debug Session"
+msgstr "デバッグセッションを再実行"
+
+msgid "Add to Watches"
+msgstr "ウォッチに追加"
+
+msgid "Commit"
+msgstr "コミット"
+
+msgid "Git"
+msgstr "Git"
+
+msgid "Push"
+msgstr "プッシュ"
+
+msgid "Update Project"
+msgstr "プロジェクトを更新"
+
+msgid "VCS Operations"
+msgstr "VCS 操作"
+
+msgid "Branches"
+msgstr "ブランチ"
+
+msgid "Show Diff"
+msgstr "差分を表示"
+
+msgid "Rollback"
+msgstr "ロールバック"
+
+msgid "Annotate with Git Blame"
+msgstr "Git Blame で注釈表示"
+
+msgid "Resolve Conflicts"
+msgstr "競合を解決"
+
+msgid "Stash Changes"
+msgstr "変更をスタッシュ"
+
+msgid "Unstash Changes"
+msgstr "スタッシュを適用"
+
+msgid "Shelve Changes"
+msgstr "変更を退避"
+
+msgid "Unshelve Changes"
+msgstr "退避した変更を戻す"
+
+msgid "Create Patch"
+msgstr "パッチを作成"
+
+msgid "Apply Patch"
+msgstr "パッチを適用"
+
+msgid "Show History"
+msgstr "履歴を表示"
+
+msgid "Compare with Branch…"
+msgstr "ブランチと比較…"
+
+msgid "Fetch"
+msgstr "フェッチ"
+
+msgid "Show Local History"
+msgstr "ローカル履歴を表示"
+
+msgid "Local History: Put Label…"
+msgstr "ローカル履歴: ラベルを付ける…"
+
+msgid "View Pull Requests"
+msgstr "プルリクエストを表示"
+
+msgid "Create Pull Request…"
+msgstr "プルリクエストを作成…"
+
+msgid "Continue Rebase"
+msgstr "リベースを続行"
+
+msgid "Abort Rebase"
+msgstr "リベースを中止"
+
+msgid "Skip Commit"
+msgstr "コミットをスキップ"
+
+msgid "Scratch File"
+msgstr "スクラッチファイル"
+
+msgid "Execute"
+msgstr "実行"
+
+msgid "Database"
+msgstr "データベース"
+
+msgid "New Data Source"
+msgstr "新規データソース"
+
+msgid "Data Source Properties"
+msgstr "データソースのプロパティ"
+
+msgid "Jump to Query Console"
+msgstr "クエリコンソールへジャンプ"
+
+msgid "Edit Data"
+msgstr "データを編集"
+
+msgid "Refresh Database"
+msgstr "データベースを更新"
+
+msgid "Disconnect"
+msgstr "切断"
+
+msgid "Jump to DDL"
+msgstr "DDL へジャンプ"
+
+msgid "Add Row"
+msgstr "行を追加"
+
+msgid "Delete Rows"
+msgstr "行を削除"
+
+msgid "Set NULL"
+msgstr "NULL に設定"
+
+msgid "Submit Changes"
+msgstr "変更を送信"
+
+msgid "Revert Changes"
+msgstr "変更を元に戻す"
+
+msgid "Export Data…"
+msgstr "データをエクスポート…"
+
+msgid "Compare Files"
+msgstr "ファイルを比較"
+
+msgid "Compare"
+msgstr "比較"
+
+msgid "Compare with Clipboard"
+msgstr "クリップボードと比較"
+
+msgid "Run All Requests in File"
+msgstr "ファイル内のすべてのリクエストを実行"
+
+msgid "HTTP Client"
+msgstr "HTTP クライアント"
+
+msgid "Python Console"
+msgstr "Python コンソール"
+
+msgid "Tools"
+msgstr "ツール"
+
+msgid "Rerun Python Console"
+msgstr "Python コンソールを再実行"
+
+msgid "Stop Python Console"
+msgstr "Python コンソールを停止"
+
+msgid "Clear Python Console"
+msgstr "Python コンソールをクリア"
+
+msgid "Python Packages"
+msgstr "Python パッケージ"
+
+msgid "Sync Python Environment (uv / Poetry)"
+msgstr "Python 環境を同期 (uv / Poetry)"
+
+msgid "Python Environment"
+msgstr "Python 環境"
+
+msgid "Reload Python Packages"
+msgstr "Python パッケージを再読み込み"
+
+msgid "Install Package…"
+msgstr "パッケージをインストール…"
+
+msgid "Uninstall Package"
+msgstr "パッケージをアンインストール"
+
+msgid "Tool Windows"
+msgstr "ツールウィンドウ"
+
+msgid "Plots"
+msgstr "プロット"
+
+msgid "Project"
+msgstr "プロジェクト"
+
+msgid "Bookmarks"
+msgstr "ブックマーク"
+
+msgid "Problems"
+msgstr "問題"
+
+msgid "Structure"
+msgstr "構造"
+
+msgid "Services"
+msgstr "サービス"
+
+msgid "Terminal"
+msgstr "ターミナル"
+
+msgid "TODO"
+msgstr "TODO"
+
+msgid "Endpoints"
+msgstr "エンドポイント"
+
+msgid "Coverage"
+msgstr "カバレッジ"
+
+msgid "Profiler"
+msgstr "プロファイラー"
+
+msgid "Pull Requests"
+msgstr "プルリクエスト"
+
+msgid "Hide All Tool Windows"
+msgstr "すべてのツールウィンドウを非表示"
+
+msgid "Hide Active Tool Window"
+msgstr "アクティブなツールウィンドウを非表示"
+
+msgid "Focus Editor"
+msgstr "エディターにフォーカス"
+
+msgid "Open"
+msgstr "オープン"
+
+msgid "Closed"
+msgstr "クローズ済み"
+
+msgid "Merged"
+msgstr "マージ済み"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "Draft: mark it ready for review on GitHub first"
+msgstr "ドラフト: 先に GitHub でレビュー準備完了にしてください"
+
+msgid "Conflicts with {base}: resolve them first"
+msgstr "{base} との競合: 先に解決してください"
+
+msgid "1 check failing"
+msgstr "失敗しているチェック 1 件"
+
+msgid "{n} checks failing"
+msgstr "失敗しているチェック {n} 件"
+
+msgid "1 check still running"
+msgstr "実行中のチェック 1 件"
+
+msgid "{n} checks still running"
+msgstr "実行中のチェック {n} 件"
+
+msgid "Changes requested"
+msgstr "変更が要求されています"
+
+msgid "Review required"
+msgstr "レビューが必要です"
+
+msgid "Behind {base}: update the branch first"
+msgstr "{base} より遅れています: 先にブランチを更新してください"
+
+msgid "Merge commit"
+msgstr "マージコミット"
+
+msgid "Squash and merge"
+msgstr "スカッシュしてマージ"
+
+msgid "Rebase and merge"
+msgstr "リベースしてマージ"
+
+msgid "Approve"
+msgstr "承認"
+
+msgid "Request changes"
+msgstr "変更を要求"
+
+msgid "Comment"
+msgstr "コメント"
+
+msgid "Post this comment on #{number}?"
+msgstr "#{number} にこのコメントを投稿しますか?"
+
+msgid "Post this comment on {path}:{line} in #{number}?"
+msgstr "#{number} の {path}:{line} にこのコメントを投稿しますか?"
+
+msgid "Post this reply in #{number}?"
+msgstr "#{number} にこの返信を投稿しますか?"
+
+msgid "Resolve this thread?"
+msgstr "このスレッドを解決済みにしますか?"
+
+msgid "Unresolve this thread?"
+msgstr "このスレッドの解決を取り消しますか?"
+
+msgid "Approve #{number}?"
+msgstr "#{number} を承認しますか?"
+
+msgid "Approve #{number} with 1 line comment?"
+msgstr "行コメント 1 件を付けて #{number} を承認しますか?"
+
+msgid "Approve #{number} with {n} line comments?"
+msgstr "行コメント {n} 件を付けて #{number} を承認しますか?"
+
+msgid "Request changes on #{number}?"
+msgstr "#{number} に変更を要求しますか?"
+
+msgid "Request changes on #{number} with 1 line comment?"
+msgstr "行コメント 1 件を付けて #{number} に変更を要求しますか?"
+
+msgid "Request changes on #{number} with {n} line comments?"
+msgstr "行コメント {n} 件を付けて #{number} に変更を要求しますか?"
+
+msgid "Submit a review of #{number}?"
+msgstr "#{number} のレビューを送信しますか?"
+
+msgid "Submit a review of #{number} with 1 line comment?"
+msgstr "行コメント 1 件を付けて #{number} のレビューを送信しますか?"
+
+msgid "Submit a review of #{number} with {n} line comments?"
+msgstr "行コメント {n} 件を付けて #{number} のレビューを送信しますか?"
+
+msgid "{method} #{number} and delete its branch?"
+msgstr "#{number} を {method} し、ブランチを削除しますか?"
+
+msgid "{method} #{number}?"
+msgstr "#{number} を {method} しますか?"
+
+msgid "Commented on #{number}"
+msgstr "#{number} にコメントしました"
+
+msgid "Commented on {path}:{line}"
+msgstr "{path}:{line} にコメントしました"
+
+msgid "Replied"
+msgstr "返信しました"
+
+msgid "Thread resolved"
+msgstr "スレッドを解決済みにしました"
+
+msgid "Thread unresolved"
+msgstr "スレッドの解決を取り消しました"
+
+msgid "{event} #{number}: review submitted"
+msgstr "{event} #{number}: レビューを送信しました"
+
+msgid "Merged #{number}"
+msgstr "#{number} をマージしました"
+
+msgid "Soft"
+msgstr "Soft"
+
+msgid "Mixed"
+msgstr "Mixed"
+
+msgid "Hard"
+msgstr "Hard"
+
+msgid "Keep"
+msgstr "保持"
+
+msgid "Files won't change, differences will be staged for commit"
+msgstr "ファイルは変更されず、差分はコミット用にステージされます"
+
+msgid "Files won't change, differences won't be staged"
+msgstr "ファイルは変更されず、差分はステージされません"
+
+msgid "Files will be reverted to the state of the selected commit. Any local changes will be lost"
+msgstr "ファイルは選択したコミットの状態に戻ります。ローカルの変更は失われます"
+
+msgid "Files will be reverted to the state of the selected commit, local changes will be kept"
+msgstr "ファイルは選択したコミットの状態に戻ります。ローカルの変更は保持されます"
+
+msgid "Last 24 hours"
+msgstr "過去 24 時間"
+
+msgid "Last 7 days"
+msgstr "過去 7 日間"
+
+msgid "Last 30 days"
+msgstr "過去 30 日間"
+
+msgid "Last 90 days"
+msgstr "過去 90 日間"
+
+msgid "Last year"
+msgstr "過去 1 年"
+
+msgid "Pick"
+msgstr "Pick"
+
+msgid "Reword"
+msgstr "Reword"
+
+msgid "Squash"
+msgstr "Squash"
+
+msgid "Fixup"
+msgstr "Fixup"
+
+msgid "Drop"
+msgstr "Drop"
+
+msgid "Unexpected reply: {reply}"
+msgstr "予期しない応答: {reply}"
+
+msgid "View as DataFrame"
+msgstr "DataFrame として表示"
+
+msgid "View as Array"
+msgstr "配列として表示"
+
+msgid "The debug session ended"
+msgstr "デバッグセッションが終了しました"
+
+msgid "{kind} {shape}, {n} rows match"
+msgstr "{kind} {shape}、{n} 行が一致"
+
+msgid "Loading…"
+msgstr "読み込み中…"
+
+msgid "Filter"
+msgstr "フィルター"
+
+msgid "Format"
+msgstr "フォーマット"
+
+msgid "{dtype} · click to sort"
+msgstr "{dtype} · クリックで並べ替え"
+
+msgid "{n} unchanged line"
+msgstr "変更なし {n} 行"
+
+msgid "{n} unchanged lines"
+msgstr "変更なし {n} 行"
+
+msgid "Previous Difference (Shift+F7)"
+msgstr "前の差分 (Shift+F7)"
+
+msgid "Next Difference (F7)"
+msgstr "次の差分 (F7)"
+
+msgid "Side-by-side viewer"
+msgstr "横並びビューアー"
+
+msgid "Unified viewer"
+msgstr "統合ビューアー"
+
+msgid "Collapse Unchanged Fragments"
+msgstr "変更のない部分を折りたたむ"
+
+msgid "Contents are identical"
+msgstr "内容は同一です"
+
+msgid "{n} difference"
+msgstr "{n} 件の差分"
+
+msgid "{n} differences"
+msgstr "{n} 件の差分"
+
+msgid "Click to show the diff of this commit"
+msgstr "クリックしてこのコミットの差分を表示"
+
+msgid "Line {line} in {file}"
+msgstr "{file} の {line} 行目"
+
+msgid "Condition: {condition}"
+msgstr "条件: {condition}"
+
+msgid "Hit count: {count}"
+msgstr "ヒット回数: {count}"
+
+msgid "Logs: {message} (does not stop)"
+msgstr "ログ: {message} (停止しません)"
+
+msgid "Breakpoints are muted"
+msgstr "ブレークポイントはミュートされています"
+
+msgid "Disabled"
+msgstr "無効"
+
+msgid "The debugger cannot stop on this line"
+msgstr "デバッガーはこの行で停止できません"
+
+msgid "Base64 Encode"
+msgstr "Base64 エンコード"
+
+msgid "Base64 Decode"
+msgstr "Base64 デコード"
+
+msgid "URL Encode"
+msgstr "URL エンコード"
+
+msgid "URL Decode"
+msgstr "URL デコード"
+
+msgid "JSON Pretty Print"
+msgstr "JSON 整形"
+
+msgid "JSON Minify"
+msgstr "JSON 圧縮"
+
+msgid "Escape as Python String"
+msgstr "Python 文字列としてエスケープ"
+
+msgid "Unescape Python String"
+msgstr "Python 文字列のエスケープを解除"
+
+msgid "Escape as JSON String"
+msgstr "JSON 文字列としてエスケープ"
+
+msgid "Unescape JSON String"
+msgstr "JSON 文字列のエスケープを解除"
+
+msgid "Copy MD5"
+msgstr "MD5 をコピー"
+
+msgid "Copy SHA-256"
+msgstr "SHA-256 をコピー"
+
+msgid "The decoded bytes are not UTF-8 text"
+msgstr "デコードしたバイト列は UTF-8 テキストではありません"
+
+msgid "Not a JSON string: {error}"
+msgstr "JSON 文字列ではありません: {error}"
+
+msgid "Not valid Base64"
+msgstr "有効な Base64 ではありません"
+
+msgid "Bad escape at {pos}: not %XX"
+msgstr "{pos} の位置に不正なエスケープがあります: %XX ではありません"
+
+msgid "Not valid JSON: {error}"
+msgstr "有効な JSON ではありません: {error}"
+
+msgid "Ends with a lone backslash"
+msgstr "末尾が単独のバックスラッシュです"
+
+msgid "Bad \\{what} escape: \\{what}{digits}"
+msgstr "不正な \\{what} エスケープ: \\{what}{digits}"
+
+msgid "Select the text to convert first"
+msgstr "先に変換するテキストを選択してください"
+
+msgid "{error} (selection {n})"
+msgstr "{error} (選択範囲 {n})"
+
+msgid "The file is read-only"
+msgstr "ファイルは読み取り専用です"
+
+msgid "File too large to open as text ({mb} MB)"
+msgstr "ファイルが大きすぎるためテキストとして開けません ({mb} MB)"
+
+msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
+msgstr "{encoding} として無効なバイトを含んでいます: 保存で変更されないよう読み取り専用で開きました"
+
+msgid "Binary file: not shown as text"
+msgstr "バイナリファイル: テキストとしては表示されません"
+
+msgid "{error}; saved as UTF-8"
+msgstr "{error}、UTF-8 で保存しました"
+
+msgid "it changed on disk: choose Reload or Keep Mine first"
+msgstr "ディスク上で変更されました: 先に「ディスクから再読み込み」または「自分の内容を維持」を選択してください"
+
+msgid "it was deleted on disk: choose Save Again or Discard first"
+msgstr "ディスク上で削除されました: 先に「再度保存」または「破棄」を選択してください"
+
+msgid "it cannot be saved: choose Save Again or Discard first"
+msgstr "保存できません: 先に「再度保存」または「破棄」を選択してください"
+
+msgid "The file was changed on disk, and this editor has unsaved changes."
+msgstr "ファイルがディスク上で変更されましたが、このエディターには未保存の変更があります。"
+
+msgid "Reload from Disk"
+msgstr "ディスクから再読み込み"
+
+msgid "Keep Mine"
+msgstr "自分の内容を維持"
+
+msgid "The file was deleted on disk. Your text is still here."
+msgstr "ファイルがディスク上で削除されました。入力したテキストはそのまま残っています。"
+
+msgid "Save Again"
+msgstr "再度保存"
+
+msgid "Discard"
+msgstr "破棄"
+
+msgid "Cannot save the file: {error}. Your text is still here."
+msgstr "ファイルを保存できません: {error}。入力したテキストはそのまま残っています。"
+
+msgid "The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text."
+msgstr "ファイルがディスク上で変更され、表示できません: {reason}。このエディターは以前のテキストを保持します。"
+
+msgid "Retry"
+msgstr "再試行"
+
+msgid "Read-only: {error}"
+msgstr "読み取り専用: {error}"
+
+msgid "Extract Method works in Python files"
+msgstr "メソッドの抽出は Python ファイルで使用できます"
+
+msgid "no parameters"
+msgstr "パラメーターなし"
+
+msgid "parameters {list}"
+msgstr "パラメーター {list}"
+
+msgid ", returns {list}"
+msgstr "、戻り値 {list}"
+
+msgid "Extracted method '{name}' ({details}): type to rename"
+msgstr "メソッド '{name}' を抽出しました ({details}): 入力して名前を変更できます"
+
+msgid "Extracted function '{name}' ({details}): type to rename"
+msgstr "関数 '{name}' を抽出しました ({details}): 入力して名前を変更できます"
+
+msgid "Inline works in Python files"
+msgstr "インライン化は Python ファイルで使用できます"
+
+msgid "0 results"
+msgstr "0 件"
+
+msgid "{n} results"
+msgstr "{n} 件"
+
+msgid "In selection"
+msgstr "選択範囲内"
+
+msgid "{n}+ matches"
+msgstr "{n} 件以上"
+
+msgid "1 match"
+msgstr "1 件"
+
+msgid "{n} matches"
+msgstr "{n} 件"
+
+msgid "Preserve case"
+msgstr "大文字/小文字を保持"
+
+msgid "{sets} ▾"
+msgstr "{sets} ▾"
+
+msgid "Sets"
+msgstr "セット"
+
+msgid "Replace All"
+msgstr "すべて置換"
+
+msgid "Find query: {error}"
+msgstr "検索クエリ: {error}"
+
+msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
+msgstr "先に検索クエリを入力してください (Ctrl+F): 行はそれと照合されます"
+
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "行の処理中にテキストが変更されました: 何も行われませんでした"
+
+msgid "Lines: nothing to change"
+msgstr "行: 変更するものはありません"
+
+msgid "{operation}: {removed} of {before} lines removed"
+msgstr "{operation}: {before} 行中 {removed} 行を削除しました"
+
+msgid "{operation}: {before} lines"
+msgstr "{operation}: {before} 行"
+
+msgid "Sorted"
+msgstr "並べ替え"
+
+msgid "Duplicates removed"
+msgstr "重複を削除"
+
+msgid "Empty lines removed"
+msgstr "空行を削除"
+
+msgid "Trailing whitespace trimmed"
+msgstr "行末の空白を削除"
+
+msgid "Reversed"
+msgstr "逆順"
+
+msgid "Shuffled"
+msgstr "シャッフル"
+
+msgid "Kept the matching lines"
+msgstr "一致する行を残しました"
+
+msgid "Deleted the matching lines"
+msgstr "一致する行を削除しました"
+
+msgid "<no parameters>"
+msgstr "<パラメーターなし>"
+
+msgid "Add type hint"
+msgstr "型ヒントを追加"
+
+msgid "step {n}: {error}"
+msgstr "ステップ {n}: {error}"
+
+msgid "The text changed while the replace set ran: nothing done"
+msgstr "置換セットの実行中にテキストが変更されました: 何も行われませんでした"
+
+msgid "Replace set '{name}': {error}"
+msgstr "置換セット '{name}': {error}"
+
+msgid "Added lines"
+msgstr "追加された行"
+
+msgid "Modified lines"
+msgstr "変更された行"
+
+msgid "Deleted lines"
+msgstr "削除された行"
+
+msgid "and {n} more"
+msgstr "ほか {n} 件"
+
+msgid "Function"
+msgstr "関数"
+
+msgid "Class with __init__"
+msgstr "__init__ を持つクラス"
+
+msgid "for loop"
+msgstr "for ループ"
+
+msgid "for item in iterable"
+msgstr "for item in iterable"
+
+msgid "while loop"
+msgstr "while ループ"
+
+msgid "try / except"
+msgstr "try / except"
+
+msgid "if name is None"
+msgstr "if name is None"
+
+msgid "if name is not None"
+msgstr "if name is not None"
+
+msgid "with statement"
+msgstr "with 文"
+
+msgid "Property"
+msgstr "プロパティ"
+
+msgid "super() call"
+msgstr "super() 呼び出し"
+
+msgid "Previous Change"
+msgstr "前の変更"
+
+msgid "Next Change"
+msgstr "次の変更"
+
+msgid "Rollback Lines (Ctrl+Alt+Z)"
+msgstr "行をロールバック (Ctrl+Alt+Z)"
+
+msgid "Copy the Lines as They Were"
+msgstr "元の行をコピー"
+
+msgid "{kind} · {i} of {n}"
+msgstr "{kind} · {i} / {n}"
+
+msgid "Close (Esc)"
+msgstr "閉じる (Esc)"
+
+msgid "no usages"
+msgstr "使用箇所なし"
+
+msgid "1 usage"
+msgstr "使用箇所 1 件"
+
+msgid "{n} usages"
+msgstr "使用箇所 {n} 件"
+
+msgid "untitled"
+msgstr "無題"
+
+msgid "The code changed since the problem was found; the fix was not applied"
+msgstr "問題が見つかってからコードが変更されたため、修正は適用されませんでした"
+
+msgid "The code changed since the problem was found; it was not suppressed"
+msgstr "問題が見つかってからコードが変更されたため、抑制されませんでした"
+
+msgid "{n} spaces"
+msgstr "スペース {n} 個"
+
+msgid "More actions…"
+msgstr "その他のアクション…"
+
+msgid "Cannot create {path}: {error}"
+msgstr "{path} を作成できません: {error}"
+
+msgid "Cannot run {program}: {error}"
+msgstr "{program} を実行できません: {error}"
+
+msgid "tar failed"
+msgstr "tar に失敗しました"
+
+msgid "{n} MB"
+msgstr "{n} MB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} bytes"
+msgstr "{n} バイト"
+
+msgid "Cannot save the page size: {error}"
+msgstr "ページサイズを保存できません: {error}"
+
+msgid "Copied {n} rows as TSV"
+msgstr "{n} 行を TSV としてコピーしました"
+
+msgid "Read-only: {table} has no primary key"
+msgstr "読み取り専用: {table} には主キーがありません"
+
+msgid "Read-only: query results. Open the table (F4 in the Database tree) to edit its data"
+msgstr "読み取り専用: クエリ結果です。データを編集するにはテーブルを開いてください (Database ツリーで F4)"
+
+msgid "Changes reverted"
+msgstr "変更を元に戻しました"
+
+msgid "No changes to submit"
+msgstr "送信する変更はありません"
+
+msgid "Running {seconds} s… {sql}"
+msgstr "実行中 {seconds} 秒… {sql}"
+
+msgid "Run a statement with Ctrl+Enter in a query console"
+msgstr "クエリコンソールで Ctrl+Enter を押すとステートメントを実行します"
+
+msgid "Submit"
+msgstr "送信"
+
+msgid "Revert"
+msgstr "元に戻す"
+
+msgid "Page size: click for the next size"
+msgstr "ページサイズ: クリックで次のサイズ"
+
+msgid "Export all rows:"
+msgstr "全行をエクスポート:"
+
+msgid "Copy page as TSV"
+msgstr "ページを TSV としてコピー"
+
+msgid "filter the results: total > 10"
+msgstr "結果を絞り込み: total > 10"
+
+msgid "{n} statement(s) will run in one transaction"
+msgstr "{n} 件のステートメントを 1 つのトランザクションで実行します"
+
+msgid "Submit (Ctrl+Enter)"
+msgstr "送信 (Ctrl+Enter)"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "No environment files"
+msgstr "環境ファイルがありません"
+
+msgid "No environment"
+msgstr "環境なし"
+
+msgid "Run All Requests"
+msgstr "すべてのリクエストを実行"
+
+msgid "Environment:"
+msgstr "環境:"
+
+msgid "{title} (response)"
+msgstr "{title} (レスポンス)"
+
+msgid "Response: HTTP {status} {reason}"
+msgstr "レスポンス: HTTP {status} {reason}"
+
+msgid "Response: none"
+msgstr "レスポンス: なし"
+
+msgid "Request: {request}"
+msgstr "リクエスト: {request}"
+
+msgid "Sending… {seconds} s"
+msgstr "送信中… {seconds} 秒"
+
+msgid "Failed"
+msgstr "失敗"
+
+msgid "Body"
+msgstr "本文"
+
+msgid "Headers"
+msgstr "ヘッダー"
+
+msgid "Copy the response body"
+msgstr "レスポンス本文をコピー"
+
+msgid "Copied the response body"
+msgstr "レスポンス本文をコピーしました"
+
+msgid "Cancel the request"
+msgstr "リクエストをキャンセル"
+
+msgid "Send the request again"
+msgstr "リクエストを再送信"
+
+msgid "Sending {request}"
+msgstr "{request} を送信中"
+
+msgid "Cannot show this image"
+msgstr "この画像を表示できません"
+
+msgid "100% · click to fit"
+msgstr "100% · クリックでフィット"
+
+msgid "Fitted · click for 100%"
+msgstr "フィット表示 · クリックで 100%"
+
+msgid "{file} is not a valid keymap ({error}); fix or delete it"
+msgstr "{file} は有効なキーマップではありません ({error}): 修正または削除してください"
+
+msgid "Cannot read {file}: {error}"
+msgstr "{file} を読み取れません: {error}"
+
+msgid "Not opened: {url} (Litebrisk IDE opens only http, https and mailto links)"
+msgstr "開きませんでした: {url} (Litebrisk IDE は http、https、mailto のリンクのみ開きます)"
+
+msgid "Not opened: {path}"
+msgstr "開きませんでした: {path}"
+
+msgid "No heading #{anchor} in this file"
+msgstr "このファイルに見出し #{anchor} はありません"
+
+msgid "Opening {url}"
+msgstr "{url} を開いています"
+
+msgid "{path} is a folder"
+msgstr "{path} はフォルダーです"
+
+msgid "Cannot find {path}"
+msgstr "{path} が見つかりません"
+
+msgid "Nothing to preview"
+msgstr "プレビューするものがありません"
+
+msgid "image"
+msgstr "画像"
+
+msgid "Editor Only"
+msgstr "エディターのみ"
+
+msgid "Editor and Preview"
+msgstr "エディターとプレビュー"
+
+msgid "Preview Only"
+msgstr "プレビューのみ"
+
+msgid "Merge Revisions for {file}"
+msgstr "{file} のリビジョンをマージ"
+
+msgid "Append"
+msgstr "追加"
+
+msgid "Accept"
+msgstr "承認"
+
+msgid "Ignore"
+msgstr "無視"
+
+msgid "All changes have been processed"
+msgstr "すべての変更が処理されました"
+
+msgid "{left} of {changes} change(s) left, {conflicts} conflict(s)"
+msgstr "残り {left} / {changes} 件の変更、競合 {conflicts} 件"
+
+msgid "Apply Non-Conflicting Changes from the Left Side"
+msgstr "左側の競合しない変更を適用"
+
+msgid "Apply All Non-Conflicting Changes"
+msgstr "競合しないすべての変更を適用"
+
+msgid "Apply Non-Conflicting Changes from the Right Side"
+msgstr "右側の競合しない変更を適用"
+
+msgid "Resolve Simple Conflicts"
+msgstr "単純な競合を解決"
+
+msgid "Your version"
+msgstr "自分のバージョン"
+
+msgid "Result"
+msgstr "結果"
+
+msgid "Accept Left"
+msgstr "左を採用"
+
+msgid "Accept Right"
+msgstr "右を採用"
+
+msgid "{n} change(s) are not resolved. Apply again to save the result as it is."
+msgstr "{n} 件の変更が未解決です。もう一度「適用」を押すと、結果をそのまま保存します。"
+
+msgid "» / « accept a side · × ignore it · F7 / Shift+F7 changes · Alt+Shift+→ / ← · Ctrl+Enter Apply"
+msgstr "» / « 一方を採用 · × 無視 · F7 / Shift+F7 変更 · Alt+Shift+→ / ← · Ctrl+Enter 適用"
+
+msgid "Apply"
+msgstr "適用"
+
+msgid "Cannot save {file}: {error}"
+msgstr "{file} を保存できません: {error}"
+
+msgid "Cannot reach the kernel: {error}"
+msgstr "カーネルに接続できません: {error}"
+
+msgid "Cannot start {program}: {error}"
+msgstr "{program} を起動できません: {error}"
+
+msgid "Kernel restarted"
+msgstr "カーネルを再起動しました"
+
+msgid "The kernel stopped: it crashed or ran out of memory. Run a cell to start a new one."
+msgstr "カーネルが停止しました: クラッシュしたか、メモリ不足です。セルを実行すると新しいカーネルを起動します。"
+
+msgid "The kernel stopped"
+msgstr "カーネルが停止しました"
+
+msgid "The kernel stopped: {error}"
+msgstr "カーネルが停止しました: {error}"
+
+msgid "The kernel stopped (exit code {code})"
+msgstr "カーネルが停止しました (終了コード {code})"
+
+msgid "The kernel stopped (exit code {code}): {error}"
+msgstr "カーネルが停止しました (終了コード {code}): {error}"
+
+msgid "(empty output)"
+msgstr "(出力なし)"
+
+msgid "Output Litebrisk IDE cannot show: {types}"
+msgstr "Litebrisk IDE で表示できない出力: {types}"
+
+msgid "Kernel not started"
+msgstr "カーネル未起動"
+
+msgid "Starting kernel…"
+msgstr "カーネルを起動中…"
+
+msgid "Python {version} · idle"
+msgstr "Python {version} · アイドル"
+
+msgid "Python {version} · busy"
+msgstr "Python {version} · ビジー"
+
+msgid "Kernel stopped"
+msgstr "カーネル停止"
+
+msgid "Run All"
+msgstr "すべて実行"
+
+msgid "Interrupt Kernel"
+msgstr "カーネルを中断"
+
+msgid "Restart Kernel"
+msgstr "カーネルを再起動"
+
+msgid "Clear All Outputs"
+msgstr "すべての出力をクリア"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "{package} is not installed in {python}. Notebooks run in a Jupyter kernel of the project interpreter."
+msgstr "{python} に {package} がインストールされていません。ノートブックはプロジェクトインタープリターの Jupyter カーネルで実行されます。"
+
+msgid "Install {package}"
+msgstr "{package} をインストール"
+
+msgid "Copy Output"
+msgstr "出力をコピー"
+
+msgid "… {n} more lines"
+msgstr "… ほか {n} 行"
+
+msgid "HTML output"
+msgstr "HTML 出力"
+
+msgid "Open in Browser"
+msgstr "ブラウザーで開く"
+
+msgid "Cannot write {file}: {error}"
+msgstr "{file} に書き込めません: {error}"
+
+msgid "Switch between code and Markdown"
+msgstr "コードと Markdown を切り替え"
+
+msgid "Move Cell Up"
+msgstr "セルを上へ移動"
+
+msgid "Move Cell Down"
+msgstr "セルを下へ移動"
+
+msgid "Delete Cell"
+msgstr "セルを削除"
+
+msgid "Run Cell (Ctrl+Enter)"
+msgstr "セルを実行 (Ctrl+Enter)"
+
+msgid "Cannot show {file}: {error}"
+msgstr "{file} を表示できません: {error}"
+
+msgid "No matches"
+msgstr "一致なし"
+
+msgid "Find in output"
+msgstr "出力内を検索"
+
+msgid "No lines match"
+msgstr "一致する行がありません"
+
+msgid "No test results in this tab"
+msgstr "このタブにテスト結果はありません"
+
+msgid "Test Results: {name}"
+msgstr "テスト結果: {name}"
+
+msgid "Cannot write {path}: {error}"
+msgstr "{path} に書き込めません: {error}"
+
+msgid "Cannot read {path}"
+msgstr "{path} を読み取れません"
+
+msgid "Test History: '{name}', {when}"
+msgstr "テスト履歴: '{name}'、{when}"
+
+msgid "Show Passed"
+msgstr "成功を表示"
+
+msgid "Show Ignored"
+msgstr "無視を表示"
+
+msgid "Sort by Duration"
+msgstr "実行時間で並べ替え"
+
+msgid "Rerun Failed Tests First"
+msgstr "失敗したテストを先に再実行"
+
+msgid "Test History"
+msgstr "テスト履歴"
+
+msgid "Export Test Results (HTML)"
+msgstr "テスト結果をエクスポート (HTML)"
+
+msgid "Run this node (Ctrl+Shift+F10)"
+msgstr "このノードを実行 (Ctrl+Shift+F10)"
+
+msgid "No test runs yet"
+msgstr "テストの実行履歴はまだありません"
+
+msgid "Process finished with exit code {code}"
+msgstr "プロセスが終了コード {code} で終了しました"
+
+msgid "in {time}"
+msgstr "{time}"
+
+msgid "Process terminated"
+msgstr "プロセスが強制終了されました"
+
+msgid "after {time}"
+msgstr "{time} 後"
+
+msgid "Cannot prepare the test runner: {err}"
+msgstr "テストランナーを準備できません: {err}"
+
+msgid "Cannot follow the tests on the host: {err}"
+msgstr "ホスト上のテストを追跡できません: {err}"
+
+msgid "Cannot run {program}: {err}"
+msgstr "{program} を実行できません: {err}"
+
+msgid "Cannot start shell: {err}"
+msgstr "シェルを起動できません: {err}"
+
+msgid "default"
+msgstr "デフォルト"
+
+msgid "Rerun Failed Tests"
+msgstr "失敗したテストを再実行"
+
+msgid "Toggle Auto-test: saving a file runs the tests again"
+msgstr "自動テストを切り替え: ファイルを保存するとテストを再実行します"
+
+msgid "Copy command line"
+msgstr "コマンドラインをコピー"
+
+msgid "Open in Terminal"
+msgstr "ターミナルで開く"
+
+msgid "Pin Tab: the next run opens a new tab"
+msgstr "タブを固定: 次の実行は新しいタブで開きます"
+
+msgid "Scroll to End"
+msgstr "末尾へスクロール"
+
+msgid "Clear All"
+msgstr "すべてクリア"
+
+msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
+msgstr "実行中のものはありません。Ctrl+Shift+F10 でファイルを、Shift+F10 で選択中の構成を実行できます。"
+
+msgid "Auto-test is on for '{name}': saving a file runs it again"
+msgstr "'{name}' の自動テストはオンです: ファイルを保存すると再実行します"
+
+msgid "Auto-test is off for '{name}'"
+msgstr "'{name}' の自動テストはオフです"
+
+msgid "Auto-test: running '{name}' again"
+msgstr "自動テスト: '{name}' を再実行しています"
+
+msgid "Before launch of '{name}' is still running"
+msgstr "'{name}' の起動前処理がまだ実行中です"
+
+msgid "Before launch: '{tab}' did not start, '{name}' was not started"
+msgstr "起動前処理: '{tab}' が開始されなかったため、'{name}' は開始されませんでした"
+
+msgid "Before launch of '{name}': running '{tab}'"
+msgstr "'{name}' の起動前処理: '{tab}' を実行中"
+
+msgid "Before launch: '{tab}' exited with code {code}, '{name}' was not started"
+msgstr "起動前処理: '{tab}' が終了コード {code} で終了したため、'{name}' は開始されませんでした"
+
+msgid "Before launch: '{tab}' was stopped, '{name}' was not started"
+msgstr "起動前処理: '{tab}' が停止されたため、'{name}' は開始されませんでした"
+
+msgid "Biome exited"
+msgstr "Biome が終了しました"
+
+msgid "Biome exited; reopen the project to restart it"
+msgstr "Biome が終了しました: 再起動するにはプロジェクトを開き直してください"
+
+msgid "Biome: {err}"
+msgstr "Biome: {err}"
+
+msgid "Biome: fix all safe problems in file"
+msgstr "Biome: ファイル内の安全な問題をすべて修正"
+
+msgid "No context actions available here"
+msgstr "ここで使用できるコンテキストアクションはありません"
+
+msgid "Biome is not installed"
+msgstr "Biome がインストールされていません"
+
+msgid "Imports sorted (Biome)"
+msgstr "インポートを並べ替えました (Biome)"
+
+msgid "Imports are already optimized"
+msgstr "インポートはすでに最適化されています"
+
+msgid "Biome: applied the safe fixes"
+msgstr "Biome: 安全な修正を適用しました"
+
+msgid "Biome: nothing to fix"
+msgstr "Biome: 修正するものはありません"
+
+msgid "Downloading Biome…"
+msgstr "Biome をダウンロード中…"
+
+msgid "Biome downloaded"
+msgstr "Biome をダウンロードしました"
+
+msgid "Cannot download Biome: {err}"
+msgstr "Biome をダウンロードできません: {err}"
+
+msgid "This project uses Biome, but it is not installed here. Download Biome (about 38 MB) to see its problems as you type and to format with it?"
+msgstr "このプロジェクトは Biome を使用していますが、ここにはインストールされていません。入力中に問題を表示し、整形にも使えるよう Biome (約 38 MB) をダウンロードしますか?"
+
+msgid "Download Biome (about 38 MB) to check and format JS, TS, CSS and JSON files?"
+msgstr "JS、TS、CSS、JSON ファイルのチェックと整形のために Biome (約 38 MB) をダウンロードしますか?"
+
+msgid "Lint and format with Biome"
+msgstr "Biome でリントと整形"
+
+msgid "Not Now"
+msgstr "今はしない"
+
+msgid "Download"
+msgstr "ダウンロード"
+
+msgid "Bookmark {mnemonic} set on line {line}"
+msgstr "ブックマーク {mnemonic} を {line} 行目に設定しました"
+
+msgid "Bookmark set on line {line}"
+msgstr "ブックマークを {line} 行目に設定しました"
+
+msgid "Bookmark removed from line {line}"
+msgstr "{line} 行目のブックマークを削除しました"
+
+msgid "No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."
+msgstr "ブックマークはありません。F11 でキャレット行に設定し、Ctrl+F11 で文字または数字を付けて設定します。"
+
+msgid "{action}: put the caret in a class"
+msgstr "{action}: キャレットをクラス内に置いてください"
+
+msgid "Pull Members Up: no base class of '{name}' is in the project"
+msgstr "基底クラスへメンバーを移動: '{name}' の基底クラスがプロジェクト内にありません"
+
+msgid "Push Members Down: no subclasses of '{name}' in this file, and ty is not running to look further"
+msgstr "サブクラスへメンバーを移動: このファイルに '{name}' のサブクラスがなく、ty が実行されていないためそれ以外は調べられません"
+
+msgid "Push Members Down: only this file was searched (ty is not running)"
+msgstr "サブクラスへメンバーを移動: このファイルのみ検索しました (ty が実行されていません)"
+
+msgid "Looking for subclasses of '{name}'…"
+msgstr "'{name}' のサブクラスを検索中…"
+
+msgid "Push Members Down: no subclasses of '{name}' found"
+msgstr "サブクラスへメンバーを移動: '{name}' のサブクラスが見つかりません"
+
+msgid "this file"
+msgstr "このファイル"
+
+msgid "The file changed; start again"
+msgstr "ファイルが変更されました: 最初からやり直してください"
+
+msgid "Pull {members} up to {base}"
+msgstr "{members} を {base} へ移動"
+
+msgid "Cannot pull up to {base}: {error}"
+msgstr "{base} へ移動できません: {error}"
+
+msgid "{base} is no longer in {file}"
+msgstr "{base} は {file} にもうありません"
+
+msgid "Cannot push down: {error}"
+msgstr "サブクラスへ移動できません: {error}"
+
+msgid "Push {members} down to {classes}"
+msgstr "{members} を {classes} へ移動"
+
+msgid "1 subclass of '{name}'"
+msgstr "'{name}' のサブクラス 1 件"
+
+msgid "{n} subclasses of '{name}'"
+msgstr "'{name}' のサブクラス {n} 件"
+
+msgid "no members"
+msgstr "メンバーなし"
+
+msgid "class {name} with {members}"
+msgstr "{members} を持つクラス {name}"
+
+msgid "{class} then derives from {name}"
+msgstr "{class} は続いて {name} を継承します"
+
+msgid "Cannot extract: {error}"
+msgstr "抽出できません: {error}"
+
+msgid "Copy '{class}' as '{name}'"
+msgstr "'{class}' を '{name}' としてコピー"
+
+msgid "right after it, in this file"
+msgstr "このファイル内の直後"
+
+msgid "Cannot copy: {error}"
+msgstr "コピーできません: {error}"
+
+msgid "{action}: the file changed; start again"
+msgstr "{action}: ファイルが変更されました。最初からやり直してください"
+
+msgid "Pull Members Up: {error}"
+msgstr "メンバーを上へ移動: {error}"
+
+msgid "{names} not imported into {file}"
+msgstr "{names} は {file} にインポートされていません"
+
+msgid "Pulled {members} up to {base}"
+msgstr "{members} を {base} へ移動しました"
+
+msgid "Push Members Down: {error}"
+msgstr "メンバーを下へ移動: {error}"
+
+msgid "Pushed {members} down to {classes}"
+msgstr "{members} を {classes} へ移動しました"
+
+msgid "Extract Superclass: {error}"
+msgstr "スーパークラスの抽出: {error}"
+
+msgid "Extracted superclass '{name}' from '{class}'"
+msgstr "'{class}' からスーパークラス '{name}' を抽出しました"
+
+msgid "Copy Class: {error}"
+msgstr "クラスをコピー: {error}"
+
+msgid "Copied '{class}' as '{name}'"
+msgstr "'{class}' を '{name}' としてコピーしました"
+
+msgid "({n} files changed)"
+msgstr "({n} 個のファイルを変更)"
+
+msgid "check: {warnings}"
+msgstr "確認: {warnings}"
+
+msgid "could not write: {files}"
+msgstr "書き込めませんでした: {files}"
+
+msgid "Install the GitHub CLI (gh) and run gh auth login to list your GitHub repositories here"
+msgstr "ここに GitHub リポジトリを一覧表示するには、GitHub CLI (gh) をインストールして gh auth login を実行してください"
+
+msgid "Run gh auth login to list your GitHub repositories here"
+msgstr "ここに GitHub リポジトリを一覧表示するには、gh auth login を実行してください"
+
+msgid "Enter the URL of the repository"
+msgstr "リポジトリの URL を入力してください"
+
+msgid "Enter the full path of the directory"
+msgstr "ディレクトリのフルパスを入力してください"
+
+msgid "Starting"
+msgstr "開始中"
+
+msgid "Cloned into {path}"
+msgstr "{path} にクローンしました"
+
+msgid "URL:"
+msgstr "URL:"
+
+msgid "Directory:"
+msgstr "ディレクトリ:"
+
+msgid "Folder to clone into"
+msgstr "クローン先のフォルダー"
+
+msgid "Browse…"
+msgstr "参照…"
+
+msgid "Loading your GitHub repositories…"
+msgstr "GitHub リポジトリを読み込み中…"
+
+msgid "No repositories on your GitHub account"
+msgstr "GitHub アカウントにリポジトリがありません"
+
+msgid "Filter repositories"
+msgstr "リポジトリを絞り込み"
+
+msgid "Cloning: {phase} {n}%"
+msgstr "クローン中: {phase} {n}%"
+
+msgid "Cloning: {phase}…"
+msgstr "クローン中: {phase}…"
+
+msgid "Get from Version Control"
+msgstr "バージョン管理から取得"
+
+msgid "Enter clone · Tab next field · ↑↓ repositories · Esc cancel"
+msgstr "Enter でクローン · Tab で次の欄 · ↑↓ でリポジトリ · Esc でキャンセル"
+
+msgid "Clone"
+msgstr "クローン"
+
+msgid "{n} warning"
+msgstr "警告 {n} 件"
+
+msgid "{n} warnings"
+msgstr "警告 {n} 件"
+
+msgid "{n} error"
+msgstr "エラー {n} 件"
+
+msgid "{n} errors"
+msgstr "エラー {n} 件"
+
+msgid "{errors} and {warnings}"
+msgstr "{errors}、{warnings}"
+
+msgid "Code analysis found {what} in {files}"
+msgstr "コード解析で {files} に {what} が見つかりました"
+
+msgid "{n} file"
+msgstr "{n} 個のファイル"
+
+msgid "{n} files"
+msgstr "{n} 個のファイル"
+
+msgid "Cannot save the commit options: {e}"
+msgstr "コミットオプションを保存できません: {e}"
+
+msgid "ruff not found: Reformat code and Optimize imports were skipped (pip install ruff)"
+msgstr "ruff が見つかりません: コードの整形とインポートの最適化はスキップされました (pip install ruff)"
+
+msgid "Before commit: reformatting…"
+msgstr "コミット前: 整形中…"
+
+msgid "ruff not found: Analyze code was skipped (pip install ruff)"
+msgstr "ruff が見つかりません: コードの解析はスキップされました (pip install ruff)"
+
+msgid "Before commit: analyzing code…"
+msgstr "コミット前: コードを解析中…"
+
+msgid "Code analysis failed: {e}"
+msgstr "コード解析に失敗しました: {e}"
+
+msgid "Run tests: there is no run configuration '{name}'"
+msgstr "テストを実行: 実行構成 '{name}' がありません"
+
+msgid "Run tests: '{name}' is already running"
+msgstr "テストを実行: '{name}' はすでに実行中です"
+
+msgid "Run tests: '{name}' did not start"
+msgstr "テストを実行: '{name}' が開始されませんでした"
+
+msgid "Before commit: running '{name}'…"
+msgstr "コミット前: '{name}' を実行中…"
+
+msgid "Tests failed: {summary}"
+msgstr "テストに失敗しました: {summary}"
+
+msgid "'{name}' exited with code {code}"
+msgstr "'{name}' が終了コード {code} で終了しました"
+
+msgid "'{name}' was stopped"
+msgstr "'{name}' が停止されました"
+
+msgid "Commit cancelled"
+msgstr "コミットをキャンセルしました"
+
+msgid "reformatting"
+msgstr "整形中"
+
+msgid "analyzing code"
+msgstr "コードを解析中"
+
+msgid "running '{name}'"
+msgstr "'{name}' を実行中"
+
+msgid "waiting for an answer"
+msgstr "応答を待っています"
+
+msgid "Commit Options: Before Commit checks"
+msgstr "コミットオプション: コミット前のチェック"
+
+msgid "Choose configuration"
+msgstr "構成を選択"
+
+msgid "Run tests:"
+msgstr "テストを実行:"
+
+msgid "No run configurations: add one in Run › Edit Configurations…"
+msgstr "実行構成がありません: 実行 › 構成を編集… から追加してください"
+
+msgid "BEFORE COMMIT"
+msgstr "コミット前"
+
+msgid "Reformat code"
+msgstr "コードを整形"
+
+msgid "Optimize imports"
+msgstr "インポートを最適化"
+
+msgid "Analyze code"
+msgstr "コードを解析"
+
+msgid "Before commit: {what}"
+msgstr "コミット前: {what}"
+
+msgid "Review"
+msgstr "レビュー"
+
+msgid "Commit Anyway"
+msgstr "そのままコミット"
+
+msgid "Cannot save the preview mode: {error}"
+msgstr "プレビューモードを保存できません: {error}"
+
+msgid "Cannot read {file}: {err}"
+msgstr "{file} を読み取れません: {err}"
+
+msgid "{file} is too large to compare"
+msgstr "{file} は大きすぎて比較できません"
+
+msgid "{file} is a binary file"
+msgstr "{file} はバイナリファイルです"
+
+msgid "Select one or two files to compare"
+msgstr "比較するファイルを 1 つまたは 2 つ選択してください"
+
+msgid "Select two files to compare"
+msgstr "比較するファイルを 2 つ選択してください"
+
+msgid "Compare {file} with…"
+msgstr "{file} を比較…"
+
+msgid "Open a file to compare with the clipboard"
+msgstr "クリップボードと比較するファイルを開いてください"
+
+msgid "The clipboard has no text"
+msgstr "クリップボードにテキストがありません"
+
+msgid "Untitled"
+msgstr "無題"
+
+msgid "Clipboard"
+msgstr "クリップボード"
+
+msgid "Clipboard ↔ selection of {file}"
+msgstr "クリップボード ↔ {file} の選択範囲"
+
+msgid "Selection of {file}"
+msgstr "{file} の選択範囲"
+
+msgid "Compare With…"
+msgstr "比較対象…"
+
+msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
+msgstr "プロジェクトインタープリターは {interpreter} になりました。使用するにはコンソールを再実行してください。"
+
+msgid "Uploading the project to {host}…"
+msgstr "プロジェクトを {host} にアップロード中…"
+
+msgid "Cannot start ssh: {error}"
+msgstr "ssh を起動できません: {error}"
+
+msgid "Cannot start the console on the host: {error}"
+msgstr "ホスト上でコンソールを起動できません: {error}"
+
+msgid "The console process has finished. Rerun to start a new one."
+msgstr "コンソールプロセスが終了しました。再実行すると新しいプロセスを起動します。"
+
+msgid "The console is not running. Rerun to start it."
+msgstr "コンソールは実行されていません。再実行すると起動します。"
+
+msgid "Cannot send the command: {error}"
+msgstr "コマンドを送信できません: {error}"
+
+msgid "The command did not stop on KeyboardInterrupt; the console process was killed. Rerun to start a new one."
+msgstr "コマンドが KeyboardInterrupt で停止しなかったため、コンソールプロセスを強制終了しました。再実行すると新しいプロセスを起動します。"
+
+msgid "Restarting the console…"
+msgstr "コンソールを再起動中…"
+
+msgid "The console process was stopped."
+msgstr "コンソールプロセスは停止されました。"
+
+msgid "not running"
+msgstr "停止中"
+
+msgid "waiting for input()"
+msgstr "input() 待機中"
+
+msgid "starting…"
+msgstr "起動中…"
+
+msgid "running…"
+msgstr "実行中…"
+
+msgid "Rerun (restart the console)"
+msgstr "再実行 (コンソールを再起動)"
+
+msgid "Stop the console"
+msgstr "コンソールを停止"
+
+msgid "Type a line for input() and press Enter"
+msgstr "input() に渡す行を入力して Enter を押してください"
+
+msgid "Enter runs · Shift+Enter new line · ↑/↓ history"
+msgstr "Enter で実行 · Shift+Enter で改行 · ↑/↓ で履歴"
+
+msgid "Variables appear after a command defines them"
+msgstr "コマンドで定義されると変数が表示されます"
+
+msgid "Nothing to run with coverage: open a Python file or select a configuration"
+msgstr "カバレッジ付きで実行するものがありません: Python ファイルを開くか構成を選択してください"
+
+msgid "'{name}' is a Compound: run its configurations with coverage one at a time"
+msgstr "'{name}' は複合構成です: 構成を 1 つずつカバレッジ付きで実行してください"
+
+msgid "coverage is not installed for {python} on {host}: run `{python} -m pip install coverage` there"
+msgstr "{host} の {python} には coverage がインストールされていません: そこで `{python} -m pip install coverage` を実行してください"
+
+msgid "Cannot reach {host}: {error}"
+msgstr "{host} に接続できません: {error}"
+
+msgid "No Python interpreter configured: create a .venv or install Python"
+msgstr "Python インタープリターが設定されていません: .venv を作成するか Python をインストールしてください"
+
+msgid "Running '{name}' with coverage"
+msgstr "'{name}' をカバレッジ付きで実行中"
+
+msgid "the run produced no coverage data"
+msgstr "実行でカバレッジデータが生成されませんでした"
+
+msgid "cannot run coverage: {error}"
+msgstr "coverage を実行できません: {error}"
+
+msgid "coverage json failed"
+msgstr "coverage json に失敗しました"
+
+msgid "Coverage of '{name}': {percent}% of lines in {n} files"
+msgstr "'{name}' のカバレッジ: {n} 個のファイルの {percent}% の行"
+
+msgid "Coverage of '{name}': {error}"
+msgstr "'{name}' のカバレッジ: {error}"
+
+msgid "No coverage data: Run › Run with Coverage"
+msgstr "カバレッジデータがありません: 実行 › カバレッジ付きで実行"
+
+msgid "Run with Coverage again"
+msgstr "もう一度カバレッジ付きで実行"
+
+msgid "Hide coverage (gutter marks and this report)"
+msgstr "カバレッジを非表示 (ガターのマークとこのレポート)"
+
+msgid "'{name}': {percent}% of lines covered"
+msgstr "'{name}': {percent}% の行がカバーされています"
+
+msgid "% Lines"
+msgstr "% 行"
+
+msgid "Covered / Total"
+msgstr "カバー済み / 合計"
+
+msgid "No project files were executed"
+msgstr "実行されたプロジェクトファイルはありません"
+
+msgid "Cannot find declaration of '{name}'"
+msgstr "'{name}' の宣言が見つかりません"
+
+msgid "Declarations of '{name}'"
+msgstr "'{name}' の宣言"
+
+msgid "No usages of '{name}' found"
+msgstr "'{name}' の使用箇所は見つかりません"
+
+msgid "Usages of '{name}'"
+msgstr "'{name}' の使用箇所"
+
+msgid "{n} usage(s) of '{name}'"
+msgstr "'{name}' の使用箇所 {n} 件"
+
+msgid "Name:"
+msgstr "名前:"
+
+msgid "Driver:"
+msgstr "ドライバー:"
+
+msgid "Host:"
+msgstr "ホスト:"
+
+msgid "Port:"
+msgstr "ポート:"
+
+msgid "User:"
+msgstr "ユーザー:"
+
+msgid "Password:"
+msgstr "パスワード:"
+
+msgid "Save:"
+msgstr "保存:"
+
+msgid "Database:"
+msgstr "データベース:"
+
+msgid "SSL mode:"
+msgstr "SSL モード:"
+
+msgid "File:"
+msgstr "ファイル:"
+
+msgid "Imported {n} data source(s) from .idea/dataSources.xml"
+msgstr ".idea/dataSources.xml から {n} 件のデータソースをインポートしました"
+
+msgid "Found data source {name} in {file} ({var})"
+msgstr "{file} でデータソース {name} が見つかりました ({var})"
+
+msgid "Connecting…"
+msgstr "接続中…"
+
+msgid "No schemas"
+msgstr "スキーマなし"
+
+msgid "Loading keys and indexes…"
+msgstr "キーとインデックスを読み込み中…"
+
+msgid "Cannot save {file}: {e}"
+msgstr "{file} を保存できません: {e}"
+
+msgid "Enter the password to connect"
+msgstr "接続するパスワードを入力してください"
+
+msgid "Disconnected before the connection was made"
+msgstr "接続が確立する前に切断されました"
+
+msgid "Connected: {version}, {n} tables"
+msgstr "接続しました: {version}、テーブル {n} 件"
+
+msgid "Connection failed: {e}"
+msgstr "接続に失敗しました: {e}"
+
+msgid "(line {line}, column {col})"
+msgstr "({line} 行 {col} 列)"
+
+msgid "({n} statement(s) succeeded before the error)"
+msgstr "(エラーの前に {n} 件のステートメントが成功しました)"
+
+msgid "{summary} · {n} statements"
+msgstr "{summary} · {n} 件のステートメント"
+
+msgid "Nothing to execute"
+msgstr "実行するものがありません"
+
+msgid "Disconnected from {name}"
+msgstr "{name} から切断しました"
+
+msgid "Database refreshed in {ms} ms"
+msgstr "データベースを {ms} ms で更新しました"
+
+msgid "Refresh failed: {e}"
+msgstr "更新に失敗しました: {e}"
+
+msgid "Not connected: refresh the data (Ctrl+F5) first"
+msgstr "未接続: 先にデータを更新してください (Ctrl+F5)"
+
+msgid "{n} row(s) changed"
+msgstr "{n} 行が変更されました"
+
+msgid "Nothing was changed: {e}"
+msgstr "何も変更されませんでした: {e}"
+
+msgid "Exporting to {path}…"
+msgstr "{path} にエクスポート中…"
+
+msgid "Cannot write {path}: {e}"
+msgstr "{path} に書き込めません: {e}"
+
+msgid "Exported only the {n} rows shown to {path}: the statement changes data, so it was not run again for the rest"
+msgstr "表示中の {n} 行のみを {path} にエクスポートしました: このステートメントはデータを変更するため、残りのために再実行されませんでした"
+
+msgid "Exported {n} rows to {path}"
+msgstr "{n} 行を {path} にエクスポートしました"
+
+msgid "Select a table or view to jump to its DDL"
+msgstr "DDL へジャンプするテーブルまたはビューを選択してください"
+
+msgid "Cannot get the DDL: {e}"
+msgstr "DDL を取得できません: {e}"
+
+msgid "This statement changes data: it does not run again for another page"
+msgstr "このステートメントはデータを変更します: 別のページのために再実行されません"
+
+msgid "Not connected: refresh the results (Ctrl+F5) first"
+msgstr "未接続: 先に結果を更新してください (Ctrl+F5)"
+
+msgid "Output"
+msgstr "出力"
+
+msgid "Cannot create console: {e}"
+msgstr "コンソールを作成できません: {e}"
+
+msgid "Removed data source {name}"
+msgstr "データソース {name} を削除しました"
+
+msgid "Press Delete again to remove data source '{name}'"
+msgstr "データソース '{name}' を削除するには、もう一度 Delete を押してください"
+
+msgid "Specify the database file"
+msgstr "データベースファイルを指定してください"
+
+msgid "Specify the host"
+msgstr "ホストを指定してください"
+
+msgid "Cannot save password: {e}"
+msgstr "パスワードを保存できません: {e}"
+
+msgid "Filled from the pasted URL"
+msgstr "貼り付けた URL から入力しました"
+
+msgid "connecting…"
+msgstr "接続中…"
+
+msgid "failed"
+msgstr "失敗"
+
+msgid "No data sources"
+msgstr "データソースなし"
+
+msgid "+ New Data Source  (Alt+Insert)"
+msgstr "+ 新規データソース  (Alt+Insert)"
+
+msgid "PostgreSQL, MySQL / MariaDB, SQLite. Paste a connection URL into Host to fill the form."
+msgstr "PostgreSQL、MySQL / MariaDB、SQLite。接続 URL をホストに貼り付けるとフォームに入力されます。"
+
+msgid "Forever"
+msgstr "常時"
+
+msgid "Never"
+msgstr "なし"
+
+msgid "localhost, or paste a URL"
+msgstr "localhost、または URL を貼り付け"
+
+msgid "path/to/db.sqlite3 (relative to the project)"
+msgstr "path/to/db.sqlite3 (プロジェクトからの相対パス)"
+
+msgid "<saved>"
+msgstr "<保存済み>"
+
+msgid "Testing connection…"
+msgstr "接続をテスト中…"
+
+msgid "✓ Succeeded: {version}"
+msgstr "✓ 成功: {version}"
+
+msgid "Test Connection  Alt+T"
+msgstr "接続をテスト  Alt+T"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Tab / ↑↓ fields · ←→ or Space switch options · Enter OK · Esc Cancel"
+msgstr "Tab / ↑↓ で欄を移動 · ←→ または Space でオプション切り替え · Enter で OK · Esc でキャンセル"
+
+msgid "No data sources. Add one in the Database tool window (Alt+Insert)."
+msgstr "データソースがありません。Database ツールウィンドウで追加してください (Alt+Insert)。"
+
+msgid "No data source for this file. Add one in the Database tool window (Alt+Insert)."
+msgstr "このファイルのデータソースがありません。Database ツールウィンドウで追加してください (Alt+Insert)。"
+
+msgid "{title} · console"
+msgstr "{title} · コンソール"
+
+msgid "Query results appear here. Open a console from the Database tool window (Ctrl+Shift+F10) and run a statement with Ctrl+Enter."
+msgstr "クエリ結果はここに表示されます。Database ツールウィンドウでコンソールを開き (Ctrl+Shift+F10)、Ctrl+Enter でステートメントを実行してください。"
+
+msgid "primary"
+msgstr "主キー"
+
+msgid "unique"
+msgstr "一意"
+
+msgid "keys"
+msgstr "キー"
+
+msgid "foreign keys"
+msgstr "外部キー"
+
+msgid "indexes"
+msgstr "インデックス"
+
+msgid "triggers"
+msgstr "トリガー"
+
+msgid "Breakpoints muted"
+msgstr "ブレークポイントをミュートしました"
+
+msgid "Breakpoints unmuted"
+msgstr "ブレークポイントのミュートを解除しました"
+
+msgid "Breakpoints are for Python files"
+msgstr "ブレークポイントは Python ファイル用です"
+
+msgid "Stop always (no condition)"
+msgstr "常に停止 (条件なし)"
+
+msgid "Stop when: {condition}"
+msgstr "停止する条件: {condition}"
+
+msgid "Log instead of stopping: {message}"
+msgstr "停止せずにログ出力: {message}"
+
+msgid "{expr} is replaced by its value"
+msgstr "{expr} はその値に置き換えられます"
+
+msgid "Remove breakpoint"
+msgstr "ブレークポイントを削除"
+
+msgid "PYTHON EXCEPTION BREAKPOINTS"
+msgstr "PYTHON 例外ブレークポイント"
+
+msgid "PYTHON LINE BREAKPOINTS"
+msgstr "PYTHON 行ブレークポイント"
+
+msgid "On raised exceptions"
+msgstr "例外が発生したとき"
+
+msgid "even when handled"
+msgstr "処理される場合も含む"
+
+msgid "On uncaught exceptions"
+msgstr "捕捉されない例外のとき"
+
+msgid "<class name>"
+msgstr "<クラス名>"
+
+msgid "on raise"
+msgstr "発生時"
+
+msgid "on termination"
+msgstr "終了時"
+
+msgid "never"
+msgstr "なし"
+
+msgid "if {condition}"
+msgstr "条件: {condition}"
+
+msgid "hits {count}"
+msgstr "ヒット {count}"
+
+msgid "log \"{message}\""
+msgstr "ログ \"{message}\""
+
+msgid "Enabled"
+msgstr "有効"
+
+msgid "Condition:"
+msgstr "条件:"
+
+msgid "A Python expression: stop only when it is true. Empty: always."
+msgstr "Python 式: 真のときのみ停止します。空の場合は常に停止します。"
+
+msgid "Hit count:"
+msgstr "ヒット回数:"
+
+msgid "5: on the 5th hit only · >= 5: from the 5th on · % 5: every 5th."
+msgstr "5: 5 回目のみ · >= 5: 5 回目以降 · % 5: 5 回ごと。"
+
+msgid "Log message:"
+msgstr "ログメッセージ:"
+
+msgid "Not empty: print it to the console and go on, without stopping. {expr} is replaced by its value."
+msgstr "空でない場合: 停止せずにコンソールへ出力して続行します。{expr} はその値に置き換えられます。"
+
+msgid "Python exception class"
+msgstr "Python 例外クラス"
+
+msgid "On raise (even when handled)"
+msgstr "発生時 (処理される場合も含む)"
+
+msgid "On termination (uncaught)"
+msgstr "終了時 (捕捉されない)"
+
+msgid "A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy."
+msgstr "組み込み名 (ValueError) またはインポート可能なクラスの完全名 (mypkg.errors.MyError): そのサブクラスでも停止します。実行中のスクリプトで定義されたクラスは debugpy では見つかりません。"
+
+msgid "Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\")."
+msgstr "try ブロックで処理される場合でも、例外が発生した場所で停止します (debugpy フィルター \"raised\")。"
+
+msgid "Stop where an exception nothing handles is raised (debugpy filter \"uncaught\")."
+msgstr "どこでも処理されない例外が発生した場所で停止します (debugpy フィルター \"uncaught\")。"
+
+msgid "Breakpoints"
+msgstr "ブレークポイント"
+
+msgid "Space: on/off · type: edit · Tab: next field · Insert: + exception · Delete: remove · Enter: go to · Esc: close"
+msgstr "Space: オン/オフ · 入力: 編集 · Tab: 次の欄 · Insert: + 例外 · Delete: 削除 · Enter: 移動 · Esc: 閉じる"
+
+msgid "+ Exception"
+msgstr "+ 例外"
+
+msgid "Remove"
+msgstr "削除"
+
+msgid "Go to"
+msgstr "移動"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "The debugger is not running"
+msgstr "デバッガーは実行されていません"
+
+msgid "Completion works while the program is paused"
+msgstr "補完はプログラムの一時停止中に利用できます"
+
+msgid "No completions"
+msgstr "補完候補なし"
+
+msgid "Watches"
+msgstr "ウォッチ"
+
+msgid "error"
+msgstr "エラー"
+
+msgid "Nothing to debug: open a Python file or select a configuration"
+msgstr "デバッグするものがありません: Python ファイルを開くか構成を選択してください"
+
+msgid "Debug: open a Python file first"
+msgstr "デバッグ: 先に Python ファイルを開いてください"
+
+msgid "The debugger is not paused"
+msgstr "デバッガーは一時停止していません"
+
+msgid "Pause: the program is not running"
+msgstr "一時停止: プログラムは実行されていません"
+
+msgid "Rerun: nothing has been debugged yet"
+msgstr "再実行: まだデバッグしたものがありません"
+
+msgid "Evaluate: the debugger is not paused"
+msgstr "評価: デバッガーは一時停止していません"
+
+msgid "'{name}' is a Compound: run it, or debug its configurations one at a time"
+msgstr "'{name}' は複合構成です: 実行するか、構成を 1 つずつデバッグしてください"
+
+msgid "Debugging"
+msgstr "デバッグ中"
+
+msgid "Debugging '{name}'"
+msgstr "'{name}' をデバッグ中"
+
+msgid "{command} (on {host})"
+msgstr "{command} ({host} 上)"
+
+msgid "Debugging '{name}' in the browser"
+msgstr "'{name}' をブラウザーでデバッグ中"
+
+msgid "Debugging '{name}' with {runner}"
+msgstr "'{name}' を {runner} でデバッグ中"
+
+msgid "Starting {runner}"
+msgstr "{runner} を起動中"
+
+msgid "Jump to Cursor: the debugger is not paused"
+msgstr "カーソル位置へジャンプ: デバッガーは一時停止していません"
+
+msgid "Attaching to process {pid}"
+msgstr "プロセス {pid} にアタッチ中"
+
+msgid "Attaching to {process}"
+msgstr "{process} にアタッチ中"
+
+msgid "Debugger: {command} failed: {error}"
+msgstr "デバッガー: {command} に失敗しました: {error}"
+
+msgid "Running: rows of the last stop"
+msgstr "実行中: 前回の停止時の行"
+
+msgid "Cannot pause: {error}"
+msgstr "一時停止できません: {error}"
+
+msgid "Pausing…"
+msgstr "一時停止中…"
+
+msgid "cannot start the browser debugger: {error}"
+msgstr "ブラウザーデバッガーを起動できません: {error}"
+
+msgid "cannot start debugpy: {error}"
+msgstr "debugpy を起動できません: {error}"
+
+msgid "no reply"
+msgstr "応答なし"
+
+msgid "The debugger did not start: {error}"
+msgstr "デバッガーが起動しませんでした: {error}"
+
+msgid "Cannot {command}: {error}"
+msgstr "{command} できません: {error}"
+
+msgid "Detached: the process keeps running"
+msgstr "デタッチしました: プロセスは実行を続けます"
+
+msgid "Stopped"
+msgstr "停止しました"
+
+msgid "Debugger disconnected"
+msgstr "デバッガーが切断されました"
+
+msgid "Process finished"
+msgstr "プロセスが終了しました"
+
+msgid "Cannot jump to line {line}: only in the file where the program is paused"
+msgstr "{line} 行目へジャンプできません: プログラムが一時停止しているファイル内のみ可能です"
+
+msgid "no target on this line"
+msgstr "この行にターゲットがありません"
+
+msgid "Next statement: line {line}"
+msgstr "次の文: {line} 行目"
+
+msgid "Cannot jump to line {line}: {error}"
+msgstr "{line} 行目へジャンプできません: {error}"
+
+msgid "Looking for Python processes…"
+msgstr "Python プロセスを検索中…"
+
+msgid "No Python processes to attach to"
+msgstr "アタッチできる Python プロセスがありません"
+
+msgid "Process {pid} has exited: use Attach to Process (Ctrl+Alt+F5) to choose another"
+msgstr "プロセス {pid} は終了しました: 別のプロセスを選ぶには「プロセスにアタッチ」(Ctrl+Alt+F5) を使用してください"
+
+msgid "Smart Step Into  (Enter: step into · Esc: cancel)"
+msgstr "スマートステップイン  (Enter: ステップイン · Esc: キャンセル)"
+
+msgid "Attach to Process  (Enter: attach · Esc: cancel)"
+msgstr "プロセスにアタッチ  (Enter: アタッチ · Esc: キャンセル)"
+
+msgid "Cannot upload the project: {error}"
+msgstr "プロジェクトをアップロードできません: {error}"
+
+msgid "debugpy is not bundled with this build of Litebrisk IDE"
+msgstr "この Litebrisk IDE のビルドには debugpy が同梱されていません"
+
+msgid "Cannot put debugpy on {host}: {error}"
+msgstr "{host} に debugpy を配置できません: {error}"
+
+msgid "cannot start ssh: {error}"
+msgstr "ssh を起動できません: {error}"
+
+msgid "Set Value…"
+msgstr "値を設定…"
+
+msgid "Copy Value"
+msgstr "値をコピー"
+
+msgid "Copy as Expression"
+msgstr "式としてコピー"
+
+msgid "View Value"
+msgstr "値を表示"
+
+msgid "Remove Watch"
+msgstr "ウォッチを削除"
+
+msgid "Thread {id}"
+msgstr "スレッド {id}"
+
+msgid "Thread"
+msgstr "スレッド"
+
+msgid "Cannot set value: {error}"
+msgstr "値を設定できません: {error}"
+
+msgid "Cannot set {name}: {error}"
+msgstr "{name} を設定できません: {error}"
+
+msgid "Copied the value of {name}"
+msgstr "{name} の値をコピーしました"
+
+msgid "unexpected reply"
+msgstr "予期しない応答"
+
+msgid "Copied {expression}"
+msgstr "{expression} をコピーしました"
+
+msgid "{expression} (value)"
+msgstr "{expression} (値)"
+
+msgid "Cannot view {expression}: {error}"
+msgstr "{expression} を表示できません: {error}"
+
+msgid "not available: the program is not paused"
+msgstr "利用できません: プログラムが一時停止していません"
+
+msgid "Frames appear when the program is paused"
+msgstr "フレームはプログラムの一時停止時に表示されます"
+
+msgid "+ Watch"
+msgstr "+ ウォッチ"
+
+msgid "New Watch  Insert"
+msgstr "新規ウォッチ  Insert"
+
+msgid "− Watch"
+msgstr "− ウォッチ"
+
+msgid "Remove Watch  Delete"
+msgstr "ウォッチを削除  Delete"
+
+msgid "Set Value"
+msgstr "値を設定"
+
+msgid "Set Value  F2"
+msgstr "値を設定  F2"
+
+msgid "Copy Value  Ctrl+C"
+msgstr "値をコピー  Ctrl+C"
+
+msgid "Variables appear when the program is paused. Insert adds a watch."
+msgstr "変数はプログラムの一時停止時に表示されます。Insert でウォッチを追加します。"
+
+msgid "Exception"
+msgstr "例外"
+
+msgid "Evaluate an expression in the selected frame (Alt+F8)"
+msgstr "選択したフレームで式を評価 (Alt+F8)"
+
+msgid "Expressions can be evaluated while the program is paused"
+msgstr "式はプログラムの一時停止中に評価できます"
+
+msgid "{name} — starting debugpy…"
+msgstr "{name} — debugpy を起動中…"
+
+msgid "{name} — paused at {location}"
+msgstr "{name} — {location} で一時停止中"
+
+msgid "{name} — paused"
+msgstr "{name} — 一時停止中"
+
+msgid "{name} — running"
+msgstr "{name} — 実行中"
+
+msgid "{name} — finished"
+msgstr "{name} — 終了"
+
+msgid "No debug session. Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
+msgstr "デバッグセッションがありません。Shift+F9 で選択中の構成を、Ctrl+Shift+F9 で現在のファイルをデバッグします。"
+
+msgid "Resume Program  F9"
+msgstr "プログラムを再開  F9"
+
+msgid "Stop  Ctrl+F2"
+msgstr "停止  Ctrl+F2"
+
+msgid "Step Over  F8"
+msgstr "ステップオーバー  F8"
+
+msgid "Step Into  F7"
+msgstr "ステップイン  F7"
+
+msgid "Step Out  Shift+F8"
+msgstr "ステップアウト  Shift+F8"
+
+msgid "Run to Cursor  Alt+F9"
+msgstr "カーソル位置まで実行  Alt+F9"
+
+msgid "Evaluate Expression  Alt+F8"
+msgstr "式を評価  Alt+F8"
+
+msgid "View Breakpoints  Ctrl+Shift+F8"
+msgstr "ブレークポイントを表示  Ctrl+Shift+F8"
+
+msgid "Debugger"
+msgstr "デバッガー"
+
+msgid "Console"
+msgstr "コンソール"
+
+msgid "Reloading from disk…"
+msgstr "ディスクから再読み込み中…"
+
+msgid "Reloaded all files from disk"
+msgstr "すべてのファイルをディスクから再読み込みしました"
+
+msgid "{file} was deleted on disk; its tab was closed"
+msgstr "{file} はディスク上で削除されたため、タブを閉じました"
+
+msgid "A terminal in a container needs the docker command (install the Docker CLI)"
+msgstr "コンテナー内のターミナルには docker コマンドが必要です (Docker CLI をインストールしてください)"
+
+msgid "Rebuild {target}"
+msgstr "{target} を再ビルド"
+
+msgid "a new container from a fresh image · {engine}"
+msgstr "新しいイメージから新しいコンテナー · {engine}"
+
+msgid "Loading containers…"
+msgstr "コンテナーを読み込み中…"
+
+msgid "No Docker engine"
+msgstr "Docker エンジンなし"
+
+msgid "No running container"
+msgstr "実行中のコンテナーなし"
+
+msgid "add one in Services (Alt+8) with + on Docker; a local engine needs the docker command"
+msgstr "Services (Alt+8) の Docker で + を押して追加してください。ローカルエンジンには docker コマンドが必要です"
+
+msgid "start the project's container (docker compose up), then add it here"
+msgstr "プロジェクトのコンテナーを起動 (docker compose up) してから、ここに追加してください"
+
+msgid "this machine"
+msgstr "このマシン"
+
+msgid "Cannot start {target} on {place}: {error}"
+msgstr "{place} で {target} を起動できません: {error}"
+
+msgid "No Docker engine: add one in Services (Alt+8)"
+msgstr "Docker エンジンがありません: Services (Alt+8) で追加してください"
+
+msgid "Only files of the project can be run on a Docker engine"
+msgstr "Docker エンジンで実行できるのはプロジェクトのファイルのみです"
+
+msgid "'{name}': uploading the project…"
+msgstr "'{name}': プロジェクトをアップロード中…"
+
+msgid "Cannot forward the dev container's ports: {error}"
+msgstr "開発コンテナーのポートを転送できません: {error}"
+
+msgid "Docker on {host}"
+msgstr "{host} 上の Docker"
+
+msgid "Connect to {engine}"
+msgstr "{engine} に接続"
+
+msgid "DOCKER_HOST form, or user@host"
+msgstr "DOCKER_HOST 形式、または user@host"
+
+msgid "Type user@host"
+msgstr "user@host を入力してください"
+
+msgid "an engine on another machine, reached with ssh (keys or the agent)"
+msgstr "ssh (キーまたはエージェント) で接続する別のマシン上のエンジン"
+
+msgid "cannot connect"
+msgstr "接続できません"
+
+msgid "{n} running · {version}"
+msgstr "{n} 件実行中 · {version}"
+
+msgid "Images"
+msgstr "イメージ"
+
+msgid "Engine"
+msgstr "エンジン"
+
+msgid "Version"
+msgstr "バージョン"
+
+msgid "System"
+msgstr "システム"
+
+msgid "{cpus} CPUs, {memory} GB memory"
+msgstr "CPU {cpus} 個、メモリ {memory} GB"
+
+msgid "Containers"
+msgstr "コンテナー"
+
+msgid "{n} ({running} running)"
+msgstr "{n} ({running} 件実行中)"
+
+msgid "Remove Connection"
+msgstr "接続を削除"
+
+msgid "{n} images. Select one to see it, or press Enter to fold the list."
+msgstr "イメージ {n} 件。選択すると詳細を表示し、Enter で一覧を折りたたみます。"
+
+msgid "<none>"
+msgstr "<なし>"
+
+msgid "Tags"
+msgstr "タグ"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Size"
+msgstr "サイズ"
+
+msgid "Created"
+msgstr "作成日時"
+
+msgid "Start"
+msgstr "開始"
+
+msgid "Restart"
+msgstr "再起動"
+
+msgid "Terminal (exec a shell)"
+msgstr "ターミナル (シェルを exec)"
+
+msgid "Show Log"
+msgstr "ログを表示"
+
+msgid "Inspect"
+msgstr "検査"
+
+msgid "ports {ports}"
+msgstr "ポート {ports}"
+
+msgid "compose {project}/{service}"
+msgstr "compose {project}/{service}"
+
+msgid "Reading the log…"
+msgstr "ログを読み込み中…"
+
+msgid "The container has written nothing yet"
+msgstr "コンテナーはまだ何も出力していません"
+
+msgid "just now"
+msgstr "たった今"
+
+msgid "{n} minutes ago"
+msgstr "{n} 分前"
+
+msgid "{n} hours ago"
+msgstr "{n} 時間前"
+
+msgid "{n} days ago"
+msgstr "{n} 日前"
+
+msgid "New File"
+msgstr "新規ファイル"
+
+msgid "New Python File"
+msgstr "新規 Python ファイル"
+
+msgid "New Python Package"
+msgstr "新規 Python パッケージ"
+
+msgid "New Directory"
+msgstr "新規ディレクトリ"
+
+msgid "Rename Directory"
+msgstr "ディレクトリ名の変更"
+
+msgid "Rename File"
+msgstr "ファイル名の変更"
+
+msgid "Name (a/b creates nested directories)"
+msgstr "名前 (a/b と入力すると入れ子のディレクトリを作成)"
+
+msgid "Name (a.b or a/b creates nested packages)"
+msgstr "名前 (a.b または a/b と入力すると入れ子のパッケージを作成)"
+
+msgid "Name (dir/name.ext creates folders too)"
+msgstr "名前 (dir/name.ext と入力するとフォルダーも作成)"
+
+msgid "New name"
+msgstr "新しい名前"
+
+msgid "Target path, relative to the project"
+msgstr "移動先パス (プロジェクトからの相対パス)"
+
+msgid "Recycle Bin"
+msgstr "ごみ箱"
+
+msgid "Trash"
+msgstr "ごみ箱"
+
+msgid "Explorer"
+msgstr "エクスプローラー"
+
+msgid "Files"
+msgstr "ファイル"
+
+msgid "A name cannot contain < > : \" | ? *"
+msgstr "名前に < > : \" | ? * は使用できません"
+
+msgid "Use Move (F6) to move to another folder"
+msgstr "別のフォルダーへ移動するには「移動」(F6) を使用してください"
+
+msgid "{file} already exists"
+msgstr "{file} はすでに存在します"
+
+msgid "Cannot put a folder inside itself"
+msgstr "フォルダーを自身の中に置くことはできません"
+
+msgid "Delete directory '{name}'"
+msgstr "ディレクトリ '{name}' を削除"
+
+msgid "Delete file '{name}'"
+msgstr "ファイル '{name}' を削除"
+
+msgid "to the {trash}"
+msgstr "{trash}へ"
+
+msgid "Create directory {path}"
+msgstr "ディレクトリ {path} を作成"
+
+msgid "Create package {path}"
+msgstr "パッケージ {path} を作成"
+
+msgid "Create {path}"
+msgstr "{path} を作成"
+
+msgid "Rename to {path}"
+msgstr "{path} に名前を変更"
+
+msgid "Copy to {path}"
+msgstr "{path} にコピー"
+
+msgid "Move to {path}"
+msgstr "{path} に移動"
+
+msgid "Delete {path}"
+msgstr "{path} を削除"
+
+msgid "{action} failed: {error}"
+msgstr "{action}に失敗しました: {error}"
+
+msgid "Moved {file} to the {trash}"
+msgstr "{file} を{trash}に移動しました"
+
+msgid "{action}: not for the project root"
+msgstr "{action}: プロジェクトルートには使用できません"
+
+msgid "New File…"
+msgstr "新規ファイル…"
+
+msgid "New Directory…"
+msgstr "新規ディレクトリ…"
+
+msgid "New Python Package…"
+msgstr "新規 Python パッケージ…"
+
+msgid "New Python File…"
+msgstr "新規 Python ファイル…"
+
+msgid "Sources Root"
+msgstr "ソースルート"
+
+msgid "Test Sources Root"
+msgstr "テストソースルート"
+
+msgid "Excluded"
+msgstr "除外"
+
+msgid "Unmark as {mark}"
+msgstr "{mark}の指定を解除"
+
+msgid "Mark Directory as"
+msgstr "ディレクトリを次として指定"
+
+msgid "Cannot save folder marks: {error}"
+msgstr "フォルダーの指定を保存できません: {error}"
+
+msgid "{folder} is a sources root: on the import path of ty and runs"
+msgstr "{folder} はソースルートです: ty と実行時のインポートパスに含まれます"
+
+msgid "{folder} is a test sources root: on the import path of ty and runs"
+msgstr "{folder} はテストソースルートです: ty と実行時のインポートパスに含まれます"
+
+msgid "{folder} is excluded from search, the file index and ty"
+msgstr "{folder} は検索、ファイルインデックス、ty から除外されています"
+
+msgid "{folder} is no longer marked"
+msgstr "{folder} の指定は解除されました"
+
+msgid "Find in Directory…"
+msgstr "ディレクトリ内を検索…"
+
+msgid "Run Tests in '{folder}'"
+msgstr "'{folder}' でテストを実行"
+
+msgid "Inspect Code…"
+msgstr "コードをインスペクション…"
+
+msgid "Rename…"
+msgstr "名前の変更…"
+
+msgid "Copy…"
+msgstr "コピー…"
+
+msgid "Move…"
+msgstr "移動…"
+
+msgid "Delete…"
+msgstr "削除…"
+
+msgid "Local History"
+msgstr "ローカル履歴"
+
+msgid "Put Label…"
+msgstr "ラベルを付ける…"
+
+msgid "Open In"
+msgstr "次で開く"
+
+msgid "1 occurrence"
+msgstr "1 件"
+
+msgid "{n} occurrences"
+msgstr "{n} 件"
+
+msgid "Replaced {occurrences} in {files}"
+msgstr "{files}の{occurrences}を置換しました"
+
+msgid "; cancelled, {files} left unchanged"
+msgstr "; キャンセルされ、{files}は変更されていません"
+
+msgid " and {n} more"
+msgstr " ほか {n} 件"
+
+msgid "; could not change: {files}"
+msgstr "; 変更できませんでした: {files}"
+
+msgid "; changed meanwhile, left alone: {files}"
+msgstr "; 途中で変更されたため、そのままにしました: {files}"
+
+msgid "1 file"
+msgstr "1 個のファイル"
+
+msgid "Indexing…"
+msgstr "インデックス作成中…"
+
+msgid "“{query}” in Project"
+msgstr "プロジェクト内の「{query}」"
+
+msgid "More than {n} matches: narrow the search before replacing"
+msgstr "{n} 件を超える一致があります: 置換する前に検索を絞り込んでください"
+
+msgid "Replace All is still running: wait for it, or cancel it in the status bar"
+msgstr "すべて置換はまだ実行中です: 完了を待つか、ステータスバーでキャンセルしてください"
+
+msgid "Replacing in files…"
+msgstr "ファイル内を置換中…"
+
+msgid "Cancelling Replace All…"
+msgstr "すべて置換をキャンセル中…"
+
+msgid "Replacing in files {done} / {total}"
+msgstr "ファイル内を置換中 {done} / {total}"
+
+msgid "Searching…"
+msgstr "検索中…"
+
+msgid "{matches} in {files}"
+msgstr "{files}の{matches}"
+
+msgid "Match Case"
+msgstr "大文字/小文字を区別"
+
+msgid "Words"
+msgstr "単語単位"
+
+msgid "Regex"
+msgstr "正規表現"
+
+msgid "File mask"
+msgstr "ファイルマスク"
+
+msgid "In Project"
+msgstr "プロジェクト内"
+
+msgid "Directory: {dir}"
+msgstr "ディレクトリ: {dir}"
+
+msgid "Confirm: replace {n} in {files} files"
+msgstr "確認: {files} 個のファイルの {n} を置換します"
+
+msgid "Replace with"
+msgstr "置換後"
+
+msgid "Text to find"
+msgstr "検索するテキスト"
+
+msgid "open"
+msgstr "開く"
+
+msgid "open in Find window"
+msgstr "検索ウィンドウで開く"
+
+msgid "next field"
+msgstr "次の欄"
+
+msgid "close"
+msgstr "閉じる"
+
+msgid "Search with Ctrl+Shift+F, then Ctrl+Enter to show results here."
+msgstr "Ctrl+Shift+F で検索し、Ctrl+Enter で結果をここに表示します。"
+
+msgid "Import statements"
+msgstr "インポート文"
+
+msgid "Value write"
+msgstr "値の書き込み"
+
+msgid "Usages in code"
+msgstr "コード内の使用箇所"
+
+msgid "Usages in comments and strings"
+msgstr "コメントと文字列内の使用箇所"
+
+msgid "Do Refactor"
+msgstr "リファクタリングを実行"
+
+msgid "'{name}' is a pytest built-in fixture"
+msgstr "'{name}' は pytest 組み込みのフィクスチャです"
+
+msgid "No usages of fixture '{name}' found"
+msgstr "フィクスチャ '{name}' の使用箇所は見つかりません"
+
+msgid "Usages of fixture '{name}'"
+msgstr "フィクスチャ '{name}' の使用箇所"
+
+msgid "{n} usage(s) of fixture '{name}'"
+msgstr "フィクスチャ '{name}' の使用箇所 {n} 件"
+
+msgid "Home"
+msgstr "ホーム"
+
+msgid "Places"
+msgstr "場所"
+
+msgid "Desktop"
+msgstr "デスクトップ"
+
+msgid "Documents"
+msgstr "ドキュメント"
+
+msgid "Downloads"
+msgstr "ダウンロード"
+
+msgid "Drives"
+msgstr "ドライブ"
+
+msgid "Recent"
+msgstr "最近"
+
+msgid "No folder {path}"
+msgstr "フォルダー {path} がありません"
+
+msgid "Type the new project's folder name"
+msgstr "新しいプロジェクトのフォルダー名を入力してください"
+
+msgid "'{name}' cannot be a folder name"
+msgstr "'{name}' はフォルダー名にできません"
+
+msgid "{path} already exists"
+msgstr "{path} はすでに存在します"
+
+msgid "Cannot create {path}: {e}"
+msgstr "{path} を作成できません: {e}"
+
+msgid "New Project"
+msgstr "新規プロジェクト"
+
+msgid "Open Folder or Project"
+msgstr "フォルダーまたはプロジェクトを開く"
+
+msgid "Directory to Clone Into"
+msgstr "クローン先のディレクトリ"
+
+msgid "Cannot read this folder: {e}"
+msgstr "このフォルダーを読み取れません: {e}"
+
+msgid "No folders here"
+msgstr "フォルダーがありません"
+
+msgid "project"
+msgstr "プロジェクト"
+
+msgid "In {path}"
+msgstr "{path} 内"
+
+msgid "Creates {path}"
+msgstr "{path} を作成します"
+
+msgid "Opens {path}"
+msgstr "{path} を開きます"
+
+msgid "Create"
+msgstr "作成"
+
+msgid "Select"
+msgstr "選択"
+
+msgid "Up (Backspace)"
+msgstr "上へ (Backspace)"
+
+msgid "Refresh (F5)"
+msgstr "更新 (F5)"
+
+msgid "Folder path"
+msgstr "フォルダーのパス"
+
+msgid "Hidden"
+msgstr "隠しフォルダー"
+
+msgid "Show hidden folders (Ctrl+H)"
+msgstr "隠しフォルダーを表示 (Ctrl+H)"
+
+msgid "Name"
+msgstr "名前"
+
+msgid "new project folder"
+msgstr "新しいプロジェクトフォルダー"
+
+msgid "Generate: put the caret inside a Python class"
+msgstr "生成: キャレットを Python クラスの中に置いてください"
+
+msgid "from class fields"
+msgstr "クラスのフィールドから"
+
+msgid "Property '{name}'"
+msgstr "プロパティ '{name}'"
+
+msgid "Generate"
+msgstr "生成"
+
+msgid "Implement Methods"
+msgstr "メソッドを実装"
+
+msgid "Override Methods"
+msgstr "メソッドをオーバーライド"
+
+msgid "{action}: put the caret inside a Python class"
+msgstr "{action}: キャレットを Python クラスの中に置いてください"
+
+msgid "Implement Methods: nothing to implement"
+msgstr "メソッドを実装: 実装するものがありません"
+
+msgid "Override Methods: nothing to override"
+msgstr "メソッドをオーバーライド: オーバーライドするものがありません"
+
+msgid "Select Methods to Implement"
+msgstr "実装するメソッドを選択"
+
+msgid "Select Methods to Override"
+msgstr "オーバーライドするメソッドを選択"
+
+msgid "Close Annotations"
+msgstr "注釈を閉じる"
+
+msgid "Annotate Previous Revision"
+msgstr "前のリビジョンで注釈表示"
+
+msgid "Copy Revision Number"
+msgstr "リビジョン番号をコピー"
+
+msgid "Copied {rev}"
+msgstr "{rev} をコピーしました"
+
+msgid "Version control is not enabled for this project"
+msgstr "このプロジェクトではバージョン管理が有効になっていません"
+
+msgid "Annotate: the file is not under Git"
+msgstr "注釈表示: ファイルは Git の管理下にありません"
+
+msgid "Annotate failed: {e}"
+msgstr "注釈表示に失敗しました: {e}"
+
+msgid "The file was added in this commit: it has no previous revision"
+msgstr "このコミットで追加されたファイルです: 前のリビジョンはありません"
+
+msgid "{path} is not in {rev}"
+msgstr "{path} は {rev} にありません"
+
+msgid "Annotate Previous Revision: {e}"
+msgstr "前のリビジョンで注釈表示: {e}"
+
+msgid "Checkout {branch}"
+msgstr "{branch} をチェックアウト"
+
+msgid "Merge '{branch}' into '{current}'"
+msgstr "'{branch}' を '{current}' にマージ"
+
+msgid "Show in Log"
+msgstr "ログで表示"
+
+msgid "Delete {branch}"
+msgstr "{branch} を削除"
+
+msgid "Merge"
+msgstr "マージ"
+
+msgid "Delete Branch"
+msgstr "ブランチを削除"
+
+msgid "Deleted branch {name}"
+msgstr "ブランチ {name} を削除しました"
+
+msgid "not merged into {branch}: {n} commit(s) will be lost"
+msgstr "{branch} にマージされていません: {n} 件のコミットが失われます"
+
+msgid "Force Delete {name}"
+msgstr "{name} を強制削除"
+
+msgid "Deleted branch {name} (it was not merged)"
+msgstr "ブランチ {name} を削除しました (マージされていませんでした)"
+
+msgid "{file} ({rev} ↔ Local)"
+msgstr "{file} ({rev} ↔ ローカル)"
+
+msgid "{file} does not exist in {rev}"
+msgstr "{file} は {rev} に存在しません"
+
+msgid "Cannot read {path} in {rev}: {error}"
+msgstr "{rev} の {path} を読み取れません: {error}"
+
+msgid "Local: {path}"
+msgstr "ローカル: {path}"
+
+msgid "There is no other branch to compare with"
+msgstr "比較できる他のブランチがありません"
+
+msgid "Open a file to compare it with a branch"
+msgstr "ブランチと比較するファイルを開いてください"
+
+msgid "Double click"
+msgstr "ダブルクリック"
+
+msgid "Show Diff with Working Tree"
+msgstr "作業ツリーとの差分を表示"
+
+msgid "Git: Show History"
+msgstr "Git: 履歴を表示"
+
+msgid "Git: Compare with Branch…"
+msgstr "Git: ブランチと比較…"
+
+msgid "Git: Show History for Selection (lines {from}–{to})"
+msgstr "Git: 選択範囲の履歴を表示 ({from}–{to} 行目)"
+
+msgid "Git: Annotate with Git Blame"
+msgstr "Git: Git Blame で注釈表示"
+
+msgid "Open a file to see its history"
+msgstr "履歴を表示するファイルを開いてください"
+
+msgid "{file} is not in the repository"
+msgstr "{file} はリポジトリにありません"
+
+msgid "Cannot read the history: {err}"
+msgstr "履歴を読み取れません: {err}"
+
+msgid "History for {file} lines {from}–{to}"
+msgstr "{file} の {from}–{to} 行目の履歴"
+
+msgid "History for {file}"
+msgstr "{file} の履歴"
+
+msgid "No commits: the file is not committed yet"
+msgstr "コミットなし: ファイルはまだコミットされていません"
+
+msgid "{n} commit(s)"
+msgstr "{n} 件のコミット"
+
+msgid "↑↓ select · Enter, Ctrl+D or double click: full diff · Esc close"
+msgstr "↑↓ 選択 · Enter、Ctrl+D、ダブルクリック: 全体の差分 · Esc 閉じる"
+
+msgid "Compare with Local"
+msgstr "ローカルと比較"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "All branches"
+msgstr "すべてのブランチ"
+
+msgid "{name} (current)"
+msgstr "{name} (現在)"
+
+msgid "All users"
+msgstr "すべてのユーザー"
+
+msgid "Text or hash"
+msgstr "テキストまたはハッシュ"
+
+msgid "Branch"
+msgstr "ブランチ"
+
+msgid "Branch: {branch}"
+msgstr "ブランチ: {branch}"
+
+msgid "User"
+msgstr "ユーザー"
+
+msgid "User: {user}"
+msgstr "ユーザー: {user}"
+
+msgid "Date: {date}"
+msgstr "日付: {date}"
+
+msgid "Date"
+msgstr "日付"
+
+msgid "Paths: {paths}"
+msgstr "パス: {paths}"
+
+msgid "Paths"
+msgstr "パス"
+
+msgid "Cherry-Pick"
+msgstr "チェリーピック"
+
+msgid "Checkout Revision"
+msgstr "リビジョンをチェックアウト"
+
+msgid "Reset Current Branch to Here…"
+msgstr "現在のブランチをここにリセット…"
+
+msgid "Revert Commit"
+msgstr "コミットをリバート"
+
+msgid "Undo Commit"
+msgstr "コミットを取り消し"
+
+msgid "Interactively Rebase from Here…"
+msgstr "ここからインタラクティブにリベース…"
+
+msgid "Copied revision number {rev}"
+msgstr "リビジョン番号 {rev} をコピーしました"
+
+msgid "{mode} reset to {rev}"
+msgstr "{mode} リセットで {rev} に戻しました"
+
+msgid "Reset"
+msgstr "リセット"
+
+msgid "Cannot list the conflicts: {error}"
+msgstr "競合を一覧表示できません: {error}"
+
+msgid "No conflicts to resolve"
+msgstr "解決する競合はありません"
+
+msgid "Resolve"
+msgstr "解決"
+
+msgid "Resolved {files} using yours"
+msgstr "{files}を自分の変更で解決しました"
+
+msgid "Resolved {files} using theirs"
+msgstr "{files}を相手の変更で解決しました"
+
+msgid "Cannot resolve"
+msgstr "解決できません"
+
+msgid "Wait for “{task}” to finish"
+msgstr "「{task}」の完了を待ってください"
+
+msgid "Already rebased commits and {branch}"
+msgstr "リベース済みのコミットと {branch}"
+
+msgid "Already rebased commits"
+msgstr "リベース済みのコミット"
+
+msgid "Changes from {branch}"
+msgstr "{branch} からの変更"
+
+msgid "Their version"
+msgstr "相手のバージョン"
+
+msgid "Cannot read the versions of {file}: {error}"
+msgstr "{file} のバージョンを読み取れません: {error}"
+
+msgid "Merged {file}"
+msgstr "{file} をマージしました"
+
+msgid "Cannot save the merge"
+msgstr "マージを保存できません"
+
+msgid "All conflicts are resolved. Continue Rebase to go on."
+msgstr "すべての競合が解決されました。「リベースを続行」で先に進みます。"
+
+msgid "All conflicts are resolved. Commit to finish the merge."
+msgstr "すべての競合が解決されました。コミットしてマージを完了してください。"
+
+msgid "Accept Yours"
+msgstr "自分の変更を採用"
+
+msgid "Accept Theirs"
+msgstr "相手の変更を採用"
+
+msgid "Merge…"
+msgstr "マージ…"
+
+msgid "{n} file(s) with conflicts. Yours: the commit being rebased; Theirs: the branch it is rebased onto"
+msgstr "競合のあるファイル {n} 個。自分: リベース中のコミット · 相手: リベース先のブランチ"
+
+msgid "{n} file(s) with merge conflicts"
+msgstr "マージ競合のあるファイル {n} 個"
+
+msgid "Conflicts"
+msgstr "競合"
+
+msgid "↑↓ select · Enter or double click: Merge… · Esc close"
+msgstr "↑↓ 選択 · Enter またはダブルクリック: マージ… · Esc 閉じる"
+
+msgid "No local changes for a patch"
+msgstr "パッチにするローカルの変更がありません"
+
+msgid "Save the patch to {path}"
+msgstr "パッチを {path} に保存"
+
+msgid "{what}; replaces the file"
+msgstr "{what}。ファイルを置き換えます"
+
+msgid "Copy the patch to the clipboard"
+msgstr "パッチをクリップボードにコピー"
+
+msgid "Apply {path}"
+msgstr "{path} を適用"
+
+msgid "to the working tree"
+msgstr "作業ツリーへ"
+
+msgid "No file {path}"
+msgstr "ファイル {path} がありません"
+
+msgid "Apply the patch from the clipboard"
+msgstr "クリップボードからパッチを適用"
+
+msgid "Saved a patch of {n} file(s) to {path}"
+msgstr "{n} 個のファイルのパッチを {path} に保存しました"
+
+msgid "Copied a patch of {n} file(s)"
+msgstr "{n} 個のファイルのパッチをコピーしました"
+
+msgid "Could not read {path}: {e}"
+msgstr "{path} を読み取れませんでした: {e}"
+
+msgid "That is not a patch"
+msgstr "パッチではありません"
+
+msgid "Push Commits to {target}"
+msgstr "コミットを {target} にプッシュ"
+
+msgid "Push Commits"
+msgstr "コミットをプッシュ"
+
+msgid "Nothing to push: the remote branch has all commits"
+msgstr "プッシュするものがありません: リモートブランチにすべてのコミットがあります"
+
+msgid "{n} commit(s) from {branch}"
+msgstr "{branch} から {n} 件のコミット"
+
+msgid "New branch, upstream will be set"
+msgstr "新しいブランチです。アップストリームが設定されます"
+
+msgid "↑↓ commits · double click a file: diff · Enter Push · Esc cancel"
+msgstr "↑↓ コミット · ファイルをダブルクリック: 差分 · Enter プッシュ · Esc キャンセル"
+
+msgid "Cannot rebase: {e}"
+msgstr "リベースできません: {e}"
+
+msgid "There are no commits to rebase"
+msgstr "リベースするコミットがありません"
+
+msgid "Rebase"
+msgstr "リベース"
+
+msgid "No rebase is in progress"
+msgstr "進行中のリベースはありません"
+
+msgid "pushed"
+msgstr "プッシュ済み"
+
+msgid "↑ Up"
+msgstr "↑ 上へ"
+
+msgid "↓ Down"
+msgstr "↓ 下へ"
+
+msgid "Rebasing {n} commit of {branch}"
+msgstr "{branch} の {n} 件のコミットをリベース中"
+
+msgid "Rebasing {n} commits of {branch}"
+msgstr "{branch} の {n} 件のコミットをリベース中"
+
+msgid "Rebasing {n} commit"
+msgstr "{n} 件のコミットをリベース中"
+
+msgid "Rebasing {n} commits"
+msgstr "{n} 件のコミットをリベース中"
+
+msgid "New message for {commit}"
+msgstr "{commit} の新しいメッセージ"
+
+msgid "Message of the combined commit {commit}"
+msgstr "統合したコミット {commit} のメッセージ"
+
+msgid "Stash and Rebase"
+msgstr "スタッシュしてリベース"
+
+msgid "Start Rebasing"
+msgstr "リベースを開始"
+
+msgid "{n} of these commits is already pushed: rebasing rewrites published history, and the branch will need a force push."
+msgstr "これらのコミットのうち {n} 件はすでにプッシュ済みです。リベースは公開済みの履歴を書き換えるため、ブランチの強制プッシュが必要になります。"
+
+msgid "{n} of these commits are already pushed: rebasing rewrites published history, and the branch will need a force push."
+msgstr "これらのコミットのうち {n} 件はすでにプッシュ済みです。リベースは公開済みの履歴を書き換えるため、ブランチの強制プッシュが必要になります。"
+
+msgid "You have uncommitted changes. They will be stashed before the rebase and put back after it."
+msgstr "コミットされていない変更があります。リベースの前にスタッシュし、後で元に戻します。"
+
+msgid "P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel"
+msgstr "P R E S F D でアクションを設定 · Alt+↑↓ 移動 · Tab メッセージ · Ctrl+Enter 開始 · Esc キャンセル"
+
+msgid "No local changes to stash"
+msgstr "スタッシュするローカルの変更がありません"
+
+msgid "No local changes to shelve"
+msgstr "退避するローカルの変更がありません"
+
+msgid "There are no shelved changes"
+msgstr "退避した変更がありません"
+
+msgid "There are no stashes"
+msgstr "スタッシュがありません"
+
+msgid "Shelve"
+msgstr "退避"
+
+msgid "Stash"
+msgstr "スタッシュ"
+
+msgid "Changes stashed"
+msgstr "変更をスタッシュしました"
+
+msgid "Unshelve"
+msgstr "退避を戻す"
+
+msgid "Pop Stash"
+msgstr "スタッシュをポップ"
+
+msgid "Apply Stash"
+msgstr "スタッシュを適用"
+
+msgid "Deleted the shelved changes “{message}”"
+msgstr "退避した変更「{message}」を削除しました"
+
+msgid "Drop Stash"
+msgstr "スタッシュを破棄"
+
+msgid "Dropped {name}"
+msgstr "{name} を破棄しました"
+
+msgid "shelf: {name}"
+msgstr "退避: {name}"
+
+msgid "Base"
+msgstr "ベース"
+
+msgid "Shelved"
+msgstr "退避済み"
+
+msgid "{n} file(s)"
+msgstr "{n} 個のファイル"
+
+msgid "Include untracked files"
+msgstr "未追跡ファイルを含める"
+
+msgid "{n} changed file(s) go to the shelf and are rolled back. Message:"
+msgstr "変更された {n} 個のファイルを退避し、ロールバックします。メッセージ:"
+
+msgid "Enter shelve · Esc cancel"
+msgstr "Enter 退避 · Esc キャンセル"
+
+msgid "{n} changed file(s) on {branch} go to a new stash. Message:"
+msgstr "{branch} の変更された {n} 個のファイルを新しいスタッシュに保存します。メッセージ:"
+
+msgid "Enter create · Alt+U untracked · Esc cancel"
+msgstr "Enter 作成 · Alt+U 未追跡 · Esc キャンセル"
+
+msgid "Create Stash"
+msgstr "スタッシュを作成"
+
+msgid "new"
+msgstr "新規"
+
+msgid "Apply, keep"
+msgstr "適用して保持"
+
+msgid "Pop"
+msgstr "ポップ"
+
+msgid "{n} shelved list(s) · changes go to {branch}"
+msgstr "退避リスト {n} 件 · 変更は {branch} に戻ります"
+
+msgid "{n} stash(es) · changes go to {branch}"
+msgstr "スタッシュ {n} 件 · 変更は {branch} に適用されます"
+
+msgid "Files in {name} (click: diff)"
+msgstr "{name} 内のファイル (クリックで差分)"
+
+msgid "Delete the shelved “{message}”? This cannot be undone."
+msgstr "退避した「{message}」を削除しますか? この操作は元に戻せません。"
+
+msgid "Drop {name} “{message}”? This cannot be undone."
+msgstr "{name}「{message}」を破棄しますか? この操作は元に戻せません。"
+
+msgid "↑↓ select · Enter Unshelve · Shift+Enter apply and keep · Delete · Ctrl+D diff · Esc close"
+msgstr "↑↓ 選択 · Enter 退避を戻す · Shift+Enter 適用して保持 · Delete · Ctrl+D 差分 · Esc 閉じる"
+
+msgid "↑↓ select · Enter Apply · Shift+Enter Pop · Delete Drop · Ctrl+D diff · Esc close"
+msgstr "↑↓ 選択 · Enter 適用 · Shift+Enter ポップ · Delete 破棄 · Ctrl+D 差分 · Esc 閉じる"
+
+msgid "Moments ago"
+msgstr "たった今"
+
+msgid "{n} minute ago"
+msgstr "{n} 分前"
+
+msgid "{n} hour ago"
+msgstr "{n} 時間前"
+
+msgid "Rebasing {branch}{step}"
+msgstr "{branch}{step} をリベース中"
+
+msgid "{commit} (detached)"
+msgstr "{commit} (デタッチ)"
+
+msgid "Version Control"
+msgstr "バージョン管理"
+
+msgid "Creating Git repository…"
+msgstr "Git リポジトリを作成中…"
+
+msgid "Created Git repository; reading status…"
+msgstr "Git リポジトリを作成しました。状態を読み取り中…"
+
+msgid "Created Git repository"
+msgstr "Git リポジトリを作成しました"
+
+msgid "git init failed: {error}"
+msgstr "git init に失敗しました: {error}"
+
+msgid "Wait for “{operation}” to finish"
+msgstr "「{operation}」の完了を待ってください"
+
+msgid "{operation} failed: {error}"
+msgstr "{operation}に失敗しました: {error}"
+
+msgid "Checkout"
+msgstr "チェックアウト"
+
+msgid "Checked out {branch}"
+msgstr "{branch} をチェックアウトしました"
+
+msgid "Rolled back {n} file"
+msgstr "{n} 個のファイルをロールバックしました"
+
+msgid "Rolled back {n} files"
+msgstr "{n} 個のファイルをロールバックしました"
+
+msgid "New Branch"
+msgstr "新規ブランチ"
+
+msgid "Created and checked out {branch}"
+msgstr "{branch} を作成してチェックアウトしました"
+
+msgid "Version control is not enabled. Use “Create Git Repository” in the Commit window."
+msgstr "バージョン管理が有効になっていません。コミットウィンドウの「Git リポジトリを作成」を使用してください。"
+
+msgid "Annotate: open a file first"
+msgstr "注釈表示: 先にファイルを開いてください"
+
+msgid "No changes to roll back"
+msgstr "ロールバックする変更がありません"
+
+msgid "Rollback {n} file"
+msgstr "{n} 個のファイルをロールバック"
+
+msgid "Rollback {n} files"
+msgstr "{n} 個のファイルをロールバック"
+
+msgid "{file} (HEAD ↔ Local)"
+msgstr "{file} (HEAD ↔ ローカル)"
+
+msgid "Before Commit checks are running: wait for them or cancel them"
+msgstr "コミット前のチェックを実行中です: 完了を待つかキャンセルしてください"
+
+msgid "No changes selected for commit"
+msgstr "コミットする変更が選択されていません"
+
+msgid "Commit message is empty"
+msgstr "コミットメッセージが空です"
+
+msgid "{file} could not be saved, so nothing was committed"
+msgstr "{file} を保存できなかったため、何もコミットされませんでした"
+
+msgid "Commit and Push"
+msgstr "コミットしてプッシュ"
+
+msgid "{n} file committed: {subject} ({commit})"
+msgstr "{n} 個のファイルをコミットしました: {subject} ({commit})"
+
+msgid "{n} files committed: {subject} ({commit})"
+msgstr "{n} 個のファイルをコミットしました: {subject} ({commit})"
+
+msgid "Cannot read the last commit message: {error}"
+msgstr "前回のコミットメッセージを読み取れません: {error}"
+
+msgid "New Branch…"
+msgstr "新規ブランチ…"
+
+msgid "current · tracks {upstream}"
+msgstr "現在 · {upstream} を追跡"
+
+msgid "current"
+msgstr "現在"
+
+msgid "remote"
+msgstr "リモート"
+
+msgid "tracks {upstream}"
+msgstr "{upstream} を追跡"
+
+msgid "Invalid branch name"
+msgstr "ブランチ名が無効です"
+
+msgid "Create branch “{name}” and check it out"
+msgstr "ブランチ「{name}」を作成してチェックアウト"
+
+msgid "from {branch}"
+msgstr "{branch} から"
+
+msgid "Show Git Log"
+msgstr "Git ログを表示"
+
+msgid "Commit Tool Window"
+msgstr "コミットツールウィンドウ"
+
+msgid "Version control is not enabled for this project."
+msgstr "このプロジェクトではバージョン管理が有効になっていません。"
+
+msgid "Create Git Repository…"
+msgstr "Git リポジトリを作成…"
+
+msgid "No changes"
+msgstr "変更なし"
+
+msgid "Changes"
+msgstr "変更"
+
+msgid "Unversioned Files"
+msgstr "バージョン管理外のファイル"
+
+msgid "Refresh"
+msgstr "更新"
+
+msgid "Rollback  Ctrl+Alt+Z"
+msgstr "ロールバック  Ctrl+Alt+Z"
+
+msgid "Show Diff  Ctrl+D"
+msgstr "差分を表示  Ctrl+D"
+
+msgid "Amend"
+msgstr "修正"
+
+msgid "Before commit: {status}"
+msgstr "コミット前: {status}"
+
+msgid "Commit ({n})"
+msgstr "コミット ({n})"
+
+msgid "Commit and Push…"
+msgstr "コミットしてプッシュ…"
+
+msgid "Version control is not enabled for this project. Use “Create Git Repository” in the Commit window (Alt+0)."
+msgstr "このプロジェクトではバージョン管理が有効になっていません。コミットウィンドウの「Git リポジトリを作成」を使用してください (Alt+0)。"
+
+msgid "HEAD ({branch})"
+msgstr "HEAD ({branch})"
+
+msgid "Local"
+msgstr "ローカル"
+
+msgid "Remote"
+msgstr "リモート"
+
+msgid "No commits yet"
+msgstr "コミットはまだありません"
+
+msgid "No commits match the filters"
+msgstr "フィルターに一致するコミットがありません"
+
+msgid "{n} file changed"
+msgstr "{n} 個のファイルを変更"
+
+msgid "{n} files changed"
+msgstr "{n} 個のファイルを変更"
+
+msgid "Log"
+msgstr "ログ"
+
+msgid "{n} commits"
+msgstr "{n} 件のコミット"
+
+msgid "Tag {name}"
+msgstr "タグ {name}"
+
+msgid "HEAD (detached)"
+msgstr "HEAD (デタッチ)"
+
+msgid "Remote branch {name}"
+msgstr "リモートブランチ {name}"
+
+msgid ", also {name}"
+msgstr "、{name} も"
+
+msgid "Current branch {name}{also}"
+msgstr "現在のブランチ {name}{also}"
+
+msgid "Branch {name}{also}"
+msgstr "ブランチ {name}{also}"
+
+msgid "Go to Test works in Python files"
+msgstr "テストへ移動は Python ファイルで使用できます"
+
+msgid "No source file found for {file}"
+msgstr "{file} のソースファイルが見つかりません"
+
+msgid "Choose Subject for Test"
+msgstr "テスト対象を選択"
+
+msgid "Choose Test"
+msgstr "テストを選択"
+
+msgid "Create New Test…"
+msgstr "新しいテストを作成…"
+
+msgid "Cannot create {file}: {e}"
+msgstr "{file} を作成できません: {e}"
+
+msgid "Created {file}"
+msgstr "{file} を作成しました"
+
+msgid "Go to Implementation"
+msgstr "実装へ移動"
+
+msgid "No implementations found"
+msgstr "実装が見つかりません"
+
+msgid "Choose Implementation"
+msgstr "実装を選択"
+
+msgid "Go to Super Method works in a method or a class"
+msgstr "スーパーメソッドへ移動はメソッドまたはクラスで使用できます"
+
+msgid "ty does not know this class"
+msgstr "ty はこのクラスを認識していません"
+
+msgid "No super classes found"
+msgstr "スーパークラスが見つかりません"
+
+msgid "Choose Super Class"
+msgstr "スーパークラスを選択"
+
+msgid "No super method of '{name}' found"
+msgstr "'{name}' のスーパーメソッドが見つかりません"
+
+msgid "No function or method at the caret"
+msgstr "キャレット位置に関数またはメソッドがありません"
+
+msgid "No class at the caret"
+msgstr "キャレット位置にクラスがありません"
+
+msgid "Callers of '{name}'"
+msgstr "'{name}' の呼び出し元"
+
+msgid "Callees of '{name}'"
+msgstr "'{name}' の呼び出し先"
+
+msgid "Supertypes of '{name}'"
+msgstr "'{name}' のスーパータイプ"
+
+msgid "Subtypes of '{name}'"
+msgstr "'{name}' のサブタイプ"
+
+msgid "none"
+msgstr "なし"
+
+msgid "Local History: open a file first"
+msgstr "ローカル履歴: 先にファイルを開いてください"
+
+msgid "Local History: no revisions of {file} yet (they are kept on save)"
+msgstr "ローカル履歴: {file} のリビジョンはまだありません (保存時に記録されます)"
+
+msgid "Label: {name}  —  {age}"
+msgstr "ラベル: {name}  —  {age}"
+
+msgid "{age} · deleted, Ctrl+Enter restores"
+msgstr "{age} · 削除済み、Ctrl+Enter で復元"
+
+msgid "{file} (Local History ↔ Current)"
+msgstr "{file} (ローカル履歴 ↔ 現在)"
+
+msgid "Current"
+msgstr "現在"
+
+msgid "Current (deleted)"
+msgstr "現在 (削除済み)"
+
+msgid "{error}: nothing was reverted"
+msgstr "{error}: 何も元に戻されませんでした"
+
+msgid "Could not restore {file}: {error}"
+msgstr "{file} を復元できませんでした: {error}"
+
+msgid "Restored {file} from Local History ({age})"
+msgstr "ローカル履歴から {file} を復元しました ({age})"
+
+msgid "Reverted to the revision from {age} (Ctrl+Z undoes)"
+msgstr "{age} のリビジョンに戻しました (Ctrl+Z で取り消し)"
+
+msgid "Put label '{name}'"
+msgstr "ラベル '{name}' を付ける"
+
+msgid "on the whole project, now"
+msgstr "プロジェクト全体に、今すぐ"
+
+msgid "Local History: label '{name}' put"
+msgstr "ローカル履歴: ラベル '{name}' を付けました"
+
+msgid "Local History: could not put the label: {error}"
+msgstr "ローカル履歴: ラベルを付けられませんでした: {error}"
+
+msgid "Open {file}"
+msgstr "{file} を開く"
+
+msgid "Create {file}"
+msgstr "{file} を作成"
+
+msgid "Cannot create {file}: {error}"
+msgstr "{file} を作成できません: {error}"
+
+msgid "Cannot save the environment choice: {error}"
+msgstr "環境の選択を保存できません: {error}"
+
+msgid "No request here"
+msgstr "ここにリクエストはありません"
+
+msgid "No requests in this file"
+msgstr "このファイルにリクエストはありません"
+
+msgid "Open an .http file to run its requests"
+msgstr ".http ファイルを開いてリクエストを実行してください"
+
+msgid "Cannot read {file}"
+msgstr "{file} を読み取れません"
+
+msgid "No request at line {line} of {file} any more"
+msgstr "{file} の {line} 行目にリクエストはもうありません"
+
+msgid "Sending {request}…"
+msgstr "{request} を送信中…"
+
+msgid "Cancelling the request…"
+msgstr "リクエストをキャンセル中…"
+
+msgid "sending…"
+msgstr "送信中…"
+
+msgid "Select a response"
+msgstr "レスポンスを選択"
+
+msgid "Added {request} to {file}"
+msgstr "{request} を {file} に追加しました"
+
+msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
+msgstr "{env} に {package} がインストールされていません。インストールして '{config}' をカバレッジ付きで実行しますか?"
+
+msgid "{package} is not installed in {env}. Install it and debug '{config}'?"
+msgstr "{env} に {package} がインストールされていません。インストールして '{config}' をデバッグしますか?"
+
+msgid "{package} is not installed in {env}. Install it and attach to {process}?"
+msgstr "{env} に {package} がインストールされていません。インストールして {process} にアタッチしますか?"
+
+msgid "Installing {package}…"
+msgstr "{package} をインストール中…"
+
+msgid "{package} installed"
+msgstr "{package} をインストールしました"
+
+msgid "Installing {package} failed: {err}"
+msgstr "{package} のインストールに失敗しました: {err}"
+
+msgid "Cannot find '{name}'"
+msgstr "'{name}' が見つかりません"
+
+msgid "Cannot find module '{module}'"
+msgstr "モジュール '{module}' が見つかりません"
+
+msgid "Your keymap.json could not be read: the defaults are in use"
+msgstr "keymap.json を読み取れませんでした: デフォルトを使用します"
+
+msgid "Import PyCharm Keymap"
+msgstr "PyCharm のキーマップをインポート"
+
+msgid "your active custom keymap from PyCharm's settings"
+msgstr "PyCharm の設定にある、有効なカスタムキーマップ"
+
+msgid "Reset All Shortcuts"
+msgstr "すべてのショートカットをリセット"
+
+msgid "{n} changed action(s) back to the defaults"
+msgstr "変更された {n} 個のアクションをデフォルトに戻しました"
+
+msgid "changed"
+msgstr "変更済み"
+
+msgid "Add Keyboard Shortcut…"
+msgstr "キーボードショートカットを追加…"
+
+msgid "Remove {shortcut}"
+msgstr "{shortcut} を削除"
+
+msgid "no shortcut"
+msgstr "ショートカットなし"
+
+msgid "Reset to Default"
+msgstr "デフォルトに戻す"
+
+msgid "Cannot save the keymap: {err}"
+msgstr "キーマップを保存できません: {err}"
+
+msgid "Removed {shortcut} from {action}"
+msgstr "{action} から {shortcut} を削除しました"
+
+msgid "{action}: default shortcuts"
+msgstr "{action}: デフォルトのショートカット"
+
+msgid "All shortcuts are the defaults again"
+msgstr "すべてのショートカットがデフォルトに戻りました"
+
+msgid "No PyCharm settings found in %APPDATA%\\JetBrains"
+msgstr "%APPDATA%\\JetBrains に PyCharm の設定が見つかりません"
+
+msgid "PyCharm uses its built-in keymap, which is Litebrisk IDE's default already. Nothing to import."
+msgstr "PyCharm は組み込みキーマップを使用しており、Litebrisk IDE のデフォルトと同じです。インポートするものはありません。"
+
+msgid "Imported '{name}' from {version}: {n} action(s)"
+msgstr "{version} から '{name}' をインポートしました: {n} 個のアクション"
+
+msgid ", {n} skipped (actions or keys Litebrisk IDE does not have)"
+msgstr "、{n} 件をスキップ (Litebrisk IDE にないアクションまたはキー)"
+
+msgid ". It is based on '{parent}'; only its own changes were taken, on top of the default keymap"
+msgstr "。'{parent}' を基にしており、デフォルトのキーマップの上に独自の変更のみを取り込みました"
+
+msgid "Cannot read the PyCharm keymap '{name}': {err}"
+msgstr "PyCharm のキーマップ '{name}' を読み取れません: {err}"
+
+msgid "{shortcut}: {action} (removed from {others})"
+msgstr "{shortcut}: {action} ({others} から削除)"
+
+msgid "Press the keys…"
+msgstr "キーを押してください…"
+
+msgid "Keyboard Shortcut for '{action}'"
+msgstr "'{action}' のキーボードショートカット"
+
+msgid "Already used by {actions}; Enter takes it away from them."
+msgstr "{actions} ですでに使用されています。Enter を押すとそちらから外れます。"
+
+msgid "Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."
+msgstr "最大 2 つのキーストローク (Ctrl+K, Ctrl+C)。Enter で適用、Esc でキャンセル、3 つ目のキーストロークで最初からやり直します。"
+
+msgid "Usages of '{name}' (file only, without ty)"
+msgstr "'{name}' の使用箇所 (ファイル内のみ、ty なし)"
+
+msgid "{n} usage(s) of '{name}' in this file (file only: without ty other files are not searched)"
+msgstr "このファイル内の '{name}' の使用箇所 {n} 件 (ファイル内のみ: ty がないと他のファイルは検索されません)"
+
+msgid "Rename without ty works for local variables and parameters; '{name}' is not local (other files may use it)"
+msgstr "ty なしの名前変更はローカル変数とパラメーターで動作します。'{name}' はローカルではありません (他のファイルが使用している可能性があります)"
+
+msgid "Rename '{name}': type the new name ({n} occurrence(s) in the function), Esc when done"
+msgstr "'{name}' の名前変更: 新しい名前を入力してください (関数内に {n} 件)。完了したら Esc"
+
+msgid "Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter"
+msgstr "コードインサイトはオフです: ty が見つかりません。補完はファイル内の単語を提示します。型、ナビゲーション、クイックフィックスを使うには、プロジェクトインタープリターで `pip install ty` を実行してください"
+
+msgid "Reading the packages of {interpreter}…"
+msgstr "{interpreter} のパッケージを読み取り中…"
+
+msgid "Copied the packages of {interpreter} for code insight ({kb} KB)"
+msgstr "コードインサイト用に {interpreter} のパッケージをコピーしました ({kb} KB)"
+
+msgid "Cannot read the packages of {host} ({error}): code insight uses the last copy"
+msgstr "{host} のパッケージを読み取れません ({error}): コードインサイトは前回のコピーを使用します"
+
+msgid "{what} needs TypeScript 7: add it to the project or download it when Litebrisk IDE offers"
+msgstr "{what} には TypeScript 7 が必要です: プロジェクトに追加するか、Litebrisk IDE が提案したときにダウンロードしてください"
+
+msgid "{what}: TypeScript is starting…"
+msgstr "{what}: TypeScript を起動中…"
+
+msgid "{what} needs ty: install it in the project interpreter (pip install ty)"
+msgstr "{what} には ty が必要です: プロジェクトインタープリターにインストールしてください (pip install ty)"
+
+msgid "{what}: ty is starting…"
+msgstr "{what}: ty を起動中…"
+
+msgid "No place to go back to"
+msgstr "戻る先がありません"
+
+msgid "No place to go forward to"
+msgstr "進む先がありません"
+
+msgid "{action} works in Python files"
+msgstr "{action} は Python ファイルで使用できます"
+
+msgid "Go to Declaration"
+msgstr "宣言へ移動"
+
+msgid "Cannot find type declaration to go to"
+msgstr "移動先の型の宣言が見つかりません"
+
+msgid "Cannot find declaration to go to"
+msgstr "移動先の宣言が見つかりません"
+
+msgid "No documentation found"
+msgstr "ドキュメントが見つかりません"
+
+msgid "Quick Documentation: ty: {error}"
+msgstr "ドキュメントをクイック表示: ty: {error}"
+
+msgid "Type: {type}"
+msgstr "型: {type}"
+
+msgid "No type information here"
+msgstr "ここに型情報はありません"
+
+msgid "Extract Method: {error}"
+msgstr "メソッドの抽出: {error}"
+
+msgid "{action}: no expression here"
+msgstr "{action}: ここに式がありません"
+
+msgid "Expressions"
+msgstr "式"
+
+msgid "Replace this occurrence only"
+msgstr "この出現箇所のみ置換"
+
+msgid "Replace all {n} occurrences"
+msgstr "{n} 件の出現箇所をすべて置換"
+
+msgid "Multiple occurrences found"
+msgstr "複数の出現箇所が見つかりました"
+
+msgid "Inline: {error}"
+msgstr "インライン化: {error}"
+
+msgid "Inlined variable '{name}' (1 usage)"
+msgstr "変数 '{name}' をインライン化しました (使用箇所 1 件)"
+
+msgid "Inlined variable '{name}' ({n} usages)"
+msgstr "変数 '{name}' をインライン化しました (使用箇所 {n} 件)"
+
+msgid "Inline all 1 invocation and remove '{name}'"
+msgstr "呼び出し 1 件をすべてインライン化し、'{name}' を削除"
+
+msgid "Inline all {n} invocations and remove '{name}'"
+msgstr "呼び出し {n} 件をすべてインライン化し、'{name}' を削除"
+
+msgid "Inline this invocation only and keep the function"
+msgstr "この呼び出しのみインライン化し、関数は残す"
+
+msgid "Inline Function"
+msgstr "関数をインライン化"
+
+msgid "Cannot find definition"
+msgstr "定義が見つかりません"
+
+msgid "No parameter info here (without ty only functions of this file and builtins are known)"
+msgstr "ここにパラメーター情報はありません (ty なしでは、このファイルの関数と組み込みのみ認識されます)"
+
+msgid "No parameter info here"
+msgstr "ここにパラメーター情報はありません"
+
+msgid "No suggestions"
+msgstr "候補なし"
+
+msgid "The file changed; try again"
+msgstr "ファイルが変更されました。もう一度お試しください"
+
+msgid "Cannot rename this element"
+msgstr "この要素の名前は変更できません"
+
+msgid "Rename module '{old}' and its usages to '{new}'"
+msgstr "モジュール '{old}' とその使用箇所の名前を '{new}' に変更"
+
+msgid "in all files, comments and strings"
+msgstr "すべてのファイル、コメント、文字列内"
+
+msgid "in all files"
+msgstr "すべてのファイル内"
+
+msgid "Rename '{old}' to '{new}'"
+msgstr "'{old}' を '{new}' に名前変更"
+
+msgid "Preview…"
+msgstr "プレビュー…"
+
+msgid "usages in the Find window, then Do Refactor"
+msgstr "検索ウィンドウに使用箇所を表示し、リファクタリングを実行"
+
+msgid "Search in comments and strings"
+msgstr "コメントと文字列内を検索"
+
+msgid "Rename: {path} already exists"
+msgstr "名前の変更: {path} はすでに存在します"
+
+msgid "Nothing to rename"
+msgstr "名前を変更するものがありません"
+
+msgid "Refactoring Preview: rename '{old}' to '{new}'"
+msgstr "リファクタリングのプレビュー: '{old}' を '{new}' に名前変更"
+
+msgid "Renamed '{old}' to '{new}': {count} occurrence(s) in {n} file(s)"
+msgstr "'{old}' を '{new}' に名前変更しました: {n} 個のファイルの {count} 件"
+
+msgid "Rename could not write: {files}"
+msgstr "名前の変更で書き込めませんでした: {files}"
+
+msgid "Undo {action}: {n} file(s)"
+msgstr "{action} を元に戻す: {n} 個のファイル"
+
+msgid "updated {count} import reference(s) in {files} file(s)"
+msgstr "{files} 個のファイルのインポート参照 {count} 件を更新しました"
+
+msgid "Could not update imports: {files}"
+msgstr "インポートを更新できませんでした: {files}"
+
+msgid "The code changed where the import goes; it was not added"
+msgstr "インポートを入れる場所のコードが変更されたため、追加されませんでした"
+
+msgid "New Project…"
+msgstr "新規プロジェクト…"
+
+msgid "New…"
+msgstr "新規…"
+
+msgid "Open…"
+msgstr "開く…"
+
+msgid "Open File…"
+msgstr "ファイルを開く…"
+
+msgid "Settings…"
+msgstr "設定…"
+
+msgid "Keymap…"
+msgstr "キーマップ…"
+
+msgid "Manage IDE Settings"
+msgstr "IDE 設定の管理"
+
+msgid "Export Settings…"
+msgstr "設定をエクスポート…"
+
+msgid "Import Settings…"
+msgstr "設定をインポート…"
+
+msgid "Exit"
+msgstr "終了"
+
+msgid "Run '{name}' (1 step)"
+msgstr "'{name}' を実行 (1 ステップ)"
+
+msgid "Run '{name}' ({n} steps)"
+msgstr "'{name}' を実行 ({n} ステップ)"
+
+msgid "No replace sets yet"
+msgstr "置換セットはまだありません"
+
+msgid "Saved to replace set '{name}'"
+msgstr "置換セット '{name}' に保存しました"
+
+msgid "Could not save the replace sets: {err}"
+msgstr "置換セットを保存できませんでした: {err}"
+
+msgid "Save Pair as New Set"
+msgstr "ペアを新しいセットとして保存"
+
+msgid "Add Pair to Set"
+msgstr "ペアをセットに追加"
+
+msgid "Edit Replace Sets…"
+msgstr "置換セットを編集…"
+
+msgid "Find…"
+msgstr "検索…"
+
+msgid "Replace…"
+msgstr "置換…"
+
+msgid "Run '{name}'"
+msgstr "'{name}' を実行"
+
+msgid "Show in {file_manager}"
+msgstr "{file_manager} で表示"
+
+msgid "Copy Path"
+msgstr "パスをコピー"
+
+msgid "Copied {path}"
+msgstr "{path} をコピーしました"
+
+msgid "No file to copy the path of"
+msgstr "パスをコピーするファイルがありません"
+
+msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
+msgstr "{m} をプロジェクトインタープリターにインストールしています。完了したらセルをもう一度実行してください。"
+
+msgid "Restricted mode: trust this project to run its notebooks."
+msgstr "制限モード: ノートブックを実行するにはこのプロジェクトを信頼してください。"
+
+msgid "Notebooks run with a local interpreter; the project interpreter is on an SSH host."
+msgstr "ノートブックはローカルのインタープリターで実行されます。プロジェクトインタープリターは SSH ホスト上にあります。"
+
+msgid "{file} opened in its system app"
+msgstr "{file} をシステムのアプリで開きました"
+
+msgid "Extract to “{folder}”"
+msgstr "「{folder}」に展開"
+
+msgid "a new folder next to the archive ({size})"
+msgstr "アーカイブの隣に新しいフォルダーを作成 ({size})"
+
+msgid "Open in System App"
+msgstr "システムのアプリで開く"
+
+msgid "Extracting {file}…"
+msgstr "{file} を展開中…"
+
+msgid "Extracted {n} file to {folder}"
+msgstr "{n} 個のファイルを {folder} に展開しました"
+
+msgid "Extracted {n} files to {folder}"
+msgstr "{n} 個のファイルを {folder} に展開しました"
+
+msgid "Cannot extract {file}: {error}"
+msgstr "{file} を展開できません: {error}"
+
+msgid "Uninstalling {package} {version}…"
+msgstr "{package} {version} をアンインストール中…"
+
+msgid "Upgrading {package}…"
+msgstr "{package} をアップグレード中…"
+
+msgid "Installing…"
+msgstr "インストール中…"
+
+msgid "Uninstalling…"
+msgstr "アンインストール中…"
+
+msgid "Upgrading…"
+msgstr "アップグレード中…"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "Python インタープリターがありません: パッケージを管理するにはプロジェクトに設定してください。"
+
+msgid "Added {package} to pyproject.toml"
+msgstr "{package} を pyproject.toml に追加しました"
+
+msgid "Removed {package} from pyproject.toml"
+msgstr "{package} を pyproject.toml から削除しました"
+
+msgid "Upgraded {package}"
+msgstr "{package} をアップグレードしました"
+
+msgid "Installed {package}"
+msgstr "{package} をインストールしました"
+
+msgid "Uninstalled {package}"
+msgstr "{package} をアンインストールしました"
+
+msgid "Failed: {error}"
+msgstr "失敗: {error}"
+
+msgid "Type a package name to install."
+msgstr "インストールするパッケージ名を入力してください。"
+
+msgid "Queued"
+msgstr "待機中"
+
+msgid "Upgrade"
+msgstr "アップグレード"
+
+msgid "<No interpreter>"
+msgstr "<インタープリターなし>"
+
+msgid "Loading the PyPI package list…"
+msgstr "PyPI のパッケージ一覧を読み込み中…"
+
+msgid "Filter packages"
+msgstr "パッケージを絞り込み"
+
+msgid "Reload the list"
+msgstr "一覧を再読み込み"
+
+msgid "Package name"
+msgstr "パッケージ名"
+
+msgid "Install"
+msgstr "インストール"
+
+msgid "Uninstall"
+msgstr "アンインストール"
+
+msgid "Uninstall {package} {version} from this interpreter?"
+msgstr "{package} {version} をこのインタープリターからアンインストールしますか?"
+
+msgid "Enter — uninstall, Esc — cancel"
+msgstr "Enter — アンインストール、Esc — キャンセル"
+
+msgid "Loading packages…"
+msgstr "パッケージを読み込み中…"
+
+msgid "No packages"
+msgstr "パッケージなし"
+
+msgid "No packages match the filter"
+msgstr "フィルターに一致するパッケージがありません"
+
+msgid "{task} ({n} more queued)"
+msgstr "{task} (ほか {n} 件待機中)"
+
+msgid "Checking for updates…"
+msgstr "更新を確認中…"
+
+msgid "Package ({n})"
+msgstr "パッケージ ({n})"
+
+msgid "No edit locations"
+msgstr "編集位置がありません"
+
+msgid "Plot deleted"
+msgstr "プロットを削除しました"
+
+msgid "{n} plots deleted"
+msgstr "{n} 個のプロットを削除しました"
+
+msgid "Plot saved to {file}"
+msgstr "プロットを {file} に保存しました"
+
+msgid "Cannot save the plot: {error}"
+msgstr "プロットを保存できません: {error}"
+
+msgid "Plot copied to the clipboard"
+msgstr "プロットをクリップボードにコピーしました"
+
+msgid "{i} of {n}"
+msgstr "{i} / {n}"
+
+msgid "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."
+msgstr "matplotlib のプロットはここに表示されます: plt.show() を呼び出すスクリプトを実行またはデバッグしてください。設定 → ツール → Python プロットでオフにできます。"
+
+msgid "Write something first"
+msgstr "先に何か入力してください"
+
+msgid "The pull request is still loading"
+msgstr "プルリクエストはまだ読み込み中です"
+
+msgid "Added to the review: {n} pending comment (Review › Submit sends them)"
+msgstr "レビューに追加しました: 保留中のコメント {n} 件 (レビュー › 送信で送信されます)"
+
+msgid "Added to the review: {n} pending comments (Review › Submit sends them)"
+msgstr "レビューに追加しました: 保留中のコメント {n} 件 (レビュー › 送信で送信されます)"
+
+msgid "GitHub: {e}"
+msgstr "GitHub: {e}"
+
+msgid "Comment on the conversation"
+msgstr "会話にコメント"
+
+msgid "Approve, request changes or comment; sends the pending line comments"
+msgstr "承認、変更の要求、またはコメント。保留中の行コメントも送信されます"
+
+msgid "Merge the pull request (gh pr merge)"
+msgstr "プルリクエストをマージ (gh pr merge)"
+
+msgid "Ready to merge"
+msgstr "マージ可能"
+
+msgid "Comment on #{n}"
+msgstr "#{n} にコメント"
+
+msgid "Comment on {path}:{line} (old)"
+msgstr "{path}:{line} にコメント (旧)"
+
+msgid "Comment on {path}:{line}"
+msgstr "{path}:{line} にコメント"
+
+msgid "Reply to {author} · resolved"
+msgstr "{author} に返信 · 解決済み"
+
+msgid "Reply to {author}"
+msgstr "{author} に返信"
+
+msgid "Review #{number}"
+msgstr "#{number} をレビュー"
+
+msgid "Review #{number} · {n} pending comment"
+msgstr "#{number} をレビュー · 保留中のコメント {n} 件"
+
+msgid "Review #{number} · {n} pending comments"
+msgstr "#{number} をレビュー · 保留中のコメント {n} 件"
+
+msgid "Merge #{n}"
+msgstr "#{n} をマージ"
+
+msgid "Send"
+msgstr "送信"
+
+msgid "Sending…"
+msgstr "送信中…"
+
+msgid "Ctrl+Enter: single comment · Esc: cancel"
+msgstr "Ctrl+Enter: 単独のコメント · Esc: キャンセル"
+
+msgid "Ctrl+Enter: send · Esc: cancel"
+msgstr "Ctrl+Enter: 送信 · Esc: キャンセル"
+
+msgid "Add single comment"
+msgstr "単独のコメントを追加"
+
+msgid "Add to review"
+msgstr "レビューに追加"
+
+msgid "Reply"
+msgstr "返信"
+
+msgid "Unresolve"
+msgstr "未解決に戻す"
+
+msgid "Discard pending"
+msgstr "保留中を破棄"
+
+msgid "✓ No conflicts, checks passed, reviews in order"
+msgstr "✓ 競合なし、チェック成功、レビュー完了"
+
+msgid "Reading the repository's merge settings…"
+msgstr "リポジトリのマージ設定を読み取り中…"
+
+msgid "Cannot read the merge settings: {e}"
+msgstr "マージ設定を読み取れません: {e}"
+
+msgid "Delete branch"
+msgstr "ブランチを削除"
+
+msgid "Draft"
+msgstr "ドラフト"
+
+msgid "Approved"
+msgstr "承認済み"
+
+msgid "Cannot read the diff: {e}"
+msgstr "差分を読み取れません: {e}"
+
+msgid "Checking out #{n}…"
+msgstr "#{n} をチェックアウト中…"
+
+msgid "Checked out pull request #{n}"
+msgstr "プルリクエスト #{n} をチェックアウトしました"
+
+msgid "Cannot check out #{n}: {e}"
+msgstr "#{n} をチェックアウトできません: {e}"
+
+msgid "The project is not a Git repository"
+msgstr "このプロジェクトは Git リポジトリではありません"
+
+msgid "No branch is checked out (detached HEAD)"
+msgstr "ブランチがチェックアウトされていません (デタッチされた HEAD)"
+
+msgid "You are on {base}, the base branch: create a branch for the changes first"
+msgstr "ベースブランチ {base} にいます: 先に変更用のブランチを作成してください"
+
+msgid "{branch} is not on GitHub yet: push it first (Git › Push)"
+msgstr "{branch} はまだ GitHub にありません: 先にプッシュしてください (Git › プッシュ)"
+
+msgid "{n} commit(s) of {branch} are not pushed yet: push them first (Git › Push)"
+msgstr "{branch} の {n} 件のコミットがまだプッシュされていません: 先にプッシュしてください (Git › プッシュ)"
+
+msgid "Enter a title"
+msgstr "タイトルを入力してください"
+
+msgid "Created {url}"
+msgstr "{url} を作成しました"
+
+msgid "{n} pull request"
+msgstr "プルリクエスト {n} 件"
+
+msgid "{n} pull requests"
+msgstr "プルリクエスト {n} 件"
+
+msgid "New pull request from the current branch"
+msgstr "現在のブランチから新しいプルリクエストを作成"
+
+msgid "Draft · "
+msgstr "ドラフト · "
+
+msgid "No open pull requests"
+msgstr "オープンなプルリクエストはありません"
+
+msgid "No merged pull requests"
+msgstr "マージ済みのプルリクエストはありません"
+
+msgid "No closed pull requests"
+msgstr "クローズ済みのプルリクエストはありません"
+
+msgid "No all pull requests"
+msgstr "プルリクエストはありません"
+
+msgid "Select a pull request"
+msgstr "プルリクエストを選択"
+
+msgid "Check out the pull request's branch (gh pr checkout)"
+msgstr "プルリクエストのブランチをチェックアウト (gh pr checkout)"
+
+msgid "Open on GitHub"
+msgstr "GitHub で開く"
+
+msgid "{author} wants to merge {head} into {base}"
+msgstr "{author} が {head} を {base} にマージしようとしています"
+
+msgid "Checks"
+msgstr "チェック"
+
+msgid "Overview"
+msgstr "概要"
+
+msgid "No description provided."
+msgstr "説明はありません。"
+
+msgid "{n} file changed, +{add} −{del} · opened {ago}"
+msgstr "{n} 個のファイルを変更、+{add} −{del} · {ago}に作成"
+
+msgid "{n} files changed, +{add} −{del} · opened {ago}"
+msgstr "{n} 個のファイルを変更、+{add} −{del} · {ago}に作成"
+
+msgid "approved"
+msgstr "承認しました"
+
+msgid "requested changes"
+msgstr "変更を要求しました"
+
+msgid "reviewed"
+msgstr "レビューしました"
+
+msgid "review dismissed"
+msgstr "レビューが却下されました"
+
+msgid "Conversation"
+msgstr "会話"
+
+msgid "Review comments ({n} thread)"
+msgstr "レビューコメント ({n} スレッド)"
+
+msgid "Review comments ({n} threads)"
+msgstr "レビューコメント ({n} スレッド)"
+
+msgid "{path} (outdated)"
+msgstr "{path} (古い)"
+
+msgid "✓ Resolved"
+msgstr "✓ 解決済み"
+
+msgid "Reply or resolve"
+msgstr "返信または解決"
+
+msgid "Loading the diff…"
+msgstr "差分を読み込み中…"
+
+msgid "No checks"
+msgstr "チェックなし"
+
+msgid "New Pull Request"
+msgstr "新規プルリクエスト"
+
+msgid "from {branch} · Ctrl+Enter creates, Esc cancels"
+msgstr "{branch} から · Ctrl+Enter で作成、Esc でキャンセル"
+
+msgid "Creating…"
+msgstr "作成中…"
+
+msgid "Title"
+msgstr "タイトル"
+
+msgid "Default branch"
+msgstr "デフォルトブランチ"
+
+msgid "Import '{name}'"
+msgstr "'{name}' をインポート"
+
+msgid "Qualify as '{name}'"
+msgstr "'{name}' で修飾"
+
+msgid "ruff not found: install it in the project interpreter (pip install ruff)"
+msgstr "ruff が見つかりません: プロジェクトインタープリターにインストールしてください (pip install ruff)"
+
+msgid "Inspect Code: a check is already running"
+msgstr "コードをインスペクション: チェックはすでに実行中です"
+
+msgid "File: {name}"
+msgstr "ファイル: {name}"
+
+msgid "Project: {scope}"
+msgstr "プロジェクト: {scope}"
+
+msgid "Checking…"
+msgstr "チェック中…"
+
+msgid "Checking the project…"
+msgstr "プロジェクトをチェック中…"
+
+msgid "No file is open"
+msgstr "開いているファイルがありません"
+
+msgid "No problems found"
+msgstr "問題は見つかりませんでした"
+
+msgid "1 problem"
+msgstr "問題 1 件"
+
+msgid "{n} problems"
+msgstr "問題 {n} 件"
+
+msgid "Create function '{name}'"
+msgstr "関数 '{name}' を作成"
+
+msgid "Looking for imports…"
+msgstr "インポートを検索中…"
+
+msgid "Add type hint for variable '{name}'"
+msgstr "変数 '{name}' に型ヒントを追加"
+
+msgid "Specify return type using annotation"
+msgstr "アノテーションで戻り値の型を指定"
+
+msgid "unsafe fix"
+msgstr "安全でない修正"
+
+msgid "Ruff: fix all '{code}' problems in file"
+msgstr "Ruff: ファイル内の '{code}' の問題をすべて修正"
+
+msgid "Ruff: fix all auto-fixable problems in file"
+msgstr "Ruff: ファイル内の自動修正可能な問題をすべて修正"
+
+msgid "Suppress '{code}' for line"
+msgstr "行の '{code}' を抑制"
+
+msgid "Could not write: {files}"
+msgstr "書き込めませんでした: {files}"
+
+msgid "No problems in this file"
+msgstr "このファイルに問題はありません"
+
+msgid "Actions on Save (Reformat code, Optimize imports) need ruff, which was not found. Install it into the project interpreter: pip install ruff"
+msgstr "保存時のアクション (コードの整形、インポートの最適化) には ruff が必要ですが、見つかりませんでした。プロジェクトインタープリターにインストールしてください: pip install ruff"
+
+msgid "{action}: no Python files in {path}"
+msgstr "{action}: {path} に Python ファイルがありません"
+
+msgid "{action}: {n} file(s)…"
+msgstr "{action}: {n} 個のファイル…"
+
+msgid "No changes: {total} file(s) already formatted"
+msgstr "変更なし: {total} 個のファイルはすでに整形済みです"
+
+msgid "Imports are already optimized in {total} file(s)"
+msgstr "{total} 個のファイルでインポートはすでに最適化されています"
+
+msgid "Reformatted {n} of {total} file(s) (ruff)"
+msgstr "{total} 個中 {n} 個のファイルを整形しました (ruff)"
+
+msgid "Optimized imports in {n} of {total} file(s)"
+msgstr "{total} 個中 {n} 個のファイルでインポートを最適化しました"
+
+msgid "Optimize Imports and Code Cleanup work on Python files (ruff)"
+msgstr "インポートの最適化とコードクリーンアップは Python ファイルで使用できます (ruff)"
+
+msgid "Reformatted the selected lines"
+msgstr "選択した行を整形しました"
+
+msgid "Reformatted the file"
+msgstr "ファイルを整形しました"
+
+msgid "Optimized imports"
+msgstr "インポートを最適化しました"
+
+msgid "ruff returned nothing; the file was not changed"
+msgstr "ruff が何も返しませんでした。ファイルは変更されていません"
+
+msgid "Code Cleanup: applied ruff's fixes"
+msgstr "コードクリーンアップ: ruff の修正を適用しました"
+
+msgid "Code Cleanup: nothing to fix"
+msgstr "コードクリーンアップ: 修正するものはありません"
+
+msgid "No changes: the code is already formatted"
+msgstr "変更なし: コードはすでに整形済みです"
+
+msgid "Reformat Code: no formatter for .{ext} files"
+msgstr "コードを整形: .{ext} ファイル用のフォーマッターがありません"
+
+msgid "Reformat Code for JavaScript and TypeScript needs Prettier in the project or TypeScript's language server, which is not running yet"
+msgstr "JavaScript と TypeScript のコード整形には、プロジェクト内の Prettier か、まだ起動していない TypeScript の言語サーバーが必要です"
+
+msgid "Reformatting…"
+msgstr "整形中…"
+
+msgid "Reformat Code: the file changed meanwhile; run it again"
+msgstr "コードを整形: 途中でファイルが変更されました。もう一度実行してください"
+
+msgid "Reformat Code{by}: nothing came back; the file was not changed"
+msgstr "コードを整形{by}: 何も返ってきませんでした。ファイルは変更されていません"
+
+msgid "Reformatted the file{by}"
+msgstr "ファイルを整形しました{by}"
+
+msgid "Reformat Code{by}: {error}; the file was not changed"
+msgstr "コードを整形{by}: {error}。ファイルは変更されていません"
+
+msgid "Nothing to profile: open a Python file or select a configuration"
+msgstr "プロファイルするものがありません: Python ファイルを開くか構成を選択してください"
+
+msgid "'{name}' is a Compound: profile its configurations one at a time"
+msgstr "'{name}' は複合構成です: 構成を 1 つずつプロファイルしてください"
+
+msgid "Profiling"
+msgstr "プロファイル中"
+
+msgid "Profiling '{name}'"
+msgstr "'{name}' をプロファイル中"
+
+msgid "the run wrote no profile (did it exit through os._exit?)"
+msgstr "実行でプロファイルが書き込まれませんでした (os._exit で終了しましたか?)"
+
+msgid "cannot read the profile on {host}: {e}"
+msgstr "{host} のプロファイルを読み取れません: {e}"
+
+msgid "cannot read the profile: {e}"
+msgstr "プロファイルを読み取れません: {e}"
+
+msgid "Profile of '{name}': {n} functions, {ms} ms"
+msgstr "'{name}' のプロファイル: 関数 {n} 件、{ms} ms"
+
+msgid "Profile of '{name}': {e}"
+msgstr "'{name}' のプロファイル: {e}"
+
+msgid "{func} has no Python source"
+msgstr "{func} には Python ソースがありません"
+
+msgid "No profile yet: Run › Profile"
+msgstr "プロファイルはまだありません: 実行 › プロファイル"
+
+msgid "Profile again"
+msgstr "もう一度プロファイル"
+
+msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
+msgstr "'{name}': 関数 {n} 件、合計 {ms} ms (時間の単位は ms)"
+
+msgid "Call Count"
+msgstr "呼び出し回数"
+
+msgid "Own Time"
+msgstr "自己時間"
+
+msgid "Time"
+msgstr "時間"
+
+msgid "Indexing packages…"
+msgstr "パッケージのインデックスを作成中…"
+
+msgid "create a folder and open it"
+msgstr "フォルダーを作成して開く"
+
+msgid "a folder with your code"
+msgstr "コードが入ったフォルダー"
+
+msgid "new window"
+msgstr "新しいウィンドウ"
+
+msgid "This Window"
+msgstr "このウィンドウ"
+
+msgid "New Window"
+msgstr "新しいウィンドウ"
+
+msgid "This project is already open"
+msgstr "このプロジェクトはすでに開いています"
+
+msgid "Cannot open project: {error}"
+msgstr "プロジェクトを開けません: {error}"
+
+msgid "Opening {name} in a new window"
+msgstr "{name} を新しいウィンドウで開いています"
+
+msgid "Detecting interpreter…"
+msgstr "インタープリターを検出中…"
+
+msgid "{command}: done"
+msgstr "{command}: 完了"
+
+msgid "{command} failed: {error}"
+msgstr "{command} に失敗しました: {error}"
+
+msgid "The project already has .venv and venv"
+msgstr "このプロジェクトにはすでに .venv と venv があります"
+
+msgid "Creating {name} with {python}…"
+msgstr "{python} で {name} を作成中…"
+
+msgid "Created {name}"
+msgstr "{name} を作成しました"
+
+msgid "Cannot create {name}: {error}"
+msgstr "{name} を作成できません: {error}"
+
+msgid "{message}; the project interpreter is {interpreter}"
+msgstr "{message}。プロジェクトインタープリターは {interpreter} です"
+
+msgid "Installing requirements from {file}…"
+msgstr "{file} から要件をインストール中…"
+
+msgid "Requirements installed"
+msgstr "要件をインストールしました"
+
+msgid "Installing requirements failed: {error}"
+msgstr "要件のインストールに失敗しました: {error}"
+
+msgid "Installing… (progress in the status bar)"
+msgstr "インストール中… (進行状況はステータスバーに表示)"
+
+msgid "Not now"
+msgstr "今はしない"
+
+msgid "Creating virtual environment…"
+msgstr "仮想環境を作成中…"
+
+msgid "Installing requirements…"
+msgstr "要件をインストール中…"
+
+msgid "Detecting interpreters…"
+msgstr "インタープリターを検出中…"
+
+msgid "Package requirement '{spec}' is not satisfied"
+msgstr "パッケージ要件 '{spec}' が満たされていません"
+
+msgid "Install requirement '{spec}'"
+msgstr "要件 '{spec}' をインストール"
+
+msgid "Install all missing requirements ({n})"
+msgstr "不足しているすべての要件をインストール ({n})"
+
+msgid "Install package '{package}'"
+msgstr "パッケージ '{package}' をインストール"
+
+msgid "Create class '{name}'"
+msgstr "クラス '{name}' を作成"
+
+msgid "Create parameter '{name}'"
+msgstr "パラメーター '{name}' を作成"
+
+msgid "in '{function}'"
+msgstr "'{function}' 内"
+
+msgid "Create attribute '{name}'"
+msgstr "属性 '{name}' を作成"
+
+msgid "No Python interpreter: set one for the project to install packages"
+msgstr "Python インタープリターがありません: パッケージをインストールするにはプロジェクトに設定してください"
+
+msgid "Litebrisk IDE closed unexpectedly last time. The report is in {path}"
+msgstr "Litebrisk IDE は前回予期せず終了しました。レポートは {path} にあります"
+
+msgid "Unsaved changes recovered in {files} (not saved yet; Undo returns the file's text)"
+msgstr "{files} で未保存の変更を復元しました (まだ保存されていません。元に戻すとファイルのテキストに戻ります)"
+
+msgid "{kept} recovered file(s) could not be put back (deleted, or unreadable); their text is in {path}"
+msgstr "復元した {kept} 個のファイルを元に戻せませんでした (削除されたか、読み取れません)。テキストは {path} にあります"
+
+msgid "Refactor This works in Python files"
+msgstr "リファクタリングは Python ファイルで使用できます"
+
+msgid "Safe Delete works on Python functions and classes"
+msgstr "安全な削除は Python の関数とクラスで使用できます"
+
+msgid "Safe Delete: put the caret on a function or class"
+msgstr "安全な削除: キャレットを関数またはクラスに置いてください"
+
+msgid "Looking for usages of '{name}'…"
+msgstr "'{name}' の使用箇所を検索中…"
+
+msgid "Safe Delete: the file changed meanwhile; try again"
+msgstr "安全な削除: 途中でファイルが変更されました。もう一度お試しください"
+
+msgid "Deleted class '{name}': no usages"
+msgstr "クラス '{name}' を削除しました: 使用箇所なし"
+
+msgid "Deleted function '{name}': no usages"
+msgstr "関数 '{name}' を削除しました: 使用箇所なし"
+
+msgid "{n} usage"
+msgstr "使用箇所 {n} 件"
+
+msgid "Delete anyway ({usages} left without the class)"
+msgstr "それでも削除 (クラスなしで {usages} が残ります)"
+
+msgid "Delete anyway ({usages} left without the function)"
+msgstr "それでも削除 (関数なしで {usages} が残ります)"
+
+msgid "View {usages}"
+msgstr "{usages} を表示"
+
+msgid "Safe Delete: usages found"
+msgstr "安全な削除: 使用箇所が見つかりました"
+
+msgid "'{name}' has {usages}"
+msgstr "'{name}' には {usages} があります"
+
+msgid "Change Signature: put the caret on a function"
+msgstr "シグネチャの変更: キャレットを関数に置いてください"
+
+msgid "Not a parameter list: {e}"
+msgstr "パラメーターリストではありません: {e}"
+
+msgid "Cannot change: {problem}"
+msgstr "変更できません: {problem}"
+
+msgid "and update the calls; 'old as new' renames a parameter"
+msgstr "呼び出しも更新します。'old as new' でパラメーター名を変更します"
+
+msgid "rename {renames} and update the calls"
+msgstr "{renames} の名前を変更し、呼び出しを更新"
+
+msgid "Change Signature: the file changed; start again"
+msgstr "シグネチャの変更: ファイルが変更されました。最初からやり直してください"
+
+msgid "Change Signature: {e}"
+msgstr "シグネチャの変更: {e}"
+
+msgid "Changing the signature of '{name}'…"
+msgstr "'{name}' のシグネチャを変更中…"
+
+msgid "Changed the signature of '{name}': {calls} updated"
+msgstr "'{name}' のシグネチャを変更しました: {calls} を更新"
+
+msgid "{n} call"
+msgstr "呼び出し {n} 件"
+
+msgid "{n} calls"
+msgstr "呼び出し {n} 件"
+
+msgid ", {params} renamed"
+msgstr "、{params} の名前を変更"
+
+msgid "{n} parameter"
+msgstr "パラメーター {n} 個"
+
+msgid "{n} parameters"
+msgstr "パラメーター {n} 個"
+
+msgid "; not updated: {calls}"
+msgstr "; 更新されていない呼び出し: {calls}"
+
+msgid "; could not write: {files}"
+msgstr "; 書き込めませんでした: {files}"
+
+msgid "Move: put the caret on a top-level function or class"
+msgstr "移動: キャレットをトップレベルの関数またはクラスに置いてください"
+
+msgid "The target module: a .py file in the project"
+msgstr "移動先のモジュール: プロジェクト内の .py ファイル"
+
+msgid "'{name}' is already in {path}"
+msgstr "'{name}' はすでに {path} にあります"
+
+msgid "Not a module of the project"
+msgstr "プロジェクトのモジュールではありません"
+
+msgid "existing module, imports updated"
+msgstr "既存のモジュール、インポートを更新"
+
+msgid "new module, imports updated"
+msgstr "新しいモジュール、インポートを更新"
+
+msgid "Move class '{name}' to {path}"
+msgstr "クラス '{name}' を {path} に移動"
+
+msgid "Move function '{name}' to {path}"
+msgstr "関数 '{name}' を {path} に移動"
+
+msgid "Move: the file changed; start again"
+msgstr "移動: ファイルが変更されました。最初からやり直してください"
+
+msgid "Moving '{name}'…"
+msgstr "'{name}' を移動中…"
+
+msgid "Move: cannot create {path}: {e}"
+msgstr "移動: {path} を作成できません: {e}"
+
+msgid "Moved '{name}' to {module}"
+msgstr "'{name}' を {module} に移動しました"
+
+msgid ", {imports} updated"
+msgstr "、{imports} を更新"
+
+msgid "{n} import"
+msgstr "インポート {n} 件"
+
+msgid "{n} imports"
+msgstr "インポート {n} 件"
+
+msgid "; check the usages in {files} (not a from-import)"
+msgstr "; {files} の使用箇所を確認してください (from インポートではありません)"
+
+msgid "{title} works in Python files"
+msgstr "{title} は Python ファイルで使用できます"
+
+msgid "{title}: select an expression"
+msgstr "{title}: 式を選択してください"
+
+msgid "Introduce Field works inside a method"
+msgstr "フィールドの導入はメソッド内で使用できます"
+
+msgid "Introduce Parameter works inside a function"
+msgstr "パラメーターの導入は関数内で使用できます"
+
+msgid "{title}: the expression uses the local '{name}'"
+msgstr "{title}: 式がローカル '{name}' を使用しています"
+
+msgid "Introduced field '{name}'"
+msgstr "フィールド '{name}' を導入しました"
+
+msgid "Introduced parameter '{name}' (type to rename)"
+msgstr "パラメーター '{name}' を導入しました (入力して名前を変更できます)"
+
+msgid "run configuration"
+msgstr "実行構成"
+
+msgid "recent"
+msgstr "最近"
+
+msgid "Type a command: python x.py, pytest …, pip install …"
+msgstr "コマンドを入力: python x.py、pytest …、pip install …"
+
+msgid "or the name of a run configuration"
+msgstr "または実行構成の名前"
+
+msgid "Script path"
+msgstr "スクリプトのパス"
+
+msgid "Module name"
+msgstr "モジュール名"
+
+msgid "pytest"
+msgstr "pytest"
+
+msgid "Unittests"
+msgstr "Unittests"
+
+msgid "Doctests"
+msgstr "Doctests"
+
+msgid "Compound"
+msgstr "複合"
+
+msgid "FastAPI"
+msgstr "FastAPI"
+
+msgid "Flask"
+msgstr "Flask"
+
+msgid "Django server"
+msgstr "Django サーバー"
+
+msgid "Django tests"
+msgstr "Django テスト"
+
+msgid "npm"
+msgstr "npm"
+
+msgid "Node.js"
+msgstr "Node.js"
+
+msgid "Vitest"
+msgstr "Vitest"
+
+msgid "Jest"
+msgstr "Jest"
+
+msgid "JavaScript Debug"
+msgstr "JavaScript デバッグ"
+
+msgid "Script"
+msgstr "スクリプト"
+
+msgid "Module"
+msgstr "モジュール"
+
+msgid "JS Debug"
+msgstr "JS デバッグ"
+
+msgid "python script.py"
+msgstr "python script.py"
+
+msgid "python -m package.module"
+msgstr "python -m package.module"
+
+msgid "python -m pytest tests"
+msgstr "python -m pytest tests"
+
+msgid "python -m unittest tests.test_x"
+msgstr "python -m unittest tests.test_x"
+
+msgid "python -m doctest module.py"
+msgstr "python -m doctest module.py"
+
+msgid "several configurations together"
+msgstr "複数の構成を同時に実行"
+
+msgid "uvicorn main:app"
+msgstr "uvicorn main:app"
+
+msgid "flask --app app run"
+msgstr "flask --app app run"
+
+msgid "manage.py runserver"
+msgstr "manage.py runserver"
+
+msgid "manage.py test"
+msgstr "manage.py test"
+
+msgid "npm run dev (pnpm, yarn, bun by the lock file)"
+msgstr "npm run dev (ロックファイルに応じて pnpm、yarn、bun)"
+
+msgid "node app.js, tsx app.ts"
+msgstr "node app.js, tsx app.ts"
+
+msgid "vitest run src/math.test.ts (the project's vitest)"
+msgstr "vitest run src/math.test.ts (プロジェクトの vitest)"
+
+msgid "jest src/math.test.js (the project's jest)"
+msgstr "jest src/math.test.js (プロジェクトの jest)"
+
+msgid "a page in Chrome or Edge, with breakpoints"
+msgstr "Chrome または Edge のページ (ブレークポイント付き)"
+
+msgid "Run:"
+msgstr "実行:"
+
+msgid "Script:"
+msgstr "スクリプト:"
+
+msgid "Module:"
+msgstr "モジュール:"
+
+msgid "Target:"
+msgstr "ターゲット:"
+
+msgid "Configurations:"
+msgstr "構成:"
+
+msgid "Application:"
+msgstr "アプリケーション:"
+
+msgid "manage.py:"
+msgstr "manage.py:"
+
+msgid "package.json:"
+msgstr "package.json:"
+
+msgid "JavaScript file:"
+msgstr "JavaScript ファイル:"
+
+msgid "Tests:"
+msgstr "テスト:"
+
+msgid "Keywords (-k):"
+msgstr "キーワード (-k):"
+
+msgid "Arguments:"
+msgstr "引数:"
+
+msgid "Parameters:"
+msgstr "パラメーター:"
+
+msgid "Node options:"
+msgstr "Node オプション:"
+
+msgid "Interpreter options:"
+msgstr "インタープリターオプション:"
+
+msgid "Working directory:"
+msgstr "作業ディレクトリ:"
+
+msgid "Paths to .env files:"
+msgstr ".env ファイルのパス:"
+
+msgid "Package manager:"
+msgstr "パッケージマネージャー:"
+
+msgid "Node interpreter:"
+msgstr "Node インタープリター:"
+
+msgid "Browser:"
+msgstr "ブラウザー:"
+
+msgid "Interpreter:"
+msgstr "インタープリター:"
+
+msgid "Before launch, run:"
+msgstr "起動前に実行:"
+
+msgid "Before launch, command:"
+msgstr "起動前のコマンド:"
+
+msgid "When started:"
+msgstr "起動時:"
+
+msgid "Multiple instances:"
+msgstr "複数インスタンス:"
+
+msgid "Python Console:"
+msgstr "Python コンソール:"
+
+msgid "Terminal:"
+msgstr "ターミナル:"
+
+msgid "Project file:"
+msgstr "プロジェクトファイル:"
+
+msgid "Temporary:"
+msgstr "一時的:"
+
+msgid "Name is empty"
+msgstr "名前が空です"
+
+msgid "Saved {n} run configuration(s)"
+msgstr "{n} 個の実行構成を保存しました"
+
+msgid "Add New Configuration (Alt+Insert)"
+msgstr "新しい構成を追加 (Alt+Insert)"
+
+msgid "Copy configuration (Ctrl+D)"
+msgstr "構成をコピー (Ctrl+D)"
+
+msgid "Remove configuration (Alt+Delete)"
+msgstr "構成を削除 (Alt+Delete)"
+
+msgid "Move up (Alt+Shift+↑)"
+msgstr "上へ移動 (Alt+Shift+↑)"
+
+msgid "Move down (Alt+Shift+↓)"
+msgstr "下へ移動 (Alt+Shift+↓)"
+
+msgid "Edit Configuration Templates"
+msgstr "構成テンプレートを編集"
+
+msgid "Autodetect"
+msgstr "自動検出"
+
+msgid "Templates: what new configurations start with"
+msgstr "テンプレート: 新しい構成の初期値"
+
+msgid "Default test runner:"
+msgstr "デフォルトのテストランナー:"
+
+msgid "← Back to configurations"
+msgstr "← 構成に戻る"
+
+msgid "Edit configuration templates…"
+msgstr "構成テンプレートを編集…"
+
+msgid "<unnamed>"
+msgstr "<名前なし>"
+
+msgid "No configurations. Add one with + above (Alt+Insert)."
+msgstr "構成がありません。上の + で追加してください (Alt+Insert)。"
+
+msgid "Add New Configuration"
+msgstr "新しい構成を追加"
+
+msgid "allowed: a new run starts next to a running one"
+msgstr "許可: 実行中のものと並行して新しく実行します"
+
+msgid "a new run asks to stop the running one"
+msgstr "新しい実行時に、実行中のものを停止するか確認します"
+
+msgid "Run with Python Console (python -i: a prompt after the script, with its variables)"
+msgstr "Python コンソールで実行 (python -i: スクリプトの後にプロンプトが表示され、変数を使えます)"
+
+msgid "Store as project file (.run/<name>.run.xml, shared through VCS, PyCharm reads it too)"
+msgstr "プロジェクトファイルとして保存 (.run/<name>.run.xml、VCS で共有、PyCharm も読み取り可能)"
+
+msgid "Emulate terminal in output console (colors, progress bars, getpass)"
+msgstr "出力コンソールでターミナルをエミュレート (色、プログレスバー、getpass)"
+
+msgid "yes — replaced after 5 newer ones"
+msgstr "はい — 新しいものが 5 件できたら置き換え"
+
+msgid "no"
+msgstr "いいえ"
+
+msgid "Save configuration"
+msgstr "構成を保存"
+
+msgid "main.py (relative to the project)"
+msgstr "main.py (プロジェクトからの相対パス)"
+
+msgid "tests, tests/test_x.py::test_y (empty: everything)"
+msgstr "tests、tests/test_x.py::test_y (空: すべて)"
+
+msgid "tests, tests/test_x.py::TestA::test_b (empty: discover)"
+msgstr "tests、tests/test_x.py::TestA::test_b (空: 自動検出)"
+
+msgid "module.py or docs.txt (module.py::module.func: one docstring)"
+msgstr "module.py または docs.txt (module.py::module.func: 1 つの docstring)"
+
+msgid "server;client (names of other configurations)"
+msgstr "server;client (他の構成の名前)"
+
+msgid "main:app (module:variable; no app found in the project)"
+msgstr "main:app (module:variable。プロジェクトにアプリが見つかりません)"
+
+msgid "app:app or app:create_app() (no app found in the project)"
+msgstr "app:app または app:create_app() (プロジェクトにアプリが見つかりません)"
+
+msgid "manage.py (no Django manage.py found in the project)"
+msgstr "manage.py (プロジェクトに Django の manage.py が見つかりません)"
+
+msgid "package.json (relative to the project)"
+msgstr "package.json (プロジェクトからの相対パス)"
+
+msgid "app.js or src/main.ts (relative to the project)"
+msgstr "app.js または src/main.ts (プロジェクトからの相対パス)"
+
+msgid "src, src/math.test.ts::math::adds (empty: everything)"
+msgstr "src、src/math.test.ts::math::adds (空: すべて)"
+
+msgid "http://localhost:5173 (the dev server's page)"
+msgstr "http://localhost:5173 (開発サーバーのページ)"
+
+msgid "dev, build, test (a key of \"scripts\")"
+msgstr "dev、build、test (\"scripts\" のキー)"
+
+msgid "passed to the script, e.g. --port 3000"
+msgstr "スクリプトに渡されます (例: --port 3000)"
+
+msgid "from the lock file: npm, pnpm, yarn or bun on PATH"
+msgstr "ロックファイルから判定: PATH 上の npm、pnpm、yarn、bun"
+
+msgid "node on PATH (TypeScript: the project's tsx)"
+msgstr "PATH 上の node (TypeScript: プロジェクトの tsx)"
+
+msgid "node on PATH"
+msgstr "PATH 上の node"
+
+msgid "vitest options, e.g. --bail 1"
+msgstr "vitest のオプション (例: --bail 1)"
+
+msgid "jest options, e.g. --bail"
+msgstr "jest のオプション (例: --bail)"
+
+msgid "Chrome, else Edge (or the path of another Chromium browser)"
+msgstr "Chrome、なければ Edge (または他の Chromium ブラウザーのパス)"
+
+msgid "uvicorn options, e.g. --reload --port 8001"
+msgstr "uvicorn のオプション (例: --reload --port 8001)"
+
+msgid "flask run options, e.g. --debug --port 5001"
+msgstr "flask run のオプション (例: --debug --port 5001)"
+
+msgid "runserver address and options, e.g. 127.0.0.1:8001 --noreload"
+msgstr "runserver のアドレスとオプション (例: 127.0.0.1:8001 --noreload)"
+
+msgid "test labels and options, e.g. polls.tests -v 2 (empty: all)"
+msgstr "テストラベルとオプション (例: polls.tests -v 2)。空: すべて"
+
+msgid "the script's folder"
+msgstr "スクリプトのフォルダー"
+
+msgid "the package.json folder"
+msgstr "package.json のフォルダー"
+
+msgid "the folder of the package that has the runner"
+msgstr "ランナーを持つパッケージのフォルダー"
+
+msgid "the project root"
+msgstr "プロジェクトルート"
+
+msgid "KEY=VALUE;KEY2=VALUE2 (wins over .env files)"
+msgstr "KEY=VALUE;KEY2=VALUE2 (.env ファイルより優先)"
+
+msgid ".env;config/dev.env (KEY=VALUE lines)"
+msgstr ".env;config/dev.env (KEY=VALUE 形式の行)"
+
+msgid "migrate;build (configurations, in order; a failure stops)"
+msgstr "migrate;build (構成を順番に実行。失敗すると停止)"
+
+msgid "e.g. pip install -e . (shell, in the working directory)"
+msgstr "例: pip install -e . (シェル、作業ディレクトリで実行)"
+
+msgid "project default: {interpreter}"
+msgstr "プロジェクトのデフォルト: {interpreter}"
+
+msgid "e.g. slow and not network"
+msgstr "例: slow and not network"
+
+msgid "Run/Debug Configurations"
+msgstr "実行/デバッグ構成"
+
+msgid "Tab / ↑↓ fields · Alt+↑↓ configurations · Enter OK · Esc Cancel"
+msgstr "Tab / ↑↓ 欄 · Alt+↑↓ 構成 · Enter OK · Esc キャンセル"
+
+msgid "runs together, each in its own tab: {names}"
+msgstr "それぞれ別のタブで同時に実行: {names}"
+
+msgid "Chrome or Edge"
+msgstr "Chrome または Edge"
+
+msgid "{browser} {url} (debugging, temporary profile)"
+msgstr "{browser} {url} (デバッグ、一時プロファイル)"
+
+msgid "Debug '{name}'"
+msgstr "'{name}' をデバッグ"
+
+msgid "Run {test}"
+msgstr "{test} を実行"
+
+msgid "Current File"
+msgstr "現在のファイル"
+
+msgid "Cannot save the run configurations: {error}"
+msgstr "実行構成を保存できません: {error}"
+
+msgid "'{name}' finished with exit code {code}"
+msgstr "'{name}' が終了コード {code} で終了しました"
+
+msgid "'{name}' terminated"
+msgstr "'{name}' が強制終了されました"
+
+msgid "No failed tests to rerun"
+msgstr "再実行する失敗したテストがありません"
+
+msgid "Still looking for Python interpreters, try again in a moment"
+msgstr "Python インタープリターをまだ検索中です。しばらくしてからもう一度お試しください"
+
+msgid "pytest is not installed in {interpreter}: run `pip install pytest` in the Terminal"
+msgstr "{interpreter} に pytest がインストールされていません: ターミナルで `pip install pytest` を実行してください"
+
+msgid "{package} is not installed in {interpreter}: run `pip install {package}` in the Terminal"
+msgstr "{interpreter} に {package} がインストールされていません: ターミナルで `pip install {package}` を実行してください"
+
+msgid "Stop and Rerun '{name}'"
+msgstr "'{name}' を停止して再実行"
+
+msgid "it is still running; allow multiple instances in its configuration to run both"
+msgstr "まだ実行中です。両方を実行するには、構成で複数インスタンスを許可してください"
+
+msgid "Opened the run's command line in the Terminal"
+msgstr "実行のコマンドラインをターミナルで開きました"
+
+msgid "'{name}' has no configurations to run"
+msgstr "'{name}' には実行する構成がありません"
+
+msgid "Running '{name}': {n} configurations"
+msgstr "'{name}' を実行中: {n} 個の構成"
+
+msgid "Running '{name}'"
+msgstr "'{name}' を実行中"
+
+msgid "Nothing to run: open a Python file or select a configuration"
+msgstr "実行するものがありません: Python ファイルを開くか構成を選択してください"
+
+msgid "Run: open a Python file first"
+msgstr "実行: 先に Python ファイルを開いてください"
+
+msgid "Nothing to stop"
+msgstr "停止するものがありません"
+
+msgid "runs the file in the editor"
+msgstr "エディターのファイルを実行します"
+
+msgid "compound: {names}"
+msgstr "複合: {names}"
+
+msgid "temporary"
+msgstr "一時的"
+
+msgid "Save '{name}' Configuration"
+msgstr "構成 '{name}' を保存"
+
+msgid "keep it: temporary ones are replaced after five newer"
+msgstr "保持する: 一時的な構成は新しいものが 5 件できると置き換えられます"
+
+msgid "Edit Configurations…"
+msgstr "構成を編集…"
+
+msgid "system"
+msgstr "システム"
+
+msgid "conda"
+msgstr "conda"
+
+msgid "project venv"
+msgstr "プロジェクトの venv"
+
+msgid "venv"
+msgstr "venv"
+
+msgid "Add Interpreter…"
+msgstr "インタープリターを追加…"
+
+msgid "a new .venv in the project"
+msgstr "プロジェクト内の新しい .venv"
+
+msgid "Saved run configuration '{name}'"
+msgstr "実行構成 '{name}' を保存しました"
+
+msgid "Interpreter: {name}"
+msgstr "インタープリター: {name}"
+
+msgid "Plain text"
+msgstr "プレーンテキスト"
+
+msgid "Shell Script"
+msgstr "シェルスクリプト"
+
+msgid "Batch"
+msgstr "バッチ"
+
+msgid "Scratches and Consoles"
+msgstr "スクラッチとコンソール"
+
+msgid "Cannot create a scratch file: {error}"
+msgstr "スクラッチファイルを作成できません: {error}"
+
+msgid "Created scratch file {name}"
+msgstr "スクラッチファイル {name} を作成しました"
+
+msgid "running"
+msgstr "実行中"
+
+msgid "exit code 0"
+msgstr "終了コード 0"
+
+msgid "exit code {code}"
+msgstr "終了コード {code}"
+
+msgid "terminated"
+msgstr "強制終了"
+
+msgid "Nothing has run yet"
+msgstr "まだ何も実行されていません"
+
+msgid "console"
+msgstr "コンソール"
+
+msgid "Docker"
+msgstr "Docker"
+
+msgid "Add Docker Connection"
+msgstr "Docker 接続を追加"
+
+msgid "No engine found: + adds Docker on a host over ssh"
+msgstr "エンジンが見つかりません: + で ssh 経由のホスト上の Docker を追加できます"
+
+msgid "Select a run to see its console. Runs appear here as you start them (Shift+F10, Ctrl+Shift+F10)."
+msgstr "実行を選択するとコンソールを表示します。実行は開始するとここに表示されます (Shift+F10、Ctrl+Shift+F10)。"
+
+msgid "{n} running"
+msgstr "{n} 件実行中"
+
+msgid "There are no settings to export yet: every setting is at its default"
+msgstr "エクスポートする設定はまだありません: すべての設定がデフォルトです"
+
+msgid "Import"
+msgstr "インポート"
+
+msgid "Cannot import settings: {e}"
+msgstr "設定をインポートできません: {e}"
+
+msgid "Exported {parts} ({n} file) to {path}"
+msgstr "{parts} ({n} 個のファイル) を {path} にエクスポートしました"
+
+msgid "Exported {parts} ({n} files) to {path}"
+msgstr "{parts} ({n} 個のファイル) を {path} にエクスポートしました"
+
+msgid "Settings exported to {path}"
+msgstr "設定を {path} にエクスポートしました"
+
+msgid "Cannot export settings: {e}"
+msgstr "設定をエクスポートできません: {e}"
+
+msgid "Imported {parts}."
+msgstr "{parts} をインポートしました。"
+
+msgid "Imported {parts}. {restart} takes effect after a restart."
+msgstr "{parts} をインポートしました。{restart} は再起動後に有効になります。"
+
+msgid "Imported {parts}. {restart} take effect after a restart."
+msgstr "{parts} をインポートしました。{restart} は再起動後に有効になります。"
+
+msgid "Cannot start Litebrisk IDE again: {e}. Start it yourself."
+msgstr "Litebrisk IDE を再起動できません: {e}。手動で起動してください。"
+
+msgid "Import Settings"
+msgstr "設定をインポート"
+
+msgid "Export Settings"
+msgstr "設定をエクスポート"
+
+msgid "From {path}. Replaced files keep a copy ending in .bak."
+msgstr "{path} から。置き換えられたファイルは .bak で終わるコピーが残ります。"
+
+msgid "Passwords, tokens, recent projects and window layout are never exported."
+msgstr "パスワード、トークン、最近のプロジェクト、ウィンドウレイアウトはエクスポートされません。"
+
+msgid "(after a restart)"
+msgstr "(再起動後)"
+
+msgid "Export…"
+msgstr "エクスポート…"
+
+msgid "Later"
+msgstr "後で"
+
+msgid "Dark"
+msgstr "ダーク"
+
+msgid "Light"
+msgstr "ライト"
+
+msgid "Classic"
+msgstr "クラシック"
+
+msgid "Floating"
+msgstr "フローティング"
+
+msgid "Bar"
+msgstr "バー"
+
+msgid "Map"
+msgstr "マップ"
+
+msgid "Narrow"
+msgstr "狭い"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Wide"
+msgstr "広い"
+
+msgid "One row"
+msgstr "1 行"
+
+msgid "Multiple rows"
+msgstr "複数行"
+
+msgid "Show inlay hints"
+msgstr "インレイヒントを表示"
+
+msgid "(inferred types, parameter names)"
+msgstr "(推論された型、パラメーター名)"
+
+msgid "Show usages"
+msgstr "使用箇所を表示"
+
+msgid "(“N usages” above Python definitions)"
+msgstr "(Python の定義の上に「N 件の使用箇所」を表示)"
+
+msgid "Use Biome without biome.json"
+msgstr "biome.json なしで Biome を使用"
+
+msgid "(its recommended rules for JS, TS, CSS, JSON)"
+msgstr "(JS、TS、CSS、JSON の推奨ルール)"
+
+msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
+msgstr "(Python は ruff、それ以外は Biome、Prettier、または Litebrisk IDE)"
+
+msgid "(ruff: unused, sorted)"
+msgstr "(ruff: 未使用、並べ替え)"
+
+msgid "Animate popups, dialogs and tool windows"
+msgstr "ポップアップ、ダイアログ、ツールウィンドウをアニメーション表示"
+
+msgid "(off: they appear at once)"
+msgstr "(オフ: すぐに表示されます)"
+
+msgid "Show plots in tool window"
+msgstr "ツールウィンドウにプロットを表示"
+
+msgid "(matplotlib figures of runs and debug sessions)"
+msgstr "(実行とデバッグセッションの matplotlib の図)"
+
+msgid "Check for updates automatically"
+msgstr "更新を自動的に確認"
+
+msgid "(once a day, on GitHub)"
+msgstr "(1 日 1 回、GitHub で)"
+
+msgid "Enable smooth scrolling"
+msgstr "スムーズスクロールを有効にする"
+
+msgid "Caret blinking"
+msgstr "キャレットの点滅"
+
+msgid "Smooth caret movement"
+msgstr "スムーズなキャレット移動"
+
+msgid "(the caret slides to its new place)"
+msgstr "(キャレットが新しい位置へ滑らかに移動します)"
+
+msgid "Show whitespaces"
+msgstr "空白文字を表示"
+
+msgid "(· for spaces, → for tabs)"
+msgstr "(スペースは ·、タブは →)"
+
+msgid "Check spelling"
+msgstr "スペルチェック"
+
+msgid "(comments and strings, with the system's dictionaries)"
+msgstr "(コメントと文字列、システムの辞書を使用)"
+
+msgid "Show sticky lines"
+msgstr "スティッキー行を表示"
+
+msgid "(enclosing class and def headers stay on top)"
+msgstr "(囲んでいるクラスや def のヘッダーを上部に固定)"
+
+msgid "Use original line's indent for wrapped parts"
+msgstr "折り返した部分に元の行のインデントを使用"
+
+msgid "Line comment at first column"
+msgstr "行コメントを先頭の桁に置く"
+
+msgid "Add a space at line comment start"
+msgstr "行コメントの先頭にスペースを追加"
+
+msgid "APPEARANCE"
+msgstr "外観"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "Theme"
+msgstr "テーマ"
+
+msgid "UI style"
+msgstr "UI スタイル"
+
+msgid "UI font size"
+msgstr "UI フォントサイズ"
+
+msgid "Animations"
+msgstr "アニメーション"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "EDITOR › GENERAL"
+msgstr "エディター › 全般"
+
+msgid "Scrolling"
+msgstr "スクロール"
+
+msgid "Scrollbar"
+msgstr "スクロールバー"
+
+msgid "Sticky lines"
+msgstr "スティッキー行"
+
+msgid "EDITOR › FONT"
+msgstr "エディター › フォント"
+
+msgid "Font"
+msgstr "フォント"
+
+msgid "Line spacing"
+msgstr "行間"
+
+msgid "EDITOR › APPEARANCE"
+msgstr "エディター › 外観"
+
+msgid "Inlay hints"
+msgstr "インレイヒント"
+
+msgid "Code Vision"
+msgstr "Code Vision"
+
+msgid "Whitespaces"
+msgstr "空白文字"
+
+msgid "EDITOR › NATURAL LANGUAGES"
+msgstr "エディター › 自然言語"
+
+msgid "Spelling"
+msgstr "スペルチェック"
+
+msgid "EDITOR › EDITOR TABS"
+msgstr "エディター › エディタータブ"
+
+msgid "Show tabs in"
+msgstr "タブを表示する場所"
+
+msgid "Tab limit"
+msgstr "タブの上限"
+
+msgid "EDITOR › GENERAL › SOFT WRAPS"
+msgstr "エディター › 全般 › ソフトラップ"
+
+msgid "Soft-wrap files"
+msgstr "ファイルをソフトラップ"
+
+msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
+msgstr "エディター › コードスタイル › PYTHON › コード生成"
+
+msgid "Comment code"
+msgstr "コードをコメント化"
+
+msgid "LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME"
+msgstr "言語とフレームワーク › JAVASCRIPT › BIOME"
+
+msgid "TOOLS › PYTHON PLOTS"
+msgstr "ツール › PYTHON プロット"
+
+msgid "TOOLS › ACTIONS ON SAVE"
+msgstr "ツール › 保存時のアクション"
+
+msgid "Alt+Shift+. / Alt+Shift+, or Ctrl+wheel: zoom all editors"
+msgstr "Alt+Shift+. / Alt+Shift+, または Ctrl+ホイール: すべてのエディターをズーム"
+
+msgid "System ({language})"
+msgstr "システム ({language})"
+
+msgid "Typo: In word '{word}'"
+msgstr "タイプミス: 単語 '{word}' 内"
+
+msgid "Typo: Change to '{word}'"
+msgstr "タイプミス: '{word}' に変更"
+
+msgid "Save '{word}' to dictionary"
+msgstr "'{word}' を辞書に保存"
+
+msgid "Cannot save the dictionary: {error}"
+msgstr "辞書を保存できません: {error}"
+
+msgid "'{word}' saved to the dictionary"
+msgstr "'{word}' を辞書に保存しました"
+
+msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
+msgstr "{what} は npm と Node.js の構成ではまだ使用できません: 代わりに '{name}' を実行してください"
+
+msgid "cannot upload the test runner: {error}"
+msgstr "テストランナーをアップロードできません: {error}"
+
+msgid "cannot find the container's address: {error}"
+msgstr "コンテナーのアドレスが見つかりません: {error}"
+
+msgid "Uploaded {n} file(s) ({kb} KB) to {host}, removed {removed}; running"
+msgstr "{host} に {n} 個のファイル ({kb} KB) をアップロードし、{removed} 個を削除しました。実行中"
+
+msgid "Upload failed: {error}"
+msgstr "アップロードに失敗しました: {error}"
+
+msgid "{uri} · project in {dir}"
+msgstr "{uri} · プロジェクトは {dir} 内"
+
+msgid "Add SSH Interpreter…"
+msgstr "SSH インタープリターを追加…"
+
+msgid "a Python on another machine, through ssh"
+msgstr "ssh 経由の別のマシン上の Python"
+
+msgid "Add Docker Interpreter…"
+msgstr "Docker インタープリターを追加…"
+
+msgid "a Python in a container or one of the project's dev containers"
+msgstr "コンテナー、またはプロジェクトの開発コンテナーのいずれかにある Python"
+
+msgid "Connect to {host}"
+msgstr "{host} に接続"
+
+msgid "keys and the ssh agent are used; passwords are not supported"
+msgstr "キーと ssh エージェントを使用します。パスワードはサポートされません"
+
+msgid "No Python found on {host}"
+msgstr "{host} に Python が見つかりません"
+
+msgid "use an image with Python (python:3.12-slim or the project's own)"
+msgstr "Python を含むイメージを使用してください (python:3.12-slim またはプロジェクト独自のもの)"
+
+msgid "install python3 there"
+msgstr "そこに python3 をインストールしてください"
+
+msgid "Connecting to {host}…"
+msgstr "{host} に接続中…"
+
+msgid "{host}: {n} Python interpreter(s)"
+msgstr "{host}: Python インタープリター {n} 件"
+
+msgid "Cannot connect to {host}: {error}"
+msgstr "{host} に接続できません: {error}"
+
+msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
+msgstr "実行には {host} 上の {python} を使用します。プロジェクトは実行のたびに {dir} にアップロードされます。"
+
+msgid "{n} min ago"
+msgstr "{n} 分前"
+
+msgid "{n} h ago"
+msgstr "{n} 時間前"
+
+msgid "Indexing files…"
+msgstr "ファイルのインデックス作成中…"
+
+msgid "Indexing symbols…"
+msgstr "シンボルのインデックス作成中…"
+
+msgid "No background tasks"
+msgstr "バックグラウンドタスクなし"
+
+msgid "Open another file to split the editor"
+msgstr "エディターを分割するには別のファイルを開いてください"
+
+msgid "Tab pinned"
+msgstr "タブを固定しました"
+
+msgid "Tab unpinned"
+msgstr "タブの固定を解除しました"
+
+msgid "Unpin Tab"
+msgstr "タブの固定を解除"
+
+msgid "hidden"
+msgstr "非表示"
+
+msgid "{title}: Litebrisk IDE has Python templates only"
+msgstr "{title}: Litebrisk IDE には Python のテンプレートしかありません"
+
+msgid "Nothing here to unwrap or remove"
+msgstr "ラップ解除や削除できるものがありません"
+
+msgid "Choose the statement to unwrap/remove"
+msgstr "ラップ解除/削除する文を選択"
+
+msgid "Step"
+msgstr "ステップ"
+
+msgid "Width"
+msgstr "幅"
+
+msgid "Insert Sequence works in an editor"
+msgstr "連番の挿入はエディターで使用できます"
+
+msgid "not a hex number"
+msgstr "16 進数ではありません"
+
+msgid "not a whole number"
+msgstr "整数ではありません"
+
+msgid "0 to 64"
+msgstr "0 ～ 64"
+
+msgid "Insert Sequence: nothing inserted"
+msgstr "連番を挿入: 何も挿入されませんでした"
+
+msgid "One caret: add more with Alt+Shift+drag or Alt+click"
+msgstr "キャレット 1 つ: Alt+Shift+ドラッグまたは Alt+クリックで追加できます"
+
+msgid "{n} carets · Enter inserts, Esc takes back"
+msgstr "キャレット {n} 個 · Enter で挿入、Esc で取り消し"
+
+msgid "Insert Sequence"
+msgstr "連番を挿入"
+
+msgid "Decimal"
+msgstr "10 進数"
+
+msgid "Hex"
+msgstr "16 進数"
+
+msgid "to the clipboard"
+msgstr "クリップボードへ"
+
+msgid "Convert Selection"
+msgstr "選択範囲を変換"
+
+msgid "Convert Selection works in an editor"
+msgstr "選択範囲の変換はエディターで使用できます"
+
+msgid "{what} copied: {value}…"
+msgstr "{what} をコピーしました: {value}…"
+
+msgid "{action}: done"
+msgstr "{action}: 完了"
+
+msgid "Scanning…"
+msgstr "スキャン中…"
+
+msgid "Found {n} TODO items in {files} files"
+msgstr "{files} 個のファイルに TODO 項目が {n} 件見つかりました"
+
+msgid "Rescan the project"
+msgstr "プロジェクトを再スキャン"
+
+msgid "No TODO or FIXME comments in the project"
+msgstr "プロジェクトに TODO または FIXME コメントはありません"
+
+msgid "Restricted mode: trust this project to run its code"
+msgstr "制限モード: コードを実行するにはこのプロジェクトを信頼してください"
+
+msgid "Cannot save the trusted projects list: {e}"
+msgstr "信頼済みプロジェクトの一覧を保存できません: {e}"
+
+msgid "Project trusted: its tools, interpreters and run configurations are used from now on"
+msgstr "プロジェクトを信頼しました: 今後はそのツール、インタープリター、実行構成が使用されます"
+
+msgid "Do you trust this project?"
+msgstr "このプロジェクトを信頼しますか?"
+
+msgid "Litebrisk IDE is in restricted mode: it does not run tools from the project's node_modules or virtual environment, its interpreter, run configurations, Python console, package manager or Git hooks. Trust the project only if you trust where its files came from."
+msgstr "Litebrisk IDE は制限モードです。プロジェクトの node_modules や仮想環境のツール、そのインタープリター、実行構成、Python コンソール、パッケージマネージャー、Git フックは実行されません。ファイルの入手元を信頼できる場合のみ、プロジェクトを信頼してください。"
+
+msgid "Trust Project"
+msgstr "プロジェクトを信頼"
+
+msgid "Stay Restricted"
+msgstr "制限モードのままにする"
+
+msgid "TypeScript: {error}"
+msgstr "TypeScript: {error}"
+
+msgid "Downloading TypeScript…"
+msgstr "TypeScript をダウンロード中…"
+
+msgid "TypeScript downloaded"
+msgstr "TypeScript をダウンロードしました"
+
+msgid "Cannot download TypeScript: {error}"
+msgstr "TypeScript をダウンロードできません: {error}"
+
+msgid "Code insight for JavaScript and TypeScript"
+msgstr "JavaScript と TypeScript のコードインサイト"
+
+msgid "Download TypeScript 7 (about 10 MB) for type errors, completion, navigation and rename in JS and TS files?"
+msgstr "JS と TS ファイルの型エラー、補完、ナビゲーション、名前変更のために TypeScript 7 (約 10 MB) をダウンロードしますか?"
+
+msgid "Litebrisk IDE {version} is the latest version"
+msgstr "Litebrisk IDE {version} は最新バージョンです"
+
+msgid "Cannot check for updates: {error}"
+msgstr "更新を確認できません: {error}"
+
+msgid "Loading the release notes…"
+msgstr "リリースノートを読み込み中…"
+
+msgid "Litebrisk IDE {version} is being installed; its notes are in the update dialog"
+msgstr "Litebrisk IDE {version} をインストール中です。ノートは更新ダイアログにあります"
+
+msgid "Cannot load the release notes: {error}"
+msgstr "リリースノートを読み込めません: {error}"
+
+msgid "Cannot start {program}: {error}. Start Litebrisk IDE again yourself."
+msgstr "{program} を起動できません: {error}。Litebrisk IDE を手動で起動してください。"
+
+msgid "{got} of {total}"
+msgstr "{got} / {total}"
+
+msgid "Restart Now"
+msgstr "今すぐ再起動"
+
+msgid "Skip This Version"
+msgstr "このバージョンをスキップ"
+
+msgid "What's New"
+msgstr "新機能"
+
+msgid "Try Again"
+msgstr "再試行"
+
+msgid "Update and Restart"
+msgstr "更新して再起動"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Downloading… {progress}"
+msgstr "ダウンロード中… {progress}"
+
+msgid "Litebrisk IDE {version} is installed. Restart to use it."
+msgstr "Litebrisk IDE {version} をインストールしました。使用するには再起動してください。"
+
+msgid "The update failed: {error}"
+msgstr "更新に失敗しました: {error}"
+
+msgid "This is the version you have"
+msgstr "これは現在お使いのバージョンです"
+
+msgid "released {date}"
+msgstr "{date} リリース"
+
+msgid "You have {version}"
+msgstr "現在のバージョン: {version}"
+
+msgid "Downloading Litebrisk IDE {version}"
+msgstr "Litebrisk IDE {version} をダウンロード中"
+
+msgid "Installing"
+msgstr "インストール中"
+
+msgid "Installing Litebrisk IDE {version}"
+msgstr "Litebrisk IDE {version} をインストール中"
+
+msgid "Litebrisk IDE {version} is available. You have {current}."
+msgstr "Litebrisk IDE {version} が利用可能です。現在のバージョンは {current} です。"
+
+msgid "Update installed"
+msgstr "更新をインストールしました"
+
+msgid "Litebrisk IDE {version} is available"
+msgstr "Litebrisk IDE {version} が利用可能です"
+
+msgid "What's New in Litebrisk IDE {version}"
+msgstr "Litebrisk IDE {version} の新機能"
+
+msgid "This release has no notes."
+msgstr "このリリースにノートはありません。"
+
+msgid "View on GitHub"
+msgstr "GitHub で表示"
+
+msgid "The project lists its requirements in {file}. Install them into the new environment?"
+msgstr "このプロジェクトは要件を {file} に記載しています。新しい環境にインストールしますか?"
+
+msgid "pyproject.toml changed and {lock} is out of date. Lock and sync the environment with {tool}?"
+msgstr "pyproject.toml が変更され、{lock} が古くなっています。{tool} で環境をロックして同期しますか?"
+
+msgid "Install requirements"
+msgstr "要件をインストール"
+
+msgid "create or update .venv from pyproject.toml and uv.lock"
+msgstr "pyproject.toml と uv.lock から .venv を作成または更新"
+
+msgid "create or update the Poetry environment from poetry.lock"
+msgstr "poetry.lock から Poetry 環境を作成または更新"
+
+msgid "select one of them in the interpreter list"
+msgstr "インタープリターの一覧からいずれかを選択してください"
+
+msgid "New {dir} with {python}"
+msgstr "{python} で新規 {dir}"
+
+msgid "No base Python found"
+msgstr "ベースとなる Python が見つかりません"
+
+msgid "install Python from python.org"
+msgstr "python.org から Python をインストールしてください"
+
+msgid "Find Requests"
+msgstr "リクエストを検索"
+
+msgid "Generate HTTP Request ({method})"
+msgstr "HTTP リクエストを生成 ({method})"
+
+msgid "Generate HTTP Request"
+msgstr "HTTP リクエストを生成"
+
+msgid "Show in Endpoints"
+msgstr "エンドポイントで表示"
+
+msgid "No requests to {route} in .http files or tests"
+msgstr ".http ファイルやテストに {route} へのリクエストはありません"
+
+msgid "Requests to {route}"
+msgstr "{route} へのリクエスト"
+
+msgid "No route of the project handles {request}"
+msgstr "{request} を処理するプロジェクトのルートはありません"
+
+msgid "Handlers of {request}"
+msgstr "{request} のハンドラー"
+
+msgid "Cannot find template '{name}': the project has no templates folder"
+msgstr "テンプレート '{name}' が見つかりません: プロジェクトに templates フォルダーがありません"
+
+msgid "Template '{name}'"
+msgstr "テンプレート '{name}'"
+
+msgid "Cannot find template '{name}'"
+msgstr "テンプレート '{name}' が見つかりません"
+
+msgid "Cannot find URL name '{name}'"
+msgstr "URL 名 '{name}' が見つかりません"
+
+msgid "URL name '{name}'"
+msgstr "URL 名 '{name}'"
+
+msgid "Cannot find module '{name}'"
+msgstr "モジュール '{name}' が見つかりません"
+
+msgid "Module '{name}'"
+msgstr "モジュール '{name}'"
+
+msgid "Cannot find static file '{name}'"
+msgstr "静的ファイル '{name}' が見つかりません"
+
+msgid "Static file '{name}'"
+msgstr "静的ファイル '{name}'"
+
+msgid "No templates used here"
+msgstr "ここで使用されているテンプレートはありません"
+
+msgid "No views or templates use {file}"
+msgstr "{file} を使用するビューやテンプレートはありません"
+
+msgid "Templates"
+msgstr "テンプレート"
+
+msgid "Related to {file}"
+msgstr "{file} に関連"
+
+msgid "1 endpoint"
+msgstr "エンドポイント 1 件"
+
+msgid "{n} endpoints"
+msgstr "エンドポイント {n} 件"
+
+msgid "No Django, FastAPI or Flask routes found in the project"
+msgstr "プロジェクトに Django、FastAPI、Flask のルートが見つかりません"
+
+msgid "Jump to Source"
+msgstr "ソースへジャンプ"
+
+msgid "Distraction Free Mode"
+msgstr "気を散らさないモード"
+
+msgid "Zen Mode"
+msgstr "Zen モード"
+
+msgid "Left {mode}"
+msgstr "{mode}を終了しました"
+
+msgid "{mode}: run the same action again (View › Appearance, or Ctrl+Shift+A) to leave it"
+msgstr "{mode}: もう一度同じアクションを実行する (表示 › 外観、または Ctrl+Shift+A) と終了します"
+
+msgid "Enter Distraction Free Mode"
+msgstr "気を散らさないモードに入る"
+
+msgid "Exit Distraction Free Mode"
+msgstr "気を散らさないモードを終了"
+
+msgid "Enter Zen Mode"
+msgstr "Zen モードに入る"
+
+msgid "Exit Zen Mode"
+msgstr "Zen モードを終了"
+
+msgid "Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
+msgstr "Shift+F9 で選択中の構成を、Ctrl+Shift+F9 で現在のファイルをデバッグします。"
+
+msgid "Stage 2: ruff + ty diagnostics."
+msgstr "ステージ 2: ruff + ty 診断。"
+
+msgid "Stage 5: Docker and databases."
+msgstr "ステージ 5: Docker とデータベース。"
+
+msgid "Classes"
+msgstr "クラス"
+
+msgid "Symbols"
+msgstr "シンボル"
+
+msgid "Actions"
+msgstr "アクション"
+
+msgid "Imported {n} run configuration(s) from .idea"
+msgstr ".idea から {n} 個の実行構成をインポートしました"
+
+msgid "Indexed {n} files in {time}"
+msgstr "{n} 個のファイルのインデックスを {time} で作成しました"
+
+msgid "Cannot save {file}: {err}"
+msgstr "{file} を保存できません: {err}"
+
+msgid "{file} has unsaved changes, and {hint}"
+msgstr "{file} には未保存の変更があり、{hint}"
+
+msgid "{file} could not be saved"
+msgstr "{file} を保存できませんでした"
+
+msgid "Replace All in Files is still running: wait for it, or cancel it in the status bar, then close"
+msgstr "ファイル内のすべて置換はまだ実行中です: 完了を待つか、ステータスバーでキャンセルしてから閉じてください"
+
+msgid "Saved {n} file(s)"
+msgstr "{n} 個のファイルを保存しました"
+
+msgid "Large file ({n} lines): inlay hints are off; fold markers and completion words update lazily"
+msgstr "大きなファイル ({n} 行): インレイヒントはオフです。折りたたみマーカーと補完候補は遅延更新されます"
+
+msgid "The project uses neither uv nor Poetry: no uv.lock, poetry.lock, [tool.uv] or [tool.poetry]"
+msgstr "このプロジェクトは uv も Poetry も使用していません: uv.lock、poetry.lock、[tool.uv]、[tool.poetry] がありません"
+
+msgid "Cancelling the running statement…"
+msgstr "実行中のステートメントをキャンセル中…"
+
+msgid "All files are up to date"
+msgstr "すべてのファイルは最新です"
+
+msgid "{action} — coming soon"
+msgstr "{action} — 近日公開"
+
+msgid "{action}{shortcut} — not implemented yet"
+msgstr "{action}{shortcut} — まだ実装されていません"
+
+msgid "Go to line {line}, column {column}"
+msgstr "{line} 行 {column} 列へ移動"
+
+msgid "Go to column {column}"
+msgstr "{column} 列へ移動"
+
+msgid "Go to line {line}"
+msgstr "{line} 行へ移動"
+
+msgid "Hide"
+msgstr "非表示"
+
+msgid "Show Hidden Tabs"
+msgstr "非表示のタブを表示"
+
+msgid "Project View"
+msgstr "プロジェクトビュー"
+
+msgid "{n} carets"
+msgstr "キャレット {n} 個"
+
+msgid "Column"
+msgstr "列"
+
+msgid "Type / to see commands"
+msgstr "/ を入力するとコマンドを表示"
+
+msgid "Enter action name"
+msgstr "アクション名を入力"
+
+msgid "Type to filter"
+msgstr "入力して絞り込み"
+
+msgid "[Line] [:column]"
+msgstr "[行] [:列]"
+
+msgid "Git Branches"
+msgstr "Git ブランチ"
+
+msgid "Search branches"
+msgstr "ブランチを検索"
+
+msgid "Create New Branch"
+msgstr "新しいブランチを作成"
+
+msgid "New branch name"
+msgstr "新しいブランチ名"
+
+msgid "Confirm"
+msgstr "確認"
+
+msgid "Run Configurations"
+msgstr "実行構成"
+
+msgid "Python Interpreter"
+msgstr "Python インタープリター"
+
+msgid "Add Interpreter"
+msgstr "インタープリターを追加"
+
+msgid "A new virtual environment in the project from this Python"
+msgstr "この Python からプロジェクト内に新しい仮想環境を作成"
+
+msgid "Add SSH Interpreter"
+msgstr "SSH インタープリターを追加"
+
+msgid "Host from ~/.ssh/config, or user@host[:port]"
+msgstr "~/.ssh/config のホスト、または user@host[:port]"
+
+msgid "Docker Desktop, Podman, or a host with Docker over ssh"
+msgstr "Docker Desktop、Podman、または ssh 経由の Docker ホスト"
+
+msgid "Add Docker Interpreter"
+msgstr "Docker インタープリターを追加"
+
+msgid "A running container with Python"
+msgstr "Python を含む実行中のコンテナー"
+
+msgid "Filter by action or by shortcut (ctrl+d)"
+msgstr "アクション名またはショートカットで絞り込み (ctrl+d)"
+
+msgid "Shortcuts of this action"
+msgstr "このアクションのショートカット"
+
+msgid "Python in the container"
+msgstr "コンテナー内の Python"
+
+msgid "Python on the host"
+msgstr "ホスト上の Python"
+
+msgid "python x.py, pytest …, pip install …, a configuration or any command"
+msgstr "python x.py、pytest …、pip install …、構成、または任意のコマンド"
+
+msgid "Context Actions"
+msgstr "コンテキストアクション"
+
+msgid "Parameters, as in the def: new ones need a default (x=1)"
+msgstr "def と同じ形式のパラメーター: 新規には既定値が必要です (x=1)"
+
+msgid "To module (a path in the project)"
+msgstr "移動先のモジュール (プロジェクト内のパス)"
+
+msgid "Members to move, separated by commas"
+msgstr "移動するメンバー (カンマ区切り)"
+
+msgid "Name: members to move (Base: a, b)"
+msgstr "名前: 移動するメンバー (Base: a, b)"
+
+msgid "Name of the copy"
+msgstr "コピーの名前"
+
+msgid "File to save it to (in the project), or the clipboard"
+msgstr "保存先のファイル (プロジェクト内)、またはクリップボード"
+
+msgid "Patch file (in the project), or the clipboard"
+msgstr "パッチファイル (プロジェクト内)、またはクリップボード"
+
+msgid "Projects"
+msgstr "プロジェクト"
+
+msgid "Open Project"
+msgstr "プロジェクトを開く"
+
+msgid "Background Tasks"
+msgstr "バックグラウンドタスク"
+
+msgid "Recent Messages"
+msgstr "最近のメッセージ"
+
+msgid "Open Tabs"
+msgstr "開いているタブ"
+
+msgid "Type to filter · hidden tabs are marked"
+msgstr "入力して絞り込み · 非表示のタブには印が付きます"
+
+msgid "Compare With"
+msgstr "比較対象"
+
+msgid "Type a file name"
+msgstr "ファイル名を入力"
+
+msgid "Type to filter · → opens a folder · ← goes up"
+msgstr "入力して絞り込み · → でフォルダーを開く · ← で上へ"
+
+msgid "Add Bookmark with Mnemonic"
+msgstr "ニーモニック付きブックマークを追加"
+
+msgid "Type a digit or letter, then Enter"
+msgstr "数字または文字を入力して Enter"
+
+msgid "Enter: show diff · Ctrl+Enter: revert or restore"
+msgstr "Enter: 差分を表示 · Ctrl+Enter: 元に戻す/復元"
+
+msgid "Put Label"
+msgstr "ラベルを付ける"
+
+msgid "Label name"
+msgstr "ラベル名"
+
+msgid "New Scratch File"
+msgstr "新規スクラッチファイル"
+
+msgid "Type to filter languages"
+msgstr "入力して言語を絞り込み"
+
+msgid "Recent Locations (changed only)"
+msgstr "最近の場所 (変更のみ)"
+
+msgid "Type to filter · Ctrl+Shift+E: changed only"
+msgstr "入力して絞り込み · Ctrl+Shift+E: 変更のみ"
+
+msgid "Breakpoint Condition"
+msgstr "ブレークポイントの条件"
+
+msgid "Python expression, e.g. i == 3"
+msgstr "Python 式 (例: i == 3)"
+
+msgid "Tab to switch"
+msgstr "Tab で切り替え"
+
+msgid "Nothing found"
+msgstr "見つかりません"
+
+msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
+msgstr "名前を入力: 先頭部分、または get_current_window なら gcw のように単語の頭文字"
+
+msgid "{n} lines"
+msgstr "{n} 行"
+
+msgid "Show Run window"
+msgstr "実行ウィンドウを表示"
+
+msgid "Focus Run window"
+msgstr "実行ウィンドウにフォーカス"
+
+msgid "Show in Services"
+msgstr "Services で表示"
+
+msgid "Don't show"
+msgstr "表示しない"
+
+msgid "pytest with the project interpreter"
+msgstr "プロジェクトインタープリターの pytest"
+
+msgid "pip of the project interpreter"
+msgstr "プロジェクトインタープリターの pip"
+
+msgid "a module with the project interpreter"
+msgstr "プロジェクトインタープリターのモジュール"
+
+msgid "a script with the project interpreter"
+msgstr "プロジェクトインタープリターのスクリプト"
+
+msgid "a shell command, project venv activated"
+msgstr "シェルコマンド (プロジェクトの venv を有効化)"
+
+msgid "Settings (settings.json)"
+msgstr "設定 (settings.json)"
+
+msgid "Keymap (keymap.json)"
+msgstr "キーマップ (keymap.json)"
+
+msgid "File templates"
+msgstr "ファイルテンプレート"
+
+msgid "Replace Sets"
+msgstr "置換セット"
+
+msgid "Spelling dictionary"
+msgstr "スペルチェック辞書"

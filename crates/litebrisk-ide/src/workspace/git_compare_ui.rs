@@ -8,6 +8,7 @@ use super::Workspace;
 use crate::diff_view::DiffView;
 use git::FileChange;
 use gpui::{AppContext, Context, Pixels, Point, Window};
+use i18n::{tr, trf};
 use std::path::Path;
 use std::rc::Rc;
 
@@ -29,7 +30,7 @@ impl Workspace {
         let Some(repo) = self.git(cx).map(|g| g.repo.clone()) else { return };
         let abs = repo.abs(rel);
         let right = self.working_text(rel, cx);
-        let title = format!("{} ({label} ↔ Local)", file_name(rel));
+        let title = trf("{file} ({rev} ↔ Local)", &[("file", file_name(rel)), ("rev", label)]);
         let (label, rel, rev, path_in_rev) = (label.to_string(), rel.to_string(), rev.to_string(), path_in_rev.to_string());
         // `git show rev:path` off the UI thread.
         let task = cx.background_executor().spawn({
@@ -42,12 +43,12 @@ impl Workspace {
                 let left = match res {
                     Ok(Some(t)) => t,
                     Ok(None) => {
-                        this.show_toast(format!("{} does not exist in {label}", file_name(&path_in_rev)), false, cx);
+                        this.show_toast(trf("{file} does not exist in {rev}", &[("file", file_name(&path_in_rev)), ("rev", &label)]), false, cx);
                         String::new()
                     }
-                    Err(e) => return this.show_toast(format!("Cannot read {path_in_rev} in {label}: {e}"), true, cx),
+                    Err(e) => return this.show_toast(trf("Cannot read {path} in {rev}: {error}", &[("path", &path_in_rev), ("rev", &label), ("error", &e.to_string())]), true, cx),
                 };
-                let view = cx.new(|cx| DiffView::new(title, Some(abs), label, &left, format!("Local: {rel}"), &right, cx));
+                let view = cx.new(|cx| DiffView::new(title, Some(abs), label, &left, trf("Local: {path}", &[("path", &rel)]), &right, cx));
                 this.open_diff(view, window, cx);
             });
         })
@@ -69,7 +70,7 @@ impl Workspace {
             });
         }
         if v.is_empty() {
-            return self.show_toast("There is no other branch to compare with".into(), false, cx);
+            return self.show_toast(tr("There is no other branch to compare with").into(), false, cx);
         }
         self.open_menu(pos, v, cx);
     }
@@ -77,7 +78,7 @@ impl Workspace {
     /// Git > Compare with Branch… for the active editor's file.
     pub(super) fn compare_with_branch_action(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(path) = self.active_editor().and_then(|e| e.read(cx).path.clone()) else {
-            return self.show_toast("Open a file to compare it with a branch".into(), false, cx);
+            return self.show_toast(tr("Open a file to compare it with a branch").into(), false, cx);
         };
         let pos = window.mouse_position();
         self.compare_with_branch_menu(&path, pos, cx);
@@ -89,8 +90,8 @@ impl Workspace {
         let exists = self.git(cx).is_some_and(|g| g.repo.abs(&f.path).exists());
         let v = vec![
             Entry::Item {
-                label: "Show Diff".into(),
-                shortcut: "Double click".into(),
+                label: tr("Show Diff").into(),
+                shortcut: tr("Double click").into(),
                 enabled: true,
                 run: Rc::new({
                     let (hash, f) = (hash.clone(), f.clone());
@@ -98,7 +99,7 @@ impl Workspace {
                 }),
             },
             Entry::Item {
-                label: "Show Diff with Working Tree".into(),
+                label: tr("Show Diff with Working Tree").into(),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new({
@@ -108,7 +109,7 @@ impl Workspace {
             },
             Entry::Separator,
             Entry::Item {
-                label: "Open".into(),
+                label: tr("Open").into(),
                 shortcut: String::new(),
                 enabled: exists,
                 run: Rc::new(move |this, window, cx| {

@@ -21,9 +21,11 @@ pub fn path() -> std::path::PathBuf {
 fn read_file(p: &std::path::Path) -> Result<UserKeymap, String> {
     match std::fs::read_to_string(p) {
         Ok(t) if t.trim().is_empty() => Ok(UserKeymap::default()),
-        Ok(t) => serde_json::from_str(&t).map_err(|e| format!("{} is not a valid keymap ({e}); fix or delete it", p.display())),
+        Ok(t) => serde_json::from_str(&t).map_err(|e| {
+            i18n::trf("{file} is not a valid keymap ({error}); fix or delete it", &[("file", &p.display().to_string()), ("error", &e.to_string())])
+        }),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(UserKeymap::default()),
-        Err(e) => Err(format!("Cannot read {}: {e}", p.display())),
+        Err(e) => Err(i18n::trf("Cannot read {file}: {error}", &[("file", &p.display().to_string()), ("error", &e.to_string())])),
     }
 }
 

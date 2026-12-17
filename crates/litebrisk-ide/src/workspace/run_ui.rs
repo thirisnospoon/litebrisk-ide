@@ -6,6 +6,7 @@ use super::{BottomTool, PopupItem, PopupKind, Target, Workspace};
 use crate::terminal_view::{RunEvent, TerminalPanel};
 use gpui::prelude::*;
 use gpui::{Context, Entity, Focusable, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 use run::{Interpreter, RunConfig, RunFile, RunKind};
 use std::path::Path;
@@ -57,7 +58,7 @@ impl Workspace {
     }
 
     pub(super) fn run_widget_label(&self) -> String {
-        self.runs.file.selected_config().map(|c| c.name.clone()).unwrap_or_else(|| "Current File".into())
+        self.runs.file.selected_config().map(|c| c.name.clone()).unwrap_or_else(|| tr("Current File").into())
     }
 
     /// Reads `run.json` again when it changed on disk; the interpreter choice in it goes to
@@ -87,7 +88,7 @@ impl Workspace {
         let file = RunFile { interpreter: env.selected().map(str::to_string), ssh: env.ssh_interpreters().to_vec(), ..self.runs.file.clone() };
         match run::save(&self.root, &file) {
             Ok(()) => self.runs.stamp = run::run_file_stamp(&self.root),
-            Err(e) => self.status = format!("Cannot save the run configurations: {e}"),
+            Err(e) => self.status = trf("Cannot save the run configurations: {error}", &[("error", &e.to_string())]),
         }
     }
 
@@ -119,7 +120,7 @@ impl Workspace {
                 };
                 // A server bound to all interfaces is reached through localhost.
                 let url = url.replacen("://0.0.0.0", "://127.0.0.1", 1);
-                this.status = format!("Opening {url}");
+                this.status = trf("Opening {url}", &[("url", &url)]);
                 // Smokes record the address instead of opening a browser.
                 if !crate::smoke::active() {
                     let _ = crate::links::open_url(cx, &url);
@@ -139,8 +140,8 @@ impl Workspace {
                 this.profile_finished(name, window, cx);
                 this.status = match (tests, code) {
                     (Some(t), _) => t.summary.clone(),
-                    (None, Some(c)) => format!("'{name}' finished with exit code {c}"),
-                    (None, None) => format!("'{name}' terminated"),
+                    (None, Some(c)) => trf("'{name}' finished with exit code {code}", &[("name", name), ("code", &c.to_string())]),
+                    (None, None) => trf("'{name}' terminated", &[("name", name)]),
                 };
                 this.before_finished(name, *code, window, cx);
                 this.commit_checks_run_finished(name, *code, tests.as_ref().map(|t| (t.failed, t.summary.clone())), cx);
@@ -157,7 +158,7 @@ impl Workspace {
                     p.rerun_failed()
                 }) {
                     Ok(Some(_)) => {}
-                    Ok(None) => this.status = "No failed tests to rerun".into(),
+                    Ok(None) => this.status = tr("No failed tests to rerun").into(),
                     Err(e) => this.show_toast(e, true, cx),
                 }
             }
@@ -290,21 +291,21 @@ impl Workspace {
         };
         let Some(python) = python else {
             let msg = if self.env.read(cx).all.is_none() {
-                "Still looking for Python interpreters, try again in a moment"
+                tr("Still looking for Python interpreters, try again in a moment")
             } else {
-                "No Python interpreter configured: create a .venv or install Python"
+                tr("No Python interpreter configured: create a .venv or install Python")
             };
             self.show_toast(msg.into(), true, cx);
             return;
         };
         if cfg.kind == RunKind::Pytest && run::pytest::has_package(&python, "pytest") == Some(false) {
             let label = self.env.read(cx).lookup(&python).label(&self.root);
-            self.show_toast(format!("pytest is not installed in {label}: run `pip install pytest` in the Terminal"), true, cx);
+            self.show_toast(trf("pytest is not installed in {interpreter}: run `pip install pytest` in the Terminal", &[("interpreter", &label)]), true, cx);
             return;
         }
         if let Some(pkg) = run::web::server_package(cfg.kind).filter(|p| run::pytest::has_package(&python, p) == Some(false)) {
             let label = self.env.read(cx).lookup(&python).label(&self.root);
-            self.show_toast(format!("{pkg} is not installed in {label}: run `pip install {pkg}` in the Terminal"), true, cx);
+            self.show_toast(trf("{package} is not installed in {interpreter}: run `pip install {package}` in the Terminal", &[("package", pkg), ("interpreter", &label)]), true, cx);
             return;
         }
         if !self.env_files_ok(&cfg, cx) {
@@ -343,12 +344,12 @@ impl Workspace {
         }
         let items = vec![
             PopupItem {
-                label: format!("Stop and Rerun '{}'", cfg.name),
-                detail: "it is still running; allow multiple instances in its configuration to run both".into(),
+                label: trf("Stop and Rerun '{name}'", &[("name", &cfg.name)]),
+                detail: tr("it is still running; allow multiple instances in its configuration to run both").into(),
                 hint: "Enter".into(),
                 target: Target::StopAndRerun(Box::new(cfg.clone())),
             },
-            PopupItem { label: "Cancel".into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel },
+            PopupItem { label: tr("Cancel").into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel },
         ];
         self.popup = Some(super::Popup { kind: super::PopupKind::Confirm, query: String::new(), selected: 0, items });
         cx.notify();
@@ -383,7 +384,7 @@ impl Workspace {
         if let Some(t) = &self.terminal {
             t.read(cx).type_line(&line);
         }
-        self.status = "Opened the run's command line in the Terminal".into();
+        self.status = tr("Opened the run's command line in the Terminal").into();
         cx.notify();
     }
 
@@ -403,7 +404,7 @@ impl Workspace {
     fn run_compound(&mut self, cfg: &RunConfig, window: &mut Window, cx: &mut Context<Self>) {
         let members = match self.runs.file.compound_members(cfg) {
             Ok(m) if m.is_empty() => {
-                self.show_toast(format!("'{}' has no configurations to run", cfg.name), true, cx);
+                self.show_toast(trf("'{name}' has no configurations to run", &[("name", &cfg.name)]), true, cx);
                 return;
             }
             Ok(m) => m,
@@ -416,7 +417,7 @@ impl Workspace {
         for m in members {
             self.run_config(m, window, cx);
         }
-        self.status = format!("Running '{}': {n} configurations", cfg.name);
+        self.status = trf("Running '{name}': {n} configurations", &[("name", &cfg.name), ("n", &n.to_string())]);
     }
 
     /// A configuration's `.env` files must be readable, else the run does not start.
@@ -456,7 +457,7 @@ impl Workspace {
         });
         match res {
             Ok(()) => {
-                self.status = format!("Running '{name}'");
+                self.status = trf("Running '{name}'", &[("name", &name)]);
                 match on_start {
                     run::OnStart::Nothing => {}
                     run::OnStart::Services => {
@@ -488,12 +489,12 @@ impl Workspace {
                 } else if let Some(cfg) = self.context_config(window, cx) {
                     self.run_config(cfg, window, cx);
                 } else {
-                    self.status = "Nothing to run: open a Python file or select a configuration".into();
+                    self.status = tr("Nothing to run: open a Python file or select a configuration").into();
                 }
             }
             A::RunContext => {
                 let Some(ctx) = self.context_config(window, cx) else {
-                    self.status = "Run: open a Python file first".into();
+                    self.status = tr("Run: open a Python file first").into();
                     return;
                 };
                 self.launch_context(ctx, false, window, cx);
@@ -507,7 +508,7 @@ impl Workspace {
                     })
                 });
                 if !stopped {
-                    self.status = "Nothing to stop".into();
+                    self.status = tr("Nothing to stop").into();
                 }
             }
             A::SelectRunConfiguration => {
@@ -543,10 +544,10 @@ impl Workspace {
                 let mut v = Vec::new();
                 let sel = self.runs.file.selected.clone();
                 let hint = |on: bool| if on { "✓".to_string() } else { String::new() };
-                if "current file".contains(&ql) {
+                if "current file".contains(&ql) || tr("Current File").to_lowercase().contains(&ql) {
                     v.push(PopupItem {
-                        label: "Current File".into(),
-                        detail: "runs the file in the editor".into(),
+                        label: tr("Current File").into(),
+                        detail: tr("runs the file in the editor").into(),
                         hint: hint(sel.is_none()),
                         target: Target::RunConfig(None, run),
                     });
@@ -556,7 +557,7 @@ impl Workspace {
                         (RunKind::Pytest, _) => format!("pytest {}", c.target),
                         (RunKind::Unittest, _) => format!("unittest {}", c.target),
                         (RunKind::Doctest, _) => format!("doctest {}", c.target),
-                        (RunKind::Compound, _) => format!("compound: {}", run::compound_names(&c.target).join(", ")),
+                        (RunKind::Compound, _) => trf("compound: {names}", &[("names", &run::compound_names(&c.target).join(", "))]),
                         (RunKind::FastApi, _) => format!("uvicorn {}", c.target),
                         (RunKind::Flask, _) => format!("flask --app {} run", c.target),
                         (RunKind::Django, _) => format!("{} runserver", c.target),
@@ -572,7 +573,7 @@ impl Workspace {
                         detail = format!("{detail} {}", c.parameters);
                     }
                     if c.temporary {
-                        detail = format!("{detail} · temporary");
+                        detail = format!("{detail} · {}", tr("temporary"));
                     }
                     v.push(PopupItem {
                         label: c.name.clone(),
@@ -583,18 +584,18 @@ impl Workspace {
                 }
                 // "Save 'x' Configuration" for the selected temporary one.
                 if let Some(c) = self.runs.file.selected_config().filter(|c| c.temporary) {
-                    let label = format!("Save '{}' Configuration", c.name);
+                    let label = trf("Save '{name}' Configuration", &[("name", &c.name)]);
                     if label.to_lowercase().contains(&ql) {
                         v.push(PopupItem {
                             label,
-                            detail: "keep it: temporary ones are replaced after five newer".into(),
+                            detail: tr("keep it: temporary ones are replaced after five newer").into(),
                             hint: String::new(),
                             target: Target::SaveRunConfig(c.name.clone()),
                         });
                     }
                 }
-                if "edit configurations".contains(&ql) {
-                    v.push(PopupItem { label: "Edit Configurations…".into(), detail: String::new(), hint: String::new(), target: Target::EditRunConfigs });
+                if "edit configurations".contains(&ql) || tr("Edit Configurations…").to_lowercase().contains(&ql) {
+                    v.push(PopupItem { label: tr("Edit Configurations…").into(), detail: String::new(), hint: String::new(), target: Target::EditRunConfigs });
                 }
                 v
             }
@@ -610,10 +611,10 @@ impl Workspace {
                         // The kind, then the folder shortened (the full path is in the tooltip).
                         detail: {
                             let kind = match i.kind {
-                                run::InterpKind::System => "system",
-                                run::InterpKind::Conda => "conda",
-                                run::InterpKind::Venv if run::Interpreter::venv_dir_of(&i.path).is_some_and(|d| d.starts_with(&self.root)) => "project venv",
-                                run::InterpKind::Venv => "venv",
+                                run::InterpKind::System => tr("system"),
+                                run::InterpKind::Conda => tr("conda"),
+                                run::InterpKind::Venv if run::Interpreter::venv_dir_of(&i.path).is_some_and(|d| d.starts_with(&self.root)) => tr("project venv"),
+                                run::InterpKind::Venv => tr("venv"),
                             };
                             format!("{kind} · {}", super::short_dir(i.path.parent().unwrap_or(&i.path)))
                         },
@@ -623,7 +624,7 @@ impl Workspace {
                     .collect();
                 v.dedup_by(|a, b| a.detail == b.detail);
                 if self.env_view.machine.is_none() {
-                    v.push(PopupItem { label: "Detecting interpreters…".into(), detail: String::new(), hint: String::new(), target: Target::Cancel });
+                    v.push(PopupItem { label: tr("Detecting interpreters…").into(), detail: String::new(), hint: String::new(), target: Target::Cancel });
                 }
                 // With an SSH interpreter selected, the local fallback gets no check mark.
                 if self.env_view.ssh_selected {
@@ -632,10 +633,10 @@ impl Workspace {
                     }
                 }
                 v.extend(self.ssh_interpreter_items(&ql));
-                if "add interpreter".contains(&ql) && !self.env_view.busy {
+                if ("add interpreter".contains(&ql) || tr("Add Interpreter…").to_lowercase().contains(&ql)) && !self.env_view.busy {
                     v.push(PopupItem {
-                        label: "Add Interpreter…".into(),
-                        detail: "a new .venv in the project".into(),
+                        label: tr("Add Interpreter…").into(),
+                        detail: tr("a new .venv in the project").into(),
                         hint: String::new(),
                         target: Target::AddInterpreter,
                     });
@@ -662,7 +663,7 @@ impl Workspace {
                 if let Some(c) = self.runs.file.configurations.iter_mut().find(|c| c.name == name) {
                     c.temporary = false;
                     self.save_runs(cx);
-                    self.status = format!("Saved run configuration '{name}'");
+                    self.status = trf("Saved run configuration '{name}'", &[("name", &name)]);
                 }
                 self.focus_editor(window, cx);
             }
@@ -670,7 +671,7 @@ impl Workspace {
                 // run.json, ty, ruff, the terminal, Packages and the console follow through
                 // `EnvEvent`s.
                 self.env.update(cx, |e, cx| e.select_path(&path, cx));
-                self.status = format!("Interpreter: {}", self.interpreter_label(cx));
+                self.status = trf("Interpreter: {name}", &[("name", &self.interpreter_label(cx))]);
                 self.focus_editor(window, cx);
             }
             _ => {}

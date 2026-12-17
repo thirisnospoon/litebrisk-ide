@@ -12,6 +12,7 @@ use crate::grid_view::{ExportFormat, GridEvent, GridState, GridView};
 use crate::theme::ui_px;
 use db::{Canceller, Connection, DataSource, Driver, KeyKind, Schema, Ssl, TableDetails, TableKind, TableView};
 use gpui::{EventEmitter, WeakEntity};
+use i18n::{mark, tr, trf};
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
@@ -56,16 +57,16 @@ pub enum Field {
 impl Field {
     fn label(self) -> &'static str {
         match self {
-            Field::Name => "Name:",
-            Field::Driver => "Driver:",
-            Field::Host => "Host:",
-            Field::Port => "Port:",
-            Field::User => "User:",
-            Field::Password => "Password:",
-            Field::SavePassword => "Save:",
-            Field::Database => "Database:",
-            Field::Ssl => "SSL mode:",
-            Field::File => "File:",
+            Field::Name => tr("Name:"),
+            Field::Driver => tr("Driver:"),
+            Field::Host => tr("Host:"),
+            Field::Port => tr("Port:"),
+            Field::User => tr("User:"),
+            Field::Password => tr("Password:"),
+            Field::SavePassword => tr("Save:"),
+            Field::Database => tr("Database:"),
+            Field::Ssl => tr("SSL mode:"),
+            Field::File => tr("File:"),
         }
     }
     fn is_text(self) -> bool {
@@ -217,7 +218,7 @@ impl DbModel {
     /// `.idea/dataSources.xml` or a `DATABASE_URL` in `.env`. `focus` is the tool window's.
     pub fn new(root: PathBuf, focus: FocusHandle) -> (Self, Option<String>) {
         let (mut sources, imported) = db::load_sources(&root);
-        let mut note = imported.then(|| format!("Imported {} data source(s) from .idea/dataSources.xml", sources.len()));
+        let mut note = imported.then(|| trf("Imported {n} data source(s) from .idea/dataSources.xml", &[("n", &sources.len().to_string())]));
         let mut session_passwords = HashMap::new();
         let mut env_source = None;
         // Unless it was saved (its id is stable: see `find_env_source`) or the same server and
@@ -232,7 +233,7 @@ impl DbModel {
             session_passwords.insert(ds.secret_key(), found.password.clone().unwrap_or_default());
             if sources.is_empty() {
                 let file = found.file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                note = Some(format!("Found data source {} in {} ({})", ds.display_name(), file, found.var));
+                note = Some(trf("Found data source {name} in {file} ({var})", &[("name", &ds.display_name()), ("file", &file), ("var", &found.var)]));
             }
             env_source = Some(ds.id.clone());
             sources.push(ds);
@@ -279,14 +280,14 @@ impl DbModel {
             match self.states.get(&ds.id) {
                 None => {}
                 Some(ConnState::Connecting(_)) => {
-                    rows.push(Row { depth: 1, kind: RowKind::Message(di, "Connecting…".into(), false), key: String::new(), expandable: false })
+                    rows.push(Row { depth: 1, kind: RowKind::Message(di, tr("Connecting…").into(), false), key: String::new(), expandable: false })
                 }
                 Some(ConnState::Failed(e)) => {
                     rows.push(Row { depth: 1, kind: RowKind::Message(di, first_line(e), true), key: String::new(), expandable: false })
                 }
                 Some(ConnState::Live(live)) => {
                     if live.schemas.is_empty() {
-                        rows.push(Row { depth: 1, kind: RowKind::Message(di, "No schemas".into(), false), key: String::new(), expandable: false });
+                        rows.push(Row { depth: 1, kind: RowKind::Message(di, tr("No schemas").into(), false), key: String::new(), expandable: false });
                     }
                     for (si, s) in live.schemas.iter().enumerate() {
                         let sk = format!("{dk}/s:{}", s.name);
@@ -307,7 +308,7 @@ impl DbModel {
                                 None => self.want_details.push((di, si, ti, tk.clone())),
                                 Some(DetailState::Loading) => rows.push(Row {
                                     depth: 3,
-                                    kind: RowKind::Message(di, "Loading keys and indexes…".into(), false),
+                                    kind: RowKind::Message(di, tr("Loading keys and indexes…").into(), false),
                                     key: String::new(),
                                     expandable: false,
                                 }),
@@ -357,7 +358,7 @@ impl DbModel {
     /// saved.
     fn save(&self) -> Result<(), String> {
         let saved: Vec<DataSource> = self.sources.iter().filter(|s| self.env_source.as_ref() != Some(&s.id)).cloned().collect();
-        db::save_sources(&self.root, &saved).map_err(|e| format!("Cannot save {}: {e}", db::CONFIG_FILE))
+        db::save_sources(&self.root, &saved).map_err(|e| trf("Cannot save {file}: {e}", &[("file", db::CONFIG_FILE), ("e", &e.to_string())]))
     }
 
     fn toast(&mut self, msg: String, error: bool, cx: &mut Context<Self>) {
@@ -401,7 +402,7 @@ impl DbModel {
         }
         let Some(password) = self.password_for(&ds) else {
             // "Save: Never" and nothing entered this session: ask.
-            self.open_dialog(Some(di), Some("Enter the password to connect".into()), Some(after), cx);
+            self.open_dialog(Some(di), Some(tr("Enter the password to connect").into()), Some(after), cx);
             return;
         };
         self.pending.entry(ds.id.clone()).or_default().push(after);
@@ -430,7 +431,7 @@ impl DbModel {
                     _ => {
                         for a in this.pending.remove(&id).unwrap_or_default() {
                             if let After::Run { grid, .. } = a {
-                                grid.update(cx, |g, cx| g.set_error("Disconnected before the connection was made".into(), cx));
+                                grid.update(cx, |g, cx| g.set_error(tr("Disconnected before the connection was made").into(), cx));
                             }
                         }
                         return;
@@ -452,7 +453,7 @@ impl DbModel {
                             }
                         }
                         let n: usize = schemas.iter().map(|s| s.tables.len()).sum();
-                        this.status(format!("Connected: {version}, {n} tables"), cx);
+                        this.status(trf("Connected: {version}, {n} tables", &[("version", &version), ("n", &n.to_string())]), cx);
                         this.states.insert(id.clone(), ConnState::Live(Live { conn: Arc::new(Mutex::new(c)), cancel, schemas, version }));
                         this.rebuild();
                         if let Some(di) = this.sources.iter().position(|s| s.id == id) {
@@ -462,7 +463,7 @@ impl DbModel {
                         }
                     }
                     Err(e) => {
-                        this.toast(format!("Connection failed: {}", first_line(&e)), true, cx);
+                        this.toast(trf("Connection failed: {e}", &[("e", &first_line(&e))]), true, cx);
                         for a in afters {
                             if let After::Run { grid, .. } = a {
                                 grid.update(cx, |g, cx| g.set_error(e.clone(), cx));
@@ -529,7 +530,13 @@ impl DbModel {
                         cx.emit(DbEvent::ErrorAt(path.clone(), line, col));
                         let (head, rest) = e.split_once('\n').unwrap_or((&e, ""));
                         let rest: Vec<&str> = rest.lines().filter(|l| !l.starts_with("Position: ")).collect();
-                        format!("{head} (line {}, column {})\n{}", line + 1, col + 1, rest.join("\n")).trim_end().to_string()
+                        format!(
+                            "{head} {}\n{}",
+                            trf("(line {line}, column {col})", &[("line", &(line + 1).to_string()), ("col", &(col + 1).to_string())]),
+                            rest.join("\n")
+                        )
+                        .trim_end()
+                        .to_string()
                     }
                     _ => e,
                 });
@@ -537,10 +544,13 @@ impl DbModel {
                 grid.update(cx, |g, cx| match (err, shown) {
                     (Some(e), _) => {
                         g.fresh_console = false;
-                        g.set_error(if n > 0 { format!("{e}  ({n} statement(s) succeeded before the error)") } else { e }, cx)
+                        g.set_error(
+                            if n > 0 { format!("{e}  {}", trf("({n} statement(s) succeeded before the error)", &[("n", &n.to_string())])) } else { e },
+                            cx,
+                        )
                     }
                     (None, Some(o)) => {
-                        let m = if n > 1 { format!("{} · {n} statements", o.summary()) } else { o.summary() };
+                        let m = if n > 1 { trf("{summary} · {n} statements", &[("summary", &o.summary()), ("n", &n.to_string())]) } else { o.summary() };
                         // A console's read: sort and filter it as `SELECT * FROM (statement)`.
                         let read = matches!(db::first_keyword(&o.statement).as_str(), "select" | "with" | "values" | "table")
                             && driver.is_some_and(|d| db::safe_to_rerun(&o.statement, d));
@@ -551,7 +561,7 @@ impl DbModel {
                         }
                         g.set_output(o, m, cx)
                     }
-                    (None, None) => g.set_error("Nothing to execute".into(), cx),
+                    (None, None) => g.set_error(tr("Nothing to execute").into(), cx),
                 });
                 cx.notify();
             });
@@ -562,7 +572,7 @@ impl DbModel {
     pub fn disconnect(&mut self, di: usize, cx: &mut Context<Self>) {
         let Some(ds) = self.sources.get(di).cloned() else { return };
         if self.states.remove(&ds.id).is_some() {
-            self.status(format!("Disconnected from {}", ds.display_name()), cx);
+            self.status(trf("Disconnected from {name}", &[("name", &ds.display_name())]), cx);
         }
         self.expanded.retain(|k| !k.starts_with(&format!("ds:{}", ds.id)));
         self.forget_details(&ds.id);
@@ -628,9 +638,9 @@ impl DbModel {
                             l.schemas = s;
                         }
                         this.forget_details(&id);
-                        this.status(format!("Database refreshed in {} ms", t0.elapsed().as_millis()), cx);
+                        this.status(trf("Database refreshed in {ms} ms", &[("ms", &t0.elapsed().as_millis().to_string())]), cx);
                     }
-                    Err(e) => this.toast(format!("Refresh failed: {}", first_line(&e)), true, cx),
+                    Err(e) => this.toast(trf("Refresh failed: {e}", &[("e", &first_line(&e))]), true, cx),
                 }
                 this.rebuild();
                 this.fetch_details(cx);
@@ -697,7 +707,7 @@ impl DbModel {
     /// Run a grid's reviewed changes in one transaction, then load its rows again.
     fn submit(&mut self, grid: Entity<GridView>, stmts: Vec<db::Statement>, cx: &mut Context<Self>) {
         let Some((_, conn)) = self.grid_conn(&grid, cx) else {
-            return grid.update(cx, |g, cx| g.submit_failed("Not connected: refresh the data (Ctrl+F5) first".into(), cx));
+            return grid.update(cx, |g, cx| g.submit_failed(tr("Not connected: refresh the data (Ctrl+F5) first").into(), cx));
         };
         let task = cx.background_executor().spawn(async move {
             let mut c = conn.lock().unwrap_or_else(|p| p.into_inner());
@@ -707,14 +717,14 @@ impl DbModel {
             let r = task.await;
             let _ = this.update(cx, |this, cx| match r {
                 Ok(n) => {
-                    this.status(format!("{n} row(s) changed"), cx);
+                    this.status(trf("{n} row(s) changed", &[("n", &n.to_string())]), cx);
                     if let Some((id, sql)) = grid.read(cx).source.clone() {
                         if let Some(di) = this.sources.iter().position(|s| s.id == id) {
                             this.run(di, grid, sql, cx);
                         }
                     }
                 }
-                Err(e) => grid.update(cx, |g, cx| g.submit_failed(format!("Nothing was changed: {}", first_line(&e)), cx)),
+                Err(e) => grid.update(cx, |g, cx| g.submit_failed(trf("Nothing was changed: {e}", &[("e", &first_line(&e))]), cx)),
             });
         })
         .detach();
@@ -727,7 +737,7 @@ impl DbModel {
         let GridState::Done { out, .. } = &grid.read(cx).state else { return };
         let stmt = out.statement.clone();
         let Some((di, conn)) = self.grid_conn(&grid, cx) else {
-            return grid.update(cx, |g, cx| g.set_note("Not connected: refresh the data (Ctrl+F5) first".into(), true, cx));
+            return grid.update(cx, |g, cx| g.set_note(tr("Not connected: refresh the data (Ctrl+F5) first").into(), true, cx));
         };
         let driver = self.sources[di].driver;
         let shown = (!db::safe_to_rerun(&stmt, driver)).then(|| out.clone());
@@ -737,7 +747,7 @@ impl DbModel {
             Some(t) if t.base.is_none() => db::table_name(driver, &t.schema, &t.table),
             _ => "result".to_string(),
         };
-        grid.update(cx, |g, cx| g.set_note(format!("Exporting to {}…", path.display()), false, cx));
+        grid.update(cx, |g, cx| g.set_note(trf("Exporting to {path}…", &[("path", &path.display().to_string())]), false, cx));
         let task = cx.background_executor().spawn(async move {
             let rerun;
             let o = match &shown {
@@ -753,18 +763,21 @@ impl DbModel {
                 ExportFormat::Json => db::to_json(o),
                 ExportFormat::Inserts => db::to_inserts(driver, &table, o),
             };
-            std::fs::write(&path, text).map_err(|e| format!("Cannot write {}: {e}", path.display()))?;
+            std::fs::write(&path, text).map_err(|e| trf("Cannot write {path}: {e}", &[("path", &path.display().to_string()), ("e", &e.to_string())]))?;
             Ok::<_, String>((o.rows.len(), path))
         });
         cx.spawn(async move |_, cx| {
             let r = task.await;
             let _ = grid.update(cx, |g, cx| match r {
                 Ok((n, p)) if only_shown => g.set_note(
-                    format!("Exported only the {n} rows shown to {}: the statement changes data, so it was not run again for the rest", p.display()),
+                    trf(
+                        "Exported only the {n} rows shown to {path}: the statement changes data, so it was not run again for the rest",
+                        &[("n", &n.to_string()), ("path", &p.display().to_string())],
+                    ),
                     true,
                     cx,
                 ),
-                Ok((n, p)) => g.set_note(format!("Exported {n} rows to {}", p.display()), false, cx),
+                Ok((n, p)) => g.set_note(trf("Exported {n} rows to {path}", &[("n", &n.to_string()), ("path", &p.display().to_string())]), false, cx),
                 Err(e) => g.set_note(first_line(&e), true, cx),
             });
         })
@@ -776,7 +789,7 @@ impl DbModel {
         let Some(row) = self.rows.get(self.selected) else { return };
         let (di, si, ti) = match row.kind {
             RowKind::Table(d, s, t) | RowKind::Column(d, s, t, _) => (d, s, t),
-            _ => return self.toast("Select a table or view to jump to its DDL".into(), false, cx),
+            _ => return self.toast(tr("Select a table or view to jump to its DDL").into(), false, cx),
         };
         let Some(live) = self.live(di) else { return };
         let Some((schema, table)) = live.schemas.get(si).and_then(|s| Some((s.name.clone(), s.tables.get(ti)?.name.clone()))) else { return };
@@ -799,7 +812,7 @@ impl DbModel {
             let r = task.await;
             let _ = this.update(cx, |this, cx| match r {
                 Ok(p) => cx.emit(DbEvent::OpenFile(p)),
-                Err(e) => this.toast(format!("Cannot get the DDL: {}", first_line(&e)), true, cx),
+                Err(e) => this.toast(trf("Cannot get the DDL: {e}", &[("e", &first_line(&e))]), true, cx),
             });
         })
         .detach();
@@ -813,11 +826,11 @@ impl DbModel {
         let Some(di) = self.sources.iter().position(|s| s.id == id) else { return };
         // Another page runs the statement again: not one that changes data.
         if !db::safe_to_rerun(&stmt, self.sources[di].driver) {
-            let note = "This statement changes data: it does not run again for another page".to_string();
+            let note = tr("This statement changes data: it does not run again for another page").to_string();
             return grid.update(cx, |g, cx| g.set_note(note, true, cx));
         }
         let Some(live) = self.live(di) else {
-            return self.toast("Not connected: refresh the results (Ctrl+F5) first".into(), true, cx);
+            return self.toast(tr("Not connected: refresh the results (Ctrl+F5) first").into(), true, cx);
         };
         let conn = live.conn.clone();
         self.running = Some(live.cancel.clone());
@@ -848,7 +861,7 @@ impl DbModel {
         let grid = match &self.results {
             Some(g) => g.clone(),
             None => {
-                let g = self.new_grid("Output".into(), cx);
+                let g = self.new_grid(tr("Output").into(), cx);
                 self.results = Some(g.clone());
                 g
             }
@@ -876,7 +889,7 @@ impl DbModel {
         }
         if !path.exists() {
             if let Err(e) = std::fs::write(&path, "") {
-                self.toast(format!("Cannot create console: {e}"), true, cx);
+                self.toast(trf("Cannot create console: {e}", &[("e", &e.to_string())]), true, cx);
                 return None;
             }
         }
@@ -998,11 +1011,11 @@ impl DbModel {
                         self.toast(e, true, cx);
                     }
                     self.rebuild();
-                    self.status(format!("Removed data source {}", ds.display_name()), cx);
+                    self.status(trf("Removed data source {name}", &[("name", &ds.display_name())]), cx);
                 } else {
                     let name = self.sources[di].display_name();
                     self.delete_armed = Some(id);
-                    self.toast(format!("Press Delete again to remove data source '{name}'"), false, cx);
+                    self.toast(trf("Press Delete again to remove data source '{name}'", &[("name", &name)]), false, cx);
                 }
             }
             _ => return false,
@@ -1106,8 +1119,8 @@ impl DbModel {
         let Some(mut d) = self.dialog.take() else { return };
         Self::dialog_commit_fields(&mut d);
         let missing = match d.ds.driver {
-            Driver::Sqlite => d.ds.file.is_empty().then_some("Specify the database file"),
-            _ => d.ds.host.is_empty().then_some("Specify the host"),
+            Driver::Sqlite => d.ds.file.is_empty().then_some(tr("Specify the database file")),
+            _ => d.ds.host.is_empty().then_some(tr("Specify the host")),
         };
         if let Some(m) = missing {
             d.test = Some(Err(m.into()));
@@ -1146,7 +1159,7 @@ impl DbModel {
             if let Some(pw) = password {
                 if d.ds.save_password && db::load_password(&key).as_deref() != Some(pw.as_str()) {
                     if let Err(e) = db::store_password(&key, &pw) {
-                        self.toast(format!("Cannot save password: {e}"), true, cx);
+                        self.toast(trf("Cannot save password: {e}", &[("e", &e.to_string())]), true, cx);
                     }
                 }
                 self.session_passwords.insert(key, pw);
@@ -1222,7 +1235,7 @@ impl DbModel {
                                 d.password = pw;
                                 d.password_dirty = true;
                             }
-                            d.note = Some("Filled from the pasted URL".into());
+                            d.note = Some(tr("Filled from the pasted URL").into());
                             if !fields(d.ds.driver).contains(&d.field) {
                                 d.field = Field::Name;
                             }
@@ -1274,8 +1287,8 @@ impl DbModel {
                 let (b, c) = driver_badge(ds.driver);
                 let detail = match self.states.get(&ds.id) {
                     Some(ConnState::Live(l)) => l.version.clone(),
-                    Some(ConnState::Connecting(_)) => "connecting…".into(),
-                    Some(ConnState::Failed(_)) => "failed".into(),
+                    Some(ConnState::Connecting(_)) => tr("connecting…").into(),
+                    Some(ConnState::Failed(_)) => tr("failed").into(),
                     None => match ds.driver {
                         Driver::Sqlite => ds.file.clone(),
                         _ => format!("{}:{}", ds.host, ds.port),
@@ -1346,7 +1359,7 @@ impl Render for DbModel {
         };
         let header = crate::ui_kit::tool_header()
             .gap(px(2.))
-            .child(crate::ui_kit::tool_title("Database"))
+            .child(crate::ui_kit::tool_title(tr("Database")))
             .child(div().flex_1())
             .child(tool("db-new", "+", Action::NewDataSource, cx))
             .child(tool("db-refresh", "⟳", Action::RefreshDatabase, cx))
@@ -1361,16 +1374,16 @@ impl Render for DbModel {
                 .gap(px(8.))
                 .text_size(ui_px(13.))
                 .text_color(Theme::text_muted())
-                .child("No data sources")
+                .child(tr("No data sources"))
                 .child(
                     div()
                         .id("db-empty-new")
                         .text_color(Theme::accent())
                         .cursor_pointer()
-                        .child("+ New Data Source  (Alt+Insert)")
+                        .child(tr("+ New Data Source  (Alt+Insert)"))
                         .on_click(cx.listener(|_, _, _, cx| cx.emit(DbEvent::Dispatch(Action::NewDataSource)))),
                 )
-                .child(div().text_size(ui_px(12.)).child("PostgreSQL, MySQL / MariaDB, SQLite. Paste a connection URL into Host to fill the form."))
+                .child(div().text_size(ui_px(12.)).child(tr("PostgreSQL, MySQL / MariaDB, SQLite. Paste a connection URL into Host to fill the form.")))
                 .into_any_element()
         } else {
             uniform_list(
@@ -1451,7 +1464,7 @@ impl DbModel {
     /// The Data Source dialog, drawn by the workspace over everything.
     pub fn render_dialog(&mut self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let d = self.dialog.as_ref()?;
-        let title = if d.editing.is_some() { "Data Source Properties" } else { "New Data Source" };
+        let title = if d.editing.is_some() { tr("Data Source Properties") } else { tr("New Data Source") };
         let field_row = |f: Field, value: gpui::AnyElement, active: bool, cx: &mut Context<Self>| {
             div()
                 .id(("ds-field", f as usize))
@@ -1530,7 +1543,7 @@ impl DbModel {
                     .flex()
                     .gap(px(4.))
                     .children(
-                        [(true, "Forever"), (false, "Never")]
+                        [(true, tr("Forever")), (false, tr("Never"))]
                             .into_iter()
                             .enumerate()
                             .map(|(i, (v, l))| choice(("ds-savepw", i), v == d.ds.save_password, l, cx, move |d| d.ds.save_password = v)),
@@ -1549,9 +1562,9 @@ impl DbModel {
                     };
                     let placeholder = match f {
                         Field::Name => d.ds.display_name(),
-                        Field::Host => "localhost, or paste a URL".into(),
-                        Field::File => "path/to/db.sqlite3 (relative to the project)".into(),
-                        Field::Password if !d.password_dirty && d.editing.is_some() && d.ds.save_password => "<saved>".into(),
+                        Field::Host => tr("localhost, or paste a URL").into(),
+                        Field::File => tr("path/to/db.sqlite3 (relative to the project)").into(),
+                        Field::Password if !d.password_dirty && d.editing.is_some() && d.ds.save_password => tr("<saved>").into(),
                         _ => String::new(),
                     };
                     let sel = active && d.select_all && !text.is_empty();
@@ -1570,8 +1583,8 @@ impl DbModel {
             rows.push(field_row(f, value, active, cx).into_any_element());
         }
         let test_line: gpui::AnyElement = match (&d.test, d.testing) {
-            (_, true) => div().text_color(Theme::text_muted()).child("Testing connection…").into_any_element(),
-            (Some(Ok(v)), _) => div().text_color(Theme::file_added()).child(format!("✓ Succeeded: {v}")).into_any_element(),
+            (_, true) => div().text_color(Theme::text_muted()).child(tr("Testing connection…")).into_any_element(),
+            (Some(Ok(v)), _) => div().text_color(Theme::file_added()).child(trf("✓ Succeeded: {version}", &[("version", v)])).into_any_element(),
             (Some(Err(e)), _) => div().text_color(Theme::error()).child(format!("✗ {}", first_line(e))).into_any_element(),
             (None, _) => div().text_color(Theme::text_dim()).child(d.ds.url()).into_any_element(),
         };
@@ -1632,23 +1645,23 @@ impl DbModel {
                                         .id("ds-test")
                                         .text_color(Theme::accent())
                                         .cursor_pointer()
-                                        .child("Test Connection  Alt+T")
+                                        .child(tr("Test Connection  Alt+T"))
                                         .on_click(cx.listener(|this, _, _, cx| this.dialog_test(cx))),
                                 )
                                 .child(div().flex_1())
-                                .child(button("ds-cancel", "Cancel", false).on_click(cx.listener(|this, _, _, cx| {
+                                .child(button("ds-cancel", tr("Cancel"), false).on_click(cx.listener(|this, _, _, cx| {
                                     this.dialog = None;
                                     cx.emit(DbEvent::FocusEditor);
                                     cx.notify();
                                 })))
-                                .child(button("ds-ok", "OK", true).on_click(cx.listener(|this, _, _, cx| this.dialog_ok(cx)))),
+                                .child(button("ds-ok", tr("OK"), true).on_click(cx.listener(|this, _, _, cx| this.dialog_ok(cx)))),
                         )
                         .child(
                             div()
                                 .pt(px(6.))
                                 .text_size(ui_px(11.))
                                 .text_color(Theme::text_dim())
-                                .child("Tab / ↑↓ fields · ←→ or Space switch options · Enter OK · Esc Cancel"),
+                                .child(tr("Tab / ↑↓ fields · ←→ or Space switch options · Enter OK · Esc Cancel")),
                         ),
                 )
                 .into_any_element(),
@@ -1751,7 +1764,7 @@ impl Workspace {
                 };
                 match di {
                     Some(di) => self.open_console(di, window, cx),
-                    None => self.show_toast("No data sources. Add one in the Database tool window (Alt+Insert).".into(), true, cx),
+                    None => self.show_toast(tr("No data sources. Add one in the Database tool window (Alt+Insert).").into(), true, cx),
                 }
             }
             A::EditTableData => m.update(cx, |m, cx| m.open_selected(cx)),
@@ -1798,7 +1811,7 @@ impl Workspace {
         let path = ed.read(cx).path.clone();
         let m = self.db_model(window, cx);
         let Some(di) = path.as_deref().and_then(|p| m.read(cx).source_for_file(p)) else {
-            self.show_toast("No data source for this file. Add one in the Database tool window (Alt+Insert).".into(), true, cx);
+            self.show_toast(tr("No data source for this file. Add one in the Database tool window (Alt+Insert).").into(), true, cx);
             return;
         };
         let Some(driver) = m.read(cx).driver(di) else { return };
@@ -1808,7 +1821,7 @@ impl Workspace {
             None => match db::statement_at(&text, caret, driver) {
                 Some(r) => (text[r.clone()].to_string(), r.start),
                 None => {
-                    self.status = "Nothing to execute".into();
+                    self.status = tr("Nothing to execute").into();
                     return;
                 }
             },
@@ -1857,13 +1870,13 @@ impl Workspace {
                     .flex()
                     .flex_col()
                     .h_full()
-                    .child(Self::panel_header(&format!("{title} · console")))
+                    .child(Self::panel_header(&trf("{title} · console", &[("title", &title)])))
                     .child(div().flex_1().min_h_0().child(g))
                     .into_any_element()
             }
             None => Self::render_placeholder(
-                "Services",
-                "Query results appear here. Open a console from the Database tool window (Ctrl+Shift+F10) and run a statement with Ctrl+Enter.",
+                tr("Services"),
+                tr("Query results appear here. Open a console from the Database tool window (Ctrl+Shift+F10) and run a statement with Ctrl+Enter."),
             ),
         }
     }
@@ -2212,7 +2225,7 @@ fn detail_rows(rows: &mut Vec<Row>, expanded: &HashSet<String>, di: usize, tk: &
         .iter()
         .filter(|k| k.kind != KeyKind::Foreign)
         .map(|k| {
-            let (icon, color, what) = if k.kind == KeyKind::Primary { ("⚷", 0xe0a85a, "primary") } else { ("◆", 0x8c8c8c, "unique") };
+            let (icon, color, what) = if k.kind == KeyKind::Primary { ("⚷", 0xe0a85a, tr("primary")) } else { ("◆", 0x8c8c8c, tr("unique")) };
             (icon, color, k.name.clone(), format!("{} {what}", cols(&k.columns)))
         })
         .collect();
@@ -2225,16 +2238,19 @@ fn detail_rows(rows: &mut Vec<Row>, expanded: &HashSet<String>, di: usize, tk: &
             ("↗", 0x6c9be8, k.name.clone(), format!("{} → {to}", cols(&k.columns)))
         })
         .collect();
-    let idx: Vec<(&'static str, u32, String, String)> =
-        d.indexes.iter().map(|i| ("≡", 0x8c8c8c, i.name.clone(), format!("{}{}", cols(&i.columns), if i.unique { " unique" } else { "" }))).collect();
+    let idx: Vec<(&'static str, u32, String, String)> = d
+        .indexes
+        .iter()
+        .map(|i| ("≡", 0x8c8c8c, i.name.clone(), format!("{}{}", cols(&i.columns), if i.unique { format!(" {}", tr("unique")) } else { String::new() })))
+        .collect();
     let trg: Vec<(&'static str, u32, String, String)> = d.triggers.iter().map(|t| ("ϟ", 0xc77dbb, t.name.clone(), t.when.to_lowercase())).collect();
-    for (name, items) in [("keys", keys), ("foreign keys", fks), ("indexes", idx), ("triggers", trg)] {
+    for (name, items) in [(mark("keys"), keys), (mark("foreign keys"), fks), (mark("indexes"), idx), (mark("triggers"), trg)] {
         if items.is_empty() {
             continue;
         }
         let gk = format!("{tk}/g:{name}");
         let n = items.len();
-        rows.push(Row { depth: 3, kind: RowKind::Detail(di, "▣", 0x8c8c8c, name.into(), n.to_string()), key: gk.clone(), expandable: true });
+        rows.push(Row { depth: 3, kind: RowKind::Detail(di, "▣", 0x8c8c8c, tr(name).into(), n.to_string()), key: gk.clone(), expandable: true });
         if expanded.contains(&gk) {
             for (icon, color, label, detail) in items {
                 rows.push(Row { depth: 4, kind: RowKind::Detail(di, icon, color, label, detail), key: String::new(), expandable: false });

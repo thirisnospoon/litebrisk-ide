@@ -57,7 +57,7 @@ pub fn extract_dir(archive: &Path) -> PathBuf {
 /// Extracts `archive` into `dir` (made here), and says how many files came out. Entries
 /// that would land outside `dir` (`..`, absolute paths) are refused by both ways.
 pub fn extract(archive: &Path, dir: &Path) -> Result<usize, String> {
-    std::fs::create_dir_all(dir).map_err(|e| format!("Cannot create {}: {e}", dir.display()))?;
+    std::fs::create_dir_all(dir).map_err(|e| i18n::trf("Cannot create {path}: {error}", &[("path", &dir.display().to_string()), ("error", &e.to_string())]))?;
     let zip = archive.extension().is_some_and(|e| ["zip", "whl", "jar"].iter().any(|z| e.eq_ignore_ascii_case(z)));
     let result = if zip { extract_zip(archive, dir).or_else(|e| extract_tar(archive, dir).map_err(|_| e)) } else { extract_tar(archive, dir) };
     match result {
@@ -88,12 +88,12 @@ fn extract_tar(archive: &Path, dir: &Path) -> Result<(), String> {
     };
     let mut cmd = platform::process::command(&tar);
     cmd.arg("-xf").arg(archive).arg("-C").arg(dir);
-    let out = cmd.output().map_err(|e| format!("Cannot run {}: {e}", tar.display()))?;
+    let out = cmd.output().map_err(|e| i18n::trf("Cannot run {program}: {error}", &[("program", &tar.display().to_string()), ("error", &e.to_string())]))?;
     if out.status.success() {
         return Ok(());
     }
     let err = String::from_utf8_lossy(&out.stderr);
-    Err(err.lines().find(|l| !l.trim().is_empty()).unwrap_or("tar failed").trim().to_string())
+    Err(err.lines().find(|l| !l.trim().is_empty()).unwrap_or(i18n::tr("tar failed")).trim().to_string())
 }
 
 fn count_files(dir: &Path) -> usize {
@@ -180,9 +180,9 @@ fn image_size_of(b: &[u8]) -> Option<(u32, u32)> {
 /// "1.2 MB", "340 KB", "12 bytes".
 pub fn size_label(bytes: u64) -> String {
     match bytes {
-        b if b >= 1 << 20 => format!("{:.1} MB", b as f64 / (1 << 20) as f64),
-        b if b >= 1 << 10 => format!("{} KB", (b + 512) >> 10),
-        b => format!("{b} bytes"),
+        b if b >= 1 << 20 => i18n::trf("{n} MB", &[("n", &format!("{:.1}", b as f64 / (1 << 20) as f64))]),
+        b if b >= 1 << 10 => i18n::trf("{n} KB", &[("n", &((b + 512) >> 10).to_string())]),
+        b => i18n::trf("{n} bytes", &[("n", &b.to_string())]),
     }
 }
 

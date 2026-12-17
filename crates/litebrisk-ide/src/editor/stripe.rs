@@ -111,9 +111,9 @@ impl Editor {
         for ch in &self.vcs_changes {
             use git::LineChangeKind as K;
             let (kind, tip) = match ch.kind {
-                K::Added => (Kind::Added, "Added lines"),
-                K::Modified => (Kind::Modified, "Modified lines"),
-                K::Deleted => (Kind::Deleted, "Deleted lines"),
+                K::Added => (Kind::Added, i18n::tr("Added lines")),
+                K::Modified => (Kind::Modified, i18n::tr("Modified lines")),
+                K::Deleted => (Kind::Deleted, i18n::tr("Deleted lines")),
             };
             let (a, z) = (row(self, ch.lines.start), row(self, ch.lines.end.max(ch.lines.start)));
             marks.push(Mark { kind, rows: (a, z.max(a)), line: ch.lines.start, col: 0, tip: tip.into() });
@@ -325,7 +325,7 @@ impl Editor {
                 .text_size(px(12.5))
                 .text_color(Theme::text())
                 .children(rows)
-                .when(more > 0, |d| d.child(div().text_color(Theme::text_dim()).child(format!("and {more} more"))))
+                .when(more > 0, |d| d.child(div().text_color(Theme::text_dim()).child(i18n::trf("and {n} more", &[("n", &more.to_string())]))))
                 .into_any_element(),
         )
     }

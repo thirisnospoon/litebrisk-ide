@@ -9,6 +9,7 @@ use gpui::prelude::*;
 use gpui::{div, px, uniform_list, AnyElement, Context, Entity, EventEmitter, FocusHandle, KeyDownEvent, ScrollStrategy, UniformListScrollHandle, Window};
 #[cfg(feature = "smoke")]
 use keymap::Action;
+use i18n::{tr, trf};
 use search::todo::{self, Item};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -260,7 +261,7 @@ impl TodoModel {
                     .child(crate::icons::tree_arrow(true, open, Theme::text_dim()))
                     .child(div().text_color(Theme::text()).child(name))
                     .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(dir))
-                    .child(div().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(format!("{n} item{}", if *n == 1 { "" } else { "s" })))
+                    .child(div().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(trf(if *n == 1 { "{n} item" } else { "{n} items" }, &[("n", &n.to_string())])))
             }
             Row::Item(it) => {
                 let fixme = it.text.to_lowercase().starts_with("fixme");
@@ -281,9 +282,9 @@ impl Render for TodoModel {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let rows = self.rows();
         let summary = if self.scanning && self.groups.is_empty() {
-            "Scanning…".to_string()
+            tr("Scanning…").to_string()
         } else {
-            format!("Found {} TODO items in {} files", self.count(), self.groups.len())
+            trf("Found {n} TODO items in {files} files", &[("n", &self.count().to_string()), ("files", &self.groups.len().to_string())])
         };
         let toolbar = div()
             .flex()
@@ -295,7 +296,7 @@ impl Render for TodoModel {
             .h(px(crate::ui_kit::header_h()))
             .border_b_1()
             .border_color(Theme::divider())
-            .child(crate::ui_kit::tool_title("TODO"))
+            .child(crate::ui_kit::tool_title(tr("TODO")))
             .child(
                 div()
                     .id("todo-refresh")
@@ -309,7 +310,7 @@ impl Render for TodoModel {
                     .hover(|s| s.bg(Theme::hover_row()))
                     .active(|s| s.bg(Theme::press()))
                     .child("↻")
-                    .tooltip(|_, cx| cx.new(|_| super::Tip("Rescan the project".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Rescan the project").into())).into())
                     .on_click(cx.listener(|this, _, _, cx| this.refresh(cx))),
             )
             .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(summary));
@@ -322,7 +323,7 @@ impl Render for TodoModel {
             .flex()
             .flex_col()
             .text_size(ui_px(13.))
-            .when(empty, |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child("No TODO or FIXME comments in the project")))
+            .when(empty, |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child(tr("No TODO or FIXME comments in the project"))))
             .when(!empty, |d| {
                 d.child(
                     uniform_list(

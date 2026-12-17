@@ -145,13 +145,13 @@ impl Workspace {
     /// Unsaved edits are kept; a file changed under them gets the conflict banner.
     pub(super) fn reload_all_from_disk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let snap = Snapshot { all_dirs: true, ..self.disk_snapshot(cx) };
-        self.status = "Reloading from disk…".into();
+        self.status = i18n::tr("Reloading from disk…").into();
         let bg = cx.background_executor().clone();
         cx.spawn_in(window, async move |this, cx| {
             let polled = bg.spawn(async move { snap.poll() }).await;
             let _ = this.update_in(cx, |this, window, cx| {
                 this.apply_disk_poll(polled, window, cx);
-                this.status = "Reloaded all files from disk".into();
+                this.status = i18n::tr("Reloaded all files from disk").into();
                 cx.notify();
             });
         })
@@ -182,7 +182,7 @@ impl Workspace {
         for e in gone {
             let name = e.read(cx).title();
             self.close_editor(&e, window, cx);
-            self.status = format!("{name} was deleted on disk; its tab was closed");
+            self.status = i18n::trf("{file} was deleted on disk; its tab was closed", &[("file", &name)]);
         }
         if reloaded {
             self.symbols.stale = true;

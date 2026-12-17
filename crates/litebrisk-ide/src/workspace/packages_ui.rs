@@ -14,6 +14,7 @@ use gpui::{
     div, px, uniform_list, Animation, AnimationExt, Context, Entity, FocusHandle, Focusable, KeyDownEvent, ScrollStrategy, Transformation,
     UniformListScrollHandle, Window,
 };
+use i18n::{tr, trf};
 use keymap::Action;
 use run::env::packages::{self as py_packages, Package, Tool};
 use std::collections::{HashMap, VecDeque};
@@ -38,18 +39,18 @@ impl Op {
 
     fn label(&self) -> String {
         match self {
-            Op::Install(n, v) => format!("Installing {}…", py_packages::requirement(n, v)),
-            Op::Uninstall(p) => format!("Uninstalling {} {}…", p.name, p.version),
-            Op::Upgrade(n) => format!("Upgrading {n}…"),
+            Op::Install(n, v) => trf("Installing {package}…", &[("package", &py_packages::requirement(n, v))]),
+            Op::Uninstall(p) => trf("Uninstalling {package} {version}…", &[("package", &p.name), ("version", &p.version)]),
+            Op::Upgrade(n) => trf("Upgrading {package}…", &[("package", n)]),
         }
     }
 
     /// The word shown in the package's row while it runs.
     fn verb(&self) -> &'static str {
         match self {
-            Op::Install(..) => "Installing…",
-            Op::Uninstall(_) => "Uninstalling…",
-            Op::Upgrade(_) => "Upgrading…",
+            Op::Install(..) => tr("Installing…"),
+            Op::Uninstall(_) => tr("Uninstalling…"),
+            Op::Upgrade(_) => tr("Upgrading…"),
         }
     }
 }
@@ -231,7 +232,7 @@ impl Workspace {
         let (python, remote) = self.packages_python(cx);
         let Some(p) = self.packages.as_mut() else { return };
         let Some(py) = python.clone() else {
-            p.error = Some("No Python interpreter: set one for the project to manage its packages.".into());
+            p.error = Some(tr("No Python interpreter: set one for the project to manage its packages.").into());
             return;
         };
         if p.python != python {
@@ -335,7 +336,7 @@ impl Workspace {
         }
         let Some(py) = p.python.clone() else {
             p.queue.clear();
-            p.error = Some("No Python interpreter: set one for the project to manage its packages.".into());
+            p.error = Some(tr("No Python interpreter: set one for the project to manage its packages.").into());
             return;
         };
         let Some(tool) = p.tool.clone() else {
@@ -359,13 +360,13 @@ impl Workspace {
                 // file; elsewhere straight into the environment.
                 match (&op, &project) {
                     (Op::Install(n, v), Some(pt)) => {
-                        pt.install(&py_packages::requirement(n, v)).map(|_| format!("Added {} to pyproject.toml", py_packages::requirement(n, v)))
+                        pt.install(&py_packages::requirement(n, v)).map(|_| trf("Added {package} to pyproject.toml", &[("package", &py_packages::requirement(n, v))]))
                     }
-                    (Op::Uninstall(pk), Some(pt)) => pt.uninstall(&pk.name).map(|_| format!("Removed {} from pyproject.toml", pk.name)),
-                    (Op::Upgrade(n), Some(pt)) => pt.upgrade(n).map(|_| format!("Upgraded {n}")),
-                    (Op::Install(n, v), None) => py_packages::install(&py, &tool, n, v).map(|_| format!("Installed {}", py_packages::requirement(n, v))),
-                    (Op::Uninstall(pk), None) => py_packages::uninstall(&py, &tool, &pk.name).map(|_| format!("Uninstalled {}", pk.name)),
-                    (Op::Upgrade(n), None) => py_packages::upgrade(&py, &tool, n).map(|_| format!("Upgraded {n}")),
+                    (Op::Uninstall(pk), Some(pt)) => pt.uninstall(&pk.name).map(|_| trf("Removed {package} from pyproject.toml", &[("package", &pk.name)])),
+                    (Op::Upgrade(n), Some(pt)) => pt.upgrade(n).map(|_| trf("Upgraded {package}", &[("package", n)])),
+                    (Op::Install(n, v), None) => py_packages::install(&py, &tool, n, v).map(|_| trf("Installed {package}", &[("package", &py_packages::requirement(n, v))])),
+                    (Op::Uninstall(pk), None) => py_packages::uninstall(&py, &tool, &pk.name).map(|_| trf("Uninstalled {package}", &[("package", &pk.name)])),
+                    (Op::Upgrade(n), None) => py_packages::upgrade(&py, &tool, n).map(|_| trf("Upgraded {package}", &[("package", n)])),
                 }
             }
         });
@@ -373,7 +374,7 @@ impl Workspace {
             let res = task.await;
             let _ = this.update(cx, |this, cx| {
                 let ok = res.is_ok();
-                let msg = res.unwrap_or_else(|e| format!("Failed: {e}"));
+                let msg = res.unwrap_or_else(|e| trf("Failed: {error}", &[("error", &e.to_string())]));
                 let mut more = false;
                 if let Some(p) = this.packages.as_mut() {
                     p.busy = None;
@@ -427,7 +428,7 @@ impl Workspace {
         let (name, version) = (text(&p.name, cx), text(&p.version, cx));
         if name.is_empty() {
             if let Some(p) = self.packages.as_mut() {
-                p.error = Some("Type a package name to install.".into());
+                p.error = Some(tr("Type a package name to install.").into());
             }
             return;
         }
@@ -638,7 +639,7 @@ impl Workspace {
                 .text_size(ui_px(12.))
                 .text_color(if running { Theme::text_muted() } else { Theme::text_dim() })
                 .when(running, |d| d.child(spinner(id)).child(op.verb()))
-                .when(!running, |d| d.child("Queued"))
+                .when(!running, |d| d.child(tr("Queued")))
         };
         let pending = p.pending_new();
         let mut out = Vec::new();
@@ -697,7 +698,7 @@ impl Workspace {
                     .when(can_up, |d| {
                         let name = pk.name.clone();
                         d.child(div().invisible().when(sel, |d| d.visible()).group_hover("pkg-row", |s| s.visible()).child(
-                            ui_kit::button("pkg-row-upgrade", "Upgrade", true, false).h(ui_px(18.)).on_click(cx.listener(move |this, _, _, cx| {
+                            ui_kit::button("pkg-row-upgrade", tr("Upgrade"), true, false).h(ui_px(18.)).on_click(cx.listener(move |this, _, _, cx| {
                                 cx.stop_propagation();
                                 this.package_op(Op::Upgrade(name.clone()), cx);
                                 cx.notify();
@@ -733,7 +734,7 @@ impl Workspace {
             (_, Some(t)) => t.label().to_string(),
             _ => "pip".to_string(),
         };
-        let interp = p.python.as_ref().map(|x| x.display().to_string()).unwrap_or_else(|| "<No interpreter>".into());
+        let interp = p.python.as_ref().map(|x| x.display().to_string()).unwrap_or_else(|| tr("<No interpreter>").into());
         let selected = p.selected.min(visible.len().saturating_sub(1));
         let sel_pkg = visible.get(selected);
         let can_uninstall = sel_pkg.is_some_and(|pk| p.op_on(&pk.name).is_none());
@@ -741,7 +742,7 @@ impl Workspace {
         // Suggestions under the Package name field.
         let name_text = text(&p.name, cx);
         let name_focused = p.name.read(cx).focus_handle(cx).is_focused(window);
-        let note = if p.index_loading { Some("Loading the PyPI package list…".to_string()) } else { p.index_error.clone() };
+        let note = if p.index_loading { Some(tr("Loading the PyPI package list…").to_string()) } else { p.index_error.clone() };
         let show_popup = name_focused && !name_text.is_empty() && p.suggested_for == name_text && (!p.suggestions.is_empty() || note.is_some());
         let popup: Option<gpui::AnyElement> = show_popup.then(|| {
             let rows = p.suggestions.iter().enumerate().map(|(i, n)| {
@@ -798,27 +799,27 @@ impl Workspace {
             .min_h(ui_px(CONTROL_H + 10.))
             .border_b_1()
             .border_color(Theme::divider())
-            .child(crate::ui_kit::tool_title("Python Packages"))
-            .child(input(&p.filter, 160., "Filter packages", cx))
+            .child(crate::ui_kit::tool_title(tr("Python Packages")))
+            .child(input(&p.filter, 160., tr("Filter packages"), cx))
             .child(
                 ui_kit::icon_button("pkg-refresh", "rotate-cw", !p.loading)
-                    .tooltip(|_, cx| cx.new(|_| super::Tip("Reload the list".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Reload the list").into())).into())
                     .on_click(cx.listener(|this, _, _, cx| this.refresh_packages(cx))),
             )
             .child(div().w(px(1.)).h(ui_px(18.)).mx(px(2.)).bg(Theme::divider()))
-            .child(div().relative().child(input(&p.name, 160., "Package name", cx)).children(popup))
-            .child(input(&p.version, 90., "Version", cx))
-            .child(ui_kit::button("pkg-install", "Install", true, true).on_click(cx.listener(|this, _, _, cx| {
+            .child(div().relative().child(input(&p.name, 160., tr("Package name"), cx)).children(popup))
+            .child(input(&p.version, 90., tr("Version"), cx))
+            .child(ui_kit::button("pkg-install", tr("Install"), true, true).on_click(cx.listener(|this, _, _, cx| {
                 this.install_package(cx);
                 cx.notify();
             })))
-            .child(ui_kit::button("pkg-uninstall", "Uninstall", can_uninstall, false).on_click(cx.listener(move |this, _, _, cx| {
+            .child(ui_kit::button("pkg-uninstall", tr("Uninstall"), can_uninstall, false).on_click(cx.listener(move |this, _, _, cx| {
                 if can_uninstall {
                     this.ask_uninstall(cx);
                     cx.notify();
                 }
             })))
-            .child(ui_kit::button("pkg-upgrade", "Upgrade", can_upgrade, false).on_click(cx.listener(move |this, _, _, cx| {
+            .child(ui_kit::button("pkg-upgrade", tr("Upgrade"), can_upgrade, false).on_click(cx.listener(move |this, _, _, cx| {
                 if can_upgrade {
                     this.upgrade_selected(cx);
                     cx.notify();
@@ -839,16 +840,16 @@ impl Workspace {
                     .border_b_1()
                     .border_color(Theme::divider())
                     .child(crate::icons::ui_icon("triangle-alert", 14., Theme::warning()))
-                    .child(format!("Uninstall {} {} from this interpreter?", pk.name, pk.version))
-                    .child(ui_kit::button("pkg-confirm", "Uninstall", true, true).on_click(cx.listener(|this, _, _, cx| {
+                    .child(trf("Uninstall {package} {version} from this interpreter?", &[("package", &pk.name), ("version", &pk.version)]))
+                    .child(ui_kit::button("pkg-confirm", tr("Uninstall"), true, true).on_click(cx.listener(|this, _, _, cx| {
                         this.confirm_uninstall(true, cx);
                         cx.notify();
                     })))
-                    .child(ui_kit::button("pkg-cancel", "Cancel", true, false).on_click(cx.listener(|this, _, _, cx| {
+                    .child(ui_kit::button("pkg-cancel", tr("Cancel"), true, false).on_click(cx.listener(|this, _, _, cx| {
                         this.confirm_uninstall(false, cx);
                         cx.notify();
                     })))
-                    .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child("Enter — uninstall, Esc — cancel"))
+                    .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(tr("Enter — uninstall, Esc — cancel")))
                     .into_any_element(),
             )
         } else {
@@ -878,11 +879,11 @@ impl Workspace {
             .text_size(ui_px(13.))
             .when(n_rows == 0, |d| {
                 let msg = if p.loading {
-                    "Loading packages…"
+                    tr("Loading packages…")
                 } else if p.list.is_empty() {
-                    "No packages"
+                    tr("No packages")
                 } else {
-                    "No packages match the filter"
+                    tr("No packages match the filter")
                 };
                 d.child(div().p(px(10.)).text_color(Theme::text_dim()).child(msg))
             })
@@ -895,8 +896,8 @@ impl Workspace {
             });
         let busy_note = match (&p.busy, p.queue.len()) {
             (Some(b), 0) => b.clone(),
-            (Some(b), q) => format!("{b} ({q} more queued)"),
-            (None, _) if p.outdated_loading => "Checking for updates…".into(),
+            (Some(b), q) => trf("{task} ({n} more queued)", &[("task", b), ("n", &q.to_string())]),
+            (None, _) if p.outdated_loading => tr("Checking for updates…").into(),
             _ => String::new(),
         };
         let header = div()
@@ -909,8 +910,8 @@ impl Workspace {
             .text_color(Theme::text_muted())
             .border_b_1()
             .border_color(Theme::divider())
-            .child(div().w(px(320.)).child(format!("Package ({})", visible.len())))
-            .child(div().w(px(200.)).child("Version"))
+            .child(div().w(px(320.)).child(trf("Package ({n})", &[("n", &visible.len().to_string())])))
+            .child(div().w(px(200.)).child(tr("Version")))
             .child(div().flex_1().min_w_0().overflow_hidden().one_line().child(busy_note));
         div().id("pkg-window").size_full().flex().flex_col().text_size(ui_px(13.)).child(toolbar).children(notice).child(header).child(rows).into_any_element()
     }

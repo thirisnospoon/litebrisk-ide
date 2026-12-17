@@ -7,6 +7,7 @@ use crate::theme::ui_px;
 use crate::theme::{mono_font, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, uniform_list, ClickEvent, Context, Entity, EntityId, FocusHandle, Focusable, UniformListScrollHandle, Window};
+use i18n::{tr, trf};
 use lint::{Diagnostic, Severity};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -82,10 +83,10 @@ pub(super) enum Intent {
 /// "Import 'collections.defaultdict'".
 fn lsp_title(t: &str) -> String {
     if let Some(rest) = t.strip_prefix("import ") {
-        return format!("Import '{rest}'");
+        return trf("Import '{name}'", &[("name", rest)]);
     }
     if let Some(rest) = t.strip_prefix("qualify ") {
-        return format!("Qualify as '{rest}'");
+        return trf("Qualify as '{name}'", &[("name", rest)]);
     }
     let mut c = t.chars();
     c.next().map(|f| f.to_uppercase().chain(c).collect()).unwrap_or_default()
@@ -381,7 +382,7 @@ impl Workspace {
                         ed.update(cx, |e, _| e.lint_sent = u64::MAX);
                         return;
                     }
-                    this.problems.error = Some("ruff not found: install it in the project interpreter (pip install ruff)".into());
+                    this.problems.error = Some(tr("ruff not found: install it in the project interpreter (pip install ruff)").into());
                     cx.notify();
                 });
                 return;
@@ -418,7 +419,7 @@ impl Workspace {
                 self.problems.set_project(None);
                 return;
             }
-            self.problems.set_project(Some(Err("ruff not found: install it in the project interpreter (pip install ruff)".into())));
+            self.problems.set_project(Some(Err(tr("ruff not found: install it in the project interpreter (pip install ruff)").into())));
             return;
         }
         self.problems.project_running = true;
@@ -481,7 +482,7 @@ impl Workspace {
     pub(super) fn inspect_code_in(&mut self, scope: Option<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
         let scope = scope.filter(|p| *p != self.root);
         if self.problems.project_running {
-            self.status = "Inspect Code: a check is already running".into();
+            self.status = tr("Inspect Code: a check is already running").into();
             cx.notify();
             return;
         }
@@ -626,19 +627,19 @@ impl Workspace {
                 .on_click(cx.listener(move |this, _, window, cx| this.set_problems_tab(t, window, cx)))
         };
         let file_label = match &file_name {
-            Some(f) => format!("File: {f}  {file_count}"),
-            None => "File".into(),
+            Some(f) => format!("{}  {file_count}", trf("File: {name}", &[("name", f)])),
+            None => tr("File").into(),
         };
         let scope_name = self.problems.scope.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned());
         let project_label = match (project_count, scope_name) {
-            (Some(c), Some(s)) => format!("Project: {s}  {c}"),
-            (Some(c), None) => format!("Project  {c}"),
-            (None, Some(s)) => format!("Project: {s}"),
-            (None, None) => "Project".into(),
+            (Some(c), Some(s)) => format!("{}  {c}", trf("Project: {scope}", &[("scope", &s)])),
+            (Some(c), None) => format!("{}  {c}", tr("Project")),
+            (None, Some(s)) => trf("Project: {scope}", &[("scope", &s)]),
+            (None, None) => tr("Project").into(),
         };
         let header = crate::ui_kit::tool_header()
             .gap(px(2.))
-            .child(crate::ui_kit::tool_title("Problems"))
+            .child(crate::ui_kit::tool_title(tr("Problems")))
             .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
             .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
             .when(tab == ProblemsTab::Project, |d| {
@@ -652,7 +653,7 @@ impl Workspace {
                         .text_color(Theme::text_muted())
                         .hover(|s| s.bg(Theme::hover_row()))
                         .child(if self.problems.project_running {
-                            div().child("Checking…").into_any_element()
+                            div().child(tr("Checking…")).into_any_element()
                         } else {
                             crate::icons::glyph("↻", 14., Theme::text_muted())
                         })
@@ -665,15 +666,15 @@ impl Workspace {
         let empty = match (tab, &self.problems.error, &self.problems.project) {
             (_, Some(e), _) if tab == ProblemsTab::File => Some(e.clone()),
             (ProblemsTab::Project, _, Some(Err(e))) => Some(e.clone()),
-            (ProblemsTab::Project, _, None) => Some("Checking the project…".into()),
-            (ProblemsTab::File, _, _) if file_name.is_none() => Some("No file is open".into()),
-            _ if n == 0 => Some("No problems found".into()),
+            (ProblemsTab::Project, _, None) => Some(tr("Checking the project…").into()),
+            (ProblemsTab::File, _, _) if file_name.is_none() => Some(tr("No file is open").into()),
+            _ if n == 0 => Some(tr("No problems found").into()),
             _ => None,
         };
         let focus = self.problems.focus.clone();
         let body: gpui::AnyElement = match empty {
             Some(msg) => {
-                let icon = if n == 0 && msg == "No problems found" { "circle-check" } else { "triangle-alert" };
+                let icon = if n == 0 && msg == tr("No problems found") { "circle-check" } else { "triangle-alert" };
                 crate::ui_kit::empty_state(icon, msg).into_any_element()
             }
             None => uniform_list(
@@ -742,7 +743,7 @@ impl Workspace {
                                             div()
                                                 .text_color(Theme::text_muted())
                                                 .text_size(ui_px(12.))
-                                                .child(format!("{count} problem{}", if count == 1 { "" } else { "s" })),
+                                                .child(if count == 1 { tr("1 problem").to_string() } else { trf("{n} problems", &[("n", &count.to_string())]) }),
                                         )
                                 }
                                 Row::Problem(_) => {
@@ -795,7 +796,7 @@ impl Workspace {
             return self.show_biome_intentions(ed, window, cx);
         }
         let Some(ed) = self.focused_editor(window, cx).filter(|e| e.read(cx).is_python()) else {
-            self.status = "No context actions available here".into();
+            self.status = tr("No context actions available here").into();
             return;
         };
         let probs = {
@@ -812,12 +813,13 @@ impl Workspace {
         back.extend(conv);
         // Create class comes before Create function.
         let created = self.create_items(&ed, &probs, cx);
-        let at = front.iter().position(|i| i.label.starts_with("Create function")).unwrap_or(front.len());
+        let create_fn = tr("Create function '{name}'").split("{name}").next().unwrap_or_default();
+        let at = front.iter().position(|i| i.label.starts_with(create_fn)).unwrap_or(front.len());
         front.splice(at..at, created);
         front.splice(0..0, typos);
         let hint = hint.and_then(|h| self.ty_at_caret(&ed, cx).map(|(ty, path, _)| (h, ty, path)));
         if probs.is_empty() && front.is_empty() && back.is_empty() && hint.is_none() {
-            self.status = "No context actions available here".into();
+            self.status = tr("No context actions available here").into();
             return;
         }
         // ty's quick fixes answer ty's own diagnostics. Litebrisk IDE hides ty's unresolved-reference
@@ -893,7 +895,7 @@ impl Workspace {
         }
         let unresolved = ty_diags.iter().any(|d| d.code == "unresolved-reference");
         if unresolved {
-            self.status = "Looking for imports…".into();
+            self.status = tr("Looking for imports…").into();
             cx.notify();
         }
         let bg = cx.background_executor().clone();
@@ -906,10 +908,10 @@ impl Workspace {
                     if !t.is_empty() && !t.contains("Unknown") && !t.contains("@Todo") {
                         let (label, edit) = match h {
                             syntax::HintTarget::Variable { name, insert, .. } => {
-                                (format!("Add type hint for variable '{name}'"), (insert..insert, format!(": {t}")))
+                                (trf("Add type hint for variable '{name}'", &[("name", &name)]), (insert..insert, format!(": {t}")))
                             }
                             syntax::HintTarget::Return { insert, .. } => {
-                                ("Specify return type using annotation".to_string(), (insert..insert, format!(" -> {t}")))
+                                (tr("Specify return type using annotation").to_string(), (insert..insert, format!(" -> {t}")))
                             }
                         };
                         back.insert(0, PopupItem { label, detail: t, hint: String::new(), target: Target::Intention(Box::new(Intent::Edits(vec![edit]))) });
@@ -983,15 +985,15 @@ impl Workspace {
             let (project, packages) = self.import_modules(&name, this_file.as_deref());
             for (m, origin) in index::imports::rank(&project, &packages).into_iter().take(8) {
                 let from = match origin {
-                    index::imports::Origin::Project => "project".to_string(),
+                    index::imports::Origin::Project => tr("project").to_string(),
                     index::imports::Origin::Package => m.split('.').next().unwrap_or(&m).to_string(),
                 };
                 let text = ed.read(cx).text_string();
                 let edit = index::imports::place(&text, &format!("from {m} import {name}"), &|top| self.first_party(top));
-                front.push(item(format!("Import '{m}.{name}'"), from, vec![edit]));
+                front.push(item(trf("Import '{name}'", &[("name", &format!("{m}.{name}"))]), from, vec![edit]));
             }
             if let Some((n, edit)) = create.filter(|(n, _)| *n == name) {
-                front.push(item(format!("Create function '{n}'"), String::new(), vec![edit]));
+                front.push(item(trf("Create function '{name}'", &[("name", &n)]), String::new(), vec![edit]));
             }
         }
         let back = intents.into_iter().map(|i| item(i.label, String::new(), i.edits)).collect();
@@ -1023,7 +1025,7 @@ impl Workspace {
             if let Some(f) = &d.fix {
                 items.push(item(
                     format!("Ruff: {}", f.message),
-                    if f.safe { d.code.clone() } else { format!("{} · unsafe fix", d.code) },
+                    if f.safe { d.code.clone() } else { format!("{} · {}", d.code, tr("unsafe fix")) },
                     Intent::Fix(d.clone()),
                 ));
             }
@@ -1031,24 +1033,25 @@ impl Workspace {
         let mut codes: Vec<&str> = probs.iter().filter(|d| d.fix.is_some()).map(|d| d.code.as_str()).collect();
         codes.dedup();
         for c in codes {
-            items.push(item(format!("Ruff: fix all '{c}' problems in file"), String::new(), Intent::FixAllOfCode(c.to_string())));
+            items.push(item(trf("Ruff: fix all '{code}' problems in file", &[("code", c)]), String::new(), Intent::FixAllOfCode(c.to_string())));
         }
         if probs.iter().any(|d| d.fix.is_some()) {
-            items.push(item("Ruff: fix all auto-fixable problems in file".into(), String::new(), Intent::FixAll));
+            items.push(item(tr("Ruff: fix all auto-fixable problems in file").into(), String::new(), Intent::FixAll));
         }
         items.extend(back);
         for d in probs.iter().filter(|d| d.noqa_line.is_some()) {
-            if items.iter().any(|i| i.label == format!("Suppress '{}' for line", d.code)) {
+            let label = trf("Suppress '{code}' for line", &[("code", &d.code)]);
+            if items.iter().any(|i| i.label == label) {
                 continue;
             }
             items.push(item(
-                format!("Suppress '{}' for line", d.code),
+                label,
                 if lint::is_ty_code(&d.code) { "# ty: ignore".into() } else { "# noqa".into() },
                 Intent::Suppress(d.clone()),
             ));
         }
         if items.is_empty() {
-            self.status = "No context actions available here".into();
+            self.status = tr("No context actions available here").into();
             return;
         }
         self.problems.intents = items;
@@ -1129,7 +1132,7 @@ impl Workspace {
                 let (_, failed) = self.apply_file_edits(edits, cx);
                 self.status = lsp_title(&title);
                 if !failed.is_empty() {
-                    self.show_toast(format!("Could not write: {}", failed.join("; ")), true, cx);
+                    self.show_toast(trf("Could not write: {files}", &[("files", &failed.join("; "))]), true, cx);
                 }
             }
             Intent::BiomeFixAll => self.biome_fix_all(ed, false, cx),
@@ -1162,7 +1165,7 @@ impl Workspace {
 
     pub(super) fn goto_problem(&mut self, forward: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return };
-        self.status = ed.update(cx, |e, cx| e.goto_problem(forward, cx)).unwrap_or_else(|| "No problems in this file".into());
+        self.status = ed.update(cx, |e, cx| e.goto_problem(forward, cx)).unwrap_or_else(|| tr("No problems in this file").into());
     }
 
     /// `LITEBRISK_IDE_SMOKE_LINT=<file.py>`: open, wait for ruff, print the problems, apply the first
@@ -1279,7 +1282,11 @@ impl Workspace {
             // Before interpreter discovery ends, ruff may still turn up next to a Python.
             if self.env.read(cx).all.is_some() && !self.problems.save_actions_warned {
                 self.problems.save_actions_warned = true;
-                self.show_toast("Actions on Save (Reformat code, Optimize imports) need ruff, which was not found. Install it into the project interpreter: pip install ruff".into(), true, cx);
+                self.show_toast(
+                    tr("Actions on Save (Reformat code, Optimize imports) need ruff, which was not found. Install it into the project interpreter: pip install ruff").into(),
+                    true,
+                    cx,
+                );
             }
         }
         for ed in eds {
@@ -1340,7 +1347,7 @@ impl Workspace {
         }
         let Some((_, path, _)) = self.selected_path() else { return false };
         let reformat = action == A::ReformatCode;
-        let title = if reformat { "Reformat Code" } else { "Optimize Imports" };
+        let title = if reformat { tr("Reformat Code") } else { tr("Optimize Imports") };
         let files: Vec<PathBuf> = if path.is_dir() {
             self.project_python_files(&path)
         } else if matches!(path.extension().and_then(|e| e.to_str()), Some("py" | "pyi")) {
@@ -1349,12 +1356,12 @@ impl Workspace {
             Vec::new()
         };
         if files.is_empty() {
-            self.status = format!("{title}: no Python files in {}", path.display());
+            self.status = trf("{action}: no Python files in {path}", &[("action", title), ("path", &path.display().to_string())]);
             cx.notify();
             return true;
         }
         let Some(ruff) = self.ruff(cx) else {
-            self.show_toast("ruff not found: install it in the project interpreter (pip install ruff)".into(), true, cx);
+            self.show_toast(tr("ruff not found: install it in the project interpreter (pip install ruff)").into(), true, cx);
             return true;
         };
         let open: HashMap<PathBuf, String> = self.editors().filter_map(|e| Some((e.read(cx).path.clone()?, e.read(cx).text_string()))).collect();
@@ -1376,17 +1383,17 @@ impl Workspace {
                 })
                 .collect::<Vec<_>>()
         });
-        self.status = format!("{title}: {total} file(s)…");
+        self.status = trf("{action}: {n} file(s)…", &[("action", title), ("n", &total.to_string())]);
         cx.notify();
         cx.spawn_in(window, async move |this, cx| {
             let changed = task.await;
             let _ = this.update(cx, |this, cx| {
                 let n = this.apply_ruff_outputs(changed, cx);
                 let msg = match (reformat, n) {
-                    (_, 0) if reformat => format!("No changes: {total} file(s) already formatted"),
-                    (_, 0) => format!("Imports are already optimized in {total} file(s)"),
-                    (true, _) => format!("Reformatted {n} of {total} file(s) (ruff)"),
-                    (false, _) => format!("Optimized imports in {n} of {total} file(s)"),
+                    (_, 0) if reformat => trf("No changes: {total} file(s) already formatted", &[("total", &total.to_string())]),
+                    (_, 0) => trf("Imports are already optimized in {total} file(s)", &[("total", &total.to_string())]),
+                    (true, _) => trf("Reformatted {n} of {total} file(s) (ruff)", &[("n", &n.to_string()), ("total", &total.to_string())]),
+                    (false, _) => trf("Optimized imports in {n} of {total} file(s)", &[("n", &n.to_string()), ("total", &total.to_string())]),
                 };
                 this.status = msg.clone();
                 this.show_toast(msg, false, cx);
@@ -1448,12 +1455,12 @@ impl Workspace {
             return;
         }
         let Some(path) = path.filter(|_| python) else {
-            self.status = "Optimize Imports and Code Cleanup work on Python files (ruff)".into();
+            self.status = tr("Optimize Imports and Code Cleanup work on Python files (ruff)").into();
             cx.notify();
             return;
         };
         let Some(ruff) = self.ruff(cx) else {
-            self.show_toast("ruff not found: install it in the project interpreter (pip install ruff)".into(), true, cx);
+            self.show_toast(tr("ruff not found: install it in the project interpreter (pip install ruff)").into(), true, cx);
             return;
         };
         let (text, lines) = {
@@ -1478,15 +1485,15 @@ impl Workspace {
         };
         let what = if reformat {
             if lines.is_some() {
-                "Reformatted the selected lines"
+                tr("Reformatted the selected lines")
             } else {
-                "Reformatted the file"
+                tr("Reformatted the file")
             }
         } else {
-            "Optimized imports"
+            tr("Optimized imports")
         };
         match result {
-            Ok(out) if out.is_empty() && !text.is_empty() => self.status = "ruff returned nothing; the file was not changed".into(),
+            Ok(out) if out.is_empty() && !text.is_empty() => self.status = tr("ruff returned nothing; the file was not changed").into(),
             Ok(out) => {
                 let changed = out.replace("\r\n", "\n") != text.replace("\r\n", "\n");
                 if changed {
@@ -1494,9 +1501,9 @@ impl Workspace {
                     ed.update(cx, |e, cx| e.replace_all_text(&out, cx));
                 }
                 if cleanup {
-                    self.status = if changed { "Code Cleanup: applied ruff's fixes".into() } else { "Code Cleanup: nothing to fix".into() };
+                    self.status = if changed { tr("Code Cleanup: applied ruff's fixes").into() } else { tr("Code Cleanup: nothing to fix").into() };
                 } else if reformat {
-                    self.status = if changed { format!("{what} (ruff)") } else { "No changes: the code is already formatted".into() };
+                    self.status = if changed { format!("{what} (ruff)") } else { tr("No changes: the code is already formatted").into() };
                 } else {
                     // What Optimize Imports did is reported in a balloon.
                     let msg = lint::imports_summary(&text, &out);
@@ -1560,7 +1567,7 @@ impl Workspace {
     fn reformat_other(&mut self, ed: Entity<Editor>, path: PathBuf, cx: &mut Context<Self>) {
         let Some(how) = reformatter(&path, &self.root) else {
             let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("these");
-            self.status = format!("Reformat Code: no formatter for .{ext} files");
+            self.status = trf("Reformat Code: no formatter for .{ext} files", &[("ext", ext)]);
             cx.notify();
             return;
         };
@@ -1580,7 +1587,7 @@ impl Workspace {
                 let ready = self.lsp.ts.state == super::lsp_ui::TyState::Ready;
                 let Some(server) = ready.then(|| self.ty_sync(&path, version, &text)).flatten() else {
                     self.status =
-                        "Reformat Code for JavaScript and TypeScript needs Prettier in the project or TypeScript's language server, which is not running yet"
+                        tr("Reformat Code for JavaScript and TypeScript needs Prettier in the project or TypeScript's language server, which is not running yet")
                             .into();
                     cx.notify();
                     return;
@@ -1595,7 +1602,7 @@ impl Workspace {
                 cx.background_executor().spawn(async move { reformat_offline(&how, &root, &p, &t, &unit).unwrap_or(Ok(t)) })
             }
         };
-        self.status = "Reformatting…".into();
+        self.status = tr("Reformatting…").into();
         cx.notify();
         cx.spawn(async move |this, cx| {
             let result = task.await;
@@ -1603,19 +1610,19 @@ impl Workspace {
                 let by = if by.is_empty() { String::new() } else { format!(" ({by})") };
                 this.status = match result {
                     // Typed into meanwhile: the result is for an older text.
-                    _ if ed.read(cx).buffer.version() != version => "Reformat Code: the file changed meanwhile; run it again".into(),
-                    Ok(out) if out.is_empty() && !text.trim().is_empty() => format!("Reformat Code{by}: nothing came back; the file was not changed"),
+                    _ if ed.read(cx).buffer.version() != version => tr("Reformat Code: the file changed meanwhile; run it again").into(),
+                    Ok(out) if out.is_empty() && !text.trim().is_empty() => trf("Reformat Code{by}: nothing came back; the file was not changed", &[("by", &by)]),
                     Ok(out) => {
                         let before = text.replace("\r\n", "\n");
                         if out.replace("\r\n", "\n") == before {
-                            "No changes: the code is already formatted".into()
+                            tr("No changes: the code is already formatted").into()
                         } else {
                             history::record(&path, &before, history::Label::BeforeReformat);
                             ed.update(cx, |e, cx| e.replace_all_text(&out, cx));
-                            format!("Reformatted the file{by}")
+                            trf("Reformatted the file{by}", &[("by", &by)])
                         }
                     }
-                    Err(e) => format!("Reformat Code{by}: {e}; the file was not changed"),
+                    Err(e) => trf("Reformat Code{by}: {error}; the file was not changed", &[("by", &by), ("error", &e)]),
                 };
                 cx.notify();
             });

@@ -8,6 +8,7 @@ use crate::theme::Theme;
 use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 use gpui::{div, px, Context, KeyDownEvent, Window};
+use i18n::{tr, trf};
 use run::{RunConfig, RunKind};
 use std::collections::BTreeMap;
 
@@ -104,50 +105,50 @@ impl Kind {
     }
     fn title(self) -> &'static str {
         match self {
-            Kind::Script => "Script path",
-            Kind::Module => "Module name",
-            Kind::Pytest => "pytest",
-            Kind::Unittest => "Unittests",
-            Kind::Doctest => "Doctests",
-            Kind::Compound => "Compound",
-            Kind::FastApi => "FastAPI",
-            Kind::Flask => "Flask",
-            Kind::Django => "Django server",
-            Kind::DjangoTests => "Django tests",
-            Kind::Npm => "npm",
-            Kind::Node => "Node.js",
-            Kind::Vitest => "Vitest",
-            Kind::Jest => "Jest",
-            Kind::JsDebug => "JavaScript Debug",
+            Kind::Script => i18n::mark("Script path"),
+            Kind::Module => i18n::mark("Module name"),
+            Kind::Pytest => i18n::mark("pytest"),
+            Kind::Unittest => i18n::mark("Unittests"),
+            Kind::Doctest => i18n::mark("Doctests"),
+            Kind::Compound => i18n::mark("Compound"),
+            Kind::FastApi => i18n::mark("FastAPI"),
+            Kind::Flask => i18n::mark("Flask"),
+            Kind::Django => i18n::mark("Django server"),
+            Kind::DjangoTests => i18n::mark("Django tests"),
+            Kind::Npm => i18n::mark("npm"),
+            Kind::Node => i18n::mark("Node.js"),
+            Kind::Vitest => i18n::mark("Vitest"),
+            Kind::Jest => i18n::mark("Jest"),
+            Kind::JsDebug => i18n::mark("JavaScript Debug"),
         }
     }
     /// The kind's chip in the form's Run row (all eight fit on one line).
     fn short(self) -> &'static str {
         match self {
-            Kind::Script => "Script",
-            Kind::Module => "Module",
-            Kind::JsDebug => "JS Debug",
+            Kind::Script => i18n::mark("Script"),
+            Kind::Module => i18n::mark("Module"),
+            Kind::JsDebug => i18n::mark("JS Debug"),
             k => k.title(),
         }
     }
     /// One line under the template's title in "Add New Configuration".
     fn hint(self) -> &'static str {
         match self {
-            Kind::Script => "python script.py",
-            Kind::Module => "python -m package.module",
-            Kind::Pytest => "python -m pytest tests",
-            Kind::Unittest => "python -m unittest tests.test_x",
-            Kind::Doctest => "python -m doctest module.py",
-            Kind::Compound => "several configurations together",
-            Kind::FastApi => "uvicorn main:app",
-            Kind::Flask => "flask --app app run",
-            Kind::Django => "manage.py runserver",
-            Kind::DjangoTests => "manage.py test",
-            Kind::Npm => "npm run dev (pnpm, yarn, bun by the lock file)",
-            Kind::Node => "node app.js, tsx app.ts",
-            Kind::Vitest => "vitest run src/math.test.ts (the project's vitest)",
-            Kind::Jest => "jest src/math.test.js (the project's jest)",
-            Kind::JsDebug => "a page in Chrome or Edge, with breakpoints",
+            Kind::Script => i18n::mark("python script.py"),
+            Kind::Module => i18n::mark("python -m package.module"),
+            Kind::Pytest => i18n::mark("python -m pytest tests"),
+            Kind::Unittest => i18n::mark("python -m unittest tests.test_x"),
+            Kind::Doctest => i18n::mark("python -m doctest module.py"),
+            Kind::Compound => i18n::mark("several configurations together"),
+            Kind::FastApi => i18n::mark("uvicorn main:app"),
+            Kind::Flask => i18n::mark("flask --app app run"),
+            Kind::Django => i18n::mark("manage.py runserver"),
+            Kind::DjangoTests => i18n::mark("manage.py test"),
+            Kind::Npm => i18n::mark("npm run dev (pnpm, yarn, bun by the lock file)"),
+            Kind::Node => i18n::mark("node app.js, tsx app.ts"),
+            Kind::Vitest => i18n::mark("vitest run src/math.test.ts (the project's vitest)"),
+            Kind::Jest => i18n::mark("jest src/math.test.js (the project's jest)"),
+            Kind::JsDebug => i18n::mark("a page in Chrome or Edge, with breakpoints"),
         }
     }
     fn web(self) -> Option<RunKind> {
@@ -330,41 +331,41 @@ fn fields(kind: Kind, temporary: bool) -> Vec<Field> {
 
 fn label(f: Field, kind: Kind) -> &'static str {
     match f {
-        Field::Name => "Name:",
-        Field::Kind => "Run:",
+        Field::Name => i18n::mark("Name:"),
+        Field::Kind => i18n::mark("Run:"),
         Field::Target => match kind {
-            Kind::Script => "Script:",
-            Kind::Module => "Module:",
-            Kind::Pytest | Kind::Unittest | Kind::Doctest => "Target:",
-            Kind::Compound => "Configurations:",
-            Kind::FastApi | Kind::Flask => "Application:",
-            Kind::Django | Kind::DjangoTests => "manage.py:",
-            Kind::Npm => "package.json:",
-            Kind::Node => "JavaScript file:",
-            Kind::Vitest | Kind::Jest => "Tests:",
-            Kind::JsDebug => "URL:",
+            Kind::Script => i18n::mark("Script:"),
+            Kind::Module => i18n::mark("Module:"),
+            Kind::Pytest | Kind::Unittest | Kind::Doctest => i18n::mark("Target:"),
+            Kind::Compound => i18n::mark("Configurations:"),
+            Kind::FastApi | Kind::Flask => i18n::mark("Application:"),
+            Kind::Django | Kind::DjangoTests => i18n::mark("manage.py:"),
+            Kind::Npm => i18n::mark("package.json:"),
+            Kind::Node => i18n::mark("JavaScript file:"),
+            Kind::Vitest | Kind::Jest => i18n::mark("Tests:"),
+            Kind::JsDebug => i18n::mark("URL:"),
         },
-        Field::Keywords => "Keywords (-k):",
-        Field::Script => "Script:",
-        Field::Parameters if kind == Kind::Npm => "Arguments:",
-        Field::Parameters => "Parameters:",
-        Field::InterpreterOptions if matches!(kind, Kind::Node | Kind::Vitest | Kind::Jest) => "Node options:",
-        Field::InterpreterOptions => "Interpreter options:",
-        Field::WorkingDirectory => "Working directory:",
-        Field::Env => "Environment:",
-        Field::EnvFiles => "Paths to .env files:",
-        Field::Interpreter if kind == Kind::Npm => "Package manager:",
-        Field::Interpreter if matches!(kind, Kind::Node | Kind::Vitest | Kind::Jest) => "Node interpreter:",
-        Field::Interpreter if kind == Kind::JsDebug => "Browser:",
-        Field::Interpreter => "Interpreter:",
-        Field::BeforeRun => "Before launch, run:",
-        Field::BeforeCommand => "Before launch, command:",
-        Field::OnStart => "When started:",
-        Field::AllowMultiple => "Multiple instances:",
-        Field::PythonConsole => "Python Console:",
-        Field::EmulateTerminal => "Terminal:",
-        Field::ProjectFile => "Project file:",
-        Field::Temporary => "Temporary:",
+        Field::Keywords => i18n::mark("Keywords (-k):"),
+        Field::Script => i18n::mark("Script:"),
+        Field::Parameters if kind == Kind::Npm => i18n::mark("Arguments:"),
+        Field::Parameters => i18n::mark("Parameters:"),
+        Field::InterpreterOptions if matches!(kind, Kind::Node | Kind::Vitest | Kind::Jest) => i18n::mark("Node options:"),
+        Field::InterpreterOptions => i18n::mark("Interpreter options:"),
+        Field::WorkingDirectory => i18n::mark("Working directory:"),
+        Field::Env => i18n::mark("Environment:"),
+        Field::EnvFiles => i18n::mark("Paths to .env files:"),
+        Field::Interpreter if kind == Kind::Npm => i18n::mark("Package manager:"),
+        Field::Interpreter if matches!(kind, Kind::Node | Kind::Vitest | Kind::Jest) => i18n::mark("Node interpreter:"),
+        Field::Interpreter if kind == Kind::JsDebug => i18n::mark("Browser:"),
+        Field::Interpreter => i18n::mark("Interpreter:"),
+        Field::BeforeRun => i18n::mark("Before launch, run:"),
+        Field::BeforeCommand => i18n::mark("Before launch, command:"),
+        Field::OnStart => i18n::mark("When started:"),
+        Field::AllowMultiple => i18n::mark("Multiple instances:"),
+        Field::PythonConsole => i18n::mark("Python Console:"),
+        Field::EmulateTerminal => i18n::mark("Terminal:"),
+        Field::ProjectFile => i18n::mark("Project file:"),
+        Field::Temporary => i18n::mark("Temporary:"),
     }
 }
 
@@ -639,48 +640,49 @@ impl RunDialog {
         let cfgs: Vec<RunConfig> = self.split().0.iter().map(Draft::commit).collect();
         for (i, c) in cfgs.iter().enumerate() {
             if c.name.is_empty() {
-                return Err((i, Field::Name, "Name is empty".into()));
+                return Err((i, Field::Name, tr("Name is empty").into()));
             }
+            let named = |english: &str| trf(english, &[("name", &c.name)]);
             if cfgs[..i].iter().any(|o| o.name == c.name) {
-                return Err((i, Field::Name, format!("Two configurations are named '{}'", c.name)));
+                return Err((i, Field::Name, named("Two configurations are named '{name}'")));
             }
             if c.kind == RunKind::Compound {
                 let names = run::compound_names(&c.target);
                 if names.is_empty() {
-                    return Err((i, Field::Target, format!("'{}': no configurations to run", c.name)));
+                    return Err((i, Field::Target, named("'{name}': no configurations to run")));
                 }
                 if let Some(n) = names.iter().find(|n| **n == c.name || !cfgs.iter().any(|o| o.name == **n)) {
-                    let why = if *n == c.name { "itself" } else { "a configuration that does not exist" };
-                    return Err((i, Field::Target, format!("'{}': '{n}' is {why}", c.name)));
+                    let why = if *n == c.name { "'{name}': '{member}' is itself" } else { "'{name}': '{member}' is a configuration that does not exist" };
+                    return Err((i, Field::Target, trf(why, &[("name", &c.name), ("member", n)])));
                 }
             }
             for n in run::compound_names(&c.before_run) {
                 let why = match cfgs.iter().find(|o| o.name == n) {
-                    _ if n == c.name => "itself",
-                    None => "a configuration that does not exist",
-                    Some(o) if o.kind == RunKind::Compound => "a Compound (pick its configurations)",
+                    _ if n == c.name => "'{name}': before launch, '{member}' is itself",
+                    None => "'{name}': before launch, '{member}' is a configuration that does not exist",
+                    Some(o) if o.kind == RunKind::Compound => "'{name}': before launch, '{member}' is a Compound (pick its configurations)",
                     Some(_) => continue,
                 };
-                return Err((i, Field::BeforeRun, format!("'{}': before launch, '{n}' is {why}", c.name)));
+                return Err((i, Field::BeforeRun, trf(why, &[("name", &c.name), ("member", &n)])));
             }
             if matches!(c.kind, RunKind::Django | RunKind::DjangoTests) && c.target.trim().is_empty() {
-                return Err((i, Field::Target, format!("'{}': the manage.py path is empty", c.name)));
+                return Err((i, Field::Target, named("'{name}': the manage.py path is empty")));
             }
             if matches!(c.kind, RunKind::FastApi | RunKind::Flask) && c.target.trim().is_empty() {
-                return Err((i, Field::Target, format!("'{}': Application is empty (module:app)", c.name)));
+                return Err((i, Field::Target, named("'{name}': Application is empty (module:app)")));
             }
             if c.kind == RunKind::Npm && c.script.trim().is_empty() {
-                return Err((i, Field::Script, format!("'{}': Script is empty", c.name)));
+                return Err((i, Field::Script, named("'{name}': Script is empty")));
             }
             if c.kind == RunKind::JsDebug && c.target.trim().is_empty() {
-                return Err((i, Field::Target, format!("'{}': URL is empty", c.name)));
+                return Err((i, Field::Target, named("'{name}': URL is empty")));
             }
             if c.kind == RunKind::Node && c.target.trim().is_empty() {
-                return Err((i, Field::Target, format!("'{}': JavaScript file is empty", c.name)));
+                return Err((i, Field::Target, named("'{name}': JavaScript file is empty")));
             }
             if c.kind == RunKind::Python && c.target.trim().is_empty() {
-                let what = if c.module { "Module name" } else { "Script path" };
-                return Err((i, Field::Target, format!("'{}': {what} is empty", c.name)));
+                let what = if c.module { "'{name}': Module name is empty" } else { "'{name}': Script path is empty" };
+                return Err((i, Field::Target, named(what)));
             }
         }
         Ok(cfgs)
@@ -752,7 +754,7 @@ impl Workspace {
         self.runs.file.selected = selected;
         d.error = None;
         self.save_runs(cx);
-        self.status = format!("Saved {} run configuration(s)", self.runs.file.configurations.len());
+        self.status = trf("Saved {n} run configuration(s)", &[("n", &self.runs.file.configurations.len().to_string())]);
         if close {
             self.runs.dialog = None;
             self.focus_editor(window, cx);
@@ -879,7 +881,7 @@ impl Workspace {
                 .when(primary, |b| b.bg(Theme::accent()).text_color(gpui::white()))
                 .when(!primary, |b| b.border_1().border_color(Theme::divider()).hover(|s| s.bg(Theme::hover_row())))
                 .active(|s| s.bg(Theme::press()))
-                .child(label)
+                .child(tr(label))
         };
         let tool = |id: &'static str, glyph: &'static str, tip: &'static str, cx: &mut Context<Self>, act: fn(&mut RunDialog)| {
             div()
@@ -893,7 +895,7 @@ impl Workspace {
                 .text_color(Theme::text_muted())
                 .hover(|s| s.bg(Theme::hover_row()).text_color(Theme::text()))
                 .active(|s| s.bg(Theme::press()))
-                .tooltip(move |_, cx| cx.new(|_| super::Tip(tip.into())).into())
+                .tooltip(move |_, cx| cx.new(|_| super::Tip(tr(tip).into())).into())
                 .child(crate::icons::glyph(glyph, 14., Theme::text_muted()))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     if let Some(d) = this.runs.dialog.as_mut() {
@@ -909,17 +911,17 @@ impl Workspace {
             .flex()
             .gap(px(2.))
             .pb(px(4.))
-            .child(tool("rc-add", "+", "Add New Configuration (Alt+Insert)", cx, |d| d.adding = if d.adding.is_some() || d.templates { None } else { Some(0) }))
-            .child(tool("rc-copy", "⧉", "Copy configuration (Ctrl+D)", cx, |d| d.copy()))
-            .child(tool("rc-remove", "−", "Remove configuration (Alt+Delete)", cx, |d| d.remove()))
-            .child(tool("rc-up", "↑", "Move up (Alt+Shift+↑)", cx, |d| d.move_by(true)))
-            .child(tool("rc-down", "↓", "Move down (Alt+Shift+↓)", cx, |d| d.move_by(false)))
+            .child(tool("rc-add", "+", i18n::mark("Add New Configuration (Alt+Insert)"), cx, |d| d.adding = if d.adding.is_some() || d.templates { None } else { Some(0) }))
+            .child(tool("rc-copy", "⧉", i18n::mark("Copy configuration (Ctrl+D)"), cx, |d| d.copy()))
+            .child(tool("rc-remove", "−", i18n::mark("Remove configuration (Alt+Delete)"), cx, |d| d.remove()))
+            .child(tool("rc-up", "↑", i18n::mark("Move up (Alt+Shift+↑)"), cx, |d| d.move_by(true)))
+            .child(tool("rc-down", "↓", i18n::mark("Move down (Alt+Shift+↓)"), cx, |d| d.move_by(false)))
             .child(div().flex_1())
-            .child(tool("rc-tpl", "⚙", "Edit Configuration Templates", cx, |d| d.toggle_templates()));
+            .child(tool("rc-tpl", "⚙", i18n::mark("Edit Configuration Templates"), cx, |d| d.toggle_templates()));
         let runner = match d.test_runner {
-            None => "Autodetect",
+            None => tr("Autodetect"),
             Some(run::TestRunner::Pytest) => "pytest",
-            Some(run::TestRunner::Unittest) => "Unittests",
+            Some(run::TestRunner::Unittest) => tr("Unittests"),
         };
         let templates_note = d.templates.then(|| {
             div()
@@ -931,7 +933,7 @@ impl Workspace {
                 .gap(px(4.))
                 .text_size(ui_px(12.))
                 .text_color(Theme::text_dim())
-                .child("Templates: what new configurations start with")
+                .child(tr("Templates: what new configurations start with"))
                 .child(
                     // The project's default test runner.
                     div()
@@ -939,7 +941,7 @@ impl Workspace {
                         .flex()
                         .gap(px(4.))
                         .cursor_pointer()
-                        .child("Default test runner:")
+                        .child(tr("Default test runner:"))
                         .child(div().text_color(Theme::accent()).child(format!("{runner} ▾")))
                         .on_click(cx.listener(|this, _, _, cx| {
                             if let Some(d) = this.runs.dialog.as_mut() {
@@ -957,7 +959,7 @@ impl Workspace {
             .cursor_pointer()
             .text_color(Theme::accent())
             .hover(|s| s.underline())
-            .child(if d.templates { "← Back to configurations" } else { "Edit configuration templates…" })
+            .child(if d.templates { tr("← Back to configurations") } else { tr("Edit configuration templates…") })
             .on_click(cx.listener(|this, _, _, cx| {
                 if let Some(d) = this.runs.dialog.as_mut() {
                     d.toggle_templates();
@@ -977,7 +979,7 @@ impl Workspace {
                     Kind::DjangoTests => "⚗",
                     _ => "▶",
                 };
-                let name = if dr.cfg.name.trim().is_empty() { "<unnamed>".to_string() } else { dr.cfg.name.clone() };
+                let name = if dr.cfg.name.trim().is_empty() { tr("<unnamed>").to_string() } else { dr.cfg.name.clone() };
                 div()
                     .id(("rc-item", i))
                     .w_full()
@@ -1003,7 +1005,7 @@ impl Workspace {
                     )
             }))
             .when(d.drafts.is_empty(), |x| {
-                x.child(div().p(px(8.)).text_color(Theme::text_dim()).child("No configurations. Add one with + above (Alt+Insert)."))
+                x.child(div().p(px(8.)).text_color(Theme::text_dim()).child(tr("No configurations. Add one with + above (Alt+Insert).")))
             });
         // "Add New Configuration": the templates in place of the list until one is picked.
         let templates = d.adding.map(|sel| {
@@ -1011,7 +1013,7 @@ impl Workspace {
                 .id("rc-templates")
                 .flex_1()
                 .overflow_y_scroll()
-                .child(div().px(px(6.)).pb(px(4.)).text_size(ui_px(12.)).text_color(Theme::text_dim()).child("Add New Configuration"))
+                .child(div().px(px(6.)).pb(px(4.)).text_size(ui_px(12.)).text_color(Theme::text_dim()).child(tr("Add New Configuration")))
                 .children(Kind::ALL.iter().enumerate().map(|(i, &k)| {
                     let on = i == sel;
                     div()
@@ -1023,8 +1025,8 @@ impl Workspace {
                         .cursor_pointer()
                         .when(on, |x| x.bg(Theme::selection_row()))
                         .when(!on, |x| x.hover(|s| s.bg(Theme::hover_row())))
-                        .child(div().child(k.title()))
-                        .child(div().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(k.hint()))
+                        .child(div().child(tr(k.title())))
+                        .child(div().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(tr(k.hint())))
                         .on_mouse_down(
                             gpui::MouseButton::Left,
                             cx.listener(move |this, _, _, cx| {
@@ -1078,7 +1080,7 @@ impl Workspace {
                                 .when(on, |x| x.bg(Theme::selection_row()))
                                 .when(!on, |x| x.hover(|s| s.bg(Theme::hover_row())))
                                 .text_color(if on { Theme::text() } else { Theme::text_muted() })
-                                .child(k.short())
+                                .child(tr(k.short()))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     cx.stop_propagation();
                                     if let Some(d) = this.runs.dialog.as_mut() {
@@ -1103,7 +1105,7 @@ impl Workspace {
                                 .when(on, |x| x.bg(Theme::selection_row()))
                                 .when(!on, |x| x.hover(|s| s.bg(Theme::hover_row())))
                                 .text_color(if on { Theme::text() } else { Theme::text_muted() })
-                                .child(o.title())
+                                .child(tr(o.title()))
                                 .on_click(cx.listener(move |this, _, _, cx| {
                                     cx.stop_propagation();
                                     if let Some(d) = this.runs.dialog.as_mut() {
@@ -1120,11 +1122,11 @@ impl Workspace {
                         let mut c = dr.cfg.clone();
                         let on = flag(&mut c, f).is_some_and(|b| *b);
                         let text = match (f, on) {
-                            (Field::AllowMultiple, true) => "allowed: a new run starts next to a running one",
-                            (Field::AllowMultiple, false) => "a new run asks to stop the running one",
-                            (Field::PythonConsole, _) => "Run with Python Console (python -i: a prompt after the script, with its variables)",
-                            (Field::ProjectFile, _) => "Store as project file (.run/<name>.run.xml, shared through VCS, PyCharm reads it too)",
-                            _ => "Emulate terminal in output console (colors, progress bars, getpass)",
+                            (Field::AllowMultiple, true) => tr("allowed: a new run starts next to a running one"),
+                            (Field::AllowMultiple, false) => tr("a new run asks to stop the running one"),
+                            (Field::PythonConsole, _) => tr("Run with Python Console (python -i: a prompt after the script, with its variables)"),
+                            (Field::ProjectFile, _) => tr("Store as project file (.run/<name>.run.xml, shared through VCS, PyCharm reads it too)"),
+                            _ => tr("Emulate terminal in output console (colors, progress bars, getpass)"),
                         };
                         div()
                             .id(("rc-flag", f as usize))
@@ -1148,7 +1150,7 @@ impl Workspace {
                     Field::Temporary => div()
                         .flex()
                         .gap(px(8.))
-                        .child(div().text_color(Theme::text_muted()).child(if dr.cfg.temporary { "yes — replaced after 5 newer ones" } else { "no" }))
+                        .child(div().text_color(Theme::text_muted()).child(if dr.cfg.temporary { tr("yes — replaced after 5 newer ones") } else { tr("no") }))
                         .when(dr.cfg.temporary, |x| {
                             x.child(
                                 div()
@@ -1158,7 +1160,7 @@ impl Workspace {
                                     .cursor_pointer()
                                     .text_color(Theme::accent())
                                     .hover(|s| s.bg(Theme::hover_row()))
-                                    .child("Save configuration")
+                                    .child(tr("Save configuration"))
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         cx.stop_propagation();
                                         if let Some(dr) = this.runs.dialog.as_mut().and_then(|d| d.draft()) {
@@ -1187,49 +1189,49 @@ impl Workspace {
                         };
                         let placeholder = match f {
                             Field::Target => match kind {
-                                Kind::Script => "main.py (relative to the project)".to_string(),
+                                Kind::Script => tr("main.py (relative to the project)").to_string(),
                                 Kind::Module => "package.module".to_string(),
-                                Kind::Pytest => "tests, tests/test_x.py::test_y (empty: everything)".to_string(),
-                                Kind::Unittest => "tests, tests/test_x.py::TestA::test_b (empty: discover)".to_string(),
-                                Kind::Doctest => "module.py or docs.txt (module.py::module.func: one docstring)".to_string(),
-                                Kind::Compound => "server;client (names of other configurations)".to_string(),
-                                Kind::FastApi => "main:app (module:variable; no app found in the project)".to_string(),
-                                Kind::Flask => "app:app or app:create_app() (no app found in the project)".to_string(),
-                                Kind::Django | Kind::DjangoTests => "manage.py (no Django manage.py found in the project)".to_string(),
-                                Kind::Npm => "package.json (relative to the project)".to_string(),
-                                Kind::Node => "app.js or src/main.ts (relative to the project)".to_string(),
-                                Kind::Vitest | Kind::Jest => "src, src/math.test.ts::math::adds (empty: everything)".to_string(),
-                                Kind::JsDebug => "http://localhost:5173 (the dev server's page)".to_string(),
+                                Kind::Pytest => tr("tests, tests/test_x.py::test_y (empty: everything)").to_string(),
+                                Kind::Unittest => tr("tests, tests/test_x.py::TestA::test_b (empty: discover)").to_string(),
+                                Kind::Doctest => tr("module.py or docs.txt (module.py::module.func: one docstring)").to_string(),
+                                Kind::Compound => tr("server;client (names of other configurations)").to_string(),
+                                Kind::FastApi => tr("main:app (module:variable; no app found in the project)").to_string(),
+                                Kind::Flask => tr("app:app or app:create_app() (no app found in the project)").to_string(),
+                                Kind::Django | Kind::DjangoTests => tr("manage.py (no Django manage.py found in the project)").to_string(),
+                                Kind::Npm => tr("package.json (relative to the project)").to_string(),
+                                Kind::Node => tr("app.js or src/main.ts (relative to the project)").to_string(),
+                                Kind::Vitest | Kind::Jest => tr("src, src/math.test.ts::math::adds (empty: everything)").to_string(),
+                                Kind::JsDebug => tr("http://localhost:5173 (the dev server's page)").to_string(),
                             },
-                            Field::Script => "dev, build, test (a key of \"scripts\")".into(),
-                            Field::Parameters if kind == Kind::Npm => "passed to the script, e.g. --port 3000".into(),
-                            Field::Interpreter if kind == Kind::Npm => "from the lock file: npm, pnpm, yarn or bun on PATH".into(),
-                            Field::Interpreter if kind == Kind::Node => "node on PATH (TypeScript: the project's tsx)".into(),
-                            Field::Interpreter if matches!(kind, Kind::Vitest | Kind::Jest) => "node on PATH".into(),
-                            Field::Parameters if kind == Kind::Vitest => "vitest options, e.g. --bail 1".into(),
-                            Field::Parameters if kind == Kind::Jest => "jest options, e.g. --bail".into(),
-                            Field::Interpreter if kind == Kind::JsDebug => "Chrome, else Edge (or the path of another Chromium browser)".into(),
-                            Field::Parameters if kind == Kind::FastApi => "uvicorn options, e.g. --reload --port 8001".into(),
-                            Field::Parameters if kind == Kind::Flask => "flask run options, e.g. --debug --port 5001".into(),
-                            Field::Parameters if kind == Kind::Django => "runserver address and options, e.g. 127.0.0.1:8001 --noreload".into(),
-                            Field::Parameters if kind == Kind::DjangoTests => "test labels and options, e.g. polls.tests -v 2 (empty: all)".into(),
+                            Field::Script => tr("dev, build, test (a key of \"scripts\")").into(),
+                            Field::Parameters if kind == Kind::Npm => tr("passed to the script, e.g. --port 3000").into(),
+                            Field::Interpreter if kind == Kind::Npm => tr("from the lock file: npm, pnpm, yarn or bun on PATH").into(),
+                            Field::Interpreter if kind == Kind::Node => tr("node on PATH (TypeScript: the project's tsx)").into(),
+                            Field::Interpreter if matches!(kind, Kind::Vitest | Kind::Jest) => tr("node on PATH").into(),
+                            Field::Parameters if kind == Kind::Vitest => tr("vitest options, e.g. --bail 1").into(),
+                            Field::Parameters if kind == Kind::Jest => tr("jest options, e.g. --bail").into(),
+                            Field::Interpreter if kind == Kind::JsDebug => tr("Chrome, else Edge (or the path of another Chromium browser)").into(),
+                            Field::Parameters if kind == Kind::FastApi => tr("uvicorn options, e.g. --reload --port 8001").into(),
+                            Field::Parameters if kind == Kind::Flask => tr("flask run options, e.g. --debug --port 5001").into(),
+                            Field::Parameters if kind == Kind::Django => tr("runserver address and options, e.g. 127.0.0.1:8001 --noreload").into(),
+                            Field::Parameters if kind == Kind::DjangoTests => tr("test labels and options, e.g. polls.tests -v 2 (empty: all)").into(),
                             Field::WorkingDirectory => {
                                 if kind == Kind::Script || kind == Kind::Node {
-                                    "the script's folder".into()
+                                    tr("the script's folder").into()
                                 } else if kind == Kind::Npm {
-                                    "the package.json folder".into()
+                                    tr("the package.json folder").into()
                                 } else if matches!(kind, Kind::Vitest | Kind::Jest) {
-                                    "the folder of the package that has the runner".into()
+                                    tr("the folder of the package that has the runner").into()
                                 } else {
-                                    "the project root".into()
+                                    tr("the project root").into()
                                 }
                             }
-                            Field::Env => "KEY=VALUE;KEY2=VALUE2 (wins over .env files)".into(),
-                            Field::EnvFiles => ".env;config/dev.env (KEY=VALUE lines)".into(),
-                            Field::BeforeRun => "migrate;build (configurations, in order; a failure stops)".into(),
-                            Field::BeforeCommand => "e.g. pip install -e . (shell, in the working directory)".into(),
-                            Field::Interpreter => format!("project default: {project_interp}"),
-                            Field::Keywords => "e.g. slow and not network".into(),
+                            Field::Env => tr("KEY=VALUE;KEY2=VALUE2 (wins over .env files)").into(),
+                            Field::EnvFiles => tr(".env;config/dev.env (KEY=VALUE lines)").into(),
+                            Field::BeforeRun => tr("migrate;build (configurations, in order; a failure stops)").into(),
+                            Field::BeforeCommand => tr("e.g. pip install -e . (shell, in the working directory)").into(),
+                            Field::Interpreter => trf("project default: {interpreter}", &[("interpreter", &project_interp)]),
+                            Field::Keywords => tr("e.g. slow and not network").into(),
                             _ => String::new(),
                         };
                         if text.is_empty() {
@@ -1261,7 +1263,7 @@ impl Workspace {
                         .flex()
                         .items_center()
                         .gap(px(10.))
-                        .child(div().w(px(150.)).flex_shrink_0().overflow_hidden().one_line().text_color(Theme::text_muted()).child(label(f, kind)))
+                        .child(div().w(px(150.)).flex_shrink_0().overflow_hidden().one_line().text_color(Theme::text_muted()).child(tr(label(f, kind))))
                         .child(
                             crate::ui_kit::input_frame(active, false, crate::ui_kit::CONTROL_H)
                                 .when(f == Field::Kind, |d| d.h_auto().min_h(px(crate::ui_kit::CONTROL_H)).py(px(3.)))
@@ -1332,7 +1334,7 @@ impl Workspace {
                         .map(crate::ui_kit::floating)
                         .text_size(ui_px(13.))
                         .text_color(Theme::text())
-                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).pb(px(10.)).child("Run/Debug Configurations"))
+                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).pb(px(10.)).child(tr("Run/Debug Configurations")))
                         .child(div().flex_1().min_h_0().flex().child(left).child(right))
                         .when_some(d.error.clone(), |x, e| x.child(div().pt(px(6.)).text_color(Theme::error()).child(e)))
                         .child(
@@ -1349,13 +1351,13 @@ impl Workspace {
                                         .one_line()
                                         .text_size(ui_px(11.))
                                         .text_color(Theme::text_dim())
-                                        .child("Tab / ↑↓ fields · Alt+↑↓ configurations · Enter OK · Esc Cancel"),
+                                        .child(tr("Tab / ↑↓ fields · Alt+↑↓ configurations · Enter OK · Esc Cancel")),
                                 )
-                                .child(button("rc-cancel", "Cancel", false).on_click(cx.listener(|this, _, w, cx| this.run_dialog_cancel(w, cx))))
-                                .child(button("rc-apply", "Apply", false).on_click(cx.listener(|this, _, w, cx| {
+                                .child(button("rc-cancel", i18n::mark("Cancel"), false).on_click(cx.listener(|this, _, w, cx| this.run_dialog_cancel(w, cx))))
+                                .child(button("rc-apply", i18n::mark("Apply"), false).on_click(cx.listener(|this, _, w, cx| {
                                     this.run_dialog_save(false, w, cx);
                                 })))
-                                .child(button("rc-ok", "OK", true).on_click(cx.listener(|this, _, w, cx| {
+                                .child(button("rc-ok", i18n::mark("OK"), true).on_click(cx.listener(|this, _, w, cx| {
                                     this.run_dialog_save(true, w, cx);
                                 }))),
                         ),
@@ -1621,11 +1623,11 @@ impl Workspace {
 /// What the configuration runs, as a one-line hint under the form.
 fn command_preview(root: &std::path::Path, c: &RunConfig, interp: &str) -> String {
     if c.kind == RunKind::Compound {
-        return format!("› runs together, each in its own tab: {}", run::compound_names(&c.target).join(", "));
+        return format!("› {}", trf("runs together, each in its own tab: {names}", &[("names", &run::compound_names(&c.target).join(", "))]));
     }
     if c.kind == RunKind::JsDebug {
-        let browser = c.interpreter.as_deref().map(str::trim).filter(|b| !b.is_empty()).unwrap_or("Chrome or Edge");
-        return format!("› {browser} {} (debugging, temporary profile)", c.target);
+        let browser = c.interpreter.as_deref().map(str::trim).filter(|b| !b.is_empty()).unwrap_or(tr("Chrome or Edge"));
+        return format!("› {}", trf("{browser} {url} (debugging, temporary profile)", &[("browser", browser), ("url", &c.target)]));
     }
     if c.kind.is_node() {
         return match run::node::build(root, c) {

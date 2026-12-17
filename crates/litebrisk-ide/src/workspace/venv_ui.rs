@@ -6,6 +6,7 @@ use super::{PopupItem, Target, Workspace};
 use gpui::prelude::*;
 #[cfg(feature = "smoke")]
 use gpui::{Context, Window};
+use i18n::{tr, trf};
 use run::env::venv::{self as py_venv, Requirements};
 use run::pyproj::{self, Manager};
 use run::InterpKind;
@@ -30,14 +31,17 @@ pub enum OfferKind {
 impl VenvOffer {
     pub(super) fn text(&self) -> String {
         match &self.what {
-            OfferKind::Install(req) => format!("The project lists its requirements in {}. Install them into the new environment?", req.label()),
-            OfferKind::Sync(m) => format!("pyproject.toml changed and {} is out of date. Lock and sync the environment with {}?", m.lock_file(), m.name()),
+            OfferKind::Install(req) => trf("The project lists its requirements in {file}. Install them into the new environment?", &[("file", &req.label())]),
+            OfferKind::Sync(m) => trf(
+                "pyproject.toml changed and {lock} is out of date. Lock and sync the environment with {tool}?",
+                &[("lock", m.lock_file()), ("tool", m.name())],
+            ),
         }
     }
 
     pub(super) fn button(&self) -> &'static str {
         match self.what {
-            OfferKind::Install(_) => "Install requirements",
+            OfferKind::Install(_) => tr("Install requirements"),
             OfferKind::Sync(Manager::Uv) => "uv sync",
             OfferKind::Sync(Manager::Poetry) => "poetry lock && install",
         }
@@ -68,8 +72,8 @@ impl Workspace {
         let mut managed = Vec::new();
         if let Some(m) = pyproj::detect(&self.root) {
             let (label, detail) = match m {
-                Manager::Uv => ("uv sync", "create or update .venv from pyproject.toml and uv.lock"),
-                Manager::Poetry => ("poetry install", "create or update the Poetry environment from poetry.lock"),
+                Manager::Uv => ("uv sync", tr("create or update .venv from pyproject.toml and uv.lock")),
+                Manager::Poetry => ("poetry install", tr("create or update the Poetry environment from poetry.lock")),
             };
             if label.contains(&ql) || m.name().to_lowercase().contains(&ql) {
                 managed.push(PopupItem { label: label.into(), detail: detail.into(), hint: String::new(), target: Target::SyncEnv(m) });
@@ -78,8 +82,8 @@ impl Workspace {
         let dir = py_venv::free_dir(&self.root).and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()));
         let Some(dir) = dir else {
             managed.push(PopupItem {
-                label: "The project already has .venv and venv".into(),
-                detail: "select one of them in the interpreter list".into(),
+                label: tr("The project already has .venv and venv").into(),
+                detail: tr("select one of them in the interpreter list").into(),
                 hint: String::new(),
                 target: Target::Cancel,
             });
@@ -93,7 +97,7 @@ impl Workspace {
             .filter(|i| i.kind != InterpKind::Venv)
             .filter(|i| i.path.to_string_lossy().to_lowercase().contains(&ql) || i.label(&self.root).to_lowercase().contains(&ql))
             .map(|i| PopupItem {
-                label: format!("New {dir} with {}", i.label(&self.root)),
+                label: trf("New {dir} with {python}", &[("dir", &dir), ("python", &i.label(&self.root))]),
                 detail: i.path.display().to_string(),
                 hint: String::new(),
                 target: Target::CreateVenv(i.path.clone()),
@@ -101,11 +105,11 @@ impl Workspace {
             .collect();
         v.dedup_by(|a, b| a.detail == b.detail);
         if self.env_view.machine.is_none() {
-            v.push(PopupItem { label: "Detecting interpreters…".into(), detail: String::new(), hint: String::new(), target: Target::Cancel });
+            v.push(PopupItem { label: tr("Detecting interpreters…").into(), detail: String::new(), hint: String::new(), target: Target::Cancel });
         } else if v.is_empty() && managed.is_empty() {
             v.push(PopupItem {
-                label: "No base Python found".into(),
-                detail: "install Python from python.org".into(),
+                label: tr("No base Python found").into(),
+                detail: tr("install Python from python.org").into(),
                 hint: String::new(),
                 target: Target::Cancel,
             });

@@ -5,6 +5,7 @@
 
 use super::Editor;
 use gpui::Context;
+use i18n::{tr, trf};
 use std::ops::Range;
 use text::Selection;
 
@@ -273,7 +274,7 @@ impl Editor {
             name = format!("extracted{k}");
             k += 1;
         }
-        let tree = self.python_tree().ok_or("Extract Method works in Python files")?;
+        let tree = self.python_tree().ok_or(tr("Extract Method works in Python files"))?;
         let plan = syntax::extract_method(tree, &text, sel, &name)?;
         let b = &self.buffer;
         let rope = b.rope();
@@ -303,19 +304,21 @@ impl Editor {
         }
         self.ensure_caret_visible();
         cx.notify();
-        let what = if plan.call.contains(&format!(".{name}(")) { "method" } else { "function" };
-        Ok(format!(
-            "Extracted {what} '{name}' ({}{}): type to rename",
-            if plan.params.is_empty() { "no parameters".to_string() } else { format!("parameters {}", plan.params.join(", ")) },
-            if plan.returns.is_empty() { String::new() } else { format!(", returns {}", plan.returns.join(", ")) }
-        ))
+        let params = if plan.params.is_empty() { tr("no parameters").to_string() } else { trf("parameters {list}", &[("list", &plan.params.join(", "))]) };
+        let returns = if plan.returns.is_empty() { String::new() } else { trf(", returns {list}", &[("list", &plan.returns.join(", "))]) };
+        let args = [("name", name.as_str()), ("details", &format!("{params}{returns}"))];
+        Ok(if plan.call.contains(&format!(".{name}(")) {
+            trf("Extracted method '{name}' ({details}): type to rename", &args)
+        } else {
+            trf("Extracted function '{name}' ({details}): type to rename", &args)
+        })
     }
 
     /// Inline (Ctrl+Alt+N) at the caret: what can be inlined there.
     pub fn inline_at_caret(&mut self) -> Result<syntax::Inline, String> {
         let byte = self.buffer.rope().char_to_byte(self.buffer.primary().head);
         let text = self.text().to_string();
-        let tree = self.python_tree().ok_or("Inline works in Python files")?;
+        let tree = self.python_tree().ok_or(tr("Inline works in Python files"))?;
         syntax::inline_at(tree, &text, byte)
     }
 

@@ -10,6 +10,7 @@ use gpui::{
     div, img, px, Context, FocusHandle, InteractiveElement, IntoElement, ObjectFit, ParentElement, StatefulInteractiveElement, Styled, StyledImage, Task,
     Window,
 };
+use i18n::{tr, trf};
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -120,8 +121,8 @@ impl Workspace {
         self.plots.files.retain(|p| !gone.contains(p));
         self.plots.sel = self.plots.sel.min(self.plots.files.len().saturating_sub(1));
         self.status = match gone.len() {
-            1 => "Plot deleted".into(),
-            n => format!("{n} plots deleted"),
+            1 => tr("Plot deleted").into(),
+            n => trf("{n} plots deleted", &[("n", &n.to_string())]),
         };
         cx.notify();
     }
@@ -132,8 +133,8 @@ impl Workspace {
         cx.spawn(async move |this, cx| {
             let Ok(Ok(Some(to))) = rx.await else { return };
             let msg = match std::fs::copy(&src, &to) {
-                Ok(_) => format!("Plot saved to {}", to.display()),
-                Err(e) => format!("Cannot save the plot: {e}"),
+                Ok(_) => trf("Plot saved to {file}", &[("file", &to.display().to_string())]),
+                Err(e) => trf("Cannot save the plot: {error}", &[("error", &e.to_string())]),
             };
             let _ = this.update(cx, |t, cx| {
                 t.status = msg;
@@ -146,7 +147,7 @@ impl Workspace {
     fn copy_plot(&mut self, cx: &mut Context<Self>) {
         let Some(bytes) = self.plots.files.get(self.plots.sel).and_then(|p| std::fs::read(p).ok()) else { return };
         cx.write_to_clipboard(gpui::ClipboardItem::new_image(&gpui::Image::from_bytes(gpui::ImageFormat::Png, bytes)));
-        self.status = "Plot copied to the clipboard".into();
+        self.status = tr("Plot copied to the clipboard").into();
         cx.notify();
     }
 
@@ -174,8 +175,12 @@ impl Workspace {
             crate::ui_kit::header_action(id).when(!on, |d| d.opacity(0.4)).child(crate::icons::ui_icon(icon, 15., Theme::text_muted()))
         };
         let header = crate::ui_kit::tool_header()
-            .child(crate::ui_kit::tool_title("Plots"))
-            .when(any, |d| d.child(div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child(format!("{} of {n}", sel + 1))))
+            .child(crate::ui_kit::tool_title(tr("Plots")))
+            .when(any, |d| {
+                d.child(
+                    div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child(trf("{i} of {n}", &[("i", &(sel + 1).to_string()), ("n", &n.to_string())])),
+                )
+            })
             .child(div().flex_1())
             .child(action("plot-prev", "chevron-left", sel > 0).on_click(cx.listener(|t, _, _, cx| t.plot_step(-1, cx))))
             .child(action("plot-next", "chevron-right", sel + 1 < n).on_click(cx.listener(|t, _, _, cx| t.plot_step(1, cx))))
@@ -186,7 +191,7 @@ impl Workspace {
         let body: gpui::AnyElement = match self.plots.files.get(sel) {
             None => crate::ui_kit::empty_state(
                 "tw-plots",
-                "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off.",
+                tr("Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."),
             )
             .into_any_element(),
             Some(cur) => div()

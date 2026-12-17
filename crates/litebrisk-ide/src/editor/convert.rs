@@ -4,6 +4,7 @@
 
 use super::Editor;
 use gpui::Context;
+use i18n::{tr, trf};
 use std::fmt::Write as _;
 
 /// One conversion of the selected text.
@@ -41,18 +42,18 @@ impl Conversion {
 
     pub fn label(self) -> &'static str {
         match self {
-            Conversion::Base64Encode => "Base64 Encode",
-            Conversion::Base64Decode => "Base64 Decode",
-            Conversion::UrlEncode => "URL Encode",
-            Conversion::UrlDecode => "URL Decode",
-            Conversion::JsonPretty => "JSON Pretty Print",
-            Conversion::JsonMinify => "JSON Minify",
-            Conversion::PythonEscape => "Escape as Python String",
-            Conversion::PythonUnescape => "Unescape Python String",
-            Conversion::JsonEscape => "Escape as JSON String",
-            Conversion::JsonUnescape => "Unescape JSON String",
-            Conversion::Md5 => "Copy MD5",
-            Conversion::Sha256 => "Copy SHA-256",
+            Conversion::Base64Encode => tr("Base64 Encode"),
+            Conversion::Base64Decode => tr("Base64 Decode"),
+            Conversion::UrlEncode => tr("URL Encode"),
+            Conversion::UrlDecode => tr("URL Decode"),
+            Conversion::JsonPretty => tr("JSON Pretty Print"),
+            Conversion::JsonMinify => tr("JSON Minify"),
+            Conversion::PythonEscape => tr("Escape as Python String"),
+            Conversion::PythonUnescape => tr("Unescape Python String"),
+            Conversion::JsonEscape => tr("Escape as JSON String"),
+            Conversion::JsonUnescape => tr("Unescape JSON String"),
+            Conversion::Md5 => tr("Copy MD5"),
+            Conversion::Sha256 => tr("Copy SHA-256"),
         }
     }
 
@@ -67,7 +68,7 @@ impl Conversion {
             Conversion::Base64Encode => Ok(base64_encode(s.as_bytes())),
             Conversion::Base64Decode => {
                 let bytes = base64_decode(s)?;
-                String::from_utf8(bytes).map_err(|_| "The decoded bytes are not UTF-8 text".into())
+                String::from_utf8(bytes).map_err(|_| tr("The decoded bytes are not UTF-8 text").into())
             }
             Conversion::UrlEncode => Ok(url_encode(s)),
             Conversion::UrlDecode => url_decode(s),
@@ -81,7 +82,7 @@ impl Conversion {
             }
             Conversion::JsonUnescape => {
                 let t = s.strip_prefix('"').and_then(|t| t.strip_suffix('"')).unwrap_or(s);
-                serde_json::from_str::<String>(&format!("\"{t}\"")).map_err(|e| format!("Not a JSON string: {}", short_json_error(&e)))
+                serde_json::from_str::<String>(&format!("\"{t}\"")).map_err(|e| trf("Not a JSON string: {error}", &[("error", &short_json_error(&e))]))
             }
             Conversion::Md5 => {
                 use md5::Digest;
@@ -122,7 +123,7 @@ pub fn base64_encode(data: &[u8]) -> String {
 
 /// Standard or URL-safe Base64, padding optional, whitespace ignored.
 pub fn base64_decode(s: &str) -> Result<Vec<u8>, String> {
-    let bad = || "Not valid Base64".to_string();
+    let bad = || tr("Not valid Base64").to_string();
     let mut vals = Vec::with_capacity(s.len());
     let mut pad = 0;
     for c in s.bytes().filter(|c| !c.is_ascii_whitespace()) {
@@ -183,7 +184,7 @@ pub fn url_decode(s: &str) -> Result<String, String> {
         match b[i] {
             b'%' => {
                 let h = b.get(i + 1..i + 3).and_then(|h| std::str::from_utf8(h).ok()).and_then(|h| u8::from_str_radix(h, 16).ok());
-                out.push(h.ok_or_else(|| format!("Bad escape at {}: not %XX", i + 1))?);
+                out.push(h.ok_or_else(|| trf("Bad escape at {pos}: not %XX", &[("pos", &(i + 1).to_string())]))?);
                 i += 3;
             }
             b'+' => {
@@ -196,7 +197,7 @@ pub fn url_decode(s: &str) -> Result<String, String> {
             }
         }
     }
-    String::from_utf8(out).map_err(|_| "The decoded bytes are not UTF-8 text".into())
+    String::from_utf8(out).map_err(|_| tr("The decoded bytes are not UTF-8 text").into())
 }
 
 fn short_json_error(e: &serde_json::Error) -> String {
@@ -205,7 +206,7 @@ fn short_json_error(e: &serde_json::Error) -> String {
 
 /// Pretty (4 spaces) or minified JSON; key order is kept.
 fn json(s: &str, pretty: bool) -> Result<String, String> {
-    let v: serde_json::Value = serde_json::from_str(s).map_err(|e| format!("Not valid JSON: {}", short_json_error(&e)))?;
+    let v: serde_json::Value = serde_json::from_str(s).map_err(|e| trf("Not valid JSON: {error}", &[("error", &short_json_error(&e))]))?;
     if !pretty {
         return Ok(v.to_string());
     }
@@ -246,10 +247,14 @@ pub fn python_unescape(s: &str) -> Result<String, String> {
             out.push(c);
             continue;
         }
-        let Some(e) = it.next() else { return Err("Ends with a lone backslash".into()) };
+        let Some(e) = it.next() else { return Err(tr("Ends with a lone backslash").into()) };
         let mut hex_n = |n: usize, what: &str| -> Result<char, String> {
             let h: String = (0..n).filter_map(|_| it.next()).collect();
-            u32::from_str_radix(&h, 16).ok().filter(|_| h.len() == n).and_then(char::from_u32).ok_or_else(|| format!("Bad \\{what} escape: \\{what}{h}"))
+            u32::from_str_radix(&h, 16)
+                .ok()
+                .filter(|_| h.len() == n)
+                .and_then(char::from_u32)
+                .ok_or_else(|| trf("Bad \\{what} escape: \\{what}{digits}", &[("what", what), ("digits", &h)]))
         };
         match e {
             'n' => out.push('\n'),
@@ -337,7 +342,7 @@ impl Editor {
     /// If any selection cannot be converted, nothing changes and the reason comes back.
     pub fn convert_selections(&mut self, c: Conversion, cx: &mut Context<Self>) -> Result<Option<String>, String> {
         if !self.has_selected_text() {
-            return Err("Select the text to convert first".into());
+            return Err(tr("Select the text to convert first").into());
         }
         let many = self.buffer.selections.iter().filter(|s| !s.is_empty()).count() > 1;
         let mut order: Vec<usize> = (0..self.buffer.selections.len()).collect();
@@ -349,7 +354,7 @@ impl Editor {
             if s.is_empty() {
                 continue;
             }
-            out[i] = c.apply(&text).map_err(|e| if many { format!("{e} (selection {})", n + 1) } else { e })?;
+            out[i] = c.apply(&text).map_err(|e| if many { trf("{error} (selection {n})", &[("error", &e), ("n", &(n + 1).to_string())]) } else { e })?;
         }
         if c.copies() {
             let lines: Vec<&str> = order.iter().filter(|&&i| !self.buffer.selections[i].is_empty()).map(|&i| out[i].as_str()).collect();
@@ -361,7 +366,7 @@ impl Editor {
             return Ok(None);
         }
         if self.buffer.read_only {
-            return Err("The file is read-only".into());
+            return Err(tr("The file is read-only").into());
         }
         self.buffer.replace_selections(&out, true);
         cx.notify();

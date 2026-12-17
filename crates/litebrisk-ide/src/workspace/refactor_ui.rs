@@ -9,6 +9,7 @@ use super::problems_ui::Intent;
 use super::{PopupItem, PopupKind, Target, Workspace};
 use crate::editor::Editor;
 use gpui::{Context, Entity, Window};
+use i18n::{mark, tr, trf};
 use keymap::Action;
 use lint::{Edit, Pos};
 use std::collections::BTreeMap;
@@ -97,8 +98,9 @@ fn one_line(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ").replace("( ", "(").replace(" )", ")").trim_end_matches(',').to_string()
 }
 
-pub(super) fn plural(n: usize, what: &str) -> String {
-    format!("{n} {what}{}", if n == 1 { "" } else { "s" })
+/// "1 usage" / "3 usages": `one` and `many` are the keys, `{n}` the count.
+pub(super) fn plural(n: usize, one: &str, many: &str) -> String {
+    trf(if n == 1 { one } else { many }, &[("n", &n.to_string())])
 }
 
 impl Workspace {
@@ -165,20 +167,20 @@ impl Workspace {
             Action::Inline,
         ];
         if self.python_editor(window, cx).is_none() {
-            self.status = "Refactor This works in Python files".into();
+            self.status = tr("Refactor This works in Python files").into();
             return;
         }
         let km = self.resolver.keymap();
         self.problems.intents = ALL
             .iter()
             .map(|&a| PopupItem {
-                label: a.info().title.to_string(),
+                label: tr(a.info().title).to_string(),
                 detail: String::new(),
                 hint: km.shortcut_label(a).unwrap_or_default(),
                 target: Target::Action(a),
             })
             .collect();
-        self.problems.intents_title = Some("Refactor This");
+        self.problems.intents_title = Some(tr("Refactor This"));
         self.open_popup(PopupKind::Intentions);
     }
 
@@ -186,16 +188,16 @@ impl Workspace {
 
     fn safe_delete(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.python_editor(window, cx) else {
-            self.status = "Safe Delete works on Python functions and classes".into();
+            self.status = tr("Safe Delete works on Python functions and classes").into();
             return;
         };
         let Some((path, text, d)) = self.definition_here(&ed, cx) else {
-            self.status = "Safe Delete: put the caret on a function or class".into();
+            self.status = tr("Safe Delete: put the caret on a function or class").into();
             return;
         };
-        let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty("Safe Delete") };
+        let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Safe Delete")) };
         let fut = ty.references(&path, pos_of(&text, d.name_range.start));
-        self.status = format!("Looking for usages of '{}'…", d.name);
+        self.status = trf("Looking for usages of '{name}'…", &[("name", &d.name)]);
         cx.spawn_in(window, async move |this, cx| {
             let res = fut.await;
             let _ = this.update_in(cx, |this, _, cx| {
@@ -217,13 +219,13 @@ impl Workspace {
                     })
                     .collect();
                 let cut = sig::removal_range(&text, d.range.clone());
-                let kind = if d.class { "class" } else { "function" };
                 if usages.is_empty() {
                     if ed.read(cx).text_string() != text {
-                        this.status = "Safe Delete: the file changed meanwhile; try again".into();
+                        this.status = tr("Safe Delete: the file changed meanwhile; try again").into();
                     } else {
                         ed.update(cx, |e, cx| e.apply_byte_edits(vec![(cut, String::new())], cx));
-                        this.status = format!("Deleted {kind} '{}': no usages", d.name);
+                        let done = if d.class { mark("Deleted class '{name}': no usages") } else { mark("Deleted function '{name}': no usages") };
+                        this.status = trf(done, &[("name", &d.name)]);
                     }
                 } else {
                     let n = usages.len();
@@ -233,12 +235,18 @@ impl Workspace {
                         hint: String::new(),
                         target: Target::Intention(Box::new(intent)),
                     };
+                    let found = plural(n, mark("{n} usage"), mark("{n} usages"));
+                    let anyway = if d.class {
+                        mark("Delete anyway ({usages} left without the class)")
+                    } else {
+                        mark("Delete anyway ({usages} left without the function)")
+                    };
                     this.problems.intents = vec![
-                        item(format!("View {}", plural(n, "usage")), Intent::ShowUsages(format!("Usages of '{}'", d.name), usages)),
-                        item(format!("Delete anyway ({} left without the {kind})", plural(n, "usage")), Intent::Edits(vec![(cut, String::new())])),
+                        item(trf("View {usages}", &[("usages", &found)]), Intent::ShowUsages(trf("Usages of '{name}'", &[("name", &d.name)]), usages)),
+                        item(trf(anyway, &[("usages", &found)]), Intent::Edits(vec![(cut, String::new())])),
                     ];
-                    this.problems.intents_title = Some("Safe Delete: usages found");
-                    this.status = format!("'{}' has {}", d.name, plural(n, "usage"));
+                    this.problems.intents_title = Some(tr("Safe Delete: usages found"));
+                    this.status = trf("'{name}' has {usages}", &[("name", &d.name), ("usages", &found)]);
                     this.open_popup(PopupKind::Intentions);
                 }
                 cx.notify();
@@ -252,7 +260,7 @@ impl Workspace {
     fn change_signature(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let here = self.python_editor(window, cx).and_then(|ed| self.definition_here(&ed, cx));
         let Some((path, text, d)) = here.filter(|h| !h.2.class && h.2.params_range.is_some()) else {
-            self.status = "Change Signature: put the caret on a function".into();
+            self.status = tr("Change Signature: put the caret on a function").into();
             return;
         };
         let current = one_line(&text[d.params_range.clone().unwrap_or_default()]);
@@ -269,15 +277,15 @@ impl Workspace {
         let note = |label: String| PopupItem { label, detail: String::new(), hint: String::new(), target: Target::Note };
         let q = q.trim();
         match sig::parse_signature(q) {
-            Err(e) => vec![note(format!("Not a parameter list: {e}"))],
+            Err(e) => vec![note(trf("Not a parameter list: {e}", &[("e", &e.to_string())]))],
             Ok(new) => {
                 match sig::rename_problems(&d.params, &new.renames).or_else(|| sig::signature_problems(&sig::renamed(&d.params, &new.renames), &new.params)) {
-                    Some(p) => vec![note(format!("Cannot change: {p}"))],
+                    Some(p) => vec![note(trf("Cannot change: {problem}", &[("problem", &p.to_string())]))],
                     None => {
                         let renames: Vec<String> = new.renames.iter().map(|(o, n)| format!("{o} → {n}")).collect();
                         let detail = match renames.is_empty() {
-                            true => "and update the calls; 'old as new' renames a parameter".into(),
-                            false => format!("rename {} and update the calls", renames.join(", ")),
+                            true => tr("and update the calls; 'old as new' renames a parameter").into(),
+                            false => trf("rename {renames} and update the calls", &[("renames", &renames.join(", "))]),
                         };
                         vec![PopupItem {
                             label: format!("def {}({})", d.name, new.text.trim()),
@@ -298,7 +306,7 @@ impl Workspace {
         let Some(ed) = self.editors().find(|e| e.read(cx).path.as_deref() == Some(path.as_path())).cloned() else { return };
         let text = ed.read(cx).text_string();
         if text.get(d.name_range.clone()) != Some(d.name.as_str()) {
-            self.status = "Change Signature: the file changed; start again".into();
+            self.status = tr("Change Signature: the file changed; start again").into();
             return;
         }
         // The parameters renamed in the body first: a recursive call's arguments then use the
@@ -306,14 +314,14 @@ impl Workspace {
         let body = match parse(&text).map(|t| sig::rename_in_body(&t, &text, d.name_range.start, &new.renames)) {
             Some(Ok(e)) => e,
             Some(Err(e)) => {
-                self.status = format!("Change Signature: {e}");
+                self.status = trf("Change Signature: {e}", &[("e", &e.to_string())]);
                 return;
             }
             None => Vec::new(),
         };
-        let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty("Change Signature") };
+        let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Change Signature")) };
         let fut = ty.references(&path, pos_of(&text, d.name_range.start));
-        self.status = format!("Changing the signature of '{}'…", d.name);
+        self.status = trf("Changing the signature of '{name}'…", &[("name", &d.name)]);
         cx.spawn_in(window, async move |this, cx| {
             let res = fut.await;
             let _ = this.update_in(cx, |this, _, cx| {
@@ -365,15 +373,18 @@ impl Workspace {
                     }
                 }
                 let (_, failed) = this.apply_file_edits(files, cx);
-                let mut s = format!("Changed the signature of '{}': {} updated", d.name, plural(calls, "call"));
+                let mut s = trf(
+                    "Changed the signature of '{name}': {calls} updated",
+                    &[("name", &d.name), ("calls", &plural(calls, mark("{n} call"), mark("{n} calls")))],
+                );
                 if !new.renames.is_empty() {
-                    s.push_str(&format!(", {} renamed", plural(new.renames.len(), "parameter")));
+                    s.push_str(&trf(", {params} renamed", &[("params", &plural(new.renames.len(), mark("{n} parameter"), mark("{n} parameters")))]));
                 }
                 if !skipped.is_empty() {
-                    s.push_str(&format!("; not updated: {}", skipped.join(", ")));
+                    s.push_str(&trf("; not updated: {calls}", &[("calls", &skipped.join(", "))]));
                 }
                 if !failed.is_empty() {
-                    s.push_str(&format!("; could not write: {}", failed.join("; ")));
+                    s.push_str(&trf("; could not write: {files}", &[("files", &failed.join("; "))]));
                 }
                 this.status = s;
                 cx.notify();
@@ -403,7 +414,7 @@ impl Workspace {
     fn move_symbol(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let here = self.python_editor(window, cx).and_then(|ed| self.definition_here(&ed, cx));
         let Some((path, _, d)) = here.filter(|h| h.2.top_level) else {
-            self.status = "Move: put the caret on a top-level function or class".into();
+            self.status = tr("Move: put the caret on a top-level function or class").into();
             return;
         };
         let rel = path.strip_prefix(&self.root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_default();
@@ -421,19 +432,19 @@ impl Workspace {
         let q = q.trim().trim_start_matches(['/', '\\']).replace('\\', "/");
         let target = self.root.join(&q);
         if !q.ends_with(".py") {
-            return vec![note("The target module: a .py file in the project".into())];
+            return vec![note(tr("The target module: a .py file in the project").into())];
         }
         if same_file(&target, src) {
-            return vec![note(format!("'{}' is already in {q}", d.name))];
+            return vec![note(trf("'{name}' is already in {path}", &[("name", &d.name), ("path", &q)]))];
         }
         if self.module_name(&target).is_none() {
-            return vec![note("Not a module of the project".into())];
+            return vec![note(tr("Not a module of the project").into())];
         }
-        let detail = if target.exists() { "existing module" } else { "new module" };
-        let kind = if d.class { "class" } else { "function" };
+        let detail = if target.exists() { tr("existing module, imports updated") } else { tr("new module, imports updated") };
+        let label = if d.class { mark("Move class '{name}' to {path}") } else { mark("Move function '{name}' to {path}") };
         vec![PopupItem {
-            label: format!("Move {kind} '{}' to {q}", d.name),
-            detail: format!("{detail}, imports updated"),
+            label: trf(label, &[("name", &d.name), ("path", &q)]),
+            detail: detail.into(),
             hint: "Enter".into(),
             target: Target::Intention(Box::new(Intent::MoveTo(q))),
         }]
@@ -446,12 +457,12 @@ impl Workspace {
         let Some(ed) = self.editors().find(|e| e.read(cx).path.as_deref() == Some(src.as_path())).cloned() else { return };
         let text = ed.read(cx).text_string();
         if text.get(d.name_range.clone()) != Some(d.name.as_str()) {
-            self.status = "Move: the file changed; start again".into();
+            self.status = tr("Move: the file changed; start again").into();
             return;
         }
-        let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty("Move") };
+        let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Move")) };
         let fut = ty.references(&src, pos_of(&text, d.name_range.start));
-        self.status = format!("Moving '{}'…", d.name);
+        self.status = trf("Moving '{name}'…", &[("name", &d.name)]);
         cx.spawn_in(window, async move |this, cx| {
             let res = fut.await;
             let _ = this.update_in(cx, |this, _, cx| {
@@ -568,22 +579,22 @@ impl Workspace {
             created.reverse();
             let made = target.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|_| std::fs::write(target, &new_target));
             if let Err(e) = made {
-                self.status = format!("Move: cannot create {}: {e}", target.display());
+                self.status = trf("Move: cannot create {path}: {e}", &[("path", &target.display().to_string()), ("e", &e.to_string())]);
                 return;
             }
             created.push(target.to_path_buf());
             self.ty_files_rescanned(&created, &[]);
         }
         let (_, failed) = self.apply_file_edits(files, cx);
-        let mut s = format!("Moved '{}' to {dst_mod}", d.name);
+        let mut s = trf("Moved '{name}' to {module}", &[("name", &d.name), ("module", dst_mod)]);
         if updated > 0 {
-            s.push_str(&format!(", {} updated", plural(updated, "import")));
+            s.push_str(&trf(", {imports} updated", &[("imports", &plural(updated, mark("{n} import"), mark("{n} imports")))]));
         }
         if !left.is_empty() {
-            s.push_str(&format!("; check the usages in {} (not a from-import)", left.join(", ")));
+            s.push_str(&trf("; check the usages in {files} (not a from-import)", &[("files", &left.join(", "))]));
         }
         if !failed.is_empty() {
-            s.push_str(&format!("; could not write: {}", failed.join("; ")));
+            s.push_str(&trf("; could not write: {files}", &[("files", &failed.join("; "))]));
         }
         self.status = s;
     }
@@ -591,9 +602,9 @@ impl Workspace {
     // --- Introduce Parameter / Field ----------------------------------------------------
 
     pub(super) fn introduce(&mut self, field: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let title = if field { "Introduce Field" } else { "Introduce Parameter" };
+        let title = if field { tr("Introduce Field") } else { tr("Introduce Parameter") };
         let Some(ed) = self.python_editor(window, cx) else {
-            self.status = format!("{title} works in Python files");
+            self.status = trf("{title} works in Python files", &[("title", title)]);
             return;
         };
         if let Some(r) = ed.read(cx).introduce_target() {
@@ -601,7 +612,7 @@ impl Workspace {
         }
         let choices = ed.update(cx, |e, _| e.expression_choices());
         match choices.len() {
-            0 => self.status = format!("{title}: select an expression"),
+            0 => self.status = trf("{title}: select an expression", &[("title", title)]),
             1 => self.introduce_at(&ed, choices[0].clone(), field, cx),
             _ => {
                 let chars: Vec<char> = ed.read(cx).text_string().chars().collect();
@@ -614,7 +625,7 @@ impl Workspace {
                         PopupItem { label, detail: String::new(), hint: String::new(), target: Target::Intention(Box::new(Intent::PickIntroduce(r, field))) }
                     })
                     .collect();
-                self.problems.intents_title = Some("Expressions");
+                self.problems.intents_title = Some(tr("Expressions"));
                 self.open_popup(PopupKind::Intentions);
             }
         }
@@ -623,7 +634,7 @@ impl Workspace {
     /// Introduce the expression at chars `r`: a parameter with it as the default, or a field
     /// set in `__init__` (in the current method when it uses the method's locals).
     pub(super) fn introduce_at(&mut self, ed: &Entity<Editor>, r: Range<usize>, field: bool, cx: &mut Context<Self>) {
-        let title = if field { "Introduce Field" } else { "Introduce Parameter" };
+        let title = if field { tr("Introduce Field") } else { tr("Introduce Parameter") };
         let (text, tree, br) = {
             let e = ed.read(cx);
             let rope = e.buffer.rope();
@@ -631,7 +642,7 @@ impl Workspace {
         };
         let Some(tree) = tree.or_else(|| parse(&text)) else { return };
         let Some(d) = sig::definition_at(&tree, &text, br.start).filter(|d| !d.class && (!field || d.method)) else {
-            self.status = format!("{title} works inside a {}", if field { "method" } else { "function" });
+            self.status = if field { tr("Introduce Field works inside a method").into() } else { tr("Introduce Parameter works inside a function").into() };
             return;
         };
         let expr = text[br.clone()].to_string();
@@ -640,7 +651,7 @@ impl Workspace {
         let mut locals: Vec<String> = sig::local_names(&tree, &text, br.start).into_iter().filter(|n| used.contains(n) && (!field || *n != me)).collect();
         locals.sort();
         if !field && !locals.is_empty() {
-            self.status = format!("{title}: the expression uses the local '{}'", locals[0]);
+            self.status = trf("{title}: the expression uses the local '{name}'", &[("title", title), ("name", &locals[0])]);
             return;
         }
         let taken = sig::names_in(&tree, &text, d.range.clone());
@@ -676,11 +687,11 @@ impl Workspace {
             e.buffer.set_caret(c, false);
         });
         if field {
-            self.status = format!("Introduced field '{me}.{name}'");
+            self.status = trf("Introduced field '{name}'", &[("name", &format!("{me}.{name}"))]);
         } else {
             // Typing renames the parameter and its use together.
             self.local_rename(ed.clone(), cx);
-            self.status = format!("Introduced parameter '{name}' (type to rename)");
+            self.status = trf("Introduced parameter '{name}' (type to rename)", &[("name", &name)]);
         }
     }
 }

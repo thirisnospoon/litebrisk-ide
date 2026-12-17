@@ -10,6 +10,7 @@ use crate::theme::Theme;
 use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 use gpui::{div, point, px, ClipboardItem, Context, Entity, KeyDownEvent, Pixels, Point, Size, Window};
+use i18n::{tr, trf};
 use keymap::Action;
 use std::cell::Cell;
 use std::rc::Rc;
@@ -157,14 +158,18 @@ impl Workspace {
             let (ed, set) = (ed.clone(), set.clone());
             let n = set.steps.len();
             v.push(Entry::Item {
-                label: format!("Run '{}' ({n} step{})", set.name, if n == 1 { "" } else { "s" }),
+                label: if n == 1 {
+                    trf("Run '{name}' (1 step)", &[("name", &set.name)])
+                } else {
+                    trf("Run '{name}' ({n} steps)", &[("name", &set.name), ("n", &n.to_string())])
+                },
                 shortcut: String::new(),
                 enabled: n > 0,
                 run: Rc::new(move |_, _, cx| ed.update(cx, |e, cx| e.run_replace_set(set.clone(), cx))),
             });
         }
         if sets.is_empty() {
-            v.push(Entry::Item { label: "No replace sets yet".into(), shortcut: String::new(), enabled: false, run: Rc::new(|_, _, _| {}) });
+            v.push(Entry::Item { label: tr("No replace sets yet").into(), shortcut: String::new(), enabled: false, run: Rc::new(|_, _, _| {}) });
         }
         v.push(Entry::Separator);
         let save = |into: Option<usize>, label: String, step: Option<replace_sets::Step>| Entry::Item {
@@ -174,22 +179,22 @@ impl Workspace {
             run: Rc::new(move |this: &mut Workspace, _, cx| {
                 if let Some(s) = step.clone() {
                     this.status = match replace_sets::add_step(s, into) {
-                        Ok(name) => format!("Saved to replace set '{name}'"),
-                        Err(e) => format!("Could not save the replace sets: {e}"),
+                        Ok(name) => trf("Saved to replace set '{name}'", &[("name", &name)]),
+                        Err(e) => trf("Could not save the replace sets: {err}", &[("err", &e.to_string())]),
                     };
                     cx.notify();
                 }
             }),
         };
-        v.push(save(None, "Save Pair as New Set".into(), step.clone()));
+        v.push(save(None, tr("Save Pair as New Set").into(), step.clone()));
         if !sets.is_empty() {
             v.push(Entry::Submenu {
-                label: "Add Pair to Set".into(),
+                label: tr("Add Pair to Set").into(),
                 entries: sets.iter().enumerate().map(|(i, s)| save(Some(i), s.name.clone(), step.clone())).collect(),
             });
         }
         v.push(Entry::Item {
-            label: "Edit Replace Sets…".into(),
+            label: tr("Edit Replace Sets…").into(),
             shortcut: String::new(),
             enabled: true,
             run: Rc::new(|this, window, cx| {
@@ -211,37 +216,41 @@ impl Workspace {
         };
         let name = path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let mut v = vec![
-            self.action_entry("Show Context Actions", Action::ShowIntentionActions, python, true),
+            self.action_entry(tr("Show Context Actions"), Action::ShowIntentionActions, python, true),
             Entry::Separator,
-            self.action_entry("Go to Declaration or Usages", Action::GotoDeclaration, python, true),
-            self.action_entry("Find Usages", Action::FindUsages, python, true),
-            self.action_entry("Rename…", Action::Rename, python, true),
+            self.action_entry(tr("Go to Declaration or Usages"), Action::GotoDeclaration, python, true),
+            self.action_entry(tr("Find Usages"), Action::FindUsages, python, true),
+            self.action_entry(tr("Rename…"), Action::Rename, python, true),
             Entry::Separator,
-            self.action_entry("Cut", Action::Cut, true, true),
-            self.action_entry("Copy", Action::Copy, true, true),
-            self.action_entry("Paste", Action::Paste, true, true),
-            self.action_entry("Compare with Clipboard", Action::CompareWithClipboard, true, true),
+            self.action_entry(tr("Cut"), Action::Cut, true, true),
+            self.action_entry(tr("Copy"), Action::Copy, true, true),
+            self.action_entry(tr("Paste"), Action::Paste, true, true),
+            self.action_entry(tr("Compare with Clipboard"), Action::CompareWithClipboard, true, true),
             Entry::Separator,
-            self.action_entry("Find…", Action::Find, true, true),
-            self.action_entry("Replace…", Action::Replace, true, true),
-            self.action_entry("Comment with Line Comment", Action::CommentLine, true, true),
+            self.action_entry(tr("Find…"), Action::Find, true, true),
+            self.action_entry(tr("Replace…"), Action::Replace, true, true),
+            self.action_entry(tr("Comment with Line Comment"), Action::CommentLine, true, true),
             Entry::Submenu {
-                label: "Lines".into(),
-                entries: keymap::ALL_ACTIONS.iter().filter(|a| a.info().group == "Lines").map(|a| self.action_entry(a.info().title, *a, true, true)).collect(),
+                label: tr("Lines").into(),
+                entries: keymap::ALL_ACTIONS
+                    .iter()
+                    .filter(|a| a.info().group == "Lines")
+                    .map(|a| self.action_entry(tr(a.info().title), *a, true, true))
+                    .collect(),
             },
             Entry::Separator,
         ];
         if python {
-            v.push(self.action_entry(&format!("Run '{name}'"), Action::RunContext, true, true));
+            v.push(self.action_entry(&trf("Run '{name}'", &[("name", &name)]), Action::RunContext, true, true));
             if self.debug.read(cx).paused_thread().is_some() {
-                v.push(self.action_entry("Jump to Cursor (Set Next Statement)", Action::SetNextStatement, true, true));
+                v.push(self.action_entry(tr("Jump to Cursor (Set Next Statement)"), Action::SetNextStatement, true, true));
             }
         }
         if let Some(p) = path {
             v.extend(self.git_menu_entries(&p, Some(&ed), cx));
             v.push(self.path_entries(p));
             v.push(Entry::Item {
-                label: format!("Show in {}", platform::fs::FILE_MANAGER),
+                label: trf("Show in {file_manager}", &[("file_manager", platform::fs::FILE_MANAGER)]),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new({
@@ -260,7 +269,7 @@ impl Workspace {
     /// "Copy Path": the absolute path to the clipboard.
     pub(super) fn path_entries(&self, p: std::path::PathBuf) -> Entry {
         Entry::Item {
-            label: "Copy Path".into(),
+            label: tr("Copy Path").into(),
             shortcut: self.resolver.keymap().shortcut_label(Action::CopyPath).unwrap_or_default(),
             enabled: true,
             run: Rc::new(move |this, _, cx| this.copy_path(&p, cx)),
@@ -269,7 +278,7 @@ impl Workspace {
 
     fn copy_path(&mut self, p: &std::path::Path, cx: &mut Context<Self>) {
         cx.write_to_clipboard(ClipboardItem::new_string(p.to_string_lossy().into_owned()));
-        self.status = format!("Copied {}", p.display());
+        self.status = trf("Copied {path}", &[("path", &p.display().to_string())]);
     }
 
     /// Copy Path (Ctrl+Shift+C): the selected row's path in the Project view, else the
@@ -282,7 +291,7 @@ impl Workspace {
         };
         match path {
             Some(p) => self.copy_path(&p, cx),
-            None => self.status = "No file to copy the path of".into(),
+            None => self.status = tr("No file to copy the path of").into(),
         }
     }
 

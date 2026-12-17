@@ -29,12 +29,12 @@ pub enum RebaseAction {
 impl RebaseAction {
     pub fn label(self) -> &'static str {
         match self {
-            RebaseAction::Pick => "Pick",
-            RebaseAction::Reword => "Reword",
-            RebaseAction::Edit => "Edit",
-            RebaseAction::Squash => "Squash",
-            RebaseAction::Fixup => "Fixup",
-            RebaseAction::Drop => "Drop",
+            RebaseAction::Pick => i18n::mark("Pick"),
+            RebaseAction::Reword => i18n::mark("Reword"),
+            RebaseAction::Edit => i18n::mark("Edit"),
+            RebaseAction::Squash => i18n::mark("Squash"),
+            RebaseAction::Fixup => i18n::mark("Fixup"),
+            RebaseAction::Drop => i18n::mark("Drop"),
         }
     }
 

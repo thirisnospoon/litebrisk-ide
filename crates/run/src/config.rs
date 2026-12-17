@@ -105,10 +105,10 @@ impl OnStart {
     }
     pub fn title(self) -> &'static str {
         match self {
-            OnStart::Show => "Show Run window",
-            OnStart::Focus => "Focus Run window",
-            OnStart::Services => "Show in Services",
-            OnStart::Nothing => "Don't show",
+            OnStart::Show => i18n::mark("Show Run window"),
+            OnStart::Focus => i18n::mark("Focus Run window"),
+            OnStart::Services => i18n::mark("Show in Services"),
+            OnStart::Nothing => i18n::mark("Don't show"),
         }
     }
 }

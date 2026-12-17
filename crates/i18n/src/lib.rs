@@ -7,14 +7,39 @@
 //! Formatted strings keep their placeholders in the catalog: `tr("Shelved {n} files")`
 //! followed by `.replace("{n}", …)` (see [`trf`]), so word order can change per language.
 
+pub mod extract;
+
 use std::collections::HashMap;
 use std::sync::RwLock;
 
 /// The languages offered in Settings: code and name in that language.
-pub const LANGUAGES: &[(&str, &str)] = &[("en", "English"), ("zh-CN", "简体中文")];
+pub const LANGUAGES: &[(&str, &str)] = &[
+    ("en", "English"),
+    ("zh-CN", "简体中文"),
+    ("zh-TW", "繁體中文"),
+    ("ja", "日本語"),
+    ("ko", "한국어"),
+    ("ru", "Русский"),
+    ("uk", "Українська"),
+    ("de", "Deutsch"),
+    ("fr", "Français"),
+    ("es", "Español"),
+    ("pt-BR", "Português (Brasil)"),
+];
 
 /// The catalog of each language besides English.
-const CATALOGS: &[(&str, &str)] = &[("zh-CN", include_str!("../locales/zh-CN.po"))];
+const CATALOGS: &[(&str, &str)] = &[
+    ("zh-CN", include_str!("../locales/zh-CN.po")),
+    ("zh-TW", include_str!("../locales/zh-TW.po")),
+    ("ja", include_str!("../locales/ja.po")),
+    ("ko", include_str!("../locales/ko.po")),
+    ("ru", include_str!("../locales/ru.po")),
+    ("uk", include_str!("../locales/uk.po")),
+    ("de", include_str!("../locales/de.po")),
+    ("fr", include_str!("../locales/fr.po")),
+    ("es", include_str!("../locales/es.po")),
+    ("pt-BR", include_str!("../locales/pt-BR.po")),
+];
 
 struct Current {
     code: &'static str,
@@ -60,6 +85,12 @@ pub fn tr(english: &str) -> &str {
     }
 }
 
+/// Marks a literal for the catalogs without translating it, for text kept in English (in a
+/// table, a constant, a saved value) and passed to [`tr`] where it is shown.
+pub const fn mark(english: &'static str) -> &'static str {
+    english
+}
+
 /// [`tr`] with `{name}` placeholders filled in.
 pub fn trf(english: &str, args: &[(&str, &str)]) -> String {
     let mut s = tr(english).to_string();
@@ -72,10 +103,14 @@ pub fn trf(english: &str, args: &[(&str, &str)]) -> String {
 /// The language for a system locale such as `zh_CN.UTF-8` or `zh-Hans-CN`, if offered.
 pub fn for_locale(locale: &str) -> Option<&'static str> {
     let l = locale.to_ascii_lowercase().replace('_', "-");
-    if l.starts_with("zh") && !(l.contains("tw") || l.contains("hk") || l.contains("mo") || l.contains("hant")) {
-        return Some("zh-CN");
-    }
-    None
+    let lang = l.split(['-', '.', '@']).next().unwrap_or("");
+    Some(match lang {
+        "zh" if ["tw", "hk", "mo", "hant"].iter().any(|r| l.split(['-', '.']).any(|p| p == *r)) => "zh-TW",
+        "zh" => "zh-CN",
+        "pt" => "pt-BR",
+        "ja" | "ko" | "ru" | "uk" | "de" | "fr" | "es" => LANGUAGES.iter().find(|(c, _)| *c == lang)?.0,
+        _ => return None,
+    })
 }
 
 /// The `msgid` → `msgstr` pairs of a `.po` file (contexts and plurals are not used).
@@ -161,8 +196,23 @@ mod tests {
         set_language("en");
         assert_eq!((language(), tr("Settings…")), ("en", "Settings…"));
         assert_eq!(for_locale("zh_CN.UTF-8"), Some("zh-CN"));
-        assert_eq!(for_locale("zh-Hant-TW"), None);
+        assert_eq!(for_locale("zh-Hant-TW"), Some("zh-TW"));
+        assert_eq!(for_locale("pt_BR.UTF-8"), Some("pt-BR"));
+        assert_eq!(for_locale("uk-UA"), Some("uk"));
         assert_eq!(for_locale("en_US"), None);
+    }
+
+    /// Every catalog has every string of the sources (`cargo xtask i18n` adds new ones).
+    #[test]
+    fn catalogs_cover_the_sources() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ids = extract::strings(&root);
+        assert!(ids.len() > 300, "found only {} strings", ids.len());
+        for (code, text) in CATALOGS {
+            let have: std::collections::HashSet<String> = parse(text).into_iter().map(|(id, _)| id).collect();
+            let missing: Vec<&String> = ids.iter().filter(|id| !have.contains(*id)).take(10).collect();
+            assert!(missing.is_empty(), "{code}.po lacks {missing:?}…: run `cargo xtask i18n`");
+        }
     }
 
     /// Every catalog parses, has no duplicate ids, and keeps each placeholder of the English.

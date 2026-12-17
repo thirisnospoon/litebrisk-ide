@@ -2,6 +2,7 @@
 //! paused debugger. Breakpoints follow edits like bookmarks.
 
 use super::{Editor, EditorEvent};
+use i18n::{tr, trf};
 use std::collections::HashMap;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -268,22 +269,22 @@ impl Editor {
         }
         let bp = self.breakpoint_list().into_iter().find(|(b, _)| *b == line)?.1;
         let file = self.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let mut v = vec![format!("Line {} in {file}", line + 1)];
+        let mut v = vec![trf("Line {line} in {file}", &[("line", &(line + 1).to_string()), ("file", &file)])];
         if let Some(c) = bp.condition.as_ref().filter(|c| !c.trim().is_empty()) {
-            v.push(format!("Condition: {c}"));
+            v.push(trf("Condition: {condition}", &[("condition", c)]));
         }
         if let Some(h) = bp.hits.as_ref().filter(|c| !c.trim().is_empty()) {
-            v.push(format!("Hit count: {}", h.trim()));
+            v.push(trf("Hit count: {count}", &[("count", h.trim())]));
         }
         if let Some(l) = bp.log.as_ref().filter(|c| !c.trim().is_empty()) {
-            v.push(format!("Logs: {l} (does not stop)"));
+            v.push(trf("Logs: {message} (does not stop)", &[("message", l)]));
         }
         if self.breakpoints_muted() {
-            v.push("Breakpoints are muted".into());
+            v.push(tr("Breakpoints are muted").into());
         } else if !bp.enabled {
-            v.push("Disabled".into());
+            v.push(tr("Disabled").into());
         } else if bp.verified == Some(false) {
-            v.push("The debugger cannot stop on this line".into());
+            v.push(tr("The debugger cannot stop on this line").into());
         }
         Some(v)
     }

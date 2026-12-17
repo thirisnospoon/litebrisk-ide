@@ -10,6 +10,7 @@ use crate::editor::{Editor, EditorEvent};
 use git::{BlameLine, FileChange, FileStatus};
 use gpui::prelude::*;
 use gpui::{ClipboardItem, Context, Entity, Pixels, Point, Window};
+use i18n::{tr, trf};
 use std::rc::Rc;
 
 impl Workspace {
@@ -17,32 +18,32 @@ impl Workspace {
     pub(super) fn open_gutter_menu(&mut self, ed: Entity<Editor>, pos: Point<Pixels>, cx: &mut Context<Self>) {
         let shown = ed.read(cx).annotation_shown();
         let tracked = self.annotate_target(&ed, cx).is_some();
-        let label = if shown { "Close Annotations" } else { "Annotate with Git Blame" };
+        let label = if shown { tr("Close Annotations") } else { tr("Annotate with Git Blame") };
         let shortcut = self.resolver.keymap().shortcut_label(keymap::Action::Annotate).unwrap_or_default();
         let hash = ed.read(cx).annotation_at(pos).and_then(|l| ed.read(cx).annotation_hash(l));
         let mut entries = Vec::new();
         if let Some(h) = hash {
             let (e1, h1) = (ed.clone(), h.clone());
             entries.push(Entry::Item {
-                label: "Annotate Previous Revision".into(),
+                label: tr("Annotate Previous Revision").into(),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this, window, cx| this.annotate_previous(e1.clone(), h1.clone(), window, cx)),
             });
             let (e2, h2) = (ed.clone(), h.clone());
             entries.push(Entry::Item {
-                label: "Show Diff".into(),
+                label: tr("Show Diff").into(),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this, window, cx| this.show_annotation_commit(e2.clone(), h2.clone(), window, cx)),
             });
             entries.push(Entry::Item {
-                label: "Copy Revision Number".into(),
+                label: tr("Copy Revision Number").into(),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this, _, cx| {
                     cx.write_to_clipboard(ClipboardItem::new_string(h.clone()));
-                    this.status = format!("Copied {}", &h[..h.len().min(8)]);
+                    this.status = trf("Copied {rev}", &[("rev", &h[..h.len().min(8)])]);
                     cx.notify();
                 }),
             });
@@ -77,10 +78,10 @@ impl Workspace {
             return;
         }
         if self.git(cx).is_none() {
-            return self.show_toast("Version control is not enabled for this project".into(), true, cx);
+            return self.show_toast(tr("Version control is not enabled for this project").into(), true, cx);
         }
         if self.annotate_target(&ed, cx).is_none() {
-            return self.show_toast("Annotate: the file is not under Git".into(), true, cx);
+            return self.show_toast(tr("Annotate: the file is not under Git").into(), true, cx);
         }
         self.annotate(ed, cx);
     }
@@ -107,7 +108,7 @@ impl Workspace {
                     a.version = version;
                     e.set_annotation(Some(a), cx);
                 }),
-                Err(err) => this.show_toast(format!("Annotate failed: {err}"), true, cx),
+                Err(err) => this.show_toast(trf("Annotate failed: {e}", &[("e", &err.to_string())]), true, cx),
             });
         })
         .detach();
@@ -159,9 +160,11 @@ impl Workspace {
         let task = cx.background_executor().spawn(async move {
             let (parent, path) = repo
                 .previous_revision(&hash, &rel, from.as_deref())
-                .ok_or_else(|| "The file was added in this commit: it has no previous revision".to_string())?;
-            let text =
-                repo.file_at(&parent, &path).map_err(|e| e.to_string())?.ok_or_else(|| format!("{path} is not in {}", &parent[..8.min(parent.len())]))?;
+                .ok_or_else(|| tr("The file was added in this commit: it has no previous revision").to_string())?;
+            let text = repo
+                .file_at(&parent, &path)
+                .map_err(|e| e.to_string())?
+                .ok_or_else(|| trf("{path} is not in {rev}", &[("path", &path), ("rev", &parent[..8.min(parent.len())])]))?;
             let blame = repo.blame_at(&parent, &path).map_err(|e| e.to_string())?;
             Ok::<_, String>((parent, path, text, blame))
         });
@@ -169,7 +172,7 @@ impl Workspace {
             let res = task.await;
             let _ = this.update_in(cx, |this, window, cx| match res {
                 Ok((parent, path, text, blame)) => this.open_revision(path, parent, &text, blame, window, cx),
-                Err(e) => this.show_toast(format!("Annotate Previous Revision: {e}"), true, cx),
+                Err(e) => this.show_toast(trf("Annotate Previous Revision: {e}", &[("e", &e)]), true, cx),
             });
         })
         .detach();

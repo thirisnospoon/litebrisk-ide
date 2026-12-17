@@ -13,6 +13,7 @@ use crate::theme::{ui_px, Theme};
 use crate::ui_kit;
 use crate::ui_kit::OneLine as _;
 use gpui::{div, prelude::*, px, Context, ElementId, KeyDownEvent, ScrollHandle, SharedString, Window};
+use i18n::{tr, trf};
 use project::folders::{self, Folder};
 use std::path::{Path, PathBuf};
 
@@ -100,20 +101,22 @@ fn places() -> Vec<Place> {
     let mut v = Vec::new();
     let home = platform::dirs::home();
     if let Some(h) = &home {
-        v.push(Place { label: "Home".into(), icon: "house", path: h.clone(), group: "Places" });
+        v.push(Place { label: tr("Home").into(), icon: "house", path: h.clone(), group: tr("Places") });
         // Windows may keep these under OneDrive.
-        for (name, icon) in [("Desktop", "monitor"), ("Documents", "file-text"), ("Downloads", "download")] {
+        for (name, label, icon) in
+            [("Desktop", tr("Desktop"), "monitor"), ("Documents", tr("Documents"), "file-text"), ("Downloads", tr("Downloads"), "download")]
+        {
             if let Some(p) = [h.join(name), h.join("OneDrive").join(name)].into_iter().find(|p| p.is_dir()) {
-                v.push(Place { label: name.into(), icon, path: p, group: "Places" });
+                v.push(Place { label: label.into(), icon, path: p, group: tr("Places") });
             }
         }
     }
     for r in platform::dirs::roots() {
         let label = r.to_string_lossy().trim_end_matches(['\\', '/']).to_string();
-        v.push(Place { label: if label.is_empty() { "/".into() } else { label }, icon: "hard-drive", path: r, group: "Drives" });
+        v.push(Place { label: if label.is_empty() { "/".into() } else { label }, icon: "hard-drive", path: r, group: tr("Drives") });
     }
     for p in super::project_ui::recent_projects().into_iter().take(8) {
-        v.push(Place { label: folder_name(&p), icon: "history", path: p, group: "Recent" });
+        v.push(Place { label: folder_name(&p), icon: "history", path: p, group: tr("Recent") });
     }
     v
 }
@@ -199,7 +202,7 @@ impl Workspace {
             b.field = Field::List;
             self.picker_go(dir, None, cx);
         } else {
-            b.error = Some(format!("No folder {typed}"));
+            b.error = Some(trf("No folder {path}", &[("path", &typed)]));
             cx.notify();
         }
     }
@@ -224,14 +227,14 @@ impl Workspace {
                 let name = b.name.trim().to_string();
                 if name.is_empty() {
                     b.field = Field::Name;
-                    b.error = Some("Type the new project's folder name".into());
+                    b.error = Some(tr("Type the new project's folder name").into());
                 } else if !folders::valid_new_name(&name) {
                     b.field = Field::Name;
-                    b.error = Some(format!("'{name}' cannot be a folder name"));
+                    b.error = Some(trf("'{name}' cannot be a folder name", &[("name", &name)]));
                 } else {
                     let path = target.join(&name);
                     if path.exists() {
-                        b.error = Some(format!("{} already exists", path.display()));
+                        b.error = Some(trf("{path} already exists", &[("path", &path.display().to_string())]));
                     } else {
                         match std::fs::create_dir(&path) {
                             Ok(()) => {
@@ -241,7 +244,7 @@ impl Workspace {
                                 self.ask_open_where(path, cx);
                                 return;
                             }
-                            Err(e) => b.error = Some(format!("Cannot create {}: {e}", path.display())),
+                            Err(e) => b.error = Some(trf("Cannot create {path}: {e}", &[("path", &path.display().to_string()), ("e", &e.to_string())])),
                         }
                     }
                 }
@@ -363,9 +366,9 @@ impl Workspace {
         let b = self.folder_picker.as_ref()?;
         let new = b.purpose == Purpose::New;
         let title = match b.purpose {
-            Purpose::New => "New Project",
-            Purpose::Open => "Open Folder or Project",
-            Purpose::CloneDir => "Directory to Clone Into",
+            Purpose::New => tr("New Project"),
+            Purpose::Open => tr("Open Folder or Project"),
+            Purpose::CloneDir => tr("Directory to Clone Into"),
         };
         let visible = b.visible();
         let field = |id: &'static str, f: Field, text: &str, placeholder: &'static str, cx: &mut Context<Self>| {
@@ -442,9 +445,11 @@ impl Workspace {
 
         // The folder's subfolders.
         let list: Vec<gpui::AnyElement> = match &b.listing {
-            None => vec![div().p(px(12.)).text_color(Theme::text_dim()).child("Loading…").into_any_element()],
-            Some(Err(e)) => vec![div().p(px(12.)).text_color(Theme::error()).child(format!("Cannot read this folder: {e}")).into_any_element()],
-            Some(Ok(_)) if visible.is_empty() => vec![div().p(px(12.)).text_color(Theme::text_dim()).child("No folders here").into_any_element()],
+            None => vec![div().p(px(12.)).text_color(Theme::text_dim()).child(tr("Loading…")).into_any_element()],
+            Some(Err(e)) => {
+                vec![div().p(px(12.)).text_color(Theme::error()).child(trf("Cannot read this folder: {e}", &[("e", &e.to_string())])).into_any_element()]
+            }
+            Some(Ok(_)) if visible.is_empty() => vec![div().p(px(12.)).text_color(Theme::text_dim()).child(tr("No folders here")).into_any_element()],
             Some(Ok(_)) => visible
                 .iter()
                 .enumerate()
@@ -473,7 +478,7 @@ impl Workspace {
                         }))
                         .child(crate::icons::ui_icon("folder", 15., if f.project { Theme::accent() } else { Theme::text_muted() }))
                         .child(div().flex_1().min_w_0().overflow_hidden().one_line().child(f.name.clone()))
-                        .when(f.project, |d| d.child(div().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child("project")))
+                        .when(f.project, |d| d.child(div().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(tr("project"))))
                         .into_any_element()
                 })
                 .collect(),
@@ -485,17 +490,17 @@ impl Workspace {
             (None, true) => {
                 let name = b.name.trim();
                 if name.is_empty() {
-                    format!("In {}", tail(&target.to_string_lossy(), 90)).into()
+                    trf("In {path}", &[("path", &tail(&target.to_string_lossy(), 90))]).into()
                 } else {
-                    format!("Creates {}", tail(&target.join(name).to_string_lossy(), 90)).into()
+                    trf("Creates {path}", &[("path", &tail(&target.join(name).to_string_lossy(), 90))]).into()
                 }
             }
-            (None, false) => format!("Opens {}", tail(&target.to_string_lossy(), 90)).into(),
+            (None, false) => trf("Opens {path}", &[("path", &tail(&target.to_string_lossy(), 90))]).into(),
         };
         let ok = match b.purpose {
-            Purpose::New => "Create",
-            Purpose::Open => "Open",
-            Purpose::CloneDir => "Select",
+            Purpose::New => tr("Create"),
+            Purpose::Open => tr("Open"),
+            Purpose::CloneDir => tr("Select"),
         };
         let can_up = b.dir.parent().is_some();
 
@@ -535,19 +540,19 @@ impl Workspace {
                                 .gap(px(6.))
                                 .child(
                                     ui_kit::icon_button("picker-up", "arrow-up", can_up)
-                                        .tooltip(tip("Up (Backspace)"))
+                                        .tooltip(tip(tr("Up (Backspace)")))
                                         .on_click(cx.listener(|this, _, _, cx| this.picker_up(cx))),
                                 )
-                                .child(tool("picker-refresh", "rotate-cw", "Refresh (F5)").on_click(cx.listener(|this, _, _, cx| {
+                                .child(tool("picker-refresh", "rotate-cw", tr("Refresh (F5)")).on_click(cx.listener(|this, _, _, cx| {
                                     if let Some(dir) = this.folder_picker.as_ref().map(|b| b.dir.clone()) {
                                         this.picker_go(dir, None, cx);
                                     }
                                 })))
-                                .child(field("picker-path", Field::Path, &b.path, "Folder path", cx))
+                                .child(field("picker-path", Field::Path, &b.path, tr("Folder path"), cx))
                                 .child(
-                                    ui_kit::button("picker-hidden", "Hidden", true, false)
+                                    ui_kit::button("picker-hidden", tr("Hidden"), true, false)
                                         .when(b.show_hidden, |d| d.bg(Theme::selection_row()))
-                                        .tooltip(tip("Show hidden folders (Ctrl+H)"))
+                                        .tooltip(tip(tr("Show hidden folders (Ctrl+H)")))
                                         .on_click(cx.listener(|this, _, _, cx| {
                                             if let Some(b) = this.folder_picker.as_mut() {
                                                 b.show_hidden = !b.show_hidden;
@@ -605,8 +610,8 @@ impl Workspace {
                                     .flex()
                                     .items_center()
                                     .gap(px(10.))
-                                    .child(div().w(ui_px(44.)).text_color(Theme::text_muted()).child("Name"))
-                                    .child(field("picker-name", Field::Name, &b.name, "new project folder", cx)),
+                                    .child(div().w(ui_px(44.)).text_color(Theme::text_muted()).child(tr("Name")))
+                                    .child(field("picker-name", Field::Name, &b.name, tr("new project folder"), cx)),
                             )
                         })
                         .child(
@@ -627,7 +632,7 @@ impl Workspace {
                                         .child(status),
                                 )
                                 .child(
-                                    ui_kit::button("picker-cancel", "Cancel", true, false)
+                                    ui_kit::button("picker-cancel", tr("Cancel"), true, false)
                                         .on_click(cx.listener(|this, _, window, cx| this.picker_close(window, cx))),
                                 )
                                 .child(ui_kit::button("picker-ok", ok, true, true).on_click(cx.listener(|this, _, window, cx| this.picker_ok(window, cx)))),

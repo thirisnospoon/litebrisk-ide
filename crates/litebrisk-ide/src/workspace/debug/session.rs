@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui_kit::OneLine as _;
 use crate::workspace::install_offer_ui::Then;
+use i18n::{tr, trf};
 use run::ssh::SshInterpreter;
 
 impl Workspace {
@@ -24,19 +25,19 @@ impl Workspace {
                 let cfg = self.runs.file.selected_config().cloned().or_else(|| self.context_config(window, cx));
                 match cfg {
                     Some(cfg) => self.start_debug(cfg, window, cx),
-                    None => self.status = "Nothing to debug: open a Python file or select a configuration".into(),
+                    None => self.status = tr("Nothing to debug: open a Python file or select a configuration").into(),
                 }
             }
             A::DebugContext => {
                 let Some(ctx) = self.context_config(window, cx) else {
-                    self.status = "Debug: open a Python file first".into();
+                    self.status = tr("Debug: open a Python file first").into();
                     return true;
                 };
                 self.launch_context(ctx, true, window, cx);
             }
             A::Resume | A::StepOver | A::StepInto | A::StepIntoMyCode | A::StepOut | A::RunToCursor | A::ForceStepOver | A::ForceRunToCursor => {
                 let Some(thread) = self.debug.read(cx).paused_thread() else {
-                    self.status = "The debugger is not paused".into();
+                    self.status = tr("The debugger is not paused").into();
                     return true;
                 };
                 let command = match action {
@@ -72,7 +73,7 @@ impl Workspace {
             A::Stop if self.debug.read(cx).is_live() => self.debug.update(cx, |d, cx| d.stop(cx)),
             A::PauseProgram => {
                 if self.debug.read(cx).state() != Some(State::Running) {
-                    self.status = "Pause: the program is not running".into();
+                    self.status = tr("Pause: the program is not running").into();
                     return true;
                 }
                 self.debug.update(cx, |d, cx| d.pause(cx));
@@ -100,11 +101,11 @@ impl Workspace {
             A::RerunDebug => match (self.debug.read(cx).last.clone(), self.debug.read(cx).last_attach.clone()) {
                 (Some(cfg), _) => self.start_debug(cfg, window, cx),
                 (None, Some((pid, label))) => self.reattach(pid, label, cx),
-                (None, None) => self.status = "Rerun: nothing has been debugged yet".into(),
+                (None, None) => self.status = tr("Rerun: nothing has been debugged yet").into(),
             },
             A::EvaluateExpression => {
                 if self.debug.read(cx).paused_thread().is_none() {
-                    self.status = "Evaluate: the debugger is not paused".into();
+                    self.status = tr("Evaluate: the debugger is not paused").into();
                     return true;
                 }
                 // The selection or the word at the caret goes into the console's input.
@@ -136,7 +137,7 @@ impl Workspace {
         }
         if cfg.kind == run::RunKind::Compound {
             // One debug session at a time: debug the members one by one.
-            self.show_toast(format!("'{}' is a Compound: run it, or debug its configurations one at a time", cfg.name), true, cx);
+            self.show_toast(trf("'{name}' is a Compound: run it, or debug its configurations one at a time", &[("name", &cfg.name)]), true, cx);
             return;
         }
         if cfg.kind == run::RunKind::JsDebug {
@@ -146,7 +147,7 @@ impl Workspace {
             return self.start_node_debug(cfg, window, cx);
         }
         let remote = self.ssh_for(&cfg, cx);
-        if remote.is_none() && self.remote_blocks(&cfg, "Debugging", cx) {
+        if remote.is_none() && self.remote_blocks(&cfg, tr("Debugging"), cx) {
             return;
         }
         if self.before_launch(&cfg, crate::workspace::before_launch_ui::Then::Debug, window, cx) {
@@ -167,7 +168,7 @@ impl Workspace {
             (None, None) => self.interpreter(cx).map(|i| i.path),
         };
         let Some(python) = python else {
-            self.show_toast("No Python interpreter configured: create a .venv or install Python".into(), true, cx);
+            self.show_toast(tr("No Python interpreter configured: create a .venv or install Python").into(), true, cx);
             return;
         };
         // pytest runs as `-m pytest <targets>` (a file, a folder or `file::test`); without the
@@ -190,9 +191,9 @@ impl Workspace {
         }
         let name = cfg.name.clone();
         self.bottom = Some(BottomTool::Debug);
-        self.status = format!("Debugging '{name}'");
+        self.status = trf("Debugging '{name}'", &[("name", &name)]);
         let intro = match &remote {
-            Some(r) => format!("{} (on {})", cmd.display(), run::ssh::place(&r.host)),
+            Some(r) => trf("{command} (on {host})", &[("command", &cmd.display()), ("host", &run::ssh::place(&r.host))]),
             None => cmd.display(),
         };
         self.debug.update(cx, |d, cx| {
@@ -222,11 +223,11 @@ impl Workspace {
         let args = dap::cdp::launch_args(&url, &browser, &self.root);
         let name = cfg.name.clone();
         self.bottom = Some(BottomTool::Debug);
-        self.status = format!("Debugging '{name}' in the browser");
+        self.status = trf("Debugging '{name}' in the browser", &[("name", &name)]);
         let root = self.root.clone();
         self.debug.update(cx, |d, cx| {
             d.cwd = root;
-            d.start(Adapter::Browser, None, name, format!("Opening {url}"), ("launch", args), Then::Debug(cfg), cx);
+            d.start(Adapter::Browser, None, name, trf("Opening {url}", &[("url", &url)]), ("launch", args), Then::Debug(cfg), cx);
         });
         cx.notify();
     }
@@ -261,10 +262,10 @@ impl Workspace {
         let name = cfg.name.clone();
         let runner = if cfg.kind == run::RunKind::Jest { "Jest" } else { "Vitest" };
         self.bottom = Some(BottomTool::Debug);
-        self.status = format!("Debugging '{name}' with {runner}");
+        self.status = trf("Debugging '{name}' with {runner}", &[("name", &name), ("runner", runner)]);
         self.debug.update(cx, |d, cx| {
             d.cwd = cmd.cwd.clone();
-            d.start(Adapter::Browser, None, name, format!("Starting {runner}"), ("launch", args), Then::Debug(cfg), cx);
+            d.start(Adapter::Browser, None, name, trf("Starting {runner}", &[("runner", runner)]), ("launch", args), Then::Debug(cfg), cx);
         });
         cx.notify();
     }
@@ -283,7 +284,7 @@ impl Workspace {
     pub(super) fn smart_step_into(&mut self, cx: &mut Context<Self>) {
         let d = self.debug.read(cx);
         let (Some(_), Some(f)) = (d.paused_thread(), d.frames.get(d.frame).cloned()) else {
-            self.status = "The debugger is not paused".into();
+            self.status = tr("The debugger is not paused").into();
             return;
         };
         let stmt = f.path.clone().and_then(|p| {
@@ -302,7 +303,7 @@ impl Workspace {
     /// Jump to Cursor / a dragged execution arrow, in this editor's file.
     pub(in crate::workspace) fn set_next_statement(&mut self, ed: Entity<Editor>, line: usize, cx: &mut Context<Self>) {
         if self.debug.read(cx).paused_thread().is_none() {
-            self.status = "Jump to Cursor: the debugger is not paused".into();
+            self.status = tr("Jump to Cursor: the debugger is not paused").into();
             return;
         }
         let Some(path) = ed.read(cx).path.clone() else { return };
@@ -340,7 +341,7 @@ impl Workspace {
             self.debug.update(cx, |d, cx| d.stop(cx));
         }
         let Some(python) = self.interpreter(cx).map(|i| i.path) else {
-            self.show_toast("No Python interpreter configured: create a .venv or install Python".into(), true, cx);
+            self.show_toast(tr("No Python interpreter configured: create a .venv or install Python").into(), true, cx);
             return;
         };
         {
@@ -349,8 +350,8 @@ impl Workspace {
             d.last_attach = Some((pid, label.clone()));
         }
         self.bottom = Some(BottomTool::Debug);
-        self.status = format!("Attaching to process {pid}");
-        let intro = format!("Attaching to {label}");
+        self.status = trf("Attaching to process {pid}", &[("pid", &pid.to_string())]);
+        let intro = trf("Attaching to {process}", &[("process", &label)]);
         let req = ("attach", dap::attach_args(pid, true));
         self.debug.update(cx, |d, cx| d.start(Adapter::Python(python), None, format!("pid {pid}"), intro, req, Then::Attach(pid, label), cx));
         cx.notify();
@@ -381,7 +382,9 @@ impl DebugModel {
         cx.spawn(async move |this, cx| {
             // A dropped reply means the adapter went away: the session's end says so.
             if let Ok(Err(e)) = reply.await {
-                let _ = this.update(cx, |_, cx| cx.emit(DebugEvent::Status(format!("Debugger: {command} failed: {e}"))));
+                let _ = this.update(cx, |_, cx| {
+                    cx.emit(DebugEvent::Status(trf("Debugger: {command} failed: {error}", &[("command", command), ("error", &e.to_string())])))
+                });
             }
         })
         .detach();
@@ -399,7 +402,7 @@ impl DebugModel {
         self.idle_watches();
         self.exception = None;
         self.clear_marks(cx);
-        cx.emit(DebugEvent::StaleDataViews("Running: rows of the last stop".into()));
+        cx.emit(DebugEvent::StaleDataViews(tr("Running: rows of the last stop").into()));
     }
 
     pub(super) fn clear_marks(&mut self, cx: &mut Context<Self>) {
@@ -420,13 +423,13 @@ impl DebugModel {
             let id = main.and_then(|t| t.get("id")).and_then(Value::as_i64).unwrap_or(0);
             if let Ok(Err(e)) = client.request("pause", json!({"threadId": id})).await {
                 let _ = this.update(cx, |this, cx| {
-                    this.info(format!("Cannot pause: {e}"));
+                    this.info(trf("Cannot pause: {error}", &[("error", &e.to_string())]));
                     cx.notify();
                 });
             }
         })
         .detach();
-        cx.emit(DebugEvent::Status("Pausing…".into()));
+        cx.emit(DebugEvent::Status(tr("Pausing…").into()));
     }
 
     /// Start debugpy's adapter for `python`, then `req` (launch or attach) as session `name`.
@@ -458,7 +461,7 @@ impl DebugModel {
         let gen = self.gen;
         self.remote = remote.as_ref().map(|r| dap::PathMap { local: root.clone(), remote: r.remote_root.clone() });
         if let Some(r) = &remote {
-            self.info(format!("Uploading the project to {}…", run::ssh::place(&r.host)));
+            self.info(trf("Uploading the project to {host}…", &[("host", &run::ssh::place(&r.host))]));
         }
         cx.spawn(async move |this, cx| {
             let started = match remote {
@@ -467,10 +470,12 @@ impl DebugModel {
                     Ok(task.await)
                 }
                 None => match adapter.clone() {
-                    Adapter::Browser => Ok(dap::cdp::start().map_err(|e| format!("cannot start the browser debugger: {e}"))),
+                    Adapter::Browser => Ok(dap::cdp::start().map_err(|e| trf("cannot start the browser debugger: {error}", &[("error", &e.to_string())]))),
                     Adapter::Python(python) => {
                         let adapter = cx.background_executor().spawn(async move { dap::adapter_command(&python) }).await;
-                        adapter.map(|a| Client::start(&a.program, &a.args, &root, &[]).map_err(|e| format!("cannot start debugpy: {e}")))
+                        adapter.map(|a| {
+                            Client::start(&a.program, &a.args, &root, &[]).map_err(|e| trf("cannot start debugpy: {error}", &[("error", &e.to_string())]))
+                        })
                     }
                 },
             };
@@ -526,11 +531,11 @@ impl DebugModel {
             let err = match init {
                 Ok(Ok(_)) => None,
                 Ok(Err(e)) => Some(e),
-                Err(_) => Some("no reply".to_string()),
+                Err(_) => Some(tr("no reply").to_string()),
             };
             if let Some(e) = err {
                 let _ = this.update(cx, |this, cx| {
-                    this.info(format!("The debugger did not start: {e}"));
+                    this.info(trf("The debugger did not start: {error}", &[("error", &e.to_string())]));
                     cx.notify();
                 });
                 return;
@@ -539,7 +544,7 @@ impl DebugModel {
             let res = client.request(command, args).await;
             if let Ok(Err(e)) = res {
                 let _ = this.update(cx, |this, cx| {
-                    this.info(format!("Cannot {command}: {e}"));
+                    this.info(trf("Cannot {command}: {error}", &[("command", command), ("error", &e.to_string())]));
                     this.end_session(cx);
                     cx.notify();
                 });
@@ -561,7 +566,7 @@ impl DebugModel {
             .detach();
         }
         let detached = self.session.as_ref().is_some_and(|s| s.attached && s.state != State::Ended);
-        self.info(if detached { "Detached: the process keeps running" } else { "Stopped" });
+        self.info(if detached { tr("Detached: the process keeps running") } else { tr("Stopped") });
         self.end_session(cx);
     }
 
@@ -576,7 +581,7 @@ impl DebugModel {
         self.edit = None;
         self.exception = None;
         self.clear_marks(cx);
-        cx.emit(DebugEvent::StaleDataViews("The debug session ended".into()));
+        cx.emit(DebugEvent::StaleDataViews(tr("The debug session ended").into()));
         cx.emit(DebugEvent::Ended);
     }
 
@@ -595,8 +600,8 @@ impl DebugModel {
             if self.state().is_some_and(|s| s != State::Ended) {
                 let code = self.session.as_ref().and_then(|s| s.exit_code);
                 self.info(match code {
-                    Some(c) => format!("Process finished with exit code {c}"),
-                    None => "Debugger disconnected".into(),
+                    Some(c) => trf("Process finished with exit code {code}", &[("code", &c.to_string())]),
+                    None => tr("Debugger disconnected").into(),
                 });
                 self.end_session(cx);
             }
@@ -649,8 +654,8 @@ impl DebugModel {
                 let code = self.session.as_ref().and_then(|s| s.exit_code);
                 if self.state() != Some(State::Ended) {
                     self.info(match code {
-                        Some(c) => format!("\nProcess finished with exit code {c}"),
-                        None => "\nProcess finished".into(),
+                        Some(c) => format!("\n{}", trf("Process finished with exit code {code}", &[("code", &c.to_string())])),
+                        None => format!("\n{}", tr("Process finished")),
                     });
                 }
                 self.end_session(cx);
@@ -765,7 +770,7 @@ impl DebugModel {
         // would mean that line number in the paused one. Other limits (into a loop, out of the
         // function) debugpy reports itself, and the program stays paused where it was.
         if self.frames.first().and_then(|f| f.path.as_ref()) != Some(&path) {
-            let msg = format!("Cannot jump to line {}: only in the file where the program is paused", line + 1);
+            let msg = trf("Cannot jump to line {line}: only in the file where the program is paused", &[("line", &(line + 1).to_string())]);
             self.info(msg.clone());
             cx.emit(DebugEvent::Toast(msg, true));
             return;
@@ -780,19 +785,19 @@ impl DebugModel {
                 Some(id) => match client.request("goto", json!({"threadId": thread, "targetId": id})).await {
                     Ok(Ok(_)) => Ok(()),
                     Ok(Err(e)) => Err(e),
-                    Err(_) => Err("no reply".into()),
+                    Err(_) => Err(tr("no reply").into()),
                 },
                 None => Err(match targets {
                     Ok(Err(e)) => e,
-                    _ => "no target on this line".into(),
+                    _ => tr("no target on this line").into(),
                 }),
             };
             let _ = this.update(cx, |this, cx| {
                 match res {
                     // The thread stops again on the new line ("stopped", reason "goto").
-                    Ok(()) => cx.emit(DebugEvent::Status(format!("Next statement: line {}", line + 1))),
+                    Ok(()) => cx.emit(DebugEvent::Status(trf("Next statement: line {line}", &[("line", &(line + 1).to_string())]))),
                     Err(e) => {
-                        let msg = format!("Cannot jump to line {}: {e}", line + 1);
+                        let msg = trf("Cannot jump to line {line}: {error}", &[("line", &(line + 1).to_string()), ("error", &e.to_string())]);
                         this.info(msg.clone());
                         cx.emit(DebugEvent::Toast(msg, true));
                     }
@@ -807,13 +812,13 @@ impl DebugModel {
 
     /// Ctrl+Alt+F5: running Python processes (not debugpy's own) to choose from.
     pub(super) fn list_processes(&mut self, cx: &mut Context<Self>) {
-        cx.emit(DebugEvent::Status("Looking for Python processes…".into()));
+        cx.emit(DebugEvent::Status(tr("Looking for Python processes…").into()));
         cx.spawn(async move |this, cx| {
             let ps = cx.background_executor().spawn(async move { process_lines() }).await;
             let _ = this.update(cx, |this, cx| {
                 let procs = dap::python_processes(&ps, std::process::id());
                 if procs.is_empty() {
-                    cx.emit(DebugEvent::Status("No Python processes to attach to".into()));
+                    cx.emit(DebugEvent::Status(tr("No Python processes to attach to").into()));
                 } else {
                     cx.emit(DebugEvent::Status(String::new()));
                     let targets = procs.into_iter().map(|(pid, cmd)| (pid as i64, format!("{pid}  {}    {cmd}", process_target(&cmd)))).collect();
@@ -834,7 +839,7 @@ impl DebugModel {
                 if alive {
                     cx.emit(DebugEvent::Attach(pid, label));
                 } else {
-                    let msg = format!("Process {pid} has exited: use Attach to Process (Ctrl+Alt+F5) to choose another");
+                    let msg = trf("Process {pid} has exited: use Attach to Process (Ctrl+Alt+F5) to choose another", &[("pid", &pid.to_string())]);
                     this.info(msg.clone());
                     cx.emit(DebugEvent::Toast(msg, false));
                 }
@@ -864,8 +869,8 @@ impl DebugModel {
     pub(super) fn render_chooser(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let st = self.chooser.as_ref()?;
         let title = match st.kind {
-            ChooserKind::StepInto(_) => "Smart Step Into  (Enter: step into · Esc: cancel)",
-            ChooserKind::Attach => "Attach to Process  (Enter: attach · Esc: cancel)",
+            ChooserKind::StepInto(_) => tr("Smart Step Into  (Enter: step into · Esc: cancel)"),
+            ChooserKind::Attach => tr("Attach to Process  (Enter: attach · Esc: cancel)"),
         };
         let rows = st.targets.iter().enumerate().map(|(i, (_, label))| {
             let selected = i == st.sel;
@@ -932,15 +937,16 @@ impl DebugModel {
 /// changed, put the bundled debugpy on the host (once per version), start its adapter there.
 fn start_remote(root: &Path, r: &SshInterpreter) -> Result<(Arc<Client>, futures::channel::mpsc::UnboundedReceiver<Event>), String> {
     use run::ssh;
-    ssh::sync(&r.host, root, &r.remote_root).map_err(|e| format!("Cannot upload the project: {e}"))?;
-    let lib = dap::bundled_debugpy().ok_or("debugpy is not bundled with this build of Litebrisk IDE")?;
+    ssh::sync(&r.host, root, &r.remote_root).map_err(|e| trf("Cannot upload the project: {error}", &[("error", &e.to_string())]))?;
+    let lib = dap::bundled_debugpy().ok_or(tr("debugpy is not bundled with this build of Litebrisk IDE"))?;
     // `debugpy-1.8.22.dist-info` names the version; a new Litebrisk IDE with a newer one uploads again.
     let version = std::fs::read_dir(&lib)
         .ok()
         .and_then(|rd| rd.flatten().find_map(|e| e.file_name().to_string_lossy().strip_suffix(".dist-info").map(String::from)))
         .unwrap_or_else(|| "debugpy".into());
-    let helper = ssh::ensure_helper(&r.host, &lib, &version).map_err(|e| format!("Cannot put debugpy on {}: {e}", r.host))?;
+    let helper = ssh::ensure_helper(&r.host, &lib, &version)
+        .map_err(|e| trf("Cannot put debugpy on {host}: {error}", &[("host", &r.host), ("error", &e.to_string())]))?;
     let (program, args) = ssh::debug_adapter(r, &helper);
     let map = dap::PathMap { local: root.to_path_buf(), remote: r.remote_root.clone() };
-    Client::start_mapped(&program, &args, root, &[], Some(map)).map_err(|e| format!("cannot start ssh: {e}"))
+    Client::start_mapped(&program, &args, root, &[], Some(map)).map_err(|e| trf("cannot start ssh: {error}", &[("error", &e.to_string())]))
 }

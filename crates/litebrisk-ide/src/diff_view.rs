@@ -15,6 +15,7 @@ use gpui::{
     canvas, div, point, px, uniform_list, App, Context, Entity, FocusHandle, Focusable, Hsla, SharedString, StyledText, Subscription, TextRun,
     UniformListScrollHandle, Window,
 };
+use i18n::{mark, tr, trf};
 use settings::{font_size, line_height};
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -733,7 +734,7 @@ impl DiffView {
             .cursor_pointer()
             .hover(|s| s.bg(Theme::hover_row()))
             .child(crate::icons::icon("unfold-vertical", 14., Theme::text_muted()))
-            .child(format!("{n} unchanged line{}", if n == 1 { "" } else { "s" }))
+            .child(trf(if n == 1 { mark("{n} unchanged line") } else { mark("{n} unchanged lines") }, &[("n", &n.to_string())]))
             .on_click(cx.listener(move |this, _, _, cx| this.expand(start, cx)))
             .into_any_element()
     }
@@ -986,7 +987,7 @@ pub(crate) fn tool(id: &'static str, icon: &'static str, tip: &'static str, on: 
         .cursor_pointer()
         .when(on, |d| d.bg(Theme::selection_row()))
         .when(!on, |d| d.hover(|s| s.bg(Theme::hover_row())))
-        .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tip.into())).into())
+        .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tr(tip).into())).into())
         .child(crate::icons::ui_icon(icon, 15., if on { Theme::text() } else { Theme::text_muted() }))
 }
 
@@ -1030,21 +1031,33 @@ impl Render for DiffView {
                     .font_family(ui_font())
                     .text_size(ui_px(12.))
                     .text_color(Theme::text_muted())
-                    .child(tool("diff-prev", "arrow-up", "Previous Difference (Shift+F7)", false).on_click(cx.listener(|this, _, _, cx| this.jump(false, cx))))
-                    .child(tool("diff-next", "arrow-down", "Next Difference (F7)", false).on_click(cx.listener(|this, _, _, cx| this.jump(true, cx))))
+                    .child(
+                        tool("diff-prev", "arrow-up", mark("Previous Difference (Shift+F7)"), false)
+                            .on_click(cx.listener(|this, _, _, cx| this.jump(false, cx))),
+                    )
+                    .child(tool("diff-next", "arrow-down", mark("Next Difference (F7)"), false).on_click(cx.listener(|this, _, _, cx| this.jump(true, cx))))
                     .child(div().w(px(1.)).h(ui_px(16.)).mx(px(4.)).bg(Theme::divider()))
-                    .child(tool("diff-sbs", "columns-2", "Side-by-side viewer", !unified).on_click(cx.listener(|this, _, _, cx| this.set_unified(false, cx))))
-                    .child(tool("diff-uni", "align-justify", "Unified viewer", unified).on_click(cx.listener(|this, _, _, cx| this.set_unified(true, cx))))
+                    .child(
+                        tool("diff-sbs", "columns-2", mark("Side-by-side viewer"), !unified)
+                            .on_click(cx.listener(|this, _, _, cx| this.set_unified(false, cx))),
+                    )
+                    .child(
+                        tool("diff-uni", "align-justify", mark("Unified viewer"), unified).on_click(cx.listener(|this, _, _, cx| this.set_unified(true, cx))),
+                    )
                     // The editable working copy shows every line: folding applies to the
                     // read-only views only.
                     .when(!live, |d| {
                         d.child(
-                            tool("diff-collapse", "fold-vertical", "Collapse Unchanged Fragments", collapse)
+                            tool("diff-collapse", "fold-vertical", mark("Collapse Unchanged Fragments"), collapse)
                                 .on_click(cx.listener(move |this, _, _, cx| this.set_collapse(!collapse, cx))),
                         )
                     })
                     .child(div().w(px(1.)).h(ui_px(16.)).mx(px(4.)).bg(Theme::divider()))
-                    .child(if diffs == 0 { "Contents are identical".to_string() } else { format!("{diffs} difference{}", if diffs == 1 { "" } else { "s" }) }),
+                    .child(if diffs == 0 {
+                        tr("Contents are identical").to_string()
+                    } else {
+                        trf(if diffs == 1 { mark("{n} difference") } else { mark("{n} differences") }, &[("n", &diffs.to_string())])
+                    }),
             )
             .child(
                 div()

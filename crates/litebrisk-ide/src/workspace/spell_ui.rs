@@ -289,7 +289,7 @@ impl Workspace {
                 .map(|w| Diagnostic {
                     file: PathBuf::new(),
                     code: "typo".into(),
-                    message: format!("Typo: In word '{}'", w.text),
+                    message: i18n::trf("Typo: In word '{word}'", &[("word", &w.text)]),
                     severity: Severity::Typo,
                     start: w.start,
                     end: w.end,
@@ -323,8 +323,8 @@ impl Workspace {
         let (a, z) = (text.char_to_byte(a), text.char_to_byte(z));
         let item = |label: String, intent: Intent| PopupItem { label, detail: String::new(), hint: String::new(), target: Target::Intention(Box::new(intent)) };
         let mut out: Vec<PopupItem> =
-            platform::spell::suggestions(&word, 5).into_iter().map(|s| item(format!("Typo: Change to '{s}'"), Intent::Edits(vec![(a..z, s)]))).collect();
-        out.push(item(format!("Save '{word}' to dictionary"), Intent::SaveWord(word.to_lowercase())));
+            platform::spell::suggestions(&word, 5).into_iter().map(|s| item(i18n::trf("Typo: Change to '{word}'", &[("word", &s)]), Intent::Edits(vec![(a..z, s)]))).collect();
+        out.push(item(i18n::trf("Save '{word}' to dictionary", &[("word", &word)]), Intent::SaveWord(word.to_lowercase())));
         out
     }
 
@@ -340,9 +340,9 @@ impl Workspace {
             let _ = std::fs::create_dir_all(dir);
         }
         if let Err(e) = std::fs::write(&path, body) {
-            self.status = format!("Cannot save the dictionary: {e}");
+            self.status = i18n::trf("Cannot save the dictionary: {error}", &[("error", &e.to_string())]);
         } else {
-            self.status = format!("'{word}' saved to the dictionary");
+            self.status = i18n::trf("'{word}' saved to the dictionary", &[("word", &word)]);
         }
         self.spell.dict = Some(Arc::new(dict));
         // Drop the word's typos everywhere now, not at the next edit.

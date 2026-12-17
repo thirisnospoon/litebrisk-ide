@@ -1,6 +1,7 @@
 //! The Debug console: evaluating the input line and completion.
 
 use super::*;
+use i18n::tr;
 
 impl DebugModel {
     /// Enter in the console's input line: evaluate in the selected frame.
@@ -20,7 +21,7 @@ impl DebugModel {
         self.print(&format!(">>> {expr}\n"), Line::Input);
         let frame = self.frames.get(self.frame).map(|f| f.id);
         let Some(s) = self.session.as_ref().filter(|s| s.state != State::Ended) else {
-            self.info("The debugger is not running");
+            self.info(tr("The debugger is not running"));
             return;
         };
         let mut args = json!({"expression": expr, "context": "repl"});
@@ -50,7 +51,7 @@ impl DebugModel {
     /// Tab in the console: ask debugpy what the name at the end of the input can be.
     pub(super) fn complete_input(&mut self, cx: &mut Context<Self>) {
         let Some(frame) = self.frames.get(self.frame).map(|f| f.id) else {
-            cx.emit(DebugEvent::Status("Completion works while the program is paused".into()));
+            cx.emit(DebugEvent::Status(tr("Completion works while the program is paused").into()));
             return;
         };
         let Some(s) = self.session.as_ref().filter(|s| s.state != State::Ended) else { return };
@@ -77,7 +78,7 @@ impl DebugModel {
                 order_completions(&mut items);
                 let start = completion_start(&text);
                 match items.len() {
-                    0 => cx.emit(DebugEvent::Status("No completions".into())),
+                    0 => cx.emit(DebugEvent::Status(tr("No completions").into())),
                     1 => {
                         this.input.truncate(start);
                         this.input.push_str(&items[0].0);

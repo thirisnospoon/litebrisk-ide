@@ -8,6 +8,7 @@
 
 use super::{Editor, EditorEvent};
 use gpui::Context;
+use i18n::{tr, trf};
 use std::ops::Range;
 use std::sync::Arc;
 use std::time::Instant;
@@ -65,11 +66,11 @@ impl Editor {
                 match (!opts.query.is_empty()).then(|| search::Query::new(&super::find::search_options(&opts))) {
                     Some(Ok(q)) => Some(Arc::new(q)),
                     Some(Err(e)) => {
-                        cx.emit(EditorEvent::Status(format!("Find query: {e}")));
+                        cx.emit(EditorEvent::Status(trf("Find query: {error}", &[("error", &e.to_string())])));
                         return;
                     }
                     None => {
-                        cx.emit(EditorEvent::Status("Type a Find query first (Ctrl+F): the lines are matched against it".into()));
+                        cx.emit(EditorEvent::Status(tr("Type a Find query first (Ctrl+F): the lines are matched against it").into()));
                         return;
                     }
                 }
@@ -105,11 +106,11 @@ impl Editor {
             let _ = this.update(cx, |e, cx| {
                 e.lines.busy = false;
                 if e.buffer.version() != version {
-                    cx.emit(EditorEvent::Status("The text changed while the lines were processed: nothing done".into()));
+                    cx.emit(EditorEvent::Status(tr("The text changed while the lines were processed: nothing done").into()));
                     return;
                 }
                 if edits.is_empty() {
-                    cx.emit(EditorEvent::Status("Lines: nothing to change".into()));
+                    cx.emit(EditorEvent::Status(tr("Lines: nothing to change").into()));
                     e.lines.last = Some((op, started.elapsed().as_secs_f32() * 1000.0));
                     return;
                 }
@@ -132,8 +133,10 @@ impl Editor {
                     e.buffer.selections = placed.into_iter().map(|r| text::Selection { anchor: r.start, head: r.end, goal_col: None }).collect();
                 }
                 let removed = before.saturating_sub(after);
-                let what = if removed > 0 { format!("{removed} of {before} lines removed") } else { format!("{before} lines") };
-                cx.emit(EditorEvent::Status(format!("{}: {what}", label(op))));
+                let args = [("operation", label(op)), ("removed", &removed.to_string()), ("before", &before.to_string())];
+                let status =
+                    if removed > 0 { trf("{operation}: {removed} of {before} lines removed", &args) } else { trf("{operation}: {before} lines", &args) };
+                cx.emit(EditorEvent::Status(status));
                 e.lines.last = Some((op, started.elapsed().as_secs_f32() * 1000.0));
                 cx.notify();
             });
@@ -156,14 +159,14 @@ impl Editor {
 
 fn label(op: LineOp) -> &'static str {
     match op {
-        LineOp::SortAscending | LineOp::SortDescending | LineOp::SortCaseInsensitive | LineOp::SortNumeric | LineOp::SortByLength => "Sorted",
-        LineOp::RemoveDuplicatesSorted | LineOp::RemoveDuplicates => "Duplicates removed",
-        LineOp::RemoveEmpty => "Empty lines removed",
-        LineOp::TrimTrailing => "Trailing whitespace trimmed",
-        LineOp::Reverse => "Reversed",
-        LineOp::Shuffle(_) => "Shuffled",
-        LineOp::KeepMatching => "Kept the matching lines",
-        LineOp::DeleteMatching => "Deleted the matching lines",
+        LineOp::SortAscending | LineOp::SortDescending | LineOp::SortCaseInsensitive | LineOp::SortNumeric | LineOp::SortByLength => tr("Sorted"),
+        LineOp::RemoveDuplicatesSorted | LineOp::RemoveDuplicates => tr("Duplicates removed"),
+        LineOp::RemoveEmpty => tr("Empty lines removed"),
+        LineOp::TrimTrailing => tr("Trailing whitespace trimmed"),
+        LineOp::Reverse => tr("Reversed"),
+        LineOp::Shuffle(_) => tr("Shuffled"),
+        LineOp::KeepMatching => tr("Kept the matching lines"),
+        LineOp::DeleteMatching => tr("Deleted the matching lines"),
     }
 }
 

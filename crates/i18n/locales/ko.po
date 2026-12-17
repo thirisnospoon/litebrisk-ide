@@ -1,0 +1,7128 @@
+# Korean translation of Litebrisk IDE.
+# Corrections are welcome: edit this file (Poedit and similar tools open it) and open a pull request.
+msgid ""
+msgstr ""
+"Language: ko\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Search Everywhere"
+msgstr "어디서나 검색"
+
+msgid "Navigate"
+msgstr "탐색"
+
+msgid "Find Action"
+msgstr "동작 찾기"
+
+msgid "Go to Class"
+msgstr "클래스로 이동"
+
+msgid "Go to File"
+msgstr "파일로 이동"
+
+msgid "Go to Symbol"
+msgstr "심볼로 이동"
+
+msgid "Recent Files"
+msgstr "최근 파일"
+
+msgid "Recent Locations"
+msgstr "최근 위치"
+
+msgid "Last Edit Location"
+msgstr "마지막 편집 위치"
+
+msgid "Go to Line:Column"
+msgstr "줄:열로 이동"
+
+msgid "Go to Declaration or Usages"
+msgstr "선언 또는 사용처로 이동"
+
+msgid "Go to Implementation(s)"
+msgstr "구현으로 이동"
+
+msgid "Go to Type Declaration"
+msgstr "타입 선언으로 이동"
+
+msgid "Go to Super Method"
+msgstr "상위 메서드로 이동"
+
+msgid "Go to Related Symbol"
+msgstr "관련 심볼로 이동"
+
+msgid "Type Hierarchy"
+msgstr "타입 계층 구조"
+
+msgid "Go to Test"
+msgstr "테스트로 이동"
+
+msgid "Call Hierarchy"
+msgstr "호출 계층 구조"
+
+msgid "Back"
+msgstr "뒤로"
+
+msgid "Forward"
+msgstr "앞으로"
+
+msgid "Next Method"
+msgstr "다음 메서드"
+
+msgid "Previous Method"
+msgstr "이전 메서드"
+
+msgid "Next Highlighted Error"
+msgstr "다음 강조된 오류"
+
+msgid "Previous Highlighted Error"
+msgstr "이전 강조된 오류"
+
+msgid "File Structure"
+msgstr "파일 구조"
+
+msgid "Select In..."
+msgstr "선택 위치..."
+
+msgid "Quick Definition"
+msgstr "빠른 정의"
+
+msgid "Quick Documentation"
+msgstr "빠른 문서"
+
+msgid "Parameter Info"
+msgstr "매개변수 정보"
+
+msgid "Type Info"
+msgstr "타입 정보"
+
+msgid "View"
+msgstr "보기"
+
+msgid "Find Usages"
+msgstr "사용처 찾기"
+
+msgid "Show Usages"
+msgstr "사용처 표시"
+
+msgid "Toggle Bookmark"
+msgstr "북마크 토글"
+
+msgid "Toggle Bookmark with Mnemonic"
+msgstr "니모닉으로 북마크 토글"
+
+msgid "Show Bookmarks"
+msgstr "북마크 표시"
+
+msgid "Find"
+msgstr "찾기"
+
+msgid "Replace"
+msgstr "바꾸기"
+
+msgid "Find in Files"
+msgstr "파일에서 찾기"
+
+msgid "Replace in Files"
+msgstr "파일에서 바꾸기"
+
+msgid "Find Next Occurrence"
+msgstr "다음 항목 찾기"
+
+msgid "Find Previous Occurrence"
+msgstr "이전 항목 찾기"
+
+msgid "Show Context Actions"
+msgstr "컨텍스트 동작 표시"
+
+msgid "Code"
+msgstr "코드"
+
+msgid "Basic Completion"
+msgstr "기본 자동 완성"
+
+msgid "Type-Matching Completion"
+msgstr "타입 일치 자동 완성"
+
+msgid "Complete Current Statement"
+msgstr "현재 문 완성"
+
+msgid "Insert Live Template"
+msgstr "라이브 템플릿 삽입"
+
+msgid "Surround With"
+msgstr "감싸기"
+
+msgid "Generate..."
+msgstr "생성..."
+
+msgid "Override Methods..."
+msgstr "메서드 재정의..."
+
+msgid "Implement Methods..."
+msgstr "메서드 구현..."
+
+msgid "Comment with Line Comment"
+msgstr "줄 주석으로 주석 처리"
+
+msgid "Comment with Block Comment"
+msgstr "블록 주석으로 주석 처리"
+
+msgid "Reformat Code"
+msgstr "코드 서식 다시 지정"
+
+msgid "Optimize Imports"
+msgstr "임포트 최적화"
+
+msgid "Code Cleanup"
+msgstr "코드 정리"
+
+msgid "Inspect Code..."
+msgstr "코드 검사..."
+
+msgid "Unwrap/Remove..."
+msgstr "감싸기 해제/제거..."
+
+msgid "Expand"
+msgstr "펼치기"
+
+msgid "Collapse"
+msgstr "접기"
+
+msgid "Expand All"
+msgstr "모두 펼치기"
+
+msgid "Collapse All"
+msgstr "모두 접기"
+
+msgid "Refactor This"
+msgstr "이 항목 리팩터링"
+
+msgid "Refactor"
+msgstr "리팩터링"
+
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+msgid "Change Signature"
+msgstr "시그니처 변경"
+
+msgid "Extract Variable"
+msgstr "변수 추출"
+
+msgid "Extract Method"
+msgstr "메서드 추출"
+
+msgid "Extract Constant"
+msgstr "상수 추출"
+
+msgid "Introduce Parameter"
+msgstr "매개변수 도입"
+
+msgid "Introduce Field"
+msgstr "필드 도입"
+
+msgid "Inline"
+msgstr "인라인"
+
+msgid "Move"
+msgstr "이동"
+
+msgid "Copy Class"
+msgstr "클래스 복사"
+
+msgid "Pull Members Up"
+msgstr "멤버 위로 올리기"
+
+msgid "Push Members Down"
+msgstr "멤버 아래로 내리기"
+
+msgid "Extract Superclass"
+msgstr "상위 클래스 추출"
+
+msgid "Safe Delete"
+msgstr "안전한 삭제"
+
+msgid "Undo"
+msgstr "실행 취소"
+
+msgid "Edit"
+msgstr "편집"
+
+msgid "Redo"
+msgstr "다시 실행"
+
+msgid "Cut"
+msgstr "잘라내기"
+
+msgid "Copy"
+msgstr "복사"
+
+msgid "Paste"
+msgstr "붙여넣기"
+
+msgid "Paste from History"
+msgstr "기록에서 붙여넣기"
+
+msgid "Copy Path/Reference"
+msgstr "경로/참조 복사"
+
+msgid "Select All"
+msgstr "모두 선택"
+
+msgid "Duplicate Line or Selection"
+msgstr "줄 또는 선택 영역 복제"
+
+msgid "Delete Line"
+msgstr "줄 삭제"
+
+msgid "Join Lines"
+msgstr "줄 합치기"
+
+msgid "Toggle Case"
+msgstr "대소문자 전환"
+
+msgid "Insert Sequence…"
+msgstr "시퀀스 삽입…"
+
+msgid "Convert Selection…"
+msgstr "선택 영역 변환…"
+
+msgid "Move Line Up"
+msgstr "줄 위로 이동"
+
+msgid "Move Line Down"
+msgstr "줄 아래로 이동"
+
+msgid "Move Statement Up"
+msgstr "문 위로 이동"
+
+msgid "Move Statement Down"
+msgstr "문 아래로 이동"
+
+msgid "Extend Selection"
+msgstr "선택 영역 확장"
+
+msgid "Shrink Selection"
+msgstr "선택 영역 축소"
+
+msgid "Sort Lines Ascending"
+msgstr "줄 오름차순 정렬"
+
+msgid "Lines"
+msgstr "줄"
+
+msgid "Sort Lines Descending"
+msgstr "줄 내림차순 정렬"
+
+msgid "Sort Lines Ignoring Case"
+msgstr "대소문자 무시하고 줄 정렬"
+
+msgid "Sort Lines as Numbers"
+msgstr "숫자로 줄 정렬"
+
+msgid "Sort Lines by Length"
+msgstr "길이순으로 줄 정렬"
+
+msgid "Remove Duplicate Lines"
+msgstr "중복 줄 제거"
+
+msgid "Remove Duplicate Lines and Sort"
+msgstr "중복 줄 제거 후 정렬"
+
+msgid "Remove Empty Lines"
+msgstr "빈 줄 제거"
+
+msgid "Trim Trailing Whitespace"
+msgstr "후행 공백 제거"
+
+msgid "Reverse Lines"
+msgstr "줄 순서 뒤집기"
+
+msgid "Shuffle Lines"
+msgstr "줄 섞기"
+
+msgid "Keep Lines Matching Find"
+msgstr "찾기와 일치하는 줄 유지"
+
+msgid "Delete Lines Matching Find"
+msgstr "찾기와 일치하는 줄 삭제"
+
+msgid "Add Selection for Next Occurrence"
+msgstr "다음 항목을 선택에 추가"
+
+msgid "Unselect Occurrence"
+msgstr "항목 선택 해제"
+
+msgid "Select All Occurrences"
+msgstr "모든 항목 선택"
+
+msgid "Clone Caret Above"
+msgstr "위에 캐럿 복제"
+
+msgid "Clone Caret Below"
+msgstr "아래에 캐럿 복제"
+
+msgid "Column Selection Mode"
+msgstr "열 선택 모드"
+
+msgid "Start New Line"
+msgstr "새 줄 시작"
+
+msgid "Start New Line Before Current"
+msgstr "현재 줄 앞에 새 줄 시작"
+
+msgid "Enter"
+msgstr "Enter"
+
+msgid "Backspace"
+msgstr "Backspace"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Unindent"
+msgstr "내어쓰기"
+
+msgid "Delete to Word Start"
+msgstr "단어 시작까지 삭제"
+
+msgid "Delete to Word End"
+msgstr "단어 끝까지 삭제"
+
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Left"
+msgstr "왼쪽"
+
+msgid "Caret"
+msgstr "캐럿"
+
+msgid "Right"
+msgstr "오른쪽"
+
+msgid "Up"
+msgstr "위"
+
+msgid "Down"
+msgstr "아래"
+
+msgid "Move Caret to Previous Word"
+msgstr "캐럿을 이전 단어로 이동"
+
+msgid "Move Caret to Next Word"
+msgstr "캐럿을 다음 단어로 이동"
+
+msgid "Move Caret to Line Start"
+msgstr "캐럿을 줄 시작으로 이동"
+
+msgid "Move Caret to Line End"
+msgstr "캐럿을 줄 끝으로 이동"
+
+msgid "Move Caret to Text Start"
+msgstr "캐럿을 텍스트 시작으로 이동"
+
+msgid "Move Caret to Text End"
+msgstr "캐럿을 텍스트 끝으로 이동"
+
+msgid "Page Up"
+msgstr "Page Up"
+
+msgid "Page Down"
+msgstr "Page Down"
+
+msgid "Left with Selection"
+msgstr "왼쪽으로 선택"
+
+msgid "Right with Selection"
+msgstr "오른쪽으로 선택"
+
+msgid "Up with Selection"
+msgstr "위로 선택"
+
+msgid "Down with Selection"
+msgstr "아래로 선택"
+
+msgid "Previous Word with Selection"
+msgstr "이전 단어까지 선택"
+
+msgid "Next Word with Selection"
+msgstr "다음 단어까지 선택"
+
+msgid "Line Start with Selection"
+msgstr "줄 시작까지 선택"
+
+msgid "Line End with Selection"
+msgstr "줄 끝까지 선택"
+
+msgid "Text Start with Selection"
+msgstr "텍스트 시작까지 선택"
+
+msgid "Text End with Selection"
+msgstr "텍스트 끝까지 선택"
+
+msgid "Scroll Up"
+msgstr "위로 스크롤"
+
+msgid "Scroll Down"
+msgstr "아래로 스크롤"
+
+msgid "Save All"
+msgstr "모두 저장"
+
+msgid "File"
+msgstr "파일"
+
+msgid "Open..."
+msgstr "열기..."
+
+msgid "Open File..."
+msgstr "파일 열기..."
+
+msgid "Main Menu"
+msgstr "주 메뉴"
+
+msgid "New Project..."
+msgstr "새 프로젝트..."
+
+msgid "Get from Version Control…"
+msgstr "버전 관리에서 가져오기…"
+
+msgid "Recent Projects"
+msgstr "최근 프로젝트"
+
+msgid "New..."
+msgstr "새로 만들기..."
+
+msgid "Copy..."
+msgstr "복사..."
+
+msgid "Delete..."
+msgstr "삭제..."
+
+msgid "Close Tab"
+msgstr "탭 닫기"
+
+msgid "Select Next Tab"
+msgstr "다음 탭 선택"
+
+msgid "Select Previous Tab"
+msgstr "이전 탭 선택"
+
+msgid "Close Other Tabs"
+msgstr "다른 탭 닫기"
+
+msgid "Close All Tabs"
+msgstr "모든 탭 닫기"
+
+msgid "Close Tabs to the Right"
+msgstr "오른쪽 탭 닫기"
+
+msgid "Close Tabs to the Left"
+msgstr "왼쪽 탭 닫기"
+
+msgid "Reopen Closed Tab"
+msgstr "닫은 탭 다시 열기"
+
+msgid "Pin Tab"
+msgstr "탭 고정"
+
+msgid "Split Right"
+msgstr "오른쪽으로 분할"
+
+msgid "Window"
+msgstr "창"
+
+msgid "Split Down"
+msgstr "아래로 분할"
+
+msgid "Unsplit"
+msgstr "분할 해제"
+
+msgid "Move to Opposite Group"
+msgstr "반대쪽 그룹으로 이동"
+
+msgid "Go to Next Splitter"
+msgstr "다음 분할선으로 이동"
+
+msgid "Settings"
+msgstr "설정"
+
+msgid "Keymap"
+msgstr "키맵"
+
+msgid "Check for Updates"
+msgstr "업데이트 확인"
+
+msgid "Help"
+msgstr "도움말"
+
+msgid "What's New in Litebrisk IDE"
+msgstr "Litebrisk IDE의 새로운 기능"
+
+msgid "Increase Font Size in All Editors"
+msgstr "모든 편집기의 글꼴 크기 늘리기"
+
+msgid "Decrease Font Size in All Editors"
+msgstr "모든 편집기의 글꼴 크기 줄이기"
+
+msgid "Reset Font Size"
+msgstr "글꼴 크기 재설정"
+
+msgid "Zoom In IDE"
+msgstr "IDE 확대"
+
+msgid "Zoom Out IDE"
+msgstr "IDE 축소"
+
+msgid "Reset IDE Zoom"
+msgstr "IDE 확대/축소 재설정"
+
+msgid "Switch Light / Dark Theme"
+msgstr "밝은 테마 / 어두운 테마 전환"
+
+msgid "Toggle Distraction Free Mode"
+msgstr "집중 모드 토글"
+
+msgid "Appearance"
+msgstr "모양"
+
+msgid "Toggle Zen Mode"
+msgstr "Zen 모드 토글"
+
+msgid "Export Settings..."
+msgstr "설정 내보내기..."
+
+msgid "Import Settings..."
+msgstr "설정 가져오기..."
+
+msgid "Show Whitespaces"
+msgstr "공백 표시"
+
+msgid "Active Editor"
+msgstr "활성 편집기"
+
+msgid "Soft-Wrap"
+msgstr "자동 줄 바꿈"
+
+msgid "Project Structure"
+msgstr "프로젝트 구조"
+
+msgid "Reload All from Disk"
+msgstr "디스크에서 모두 다시 로드"
+
+msgid "Open / Jump to Source"
+msgstr "소스 열기 / 이동"
+
+msgid "Run"
+msgstr "실행"
+
+msgid "Debug"
+msgstr "디버그"
+
+msgid "Run Context Configuration"
+msgstr "컨텍스트 구성 실행"
+
+msgid "Debug Context Configuration"
+msgstr "컨텍스트 구성 디버그"
+
+msgid "Stop"
+msgstr "중지"
+
+msgid "Rerun"
+msgstr "다시 실행"
+
+msgid "Run Anything"
+msgstr "무엇이든 실행"
+
+msgid "Run with Coverage"
+msgstr "커버리지와 함께 실행"
+
+msgid "Profile"
+msgstr "프로파일"
+
+msgid "Run..."
+msgstr "실행..."
+
+msgid "Edit Configurations"
+msgstr "구성 편집"
+
+msgid "Toggle Line Breakpoint"
+msgstr "줄 중단점 토글"
+
+msgid "View Breakpoints"
+msgstr "중단점 보기"
+
+msgid "Mute Breakpoints"
+msgstr "중단점 음소거"
+
+msgid "Step Over"
+msgstr "프로시저 단위 실행"
+
+msgid "Step Into"
+msgstr "한 단계씩 실행"
+
+msgid "Smart Step Into"
+msgstr "스마트 단계 진입"
+
+msgid "Attach to Process..."
+msgstr "프로세스에 연결..."
+
+msgid "Step Out"
+msgstr "단계 나가기"
+
+msgid "Resume Program"
+msgstr "프로그램 계속"
+
+msgid "Jump to Cursor (Set Next Statement)"
+msgstr "커서 위치로 점프 (다음 문 설정)"
+
+msgid "Run to Cursor"
+msgstr "커서까지 실행"
+
+msgid "Step Into My Code"
+msgstr "내 코드로 단계 진입"
+
+msgid "Force Step Over"
+msgstr "강제 프로시저 단위 실행"
+
+msgid "Force Run to Cursor"
+msgstr "강제 커서까지 실행"
+
+msgid "Evaluate Expression"
+msgstr "식 평가"
+
+msgid "Pause Program"
+msgstr "프로그램 일시 중지"
+
+msgid "Rerun Debug Session"
+msgstr "디버그 세션 다시 실행"
+
+msgid "Add to Watches"
+msgstr "조사식에 추가"
+
+msgid "Commit"
+msgstr "커밋"
+
+msgid "Git"
+msgstr "Git"
+
+msgid "Push"
+msgstr "푸시"
+
+msgid "Update Project"
+msgstr "프로젝트 업데이트"
+
+msgid "VCS Operations"
+msgstr "VCS 작업"
+
+msgid "Branches"
+msgstr "브랜치"
+
+msgid "Show Diff"
+msgstr "차이 보기"
+
+msgid "Rollback"
+msgstr "롤백"
+
+msgid "Annotate with Git Blame"
+msgstr "Git Blame으로 주석 표시"
+
+msgid "Resolve Conflicts"
+msgstr "충돌 해결"
+
+msgid "Stash Changes"
+msgstr "변경 사항 스태시"
+
+msgid "Unstash Changes"
+msgstr "스태시 변경 사항 복원"
+
+msgid "Shelve Changes"
+msgstr "변경 사항 보류"
+
+msgid "Unshelve Changes"
+msgstr "보류된 변경 사항 복원"
+
+msgid "Create Patch"
+msgstr "패치 만들기"
+
+msgid "Apply Patch"
+msgstr "패치 적용"
+
+msgid "Show History"
+msgstr "기록 보기"
+
+msgid "Compare with Branch…"
+msgstr "브랜치와 비교…"
+
+msgid "Fetch"
+msgstr "페치"
+
+msgid "Show Local History"
+msgstr "로컬 기록 보기"
+
+msgid "Local History: Put Label…"
+msgstr "로컬 기록: 레이블 지정…"
+
+msgid "View Pull Requests"
+msgstr "풀 리퀘스트 보기"
+
+msgid "Create Pull Request…"
+msgstr "풀 리퀘스트 만들기…"
+
+msgid "Continue Rebase"
+msgstr "리베이스 계속"
+
+msgid "Abort Rebase"
+msgstr "리베이스 중단"
+
+msgid "Skip Commit"
+msgstr "커밋 건너뛰기"
+
+msgid "Scratch File"
+msgstr "스크래치 파일"
+
+msgid "Execute"
+msgstr "실행"
+
+msgid "Database"
+msgstr "데이터베이스"
+
+msgid "New Data Source"
+msgstr "새 데이터 소스"
+
+msgid "Data Source Properties"
+msgstr "데이터 소스 속성"
+
+msgid "Jump to Query Console"
+msgstr "쿼리 콘솔로 이동"
+
+msgid "Edit Data"
+msgstr "데이터 편집"
+
+msgid "Refresh Database"
+msgstr "데이터베이스 새로 고침"
+
+msgid "Disconnect"
+msgstr "연결 끊기"
+
+msgid "Jump to DDL"
+msgstr "DDL로 이동"
+
+msgid "Add Row"
+msgstr "행 추가"
+
+msgid "Delete Rows"
+msgstr "행 삭제"
+
+msgid "Set NULL"
+msgstr "NULL로 설정"
+
+msgid "Submit Changes"
+msgstr "변경 사항 제출"
+
+msgid "Revert Changes"
+msgstr "변경 사항 되돌리기"
+
+msgid "Export Data…"
+msgstr "데이터 내보내기…"
+
+msgid "Compare Files"
+msgstr "파일 비교"
+
+msgid "Compare"
+msgstr "비교"
+
+msgid "Compare with Clipboard"
+msgstr "클립보드와 비교"
+
+msgid "Run All Requests in File"
+msgstr "파일의 모든 요청 실행"
+
+msgid "HTTP Client"
+msgstr "HTTP 클라이언트"
+
+msgid "Python Console"
+msgstr "Python 콘솔"
+
+msgid "Tools"
+msgstr "도구"
+
+msgid "Rerun Python Console"
+msgstr "Python 콘솔 다시 시작"
+
+msgid "Stop Python Console"
+msgstr "Python 콘솔 중지"
+
+msgid "Clear Python Console"
+msgstr "Python 콘솔 지우기"
+
+msgid "Python Packages"
+msgstr "Python 패키지"
+
+msgid "Sync Python Environment (uv / Poetry)"
+msgstr "Python 환경 동기화 (uv / Poetry)"
+
+msgid "Python Environment"
+msgstr "Python 환경"
+
+msgid "Reload Python Packages"
+msgstr "Python 패키지 다시 로드"
+
+msgid "Install Package…"
+msgstr "패키지 설치…"
+
+msgid "Uninstall Package"
+msgstr "패키지 제거"
+
+msgid "Tool Windows"
+msgstr "도구 창"
+
+msgid "Plots"
+msgstr "플롯"
+
+msgid "Project"
+msgstr "프로젝트"
+
+msgid "Bookmarks"
+msgstr "북마크"
+
+msgid "Problems"
+msgstr "문제"
+
+msgid "Structure"
+msgstr "구조"
+
+msgid "Services"
+msgstr "서비스"
+
+msgid "Terminal"
+msgstr "터미널"
+
+msgid "TODO"
+msgstr "TODO"
+
+msgid "Endpoints"
+msgstr "엔드포인트"
+
+msgid "Coverage"
+msgstr "커버리지"
+
+msgid "Profiler"
+msgstr "프로파일러"
+
+msgid "Pull Requests"
+msgstr "풀 리퀘스트"
+
+msgid "Hide All Tool Windows"
+msgstr "모든 도구 창 숨기기"
+
+msgid "Hide Active Tool Window"
+msgstr "활성 도구 창 숨기기"
+
+msgid "Focus Editor"
+msgstr "편집기로 포커스"
+
+msgid "Open"
+msgstr "열림"
+
+msgid "Closed"
+msgstr "닫힘"
+
+msgid "Merged"
+msgstr "병합됨"
+
+msgid "All"
+msgstr "전체"
+
+msgid "Draft: mark it ready for review on GitHub first"
+msgstr "초안: 먼저 GitHub에서 검토 준비 상태로 표시하세요"
+
+msgid "Conflicts with {base}: resolve them first"
+msgstr "{base}와(과) 충돌: 먼저 해결하세요"
+
+msgid "1 check failing"
+msgstr "검사 1개 실패"
+
+msgid "{n} checks failing"
+msgstr "검사 {n}개 실패"
+
+msgid "1 check still running"
+msgstr "검사 1개 실행 중"
+
+msgid "{n} checks still running"
+msgstr "검사 {n}개 실행 중"
+
+msgid "Changes requested"
+msgstr "변경 요청됨"
+
+msgid "Review required"
+msgstr "검토 필요"
+
+msgid "Behind {base}: update the branch first"
+msgstr "{base}보다 뒤처짐: 먼저 브랜치를 업데이트하세요"
+
+msgid "Merge commit"
+msgstr "병합 커밋"
+
+msgid "Squash and merge"
+msgstr "스쿼시 후 병합"
+
+msgid "Rebase and merge"
+msgstr "리베이스 후 병합"
+
+msgid "Approve"
+msgstr "승인"
+
+msgid "Request changes"
+msgstr "변경 요청"
+
+msgid "Comment"
+msgstr "댓글"
+
+msgid "Post this comment on #{number}?"
+msgstr "#{number}에 이 댓글을 게시할까요?"
+
+msgid "Post this comment on {path}:{line} in #{number}?"
+msgstr "#{number}의 {path}:{line}에 이 댓글을 게시할까요?"
+
+msgid "Post this reply in #{number}?"
+msgstr "#{number}에 이 답글을 게시할까요?"
+
+msgid "Resolve this thread?"
+msgstr "이 스레드를 해결됨으로 표시할까요?"
+
+msgid "Unresolve this thread?"
+msgstr "이 스레드의 해결 표시를 취소할까요?"
+
+msgid "Approve #{number}?"
+msgstr "#{number}을(를) 승인할까요?"
+
+msgid "Approve #{number} with 1 line comment?"
+msgstr "줄 댓글 1개와 함께 #{number}을(를) 승인할까요?"
+
+msgid "Approve #{number} with {n} line comments?"
+msgstr "줄 댓글 {n}개와 함께 #{number}을(를) 승인할까요?"
+
+msgid "Request changes on #{number}?"
+msgstr "#{number}에 변경을 요청할까요?"
+
+msgid "Request changes on #{number} with 1 line comment?"
+msgstr "줄 댓글 1개와 함께 #{number}에 변경을 요청할까요?"
+
+msgid "Request changes on #{number} with {n} line comments?"
+msgstr "줄 댓글 {n}개와 함께 #{number}에 변경을 요청할까요?"
+
+msgid "Submit a review of #{number}?"
+msgstr "#{number}의 검토를 제출할까요?"
+
+msgid "Submit a review of #{number} with 1 line comment?"
+msgstr "줄 댓글 1개와 함께 #{number}의 검토를 제출할까요?"
+
+msgid "Submit a review of #{number} with {n} line comments?"
+msgstr "줄 댓글 {n}개와 함께 #{number}의 검토를 제출할까요?"
+
+msgid "{method} #{number} and delete its branch?"
+msgstr "{method} #{number}을(를) 실행하고 브랜치를 삭제할까요?"
+
+msgid "{method} #{number}?"
+msgstr "{method} #{number}을(를) 실행할까요?"
+
+msgid "Commented on #{number}"
+msgstr "#{number}에 댓글을 남김"
+
+msgid "Commented on {path}:{line}"
+msgstr "{path}:{line}에 댓글을 남김"
+
+msgid "Replied"
+msgstr "답글을 남김"
+
+msgid "Thread resolved"
+msgstr "스레드 해결됨"
+
+msgid "Thread unresolved"
+msgstr "스레드 해결 취소됨"
+
+msgid "{event} #{number}: review submitted"
+msgstr "{event} #{number}: 검토 제출됨"
+
+msgid "Merged #{number}"
+msgstr "#{number} 병합됨"
+
+msgid "Soft"
+msgstr "Soft"
+
+msgid "Mixed"
+msgstr "Mixed"
+
+msgid "Hard"
+msgstr "Hard"
+
+msgid "Keep"
+msgstr "Keep"
+
+msgid "Files won't change, differences will be staged for commit"
+msgstr "파일은 변경되지 않으며, 차이는 커밋을 위해 스테이징됩니다"
+
+msgid "Files won't change, differences won't be staged"
+msgstr "파일은 변경되지 않으며, 차이는 스테이징되지 않습니다"
+
+msgid "Files will be reverted to the state of the selected commit. Any local changes will be lost"
+msgstr "파일이 선택한 커밋의 상태로 되돌아갑니다. 로컬 변경 사항은 모두 사라집니다"
+
+msgid "Files will be reverted to the state of the selected commit, local changes will be kept"
+msgstr "파일이 선택한 커밋의 상태로 되돌아가며, 로컬 변경 사항은 유지됩니다"
+
+msgid "Last 24 hours"
+msgstr "최근 24시간"
+
+msgid "Last 7 days"
+msgstr "최근 7일"
+
+msgid "Last 30 days"
+msgstr "최근 30일"
+
+msgid "Last 90 days"
+msgstr "최근 90일"
+
+msgid "Last year"
+msgstr "최근 1년"
+
+msgid "Pick"
+msgstr "Pick"
+
+msgid "Reword"
+msgstr "Reword"
+
+msgid "Squash"
+msgstr "Squash"
+
+msgid "Fixup"
+msgstr "Fixup"
+
+msgid "Drop"
+msgstr "Drop"
+
+msgid "Unexpected reply: {reply}"
+msgstr "예기치 않은 응답: {reply}"
+
+msgid "View as DataFrame"
+msgstr "DataFrame으로 보기"
+
+msgid "View as Array"
+msgstr "배열로 보기"
+
+msgid "The debug session ended"
+msgstr "디버그 세션이 종료되었습니다"
+
+msgid "{kind} {shape}, {n} rows match"
+msgstr "{kind} {shape}, {n}개 행 일치"
+
+msgid "Loading…"
+msgstr "로드 중…"
+
+msgid "Filter"
+msgstr "필터"
+
+msgid "Format"
+msgstr "형식"
+
+msgid "{dtype} · click to sort"
+msgstr "{dtype} · 클릭하여 정렬"
+
+msgid "{n} unchanged line"
+msgstr "변경 없는 줄 {n}개"
+
+msgid "{n} unchanged lines"
+msgstr "변경 없는 줄 {n}개"
+
+msgid "Previous Difference (Shift+F7)"
+msgstr "이전 차이 (Shift+F7)"
+
+msgid "Next Difference (F7)"
+msgstr "다음 차이 (F7)"
+
+msgid "Side-by-side viewer"
+msgstr "나란히 보기"
+
+msgid "Unified viewer"
+msgstr "통합 보기"
+
+msgid "Collapse Unchanged Fragments"
+msgstr "변경 없는 부분 접기"
+
+msgid "Contents are identical"
+msgstr "내용이 동일합니다"
+
+msgid "{n} difference"
+msgstr "차이 {n}개"
+
+msgid "{n} differences"
+msgstr "차이 {n}개"
+
+msgid "Click to show the diff of this commit"
+msgstr "클릭하여 이 커밋의 차이 보기"
+
+msgid "Line {line} in {file}"
+msgstr "{file}의 {line}번째 줄"
+
+msgid "Condition: {condition}"
+msgstr "조건: {condition}"
+
+msgid "Hit count: {count}"
+msgstr "적중 횟수: {count}"
+
+msgid "Logs: {message} (does not stop)"
+msgstr "로그: {message} (중지하지 않음)"
+
+msgid "Breakpoints are muted"
+msgstr "중단점이 음소거되었습니다"
+
+msgid "Disabled"
+msgstr "사용 안 함"
+
+msgid "The debugger cannot stop on this line"
+msgstr "디버거가 이 줄에서 멈출 수 없습니다"
+
+msgid "Base64 Encode"
+msgstr "Base64 인코딩"
+
+msgid "Base64 Decode"
+msgstr "Base64 디코딩"
+
+msgid "URL Encode"
+msgstr "URL 인코딩"
+
+msgid "URL Decode"
+msgstr "URL 디코딩"
+
+msgid "JSON Pretty Print"
+msgstr "JSON 보기 좋게 출력"
+
+msgid "JSON Minify"
+msgstr "JSON 압축"
+
+msgid "Escape as Python String"
+msgstr "Python 문자열로 이스케이프"
+
+msgid "Unescape Python String"
+msgstr "Python 문자열 이스케이프 해제"
+
+msgid "Escape as JSON String"
+msgstr "JSON 문자열로 이스케이프"
+
+msgid "Unescape JSON String"
+msgstr "JSON 문자열 이스케이프 해제"
+
+msgid "Copy MD5"
+msgstr "MD5 복사"
+
+msgid "Copy SHA-256"
+msgstr "SHA-256 복사"
+
+msgid "The decoded bytes are not UTF-8 text"
+msgstr "디코딩된 바이트가 UTF-8 텍스트가 아닙니다"
+
+msgid "Not a JSON string: {error}"
+msgstr "JSON 문자열이 아닙니다: {error}"
+
+msgid "Not valid Base64"
+msgstr "올바른 Base64가 아닙니다"
+
+msgid "Bad escape at {pos}: not %XX"
+msgstr "{pos}번째 위치의 잘못된 이스케이프: %XX가 아닙니다"
+
+msgid "Not valid JSON: {error}"
+msgstr "올바른 JSON이 아닙니다: {error}"
+
+msgid "Ends with a lone backslash"
+msgstr "단독 역슬래시로 끝납니다"
+
+msgid "Bad \\{what} escape: \\{what}{digits}"
+msgstr "잘못된 \\{what} 이스케이프: \\{what}{digits}"
+
+msgid "Select the text to convert first"
+msgstr "먼저 변환할 텍스트를 선택하세요"
+
+msgid "{error} (selection {n})"
+msgstr "{error} (선택 영역 {n})"
+
+msgid "The file is read-only"
+msgstr "읽기 전용 파일입니다"
+
+msgid "File too large to open as text ({mb} MB)"
+msgstr "파일이 너무 커서 텍스트로 열 수 없습니다 ({mb} MB)"
+
+msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
+msgstr "올바른 {encoding}이(가) 아닌 바이트가 포함되어 있습니다: 저장해도 바뀌지 않도록 읽기 전용으로 열었습니다"
+
+msgid "Binary file: not shown as text"
+msgstr "바이너리 파일: 텍스트로 표시하지 않음"
+
+msgid "{error}; saved as UTF-8"
+msgstr "{error}; UTF-8로 저장됨"
+
+msgid "it changed on disk: choose Reload or Keep Mine first"
+msgstr "디스크에서 변경되었습니다: 먼저 다시 로드 또는 내 것 유지를 선택하세요"
+
+msgid "it was deleted on disk: choose Save Again or Discard first"
+msgstr "디스크에서 삭제되었습니다: 먼저 다시 저장 또는 취소를 선택하세요"
+
+msgid "it cannot be saved: choose Save Again or Discard first"
+msgstr "저장할 수 없습니다: 먼저 다시 저장 또는 취소를 선택하세요"
+
+msgid "The file was changed on disk, and this editor has unsaved changes."
+msgstr "디스크에서 파일이 변경되었고, 이 편집기에는 저장하지 않은 변경 사항이 있습니다."
+
+msgid "Reload from Disk"
+msgstr "디스크에서 다시 로드"
+
+msgid "Keep Mine"
+msgstr "내 것 유지"
+
+msgid "The file was deleted on disk. Your text is still here."
+msgstr "디스크에서 파일이 삭제되었습니다. 작성한 텍스트는 그대로 남아 있습니다."
+
+msgid "Save Again"
+msgstr "다시 저장"
+
+msgid "Discard"
+msgstr "취소"
+
+msgid "Cannot save the file: {error}. Your text is still here."
+msgstr "파일을 저장할 수 없습니다: {error}. 작성한 텍스트는 그대로 남아 있습니다."
+
+msgid "The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text."
+msgstr "디스크에서 파일이 변경되어 표시할 수 없습니다: {reason}. 이 편집기는 이전 텍스트를 유지합니다."
+
+msgid "Retry"
+msgstr "다시 시도"
+
+msgid "Read-only: {error}"
+msgstr "읽기 전용: {error}"
+
+msgid "Extract Method works in Python files"
+msgstr "메서드 추출은 Python 파일에서 작동합니다"
+
+msgid "no parameters"
+msgstr "매개변수 없음"
+
+msgid "parameters {list}"
+msgstr "매개변수 {list}"
+
+msgid ", returns {list}"
+msgstr ", 반환 {list}"
+
+msgid "Extracted method '{name}' ({details}): type to rename"
+msgstr "메서드 '{name}' 추출됨 ({details}): 입력하여 이름 바꾸기"
+
+msgid "Extracted function '{name}' ({details}): type to rename"
+msgstr "함수 '{name}' 추출됨 ({details}): 입력하여 이름 바꾸기"
+
+msgid "Inline works in Python files"
+msgstr "인라인은 Python 파일에서 작동합니다"
+
+msgid "0 results"
+msgstr "결과 0개"
+
+msgid "{n} results"
+msgstr "결과 {n}개"
+
+msgid "In selection"
+msgstr "선택 영역에서"
+
+msgid "{n}+ matches"
+msgstr "{n}개 이상 일치"
+
+msgid "1 match"
+msgstr "1개 일치"
+
+msgid "{n} matches"
+msgstr "{n}개 일치"
+
+msgid "Preserve case"
+msgstr "대소문자 유지"
+
+msgid "{sets} ▾"
+msgstr "{sets} ▾"
+
+msgid "Sets"
+msgstr "세트"
+
+msgid "Replace All"
+msgstr "모두 바꾸기"
+
+msgid "Find query: {error}"
+msgstr "찾기 쿼리: {error}"
+
+msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
+msgstr "먼저 찾기 쿼리를 입력하세요 (Ctrl+F): 줄이 이 쿼리와 대조됩니다"
+
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "줄을 처리하는 동안 텍스트가 변경되었습니다: 아무 작업도 하지 않았습니다"
+
+msgid "Lines: nothing to change"
+msgstr "줄: 변경할 내용이 없습니다"
+
+msgid "{operation}: {removed} of {before} lines removed"
+msgstr "{operation}: {before}줄 중 {removed}줄 제거됨"
+
+msgid "{operation}: {before} lines"
+msgstr "{operation}: {before}줄"
+
+msgid "Sorted"
+msgstr "정렬됨"
+
+msgid "Duplicates removed"
+msgstr "중복 제거됨"
+
+msgid "Empty lines removed"
+msgstr "빈 줄 제거됨"
+
+msgid "Trailing whitespace trimmed"
+msgstr "후행 공백 제거됨"
+
+msgid "Reversed"
+msgstr "순서 뒤집힘"
+
+msgid "Shuffled"
+msgstr "섞임"
+
+msgid "Kept the matching lines"
+msgstr "일치하는 줄만 유지함"
+
+msgid "Deleted the matching lines"
+msgstr "일치하는 줄을 삭제함"
+
+msgid "<no parameters>"
+msgstr "<매개변수 없음>"
+
+msgid "Add type hint"
+msgstr "타입 힌트 추가"
+
+msgid "step {n}: {error}"
+msgstr "{n}단계: {error}"
+
+msgid "The text changed while the replace set ran: nothing done"
+msgstr "바꾸기 세트를 실행하는 동안 텍스트가 변경되었습니다: 아무 작업도 하지 않았습니다"
+
+msgid "Replace set '{name}': {error}"
+msgstr "바꾸기 세트 '{name}': {error}"
+
+msgid "Added lines"
+msgstr "추가된 줄"
+
+msgid "Modified lines"
+msgstr "수정된 줄"
+
+msgid "Deleted lines"
+msgstr "삭제된 줄"
+
+msgid "and {n} more"
+msgstr "외 {n}개"
+
+msgid "Function"
+msgstr "함수"
+
+msgid "Class with __init__"
+msgstr "__init__이 있는 클래스"
+
+msgid "for loop"
+msgstr "for 루프"
+
+msgid "for item in iterable"
+msgstr "for item in iterable"
+
+msgid "while loop"
+msgstr "while 루프"
+
+msgid "try / except"
+msgstr "try / except"
+
+msgid "if name is None"
+msgstr "if name is None"
+
+msgid "if name is not None"
+msgstr "if name is not None"
+
+msgid "with statement"
+msgstr "with 문"
+
+msgid "Property"
+msgstr "프로퍼티"
+
+msgid "super() call"
+msgstr "super() 호출"
+
+msgid "Previous Change"
+msgstr "이전 변경"
+
+msgid "Next Change"
+msgstr "다음 변경"
+
+msgid "Rollback Lines (Ctrl+Alt+Z)"
+msgstr "줄 롤백 (Ctrl+Alt+Z)"
+
+msgid "Copy the Lines as They Were"
+msgstr "줄을 이전 상태로 복사"
+
+msgid "{kind} · {i} of {n}"
+msgstr "{kind} · {n}개 중 {i}번째"
+
+msgid "Close (Esc)"
+msgstr "닫기 (Esc)"
+
+msgid "no usages"
+msgstr "사용처 없음"
+
+msgid "1 usage"
+msgstr "사용처 1개"
+
+msgid "{n} usages"
+msgstr "사용처 {n}개"
+
+msgid "untitled"
+msgstr "제목 없음"
+
+msgid "The code changed since the problem was found; the fix was not applied"
+msgstr "문제를 찾은 이후 코드가 변경되어 수정이 적용되지 않았습니다"
+
+msgid "The code changed since the problem was found; it was not suppressed"
+msgstr "문제를 찾은 이후 코드가 변경되어 억제되지 않았습니다"
+
+msgid "{n} spaces"
+msgstr "공백 {n}개"
+
+msgid "More actions…"
+msgstr "더 많은 동작…"
+
+msgid "Cannot create {path}: {error}"
+msgstr "{path}을(를) 만들 수 없습니다: {error}"
+
+msgid "Cannot run {program}: {error}"
+msgstr "{program}을(를) 실행할 수 없습니다: {error}"
+
+msgid "tar failed"
+msgstr "tar 실패"
+
+msgid "{n} MB"
+msgstr "{n} MB"
+
+msgid "{n} KB"
+msgstr "{n} KB"
+
+msgid "{n} bytes"
+msgstr "{n}바이트"
+
+msgid "Cannot save the page size: {error}"
+msgstr "페이지 크기를 저장할 수 없습니다: {error}"
+
+msgid "Copied {n} rows as TSV"
+msgstr "{n}개 행을 TSV로 복사함"
+
+msgid "Read-only: {table} has no primary key"
+msgstr "읽기 전용: {table}에 기본 키가 없습니다"
+
+msgid "Read-only: query results. Open the table (F4 in the Database tree) to edit its data"
+msgstr "읽기 전용: 쿼리 결과입니다. 데이터를 편집하려면 테이블을 여세요 (데이터베이스 트리에서 F4)"
+
+msgid "Changes reverted"
+msgstr "변경 사항이 되돌려졌습니다"
+
+msgid "No changes to submit"
+msgstr "제출할 변경 사항이 없습니다"
+
+msgid "Running {seconds} s… {sql}"
+msgstr "실행 중 {seconds}초… {sql}"
+
+msgid "Run a statement with Ctrl+Enter in a query console"
+msgstr "쿼리 콘솔에서 Ctrl+Enter로 문을 실행하세요"
+
+msgid "Submit"
+msgstr "제출"
+
+msgid "Revert"
+msgstr "되돌리기"
+
+msgid "Page size: click for the next size"
+msgstr "페이지 크기: 클릭하면 다음 크기로 변경"
+
+msgid "Export all rows:"
+msgstr "모든 행 내보내기:"
+
+msgid "Copy page as TSV"
+msgstr "페이지를 TSV로 복사"
+
+msgid "filter the results: total > 10"
+msgstr "결과 필터링: total > 10"
+
+msgid "{n} statement(s) will run in one transaction"
+msgstr "문 {n}개가 하나의 트랜잭션에서 실행됩니다"
+
+msgid "Submit (Ctrl+Enter)"
+msgstr "제출 (Ctrl+Enter)"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "No environment files"
+msgstr "환경 파일 없음"
+
+msgid "No environment"
+msgstr "환경 없음"
+
+msgid "Run All Requests"
+msgstr "모든 요청 실행"
+
+msgid "Environment:"
+msgstr "환경:"
+
+msgid "{title} (response)"
+msgstr "{title} (응답)"
+
+msgid "Response: HTTP {status} {reason}"
+msgstr "응답: HTTP {status} {reason}"
+
+msgid "Response: none"
+msgstr "응답: 없음"
+
+msgid "Request: {request}"
+msgstr "요청: {request}"
+
+msgid "Sending… {seconds} s"
+msgstr "전송 중… {seconds}초"
+
+msgid "Failed"
+msgstr "실패"
+
+msgid "Body"
+msgstr "본문"
+
+msgid "Headers"
+msgstr "헤더"
+
+msgid "Copy the response body"
+msgstr "응답 본문 복사"
+
+msgid "Copied the response body"
+msgstr "응답 본문을 복사함"
+
+msgid "Cancel the request"
+msgstr "요청 취소"
+
+msgid "Send the request again"
+msgstr "요청 다시 보내기"
+
+msgid "Sending {request}"
+msgstr "{request} 전송 중"
+
+msgid "Cannot show this image"
+msgstr "이 이미지를 표시할 수 없습니다"
+
+msgid "100% · click to fit"
+msgstr "100% · 클릭하여 맞추기"
+
+msgid "Fitted · click for 100%"
+msgstr "맞춤 · 클릭하여 100%"
+
+msgid "{file} is not a valid keymap ({error}); fix or delete it"
+msgstr "{file}은(는) 올바른 키맵이 아닙니다 ({error}). 수정하거나 삭제하세요"
+
+msgid "Cannot read {file}: {error}"
+msgstr "{file}을(를) 읽을 수 없습니다: {error}"
+
+msgid "Not opened: {url} (Litebrisk IDE opens only http, https and mailto links)"
+msgstr "열지 않음: {url} (Litebrisk IDE는 http, https, mailto 링크만 엽니다)"
+
+msgid "Not opened: {path}"
+msgstr "열지 않음: {path}"
+
+msgid "No heading #{anchor} in this file"
+msgstr "이 파일에 #{anchor} 제목이 없습니다"
+
+msgid "Opening {url}"
+msgstr "{url} 여는 중"
+
+msgid "{path} is a folder"
+msgstr "{path}은(는) 폴더입니다"
+
+msgid "Cannot find {path}"
+msgstr "{path}을(를) 찾을 수 없습니다"
+
+msgid "Nothing to preview"
+msgstr "미리 볼 내용이 없습니다"
+
+msgid "image"
+msgstr "이미지"
+
+msgid "Editor Only"
+msgstr "편집기만"
+
+msgid "Editor and Preview"
+msgstr "편집기와 미리 보기"
+
+msgid "Preview Only"
+msgstr "미리 보기만"
+
+msgid "Merge Revisions for {file}"
+msgstr "{file}의 리비전 병합"
+
+msgid "Append"
+msgstr "추가"
+
+msgid "Accept"
+msgstr "수락"
+
+msgid "Ignore"
+msgstr "무시"
+
+msgid "All changes have been processed"
+msgstr "모든 변경 사항이 처리되었습니다"
+
+msgid "{left} of {changes} change(s) left, {conflicts} conflict(s)"
+msgstr "변경 {changes}개 중 {left}개 남음, 충돌 {conflicts}개"
+
+msgid "Apply Non-Conflicting Changes from the Left Side"
+msgstr "왼쪽의 충돌 없는 변경 사항 적용"
+
+msgid "Apply All Non-Conflicting Changes"
+msgstr "충돌 없는 모든 변경 사항 적용"
+
+msgid "Apply Non-Conflicting Changes from the Right Side"
+msgstr "오른쪽의 충돌 없는 변경 사항 적용"
+
+msgid "Resolve Simple Conflicts"
+msgstr "단순 충돌 해결"
+
+msgid "Your version"
+msgstr "내 버전"
+
+msgid "Result"
+msgstr "결과"
+
+msgid "Accept Left"
+msgstr "왼쪽 수락"
+
+msgid "Accept Right"
+msgstr "오른쪽 수락"
+
+msgid "{n} change(s) are not resolved. Apply again to save the result as it is."
+msgstr "변경 {n}개가 해결되지 않았습니다. 결과를 그대로 저장하려면 다시 적용하세요."
+
+msgid "» / « accept a side · × ignore it · F7 / Shift+F7 changes · Alt+Shift+→ / ← · Ctrl+Enter Apply"
+msgstr "» / « 한쪽 수락 · × 무시 · F7 / Shift+F7 변경 사항 · Alt+Shift+→ / ← · Ctrl+Enter 적용"
+
+msgid "Apply"
+msgstr "적용"
+
+msgid "Cannot save {file}: {error}"
+msgstr "{file}을(를) 저장할 수 없습니다: {error}"
+
+msgid "Cannot reach the kernel: {error}"
+msgstr "커널에 연결할 수 없습니다: {error}"
+
+msgid "Cannot start {program}: {error}"
+msgstr "{program}을(를) 시작할 수 없습니다: {error}"
+
+msgid "Kernel restarted"
+msgstr "커널이 다시 시작되었습니다"
+
+msgid "The kernel stopped: it crashed or ran out of memory. Run a cell to start a new one."
+msgstr "커널이 중지되었습니다: 충돌했거나 메모리가 부족했습니다. 셀을 실행하면 새 커널이 시작됩니다."
+
+msgid "The kernel stopped"
+msgstr "커널이 중지되었습니다"
+
+msgid "The kernel stopped: {error}"
+msgstr "커널이 중지되었습니다: {error}"
+
+msgid "The kernel stopped (exit code {code})"
+msgstr "커널이 중지되었습니다 (종료 코드 {code})"
+
+msgid "The kernel stopped (exit code {code}): {error}"
+msgstr "커널이 중지되었습니다 (종료 코드 {code}): {error}"
+
+msgid "(empty output)"
+msgstr "(빈 출력)"
+
+msgid "Output Litebrisk IDE cannot show: {types}"
+msgstr "Litebrisk IDE에서 표시할 수 없는 출력: {types}"
+
+msgid "Kernel not started"
+msgstr "커널이 시작되지 않음"
+
+msgid "Starting kernel…"
+msgstr "커널 시작 중…"
+
+msgid "Python {version} · idle"
+msgstr "Python {version} · 유휴"
+
+msgid "Python {version} · busy"
+msgstr "Python {version} · 사용 중"
+
+msgid "Kernel stopped"
+msgstr "커널 중지됨"
+
+msgid "Run All"
+msgstr "모두 실행"
+
+msgid "Interrupt Kernel"
+msgstr "커널 인터럽트"
+
+msgid "Restart Kernel"
+msgstr "커널 다시 시작"
+
+msgid "Clear All Outputs"
+msgstr "모든 출력 지우기"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "{package} is not installed in {python}. Notebooks run in a Jupyter kernel of the project interpreter."
+msgstr "{package}이(가) {python}에 설치되어 있지 않습니다. 노트북은 프로젝트 인터프리터의 Jupyter 커널에서 실행됩니다."
+
+msgid "Install {package}"
+msgstr "{package} 설치"
+
+msgid "Copy Output"
+msgstr "출력 복사"
+
+msgid "… {n} more lines"
+msgstr "… {n}줄 더 있음"
+
+msgid "HTML output"
+msgstr "HTML 출력"
+
+msgid "Open in Browser"
+msgstr "브라우저에서 열기"
+
+msgid "Cannot write {file}: {error}"
+msgstr "{file}에 쓸 수 없습니다: {error}"
+
+msgid "Switch between code and Markdown"
+msgstr "코드와 Markdown 전환"
+
+msgid "Move Cell Up"
+msgstr "셀 위로 이동"
+
+msgid "Move Cell Down"
+msgstr "셀 아래로 이동"
+
+msgid "Delete Cell"
+msgstr "셀 삭제"
+
+msgid "Run Cell (Ctrl+Enter)"
+msgstr "셀 실행 (Ctrl+Enter)"
+
+msgid "Cannot show {file}: {error}"
+msgstr "{file}을(를) 표시할 수 없습니다: {error}"
+
+msgid "No matches"
+msgstr "일치 항목 없음"
+
+msgid "Find in output"
+msgstr "출력에서 찾기"
+
+msgid "No lines match"
+msgstr "일치하는 줄 없음"
+
+msgid "No test results in this tab"
+msgstr "이 탭에 테스트 결과가 없습니다"
+
+msgid "Test Results: {name}"
+msgstr "테스트 결과: {name}"
+
+msgid "Cannot write {path}: {error}"
+msgstr "{path}에 쓸 수 없습니다: {error}"
+
+msgid "Cannot read {path}"
+msgstr "{path}을(를) 읽을 수 없습니다"
+
+msgid "Test History: '{name}', {when}"
+msgstr "테스트 기록: '{name}', {when}"
+
+msgid "Show Passed"
+msgstr "통과 항목 표시"
+
+msgid "Show Ignored"
+msgstr "무시된 항목 표시"
+
+msgid "Sort by Duration"
+msgstr "소요 시간순 정렬"
+
+msgid "Rerun Failed Tests First"
+msgstr "실패한 테스트 먼저 다시 실행"
+
+msgid "Test History"
+msgstr "테스트 기록"
+
+msgid "Export Test Results (HTML)"
+msgstr "테스트 결과 내보내기 (HTML)"
+
+msgid "Run this node (Ctrl+Shift+F10)"
+msgstr "이 노드 실행 (Ctrl+Shift+F10)"
+
+msgid "No test runs yet"
+msgstr "아직 테스트 실행 기록이 없습니다"
+
+msgid "Process finished with exit code {code}"
+msgstr "프로세스가 종료 코드 {code}(으)로 완료되었습니다"
+
+msgid "in {time}"
+msgstr "{time} 소요"
+
+msgid "Process terminated"
+msgstr "프로세스가 종료되었습니다"
+
+msgid "after {time}"
+msgstr "{time} 후"
+
+msgid "Cannot prepare the test runner: {err}"
+msgstr "테스트 러너를 준비할 수 없습니다: {err}"
+
+msgid "Cannot follow the tests on the host: {err}"
+msgstr "호스트에서 테스트를 추적할 수 없습니다: {err}"
+
+msgid "Cannot run {program}: {err}"
+msgstr "{program}을(를) 실행할 수 없습니다: {err}"
+
+msgid "Cannot start shell: {err}"
+msgstr "셸을 시작할 수 없습니다: {err}"
+
+msgid "default"
+msgstr "기본값"
+
+msgid "Rerun Failed Tests"
+msgstr "실패한 테스트 다시 실행"
+
+msgid "Toggle Auto-test: saving a file runs the tests again"
+msgstr "자동 테스트 토글: 파일을 저장하면 테스트를 다시 실행합니다"
+
+msgid "Copy command line"
+msgstr "명령줄 복사"
+
+msgid "Open in Terminal"
+msgstr "터미널에서 열기"
+
+msgid "Pin Tab: the next run opens a new tab"
+msgstr "탭 고정: 다음 실행은 새 탭에서 열립니다"
+
+msgid "Scroll to End"
+msgstr "끝으로 스크롤"
+
+msgid "Clear All"
+msgstr "모두 지우기"
+
+msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
+msgstr "실행 중인 항목이 없습니다. Ctrl+Shift+F10으로 파일을, Shift+F10으로 선택한 구성을 실행하세요."
+
+msgid "Auto-test is on for '{name}': saving a file runs it again"
+msgstr "'{name}'의 자동 테스트가 켜졌습니다: 파일을 저장하면 다시 실행합니다"
+
+msgid "Auto-test is off for '{name}'"
+msgstr "'{name}'의 자동 테스트가 꺼졌습니다"
+
+msgid "Auto-test: running '{name}' again"
+msgstr "자동 테스트: '{name}'을(를) 다시 실행합니다"
+
+msgid "Before launch of '{name}' is still running"
+msgstr "'{name}'의 실행 전 작업이 아직 진행 중입니다"
+
+msgid "Before launch: '{tab}' did not start, '{name}' was not started"
+msgstr "실행 전 작업: '{tab}'이(가) 시작되지 않아 '{name}'을(를) 시작하지 않았습니다"
+
+msgid "Before launch of '{name}': running '{tab}'"
+msgstr "'{name}' 실행 전 작업: '{tab}' 실행 중"
+
+msgid "Before launch: '{tab}' exited with code {code}, '{name}' was not started"
+msgstr "실행 전 작업: '{tab}'이(가) 종료 코드 {code}(으)로 종료되어 '{name}'을(를) 시작하지 않았습니다"
+
+msgid "Before launch: '{tab}' was stopped, '{name}' was not started"
+msgstr "실행 전 작업: '{tab}'이(가) 중지되어 '{name}'을(를) 시작하지 않았습니다"
+
+msgid "Biome exited"
+msgstr "Biome이 종료되었습니다"
+
+msgid "Biome exited; reopen the project to restart it"
+msgstr "Biome이 종료되었습니다. 다시 시작하려면 프로젝트를 다시 여세요"
+
+msgid "Biome: {err}"
+msgstr "Biome: {err}"
+
+msgid "Biome: fix all safe problems in file"
+msgstr "Biome: 파일의 안전한 문제를 모두 수정"
+
+msgid "No context actions available here"
+msgstr "여기서 사용할 수 있는 컨텍스트 동작이 없습니다"
+
+msgid "Biome is not installed"
+msgstr "Biome이 설치되어 있지 않습니다"
+
+msgid "Imports sorted (Biome)"
+msgstr "임포트 정렬됨 (Biome)"
+
+msgid "Imports are already optimized"
+msgstr "임포트가 이미 최적화되어 있습니다"
+
+msgid "Biome: applied the safe fixes"
+msgstr "Biome: 안전한 수정을 적용했습니다"
+
+msgid "Biome: nothing to fix"
+msgstr "Biome: 수정할 항목이 없습니다"
+
+msgid "Downloading Biome…"
+msgstr "Biome 다운로드 중…"
+
+msgid "Biome downloaded"
+msgstr "Biome을 다운로드했습니다"
+
+msgid "Cannot download Biome: {err}"
+msgstr "Biome을 다운로드할 수 없습니다: {err}"
+
+msgid "This project uses Biome, but it is not installed here. Download Biome (about 38 MB) to see its problems as you type and to format with it?"
+msgstr "이 프로젝트는 Biome을 사용하지만 여기에는 설치되어 있지 않습니다. Biome(약 38MB)을 다운로드하여 입력하는 동안 문제를 표시하고 서식을 지정할까요?"
+
+msgid "Download Biome (about 38 MB) to check and format JS, TS, CSS and JSON files?"
+msgstr "Biome(약 38MB)을 다운로드하여 JS, TS, CSS, JSON 파일을 검사하고 서식을 지정할까요?"
+
+msgid "Lint and format with Biome"
+msgstr "Biome으로 린트 및 서식 지정"
+
+msgid "Not Now"
+msgstr "나중에"
+
+msgid "Download"
+msgstr "다운로드"
+
+msgid "Bookmark {mnemonic} set on line {line}"
+msgstr "{line}번째 줄에 북마크 {mnemonic} 설정됨"
+
+msgid "Bookmark set on line {line}"
+msgstr "{line}번째 줄에 북마크 설정됨"
+
+msgid "Bookmark removed from line {line}"
+msgstr "{line}번째 줄의 북마크가 제거됨"
+
+msgid "No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."
+msgstr "북마크가 없습니다. F11은 캐럿이 있는 줄에, Ctrl+F11은 문자나 숫자와 함께 북마크를 설정합니다."
+
+msgid "{action}: put the caret in a class"
+msgstr "{action}: 클래스 안에 캐럿을 놓으세요"
+
+msgid "Pull Members Up: no base class of '{name}' is in the project"
+msgstr "멤버 위로 올리기: 프로젝트에 '{name}'의 기반 클래스가 없습니다"
+
+msgid "Push Members Down: no subclasses of '{name}' in this file, and ty is not running to look further"
+msgstr "멤버 아래로 내리기: 이 파일에 '{name}'의 하위 클래스가 없으며, ty가 실행 중이 아니어서 더 찾아볼 수 없습니다"
+
+msgid "Push Members Down: only this file was searched (ty is not running)"
+msgstr "멤버 아래로 내리기: 이 파일만 검색했습니다 (ty가 실행 중이 아님)"
+
+msgid "Looking for subclasses of '{name}'…"
+msgstr "'{name}'의 하위 클래스 찾는 중…"
+
+msgid "Push Members Down: no subclasses of '{name}' found"
+msgstr "멤버 아래로 내리기: '{name}'의 하위 클래스를 찾을 수 없습니다"
+
+msgid "this file"
+msgstr "이 파일"
+
+msgid "The file changed; start again"
+msgstr "파일이 변경되었습니다. 처음부터 다시 시작하세요"
+
+msgid "Pull {members} up to {base}"
+msgstr "{members}을(를) {base}(으)로 올리기"
+
+msgid "Cannot pull up to {base}: {error}"
+msgstr "{base}(으)로 올릴 수 없습니다: {error}"
+
+msgid "{base} is no longer in {file}"
+msgstr "{base}이(가) 더 이상 {file}에 없습니다"
+
+msgid "Cannot push down: {error}"
+msgstr "아래로 내릴 수 없습니다: {error}"
+
+msgid "Push {members} down to {classes}"
+msgstr "{members}을(를) {classes}(으)로 내리기"
+
+msgid "1 subclass of '{name}'"
+msgstr "'{name}'의 하위 클래스 1개"
+
+msgid "{n} subclasses of '{name}'"
+msgstr "'{name}'의 하위 클래스 {n}개"
+
+msgid "no members"
+msgstr "멤버 없음"
+
+msgid "class {name} with {members}"
+msgstr "{members}을(를) 가진 클래스 {name}"
+
+msgid "{class} then derives from {name}"
+msgstr "이후 {class}이(가) {name}에서 파생됩니다"
+
+msgid "Cannot extract: {error}"
+msgstr "추출할 수 없습니다: {error}"
+
+msgid "Copy '{class}' as '{name}'"
+msgstr "'{class}'을(를) '{name}'(으)로 복사"
+
+msgid "right after it, in this file"
+msgstr "이 파일에서 바로 뒤에"
+
+msgid "Cannot copy: {error}"
+msgstr "복사할 수 없습니다: {error}"
+
+msgid "{action}: the file changed; start again"
+msgstr "{action}: 파일이 변경되었습니다. 처음부터 다시 시작하세요"
+
+msgid "Pull Members Up: {error}"
+msgstr "멤버 위로 올리기: {error}"
+
+msgid "{names} not imported into {file}"
+msgstr "{names}이(가) {file}에 임포트되지 않았습니다"
+
+msgid "Pulled {members} up to {base}"
+msgstr "{members}을(를) {base}(으)로 올렸습니다"
+
+msgid "Push Members Down: {error}"
+msgstr "멤버 아래로 내리기: {error}"
+
+msgid "Pushed {members} down to {classes}"
+msgstr "{members}을(를) {classes}(으)로 내렸습니다"
+
+msgid "Extract Superclass: {error}"
+msgstr "상위 클래스 추출: {error}"
+
+msgid "Extracted superclass '{name}' from '{class}'"
+msgstr "'{class}'에서 상위 클래스 '{name}'을(를) 추출했습니다"
+
+msgid "Copy Class: {error}"
+msgstr "클래스 복사: {error}"
+
+msgid "Copied '{class}' as '{name}'"
+msgstr "'{class}'을(를) '{name}'(으)로 복사했습니다"
+
+msgid "({n} files changed)"
+msgstr "(파일 {n}개 변경됨)"
+
+msgid "check: {warnings}"
+msgstr "확인: {warnings}"
+
+msgid "could not write: {files}"
+msgstr "쓸 수 없음: {files}"
+
+msgid "Install the GitHub CLI (gh) and run gh auth login to list your GitHub repositories here"
+msgstr "GitHub 저장소를 여기에 나열하려면 GitHub CLI(gh)를 설치하고 gh auth login을 실행하세요"
+
+msgid "Run gh auth login to list your GitHub repositories here"
+msgstr "GitHub 저장소를 여기에 나열하려면 gh auth login을 실행하세요"
+
+msgid "Enter the URL of the repository"
+msgstr "저장소의 URL을 입력하세요"
+
+msgid "Enter the full path of the directory"
+msgstr "디렉터리의 전체 경로를 입력하세요"
+
+msgid "Starting"
+msgstr "시작 중"
+
+msgid "Cloned into {path}"
+msgstr "{path}에 복제했습니다"
+
+msgid "URL:"
+msgstr "URL:"
+
+msgid "Directory:"
+msgstr "디렉터리:"
+
+msgid "Folder to clone into"
+msgstr "복제할 폴더"
+
+msgid "Browse…"
+msgstr "찾아보기…"
+
+msgid "Loading your GitHub repositories…"
+msgstr "GitHub 저장소를 불러오는 중…"
+
+msgid "No repositories on your GitHub account"
+msgstr "GitHub 계정에 저장소가 없습니다"
+
+msgid "Filter repositories"
+msgstr "저장소 필터"
+
+msgid "Cloning: {phase} {n}%"
+msgstr "복제 중: {phase} {n}%"
+
+msgid "Cloning: {phase}…"
+msgstr "복제 중: {phase}…"
+
+msgid "Get from Version Control"
+msgstr "버전 관리에서 가져오기"
+
+msgid "Enter clone · Tab next field · ↑↓ repositories · Esc cancel"
+msgstr "Enter 복제 · Tab 다음 필드 · ↑↓ 저장소 · Esc 취소"
+
+msgid "Clone"
+msgstr "복제"
+
+msgid "{n} warning"
+msgstr "경고 {n}개"
+
+msgid "{n} warnings"
+msgstr "경고 {n}개"
+
+msgid "{n} error"
+msgstr "오류 {n}개"
+
+msgid "{n} errors"
+msgstr "오류 {n}개"
+
+msgid "{errors} and {warnings}"
+msgstr "{errors} 및 {warnings}"
+
+msgid "Code analysis found {what} in {files}"
+msgstr "코드 분석 결과 {files}에서 {what}을(를) 발견했습니다"
+
+msgid "{n} file"
+msgstr "파일 {n}개"
+
+msgid "{n} files"
+msgstr "파일 {n}개"
+
+msgid "Cannot save the commit options: {e}"
+msgstr "커밋 옵션을 저장할 수 없습니다: {e}"
+
+msgid "ruff not found: Reformat code and Optimize imports were skipped (pip install ruff)"
+msgstr "ruff를 찾을 수 없습니다: 코드 서식 다시 지정과 임포트 최적화를 건너뛰었습니다 (pip install ruff)"
+
+msgid "Before commit: reformatting…"
+msgstr "커밋 전: 서식 다시 지정 중…"
+
+msgid "ruff not found: Analyze code was skipped (pip install ruff)"
+msgstr "ruff를 찾을 수 없습니다: 코드 분석을 건너뛰었습니다 (pip install ruff)"
+
+msgid "Before commit: analyzing code…"
+msgstr "커밋 전: 코드 분석 중…"
+
+msgid "Code analysis failed: {e}"
+msgstr "코드 분석 실패: {e}"
+
+msgid "Run tests: there is no run configuration '{name}'"
+msgstr "테스트 실행: 실행 구성 '{name}'이(가) 없습니다"
+
+msgid "Run tests: '{name}' is already running"
+msgstr "테스트 실행: '{name}'이(가) 이미 실행 중입니다"
+
+msgid "Run tests: '{name}' did not start"
+msgstr "테스트 실행: '{name}'이(가) 시작되지 않았습니다"
+
+msgid "Before commit: running '{name}'…"
+msgstr "커밋 전: '{name}' 실행 중…"
+
+msgid "Tests failed: {summary}"
+msgstr "테스트 실패: {summary}"
+
+msgid "'{name}' exited with code {code}"
+msgstr "'{name}'이(가) 종료 코드 {code}(으)로 종료되었습니다"
+
+msgid "'{name}' was stopped"
+msgstr "'{name}'이(가) 중지되었습니다"
+
+msgid "Commit cancelled"
+msgstr "커밋이 취소되었습니다"
+
+msgid "reformatting"
+msgstr "서식 다시 지정 중"
+
+msgid "analyzing code"
+msgstr "코드 분석 중"
+
+msgid "running '{name}'"
+msgstr "'{name}' 실행 중"
+
+msgid "waiting for an answer"
+msgstr "응답 대기 중"
+
+msgid "Commit Options: Before Commit checks"
+msgstr "커밋 옵션: 커밋 전 검사"
+
+msgid "Choose configuration"
+msgstr "구성 선택"
+
+msgid "Run tests:"
+msgstr "테스트 실행:"
+
+msgid "No run configurations: add one in Run › Edit Configurations…"
+msgstr "실행 구성이 없습니다: 실행 › 구성 편집…에서 추가하세요"
+
+msgid "BEFORE COMMIT"
+msgstr "커밋 전"
+
+msgid "Reformat code"
+msgstr "코드 서식 다시 지정"
+
+msgid "Optimize imports"
+msgstr "임포트 최적화"
+
+msgid "Analyze code"
+msgstr "코드 분석"
+
+msgid "Before commit: {what}"
+msgstr "커밋 전: {what}"
+
+msgid "Review"
+msgstr "검토"
+
+msgid "Commit Anyway"
+msgstr "그래도 커밋"
+
+msgid "Cannot save the preview mode: {error}"
+msgstr "미리 보기 모드를 저장할 수 없습니다: {error}"
+
+msgid "Cannot read {file}: {err}"
+msgstr "{file}을(를) 읽을 수 없습니다: {err}"
+
+msgid "{file} is too large to compare"
+msgstr "{file}이(가) 너무 커서 비교할 수 없습니다"
+
+msgid "{file} is a binary file"
+msgstr "{file}은(는) 바이너리 파일입니다"
+
+msgid "Select one or two files to compare"
+msgstr "비교할 파일을 하나 또는 두 개 선택하세요"
+
+msgid "Select two files to compare"
+msgstr "비교할 파일을 두 개 선택하세요"
+
+msgid "Compare {file} with…"
+msgstr "{file}을(를) 다음과 비교…"
+
+msgid "Open a file to compare with the clipboard"
+msgstr "클립보드와 비교할 파일을 여세요"
+
+msgid "The clipboard has no text"
+msgstr "클립보드에 텍스트가 없습니다"
+
+msgid "Untitled"
+msgstr "제목 없음"
+
+msgid "Clipboard"
+msgstr "클립보드"
+
+msgid "Clipboard ↔ selection of {file}"
+msgstr "클립보드 ↔ {file}의 선택 영역"
+
+msgid "Selection of {file}"
+msgstr "{file}의 선택 영역"
+
+msgid "Compare With…"
+msgstr "다음과 비교…"
+
+msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
+msgstr "프로젝트 인터프리터가 이제 {interpreter}입니다. 사용하려면 콘솔을 다시 실행하세요."
+
+msgid "Uploading the project to {host}…"
+msgstr "프로젝트를 {host}에 업로드하는 중…"
+
+msgid "Cannot start ssh: {error}"
+msgstr "ssh를 시작할 수 없습니다: {error}"
+
+msgid "Cannot start the console on the host: {error}"
+msgstr "호스트에서 콘솔을 시작할 수 없습니다: {error}"
+
+msgid "The console process has finished. Rerun to start a new one."
+msgstr "콘솔 프로세스가 종료되었습니다. 새로 시작하려면 다시 실행하세요."
+
+msgid "The console is not running. Rerun to start it."
+msgstr "콘솔이 실행 중이 아닙니다. 시작하려면 다시 실행하세요."
+
+msgid "Cannot send the command: {error}"
+msgstr "명령을 보낼 수 없습니다: {error}"
+
+msgid "The command did not stop on KeyboardInterrupt; the console process was killed. Rerun to start a new one."
+msgstr "명령이 KeyboardInterrupt에서 멈추지 않아 콘솔 프로세스를 강제 종료했습니다. 새로 시작하려면 다시 실행하세요."
+
+msgid "Restarting the console…"
+msgstr "콘솔 다시 시작 중…"
+
+msgid "The console process was stopped."
+msgstr "콘솔 프로세스가 중지되었습니다."
+
+msgid "not running"
+msgstr "실행 중 아님"
+
+msgid "waiting for input()"
+msgstr "input() 대기 중"
+
+msgid "starting…"
+msgstr "시작 중…"
+
+msgid "running…"
+msgstr "실행 중…"
+
+msgid "Rerun (restart the console)"
+msgstr "다시 실행 (콘솔 다시 시작)"
+
+msgid "Stop the console"
+msgstr "콘솔 중지"
+
+msgid "Type a line for input() and press Enter"
+msgstr "input()에 보낼 줄을 입력하고 Enter를 누르세요"
+
+msgid "Enter runs · Shift+Enter new line · ↑/↓ history"
+msgstr "Enter 실행 · Shift+Enter 줄 바꿈 · ↑/↓ 기록"
+
+msgid "Variables appear after a command defines them"
+msgstr "명령이 변수를 정의하면 여기에 표시됩니다"
+
+msgid "Nothing to run with coverage: open a Python file or select a configuration"
+msgstr "커버리지로 실행할 항목이 없습니다: Python 파일을 열거나 구성을 선택하세요"
+
+msgid "'{name}' is a Compound: run its configurations with coverage one at a time"
+msgstr "'{name}'은(는) 복합 구성입니다: 구성을 하나씩 커버리지로 실행하세요"
+
+msgid "coverage is not installed for {python} on {host}: run `{python} -m pip install coverage` there"
+msgstr "{host}의 {python}에 coverage가 설치되어 있지 않습니다. 그곳에서 `{python} -m pip install coverage`를 실행하세요"
+
+msgid "Cannot reach {host}: {error}"
+msgstr "{host}에 연결할 수 없습니다: {error}"
+
+msgid "No Python interpreter configured: create a .venv or install Python"
+msgstr "구성된 Python 인터프리터가 없습니다: .venv를 만들거나 Python을 설치하세요"
+
+msgid "Running '{name}' with coverage"
+msgstr "'{name}'을(를) 커버리지와 함께 실행 중"
+
+msgid "the run produced no coverage data"
+msgstr "실행에서 커버리지 데이터가 생성되지 않았습니다"
+
+msgid "cannot run coverage: {error}"
+msgstr "커버리지를 실행할 수 없습니다: {error}"
+
+msgid "coverage json failed"
+msgstr "coverage json 실패"
+
+msgid "Coverage of '{name}': {percent}% of lines in {n} files"
+msgstr "'{name}'의 커버리지: 파일 {n}개의 줄 {percent}%"
+
+msgid "Coverage of '{name}': {error}"
+msgstr "'{name}'의 커버리지: {error}"
+
+msgid "No coverage data: Run › Run with Coverage"
+msgstr "커버리지 데이터 없음: 실행 › 커버리지와 함께 실행"
+
+msgid "Run with Coverage again"
+msgstr "커버리지와 함께 다시 실행"
+
+msgid "Hide coverage (gutter marks and this report)"
+msgstr "커버리지 숨기기 (거터 표시와 이 보고서)"
+
+msgid "'{name}': {percent}% of lines covered"
+msgstr "'{name}': 줄의 {percent}% 커버됨"
+
+msgid "% Lines"
+msgstr "줄 %"
+
+msgid "Covered / Total"
+msgstr "커버됨 / 전체"
+
+msgid "No project files were executed"
+msgstr "실행된 프로젝트 파일이 없습니다"
+
+msgid "Cannot find declaration of '{name}'"
+msgstr "'{name}'의 선언을 찾을 수 없습니다"
+
+msgid "Declarations of '{name}'"
+msgstr "'{name}'의 선언"
+
+msgid "No usages of '{name}' found"
+msgstr "'{name}'의 사용처를 찾을 수 없습니다"
+
+msgid "Usages of '{name}'"
+msgstr "'{name}'의 사용처"
+
+msgid "{n} usage(s) of '{name}'"
+msgstr "'{name}'의 사용처 {n}개"
+
+msgid "Name:"
+msgstr "이름:"
+
+msgid "Driver:"
+msgstr "드라이버:"
+
+msgid "Host:"
+msgstr "호스트:"
+
+msgid "Port:"
+msgstr "포트:"
+
+msgid "User:"
+msgstr "사용자:"
+
+msgid "Password:"
+msgstr "비밀번호:"
+
+msgid "Save:"
+msgstr "저장:"
+
+msgid "Database:"
+msgstr "데이터베이스:"
+
+msgid "SSL mode:"
+msgstr "SSL 모드:"
+
+msgid "File:"
+msgstr "파일:"
+
+msgid "Imported {n} data source(s) from .idea/dataSources.xml"
+msgstr ".idea/dataSources.xml에서 데이터 소스 {n}개를 가져왔습니다"
+
+msgid "Found data source {name} in {file} ({var})"
+msgstr "{file}에서 데이터 소스 {name}을(를) 찾았습니다 ({var})"
+
+msgid "Connecting…"
+msgstr "연결 중…"
+
+msgid "No schemas"
+msgstr "스키마 없음"
+
+msgid "Loading keys and indexes…"
+msgstr "키와 인덱스 불러오는 중…"
+
+msgid "Cannot save {file}: {e}"
+msgstr "{file}을(를) 저장할 수 없습니다: {e}"
+
+msgid "Enter the password to connect"
+msgstr "연결하려면 비밀번호를 입력하세요"
+
+msgid "Disconnected before the connection was made"
+msgstr "연결이 이루어지기 전에 연결이 끊어졌습니다"
+
+msgid "Connected: {version}, {n} tables"
+msgstr "연결됨: {version}, 테이블 {n}개"
+
+msgid "Connection failed: {e}"
+msgstr "연결 실패: {e}"
+
+msgid "(line {line}, column {col})"
+msgstr "({line}행 {col}열)"
+
+msgid "({n} statement(s) succeeded before the error)"
+msgstr "(오류 전에 문 {n}개가 성공함)"
+
+msgid "{summary} · {n} statements"
+msgstr "{summary} · 문 {n}개"
+
+msgid "Nothing to execute"
+msgstr "실행할 항목이 없습니다"
+
+msgid "Disconnected from {name}"
+msgstr "{name}에서 연결이 끊어졌습니다"
+
+msgid "Database refreshed in {ms} ms"
+msgstr "데이터베이스를 {ms}ms 만에 새로 고쳤습니다"
+
+msgid "Refresh failed: {e}"
+msgstr "새로 고침 실패: {e}"
+
+msgid "Not connected: refresh the data (Ctrl+F5) first"
+msgstr "연결되어 있지 않습니다: 먼저 데이터를 새로 고치세요 (Ctrl+F5)"
+
+msgid "{n} row(s) changed"
+msgstr "행 {n}개 변경됨"
+
+msgid "Nothing was changed: {e}"
+msgstr "변경된 내용이 없습니다: {e}"
+
+msgid "Exporting to {path}…"
+msgstr "{path}(으)로 내보내는 중…"
+
+msgid "Cannot write {path}: {e}"
+msgstr "{path}에 쓸 수 없습니다: {e}"
+
+msgid "Exported only the {n} rows shown to {path}: the statement changes data, so it was not run again for the rest"
+msgstr "표시된 행 {n}개만 {path}(으)로 내보냈습니다: 이 문은 데이터를 변경하므로 나머지를 위해 다시 실행하지 않았습니다"
+
+msgid "Exported {n} rows to {path}"
+msgstr "행 {n}개를 {path}(으)로 내보냈습니다"
+
+msgid "Select a table or view to jump to its DDL"
+msgstr "DDL로 이동할 테이블 또는 뷰를 선택하세요"
+
+msgid "Cannot get the DDL: {e}"
+msgstr "DDL을 가져올 수 없습니다: {e}"
+
+msgid "This statement changes data: it does not run again for another page"
+msgstr "이 문은 데이터를 변경합니다: 다른 페이지를 위해 다시 실행되지 않습니다"
+
+msgid "Not connected: refresh the results (Ctrl+F5) first"
+msgstr "연결되어 있지 않습니다: 먼저 결과를 새로 고치세요 (Ctrl+F5)"
+
+msgid "Output"
+msgstr "출력"
+
+msgid "Cannot create console: {e}"
+msgstr "콘솔을 만들 수 없습니다: {e}"
+
+msgid "Removed data source {name}"
+msgstr "데이터 소스 {name}을(를) 제거했습니다"
+
+msgid "Press Delete again to remove data source '{name}'"
+msgstr "데이터 소스 '{name}'을(를) 제거하려면 Delete를 다시 누르세요"
+
+msgid "Specify the database file"
+msgstr "데이터베이스 파일을 지정하세요"
+
+msgid "Specify the host"
+msgstr "호스트를 지정하세요"
+
+msgid "Cannot save password: {e}"
+msgstr "비밀번호를 저장할 수 없습니다: {e}"
+
+msgid "Filled from the pasted URL"
+msgstr "붙여넣은 URL로 채웠습니다"
+
+msgid "connecting…"
+msgstr "연결 중…"
+
+msgid "failed"
+msgstr "실패"
+
+msgid "No data sources"
+msgstr "데이터 소스 없음"
+
+msgid "+ New Data Source  (Alt+Insert)"
+msgstr "+ 새 데이터 소스  (Alt+Insert)"
+
+msgid "PostgreSQL, MySQL / MariaDB, SQLite. Paste a connection URL into Host to fill the form."
+msgstr "PostgreSQL, MySQL / MariaDB, SQLite. 호스트에 연결 URL을 붙여넣으면 양식이 채워집니다."
+
+msgid "Forever"
+msgstr "영구"
+
+msgid "Never"
+msgstr "안 함"
+
+msgid "localhost, or paste a URL"
+msgstr "localhost 또는 URL 붙여넣기"
+
+msgid "path/to/db.sqlite3 (relative to the project)"
+msgstr "path/to/db.sqlite3 (프로젝트 기준 상대 경로)"
+
+msgid "<saved>"
+msgstr "<저장됨>"
+
+msgid "Testing connection…"
+msgstr "연결 테스트 중…"
+
+msgid "✓ Succeeded: {version}"
+msgstr "✓ 성공: {version}"
+
+msgid "Test Connection  Alt+T"
+msgstr "연결 테스트  Alt+T"
+
+msgid "OK"
+msgstr "확인"
+
+msgid "Tab / ↑↓ fields · ←→ or Space switch options · Enter OK · Esc Cancel"
+msgstr "Tab / ↑↓ 필드 · ←→ 또는 Space 옵션 전환 · Enter 확인 · Esc 취소"
+
+msgid "No data sources. Add one in the Database tool window (Alt+Insert)."
+msgstr "데이터 소스가 없습니다. 데이터베이스 도구 창에서 추가하세요 (Alt+Insert)."
+
+msgid "No data source for this file. Add one in the Database tool window (Alt+Insert)."
+msgstr "이 파일에 연결된 데이터 소스가 없습니다. 데이터베이스 도구 창에서 추가하세요 (Alt+Insert)."
+
+msgid "{title} · console"
+msgstr "{title} · 콘솔"
+
+msgid "Query results appear here. Open a console from the Database tool window (Ctrl+Shift+F10) and run a statement with Ctrl+Enter."
+msgstr "쿼리 결과가 여기에 표시됩니다. 데이터베이스 도구 창에서 콘솔을 열고 (Ctrl+Shift+F10) Ctrl+Enter로 문을 실행하세요."
+
+msgid "primary"
+msgstr "기본"
+
+msgid "unique"
+msgstr "고유"
+
+msgid "keys"
+msgstr "키"
+
+msgid "foreign keys"
+msgstr "외래 키"
+
+msgid "indexes"
+msgstr "인덱스"
+
+msgid "triggers"
+msgstr "트리거"
+
+msgid "Breakpoints muted"
+msgstr "중단점 음소거됨"
+
+msgid "Breakpoints unmuted"
+msgstr "중단점 음소거 해제됨"
+
+msgid "Breakpoints are for Python files"
+msgstr "중단점은 Python 파일용입니다"
+
+msgid "Stop always (no condition)"
+msgstr "항상 중지 (조건 없음)"
+
+msgid "Stop when: {condition}"
+msgstr "다음 조건에서 중지: {condition}"
+
+msgid "Log instead of stopping: {message}"
+msgstr "중지하지 않고 로그 남기기: {message}"
+
+msgid "{expr} is replaced by its value"
+msgstr "{expr}은(는) 해당 값으로 대체됩니다"
+
+msgid "Remove breakpoint"
+msgstr "중단점 제거"
+
+msgid "PYTHON EXCEPTION BREAKPOINTS"
+msgstr "PYTHON 예외 중단점"
+
+msgid "PYTHON LINE BREAKPOINTS"
+msgstr "PYTHON 줄 중단점"
+
+msgid "On raised exceptions"
+msgstr "예외 발생 시"
+
+msgid "even when handled"
+msgstr "처리된 경우에도"
+
+msgid "On uncaught exceptions"
+msgstr "처리되지 않은 예외 시"
+
+msgid "<class name>"
+msgstr "<클래스 이름>"
+
+msgid "on raise"
+msgstr "발생 시"
+
+msgid "on termination"
+msgstr "종료 시"
+
+msgid "never"
+msgstr "안 함"
+
+msgid "if {condition}"
+msgstr "{condition}인 경우"
+
+msgid "hits {count}"
+msgstr "적중 {count}"
+
+msgid "log \"{message}\""
+msgstr "로그 \"{message}\""
+
+msgid "Enabled"
+msgstr "사용"
+
+msgid "Condition:"
+msgstr "조건:"
+
+msgid "A Python expression: stop only when it is true. Empty: always."
+msgstr "Python 식: 참일 때만 중지합니다. 비워 두면 항상 중지합니다."
+
+msgid "Hit count:"
+msgstr "적중 횟수:"
+
+msgid "5: on the 5th hit only · >= 5: from the 5th on · % 5: every 5th."
+msgstr "5: 5번째 적중에서만 · >= 5: 5번째부터 · % 5: 5번째마다."
+
+msgid "Log message:"
+msgstr "로그 메시지:"
+
+msgid "Not empty: print it to the console and go on, without stopping. {expr} is replaced by its value."
+msgstr "비어 있지 않으면: 중지하지 않고 콘솔에 출력한 뒤 계속합니다. {expr}은(는) 해당 값으로 대체됩니다."
+
+msgid "Python exception class"
+msgstr "Python 예외 클래스"
+
+msgid "On raise (even when handled)"
+msgstr "발생 시 (처리된 경우에도)"
+
+msgid "On termination (uncaught)"
+msgstr "종료 시 (처리되지 않음)"
+
+msgid "A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy."
+msgstr "내장 이름(ValueError) 또는 임포트 가능한 클래스의 전체 이름(mypkg.errors.MyError)입니다. 하위 클래스에서도 중지합니다. 실행 중인 스크립트에 정의된 클래스는 debugpy가 찾을 수 없습니다."
+
+msgid "Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\")."
+msgstr "try 블록이 처리하더라도 예외가 발생하는 모든 곳에서 중지합니다 (debugpy 필터 \"raised\")."
+
+msgid "Stop where an exception nothing handles is raised (debugpy filter \"uncaught\")."
+msgstr "아무도 처리하지 않는 예외가 발생하는 곳에서 중지합니다 (debugpy 필터 \"uncaught\")."
+
+msgid "Breakpoints"
+msgstr "중단점"
+
+msgid "Space: on/off · type: edit · Tab: next field · Insert: + exception · Delete: remove · Enter: go to · Esc: close"
+msgstr "Space: 켜기/끄기 · 입력: 편집 · Tab: 다음 필드 · Insert: + 예외 · Delete: 제거 · Enter: 이동 · Esc: 닫기"
+
+msgid "+ Exception"
+msgstr "+ 예외"
+
+msgid "Remove"
+msgstr "제거"
+
+msgid "Go to"
+msgstr "이동"
+
+msgid "Done"
+msgstr "완료"
+
+msgid "The debugger is not running"
+msgstr "디버거가 실행 중이 아닙니다"
+
+msgid "Completion works while the program is paused"
+msgstr "자동 완성은 프로그램이 일시 중지된 동안 작동합니다"
+
+msgid "No completions"
+msgstr "자동 완성 항목 없음"
+
+msgid "Watches"
+msgstr "조사식"
+
+msgid "error"
+msgstr "오류"
+
+msgid "Nothing to debug: open a Python file or select a configuration"
+msgstr "디버그할 항목이 없습니다: Python 파일을 열거나 구성을 선택하세요"
+
+msgid "Debug: open a Python file first"
+msgstr "디버그: 먼저 Python 파일을 여세요"
+
+msgid "The debugger is not paused"
+msgstr "디버거가 일시 중지되지 않았습니다"
+
+msgid "Pause: the program is not running"
+msgstr "일시 중지: 프로그램이 실행 중이 아닙니다"
+
+msgid "Rerun: nothing has been debugged yet"
+msgstr "다시 실행: 아직 디버그한 항목이 없습니다"
+
+msgid "Evaluate: the debugger is not paused"
+msgstr "평가: 디버거가 일시 중지되지 않았습니다"
+
+msgid "'{name}' is a Compound: run it, or debug its configurations one at a time"
+msgstr "'{name}'은(는) 복합 구성입니다: 실행하거나 구성을 하나씩 디버그하세요"
+
+msgid "Debugging"
+msgstr "디버깅"
+
+msgid "Debugging '{name}'"
+msgstr "'{name}' 디버깅 중"
+
+msgid "{command} (on {host})"
+msgstr "{command} ({host})"
+
+msgid "Debugging '{name}' in the browser"
+msgstr "브라우저에서 '{name}' 디버깅 중"
+
+msgid "Debugging '{name}' with {runner}"
+msgstr "{runner}(으)로 '{name}' 디버깅 중"
+
+msgid "Starting {runner}"
+msgstr "{runner} 시작 중"
+
+msgid "Jump to Cursor: the debugger is not paused"
+msgstr "커서 위치로 점프: 디버거가 일시 중지되지 않았습니다"
+
+msgid "Attaching to process {pid}"
+msgstr "프로세스 {pid}에 연결 중"
+
+msgid "Attaching to {process}"
+msgstr "{process}에 연결 중"
+
+msgid "Debugger: {command} failed: {error}"
+msgstr "디버거: {command} 실패: {error}"
+
+msgid "Running: rows of the last stop"
+msgstr "실행 중: 마지막 중지 시점의 행"
+
+msgid "Cannot pause: {error}"
+msgstr "일시 중지할 수 없습니다: {error}"
+
+msgid "Pausing…"
+msgstr "일시 중지 중…"
+
+msgid "cannot start the browser debugger: {error}"
+msgstr "브라우저 디버거를 시작할 수 없습니다: {error}"
+
+msgid "cannot start debugpy: {error}"
+msgstr "debugpy를 시작할 수 없습니다: {error}"
+
+msgid "no reply"
+msgstr "응답 없음"
+
+msgid "The debugger did not start: {error}"
+msgstr "디버거가 시작되지 않았습니다: {error}"
+
+msgid "Cannot {command}: {error}"
+msgstr "{command}을(를) 실행할 수 없습니다: {error}"
+
+msgid "Detached: the process keeps running"
+msgstr "분리됨: 프로세스는 계속 실행됩니다"
+
+msgid "Stopped"
+msgstr "중지됨"
+
+msgid "Debugger disconnected"
+msgstr "디버거 연결이 끊어졌습니다"
+
+msgid "Process finished"
+msgstr "프로세스 완료"
+
+msgid "Cannot jump to line {line}: only in the file where the program is paused"
+msgstr "{line}번째 줄로 점프할 수 없습니다: 프로그램이 일시 중지된 파일 안에서만 가능합니다"
+
+msgid "no target on this line"
+msgstr "이 줄에 대상이 없습니다"
+
+msgid "Next statement: line {line}"
+msgstr "다음 문: {line}번째 줄"
+
+msgid "Cannot jump to line {line}: {error}"
+msgstr "{line}번째 줄로 점프할 수 없습니다: {error}"
+
+msgid "Looking for Python processes…"
+msgstr "Python 프로세스 찾는 중…"
+
+msgid "No Python processes to attach to"
+msgstr "연결할 Python 프로세스가 없습니다"
+
+msgid "Process {pid} has exited: use Attach to Process (Ctrl+Alt+F5) to choose another"
+msgstr "프로세스 {pid}이(가) 종료되었습니다: 프로세스에 연결 (Ctrl+Alt+F5)으로 다른 프로세스를 선택하세요"
+
+msgid "Smart Step Into  (Enter: step into · Esc: cancel)"
+msgstr "스마트 단계 진입  (Enter: 진입 · Esc: 취소)"
+
+msgid "Attach to Process  (Enter: attach · Esc: cancel)"
+msgstr "프로세스에 연결  (Enter: 연결 · Esc: 취소)"
+
+msgid "Cannot upload the project: {error}"
+msgstr "프로젝트를 업로드할 수 없습니다: {error}"
+
+msgid "debugpy is not bundled with this build of Litebrisk IDE"
+msgstr "이 Litebrisk IDE 빌드에는 debugpy가 포함되어 있지 않습니다"
+
+msgid "Cannot put debugpy on {host}: {error}"
+msgstr "{host}에 debugpy를 둘 수 없습니다: {error}"
+
+msgid "cannot start ssh: {error}"
+msgstr "ssh를 시작할 수 없습니다: {error}"
+
+msgid "Set Value…"
+msgstr "값 설정…"
+
+msgid "Copy Value"
+msgstr "값 복사"
+
+msgid "Copy as Expression"
+msgstr "식으로 복사"
+
+msgid "View Value"
+msgstr "값 보기"
+
+msgid "Remove Watch"
+msgstr "조사식 제거"
+
+msgid "Thread {id}"
+msgstr "스레드 {id}"
+
+msgid "Thread"
+msgstr "스레드"
+
+msgid "Cannot set value: {error}"
+msgstr "값을 설정할 수 없습니다: {error}"
+
+msgid "Cannot set {name}: {error}"
+msgstr "{name}을(를) 설정할 수 없습니다: {error}"
+
+msgid "Copied the value of {name}"
+msgstr "{name}의 값을 복사했습니다"
+
+msgid "unexpected reply"
+msgstr "예기치 않은 응답"
+
+msgid "Copied {expression}"
+msgstr "{expression}을(를) 복사했습니다"
+
+msgid "{expression} (value)"
+msgstr "{expression} (값)"
+
+msgid "Cannot view {expression}: {error}"
+msgstr "{expression}을(를) 볼 수 없습니다: {error}"
+
+msgid "not available: the program is not paused"
+msgstr "사용할 수 없음: 프로그램이 일시 중지되지 않았습니다"
+
+msgid "Frames appear when the program is paused"
+msgstr "프로그램이 일시 중지되면 프레임이 표시됩니다"
+
+msgid "+ Watch"
+msgstr "+ 조사식"
+
+msgid "New Watch  Insert"
+msgstr "새 조사식  Insert"
+
+msgid "− Watch"
+msgstr "− 조사식"
+
+msgid "Remove Watch  Delete"
+msgstr "조사식 제거  Delete"
+
+msgid "Set Value"
+msgstr "값 설정"
+
+msgid "Set Value  F2"
+msgstr "값 설정  F2"
+
+msgid "Copy Value  Ctrl+C"
+msgstr "값 복사  Ctrl+C"
+
+msgid "Variables appear when the program is paused. Insert adds a watch."
+msgstr "프로그램이 일시 중지되면 변수가 표시됩니다. Insert로 조사식을 추가하세요."
+
+msgid "Exception"
+msgstr "예외"
+
+msgid "Evaluate an expression in the selected frame (Alt+F8)"
+msgstr "선택한 프레임에서 식 평가 (Alt+F8)"
+
+msgid "Expressions can be evaluated while the program is paused"
+msgstr "프로그램이 일시 중지된 동안 식을 평가할 수 있습니다"
+
+msgid "{name} — starting debugpy…"
+msgstr "{name} — debugpy 시작 중…"
+
+msgid "{name} — paused at {location}"
+msgstr "{name} — {location}에서 일시 중지됨"
+
+msgid "{name} — paused"
+msgstr "{name} — 일시 중지됨"
+
+msgid "{name} — running"
+msgstr "{name} — 실행 중"
+
+msgid "{name} — finished"
+msgstr "{name} — 완료됨"
+
+msgid "No debug session. Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
+msgstr "디버그 세션이 없습니다. Shift+F9는 선택한 구성을, Ctrl+Shift+F9는 현재 파일을 디버그합니다."
+
+msgid "Resume Program  F9"
+msgstr "프로그램 계속  F9"
+
+msgid "Stop  Ctrl+F2"
+msgstr "중지  Ctrl+F2"
+
+msgid "Step Over  F8"
+msgstr "프로시저 단위 실행  F8"
+
+msgid "Step Into  F7"
+msgstr "한 단계씩 실행  F7"
+
+msgid "Step Out  Shift+F8"
+msgstr "단계 나가기  Shift+F8"
+
+msgid "Run to Cursor  Alt+F9"
+msgstr "커서까지 실행  Alt+F9"
+
+msgid "Evaluate Expression  Alt+F8"
+msgstr "식 평가  Alt+F8"
+
+msgid "View Breakpoints  Ctrl+Shift+F8"
+msgstr "중단점 보기  Ctrl+Shift+F8"
+
+msgid "Debugger"
+msgstr "디버거"
+
+msgid "Console"
+msgstr "콘솔"
+
+msgid "Reloading from disk…"
+msgstr "디스크에서 다시 로드하는 중…"
+
+msgid "Reloaded all files from disk"
+msgstr "디스크에서 모든 파일을 다시 로드했습니다"
+
+msgid "{file} was deleted on disk; its tab was closed"
+msgstr "{file}이(가) 디스크에서 삭제되어 해당 탭을 닫았습니다"
+
+msgid "A terminal in a container needs the docker command (install the Docker CLI)"
+msgstr "컨테이너의 터미널에는 docker 명령이 필요합니다 (Docker CLI를 설치하세요)"
+
+msgid "Rebuild {target}"
+msgstr "{target} 다시 빌드"
+
+msgid "a new container from a fresh image · {engine}"
+msgstr "새 이미지로 만든 새 컨테이너 · {engine}"
+
+msgid "Loading containers…"
+msgstr "컨테이너 불러오는 중…"
+
+msgid "No Docker engine"
+msgstr "Docker 엔진 없음"
+
+msgid "No running container"
+msgstr "실행 중인 컨테이너 없음"
+
+msgid "add one in Services (Alt+8) with + on Docker; a local engine needs the docker command"
+msgstr "서비스(Alt+8)에서 Docker의 +로 추가하세요. 로컬 엔진에는 docker 명령이 필요합니다"
+
+msgid "start the project's container (docker compose up), then add it here"
+msgstr "프로젝트의 컨테이너를 시작한 뒤(docker compose up) 여기에 추가하세요"
+
+msgid "this machine"
+msgstr "이 컴퓨터"
+
+msgid "Cannot start {target} on {place}: {error}"
+msgstr "{place}에서 {target}을(를) 시작할 수 없습니다: {error}"
+
+msgid "No Docker engine: add one in Services (Alt+8)"
+msgstr "Docker 엔진 없음: 서비스(Alt+8)에서 추가하세요"
+
+msgid "Only files of the project can be run on a Docker engine"
+msgstr "프로젝트의 파일만 Docker 엔진에서 실행할 수 있습니다"
+
+msgid "'{name}': uploading the project…"
+msgstr "'{name}': 프로젝트 업로드 중…"
+
+msgid "Cannot forward the dev container's ports: {error}"
+msgstr "개발 컨테이너의 포트를 전달할 수 없습니다: {error}"
+
+msgid "Docker on {host}"
+msgstr "{host}의 Docker"
+
+msgid "Connect to {engine}"
+msgstr "{engine}에 연결"
+
+msgid "DOCKER_HOST form, or user@host"
+msgstr "DOCKER_HOST 형식 또는 user@host"
+
+msgid "Type user@host"
+msgstr "user@host를 입력하세요"
+
+msgid "an engine on another machine, reached with ssh (keys or the agent)"
+msgstr "다른 컴퓨터의 엔진 (ssh로 연결, 키 또는 에이전트)"
+
+msgid "cannot connect"
+msgstr "연결할 수 없음"
+
+msgid "{n} running · {version}"
+msgstr "{n}개 실행 중 · {version}"
+
+msgid "Images"
+msgstr "이미지"
+
+msgid "Engine"
+msgstr "엔진"
+
+msgid "Version"
+msgstr "버전"
+
+msgid "System"
+msgstr "시스템"
+
+msgid "{cpus} CPUs, {memory} GB memory"
+msgstr "CPU {cpus}개, 메모리 {memory}GB"
+
+msgid "Containers"
+msgstr "컨테이너"
+
+msgid "{n} ({running} running)"
+msgstr "{n}개 (실행 중 {running}개)"
+
+msgid "Remove Connection"
+msgstr "연결 제거"
+
+msgid "{n} images. Select one to see it, or press Enter to fold the list."
+msgstr "이미지 {n}개. 하나를 선택해 확인하거나 Enter를 눌러 목록을 접으세요."
+
+msgid "<none>"
+msgstr "<없음>"
+
+msgid "Tags"
+msgstr "태그"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Size"
+msgstr "크기"
+
+msgid "Created"
+msgstr "생성일"
+
+msgid "Start"
+msgstr "시작"
+
+msgid "Restart"
+msgstr "재시작"
+
+msgid "Terminal (exec a shell)"
+msgstr "터미널 (셸 실행)"
+
+msgid "Show Log"
+msgstr "로그 표시"
+
+msgid "Inspect"
+msgstr "검사"
+
+msgid "ports {ports}"
+msgstr "포트 {ports}"
+
+msgid "compose {project}/{service}"
+msgstr "compose {project}/{service}"
+
+msgid "Reading the log…"
+msgstr "로그 읽는 중…"
+
+msgid "The container has written nothing yet"
+msgstr "컨테이너가 아직 아무것도 출력하지 않았습니다"
+
+msgid "just now"
+msgstr "방금"
+
+msgid "{n} minutes ago"
+msgstr "{n}분 전"
+
+msgid "{n} hours ago"
+msgstr "{n}시간 전"
+
+msgid "{n} days ago"
+msgstr "{n}일 전"
+
+msgid "New File"
+msgstr "새 파일"
+
+msgid "New Python File"
+msgstr "새 Python 파일"
+
+msgid "New Python Package"
+msgstr "새 Python 패키지"
+
+msgid "New Directory"
+msgstr "새 디렉터리"
+
+msgid "Rename Directory"
+msgstr "디렉터리 이름 바꾸기"
+
+msgid "Rename File"
+msgstr "파일 이름 바꾸기"
+
+msgid "Name (a/b creates nested directories)"
+msgstr "이름 (a/b로 중첩 디렉터리 생성)"
+
+msgid "Name (a.b or a/b creates nested packages)"
+msgstr "이름 (a.b 또는 a/b로 중첩 패키지 생성)"
+
+msgid "Name (dir/name.ext creates folders too)"
+msgstr "이름 (dir/name.ext로 폴더도 생성)"
+
+msgid "New name"
+msgstr "새 이름"
+
+msgid "Target path, relative to the project"
+msgstr "대상 경로 (프로젝트 기준 상대 경로)"
+
+msgid "Recycle Bin"
+msgstr "휴지통"
+
+msgid "Trash"
+msgstr "휴지통"
+
+msgid "Explorer"
+msgstr "탐색기"
+
+msgid "Files"
+msgstr "파일"
+
+msgid "A name cannot contain < > : \" | ? *"
+msgstr "이름에는 < > : \" | ? * 문자를 사용할 수 없습니다"
+
+msgid "Use Move (F6) to move to another folder"
+msgstr "다른 폴더로 옮기려면 이동(F6)을 사용하세요"
+
+msgid "{file} already exists"
+msgstr "{file}이(가) 이미 있습니다"
+
+msgid "Cannot put a folder inside itself"
+msgstr "폴더를 자기 자신 안에 넣을 수 없습니다"
+
+msgid "Delete directory '{name}'"
+msgstr "디렉터리 '{name}' 삭제"
+
+msgid "Delete file '{name}'"
+msgstr "파일 '{name}' 삭제"
+
+msgid "to the {trash}"
+msgstr "{trash}(으)로"
+
+msgid "Create directory {path}"
+msgstr "디렉터리 {path} 만들기"
+
+msgid "Create package {path}"
+msgstr "패키지 {path} 만들기"
+
+msgid "Create {path}"
+msgstr "{path} 만들기"
+
+msgid "Rename to {path}"
+msgstr "{path}(으)로 이름 바꾸기"
+
+msgid "Copy to {path}"
+msgstr "{path}에 복사"
+
+msgid "Move to {path}"
+msgstr "{path}(으)로 이동"
+
+msgid "Delete {path}"
+msgstr "{path} 삭제"
+
+msgid "{action} failed: {error}"
+msgstr "{action} 실패: {error}"
+
+msgid "Moved {file} to the {trash}"
+msgstr "{file}을(를) {trash}(으)로 옮겼습니다"
+
+msgid "{action}: not for the project root"
+msgstr "{action}: 프로젝트 루트에는 사용할 수 없습니다"
+
+msgid "New File…"
+msgstr "새 파일…"
+
+msgid "New Directory…"
+msgstr "새 디렉터리…"
+
+msgid "New Python Package…"
+msgstr "새 Python 패키지…"
+
+msgid "New Python File…"
+msgstr "새 Python 파일…"
+
+msgid "Sources Root"
+msgstr "소스 루트"
+
+msgid "Test Sources Root"
+msgstr "테스트 소스 루트"
+
+msgid "Excluded"
+msgstr "제외됨"
+
+msgid "Unmark as {mark}"
+msgstr "{mark} 표시 해제"
+
+msgid "Mark Directory as"
+msgstr "디렉터리 표시"
+
+msgid "Cannot save folder marks: {error}"
+msgstr "폴더 표시를 저장할 수 없습니다: {error}"
+
+msgid "{folder} is a sources root: on the import path of ty and runs"
+msgstr "{folder}은(는) 소스 루트입니다: ty 및 실행의 임포트 경로에 포함됩니다"
+
+msgid "{folder} is a test sources root: on the import path of ty and runs"
+msgstr "{folder}은(는) 테스트 소스 루트입니다: ty 및 실행의 임포트 경로에 포함됩니다"
+
+msgid "{folder} is excluded from search, the file index and ty"
+msgstr "{folder}은(는) 검색, 파일 인덱스, ty에서 제외됩니다"
+
+msgid "{folder} is no longer marked"
+msgstr "{folder}의 표시가 해제되었습니다"
+
+msgid "Find in Directory…"
+msgstr "디렉터리에서 찾기…"
+
+msgid "Run Tests in '{folder}'"
+msgstr "'{folder}'의 테스트 실행"
+
+msgid "Inspect Code…"
+msgstr "코드 검사…"
+
+msgid "Rename…"
+msgstr "이름 바꾸기…"
+
+msgid "Copy…"
+msgstr "복사…"
+
+msgid "Move…"
+msgstr "이동…"
+
+msgid "Delete…"
+msgstr "삭제…"
+
+msgid "Local History"
+msgstr "로컬 기록"
+
+msgid "Put Label…"
+msgstr "레이블 지정…"
+
+msgid "Open In"
+msgstr "열기 위치"
+
+msgid "1 occurrence"
+msgstr "1개 항목"
+
+msgid "{n} occurrences"
+msgstr "{n}개 항목"
+
+msgid "Replaced {occurrences} in {files}"
+msgstr "{files}에서 {occurrences}을(를) 바꿨습니다"
+
+msgid "; cancelled, {files} left unchanged"
+msgstr "; 취소되어 {files}은(는) 변경되지 않았습니다"
+
+msgid " and {n} more"
+msgstr " 외 {n}개"
+
+msgid "; could not change: {files}"
+msgstr "; 변경할 수 없음: {files}"
+
+msgid "; changed meanwhile, left alone: {files}"
+msgstr "; 그사이 변경되어 그대로 둠: {files}"
+
+msgid "1 file"
+msgstr "파일 1개"
+
+msgid "Indexing…"
+msgstr "인덱싱 중…"
+
+msgid "“{query}” in Project"
+msgstr "프로젝트에서 “{query}”"
+
+msgid "More than {n} matches: narrow the search before replacing"
+msgstr "일치 항목이 {n}개를 넘습니다: 바꾸기 전에 검색 범위를 좁히세요"
+
+msgid "Replace All is still running: wait for it, or cancel it in the status bar"
+msgstr "모두 바꾸기가 아직 실행 중입니다: 끝날 때까지 기다리거나 상태 표시줄에서 취소하세요"
+
+msgid "Replacing in files…"
+msgstr "파일에서 바꾸는 중…"
+
+msgid "Cancelling Replace All…"
+msgstr "모두 바꾸기를 취소하는 중…"
+
+msgid "Replacing in files {done} / {total}"
+msgstr "파일에서 바꾸는 중 {done} / {total}"
+
+msgid "Searching…"
+msgstr "검색 중…"
+
+msgid "{matches} in {files}"
+msgstr "{files}에서 {matches}"
+
+msgid "Match Case"
+msgstr "대소문자 구분"
+
+msgid "Words"
+msgstr "단어 단위"
+
+msgid "Regex"
+msgstr "정규식"
+
+msgid "File mask"
+msgstr "파일 마스크"
+
+msgid "In Project"
+msgstr "프로젝트에서"
+
+msgid "Directory: {dir}"
+msgstr "디렉터리: {dir}"
+
+msgid "Confirm: replace {n} in {files} files"
+msgstr "확인: {files}개 파일에서 {n}개 바꾸기"
+
+msgid "Replace with"
+msgstr "바꿀 내용"
+
+msgid "Text to find"
+msgstr "찾을 텍스트"
+
+msgid "open"
+msgstr "열기"
+
+msgid "open in Find window"
+msgstr "찾기 창에서 열기"
+
+msgid "next field"
+msgstr "다음 필드"
+
+msgid "close"
+msgstr "닫기"
+
+msgid "Search with Ctrl+Shift+F, then Ctrl+Enter to show results here."
+msgstr "Ctrl+Shift+F로 검색한 다음 Ctrl+Enter를 누르면 결과가 여기에 표시됩니다."
+
+msgid "Import statements"
+msgstr "임포트 문"
+
+msgid "Value write"
+msgstr "값 쓰기"
+
+msgid "Usages in code"
+msgstr "코드 내 사용처"
+
+msgid "Usages in comments and strings"
+msgstr "주석 및 문자열 내 사용처"
+
+msgid "Do Refactor"
+msgstr "리팩터링 실행"
+
+msgid "'{name}' is a pytest built-in fixture"
+msgstr "'{name}'은(는) pytest 내장 픽스처입니다"
+
+msgid "No usages of fixture '{name}' found"
+msgstr "픽스처 '{name}'의 사용처를 찾을 수 없습니다"
+
+msgid "Usages of fixture '{name}'"
+msgstr "픽스처 '{name}'의 사용처"
+
+msgid "{n} usage(s) of fixture '{name}'"
+msgstr "픽스처 '{name}'의 사용처 {n}개"
+
+msgid "Home"
+msgstr "홈"
+
+msgid "Places"
+msgstr "위치"
+
+msgid "Desktop"
+msgstr "바탕 화면"
+
+msgid "Documents"
+msgstr "문서"
+
+msgid "Downloads"
+msgstr "다운로드"
+
+msgid "Drives"
+msgstr "드라이브"
+
+msgid "Recent"
+msgstr "최근"
+
+msgid "No folder {path}"
+msgstr "{path} 폴더가 없습니다"
+
+msgid "Type the new project's folder name"
+msgstr "새 프로젝트의 폴더 이름을 입력하세요"
+
+msgid "'{name}' cannot be a folder name"
+msgstr "'{name}'은(는) 폴더 이름으로 쓸 수 없습니다"
+
+msgid "{path} already exists"
+msgstr "{path}이(가) 이미 있습니다"
+
+msgid "Cannot create {path}: {e}"
+msgstr "{path}을(를) 만들 수 없습니다: {e}"
+
+msgid "New Project"
+msgstr "새 프로젝트"
+
+msgid "Open Folder or Project"
+msgstr "폴더 또는 프로젝트 열기"
+
+msgid "Directory to Clone Into"
+msgstr "복제할 디렉터리"
+
+msgid "Cannot read this folder: {e}"
+msgstr "이 폴더를 읽을 수 없습니다: {e}"
+
+msgid "No folders here"
+msgstr "여기에 폴더가 없습니다"
+
+msgid "project"
+msgstr "프로젝트"
+
+msgid "In {path}"
+msgstr "{path} 안에서"
+
+msgid "Creates {path}"
+msgstr "{path}을(를) 만듭니다"
+
+msgid "Opens {path}"
+msgstr "{path}을(를) 엽니다"
+
+msgid "Create"
+msgstr "만들기"
+
+msgid "Select"
+msgstr "선택"
+
+msgid "Up (Backspace)"
+msgstr "위로 (Backspace)"
+
+msgid "Refresh (F5)"
+msgstr "새로 고침 (F5)"
+
+msgid "Folder path"
+msgstr "폴더 경로"
+
+msgid "Hidden"
+msgstr "숨김"
+
+msgid "Show hidden folders (Ctrl+H)"
+msgstr "숨김 폴더 표시 (Ctrl+H)"
+
+msgid "Name"
+msgstr "이름"
+
+msgid "new project folder"
+msgstr "새 프로젝트 폴더"
+
+msgid "Generate: put the caret inside a Python class"
+msgstr "생성: Python 클래스 안에 캐럿을 놓으세요"
+
+msgid "from class fields"
+msgstr "클래스 필드에서"
+
+msgid "Property '{name}'"
+msgstr "프로퍼티 '{name}'"
+
+msgid "Generate"
+msgstr "생성"
+
+msgid "Implement Methods"
+msgstr "메서드 구현"
+
+msgid "Override Methods"
+msgstr "메서드 재정의"
+
+msgid "{action}: put the caret inside a Python class"
+msgstr "{action}: Python 클래스 안에 캐럿을 놓으세요"
+
+msgid "Implement Methods: nothing to implement"
+msgstr "메서드 구현: 구현할 항목이 없습니다"
+
+msgid "Override Methods: nothing to override"
+msgstr "메서드 재정의: 재정의할 항목이 없습니다"
+
+msgid "Select Methods to Implement"
+msgstr "구현할 메서드 선택"
+
+msgid "Select Methods to Override"
+msgstr "재정의할 메서드 선택"
+
+msgid "Close Annotations"
+msgstr "주석 닫기"
+
+msgid "Annotate Previous Revision"
+msgstr "이전 리비전 주석 표시"
+
+msgid "Copy Revision Number"
+msgstr "리비전 번호 복사"
+
+msgid "Copied {rev}"
+msgstr "{rev}을(를) 복사했습니다"
+
+msgid "Version control is not enabled for this project"
+msgstr "이 프로젝트에는 버전 관리가 사용 설정되어 있지 않습니다"
+
+msgid "Annotate: the file is not under Git"
+msgstr "주석 표시: 파일이 Git 관리 대상이 아닙니다"
+
+msgid "Annotate failed: {e}"
+msgstr "주석 표시 실패: {e}"
+
+msgid "The file was added in this commit: it has no previous revision"
+msgstr "이 커밋에서 추가된 파일입니다: 이전 리비전이 없습니다"
+
+msgid "{path} is not in {rev}"
+msgstr "{path}이(가) {rev}에 없습니다"
+
+msgid "Annotate Previous Revision: {e}"
+msgstr "이전 리비전 주석 표시: {e}"
+
+msgid "Checkout {branch}"
+msgstr "{branch} 체크아웃"
+
+msgid "Merge '{branch}' into '{current}'"
+msgstr "'{branch}'을(를) '{current}'(으)로 병합"
+
+msgid "Show in Log"
+msgstr "로그에서 보기"
+
+msgid "Delete {branch}"
+msgstr "{branch} 삭제"
+
+msgid "Merge"
+msgstr "병합"
+
+msgid "Delete Branch"
+msgstr "브랜치 삭제"
+
+msgid "Deleted branch {name}"
+msgstr "브랜치 {name}을(를) 삭제했습니다"
+
+msgid "not merged into {branch}: {n} commit(s) will be lost"
+msgstr "{branch}에 병합되지 않음: 커밋 {n}개가 사라집니다"
+
+msgid "Force Delete {name}"
+msgstr "{name} 강제 삭제"
+
+msgid "Deleted branch {name} (it was not merged)"
+msgstr "브랜치 {name}을(를) 삭제했습니다 (병합되지 않은 상태였음)"
+
+msgid "{file} ({rev} ↔ Local)"
+msgstr "{file} ({rev} ↔ 로컬)"
+
+msgid "{file} does not exist in {rev}"
+msgstr "{file}이(가) {rev}에 없습니다"
+
+msgid "Cannot read {path} in {rev}: {error}"
+msgstr "{rev}의 {path}을(를) 읽을 수 없습니다: {error}"
+
+msgid "Local: {path}"
+msgstr "로컬: {path}"
+
+msgid "There is no other branch to compare with"
+msgstr "비교할 다른 브랜치가 없습니다"
+
+msgid "Open a file to compare it with a branch"
+msgstr "브랜치와 비교할 파일을 여세요"
+
+msgid "Double click"
+msgstr "더블 클릭"
+
+msgid "Show Diff with Working Tree"
+msgstr "작업 트리와의 차이 보기"
+
+msgid "Git: Show History"
+msgstr "Git: 기록 보기"
+
+msgid "Git: Compare with Branch…"
+msgstr "Git: 브랜치와 비교…"
+
+msgid "Git: Show History for Selection (lines {from}–{to})"
+msgstr "Git: 선택 영역의 기록 보기 ({from}–{to}번째 줄)"
+
+msgid "Git: Annotate with Git Blame"
+msgstr "Git: Git Blame으로 주석 표시"
+
+msgid "Open a file to see its history"
+msgstr "기록을 보려면 파일을 여세요"
+
+msgid "{file} is not in the repository"
+msgstr "{file}은(는) 저장소에 없습니다"
+
+msgid "Cannot read the history: {err}"
+msgstr "기록을 읽을 수 없습니다: {err}"
+
+msgid "History for {file} lines {from}–{to}"
+msgstr "{file}의 {from}–{to}번째 줄 기록"
+
+msgid "History for {file}"
+msgstr "{file}의 기록"
+
+msgid "No commits: the file is not committed yet"
+msgstr "커밋 없음: 파일이 아직 커밋되지 않았습니다"
+
+msgid "{n} commit(s)"
+msgstr "커밋 {n}개"
+
+msgid "↑↓ select · Enter, Ctrl+D or double click: full diff · Esc close"
+msgstr "↑↓ 선택 · Enter, Ctrl+D 또는 더블 클릭: 전체 차이 · Esc 닫기"
+
+msgid "Compare with Local"
+msgstr "로컬과 비교"
+
+msgid "Close"
+msgstr "닫기"
+
+msgid "All branches"
+msgstr "모든 브랜치"
+
+msgid "{name} (current)"
+msgstr "{name} (현재)"
+
+msgid "All users"
+msgstr "모든 사용자"
+
+msgid "Text or hash"
+msgstr "텍스트 또는 해시"
+
+msgid "Branch"
+msgstr "브랜치"
+
+msgid "Branch: {branch}"
+msgstr "브랜치: {branch}"
+
+msgid "User"
+msgstr "사용자"
+
+msgid "User: {user}"
+msgstr "사용자: {user}"
+
+msgid "Date: {date}"
+msgstr "날짜: {date}"
+
+msgid "Date"
+msgstr "날짜"
+
+msgid "Paths: {paths}"
+msgstr "경로: {paths}"
+
+msgid "Paths"
+msgstr "경로"
+
+msgid "Cherry-Pick"
+msgstr "체리픽"
+
+msgid "Checkout Revision"
+msgstr "리비전 체크아웃"
+
+msgid "Reset Current Branch to Here…"
+msgstr "현재 브랜치를 여기로 리셋…"
+
+msgid "Revert Commit"
+msgstr "커밋 되돌리기"
+
+msgid "Undo Commit"
+msgstr "커밋 실행 취소"
+
+msgid "Interactively Rebase from Here…"
+msgstr "여기서부터 대화형 리베이스…"
+
+msgid "Copied revision number {rev}"
+msgstr "리비전 번호 {rev}을(를) 복사했습니다"
+
+msgid "{mode} reset to {rev}"
+msgstr "{mode} 리셋: {rev}"
+
+msgid "Reset"
+msgstr "리셋"
+
+msgid "Cannot list the conflicts: {error}"
+msgstr "충돌 목록을 가져올 수 없습니다: {error}"
+
+msgid "No conflicts to resolve"
+msgstr "해결할 충돌이 없습니다"
+
+msgid "Resolve"
+msgstr "해결"
+
+msgid "Resolved {files} using yours"
+msgstr "{files}을(를) 내 버전으로 해결했습니다"
+
+msgid "Resolved {files} using theirs"
+msgstr "{files}을(를) 상대 버전으로 해결했습니다"
+
+msgid "Cannot resolve"
+msgstr "해결할 수 없음"
+
+msgid "Wait for “{task}” to finish"
+msgstr "“{task}”이(가) 끝날 때까지 기다리세요"
+
+msgid "Already rebased commits and {branch}"
+msgstr "이미 리베이스된 커밋과 {branch}"
+
+msgid "Already rebased commits"
+msgstr "이미 리베이스된 커밋"
+
+msgid "Changes from {branch}"
+msgstr "{branch}의 변경 사항"
+
+msgid "Their version"
+msgstr "상대 버전"
+
+msgid "Cannot read the versions of {file}: {error}"
+msgstr "{file}의 버전을 읽을 수 없습니다: {error}"
+
+msgid "Merged {file}"
+msgstr "{file}을(를) 병합했습니다"
+
+msgid "Cannot save the merge"
+msgstr "병합을 저장할 수 없습니다"
+
+msgid "All conflicts are resolved. Continue Rebase to go on."
+msgstr "모든 충돌이 해결되었습니다. 계속하려면 리베이스 계속을 선택하세요."
+
+msgid "All conflicts are resolved. Commit to finish the merge."
+msgstr "모든 충돌이 해결되었습니다. 병합을 마치려면 커밋하세요."
+
+msgid "Accept Yours"
+msgstr "내 것 수락"
+
+msgid "Accept Theirs"
+msgstr "상대 것 수락"
+
+msgid "Merge…"
+msgstr "병합…"
+
+msgid "{n} file(s) with conflicts. Yours: the commit being rebased; Theirs: the branch it is rebased onto"
+msgstr "충돌이 있는 파일 {n}개. 내 것: 리베이스 중인 커밋, 상대 것: 리베이스 대상 브랜치"
+
+msgid "{n} file(s) with merge conflicts"
+msgstr "병합 충돌이 있는 파일 {n}개"
+
+msgid "Conflicts"
+msgstr "충돌"
+
+msgid "↑↓ select · Enter or double click: Merge… · Esc close"
+msgstr "↑↓ 선택 · Enter 또는 더블 클릭: 병합… · Esc 닫기"
+
+msgid "No local changes for a patch"
+msgstr "패치로 만들 로컬 변경 사항이 없습니다"
+
+msgid "Save the patch to {path}"
+msgstr "패치를 {path}에 저장"
+
+msgid "{what}; replaces the file"
+msgstr "{what}; 파일을 덮어씁니다"
+
+msgid "Copy the patch to the clipboard"
+msgstr "패치를 클립보드에 복사"
+
+msgid "Apply {path}"
+msgstr "{path} 적용"
+
+msgid "to the working tree"
+msgstr "작업 트리에"
+
+msgid "No file {path}"
+msgstr "{path} 파일이 없습니다"
+
+msgid "Apply the patch from the clipboard"
+msgstr "클립보드의 패치 적용"
+
+msgid "Saved a patch of {n} file(s) to {path}"
+msgstr "파일 {n}개의 패치를 {path}에 저장했습니다"
+
+msgid "Copied a patch of {n} file(s)"
+msgstr "파일 {n}개의 패치를 복사했습니다"
+
+msgid "Could not read {path}: {e}"
+msgstr "{path}을(를) 읽을 수 없습니다: {e}"
+
+msgid "That is not a patch"
+msgstr "패치가 아닙니다"
+
+msgid "Push Commits to {target}"
+msgstr "{target}에 커밋 푸시"
+
+msgid "Push Commits"
+msgstr "커밋 푸시"
+
+msgid "Nothing to push: the remote branch has all commits"
+msgstr "푸시할 내용이 없습니다: 원격 브랜치에 모든 커밋이 있습니다"
+
+msgid "{n} commit(s) from {branch}"
+msgstr "{branch}의 커밋 {n}개"
+
+msgid "New branch, upstream will be set"
+msgstr "새 브랜치이며, 업스트림이 설정됩니다"
+
+msgid "↑↓ commits · double click a file: diff · Enter Push · Esc cancel"
+msgstr "↑↓ 커밋 · 파일 더블 클릭: 차이 · Enter 푸시 · Esc 취소"
+
+msgid "Cannot rebase: {e}"
+msgstr "리베이스할 수 없습니다: {e}"
+
+msgid "There are no commits to rebase"
+msgstr "리베이스할 커밋이 없습니다"
+
+msgid "Rebase"
+msgstr "리베이스"
+
+msgid "No rebase is in progress"
+msgstr "진행 중인 리베이스가 없습니다"
+
+msgid "pushed"
+msgstr "푸시됨"
+
+msgid "↑ Up"
+msgstr "↑ 위로"
+
+msgid "↓ Down"
+msgstr "↓ 아래로"
+
+msgid "Rebasing {n} commit of {branch}"
+msgstr "{branch}의 커밋 {n}개 리베이스 중"
+
+msgid "Rebasing {n} commits of {branch}"
+msgstr "{branch}의 커밋 {n}개 리베이스 중"
+
+msgid "Rebasing {n} commit"
+msgstr "커밋 {n}개 리베이스 중"
+
+msgid "Rebasing {n} commits"
+msgstr "커밋 {n}개 리베이스 중"
+
+msgid "New message for {commit}"
+msgstr "{commit}의 새 메시지"
+
+msgid "Message of the combined commit {commit}"
+msgstr "합쳐진 커밋 {commit}의 메시지"
+
+msgid "Stash and Rebase"
+msgstr "스태시 후 리베이스"
+
+msgid "Start Rebasing"
+msgstr "리베이스 시작"
+
+msgid "{n} of these commits is already pushed: rebasing rewrites published history, and the branch will need a force push."
+msgstr "이 커밋 중 {n}개가 이미 푸시되었습니다. 리베이스하면 공개된 기록이 다시 쓰이며 브랜치를 강제 푸시해야 합니다."
+
+msgid "{n} of these commits are already pushed: rebasing rewrites published history, and the branch will need a force push."
+msgstr "이 커밋 중 {n}개가 이미 푸시되었습니다. 리베이스하면 공개된 기록이 다시 쓰이며 브랜치를 강제 푸시해야 합니다."
+
+msgid "You have uncommitted changes. They will be stashed before the rebase and put back after it."
+msgstr "커밋하지 않은 변경 사항이 있습니다. 리베이스 전에 스태시하고 이후에 복원합니다."
+
+msgid "P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel"
+msgstr "P R E S F D 동작 지정 · Alt+↑↓ 이동 · Tab 메시지 · Ctrl+Enter 시작 · Esc 취소"
+
+msgid "No local changes to stash"
+msgstr "스태시할 로컬 변경 사항이 없습니다"
+
+msgid "No local changes to shelve"
+msgstr "보류할 로컬 변경 사항이 없습니다"
+
+msgid "There are no shelved changes"
+msgstr "보류된 변경 사항이 없습니다"
+
+msgid "There are no stashes"
+msgstr "스태시가 없습니다"
+
+msgid "Shelve"
+msgstr "보류"
+
+msgid "Stash"
+msgstr "스태시"
+
+msgid "Changes stashed"
+msgstr "변경 사항을 스태시했습니다"
+
+msgid "Unshelve"
+msgstr "보류 해제"
+
+msgid "Pop Stash"
+msgstr "스태시 팝"
+
+msgid "Apply Stash"
+msgstr "스태시 적용"
+
+msgid "Deleted the shelved changes “{message}”"
+msgstr "보류된 변경 사항 “{message}”을(를) 삭제했습니다"
+
+msgid "Drop Stash"
+msgstr "스태시 삭제"
+
+msgid "Dropped {name}"
+msgstr "{name}을(를) 삭제했습니다"
+
+msgid "shelf: {name}"
+msgstr "보류함: {name}"
+
+msgid "Base"
+msgstr "기준"
+
+msgid "Shelved"
+msgstr "보류됨"
+
+msgid "{n} file(s)"
+msgstr "파일 {n}개"
+
+msgid "Include untracked files"
+msgstr "추적되지 않는 파일 포함"
+
+msgid "{n} changed file(s) go to the shelf and are rolled back. Message:"
+msgstr "변경된 파일 {n}개가 보류함으로 이동하고 롤백됩니다. 메시지:"
+
+msgid "Enter shelve · Esc cancel"
+msgstr "Enter 보류 · Esc 취소"
+
+msgid "{n} changed file(s) on {branch} go to a new stash. Message:"
+msgstr "{branch}의 변경된 파일 {n}개가 새 스태시로 이동합니다. 메시지:"
+
+msgid "Enter create · Alt+U untracked · Esc cancel"
+msgstr "Enter 생성 · Alt+U 추적되지 않는 파일 · Esc 취소"
+
+msgid "Create Stash"
+msgstr "스태시 만들기"
+
+msgid "new"
+msgstr "새로 만듦"
+
+msgid "Apply, keep"
+msgstr "적용 후 유지"
+
+msgid "Pop"
+msgstr "팝"
+
+msgid "{n} shelved list(s) · changes go to {branch}"
+msgstr "보류 목록 {n}개 · 변경 사항은 {branch}(으)로 이동"
+
+msgid "{n} stash(es) · changes go to {branch}"
+msgstr "스태시 {n}개 · 변경 사항은 {branch}(으)로 이동"
+
+msgid "Files in {name} (click: diff)"
+msgstr "{name}의 파일 (클릭: 차이)"
+
+msgid "Delete the shelved “{message}”? This cannot be undone."
+msgstr "보류된 “{message}”을(를) 삭제할까요? 이 작업은 되돌릴 수 없습니다."
+
+msgid "Drop {name} “{message}”? This cannot be undone."
+msgstr "{name} “{message}”을(를) 삭제할까요? 이 작업은 되돌릴 수 없습니다."
+
+msgid "↑↓ select · Enter Unshelve · Shift+Enter apply and keep · Delete · Ctrl+D diff · Esc close"
+msgstr "↑↓ 선택 · Enter 보류 해제 · Shift+Enter 적용 후 유지 · Delete · Ctrl+D 차이 · Esc 닫기"
+
+msgid "↑↓ select · Enter Apply · Shift+Enter Pop · Delete Drop · Ctrl+D diff · Esc close"
+msgstr "↑↓ 선택 · Enter 적용 · Shift+Enter 팝 · Delete 삭제 · Ctrl+D 차이 · Esc 닫기"
+
+msgid "Moments ago"
+msgstr "방금 전"
+
+msgid "{n} minute ago"
+msgstr "{n}분 전"
+
+msgid "{n} hour ago"
+msgstr "{n}시간 전"
+
+msgid "Rebasing {branch}{step}"
+msgstr "{branch}{step} 리베이스 중"
+
+msgid "{commit} (detached)"
+msgstr "{commit} (분리됨)"
+
+msgid "Version Control"
+msgstr "버전 관리"
+
+msgid "Creating Git repository…"
+msgstr "Git 저장소 만드는 중…"
+
+msgid "Created Git repository; reading status…"
+msgstr "Git 저장소를 만들었습니다. 상태를 읽는 중…"
+
+msgid "Created Git repository"
+msgstr "Git 저장소를 만들었습니다"
+
+msgid "git init failed: {error}"
+msgstr "git init 실패: {error}"
+
+msgid "Wait for “{operation}” to finish"
+msgstr "“{operation}”이(가) 끝날 때까지 기다리세요"
+
+msgid "{operation} failed: {error}"
+msgstr "{operation} 실패: {error}"
+
+msgid "Checkout"
+msgstr "체크아웃"
+
+msgid "Checked out {branch}"
+msgstr "{branch}을(를) 체크아웃했습니다"
+
+msgid "Rolled back {n} file"
+msgstr "파일 {n}개를 롤백했습니다"
+
+msgid "Rolled back {n} files"
+msgstr "파일 {n}개를 롤백했습니다"
+
+msgid "New Branch"
+msgstr "새 브랜치"
+
+msgid "Created and checked out {branch}"
+msgstr "{branch}을(를) 만들고 체크아웃했습니다"
+
+msgid "Version control is not enabled. Use “Create Git Repository” in the Commit window."
+msgstr "버전 관리가 사용 설정되어 있지 않습니다. 커밋 창의 “Git 저장소 만들기”를 사용하세요."
+
+msgid "Annotate: open a file first"
+msgstr "주석 표시: 먼저 파일을 여세요"
+
+msgid "No changes to roll back"
+msgstr "롤백할 변경 사항이 없습니다"
+
+msgid "Rollback {n} file"
+msgstr "파일 {n}개 롤백"
+
+msgid "Rollback {n} files"
+msgstr "파일 {n}개 롤백"
+
+msgid "{file} (HEAD ↔ Local)"
+msgstr "{file} (HEAD ↔ 로컬)"
+
+msgid "Before Commit checks are running: wait for them or cancel them"
+msgstr "커밋 전 검사가 실행 중입니다. 끝날 때까지 기다리거나 취소하세요"
+
+msgid "No changes selected for commit"
+msgstr "커밋할 변경 사항을 선택하지 않았습니다"
+
+msgid "Commit message is empty"
+msgstr "커밋 메시지가 비어 있습니다"
+
+msgid "{file} could not be saved, so nothing was committed"
+msgstr "{file}을(를) 저장할 수 없어 아무것도 커밋하지 않았습니다"
+
+msgid "Commit and Push"
+msgstr "커밋 및 푸시"
+
+msgid "{n} file committed: {subject} ({commit})"
+msgstr "파일 {n}개 커밋됨: {subject} ({commit})"
+
+msgid "{n} files committed: {subject} ({commit})"
+msgstr "파일 {n}개 커밋됨: {subject} ({commit})"
+
+msgid "Cannot read the last commit message: {error}"
+msgstr "마지막 커밋 메시지를 읽을 수 없습니다: {error}"
+
+msgid "New Branch…"
+msgstr "새 브랜치…"
+
+msgid "current · tracks {upstream}"
+msgstr "현재 · {upstream} 추적"
+
+msgid "current"
+msgstr "현재"
+
+msgid "remote"
+msgstr "원격"
+
+msgid "tracks {upstream}"
+msgstr "{upstream} 추적"
+
+msgid "Invalid branch name"
+msgstr "잘못된 브랜치 이름"
+
+msgid "Create branch “{name}” and check it out"
+msgstr "브랜치 “{name}”을(를) 만들고 체크아웃"
+
+msgid "from {branch}"
+msgstr "{branch}에서"
+
+msgid "Show Git Log"
+msgstr "Git 로그 보기"
+
+msgid "Commit Tool Window"
+msgstr "커밋 도구 창"
+
+msgid "Version control is not enabled for this project."
+msgstr "이 프로젝트에는 버전 관리가 사용 설정되어 있지 않습니다."
+
+msgid "Create Git Repository…"
+msgstr "Git 저장소 만들기…"
+
+msgid "No changes"
+msgstr "변경 사항 없음"
+
+msgid "Changes"
+msgstr "변경 사항"
+
+msgid "Unversioned Files"
+msgstr "버전 관리되지 않는 파일"
+
+msgid "Refresh"
+msgstr "새로 고침"
+
+msgid "Rollback  Ctrl+Alt+Z"
+msgstr "롤백  Ctrl+Alt+Z"
+
+msgid "Show Diff  Ctrl+D"
+msgstr "차이 보기  Ctrl+D"
+
+msgid "Amend"
+msgstr "수정(Amend)"
+
+msgid "Before commit: {status}"
+msgstr "커밋 전: {status}"
+
+msgid "Commit ({n})"
+msgstr "커밋 ({n})"
+
+msgid "Commit and Push…"
+msgstr "커밋 및 푸시…"
+
+msgid "Version control is not enabled for this project. Use “Create Git Repository” in the Commit window (Alt+0)."
+msgstr "이 프로젝트에는 버전 관리가 사용 설정되어 있지 않습니다. 커밋 창(Alt+0)의 “Git 저장소 만들기”를 사용하세요."
+
+msgid "HEAD ({branch})"
+msgstr "HEAD ({branch})"
+
+msgid "Local"
+msgstr "로컬"
+
+msgid "Remote"
+msgstr "원격"
+
+msgid "No commits yet"
+msgstr "아직 커밋이 없습니다"
+
+msgid "No commits match the filters"
+msgstr "필터와 일치하는 커밋이 없습니다"
+
+msgid "{n} file changed"
+msgstr "파일 {n}개 변경됨"
+
+msgid "{n} files changed"
+msgstr "파일 {n}개 변경됨"
+
+msgid "Log"
+msgstr "로그"
+
+msgid "{n} commits"
+msgstr "커밋 {n}개"
+
+msgid "Tag {name}"
+msgstr "태그 {name}"
+
+msgid "HEAD (detached)"
+msgstr "HEAD (분리됨)"
+
+msgid "Remote branch {name}"
+msgstr "원격 브랜치 {name}"
+
+msgid ", also {name}"
+msgstr ", {name}도 있음"
+
+msgid "Current branch {name}{also}"
+msgstr "현재 브랜치 {name}{also}"
+
+msgid "Branch {name}{also}"
+msgstr "브랜치 {name}{also}"
+
+msgid "Go to Test works in Python files"
+msgstr "테스트로 이동은 Python 파일에서 작동합니다"
+
+msgid "No source file found for {file}"
+msgstr "{file}의 소스 파일을 찾을 수 없습니다"
+
+msgid "Choose Subject for Test"
+msgstr "테스트 대상 선택"
+
+msgid "Choose Test"
+msgstr "테스트 선택"
+
+msgid "Create New Test…"
+msgstr "새 테스트 만들기…"
+
+msgid "Cannot create {file}: {e}"
+msgstr "{file}을(를) 만들 수 없습니다: {e}"
+
+msgid "Created {file}"
+msgstr "{file}을(를) 만들었습니다"
+
+msgid "Go to Implementation"
+msgstr "구현으로 이동"
+
+msgid "No implementations found"
+msgstr "구현을 찾을 수 없습니다"
+
+msgid "Choose Implementation"
+msgstr "구현 선택"
+
+msgid "Go to Super Method works in a method or a class"
+msgstr "상위 메서드로 이동은 메서드 또는 클래스 안에서 작동합니다"
+
+msgid "ty does not know this class"
+msgstr "ty가 이 클래스를 알지 못합니다"
+
+msgid "No super classes found"
+msgstr "상위 클래스를 찾을 수 없습니다"
+
+msgid "Choose Super Class"
+msgstr "상위 클래스 선택"
+
+msgid "No super method of '{name}' found"
+msgstr "'{name}'의 상위 메서드를 찾을 수 없습니다"
+
+msgid "No function or method at the caret"
+msgstr "캐럿 위치에 함수나 메서드가 없습니다"
+
+msgid "No class at the caret"
+msgstr "캐럿 위치에 클래스가 없습니다"
+
+msgid "Callers of '{name}'"
+msgstr "'{name}'의 호출자"
+
+msgid "Callees of '{name}'"
+msgstr "'{name}'의 피호출자"
+
+msgid "Supertypes of '{name}'"
+msgstr "'{name}'의 상위 타입"
+
+msgid "Subtypes of '{name}'"
+msgstr "'{name}'의 하위 타입"
+
+msgid "none"
+msgstr "없음"
+
+msgid "Local History: open a file first"
+msgstr "로컬 기록: 먼저 파일을 여세요"
+
+msgid "Local History: no revisions of {file} yet (they are kept on save)"
+msgstr "로컬 기록: {file}의 리비전이 아직 없습니다 (저장할 때 보관됩니다)"
+
+msgid "Label: {name}  —  {age}"
+msgstr "레이블: {name}  —  {age}"
+
+msgid "{age} · deleted, Ctrl+Enter restores"
+msgstr "{age} · 삭제됨, Ctrl+Enter로 복원"
+
+msgid "{file} (Local History ↔ Current)"
+msgstr "{file} (로컬 기록 ↔ 현재)"
+
+msgid "Current"
+msgstr "현재"
+
+msgid "Current (deleted)"
+msgstr "현재 (삭제됨)"
+
+msgid "{error}: nothing was reverted"
+msgstr "{error}: 되돌린 항목이 없습니다"
+
+msgid "Could not restore {file}: {error}"
+msgstr "{file}을(를) 복원할 수 없습니다: {error}"
+
+msgid "Restored {file} from Local History ({age})"
+msgstr "로컬 기록({age})에서 {file}을(를) 복원했습니다"
+
+msgid "Reverted to the revision from {age} (Ctrl+Z undoes)"
+msgstr "{age}의 리비전으로 되돌렸습니다 (Ctrl+Z로 실행 취소)"
+
+msgid "Put label '{name}'"
+msgstr "레이블 '{name}' 지정"
+
+msgid "on the whole project, now"
+msgstr "지금 프로젝트 전체에"
+
+msgid "Local History: label '{name}' put"
+msgstr "로컬 기록: 레이블 '{name}'을(를) 지정했습니다"
+
+msgid "Local History: could not put the label: {error}"
+msgstr "로컬 기록: 레이블을 지정할 수 없습니다: {error}"
+
+msgid "Open {file}"
+msgstr "{file} 열기"
+
+msgid "Create {file}"
+msgstr "{file} 만들기"
+
+msgid "Cannot create {file}: {error}"
+msgstr "{file}을(를) 만들 수 없습니다: {error}"
+
+msgid "Cannot save the environment choice: {error}"
+msgstr "환경 선택을 저장할 수 없습니다: {error}"
+
+msgid "No request here"
+msgstr "여기에 요청이 없습니다"
+
+msgid "No requests in this file"
+msgstr "이 파일에 요청이 없습니다"
+
+msgid "Open an .http file to run its requests"
+msgstr "요청을 실행하려면 .http 파일을 여세요"
+
+msgid "Cannot read {file}"
+msgstr "{file}을(를) 읽을 수 없습니다"
+
+msgid "No request at line {line} of {file} any more"
+msgstr "{file}의 {line}번째 줄에는 더 이상 요청이 없습니다"
+
+msgid "Sending {request}…"
+msgstr "{request} 전송 중…"
+
+msgid "Cancelling the request…"
+msgstr "요청을 취소하는 중…"
+
+msgid "sending…"
+msgstr "전송 중…"
+
+msgid "Select a response"
+msgstr "응답 선택"
+
+msgid "Added {request} to {file}"
+msgstr "{request}을(를) {file}에 추가했습니다"
+
+msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
+msgstr "{package}이(가) {env}에 설치되어 있지 않습니다. 설치한 뒤 '{config}'을(를) 커버리지와 함께 실행할까요?"
+
+msgid "{package} is not installed in {env}. Install it and debug '{config}'?"
+msgstr "{package}이(가) {env}에 설치되어 있지 않습니다. 설치한 뒤 '{config}'을(를) 디버그할까요?"
+
+msgid "{package} is not installed in {env}. Install it and attach to {process}?"
+msgstr "{package}이(가) {env}에 설치되어 있지 않습니다. 설치한 뒤 {process}에 연결할까요?"
+
+msgid "Installing {package}…"
+msgstr "{package} 설치 중…"
+
+msgid "{package} installed"
+msgstr "{package}을(를) 설치했습니다"
+
+msgid "Installing {package} failed: {err}"
+msgstr "{package} 설치 실패: {err}"
+
+msgid "Cannot find '{name}'"
+msgstr "'{name}'을(를) 찾을 수 없습니다"
+
+msgid "Cannot find module '{module}'"
+msgstr "모듈 '{module}'을(를) 찾을 수 없습니다"
+
+msgid "Your keymap.json could not be read: the defaults are in use"
+msgstr "keymap.json을 읽을 수 없어 기본값을 사용합니다"
+
+msgid "Import PyCharm Keymap"
+msgstr "PyCharm 키맵 가져오기"
+
+msgid "your active custom keymap from PyCharm's settings"
+msgstr "PyCharm 설정의 활성 사용자 지정 키맵"
+
+msgid "Reset All Shortcuts"
+msgstr "모든 단축키 재설정"
+
+msgid "{n} changed action(s) back to the defaults"
+msgstr "변경된 동작 {n}개를 기본값으로 되돌렸습니다"
+
+msgid "changed"
+msgstr "변경됨"
+
+msgid "Add Keyboard Shortcut…"
+msgstr "키보드 단축키 추가…"
+
+msgid "Remove {shortcut}"
+msgstr "{shortcut} 제거"
+
+msgid "no shortcut"
+msgstr "단축키 없음"
+
+msgid "Reset to Default"
+msgstr "기본값으로 재설정"
+
+msgid "Cannot save the keymap: {err}"
+msgstr "키맵을 저장할 수 없습니다: {err}"
+
+msgid "Removed {shortcut} from {action}"
+msgstr "{action}에서 {shortcut}을(를) 제거했습니다"
+
+msgid "{action}: default shortcuts"
+msgstr "{action}: 기본 단축키"
+
+msgid "All shortcuts are the defaults again"
+msgstr "모든 단축키가 다시 기본값이 되었습니다"
+
+msgid "No PyCharm settings found in %APPDATA%\\JetBrains"
+msgstr "%APPDATA%\\JetBrains에서 PyCharm 설정을 찾을 수 없습니다"
+
+msgid "PyCharm uses its built-in keymap, which is Litebrisk IDE's default already. Nothing to import."
+msgstr "PyCharm은 내장 키맵을 사용하며, 이는 이미 Litebrisk IDE의 기본값입니다. 가져올 항목이 없습니다."
+
+msgid "Imported '{name}' from {version}: {n} action(s)"
+msgstr "{version}에서 '{name}'을(를) 가져왔습니다: 동작 {n}개"
+
+msgid ", {n} skipped (actions or keys Litebrisk IDE does not have)"
+msgstr ", {n}개 건너뜀 (Litebrisk IDE에 없는 동작 또는 키)"
+
+msgid ". It is based on '{parent}'; only its own changes were taken, on top of the default keymap"
+msgstr ". '{parent}'를 기반으로 하며, 기본 키맵 위에 자체 변경 사항만 가져왔습니다"
+
+msgid "Cannot read the PyCharm keymap '{name}': {err}"
+msgstr "PyCharm 키맵 '{name}'을(를) 읽을 수 없습니다: {err}"
+
+msgid "{shortcut}: {action} (removed from {others})"
+msgstr "{shortcut}: {action} ({others}에서 제거됨)"
+
+msgid "Press the keys…"
+msgstr "키를 누르세요…"
+
+msgid "Keyboard Shortcut for '{action}'"
+msgstr "'{action}'의 키보드 단축키"
+
+msgid "Already used by {actions}; Enter takes it away from them."
+msgstr "이미 {actions}에서 사용 중입니다. Enter를 누르면 해당 동작에서 제거됩니다."
+
+msgid "Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."
+msgstr "키 입력은 최대 두 번까지 가능합니다 (Ctrl+K, Ctrl+C). Enter로 적용, Esc로 취소, 세 번째 입력은 처음부터 다시 시작합니다."
+
+msgid "Usages of '{name}' (file only, without ty)"
+msgstr "'{name}'의 사용처 (파일 내에서만, ty 없음)"
+
+msgid "{n} usage(s) of '{name}' in this file (file only: without ty other files are not searched)"
+msgstr "이 파일에서 '{name}'의 사용처 {n}개 (파일 내에서만: ty가 없으면 다른 파일은 검색하지 않음)"
+
+msgid "Rename without ty works for local variables and parameters; '{name}' is not local (other files may use it)"
+msgstr "ty 없이 이름 바꾸기는 지역 변수와 매개변수에서만 작동합니다. '{name}'은(는) 지역 항목이 아닙니다 (다른 파일에서 사용할 수 있음)"
+
+msgid "Rename '{name}': type the new name ({n} occurrence(s) in the function), Esc when done"
+msgstr "'{name}' 이름 바꾸기: 새 이름을 입력하세요 (함수 내 {n}개 항목), 끝나면 Esc"
+
+msgid "Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter"
+msgstr "코드 인사이트 꺼짐: ty를 찾을 수 없습니다. 자동 완성은 파일의 단어를 제안합니다. 타입, 탐색, 빠른 수정을 사용하려면 프로젝트 인터프리터에서 `pip install ty`를 실행하세요"
+
+msgid "Reading the packages of {interpreter}…"
+msgstr "{interpreter}의 패키지 읽는 중…"
+
+msgid "Copied the packages of {interpreter} for code insight ({kb} KB)"
+msgstr "코드 인사이트를 위해 {interpreter}의 패키지를 복사했습니다 ({kb} KB)"
+
+msgid "Cannot read the packages of {host} ({error}): code insight uses the last copy"
+msgstr "{host}의 패키지를 읽을 수 없습니다 ({error}): 코드 인사이트가 마지막 사본을 사용합니다"
+
+msgid "{what} needs TypeScript 7: add it to the project or download it when Litebrisk IDE offers"
+msgstr "{what}에는 TypeScript 7이 필요합니다: 프로젝트에 추가하거나 Litebrisk IDE가 제안할 때 다운로드하세요"
+
+msgid "{what}: TypeScript is starting…"
+msgstr "{what}: TypeScript 시작 중…"
+
+msgid "{what} needs ty: install it in the project interpreter (pip install ty)"
+msgstr "{what}에는 ty가 필요합니다: 프로젝트 인터프리터에 설치하세요 (pip install ty)"
+
+msgid "{what}: ty is starting…"
+msgstr "{what}: ty 시작 중…"
+
+msgid "No place to go back to"
+msgstr "뒤로 갈 위치가 없습니다"
+
+msgid "No place to go forward to"
+msgstr "앞으로 갈 위치가 없습니다"
+
+msgid "{action} works in Python files"
+msgstr "{action}은(는) Python 파일에서 작동합니다"
+
+msgid "Go to Declaration"
+msgstr "선언으로 이동"
+
+msgid "Cannot find type declaration to go to"
+msgstr "이동할 타입 선언을 찾을 수 없습니다"
+
+msgid "Cannot find declaration to go to"
+msgstr "이동할 선언을 찾을 수 없습니다"
+
+msgid "No documentation found"
+msgstr "문서를 찾을 수 없습니다"
+
+msgid "Quick Documentation: ty: {error}"
+msgstr "빠른 문서: ty: {error}"
+
+msgid "Type: {type}"
+msgstr "타입: {type}"
+
+msgid "No type information here"
+msgstr "여기에는 타입 정보가 없습니다"
+
+msgid "Extract Method: {error}"
+msgstr "메서드 추출: {error}"
+
+msgid "{action}: no expression here"
+msgstr "{action}: 여기에 식이 없습니다"
+
+msgid "Expressions"
+msgstr "식"
+
+msgid "Replace this occurrence only"
+msgstr "이 항목만 바꾸기"
+
+msgid "Replace all {n} occurrences"
+msgstr "{n}개 항목 모두 바꾸기"
+
+msgid "Multiple occurrences found"
+msgstr "여러 항목이 발견되었습니다"
+
+msgid "Inline: {error}"
+msgstr "인라인: {error}"
+
+msgid "Inlined variable '{name}' (1 usage)"
+msgstr "변수 '{name}'을(를) 인라인했습니다 (사용처 1개)"
+
+msgid "Inlined variable '{name}' ({n} usages)"
+msgstr "변수 '{name}'을(를) 인라인했습니다 (사용처 {n}개)"
+
+msgid "Inline all 1 invocation and remove '{name}'"
+msgstr "호출 1개를 모두 인라인하고 '{name}' 제거"
+
+msgid "Inline all {n} invocations and remove '{name}'"
+msgstr "호출 {n}개를 모두 인라인하고 '{name}' 제거"
+
+msgid "Inline this invocation only and keep the function"
+msgstr "이 호출만 인라인하고 함수는 유지"
+
+msgid "Inline Function"
+msgstr "함수 인라인"
+
+msgid "Cannot find definition"
+msgstr "정의를 찾을 수 없습니다"
+
+msgid "No parameter info here (without ty only functions of this file and builtins are known)"
+msgstr "여기에는 매개변수 정보가 없습니다 (ty가 없으면 이 파일의 함수와 내장 함수만 알 수 있음)"
+
+msgid "No parameter info here"
+msgstr "여기에는 매개변수 정보가 없습니다"
+
+msgid "No suggestions"
+msgstr "제안 없음"
+
+msgid "The file changed; try again"
+msgstr "파일이 변경되었습니다. 다시 시도하세요"
+
+msgid "Cannot rename this element"
+msgstr "이 요소의 이름을 바꿀 수 없습니다"
+
+msgid "Rename module '{old}' and its usages to '{new}'"
+msgstr "모듈 '{old}'과(와) 그 사용처를 '{new}'(으)로 이름 바꾸기"
+
+msgid "in all files, comments and strings"
+msgstr "모든 파일, 주석, 문자열에서"
+
+msgid "in all files"
+msgstr "모든 파일에서"
+
+msgid "Rename '{old}' to '{new}'"
+msgstr "'{old}'을(를) '{new}'(으)로 이름 바꾸기"
+
+msgid "Preview…"
+msgstr "미리 보기…"
+
+msgid "usages in the Find window, then Do Refactor"
+msgstr "찾기 창에서 사용처 확인 후 리팩터링 실행"
+
+msgid "Search in comments and strings"
+msgstr "주석과 문자열에서 검색"
+
+msgid "Rename: {path} already exists"
+msgstr "이름 바꾸기: {path}이(가) 이미 있습니다"
+
+msgid "Nothing to rename"
+msgstr "이름을 바꿀 항목이 없습니다"
+
+msgid "Refactoring Preview: rename '{old}' to '{new}'"
+msgstr "리팩터링 미리 보기: '{old}'을(를) '{new}'(으)로 이름 바꾸기"
+
+msgid "Renamed '{old}' to '{new}': {count} occurrence(s) in {n} file(s)"
+msgstr "'{old}'을(를) '{new}'(으)로 이름을 바꿨습니다: 파일 {n}개의 {count}개 항목"
+
+msgid "Rename could not write: {files}"
+msgstr "이름 바꾸기에서 쓸 수 없음: {files}"
+
+msgid "Undo {action}: {n} file(s)"
+msgstr "{action} 실행 취소: 파일 {n}개"
+
+msgid "updated {count} import reference(s) in {files} file(s)"
+msgstr "파일 {files}개의 임포트 참조 {count}개를 업데이트했습니다"
+
+msgid "Could not update imports: {files}"
+msgstr "임포트를 업데이트할 수 없음: {files}"
+
+msgid "The code changed where the import goes; it was not added"
+msgstr "임포트가 들어갈 위치의 코드가 변경되어 추가하지 않았습니다"
+
+msgid "New Project…"
+msgstr "새 프로젝트…"
+
+msgid "New…"
+msgstr "새로 만들기…"
+
+msgid "Open…"
+msgstr "열기…"
+
+msgid "Open File…"
+msgstr "파일 열기…"
+
+msgid "Settings…"
+msgstr "설정…"
+
+msgid "Keymap…"
+msgstr "키맵…"
+
+msgid "Manage IDE Settings"
+msgstr "IDE 설정 관리"
+
+msgid "Export Settings…"
+msgstr "설정 내보내기…"
+
+msgid "Import Settings…"
+msgstr "설정 가져오기…"
+
+msgid "Exit"
+msgstr "종료"
+
+msgid "Run '{name}' (1 step)"
+msgstr "'{name}' 실행 (1단계)"
+
+msgid "Run '{name}' ({n} steps)"
+msgstr "'{name}' 실행 ({n}단계)"
+
+msgid "No replace sets yet"
+msgstr "바꾸기 세트가 아직 없습니다"
+
+msgid "Saved to replace set '{name}'"
+msgstr "바꾸기 세트 '{name}'에 저장했습니다"
+
+msgid "Could not save the replace sets: {err}"
+msgstr "바꾸기 세트를 저장할 수 없습니다: {err}"
+
+msgid "Save Pair as New Set"
+msgstr "쌍을 새 세트로 저장"
+
+msgid "Add Pair to Set"
+msgstr "쌍을 세트에 추가"
+
+msgid "Edit Replace Sets…"
+msgstr "바꾸기 세트 편집…"
+
+msgid "Find…"
+msgstr "찾기…"
+
+msgid "Replace…"
+msgstr "바꾸기…"
+
+msgid "Run '{name}'"
+msgstr "'{name}' 실행"
+
+msgid "Show in {file_manager}"
+msgstr "{file_manager}에서 보기"
+
+msgid "Copy Path"
+msgstr "경로 복사"
+
+msgid "Copied {path}"
+msgstr "{path}을(를) 복사했습니다"
+
+msgid "No file to copy the path of"
+msgstr "경로를 복사할 파일이 없습니다"
+
+msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
+msgstr "프로젝트 인터프리터에 {m}을(를) 설치하는 중입니다. 완료되면 셀을 다시 실행하세요."
+
+msgid "Restricted mode: trust this project to run its notebooks."
+msgstr "제한 모드: 노트북을 실행하려면 이 프로젝트를 신뢰하세요."
+
+msgid "Notebooks run with a local interpreter; the project interpreter is on an SSH host."
+msgstr "노트북은 로컬 인터프리터로 실행되며, 프로젝트 인터프리터는 SSH 호스트에 있습니다."
+
+msgid "{file} opened in its system app"
+msgstr "{file}을(를) 시스템 앱에서 열었습니다"
+
+msgid "Extract to “{folder}”"
+msgstr "“{folder}”에 압축 풀기"
+
+msgid "a new folder next to the archive ({size})"
+msgstr "압축 파일 옆의 새 폴더 ({size})"
+
+msgid "Open in System App"
+msgstr "시스템 앱에서 열기"
+
+msgid "Extracting {file}…"
+msgstr "{file} 압축 푸는 중…"
+
+msgid "Extracted {n} file to {folder}"
+msgstr "파일 {n}개를 {folder}에 압축 풀었습니다"
+
+msgid "Extracted {n} files to {folder}"
+msgstr "파일 {n}개를 {folder}에 압축 풀었습니다"
+
+msgid "Cannot extract {file}: {error}"
+msgstr "{file}의 압축을 풀 수 없습니다: {error}"
+
+msgid "Uninstalling {package} {version}…"
+msgstr "{package} {version} 제거 중…"
+
+msgid "Upgrading {package}…"
+msgstr "{package} 업그레이드 중…"
+
+msgid "Installing…"
+msgstr "설치 중…"
+
+msgid "Uninstalling…"
+msgstr "제거 중…"
+
+msgid "Upgrading…"
+msgstr "업그레이드 중…"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "Python 인터프리터 없음: 패키지를 관리하려면 프로젝트에 인터프리터를 설정하세요."
+
+msgid "Added {package} to pyproject.toml"
+msgstr "pyproject.toml에 {package}을(를) 추가했습니다"
+
+msgid "Removed {package} from pyproject.toml"
+msgstr "pyproject.toml에서 {package}을(를) 제거했습니다"
+
+msgid "Upgraded {package}"
+msgstr "{package}을(를) 업그레이드했습니다"
+
+msgid "Installed {package}"
+msgstr "{package}을(를) 설치했습니다"
+
+msgid "Uninstalled {package}"
+msgstr "{package}을(를) 제거했습니다"
+
+msgid "Failed: {error}"
+msgstr "실패: {error}"
+
+msgid "Type a package name to install."
+msgstr "설치할 패키지 이름을 입력하세요."
+
+msgid "Queued"
+msgstr "대기 중"
+
+msgid "Upgrade"
+msgstr "업그레이드"
+
+msgid "<No interpreter>"
+msgstr "<인터프리터 없음>"
+
+msgid "Loading the PyPI package list…"
+msgstr "PyPI 패키지 목록 불러오는 중…"
+
+msgid "Filter packages"
+msgstr "패키지 필터"
+
+msgid "Reload the list"
+msgstr "목록 다시 로드"
+
+msgid "Package name"
+msgstr "패키지 이름"
+
+msgid "Install"
+msgstr "설치"
+
+msgid "Uninstall"
+msgstr "제거"
+
+msgid "Uninstall {package} {version} from this interpreter?"
+msgstr "이 인터프리터에서 {package} {version}을(를) 제거할까요?"
+
+msgid "Enter — uninstall, Esc — cancel"
+msgstr "Enter — 제거, Esc — 취소"
+
+msgid "Loading packages…"
+msgstr "패키지 불러오는 중…"
+
+msgid "No packages"
+msgstr "패키지 없음"
+
+msgid "No packages match the filter"
+msgstr "필터와 일치하는 패키지가 없습니다"
+
+msgid "{task} ({n} more queued)"
+msgstr "{task} (대기 중 {n}개 더)"
+
+msgid "Checking for updates…"
+msgstr "업데이트 확인 중…"
+
+msgid "Package ({n})"
+msgstr "패키지 ({n})"
+
+msgid "No edit locations"
+msgstr "편집 위치 없음"
+
+msgid "Plot deleted"
+msgstr "플롯을 삭제했습니다"
+
+msgid "{n} plots deleted"
+msgstr "플롯 {n}개를 삭제했습니다"
+
+msgid "Plot saved to {file}"
+msgstr "플롯을 {file}에 저장했습니다"
+
+msgid "Cannot save the plot: {error}"
+msgstr "플롯을 저장할 수 없습니다: {error}"
+
+msgid "Plot copied to the clipboard"
+msgstr "플롯을 클립보드에 복사했습니다"
+
+msgid "{i} of {n}"
+msgstr "{n}개 중 {i}번째"
+
+msgid "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."
+msgstr "matplotlib의 플롯이 여기에 표시됩니다. plt.show()를 호출하는 스크립트를 실행하거나 디버그하세요. 설정 → 도구 → Python 플롯에서 끌 수 있습니다."
+
+msgid "Write something first"
+msgstr "먼저 내용을 입력하세요"
+
+msgid "The pull request is still loading"
+msgstr "풀 리퀘스트를 아직 불러오는 중입니다"
+
+msgid "Added to the review: {n} pending comment (Review › Submit sends them)"
+msgstr "검토에 추가됨: 대기 중인 댓글 {n}개 (검토 › 제출로 전송)"
+
+msgid "Added to the review: {n} pending comments (Review › Submit sends them)"
+msgstr "검토에 추가됨: 대기 중인 댓글 {n}개 (검토 › 제출로 전송)"
+
+msgid "GitHub: {e}"
+msgstr "GitHub: {e}"
+
+msgid "Comment on the conversation"
+msgstr "대화에 댓글 남기기"
+
+msgid "Approve, request changes or comment; sends the pending line comments"
+msgstr "승인, 변경 요청 또는 댓글. 대기 중인 줄 댓글을 함께 보냅니다"
+
+msgid "Merge the pull request (gh pr merge)"
+msgstr "풀 리퀘스트 병합 (gh pr merge)"
+
+msgid "Ready to merge"
+msgstr "병합 준비됨"
+
+msgid "Comment on #{n}"
+msgstr "#{n}에 댓글"
+
+msgid "Comment on {path}:{line} (old)"
+msgstr "{path}:{line}에 댓글 (이전)"
+
+msgid "Comment on {path}:{line}"
+msgstr "{path}:{line}에 댓글"
+
+msgid "Reply to {author} · resolved"
+msgstr "{author}에게 답글 · 해결됨"
+
+msgid "Reply to {author}"
+msgstr "{author}에게 답글"
+
+msgid "Review #{number}"
+msgstr "#{number} 검토"
+
+msgid "Review #{number} · {n} pending comment"
+msgstr "#{number} 검토 · 대기 중인 댓글 {n}개"
+
+msgid "Review #{number} · {n} pending comments"
+msgstr "#{number} 검토 · 대기 중인 댓글 {n}개"
+
+msgid "Merge #{n}"
+msgstr "#{n} 병합"
+
+msgid "Send"
+msgstr "보내기"
+
+msgid "Sending…"
+msgstr "보내는 중…"
+
+msgid "Ctrl+Enter: single comment · Esc: cancel"
+msgstr "Ctrl+Enter: 단일 댓글 · Esc: 취소"
+
+msgid "Ctrl+Enter: send · Esc: cancel"
+msgstr "Ctrl+Enter: 보내기 · Esc: 취소"
+
+msgid "Add single comment"
+msgstr "단일 댓글 추가"
+
+msgid "Add to review"
+msgstr "검토에 추가"
+
+msgid "Reply"
+msgstr "답글"
+
+msgid "Unresolve"
+msgstr "해결 취소"
+
+msgid "Discard pending"
+msgstr "대기 중인 항목 버리기"
+
+msgid "✓ No conflicts, checks passed, reviews in order"
+msgstr "✓ 충돌 없음, 검사 통과, 검토 완료"
+
+msgid "Reading the repository's merge settings…"
+msgstr "저장소의 병합 설정을 읽는 중…"
+
+msgid "Cannot read the merge settings: {e}"
+msgstr "병합 설정을 읽을 수 없습니다: {e}"
+
+msgid "Delete branch"
+msgstr "브랜치 삭제"
+
+msgid "Draft"
+msgstr "초안"
+
+msgid "Approved"
+msgstr "승인됨"
+
+msgid "Cannot read the diff: {e}"
+msgstr "차이를 읽을 수 없습니다: {e}"
+
+msgid "Checking out #{n}…"
+msgstr "#{n} 체크아웃 중…"
+
+msgid "Checked out pull request #{n}"
+msgstr "풀 리퀘스트 #{n}을(를) 체크아웃했습니다"
+
+msgid "Cannot check out #{n}: {e}"
+msgstr "#{n}을(를) 체크아웃할 수 없습니다: {e}"
+
+msgid "The project is not a Git repository"
+msgstr "이 프로젝트는 Git 저장소가 아닙니다"
+
+msgid "No branch is checked out (detached HEAD)"
+msgstr "체크아웃된 브랜치가 없습니다 (분리된 HEAD)"
+
+msgid "You are on {base}, the base branch: create a branch for the changes first"
+msgstr "기준 브랜치인 {base}에 있습니다: 먼저 변경 사항을 위한 브랜치를 만드세요"
+
+msgid "{branch} is not on GitHub yet: push it first (Git › Push)"
+msgstr "{branch}이(가) 아직 GitHub에 없습니다: 먼저 푸시하세요 (Git › 푸시)"
+
+msgid "{n} commit(s) of {branch} are not pushed yet: push them first (Git › Push)"
+msgstr "{branch}의 커밋 {n}개가 아직 푸시되지 않았습니다: 먼저 푸시하세요 (Git › 푸시)"
+
+msgid "Enter a title"
+msgstr "제목을 입력하세요"
+
+msgid "Created {url}"
+msgstr "{url}을(를) 만들었습니다"
+
+msgid "{n} pull request"
+msgstr "풀 리퀘스트 {n}개"
+
+msgid "{n} pull requests"
+msgstr "풀 리퀘스트 {n}개"
+
+msgid "New pull request from the current branch"
+msgstr "현재 브랜치에서 새 풀 리퀘스트"
+
+msgid "Draft · "
+msgstr "초안 · "
+
+msgid "No open pull requests"
+msgstr "열린 풀 리퀘스트가 없습니다"
+
+msgid "No merged pull requests"
+msgstr "병합된 풀 리퀘스트가 없습니다"
+
+msgid "No closed pull requests"
+msgstr "닫힌 풀 리퀘스트가 없습니다"
+
+msgid "No all pull requests"
+msgstr "풀 리퀘스트가 없습니다"
+
+msgid "Select a pull request"
+msgstr "풀 리퀘스트를 선택하세요"
+
+msgid "Check out the pull request's branch (gh pr checkout)"
+msgstr "풀 리퀘스트의 브랜치 체크아웃 (gh pr checkout)"
+
+msgid "Open on GitHub"
+msgstr "GitHub에서 열기"
+
+msgid "{author} wants to merge {head} into {base}"
+msgstr "{author}님이 {head}을(를) {base}(으)로 병합하려고 합니다"
+
+msgid "Checks"
+msgstr "검사"
+
+msgid "Overview"
+msgstr "개요"
+
+msgid "No description provided."
+msgstr "설명이 없습니다."
+
+msgid "{n} file changed, +{add} −{del} · opened {ago}"
+msgstr "파일 {n}개 변경, +{add} −{del} · {ago} 열림"
+
+msgid "{n} files changed, +{add} −{del} · opened {ago}"
+msgstr "파일 {n}개 변경, +{add} −{del} · {ago} 열림"
+
+msgid "approved"
+msgstr "승인함"
+
+msgid "requested changes"
+msgstr "변경을 요청함"
+
+msgid "reviewed"
+msgstr "검토함"
+
+msgid "review dismissed"
+msgstr "검토 해제됨"
+
+msgid "Conversation"
+msgstr "대화"
+
+msgid "Review comments ({n} thread)"
+msgstr "검토 댓글 (스레드 {n}개)"
+
+msgid "Review comments ({n} threads)"
+msgstr "검토 댓글 (스레드 {n}개)"
+
+msgid "{path} (outdated)"
+msgstr "{path} (오래됨)"
+
+msgid "✓ Resolved"
+msgstr "✓ 해결됨"
+
+msgid "Reply or resolve"
+msgstr "답글 또는 해결"
+
+msgid "Loading the diff…"
+msgstr "차이 불러오는 중…"
+
+msgid "No checks"
+msgstr "검사 없음"
+
+msgid "New Pull Request"
+msgstr "새 풀 리퀘스트"
+
+msgid "from {branch} · Ctrl+Enter creates, Esc cancels"
+msgstr "{branch}에서 · Ctrl+Enter로 만들기, Esc로 취소"
+
+msgid "Creating…"
+msgstr "만드는 중…"
+
+msgid "Title"
+msgstr "제목"
+
+msgid "Default branch"
+msgstr "기본 브랜치"
+
+msgid "Import '{name}'"
+msgstr "'{name}' 임포트"
+
+msgid "Qualify as '{name}'"
+msgstr "'{name}'(으)로 정규화"
+
+msgid "ruff not found: install it in the project interpreter (pip install ruff)"
+msgstr "ruff를 찾을 수 없습니다: 프로젝트 인터프리터에 설치하세요 (pip install ruff)"
+
+msgid "Inspect Code: a check is already running"
+msgstr "코드 검사: 검사가 이미 실행 중입니다"
+
+msgid "File: {name}"
+msgstr "파일: {name}"
+
+msgid "Project: {scope}"
+msgstr "프로젝트: {scope}"
+
+msgid "Checking…"
+msgstr "검사 중…"
+
+msgid "Checking the project…"
+msgstr "프로젝트 검사 중…"
+
+msgid "No file is open"
+msgstr "열린 파일이 없습니다"
+
+msgid "No problems found"
+msgstr "발견된 문제가 없습니다"
+
+msgid "1 problem"
+msgstr "문제 1개"
+
+msgid "{n} problems"
+msgstr "문제 {n}개"
+
+msgid "Create function '{name}'"
+msgstr "함수 '{name}' 만들기"
+
+msgid "Looking for imports…"
+msgstr "임포트 찾는 중…"
+
+msgid "Add type hint for variable '{name}'"
+msgstr "변수 '{name}'에 타입 힌트 추가"
+
+msgid "Specify return type using annotation"
+msgstr "어노테이션으로 반환 타입 지정"
+
+msgid "unsafe fix"
+msgstr "안전하지 않은 수정"
+
+msgid "Ruff: fix all '{code}' problems in file"
+msgstr "Ruff: 파일의 모든 '{code}' 문제 수정"
+
+msgid "Ruff: fix all auto-fixable problems in file"
+msgstr "Ruff: 파일의 자동 수정 가능한 모든 문제 수정"
+
+msgid "Suppress '{code}' for line"
+msgstr "줄에서 '{code}' 억제"
+
+msgid "Could not write: {files}"
+msgstr "쓸 수 없음: {files}"
+
+msgid "No problems in this file"
+msgstr "이 파일에 문제가 없습니다"
+
+msgid "Actions on Save (Reformat code, Optimize imports) need ruff, which was not found. Install it into the project interpreter: pip install ruff"
+msgstr "저장 시 동작(코드 서식 다시 지정, 임포트 최적화)에는 ruff가 필요하지만 찾을 수 없습니다. 프로젝트 인터프리터에 설치하세요: pip install ruff"
+
+msgid "{action}: no Python files in {path}"
+msgstr "{action}: {path}에 Python 파일이 없습니다"
+
+msgid "{action}: {n} file(s)…"
+msgstr "{action}: 파일 {n}개…"
+
+msgid "No changes: {total} file(s) already formatted"
+msgstr "변경 없음: 파일 {total}개가 이미 서식이 지정되어 있습니다"
+
+msgid "Imports are already optimized in {total} file(s)"
+msgstr "파일 {total}개의 임포트가 이미 최적화되어 있습니다"
+
+msgid "Reformatted {n} of {total} file(s) (ruff)"
+msgstr "파일 {total}개 중 {n}개의 서식을 다시 지정했습니다 (ruff)"
+
+msgid "Optimized imports in {n} of {total} file(s)"
+msgstr "파일 {total}개 중 {n}개의 임포트를 최적화했습니다"
+
+msgid "Optimize Imports and Code Cleanup work on Python files (ruff)"
+msgstr "임포트 최적화와 코드 정리는 Python 파일에서 작동합니다 (ruff)"
+
+msgid "Reformatted the selected lines"
+msgstr "선택한 줄의 서식을 다시 지정했습니다"
+
+msgid "Reformatted the file"
+msgstr "파일의 서식을 다시 지정했습니다"
+
+msgid "Optimized imports"
+msgstr "임포트를 최적화했습니다"
+
+msgid "ruff returned nothing; the file was not changed"
+msgstr "ruff가 아무것도 반환하지 않아 파일이 변경되지 않았습니다"
+
+msgid "Code Cleanup: applied ruff's fixes"
+msgstr "코드 정리: ruff의 수정을 적용했습니다"
+
+msgid "Code Cleanup: nothing to fix"
+msgstr "코드 정리: 수정할 항목이 없습니다"
+
+msgid "No changes: the code is already formatted"
+msgstr "변경 없음: 코드가 이미 서식이 지정되어 있습니다"
+
+msgid "Reformat Code: no formatter for .{ext} files"
+msgstr "코드 서식 다시 지정: .{ext} 파일용 포매터가 없습니다"
+
+msgid "Reformat Code for JavaScript and TypeScript needs Prettier in the project or TypeScript's language server, which is not running yet"
+msgstr "JavaScript와 TypeScript의 코드 서식 다시 지정에는 프로젝트의 Prettier 또는 아직 실행 중이 아닌 TypeScript 언어 서버가 필요합니다"
+
+msgid "Reformatting…"
+msgstr "서식 다시 지정 중…"
+
+msgid "Reformat Code: the file changed meanwhile; run it again"
+msgstr "코드 서식 다시 지정: 그사이 파일이 변경되었습니다. 다시 실행하세요"
+
+msgid "Reformat Code{by}: nothing came back; the file was not changed"
+msgstr "코드 서식 다시 지정{by}: 응답이 없어 파일이 변경되지 않았습니다"
+
+msgid "Reformatted the file{by}"
+msgstr "파일의 서식을 다시 지정했습니다{by}"
+
+msgid "Reformat Code{by}: {error}; the file was not changed"
+msgstr "코드 서식 다시 지정{by}: {error}. 파일이 변경되지 않았습니다"
+
+msgid "Nothing to profile: open a Python file or select a configuration"
+msgstr "프로파일할 항목이 없습니다: Python 파일을 열거나 구성을 선택하세요"
+
+msgid "'{name}' is a Compound: profile its configurations one at a time"
+msgstr "'{name}'은(는) 복합 구성입니다: 구성을 하나씩 프로파일하세요"
+
+msgid "Profiling"
+msgstr "프로파일링"
+
+msgid "Profiling '{name}'"
+msgstr "'{name}' 프로파일링 중"
+
+msgid "the run wrote no profile (did it exit through os._exit?)"
+msgstr "실행에서 프로파일이 생성되지 않았습니다 (os._exit로 종료했나요?)"
+
+msgid "cannot read the profile on {host}: {e}"
+msgstr "{host}의 프로파일을 읽을 수 없습니다: {e}"
+
+msgid "cannot read the profile: {e}"
+msgstr "프로파일을 읽을 수 없습니다: {e}"
+
+msgid "Profile of '{name}': {n} functions, {ms} ms"
+msgstr "'{name}'의 프로파일: 함수 {n}개, {ms}ms"
+
+msgid "Profile of '{name}': {e}"
+msgstr "'{name}'의 프로파일: {e}"
+
+msgid "{func} has no Python source"
+msgstr "{func}에는 Python 소스가 없습니다"
+
+msgid "No profile yet: Run › Profile"
+msgstr "아직 프로파일이 없습니다: 실행 › 프로파일"
+
+msgid "Profile again"
+msgstr "다시 프로파일"
+
+msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
+msgstr "'{name}': 함수 {n}개, 총 {ms}ms (시간 단위: ms)"
+
+msgid "Call Count"
+msgstr "호출 횟수"
+
+msgid "Own Time"
+msgstr "자체 시간"
+
+msgid "Time"
+msgstr "시간"
+
+msgid "Indexing packages…"
+msgstr "패키지 인덱싱 중…"
+
+msgid "create a folder and open it"
+msgstr "폴더를 만들고 열기"
+
+msgid "a folder with your code"
+msgstr "코드가 있는 폴더"
+
+msgid "new window"
+msgstr "새 창"
+
+msgid "This Window"
+msgstr "이 창"
+
+msgid "New Window"
+msgstr "새 창"
+
+msgid "This project is already open"
+msgstr "이 프로젝트는 이미 열려 있습니다"
+
+msgid "Cannot open project: {error}"
+msgstr "프로젝트를 열 수 없습니다: {error}"
+
+msgid "Opening {name} in a new window"
+msgstr "새 창에서 {name} 여는 중"
+
+msgid "Detecting interpreter…"
+msgstr "인터프리터 감지 중…"
+
+msgid "{command}: done"
+msgstr "{command}: 완료"
+
+msgid "{command} failed: {error}"
+msgstr "{command} 실패: {error}"
+
+msgid "The project already has .venv and venv"
+msgstr "프로젝트에 .venv와 venv가 모두 있습니다"
+
+msgid "Creating {name} with {python}…"
+msgstr "{python}(으)로 {name} 만드는 중…"
+
+msgid "Created {name}"
+msgstr "{name}을(를) 만들었습니다"
+
+msgid "Cannot create {name}: {error}"
+msgstr "{name}을(를) 만들 수 없습니다: {error}"
+
+msgid "{message}; the project interpreter is {interpreter}"
+msgstr "{message}. 프로젝트 인터프리터는 {interpreter}입니다"
+
+msgid "Installing requirements from {file}…"
+msgstr "{file}에서 요구 사항 설치 중…"
+
+msgid "Requirements installed"
+msgstr "요구 사항을 설치했습니다"
+
+msgid "Installing requirements failed: {error}"
+msgstr "요구 사항 설치 실패: {error}"
+
+msgid "Installing… (progress in the status bar)"
+msgstr "설치 중… (진행 상황은 상태 표시줄에 표시)"
+
+msgid "Not now"
+msgstr "나중에"
+
+msgid "Creating virtual environment…"
+msgstr "가상 환경 만드는 중…"
+
+msgid "Installing requirements…"
+msgstr "요구 사항 설치 중…"
+
+msgid "Detecting interpreters…"
+msgstr "인터프리터 감지 중…"
+
+msgid "Package requirement '{spec}' is not satisfied"
+msgstr "패키지 요구 사항 '{spec}'이(가) 충족되지 않았습니다"
+
+msgid "Install requirement '{spec}'"
+msgstr "요구 사항 '{spec}' 설치"
+
+msgid "Install all missing requirements ({n})"
+msgstr "누락된 모든 요구 사항 설치 ({n})"
+
+msgid "Install package '{package}'"
+msgstr "패키지 '{package}' 설치"
+
+msgid "Create class '{name}'"
+msgstr "클래스 '{name}' 만들기"
+
+msgid "Create parameter '{name}'"
+msgstr "매개변수 '{name}' 만들기"
+
+msgid "in '{function}'"
+msgstr "'{function}'에"
+
+msgid "Create attribute '{name}'"
+msgstr "속성 '{name}' 만들기"
+
+msgid "No Python interpreter: set one for the project to install packages"
+msgstr "Python 인터프리터 없음: 패키지를 설치하려면 프로젝트에 인터프리터를 설정하세요"
+
+msgid "Litebrisk IDE closed unexpectedly last time. The report is in {path}"
+msgstr "지난번에 Litebrisk IDE가 예기치 않게 종료되었습니다. 보고서는 {path}에 있습니다"
+
+msgid "Unsaved changes recovered in {files} (not saved yet; Undo returns the file's text)"
+msgstr "{files}에서 저장하지 않은 변경 사항을 복구했습니다 (아직 저장되지 않음. 실행 취소하면 파일의 텍스트로 돌아갑니다)"
+
+msgid "{kept} recovered file(s) could not be put back (deleted, or unreadable); their text is in {path}"
+msgstr "복구된 파일 {kept}개를 되돌려 놓을 수 없습니다 (삭제되었거나 읽을 수 없음). 해당 텍스트는 {path}에 있습니다"
+
+msgid "Refactor This works in Python files"
+msgstr "이 항목 리팩터링은 Python 파일에서 작동합니다"
+
+msgid "Safe Delete works on Python functions and classes"
+msgstr "안전한 삭제는 Python 함수와 클래스에서 작동합니다"
+
+msgid "Safe Delete: put the caret on a function or class"
+msgstr "안전한 삭제: 함수나 클래스에 캐럿을 놓으세요"
+
+msgid "Looking for usages of '{name}'…"
+msgstr "'{name}'의 사용처 찾는 중…"
+
+msgid "Safe Delete: the file changed meanwhile; try again"
+msgstr "안전한 삭제: 그사이 파일이 변경되었습니다. 다시 시도하세요"
+
+msgid "Deleted class '{name}': no usages"
+msgstr "클래스 '{name}'을(를) 삭제했습니다: 사용처 없음"
+
+msgid "Deleted function '{name}': no usages"
+msgstr "함수 '{name}'을(를) 삭제했습니다: 사용처 없음"
+
+msgid "{n} usage"
+msgstr "사용처 {n}개"
+
+msgid "Delete anyway ({usages} left without the class)"
+msgstr "그래도 삭제 (클래스 없이 {usages} 남음)"
+
+msgid "Delete anyway ({usages} left without the function)"
+msgstr "그래도 삭제 (함수 없이 {usages} 남음)"
+
+msgid "View {usages}"
+msgstr "{usages} 보기"
+
+msgid "Safe Delete: usages found"
+msgstr "안전한 삭제: 사용처를 찾았습니다"
+
+msgid "'{name}' has {usages}"
+msgstr "'{name}'에 {usages}이(가) 있습니다"
+
+msgid "Change Signature: put the caret on a function"
+msgstr "시그니처 변경: 함수에 캐럿을 놓으세요"
+
+msgid "Not a parameter list: {e}"
+msgstr "매개변수 목록이 아닙니다: {e}"
+
+msgid "Cannot change: {problem}"
+msgstr "변경할 수 없습니다: {problem}"
+
+msgid "and update the calls; 'old as new' renames a parameter"
+msgstr "호출도 함께 업데이트합니다. '이전 as 새'로 매개변수 이름을 바꿉니다"
+
+msgid "rename {renames} and update the calls"
+msgstr "{renames}의 이름을 바꾸고 호출 업데이트"
+
+msgid "Change Signature: the file changed; start again"
+msgstr "시그니처 변경: 파일이 변경되었습니다. 처음부터 다시 시작하세요"
+
+msgid "Change Signature: {e}"
+msgstr "시그니처 변경: {e}"
+
+msgid "Changing the signature of '{name}'…"
+msgstr "'{name}'의 시그니처 변경 중…"
+
+msgid "Changed the signature of '{name}': {calls} updated"
+msgstr "'{name}'의 시그니처를 변경했습니다: 호출 {calls} 업데이트됨"
+
+msgid "{n} call"
+msgstr "호출 {n}개"
+
+msgid "{n} calls"
+msgstr "호출 {n}개"
+
+msgid ", {params} renamed"
+msgstr ", {params} 이름 변경됨"
+
+msgid "{n} parameter"
+msgstr "매개변수 {n}개"
+
+msgid "{n} parameters"
+msgstr "매개변수 {n}개"
+
+msgid "; not updated: {calls}"
+msgstr "; 업데이트되지 않음: {calls}"
+
+msgid "; could not write: {files}"
+msgstr "; 쓸 수 없음: {files}"
+
+msgid "Move: put the caret on a top-level function or class"
+msgstr "이동: 최상위 함수나 클래스에 캐럿을 놓으세요"
+
+msgid "The target module: a .py file in the project"
+msgstr "대상 모듈: 프로젝트의 .py 파일"
+
+msgid "'{name}' is already in {path}"
+msgstr "'{name}'이(가) 이미 {path}에 있습니다"
+
+msgid "Not a module of the project"
+msgstr "프로젝트의 모듈이 아닙니다"
+
+msgid "existing module, imports updated"
+msgstr "기존 모듈, 임포트 업데이트됨"
+
+msgid "new module, imports updated"
+msgstr "새 모듈, 임포트 업데이트됨"
+
+msgid "Move class '{name}' to {path}"
+msgstr "클래스 '{name}'을(를) {path}(으)로 이동"
+
+msgid "Move function '{name}' to {path}"
+msgstr "함수 '{name}'을(를) {path}(으)로 이동"
+
+msgid "Move: the file changed; start again"
+msgstr "이동: 파일이 변경되었습니다. 처음부터 다시 시작하세요"
+
+msgid "Moving '{name}'…"
+msgstr "'{name}' 이동 중…"
+
+msgid "Move: cannot create {path}: {e}"
+msgstr "이동: {path}을(를) 만들 수 없습니다: {e}"
+
+msgid "Moved '{name}' to {module}"
+msgstr "'{name}'을(를) {module}(으)로 이동했습니다"
+
+msgid ", {imports} updated"
+msgstr ", 임포트 {imports} 업데이트됨"
+
+msgid "{n} import"
+msgstr "임포트 {n}개"
+
+msgid "{n} imports"
+msgstr "임포트 {n}개"
+
+msgid "; check the usages in {files} (not a from-import)"
+msgstr "; {files}의 사용처를 확인하세요 (from-import가 아님)"
+
+msgid "{title} works in Python files"
+msgstr "{title}은(는) Python 파일에서 작동합니다"
+
+msgid "{title}: select an expression"
+msgstr "{title}: 식을 선택하세요"
+
+msgid "Introduce Field works inside a method"
+msgstr "필드 도입은 메서드 안에서 작동합니다"
+
+msgid "Introduce Parameter works inside a function"
+msgstr "매개변수 도입은 함수 안에서 작동합니다"
+
+msgid "{title}: the expression uses the local '{name}'"
+msgstr "{title}: 식이 지역 변수 '{name}'을(를) 사용합니다"
+
+msgid "Introduced field '{name}'"
+msgstr "필드 '{name}'을(를) 도입했습니다"
+
+msgid "Introduced parameter '{name}' (type to rename)"
+msgstr "매개변수 '{name}'을(를) 도입했습니다 (입력하여 이름 바꾸기)"
+
+msgid "run configuration"
+msgstr "실행 구성"
+
+msgid "recent"
+msgstr "최근"
+
+msgid "Type a command: python x.py, pytest …, pip install …"
+msgstr "명령을 입력하세요: python x.py, pytest …, pip install …"
+
+msgid "or the name of a run configuration"
+msgstr "또는 실행 구성의 이름"
+
+msgid "Script path"
+msgstr "스크립트 경로"
+
+msgid "Module name"
+msgstr "모듈 이름"
+
+msgid "pytest"
+msgstr "pytest"
+
+msgid "Unittests"
+msgstr "Unittests"
+
+msgid "Doctests"
+msgstr "Doctests"
+
+msgid "Compound"
+msgstr "복합"
+
+msgid "FastAPI"
+msgstr "FastAPI"
+
+msgid "Flask"
+msgstr "Flask"
+
+msgid "Django server"
+msgstr "Django 서버"
+
+msgid "Django tests"
+msgstr "Django 테스트"
+
+msgid "npm"
+msgstr "npm"
+
+msgid "Node.js"
+msgstr "Node.js"
+
+msgid "Vitest"
+msgstr "Vitest"
+
+msgid "Jest"
+msgstr "Jest"
+
+msgid "JavaScript Debug"
+msgstr "JavaScript 디버그"
+
+msgid "Script"
+msgstr "스크립트"
+
+msgid "Module"
+msgstr "모듈"
+
+msgid "JS Debug"
+msgstr "JS 디버그"
+
+msgid "python script.py"
+msgstr "python script.py"
+
+msgid "python -m package.module"
+msgstr "python -m package.module"
+
+msgid "python -m pytest tests"
+msgstr "python -m pytest tests"
+
+msgid "python -m unittest tests.test_x"
+msgstr "python -m unittest tests.test_x"
+
+msgid "python -m doctest module.py"
+msgstr "python -m doctest module.py"
+
+msgid "several configurations together"
+msgstr "여러 구성을 함께 실행"
+
+msgid "uvicorn main:app"
+msgstr "uvicorn main:app"
+
+msgid "flask --app app run"
+msgstr "flask --app app run"
+
+msgid "manage.py runserver"
+msgstr "manage.py runserver"
+
+msgid "manage.py test"
+msgstr "manage.py test"
+
+msgid "npm run dev (pnpm, yarn, bun by the lock file)"
+msgstr "npm run dev (잠금 파일에 따라 pnpm, yarn, bun)"
+
+msgid "node app.js, tsx app.ts"
+msgstr "node app.js, tsx app.ts"
+
+msgid "vitest run src/math.test.ts (the project's vitest)"
+msgstr "vitest run src/math.test.ts (프로젝트의 vitest)"
+
+msgid "jest src/math.test.js (the project's jest)"
+msgstr "jest src/math.test.js (프로젝트의 jest)"
+
+msgid "a page in Chrome or Edge, with breakpoints"
+msgstr "Chrome 또는 Edge의 페이지, 중단점 사용"
+
+msgid "Run:"
+msgstr "실행:"
+
+msgid "Script:"
+msgstr "스크립트:"
+
+msgid "Module:"
+msgstr "모듈:"
+
+msgid "Target:"
+msgstr "대상:"
+
+msgid "Configurations:"
+msgstr "구성:"
+
+msgid "Application:"
+msgstr "애플리케이션:"
+
+msgid "manage.py:"
+msgstr "manage.py:"
+
+msgid "package.json:"
+msgstr "package.json:"
+
+msgid "JavaScript file:"
+msgstr "JavaScript 파일:"
+
+msgid "Tests:"
+msgstr "테스트:"
+
+msgid "Keywords (-k):"
+msgstr "키워드 (-k):"
+
+msgid "Arguments:"
+msgstr "인수:"
+
+msgid "Parameters:"
+msgstr "매개변수:"
+
+msgid "Node options:"
+msgstr "Node 옵션:"
+
+msgid "Interpreter options:"
+msgstr "인터프리터 옵션:"
+
+msgid "Working directory:"
+msgstr "작업 디렉터리:"
+
+msgid "Paths to .env files:"
+msgstr ".env 파일 경로:"
+
+msgid "Package manager:"
+msgstr "패키지 관리자:"
+
+msgid "Node interpreter:"
+msgstr "Node 인터프리터:"
+
+msgid "Browser:"
+msgstr "브라우저:"
+
+msgid "Interpreter:"
+msgstr "인터프리터:"
+
+msgid "Before launch, run:"
+msgstr "실행 전 실행할 구성:"
+
+msgid "Before launch, command:"
+msgstr "실행 전 명령:"
+
+msgid "When started:"
+msgstr "시작 시:"
+
+msgid "Multiple instances:"
+msgstr "다중 인스턴스:"
+
+msgid "Python Console:"
+msgstr "Python 콘솔:"
+
+msgid "Terminal:"
+msgstr "터미널:"
+
+msgid "Project file:"
+msgstr "프로젝트 파일:"
+
+msgid "Temporary:"
+msgstr "임시:"
+
+msgid "Name is empty"
+msgstr "이름이 비어 있습니다"
+
+msgid "Saved {n} run configuration(s)"
+msgstr "실행 구성 {n}개를 저장했습니다"
+
+msgid "Add New Configuration (Alt+Insert)"
+msgstr "새 구성 추가 (Alt+Insert)"
+
+msgid "Copy configuration (Ctrl+D)"
+msgstr "구성 복사 (Ctrl+D)"
+
+msgid "Remove configuration (Alt+Delete)"
+msgstr "구성 제거 (Alt+Delete)"
+
+msgid "Move up (Alt+Shift+↑)"
+msgstr "위로 이동 (Alt+Shift+↑)"
+
+msgid "Move down (Alt+Shift+↓)"
+msgstr "아래로 이동 (Alt+Shift+↓)"
+
+msgid "Edit Configuration Templates"
+msgstr "구성 템플릿 편집"
+
+msgid "Autodetect"
+msgstr "자동 감지"
+
+msgid "Templates: what new configurations start with"
+msgstr "템플릿: 새 구성의 초기값"
+
+msgid "Default test runner:"
+msgstr "기본 테스트 러너:"
+
+msgid "← Back to configurations"
+msgstr "← 구성으로 돌아가기"
+
+msgid "Edit configuration templates…"
+msgstr "구성 템플릿 편집…"
+
+msgid "<unnamed>"
+msgstr "<이름 없음>"
+
+msgid "No configurations. Add one with + above (Alt+Insert)."
+msgstr "구성이 없습니다. 위의 +로 추가하세요 (Alt+Insert)."
+
+msgid "Add New Configuration"
+msgstr "새 구성 추가"
+
+msgid "allowed: a new run starts next to a running one"
+msgstr "허용: 실행 중인 항목 옆에서 새 실행이 시작됩니다"
+
+msgid "a new run asks to stop the running one"
+msgstr "새 실행 시 실행 중인 항목을 중지할지 묻습니다"
+
+msgid "Run with Python Console (python -i: a prompt after the script, with its variables)"
+msgstr "Python 콘솔로 실행 (python -i: 스크립트 뒤에 프롬프트가 열리고 변수를 사용할 수 있음)"
+
+msgid "Store as project file (.run/<name>.run.xml, shared through VCS, PyCharm reads it too)"
+msgstr "프로젝트 파일로 저장 (.run/<name>.run.xml, VCS로 공유되며 PyCharm에서도 읽음)"
+
+msgid "Emulate terminal in output console (colors, progress bars, getpass)"
+msgstr "출력 콘솔에서 터미널 에뮬레이션 (색상, 진행 표시줄, getpass)"
+
+msgid "yes — replaced after 5 newer ones"
+msgstr "예 — 새 항목 5개 이후 교체됨"
+
+msgid "no"
+msgstr "아니요"
+
+msgid "Save configuration"
+msgstr "구성 저장"
+
+msgid "main.py (relative to the project)"
+msgstr "main.py (프로젝트 기준 상대 경로)"
+
+msgid "tests, tests/test_x.py::test_y (empty: everything)"
+msgstr "tests, tests/test_x.py::test_y (비워 두면 전체)"
+
+msgid "tests, tests/test_x.py::TestA::test_b (empty: discover)"
+msgstr "tests, tests/test_x.py::TestA::test_b (비워 두면 자동 검색)"
+
+msgid "module.py or docs.txt (module.py::module.func: one docstring)"
+msgstr "module.py 또는 docs.txt (module.py::module.func: docstring 하나)"
+
+msgid "server;client (names of other configurations)"
+msgstr "server;client (다른 구성의 이름)"
+
+msgid "main:app (module:variable; no app found in the project)"
+msgstr "main:app (모듈:변수. 프로젝트에서 app을 찾을 수 없음)"
+
+msgid "app:app or app:create_app() (no app found in the project)"
+msgstr "app:app 또는 app:create_app() (프로젝트에서 app을 찾을 수 없음)"
+
+msgid "manage.py (no Django manage.py found in the project)"
+msgstr "manage.py (프로젝트에서 Django manage.py를 찾을 수 없음)"
+
+msgid "package.json (relative to the project)"
+msgstr "package.json (프로젝트 기준 상대 경로)"
+
+msgid "app.js or src/main.ts (relative to the project)"
+msgstr "app.js 또는 src/main.ts (프로젝트 기준 상대 경로)"
+
+msgid "src, src/math.test.ts::math::adds (empty: everything)"
+msgstr "src, src/math.test.ts::math::adds (비워 두면 전체)"
+
+msgid "http://localhost:5173 (the dev server's page)"
+msgstr "http://localhost:5173 (개발 서버의 페이지)"
+
+msgid "dev, build, test (a key of \"scripts\")"
+msgstr "dev, build, test (\"scripts\"의 키)"
+
+msgid "passed to the script, e.g. --port 3000"
+msgstr "스크립트에 전달됨, 예: --port 3000"
+
+msgid "from the lock file: npm, pnpm, yarn or bun on PATH"
+msgstr "잠금 파일에서 결정: PATH의 npm, pnpm, yarn 또는 bun"
+
+msgid "node on PATH (TypeScript: the project's tsx)"
+msgstr "PATH의 node (TypeScript: 프로젝트의 tsx)"
+
+msgid "node on PATH"
+msgstr "PATH의 node"
+
+msgid "vitest options, e.g. --bail 1"
+msgstr "vitest 옵션, 예: --bail 1"
+
+msgid "jest options, e.g. --bail"
+msgstr "jest 옵션, 예: --bail"
+
+msgid "Chrome, else Edge (or the path of another Chromium browser)"
+msgstr "Chrome, 없으면 Edge (또는 다른 Chromium 브라우저의 경로)"
+
+msgid "uvicorn options, e.g. --reload --port 8001"
+msgstr "uvicorn 옵션, 예: --reload --port 8001"
+
+msgid "flask run options, e.g. --debug --port 5001"
+msgstr "flask run 옵션, 예: --debug --port 5001"
+
+msgid "runserver address and options, e.g. 127.0.0.1:8001 --noreload"
+msgstr "runserver 주소와 옵션, 예: 127.0.0.1:8001 --noreload"
+
+msgid "test labels and options, e.g. polls.tests -v 2 (empty: all)"
+msgstr "테스트 레이블과 옵션, 예: polls.tests -v 2 (비워 두면 전체)"
+
+msgid "the script's folder"
+msgstr "스크립트가 있는 폴더"
+
+msgid "the package.json folder"
+msgstr "package.json이 있는 폴더"
+
+msgid "the folder of the package that has the runner"
+msgstr "러너가 있는 패키지의 폴더"
+
+msgid "the project root"
+msgstr "프로젝트 루트"
+
+msgid "KEY=VALUE;KEY2=VALUE2 (wins over .env files)"
+msgstr "KEY=VALUE;KEY2=VALUE2 (.env 파일보다 우선)"
+
+msgid ".env;config/dev.env (KEY=VALUE lines)"
+msgstr ".env;config/dev.env (KEY=VALUE 줄)"
+
+msgid "migrate;build (configurations, in order; a failure stops)"
+msgstr "migrate;build (구성을 순서대로 실행, 실패하면 중단)"
+
+msgid "e.g. pip install -e . (shell, in the working directory)"
+msgstr "예: pip install -e . (작업 디렉터리의 셸에서)"
+
+msgid "project default: {interpreter}"
+msgstr "프로젝트 기본값: {interpreter}"
+
+msgid "e.g. slow and not network"
+msgstr "예: slow and not network"
+
+msgid "Run/Debug Configurations"
+msgstr "실행/디버그 구성"
+
+msgid "Tab / ↑↓ fields · Alt+↑↓ configurations · Enter OK · Esc Cancel"
+msgstr "Tab / ↑↓ 필드 · Alt+↑↓ 구성 · Enter 확인 · Esc 취소"
+
+msgid "runs together, each in its own tab: {names}"
+msgstr "각각 별도 탭에서 함께 실행: {names}"
+
+msgid "Chrome or Edge"
+msgstr "Chrome 또는 Edge"
+
+msgid "{browser} {url} (debugging, temporary profile)"
+msgstr "{browser} {url} (디버깅, 임시 프로필)"
+
+msgid "Debug '{name}'"
+msgstr "'{name}' 디버그"
+
+msgid "Run {test}"
+msgstr "{test} 실행"
+
+msgid "Current File"
+msgstr "현재 파일"
+
+msgid "Cannot save the run configurations: {error}"
+msgstr "실행 구성을 저장할 수 없습니다: {error}"
+
+msgid "'{name}' finished with exit code {code}"
+msgstr "'{name}'이(가) 종료 코드 {code}(으)로 끝났습니다"
+
+msgid "'{name}' terminated"
+msgstr "'{name}'이(가) 종료되었습니다"
+
+msgid "No failed tests to rerun"
+msgstr "다시 실행할 실패한 테스트가 없습니다"
+
+msgid "Still looking for Python interpreters, try again in a moment"
+msgstr "아직 Python 인터프리터를 찾는 중입니다. 잠시 후 다시 시도하세요"
+
+msgid "pytest is not installed in {interpreter}: run `pip install pytest` in the Terminal"
+msgstr "{interpreter}에 pytest가 설치되어 있지 않습니다: 터미널에서 `pip install pytest`를 실행하세요"
+
+msgid "{package} is not installed in {interpreter}: run `pip install {package}` in the Terminal"
+msgstr "{interpreter}에 {package}이(가) 설치되어 있지 않습니다: 터미널에서 `pip install {package}`를 실행하세요"
+
+msgid "Stop and Rerun '{name}'"
+msgstr "'{name}' 중지 후 다시 실행"
+
+msgid "it is still running; allow multiple instances in its configuration to run both"
+msgstr "아직 실행 중입니다. 둘 다 실행하려면 구성에서 다중 인스턴스를 허용하세요"
+
+msgid "Opened the run's command line in the Terminal"
+msgstr "실행의 명령줄을 터미널에서 열었습니다"
+
+msgid "'{name}' has no configurations to run"
+msgstr "'{name}'에는 실행할 구성이 없습니다"
+
+msgid "Running '{name}': {n} configurations"
+msgstr "'{name}' 실행 중: 구성 {n}개"
+
+msgid "Running '{name}'"
+msgstr "'{name}' 실행 중"
+
+msgid "Nothing to run: open a Python file or select a configuration"
+msgstr "실행할 항목이 없습니다: Python 파일을 열거나 구성을 선택하세요"
+
+msgid "Run: open a Python file first"
+msgstr "실행: 먼저 Python 파일을 여세요"
+
+msgid "Nothing to stop"
+msgstr "중지할 항목이 없습니다"
+
+msgid "runs the file in the editor"
+msgstr "편집기의 파일을 실행합니다"
+
+msgid "compound: {names}"
+msgstr "복합: {names}"
+
+msgid "temporary"
+msgstr "임시"
+
+msgid "Save '{name}' Configuration"
+msgstr "'{name}' 구성 저장"
+
+msgid "keep it: temporary ones are replaced after five newer"
+msgstr "유지: 임시 구성은 새 구성 5개 이후 교체됩니다"
+
+msgid "Edit Configurations…"
+msgstr "구성 편집…"
+
+msgid "system"
+msgstr "시스템"
+
+msgid "conda"
+msgstr "conda"
+
+msgid "project venv"
+msgstr "프로젝트 venv"
+
+msgid "venv"
+msgstr "venv"
+
+msgid "Add Interpreter…"
+msgstr "인터프리터 추가…"
+
+msgid "a new .venv in the project"
+msgstr "프로젝트의 새 .venv"
+
+msgid "Saved run configuration '{name}'"
+msgstr "실행 구성 '{name}'을(를) 저장했습니다"
+
+msgid "Interpreter: {name}"
+msgstr "인터프리터: {name}"
+
+msgid "Plain text"
+msgstr "일반 텍스트"
+
+msgid "Shell Script"
+msgstr "셸 스크립트"
+
+msgid "Batch"
+msgstr "배치"
+
+msgid "Scratches and Consoles"
+msgstr "스크래치 및 콘솔"
+
+msgid "Cannot create a scratch file: {error}"
+msgstr "스크래치 파일을 만들 수 없습니다: {error}"
+
+msgid "Created scratch file {name}"
+msgstr "스크래치 파일 {name}을(를) 만들었습니다"
+
+msgid "running"
+msgstr "실행 중"
+
+msgid "exit code 0"
+msgstr "종료 코드 0"
+
+msgid "exit code {code}"
+msgstr "종료 코드 {code}"
+
+msgid "terminated"
+msgstr "종료됨"
+
+msgid "Nothing has run yet"
+msgstr "아직 실행한 항목이 없습니다"
+
+msgid "console"
+msgstr "콘솔"
+
+msgid "Docker"
+msgstr "Docker"
+
+msgid "Add Docker Connection"
+msgstr "Docker 연결 추가"
+
+msgid "No engine found: + adds Docker on a host over ssh"
+msgstr "엔진을 찾을 수 없음: +로 ssh를 통한 호스트의 Docker를 추가할 수 있습니다"
+
+msgid "Select a run to see its console. Runs appear here as you start them (Shift+F10, Ctrl+Shift+F10)."
+msgstr "실행을 선택하면 해당 콘솔이 표시됩니다. 실행을 시작하면 여기에 나타납니다 (Shift+F10, Ctrl+Shift+F10)."
+
+msgid "{n} running"
+msgstr "{n}개 실행 중"
+
+msgid "There are no settings to export yet: every setting is at its default"
+msgstr "내보낼 설정이 아직 없습니다: 모든 설정이 기본값입니다"
+
+msgid "Import"
+msgstr "가져오기"
+
+msgid "Cannot import settings: {e}"
+msgstr "설정을 가져올 수 없습니다: {e}"
+
+msgid "Exported {parts} ({n} file) to {path}"
+msgstr "{parts}을(를) {path}(으)로 내보냈습니다 (파일 {n}개)"
+
+msgid "Exported {parts} ({n} files) to {path}"
+msgstr "{parts}을(를) {path}(으)로 내보냈습니다 (파일 {n}개)"
+
+msgid "Settings exported to {path}"
+msgstr "설정을 {path}(으)로 내보냈습니다"
+
+msgid "Cannot export settings: {e}"
+msgstr "설정을 내보낼 수 없습니다: {e}"
+
+msgid "Imported {parts}."
+msgstr "{parts}을(를) 가져왔습니다."
+
+msgid "Imported {parts}. {restart} takes effect after a restart."
+msgstr "{parts}을(를) 가져왔습니다. {restart}은(는) 다시 시작한 후에 적용됩니다."
+
+msgid "Imported {parts}. {restart} take effect after a restart."
+msgstr "{parts}을(를) 가져왔습니다. {restart}은(는) 다시 시작한 후에 적용됩니다."
+
+msgid "Cannot start Litebrisk IDE again: {e}. Start it yourself."
+msgstr "Litebrisk IDE를 다시 시작할 수 없습니다: {e}. 직접 시작하세요."
+
+msgid "Import Settings"
+msgstr "설정 가져오기"
+
+msgid "Export Settings"
+msgstr "설정 내보내기"
+
+msgid "From {path}. Replaced files keep a copy ending in .bak."
+msgstr "{path}에서. 교체된 파일은 .bak으로 끝나는 사본이 유지됩니다."
+
+msgid "Passwords, tokens, recent projects and window layout are never exported."
+msgstr "비밀번호, 토큰, 최근 프로젝트, 창 레이아웃은 내보내지 않습니다."
+
+msgid "(after a restart)"
+msgstr "(다시 시작 후)"
+
+msgid "Export…"
+msgstr "내보내기…"
+
+msgid "Later"
+msgstr "나중에"
+
+msgid "Dark"
+msgstr "어둡게"
+
+msgid "Light"
+msgstr "밝게"
+
+msgid "Classic"
+msgstr "클래식"
+
+msgid "Floating"
+msgstr "플로팅"
+
+msgid "Bar"
+msgstr "막대"
+
+msgid "Map"
+msgstr "맵"
+
+msgid "Narrow"
+msgstr "좁게"
+
+msgid "Medium"
+msgstr "보통"
+
+msgid "Wide"
+msgstr "넓게"
+
+msgid "One row"
+msgstr "한 줄"
+
+msgid "Multiple rows"
+msgstr "여러 줄"
+
+msgid "Show inlay hints"
+msgstr "인레이 힌트 표시"
+
+msgid "(inferred types, parameter names)"
+msgstr "(추론된 타입, 매개변수 이름)"
+
+msgid "Show usages"
+msgstr "사용처 표시"
+
+msgid "(“N usages” above Python definitions)"
+msgstr "(Python 정의 위의 “N개 사용처”)"
+
+msgid "Use Biome without biome.json"
+msgstr "biome.json 없이 Biome 사용"
+
+msgid "(its recommended rules for JS, TS, CSS, JSON)"
+msgstr "(JS, TS, CSS, JSON용 권장 규칙)"
+
+msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
+msgstr "(Python은 ruff, 나머지는 Biome, Prettier 또는 Litebrisk IDE)"
+
+msgid "(ruff: unused, sorted)"
+msgstr "(ruff: 미사용, 정렬)"
+
+msgid "Animate popups, dialogs and tool windows"
+msgstr "팝업, 대화 상자, 도구 창에 애니메이션 적용"
+
+msgid "(off: they appear at once)"
+msgstr "(끄면 즉시 표시됨)"
+
+msgid "Show plots in tool window"
+msgstr "도구 창에 플롯 표시"
+
+msgid "(matplotlib figures of runs and debug sessions)"
+msgstr "(실행 및 디버그 세션의 matplotlib 그림)"
+
+msgid "Check for updates automatically"
+msgstr "업데이트 자동 확인"
+
+msgid "(once a day, on GitHub)"
+msgstr "(하루에 한 번, GitHub에서)"
+
+msgid "Enable smooth scrolling"
+msgstr "부드러운 스크롤 사용"
+
+msgid "Caret blinking"
+msgstr "캐럿 깜박임"
+
+msgid "Smooth caret movement"
+msgstr "부드러운 캐럿 이동"
+
+msgid "(the caret slides to its new place)"
+msgstr "(캐럿이 새 위치로 미끄러지듯 이동)"
+
+msgid "Show whitespaces"
+msgstr "공백 표시"
+
+msgid "(· for spaces, → for tabs)"
+msgstr "(공백은 ·, 탭은 →)"
+
+msgid "Check spelling"
+msgstr "맞춤법 검사"
+
+msgid "(comments and strings, with the system's dictionaries)"
+msgstr "(주석과 문자열, 시스템 사전 사용)"
+
+msgid "Show sticky lines"
+msgstr "고정 줄 표시"
+
+msgid "(enclosing class and def headers stay on top)"
+msgstr "(감싸는 class와 def 헤더가 위에 고정됨)"
+
+msgid "Use original line's indent for wrapped parts"
+msgstr "줄 바꿈된 부분에 원래 줄의 들여쓰기 사용"
+
+msgid "Line comment at first column"
+msgstr "줄 주석을 첫 번째 열에"
+
+msgid "Add a space at line comment start"
+msgstr "줄 주석 시작 부분에 공백 추가"
+
+msgid "APPEARANCE"
+msgstr "모양"
+
+msgid "Language"
+msgstr "언어"
+
+msgid "Theme"
+msgstr "테마"
+
+msgid "UI style"
+msgstr "UI 스타일"
+
+msgid "UI font size"
+msgstr "UI 글꼴 크기"
+
+msgid "Animations"
+msgstr "애니메이션"
+
+msgid "Updates"
+msgstr "업데이트"
+
+msgid "EDITOR › GENERAL"
+msgstr "편집기 › 일반"
+
+msgid "Scrolling"
+msgstr "스크롤"
+
+msgid "Scrollbar"
+msgstr "스크롤 막대"
+
+msgid "Sticky lines"
+msgstr "고정 줄"
+
+msgid "EDITOR › FONT"
+msgstr "편집기 › 글꼴"
+
+msgid "Font"
+msgstr "글꼴"
+
+msgid "Line spacing"
+msgstr "줄 간격"
+
+msgid "EDITOR › APPEARANCE"
+msgstr "편집기 › 모양"
+
+msgid "Inlay hints"
+msgstr "인레이 힌트"
+
+msgid "Code Vision"
+msgstr "Code Vision"
+
+msgid "Whitespaces"
+msgstr "공백"
+
+msgid "EDITOR › NATURAL LANGUAGES"
+msgstr "편집기 › 자연어"
+
+msgid "Spelling"
+msgstr "맞춤법"
+
+msgid "EDITOR › EDITOR TABS"
+msgstr "편집기 › 편집기 탭"
+
+msgid "Show tabs in"
+msgstr "탭 표시 위치"
+
+msgid "Tab limit"
+msgstr "탭 제한"
+
+msgid "EDITOR › GENERAL › SOFT WRAPS"
+msgstr "편집기 › 일반 › 자동 줄 바꿈"
+
+msgid "Soft-wrap files"
+msgstr "파일 자동 줄 바꿈"
+
+msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
+msgstr "편집기 › 코드 스타일 › PYTHON › 코드 생성"
+
+msgid "Comment code"
+msgstr "코드 주석 처리"
+
+msgid "LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME"
+msgstr "언어 및 프레임워크 › JAVASCRIPT › BIOME"
+
+msgid "TOOLS › PYTHON PLOTS"
+msgstr "도구 › PYTHON 플롯"
+
+msgid "TOOLS › ACTIONS ON SAVE"
+msgstr "도구 › 저장 시 동작"
+
+msgid "Alt+Shift+. / Alt+Shift+, or Ctrl+wheel: zoom all editors"
+msgstr "Alt+Shift+. / Alt+Shift+, 또는 Ctrl+휠: 모든 편집기 확대/축소"
+
+msgid "System ({language})"
+msgstr "시스템 ({language})"
+
+msgid "Typo: In word '{word}'"
+msgstr "오타: 단어 '{word}'에서"
+
+msgid "Typo: Change to '{word}'"
+msgstr "오타: '{word}'(으)로 변경"
+
+msgid "Save '{word}' to dictionary"
+msgstr "'{word}'을(를) 사전에 저장"
+
+msgid "Cannot save the dictionary: {error}"
+msgstr "사전을 저장할 수 없습니다: {error}"
+
+msgid "'{word}' saved to the dictionary"
+msgstr "'{word}'을(를) 사전에 저장했습니다"
+
+msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
+msgstr "{what}은(는) npm 및 Node.js 구성에서 아직 사용할 수 없습니다: 대신 '{name}'을(를) 실행하세요"
+
+msgid "cannot upload the test runner: {error}"
+msgstr "테스트 러너를 업로드할 수 없습니다: {error}"
+
+msgid "cannot find the container's address: {error}"
+msgstr "컨테이너의 주소를 찾을 수 없습니다: {error}"
+
+msgid "Uploaded {n} file(s) ({kb} KB) to {host}, removed {removed}; running"
+msgstr "파일 {n}개({kb} KB)를 {host}에 업로드하고 {removed}개를 제거했습니다. 실행 중"
+
+msgid "Upload failed: {error}"
+msgstr "업로드 실패: {error}"
+
+msgid "{uri} · project in {dir}"
+msgstr "{uri} · {dir}의 프로젝트"
+
+msgid "Add SSH Interpreter…"
+msgstr "SSH 인터프리터 추가…"
+
+msgid "a Python on another machine, through ssh"
+msgstr "ssh를 통한 다른 컴퓨터의 Python"
+
+msgid "Add Docker Interpreter…"
+msgstr "Docker 인터프리터 추가…"
+
+msgid "a Python in a container or one of the project's dev containers"
+msgstr "컨테이너 또는 프로젝트 개발 컨테이너의 Python"
+
+msgid "Connect to {host}"
+msgstr "{host}에 연결"
+
+msgid "keys and the ssh agent are used; passwords are not supported"
+msgstr "키와 ssh 에이전트를 사용하며 비밀번호는 지원하지 않습니다"
+
+msgid "No Python found on {host}"
+msgstr "{host}에서 Python을 찾을 수 없습니다"
+
+msgid "use an image with Python (python:3.12-slim or the project's own)"
+msgstr "Python이 포함된 이미지를 사용하세요 (python:3.12-slim 또는 프로젝트 자체 이미지)"
+
+msgid "install python3 there"
+msgstr "해당 위치에 python3을 설치하세요"
+
+msgid "Connecting to {host}…"
+msgstr "{host}에 연결 중…"
+
+msgid "{host}: {n} Python interpreter(s)"
+msgstr "{host}: Python 인터프리터 {n}개"
+
+msgid "Cannot connect to {host}: {error}"
+msgstr "{host}에 연결할 수 없습니다: {error}"
+
+msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
+msgstr "실행 시 {host}의 {python}을(를) 사용합니다. 실행할 때마다 프로젝트가 {dir}에 업로드됩니다."
+
+msgid "{n} min ago"
+msgstr "{n}분 전"
+
+msgid "{n} h ago"
+msgstr "{n}시간 전"
+
+msgid "Indexing files…"
+msgstr "파일 인덱싱 중…"
+
+msgid "Indexing symbols…"
+msgstr "심볼 인덱싱 중…"
+
+msgid "No background tasks"
+msgstr "백그라운드 작업 없음"
+
+msgid "Open another file to split the editor"
+msgstr "편집기를 분할하려면 다른 파일을 여세요"
+
+msgid "Tab pinned"
+msgstr "탭이 고정되었습니다"
+
+msgid "Tab unpinned"
+msgstr "탭 고정이 해제되었습니다"
+
+msgid "Unpin Tab"
+msgstr "탭 고정 해제"
+
+msgid "hidden"
+msgstr "숨김"
+
+msgid "{title}: Litebrisk IDE has Python templates only"
+msgstr "{title}: Litebrisk IDE에는 Python 템플릿만 있습니다"
+
+msgid "Nothing here to unwrap or remove"
+msgstr "여기에는 감싸기 해제하거나 제거할 항목이 없습니다"
+
+msgid "Choose the statement to unwrap/remove"
+msgstr "감싸기 해제/제거할 문을 선택하세요"
+
+msgid "Step"
+msgstr "증가 값"
+
+msgid "Width"
+msgstr "너비"
+
+msgid "Insert Sequence works in an editor"
+msgstr "시퀀스 삽입은 편집기에서 작동합니다"
+
+msgid "not a hex number"
+msgstr "16진수가 아닙니다"
+
+msgid "not a whole number"
+msgstr "정수가 아닙니다"
+
+msgid "0 to 64"
+msgstr "0~64"
+
+msgid "Insert Sequence: nothing inserted"
+msgstr "시퀀스 삽입: 삽입된 항목이 없습니다"
+
+msgid "One caret: add more with Alt+Shift+drag or Alt+click"
+msgstr "캐럿 하나: Alt+Shift+드래그 또는 Alt+클릭으로 더 추가하세요"
+
+msgid "{n} carets · Enter inserts, Esc takes back"
+msgstr "캐럿 {n}개 · Enter로 삽입, Esc로 취소"
+
+msgid "Insert Sequence"
+msgstr "시퀀스 삽입"
+
+msgid "Decimal"
+msgstr "10진수"
+
+msgid "Hex"
+msgstr "16진수"
+
+msgid "to the clipboard"
+msgstr "클립보드로"
+
+msgid "Convert Selection"
+msgstr "선택 영역 변환"
+
+msgid "Convert Selection works in an editor"
+msgstr "선택 영역 변환은 편집기에서 작동합니다"
+
+msgid "{what} copied: {value}…"
+msgstr "{what}을(를) 복사했습니다: {value}…"
+
+msgid "{action}: done"
+msgstr "{action}: 완료"
+
+msgid "Scanning…"
+msgstr "검사 중…"
+
+msgid "Found {n} TODO items in {files} files"
+msgstr "파일 {files}개에서 TODO 항목 {n}개를 찾았습니다"
+
+msgid "Rescan the project"
+msgstr "프로젝트 다시 검사"
+
+msgid "No TODO or FIXME comments in the project"
+msgstr "프로젝트에 TODO 또는 FIXME 주석이 없습니다"
+
+msgid "Restricted mode: trust this project to run its code"
+msgstr "제한 모드: 코드를 실행하려면 이 프로젝트를 신뢰하세요"
+
+msgid "Cannot save the trusted projects list: {e}"
+msgstr "신뢰하는 프로젝트 목록을 저장할 수 없습니다: {e}"
+
+msgid "Project trusted: its tools, interpreters and run configurations are used from now on"
+msgstr "프로젝트를 신뢰합니다: 이제부터 프로젝트의 도구, 인터프리터, 실행 구성을 사용합니다"
+
+msgid "Do you trust this project?"
+msgstr "이 프로젝트를 신뢰하시겠습니까?"
+
+msgid "Litebrisk IDE is in restricted mode: it does not run tools from the project's node_modules or virtual environment, its interpreter, run configurations, Python console, package manager or Git hooks. Trust the project only if you trust where its files came from."
+msgstr "Litebrisk IDE가 제한 모드입니다: 프로젝트의 node_modules 또는 가상 환경의 도구, 인터프리터, 실행 구성, Python 콘솔, 패키지 관리자, Git 훅을 실행하지 않습니다. 파일의 출처를 신뢰하는 경우에만 프로젝트를 신뢰하세요."
+
+msgid "Trust Project"
+msgstr "프로젝트 신뢰"
+
+msgid "Stay Restricted"
+msgstr "제한 모드 유지"
+
+msgid "TypeScript: {error}"
+msgstr "TypeScript: {error}"
+
+msgid "Downloading TypeScript…"
+msgstr "TypeScript 다운로드 중…"
+
+msgid "TypeScript downloaded"
+msgstr "TypeScript를 다운로드했습니다"
+
+msgid "Cannot download TypeScript: {error}"
+msgstr "TypeScript를 다운로드할 수 없습니다: {error}"
+
+msgid "Code insight for JavaScript and TypeScript"
+msgstr "JavaScript 및 TypeScript 코드 인사이트"
+
+msgid "Download TypeScript 7 (about 10 MB) for type errors, completion, navigation and rename in JS and TS files?"
+msgstr "JS 및 TS 파일의 타입 오류, 자동 완성, 탐색, 이름 바꾸기를 위해 TypeScript 7(약 10MB)을 다운로드할까요?"
+
+msgid "Litebrisk IDE {version} is the latest version"
+msgstr "Litebrisk IDE {version}이(가) 최신 버전입니다"
+
+msgid "Cannot check for updates: {error}"
+msgstr "업데이트를 확인할 수 없습니다: {error}"
+
+msgid "Loading the release notes…"
+msgstr "릴리스 노트 불러오는 중…"
+
+msgid "Litebrisk IDE {version} is being installed; its notes are in the update dialog"
+msgstr "Litebrisk IDE {version}을(를) 설치하는 중입니다. 노트는 업데이트 대화 상자에 있습니다"
+
+msgid "Cannot load the release notes: {error}"
+msgstr "릴리스 노트를 불러올 수 없습니다: {error}"
+
+msgid "Cannot start {program}: {error}. Start Litebrisk IDE again yourself."
+msgstr "{program}을(를) 시작할 수 없습니다: {error}. Litebrisk IDE를 직접 다시 시작하세요."
+
+msgid "{got} of {total}"
+msgstr "{total} 중 {got}"
+
+msgid "Restart Now"
+msgstr "지금 다시 시작"
+
+msgid "Skip This Version"
+msgstr "이 버전 건너뛰기"
+
+msgid "What's New"
+msgstr "새로운 기능"
+
+msgid "Try Again"
+msgstr "다시 시도"
+
+msgid "Update and Restart"
+msgstr "업데이트 후 다시 시작"
+
+msgid "Update"
+msgstr "업데이트"
+
+msgid "Downloading… {progress}"
+msgstr "다운로드 중… {progress}"
+
+msgid "Litebrisk IDE {version} is installed. Restart to use it."
+msgstr "Litebrisk IDE {version}이(가) 설치되었습니다. 다시 시작하면 사용할 수 있습니다."
+
+msgid "The update failed: {error}"
+msgstr "업데이트 실패: {error}"
+
+msgid "This is the version you have"
+msgstr "현재 사용 중인 버전입니다"
+
+msgid "released {date}"
+msgstr "{date} 출시"
+
+msgid "You have {version}"
+msgstr "현재 {version}을(를) 사용 중입니다"
+
+msgid "Downloading Litebrisk IDE {version}"
+msgstr "Litebrisk IDE {version} 다운로드 중"
+
+msgid "Installing"
+msgstr "설치 중"
+
+msgid "Installing Litebrisk IDE {version}"
+msgstr "Litebrisk IDE {version} 설치 중"
+
+msgid "Litebrisk IDE {version} is available. You have {current}."
+msgstr "Litebrisk IDE {version}을(를) 사용할 수 있습니다. 현재 {current}을(를) 사용 중입니다."
+
+msgid "Update installed"
+msgstr "업데이트가 설치되었습니다"
+
+msgid "Litebrisk IDE {version} is available"
+msgstr "Litebrisk IDE {version}을(를) 사용할 수 있습니다"
+
+msgid "What's New in Litebrisk IDE {version}"
+msgstr "Litebrisk IDE {version}의 새로운 기능"
+
+msgid "This release has no notes."
+msgstr "이 릴리스에는 노트가 없습니다."
+
+msgid "View on GitHub"
+msgstr "GitHub에서 보기"
+
+msgid "The project lists its requirements in {file}. Install them into the new environment?"
+msgstr "프로젝트의 요구 사항이 {file}에 나열되어 있습니다. 새 환경에 설치할까요?"
+
+msgid "pyproject.toml changed and {lock} is out of date. Lock and sync the environment with {tool}?"
+msgstr "pyproject.toml이 변경되어 {lock}이(가) 최신 상태가 아닙니다. {tool}(으)로 환경을 잠그고 동기화할까요?"
+
+msgid "Install requirements"
+msgstr "요구 사항 설치"
+
+msgid "create or update .venv from pyproject.toml and uv.lock"
+msgstr "pyproject.toml과 uv.lock으로 .venv 생성 또는 업데이트"
+
+msgid "create or update the Poetry environment from poetry.lock"
+msgstr "poetry.lock으로 Poetry 환경 생성 또는 업데이트"
+
+msgid "select one of them in the interpreter list"
+msgstr "인터프리터 목록에서 하나를 선택하세요"
+
+msgid "New {dir} with {python}"
+msgstr "{python}(으)로 새 {dir}"
+
+msgid "No base Python found"
+msgstr "기본 Python을 찾을 수 없습니다"
+
+msgid "install Python from python.org"
+msgstr "python.org에서 Python을 설치하세요"
+
+msgid "Find Requests"
+msgstr "요청 찾기"
+
+msgid "Generate HTTP Request ({method})"
+msgstr "HTTP 요청 생성 ({method})"
+
+msgid "Generate HTTP Request"
+msgstr "HTTP 요청 생성"
+
+msgid "Show in Endpoints"
+msgstr "엔드포인트에서 보기"
+
+msgid "No requests to {route} in .http files or tests"
+msgstr ".http 파일이나 테스트에 {route}(으)로 보내는 요청이 없습니다"
+
+msgid "Requests to {route}"
+msgstr "{route}(으)로 보내는 요청"
+
+msgid "No route of the project handles {request}"
+msgstr "프로젝트의 어떤 라우트도 {request}을(를) 처리하지 않습니다"
+
+msgid "Handlers of {request}"
+msgstr "{request}의 핸들러"
+
+msgid "Cannot find template '{name}': the project has no templates folder"
+msgstr "템플릿 '{name}'을(를) 찾을 수 없습니다: 프로젝트에 templates 폴더가 없습니다"
+
+msgid "Template '{name}'"
+msgstr "템플릿 '{name}'"
+
+msgid "Cannot find template '{name}'"
+msgstr "템플릿 '{name}'을(를) 찾을 수 없습니다"
+
+msgid "Cannot find URL name '{name}'"
+msgstr "URL 이름 '{name}'을(를) 찾을 수 없습니다"
+
+msgid "URL name '{name}'"
+msgstr "URL 이름 '{name}'"
+
+msgid "Cannot find module '{name}'"
+msgstr "모듈 '{name}'을(를) 찾을 수 없습니다"
+
+msgid "Module '{name}'"
+msgstr "모듈 '{name}'"
+
+msgid "Cannot find static file '{name}'"
+msgstr "정적 파일 '{name}'을(를) 찾을 수 없습니다"
+
+msgid "Static file '{name}'"
+msgstr "정적 파일 '{name}'"
+
+msgid "No templates used here"
+msgstr "여기에서 사용하는 템플릿이 없습니다"
+
+msgid "No views or templates use {file}"
+msgstr "{file}을(를) 사용하는 뷰나 템플릿이 없습니다"
+
+msgid "Templates"
+msgstr "템플릿"
+
+msgid "Related to {file}"
+msgstr "{file} 관련 항목"
+
+msgid "1 endpoint"
+msgstr "엔드포인트 1개"
+
+msgid "{n} endpoints"
+msgstr "엔드포인트 {n}개"
+
+msgid "No Django, FastAPI or Flask routes found in the project"
+msgstr "프로젝트에서 Django, FastAPI, Flask 라우트를 찾을 수 없습니다"
+
+msgid "Jump to Source"
+msgstr "소스로 이동"
+
+msgid "Distraction Free Mode"
+msgstr "집중 모드"
+
+msgid "Zen Mode"
+msgstr "Zen 모드"
+
+msgid "Left {mode}"
+msgstr "{mode} 종료됨"
+
+msgid "{mode}: run the same action again (View › Appearance, or Ctrl+Shift+A) to leave it"
+msgstr "{mode}: 종료하려면 같은 동작(보기 › 모양 또는 Ctrl+Shift+A)을 다시 실행하세요"
+
+msgid "Enter Distraction Free Mode"
+msgstr "집중 모드 시작"
+
+msgid "Exit Distraction Free Mode"
+msgstr "집중 모드 종료"
+
+msgid "Enter Zen Mode"
+msgstr "Zen 모드 시작"
+
+msgid "Exit Zen Mode"
+msgstr "Zen 모드 종료"
+
+msgid "Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
+msgstr "Shift+F9는 선택한 구성을, Ctrl+Shift+F9는 현재 파일을 디버그합니다."
+
+msgid "Stage 2: ruff + ty diagnostics."
+msgstr "2단계: ruff + ty 진단."
+
+msgid "Stage 5: Docker and databases."
+msgstr "5단계: Docker와 데이터베이스."
+
+msgid "Classes"
+msgstr "클래스"
+
+msgid "Symbols"
+msgstr "심볼"
+
+msgid "Actions"
+msgstr "동작"
+
+msgid "Imported {n} run configuration(s) from .idea"
+msgstr ".idea에서 실행 구성 {n}개를 가져왔습니다"
+
+msgid "Indexed {n} files in {time}"
+msgstr "파일 {n}개를 {time}에 인덱싱했습니다"
+
+msgid "Cannot save {file}: {err}"
+msgstr "{file}을(를) 저장할 수 없습니다: {err}"
+
+msgid "{file} has unsaved changes, and {hint}"
+msgstr "{file}에 저장하지 않은 변경 사항이 있으며, {hint}"
+
+msgid "{file} could not be saved"
+msgstr "{file}을(를) 저장할 수 없습니다"
+
+msgid "Replace All in Files is still running: wait for it, or cancel it in the status bar, then close"
+msgstr "파일에서 모두 바꾸기가 아직 실행 중입니다: 끝날 때까지 기다리거나 상태 표시줄에서 취소한 뒤 닫으세요"
+
+msgid "Saved {n} file(s)"
+msgstr "파일 {n}개를 저장했습니다"
+
+msgid "Large file ({n} lines): inlay hints are off; fold markers and completion words update lazily"
+msgstr "큰 파일 ({n}줄): 인레이 힌트가 꺼져 있으며, 접기 표시와 자동 완성 단어는 지연 업데이트됩니다"
+
+msgid "The project uses neither uv nor Poetry: no uv.lock, poetry.lock, [tool.uv] or [tool.poetry]"
+msgstr "프로젝트가 uv도 Poetry도 사용하지 않습니다: uv.lock, poetry.lock, [tool.uv], [tool.poetry]가 없습니다"
+
+msgid "Cancelling the running statement…"
+msgstr "실행 중인 문을 취소하는 중…"
+
+msgid "All files are up to date"
+msgstr "모든 파일이 최신 상태입니다"
+
+msgid "{action} — coming soon"
+msgstr "{action} — 곧 제공됩니다"
+
+msgid "{action}{shortcut} — not implemented yet"
+msgstr "{action}{shortcut} — 아직 구현되지 않았습니다"
+
+msgid "Go to line {line}, column {column}"
+msgstr "{line}번째 줄, {column}번째 열로 이동"
+
+msgid "Go to column {column}"
+msgstr "{column}번째 열로 이동"
+
+msgid "Go to line {line}"
+msgstr "{line}번째 줄로 이동"
+
+msgid "Hide"
+msgstr "숨기기"
+
+msgid "Show Hidden Tabs"
+msgstr "숨겨진 탭 표시"
+
+msgid "Project View"
+msgstr "프로젝트 보기"
+
+msgid "{n} carets"
+msgstr "캐럿 {n}개"
+
+msgid "Column"
+msgstr "열"
+
+msgid "Type / to see commands"
+msgstr "/를 입력하면 명령이 표시됩니다"
+
+msgid "Enter action name"
+msgstr "동작 이름을 입력하세요"
+
+msgid "Type to filter"
+msgstr "입력하여 필터링"
+
+msgid "[Line] [:column]"
+msgstr "[줄] [:열]"
+
+msgid "Git Branches"
+msgstr "Git 브랜치"
+
+msgid "Search branches"
+msgstr "브랜치 검색"
+
+msgid "Create New Branch"
+msgstr "새 브랜치 만들기"
+
+msgid "New branch name"
+msgstr "새 브랜치 이름"
+
+msgid "Confirm"
+msgstr "확인"
+
+msgid "Run Configurations"
+msgstr "실행 구성"
+
+msgid "Python Interpreter"
+msgstr "Python 인터프리터"
+
+msgid "Add Interpreter"
+msgstr "인터프리터 추가"
+
+msgid "A new virtual environment in the project from this Python"
+msgstr "이 Python으로 프로젝트에 새 가상 환경 만들기"
+
+msgid "Add SSH Interpreter"
+msgstr "SSH 인터프리터 추가"
+
+msgid "Host from ~/.ssh/config, or user@host[:port]"
+msgstr "~/.ssh/config의 호스트 또는 user@host[:port]"
+
+msgid "Docker Desktop, Podman, or a host with Docker over ssh"
+msgstr "Docker Desktop, Podman 또는 ssh를 통한 Docker 호스트"
+
+msgid "Add Docker Interpreter"
+msgstr "Docker 인터프리터 추가"
+
+msgid "A running container with Python"
+msgstr "Python이 있는 실행 중인 컨테이너"
+
+msgid "Filter by action or by shortcut (ctrl+d)"
+msgstr "동작 또는 단축키로 필터링 (ctrl+d)"
+
+msgid "Shortcuts of this action"
+msgstr "이 동작의 단축키"
+
+msgid "Python in the container"
+msgstr "컨테이너의 Python"
+
+msgid "Python on the host"
+msgstr "호스트의 Python"
+
+msgid "python x.py, pytest …, pip install …, a configuration or any command"
+msgstr "python x.py, pytest …, pip install …, 구성 또는 임의의 명령"
+
+msgid "Context Actions"
+msgstr "컨텍스트 동작"
+
+msgid "Parameters, as in the def: new ones need a default (x=1)"
+msgstr "def와 같은 매개변수: 새 매개변수에는 기본값이 필요합니다 (x=1)"
+
+msgid "To module (a path in the project)"
+msgstr "대상 모듈 (프로젝트의 경로)"
+
+msgid "Members to move, separated by commas"
+msgstr "이동할 멤버, 쉼표로 구분"
+
+msgid "Name: members to move (Base: a, b)"
+msgstr "이름: 이동할 멤버 (Base: a, b)"
+
+msgid "Name of the copy"
+msgstr "복사본의 이름"
+
+msgid "File to save it to (in the project), or the clipboard"
+msgstr "저장할 파일 (프로젝트 내) 또는 클립보드"
+
+msgid "Patch file (in the project), or the clipboard"
+msgstr "패치 파일 (프로젝트 내) 또는 클립보드"
+
+msgid "Projects"
+msgstr "프로젝트"
+
+msgid "Open Project"
+msgstr "프로젝트 열기"
+
+msgid "Background Tasks"
+msgstr "백그라운드 작업"
+
+msgid "Recent Messages"
+msgstr "최근 메시지"
+
+msgid "Open Tabs"
+msgstr "열린 탭"
+
+msgid "Type to filter · hidden tabs are marked"
+msgstr "입력하여 필터링 · 숨겨진 탭은 표시됩니다"
+
+msgid "Compare With"
+msgstr "다음과 비교"
+
+msgid "Type a file name"
+msgstr "파일 이름을 입력하세요"
+
+msgid "Type to filter · → opens a folder · ← goes up"
+msgstr "입력하여 필터링 · → 폴더 열기 · ← 위로"
+
+msgid "Add Bookmark with Mnemonic"
+msgstr "니모닉으로 북마크 추가"
+
+msgid "Type a digit or letter, then Enter"
+msgstr "숫자나 문자를 입력한 뒤 Enter를 누르세요"
+
+msgid "Enter: show diff · Ctrl+Enter: revert or restore"
+msgstr "Enter: 차이 보기 · Ctrl+Enter: 되돌리기 또는 복원"
+
+msgid "Put Label"
+msgstr "레이블 지정"
+
+msgid "Label name"
+msgstr "레이블 이름"
+
+msgid "New Scratch File"
+msgstr "새 스크래치 파일"
+
+msgid "Type to filter languages"
+msgstr "입력하여 언어 필터링"
+
+msgid "Recent Locations (changed only)"
+msgstr "최근 위치 (변경된 항목만)"
+
+msgid "Type to filter · Ctrl+Shift+E: changed only"
+msgstr "입력하여 필터링 · Ctrl+Shift+E: 변경된 항목만"
+
+msgid "Breakpoint Condition"
+msgstr "중단점 조건"
+
+msgid "Python expression, e.g. i == 3"
+msgstr "Python 식, 예: i == 3"
+
+msgid "Tab to switch"
+msgstr "Tab으로 전환"
+
+msgid "Nothing found"
+msgstr "찾은 항목이 없습니다"
+
+msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
+msgstr "이름을 입력하세요: 접두사 또는 get_current_window의 gcw처럼 단어 첫 글자"
+
+msgid "{n} lines"
+msgstr "{n}줄"
+
+msgid "Show Run window"
+msgstr "실행 창 표시"
+
+msgid "Focus Run window"
+msgstr "실행 창으로 포커스"
+
+msgid "Show in Services"
+msgstr "서비스에서 보기"
+
+msgid "Don't show"
+msgstr "표시 안 함"
+
+msgid "pytest with the project interpreter"
+msgstr "프로젝트 인터프리터로 pytest 실행"
+
+msgid "pip of the project interpreter"
+msgstr "프로젝트 인터프리터의 pip"
+
+msgid "a module with the project interpreter"
+msgstr "프로젝트 인터프리터로 모듈 실행"
+
+msgid "a script with the project interpreter"
+msgstr "프로젝트 인터프리터로 스크립트 실행"
+
+msgid "a shell command, project venv activated"
+msgstr "셸 명령, 프로젝트 venv 활성화됨"
+
+msgid "Settings (settings.json)"
+msgstr "설정 (settings.json)"
+
+msgid "Keymap (keymap.json)"
+msgstr "키맵 (keymap.json)"
+
+msgid "File templates"
+msgstr "파일 템플릿"
+
+msgid "Replace Sets"
+msgstr "바꾸기 세트"
+
+msgid "Spelling dictionary"
+msgstr "맞춤법 사전"

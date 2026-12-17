@@ -5,6 +5,7 @@
 use super::problems_ui::Intent;
 use super::{PopupItem, PopupKind, Target, Workspace};
 use gpui::{Context, Window};
+use i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 use syntax::OutlineKind;
 
@@ -12,7 +13,7 @@ impl Workspace {
     pub(super) fn goto_test(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return };
         let Some(path) = ed.read(cx).path.clone().filter(|p| p.extension().is_some_and(|e| e == "py")) else {
-            self.status = "Go to Test works in Python files".into();
+            self.status = tr("Go to Test works in Python files").into();
             return cx.notify();
         };
         // The function or class at the caret (the outermost one: a test class's method maps
@@ -29,9 +30,9 @@ impl Workspace {
             rank_by_closeness(&mut found, &path);
             let want = sym.and_then(|(n, class)| source_symbol(&n, class));
             match found.len() {
-                0 => self.status = format!("No source file found for {stem}.py"),
+                0 => self.status = trf("No source file found for {file}", &[("file", &format!("{stem}.py"))]),
                 1 => self.open_at_symbol(found.remove(0), want.as_deref(), window, cx),
-                _ => self.choose_files("Choose Subject for Test", found, None, cx),
+                _ => self.choose_files(tr("Choose Subject for Test"), found, None, cx),
             }
         } else {
             let mut found: Vec<PathBuf> =
@@ -41,7 +42,7 @@ impl Workspace {
             if found.len() == 1 {
                 return self.open_at_symbol(found.remove(0), want.as_deref(), window, cx);
             }
-            self.choose_files("Choose Test", found, Some(Intent::CreateTest(path, sym)), cx);
+            self.choose_files(tr("Choose Test"), found, Some(Intent::CreateTest(path, sym)), cx);
         }
         cx.notify();
     }
@@ -59,7 +60,10 @@ impl Workspace {
         let mut items: Vec<PopupItem> = Vec::new();
         if let Some(intent) = create {
             items.push(PopupItem {
-                label: "Create New Test…".into(), detail: String::new(), hint: String::new(), target: Target::Intention(Box::new(intent))
+                label: tr("Create New Test…").into(),
+                detail: String::new(),
+                hint: String::new(),
+                target: Target::Intention(Box::new(intent)),
             });
         }
         items.extend(files.iter().map(|f| self.file_item(f)));
@@ -88,14 +92,14 @@ impl Workspace {
         let unittest = self.runs.file.test_runner == Some(run::TestRunner::Unittest);
         let text = test_template(&module, sym.as_ref().map(|(n, c)| (n.as_str(), *c)), unittest);
         if let Err(e) = std::fs::write(&file, &text) {
-            self.status = format!("Cannot create {}: {e}", file.display());
+            self.status = trf("Cannot create {file}: {e}", &[("file", &file.display().to_string()), ("e", &e.to_string())]);
             return cx.notify();
         }
         self.ty_files_rescanned(std::slice::from_ref(&file), &[]);
         let line = text.lines().position(|l| l.trim_start().starts_with("assert False") || l.contains("self.fail()")).unwrap_or(0);
         let col = text.lines().nth(line).map(|l| l.len() - l.trim_start().len()).unwrap_or(0);
         self.navigate_to(super::lsp_ui::NavPos { path: file.clone(), line, col }, window, cx);
-        self.status = format!("Created {}", file.strip_prefix(&self.root).unwrap_or(&file).display());
+        self.status = trf("Created {file}", &[("file", &file.strip_prefix(&self.root).unwrap_or(&file).display().to_string())]);
         cx.notify();
     }
 }

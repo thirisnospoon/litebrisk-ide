@@ -488,9 +488,9 @@ far less mature.
 - **New in 0.3.0:** uv and Poetry projects; Django, FastAPI and Flask navigation with an
   Endpoints window; SSH interpreters; Mark Directory as; a configurable keymap with
   PyCharm keymap import; animations and a round of interface polish.
-- **In progress:** interface translations. Simplified Chinese covers the menus, actions and
-  Settings so far; the rest of the interface and more languages follow (help is welcome,
-  see [docs/translations.md](docs/translations.md)).
+- **In progress:** interface translations: Simplified and Traditional Chinese, Japanese,
+  Korean, Russian, Ukrainian, German, French, Spanish and Brazilian Portuguese. Corrections
+  from native speakers are welcome, see [docs/translations.md](docs/translations.md).
 - **Next:** a batch of small things PyCharm users have been asking for, such as clickable
   paths in the Terminal and searching the Git log by what a commit changed.
 - **Planned:** a macOS build; WSL interpreters; a local PostgreSQL with one click; Docker containers

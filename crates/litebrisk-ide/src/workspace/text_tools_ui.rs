@@ -9,6 +9,7 @@ use crate::theme::{ui_px, Theme};
 use crate::ui_kit;
 use gpui::prelude::*;
 use gpui::{div, px, AnyElement, ClipboardItem, Context, Entity, Focusable, KeyDownEvent, Subscription, Window};
+use i18n::{tr, trf};
 
 /// The Insert Sequence popup.
 pub(super) struct SeqDialog {
@@ -22,7 +23,7 @@ pub(super) struct SeqDialog {
     _subs: Vec<Subscription>,
 }
 
-const LABELS: [&str; 3] = ["Start", "Step", "Width"];
+const LABELS: [&str; 3] = [i18n::mark("Start"), i18n::mark("Step"), i18n::mark("Width")];
 
 fn field(text: &str, cx: &mut Context<Workspace>) -> Entity<Editor> {
     cx.new(|cx| {
@@ -42,11 +43,11 @@ impl Workspace {
     /// Edit › Insert Sequence…: numbers at the carets (a column selection or Alt+click).
     pub(super) fn open_sequence(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(target) = self.text_tool_target(window, cx) else {
-            self.status = "Insert Sequence works in an editor".into();
+            self.status = tr("Insert Sequence works in an editor").into();
             return;
         };
         if target.read(cx).buffer.read_only {
-            self.show_toast("The file is read-only".into(), true, cx);
+            self.show_toast(tr("The file is read-only").into(), true, cx);
             return;
         }
         let fields = [field("1", cx), field("1", cx), field("0", cx)];
@@ -61,11 +62,12 @@ impl Workspace {
         let text = |i: usize| d.fields[i].read(cx).text_string().trim().to_string();
         let num = |i: usize| {
             let t = text(i);
-            convert::parse_number(&t, d.radix).ok_or_else(|| format!("{}: not a {} number", LABELS[i], if d.radix == Radix::Hex { "hex" } else { "whole" }))
+            convert::parse_number(&t, d.radix)
+                .ok_or_else(|| format!("{}: {}", tr(LABELS[i]), if d.radix == Radix::Hex { tr("not a hex number") } else { tr("not a whole number") }))
         };
         let width = match text(2) {
             t if t.is_empty() => 0,
-            t => t.parse::<usize>().ok().filter(|w| *w <= 64).ok_or("Width: 0 to 64")?,
+            t => t.parse::<usize>().ok().filter(|w| *w <= 64).ok_or_else(|| format!("{}: {}", tr("Width"), tr("0 to 64")))?,
         };
         Ok((num(0)?, num(1)?, width))
     }
@@ -104,7 +106,7 @@ impl Workspace {
             d.target.update(cx, |e, cx| e.preview_sequence(None, &mut d.applied, cx));
         }
         if keep && d.error.is_some() {
-            self.status = "Insert Sequence: nothing inserted".into();
+            self.status = tr("Insert Sequence: nothing inserted").into();
         }
         window.focus(&d.target.read(cx).focus_handle(cx));
         cx.notify();
@@ -158,12 +160,12 @@ impl Workspace {
         let row = |i: usize, cx: &mut Context<Self>| {
             let f = &d.fields[i];
             let focused = f.read(cx).focus_handle(cx).is_focused(window);
-            let bad = d.error.as_deref().is_some_and(|e| e.starts_with(LABELS[i]));
+            let bad = d.error.as_deref().is_some_and(|e| e.starts_with(tr(LABELS[i])));
             div()
                 .flex()
                 .items_center()
                 .gap(px(8.))
-                .child(div().w(px(44.)).text_color(Theme::text_muted()).child(LABELS[i]))
+                .child(div().w(px(44.)).text_color(Theme::text_muted()).child(tr(LABELS[i])))
                 .child(ui_kit::editor_field(f, "", focused, bad, h, cx).w(px(110.)))
         };
         let rows: Vec<_> = (0..3).map(|i| row(i, cx)).collect();
@@ -184,8 +186,8 @@ impl Workspace {
         };
         let note = match (&d.error, carets) {
             (Some(e), _) => (e.clone(), Theme::error()),
-            (None, 1) => ("One caret: add more with Alt+Shift+drag or Alt+click".to_string(), Theme::text_dim()),
-            (None, n) => (format!("{n} carets · Enter inserts, Esc takes back"), Theme::text_dim()),
+            (None, 1) => (tr("One caret: add more with Alt+Shift+drag or Alt+click").to_string(), Theme::text_dim()),
+            (None, n) => (trf("{n} carets · Enter inserts, Esc takes back", &[("n", &n.to_string())]), Theme::text_dim()),
         };
         Some(
             div()
@@ -209,16 +211,16 @@ impl Workspace {
                         .map(ui_kit::floating)
                         .text_size(ui_px(12.5))
                         .text_color(Theme::text())
-                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child("Insert Sequence"))
+                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("Insert Sequence")))
                         .children(rows)
                         .child(
                             div()
                                 .flex()
                                 .items_center()
                                 .gap(px(4.))
-                                .child(div().w(px(48.)).text_color(Theme::text_muted()).child("Format"))
-                                .child(pill("seq-dec", "Decimal", Radix::Decimal))
-                                .child(pill("seq-hex", "Hex", Radix::Hex))
+                                .child(div().w(px(48.)).text_color(Theme::text_muted()).child(tr("Format")))
+                                .child(pill("seq-dec", tr("Decimal"), Radix::Decimal))
+                                .child(pill("seq-hex", tr("Hex"), Radix::Hex))
                                 .child(div().text_color(Theme::text_dim()).text_size(ui_px(11.)).child("Alt+H")),
                         )
                         .child(div().text_size(ui_px(11.5)).text_color(note.1).child(note.0)),
@@ -236,7 +238,7 @@ impl Workspace {
             .iter()
             .map(|&c| PopupItem {
                 label: c.label().into(),
-                detail: if c.copies() { "to the clipboard".into() } else { "Convert Selection".into() },
+                detail: if c.copies() { tr("to the clipboard").into() } else { tr("Convert Selection").into() },
                 hint: String::new(),
                 target: Target::Intention(Box::new(Intent::Convert(c))),
             })
@@ -246,16 +248,16 @@ impl Workspace {
     /// Edit › Convert Selection…: the list of conversions.
     pub(super) fn open_convert(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.text_tool_target(window, cx) else {
-            self.status = "Convert Selection works in an editor".into();
+            self.status = tr("Convert Selection works in an editor").into();
             return;
         };
         let items = self.convert_items(&ed, cx);
         if items.is_empty() {
-            self.show_toast("Select the text to convert first".into(), false, cx);
+            self.show_toast(tr("Select the text to convert first").into(), false, cx);
             return;
         }
         self.problems.intents = items;
-        self.problems.intents_title = Some("Convert Selection");
+        self.problems.intents_title = Some(tr("Convert Selection"));
         self.open_popup(PopupKind::Intentions);
         cx.notify();
     }
@@ -266,9 +268,14 @@ impl Workspace {
             Ok(Some(hash)) => {
                 cx.write_to_clipboard(ClipboardItem::new_string(hash.clone()));
                 let short: String = hash.lines().next().unwrap_or_default().chars().take(16).collect();
-                self.show_toast(format!("{} copied: {short}…", c.label().trim_start_matches("Copy ")), false, cx);
+                let what = match c {
+                    Conversion::Md5 => "MD5",
+                    Conversion::Sha256 => "SHA-256",
+                    _ => c.label(),
+                };
+                self.show_toast(trf("{what} copied: {value}…", &[("what", what), ("value", &short)]), false, cx);
             }
-            Ok(None) => self.status = format!("{}: done", c.label()),
+            Ok(None) => self.status = trf("{action}: done", &[("action", c.label())]),
             Err(e) => self.show_toast(format!("{}: {e}", c.label()), true, cx),
         }
         cx.notify();

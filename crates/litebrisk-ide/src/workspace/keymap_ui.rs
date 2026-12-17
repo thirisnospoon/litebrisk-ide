@@ -10,6 +10,7 @@ use crate::keymap_store;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, KeyDownEvent, Window};
+use i18n::{tr, trf};
 use keymap::{chord_id, pycharm_keymap, Action, KeyResolver, Keystroke, ALL_ACTIONS};
 
 /// The "press the keys" box.
@@ -41,24 +42,24 @@ impl Workspace {
         let mut v = Vec::new();
         if let Some(e) = keymap_store::load_error() {
             v.push(PopupItem {
-                label: "Your keymap.json could not be read: the defaults are in use".into(),
+                label: tr("Your keymap.json could not be read: the defaults are in use").into(),
                 detail: e,
                 hint: String::new(),
                 target: Target::Note,
             });
         }
-        if ql.is_empty() || "import pycharm keymap".contains(&ql) {
+        if ql.is_empty() || "import pycharm keymap".contains(&ql) || tr("Import PyCharm Keymap").to_lowercase().contains(&ql) {
             v.push(PopupItem {
-                label: "Import PyCharm Keymap".into(),
-                detail: "your active custom keymap from PyCharm's settings".into(),
+                label: tr("Import PyCharm Keymap").into(),
+                detail: tr("your active custom keymap from PyCharm's settings").into(),
                 hint: String::new(),
                 target: Target::KeymapImport,
             });
         }
-        if !user.is_empty() && (ql.is_empty() || "reset all shortcuts".contains(&ql)) {
+        if !user.is_empty() && (ql.is_empty() || "reset all shortcuts".contains(&ql) || tr("Reset All Shortcuts").to_lowercase().contains(&ql)) {
             v.push(PopupItem {
-                label: "Reset All Shortcuts".into(),
-                detail: format!("{} changed action(s) back to the defaults", user.bindings.len()),
+                label: tr("Reset All Shortcuts").into(),
+                detail: trf("{n} changed action(s) back to the defaults", &[("n", &user.bindings.len().to_string())]),
                 hint: String::new(),
                 target: Target::KeymapResetAll,
             });
@@ -77,6 +78,8 @@ impl Workspace {
             let hit = ql.is_empty()
                 || info.title.to_lowercase().contains(&ql)
                 || info.group.to_lowercase().contains(&ql)
+                || tr(info.title).to_lowercase().contains(&ql)
+                || tr(info.group).to_lowercase().contains(&ql)
                 || chords.iter().any(|c| chord_id(c) == as_keys)
                 || shortcuts.iter().any(|s| s.to_lowercase() == ql);
             if !hit {
@@ -84,8 +87,8 @@ impl Workspace {
             }
             let changed = user.bindings.contains_key(info.id);
             v.push(PopupItem {
-                label: info.title.into(),
-                detail: if changed { format!("{} · changed", info.group) } else { info.group.into() },
+                label: tr(info.title).into(),
+                detail: if changed { format!("{} · {}", tr(info.group), tr("changed")) } else { tr(info.group).into() },
                 hint: shortcuts.join("  "),
                 target: Target::KeymapPick(a),
             });
@@ -95,10 +98,10 @@ impl Workspace {
 
     pub(super) fn keymap_action_items(&self, a: Action) -> Vec<PopupItem> {
         let km = self.resolver.keymap();
-        let mut v = vec![PopupItem { label: "Add Keyboard Shortcut…".into(), detail: String::new(), hint: String::new(), target: Target::KeymapAdd(a) }];
+        let mut v = vec![PopupItem { label: tr("Add Keyboard Shortcut…").into(), detail: String::new(), hint: String::new(), target: Target::KeymapAdd(a) }];
         for c in km.chords_for(a) {
             v.push(PopupItem {
-                label: format!("Remove {}", chord_label(&c)),
+                label: trf("Remove {shortcut}", &[("shortcut", &chord_label(&c))]),
                 detail: String::new(),
                 hint: String::new(),
                 target: Target::KeymapRemove(a, chord_id(&c)),
@@ -106,8 +109,8 @@ impl Workspace {
         }
         if keymap_store::user().bindings.contains_key(a.info().id) {
             let defaults: Vec<String> = pycharm_keymap().chords_for(a).iter().map(|c| chord_label(c)).collect();
-            let detail = if defaults.is_empty() { "no shortcut".to_string() } else { defaults.join(", ") };
-            v.push(PopupItem { label: "Reset to Default".into(), detail, hint: String::new(), target: Target::KeymapReset(a) });
+            let detail = if defaults.is_empty() { tr("no shortcut").to_string() } else { defaults.join(", ") };
+            v.push(PopupItem { label: tr("Reset to Default").into(), detail, hint: String::new(), target: Target::KeymapReset(a) });
         }
         v
     }
@@ -123,7 +126,7 @@ impl Workspace {
                 Some(r)
             }
             Err(e) => {
-                self.show_toast(format!("Cannot save the keymap: {e}"), true, cx);
+                self.show_toast(trf("Cannot save the keymap: {err}", &[("err", &e.to_string())]), true, cx);
                 None
             }
         }
@@ -145,18 +148,22 @@ impl Workspace {
                 self.popup = None;
                 if let Some(chord) = keymap::parse_chord(&c) {
                     let label = chord_label(&chord);
-                    self.keymap_change(|u| u.remove(&base, a, &chord), format!("Removed {label} from {}", a.info().title), cx);
+                    self.keymap_change(
+                        |u| u.remove(&base, a, &chord),
+                        trf("Removed {shortcut} from {action}", &[("shortcut", &label), ("action", tr(a.info().title))]),
+                        cx,
+                    );
                 }
                 self.focus_editor(window, cx);
             }
             Target::KeymapReset(a) => {
                 self.popup = None;
-                self.keymap_change(|u| u.reset(a), format!("{}: default shortcuts", a.info().title), cx);
+                self.keymap_change(|u| u.reset(a), trf("{action}: default shortcuts", &[("action", tr(a.info().title))]), cx);
                 self.focus_editor(window, cx);
             }
             Target::KeymapResetAll => {
                 self.popup = None;
-                self.keymap_change(|u| *u = Default::default(), "All shortcuts are the defaults again".into(), cx);
+                self.keymap_change(|u| *u = Default::default(), tr("All shortcuts are the defaults again").into(), cx);
                 self.focus_editor(window, cx);
             }
             Target::KeymapImport => {
@@ -172,28 +179,29 @@ impl Workspace {
     fn import_pycharm_keymap(&mut self, cx: &mut Context<Self>) {
         let dirs = keymap::pycharm_config_dirs();
         if dirs.is_empty() {
-            self.show_toast("No PyCharm settings found in %APPDATA%\\JetBrains".into(), true, cx);
+            self.show_toast(tr("No PyCharm settings found in %APPDATA%\\JetBrains").into(), true, cx);
             return;
         }
         let Some((dir, (name, text, others))) = dirs.iter().find_map(|d| keymap::active_keymap(d).map(|k| (d.clone(), k))) else {
-            self.show_toast("PyCharm uses its built-in keymap, which is Litebrisk IDE's default already. Nothing to import.".into(), false, cx);
+            self.show_toast(tr("PyCharm uses its built-in keymap, which is Litebrisk IDE's default already. Nothing to import.").into(), false, cx);
             return;
         };
         match keymap::import_xml(&text, &others) {
             Ok(imp) => {
                 let version = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-                let mut msg = format!("Imported '{name}' from {version}: {} action(s)", imp.actions);
+                let mut msg =
+                    trf("Imported '{name}' from {version}: {n} action(s)", &[("name", &name), ("version", &version), ("n", &imp.actions.to_string())]);
                 if imp.skipped > 0 {
-                    msg.push_str(&format!(", {} skipped (actions or keys Litebrisk IDE does not have)", imp.skipped));
+                    msg.push_str(&trf(", {n} skipped (actions or keys Litebrisk IDE does not have)", &[("n", &imp.skipped.to_string())]));
                 }
                 if let Some(p) = &imp.foreign_parent {
-                    msg.push_str(&format!(". It is based on '{p}'; only its own changes were taken, on top of the default keymap"));
+                    msg.push_str(&trf(". It is based on '{parent}'; only its own changes were taken, on top of the default keymap", &[("parent", p)]));
                 }
                 if self.keymap_change(|u| u.bindings.extend(imp.keymap.bindings), msg.clone(), cx).is_some() {
                     self.show_toast(msg, false, cx);
                 }
             }
-            Err(e) => self.show_toast(format!("Cannot read the PyCharm keymap '{name}': {e}"), true, cx),
+            Err(e) => self.show_toast(trf("Cannot read the PyCharm keymap '{name}': {err}", &[("name", &name), ("err", &e.to_string())]), true, cx),
         }
     }
 
@@ -217,9 +225,16 @@ impl Workspace {
             // A failed save says so (a notification) instead of "assigned".
             if let Some(taken) = self.keymap_change(|u| u.assign(&base, a, chord), String::new(), cx) {
                 self.status = if taken.is_empty() {
-                    format!("{label}: {}", a.info().title)
+                    format!("{label}: {}", tr(a.info().title))
                 } else {
-                    format!("{label}: {} (removed from {})", a.info().title, taken.iter().map(|t| t.info().title).collect::<Vec<_>>().join(", "))
+                    trf(
+                        "{shortcut}: {action} (removed from {others})",
+                        &[
+                            ("shortcut", &label),
+                            ("action", tr(a.info().title)),
+                            ("others", &taken.iter().map(|t| tr(t.info().title)).collect::<Vec<_>>().join(", ")),
+                        ],
+                    )
                 };
             }
             self.focus_editor(window, cx);
@@ -236,8 +251,8 @@ impl Workspace {
         let cap = self.key_capture.as_ref()?;
         let km = self.resolver.keymap();
         let conflicts = if cap.strokes.is_empty() { Vec::new() } else { km.conflicts(cap.action, &cap.strokes) };
-        let keys = if cap.strokes.is_empty() { "Press the keys…".to_string() } else { chord_label(&cap.strokes) };
-        let mut body = dialog_frame("key-capture", 420., &format!("Keyboard Shortcut for '{}'", cap.action.info().title)).child(
+        let keys = if cap.strokes.is_empty() { tr("Press the keys…").to_string() } else { chord_label(&cap.strokes) };
+        let mut body = dialog_frame("key-capture", 420., &trf("Keyboard Shortcut for '{action}'", &[("action", tr(cap.action.info().title))])).child(
             div()
                 .px(px(10.))
                 .py(px(8.))
@@ -250,15 +265,17 @@ impl Workspace {
                 .child(keys),
         );
         if !conflicts.is_empty() {
-            let names = conflicts.iter().map(|a| a.info().title).collect::<Vec<_>>().join(", ");
-            body = body.child(div().pt(px(8.)).text_color(Theme::excluded()).child(format!("Already used by {names}; Enter takes it away from them.")));
+            let names = conflicts.iter().map(|a| tr(a.info().title)).collect::<Vec<_>>().join(", ");
+            body = body.child(
+                div().pt(px(8.)).text_color(Theme::excluded()).child(trf("Already used by {actions}; Enter takes it away from them.", &[("actions", &names)])),
+            );
         }
         body = body.child(
             div()
                 .pt(px(10.))
                 .text_size(ui_px(12.))
                 .text_color(Theme::text_muted())
-                .child("Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."),
+                .child(tr("Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over.")),
         );
         Some(div().absolute().top_0().left_0().size_full().flex().justify_center().items_start().pt(px(120.)).occlude().child(body).into_any_element())
     }

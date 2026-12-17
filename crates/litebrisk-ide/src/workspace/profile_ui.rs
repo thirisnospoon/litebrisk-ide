@@ -8,6 +8,7 @@ use crate::theme::Theme;
 use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 use gpui::{div, px, App, Context, Entity, EventEmitter, FocusHandle, Window};
+use i18n::{mark, tr, trf};
 use keymap::Action;
 use run::profile::{self, Row, SortBy};
 use run::RunKind;
@@ -100,7 +101,7 @@ impl Workspace {
     pub(super) fn profile_run(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.reload_runs(cx);
         let Some(cfg) = self.runs.file.selected_config().cloned().or_else(|| self.context_config(window, cx)) else {
-            self.status = "Nothing to profile: open a Python file or select a configuration".into();
+            self.status = tr("Nothing to profile: open a Python file or select a configuration").into();
             return;
         };
         self.profile_config(cfg, window, cx);
@@ -112,10 +113,10 @@ impl Workspace {
             return;
         }
         if cfg.kind == RunKind::Compound {
-            self.show_toast(format!("'{}' is a Compound: profile its configurations one at a time", cfg.name), true, cx);
+            self.show_toast(trf("'{name}' is a Compound: profile its configurations one at a time", &[("name", &cfg.name)]), true, cx);
             return;
         }
-        if self.remote_blocks(&cfg, "Profiling", cx) {
+        if self.remote_blocks(&cfg, tr("Profiling"), cx) {
             return;
         }
         // On an SSH interpreter the stats stay on the host until the run ends (cProfile is in
@@ -126,7 +127,7 @@ impl Workspace {
             None => match self.config_python(&cfg, cx) {
                 Some(p) => p,
                 None => {
-                    self.show_toast("No Python interpreter configured: create a .venv or install Python".into(), true, cx);
+                    self.show_toast(tr("No Python interpreter configured: create a .venv or install Python").into(), true, cx);
                     return;
                 }
             },
@@ -158,7 +159,7 @@ impl Workspace {
         self.prof_pending = Some(Pending { name: cfg.name.clone(), python, remote });
         let name = cfg.name.clone();
         self.run_command(cfg, cmd, window, cx);
-        self.status = format!("Profiling '{name}'");
+        self.status = trf("Profiling '{name}'", &[("name", &name)]);
     }
 
     /// A Run tab finished: if it was the profiled run, read the stats.
@@ -175,20 +176,20 @@ impl Workspace {
             if let Some((r, rstats)) = &p.remote {
                 let text = run::ssh::run_script(&r.host, &profile::remote_dump_script(&r.python, rstats), None).map_err(|e| {
                     if e.contains("No such file") {
-                        "the run wrote no profile (did it exit through os._exit?)".to_string()
+                        tr("the run wrote no profile (did it exit through os._exit?)").to_string()
                     } else {
-                        format!("cannot read the profile on {}: {e}", run::ssh::place(&r.host))
+                        trf("cannot read the profile on {host}: {e}", &[("host", &run::ssh::place(&r.host)), ("e", &e)])
                     }
                 })?;
                 return profile::parse_remote(&text, &root, &r.remote_root);
             }
             if !stats.is_file() {
-                return Err("the run wrote no profile (did it exit through os._exit?)".to_string());
+                return Err(tr("the run wrote no profile (did it exit through os._exit?)").to_string());
             }
             let mut c = std::process::Command::new(&p.python);
             c.arg("-c").arg(profile::DUMP).arg(&stats).arg(&out);
             platform::process::no_window(&mut c);
-            let res = c.output().map_err(|e| format!("cannot read the profile: {e}"))?;
+            let res = c.output().map_err(|e| trf("cannot read the profile: {e}", &[("e", &e.to_string())]))?;
             if !res.status.success() {
                 return Err(String::from_utf8_lossy(&res.stderr).lines().last().unwrap_or("pstats failed").to_string());
             }
@@ -199,12 +200,13 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 match res {
                     Ok((rows, total)) => {
-                        this.status = format!("Profile of '{name}': {} functions, {} ms", rows.len(), ms(total));
+                        this.status =
+                            trf("Profile of '{name}': {n} functions, {ms} ms", &[("name", &name), ("n", &rows.len().to_string()), ("ms", &ms(total))]);
                         let m = this.profile_model(window, cx);
                         m.update(cx, |m, cx| m.set_stats(rows, total, name, cx));
                         this.bottom = Some(BottomTool::Profiler);
                     }
-                    Err(e) => this.show_toast(format!("Profile of '{name}': {e}"), true, cx),
+                    Err(e) => this.show_toast(trf("Profile of '{name}': {e}", &[("name", &name), ("e", &e)]), true, cx),
                 }
                 cx.notify();
             });
@@ -381,7 +383,7 @@ impl ProfileModel {
         let row = self.stats.as_ref()?.rows.get(i)?;
         Some(match row.source() {
             Some((path, line)) => ProfileEvent::Open(path, line),
-            None => ProfileEvent::Status(format!("{} has no Python source", row.func)),
+            None => ProfileEvent::Status(trf("{func} has no Python source", &[("func", &row.func)])),
         })
     }
 
@@ -409,7 +411,7 @@ impl ProfileModel {
 
 /// The window before the first profile.
 fn no_profile() -> gpui::Div {
-    div().p(px(10.)).text_size(ui_px(13.)).text_color(Theme::text_dim()).child("No profile yet: Run › Profile")
+    div().p(px(10.)).text_size(ui_px(13.)).text_color(Theme::text_dim()).child(tr("No profile yet: Run › Profile"))
 }
 
 impl Render for ProfileModel {
@@ -441,7 +443,7 @@ impl Render for ProfileModel {
                 .when(on, |d| d.text_color(Theme::text()))
                 .hover(|s| s.bg(Theme::hover_row()))
                 .active(|s| s.bg(Theme::press()))
-                .child(format!("{title}{arrow}"))
+                .child(format!("{}{arrow}", tr(title)))
                 .child(track(i))
                 .on_click(cx.listener(move |this, _, _, cx| this.sort_by(by, cx)))
         };
@@ -455,7 +457,7 @@ impl Render for ProfileModel {
             .h(px(crate::ui_kit::header_h()))
             .border_b_1()
             .border_color(Theme::divider())
-            .child(crate::ui_kit::tool_title("Profiler"))
+            .child(crate::ui_kit::tool_title(tr("Profiler")))
             .child(
                 div()
                     .id("prof-rerun")
@@ -469,14 +471,12 @@ impl Render for ProfileModel {
                     .hover(|s| s.bg(Theme::hover_row()))
                     .active(|s| s.bg(Theme::press()))
                     .child("↻")
-                    .tooltip(|_, cx| cx.new(|_| super::Tip("Profile again".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Profile again").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::Profile)))),
             )
-            .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(format!(
-                "'{}': {} functions, {} ms total (times in ms)",
-                p.name,
-                p.rows.len(),
-                ms(p.total)
+            .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(trf(
+                "'{name}': {n} functions, {ms} ms total (times in ms)",
+                &[("name", &p.name), ("n", &p.rows.len().to_string()), ("ms", &ms(p.total))],
             )));
         let header = div()
             .flex()
@@ -487,10 +487,10 @@ impl Render for ProfileModel {
             .text_color(Theme::text_dim())
             .border_b_1()
             .border_color(Theme::divider())
-            .child(col(0, SortBy::Name, "Name", None))
-            .child(col(1, SortBy::Calls, "Call Count", Some(100.)))
-            .child(col(2, SortBy::Own, "Own Time", Some(100.)))
-            .child(col(3, SortBy::Total, "Time", Some(100.)));
+            .child(col(0, SortBy::Name, mark("Name"), None))
+            .child(col(1, SortBy::Calls, mark("Call Count"), Some(100.)))
+            .child(col(2, SortBy::Own, mark("Own Time"), Some(100.)))
+            .child(col(3, SortBy::Total, mark("Time"), Some(100.)));
         let num = |s: String| div().w(px(100.)).flex_shrink_0().px(px(6.)).flex().justify_end().child(s);
         let list = div()
             .id("prof-list")

@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::ui_kit::OneLine as _;
+use i18n::{tr, trf};
 
 impl Workspace {
     /// Keys while the Debug window has focus (they reach the workspace's key handler).
@@ -97,7 +98,7 @@ impl DebugModel {
         let value: gpui::AnyElement = if editing_value {
             input(&edit.as_ref().map(|e| e.text.clone()).unwrap_or_default(), focused).into_any_element()
         } else if watch && r.var.value.is_empty() && !paused {
-            div().text_color(Theme::text_dim()).child("not available: the program is not paused").into_any_element()
+            div().text_color(Theme::text_dim()).child(tr("not available: the program is not paused")).into_any_element()
         } else {
             {
                 // One line: a DataFrame's or array's repr spans lines, and a row must not.
@@ -214,9 +215,9 @@ impl DebugModel {
             .children(threads)
             .when(self.frames.is_empty(), |x| {
                 x.child(div().p(px(8.)).text_color(Theme::text_dim()).child(if self.paused_thread().is_some() {
-                    "Loading…"
+                    tr("Loading…")
                 } else {
-                    "Frames appear when the program is paused"
+                    tr("Frames appear when the program is paused")
                 }))
             })
             .children(self.frames.iter().enumerate().map(|(i, f)| {
@@ -261,8 +262,8 @@ impl DebugModel {
                     .text_size(ui_px(12.))
                     .text_color(if on { Theme::text() } else { Theme::text_dim() })
                     .when(on, |x| x.cursor_pointer().hover(|s| s.bg(Theme::hover_row())).active(|s| s.bg(Theme::press())))
-                    .child(label)
-                    .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tip.into())).into())
+                    .child(tr(label))
+                    .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tr(tip).into())).into())
                     .on_click(cx.listener(move |this, _, w, cx| {
                         if on {
                             f(this, cx);
@@ -281,16 +282,16 @@ impl DebugModel {
             .border_color(Theme::divider())
             .child(mini(
                 "dbg-watch-add",
-                "+ Watch",
-                "New Watch  Insert",
+                i18n::mark("+ Watch"),
+                i18n::mark("New Watch  Insert"),
                 true,
                 |t, _| t.edit = Some(VarEdit { target: EditTarget::NewWatch, text: String::new() }),
                 cx,
             ))
             .child(mini(
                 "dbg-watch-remove",
-                "− Watch",
-                "Remove Watch  Delete",
+                i18n::mark("− Watch"),
+                i18n::mark("Remove Watch  Delete"),
                 can_remove,
                 |t, cx| {
                     if let Some(RowKind::Watch(w)) = t.sel.and_then(|s| t.vars.get(s)).map(|r| r.kind) {
@@ -301,8 +302,8 @@ impl DebugModel {
             ))
             .child(mini(
                 "dbg-set-value",
-                "Set Value",
-                "Set Value  F2",
+                i18n::mark("Set Value"),
+                i18n::mark("Set Value  F2"),
                 can_set,
                 |t, _| {
                     if let Some(s) = t.sel {
@@ -313,8 +314,8 @@ impl DebugModel {
             ))
             .child(mini(
                 "dbg-copy-value",
-                "Copy Value",
-                "Copy Value  Ctrl+C",
+                i18n::mark("Copy Value"),
+                i18n::mark("Copy Value  Ctrl+C"),
                 can_copy,
                 |t, cx| {
                     if let Some(s) = t.sel {
@@ -330,9 +331,9 @@ impl DebugModel {
                 .font_family(mono_font())
                 .text_size(ui_px(12.5))
                 .child(div().p(px(8.)).text_color(Theme::text_dim()).child(if paused {
-                    "Loading…"
+                    tr("Loading…")
                 } else {
-                    "Variables appear when the program is paused. Insert adds a watch."
+                    tr("Variables appear when the program is paused. Insert adds a watch.")
                 }))
                 .into_any_element()
         } else {
@@ -381,7 +382,7 @@ impl DebugModel {
                 .border_b_1()
                 .border_color(Theme::divider())
                 .text_color(Theme::error())
-                .child(div().font_weight(gpui::FontWeight::BOLD).child("Exception"))
+                .child(div().font_weight(gpui::FontWeight::BOLD).child(tr("Exception")))
                 .child(div().whitespace_nowrap().overflow_hidden().child(e))
         });
         div().size_full().flex().flex_col().children(banner).child(div().flex_1().min_h_0().flex().child(frames).child(vars)).into_any_element()
@@ -453,9 +454,9 @@ impl DebugModel {
                 div()
                     .text_color(Theme::text_dim())
                     .child(if can_eval {
-                        "Evaluate an expression in the selected frame (Alt+F8)"
+                        tr("Evaluate an expression in the selected frame (Alt+F8)")
                     } else {
-                        "Expressions can be evaluated while the program is paused"
+                        tr("Expressions can be evaluated while the program is paused")
                     })
                     .into_any_element()
             } else {
@@ -510,25 +511,20 @@ impl Render for DebugModel {
         let running = state == Some(State::Running) && !self.pending;
         let can_rerun = self.last.is_some() || self.last_attach.is_some();
         let title = match (&self.session, state) {
-            _ if self.pending => format!("{} — starting debugpy…", self.last.as_ref().map(|c| c.name.as_str()).unwrap_or("")),
+            _ if self.pending => trf("{name} — starting debugpy…", &[("name", self.last.as_ref().map(|c| c.name.as_str()).unwrap_or(""))]),
             (Some(s), Some(State::Paused(_))) => {
-                let at = self
-                    .frames
-                    .get(self.frame)
-                    .map(|f| {
-                        format!(
-                            " at {}:{}",
-                            f.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
-                            f.line + 1
-                        )
-                    })
-                    .unwrap_or_default();
-                format!("{} — paused{at}", s.name)
+                let at = self.frames.get(self.frame).map(|f| {
+                    format!("{}:{}", f.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), f.line + 1)
+                });
+                match at {
+                    Some(at) => trf("{name} — paused at {location}", &[("name", &s.name), ("location", &at)]),
+                    None => trf("{name} — paused", &[("name", &s.name)]),
+                }
             }
-            (Some(s), Some(State::Running)) => format!("{} — running", s.name),
-            (Some(s), Some(State::Starting)) => format!("{} — starting debugpy…", s.name),
-            (Some(s), _) => format!("{} — finished", s.name),
-            (None, _) => "No debug session. Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file.".into(),
+            (Some(s), Some(State::Running)) => trf("{name} — running", &[("name", &s.name)]),
+            (Some(s), Some(State::Starting)) => trf("{name} — starting debugpy…", &[("name", &s.name)]),
+            (Some(s), _) => trf("{name} — finished", &[("name", &s.name)]),
+            (None, _) => tr("No debug session. Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file.").into(),
         };
         let (pending, muted, cur_tab) = (self.pending, self.muted, self.tab);
         // The buttons run the workspace's actions.
@@ -542,7 +538,7 @@ impl Render for DebugModel {
                 .rounded(px(4.))
                 .when(on, |x| x.cursor_pointer().hover(|s| s.bg(Theme::hover_row())).active(|s| s.bg(Theme::press())))
                 .child(crate::icons::tool_icon(icon, 16., if on { color } else { Theme::text_dim().opacity(0.5) }))
-                .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tip.into())).into())
+                .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tr(tip).into())).into())
                 .on_click(cx.listener(move |_, _, _, cx| {
                     if on {
                         cx.emit(DebugEvent::Dispatch(action));
@@ -560,19 +556,19 @@ impl Render for DebugModel {
             .h(px(crate::ui_kit::header_h()))
             .border_b_1()
             .border_color(Theme::divider())
-            .child(crate::ui_kit::tool_title("Debug"))
-            .child(tool("dbg-rerun", "rerun", "Rerun Debug Session", can_rerun, green, Action::RerunDebug, cx))
-            .child(tool("dbg-resume", "resume", "Resume Program  F9", paused && !pending, green, Action::Resume, cx))
-            .child(tool("dbg-pause", "pause", "Pause Program", running, plain, Action::PauseProgram, cx))
-            .child(tool("dbg-stop", "stop", "Stop  Ctrl+F2", live, Theme::error(), Action::Stop, cx))
+            .child(crate::ui_kit::tool_title(tr("Debug")))
+            .child(tool("dbg-rerun", "rerun", i18n::mark("Rerun Debug Session"), can_rerun, green, Action::RerunDebug, cx))
+            .child(tool("dbg-resume", "resume", i18n::mark("Resume Program  F9"), paused && !pending, green, Action::Resume, cx))
+            .child(tool("dbg-pause", "pause", i18n::mark("Pause Program"), running, plain, Action::PauseProgram, cx))
+            .child(tool("dbg-stop", "stop", i18n::mark("Stop  Ctrl+F2"), live, Theme::error(), Action::Stop, cx))
             .child(div().w(px(1.)).h(ui_px(16.)).mx(px(4.)).bg(Theme::divider()))
-            .child(tool("dbg-over", "step-over", "Step Over  F8", paused, plain, Action::StepOver, cx))
-            .child(tool("dbg-into", "step-into", "Step Into  F7", paused, plain, Action::StepInto, cx))
-            .child(tool("dbg-out", "step-out", "Step Out  Shift+F8", paused, plain, Action::StepOut, cx))
-            .child(tool("dbg-cursor", "run-to-cursor", "Run to Cursor  Alt+F9", paused, plain, Action::RunToCursor, cx))
-            .child(tool("dbg-eval", "evaluate", "Evaluate Expression  Alt+F8", paused, plain, Action::EvaluateExpression, cx))
+            .child(tool("dbg-over", "step-over", i18n::mark("Step Over  F8"), paused, plain, Action::StepOver, cx))
+            .child(tool("dbg-into", "step-into", i18n::mark("Step Into  F7"), paused, plain, Action::StepInto, cx))
+            .child(tool("dbg-out", "step-out", i18n::mark("Step Out  Shift+F8"), paused, plain, Action::StepOut, cx))
+            .child(tool("dbg-cursor", "run-to-cursor", i18n::mark("Run to Cursor  Alt+F9"), paused, plain, Action::RunToCursor, cx))
+            .child(tool("dbg-eval", "evaluate", i18n::mark("Evaluate Expression  Alt+F8"), paused, plain, Action::EvaluateExpression, cx))
             .child(div().w(px(1.)).h(ui_px(16.)).mx(px(4.)).bg(Theme::divider()))
-            .child(tool("dbg-bps", "breakpoints", "View Breakpoints  Ctrl+Shift+F8", true, Theme::breakpoint(), Action::ViewBreakpoints, cx))
+            .child(tool("dbg-bps", "breakpoints", i18n::mark("View Breakpoints  Ctrl+Shift+F8"), true, Theme::breakpoint(), Action::ViewBreakpoints, cx))
             .child(
                 // Mute Breakpoints: a crossed-out dot, pressed while on.
                 div()
@@ -587,7 +583,7 @@ impl Render for DebugModel {
                     .when(!muted, |x| x.hover(|s| s.bg(Theme::hover_row())))
                     .active(|s| s.bg(Theme::press()))
                     .child(crate::icons::tool_icon("mute-breakpoints", 16., if muted { Theme::text() } else { plain }))
-                    .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip("Mute Breakpoints".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Mute Breakpoints").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(DebugEvent::Dispatch(Action::MuteBreakpoints)))),
             )
             .child(div().flex_1().min_w_0().pl(px(10.)).overflow_hidden().one_line().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(title));
@@ -601,16 +597,16 @@ impl Render for DebugModel {
                 .cursor_pointer()
                 .text_color(if t == cur { Theme::text() } else { Theme::text_muted() })
                 .when(t == cur, |x| x.border_b_2().border_color(Theme::accent()))
-                .child(label)
+                .child(tr(label))
                 .on_click(cx.listener(move |this, _, w, cx| {
                     this.tab = t;
                     w.focus(&this.focus);
                     cx.notify();
                 }))
         };
-        let tabs = div().flex().px(px(6.)).child(tab("dbg-tab-dbg", "Debugger", DebugTab::Debugger, cur_tab, cx)).child(tab(
+        let tabs = div().flex().px(px(6.)).child(tab("dbg-tab-dbg", i18n::mark("Debugger"), DebugTab::Debugger, cur_tab, cx)).child(tab(
             "dbg-tab-con",
-            "Console",
+            i18n::mark("Console"),
             DebugTab::Console,
             cur_tab,
             cx,

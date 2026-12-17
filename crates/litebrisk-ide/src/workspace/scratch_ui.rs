@@ -12,27 +12,29 @@ use std::path::{Path, PathBuf};
 
 /// (title, extension) in the order of the "New Scratch File" list (the current file's
 /// language goes first).
-const LANGS: &[(&str, &str)] = &[
-    ("Python", "py"),
-    ("Plain text", "txt"),
-    ("JSON", "json"),
-    ("Markdown", "md"),
-    ("SQL", "sql"),
-    ("YAML", "yaml"),
-    ("TOML", "toml"),
-    ("HTML", "html"),
-    ("CSS", "css"),
-    ("JavaScript", "js"),
-    ("TypeScript", "ts"),
-    ("XML", "xml"),
-    ("Shell Script", "sh"),
-    ("PowerShell", "ps1"),
-    ("Batch", "bat"),
-    ("Dockerfile", "dockerfile"),
-    ("INI", "ini"),
-];
+fn langs() -> [(&'static str, &'static str); 17] {
+    [
+        ("Python", "py"),
+        (i18n::tr("Plain text"), "txt"),
+        ("JSON", "json"),
+        ("Markdown", "md"),
+        ("SQL", "sql"),
+        ("YAML", "yaml"),
+        ("TOML", "toml"),
+        ("HTML", "html"),
+        ("CSS", "css"),
+        ("JavaScript", "js"),
+        ("TypeScript", "ts"),
+        ("XML", "xml"),
+        (i18n::tr("Shell Script"), "sh"),
+        ("PowerShell", "ps1"),
+        (i18n::tr("Batch"), "bat"),
+        ("Dockerfile", "dockerfile"),
+        ("INI", "ini"),
+    ]
+}
 
-pub(super) const ROOT_NAME: &str = "Scratches and Consoles";
+pub(super) const ROOT_NAME: &str = i18n::mark("Scratches and Consoles");
 
 pub(super) fn scratch_dir() -> PathBuf {
     db::config_dir().join("scratches")
@@ -89,7 +91,7 @@ impl Workspace {
     fn new_scratch_items(&self, cx: &gpui::App) -> Vec<PopupItem> {
         // The current file's language first.
         let cur = self.active_editor().and_then(|e| e.read(cx).path.as_ref().and_then(|p| p.extension()).map(|x| x.to_string_lossy().to_lowercase()));
-        let mut langs: Vec<&(&str, &str)> = LANGS.iter().collect();
+        let mut langs: Vec<(&str, &str)> = langs().into_iter().collect();
         if let Some(c) = cur {
             if let Some(i) = langs.iter().position(|(_, x)| x.trim() == c) {
                 let l = langs.remove(i);
@@ -98,7 +100,7 @@ impl Workspace {
         }
         langs
             .into_iter()
-            .map(|&(t, x)| PopupItem { label: t.to_string(), detail: format!(".{}", x.trim()), hint: String::new(), target: Target::NewScratch(x) })
+            .map(|(t, x)| PopupItem { label: t.to_string(), detail: format!(".{}", x.trim()), hint: String::new(), target: Target::NewScratch(x) })
             .collect()
     }
 
@@ -109,16 +111,16 @@ impl Workspace {
         let text = self.active_editor().map(|e| e.read(cx).buffer.selected_text()).unwrap_or_default();
         let r = std::fs::create_dir_all(&dir).and_then(|_| std::fs::write(&path, text));
         if let Err(e) = r {
-            self.status = format!("Cannot create a scratch file: {e}");
+            self.status = i18n::trf("Cannot create a scratch file: {error}", &[("error", &e.to_string())]);
             return cx.notify();
         }
-        let root = self.tree.add_root(ROOT_NAME, &dir);
+        let root = self.tree.add_root(i18n::tr(ROOT_NAME), &dir);
         self.tree.reload(root);
         if let Some(id) = self.tree.reveal(&path) {
             self.tree_selected = Some(id);
         }
         self.open_file(&path, window, cx);
-        self.status = format!("Created scratch file {}", path.file_name().unwrap_or_default().to_string_lossy());
+        self.status = i18n::trf("Created scratch file {name}", &[("name", &path.file_name().unwrap_or_default().to_string_lossy())]);
         cx.notify();
     }
 

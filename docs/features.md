@@ -36,8 +36,8 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 
 ### Language
 
-- Settings → Appearance → Language: System (default), English or 简体中文 (Simplified Chinese). System follows the Windows display language (`LC_ALL`, `LC_MESSAGES` or `LANG` on Linux); a Chinese system other than Traditional gets Simplified Chinese, anything without a translation gets English. The switch is live, without a restart.
-- Translated so far: the main menu, every action title (menus, Find Action, Search Everywhere) and the Settings dialog. The rest of the interface is in English for now.
+- Settings → Appearance → Language: System (default), English, 简体中文, 繁體中文, 日本語, 한국어, Русский, Українська, Deutsch, Français, Español, Português (Brasil). System follows the Windows display language (`LC_ALL`, `LC_MESSAGES` or `LANG` on Linux); a language without a translation gets English. The switch is live, without a restart.
+- The whole interface is translated: menus, actions, tool windows, dialogs, popups, tooltips and messages. Output of the tools themselves (git, ruff, ty, pip, the Python console) stays as the tool prints it, and so does code.
 - Find Action and Search Everywhere find an action by its translated title and by its English one.
 - Translations are gettext `.po` files in `crates/i18n/locales`, built into the executable; see [translations.md](translations.md) to add or correct one.
 

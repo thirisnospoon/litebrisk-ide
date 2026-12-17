@@ -8,11 +8,14 @@
 //!   (see `budget.rs`, or `cargo xtask budget --help`).
 //! - `package-setup [--no-build]`: `dist/litebrisk-ide-<version>-setup.exe`, the installer with the
 //!   zip inside (see `setup.rs`).
+//! - `i18n [--check]`: the translation catalogs brought up to date with the sources (see
+//!   `locales.rs`).
 //!
 //! `scripts\package-portable.ps1` and `scripts\budget.ps1` are wrappers that call these.
 
 mod budget;
 mod fetch;
+mod locales;
 mod package;
 mod setup;
 
@@ -25,7 +28,8 @@ tasks:
   package-portable [--no-build]   build dist/litebrisk-ide-<version>-windows-x64.zip (-linux-x64.tar.gz on Linux)
   fetch                           put ty, ruff and debugpy into vendor/ for development builds
   package-setup [--no-build]      build dist/litebrisk-ide-<version>-setup.exe (the zip too)
-  budget [options]                check size, startup and memory (--help for the options)";
+  budget [options]                check size, startup and memory (--help for the options)
+  i18n [--check]                  update the translation catalogs from the sources";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -40,6 +44,7 @@ fn main() -> ExitCode {
             }
         },
         Some("budget") => budget::run(&args[1..]),
+        Some("i18n") => locales::run(&args[1..]),
         Some("-h" | "--help" | "help") => {
             println!("{USAGE}");
             ExitCode::SUCCESS

@@ -79,7 +79,7 @@ impl Workspace {
                     let p = pos_of(&ftext, f.at.start);
                     self.navigate_to(super::lsp_ui::NavPos { path: file, line: p.line, col: p.col }, window, cx);
                 }
-                None if fixtures::BUILTIN.contains(&name.as_str()) => self.status = format!("'{name}' is a pytest built-in fixture"),
+                None if fixtures::BUILTIN.contains(&name.as_str()) => self.status = i18n::trf("'{name}' is a pytest built-in fixture", &[("name", &name)]),
                 // A plugin's fixture, or a plain parameter after all: ty may know it.
                 None => return false,
             }
@@ -138,11 +138,11 @@ impl Workspace {
             }
         }
         if usages.is_empty() {
-            self.status = format!("No usages of fixture '{name}' found");
+            self.status = i18n::trf("No usages of fixture '{name}' found", &[("name", name)]);
             return;
         }
-        let n = self.show_usages(format!("Usages of fixture '{name}'"), usages, window, cx);
-        self.status = format!("{n} usage(s) of fixture '{name}'");
+        let n = self.show_usages(i18n::trf("Usages of fixture '{name}'", &[("name", name)]), usages, window, cx);
+        self.status = i18n::trf("{n} usage(s) of fixture '{name}'", &[("n", &n.to_string()), ("name", name)]);
     }
 
     /// Completion in a test's or fixture's parameter list: the fixtures it can ask for, then
@@ -171,7 +171,7 @@ impl Workspace {
         let mut items: Vec<lsp::CompletionItem> = Vec::new();
         for (f, _, fx) in self.visible_fixtures(&path, cx) {
             if fx.name != own_def {
-                let from = if f == path { "this file".to_string() } else { lsp::module_name(&self.root, &f).unwrap_or_else(|| "conftest".into()) };
+                let from = if f == path { i18n::tr("this file").to_string() } else { lsp::module_name(&self.root, &f).unwrap_or_else(|| "conftest".into()) };
                 items.push(item(fx.name, from, items.len()));
             }
         }

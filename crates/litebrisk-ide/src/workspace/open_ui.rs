@@ -5,6 +5,7 @@ use super::{Popup, PopupItem, PopupKind, Tab, Target, Workspace};
 use crate::file_open::{self, OpenKind};
 use crate::image_view::ImageView;
 use gpui::{AppContext as _, Context, Window};
+use i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 
 impl Workspace {
@@ -52,7 +53,7 @@ impl Workspace {
         self.popup = None;
         cx.open_with_system(path);
         let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        self.show_toast(format!("{name} opened in its system app"), false, cx);
+        self.show_toast(trf("{file} opened in its system app", &[("file", &name)]), false, cx);
         cx.notify();
     }
 
@@ -62,13 +63,13 @@ impl Workspace {
         let size = std::fs::metadata(path).map(|m| file_open::size_label(m.len())).unwrap_or_default();
         let items = vec![
             PopupItem {
-                label: format!("Extract to “{name}”"),
-                detail: format!("a new folder next to the archive ({size})"),
+                label: trf("Extract to “{folder}”", &[("folder", &name)]),
+                detail: trf("a new folder next to the archive ({size})", &[("size", &size)]),
                 hint: "Enter".into(),
                 target: Target::Extract(path.to_path_buf(), dir),
             },
-            PopupItem { label: "Open in System App".into(), detail: String::new(), hint: String::new(), target: Target::OpenInSystem(path.to_path_buf()) },
-            PopupItem { label: "Cancel".into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel },
+            PopupItem { label: tr("Open in System App").into(), detail: String::new(), hint: String::new(), target: Target::OpenInSystem(path.to_path_buf()) },
+            PopupItem { label: tr("Cancel").into(), detail: String::new(), hint: "Esc".into(), target: Target::Cancel },
         ];
         self.popup = Some(Popup { kind: PopupKind::Confirm, query: String::new(), selected: 0, items });
         cx.notify();
@@ -78,7 +79,7 @@ impl Workspace {
     pub(super) fn extract_archive(&mut self, archive: PathBuf, dir: PathBuf, cx: &mut Context<Self>) {
         self.popup = None;
         let name = archive.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-        self.status = format!("Extracting {name}…");
+        self.status = trf("Extracting {file}…", &[("file", &name)]);
         let (a, d) = (archive.clone(), dir.clone());
         let job = cx.background_executor().spawn(async move { file_open::extract(&a, &d) });
         cx.spawn(async move |this, cx| {
@@ -92,13 +93,15 @@ impl Workspace {
                         this.tree.reveal(&dir);
                         this.reindex_files(cx);
                         let folder = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-                        let msg = format!("Extracted {n} file{} to {folder}", if n == 1 { "" } else { "s" });
+                        let count = n.to_string();
+                        let args = [("n", count.as_str()), ("folder", folder.as_str())];
+                        let msg = if n == 1 { trf("Extracted {n} file to {folder}", &args) } else { trf("Extracted {n} files to {folder}", &args) };
                         this.status = msg.clone();
                         this.show_toast(msg, false, cx);
                     }
                     Err(e) => {
                         this.status = String::new();
-                        this.show_toast(format!("Cannot extract {name}: {e}"), true, cx);
+                        this.show_toast(trf("Cannot extract {file}: {error}", &[("file", &name), ("error", &e.to_string())]), true, cx);
                     }
                 }
                 cx.notify();

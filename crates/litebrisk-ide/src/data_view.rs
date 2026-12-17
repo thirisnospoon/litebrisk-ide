@@ -15,6 +15,7 @@ use gpui::{
     div, px, uniform_list, App, ClipboardItem, Context, Entity, FocusHandle, Focusable, Keystroke, ScrollHandle, ScrollStrategy, Task, UniformListScrollHandle,
     Window,
 };
+use i18n::{mark, tr, trf};
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -72,7 +73,7 @@ pub fn parse_reply(result: &str) -> Result<(Info, usize, Page), String> {
 
 fn short(s: &str) -> String {
     let s: String = s.chars().take(300).collect();
-    format!("Unexpected reply: {s}")
+    trf("Unexpected reply: {reply}", &[("reply", &s)])
 }
 
 fn decode_hex(s: &str) -> Option<Vec<u8>> {
@@ -104,8 +105,8 @@ pub fn page_expression(expr: &str, a: usize, b: usize, sort: Option<(usize, bool
 /// The types View as DataFrame / Array opens (debugpy's `type` of a variable).
 pub fn viewable(type_name: &str) -> Option<&'static str> {
     match type_name {
-        "DataFrame" | "Series" => Some("View as DataFrame"),
-        "ndarray" | "matrix" | "memmap" => Some("View as Array"),
+        "DataFrame" | "Series" => Some(tr("View as DataFrame")),
+        "ndarray" | "matrix" | "memmap" => Some(tr("View as Array")),
         _ => None,
     }
 }
@@ -263,7 +264,7 @@ impl DataView {
                         Err(e) => this.error = Some(e),
                     },
                     Ok(Err(e)) => this.error = Some(e),
-                    Err(_) => this.error = Some("The debug session ended".into()),
+                    Err(_) => this.error = Some(tr("The debug session ended").into()),
                 }
                 cx.notify();
             });
@@ -358,7 +359,7 @@ impl DataView {
     }
 
     fn render_bar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let label = |s: &'static str| div().text_size(px(12.)).text_color(Theme::text_muted()).child(s);
+        let label = |s: &'static str| div().text_size(px(12.)).text_color(Theme::text_muted()).child(tr(s));
         let f_focus = self.filter.read(cx).focus_handle(cx).is_focused(window);
         let m_focus = self.format.read(cx).focus_handle(cx).is_focused(window);
         let summary = match (&self.info, &self.error) {
@@ -367,12 +368,12 @@ impl DataView {
                 let shape = i.shape.iter().map(|n| n.to_string()).collect::<Vec<_>>().join(" × ");
                 let rows = i.shape.first().copied().unwrap_or(0);
                 if i.total != rows {
-                    format!("{} {shape}, {} rows match", i.kind, i.total)
+                    trf("{kind} {shape}, {n} rows match", &[("kind", &i.kind), ("shape", &shape), ("n", &i.total.to_string())])
                 } else {
                     format!("{} {shape}", i.kind)
                 }
             }
-            (None, None) => "Loading…".into(),
+            (None, None) => tr("Loading…").into(),
         };
         let is_array = self.info.as_ref().is_some_and(|i| i.kind != "DataFrame" && i.kind != "Series");
         div()
@@ -386,7 +387,7 @@ impl DataView {
             .border_color(Theme::divider())
             .font_family(ui_font())
             .child(div().font_family(mono_font()).text_size(px(12.5)).text_color(Theme::text()).child(self.expr.clone()))
-            .child(label("Filter"))
+            .child(label(mark("Filter")))
             .child(
                 ui_kit::editor_field(
                     &self.filter,
@@ -398,7 +399,7 @@ impl DataView {
                 )
                 .w(px(260.)),
             )
-            .child(label("Format"))
+            .child(label(mark("Format")))
             .child(ui_kit::editor_field(&self.format, "%.3f", m_focus, false, ui_kit::COMPACT_H, cx).w(px(90.)))
             .child(
                 div()
@@ -447,7 +448,7 @@ impl DataView {
                     .border_color(Theme::divider())
                     .cursor_pointer()
                     .hover(|s| s.bg(Theme::hover_row()))
-                    .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(format!("{dtype} · click to sort").into())).into())
+                    .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(trf("{dtype} · click to sort", &[("dtype", &dtype)]).into())).into())
                     .child(div().min_w_0().overflow_hidden().one_line().font_weight(gpui::FontWeight::SEMIBOLD).child(name.clone()))
                     .when_some(arrow, |d, a| d.child(div().text_size(px(9.)).text_color(Theme::accent()).child(a)))
                     .on_click(cx.listener(move |this, _, window, cx| {

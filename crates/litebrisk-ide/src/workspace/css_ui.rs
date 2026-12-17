@@ -7,6 +7,7 @@ use super::lsp_ui::NavPos;
 use super::Workspace;
 use crate::editor::Editor;
 use gpui::{Context, Entity, Task, Window};
+use i18n::trf;
 use lsp::CompletionItem;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -234,11 +235,11 @@ impl Workspace {
                 let defs: Vec<Place> = Self::css_matches(&path, &hit, &own, &all).into_iter().filter(|p| p.hit.def).collect();
                 let shown = hit.kind.show(&hit.name);
                 match defs.as_slice() {
-                    [] => this.status = format!("Cannot find declaration of '{shown}'"),
+                    [] => this.status = trf("Cannot find declaration of '{name}'", &[("name", &shown)]),
                     [d] => this.navigate_to(NavPos { path: d.path.clone(), line: d.line, col: d.cols.start }, window, cx),
                     _ => {
                         let usages = defs.into_iter().map(|d| (d.path, d.line, d.cols)).collect();
-                        this.show_usages(format!("Declarations of '{shown}'"), usages, window, cx);
+                        this.show_usages(trf("Declarations of '{name}'", &[("name", &shown)]), usages, window, cx);
                     }
                 }
                 cx.notify();
@@ -264,10 +265,10 @@ impl Workspace {
                 let uses: Vec<(PathBuf, usize, std::ops::Range<usize>)> =
                     Self::css_matches(&path, &hit, &own, &all).into_iter().filter(|p| !p.hit.def).map(|p| (p.path, p.line, p.cols)).collect();
                 if uses.is_empty() {
-                    this.status = format!("No usages of '{shown}' found");
+                    this.status = trf("No usages of '{name}' found", &[("name", &shown)]);
                 } else {
-                    let n = this.show_usages(format!("Usages of '{shown}'"), uses, window, cx);
-                    this.status = format!("{n} usage(s) of '{shown}'");
+                    let n = this.show_usages(trf("Usages of '{name}'", &[("name", &shown)]), uses, window, cx);
+                    this.status = trf("{n} usage(s) of '{name}'", &[("n", &n.to_string()), ("name", &shown)]);
                 }
                 cx.notify();
             });

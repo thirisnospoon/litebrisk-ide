@@ -1,0 +1,7128 @@
+# Ukrainian translation of Litebrisk IDE.
+# Corrections are welcome: edit this file (Poedit and similar tools open it) and open a pull request.
+msgid ""
+msgstr ""
+"Language: uk\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Search Everywhere"
+msgstr "Пошук скрізь"
+
+msgid "Navigate"
+msgstr "Навігація"
+
+msgid "Find Action"
+msgstr "Знайти дію"
+
+msgid "Go to Class"
+msgstr "Перейти до класу"
+
+msgid "Go to File"
+msgstr "Перейти до файлу"
+
+msgid "Go to Symbol"
+msgstr "Перейти до символу"
+
+msgid "Recent Files"
+msgstr "Нещодавні файли"
+
+msgid "Recent Locations"
+msgstr "Нещодавні місця"
+
+msgid "Last Edit Location"
+msgstr "Місце останньої правки"
+
+msgid "Go to Line:Column"
+msgstr "Перейти до рядка:стовпця"
+
+msgid "Go to Declaration or Usages"
+msgstr "Перейти до оголошення або використань"
+
+msgid "Go to Implementation(s)"
+msgstr "Перейти до реалізацій"
+
+msgid "Go to Type Declaration"
+msgstr "Перейти до оголошення типу"
+
+msgid "Go to Super Method"
+msgstr "Перейти до батьківського методу"
+
+msgid "Go to Related Symbol"
+msgstr "Перейти до пов'язаного символу"
+
+msgid "Type Hierarchy"
+msgstr "Ієрархія типів"
+
+msgid "Go to Test"
+msgstr "Перейти до тесту"
+
+msgid "Call Hierarchy"
+msgstr "Ієрархія викликів"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Forward"
+msgstr "Вперед"
+
+msgid "Next Method"
+msgstr "Наступний метод"
+
+msgid "Previous Method"
+msgstr "Попередній метод"
+
+msgid "Next Highlighted Error"
+msgstr "Наступна підсвічена помилка"
+
+msgid "Previous Highlighted Error"
+msgstr "Попередня підсвічена помилка"
+
+msgid "File Structure"
+msgstr "Структура файлу"
+
+msgid "Select In..."
+msgstr "Вибрати в..."
+
+msgid "Quick Definition"
+msgstr "Швидке визначення"
+
+msgid "Quick Documentation"
+msgstr "Швидка документація"
+
+msgid "Parameter Info"
+msgstr "Інформація про параметри"
+
+msgid "Type Info"
+msgstr "Інформація про тип"
+
+msgid "View"
+msgstr "Вигляд"
+
+msgid "Find Usages"
+msgstr "Знайти використання"
+
+msgid "Show Usages"
+msgstr "Показати використання"
+
+msgid "Toggle Bookmark"
+msgstr "Додати/зняти закладку"
+
+msgid "Toggle Bookmark with Mnemonic"
+msgstr "Додати/зняти закладку з мнемонікою"
+
+msgid "Show Bookmarks"
+msgstr "Показати закладки"
+
+msgid "Find"
+msgstr "Знайти"
+
+msgid "Replace"
+msgstr "Замінити"
+
+msgid "Find in Files"
+msgstr "Знайти у файлах"
+
+msgid "Replace in Files"
+msgstr "Замінити у файлах"
+
+msgid "Find Next Occurrence"
+msgstr "Знайти наступне входження"
+
+msgid "Find Previous Occurrence"
+msgstr "Знайти попереднє входження"
+
+msgid "Show Context Actions"
+msgstr "Показати контекстні дії"
+
+msgid "Code"
+msgstr "Код"
+
+msgid "Basic Completion"
+msgstr "Базове доповнення"
+
+msgid "Type-Matching Completion"
+msgstr "Доповнення за типом"
+
+msgid "Complete Current Statement"
+msgstr "Завершити поточну інструкцію"
+
+msgid "Insert Live Template"
+msgstr "Вставити динамічний шаблон"
+
+msgid "Surround With"
+msgstr "Обгорнути в"
+
+msgid "Generate..."
+msgstr "Згенерувати..."
+
+msgid "Override Methods..."
+msgstr "Перевизначити методи..."
+
+msgid "Implement Methods..."
+msgstr "Реалізувати методи..."
+
+msgid "Comment with Line Comment"
+msgstr "Закоментувати рядок"
+
+msgid "Comment with Block Comment"
+msgstr "Закоментувати блоком"
+
+msgid "Reformat Code"
+msgstr "Переформатувати код"
+
+msgid "Optimize Imports"
+msgstr "Оптимізувати імпорти"
+
+msgid "Code Cleanup"
+msgstr "Очищення коду"
+
+msgid "Inspect Code..."
+msgstr "Перевірити код..."
+
+msgid "Unwrap/Remove..."
+msgstr "Розгорнути/видалити обгортку..."
+
+msgid "Expand"
+msgstr "Розгорнути"
+
+msgid "Collapse"
+msgstr "Згорнути"
+
+msgid "Expand All"
+msgstr "Розгорнути все"
+
+msgid "Collapse All"
+msgstr "Згорнути все"
+
+msgid "Refactor This"
+msgstr "Рефакторинг цього"
+
+msgid "Refactor"
+msgstr "Рефакторинг"
+
+msgid "Rename"
+msgstr "Перейменувати"
+
+msgid "Change Signature"
+msgstr "Змінити сигнатуру"
+
+msgid "Extract Variable"
+msgstr "Винести змінну"
+
+msgid "Extract Method"
+msgstr "Винести метод"
+
+msgid "Extract Constant"
+msgstr "Винести константу"
+
+msgid "Introduce Parameter"
+msgstr "Запровадити параметр"
+
+msgid "Introduce Field"
+msgstr "Запровадити поле"
+
+msgid "Inline"
+msgstr "Вбудувати"
+
+msgid "Move"
+msgstr "Перемістити"
+
+msgid "Copy Class"
+msgstr "Копіювати клас"
+
+msgid "Pull Members Up"
+msgstr "Підняти члени вгору"
+
+msgid "Push Members Down"
+msgstr "Опустити члени вниз"
+
+msgid "Extract Superclass"
+msgstr "Винести суперклас"
+
+msgid "Safe Delete"
+msgstr "Безпечне видалення"
+
+msgid "Undo"
+msgstr "Скасувати"
+
+msgid "Edit"
+msgstr "Правка"
+
+msgid "Redo"
+msgstr "Повторити"
+
+msgid "Cut"
+msgstr "Вирізати"
+
+msgid "Copy"
+msgstr "Копіювати"
+
+msgid "Paste"
+msgstr "Вставити"
+
+msgid "Paste from History"
+msgstr "Вставити з історії"
+
+msgid "Copy Path/Reference"
+msgstr "Копіювати шлях/посилання"
+
+msgid "Select All"
+msgstr "Вибрати все"
+
+msgid "Duplicate Line or Selection"
+msgstr "Дублювати рядок або виділення"
+
+msgid "Delete Line"
+msgstr "Видалити рядок"
+
+msgid "Join Lines"
+msgstr "Об'єднати рядки"
+
+msgid "Toggle Case"
+msgstr "Перемкнути регістр"
+
+msgid "Insert Sequence…"
+msgstr "Вставити послідовність…"
+
+msgid "Convert Selection…"
+msgstr "Перетворити виділення…"
+
+msgid "Move Line Up"
+msgstr "Перемістити рядок вгору"
+
+msgid "Move Line Down"
+msgstr "Перемістити рядок вниз"
+
+msgid "Move Statement Up"
+msgstr "Перемістити інструкцію вгору"
+
+msgid "Move Statement Down"
+msgstr "Перемістити інструкцію вниз"
+
+msgid "Extend Selection"
+msgstr "Розширити виділення"
+
+msgid "Shrink Selection"
+msgstr "Звузити виділення"
+
+msgid "Sort Lines Ascending"
+msgstr "Сортувати рядки за зростанням"
+
+msgid "Lines"
+msgstr "Рядки"
+
+msgid "Sort Lines Descending"
+msgstr "Сортувати рядки за спаданням"
+
+msgid "Sort Lines Ignoring Case"
+msgstr "Сортувати рядки без урахування регістру"
+
+msgid "Sort Lines as Numbers"
+msgstr "Сортувати рядки як числа"
+
+msgid "Sort Lines by Length"
+msgstr "Сортувати рядки за довжиною"
+
+msgid "Remove Duplicate Lines"
+msgstr "Видалити повторювані рядки"
+
+msgid "Remove Duplicate Lines and Sort"
+msgstr "Видалити повторювані рядки та відсортувати"
+
+msgid "Remove Empty Lines"
+msgstr "Видалити порожні рядки"
+
+msgid "Trim Trailing Whitespace"
+msgstr "Обрізати кінцеві пробіли"
+
+msgid "Reverse Lines"
+msgstr "Обернути порядок рядків"
+
+msgid "Shuffle Lines"
+msgstr "Перемішати рядки"
+
+msgid "Keep Lines Matching Find"
+msgstr "Залишити рядки, що відповідають пошуку"
+
+msgid "Delete Lines Matching Find"
+msgstr "Видалити рядки, що відповідають пошуку"
+
+msgid "Add Selection for Next Occurrence"
+msgstr "Додати виділення для наступного входження"
+
+msgid "Unselect Occurrence"
+msgstr "Зняти виділення входження"
+
+msgid "Select All Occurrences"
+msgstr "Виділити всі входження"
+
+msgid "Clone Caret Above"
+msgstr "Клонувати курсор вище"
+
+msgid "Clone Caret Below"
+msgstr "Клонувати курсор нижче"
+
+msgid "Column Selection Mode"
+msgstr "Режим виділення стовпцем"
+
+msgid "Start New Line"
+msgstr "Почати новий рядок"
+
+msgid "Start New Line Before Current"
+msgstr "Почати новий рядок перед поточним"
+
+msgid "Enter"
+msgstr "Enter"
+
+msgid "Backspace"
+msgstr "Backspace"
+
+msgid "Delete"
+msgstr "Delete"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Unindent"
+msgstr "Зменшити відступ"
+
+msgid "Delete to Word Start"
+msgstr "Видалити до початку слова"
+
+msgid "Delete to Word End"
+msgstr "Видалити до кінця слова"
+
+msgid "Escape"
+msgstr "Escape"
+
+msgid "Left"
+msgstr "Ліворуч"
+
+msgid "Caret"
+msgstr "Курсор"
+
+msgid "Right"
+msgstr "Праворуч"
+
+msgid "Up"
+msgstr "Вгору"
+
+msgid "Down"
+msgstr "Вниз"
+
+msgid "Move Caret to Previous Word"
+msgstr "Перемістити курсор до попереднього слова"
+
+msgid "Move Caret to Next Word"
+msgstr "Перемістити курсор до наступного слова"
+
+msgid "Move Caret to Line Start"
+msgstr "Перемістити курсор на початок рядка"
+
+msgid "Move Caret to Line End"
+msgstr "Перемістити курсор у кінець рядка"
+
+msgid "Move Caret to Text Start"
+msgstr "Перемістити курсор на початок тексту"
+
+msgid "Move Caret to Text End"
+msgstr "Перемістити курсор у кінець тексту"
+
+msgid "Page Up"
+msgstr "Page Up"
+
+msgid "Page Down"
+msgstr "Page Down"
+
+msgid "Left with Selection"
+msgstr "Ліворуч з виділенням"
+
+msgid "Right with Selection"
+msgstr "Праворуч з виділенням"
+
+msgid "Up with Selection"
+msgstr "Вгору з виділенням"
+
+msgid "Down with Selection"
+msgstr "Вниз з виділенням"
+
+msgid "Previous Word with Selection"
+msgstr "Попереднє слово з виділенням"
+
+msgid "Next Word with Selection"
+msgstr "Наступне слово з виділенням"
+
+msgid "Line Start with Selection"
+msgstr "Початок рядка з виділенням"
+
+msgid "Line End with Selection"
+msgstr "Кінець рядка з виділенням"
+
+msgid "Text Start with Selection"
+msgstr "Початок тексту з виділенням"
+
+msgid "Text End with Selection"
+msgstr "Кінець тексту з виділенням"
+
+msgid "Scroll Up"
+msgstr "Прокрутити вгору"
+
+msgid "Scroll Down"
+msgstr "Прокрутити вниз"
+
+msgid "Save All"
+msgstr "Зберегти все"
+
+msgid "File"
+msgstr "Файл"
+
+msgid "Open..."
+msgstr "Відкрити..."
+
+msgid "Open File..."
+msgstr "Відкрити файл..."
+
+msgid "Main Menu"
+msgstr "Головне меню"
+
+msgid "New Project..."
+msgstr "Новий проєкт..."
+
+msgid "Get from Version Control…"
+msgstr "Отримати з системи керування версіями…"
+
+msgid "Recent Projects"
+msgstr "Нещодавні проєкти"
+
+msgid "New..."
+msgstr "Створити..."
+
+msgid "Copy..."
+msgstr "Копіювати..."
+
+msgid "Delete..."
+msgstr "Видалити..."
+
+msgid "Close Tab"
+msgstr "Закрити вкладку"
+
+msgid "Select Next Tab"
+msgstr "Вибрати наступну вкладку"
+
+msgid "Select Previous Tab"
+msgstr "Вибрати попередню вкладку"
+
+msgid "Close Other Tabs"
+msgstr "Закрити інші вкладки"
+
+msgid "Close All Tabs"
+msgstr "Закрити всі вкладки"
+
+msgid "Close Tabs to the Right"
+msgstr "Закрити вкладки праворуч"
+
+msgid "Close Tabs to the Left"
+msgstr "Закрити вкладки ліворуч"
+
+msgid "Reopen Closed Tab"
+msgstr "Відкрити закриту вкладку знову"
+
+msgid "Pin Tab"
+msgstr "Закріпити вкладку"
+
+msgid "Split Right"
+msgstr "Розділити праворуч"
+
+msgid "Window"
+msgstr "Вікно"
+
+msgid "Split Down"
+msgstr "Розділити донизу"
+
+msgid "Unsplit"
+msgstr "Скасувати поділ"
+
+msgid "Move to Opposite Group"
+msgstr "Перемістити до протилежної групи"
+
+msgid "Go to Next Splitter"
+msgstr "Перейти до наступного розділювача"
+
+msgid "Settings"
+msgstr "Налаштування"
+
+msgid "Keymap"
+msgstr "Розкладка клавіш"
+
+msgid "Check for Updates"
+msgstr "Перевірити оновлення"
+
+msgid "Help"
+msgstr "Довідка"
+
+msgid "What's New in Litebrisk IDE"
+msgstr "Що нового в Litebrisk IDE"
+
+msgid "Increase Font Size in All Editors"
+msgstr "Збільшити розмір шрифту в усіх редакторах"
+
+msgid "Decrease Font Size in All Editors"
+msgstr "Зменшити розмір шрифту в усіх редакторах"
+
+msgid "Reset Font Size"
+msgstr "Скинути розмір шрифту"
+
+msgid "Zoom In IDE"
+msgstr "Збільшити масштаб IDE"
+
+msgid "Zoom Out IDE"
+msgstr "Зменшити масштаб IDE"
+
+msgid "Reset IDE Zoom"
+msgstr "Скинути масштаб IDE"
+
+msgid "Switch Light / Dark Theme"
+msgstr "Перемкнути світлу / темну тему"
+
+msgid "Toggle Distraction Free Mode"
+msgstr "Перемкнути режим без відволікань"
+
+msgid "Appearance"
+msgstr "Вигляд"
+
+msgid "Toggle Zen Mode"
+msgstr "Перемкнути режим дзен"
+
+msgid "Export Settings..."
+msgstr "Експортувати налаштування..."
+
+msgid "Import Settings..."
+msgstr "Імпортувати налаштування..."
+
+msgid "Show Whitespaces"
+msgstr "Показувати пробіли"
+
+msgid "Active Editor"
+msgstr "Активний редактор"
+
+msgid "Soft-Wrap"
+msgstr "Перенесення рядків"
+
+msgid "Project Structure"
+msgstr "Структура проєкту"
+
+msgid "Reload All from Disk"
+msgstr "Перезавантажити все з диска"
+
+msgid "Open / Jump to Source"
+msgstr "Відкрити / перейти до джерела"
+
+msgid "Run"
+msgstr "Запустити"
+
+msgid "Debug"
+msgstr "Налагодити"
+
+msgid "Run Context Configuration"
+msgstr "Запустити контекстну конфігурацію"
+
+msgid "Debug Context Configuration"
+msgstr "Налагодити контекстну конфігурацію"
+
+msgid "Stop"
+msgstr "Зупинити"
+
+msgid "Rerun"
+msgstr "Перезапустити"
+
+msgid "Run Anything"
+msgstr "Запустити будь-що"
+
+msgid "Run with Coverage"
+msgstr "Запустити з покриттям"
+
+msgid "Profile"
+msgstr "Профілювати"
+
+msgid "Run..."
+msgstr "Запустити..."
+
+msgid "Edit Configurations"
+msgstr "Редагувати конфігурації"
+
+msgid "Toggle Line Breakpoint"
+msgstr "Додати/зняти точку зупину в рядку"
+
+msgid "View Breakpoints"
+msgstr "Переглянути точки зупину"
+
+msgid "Mute Breakpoints"
+msgstr "Вимкнути звук точок зупину"
+
+msgid "Step Over"
+msgstr "Крок з обходом"
+
+msgid "Step Into"
+msgstr "Крок із заходом"
+
+msgid "Smart Step Into"
+msgstr "Розумний крок із заходом"
+
+msgid "Attach to Process..."
+msgstr "Приєднатися до процесу..."
+
+msgid "Step Out"
+msgstr "Крок з виходом"
+
+msgid "Resume Program"
+msgstr "Продовжити виконання"
+
+msgid "Jump to Cursor (Set Next Statement)"
+msgstr "Перейти до курсора (встановити наступну інструкцію)"
+
+msgid "Run to Cursor"
+msgstr "Виконати до курсора"
+
+msgid "Step Into My Code"
+msgstr "Крок із заходом у мій код"
+
+msgid "Force Step Over"
+msgstr "Примусовий крок з обходом"
+
+msgid "Force Run to Cursor"
+msgstr "Примусово виконати до курсора"
+
+msgid "Evaluate Expression"
+msgstr "Обчислити вираз"
+
+msgid "Pause Program"
+msgstr "Призупинити програму"
+
+msgid "Rerun Debug Session"
+msgstr "Перезапустити сеанс налагодження"
+
+msgid "Add to Watches"
+msgstr "Додати до спостережень"
+
+msgid "Commit"
+msgstr "Коміт"
+
+msgid "Git"
+msgstr "Git"
+
+msgid "Push"
+msgstr "Надіслати"
+
+msgid "Update Project"
+msgstr "Оновити проєкт"
+
+msgid "VCS Operations"
+msgstr "Операції VCS"
+
+msgid "Branches"
+msgstr "Гілки"
+
+msgid "Show Diff"
+msgstr "Показати відмінності"
+
+msgid "Rollback"
+msgstr "Відкотити"
+
+msgid "Annotate with Git Blame"
+msgstr "Анотувати за допомогою Git Blame"
+
+msgid "Resolve Conflicts"
+msgstr "Розв'язати конфлікти"
+
+msgid "Stash Changes"
+msgstr "Сховати зміни"
+
+msgid "Unstash Changes"
+msgstr "Відновити сховані зміни"
+
+msgid "Shelve Changes"
+msgstr "Відкласти зміни"
+
+msgid "Unshelve Changes"
+msgstr "Повернути відкладені зміни"
+
+msgid "Create Patch"
+msgstr "Створити патч"
+
+msgid "Apply Patch"
+msgstr "Застосувати патч"
+
+msgid "Show History"
+msgstr "Показати історію"
+
+msgid "Compare with Branch…"
+msgstr "Порівняти з гілкою…"
+
+msgid "Fetch"
+msgstr "Отримати"
+
+msgid "Show Local History"
+msgstr "Показати локальну історію"
+
+msgid "Local History: Put Label…"
+msgstr "Локальна історія: додати мітку…"
+
+msgid "View Pull Requests"
+msgstr "Переглянути pull request'и"
+
+msgid "Create Pull Request…"
+msgstr "Створити pull request…"
+
+msgid "Continue Rebase"
+msgstr "Продовжити перебазування"
+
+msgid "Abort Rebase"
+msgstr "Скасувати перебазування"
+
+msgid "Skip Commit"
+msgstr "Пропустити коміт"
+
+msgid "Scratch File"
+msgstr "Чернетка файлу"
+
+msgid "Execute"
+msgstr "Виконати"
+
+msgid "Database"
+msgstr "База даних"
+
+msgid "New Data Source"
+msgstr "Нове джерело даних"
+
+msgid "Data Source Properties"
+msgstr "Властивості джерела даних"
+
+msgid "Jump to Query Console"
+msgstr "Перейти до консолі запитів"
+
+msgid "Edit Data"
+msgstr "Редагувати дані"
+
+msgid "Refresh Database"
+msgstr "Оновити базу даних"
+
+msgid "Disconnect"
+msgstr "Від'єднатися"
+
+msgid "Jump to DDL"
+msgstr "Перейти до DDL"
+
+msgid "Add Row"
+msgstr "Додати рядок"
+
+msgid "Delete Rows"
+msgstr "Видалити рядки"
+
+msgid "Set NULL"
+msgstr "Встановити NULL"
+
+msgid "Submit Changes"
+msgstr "Застосувати зміни"
+
+msgid "Revert Changes"
+msgstr "Скасувати зміни"
+
+msgid "Export Data…"
+msgstr "Експортувати дані…"
+
+msgid "Compare Files"
+msgstr "Порівняти файли"
+
+msgid "Compare"
+msgstr "Порівняти"
+
+msgid "Compare with Clipboard"
+msgstr "Порівняти з буфером обміну"
+
+msgid "Run All Requests in File"
+msgstr "Виконати всі запити у файлі"
+
+msgid "HTTP Client"
+msgstr "HTTP-клієнт"
+
+msgid "Python Console"
+msgstr "Консоль Python"
+
+msgid "Tools"
+msgstr "Інструменти"
+
+msgid "Rerun Python Console"
+msgstr "Перезапустити консоль Python"
+
+msgid "Stop Python Console"
+msgstr "Зупинити консоль Python"
+
+msgid "Clear Python Console"
+msgstr "Очистити консоль Python"
+
+msgid "Python Packages"
+msgstr "Пакети Python"
+
+msgid "Sync Python Environment (uv / Poetry)"
+msgstr "Синхронізувати середовище Python (uv / Poetry)"
+
+msgid "Python Environment"
+msgstr "Середовище Python"
+
+msgid "Reload Python Packages"
+msgstr "Перезавантажити пакети Python"
+
+msgid "Install Package…"
+msgstr "Установити пакет…"
+
+msgid "Uninstall Package"
+msgstr "Видалити пакет"
+
+msgid "Tool Windows"
+msgstr "Панелі"
+
+msgid "Plots"
+msgstr "Графіки"
+
+msgid "Project"
+msgstr "Проєкт"
+
+msgid "Bookmarks"
+msgstr "Закладки"
+
+msgid "Problems"
+msgstr "Проблеми"
+
+msgid "Structure"
+msgstr "Структура"
+
+msgid "Services"
+msgstr "Служби"
+
+msgid "Terminal"
+msgstr "Термінал"
+
+msgid "TODO"
+msgstr "TODO"
+
+msgid "Endpoints"
+msgstr "Кінцеві точки"
+
+msgid "Coverage"
+msgstr "Покриття"
+
+msgid "Profiler"
+msgstr "Профайлер"
+
+msgid "Pull Requests"
+msgstr "Pull request'и"
+
+msgid "Hide All Tool Windows"
+msgstr "Приховати всі панелі"
+
+msgid "Hide Active Tool Window"
+msgstr "Приховати активну панель"
+
+msgid "Focus Editor"
+msgstr "Фокус на редактор"
+
+msgid "Open"
+msgstr "Відкриті"
+
+msgid "Closed"
+msgstr "Закриті"
+
+msgid "Merged"
+msgstr "Злиті"
+
+msgid "All"
+msgstr "Усі"
+
+msgid "Draft: mark it ready for review on GitHub first"
+msgstr "Чернетка: спочатку позначте її як готову до перегляду на GitHub"
+
+msgid "Conflicts with {base}: resolve them first"
+msgstr "Конфлікти з {base}: спочатку розв'яжіть їх"
+
+msgid "1 check failing"
+msgstr "1 перевірка не пройдена"
+
+msgid "{n} checks failing"
+msgstr "Не пройдено перевірок: {n}"
+
+msgid "1 check still running"
+msgstr "1 перевірка ще виконується"
+
+msgid "{n} checks still running"
+msgstr "Перевірок, що ще виконуються: {n}"
+
+msgid "Changes requested"
+msgstr "Запрошено зміни"
+
+msgid "Review required"
+msgstr "Потрібен перегляд"
+
+msgid "Behind {base}: update the branch first"
+msgstr "Відстає від {base}: спочатку оновіть гілку"
+
+msgid "Merge commit"
+msgstr "Коміт злиття"
+
+msgid "Squash and merge"
+msgstr "Об'єднати стисканням (squash)"
+
+msgid "Rebase and merge"
+msgstr "Об'єднати перебазуванням"
+
+msgid "Approve"
+msgstr "Схвалити"
+
+msgid "Request changes"
+msgstr "Запросити зміни"
+
+msgid "Comment"
+msgstr "Коментар"
+
+msgid "Post this comment on #{number}?"
+msgstr "Опублікувати цей коментар у #{number}?"
+
+msgid "Post this comment on {path}:{line} in #{number}?"
+msgstr "Опублікувати цей коментар до {path}:{line} у #{number}?"
+
+msgid "Post this reply in #{number}?"
+msgstr "Опублікувати цю відповідь у #{number}?"
+
+msgid "Resolve this thread?"
+msgstr "Позначити це обговорення розв'язаним?"
+
+msgid "Unresolve this thread?"
+msgstr "Зняти позначку розв'язаного з цього обговорення?"
+
+msgid "Approve #{number}?"
+msgstr "Схвалити #{number}?"
+
+msgid "Approve #{number} with 1 line comment?"
+msgstr "Схвалити #{number} з 1 коментарем до рядка?"
+
+msgid "Approve #{number} with {n} line comments?"
+msgstr "Схвалити #{number} з коментарями до рядків ({n})?"
+
+msgid "Request changes on #{number}?"
+msgstr "Запросити зміни в #{number}?"
+
+msgid "Request changes on #{number} with 1 line comment?"
+msgstr "Запросити зміни в #{number} з 1 коментарем до рядка?"
+
+msgid "Request changes on #{number} with {n} line comments?"
+msgstr "Запросити зміни в #{number} з коментарями до рядків ({n})?"
+
+msgid "Submit a review of #{number}?"
+msgstr "Надіслати рецензію на #{number}?"
+
+msgid "Submit a review of #{number} with 1 line comment?"
+msgstr "Надіслати рецензію на #{number} з 1 коментарем до рядка?"
+
+msgid "Submit a review of #{number} with {n} line comments?"
+msgstr "Надіслати рецензію на #{number} з коментарями до рядків ({n})?"
+
+msgid "{method} #{number} and delete its branch?"
+msgstr "{method} #{number} і видалити його гілку?"
+
+msgid "{method} #{number}?"
+msgstr "{method} #{number}?"
+
+msgid "Commented on #{number}"
+msgstr "Прокоментовано #{number}"
+
+msgid "Commented on {path}:{line}"
+msgstr "Прокоментовано {path}:{line}"
+
+msgid "Replied"
+msgstr "Відповідь надіслано"
+
+msgid "Thread resolved"
+msgstr "Обговорення розв'язано"
+
+msgid "Thread unresolved"
+msgstr "Позначку розв'язаного знято"
+
+msgid "{event} #{number}: review submitted"
+msgstr "{event} #{number}: рецензію надіслано"
+
+msgid "Merged #{number}"
+msgstr "Злито #{number}"
+
+msgid "Soft"
+msgstr "М'який"
+
+msgid "Mixed"
+msgstr "Змішаний"
+
+msgid "Hard"
+msgstr "Жорсткий"
+
+msgid "Keep"
+msgstr "Зберегти"
+
+msgid "Files won't change, differences will be staged for commit"
+msgstr "Файли не зміняться, відмінності будуть додані до індексу для коміту"
+
+msgid "Files won't change, differences won't be staged"
+msgstr "Файли не зміняться, відмінності не будуть додані до індексу"
+
+msgid "Files will be reverted to the state of the selected commit. Any local changes will be lost"
+msgstr "Файли буде повернуто до стану вибраного коміту. Усі локальні зміни буде втрачено"
+
+msgid "Files will be reverted to the state of the selected commit, local changes will be kept"
+msgstr "Файли буде повернуто до стану вибраного коміту, локальні зміни буде збережено"
+
+msgid "Last 24 hours"
+msgstr "Останні 24 години"
+
+msgid "Last 7 days"
+msgstr "Останні 7 днів"
+
+msgid "Last 30 days"
+msgstr "Останні 30 днів"
+
+msgid "Last 90 days"
+msgstr "Останні 90 днів"
+
+msgid "Last year"
+msgstr "Останній рік"
+
+msgid "Pick"
+msgstr "Pick"
+
+msgid "Reword"
+msgstr "Reword"
+
+msgid "Squash"
+msgstr "Squash"
+
+msgid "Fixup"
+msgstr "Fixup"
+
+msgid "Drop"
+msgstr "Drop"
+
+msgid "Unexpected reply: {reply}"
+msgstr "Неочікувана відповідь: {reply}"
+
+msgid "View as DataFrame"
+msgstr "Переглянути як DataFrame"
+
+msgid "View as Array"
+msgstr "Переглянути як масив"
+
+msgid "The debug session ended"
+msgstr "Сеанс налагодження завершено"
+
+msgid "{kind} {shape}, {n} rows match"
+msgstr "{kind} {shape}, відповідних рядків: {n}"
+
+msgid "Loading…"
+msgstr "Завантаження…"
+
+msgid "Filter"
+msgstr "Фільтр"
+
+msgid "Format"
+msgstr "Формат"
+
+msgid "{dtype} · click to sort"
+msgstr "{dtype} · клацніть, щоб відсортувати"
+
+msgid "{n} unchanged line"
+msgstr "{n} незмінений рядок"
+
+msgid "{n} unchanged lines"
+msgstr "{n} незмінених рядків"
+
+msgid "Previous Difference (Shift+F7)"
+msgstr "Попередня відмінність (Shift+F7)"
+
+msgid "Next Difference (F7)"
+msgstr "Наступна відмінність (F7)"
+
+msgid "Side-by-side viewer"
+msgstr "Паралельний перегляд"
+
+msgid "Unified viewer"
+msgstr "Уніфікований перегляд"
+
+msgid "Collapse Unchanged Fragments"
+msgstr "Згорнути незмінені фрагменти"
+
+msgid "Contents are identical"
+msgstr "Вміст однаковий"
+
+msgid "{n} difference"
+msgstr "{n} відмінність"
+
+msgid "{n} differences"
+msgstr "Відмінностей: {n}"
+
+msgid "Click to show the diff of this commit"
+msgstr "Клацніть, щоб показати зміни цього коміту"
+
+msgid "Line {line} in {file}"
+msgstr "Рядок {line} у {file}"
+
+msgid "Condition: {condition}"
+msgstr "Умова: {condition}"
+
+msgid "Hit count: {count}"
+msgstr "Кількість влучань: {count}"
+
+msgid "Logs: {message} (does not stop)"
+msgstr "Журнал: {message} (не зупиняє)"
+
+msgid "Breakpoints are muted"
+msgstr "Точки зупину вимкнено"
+
+msgid "Disabled"
+msgstr "Вимкнено"
+
+msgid "The debugger cannot stop on this line"
+msgstr "Налагоджувач не може зупинитися на цьому рядку"
+
+msgid "Base64 Encode"
+msgstr "Кодування Base64"
+
+msgid "Base64 Decode"
+msgstr "Декодування Base64"
+
+msgid "URL Encode"
+msgstr "Кодування URL"
+
+msgid "URL Decode"
+msgstr "Декодування URL"
+
+msgid "JSON Pretty Print"
+msgstr "Форматований вивід JSON"
+
+msgid "JSON Minify"
+msgstr "Мінімізація JSON"
+
+msgid "Escape as Python String"
+msgstr "Екранувати як рядок Python"
+
+msgid "Unescape Python String"
+msgstr "Зняти екранування рядка Python"
+
+msgid "Escape as JSON String"
+msgstr "Екранувати як рядок JSON"
+
+msgid "Unescape JSON String"
+msgstr "Зняти екранування рядка JSON"
+
+msgid "Copy MD5"
+msgstr "Копіювати MD5"
+
+msgid "Copy SHA-256"
+msgstr "Копіювати SHA-256"
+
+msgid "The decoded bytes are not UTF-8 text"
+msgstr "Декодовані байти не є текстом UTF-8"
+
+msgid "Not a JSON string: {error}"
+msgstr "Не є рядком JSON: {error}"
+
+msgid "Not valid Base64"
+msgstr "Недійсний Base64"
+
+msgid "Bad escape at {pos}: not %XX"
+msgstr "Хибне екранування на позиції {pos}: не %XX"
+
+msgid "Not valid JSON: {error}"
+msgstr "Недійсний JSON: {error}"
+
+msgid "Ends with a lone backslash"
+msgstr "Закінчується самотнім зворотним похилом"
+
+msgid "Bad \\{what} escape: \\{what}{digits}"
+msgstr "Хибне екранування \\{what}: \\{what}{digits}"
+
+msgid "Select the text to convert first"
+msgstr "Спочатку виділіть текст для перетворення"
+
+msgid "{error} (selection {n})"
+msgstr "{error} (виділення {n})"
+
+msgid "The file is read-only"
+msgstr "Файл лише для читання"
+
+msgid "File too large to open as text ({mb} MB)"
+msgstr "Файл завеликий, щоб відкрити його як текст ({mb} МБ)"
+
+msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
+msgstr "Містить байти, недійсні для {encoding}: відкрито лише для читання, щоб збереження не змінило їх"
+
+msgid "Binary file: not shown as text"
+msgstr "Двійковий файл: не показується як текст"
+
+msgid "{error}; saved as UTF-8"
+msgstr "{error}; збережено як UTF-8"
+
+msgid "it changed on disk: choose Reload or Keep Mine first"
+msgstr "його змінено на диску: спочатку виберіть «Перезавантажити» або «Залишити моє»"
+
+msgid "it was deleted on disk: choose Save Again or Discard first"
+msgstr "його видалено на диску: спочатку виберіть «Зберегти знову» або «Відхилити»"
+
+msgid "it cannot be saved: choose Save Again or Discard first"
+msgstr "його не можна зберегти: спочатку виберіть «Зберегти знову» або «Відхилити»"
+
+msgid "The file was changed on disk, and this editor has unsaved changes."
+msgstr "Файл змінено на диску, а в цьому редакторі є незбережені зміни."
+
+msgid "Reload from Disk"
+msgstr "Перезавантажити з диска"
+
+msgid "Keep Mine"
+msgstr "Залишити моє"
+
+msgid "The file was deleted on disk. Your text is still here."
+msgstr "Файл видалено на диску. Ваш текст усе ще тут."
+
+msgid "Save Again"
+msgstr "Зберегти знову"
+
+msgid "Discard"
+msgstr "Відхилити"
+
+msgid "Cannot save the file: {error}. Your text is still here."
+msgstr "Не вдалося зберегти файл: {error}. Ваш текст усе ще тут."
+
+msgid "The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text."
+msgstr "Файл змінено на диску, і його не можна показати: {reason}. Цей редактор зберігає попередній текст."
+
+msgid "Retry"
+msgstr "Повторити"
+
+msgid "Read-only: {error}"
+msgstr "Лише для читання: {error}"
+
+msgid "Extract Method works in Python files"
+msgstr "Винесення методу працює у файлах Python"
+
+msgid "no parameters"
+msgstr "без параметрів"
+
+msgid "parameters {list}"
+msgstr "параметри {list}"
+
+msgid ", returns {list}"
+msgstr ", повертає {list}"
+
+msgid "Extracted method '{name}' ({details}): type to rename"
+msgstr "Винесено метод '{name}' ({details}): введіть нову назву"
+
+msgid "Extracted function '{name}' ({details}): type to rename"
+msgstr "Винесено функцію '{name}' ({details}): введіть нову назву"
+
+msgid "Inline works in Python files"
+msgstr "Вбудовування працює у файлах Python"
+
+msgid "0 results"
+msgstr "0 результатів"
+
+msgid "{n} results"
+msgstr "Результатів: {n}"
+
+msgid "In selection"
+msgstr "У виділенні"
+
+msgid "{n}+ matches"
+msgstr "{n}+ збігів"
+
+msgid "1 match"
+msgstr "1 збіг"
+
+msgid "{n} matches"
+msgstr "Збігів: {n}"
+
+msgid "Preserve case"
+msgstr "Зберігати регістр"
+
+msgid "{sets} ▾"
+msgstr "{sets} ▾"
+
+msgid "Sets"
+msgstr "Набори"
+
+msgid "Replace All"
+msgstr "Замінити все"
+
+msgid "Find query: {error}"
+msgstr "Запит пошуку: {error}"
+
+msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
+msgstr "Спочатку введіть запит пошуку (Ctrl+F): рядки зіставляються з ним"
+
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "Текст змінився під час обробки рядків: нічого не зроблено"
+
+msgid "Lines: nothing to change"
+msgstr "Рядки: нічого змінювати"
+
+msgid "{operation}: {removed} of {before} lines removed"
+msgstr "{operation}: видалено {removed} з {before} рядків"
+
+msgid "{operation}: {before} lines"
+msgstr "{operation}: рядків — {before}"
+
+msgid "Sorted"
+msgstr "Відсортовано"
+
+msgid "Duplicates removed"
+msgstr "Дублікати видалено"
+
+msgid "Empty lines removed"
+msgstr "Порожні рядки видалено"
+
+msgid "Trailing whitespace trimmed"
+msgstr "Кінцеві пробіли обрізано"
+
+msgid "Reversed"
+msgstr "Обернено"
+
+msgid "Shuffled"
+msgstr "Перемішано"
+
+msgid "Kept the matching lines"
+msgstr "Залишено відповідні рядки"
+
+msgid "Deleted the matching lines"
+msgstr "Відповідні рядки видалено"
+
+msgid "<no parameters>"
+msgstr "<без параметрів>"
+
+msgid "Add type hint"
+msgstr "Додати підказку типу"
+
+msgid "step {n}: {error}"
+msgstr "крок {n}: {error}"
+
+msgid "The text changed while the replace set ran: nothing done"
+msgstr "Текст змінився під час виконання набору заміни: нічого не зроблено"
+
+msgid "Replace set '{name}': {error}"
+msgstr "Набір заміни '{name}': {error}"
+
+msgid "Added lines"
+msgstr "Додані рядки"
+
+msgid "Modified lines"
+msgstr "Змінені рядки"
+
+msgid "Deleted lines"
+msgstr "Видалені рядки"
+
+msgid "and {n} more"
+msgstr "і ще {n}"
+
+msgid "Function"
+msgstr "Функція"
+
+msgid "Class with __init__"
+msgstr "Клас з __init__"
+
+msgid "for loop"
+msgstr "цикл for"
+
+msgid "for item in iterable"
+msgstr "for item in iterable"
+
+msgid "while loop"
+msgstr "цикл while"
+
+msgid "try / except"
+msgstr "try / except"
+
+msgid "if name is None"
+msgstr "if name is None"
+
+msgid "if name is not None"
+msgstr "if name is not None"
+
+msgid "with statement"
+msgstr "інструкція with"
+
+msgid "Property"
+msgstr "Властивість"
+
+msgid "super() call"
+msgstr "виклик super()"
+
+msgid "Previous Change"
+msgstr "Попередня зміна"
+
+msgid "Next Change"
+msgstr "Наступна зміна"
+
+msgid "Rollback Lines (Ctrl+Alt+Z)"
+msgstr "Відкотити рядки (Ctrl+Alt+Z)"
+
+msgid "Copy the Lines as They Were"
+msgstr "Копіювати рядки як вони були"
+
+msgid "{kind} · {i} of {n}"
+msgstr "{kind} · {i} з {n}"
+
+msgid "Close (Esc)"
+msgstr "Закрити (Esc)"
+
+msgid "no usages"
+msgstr "немає використань"
+
+msgid "1 usage"
+msgstr "1 використання"
+
+msgid "{n} usages"
+msgstr "Використань: {n}"
+
+msgid "untitled"
+msgstr "без назви"
+
+msgid "The code changed since the problem was found; the fix was not applied"
+msgstr "Код змінився після виявлення проблеми; виправлення не застосовано"
+
+msgid "The code changed since the problem was found; it was not suppressed"
+msgstr "Код змінився після виявлення проблеми; її не приглушено"
+
+msgid "{n} spaces"
+msgstr "Пробілів: {n}"
+
+msgid "More actions…"
+msgstr "Більше дій…"
+
+msgid "Cannot create {path}: {error}"
+msgstr "Не вдалося створити {path}: {error}"
+
+msgid "Cannot run {program}: {error}"
+msgstr "Не вдалося запустити {program}: {error}"
+
+msgid "tar failed"
+msgstr "Помилка tar"
+
+msgid "{n} MB"
+msgstr "{n} МБ"
+
+msgid "{n} KB"
+msgstr "{n} КБ"
+
+msgid "{n} bytes"
+msgstr "{n} байт"
+
+msgid "Cannot save the page size: {error}"
+msgstr "Не вдалося зберегти розмір сторінки: {error}"
+
+msgid "Copied {n} rows as TSV"
+msgstr "Скопійовано рядків у форматі TSV: {n}"
+
+msgid "Read-only: {table} has no primary key"
+msgstr "Лише для читання: у {table} немає первинного ключа"
+
+msgid "Read-only: query results. Open the table (F4 in the Database tree) to edit its data"
+msgstr "Лише для читання: результати запиту. Відкрийте таблицю (F4 у дереві бази даних), щоб редагувати її дані"
+
+msgid "Changes reverted"
+msgstr "Зміни скасовано"
+
+msgid "No changes to submit"
+msgstr "Немає змін для застосування"
+
+msgid "Running {seconds} s… {sql}"
+msgstr "Виконується {seconds} с… {sql}"
+
+msgid "Run a statement with Ctrl+Enter in a query console"
+msgstr "Виконайте інструкцію за допомогою Ctrl+Enter у консолі запитів"
+
+msgid "Submit"
+msgstr "Застосувати"
+
+msgid "Revert"
+msgstr "Скасувати зміни"
+
+msgid "Page size: click for the next size"
+msgstr "Розмір сторінки: клацніть для наступного розміру"
+
+msgid "Export all rows:"
+msgstr "Експортувати всі рядки:"
+
+msgid "Copy page as TSV"
+msgstr "Копіювати сторінку як TSV"
+
+msgid "filter the results: total > 10"
+msgstr "відфільтруйте результати: total > 10"
+
+msgid "{n} statement(s) will run in one transaction"
+msgstr "Інструкцій, що виконаються в одній транзакції: {n}"
+
+msgid "Submit (Ctrl+Enter)"
+msgstr "Застосувати (Ctrl+Enter)"
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "No environment files"
+msgstr "Немає файлів середовища"
+
+msgid "No environment"
+msgstr "Немає середовища"
+
+msgid "Run All Requests"
+msgstr "Виконати всі запити"
+
+msgid "Environment:"
+msgstr "Середовище:"
+
+msgid "{title} (response)"
+msgstr "{title} (відповідь)"
+
+msgid "Response: HTTP {status} {reason}"
+msgstr "Відповідь: HTTP {status} {reason}"
+
+msgid "Response: none"
+msgstr "Відповідь: немає"
+
+msgid "Request: {request}"
+msgstr "Запит: {request}"
+
+msgid "Sending… {seconds} s"
+msgstr "Надсилання… {seconds} с"
+
+msgid "Failed"
+msgstr "Помилка"
+
+msgid "Body"
+msgstr "Тіло"
+
+msgid "Headers"
+msgstr "Заголовки"
+
+msgid "Copy the response body"
+msgstr "Копіювати тіло відповіді"
+
+msgid "Copied the response body"
+msgstr "Тіло відповіді скопійовано"
+
+msgid "Cancel the request"
+msgstr "Скасувати запит"
+
+msgid "Send the request again"
+msgstr "Надіслати запит ще раз"
+
+msgid "Sending {request}"
+msgstr "Надсилання {request}"
+
+msgid "Cannot show this image"
+msgstr "Не вдалося показати це зображення"
+
+msgid "100% · click to fit"
+msgstr "100% · клацніть, щоб вмістити"
+
+msgid "Fitted · click for 100%"
+msgstr "Вміщено · клацніть для 100%"
+
+msgid "{file} is not a valid keymap ({error}); fix or delete it"
+msgstr "{file} не є дійсною розкладкою клавіш ({error}); виправте або видаліть його"
+
+msgid "Cannot read {file}: {error}"
+msgstr "Не вдалося прочитати {file}: {error}"
+
+msgid "Not opened: {url} (Litebrisk IDE opens only http, https and mailto links)"
+msgstr "Не відкрито: {url} (Litebrisk IDE відкриває лише посилання http, https і mailto)"
+
+msgid "Not opened: {path}"
+msgstr "Не відкрито: {path}"
+
+msgid "No heading #{anchor} in this file"
+msgstr "У цьому файлі немає заголовка #{anchor}"
+
+msgid "Opening {url}"
+msgstr "Відкривається {url}"
+
+msgid "{path} is a folder"
+msgstr "{path} — це папка"
+
+msgid "Cannot find {path}"
+msgstr "Не вдалося знайти {path}"
+
+msgid "Nothing to preview"
+msgstr "Нічого переглядати"
+
+msgid "image"
+msgstr "зображення"
+
+msgid "Editor Only"
+msgstr "Лише редактор"
+
+msgid "Editor and Preview"
+msgstr "Редактор і попередній перегляд"
+
+msgid "Preview Only"
+msgstr "Лише попередній перегляд"
+
+msgid "Merge Revisions for {file}"
+msgstr "Злиття версій для {file}"
+
+msgid "Append"
+msgstr "Додати"
+
+msgid "Accept"
+msgstr "Прийняти"
+
+msgid "Ignore"
+msgstr "Ігнорувати"
+
+msgid "All changes have been processed"
+msgstr "Усі зміни оброблено"
+
+msgid "{left} of {changes} change(s) left, {conflicts} conflict(s)"
+msgstr "Залишилося змін: {left} з {changes}, конфліктів: {conflicts}"
+
+msgid "Apply Non-Conflicting Changes from the Left Side"
+msgstr "Застосувати неконфліктні зміни зліва"
+
+msgid "Apply All Non-Conflicting Changes"
+msgstr "Застосувати всі неконфліктні зміни"
+
+msgid "Apply Non-Conflicting Changes from the Right Side"
+msgstr "Застосувати неконфліктні зміни справа"
+
+msgid "Resolve Simple Conflicts"
+msgstr "Розв'язати прості конфлікти"
+
+msgid "Your version"
+msgstr "Ваша версія"
+
+msgid "Result"
+msgstr "Результат"
+
+msgid "Accept Left"
+msgstr "Прийняти ліву"
+
+msgid "Accept Right"
+msgstr "Прийняти праву"
+
+msgid "{n} change(s) are not resolved. Apply again to save the result as it is."
+msgstr "Нерозв'язаних змін: {n}. Застосуйте ще раз, щоб зберегти результат як є."
+
+msgid "» / « accept a side · × ignore it · F7 / Shift+F7 changes · Alt+Shift+→ / ← · Ctrl+Enter Apply"
+msgstr "» / « прийняти бік · × ігнорувати · F7 / Shift+F7 зміни · Alt+Shift+→ / ← · Ctrl+Enter Застосувати"
+
+msgid "Apply"
+msgstr "Застосувати"
+
+msgid "Cannot save {file}: {error}"
+msgstr "Не вдалося зберегти {file}: {error}"
+
+msgid "Cannot reach the kernel: {error}"
+msgstr "Не вдалося зв'язатися з ядром: {error}"
+
+msgid "Cannot start {program}: {error}"
+msgstr "Не вдалося запустити {program}: {error}"
+
+msgid "Kernel restarted"
+msgstr "Ядро перезапущено"
+
+msgid "The kernel stopped: it crashed or ran out of memory. Run a cell to start a new one."
+msgstr "Ядро зупинилося: воно аварійно завершилося або йому не вистачило пам'яті. Виконайте комірку, щоб запустити нове."
+
+msgid "The kernel stopped"
+msgstr "Ядро зупинилося"
+
+msgid "The kernel stopped: {error}"
+msgstr "Ядро зупинилося: {error}"
+
+msgid "The kernel stopped (exit code {code})"
+msgstr "Ядро зупинилося (код виходу {code})"
+
+msgid "The kernel stopped (exit code {code}): {error}"
+msgstr "Ядро зупинилося (код виходу {code}): {error}"
+
+msgid "(empty output)"
+msgstr "(порожній вивід)"
+
+msgid "Output Litebrisk IDE cannot show: {types}"
+msgstr "Вивід, який Litebrisk IDE не може показати: {types}"
+
+msgid "Kernel not started"
+msgstr "Ядро не запущено"
+
+msgid "Starting kernel…"
+msgstr "Запуск ядра…"
+
+msgid "Python {version} · idle"
+msgstr "Python {version} · очікує"
+
+msgid "Python {version} · busy"
+msgstr "Python {version} · зайнято"
+
+msgid "Kernel stopped"
+msgstr "Ядро зупинено"
+
+msgid "Run All"
+msgstr "Виконати все"
+
+msgid "Interrupt Kernel"
+msgstr "Перервати ядро"
+
+msgid "Restart Kernel"
+msgstr "Перезапустити ядро"
+
+msgid "Clear All Outputs"
+msgstr "Очистити всі виводи"
+
+msgid "Markdown"
+msgstr "Markdown"
+
+msgid "{package} is not installed in {python}. Notebooks run in a Jupyter kernel of the project interpreter."
+msgstr "{package} не встановлено в {python}. Блокноти виконуються в ядрі Jupyter інтерпретатора проєкту."
+
+msgid "Install {package}"
+msgstr "Установити {package}"
+
+msgid "Copy Output"
+msgstr "Копіювати вивід"
+
+msgid "… {n} more lines"
+msgstr "… ще рядків: {n}"
+
+msgid "HTML output"
+msgstr "Вивід HTML"
+
+msgid "Open in Browser"
+msgstr "Відкрити в браузері"
+
+msgid "Cannot write {file}: {error}"
+msgstr "Не вдалося записати {file}: {error}"
+
+msgid "Switch between code and Markdown"
+msgstr "Перемкнути між кодом і Markdown"
+
+msgid "Move Cell Up"
+msgstr "Перемістити комірку вгору"
+
+msgid "Move Cell Down"
+msgstr "Перемістити комірку вниз"
+
+msgid "Delete Cell"
+msgstr "Видалити комірку"
+
+msgid "Run Cell (Ctrl+Enter)"
+msgstr "Виконати комірку (Ctrl+Enter)"
+
+msgid "Cannot show {file}: {error}"
+msgstr "Не вдалося показати {file}: {error}"
+
+msgid "No matches"
+msgstr "Немає збігів"
+
+msgid "Find in output"
+msgstr "Знайти у виводі"
+
+msgid "No lines match"
+msgstr "Немає відповідних рядків"
+
+msgid "No test results in this tab"
+msgstr "Немає результатів тестів на цій вкладці"
+
+msgid "Test Results: {name}"
+msgstr "Результати тестів: {name}"
+
+msgid "Cannot write {path}: {error}"
+msgstr "Не вдалося записати {path}: {error}"
+
+msgid "Cannot read {path}"
+msgstr "Не вдалося прочитати {path}"
+
+msgid "Test History: '{name}', {when}"
+msgstr "Історія тестів: '{name}', {when}"
+
+msgid "Show Passed"
+msgstr "Показати пройдені"
+
+msgid "Show Ignored"
+msgstr "Показати проігноровані"
+
+msgid "Sort by Duration"
+msgstr "Сортувати за тривалістю"
+
+msgid "Rerun Failed Tests First"
+msgstr "Спочатку перезапускати невдалі тести"
+
+msgid "Test History"
+msgstr "Історія тестів"
+
+msgid "Export Test Results (HTML)"
+msgstr "Експортувати результати тестів (HTML)"
+
+msgid "Run this node (Ctrl+Shift+F10)"
+msgstr "Виконати цей вузол (Ctrl+Shift+F10)"
+
+msgid "No test runs yet"
+msgstr "Запусків тестів ще не було"
+
+msgid "Process finished with exit code {code}"
+msgstr "Процес завершився з кодом виходу {code}"
+
+msgid "in {time}"
+msgstr "за {time}"
+
+msgid "Process terminated"
+msgstr "Процес перервано"
+
+msgid "after {time}"
+msgstr "через {time}"
+
+msgid "Cannot prepare the test runner: {err}"
+msgstr "Не вдалося підготувати засіб запуску тестів: {err}"
+
+msgid "Cannot follow the tests on the host: {err}"
+msgstr "Не вдалося стежити за тестами на хості: {err}"
+
+msgid "Cannot run {program}: {err}"
+msgstr "Не вдалося запустити {program}: {err}"
+
+msgid "Cannot start shell: {err}"
+msgstr "Не вдалося запустити оболонку: {err}"
+
+msgid "default"
+msgstr "типова"
+
+msgid "Rerun Failed Tests"
+msgstr "Перезапустити невдалі тести"
+
+msgid "Toggle Auto-test: saving a file runs the tests again"
+msgstr "Перемкнути автотест: збереження файлу знову запускає тести"
+
+msgid "Copy command line"
+msgstr "Копіювати командний рядок"
+
+msgid "Open in Terminal"
+msgstr "Відкрити в терміналі"
+
+msgid "Pin Tab: the next run opens a new tab"
+msgstr "Закріпити вкладку: наступний запуск відкриє нову вкладку"
+
+msgid "Scroll to End"
+msgstr "Прокрутити до кінця"
+
+msgid "Clear All"
+msgstr "Очистити все"
+
+msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
+msgstr "Нічого не виконується. Запустіть файл за допомогою Ctrl+Shift+F10, вибрану конфігурацію — за допомогою Shift+F10."
+
+msgid "Auto-test is on for '{name}': saving a file runs it again"
+msgstr "Автотест увімкнено для '{name}': збереження файлу знову запускає його"
+
+msgid "Auto-test is off for '{name}'"
+msgstr "Автотест вимкнено для '{name}'"
+
+msgid "Auto-test: running '{name}' again"
+msgstr "Автотест: повторний запуск '{name}'"
+
+msgid "Before launch of '{name}' is still running"
+msgstr "Підготовка до запуску '{name}' ще виконується"
+
+msgid "Before launch: '{tab}' did not start, '{name}' was not started"
+msgstr "Перед запуском: '{tab}' не запустився, '{name}' не було запущено"
+
+msgid "Before launch of '{name}': running '{tab}'"
+msgstr "Перед запуском '{name}': виконується '{tab}'"
+
+msgid "Before launch: '{tab}' exited with code {code}, '{name}' was not started"
+msgstr "Перед запуском: '{tab}' завершився з кодом {code}, '{name}' не було запущено"
+
+msgid "Before launch: '{tab}' was stopped, '{name}' was not started"
+msgstr "Перед запуском: '{tab}' було зупинено, '{name}' не було запущено"
+
+msgid "Biome exited"
+msgstr "Biome завершив роботу"
+
+msgid "Biome exited; reopen the project to restart it"
+msgstr "Biome завершив роботу; повторно відкрийте проєкт, щоб перезапустити його"
+
+msgid "Biome: {err}"
+msgstr "Biome: {err}"
+
+msgid "Biome: fix all safe problems in file"
+msgstr "Biome: виправити всі безпечні проблеми у файлі"
+
+msgid "No context actions available here"
+msgstr "Тут немає доступних контекстних дій"
+
+msgid "Biome is not installed"
+msgstr "Biome не встановлено"
+
+msgid "Imports sorted (Biome)"
+msgstr "Імпорти відсортовано (Biome)"
+
+msgid "Imports are already optimized"
+msgstr "Імпорти вже оптимізовано"
+
+msgid "Biome: applied the safe fixes"
+msgstr "Biome: застосовано безпечні виправлення"
+
+msgid "Biome: nothing to fix"
+msgstr "Biome: нічого виправляти"
+
+msgid "Downloading Biome…"
+msgstr "Завантаження Biome…"
+
+msgid "Biome downloaded"
+msgstr "Biome завантажено"
+
+msgid "Cannot download Biome: {err}"
+msgstr "Не вдалося завантажити Biome: {err}"
+
+msgid "This project uses Biome, but it is not installed here. Download Biome (about 38 MB) to see its problems as you type and to format with it?"
+msgstr "Цей проєкт використовує Biome, але його тут не встановлено. Завантажити Biome (приблизно 38 МБ), щоб бачити проблеми під час введення та форматувати за його допомогою?"
+
+msgid "Download Biome (about 38 MB) to check and format JS, TS, CSS and JSON files?"
+msgstr "Завантажити Biome (приблизно 38 МБ) для перевірки та форматування файлів JS, TS, CSS і JSON?"
+
+msgid "Lint and format with Biome"
+msgstr "Лінтинг і форматування за допомогою Biome"
+
+msgid "Not Now"
+msgstr "Не зараз"
+
+msgid "Download"
+msgstr "Завантажити"
+
+msgid "Bookmark {mnemonic} set on line {line}"
+msgstr "Закладку {mnemonic} встановлено в рядку {line}"
+
+msgid "Bookmark set on line {line}"
+msgstr "Закладку встановлено в рядку {line}"
+
+msgid "Bookmark removed from line {line}"
+msgstr "Закладку видалено з рядка {line}"
+
+msgid "No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."
+msgstr "Закладок немає. F11 встановлює закладку в рядку з курсором, Ctrl+F11 — з літерою або цифрою."
+
+msgid "{action}: put the caret in a class"
+msgstr "{action}: розмістіть курсор усередині класу"
+
+msgid "Pull Members Up: no base class of '{name}' is in the project"
+msgstr "Підняти члени вгору: жоден базовий клас '{name}' не входить до проєкту"
+
+msgid "Push Members Down: no subclasses of '{name}' in this file, and ty is not running to look further"
+msgstr "Опустити члени вниз: у цьому файлі немає підкласів '{name}', а ty не запущено, щоб шукати далі"
+
+msgid "Push Members Down: only this file was searched (ty is not running)"
+msgstr "Опустити члени вниз: шукали лише в цьому файлі (ty не запущено)"
+
+msgid "Looking for subclasses of '{name}'…"
+msgstr "Пошук підкласів '{name}'…"
+
+msgid "Push Members Down: no subclasses of '{name}' found"
+msgstr "Опустити члени вниз: підкласів '{name}' не знайдено"
+
+msgid "this file"
+msgstr "цей файл"
+
+msgid "The file changed; start again"
+msgstr "Файл змінився; почніть спочатку"
+
+msgid "Pull {members} up to {base}"
+msgstr "Підняти {members} до {base}"
+
+msgid "Cannot pull up to {base}: {error}"
+msgstr "Не вдалося підняти до {base}: {error}"
+
+msgid "{base} is no longer in {file}"
+msgstr "{base} більше немає у {file}"
+
+msgid "Cannot push down: {error}"
+msgstr "Не вдалося опустити: {error}"
+
+msgid "Push {members} down to {classes}"
+msgstr "Опустити {members} до {classes}"
+
+msgid "1 subclass of '{name}'"
+msgstr "1 підклас '{name}'"
+
+msgid "{n} subclasses of '{name}'"
+msgstr "Підкласів '{name}': {n}"
+
+msgid "no members"
+msgstr "немає членів"
+
+msgid "class {name} with {members}"
+msgstr "клас {name} з {members}"
+
+msgid "{class} then derives from {name}"
+msgstr "{class} після цього успадковує {name}"
+
+msgid "Cannot extract: {error}"
+msgstr "Не вдалося винести: {error}"
+
+msgid "Copy '{class}' as '{name}'"
+msgstr "Копіювати '{class}' як '{name}'"
+
+msgid "right after it, in this file"
+msgstr "одразу після нього, у цьому файлі"
+
+msgid "Cannot copy: {error}"
+msgstr "Не вдалося скопіювати: {error}"
+
+msgid "{action}: the file changed; start again"
+msgstr "{action}: файл змінився; почніть спочатку"
+
+msgid "Pull Members Up: {error}"
+msgstr "Підняти члени вгору: {error}"
+
+msgid "{names} not imported into {file}"
+msgstr "{names} не імпортовано до {file}"
+
+msgid "Pulled {members} up to {base}"
+msgstr "Піднято {members} до {base}"
+
+msgid "Push Members Down: {error}"
+msgstr "Опустити члени вниз: {error}"
+
+msgid "Pushed {members} down to {classes}"
+msgstr "Опущено {members} до {classes}"
+
+msgid "Extract Superclass: {error}"
+msgstr "Винести суперклас: {error}"
+
+msgid "Extracted superclass '{name}' from '{class}'"
+msgstr "Винесено суперклас '{name}' з '{class}'"
+
+msgid "Copy Class: {error}"
+msgstr "Копіювати клас: {error}"
+
+msgid "Copied '{class}' as '{name}'"
+msgstr "Скопійовано '{class}' як '{name}'"
+
+msgid "({n} files changed)"
+msgstr "(змінено файлів: {n})"
+
+msgid "check: {warnings}"
+msgstr "перевірка: {warnings}"
+
+msgid "could not write: {files}"
+msgstr "не вдалося записати: {files}"
+
+msgid "Install the GitHub CLI (gh) and run gh auth login to list your GitHub repositories here"
+msgstr "Установіть GitHub CLI (gh) і виконайте gh auth login, щоб переглядати тут свої репозиторії GitHub"
+
+msgid "Run gh auth login to list your GitHub repositories here"
+msgstr "Виконайте gh auth login, щоб переглядати тут свої репозиторії GitHub"
+
+msgid "Enter the URL of the repository"
+msgstr "Введіть URL репозиторію"
+
+msgid "Enter the full path of the directory"
+msgstr "Введіть повний шлях до каталогу"
+
+msgid "Starting"
+msgstr "Запуск"
+
+msgid "Cloned into {path}"
+msgstr "Клоновано до {path}"
+
+msgid "URL:"
+msgstr "URL:"
+
+msgid "Directory:"
+msgstr "Каталог:"
+
+msgid "Folder to clone into"
+msgstr "Папка для клонування"
+
+msgid "Browse…"
+msgstr "Огляд…"
+
+msgid "Loading your GitHub repositories…"
+msgstr "Завантаження ваших репозиторіїв GitHub…"
+
+msgid "No repositories on your GitHub account"
+msgstr "У вашому обліковому записі GitHub немає репозиторіїв"
+
+msgid "Filter repositories"
+msgstr "Фільтрувати репозиторії"
+
+msgid "Cloning: {phase} {n}%"
+msgstr "Клонування: {phase} {n}%"
+
+msgid "Cloning: {phase}…"
+msgstr "Клонування: {phase}…"
+
+msgid "Get from Version Control"
+msgstr "Отримати з системи керування версіями"
+
+msgid "Enter clone · Tab next field · ↑↓ repositories · Esc cancel"
+msgstr "Enter — клонувати · Tab — наступне поле · ↑↓ — репозиторії · Esc — скасувати"
+
+msgid "Clone"
+msgstr "Клонувати"
+
+msgid "{n} warning"
+msgstr "{n} попередження"
+
+msgid "{n} warnings"
+msgstr "Попереджень: {n}"
+
+msgid "{n} error"
+msgstr "{n} помилка"
+
+msgid "{n} errors"
+msgstr "Помилок: {n}"
+
+msgid "{errors} and {warnings}"
+msgstr "{errors} і {warnings}"
+
+msgid "Code analysis found {what} in {files}"
+msgstr "Аналіз коду виявив {what} у {files}"
+
+msgid "{n} file"
+msgstr "{n} файл"
+
+msgid "{n} files"
+msgstr "Файлів: {n}"
+
+msgid "Cannot save the commit options: {e}"
+msgstr "Не вдалося зберегти параметри коміту: {e}"
+
+msgid "ruff not found: Reformat code and Optimize imports were skipped (pip install ruff)"
+msgstr "ruff не знайдено: переформатування коду й оптимізацію імпортів пропущено (pip install ruff)"
+
+msgid "Before commit: reformatting…"
+msgstr "Перед комітом: переформатування…"
+
+msgid "ruff not found: Analyze code was skipped (pip install ruff)"
+msgstr "ruff не знайдено: аналіз коду пропущено (pip install ruff)"
+
+msgid "Before commit: analyzing code…"
+msgstr "Перед комітом: аналіз коду…"
+
+msgid "Code analysis failed: {e}"
+msgstr "Помилка аналізу коду: {e}"
+
+msgid "Run tests: there is no run configuration '{name}'"
+msgstr "Запуск тестів: конфігурації запуску '{name}' не існує"
+
+msgid "Run tests: '{name}' is already running"
+msgstr "Запуск тестів: '{name}' уже виконується"
+
+msgid "Run tests: '{name}' did not start"
+msgstr "Запуск тестів: '{name}' не запустився"
+
+msgid "Before commit: running '{name}'…"
+msgstr "Перед комітом: виконується '{name}'…"
+
+msgid "Tests failed: {summary}"
+msgstr "Тести не пройдено: {summary}"
+
+msgid "'{name}' exited with code {code}"
+msgstr "'{name}' завершився з кодом {code}"
+
+msgid "'{name}' was stopped"
+msgstr "'{name}' було зупинено"
+
+msgid "Commit cancelled"
+msgstr "Коміт скасовано"
+
+msgid "reformatting"
+msgstr "переформатування"
+
+msgid "analyzing code"
+msgstr "аналіз коду"
+
+msgid "running '{name}'"
+msgstr "виконується '{name}'"
+
+msgid "waiting for an answer"
+msgstr "очікування відповіді"
+
+msgid "Commit Options: Before Commit checks"
+msgstr "Параметри коміту: перевірки перед комітом"
+
+msgid "Choose configuration"
+msgstr "Вибрати конфігурацію"
+
+msgid "Run tests:"
+msgstr "Запустити тести:"
+
+msgid "No run configurations: add one in Run › Edit Configurations…"
+msgstr "Немає конфігурацій запуску: додайте її в Запуск › Редагувати конфігурації…"
+
+msgid "BEFORE COMMIT"
+msgstr "ПЕРЕД КОМІТОМ"
+
+msgid "Reformat code"
+msgstr "Переформатувати код"
+
+msgid "Optimize imports"
+msgstr "Оптимізувати імпорти"
+
+msgid "Analyze code"
+msgstr "Аналізувати код"
+
+msgid "Before commit: {what}"
+msgstr "Перед комітом: {what}"
+
+msgid "Review"
+msgstr "Переглянути"
+
+msgid "Commit Anyway"
+msgstr "Все одно закомітити"
+
+msgid "Cannot save the preview mode: {error}"
+msgstr "Не вдалося зберегти режим перегляду: {error}"
+
+msgid "Cannot read {file}: {err}"
+msgstr "Не вдалося прочитати {file}: {err}"
+
+msgid "{file} is too large to compare"
+msgstr "{file} завеликий для порівняння"
+
+msgid "{file} is a binary file"
+msgstr "{file} — двійковий файл"
+
+msgid "Select one or two files to compare"
+msgstr "Виберіть один або два файли для порівняння"
+
+msgid "Select two files to compare"
+msgstr "Виберіть два файли для порівняння"
+
+msgid "Compare {file} with…"
+msgstr "Порівняти {file} з…"
+
+msgid "Open a file to compare with the clipboard"
+msgstr "Відкрийте файл, щоб порівняти його з буфером обміну"
+
+msgid "The clipboard has no text"
+msgstr "У буфері обміну немає тексту"
+
+msgid "Untitled"
+msgstr "Без назви"
+
+msgid "Clipboard"
+msgstr "Буфер обміну"
+
+msgid "Clipboard ↔ selection of {file}"
+msgstr "Буфер обміну ↔ виділення у {file}"
+
+msgid "Selection of {file}"
+msgstr "Виділення у {file}"
+
+msgid "Compare With…"
+msgstr "Порівняти з…"
+
+msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
+msgstr "Інтерпретатором проєкту тепер є {interpreter}. Перезапустіть консоль, щоб використовувати його."
+
+msgid "Uploading the project to {host}…"
+msgstr "Передавання проєкту на {host}…"
+
+msgid "Cannot start ssh: {error}"
+msgstr "Не вдалося запустити ssh: {error}"
+
+msgid "Cannot start the console on the host: {error}"
+msgstr "Не вдалося запустити консоль на хості: {error}"
+
+msgid "The console process has finished. Rerun to start a new one."
+msgstr "Процес консолі завершився. Перезапустіть, щоб запустити новий."
+
+msgid "The console is not running. Rerun to start it."
+msgstr "Консоль не запущена. Перезапустіть, щоб запустити її."
+
+msgid "Cannot send the command: {error}"
+msgstr "Не вдалося надіслати команду: {error}"
+
+msgid "The command did not stop on KeyboardInterrupt; the console process was killed. Rerun to start a new one."
+msgstr "Команда не зупинилася на KeyboardInterrupt; процес консолі було примусово завершено. Перезапустіть, щоб запустити новий."
+
+msgid "Restarting the console…"
+msgstr "Перезапуск консолі…"
+
+msgid "The console process was stopped."
+msgstr "Процес консолі було зупинено."
+
+msgid "not running"
+msgstr "не запущено"
+
+msgid "waiting for input()"
+msgstr "очікування input()"
+
+msgid "starting…"
+msgstr "запуск…"
+
+msgid "running…"
+msgstr "виконується…"
+
+msgid "Rerun (restart the console)"
+msgstr "Перезапустити (перезапустити консоль)"
+
+msgid "Stop the console"
+msgstr "Зупинити консоль"
+
+msgid "Type a line for input() and press Enter"
+msgstr "Введіть рядок для input() і натисніть Enter"
+
+msgid "Enter runs · Shift+Enter new line · ↑/↓ history"
+msgstr "Enter виконує · Shift+Enter — новий рядок · ↑/↓ — історія"
+
+msgid "Variables appear after a command defines them"
+msgstr "Змінні з'являються після того, як їх визначить команда"
+
+msgid "Nothing to run with coverage: open a Python file or select a configuration"
+msgstr "Нічого запускати з покриттям: відкрийте файл Python або виберіть конфігурацію"
+
+msgid "'{name}' is a Compound: run its configurations with coverage one at a time"
+msgstr "'{name}' є складеною: запускайте її конфігурації з покриттям по одній"
+
+msgid "coverage is not installed for {python} on {host}: run `{python} -m pip install coverage` there"
+msgstr "coverage не встановлено для {python} на {host}: виконайте там `{python} -m pip install coverage`"
+
+msgid "Cannot reach {host}: {error}"
+msgstr "Не вдалося зв'язатися з {host}: {error}"
+
+msgid "No Python interpreter configured: create a .venv or install Python"
+msgstr "Інтерпретатор Python не налаштовано: створіть .venv або встановіть Python"
+
+msgid "Running '{name}' with coverage"
+msgstr "Запуск '{name}' з покриттям"
+
+msgid "the run produced no coverage data"
+msgstr "запуск не створив даних покриття"
+
+msgid "cannot run coverage: {error}"
+msgstr "не вдалося запустити coverage: {error}"
+
+msgid "coverage json failed"
+msgstr "Помилка coverage json"
+
+msgid "Coverage of '{name}': {percent}% of lines in {n} files"
+msgstr "Покриття '{name}': {percent}% рядків у файлах: {n}"
+
+msgid "Coverage of '{name}': {error}"
+msgstr "Покриття '{name}': {error}"
+
+msgid "No coverage data: Run › Run with Coverage"
+msgstr "Немає даних покриття: Запуск › Запустити з покриттям"
+
+msgid "Run with Coverage again"
+msgstr "Запустити з покриттям ще раз"
+
+msgid "Hide coverage (gutter marks and this report)"
+msgstr "Приховати покриття (позначки в полі та цей звіт)"
+
+msgid "'{name}': {percent}% of lines covered"
+msgstr "'{name}': покрито {percent}% рядків"
+
+msgid "% Lines"
+msgstr "% рядків"
+
+msgid "Covered / Total"
+msgstr "Покрито / Усього"
+
+msgid "No project files were executed"
+msgstr "Жоден файл проєкту не виконувався"
+
+msgid "Cannot find declaration of '{name}'"
+msgstr "Не вдалося знайти оголошення '{name}'"
+
+msgid "Declarations of '{name}'"
+msgstr "Оголошення '{name}'"
+
+msgid "No usages of '{name}' found"
+msgstr "Використань '{name}' не знайдено"
+
+msgid "Usages of '{name}'"
+msgstr "Використання '{name}'"
+
+msgid "{n} usage(s) of '{name}'"
+msgstr "Використань '{name}': {n}"
+
+msgid "Name:"
+msgstr "Назва:"
+
+msgid "Driver:"
+msgstr "Драйвер:"
+
+msgid "Host:"
+msgstr "Хост:"
+
+msgid "Port:"
+msgstr "Порт:"
+
+msgid "User:"
+msgstr "Користувач:"
+
+msgid "Password:"
+msgstr "Пароль:"
+
+msgid "Save:"
+msgstr "Зберігати:"
+
+msgid "Database:"
+msgstr "База даних:"
+
+msgid "SSL mode:"
+msgstr "Режим SSL:"
+
+msgid "File:"
+msgstr "Файл:"
+
+msgid "Imported {n} data source(s) from .idea/dataSources.xml"
+msgstr "Імпортовано джерел даних: {n} із .idea/dataSources.xml"
+
+msgid "Found data source {name} in {file} ({var})"
+msgstr "Знайдено джерело даних {name} у {file} ({var})"
+
+msgid "Connecting…"
+msgstr "Підключення…"
+
+msgid "No schemas"
+msgstr "Немає схем"
+
+msgid "Loading keys and indexes…"
+msgstr "Завантаження ключів та індексів…"
+
+msgid "Cannot save {file}: {e}"
+msgstr "Не вдалося зберегти {file}: {e}"
+
+msgid "Enter the password to connect"
+msgstr "Введіть пароль для підключення"
+
+msgid "Disconnected before the connection was made"
+msgstr "Від'єднано до встановлення з'єднання"
+
+msgid "Connected: {version}, {n} tables"
+msgstr "Підключено: {version}, таблиць: {n}"
+
+msgid "Connection failed: {e}"
+msgstr "Не вдалося підключитися: {e}"
+
+msgid "(line {line}, column {col})"
+msgstr "(рядок {line}, стовпець {col})"
+
+msgid "({n} statement(s) succeeded before the error)"
+msgstr "(інструкцій, виконаних до помилки: {n})"
+
+msgid "{summary} · {n} statements"
+msgstr "{summary} · інструкцій: {n}"
+
+msgid "Nothing to execute"
+msgstr "Нічого виконувати"
+
+msgid "Disconnected from {name}"
+msgstr "Від'єднано від {name}"
+
+msgid "Database refreshed in {ms} ms"
+msgstr "Базу даних оновлено за {ms} мс"
+
+msgid "Refresh failed: {e}"
+msgstr "Не вдалося оновити: {e}"
+
+msgid "Not connected: refresh the data (Ctrl+F5) first"
+msgstr "Немає підключення: спочатку оновіть дані (Ctrl+F5)"
+
+msgid "{n} row(s) changed"
+msgstr "Змінено рядків: {n}"
+
+msgid "Nothing was changed: {e}"
+msgstr "Нічого не змінено: {e}"
+
+msgid "Exporting to {path}…"
+msgstr "Експорт до {path}…"
+
+msgid "Cannot write {path}: {e}"
+msgstr "Не вдалося записати {path}: {e}"
+
+msgid "Exported only the {n} rows shown to {path}: the statement changes data, so it was not run again for the rest"
+msgstr "Експортовано лише показані рядки ({n}) до {path}: інструкція змінює дані, тому її не виконували повторно для решти"
+
+msgid "Exported {n} rows to {path}"
+msgstr "Експортовано рядків: {n} до {path}"
+
+msgid "Select a table or view to jump to its DDL"
+msgstr "Виберіть таблицю або подання, щоб перейти до його DDL"
+
+msgid "Cannot get the DDL: {e}"
+msgstr "Не вдалося отримати DDL: {e}"
+
+msgid "This statement changes data: it does not run again for another page"
+msgstr "Ця інструкція змінює дані: вона не виконується повторно для іншої сторінки"
+
+msgid "Not connected: refresh the results (Ctrl+F5) first"
+msgstr "Немає підключення: спочатку оновіть результати (Ctrl+F5)"
+
+msgid "Output"
+msgstr "Вивід"
+
+msgid "Cannot create console: {e}"
+msgstr "Не вдалося створити консоль: {e}"
+
+msgid "Removed data source {name}"
+msgstr "Джерело даних {name} видалено"
+
+msgid "Press Delete again to remove data source '{name}'"
+msgstr "Натисніть Delete ще раз, щоб видалити джерело даних '{name}'"
+
+msgid "Specify the database file"
+msgstr "Вкажіть файл бази даних"
+
+msgid "Specify the host"
+msgstr "Вкажіть хост"
+
+msgid "Cannot save password: {e}"
+msgstr "Не вдалося зберегти пароль: {e}"
+
+msgid "Filled from the pasted URL"
+msgstr "Заповнено зі вставленого URL"
+
+msgid "connecting…"
+msgstr "підключення…"
+
+msgid "failed"
+msgstr "помилка"
+
+msgid "No data sources"
+msgstr "Немає джерел даних"
+
+msgid "+ New Data Source  (Alt+Insert)"
+msgstr "+ Нове джерело даних  (Alt+Insert)"
+
+msgid "PostgreSQL, MySQL / MariaDB, SQLite. Paste a connection URL into Host to fill the form."
+msgstr "PostgreSQL, MySQL / MariaDB, SQLite. Вставте URL підключення в поле «Хост», щоб заповнити форму."
+
+msgid "Forever"
+msgstr "Завжди"
+
+msgid "Never"
+msgstr "Ніколи"
+
+msgid "localhost, or paste a URL"
+msgstr "localhost або вставте URL"
+
+msgid "path/to/db.sqlite3 (relative to the project)"
+msgstr "path/to/db.sqlite3 (відносно проєкту)"
+
+msgid "<saved>"
+msgstr "<збережено>"
+
+msgid "Testing connection…"
+msgstr "Перевірка підключення…"
+
+msgid "✓ Succeeded: {version}"
+msgstr "✓ Успішно: {version}"
+
+msgid "Test Connection  Alt+T"
+msgstr "Перевірити підключення  Alt+T"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Tab / ↑↓ fields · ←→ or Space switch options · Enter OK · Esc Cancel"
+msgstr "Tab / ↑↓ — поля · ←→ або Space — перемикання варіантів · Enter — OK · Esc — Скасувати"
+
+msgid "No data sources. Add one in the Database tool window (Alt+Insert)."
+msgstr "Немає джерел даних. Додайте одне на панелі «База даних» (Alt+Insert)."
+
+msgid "No data source for this file. Add one in the Database tool window (Alt+Insert)."
+msgstr "Для цього файлу немає джерела даних. Додайте одне на панелі «База даних» (Alt+Insert)."
+
+msgid "{title} · console"
+msgstr "{title} · консоль"
+
+msgid "Query results appear here. Open a console from the Database tool window (Ctrl+Shift+F10) and run a statement with Ctrl+Enter."
+msgstr "Результати запиту з'являться тут. Відкрийте консоль на панелі «База даних» (Ctrl+Shift+F10) і виконайте інструкцію за допомогою Ctrl+Enter."
+
+msgid "primary"
+msgstr "первинний"
+
+msgid "unique"
+msgstr "унікальний"
+
+msgid "keys"
+msgstr "ключі"
+
+msgid "foreign keys"
+msgstr "зовнішні ключі"
+
+msgid "indexes"
+msgstr "індекси"
+
+msgid "triggers"
+msgstr "тригери"
+
+msgid "Breakpoints muted"
+msgstr "Точки зупину вимкнено"
+
+msgid "Breakpoints unmuted"
+msgstr "Точки зупину ввімкнено"
+
+msgid "Breakpoints are for Python files"
+msgstr "Точки зупину доступні для файлів Python"
+
+msgid "Stop always (no condition)"
+msgstr "Зупинятися завжди (без умови)"
+
+msgid "Stop when: {condition}"
+msgstr "Зупинитися, коли: {condition}"
+
+msgid "Log instead of stopping: {message}"
+msgstr "Записувати в журнал замість зупинки: {message}"
+
+msgid "{expr} is replaced by its value"
+msgstr "{expr} замінюється своїм значенням"
+
+msgid "Remove breakpoint"
+msgstr "Видалити точку зупину"
+
+msgid "PYTHON EXCEPTION BREAKPOINTS"
+msgstr "ТОЧКИ ЗУПИНУ ВИНЯТКІВ PYTHON"
+
+msgid "PYTHON LINE BREAKPOINTS"
+msgstr "ТОЧКИ ЗУПИНУ РЯДКІВ PYTHON"
+
+msgid "On raised exceptions"
+msgstr "За викинутими винятками"
+
+msgid "even when handled"
+msgstr "навіть якщо оброблено"
+
+msgid "On uncaught exceptions"
+msgstr "За необробленими винятками"
+
+msgid "<class name>"
+msgstr "<назва класу>"
+
+msgid "on raise"
+msgstr "за викидання"
+
+msgid "on termination"
+msgstr "за завершення"
+
+msgid "never"
+msgstr "ніколи"
+
+msgid "if {condition}"
+msgstr "якщо {condition}"
+
+msgid "hits {count}"
+msgstr "влучань {count}"
+
+msgid "log \"{message}\""
+msgstr "журнал \"{message}\""
+
+msgid "Enabled"
+msgstr "Увімкнено"
+
+msgid "Condition:"
+msgstr "Умова:"
+
+msgid "A Python expression: stop only when it is true. Empty: always."
+msgstr "Вираз Python: зупиняти лише тоді, коли він істинний. Порожньо: завжди."
+
+msgid "Hit count:"
+msgstr "Кількість влучань:"
+
+msgid "5: on the 5th hit only · >= 5: from the 5th on · % 5: every 5th."
+msgstr "5: лише на 5-му влучанні · >= 5: починаючи з 5-го · % 5: кожне 5-те."
+
+msgid "Log message:"
+msgstr "Повідомлення журналу:"
+
+msgid "Not empty: print it to the console and go on, without stopping. {expr} is replaced by its value."
+msgstr "Якщо не порожньо: вивести його в консоль і продовжити без зупинки. {expr} замінюється своїм значенням."
+
+msgid "Python exception class"
+msgstr "Клас винятку Python"
+
+msgid "On raise (even when handled)"
+msgstr "За викидання (навіть якщо оброблено)"
+
+msgid "On termination (uncaught)"
+msgstr "За завершення (необроблений)"
+
+msgid "A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy."
+msgstr "Вбудована назва (ValueError) або повна назва імпортованого класу (mypkg.errors.MyError); його підкласи також зупиняють. Клас, визначений у скрипті, що запускається, debugpy знайти не може."
+
+msgid "Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\")."
+msgstr "Зупинятися скрізь, де викидається виняток, навіть якщо його обробляє блок try (фільтр debugpy \"raised\")."
+
+msgid "Stop where an exception nothing handles is raised (debugpy filter \"uncaught\")."
+msgstr "Зупинятися там, де викидається виняток, який ніхто не обробляє (фільтр debugpy \"uncaught\")."
+
+msgid "Breakpoints"
+msgstr "Точки зупину"
+
+msgid "Space: on/off · type: edit · Tab: next field · Insert: + exception · Delete: remove · Enter: go to · Esc: close"
+msgstr "Space: увімк./вимк. · введення: редагувати · Tab: наступне поле · Insert: + виняток · Delete: видалити · Enter: перейти · Esc: закрити"
+
+msgid "+ Exception"
+msgstr "+ Виняток"
+
+msgid "Remove"
+msgstr "Видалити"
+
+msgid "Go to"
+msgstr "Перейти"
+
+msgid "Done"
+msgstr "Готово"
+
+msgid "The debugger is not running"
+msgstr "Налагоджувач не запущено"
+
+msgid "Completion works while the program is paused"
+msgstr "Доповнення працює, поки програму призупинено"
+
+msgid "No completions"
+msgstr "Немає варіантів доповнення"
+
+msgid "Watches"
+msgstr "Спостереження"
+
+msgid "error"
+msgstr "помилка"
+
+msgid "Nothing to debug: open a Python file or select a configuration"
+msgstr "Нічого налагоджувати: відкрийте файл Python або виберіть конфігурацію"
+
+msgid "Debug: open a Python file first"
+msgstr "Налагодження: спочатку відкрийте файл Python"
+
+msgid "The debugger is not paused"
+msgstr "Налагоджувач не призупинено"
+
+msgid "Pause: the program is not running"
+msgstr "Пауза: програму не запущено"
+
+msgid "Rerun: nothing has been debugged yet"
+msgstr "Перезапуск: нічого ще не налагоджувалося"
+
+msgid "Evaluate: the debugger is not paused"
+msgstr "Обчислення: налагоджувач не призупинено"
+
+msgid "'{name}' is a Compound: run it, or debug its configurations one at a time"
+msgstr "'{name}' є складеною: запустіть її або налагоджуйте її конфігурації по одній"
+
+msgid "Debugging"
+msgstr "Налагодження"
+
+msgid "Debugging '{name}'"
+msgstr "Налагодження '{name}'"
+
+msgid "{command} (on {host})"
+msgstr "{command} (на {host})"
+
+msgid "Debugging '{name}' in the browser"
+msgstr "Налагодження '{name}' у браузері"
+
+msgid "Debugging '{name}' with {runner}"
+msgstr "Налагодження '{name}' за допомогою {runner}"
+
+msgid "Starting {runner}"
+msgstr "Запуск {runner}"
+
+msgid "Jump to Cursor: the debugger is not paused"
+msgstr "Перейти до курсора: налагоджувач не призупинено"
+
+msgid "Attaching to process {pid}"
+msgstr "Приєднання до процесу {pid}"
+
+msgid "Attaching to {process}"
+msgstr "Приєднання до {process}"
+
+msgid "Debugger: {command} failed: {error}"
+msgstr "Налагоджувач: {command} не вдалося: {error}"
+
+msgid "Running: rows of the last stop"
+msgstr "Виконується: рядки останньої зупинки"
+
+msgid "Cannot pause: {error}"
+msgstr "Не вдалося призупинити: {error}"
+
+msgid "Pausing…"
+msgstr "Призупинення…"
+
+msgid "cannot start the browser debugger: {error}"
+msgstr "не вдалося запустити налагоджувач браузера: {error}"
+
+msgid "cannot start debugpy: {error}"
+msgstr "не вдалося запустити debugpy: {error}"
+
+msgid "no reply"
+msgstr "немає відповіді"
+
+msgid "The debugger did not start: {error}"
+msgstr "Налагоджувач не запустився: {error}"
+
+msgid "Cannot {command}: {error}"
+msgstr "Не вдалося виконати {command}: {error}"
+
+msgid "Detached: the process keeps running"
+msgstr "Від'єднано: процес продовжує працювати"
+
+msgid "Stopped"
+msgstr "Зупинено"
+
+msgid "Debugger disconnected"
+msgstr "Налагоджувач від'єднано"
+
+msgid "Process finished"
+msgstr "Процес завершено"
+
+msgid "Cannot jump to line {line}: only in the file where the program is paused"
+msgstr "Не вдалося перейти до рядка {line}: лише у файлі, де програму призупинено"
+
+msgid "no target on this line"
+msgstr "у цьому рядку немає цілі"
+
+msgid "Next statement: line {line}"
+msgstr "Наступна інструкція: рядок {line}"
+
+msgid "Cannot jump to line {line}: {error}"
+msgstr "Не вдалося перейти до рядка {line}: {error}"
+
+msgid "Looking for Python processes…"
+msgstr "Пошук процесів Python…"
+
+msgid "No Python processes to attach to"
+msgstr "Немає процесів Python для приєднання"
+
+msgid "Process {pid} has exited: use Attach to Process (Ctrl+Alt+F5) to choose another"
+msgstr "Процес {pid} завершився: виберіть інший за допомогою «Приєднатися до процесу» (Ctrl+Alt+F5)"
+
+msgid "Smart Step Into  (Enter: step into · Esc: cancel)"
+msgstr "Розумний крок із заходом  (Enter: зайти · Esc: скасувати)"
+
+msgid "Attach to Process  (Enter: attach · Esc: cancel)"
+msgstr "Приєднатися до процесу  (Enter: приєднати · Esc: скасувати)"
+
+msgid "Cannot upload the project: {error}"
+msgstr "Не вдалося передати проєкт: {error}"
+
+msgid "debugpy is not bundled with this build of Litebrisk IDE"
+msgstr "debugpy не входить до цієї збірки Litebrisk IDE"
+
+msgid "Cannot put debugpy on {host}: {error}"
+msgstr "Не вдалося розмістити debugpy на {host}: {error}"
+
+msgid "cannot start ssh: {error}"
+msgstr "не вдалося запустити ssh: {error}"
+
+msgid "Set Value…"
+msgstr "Встановити значення…"
+
+msgid "Copy Value"
+msgstr "Копіювати значення"
+
+msgid "Copy as Expression"
+msgstr "Копіювати як вираз"
+
+msgid "View Value"
+msgstr "Переглянути значення"
+
+msgid "Remove Watch"
+msgstr "Видалити спостереження"
+
+msgid "Thread {id}"
+msgstr "Потік {id}"
+
+msgid "Thread"
+msgstr "Потік"
+
+msgid "Cannot set value: {error}"
+msgstr "Не вдалося встановити значення: {error}"
+
+msgid "Cannot set {name}: {error}"
+msgstr "Не вдалося встановити {name}: {error}"
+
+msgid "Copied the value of {name}"
+msgstr "Значення {name} скопійовано"
+
+msgid "unexpected reply"
+msgstr "неочікувана відповідь"
+
+msgid "Copied {expression}"
+msgstr "Скопійовано {expression}"
+
+msgid "{expression} (value)"
+msgstr "{expression} (значення)"
+
+msgid "Cannot view {expression}: {error}"
+msgstr "Не вдалося переглянути {expression}: {error}"
+
+msgid "not available: the program is not paused"
+msgstr "недоступно: програму не призупинено"
+
+msgid "Frames appear when the program is paused"
+msgstr "Кадри з'являються, коли програму призупинено"
+
+msgid "+ Watch"
+msgstr "+ Спостереження"
+
+msgid "New Watch  Insert"
+msgstr "Нове спостереження  Insert"
+
+msgid "− Watch"
+msgstr "− Спостереження"
+
+msgid "Remove Watch  Delete"
+msgstr "Видалити спостереження  Delete"
+
+msgid "Set Value"
+msgstr "Встановити значення"
+
+msgid "Set Value  F2"
+msgstr "Встановити значення  F2"
+
+msgid "Copy Value  Ctrl+C"
+msgstr "Копіювати значення  Ctrl+C"
+
+msgid "Variables appear when the program is paused. Insert adds a watch."
+msgstr "Змінні з'являються, коли програму призупинено. Insert додає спостереження."
+
+msgid "Exception"
+msgstr "Виняток"
+
+msgid "Evaluate an expression in the selected frame (Alt+F8)"
+msgstr "Обчислити вираз у вибраному кадрі (Alt+F8)"
+
+msgid "Expressions can be evaluated while the program is paused"
+msgstr "Вирази можна обчислювати, поки програму призупинено"
+
+msgid "{name} — starting debugpy…"
+msgstr "{name} — запуск debugpy…"
+
+msgid "{name} — paused at {location}"
+msgstr "{name} — призупинено на {location}"
+
+msgid "{name} — paused"
+msgstr "{name} — призупинено"
+
+msgid "{name} — running"
+msgstr "{name} — виконується"
+
+msgid "{name} — finished"
+msgstr "{name} — завершено"
+
+msgid "No debug session. Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
+msgstr "Немає сеансу налагодження. Shift+F9 налагоджує вибрану конфігурацію, Ctrl+Shift+F9 — поточний файл."
+
+msgid "Resume Program  F9"
+msgstr "Продовжити виконання  F9"
+
+msgid "Stop  Ctrl+F2"
+msgstr "Зупинити  Ctrl+F2"
+
+msgid "Step Over  F8"
+msgstr "Крок з обходом  F8"
+
+msgid "Step Into  F7"
+msgstr "Крок із заходом  F7"
+
+msgid "Step Out  Shift+F8"
+msgstr "Крок з виходом  Shift+F8"
+
+msgid "Run to Cursor  Alt+F9"
+msgstr "Виконати до курсора  Alt+F9"
+
+msgid "Evaluate Expression  Alt+F8"
+msgstr "Обчислити вираз  Alt+F8"
+
+msgid "View Breakpoints  Ctrl+Shift+F8"
+msgstr "Переглянути точки зупину  Ctrl+Shift+F8"
+
+msgid "Debugger"
+msgstr "Налагоджувач"
+
+msgid "Console"
+msgstr "Консоль"
+
+msgid "Reloading from disk…"
+msgstr "Перезавантаження з диска…"
+
+msgid "Reloaded all files from disk"
+msgstr "Усі файли перезавантажено з диска"
+
+msgid "{file} was deleted on disk; its tab was closed"
+msgstr "{file} видалено на диску; його вкладку закрито"
+
+msgid "A terminal in a container needs the docker command (install the Docker CLI)"
+msgstr "Для термінала в контейнері потрібна команда docker (установіть Docker CLI)"
+
+msgid "Rebuild {target}"
+msgstr "Перебудувати {target}"
+
+msgid "a new container from a fresh image · {engine}"
+msgstr "новий контейнер зі свіжого образу · {engine}"
+
+msgid "Loading containers…"
+msgstr "Завантаження контейнерів…"
+
+msgid "No Docker engine"
+msgstr "Немає рушія Docker"
+
+msgid "No running container"
+msgstr "Немає запущеного контейнера"
+
+msgid "add one in Services (Alt+8) with + on Docker; a local engine needs the docker command"
+msgstr "додайте його в «Служби» (Alt+8) кнопкою + біля Docker; локальному рушію потрібна команда docker"
+
+msgid "start the project's container (docker compose up), then add it here"
+msgstr "запустіть контейнер проєкту (docker compose up), а потім додайте його сюди"
+
+msgid "this machine"
+msgstr "цей комп'ютер"
+
+msgid "Cannot start {target} on {place}: {error}"
+msgstr "Не вдалося запустити {target} на {place}: {error}"
+
+msgid "No Docker engine: add one in Services (Alt+8)"
+msgstr "Немає рушія Docker: додайте його в «Служби» (Alt+8)"
+
+msgid "Only files of the project can be run on a Docker engine"
+msgstr "На рушії Docker можна запускати лише файли проєкту"
+
+msgid "'{name}': uploading the project…"
+msgstr "'{name}': передавання проєкту…"
+
+msgid "Cannot forward the dev container's ports: {error}"
+msgstr "Не вдалося переспрямувати порти контейнера розробки: {error}"
+
+msgid "Docker on {host}"
+msgstr "Docker на {host}"
+
+msgid "Connect to {engine}"
+msgstr "Підключитися до {engine}"
+
+msgid "DOCKER_HOST form, or user@host"
+msgstr "формат DOCKER_HOST або user@host"
+
+msgid "Type user@host"
+msgstr "Введіть user@host"
+
+msgid "an engine on another machine, reached with ssh (keys or the agent)"
+msgstr "рушій на іншому комп'ютері, підключення через ssh (ключі або агент)"
+
+msgid "cannot connect"
+msgstr "не вдалося підключитися"
+
+msgid "{n} running · {version}"
+msgstr "Запущено: {n} · {version}"
+
+msgid "Images"
+msgstr "Образи"
+
+msgid "Engine"
+msgstr "Рушій"
+
+msgid "Version"
+msgstr "Версія"
+
+msgid "System"
+msgstr "Система"
+
+msgid "{cpus} CPUs, {memory} GB memory"
+msgstr "Процесорів: {cpus}, пам'яті: {memory} ГБ"
+
+msgid "Containers"
+msgstr "Контейнери"
+
+msgid "{n} ({running} running)"
+msgstr "{n} (запущено: {running})"
+
+msgid "Remove Connection"
+msgstr "Видалити підключення"
+
+msgid "{n} images. Select one to see it, or press Enter to fold the list."
+msgstr "Образів: {n}. Виберіть один, щоб переглянути його, або натисніть Enter, щоб згорнути список."
+
+msgid "<none>"
+msgstr "<немає>"
+
+msgid "Tags"
+msgstr "Теги"
+
+msgid "ID"
+msgstr "ID"
+
+msgid "Size"
+msgstr "Розмір"
+
+msgid "Created"
+msgstr "Створено"
+
+msgid "Start"
+msgstr "Запустити"
+
+msgid "Restart"
+msgstr "Перезапустити"
+
+msgid "Terminal (exec a shell)"
+msgstr "Термінал (exec оболонки)"
+
+msgid "Show Log"
+msgstr "Показати журнал"
+
+msgid "Inspect"
+msgstr "Дослідити"
+
+msgid "ports {ports}"
+msgstr "порти {ports}"
+
+msgid "compose {project}/{service}"
+msgstr "compose {project}/{service}"
+
+msgid "Reading the log…"
+msgstr "Читання журналу…"
+
+msgid "The container has written nothing yet"
+msgstr "Контейнер ще нічого не записав"
+
+msgid "just now"
+msgstr "щойно"
+
+msgid "{n} minutes ago"
+msgstr "{n} хв тому"
+
+msgid "{n} hours ago"
+msgstr "{n} год тому"
+
+msgid "{n} days ago"
+msgstr "{n} дн. тому"
+
+msgid "New File"
+msgstr "Новий файл"
+
+msgid "New Python File"
+msgstr "Новий файл Python"
+
+msgid "New Python Package"
+msgstr "Новий пакет Python"
+
+msgid "New Directory"
+msgstr "Новий каталог"
+
+msgid "Rename Directory"
+msgstr "Перейменувати каталог"
+
+msgid "Rename File"
+msgstr "Перейменувати файл"
+
+msgid "Name (a/b creates nested directories)"
+msgstr "Назва (a/b створює вкладені каталоги)"
+
+msgid "Name (a.b or a/b creates nested packages)"
+msgstr "Назва (a.b або a/b створює вкладені пакети)"
+
+msgid "Name (dir/name.ext creates folders too)"
+msgstr "Назва (dir/name.ext також створює папки)"
+
+msgid "New name"
+msgstr "Нова назва"
+
+msgid "Target path, relative to the project"
+msgstr "Цільовий шлях відносно проєкту"
+
+msgid "Recycle Bin"
+msgstr "Кошик"
+
+msgid "Trash"
+msgstr "Смітник"
+
+msgid "Explorer"
+msgstr "Провідник"
+
+msgid "Files"
+msgstr "Файли"
+
+msgid "A name cannot contain < > : \" | ? *"
+msgstr "Назва не може містити < > : \" | ? *"
+
+msgid "Use Move (F6) to move to another folder"
+msgstr "Щоб перемістити в іншу папку, скористайтеся «Перемістити» (F6)"
+
+msgid "{file} already exists"
+msgstr "{file} уже існує"
+
+msgid "Cannot put a folder inside itself"
+msgstr "Не можна помістити папку саму в себе"
+
+msgid "Delete directory '{name}'"
+msgstr "Видалити каталог '{name}'"
+
+msgid "Delete file '{name}'"
+msgstr "Видалити файл '{name}'"
+
+msgid "to the {trash}"
+msgstr "до {trash}"
+
+msgid "Create directory {path}"
+msgstr "Створити каталог {path}"
+
+msgid "Create package {path}"
+msgstr "Створити пакет {path}"
+
+msgid "Create {path}"
+msgstr "Створити {path}"
+
+msgid "Rename to {path}"
+msgstr "Перейменувати на {path}"
+
+msgid "Copy to {path}"
+msgstr "Копіювати до {path}"
+
+msgid "Move to {path}"
+msgstr "Перемістити до {path}"
+
+msgid "Delete {path}"
+msgstr "Видалити {path}"
+
+msgid "{action} failed: {error}"
+msgstr "{action}: не вдалося: {error}"
+
+msgid "Moved {file} to the {trash}"
+msgstr "{file} переміщено до {trash}"
+
+msgid "{action}: not for the project root"
+msgstr "{action}: недоступно для кореня проєкту"
+
+msgid "New File…"
+msgstr "Новий файл…"
+
+msgid "New Directory…"
+msgstr "Новий каталог…"
+
+msgid "New Python Package…"
+msgstr "Новий пакет Python…"
+
+msgid "New Python File…"
+msgstr "Новий файл Python…"
+
+msgid "Sources Root"
+msgstr "Корінь джерел"
+
+msgid "Test Sources Root"
+msgstr "Корінь тестових джерел"
+
+msgid "Excluded"
+msgstr "Виключено"
+
+msgid "Unmark as {mark}"
+msgstr "Зняти позначку «{mark}»"
+
+msgid "Mark Directory as"
+msgstr "Позначити каталог як"
+
+msgid "Cannot save folder marks: {error}"
+msgstr "Не вдалося зберегти позначки папок: {error}"
+
+msgid "{folder} is a sources root: on the import path of ty and runs"
+msgstr "{folder} — корінь джерел: входить до шляху імпорту ty і запусків"
+
+msgid "{folder} is a test sources root: on the import path of ty and runs"
+msgstr "{folder} — корінь тестових джерел: входить до шляху імпорту ty і запусків"
+
+msgid "{folder} is excluded from search, the file index and ty"
+msgstr "{folder} виключено з пошуку, індексу файлів і ty"
+
+msgid "{folder} is no longer marked"
+msgstr "{folder} більше не позначено"
+
+msgid "Find in Directory…"
+msgstr "Знайти в каталозі…"
+
+msgid "Run Tests in '{folder}'"
+msgstr "Запустити тести в '{folder}'"
+
+msgid "Inspect Code…"
+msgstr "Перевірити код…"
+
+msgid "Rename…"
+msgstr "Перейменувати…"
+
+msgid "Copy…"
+msgstr "Копіювати…"
+
+msgid "Move…"
+msgstr "Перемістити…"
+
+msgid "Delete…"
+msgstr "Видалити…"
+
+msgid "Local History"
+msgstr "Локальна історія"
+
+msgid "Put Label…"
+msgstr "Додати мітку…"
+
+msgid "Open In"
+msgstr "Відкрити в"
+
+msgid "1 occurrence"
+msgstr "1 входження"
+
+msgid "{n} occurrences"
+msgstr "Входжень: {n}"
+
+msgid "Replaced {occurrences} in {files}"
+msgstr "Замінено {occurrences} у {files}"
+
+msgid "; cancelled, {files} left unchanged"
+msgstr "; скасовано, без змін: {files}"
+
+msgid " and {n} more"
+msgstr " і ще {n}"
+
+msgid "; could not change: {files}"
+msgstr "; не вдалося змінити: {files}"
+
+msgid "; changed meanwhile, left alone: {files}"
+msgstr "; змінено тим часом, не чіпали: {files}"
+
+msgid "1 file"
+msgstr "1 файл"
+
+msgid "Indexing…"
+msgstr "Індексування…"
+
+msgid "“{query}” in Project"
+msgstr "«{query}» у проєкті"
+
+msgid "More than {n} matches: narrow the search before replacing"
+msgstr "Понад {n} збігів: звузьте пошук перед заміною"
+
+msgid "Replace All is still running: wait for it, or cancel it in the status bar"
+msgstr "«Замінити все» ще виконується: зачекайте або скасуйте його в рядку стану"
+
+msgid "Replacing in files…"
+msgstr "Заміна у файлах…"
+
+msgid "Cancelling Replace All…"
+msgstr "Скасування «Замінити все»…"
+
+msgid "Replacing in files {done} / {total}"
+msgstr "Заміна у файлах {done} / {total}"
+
+msgid "Searching…"
+msgstr "Пошук…"
+
+msgid "{matches} in {files}"
+msgstr "{matches} у {files}"
+
+msgid "Match Case"
+msgstr "З урахуванням регістру"
+
+msgid "Words"
+msgstr "Слова"
+
+msgid "Regex"
+msgstr "Regex"
+
+msgid "File mask"
+msgstr "Маска файлів"
+
+msgid "In Project"
+msgstr "У проєкті"
+
+msgid "Directory: {dir}"
+msgstr "Каталог: {dir}"
+
+msgid "Confirm: replace {n} in {files} files"
+msgstr "Підтвердьте: замінити {n} у файлах: {files}"
+
+msgid "Replace with"
+msgstr "Замінити на"
+
+msgid "Text to find"
+msgstr "Текст для пошуку"
+
+msgid "open"
+msgstr "відкрити"
+
+msgid "open in Find window"
+msgstr "відкрити у вікні пошуку"
+
+msgid "next field"
+msgstr "наступне поле"
+
+msgid "close"
+msgstr "закрити"
+
+msgid "Search with Ctrl+Shift+F, then Ctrl+Enter to show results here."
+msgstr "Шукайте за допомогою Ctrl+Shift+F, потім Ctrl+Enter, щоб показати результати тут."
+
+msgid "Import statements"
+msgstr "Інструкції імпорту"
+
+msgid "Value write"
+msgstr "Запис значення"
+
+msgid "Usages in code"
+msgstr "Використання в коді"
+
+msgid "Usages in comments and strings"
+msgstr "Використання в коментарях і рядках"
+
+msgid "Do Refactor"
+msgstr "Виконати рефакторинг"
+
+msgid "'{name}' is a pytest built-in fixture"
+msgstr "'{name}' — вбудована фікстура pytest"
+
+msgid "No usages of fixture '{name}' found"
+msgstr "Використань фікстури '{name}' не знайдено"
+
+msgid "Usages of fixture '{name}'"
+msgstr "Використання фікстури '{name}'"
+
+msgid "{n} usage(s) of fixture '{name}'"
+msgstr "Використань фікстури '{name}': {n}"
+
+msgid "Home"
+msgstr "Домашня папка"
+
+msgid "Places"
+msgstr "Місця"
+
+msgid "Desktop"
+msgstr "Робочий стіл"
+
+msgid "Documents"
+msgstr "Документи"
+
+msgid "Downloads"
+msgstr "Завантаження"
+
+msgid "Drives"
+msgstr "Диски"
+
+msgid "Recent"
+msgstr "Нещодавні"
+
+msgid "No folder {path}"
+msgstr "Немає папки {path}"
+
+msgid "Type the new project's folder name"
+msgstr "Введіть назву папки нового проєкту"
+
+msgid "'{name}' cannot be a folder name"
+msgstr "'{name}' не може бути назвою папки"
+
+msgid "{path} already exists"
+msgstr "{path} уже існує"
+
+msgid "Cannot create {path}: {e}"
+msgstr "Не вдалося створити {path}: {e}"
+
+msgid "New Project"
+msgstr "Новий проєкт"
+
+msgid "Open Folder or Project"
+msgstr "Відкрити папку або проєкт"
+
+msgid "Directory to Clone Into"
+msgstr "Каталог для клонування"
+
+msgid "Cannot read this folder: {e}"
+msgstr "Не вдалося прочитати цю папку: {e}"
+
+msgid "No folders here"
+msgstr "Тут немає папок"
+
+msgid "project"
+msgstr "проєкт"
+
+msgid "In {path}"
+msgstr "У {path}"
+
+msgid "Creates {path}"
+msgstr "Створить {path}"
+
+msgid "Opens {path}"
+msgstr "Відкриє {path}"
+
+msgid "Create"
+msgstr "Створити"
+
+msgid "Select"
+msgstr "Вибрати"
+
+msgid "Up (Backspace)"
+msgstr "Вгору (Backspace)"
+
+msgid "Refresh (F5)"
+msgstr "Оновити (F5)"
+
+msgid "Folder path"
+msgstr "Шлях до папки"
+
+msgid "Hidden"
+msgstr "Приховані"
+
+msgid "Show hidden folders (Ctrl+H)"
+msgstr "Показувати приховані папки (Ctrl+H)"
+
+msgid "Name"
+msgstr "Назва"
+
+msgid "new project folder"
+msgstr "нова папка проєкту"
+
+msgid "Generate: put the caret inside a Python class"
+msgstr "Генерація: розмістіть курсор усередині класу Python"
+
+msgid "from class fields"
+msgstr "з полів класу"
+
+msgid "Property '{name}'"
+msgstr "Властивість '{name}'"
+
+msgid "Generate"
+msgstr "Згенерувати"
+
+msgid "Implement Methods"
+msgstr "Реалізувати методи"
+
+msgid "Override Methods"
+msgstr "Перевизначити методи"
+
+msgid "{action}: put the caret inside a Python class"
+msgstr "{action}: розмістіть курсор усередині класу Python"
+
+msgid "Implement Methods: nothing to implement"
+msgstr "Реалізувати методи: нічого реалізовувати"
+
+msgid "Override Methods: nothing to override"
+msgstr "Перевизначити методи: нічого перевизначати"
+
+msgid "Select Methods to Implement"
+msgstr "Виберіть методи для реалізації"
+
+msgid "Select Methods to Override"
+msgstr "Виберіть методи для перевизначення"
+
+msgid "Close Annotations"
+msgstr "Закрити анотації"
+
+msgid "Annotate Previous Revision"
+msgstr "Анотувати попередню ревізію"
+
+msgid "Copy Revision Number"
+msgstr "Копіювати номер ревізії"
+
+msgid "Copied {rev}"
+msgstr "Скопійовано {rev}"
+
+msgid "Version control is not enabled for this project"
+msgstr "Для цього проєкту не ввімкнено систему керування версіями"
+
+msgid "Annotate: the file is not under Git"
+msgstr "Анотування: файл не під керуванням Git"
+
+msgid "Annotate failed: {e}"
+msgstr "Помилка анотування: {e}"
+
+msgid "The file was added in this commit: it has no previous revision"
+msgstr "Файл було додано в цьому коміті: попередньої ревізії немає"
+
+msgid "{path} is not in {rev}"
+msgstr "{path} немає в {rev}"
+
+msgid "Annotate Previous Revision: {e}"
+msgstr "Анотувати попередню ревізію: {e}"
+
+msgid "Checkout {branch}"
+msgstr "Переключитися на {branch}"
+
+msgid "Merge '{branch}' into '{current}'"
+msgstr "Злити '{branch}' у '{current}'"
+
+msgid "Show in Log"
+msgstr "Показати в журналі"
+
+msgid "Delete {branch}"
+msgstr "Видалити {branch}"
+
+msgid "Merge"
+msgstr "Злити"
+
+msgid "Delete Branch"
+msgstr "Видалити гілку"
+
+msgid "Deleted branch {name}"
+msgstr "Гілку {name} видалено"
+
+msgid "not merged into {branch}: {n} commit(s) will be lost"
+msgstr "не злито з {branch}: буде втрачено комітів: {n}"
+
+msgid "Force Delete {name}"
+msgstr "Примусово видалити {name}"
+
+msgid "Deleted branch {name} (it was not merged)"
+msgstr "Гілку {name} видалено (її не було злито)"
+
+msgid "{file} ({rev} ↔ Local)"
+msgstr "{file} ({rev} ↔ Локальний)"
+
+msgid "{file} does not exist in {rev}"
+msgstr "{file} не існує в {rev}"
+
+msgid "Cannot read {path} in {rev}: {error}"
+msgstr "Не вдалося прочитати {path} у {rev}: {error}"
+
+msgid "Local: {path}"
+msgstr "Локальний: {path}"
+
+msgid "There is no other branch to compare with"
+msgstr "Немає іншої гілки для порівняння"
+
+msgid "Open a file to compare it with a branch"
+msgstr "Відкрийте файл, щоб порівняти його з гілкою"
+
+msgid "Double click"
+msgstr "Подвійне клацання"
+
+msgid "Show Diff with Working Tree"
+msgstr "Показати відмінності з робочим деревом"
+
+msgid "Git: Show History"
+msgstr "Git: показати історію"
+
+msgid "Git: Compare with Branch…"
+msgstr "Git: порівняти з гілкою…"
+
+msgid "Git: Show History for Selection (lines {from}–{to})"
+msgstr "Git: показати історію виділеного (рядки {from}–{to})"
+
+msgid "Git: Annotate with Git Blame"
+msgstr "Git: анотувати за допомогою Git Blame"
+
+msgid "Open a file to see its history"
+msgstr "Відкрийте файл, щоб побачити його історію"
+
+msgid "{file} is not in the repository"
+msgstr "{file} немає в репозиторії"
+
+msgid "Cannot read the history: {err}"
+msgstr "Не вдалося прочитати історію: {err}"
+
+msgid "History for {file} lines {from}–{to}"
+msgstr "Історія {file}, рядки {from}–{to}"
+
+msgid "History for {file}"
+msgstr "Історія {file}"
+
+msgid "No commits: the file is not committed yet"
+msgstr "Немає комітів: файл ще не закомічено"
+
+msgid "{n} commit(s)"
+msgstr "Комітів: {n}"
+
+msgid "↑↓ select · Enter, Ctrl+D or double click: full diff · Esc close"
+msgstr "↑↓ — вибір · Enter, Ctrl+D або подвійне клацання — повні відмінності · Esc — закрити"
+
+msgid "Compare with Local"
+msgstr "Порівняти з локальним"
+
+msgid "Close"
+msgstr "Закрити"
+
+msgid "All branches"
+msgstr "Усі гілки"
+
+msgid "{name} (current)"
+msgstr "{name} (поточна)"
+
+msgid "All users"
+msgstr "Усі користувачі"
+
+msgid "Text or hash"
+msgstr "Текст або хеш"
+
+msgid "Branch"
+msgstr "Гілка"
+
+msgid "Branch: {branch}"
+msgstr "Гілка: {branch}"
+
+msgid "User"
+msgstr "Користувач"
+
+msgid "User: {user}"
+msgstr "Користувач: {user}"
+
+msgid "Date: {date}"
+msgstr "Дата: {date}"
+
+msgid "Date"
+msgstr "Дата"
+
+msgid "Paths: {paths}"
+msgstr "Шляхи: {paths}"
+
+msgid "Paths"
+msgstr "Шляхи"
+
+msgid "Cherry-Pick"
+msgstr "Cherry-pick"
+
+msgid "Checkout Revision"
+msgstr "Переключитися на ревізію"
+
+msgid "Reset Current Branch to Here…"
+msgstr "Скинути поточну гілку до цього місця…"
+
+msgid "Revert Commit"
+msgstr "Відмінити коміт"
+
+msgid "Undo Commit"
+msgstr "Скасувати коміт"
+
+msgid "Interactively Rebase from Here…"
+msgstr "Інтерактивно перебазувати звідси…"
+
+msgid "Copied revision number {rev}"
+msgstr "Номер ревізії {rev} скопійовано"
+
+msgid "{mode} reset to {rev}"
+msgstr "{mode}-скидання до {rev}"
+
+msgid "Reset"
+msgstr "Скинути"
+
+msgid "Cannot list the conflicts: {error}"
+msgstr "Не вдалося отримати список конфліктів: {error}"
+
+msgid "No conflicts to resolve"
+msgstr "Немає конфліктів для розв'язання"
+
+msgid "Resolve"
+msgstr "Розв'язати"
+
+msgid "Resolved {files} using yours"
+msgstr "Розв'язано {files}, прийнято вашу версію"
+
+msgid "Resolved {files} using theirs"
+msgstr "Розв'язано {files}, прийнято їхню версію"
+
+msgid "Cannot resolve"
+msgstr "Не вдалося розв'язати"
+
+msgid "Wait for “{task}” to finish"
+msgstr "Зачекайте, поки завершиться «{task}»"
+
+msgid "Already rebased commits and {branch}"
+msgstr "Уже перебазовані коміти та {branch}"
+
+msgid "Already rebased commits"
+msgstr "Уже перебазовані коміти"
+
+msgid "Changes from {branch}"
+msgstr "Зміни з {branch}"
+
+msgid "Their version"
+msgstr "Їхня версія"
+
+msgid "Cannot read the versions of {file}: {error}"
+msgstr "Не вдалося прочитати версії {file}: {error}"
+
+msgid "Merged {file}"
+msgstr "Злито {file}"
+
+msgid "Cannot save the merge"
+msgstr "Не вдалося зберегти злиття"
+
+msgid "All conflicts are resolved. Continue Rebase to go on."
+msgstr "Усі конфлікти розв'язано. Виберіть «Продовжити перебазування», щоб продовжити."
+
+msgid "All conflicts are resolved. Commit to finish the merge."
+msgstr "Усі конфлікти розв'язано. Створіть коміт, щоб завершити злиття."
+
+msgid "Accept Yours"
+msgstr "Прийняти вашу"
+
+msgid "Accept Theirs"
+msgstr "Прийняти їхню"
+
+msgid "Merge…"
+msgstr "Злити…"
+
+msgid "{n} file(s) with conflicts. Yours: the commit being rebased; Theirs: the branch it is rebased onto"
+msgstr "Файлів із конфліктами: {n}. Ваша — коміт, що перебазовується; їхня — гілка, на яку перебазовують"
+
+msgid "{n} file(s) with merge conflicts"
+msgstr "Файлів із конфліктами злиття: {n}"
+
+msgid "Conflicts"
+msgstr "Конфлікти"
+
+msgid "↑↓ select · Enter or double click: Merge… · Esc close"
+msgstr "↑↓ — вибір · Enter або подвійне клацання: Злити… · Esc — закрити"
+
+msgid "No local changes for a patch"
+msgstr "Немає локальних змін для патча"
+
+msgid "Save the patch to {path}"
+msgstr "Зберегти патч до {path}"
+
+msgid "{what}; replaces the file"
+msgstr "{what}; замінює файл"
+
+msgid "Copy the patch to the clipboard"
+msgstr "Копіювати патч до буфера обміну"
+
+msgid "Apply {path}"
+msgstr "Застосувати {path}"
+
+msgid "to the working tree"
+msgstr "до робочого дерева"
+
+msgid "No file {path}"
+msgstr "Немає файлу {path}"
+
+msgid "Apply the patch from the clipboard"
+msgstr "Застосувати патч із буфера обміну"
+
+msgid "Saved a patch of {n} file(s) to {path}"
+msgstr "Збережено патч для файлів: {n}, до {path}"
+
+msgid "Copied a patch of {n} file(s)"
+msgstr "Скопійовано патч для файлів: {n}"
+
+msgid "Could not read {path}: {e}"
+msgstr "Не вдалося прочитати {path}: {e}"
+
+msgid "That is not a patch"
+msgstr "Це не патч"
+
+msgid "Push Commits to {target}"
+msgstr "Надіслати коміти до {target}"
+
+msgid "Push Commits"
+msgstr "Надіслати коміти"
+
+msgid "Nothing to push: the remote branch has all commits"
+msgstr "Нічого надсилати: віддалена гілка має всі коміти"
+
+msgid "{n} commit(s) from {branch}"
+msgstr "Комітів з {branch}: {n}"
+
+msgid "New branch, upstream will be set"
+msgstr "Нова гілка, буде встановлено висхідну"
+
+msgid "↑↓ commits · double click a file: diff · Enter Push · Esc cancel"
+msgstr "↑↓ — коміти · подвійне клацання файлу — відмінності · Enter — надіслати · Esc — скасувати"
+
+msgid "Cannot rebase: {e}"
+msgstr "Не вдалося перебазувати: {e}"
+
+msgid "There are no commits to rebase"
+msgstr "Немає комітів для перебазування"
+
+msgid "Rebase"
+msgstr "Перебазувати"
+
+msgid "No rebase is in progress"
+msgstr "Перебазування не виконується"
+
+msgid "pushed"
+msgstr "надіслано"
+
+msgid "↑ Up"
+msgstr "↑ Вгору"
+
+msgid "↓ Down"
+msgstr "↓ Вниз"
+
+msgid "Rebasing {n} commit of {branch}"
+msgstr "Перебазування {n} коміту з {branch}"
+
+msgid "Rebasing {n} commits of {branch}"
+msgstr "Перебазування комітів з {branch}: {n}"
+
+msgid "Rebasing {n} commit"
+msgstr "Перебазування {n} коміту"
+
+msgid "Rebasing {n} commits"
+msgstr "Перебазування комітів: {n}"
+
+msgid "New message for {commit}"
+msgstr "Нове повідомлення для {commit}"
+
+msgid "Message of the combined commit {commit}"
+msgstr "Повідомлення об'єднаного коміту {commit}"
+
+msgid "Stash and Rebase"
+msgstr "Сховати та перебазувати"
+
+msgid "Start Rebasing"
+msgstr "Почати перебазування"
+
+msgid "{n} of these commits is already pushed: rebasing rewrites published history, and the branch will need a force push."
+msgstr "{n} із цих комітів уже надіслано: перебазування перепише опубліковану історію, і гілку доведеться надсилати примусово."
+
+msgid "{n} of these commits are already pushed: rebasing rewrites published history, and the branch will need a force push."
+msgstr "Комітів із цих, що вже надіслано: {n}. Перебазування перепише опубліковану історію, і гілку доведеться надсилати примусово."
+
+msgid "You have uncommitted changes. They will be stashed before the rebase and put back after it."
+msgstr "У вас є незакомічені зміни. Їх буде сховано перед перебазуванням і повернено після нього."
+
+msgid "P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel"
+msgstr "P R E S F D — задати дію · Alt+↑↓ — перемістити · Tab — повідомлення · Ctrl+Enter — почати · Esc — скасувати"
+
+msgid "No local changes to stash"
+msgstr "Немає локальних змін для схованки"
+
+msgid "No local changes to shelve"
+msgstr "Немає локальних змін для відкладання"
+
+msgid "There are no shelved changes"
+msgstr "Немає відкладених змін"
+
+msgid "There are no stashes"
+msgstr "Немає схованок"
+
+msgid "Shelve"
+msgstr "Відкласти"
+
+msgid "Stash"
+msgstr "Схованка"
+
+msgid "Changes stashed"
+msgstr "Зміни сховано"
+
+msgid "Unshelve"
+msgstr "Повернути відкладене"
+
+msgid "Pop Stash"
+msgstr "Витягти зі схованки"
+
+msgid "Apply Stash"
+msgstr "Застосувати схованку"
+
+msgid "Deleted the shelved changes “{message}”"
+msgstr "Відкладені зміни «{message}» видалено"
+
+msgid "Drop Stash"
+msgstr "Видалити схованку"
+
+msgid "Dropped {name}"
+msgstr "Видалено {name}"
+
+msgid "shelf: {name}"
+msgstr "відкладене: {name}"
+
+msgid "Base"
+msgstr "Основа"
+
+msgid "Shelved"
+msgstr "Відкладено"
+
+msgid "{n} file(s)"
+msgstr "Файлів: {n}"
+
+msgid "Include untracked files"
+msgstr "Включити невідстежувані файли"
+
+msgid "{n} changed file(s) go to the shelf and are rolled back. Message:"
+msgstr "Змінені файли ({n}) потраплять до відкладених і будуть відкочені. Повідомлення:"
+
+msgid "Enter shelve · Esc cancel"
+msgstr "Enter — відкласти · Esc — скасувати"
+
+msgid "{n} changed file(s) on {branch} go to a new stash. Message:"
+msgstr "Змінені файли ({n}) у {branch} потраплять до нової схованки. Повідомлення:"
+
+msgid "Enter create · Alt+U untracked · Esc cancel"
+msgstr "Enter — створити · Alt+U — невідстежувані · Esc — скасувати"
+
+msgid "Create Stash"
+msgstr "Створити схованку"
+
+msgid "new"
+msgstr "нове"
+
+msgid "Apply, keep"
+msgstr "Застосувати, залишити"
+
+msgid "Pop"
+msgstr "Витягти"
+
+msgid "{n} shelved list(s) · changes go to {branch}"
+msgstr "Списків відкладених змін: {n} · зміни потраплять до {branch}"
+
+msgid "{n} stash(es) · changes go to {branch}"
+msgstr "Схованок: {n} · зміни потраплять до {branch}"
+
+msgid "Files in {name} (click: diff)"
+msgstr "Файли в {name} (клацніть: відмінності)"
+
+msgid "Delete the shelved “{message}”? This cannot be undone."
+msgstr "Видалити відкладене «{message}»? Цю дію не можна скасувати."
+
+msgid "Drop {name} “{message}”? This cannot be undone."
+msgstr "Видалити {name} «{message}»? Цю дію не можна скасувати."
+
+msgid "↑↓ select · Enter Unshelve · Shift+Enter apply and keep · Delete · Ctrl+D diff · Esc close"
+msgstr "↑↓ — вибір · Enter — повернути · Shift+Enter — застосувати й залишити · Delete · Ctrl+D — відмінності · Esc — закрити"
+
+msgid "↑↓ select · Enter Apply · Shift+Enter Pop · Delete Drop · Ctrl+D diff · Esc close"
+msgstr "↑↓ — вибір · Enter — застосувати · Shift+Enter — витягти · Delete — видалити · Ctrl+D — відмінності · Esc — закрити"
+
+msgid "Moments ago"
+msgstr "Щойно"
+
+msgid "{n} minute ago"
+msgstr "{n} хвилину тому"
+
+msgid "{n} hour ago"
+msgstr "{n} годину тому"
+
+msgid "Rebasing {branch}{step}"
+msgstr "Перебазування {branch}{step}"
+
+msgid "{commit} (detached)"
+msgstr "{commit} (відокремлений)"
+
+msgid "Version Control"
+msgstr "Керування версіями"
+
+msgid "Creating Git repository…"
+msgstr "Створення репозиторію Git…"
+
+msgid "Created Git repository; reading status…"
+msgstr "Репозиторій Git створено; читання стану…"
+
+msgid "Created Git repository"
+msgstr "Репозиторій Git створено"
+
+msgid "git init failed: {error}"
+msgstr "Помилка git init: {error}"
+
+msgid "Wait for “{operation}” to finish"
+msgstr "Зачекайте, поки завершиться «{operation}»"
+
+msgid "{operation} failed: {error}"
+msgstr "{operation}: не вдалося: {error}"
+
+msgid "Checkout"
+msgstr "Переключитися"
+
+msgid "Checked out {branch}"
+msgstr "Переключено на {branch}"
+
+msgid "Rolled back {n} file"
+msgstr "Відкочено {n} файл"
+
+msgid "Rolled back {n} files"
+msgstr "Відкочено файлів: {n}"
+
+msgid "New Branch"
+msgstr "Нова гілка"
+
+msgid "Created and checked out {branch}"
+msgstr "Створено та переключено на {branch}"
+
+msgid "Version control is not enabled. Use “Create Git Repository” in the Commit window."
+msgstr "Керування версіями не ввімкнено. Скористайтеся «Створити репозиторій Git» у вікні коміту."
+
+msgid "Annotate: open a file first"
+msgstr "Анотування: спочатку відкрийте файл"
+
+msgid "No changes to roll back"
+msgstr "Немає змін для відкочування"
+
+msgid "Rollback {n} file"
+msgstr "Відкотити {n} файл"
+
+msgid "Rollback {n} files"
+msgstr "Відкотити файлів: {n}"
+
+msgid "{file} (HEAD ↔ Local)"
+msgstr "{file} (HEAD ↔ Локальний)"
+
+msgid "Before Commit checks are running: wait for them or cancel them"
+msgstr "Виконуються перевірки перед комітом: зачекайте або скасуйте їх"
+
+msgid "No changes selected for commit"
+msgstr "Не вибрано змін для коміту"
+
+msgid "Commit message is empty"
+msgstr "Повідомлення коміту порожнє"
+
+msgid "{file} could not be saved, so nothing was committed"
+msgstr "Не вдалося зберегти {file}, тому нічого не закомічено"
+
+msgid "Commit and Push"
+msgstr "Закомітити й надіслати"
+
+msgid "{n} file committed: {subject} ({commit})"
+msgstr "Закомічено {n} файл: {subject} ({commit})"
+
+msgid "{n} files committed: {subject} ({commit})"
+msgstr "Закомічено файлів: {n}: {subject} ({commit})"
+
+msgid "Cannot read the last commit message: {error}"
+msgstr "Не вдалося прочитати повідомлення останнього коміту: {error}"
+
+msgid "New Branch…"
+msgstr "Нова гілка…"
+
+msgid "current · tracks {upstream}"
+msgstr "поточна · відстежує {upstream}"
+
+msgid "current"
+msgstr "поточна"
+
+msgid "remote"
+msgstr "віддалена"
+
+msgid "tracks {upstream}"
+msgstr "відстежує {upstream}"
+
+msgid "Invalid branch name"
+msgstr "Недійсна назва гілки"
+
+msgid "Create branch “{name}” and check it out"
+msgstr "Створити гілку «{name}» і переключитися на неї"
+
+msgid "from {branch}"
+msgstr "з {branch}"
+
+msgid "Show Git Log"
+msgstr "Показати журнал Git"
+
+msgid "Commit Tool Window"
+msgstr "Вікно коміту"
+
+msgid "Version control is not enabled for this project."
+msgstr "Для цього проєкту не ввімкнено систему керування версіями."
+
+msgid "Create Git Repository…"
+msgstr "Створити репозиторій Git…"
+
+msgid "No changes"
+msgstr "Немає змін"
+
+msgid "Changes"
+msgstr "Зміни"
+
+msgid "Unversioned Files"
+msgstr "Файли поза версіями"
+
+msgid "Refresh"
+msgstr "Оновити"
+
+msgid "Rollback  Ctrl+Alt+Z"
+msgstr "Відкотити  Ctrl+Alt+Z"
+
+msgid "Show Diff  Ctrl+D"
+msgstr "Показати відмінності  Ctrl+D"
+
+msgid "Amend"
+msgstr "Виправити"
+
+msgid "Before commit: {status}"
+msgstr "Перед комітом: {status}"
+
+msgid "Commit ({n})"
+msgstr "Закомітити ({n})"
+
+msgid "Commit and Push…"
+msgstr "Закомітити й надіслати…"
+
+msgid "Version control is not enabled for this project. Use “Create Git Repository” in the Commit window (Alt+0)."
+msgstr "Для цього проєкту не ввімкнено систему керування версіями. Скористайтеся «Створити репозиторій Git» у вікні коміту (Alt+0)."
+
+msgid "HEAD ({branch})"
+msgstr "HEAD ({branch})"
+
+msgid "Local"
+msgstr "Локальні"
+
+msgid "Remote"
+msgstr "Віддалені"
+
+msgid "No commits yet"
+msgstr "Комітів ще немає"
+
+msgid "No commits match the filters"
+msgstr "Немає комітів, що відповідають фільтрам"
+
+msgid "{n} file changed"
+msgstr "Змінено {n} файл"
+
+msgid "{n} files changed"
+msgstr "Змінено файлів: {n}"
+
+msgid "Log"
+msgstr "Журнал"
+
+msgid "{n} commits"
+msgstr "Комітів: {n}"
+
+msgid "Tag {name}"
+msgstr "Тег {name}"
+
+msgid "HEAD (detached)"
+msgstr "HEAD (відокремлений)"
+
+msgid "Remote branch {name}"
+msgstr "Віддалена гілка {name}"
+
+msgid ", also {name}"
+msgstr ", а також {name}"
+
+msgid "Current branch {name}{also}"
+msgstr "Поточна гілка {name}{also}"
+
+msgid "Branch {name}{also}"
+msgstr "Гілка {name}{also}"
+
+msgid "Go to Test works in Python files"
+msgstr "Перехід до тесту працює у файлах Python"
+
+msgid "No source file found for {file}"
+msgstr "Не знайдено вихідного файлу для {file}"
+
+msgid "Choose Subject for Test"
+msgstr "Виберіть об'єкт для тесту"
+
+msgid "Choose Test"
+msgstr "Виберіть тест"
+
+msgid "Create New Test…"
+msgstr "Створити новий тест…"
+
+msgid "Cannot create {file}: {e}"
+msgstr "Не вдалося створити {file}: {e}"
+
+msgid "Created {file}"
+msgstr "Створено {file}"
+
+msgid "Go to Implementation"
+msgstr "Перейти до реалізації"
+
+msgid "No implementations found"
+msgstr "Реалізацій не знайдено"
+
+msgid "Choose Implementation"
+msgstr "Виберіть реалізацію"
+
+msgid "Go to Super Method works in a method or a class"
+msgstr "Перехід до батьківського методу працює в методі або класі"
+
+msgid "ty does not know this class"
+msgstr "ty не знає цього класу"
+
+msgid "No super classes found"
+msgstr "Суперкласів не знайдено"
+
+msgid "Choose Super Class"
+msgstr "Виберіть суперклас"
+
+msgid "No super method of '{name}' found"
+msgstr "Батьківського методу для '{name}' не знайдено"
+
+msgid "No function or method at the caret"
+msgstr "Біля курсора немає функції чи методу"
+
+msgid "No class at the caret"
+msgstr "Біля курсора немає класу"
+
+msgid "Callers of '{name}'"
+msgstr "Виклики '{name}'"
+
+msgid "Callees of '{name}'"
+msgstr "Викликані з '{name}'"
+
+msgid "Supertypes of '{name}'"
+msgstr "Супертипи '{name}'"
+
+msgid "Subtypes of '{name}'"
+msgstr "Підтипи '{name}'"
+
+msgid "none"
+msgstr "немає"
+
+msgid "Local History: open a file first"
+msgstr "Локальна історія: спочатку відкрийте файл"
+
+msgid "Local History: no revisions of {file} yet (they are kept on save)"
+msgstr "Локальна історія: ревізій {file} ще немає (вони зберігаються під час збереження)"
+
+msgid "Label: {name}  —  {age}"
+msgstr "Мітка: {name}  —  {age}"
+
+msgid "{age} · deleted, Ctrl+Enter restores"
+msgstr "{age} · видалено, Ctrl+Enter відновлює"
+
+msgid "{file} (Local History ↔ Current)"
+msgstr "{file} (локальна історія ↔ поточний)"
+
+msgid "Current"
+msgstr "Поточний"
+
+msgid "Current (deleted)"
+msgstr "Поточний (видалений)"
+
+msgid "{error}: nothing was reverted"
+msgstr "{error}: нічого не відкочено"
+
+msgid "Could not restore {file}: {error}"
+msgstr "Не вдалося відновити {file}: {error}"
+
+msgid "Restored {file} from Local History ({age})"
+msgstr "Відновлено {file} з локальної історії ({age})"
+
+msgid "Reverted to the revision from {age} (Ctrl+Z undoes)"
+msgstr "Повернено до ревізії від {age} (Ctrl+Z скасовує)"
+
+msgid "Put label '{name}'"
+msgstr "Додати мітку '{name}'"
+
+msgid "on the whole project, now"
+msgstr "до всього проєкту, зараз"
+
+msgid "Local History: label '{name}' put"
+msgstr "Локальна історія: мітку '{name}' додано"
+
+msgid "Local History: could not put the label: {error}"
+msgstr "Локальна історія: не вдалося додати мітку: {error}"
+
+msgid "Open {file}"
+msgstr "Відкрити {file}"
+
+msgid "Create {file}"
+msgstr "Створити {file}"
+
+msgid "Cannot create {file}: {error}"
+msgstr "Не вдалося створити {file}: {error}"
+
+msgid "Cannot save the environment choice: {error}"
+msgstr "Не вдалося зберегти вибір середовища: {error}"
+
+msgid "No request here"
+msgstr "Тут немає запиту"
+
+msgid "No requests in this file"
+msgstr "У цьому файлі немає запитів"
+
+msgid "Open an .http file to run its requests"
+msgstr "Відкрийте файл .http, щоб виконати його запити"
+
+msgid "Cannot read {file}"
+msgstr "Не вдалося прочитати {file}"
+
+msgid "No request at line {line} of {file} any more"
+msgstr "У рядку {line} файлу {file} більше немає запиту"
+
+msgid "Sending {request}…"
+msgstr "Надсилання {request}…"
+
+msgid "Cancelling the request…"
+msgstr "Скасування запиту…"
+
+msgid "sending…"
+msgstr "надсилання…"
+
+msgid "Select a response"
+msgstr "Виберіть відповідь"
+
+msgid "Added {request} to {file}"
+msgstr "Додано {request} до {file}"
+
+msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
+msgstr "{package} не встановлено в {env}. Установити його та запустити '{config}' з покриттям?"
+
+msgid "{package} is not installed in {env}. Install it and debug '{config}'?"
+msgstr "{package} не встановлено в {env}. Установити його та налагодити '{config}'?"
+
+msgid "{package} is not installed in {env}. Install it and attach to {process}?"
+msgstr "{package} не встановлено в {env}. Установити його та приєднатися до {process}?"
+
+msgid "Installing {package}…"
+msgstr "Установлення {package}…"
+
+msgid "{package} installed"
+msgstr "{package} установлено"
+
+msgid "Installing {package} failed: {err}"
+msgstr "Не вдалося встановити {package}: {err}"
+
+msgid "Cannot find '{name}'"
+msgstr "Не вдалося знайти '{name}'"
+
+msgid "Cannot find module '{module}'"
+msgstr "Не вдалося знайти модуль '{module}'"
+
+msgid "Your keymap.json could not be read: the defaults are in use"
+msgstr "Не вдалося прочитати ваш keymap.json: використовуються типові значення"
+
+msgid "Import PyCharm Keymap"
+msgstr "Імпортувати розкладку PyCharm"
+
+msgid "your active custom keymap from PyCharm's settings"
+msgstr "ваша активна власна розкладка з налаштувань PyCharm"
+
+msgid "Reset All Shortcuts"
+msgstr "Скинути всі скорочення"
+
+msgid "{n} changed action(s) back to the defaults"
+msgstr "Змінених дій повернено до типових: {n}"
+
+msgid "changed"
+msgstr "змінено"
+
+msgid "Add Keyboard Shortcut…"
+msgstr "Додати клавіатурне скорочення…"
+
+msgid "Remove {shortcut}"
+msgstr "Видалити {shortcut}"
+
+msgid "no shortcut"
+msgstr "немає скорочення"
+
+msgid "Reset to Default"
+msgstr "Скинути до типового"
+
+msgid "Cannot save the keymap: {err}"
+msgstr "Не вдалося зберегти розкладку клавіш: {err}"
+
+msgid "Removed {shortcut} from {action}"
+msgstr "Видалено {shortcut} з {action}"
+
+msgid "{action}: default shortcuts"
+msgstr "{action}: типові скорочення"
+
+msgid "All shortcuts are the defaults again"
+msgstr "Усі скорочення знову типові"
+
+msgid "No PyCharm settings found in %APPDATA%\\JetBrains"
+msgstr "У %APPDATA%\\JetBrains не знайдено налаштувань PyCharm"
+
+msgid "PyCharm uses its built-in keymap, which is Litebrisk IDE's default already. Nothing to import."
+msgstr "PyCharm використовує вбудовану розкладку, яка вже є типовою в Litebrisk IDE. Нічого імпортувати."
+
+msgid "Imported '{name}' from {version}: {n} action(s)"
+msgstr "Імпортовано '{name}' з {version}: дій — {n}"
+
+msgid ", {n} skipped (actions or keys Litebrisk IDE does not have)"
+msgstr ", пропущено: {n} (дії або клавіші, яких немає в Litebrisk IDE)"
+
+msgid ". It is based on '{parent}'; only its own changes were taken, on top of the default keymap"
+msgstr ". Вона ґрунтується на '{parent}'; взято лише її власні зміни поверх типової розкладки"
+
+msgid "Cannot read the PyCharm keymap '{name}': {err}"
+msgstr "Не вдалося прочитати розкладку PyCharm '{name}': {err}"
+
+msgid "{shortcut}: {action} (removed from {others})"
+msgstr "{shortcut}: {action} (видалено з {others})"
+
+msgid "Press the keys…"
+msgstr "Натисніть клавіші…"
+
+msgid "Keyboard Shortcut for '{action}'"
+msgstr "Клавіатурне скорочення для '{action}'"
+
+msgid "Already used by {actions}; Enter takes it away from them."
+msgstr "Уже використовується для {actions}; Enter забере його в них."
+
+msgid "Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."
+msgstr "До двох натискань (Ctrl+K, Ctrl+C). Enter застосовує, Esc скасовує, третє натискання починає спочатку."
+
+msgid "Usages of '{name}' (file only, without ty)"
+msgstr "Використання '{name}' (лише файл, без ty)"
+
+msgid "{n} usage(s) of '{name}' in this file (file only: without ty other files are not searched)"
+msgstr "Використань '{name}' у цьому файлі: {n} (лише файл: без ty інші файли не шукаються)"
+
+msgid "Rename without ty works for local variables and parameters; '{name}' is not local (other files may use it)"
+msgstr "Перейменування без ty працює для локальних змінних і параметрів; '{name}' не є локальним (інші файли можуть його використовувати)"
+
+msgid "Rename '{name}': type the new name ({n} occurrence(s) in the function), Esc when done"
+msgstr "Перейменувати '{name}': введіть нову назву (входжень у функції: {n}), Esc — коли завершите"
+
+msgid "Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter"
+msgstr "Аналіз коду вимкнено: ty не знайдено. Доповнення пропонує слова з файлу; для типів, навігації та швидких виправлень виконайте `pip install ty` в інтерпретаторі проєкту"
+
+msgid "Reading the packages of {interpreter}…"
+msgstr "Читання пакетів {interpreter}…"
+
+msgid "Copied the packages of {interpreter} for code insight ({kb} KB)"
+msgstr "Пакети {interpreter} скопійовано для аналізу коду ({kb} КБ)"
+
+msgid "Cannot read the packages of {host} ({error}): code insight uses the last copy"
+msgstr "Не вдалося прочитати пакети {host} ({error}): аналіз коду використовує останню копію"
+
+msgid "{what} needs TypeScript 7: add it to the project or download it when Litebrisk IDE offers"
+msgstr "{what} потребує TypeScript 7: додайте його до проєкту або завантажте, коли Litebrisk IDE запропонує"
+
+msgid "{what}: TypeScript is starting…"
+msgstr "{what}: TypeScript запускається…"
+
+msgid "{what} needs ty: install it in the project interpreter (pip install ty)"
+msgstr "{what} потребує ty: установіть його в інтерпретатор проєкту (pip install ty)"
+
+msgid "{what}: ty is starting…"
+msgstr "{what}: ty запускається…"
+
+msgid "No place to go back to"
+msgstr "Немає місця для повернення назад"
+
+msgid "No place to go forward to"
+msgstr "Немає місця для переходу вперед"
+
+msgid "{action} works in Python files"
+msgstr "{action} працює у файлах Python"
+
+msgid "Go to Declaration"
+msgstr "Перейти до оголошення"
+
+msgid "Cannot find type declaration to go to"
+msgstr "Не вдалося знайти оголошення типу для переходу"
+
+msgid "Cannot find declaration to go to"
+msgstr "Не вдалося знайти оголошення для переходу"
+
+msgid "No documentation found"
+msgstr "Документацію не знайдено"
+
+msgid "Quick Documentation: ty: {error}"
+msgstr "Швидка документація: ty: {error}"
+
+msgid "Type: {type}"
+msgstr "Тип: {type}"
+
+msgid "No type information here"
+msgstr "Тут немає інформації про тип"
+
+msgid "Extract Method: {error}"
+msgstr "Винести метод: {error}"
+
+msgid "{action}: no expression here"
+msgstr "{action}: тут немає виразу"
+
+msgid "Expressions"
+msgstr "Вирази"
+
+msgid "Replace this occurrence only"
+msgstr "Замінити лише це входження"
+
+msgid "Replace all {n} occurrences"
+msgstr "Замінити всі входження ({n})"
+
+msgid "Multiple occurrences found"
+msgstr "Знайдено кілька входжень"
+
+msgid "Inline: {error}"
+msgstr "Вбудувати: {error}"
+
+msgid "Inlined variable '{name}' (1 usage)"
+msgstr "Змінну '{name}' вбудовано (1 використання)"
+
+msgid "Inlined variable '{name}' ({n} usages)"
+msgstr "Змінну '{name}' вбудовано (використань: {n})"
+
+msgid "Inline all 1 invocation and remove '{name}'"
+msgstr "Вбудувати єдиний виклик і видалити '{name}'"
+
+msgid "Inline all {n} invocations and remove '{name}'"
+msgstr "Вбудувати всі виклики ({n}) і видалити '{name}'"
+
+msgid "Inline this invocation only and keep the function"
+msgstr "Вбудувати лише цей виклик і залишити функцію"
+
+msgid "Inline Function"
+msgstr "Вбудувати функцію"
+
+msgid "Cannot find definition"
+msgstr "Не вдалося знайти визначення"
+
+msgid "No parameter info here (without ty only functions of this file and builtins are known)"
+msgstr "Тут немає інформації про параметри (без ty відомі лише функції цього файлу та вбудовані)"
+
+msgid "No parameter info here"
+msgstr "Тут немає інформації про параметри"
+
+msgid "No suggestions"
+msgstr "Немає пропозицій"
+
+msgid "The file changed; try again"
+msgstr "Файл змінився; спробуйте ще раз"
+
+msgid "Cannot rename this element"
+msgstr "Цей елемент не можна перейменувати"
+
+msgid "Rename module '{old}' and its usages to '{new}'"
+msgstr "Перейменувати модуль '{old}' і його використання на '{new}'"
+
+msgid "in all files, comments and strings"
+msgstr "у всіх файлах, коментарях і рядках"
+
+msgid "in all files"
+msgstr "у всіх файлах"
+
+msgid "Rename '{old}' to '{new}'"
+msgstr "Перейменувати '{old}' на '{new}'"
+
+msgid "Preview…"
+msgstr "Попередній перегляд…"
+
+msgid "usages in the Find window, then Do Refactor"
+msgstr "використання у вікні пошуку, потім «Виконати рефакторинг»"
+
+msgid "Search in comments and strings"
+msgstr "Шукати в коментарях і рядках"
+
+msgid "Rename: {path} already exists"
+msgstr "Перейменування: {path} уже існує"
+
+msgid "Nothing to rename"
+msgstr "Нічого перейменовувати"
+
+msgid "Refactoring Preview: rename '{old}' to '{new}'"
+msgstr "Попередній перегляд рефакторингу: перейменування '{old}' на '{new}'"
+
+msgid "Renamed '{old}' to '{new}': {count} occurrence(s) in {n} file(s)"
+msgstr "Перейменовано '{old}' на '{new}': входжень — {count}, файлів — {n}"
+
+msgid "Rename could not write: {files}"
+msgstr "Під час перейменування не вдалося записати: {files}"
+
+msgid "Undo {action}: {n} file(s)"
+msgstr "Скасувати {action}: файлів — {n}"
+
+msgid "updated {count} import reference(s) in {files} file(s)"
+msgstr "оновлено посилань на імпорт: {count}, файлів: {files}"
+
+msgid "Could not update imports: {files}"
+msgstr "Не вдалося оновити імпорти: {files}"
+
+msgid "The code changed where the import goes; it was not added"
+msgstr "Код змінився там, куди додається імпорт; його не додано"
+
+msgid "New Project…"
+msgstr "Новий проєкт…"
+
+msgid "New…"
+msgstr "Створити…"
+
+msgid "Open…"
+msgstr "Відкрити…"
+
+msgid "Open File…"
+msgstr "Відкрити файл…"
+
+msgid "Settings…"
+msgstr "Налаштування…"
+
+msgid "Keymap…"
+msgstr "Розкладка клавіш…"
+
+msgid "Manage IDE Settings"
+msgstr "Керування налаштуваннями IDE"
+
+msgid "Export Settings…"
+msgstr "Експортувати налаштування…"
+
+msgid "Import Settings…"
+msgstr "Імпортувати налаштування…"
+
+msgid "Exit"
+msgstr "Вийти"
+
+msgid "Run '{name}' (1 step)"
+msgstr "Запустити '{name}' (1 крок)"
+
+msgid "Run '{name}' ({n} steps)"
+msgstr "Запустити '{name}' (кроків: {n})"
+
+msgid "No replace sets yet"
+msgstr "Наборів заміни ще немає"
+
+msgid "Saved to replace set '{name}'"
+msgstr "Збережено до набору заміни '{name}'"
+
+msgid "Could not save the replace sets: {err}"
+msgstr "Не вдалося зберегти набори заміни: {err}"
+
+msgid "Save Pair as New Set"
+msgstr "Зберегти пару як новий набір"
+
+msgid "Add Pair to Set"
+msgstr "Додати пару до набору"
+
+msgid "Edit Replace Sets…"
+msgstr "Редагувати набори заміни…"
+
+msgid "Find…"
+msgstr "Знайти…"
+
+msgid "Replace…"
+msgstr "Замінити…"
+
+msgid "Run '{name}'"
+msgstr "Запустити '{name}'"
+
+msgid "Show in {file_manager}"
+msgstr "Показати в {file_manager}"
+
+msgid "Copy Path"
+msgstr "Копіювати шлях"
+
+msgid "Copied {path}"
+msgstr "Скопійовано {path}"
+
+msgid "No file to copy the path of"
+msgstr "Немає файлу, шлях до якого можна скопіювати"
+
+msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
+msgstr "Установлення {m} в інтерпретатор проєкту. Виконайте комірку ще раз, коли воно завершиться."
+
+msgid "Restricted mode: trust this project to run its notebooks."
+msgstr "Обмежений режим: довіряйте цьому проєкту, щоб запускати його блокноти."
+
+msgid "Notebooks run with a local interpreter; the project interpreter is on an SSH host."
+msgstr "Блокноти виконуються з локальним інтерпретатором; інтерпретатор проєкту розташований на хості SSH."
+
+msgid "{file} opened in its system app"
+msgstr "{file} відкрито в системній програмі"
+
+msgid "Extract to “{folder}”"
+msgstr "Видобути до «{folder}»"
+
+msgid "a new folder next to the archive ({size})"
+msgstr "нова папка поруч з архівом ({size})"
+
+msgid "Open in System App"
+msgstr "Відкрити в системній програмі"
+
+msgid "Extracting {file}…"
+msgstr "Видобування {file}…"
+
+msgid "Extracted {n} file to {folder}"
+msgstr "Видобуто {n} файл до {folder}"
+
+msgid "Extracted {n} files to {folder}"
+msgstr "Видобуто файлів: {n}, до {folder}"
+
+msgid "Cannot extract {file}: {error}"
+msgstr "Не вдалося видобути {file}: {error}"
+
+msgid "Uninstalling {package} {version}…"
+msgstr "Видалення {package} {version}…"
+
+msgid "Upgrading {package}…"
+msgstr "Оновлення {package}…"
+
+msgid "Installing…"
+msgstr "Установлення…"
+
+msgid "Uninstalling…"
+msgstr "Видалення…"
+
+msgid "Upgrading…"
+msgstr "Оновлення…"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "Немає інтерпретатора Python: задайте його для проєкту, щоб керувати пакетами."
+
+msgid "Added {package} to pyproject.toml"
+msgstr "Додано {package} до pyproject.toml"
+
+msgid "Removed {package} from pyproject.toml"
+msgstr "Видалено {package} з pyproject.toml"
+
+msgid "Upgraded {package}"
+msgstr "Оновлено {package}"
+
+msgid "Installed {package}"
+msgstr "Установлено {package}"
+
+msgid "Uninstalled {package}"
+msgstr "Видалено {package}"
+
+msgid "Failed: {error}"
+msgstr "Помилка: {error}"
+
+msgid "Type a package name to install."
+msgstr "Введіть назву пакета для встановлення."
+
+msgid "Queued"
+msgstr "У черзі"
+
+msgid "Upgrade"
+msgstr "Оновити"
+
+msgid "<No interpreter>"
+msgstr "<Немає інтерпретатора>"
+
+msgid "Loading the PyPI package list…"
+msgstr "Завантаження списку пакетів PyPI…"
+
+msgid "Filter packages"
+msgstr "Фільтрувати пакети"
+
+msgid "Reload the list"
+msgstr "Перезавантажити список"
+
+msgid "Package name"
+msgstr "Назва пакета"
+
+msgid "Install"
+msgstr "Установити"
+
+msgid "Uninstall"
+msgstr "Видалити"
+
+msgid "Uninstall {package} {version} from this interpreter?"
+msgstr "Видалити {package} {version} з цього інтерпретатора?"
+
+msgid "Enter — uninstall, Esc — cancel"
+msgstr "Enter — видалити, Esc — скасувати"
+
+msgid "Loading packages…"
+msgstr "Завантаження пакетів…"
+
+msgid "No packages"
+msgstr "Немає пакетів"
+
+msgid "No packages match the filter"
+msgstr "Немає пакетів, що відповідають фільтру"
+
+msgid "{task} ({n} more queued)"
+msgstr "{task} (ще в черзі: {n})"
+
+msgid "Checking for updates…"
+msgstr "Перевірка оновлень…"
+
+msgid "Package ({n})"
+msgstr "Пакет ({n})"
+
+msgid "No edit locations"
+msgstr "Немає місць правок"
+
+msgid "Plot deleted"
+msgstr "Графік видалено"
+
+msgid "{n} plots deleted"
+msgstr "Графіків видалено: {n}"
+
+msgid "Plot saved to {file}"
+msgstr "Графік збережено до {file}"
+
+msgid "Cannot save the plot: {error}"
+msgstr "Не вдалося зберегти графік: {error}"
+
+msgid "Plot copied to the clipboard"
+msgstr "Графік скопійовано до буфера обміну"
+
+msgid "{i} of {n}"
+msgstr "{i} з {n}"
+
+msgid "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."
+msgstr "Тут з'являються графіки matplotlib: запустіть або налагодьте скрипт, що викликає plt.show(). Вимкнути це можна в Налаштування → Інструменти → Графіки Python."
+
+msgid "Write something first"
+msgstr "Спочатку напишіть щось"
+
+msgid "The pull request is still loading"
+msgstr "Pull request ще завантажується"
+
+msgid "Added to the review: {n} pending comment (Review › Submit sends them)"
+msgstr "Додано до рецензії: {n} коментар в очікуванні (Рецензія › Надіслати відправляє їх)"
+
+msgid "Added to the review: {n} pending comments (Review › Submit sends them)"
+msgstr "Додано до рецензії: коментарів в очікуванні — {n} (Рецензія › Надіслати відправляє їх)"
+
+msgid "GitHub: {e}"
+msgstr "GitHub: {e}"
+
+msgid "Comment on the conversation"
+msgstr "Прокоментувати обговорення"
+
+msgid "Approve, request changes or comment; sends the pending line comments"
+msgstr "Схвалити, запросити зміни або прокоментувати; надсилає коментарі до рядків, що очікують"
+
+msgid "Merge the pull request (gh pr merge)"
+msgstr "Злити pull request (gh pr merge)"
+
+msgid "Ready to merge"
+msgstr "Готово до злиття"
+
+msgid "Comment on #{n}"
+msgstr "Коментар до #{n}"
+
+msgid "Comment on {path}:{line} (old)"
+msgstr "Коментар до {path}:{line} (старий)"
+
+msgid "Comment on {path}:{line}"
+msgstr "Коментар до {path}:{line}"
+
+msgid "Reply to {author} · resolved"
+msgstr "Відповідь для {author} · розв'язано"
+
+msgid "Reply to {author}"
+msgstr "Відповідь для {author}"
+
+msgid "Review #{number}"
+msgstr "Рецензія на #{number}"
+
+msgid "Review #{number} · {n} pending comment"
+msgstr "Рецензія на #{number} · {n} коментар в очікуванні"
+
+msgid "Review #{number} · {n} pending comments"
+msgstr "Рецензія на #{number} · коментарів в очікуванні: {n}"
+
+msgid "Merge #{n}"
+msgstr "Злити #{n}"
+
+msgid "Send"
+msgstr "Надіслати"
+
+msgid "Sending…"
+msgstr "Надсилання…"
+
+msgid "Ctrl+Enter: single comment · Esc: cancel"
+msgstr "Ctrl+Enter: окремий коментар · Esc: скасувати"
+
+msgid "Ctrl+Enter: send · Esc: cancel"
+msgstr "Ctrl+Enter: надіслати · Esc: скасувати"
+
+msgid "Add single comment"
+msgstr "Додати окремий коментар"
+
+msgid "Add to review"
+msgstr "Додати до рецензії"
+
+msgid "Reply"
+msgstr "Відповісти"
+
+msgid "Unresolve"
+msgstr "Зняти позначку розв'язаного"
+
+msgid "Discard pending"
+msgstr "Відхилити коментарі в очікуванні"
+
+msgid "✓ No conflicts, checks passed, reviews in order"
+msgstr "✓ Конфліктів немає, перевірки пройдено, рецензії в порядку"
+
+msgid "Reading the repository's merge settings…"
+msgstr "Читання налаштувань злиття репозиторію…"
+
+msgid "Cannot read the merge settings: {e}"
+msgstr "Не вдалося прочитати налаштування злиття: {e}"
+
+msgid "Delete branch"
+msgstr "Видалити гілку"
+
+msgid "Draft"
+msgstr "Чернетка"
+
+msgid "Approved"
+msgstr "Схвалено"
+
+msgid "Cannot read the diff: {e}"
+msgstr "Не вдалося прочитати відмінності: {e}"
+
+msgid "Checking out #{n}…"
+msgstr "Переключення на #{n}…"
+
+msgid "Checked out pull request #{n}"
+msgstr "Переключено на pull request #{n}"
+
+msgid "Cannot check out #{n}: {e}"
+msgstr "Не вдалося переключитися на #{n}: {e}"
+
+msgid "The project is not a Git repository"
+msgstr "Проєкт не є репозиторієм Git"
+
+msgid "No branch is checked out (detached HEAD)"
+msgstr "Жодну гілку не вибрано (відокремлений HEAD)"
+
+msgid "You are on {base}, the base branch: create a branch for the changes first"
+msgstr "Ви на {base}, базовій гілці: спочатку створіть гілку для змін"
+
+msgid "{branch} is not on GitHub yet: push it first (Git › Push)"
+msgstr "{branch} ще немає на GitHub: спочатку надішліть її (Git › Надіслати)"
+
+msgid "{n} commit(s) of {branch} are not pushed yet: push them first (Git › Push)"
+msgstr "Комітів {branch}, які ще не надіслано: {n}. Спочатку надішліть їх (Git › Надіслати)"
+
+msgid "Enter a title"
+msgstr "Введіть заголовок"
+
+msgid "Created {url}"
+msgstr "Створено {url}"
+
+msgid "{n} pull request"
+msgstr "{n} pull request"
+
+msgid "{n} pull requests"
+msgstr "Pull request'ів: {n}"
+
+msgid "New pull request from the current branch"
+msgstr "Новий pull request з поточної гілки"
+
+msgid "Draft · "
+msgstr "Чернетка · "
+
+msgid "No open pull requests"
+msgstr "Немає відкритих pull request'ів"
+
+msgid "No merged pull requests"
+msgstr "Немає злитих pull request'ів"
+
+msgid "No closed pull requests"
+msgstr "Немає закритих pull request'ів"
+
+msgid "No all pull requests"
+msgstr "Немає pull request'ів"
+
+msgid "Select a pull request"
+msgstr "Виберіть pull request"
+
+msgid "Check out the pull request's branch (gh pr checkout)"
+msgstr "Переключитися на гілку pull request'а (gh pr checkout)"
+
+msgid "Open on GitHub"
+msgstr "Відкрити на GitHub"
+
+msgid "{author} wants to merge {head} into {base}"
+msgstr "{author} хоче злити {head} у {base}"
+
+msgid "Checks"
+msgstr "Перевірки"
+
+msgid "Overview"
+msgstr "Огляд"
+
+msgid "No description provided."
+msgstr "Опису немає."
+
+msgid "{n} file changed, +{add} −{del} · opened {ago}"
+msgstr "Змінено {n} файл, +{add} −{del} · відкрито {ago}"
+
+msgid "{n} files changed, +{add} −{del} · opened {ago}"
+msgstr "Змінено файлів: {n}, +{add} −{del} · відкрито {ago}"
+
+msgid "approved"
+msgstr "схвалено"
+
+msgid "requested changes"
+msgstr "запрошено зміни"
+
+msgid "reviewed"
+msgstr "переглянуто"
+
+msgid "review dismissed"
+msgstr "рецензію відхилено"
+
+msgid "Conversation"
+msgstr "Обговорення"
+
+msgid "Review comments ({n} thread)"
+msgstr "Коментарі рецензії ({n} гілка)"
+
+msgid "Review comments ({n} threads)"
+msgstr "Коментарі рецензії (гілок: {n})"
+
+msgid "{path} (outdated)"
+msgstr "{path} (застаріло)"
+
+msgid "✓ Resolved"
+msgstr "✓ Розв'язано"
+
+msgid "Reply or resolve"
+msgstr "Відповісти або розв'язати"
+
+msgid "Loading the diff…"
+msgstr "Завантаження відмінностей…"
+
+msgid "No checks"
+msgstr "Немає перевірок"
+
+msgid "New Pull Request"
+msgstr "Новий pull request"
+
+msgid "from {branch} · Ctrl+Enter creates, Esc cancels"
+msgstr "з {branch} · Ctrl+Enter створює, Esc скасовує"
+
+msgid "Creating…"
+msgstr "Створення…"
+
+msgid "Title"
+msgstr "Заголовок"
+
+msgid "Default branch"
+msgstr "Типова гілка"
+
+msgid "Import '{name}'"
+msgstr "Імпортувати '{name}'"
+
+msgid "Qualify as '{name}'"
+msgstr "Уточнити як '{name}'"
+
+msgid "ruff not found: install it in the project interpreter (pip install ruff)"
+msgstr "ruff не знайдено: установіть його в інтерпретатор проєкту (pip install ruff)"
+
+msgid "Inspect Code: a check is already running"
+msgstr "Перевірка коду: перевірка вже виконується"
+
+msgid "File: {name}"
+msgstr "Файл: {name}"
+
+msgid "Project: {scope}"
+msgstr "Проєкт: {scope}"
+
+msgid "Checking…"
+msgstr "Перевірка…"
+
+msgid "Checking the project…"
+msgstr "Перевірка проєкту…"
+
+msgid "No file is open"
+msgstr "Жоден файл не відкрито"
+
+msgid "No problems found"
+msgstr "Проблем не знайдено"
+
+msgid "1 problem"
+msgstr "1 проблема"
+
+msgid "{n} problems"
+msgstr "Проблем: {n}"
+
+msgid "Create function '{name}'"
+msgstr "Створити функцію '{name}'"
+
+msgid "Looking for imports…"
+msgstr "Пошук імпортів…"
+
+msgid "Add type hint for variable '{name}'"
+msgstr "Додати підказку типу для змінної '{name}'"
+
+msgid "Specify return type using annotation"
+msgstr "Указати тип повернення за допомогою анотації"
+
+msgid "unsafe fix"
+msgstr "небезпечне виправлення"
+
+msgid "Ruff: fix all '{code}' problems in file"
+msgstr "Ruff: виправити всі проблеми '{code}' у файлі"
+
+msgid "Ruff: fix all auto-fixable problems in file"
+msgstr "Ruff: виправити всі проблеми, що виправляються автоматично, у файлі"
+
+msgid "Suppress '{code}' for line"
+msgstr "Приглушити '{code}' для рядка"
+
+msgid "Could not write: {files}"
+msgstr "Не вдалося записати: {files}"
+
+msgid "No problems in this file"
+msgstr "У цьому файлі немає проблем"
+
+msgid "Actions on Save (Reformat code, Optimize imports) need ruff, which was not found. Install it into the project interpreter: pip install ruff"
+msgstr "Дії під час збереження (переформатування коду, оптимізація імпортів) потребують ruff, якого не знайдено. Установіть його в інтерпретатор проєкту: pip install ruff"
+
+msgid "{action}: no Python files in {path}"
+msgstr "{action}: у {path} немає файлів Python"
+
+msgid "{action}: {n} file(s)…"
+msgstr "{action}: файлів — {n}…"
+
+msgid "No changes: {total} file(s) already formatted"
+msgstr "Без змін: файлів, що вже відформатовані — {total}"
+
+msgid "Imports are already optimized in {total} file(s)"
+msgstr "Імпорти вже оптимізовано у файлах: {total}"
+
+msgid "Reformatted {n} of {total} file(s) (ruff)"
+msgstr "Переформатовано {n} із {total} файлів (ruff)"
+
+msgid "Optimized imports in {n} of {total} file(s)"
+msgstr "Оптимізовано імпорти в {n} із {total} файлів"
+
+msgid "Optimize Imports and Code Cleanup work on Python files (ruff)"
+msgstr "Оптимізація імпортів і очищення коду працюють у файлах Python (ruff)"
+
+msgid "Reformatted the selected lines"
+msgstr "Вибрані рядки переформатовано"
+
+msgid "Reformatted the file"
+msgstr "Файл переформатовано"
+
+msgid "Optimized imports"
+msgstr "Імпорти оптимізовано"
+
+msgid "ruff returned nothing; the file was not changed"
+msgstr "ruff нічого не повернув; файл не змінено"
+
+msgid "Code Cleanup: applied ruff's fixes"
+msgstr "Очищення коду: застосовано виправлення ruff"
+
+msgid "Code Cleanup: nothing to fix"
+msgstr "Очищення коду: нічого виправляти"
+
+msgid "No changes: the code is already formatted"
+msgstr "Без змін: код уже відформатовано"
+
+msgid "Reformat Code: no formatter for .{ext} files"
+msgstr "Переформатувати код: немає засобу форматування для файлів .{ext}"
+
+msgid "Reformat Code for JavaScript and TypeScript needs Prettier in the project or TypeScript's language server, which is not running yet"
+msgstr "Переформатування коду JavaScript і TypeScript потребує Prettier у проєкті або мовного сервера TypeScript, який ще не запущено"
+
+msgid "Reformatting…"
+msgstr "Переформатування…"
+
+msgid "Reformat Code: the file changed meanwhile; run it again"
+msgstr "Переформатувати код: файл змінився тим часом; запустіть ще раз"
+
+msgid "Reformat Code{by}: nothing came back; the file was not changed"
+msgstr "Переформатувати код{by}: нічого не повернулося; файл не змінено"
+
+msgid "Reformatted the file{by}"
+msgstr "Файл переформатовано{by}"
+
+msgid "Reformat Code{by}: {error}; the file was not changed"
+msgstr "Переформатувати код{by}: {error}; файл не змінено"
+
+msgid "Nothing to profile: open a Python file or select a configuration"
+msgstr "Нічого профілювати: відкрийте файл Python або виберіть конфігурацію"
+
+msgid "'{name}' is a Compound: profile its configurations one at a time"
+msgstr "'{name}' є складеною: профілюйте її конфігурації по одній"
+
+msgid "Profiling"
+msgstr "Профілювання"
+
+msgid "Profiling '{name}'"
+msgstr "Профілювання '{name}'"
+
+msgid "the run wrote no profile (did it exit through os._exit?)"
+msgstr "запуск не записав профілю (чи завершився він через os._exit?)"
+
+msgid "cannot read the profile on {host}: {e}"
+msgstr "не вдалося прочитати профіль на {host}: {e}"
+
+msgid "cannot read the profile: {e}"
+msgstr "не вдалося прочитати профіль: {e}"
+
+msgid "Profile of '{name}': {n} functions, {ms} ms"
+msgstr "Профіль '{name}': функцій — {n}, {ms} мс"
+
+msgid "Profile of '{name}': {e}"
+msgstr "Профіль '{name}': {e}"
+
+msgid "{func} has no Python source"
+msgstr "{func} не має джерельного коду Python"
+
+msgid "No profile yet: Run › Profile"
+msgstr "Профілю ще немає: Запуск › Профілювати"
+
+msgid "Profile again"
+msgstr "Профілювати ще раз"
+
+msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
+msgstr "'{name}': функцій — {n}, усього {ms} мс (час у мс)"
+
+msgid "Call Count"
+msgstr "Кількість викликів"
+
+msgid "Own Time"
+msgstr "Власний час"
+
+msgid "Time"
+msgstr "Час"
+
+msgid "Indexing packages…"
+msgstr "Індексування пакетів…"
+
+msgid "create a folder and open it"
+msgstr "створити папку й відкрити її"
+
+msgid "a folder with your code"
+msgstr "папка з вашим кодом"
+
+msgid "new window"
+msgstr "нове вікно"
+
+msgid "This Window"
+msgstr "Це вікно"
+
+msgid "New Window"
+msgstr "Нове вікно"
+
+msgid "This project is already open"
+msgstr "Цей проєкт уже відкрито"
+
+msgid "Cannot open project: {error}"
+msgstr "Не вдалося відкрити проєкт: {error}"
+
+msgid "Opening {name} in a new window"
+msgstr "Відкриття {name} у новому вікні"
+
+msgid "Detecting interpreter…"
+msgstr "Визначення інтерпретатора…"
+
+msgid "{command}: done"
+msgstr "{command}: готово"
+
+msgid "{command} failed: {error}"
+msgstr "{command}: не вдалося: {error}"
+
+msgid "The project already has .venv and venv"
+msgstr "У проєкті вже є .venv і venv"
+
+msgid "Creating {name} with {python}…"
+msgstr "Створення {name} за допомогою {python}…"
+
+msgid "Created {name}"
+msgstr "Створено {name}"
+
+msgid "Cannot create {name}: {error}"
+msgstr "Не вдалося створити {name}: {error}"
+
+msgid "{message}; the project interpreter is {interpreter}"
+msgstr "{message}; інтерпретатор проєкту — {interpreter}"
+
+msgid "Installing requirements from {file}…"
+msgstr "Установлення залежностей з {file}…"
+
+msgid "Requirements installed"
+msgstr "Залежності встановлено"
+
+msgid "Installing requirements failed: {error}"
+msgstr "Не вдалося встановити залежності: {error}"
+
+msgid "Installing… (progress in the status bar)"
+msgstr "Установлення… (перебіг у рядку стану)"
+
+msgid "Not now"
+msgstr "Не зараз"
+
+msgid "Creating virtual environment…"
+msgstr "Створення віртуального середовища…"
+
+msgid "Installing requirements…"
+msgstr "Установлення залежностей…"
+
+msgid "Detecting interpreters…"
+msgstr "Визначення інтерпретаторів…"
+
+msgid "Package requirement '{spec}' is not satisfied"
+msgstr "Вимогу до пакета '{spec}' не виконано"
+
+msgid "Install requirement '{spec}'"
+msgstr "Установити вимогу '{spec}'"
+
+msgid "Install all missing requirements ({n})"
+msgstr "Установити всі відсутні вимоги ({n})"
+
+msgid "Install package '{package}'"
+msgstr "Установити пакет '{package}'"
+
+msgid "Create class '{name}'"
+msgstr "Створити клас '{name}'"
+
+msgid "Create parameter '{name}'"
+msgstr "Створити параметр '{name}'"
+
+msgid "in '{function}'"
+msgstr "у '{function}'"
+
+msgid "Create attribute '{name}'"
+msgstr "Створити атрибут '{name}'"
+
+msgid "No Python interpreter: set one for the project to install packages"
+msgstr "Немає інтерпретатора Python: задайте його для проєкту, щоб установлювати пакети"
+
+msgid "Litebrisk IDE closed unexpectedly last time. The report is in {path}"
+msgstr "Минулого разу Litebrisk IDE несподівано закрилася. Звіт у {path}"
+
+msgid "Unsaved changes recovered in {files} (not saved yet; Undo returns the file's text)"
+msgstr "Незбережені зміни відновлено у файлах: {files} (ще не збережено; «Скасувати» повертає текст файлу)"
+
+msgid "{kept} recovered file(s) could not be put back (deleted, or unreadable); their text is in {path}"
+msgstr "Не вдалося повернути відновлені файли ({kept}): їх видалено або їх не можна прочитати; їхній текст у {path}"
+
+msgid "Refactor This works in Python files"
+msgstr "Рефакторинг цього працює у файлах Python"
+
+msgid "Safe Delete works on Python functions and classes"
+msgstr "Безпечне видалення працює для функцій і класів Python"
+
+msgid "Safe Delete: put the caret on a function or class"
+msgstr "Безпечне видалення: розмістіть курсор на функції або класі"
+
+msgid "Looking for usages of '{name}'…"
+msgstr "Пошук використань '{name}'…"
+
+msgid "Safe Delete: the file changed meanwhile; try again"
+msgstr "Безпечне видалення: файл змінився тим часом; спробуйте ще раз"
+
+msgid "Deleted class '{name}': no usages"
+msgstr "Клас '{name}' видалено: використань немає"
+
+msgid "Deleted function '{name}': no usages"
+msgstr "Функцію '{name}' видалено: використань немає"
+
+msgid "{n} usage"
+msgstr "{n} використання"
+
+msgid "Delete anyway ({usages} left without the class)"
+msgstr "Усе одно видалити (використань без класу: {usages})"
+
+msgid "Delete anyway ({usages} left without the function)"
+msgstr "Усе одно видалити (використань без функції: {usages})"
+
+msgid "View {usages}"
+msgstr "Переглянути: {usages}"
+
+msgid "Safe Delete: usages found"
+msgstr "Безпечне видалення: знайдено використання"
+
+msgid "'{name}' has {usages}"
+msgstr "'{name}': {usages}"
+
+msgid "Change Signature: put the caret on a function"
+msgstr "Змінити сигнатуру: розмістіть курсор на функції"
+
+msgid "Not a parameter list: {e}"
+msgstr "Не є списком параметрів: {e}"
+
+msgid "Cannot change: {problem}"
+msgstr "Не вдалося змінити: {problem}"
+
+msgid "and update the calls; 'old as new' renames a parameter"
+msgstr "і оновити виклики; 'old as new' перейменовує параметр"
+
+msgid "rename {renames} and update the calls"
+msgstr "перейменувати {renames} і оновити виклики"
+
+msgid "Change Signature: the file changed; start again"
+msgstr "Змінити сигнатуру: файл змінився; почніть спочатку"
+
+msgid "Change Signature: {e}"
+msgstr "Змінити сигнатуру: {e}"
+
+msgid "Changing the signature of '{name}'…"
+msgstr "Зміна сигнатури '{name}'…"
+
+msgid "Changed the signature of '{name}': {calls} updated"
+msgstr "Сигнатуру '{name}' змінено: оновлено {calls}"
+
+msgid "{n} call"
+msgstr "{n} виклик"
+
+msgid "{n} calls"
+msgstr "Викликів: {n}"
+
+msgid ", {params} renamed"
+msgstr ", перейменовано {params}"
+
+msgid "{n} parameter"
+msgstr "{n} параметр"
+
+msgid "{n} parameters"
+msgstr "Параметрів: {n}"
+
+msgid "; not updated: {calls}"
+msgstr "; не оновлено: {calls}"
+
+msgid "; could not write: {files}"
+msgstr "; не вдалося записати: {files}"
+
+msgid "Move: put the caret on a top-level function or class"
+msgstr "Перемістити: розмістіть курсор на функції або класі верхнього рівня"
+
+msgid "The target module: a .py file in the project"
+msgstr "Цільовий модуль: файл .py у проєкті"
+
+msgid "'{name}' is already in {path}"
+msgstr "'{name}' уже є в {path}"
+
+msgid "Not a module of the project"
+msgstr "Не є модулем проєкту"
+
+msgid "existing module, imports updated"
+msgstr "наявний модуль, імпорти оновлено"
+
+msgid "new module, imports updated"
+msgstr "новий модуль, імпорти оновлено"
+
+msgid "Move class '{name}' to {path}"
+msgstr "Перемістити клас '{name}' до {path}"
+
+msgid "Move function '{name}' to {path}"
+msgstr "Перемістити функцію '{name}' до {path}"
+
+msgid "Move: the file changed; start again"
+msgstr "Перемістити: файл змінився; почніть спочатку"
+
+msgid "Moving '{name}'…"
+msgstr "Переміщення '{name}'…"
+
+msgid "Move: cannot create {path}: {e}"
+msgstr "Перемістити: не вдалося створити {path}: {e}"
+
+msgid "Moved '{name}' to {module}"
+msgstr "'{name}' переміщено до {module}"
+
+msgid ", {imports} updated"
+msgstr ", оновлено {imports}"
+
+msgid "{n} import"
+msgstr "{n} імпорт"
+
+msgid "{n} imports"
+msgstr "Імпортів: {n}"
+
+msgid "; check the usages in {files} (not a from-import)"
+msgstr "; перевірте використання у {files} (це не from-імпорт)"
+
+msgid "{title} works in Python files"
+msgstr "{title} працює у файлах Python"
+
+msgid "{title}: select an expression"
+msgstr "{title}: виберіть вираз"
+
+msgid "Introduce Field works inside a method"
+msgstr "Запровадити поле працює всередині методу"
+
+msgid "Introduce Parameter works inside a function"
+msgstr "Запровадити параметр працює всередині функції"
+
+msgid "{title}: the expression uses the local '{name}'"
+msgstr "{title}: вираз використовує локальну змінну '{name}'"
+
+msgid "Introduced field '{name}'"
+msgstr "Запроваджено поле '{name}'"
+
+msgid "Introduced parameter '{name}' (type to rename)"
+msgstr "Запроваджено параметр '{name}' (введіть нову назву)"
+
+msgid "run configuration"
+msgstr "конфігурація запуску"
+
+msgid "recent"
+msgstr "нещодавні"
+
+msgid "Type a command: python x.py, pytest …, pip install …"
+msgstr "Введіть команду: python x.py, pytest …, pip install …"
+
+msgid "or the name of a run configuration"
+msgstr "або назву конфігурації запуску"
+
+msgid "Script path"
+msgstr "Шлях до скрипта"
+
+msgid "Module name"
+msgstr "Назва модуля"
+
+msgid "pytest"
+msgstr "pytest"
+
+msgid "Unittests"
+msgstr "Unittest"
+
+msgid "Doctests"
+msgstr "Doctest"
+
+msgid "Compound"
+msgstr "Складена"
+
+msgid "FastAPI"
+msgstr "FastAPI"
+
+msgid "Flask"
+msgstr "Flask"
+
+msgid "Django server"
+msgstr "Сервер Django"
+
+msgid "Django tests"
+msgstr "Тести Django"
+
+msgid "npm"
+msgstr "npm"
+
+msgid "Node.js"
+msgstr "Node.js"
+
+msgid "Vitest"
+msgstr "Vitest"
+
+msgid "Jest"
+msgstr "Jest"
+
+msgid "JavaScript Debug"
+msgstr "Налагодження JavaScript"
+
+msgid "Script"
+msgstr "Скрипт"
+
+msgid "Module"
+msgstr "Модуль"
+
+msgid "JS Debug"
+msgstr "Налагодження JS"
+
+msgid "python script.py"
+msgstr "python script.py"
+
+msgid "python -m package.module"
+msgstr "python -m package.module"
+
+msgid "python -m pytest tests"
+msgstr "python -m pytest tests"
+
+msgid "python -m unittest tests.test_x"
+msgstr "python -m unittest tests.test_x"
+
+msgid "python -m doctest module.py"
+msgstr "python -m doctest module.py"
+
+msgid "several configurations together"
+msgstr "кілька конфігурацій разом"
+
+msgid "uvicorn main:app"
+msgstr "uvicorn main:app"
+
+msgid "flask --app app run"
+msgstr "flask --app app run"
+
+msgid "manage.py runserver"
+msgstr "manage.py runserver"
+
+msgid "manage.py test"
+msgstr "manage.py test"
+
+msgid "npm run dev (pnpm, yarn, bun by the lock file)"
+msgstr "npm run dev (pnpm, yarn, bun — за lock-файлом)"
+
+msgid "node app.js, tsx app.ts"
+msgstr "node app.js, tsx app.ts"
+
+msgid "vitest run src/math.test.ts (the project's vitest)"
+msgstr "vitest run src/math.test.ts (vitest проєкту)"
+
+msgid "jest src/math.test.js (the project's jest)"
+msgstr "jest src/math.test.js (jest проєкту)"
+
+msgid "a page in Chrome or Edge, with breakpoints"
+msgstr "сторінка в Chrome або Edge, з точками зупину"
+
+msgid "Run:"
+msgstr "Запуск:"
+
+msgid "Script:"
+msgstr "Скрипт:"
+
+msgid "Module:"
+msgstr "Модуль:"
+
+msgid "Target:"
+msgstr "Ціль:"
+
+msgid "Configurations:"
+msgstr "Конфігурації:"
+
+msgid "Application:"
+msgstr "Застосунок:"
+
+msgid "manage.py:"
+msgstr "manage.py:"
+
+msgid "package.json:"
+msgstr "package.json:"
+
+msgid "JavaScript file:"
+msgstr "Файл JavaScript:"
+
+msgid "Tests:"
+msgstr "Тести:"
+
+msgid "Keywords (-k):"
+msgstr "Ключові слова (-k):"
+
+msgid "Arguments:"
+msgstr "Аргументи:"
+
+msgid "Parameters:"
+msgstr "Параметри:"
+
+msgid "Node options:"
+msgstr "Параметри Node:"
+
+msgid "Interpreter options:"
+msgstr "Параметри інтерпретатора:"
+
+msgid "Working directory:"
+msgstr "Робочий каталог:"
+
+msgid "Paths to .env files:"
+msgstr "Шляхи до файлів .env:"
+
+msgid "Package manager:"
+msgstr "Менеджер пакетів:"
+
+msgid "Node interpreter:"
+msgstr "Інтерпретатор Node:"
+
+msgid "Browser:"
+msgstr "Браузер:"
+
+msgid "Interpreter:"
+msgstr "Інтерпретатор:"
+
+msgid "Before launch, run:"
+msgstr "Перед запуском виконати:"
+
+msgid "Before launch, command:"
+msgstr "Перед запуском — команда:"
+
+msgid "When started:"
+msgstr "Під час запуску:"
+
+msgid "Multiple instances:"
+msgstr "Кілька екземплярів:"
+
+msgid "Python Console:"
+msgstr "Консоль Python:"
+
+msgid "Terminal:"
+msgstr "Термінал:"
+
+msgid "Project file:"
+msgstr "Файл проєкту:"
+
+msgid "Temporary:"
+msgstr "Тимчасова:"
+
+msgid "Name is empty"
+msgstr "Назва порожня"
+
+msgid "Saved {n} run configuration(s)"
+msgstr "Збережено конфігурацій запуску: {n}"
+
+msgid "Add New Configuration (Alt+Insert)"
+msgstr "Додати нову конфігурацію (Alt+Insert)"
+
+msgid "Copy configuration (Ctrl+D)"
+msgstr "Копіювати конфігурацію (Ctrl+D)"
+
+msgid "Remove configuration (Alt+Delete)"
+msgstr "Видалити конфігурацію (Alt+Delete)"
+
+msgid "Move up (Alt+Shift+↑)"
+msgstr "Вгору (Alt+Shift+↑)"
+
+msgid "Move down (Alt+Shift+↓)"
+msgstr "Вниз (Alt+Shift+↓)"
+
+msgid "Edit Configuration Templates"
+msgstr "Редагувати шаблони конфігурацій"
+
+msgid "Autodetect"
+msgstr "Автовизначення"
+
+msgid "Templates: what new configurations start with"
+msgstr "Шаблони: з чого починаються нові конфігурації"
+
+msgid "Default test runner:"
+msgstr "Типовий засіб запуску тестів:"
+
+msgid "← Back to configurations"
+msgstr "← Назад до конфігурацій"
+
+msgid "Edit configuration templates…"
+msgstr "Редагувати шаблони конфігурацій…"
+
+msgid "<unnamed>"
+msgstr "<без назви>"
+
+msgid "No configurations. Add one with + above (Alt+Insert)."
+msgstr "Немає конфігурацій. Додайте одну кнопкою + вище (Alt+Insert)."
+
+msgid "Add New Configuration"
+msgstr "Додати нову конфігурацію"
+
+msgid "allowed: a new run starts next to a running one"
+msgstr "дозволено: новий запуск починається поруч із запущеним"
+
+msgid "a new run asks to stop the running one"
+msgstr "новий запуск пропонує зупинити запущений"
+
+msgid "Run with Python Console (python -i: a prompt after the script, with its variables)"
+msgstr "Запустити з консоллю Python (python -i: запрошення після скрипта, зі змінними)"
+
+msgid "Store as project file (.run/<name>.run.xml, shared through VCS, PyCharm reads it too)"
+msgstr "Зберегти як файл проєкту (.run/<name>.run.xml, спільний через VCS, PyCharm його теж читає)"
+
+msgid "Emulate terminal in output console (colors, progress bars, getpass)"
+msgstr "Емулювати термінал у консолі виводу (кольори, індикатори перебігу, getpass)"
+
+msgid "yes — replaced after 5 newer ones"
+msgstr "так — замінюється після 5 новіших"
+
+msgid "no"
+msgstr "ні"
+
+msgid "Save configuration"
+msgstr "Зберегти конфігурацію"
+
+msgid "main.py (relative to the project)"
+msgstr "main.py (відносно проєкту)"
+
+msgid "tests, tests/test_x.py::test_y (empty: everything)"
+msgstr "tests, tests/test_x.py::test_y (порожньо: усе)"
+
+msgid "tests, tests/test_x.py::TestA::test_b (empty: discover)"
+msgstr "tests, tests/test_x.py::TestA::test_b (порожньо: виявити)"
+
+msgid "module.py or docs.txt (module.py::module.func: one docstring)"
+msgstr "module.py або docs.txt (module.py::module.func: один docstring)"
+
+msgid "server;client (names of other configurations)"
+msgstr "server;client (назви інших конфігурацій)"
+
+msgid "main:app (module:variable; no app found in the project)"
+msgstr "main:app (модуль:змінна; у проєкті не знайдено app)"
+
+msgid "app:app or app:create_app() (no app found in the project)"
+msgstr "app:app або app:create_app() (у проєкті не знайдено app)"
+
+msgid "manage.py (no Django manage.py found in the project)"
+msgstr "manage.py (у проєкті не знайдено Django manage.py)"
+
+msgid "package.json (relative to the project)"
+msgstr "package.json (відносно проєкту)"
+
+msgid "app.js or src/main.ts (relative to the project)"
+msgstr "app.js або src/main.ts (відносно проєкту)"
+
+msgid "src, src/math.test.ts::math::adds (empty: everything)"
+msgstr "src, src/math.test.ts::math::adds (порожньо: усе)"
+
+msgid "http://localhost:5173 (the dev server's page)"
+msgstr "http://localhost:5173 (сторінка сервера розробки)"
+
+msgid "dev, build, test (a key of \"scripts\")"
+msgstr "dev, build, test (ключ \"scripts\")"
+
+msgid "passed to the script, e.g. --port 3000"
+msgstr "передається скрипту, напр. --port 3000"
+
+msgid "from the lock file: npm, pnpm, yarn or bun on PATH"
+msgstr "за lock-файлом: npm, pnpm, yarn або bun у PATH"
+
+msgid "node on PATH (TypeScript: the project's tsx)"
+msgstr "node у PATH (TypeScript: tsx проєкту)"
+
+msgid "node on PATH"
+msgstr "node у PATH"
+
+msgid "vitest options, e.g. --bail 1"
+msgstr "параметри vitest, напр. --bail 1"
+
+msgid "jest options, e.g. --bail"
+msgstr "параметри jest, напр. --bail"
+
+msgid "Chrome, else Edge (or the path of another Chromium browser)"
+msgstr "Chrome, інакше Edge (або шлях до іншого браузера на Chromium)"
+
+msgid "uvicorn options, e.g. --reload --port 8001"
+msgstr "параметри uvicorn, напр. --reload --port 8001"
+
+msgid "flask run options, e.g. --debug --port 5001"
+msgstr "параметри flask run, напр. --debug --port 5001"
+
+msgid "runserver address and options, e.g. 127.0.0.1:8001 --noreload"
+msgstr "адреса runserver і параметри, напр. 127.0.0.1:8001 --noreload"
+
+msgid "test labels and options, e.g. polls.tests -v 2 (empty: all)"
+msgstr "мітки тестів і параметри, напр. polls.tests -v 2 (порожньо: усі)"
+
+msgid "the script's folder"
+msgstr "папка скрипта"
+
+msgid "the package.json folder"
+msgstr "папка package.json"
+
+msgid "the folder of the package that has the runner"
+msgstr "папка пакета, що містить засіб запуску"
+
+msgid "the project root"
+msgstr "корінь проєкту"
+
+msgid "KEY=VALUE;KEY2=VALUE2 (wins over .env files)"
+msgstr "KEY=VALUE;KEY2=VALUE2 (мають пріоритет над файлами .env)"
+
+msgid ".env;config/dev.env (KEY=VALUE lines)"
+msgstr ".env;config/dev.env (рядки KEY=VALUE)"
+
+msgid "migrate;build (configurations, in order; a failure stops)"
+msgstr "migrate;build (конфігурації по черзі; збій зупиняє)"
+
+msgid "e.g. pip install -e . (shell, in the working directory)"
+msgstr "напр. pip install -e . (оболонка, у робочому каталозі)"
+
+msgid "project default: {interpreter}"
+msgstr "типово для проєкту: {interpreter}"
+
+msgid "e.g. slow and not network"
+msgstr "напр. slow and not network"
+
+msgid "Run/Debug Configurations"
+msgstr "Конфігурації запуску/налагодження"
+
+msgid "Tab / ↑↓ fields · Alt+↑↓ configurations · Enter OK · Esc Cancel"
+msgstr "Tab / ↑↓ — поля · Alt+↑↓ — конфігурації · Enter — OK · Esc — Скасувати"
+
+msgid "runs together, each in its own tab: {names}"
+msgstr "виконуються разом, кожна на своїй вкладці: {names}"
+
+msgid "Chrome or Edge"
+msgstr "Chrome або Edge"
+
+msgid "{browser} {url} (debugging, temporary profile)"
+msgstr "{browser} {url} (налагодження, тимчасовий профіль)"
+
+msgid "Debug '{name}'"
+msgstr "Налагодити '{name}'"
+
+msgid "Run {test}"
+msgstr "Запустити {test}"
+
+msgid "Current File"
+msgstr "Поточний файл"
+
+msgid "Cannot save the run configurations: {error}"
+msgstr "Не вдалося зберегти конфігурації запуску: {error}"
+
+msgid "'{name}' finished with exit code {code}"
+msgstr "'{name}' завершився з кодом виходу {code}"
+
+msgid "'{name}' terminated"
+msgstr "'{name}' перервано"
+
+msgid "No failed tests to rerun"
+msgstr "Немає невдалих тестів для повторного запуску"
+
+msgid "Still looking for Python interpreters, try again in a moment"
+msgstr "Інтерпретатори Python ще шукаються, спробуйте за мить"
+
+msgid "pytest is not installed in {interpreter}: run `pip install pytest` in the Terminal"
+msgstr "pytest не встановлено в {interpreter}: виконайте `pip install pytest` у терміналі"
+
+msgid "{package} is not installed in {interpreter}: run `pip install {package}` in the Terminal"
+msgstr "{package} не встановлено в {interpreter}: виконайте `pip install {package}` у терміналі"
+
+msgid "Stop and Rerun '{name}'"
+msgstr "Зупинити й перезапустити '{name}'"
+
+msgid "it is still running; allow multiple instances in its configuration to run both"
+msgstr "він ще виконується; дозвольте кілька екземплярів у його конфігурації, щоб запускати обидва"
+
+msgid "Opened the run's command line in the Terminal"
+msgstr "Командний рядок запуску відкрито в терміналі"
+
+msgid "'{name}' has no configurations to run"
+msgstr "У '{name}' немає конфігурацій для запуску"
+
+msgid "Running '{name}': {n} configurations"
+msgstr "Запуск '{name}': конфігурацій — {n}"
+
+msgid "Running '{name}'"
+msgstr "Запуск '{name}'"
+
+msgid "Nothing to run: open a Python file or select a configuration"
+msgstr "Нічого запускати: відкрийте файл Python або виберіть конфігурацію"
+
+msgid "Run: open a Python file first"
+msgstr "Запуск: спочатку відкрийте файл Python"
+
+msgid "Nothing to stop"
+msgstr "Нічого зупиняти"
+
+msgid "runs the file in the editor"
+msgstr "запускає файл у редакторі"
+
+msgid "compound: {names}"
+msgstr "складена: {names}"
+
+msgid "temporary"
+msgstr "тимчасова"
+
+msgid "Save '{name}' Configuration"
+msgstr "Зберегти конфігурацію '{name}'"
+
+msgid "keep it: temporary ones are replaced after five newer"
+msgstr "залишити її: тимчасові замінюються після п'яти новіших"
+
+msgid "Edit Configurations…"
+msgstr "Редагувати конфігурації…"
+
+msgid "system"
+msgstr "системний"
+
+msgid "conda"
+msgstr "conda"
+
+msgid "project venv"
+msgstr "venv проєкту"
+
+msgid "venv"
+msgstr "venv"
+
+msgid "Add Interpreter…"
+msgstr "Додати інтерпретатор…"
+
+msgid "a new .venv in the project"
+msgstr "новий .venv у проєкті"
+
+msgid "Saved run configuration '{name}'"
+msgstr "Конфігурацію запуску '{name}' збережено"
+
+msgid "Interpreter: {name}"
+msgstr "Інтерпретатор: {name}"
+
+msgid "Plain text"
+msgstr "Звичайний текст"
+
+msgid "Shell Script"
+msgstr "Скрипт оболонки"
+
+msgid "Batch"
+msgstr "Пакетний файл"
+
+msgid "Scratches and Consoles"
+msgstr "Чернетки та консолі"
+
+msgid "Cannot create a scratch file: {error}"
+msgstr "Не вдалося створити файл чернетки: {error}"
+
+msgid "Created scratch file {name}"
+msgstr "Створено файл чернетки {name}"
+
+msgid "running"
+msgstr "виконується"
+
+msgid "exit code 0"
+msgstr "код виходу 0"
+
+msgid "exit code {code}"
+msgstr "код виходу {code}"
+
+msgid "terminated"
+msgstr "перервано"
+
+msgid "Nothing has run yet"
+msgstr "Ще нічого не запускалося"
+
+msgid "console"
+msgstr "консоль"
+
+msgid "Docker"
+msgstr "Docker"
+
+msgid "Add Docker Connection"
+msgstr "Додати підключення Docker"
+
+msgid "No engine found: + adds Docker on a host over ssh"
+msgstr "Рушія не знайдено: + додає Docker на хості через ssh"
+
+msgid "Select a run to see its console. Runs appear here as you start them (Shift+F10, Ctrl+Shift+F10)."
+msgstr "Виберіть запуск, щоб побачити його консоль. Запуски з'являються тут, коли ви їх починаєте (Shift+F10, Ctrl+Shift+F10)."
+
+msgid "{n} running"
+msgstr "Виконується: {n}"
+
+msgid "There are no settings to export yet: every setting is at its default"
+msgstr "Налаштувань для експорту ще немає: усі налаштування типові"
+
+msgid "Import"
+msgstr "Імпортувати"
+
+msgid "Cannot import settings: {e}"
+msgstr "Не вдалося імпортувати налаштування: {e}"
+
+msgid "Exported {parts} ({n} file) to {path}"
+msgstr "Експортовано {parts} ({n} файл) до {path}"
+
+msgid "Exported {parts} ({n} files) to {path}"
+msgstr "Експортовано {parts} (файлів: {n}) до {path}"
+
+msgid "Settings exported to {path}"
+msgstr "Налаштування експортовано до {path}"
+
+msgid "Cannot export settings: {e}"
+msgstr "Не вдалося експортувати налаштування: {e}"
+
+msgid "Imported {parts}."
+msgstr "Імпортовано {parts}."
+
+msgid "Imported {parts}. {restart} takes effect after a restart."
+msgstr "Імпортовано {parts}. {restart} набуде чинності після перезапуску."
+
+msgid "Imported {parts}. {restart} take effect after a restart."
+msgstr "Імпортовано {parts}. {restart} набудуть чинності після перезапуску."
+
+msgid "Cannot start Litebrisk IDE again: {e}. Start it yourself."
+msgstr "Не вдалося знову запустити Litebrisk IDE: {e}. Запустіть її самостійно."
+
+msgid "Import Settings"
+msgstr "Імпорт налаштувань"
+
+msgid "Export Settings"
+msgstr "Експорт налаштувань"
+
+msgid "From {path}. Replaced files keep a copy ending in .bak."
+msgstr "З {path}. Замінені файли зберігають копію із закінченням .bak."
+
+msgid "Passwords, tokens, recent projects and window layout are never exported."
+msgstr "Паролі, токени, нещодавні проєкти та розташування вікон ніколи не експортуються."
+
+msgid "(after a restart)"
+msgstr "(після перезапуску)"
+
+msgid "Export…"
+msgstr "Експортувати…"
+
+msgid "Later"
+msgstr "Пізніше"
+
+msgid "Dark"
+msgstr "Темна"
+
+msgid "Light"
+msgstr "Світла"
+
+msgid "Classic"
+msgstr "Класичний"
+
+msgid "Floating"
+msgstr "Плаваючий"
+
+msgid "Bar"
+msgstr "Панель"
+
+msgid "Map"
+msgstr "Мапа"
+
+msgid "Narrow"
+msgstr "Вузька"
+
+msgid "Medium"
+msgstr "Середня"
+
+msgid "Wide"
+msgstr "Широка"
+
+msgid "One row"
+msgstr "Один рядок"
+
+msgid "Multiple rows"
+msgstr "Кілька рядків"
+
+msgid "Show inlay hints"
+msgstr "Показувати вбудовані підказки"
+
+msgid "(inferred types, parameter names)"
+msgstr "(виведені типи, назви параметрів)"
+
+msgid "Show usages"
+msgstr "Показувати використання"
+
+msgid "(“N usages” above Python definitions)"
+msgstr "(«N використань» над визначеннями Python)"
+
+msgid "Use Biome without biome.json"
+msgstr "Використовувати Biome без biome.json"
+
+msgid "(its recommended rules for JS, TS, CSS, JSON)"
+msgstr "(його рекомендовані правила для JS, TS, CSS, JSON)"
+
+msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
+msgstr "(ruff для Python; Biome, Prettier або Litebrisk IDE для решти)"
+
+msgid "(ruff: unused, sorted)"
+msgstr "(ruff: невикористані, відсортовані)"
+
+msgid "Animate popups, dialogs and tool windows"
+msgstr "Анімувати спливні вікна, діалоги та панелі"
+
+msgid "(off: they appear at once)"
+msgstr "(вимкнено: вони з'являються одразу)"
+
+msgid "Show plots in tool window"
+msgstr "Показувати графіки на панелі"
+
+msgid "(matplotlib figures of runs and debug sessions)"
+msgstr "(фігури matplotlib із запусків і сеансів налагодження)"
+
+msgid "Check for updates automatically"
+msgstr "Автоматично перевіряти оновлення"
+
+msgid "(once a day, on GitHub)"
+msgstr "(раз на день, на GitHub)"
+
+msgid "Enable smooth scrolling"
+msgstr "Увімкнути плавне прокручування"
+
+msgid "Caret blinking"
+msgstr "Блимання курсора"
+
+msgid "Smooth caret movement"
+msgstr "Плавне переміщення курсора"
+
+msgid "(the caret slides to its new place)"
+msgstr "(курсор ковзає на нове місце)"
+
+msgid "Show whitespaces"
+msgstr "Показувати пробіли"
+
+msgid "(· for spaces, → for tabs)"
+msgstr "(· для пробілів, → для табуляцій)"
+
+msgid "Check spelling"
+msgstr "Перевіряти правопис"
+
+msgid "(comments and strings, with the system's dictionaries)"
+msgstr "(коментарі та рядки, за словниками системи)"
+
+msgid "Show sticky lines"
+msgstr "Показувати закріплені рядки"
+
+msgid "(enclosing class and def headers stay on top)"
+msgstr "(заголовки охоплювальних class і def залишаються вгорі)"
+
+msgid "Use original line's indent for wrapped parts"
+msgstr "Використовувати відступ вихідного рядка для перенесених частин"
+
+msgid "Line comment at first column"
+msgstr "Коментар рядка в першому стовпці"
+
+msgid "Add a space at line comment start"
+msgstr "Додавати пробіл на початку коментаря рядка"
+
+msgid "APPEARANCE"
+msgstr "ВИГЛЯД"
+
+msgid "Language"
+msgstr "Мова"
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "UI style"
+msgstr "Стиль інтерфейсу"
+
+msgid "UI font size"
+msgstr "Розмір шрифту інтерфейсу"
+
+msgid "Animations"
+msgstr "Анімації"
+
+msgid "Updates"
+msgstr "Оновлення"
+
+msgid "EDITOR › GENERAL"
+msgstr "РЕДАКТОР › ЗАГАЛЬНІ"
+
+msgid "Scrolling"
+msgstr "Прокручування"
+
+msgid "Scrollbar"
+msgstr "Смуга прокручування"
+
+msgid "Sticky lines"
+msgstr "Закріплені рядки"
+
+msgid "EDITOR › FONT"
+msgstr "РЕДАКТОР › ШРИФТ"
+
+msgid "Font"
+msgstr "Шрифт"
+
+msgid "Line spacing"
+msgstr "Міжрядковий інтервал"
+
+msgid "EDITOR › APPEARANCE"
+msgstr "РЕДАКТОР › ВИГЛЯД"
+
+msgid "Inlay hints"
+msgstr "Вбудовані підказки"
+
+msgid "Code Vision"
+msgstr "Code Vision"
+
+msgid "Whitespaces"
+msgstr "Пробіли"
+
+msgid "EDITOR › NATURAL LANGUAGES"
+msgstr "РЕДАКТОР › ПРИРОДНІ МОВИ"
+
+msgid "Spelling"
+msgstr "Правопис"
+
+msgid "EDITOR › EDITOR TABS"
+msgstr "РЕДАКТОР › ВКЛАДКИ РЕДАКТОРА"
+
+msgid "Show tabs in"
+msgstr "Показувати вкладки в"
+
+msgid "Tab limit"
+msgstr "Обмеження вкладок"
+
+msgid "EDITOR › GENERAL › SOFT WRAPS"
+msgstr "РЕДАКТОР › ЗАГАЛЬНІ › ПЕРЕНЕСЕННЯ РЯДКІВ"
+
+msgid "Soft-wrap files"
+msgstr "Переносити рядки у файлах"
+
+msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
+msgstr "РЕДАКТОР › СТИЛЬ КОДУ › PYTHON › ГЕНЕРАЦІЯ КОДУ"
+
+msgid "Comment code"
+msgstr "Коментування коду"
+
+msgid "LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME"
+msgstr "МОВИ ТА ФРЕЙМВОРКИ › JAVASCRIPT › BIOME"
+
+msgid "TOOLS › PYTHON PLOTS"
+msgstr "ІНСТРУМЕНТИ › ГРАФІКИ PYTHON"
+
+msgid "TOOLS › ACTIONS ON SAVE"
+msgstr "ІНСТРУМЕНТИ › ДІЇ ПРИ ЗБЕРЕЖЕННІ"
+
+msgid "Alt+Shift+. / Alt+Shift+, or Ctrl+wheel: zoom all editors"
+msgstr "Alt+Shift+. / Alt+Shift+, або Ctrl+коліщатко: масштаб усіх редакторів"
+
+msgid "System ({language})"
+msgstr "Як у системі ({language})"
+
+msgid "Typo: In word '{word}'"
+msgstr "Одруківка: у слові '{word}'"
+
+msgid "Typo: Change to '{word}'"
+msgstr "Одруківка: змінити на '{word}'"
+
+msgid "Save '{word}' to dictionary"
+msgstr "Зберегти '{word}' до словника"
+
+msgid "Cannot save the dictionary: {error}"
+msgstr "Не вдалося зберегти словник: {error}"
+
+msgid "'{word}' saved to the dictionary"
+msgstr "'{word}' збережено до словника"
+
+msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
+msgstr "{what} поки недоступно для конфігурацій npm і Node.js: запустіть натомість '{name}'"
+
+msgid "cannot upload the test runner: {error}"
+msgstr "не вдалося передати засіб запуску тестів: {error}"
+
+msgid "cannot find the container's address: {error}"
+msgstr "не вдалося знайти адресу контейнера: {error}"
+
+msgid "Uploaded {n} file(s) ({kb} KB) to {host}, removed {removed}; running"
+msgstr "Передано файлів: {n} ({kb} КБ) на {host}, видалено: {removed}; виконується"
+
+msgid "Upload failed: {error}"
+msgstr "Не вдалося передати: {error}"
+
+msgid "{uri} · project in {dir}"
+msgstr "{uri} · проєкт у {dir}"
+
+msgid "Add SSH Interpreter…"
+msgstr "Додати інтерпретатор SSH…"
+
+msgid "a Python on another machine, through ssh"
+msgstr "Python на іншому комп'ютері через ssh"
+
+msgid "Add Docker Interpreter…"
+msgstr "Додати інтерпретатор Docker…"
+
+msgid "a Python in a container or one of the project's dev containers"
+msgstr "Python у контейнері або в одному з контейнерів розробки проєкту"
+
+msgid "Connect to {host}"
+msgstr "Підключитися до {host}"
+
+msgid "keys and the ssh agent are used; passwords are not supported"
+msgstr "використовуються ключі та агент ssh; паролі не підтримуються"
+
+msgid "No Python found on {host}"
+msgstr "На {host} не знайдено Python"
+
+msgid "use an image with Python (python:3.12-slim or the project's own)"
+msgstr "використайте образ із Python (python:3.12-slim або власний образ проєкту)"
+
+msgid "install python3 there"
+msgstr "установіть там python3"
+
+msgid "Connecting to {host}…"
+msgstr "Підключення до {host}…"
+
+msgid "{host}: {n} Python interpreter(s)"
+msgstr "{host}: інтерпретаторів Python — {n}"
+
+msgid "Cannot connect to {host}: {error}"
+msgstr "Не вдалося підключитися до {host}: {error}"
+
+msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
+msgstr "Запуски використовують {python} на {host}. Проєкт передається до {dir} перед кожним запуском."
+
+msgid "{n} min ago"
+msgstr "{n} хв тому"
+
+msgid "{n} h ago"
+msgstr "{n} год тому"
+
+msgid "Indexing files…"
+msgstr "Індексування файлів…"
+
+msgid "Indexing symbols…"
+msgstr "Індексування символів…"
+
+msgid "No background tasks"
+msgstr "Немає фонових завдань"
+
+msgid "Open another file to split the editor"
+msgstr "Відкрийте інший файл, щоб розділити редактор"
+
+msgid "Tab pinned"
+msgstr "Вкладку закріплено"
+
+msgid "Tab unpinned"
+msgstr "Вкладку відкріплено"
+
+msgid "Unpin Tab"
+msgstr "Відкріпити вкладку"
+
+msgid "hidden"
+msgstr "приховано"
+
+msgid "{title}: Litebrisk IDE has Python templates only"
+msgstr "{title}: Litebrisk IDE має лише шаблони Python"
+
+msgid "Nothing here to unwrap or remove"
+msgstr "Тут немає що розгортати чи видаляти"
+
+msgid "Choose the statement to unwrap/remove"
+msgstr "Виберіть інструкцію для розгортання/видалення"
+
+msgid "Step"
+msgstr "Крок"
+
+msgid "Width"
+msgstr "Ширина"
+
+msgid "Insert Sequence works in an editor"
+msgstr "Вставлення послідовності працює в редакторі"
+
+msgid "not a hex number"
+msgstr "не шістнадцяткове число"
+
+msgid "not a whole number"
+msgstr "не ціле число"
+
+msgid "0 to 64"
+msgstr "від 0 до 64"
+
+msgid "Insert Sequence: nothing inserted"
+msgstr "Вставити послідовність: нічого не вставлено"
+
+msgid "One caret: add more with Alt+Shift+drag or Alt+click"
+msgstr "Один курсор: додайте більше за допомогою Alt+Shift+перетягування або Alt+клацання"
+
+msgid "{n} carets · Enter inserts, Esc takes back"
+msgstr "Курсорів: {n} · Enter вставляє, Esc скасовує"
+
+msgid "Insert Sequence"
+msgstr "Вставити послідовність"
+
+msgid "Decimal"
+msgstr "Десяткова"
+
+msgid "Hex"
+msgstr "Шістнадцяткова"
+
+msgid "to the clipboard"
+msgstr "до буфера обміну"
+
+msgid "Convert Selection"
+msgstr "Перетворити виділення"
+
+msgid "Convert Selection works in an editor"
+msgstr "Перетворення виділення працює в редакторі"
+
+msgid "{what} copied: {value}…"
+msgstr "{what} скопійовано: {value}…"
+
+msgid "{action}: done"
+msgstr "{action}: готово"
+
+msgid "Scanning…"
+msgstr "Сканування…"
+
+msgid "Found {n} TODO items in {files} files"
+msgstr "Знайдено елементів TODO: {n}, у файлах: {files}"
+
+msgid "Rescan the project"
+msgstr "Повторно сканувати проєкт"
+
+msgid "No TODO or FIXME comments in the project"
+msgstr "У проєкті немає коментарів TODO чи FIXME"
+
+msgid "Restricted mode: trust this project to run its code"
+msgstr "Обмежений режим: довіряйте цьому проєкту, щоб запускати його код"
+
+msgid "Cannot save the trusted projects list: {e}"
+msgstr "Не вдалося зберегти список довірених проєктів: {e}"
+
+msgid "Project trusted: its tools, interpreters and run configurations are used from now on"
+msgstr "Проєкту довіряють: його інструменти, інтерпретатори та конфігурації запуску тепер використовуються"
+
+msgid "Do you trust this project?"
+msgstr "Ви довіряєте цьому проєкту?"
+
+msgid "Litebrisk IDE is in restricted mode: it does not run tools from the project's node_modules or virtual environment, its interpreter, run configurations, Python console, package manager or Git hooks. Trust the project only if you trust where its files came from."
+msgstr "Litebrisk IDE працює в обмеженому режимі: вона не запускає інструменти з node_modules або віртуального середовища проєкту, його інтерпретатор, конфігурації запуску, консоль Python, менеджер пакетів чи хуки Git. Довіряйте проєкту лише тоді, коли довіряєте походженню його файлів."
+
+msgid "Trust Project"
+msgstr "Довіряти проєкту"
+
+msgid "Stay Restricted"
+msgstr "Залишити обмеження"
+
+msgid "TypeScript: {error}"
+msgstr "TypeScript: {error}"
+
+msgid "Downloading TypeScript…"
+msgstr "Завантаження TypeScript…"
+
+msgid "TypeScript downloaded"
+msgstr "TypeScript завантажено"
+
+msgid "Cannot download TypeScript: {error}"
+msgstr "Не вдалося завантажити TypeScript: {error}"
+
+msgid "Code insight for JavaScript and TypeScript"
+msgstr "Аналіз коду для JavaScript і TypeScript"
+
+msgid "Download TypeScript 7 (about 10 MB) for type errors, completion, navigation and rename in JS and TS files?"
+msgstr "Завантажити TypeScript 7 (приблизно 10 МБ) для помилок типів, доповнення, навігації та перейменування у файлах JS і TS?"
+
+msgid "Litebrisk IDE {version} is the latest version"
+msgstr "Litebrisk IDE {version} — остання версія"
+
+msgid "Cannot check for updates: {error}"
+msgstr "Не вдалося перевірити оновлення: {error}"
+
+msgid "Loading the release notes…"
+msgstr "Завантаження приміток до випуску…"
+
+msgid "Litebrisk IDE {version} is being installed; its notes are in the update dialog"
+msgstr "Litebrisk IDE {version} установлюється; її примітки в діалозі оновлення"
+
+msgid "Cannot load the release notes: {error}"
+msgstr "Не вдалося завантажити примітки до випуску: {error}"
+
+msgid "Cannot start {program}: {error}. Start Litebrisk IDE again yourself."
+msgstr "Не вдалося запустити {program}: {error}. Запустіть Litebrisk IDE знову самостійно."
+
+msgid "{got} of {total}"
+msgstr "{got} з {total}"
+
+msgid "Restart Now"
+msgstr "Перезапустити зараз"
+
+msgid "Skip This Version"
+msgstr "Пропустити цю версію"
+
+msgid "What's New"
+msgstr "Що нового"
+
+msgid "Try Again"
+msgstr "Спробувати ще раз"
+
+msgid "Update and Restart"
+msgstr "Оновити та перезапустити"
+
+msgid "Update"
+msgstr "Оновити"
+
+msgid "Downloading… {progress}"
+msgstr "Завантаження… {progress}"
+
+msgid "Litebrisk IDE {version} is installed. Restart to use it."
+msgstr "Litebrisk IDE {version} установлено. Перезапустіть, щоб скористатися нею."
+
+msgid "The update failed: {error}"
+msgstr "Не вдалося оновити: {error}"
+
+msgid "This is the version you have"
+msgstr "Це версія, яку ви маєте"
+
+msgid "released {date}"
+msgstr "випущено {date}"
+
+msgid "You have {version}"
+msgstr "У вас {version}"
+
+msgid "Downloading Litebrisk IDE {version}"
+msgstr "Завантаження Litebrisk IDE {version}"
+
+msgid "Installing"
+msgstr "Установлення"
+
+msgid "Installing Litebrisk IDE {version}"
+msgstr "Установлення Litebrisk IDE {version}"
+
+msgid "Litebrisk IDE {version} is available. You have {current}."
+msgstr "Доступна Litebrisk IDE {version}. У вас {current}."
+
+msgid "Update installed"
+msgstr "Оновлення встановлено"
+
+msgid "Litebrisk IDE {version} is available"
+msgstr "Доступна Litebrisk IDE {version}"
+
+msgid "What's New in Litebrisk IDE {version}"
+msgstr "Що нового в Litebrisk IDE {version}"
+
+msgid "This release has no notes."
+msgstr "У цьому випуску немає приміток."
+
+msgid "View on GitHub"
+msgstr "Переглянути на GitHub"
+
+msgid "The project lists its requirements in {file}. Install them into the new environment?"
+msgstr "Проєкт перелічує свої вимоги у {file}. Установити їх у нове середовище?"
+
+msgid "pyproject.toml changed and {lock} is out of date. Lock and sync the environment with {tool}?"
+msgstr "pyproject.toml змінено, і {lock} застарів. Зафіксувати та синхронізувати середовище за допомогою {tool}?"
+
+msgid "Install requirements"
+msgstr "Установити вимоги"
+
+msgid "create or update .venv from pyproject.toml and uv.lock"
+msgstr "створити або оновити .venv із pyproject.toml і uv.lock"
+
+msgid "create or update the Poetry environment from poetry.lock"
+msgstr "створити або оновити середовище Poetry із poetry.lock"
+
+msgid "select one of them in the interpreter list"
+msgstr "виберіть одне з них у списку інтерпретаторів"
+
+msgid "New {dir} with {python}"
+msgstr "Новий {dir} із {python}"
+
+msgid "No base Python found"
+msgstr "Базовий Python не знайдено"
+
+msgid "install Python from python.org"
+msgstr "установіть Python з python.org"
+
+msgid "Find Requests"
+msgstr "Знайти запити"
+
+msgid "Generate HTTP Request ({method})"
+msgstr "Згенерувати HTTP-запит ({method})"
+
+msgid "Generate HTTP Request"
+msgstr "Згенерувати HTTP-запит"
+
+msgid "Show in Endpoints"
+msgstr "Показати в кінцевих точках"
+
+msgid "No requests to {route} in .http files or tests"
+msgstr "У файлах .http чи тестах немає запитів до {route}"
+
+msgid "Requests to {route}"
+msgstr "Запити до {route}"
+
+msgid "No route of the project handles {request}"
+msgstr "Жоден маршрут проєкту не обробляє {request}"
+
+msgid "Handlers of {request}"
+msgstr "Обробники {request}"
+
+msgid "Cannot find template '{name}': the project has no templates folder"
+msgstr "Не вдалося знайти шаблон '{name}': у проєкті немає папки шаблонів"
+
+msgid "Template '{name}'"
+msgstr "Шаблон '{name}'"
+
+msgid "Cannot find template '{name}'"
+msgstr "Не вдалося знайти шаблон '{name}'"
+
+msgid "Cannot find URL name '{name}'"
+msgstr "Не вдалося знайти назву URL '{name}'"
+
+msgid "URL name '{name}'"
+msgstr "Назва URL '{name}'"
+
+msgid "Cannot find module '{name}'"
+msgstr "Не вдалося знайти модуль '{name}'"
+
+msgid "Module '{name}'"
+msgstr "Модуль '{name}'"
+
+msgid "Cannot find static file '{name}'"
+msgstr "Не вдалося знайти статичний файл '{name}'"
+
+msgid "Static file '{name}'"
+msgstr "Статичний файл '{name}'"
+
+msgid "No templates used here"
+msgstr "Тут не використовуються шаблони"
+
+msgid "No views or templates use {file}"
+msgstr "Жодне подання чи шаблон не використовує {file}"
+
+msgid "Templates"
+msgstr "Шаблони"
+
+msgid "Related to {file}"
+msgstr "Пов'язане з {file}"
+
+msgid "1 endpoint"
+msgstr "1 кінцева точка"
+
+msgid "{n} endpoints"
+msgstr "Кінцевих точок: {n}"
+
+msgid "No Django, FastAPI or Flask routes found in the project"
+msgstr "У проєкті не знайдено маршрутів Django, FastAPI чи Flask"
+
+msgid "Jump to Source"
+msgstr "Перейти до джерела"
+
+msgid "Distraction Free Mode"
+msgstr "Режим без відволікань"
+
+msgid "Zen Mode"
+msgstr "Режим дзен"
+
+msgid "Left {mode}"
+msgstr "Вийшли з режиму: {mode}"
+
+msgid "{mode}: run the same action again (View › Appearance, or Ctrl+Shift+A) to leave it"
+msgstr "{mode}: щоб вийти, виконайте ту саму дію ще раз (Вигляд › Зовнішній вигляд або Ctrl+Shift+A)"
+
+msgid "Enter Distraction Free Mode"
+msgstr "Увійти в режим без відволікань"
+
+msgid "Exit Distraction Free Mode"
+msgstr "Вийти з режиму без відволікань"
+
+msgid "Enter Zen Mode"
+msgstr "Увійти в режим дзен"
+
+msgid "Exit Zen Mode"
+msgstr "Вийти з режиму дзен"
+
+msgid "Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
+msgstr "Shift+F9 налагоджує вибрану конфігурацію, Ctrl+Shift+F9 — поточний файл."
+
+msgid "Stage 2: ruff + ty diagnostics."
+msgstr "Етап 2: діагностика ruff + ty."
+
+msgid "Stage 5: Docker and databases."
+msgstr "Етап 5: Docker і бази даних."
+
+msgid "Classes"
+msgstr "Класи"
+
+msgid "Symbols"
+msgstr "Символи"
+
+msgid "Actions"
+msgstr "Дії"
+
+msgid "Imported {n} run configuration(s) from .idea"
+msgstr "Імпортовано конфігурацій запуску з .idea: {n}"
+
+msgid "Indexed {n} files in {time}"
+msgstr "Проіндексовано файлів: {n}, за {time}"
+
+msgid "Cannot save {file}: {err}"
+msgstr "Не вдалося зберегти {file}: {err}"
+
+msgid "{file} has unsaved changes, and {hint}"
+msgstr "{file} має незбережені зміни, і {hint}"
+
+msgid "{file} could not be saved"
+msgstr "Не вдалося зберегти {file}"
+
+msgid "Replace All in Files is still running: wait for it, or cancel it in the status bar, then close"
+msgstr "«Замінити все у файлах» ще виконується: зачекайте або скасуйте в рядку стану, потім закрийте"
+
+msgid "Saved {n} file(s)"
+msgstr "Збережено файлів: {n}"
+
+msgid "Large file ({n} lines): inlay hints are off; fold markers and completion words update lazily"
+msgstr "Великий файл (рядків: {n}): вбудовані підказки вимкнено; позначки згортання та слова доповнення оновлюються відкладено"
+
+msgid "The project uses neither uv nor Poetry: no uv.lock, poetry.lock, [tool.uv] or [tool.poetry]"
+msgstr "Проєкт не використовує ні uv, ні Poetry: немає uv.lock, poetry.lock, [tool.uv] чи [tool.poetry]"
+
+msgid "Cancelling the running statement…"
+msgstr "Скасування виконуваної інструкції…"
+
+msgid "All files are up to date"
+msgstr "Усі файли актуальні"
+
+msgid "{action} — coming soon"
+msgstr "{action} — незабаром"
+
+msgid "{action}{shortcut} — not implemented yet"
+msgstr "{action}{shortcut} — ще не реалізовано"
+
+msgid "Go to line {line}, column {column}"
+msgstr "Перейти до рядка {line}, стовпця {column}"
+
+msgid "Go to column {column}"
+msgstr "Перейти до стовпця {column}"
+
+msgid "Go to line {line}"
+msgstr "Перейти до рядка {line}"
+
+msgid "Hide"
+msgstr "Приховати"
+
+msgid "Show Hidden Tabs"
+msgstr "Показати приховані вкладки"
+
+msgid "Project View"
+msgstr "Подання проєкту"
+
+msgid "{n} carets"
+msgstr "Курсорів: {n}"
+
+msgid "Column"
+msgstr "Стовпець"
+
+msgid "Type / to see commands"
+msgstr "Введіть /, щоб побачити команди"
+
+msgid "Enter action name"
+msgstr "Введіть назву дії"
+
+msgid "Type to filter"
+msgstr "Введіть для фільтрації"
+
+msgid "[Line] [:column]"
+msgstr "[Рядок] [:стовпець]"
+
+msgid "Git Branches"
+msgstr "Гілки Git"
+
+msgid "Search branches"
+msgstr "Шукати гілки"
+
+msgid "Create New Branch"
+msgstr "Створити нову гілку"
+
+msgid "New branch name"
+msgstr "Назва нової гілки"
+
+msgid "Confirm"
+msgstr "Підтвердити"
+
+msgid "Run Configurations"
+msgstr "Конфігурації запуску"
+
+msgid "Python Interpreter"
+msgstr "Інтерпретатор Python"
+
+msgid "Add Interpreter"
+msgstr "Додати інтерпретатор"
+
+msgid "A new virtual environment in the project from this Python"
+msgstr "Нове віртуальне середовище в проєкті з цього Python"
+
+msgid "Add SSH Interpreter"
+msgstr "Додати інтерпретатор SSH"
+
+msgid "Host from ~/.ssh/config, or user@host[:port]"
+msgstr "Хост із ~/.ssh/config або user@host[:port]"
+
+msgid "Docker Desktop, Podman, or a host with Docker over ssh"
+msgstr "Docker Desktop, Podman або хост із Docker через ssh"
+
+msgid "Add Docker Interpreter"
+msgstr "Додати інтерпретатор Docker"
+
+msgid "A running container with Python"
+msgstr "Запущений контейнер із Python"
+
+msgid "Filter by action or by shortcut (ctrl+d)"
+msgstr "Фільтр за дією або скороченням (ctrl+d)"
+
+msgid "Shortcuts of this action"
+msgstr "Скорочення цієї дії"
+
+msgid "Python in the container"
+msgstr "Python у контейнері"
+
+msgid "Python on the host"
+msgstr "Python на хості"
+
+msgid "python x.py, pytest …, pip install …, a configuration or any command"
+msgstr "python x.py, pytest …, pip install …, конфігурація або будь-яка команда"
+
+msgid "Context Actions"
+msgstr "Контекстні дії"
+
+msgid "Parameters, as in the def: new ones need a default (x=1)"
+msgstr "Параметри, як у def: нові потребують типового значення (x=1)"
+
+msgid "To module (a path in the project)"
+msgstr "До модуля (шлях у проєкті)"
+
+msgid "Members to move, separated by commas"
+msgstr "Члени для переміщення, через кому"
+
+msgid "Name: members to move (Base: a, b)"
+msgstr "Назва: члени для переміщення (Base: a, b)"
+
+msgid "Name of the copy"
+msgstr "Назва копії"
+
+msgid "File to save it to (in the project), or the clipboard"
+msgstr "Файл для збереження (у проєкті) або буфер обміну"
+
+msgid "Patch file (in the project), or the clipboard"
+msgstr "Файл патча (у проєкті) або буфер обміну"
+
+msgid "Projects"
+msgstr "Проєкти"
+
+msgid "Open Project"
+msgstr "Відкрити проєкт"
+
+msgid "Background Tasks"
+msgstr "Фонові завдання"
+
+msgid "Recent Messages"
+msgstr "Нещодавні повідомлення"
+
+msgid "Open Tabs"
+msgstr "Відкриті вкладки"
+
+msgid "Type to filter · hidden tabs are marked"
+msgstr "Введіть для фільтрації · приховані вкладки позначено"
+
+msgid "Compare With"
+msgstr "Порівняти з"
+
+msgid "Type a file name"
+msgstr "Введіть назву файлу"
+
+msgid "Type to filter · → opens a folder · ← goes up"
+msgstr "Введіть для фільтрації · → відкриває папку · ← вгору"
+
+msgid "Add Bookmark with Mnemonic"
+msgstr "Додати закладку з мнемонікою"
+
+msgid "Type a digit or letter, then Enter"
+msgstr "Введіть цифру або літеру, потім Enter"
+
+msgid "Enter: show diff · Ctrl+Enter: revert or restore"
+msgstr "Enter: показати відмінності · Ctrl+Enter: відкотити або відновити"
+
+msgid "Put Label"
+msgstr "Додати мітку"
+
+msgid "Label name"
+msgstr "Назва мітки"
+
+msgid "New Scratch File"
+msgstr "Новий файл чернетки"
+
+msgid "Type to filter languages"
+msgstr "Введіть для фільтрації мов"
+
+msgid "Recent Locations (changed only)"
+msgstr "Нещодавні місця (лише змінені)"
+
+msgid "Type to filter · Ctrl+Shift+E: changed only"
+msgstr "Введіть для фільтрації · Ctrl+Shift+E: лише змінені"
+
+msgid "Breakpoint Condition"
+msgstr "Умова точки зупину"
+
+msgid "Python expression, e.g. i == 3"
+msgstr "Вираз Python, напр. i == 3"
+
+msgid "Tab to switch"
+msgstr "Tab для перемикання"
+
+msgid "Nothing found"
+msgstr "Нічого не знайдено"
+
+msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
+msgstr "Введіть назву: префікс або початки слів, як-от gcw для get_current_window"
+
+msgid "{n} lines"
+msgstr "Рядків: {n}"
+
+msgid "Show Run window"
+msgstr "Показати вікно запуску"
+
+msgid "Focus Run window"
+msgstr "Фокус на вікно запуску"
+
+msgid "Show in Services"
+msgstr "Показати в службах"
+
+msgid "Don't show"
+msgstr "Не показувати"
+
+msgid "pytest with the project interpreter"
+msgstr "pytest з інтерпретатором проєкту"
+
+msgid "pip of the project interpreter"
+msgstr "pip інтерпретатора проєкту"
+
+msgid "a module with the project interpreter"
+msgstr "модуль з інтерпретатором проєкту"
+
+msgid "a script with the project interpreter"
+msgstr "скрипт з інтерпретатором проєкту"
+
+msgid "a shell command, project venv activated"
+msgstr "команда оболонки, з активованим venv проєкту"
+
+msgid "Settings (settings.json)"
+msgstr "Налаштування (settings.json)"
+
+msgid "Keymap (keymap.json)"
+msgstr "Розкладка клавіш (keymap.json)"
+
+msgid "File templates"
+msgstr "Шаблони файлів"
+
+msgid "Replace Sets"
+msgstr "Набори заміни"
+
+msgid "Spelling dictionary"
+msgstr "Словник правопису"

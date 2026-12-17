@@ -17,6 +17,7 @@ use gpui::{
     div, px, uniform_list, AnyElement, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, ScrollHandle, ScrollStrategy, SharedString,
     UniformListScrollHandle, Window,
 };
+use i18n::{mark, tr, trf};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -158,18 +159,18 @@ fn now() -> u64 {
 
 fn state_label(p: &PrSummary) -> (&'static str, gpui::Hsla) {
     match (p.state, p.draft) {
-        (PrState::Merged, _) => ("Merged", Theme::accent()),
-        (PrState::Closed, _) => ("Closed", Theme::error()),
-        (PrState::Open, true) => ("Draft", Theme::text_dim()),
-        (PrState::Open, false) => ("Open", Theme::file_added()),
+        (PrState::Merged, _) => (tr("Merged"), Theme::accent()),
+        (PrState::Closed, _) => (tr("Closed"), Theme::error()),
+        (PrState::Open, true) => (tr("Draft"), Theme::text_dim()),
+        (PrState::Open, false) => (tr("Open"), Theme::file_added()),
     }
 }
 
 fn review_label(r: &str) -> Option<(&'static str, gpui::Hsla)> {
     match r {
-        "APPROVED" => Some(("Approved", Theme::file_added())),
-        "CHANGES_REQUESTED" => Some(("Changes requested", Theme::error())),
-        "REVIEW_REQUIRED" => Some(("Review required", Theme::text_muted())),
+        "APPROVED" => Some((tr("Approved"), Theme::file_added())),
+        "CHANGES_REQUESTED" => Some((tr("Changes requested"), Theme::error())),
+        "REVIEW_REQUIRED" => Some((tr("Review required"), Theme::text_muted())),
         _ => None,
     }
 }
@@ -305,7 +306,7 @@ impl PrModel {
                 let s = t.shown.as_mut().expect("checked");
                 match d {
                     Ok(d) => s.diff = Some(d),
-                    Err(e) => s.diff = Some(vec![(String::new(), format!("Cannot read the diff: {e}"))]),
+                    Err(e) => s.diff = Some(vec![(String::new(), trf("Cannot read the diff: {e}", &[("e", &e.to_string())]))]),
                 }
                 t.rows_cache = None;
                 cx.notify();
@@ -334,15 +335,15 @@ impl PrModel {
             cx.emit(PrEvent::NeedTrust);
             return;
         }
-        self.busy = Some(format!("Checking out #{n}…"));
+        self.busy = Some(trf("Checking out #{n}…", &[("n", &n.to_string())]));
         let task = cx.background_executor().spawn(async move { gh.checkout(n) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |t, cx| {
                 t.busy = None;
                 match res {
-                    Ok(_) => cx.emit(PrEvent::Toast(format!("Checked out pull request #{n}"), false)),
-                    Err(e) => cx.emit(PrEvent::Toast(format!("Cannot check out #{n}: {}", e.lines().last().unwrap_or(&e)), true)),
+                    Ok(_) => cx.emit(PrEvent::Toast(trf("Checked out pull request #{n}", &[("n", &n.to_string())]), false)),
+                    Err(e) => cx.emit(PrEvent::Toast(trf("Cannot check out #{n}: {e}", &[("n", &n.to_string()), ("e", e.lines().last().unwrap_or(&e))]), true)),
                 }
                 cx.emit(PrEvent::GitChanged);
                 cx.notify();
@@ -378,11 +379,14 @@ impl PrModel {
                 let branch = status.as_ref().and_then(|s| s.branch.clone()).unwrap_or_default();
                 f.head = branch.clone();
                 f.blocked = match &status {
-                    None => Some("The project is not a Git repository".into()),
-                    Some(_) if branch.is_empty() => Some("No branch is checked out (detached HEAD)".into()),
-                    Some(_) if branch == base => Some(format!("You are on {base}, the base branch: create a branch for the changes first")),
-                    Some(s) if s.upstream.is_none() => Some(format!("{branch} is not on GitHub yet: push it first (Git › Push)")),
-                    Some(s) if s.ahead > 0 => Some(format!("{} commit(s) of {branch} are not pushed yet: push them first (Git › Push)", s.ahead)),
+                    None => Some(tr("The project is not a Git repository").into()),
+                    Some(_) if branch.is_empty() => Some(tr("No branch is checked out (detached HEAD)").into()),
+                    Some(_) if branch == base => Some(trf("You are on {base}, the base branch: create a branch for the changes first", &[("base", &base)])),
+                    Some(s) if s.upstream.is_none() => Some(trf("{branch} is not on GitHub yet: push it first (Git › Push)", &[("branch", &branch)])),
+                    Some(s) if s.ahead > 0 => Some(trf(
+                        "{n} commit(s) of {branch} are not pushed yet: push them first (Git › Push)",
+                        &[("n", &s.ahead.to_string()), ("branch", &branch)],
+                    )),
                     Some(_) => None,
                 };
                 let (title, base_f, body) = (f.title.clone(), f.base.clone(), f.body.clone());
@@ -423,7 +427,7 @@ impl PrModel {
             draft: f.draft,
         };
         if pr.title.is_empty() {
-            f.error = Some("Enter a title".into());
+            f.error = Some(tr("Enter a title").into());
             cx.notify();
             return;
         }
@@ -436,7 +440,7 @@ impl PrModel {
                 match res {
                     Ok(url) => {
                         t.create = None;
-                        cx.emit(PrEvent::Toast(format!("Created {url}"), false));
+                        cx.emit(PrEvent::Toast(trf("Created {url}", &[("url", &url)]), false));
                         t.filter = PrFilter::Open;
                         t.selected = 0;
                         t.refresh(cx);
@@ -512,34 +516,35 @@ impl PrModel {
                 .text_size(ui_px(12.5))
                 .when(on, |d| d.bg(Theme::selection_row()).text_color(Theme::text()))
                 .when(!on, |d| d.text_color(Theme::text_muted()).hover(|s| s.bg(Theme::hover_row())))
-                .child(f.label())
+                .child(tr(f.label()))
                 .on_click(cx.listener(move |t, _, _, cx| t.set_filter(f, cx)))
         };
         let status = if let Some(b) = &self.busy {
             b.clone()
         } else if self.loading {
-            "Loading…".into()
+            tr("Loading…").into()
         } else if self.gh.is_some() && self.error.is_none() {
-            format!("{} pull request{}", self.list.len(), if self.list.len() == 1 { "" } else { "s" })
+            let n = self.list.len();
+            trf(if n == 1 { mark("{n} pull request") } else { mark("{n} pull requests") }, &[("n", &n.to_string())])
         } else {
             String::new()
         };
         ui_kit::tool_header()
             .border_b_1()
             .border_color(Theme::divider())
-            .child(ui_kit::tool_title("Pull Requests"))
+            .child(ui_kit::tool_title(tr("Pull Requests")))
             .children(PrFilter::ALL.map(|f| pill(f, cx)))
             .child(
                 ui_kit::header_action("pr-refresh")
                     .ml(px(4.))
                     .child(crate::icons::ui_icon("rotate-cw", 14., Theme::text_muted()))
-                    .tooltip(|_, cx| cx.new(|_| super::Tip("Refresh".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Refresh").into())).into())
                     .on_click(cx.listener(|t, _, _, cx| t.refresh(cx))),
             )
             .child(
                 ui_kit::header_action("pr-new")
                     .child(crate::icons::ui_icon("plus", 15., Theme::text_muted()))
-                    .tooltip(|_, cx| cx.new(|_| super::Tip("New pull request from the current branch".into())).into())
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("New pull request from the current branch").into())).into())
                     .on_click(cx.listener(|t, _, w, cx| t.open_create(w, cx))),
             )
             .child(div().flex_1().min_w_0().pl(px(8.)).one_line().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(status))
@@ -566,7 +571,7 @@ impl PrModel {
             // Author and age give way first; the icon's colour carries the state.
             .child(div().flex_shrink().min_w_0().max_w(px(130.)).one_line().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(format!(
                 "{}{} · {}",
-                if p.draft { "Draft · " } else { "" },
+                if p.draft { tr("Draft · ") } else { "" },
                 p.author,
                 github::ago_short(&p.updated, now)
             )))
@@ -584,7 +589,16 @@ impl PrModel {
         let body = if let Some(e) = &self.error {
             div().p(px(12.)).text_size(ui_px(12.5)).text_color(Theme::text_muted()).whitespace_normal().child(e.clone()).into_any_element()
         } else if self.list.is_empty() {
-            let t = if self.loading { "Loading…".to_string() } else { format!("No {} pull requests", self.filter.label().to_lowercase()) };
+            let t = if self.loading {
+                tr("Loading…")
+            } else {
+                tr(match self.filter {
+                    PrFilter::Open => mark("No open pull requests"),
+                    PrFilter::Merged => mark("No merged pull requests"),
+                    PrFilter::Closed => mark("No closed pull requests"),
+                    PrFilter::All => mark("No all pull requests"),
+                })
+            };
             div().p(px(12.)).text_size(ui_px(12.5)).text_color(Theme::text_dim()).child(t).into_any_element()
         } else {
             let now = now();
@@ -638,7 +652,7 @@ impl PrModel {
 
     fn render_detail(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let Some(s) = &self.shown else {
-            let t = if self.list.is_empty() { "" } else { "Select a pull request" };
+            let t = if self.list.is_empty() { "" } else { tr("Select a pull request") };
             return div().flex_1().p(px(12.)).text_color(Theme::text_dim()).child(t).into_any_element();
         };
         let summary = s.detail.as_ref().map(|d| d.summary.clone()).or_else(|| self.list.iter().find(|p| p.number == s.number).cloned());
@@ -669,15 +683,15 @@ impl PrModel {
                             .child(format!("{}  #{}", p.title, p.number)),
                     )
                     .child(
-                        ui_kit::button("pr-checkout", "Checkout", checkout_ok, false)
+                        ui_kit::button("pr-checkout", tr("Checkout"), checkout_ok, false)
                             .h(ui_px(24.))
-                            .tooltip(|_, cx| cx.new(|_| super::Tip("Check out the pull request's branch (gh pr checkout)".into())).into())
+                            .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Check out the pull request's branch (gh pr checkout)").into())).into())
                             .when(checkout_ok, |d| d.on_click(cx.listener(|t, _, _, cx| t.checkout(cx)))),
                     )
                     .child(
                         ui_kit::header_action("pr-open-web")
                             .child(crate::icons::ui_icon("external-link", 14., Theme::text_muted()))
-                            .tooltip(|_, cx| cx.new(|_| super::Tip("Open on GitHub".into())).into())
+                            .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Open on GitHub").into())).into())
                             .when(!url.is_empty(), |d| {
                                 d.on_click(move |_, _, cx| {
                                     let _ = crate::links::open_url(cx, &url);
@@ -695,22 +709,27 @@ impl PrModel {
                     .child(div().flex_none().px(px(6.)).rounded(px(3.)).border_1().border_color(color).text_color(color).child(state))
                     .when_some(review_label(&p.review), |d, (r, c)| d.child(div().flex_none().text_color(c).child(r)))
                     .when_some(self.merge_chip(), |d, (m, c)| d.child(div().flex_none().text_color(c).child(m)))
-                    .child(div().min_w_0().one_line().child(format!("{} wants to merge {} into {}", p.author, p.head, p.base))),
+                    .child(
+                        div()
+                            .min_w_0()
+                            .one_line()
+                            .child(trf("{author} wants to merge {head} into {base}", &[("author", &p.author), ("head", &p.head), ("base", &p.base)])),
+                    ),
             );
         let (files_n, checks) = match &s.detail {
             Some(d) => (d.files.len().to_string(), {
                 let (ok, bad, run) = d.check_counts();
                 if d.checks.is_empty() {
-                    "Checks".to_string()
+                    tr("Checks").to_string()
                 } else if bad > 0 {
-                    format!("Checks ✗{bad}")
+                    format!("{} ✗{bad}", tr("Checks"))
                 } else if run > 0 {
-                    format!("Checks ⋯{run}")
+                    format!("{} ⋯{run}", tr("Checks"))
                 } else {
-                    format!("Checks ✓{ok}")
+                    format!("{} ✓{ok}", tr("Checks"))
                 }
             }),
-            None => (String::new(), "Checks".to_string()),
+            None => (String::new(), tr("Checks").to_string()),
         };
         let comments_n = s.detail.as_ref().map_or(0, |d| d.comments.len() + d.reviews.iter().filter(|r| !r.body.trim().is_empty()).count()) + s.threads.len();
         let tabs = div()
@@ -723,8 +742,8 @@ impl PrModel {
             .text_size(ui_px(12.5))
             .border_b_1()
             .border_color(Theme::divider())
-            .child(self.tab_button(PrTab::Overview, if comments_n > 0 { format!("Overview · {comments_n}") } else { "Overview".into() }, cx))
-            .child(self.tab_button(PrTab::Files, format!("Files {files_n}"), cx))
+            .child(self.tab_button(PrTab::Overview, if comments_n > 0 { format!("{} · {comments_n}", tr("Overview")) } else { tr("Overview").into() }, cx))
+            .child(self.tab_button(PrTab::Files, format!("{} {files_n}", tr("Files")), cx))
             .child(self.tab_button(PrTab::Checks, checks, cx))
             // Writing, at the right of the tabs so the title keeps the header's width.
             .child(div().flex_1())
@@ -751,7 +770,7 @@ impl PrModel {
 
     fn render_overview(&self, cx: &mut Context<Self>) -> AnyElement {
         let Some(s) = &self.shown else { return div().into_any_element() };
-        let Some(d) = &s.detail else { return div().p(px(12.)).text_color(Theme::text_dim()).child("Loading…").into_any_element() };
+        let Some(d) = &s.detail else { return div().p(px(12.)).text_color(Theme::text_dim()).child(tr("Loading…")).into_any_element() };
         let now = now();
         let block = |who: String, when: &str, what: Option<(&'static str, gpui::Hsla)>, body: String| {
             div()
@@ -778,17 +797,22 @@ impl PrModel {
             .pb(px(12.))
             .text_size(ui_px(13.))
             .child(div().pt(px(8.)).text_color(if desc.is_empty() { Theme::text_dim() } else { Theme::text() }).whitespace_normal().child(if desc.is_empty() {
-                "No description provided.".to_string()
+                tr("No description provided.").to_string()
             } else {
                 desc
             }))
-            .child(div().pt(px(6.)).text_size(ui_px(12.)).text_color(Theme::text_dim()).child(format!(
-                "{} file{} changed, +{} −{} · opened {}",
-                d.files.len(),
-                if d.files.len() == 1 { "" } else { "s" },
-                d.additions,
-                d.deletions,
-                github::ago(&d.created, now)
+            .child(div().pt(px(6.)).text_size(ui_px(12.)).text_color(Theme::text_dim()).child(trf(
+                if d.files.len() == 1 {
+                    mark("{n} file changed, +{add} −{del} · opened {ago}")
+                } else {
+                    mark("{n} files changed, +{add} −{del} · opened {ago}")
+                },
+                &[
+                    ("n", &d.files.len().to_string()),
+                    ("add", &d.additions.to_string()),
+                    ("del", &d.deletions.to_string()),
+                    ("ago", &github::ago(&d.created, now)),
+                ],
             )));
         // The conversation in time order: comments and reviews (verdicts with or without text).
         let mut items: Vec<(String, AnyElement)> = Vec::new();
@@ -797,32 +821,32 @@ impl PrModel {
         }
         for r in &d.reviews {
             let verdict = match r.state.as_str() {
-                "APPROVED" => Some(("approved", Theme::file_added())),
-                "CHANGES_REQUESTED" => Some(("requested changes", Theme::error())),
+                "APPROVED" => Some((tr("approved"), Theme::file_added())),
+                "CHANGES_REQUESTED" => Some((tr("requested changes"), Theme::error())),
                 "COMMENTED" if r.body.trim().is_empty() => continue,
-                "COMMENTED" => Some(("reviewed", Theme::text_muted())),
-                "DISMISSED" => Some(("review dismissed", Theme::text_dim())),
+                "COMMENTED" => Some((tr("reviewed"), Theme::text_muted())),
+                "DISMISSED" => Some((tr("review dismissed"), Theme::text_dim())),
                 _ => None,
             };
             items.push((r.submitted.clone(), block(r.author.clone(), &r.submitted, verdict, github::plain_body(&r.body)).into_any_element()));
         }
         items.sort_by(|a, b| a.0.cmp(&b.0));
         if !items.is_empty() {
-            col = col
-                .child(div().pt(px(12.)).text_size(ui_px(12.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text_muted()).child("Conversation"));
+            col = col.child(
+                div().pt(px(12.)).text_size(ui_px(12.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text_muted()).child(tr("Conversation")),
+            );
             col = col.children(items.into_iter().map(|i| i.1));
         }
         if !s.threads.is_empty() {
-            col = col.child(div().pt(px(12.)).text_size(ui_px(12.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text_muted()).child(format!(
-                "Review comments ({} thread{})",
-                s.threads.len(),
-                if s.threads.len() == 1 { "" } else { "s" }
+            col = col.child(div().pt(px(12.)).text_size(ui_px(12.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text_muted()).child(trf(
+                if s.threads.len() == 1 { mark("Review comments ({n} thread)") } else { mark("Review comments ({n} threads)") },
+                &[("n", &s.threads.len().to_string())],
             )));
             for t in &s.threads {
                 let resolved = self.thread_state(t[0].id).is_some_and(|st| st.resolved);
                 let at = match t[0].line {
                     Some(l) => format!("{}:{l}", t[0].path),
-                    None => format!("{} (outdated)", t[0].path),
+                    None => trf("{path} (outdated)", &[("path", &t[0].path)]),
                 };
                 let (to, author) = (t[0].id, t[0].author.clone());
                 // A click opens the thread in the write bar: reply, resolve.
@@ -835,8 +859,8 @@ impl PrModel {
                         .cursor_pointer()
                         .text_size(ui_px(12.))
                         .child(div().font_family(mono_font()).text_color(Theme::accent()).hover(|s| s.underline()).child(at))
-                        .when(resolved, |d| d.child(div().text_color(Theme::file_added()).child("✓ Resolved")))
-                        .tooltip(|_, cx| cx.new(|_| super::Tip("Reply or resolve".into())).into())
+                        .when(resolved, |d| d.child(div().text_color(Theme::file_added()).child(tr("✓ Resolved"))))
+                        .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Reply or resolve").into())).into())
                         .on_click(cx.listener(move |t, _, w, cx| t.open_compose(write::Compose::Reply { to, author: author.clone() }, w, cx))),
                 );
                 for c in t {
@@ -849,7 +873,7 @@ impl PrModel {
 
     fn render_files(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let Some(s) = &self.shown else { return div().into_any_element() };
-        let Some(d) = &s.detail else { return div().p(px(12.)).text_color(Theme::text_dim()).child("Loading…").into_any_element() };
+        let Some(d) = &s.detail else { return div().p(px(12.)).text_color(Theme::text_dim()).child(tr("Loading…")).into_any_element() };
         let diff_paths: Vec<String> = s.diff.as_ref().map(|d| d.iter().map(|f| f.0.clone()).collect()).unwrap_or_default();
         // The diff's own order is the files' order (it covers renames and binaries too).
         let files: Vec<(String, u64, u64, usize)> = if diff_paths.is_empty() {
@@ -899,7 +923,7 @@ impl PrModel {
                     }))
             }));
         let diff = if s.diff.is_none() {
-            div().flex_1().p(px(12.)).text_color(Theme::text_dim()).child("Loading the diff…").into_any_element()
+            div().flex_1().p(px(12.)).text_color(Theme::text_dim()).child(tr("Loading the diff…")).into_any_element()
         } else {
             let rows = self.diff_rows();
             uniform_list(
@@ -934,9 +958,9 @@ impl PrModel {
 
     fn render_checks(&self, cx: &mut Context<Self>) -> AnyElement {
         let Some(s) = &self.shown else { return div().into_any_element() };
-        let Some(d) = &s.detail else { return div().p(px(12.)).text_color(Theme::text_dim()).child("Loading…").into_any_element() };
+        let Some(d) = &s.detail else { return div().p(px(12.)).text_color(Theme::text_dim()).child(tr("Loading…")).into_any_element() };
         if d.checks.is_empty() {
-            return div().p(px(12.)).text_color(Theme::text_dim()).child("No checks").into_any_element();
+            return div().p(px(12.)).text_color(Theme::text_dim()).child(tr("No checks")).into_any_element();
         }
         div()
             .id("pr-checks")
@@ -977,7 +1001,7 @@ impl PrModel {
     fn render_create(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let Some(f) = &self.create else { return div().into_any_element() };
         let focused = |e: &Entity<Editor>| e.read(cx).focus_handle(cx).is_focused(window);
-        let label = |t: &'static str| div().flex_none().w(px(46.)).text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(t);
+        let label = |t: &'static str| div().flex_none().w(px(46.)).text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(tr(t));
         let can = !f.busy && f.blocked.is_none();
         let draft = f.draft;
         div()
@@ -996,19 +1020,21 @@ impl PrModel {
                     .flex()
                     .items_center()
                     .gap(px(8.))
-                    .child(div().text_size(ui_px(14.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text()).child("New Pull Request"))
+                    .child(div().text_size(ui_px(14.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text()).child(tr("New Pull Request")))
                     .child(div().flex_1().min_w_0().one_line().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(if f.head.is_empty() {
                         String::new()
                     } else {
-                        format!("from {} · Ctrl+Enter creates, Esc cancels", f.head)
+                        trf("from {branch} · Ctrl+Enter creates, Esc cancels", &[("branch", &f.head)])
                     }))
                     // In the header, so they stay in view in a low window.
                     .child(
-                        ui_kit::button("pr-create-go", if f.busy { "Creating…" } else { "Create" }, can, true)
+                        ui_kit::button("pr-create-go", if f.busy { tr("Creating…") } else { tr("Create") }, can, true)
                             .h(ui_px(24.))
                             .when(can, |d| d.on_click(cx.listener(|t, _, _, cx| t.submit_create(cx)))),
                     )
-                    .child(ui_kit::button("pr-create-cancel", "Cancel", true, false).h(ui_px(24.)).on_click(cx.listener(|t, _, w, cx| t.cancel_create(w, cx)))),
+                    .child(
+                        ui_kit::button("pr-create-cancel", tr("Cancel"), true, false).h(ui_px(24.)).on_click(cx.listener(|t, _, w, cx| t.cancel_create(w, cx))),
+                    ),
             )
             .when_some(f.blocked.clone(), |d, b| d.child(div().text_size(ui_px(12.5)).text_color(Theme::warning()).whitespace_normal().child(b)))
             .when_some(f.error.clone(), |d, e| d.child(div().text_size(ui_px(12.5)).text_color(Theme::error()).whitespace_normal().child(e)))
@@ -1017,16 +1043,16 @@ impl PrModel {
                     .flex()
                     .items_center()
                     .gap(px(8.))
-                    .child(label("Title"))
-                    .child(ui_kit::editor_field(&f.title, "Title", focused(&f.title), false, CONTROL_H, cx).flex_1()),
+                    .child(label(mark("Title")))
+                    .child(ui_kit::editor_field(&f.title, tr("Title"), focused(&f.title), false, CONTROL_H, cx).flex_1()),
             )
             .child(
                 div()
                     .flex()
                     .items_center()
                     .gap(px(8.))
-                    .child(label("Base"))
-                    .child(ui_kit::editor_field(&f.base, "Default branch", focused(&f.base), false, CONTROL_H, cx).w(px(220.)))
+                    .child(label(mark("Base")))
+                    .child(ui_kit::editor_field(&f.base, tr("Default branch"), focused(&f.base), false, CONTROL_H, cx).w(px(220.)))
                     .child(
                         div()
                             .id("pr-draft")
@@ -1050,7 +1076,7 @@ impl PrModel {
                                     .text_color(gpui::white())
                                     .when(draft, |d| d.child("✓")),
                             )
-                            .child("Draft")
+                            .child(tr("Draft"))
                             .on_click(cx.listener(|t, _, _, cx| {
                                 if let Some(f) = t.create.as_mut() {
                                     f.draft = !f.draft;

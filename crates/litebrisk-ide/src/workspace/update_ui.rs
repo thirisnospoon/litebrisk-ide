@@ -12,6 +12,7 @@ use super::Workspace;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, ElementId, KeyDownEvent, Window};
+use i18n::{tr, trf};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
@@ -226,7 +227,7 @@ impl Workspace {
         }
         self.update.phase = Phase::Checking;
         if manual {
-            self.status = "Checking for updates…".into();
+            self.status = tr("Checking for updates…").into();
         }
         let task = cx.background_executor().spawn(async move { update::latest() });
         cx.spawn(async move |this, cx| {
@@ -255,13 +256,13 @@ impl Workspace {
                             this.update.dialog = manual;
                             this.update.balloon = !manual;
                         } else if manual {
-                            this.show_toast(format!("Litebrisk IDE {CURRENT} is the latest version"), false, cx);
+                            this.show_toast(trf("Litebrisk IDE {version} is the latest version", &[("version", CURRENT)]), false, cx);
                         }
                     }
                     Err(e) => {
                         if manual {
                             this.status.clear();
-                            this.show_toast(format!("Cannot check for updates: {e}"), true, cx);
+                            this.show_toast(trf("Cannot check for updates: {error}", &[("error", &e.to_string())]), true, cx);
                         }
                     }
                 }
@@ -274,7 +275,7 @@ impl Workspace {
 
     /// Help › What's New in Litebrisk IDE: the release notes of the running version.
     pub(super) fn whats_new(&mut self, cx: &mut Context<Self>) {
-        self.status = "Loading the release notes…".into();
+        self.status = tr("Loading the release notes…").into();
         let task = cx.background_executor().spawn(async move { update::release(CURRENT) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
@@ -285,9 +286,9 @@ impl Workspace {
                         // A pending update keeps its own release; What's New only borrows the dialog.
                         if this.update.busy() || this.update.phase == Phase::Ready {
                             this.show_toast(
-                                format!(
-                                    "Litebrisk IDE {} is being installed; its notes are in the update dialog",
-                                    this.update.release.as_ref().map_or("", |r| r.version.as_str())
+                                trf(
+                                    "Litebrisk IDE {version} is being installed; its notes are in the update dialog",
+                                    &[("version", this.update.release.as_ref().map_or("", |r| r.version.as_str()))],
                                 ),
                                 false,
                                 cx,
@@ -300,7 +301,7 @@ impl Workspace {
                             this.update.balloon = false;
                         }
                     }
-                    Err(e) => this.show_toast(format!("Cannot load the release notes: {e}"), true, cx),
+                    Err(e) => this.show_toast(trf("Cannot load the release notes: {error}", &[("error", &e.to_string())]), true, cx),
                 }
                 cx.notify();
             });
@@ -398,7 +399,14 @@ impl Workspace {
         let exe = dir.join(format!("litebrisk{}", std::env::consts::EXE_SUFFIX));
         match std::process::Command::new(&exe).arg(&self.root).current_dir(&dir).spawn() {
             Ok(_) => cx.quit(),
-            Err(e) => self.show_toast(format!("Cannot start {}: {e}. Start Litebrisk IDE again yourself.", exe.display()), true, cx),
+            Err(e) => self.show_toast(
+                trf(
+                    "Cannot start {program}: {error}. Start Litebrisk IDE again yourself.",
+                    &[("program", &exe.display().to_string()), ("error", &e.to_string())],
+                ),
+                true,
+                cx,
+            ),
         }
     }
 
@@ -419,7 +427,7 @@ impl Workspace {
         if total == 0 {
             return (0., update::megabytes(got));
         }
-        (got as f32 / total as f32, format!("{} of {}", update::megabytes(got).trim_end_matches(" MB"), update::megabytes(total)))
+        (got as f32 / total as f32, trf("{got} of {total}", &[("got", update::megabytes(got).trim_end_matches(" MB")), ("total", &update::megabytes(total))]))
     }
 
     /// The buttons for the current phase; shared by the balloon and the dialog.
@@ -430,7 +438,7 @@ impl Workspace {
             Phase::Downloading | Phase::Installing => {
                 if self.update.phase == Phase::Downloading {
                     v.push(
-                        button(if dialog { "upd-d-cancel" } else { "upd-b-cancel" }, "Cancel", false)
+                        button(if dialog { "upd-d-cancel" } else { "upd-b-cancel" }, tr("Cancel"), false)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.update.cancel.store(true, Ordering::Relaxed);
                                 cx.notify();
@@ -441,26 +449,28 @@ impl Workspace {
             }
             Phase::Ready => {
                 v.push(
-                    button(if dialog { "upd-d-later" } else { "upd-b-later" }, "Later", false)
+                    button(if dialog { "upd-d-later" } else { "upd-b-later" }, tr("Later"), false)
                         .on_click(cx.listener(|this, _, _, cx| this.update_close(cx)))
                         .into_any_element(),
                 );
                 v.push(
-                    button(if dialog { "upd-d-restart" } else { "upd-b-restart" }, "Restart Now", true)
+                    button(if dialog { "upd-d-restart" } else { "upd-b-restart" }, tr("Restart Now"), true)
                         .on_click(cx.listener(|this, _, _, cx| this.update_restart(cx)))
                         .into_any_element(),
                 );
             }
             _ if self.update.whats_new => {
-                v.push(button("upd-d-close", "Close", true).on_click(cx.listener(|this, _, _, cx| this.update_close(cx))).into_any_element());
+                v.push(button("upd-d-close", tr("Close"), true).on_click(cx.listener(|this, _, _, cx| this.update_close(cx))).into_any_element());
             }
             _ => {
                 if dialog {
-                    v.push(button("upd-d-skip", "Skip This Version", false).on_click(cx.listener(|this, _, _, cx| this.update_skip(cx))).into_any_element());
-                    v.push(button("upd-d-later", "Later", false).on_click(cx.listener(|this, _, _, cx| this.update_close(cx))).into_any_element());
+                    v.push(
+                        button("upd-d-skip", tr("Skip This Version"), false).on_click(cx.listener(|this, _, _, cx| this.update_skip(cx))).into_any_element(),
+                    );
+                    v.push(button("upd-d-later", tr("Later"), false).on_click(cx.listener(|this, _, _, cx| this.update_close(cx))).into_any_element());
                 } else {
                     v.push(
-                        button("upd-b-notes", "What's New", false)
+                        button("upd-b-notes", tr("What's New"), false)
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.update.dialog = true;
                                 this.update.balloon = false;
@@ -470,10 +480,10 @@ impl Workspace {
                     );
                 }
                 let label = match (&self.update.phase, in_place) {
-                    (Phase::Failed(_), true) => "Try Again",
-                    (_, true) if dialog => "Update and Restart",
-                    (_, true) => "Update",
-                    (_, false) => "Download",
+                    (Phase::Failed(_), true) => tr("Try Again"),
+                    (_, true) if dialog => tr("Update and Restart"),
+                    (_, true) => tr("Update"),
+                    (_, false) => tr("Download"),
                 };
                 v.push(
                     button(if dialog { "upd-d-go" } else { "upd-b-go" }, label, true)
@@ -489,21 +499,22 @@ impl Workspace {
     fn update_line(&self) -> Option<(String, bool)> {
         let r = self.update.release.as_ref()?;
         Some(match &self.update.phase {
-            Phase::Downloading => (format!("Downloading… {}", self.update_progress_text().1), false),
-            Phase::Installing => ("Installing…".into(), false),
-            Phase::Ready => (format!("Litebrisk IDE {} is installed. Restart to use it.", r.version), false),
-            Phase::Failed(e) => (format!("The update failed: {e}"), true),
+            Phase::Downloading => (trf("Downloading… {progress}", &[("progress", &self.update_progress_text().1)]), false),
+            Phase::Installing => (tr("Installing…").into(), false),
+            Phase::Ready => (trf("Litebrisk IDE {version} is installed. Restart to use it.", &[("version", &r.version)]), false),
+            Phase::Failed(e) => (trf("The update failed: {error}", &[("error", e)]), true),
             _ if self.update.whats_new => {
-                let mut s = "This is the version you have".to_string();
+                let mut s = tr("This is the version you have").to_string();
                 if !r.date.is_empty() {
-                    s.push_str(&format!(" · released {}", r.date));
+                    s.push_str(" · ");
+                    s.push_str(&trf("released {date}", &[("date", &r.date)]));
                 }
                 (s, false)
             }
             _ => {
-                let mut parts = vec![format!("You have {CURRENT}")];
+                let mut parts = vec![trf("You have {version}", &[("version", CURRENT)])];
                 if !r.date.is_empty() {
-                    parts.push(format!("released {}", r.date));
+                    parts.push(trf("released {date}", &[("date", &r.date)]));
                 }
                 if let Some(a) = r.asset.as_ref().filter(|a| a.size > 0) {
                     parts.push(update::megabytes(a.size));
@@ -522,13 +533,21 @@ impl Workspace {
             false => self.update.available.as_ref(),
         }?;
         let (icon, text, tip) = match self.update.phase {
-            Phase::Ready if pending => ("rotate-cw", "Restart".to_string(), format!("Litebrisk IDE {} is installed. Restart to use it.", r.version)),
+            Phase::Ready if pending => {
+                ("rotate-cw", tr("Restart").to_string(), trf("Litebrisk IDE {version} is installed. Restart to use it.", &[("version", &r.version)]))
+            }
             Phase::Downloading if pending => {
                 let pct = (self.update_progress_text().0 * 100.).clamp(0., 99.) as u32;
-                ("arrow-down-to-line", format!("{pct}%"), format!("Downloading Litebrisk IDE {}", r.version))
+                ("arrow-down-to-line", format!("{pct}%"), trf("Downloading Litebrisk IDE {version}", &[("version", &r.version)]))
             }
-            Phase::Installing if pending => ("arrow-down-to-line", "Installing".into(), format!("Installing Litebrisk IDE {}", r.version)),
-            _ => ("arrow-down-to-line", r.version.clone(), format!("Litebrisk IDE {} is available. You have {CURRENT}.", r.version)),
+            Phase::Installing if pending => {
+                ("arrow-down-to-line", tr("Installing").into(), trf("Installing Litebrisk IDE {version}", &[("version", &r.version)]))
+            }
+            _ => (
+                "arrow-down-to-line",
+                r.version.clone(),
+                trf("Litebrisk IDE {version} is available. You have {current}.", &[("version", &r.version), ("current", CURRENT)]),
+            ),
         };
         let tip: gpui::SharedString = tip.into();
         let bg = Theme::accent().opacity(0.16);
@@ -570,8 +589,8 @@ impl Workspace {
         }
         let r = self.update.release.as_ref()?;
         let title = match self.update.phase {
-            Phase::Ready => "Update installed".to_string(),
-            _ => format!("Litebrisk IDE {} is available", r.version),
+            Phase::Ready => tr("Update installed").to_string(),
+            _ => trf("Litebrisk IDE {version} is available", &[("version", &r.version)]),
         };
         let (line, bad) = self.update_line().unwrap_or_default();
         let downloading = matches!(self.update.phase, Phase::Downloading | Phase::Installing);
@@ -632,7 +651,7 @@ impl Workspace {
         }
         let r = self.update.release.as_ref()?;
         let (line, bad) = self.update_line().unwrap_or_default();
-        let title = if self.update.whats_new { format!("What's New in Litebrisk IDE {}", r.version) } else { r.title.clone() };
+        let title = if self.update.whats_new { trf("What's New in Litebrisk IDE {version}", &[("version", &r.version)]) } else { r.title.clone() };
         let mut body: Vec<gpui::AnyElement> = Vec::new();
         for (i, n) in notes(&r.notes).into_iter().enumerate() {
             let id = ElementId::NamedInteger("update-note".into(), i as u64);
@@ -655,7 +674,7 @@ impl Workspace {
             });
         }
         if body.is_empty() {
-            body.push(div().text_color(Theme::text_dim()).child("This release has no notes.").into_any_element());
+            body.push(div().text_color(Theme::text_dim()).child(tr("This release has no notes.")).into_any_element());
         }
         let page = if r.page.is_empty() { update::RELEASES_PAGE.to_string() } else { r.page.clone() };
         let part = self.update_progress_text().0;
@@ -729,7 +748,7 @@ impl Workspace {
                                 .gap(px(8.))
                                 .px(px(18.))
                                 .py(px(12.))
-                                .child(link("update-page", "View on GitHub").on_click(move |_, _, cx| {
+                                .child(link("update-page", tr("View on GitHub")).on_click(move |_, _, cx| {
                                     let _ = crate::links::open_url(cx, &page);
                                 }))
                                 .child(div().flex_1())

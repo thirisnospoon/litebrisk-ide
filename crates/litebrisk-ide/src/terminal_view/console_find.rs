@@ -145,7 +145,7 @@ impl TerminalPanel {
     pub fn search_summary(&self) -> String {
         match (self.search.query.is_empty(), self.search.found.len()) {
             (true, _) => String::new(),
-            (false, 0) => "No matches".into(),
+            (false, 0) => i18n::tr("No matches").into(),
             (false, n) if n >= terminal::MAX_FOUND => format!("{}/{n}+", self.search.current + 1),
             (false, n) => format!("{}/{n}", self.search.current + 1),
         }
@@ -292,7 +292,7 @@ impl TerminalPanel {
                     .whitespace_nowrap()
                     .child(s.query.clone())
                     .when(s.focused, |d| d.child(caret))
-                    .when(s.query.is_empty(), |d| d.child(div().text_color(Theme::text_dim()).child(" Find in output")))
+                    .when(s.query.is_empty(), |d| d.child(div().text_color(Theme::text_dim()).child(format!(" {}", i18n::tr("Find in output")))))
                     .when(s.focused, |d| d.relative().child(crate::ui_kit::focus_ring(4., 0.))),
             )
             .child(div().min_w(px(70.)).text_color(if none { Theme::error() } else { Theme::text_muted() }).child(self.search_summary()))
@@ -309,7 +309,7 @@ impl TerminalPanel {
                 this.search_changed();
                 cx.notify();
             })))
-            .child(button("cf-filter", "Filter", s.filter).on_click(cx.listener(|this, _, _, cx| {
+            .child(button("cf-filter", i18n::tr("Filter"), s.filter).on_click(cx.listener(|this, _, _, cx| {
                 this.toggle_search_filter();
                 cx.notify();
             })))
@@ -332,7 +332,7 @@ impl TerminalPanel {
             .overflow_y_scroll()
             .font_family(mono_font())
             .text_size(px(13.))
-            .when(empty, |d| d.child(div().p(px(8.)).text_color(Theme::text_muted()).child("No lines match")))
+            .when(empty, |d| d.child(div().p(px(8.)).text_color(Theme::text_muted()).child(i18n::tr("No lines match"))))
             .children(lines.into_iter().enumerate().map(|(i, (line, text))| {
                 div().id(("cf-line", i)).w_full().px(px(4.)).whitespace_nowrap().cursor_pointer().hover(|s| s.bg(Theme::hover_row())).child(text).on_mouse_down(
                     MouseButton::Left,

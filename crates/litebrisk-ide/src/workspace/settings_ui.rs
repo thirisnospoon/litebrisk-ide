@@ -25,13 +25,15 @@ pub struct SettingsDialog {
     kb: Option<usize>,
     /// Typing goes to the "Soft-wrap these files" field.
     pub mask_edit: bool,
+    /// The bottom left of the Language button, where its menu opens.
+    lang_at: std::rc::Rc<std::cell::Cell<gpui::Point<gpui::Pixels>>>,
 }
 
 /// A Settings control, in Tab order; steppers carry their step (-1 / +1).
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum SetCtl {
-    /// 0: the system's language; then `i18n::LANGUAGES` from 1.
-    Language(u8),
+    /// The Language button: a menu of the system's language and `i18n::LANGUAGES`.
+    Language,
     Theme(bool),
     Style(bool),
     UiSize(i8),
@@ -71,7 +73,7 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            (0..=i18n::LANGUAGES.len() as u8).map(Language).chain([Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Updates, Smooth, Scrollbar(false), Scrollbar(true)]).collect::<Vec<_>>();
+            [Language, Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Updates, Smooth, Scrollbar(false), Scrollbar(true)].to_vec();
         if settings::current().scrollbar_map {
             v.extend((0..3).map(MapWidth));
         }
@@ -131,7 +133,7 @@ impl Workspace {
         if !fonts.iter().any(|f| f.eq_ignore_ascii_case(&s.editor_font)) {
             fonts.insert(0, s.editor_font.clone());
         }
-        self.settings_dialog = Some(SettingsDialog { orig: s.clone(), draft: s, fonts, kb: None, mask_edit: false });
+        self.settings_dialog = Some(SettingsDialog { orig: s.clone(), draft: s, fonts, kb: None, mask_edit: false, lang_at: Default::default() });
     }
 
     /// Change the draft and show it at once.
@@ -142,6 +144,11 @@ impl Workspace {
         d.draft.ui_font_size = d.draft.ui_font_size.clamp(settings::MIN_UI_FONT_SIZE, settings::MAX_UI_FONT_SIZE);
         d.draft.line_spacing = (d.draft.line_spacing.clamp(0.8, 2.0) * 10.0).round() / 10.0;
         settings::apply(&d.draft);
+        // The Scratches root keeps its name in the tree; it follows a language switch.
+        let scratch = super::scratch_ui::scratch_dir();
+        if let Some(n) = self.tree.nodes.iter_mut().find(|n| n.parent.is_none() && n.path == scratch) {
+            n.name = tr(super::scratch_ui::ROOT_NAME).into();
+        }
         window.refresh();
     }
 
@@ -221,13 +228,7 @@ impl Workspace {
             SetCtl::WrapExtra(d) => self.settings_edit(|s| s.soft_wrap_extra_indent = (s.soft_wrap_extra_indent as i32 + d as i32).clamp(0, 16) as u32, window),
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
             SetCtl::CommentSpace => self.settings_edit(|s| s.line_comment_space = !s.line_comment_space, window),
-            SetCtl::Language(i) => {
-                let code = match i {
-                    0 => String::new(),
-                    i => i18n::LANGUAGES.get(i as usize - 1).map(|(c, _)| c.to_string()).unwrap_or_default(),
-                };
-                self.settings_edit(|s| s.language = code, window)
-            }
+            SetCtl::Language => self.language_menu(cx),
             SetCtl::Theme(light) => self.settings_edit(|s| s.light = light, window),
             SetCtl::Style(floating) => self.settings_edit(|s| s.floating = floating, window),
             SetCtl::UiSize(d) => self.settings_edit(|s| s.ui_font_size += d as f32, window),
@@ -269,6 +270,24 @@ impl Workspace {
             }
             this.settings_press(c, w, cx);
         }))
+    }
+
+    /// The Language menu under its button: System, then each language by its own name; the
+    /// one chosen is checked.
+    fn language_menu(&mut self, cx: &mut Context<Self>) {
+        let Some(d) = self.settings_dialog.as_ref() else { return };
+        let (at, current) = (d.lang_at.get(), d.draft.language.clone());
+        let item = |label: String, code: &'static str| super::menu_ui::Entry::Item {
+            label,
+            shortcut: if current == code { "\u{2713}".into() } else { String::new() },
+            enabled: true,
+            run: std::rc::Rc::new(move |this: &mut Workspace, w: &mut Window, _: &mut Context<Workspace>| {
+                this.settings_edit(|s| s.language = code.to_string(), w)
+            }),
+        };
+        let mut entries = vec![item(tr("System").to_string(), ""), super::menu_ui::Entry::Separator];
+        entries.extend(i18n::LANGUAGES.iter().map(|(code, name)| item(name.to_string(), code)));
+        self.open_menu(at, entries, cx);
     }
 
     pub(super) fn render_settings(&mut self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
@@ -341,11 +360,25 @@ impl Workspace {
                 )
             })
             .into_any_element();
-        // Appearance › Language: the system's language, or one of the catalogs.
+        // Appearance › Language: a button with the language in use; it opens a menu of them.
         let languages = {
-            let mut items = vec![(tr("System").to_string(), s.language.is_empty(), SetCtl::Language(0))];
-            items.extend(i18n::LANGUAGES.iter().enumerate().map(|(i, (code, name))| (name.to_string(), s.language == *code, SetCtl::Language(i as u8 + 1))));
-            choices("set-language", items, cx).into_any_element()
+            let at = d.lang_at.clone();
+            let name = language_label(&s.language);
+            div()
+                .flex()
+                .child(
+                    div()
+                        .relative()
+                        .child(chip(("set-language", 0), false, format!("{name}  \u{25be}"), SetCtl::Language).on_click(Self::settings_click(SetCtl::Language, cx)))
+                        .child(
+                            gpui::canvas(move |b, _, _| at.set(gpui::point(b.origin.x, b.origin.y + b.size.height + px(2.))), |_, _, _, _| {})
+                                .absolute()
+                                .top_0()
+                                .left_0()
+                                .size_full(),
+                        ),
+                )
+                .into_any_element()
         };
         let fonts = div()
             .flex()
@@ -414,8 +447,17 @@ impl Workspace {
                         .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 12., gpui::white())))
                         .when(focus == Some(c), |x| x.child(crate::ui_kit::focus_ring(3., if on { 3. } else { 0. }))),
                 )
-                .child(label)
-                .when(!note.is_empty(), |x| x.child(div().text_color(Theme::text_dim()).child(note)))
+                // Label and note wrap when a translation is longer than the row.
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .flex()
+                        .flex_wrap()
+                        .gap_x(px(8.))
+                        .child(div().min_w_0().child(label))
+                        .when(!note.is_empty(), |x| x.child(div().min_w_0().text_color(Theme::text_dim()).child(note))),
+                )
                 .on_click(Self::settings_click(c, cx))
                 .into_any_element()
         };
@@ -781,5 +823,15 @@ impl Workspace {
         let _ = settings::save(&Settings::default());
         eprintln!("smoke-settings: done");
         cx.quit();
+    }
+}
+
+/// The Language button's text: the language's own name, or "System (<name>)".
+fn language_label(setting: &str) -> String {
+    let name = |code: &str| i18n::LANGUAGES.iter().find(|(c, _)| *c == code).map_or("English", |(_, n)| *n);
+    if setting.is_empty() {
+        i18n::trf("System ({language})", &[("language", name(settings::language_in_use("")))])
+    } else {
+        name(setting).to_string()
     }
 }

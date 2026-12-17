@@ -27,19 +27,19 @@ impl ResetMode {
 
     pub fn label(self) -> &'static str {
         match self {
-            ResetMode::Soft => "Soft",
-            ResetMode::Mixed => "Mixed",
-            ResetMode::Hard => "Hard",
-            ResetMode::Keep => "Keep",
+            ResetMode::Soft => i18n::mark("Soft"),
+            ResetMode::Mixed => i18n::mark("Mixed"),
+            ResetMode::Hard => i18n::mark("Hard"),
+            ResetMode::Keep => i18n::mark("Keep"),
         }
     }
 
     pub fn detail(self) -> &'static str {
         match self {
-            ResetMode::Soft => "Files won't change, differences will be staged for commit",
-            ResetMode::Mixed => "Files won't change, differences won't be staged",
-            ResetMode::Hard => "Files will be reverted to the state of the selected commit. Any local changes will be lost",
-            ResetMode::Keep => "Files will be reverted to the state of the selected commit, local changes will be kept",
+            ResetMode::Soft => i18n::mark("Files won't change, differences will be staged for commit"),
+            ResetMode::Mixed => i18n::mark("Files won't change, differences won't be staged"),
+            ResetMode::Hard => i18n::mark("Files will be reverted to the state of the selected commit. Any local changes will be lost"),
+            ResetMode::Keep => i18n::mark("Files will be reverted to the state of the selected commit, local changes will be kept"),
         }
     }
 }
