@@ -73,6 +73,8 @@ pub struct Settings {
     pub python_plots: bool,
     /// Editor › Inlay Hints › Code Vision: "N usages" above Python definitions.
     pub code_vision_usages: bool,
+    /// Appearance › Language: an `i18n::LANGUAGES` code; empty follows the system's language.
+    pub language: String,
 }
 
 /// How wide the scrollbar's map is.
@@ -146,6 +148,7 @@ impl Default for Settings {
             spell_check: true,
             python_plots: true,
             code_vision_usages: true,
+            language: String::new(),
         }
     }
 }
@@ -273,6 +276,9 @@ fn read(p: &Path) -> Settings {
             s.spell_check = flag("spell_check").unwrap_or(s.spell_check);
             s.python_plots = flag("python_plots").unwrap_or(s.python_plots);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
+            if let Some(l) = v.get("language").and_then(|t| t.as_str()) {
+                s.language = l.to_string();
+            }
             if let Some(t) = v.get("scrollbar").and_then(|t| t.as_str()) {
                 s.scrollbar_map = t == "map";
             }
@@ -326,9 +332,19 @@ pub fn apply(s: &Settings) {
         FONT_SIZE.store(s.font_size.to_bits(), Ordering::Relaxed);
     }
     SPACING.store(s.line_spacing.to_bits(), Ordering::Relaxed);
+    i18n::set_language(language_in_use(&s.language));
     if let Ok(mut c) = CURRENT.write() {
         *c = Some(s.clone());
     }
+}
+
+/// The interface language for the `language` setting: empty follows the system's locale
+/// (a Chinese Windows gets Chinese), English when that language is not offered.
+pub fn language_in_use(setting: &str) -> &'static str {
+    if let Some((code, _)) = i18n::LANGUAGES.iter().find(|(c, _)| c.eq_ignore_ascii_case(setting)) {
+        return code;
+    }
+    i18n::for_locale(&platform::locale::ui_locale()).unwrap_or("en")
 }
 
 pub fn save(s: &Settings) -> std::io::Result<()> {
@@ -389,6 +405,7 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "spell_check": s.spell_check,
         "python_plots": s.python_plots,
         "code_vision_usages": s.code_vision_usages,
+        "language": s.language,
         "soft_wrap_files": s.soft_wrap_files,
         "soft_wrap_indent": s.soft_wrap_indent,
         "soft_wrap_extra_indent": s.soft_wrap_extra_indent,
@@ -634,6 +651,7 @@ mod tests {
             spell_check: false,
             python_plots: false,
             code_vision_usages: false,
+            language: "zh-CN".into(),
         }
     }
 
@@ -683,6 +701,7 @@ mod tests {
             "spell_check": true,
             "python_plots": true,
             "code_vision_usages": true,
+            "language": "",
             "soft_wrap_files": "*.md; *.txt; *.rst; *.adoc",
             "soft_wrap_indent": true,
             "soft_wrap_extra_indent": 0,

@@ -1964,11 +1964,14 @@ impl Workspace {
         let mut scored: Vec<(i32, Action)> = ALL_ACTIONS
             .iter()
             .filter_map(|&a| {
-                let title = a.info().title.to_lowercase();
                 if ql.is_empty() {
                     return Some((0, a));
                 }
-                action_score(&title, &ql).map(|s| (s, a))
+                // The title in the interface language, or the English one: both find it.
+                let english = a.info().title;
+                let shown = i18n::tr(english).to_lowercase();
+                let english = english.to_lowercase();
+                action_score(&shown, &ql).max(action_score(&english, &ql)).map(|s| (s, a))
             })
             .collect();
         scored.sort_by_key(|s| std::cmp::Reverse(s.0));
@@ -1978,20 +1981,21 @@ impl Workspace {
         let mut out: Vec<PopupItem> = Vec::new();
         for (_, a) in scored {
             let info = a.info();
+            let (title, group) = (i18n::tr(info.title), i18n::tr(info.group));
             let hint = km.shortcut_label(a).unwrap_or_default();
-            if let Some(same) = out.iter_mut().find(|i| i.label == info.title) {
+            if let Some(same) = out.iter_mut().find(|i| i.label == title) {
                 if !hint.is_empty() && !same.hint.contains(&hint) {
                     same.hint = if same.hint.is_empty() { hint } else { format!("{}  {hint}", same.hint) };
                 }
-                if !same.detail.contains(info.group) {
-                    same.detail = format!("{} · {}", same.detail, info.group);
+                if !same.detail.contains(group) {
+                    same.detail = format!("{} · {group}", same.detail);
                 }
                 continue;
             }
             if out.len() == limit {
                 break;
             }
-            out.push(PopupItem { label: info.title.to_string(), detail: info.group.to_string(), hint, target: Target::Action(a) });
+            out.push(PopupItem { label: title.to_string(), detail: group.to_string(), hint, target: Target::Action(a) });
         }
         out
     }

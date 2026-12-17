@@ -34,6 +34,13 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 - View → Zoom IDE: `Ctrl+Alt+=` / `Ctrl+Alt+-` / `Ctrl+Alt+0` (also `Ctrl+Alt+Shift+=` / `-` / `0`), in 10 % steps. The zoom is saved.
 - The editor font has its own size and is not affected by either.
 
+### Language
+
+- Settings → Appearance → Language: System (default), English or 简体中文 (Simplified Chinese). System follows the Windows display language (`LC_ALL`, `LC_MESSAGES` or `LANG` on Linux); a Chinese system other than Traditional gets Simplified Chinese, anything without a translation gets English. The switch is live, without a restart.
+- Translated so far: the main menu, every action title (menus, Find Action, Search Everywhere) and the Settings dialog. The rest of the interface is in English for now.
+- Find Action and Search Everywhere find an action by its translated title and by its English one.
+- Translations are gettext `.po` files in `crates/i18n/locales`, built into the executable; see [translations.md](translations.md) to add or correct one.
+
 ### Icons
 
 - Icons are SVG files embedded in the executable (`crates/litebrisk-ide/assets/icons`, about 13 KB). General-purpose icons come from [Lucide](https://lucide.dev) (ISC license). Tool window, Run / Debug toolbar, file type and folder icons are Litebrisk IDE's own, drawn in a matching line style. `LICENSE-lucide.txt` in the same folder lists which is which.

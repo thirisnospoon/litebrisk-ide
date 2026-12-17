@@ -1,0 +1,8 @@
+[package]
+name = "i18n"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Litebrisk IDE's interface translations: gettext catalogs built into the binary, looked up by the English text."
+
+[dependencies]

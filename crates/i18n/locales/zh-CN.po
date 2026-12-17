@@ -1,0 +1,1191 @@
+# Simplified Chinese translation of Litebrisk IDE.
+# Corrections are welcome: edit this file (Poedit and similar tools open it) and open a pull request.
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Manage IDE Settings"
+msgstr "管理 IDE 设置"
+
+msgid "Exit"
+msgstr "退出"
+
+msgid "New Project…"
+msgstr "新建项目…"
+
+msgid "New…"
+msgstr "新建…"
+
+msgid "Scratch File"
+msgstr "临时文件"
+
+msgid "Open…"
+msgstr "打开…"
+
+msgid "Get from Version Control…"
+msgstr "从版本控制获取…"
+
+msgid "Open File…"
+msgstr "打开文件…"
+
+msgid "Recent Projects"
+msgstr "最近的项目"
+
+msgid "Close Tab"
+msgstr "关闭标签页"
+
+msgid "Reopen Closed Tab"
+msgstr "重新打开已关闭的标签页"
+
+msgid "Settings…"
+msgstr "设置…"
+
+msgid "Keymap…"
+msgstr "快捷键…"
+
+msgid "Export Settings…"
+msgstr "导出设置…"
+
+msgid "Import Settings…"
+msgstr "导入设置…"
+
+msgid "Save All"
+msgstr "全部保存"
+
+msgid "Reload All from Disk"
+msgstr "从磁盘全部重新加载"
+
+msgid "File"
+msgstr "文件"
+
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Lines"
+msgstr "行"
+
+msgid "View"
+msgstr "视图"
+
+msgid "Active Editor"
+msgstr "当前编辑器"
+
+msgid "Appearance"
+msgstr "外观"
+
+msgid "Navigate"
+msgstr "导航"
+
+msgid "Code"
+msgstr "代码"
+
+msgid "Refactor"
+msgstr "重构"
+
+msgid "Run"
+msgstr "运行"
+
+msgid "Git"
+msgstr "Git"
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "Window"
+msgstr "窗口"
+
+msgid "Help"
+msgstr "帮助"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Floating"
+msgstr "浮动"
+
+msgid "System"
+msgstr "跟随系统"
+
+msgid "Bar"
+msgstr "滚动条"
+
+msgid "Map"
+msgstr "缩略图"
+
+msgid "Narrow"
+msgstr "窄"
+
+msgid "Medium"
+msgstr "中"
+
+msgid "Wide"
+msgstr "宽"
+
+msgid "One row"
+msgstr "单行"
+
+msgid "Multiple rows"
+msgstr "多行"
+
+msgid "Show inlay hints"
+msgstr "显示内嵌提示"
+
+msgid "(inferred types, parameter names)"
+msgstr "（推断的类型、参数名）"
+
+msgid "Show usages"
+msgstr "显示用法"
+
+msgid "(“N usages” above Python definitions)"
+msgstr "（在 Python 定义上方显示“N 个用法”）"
+
+msgid "Use Biome without biome.json"
+msgstr "没有 biome.json 时也使用 Biome"
+
+msgid "(its recommended rules for JS, TS, CSS, JSON)"
+msgstr "（对 JS、TS、CSS、JSON 使用其推荐规则）"
+
+msgid "Reformat code"
+msgstr "重新格式化代码"
+
+msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
+msgstr "（Python 用 ruff；其他用 Biome、Prettier 或 Litebrisk IDE）"
+
+msgid "Optimize imports"
+msgstr "优化导入"
+
+msgid "(ruff: unused, sorted)"
+msgstr "（ruff：移除未使用的并排序）"
+
+msgid "Animate popups, dialogs and tool windows"
+msgstr "弹出窗口、对话框和工具窗口使用动画"
+
+msgid "(off: they appear at once)"
+msgstr "（关闭时立即出现）"
+
+msgid "Show plots in tool window"
+msgstr "在工具窗口中显示图表"
+
+msgid "(matplotlib figures of runs and debug sessions)"
+msgstr "（运行和调试会话中的 matplotlib 图形）"
+
+msgid "Check for updates automatically"
+msgstr "自动检查更新"
+
+msgid "(once a day, on GitHub)"
+msgstr "（每天一次，通过 GitHub）"
+
+msgid "Enable smooth scrolling"
+msgstr "启用平滑滚动"
+
+msgid "Caret blinking"
+msgstr "光标闪烁"
+
+msgid "Smooth caret movement"
+msgstr "光标平滑移动"
+
+msgid "(the caret slides to its new place)"
+msgstr "（光标滑动到新位置）"
+
+msgid "Show whitespaces"
+msgstr "显示空白字符"
+
+msgid "(· for spaces, → for tabs)"
+msgstr "（· 表示空格，→ 表示制表符）"
+
+msgid "Check spelling"
+msgstr "拼写检查"
+
+msgid "(comments and strings, with the system's dictionaries)"
+msgstr "（注释和字符串，使用系统词典）"
+
+msgid "Show sticky lines"
+msgstr "显示粘性行"
+
+msgid "(enclosing class and def headers stay on top)"
+msgstr "（外层 class 和 def 的标题固定在顶部）"
+
+msgid "Use original line's indent for wrapped parts"
+msgstr "换行部分使用原行的缩进"
+
+msgid "Line comment at first column"
+msgstr "行注释位于第一列"
+
+msgid "Add a space at line comment start"
+msgstr "行注释开头添加空格"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "APPEARANCE"
+msgstr "外观"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "UI style"
+msgstr "界面风格"
+
+msgid "UI font size"
+msgstr "界面字号"
+
+msgid "Animations"
+msgstr "动画"
+
+msgid "Updates"
+msgstr "更新"
+
+msgid "EDITOR › GENERAL"
+msgstr "编辑器 › 常规"
+
+msgid "Scrolling"
+msgstr "滚动"
+
+msgid "Scrollbar"
+msgstr "滚动条"
+
+msgid "Caret"
+msgstr "光标"
+
+msgid "Sticky lines"
+msgstr "粘性行"
+
+msgid "EDITOR › FONT"
+msgstr "编辑器 › 字体"
+
+msgid "Font"
+msgstr "字体"
+
+msgid "Size"
+msgstr "字号"
+
+msgid "Line spacing"
+msgstr "行距"
+
+msgid "EDITOR › APPEARANCE"
+msgstr "编辑器 › 外观"
+
+msgid "Inlay hints"
+msgstr "内嵌提示"
+
+msgid "Code Vision"
+msgstr "Code Vision"
+
+msgid "Whitespaces"
+msgstr "空白字符"
+
+msgid "EDITOR › NATURAL LANGUAGES"
+msgstr "编辑器 › 自然语言"
+
+msgid "Spelling"
+msgstr "拼写"
+
+msgid "EDITOR › EDITOR TABS"
+msgstr "编辑器 › 编辑器标签页"
+
+msgid "Show tabs in"
+msgstr "标签页显示为"
+
+msgid "Tab limit"
+msgstr "标签页上限"
+
+msgid "EDITOR › GENERAL › SOFT WRAPS"
+msgstr "编辑器 › 常规 › 软换行"
+
+msgid "Soft-wrap files"
+msgstr "软换行的文件"
+
+msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
+msgstr "编辑器 › 代码样式 › PYTHON › 代码生成"
+
+msgid "Comment code"
+msgstr "注释代码"
+
+msgid "LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME"
+msgstr "语言和框架 › JAVASCRIPT › BIOME"
+
+msgid "TOOLS › PYTHON PLOTS"
+msgstr "工具 › PYTHON 图表"
+
+msgid "TOOLS › ACTIONS ON SAVE"
+msgstr "工具 › 保存时的操作"
+
+msgid "Alt+Shift+. / Alt+Shift+, or Ctrl+wheel: zoom all editors"
+msgstr "Alt+Shift+. / Alt+Shift+, 或 Ctrl+滚轮：缩放所有编辑器"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Search Everywhere"
+msgstr "随处搜索"
+
+msgid "Find Action"
+msgstr "查找操作"
+
+msgid "Go to Class"
+msgstr "转到类"
+
+msgid "Go to File"
+msgstr "转到文件"
+
+msgid "Go to Symbol"
+msgstr "转到符号"
+
+msgid "Recent Files"
+msgstr "最近的文件"
+
+msgid "Recent Locations"
+msgstr "最近的位置"
+
+msgid "Last Edit Location"
+msgstr "上一个编辑位置"
+
+msgid "Go to Line:Column"
+msgstr "转到行:列"
+
+msgid "Go to Declaration or Usages"
+msgstr "转到声明或用法"
+
+msgid "Go to Implementation(s)"
+msgstr "转到实现"
+
+msgid "Go to Type Declaration"
+msgstr "转到类型声明"
+
+msgid "Go to Super Method"
+msgstr "转到父方法"
+
+msgid "Go to Related Symbol"
+msgstr "转到相关符号"
+
+msgid "Type Hierarchy"
+msgstr "类型层次结构"
+
+msgid "Go to Test"
+msgstr "转到测试"
+
+msgid "Call Hierarchy"
+msgstr "调用层次结构"
+
+msgid "Back"
+msgstr "后退"
+
+msgid "Forward"
+msgstr "前进"
+
+msgid "Next Method"
+msgstr "下一个方法"
+
+msgid "Previous Method"
+msgstr "上一个方法"
+
+msgid "Next Highlighted Error"
+msgstr "下一个高亮错误"
+
+msgid "Previous Highlighted Error"
+msgstr "上一个高亮错误"
+
+msgid "File Structure"
+msgstr "文件结构"
+
+msgid "Select In..."
+msgstr "选择位置..."
+
+msgid "Quick Definition"
+msgstr "快速定义"
+
+msgid "Quick Documentation"
+msgstr "快速文档"
+
+msgid "Parameter Info"
+msgstr "参数信息"
+
+msgid "Type Info"
+msgstr "类型信息"
+
+msgid "Find Usages"
+msgstr "查找用法"
+
+msgid "Show Usages"
+msgstr "显示用法"
+
+msgid "Toggle Bookmark"
+msgstr "切换书签"
+
+msgid "Toggle Bookmark with Mnemonic"
+msgstr "切换带助记符的书签"
+
+msgid "Show Bookmarks"
+msgstr "显示书签"
+
+msgid "Find"
+msgstr "查找"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Find in Files"
+msgstr "在文件中查找"
+
+msgid "Replace in Files"
+msgstr "在文件中替换"
+
+msgid "Find Next Occurrence"
+msgstr "查找下一个"
+
+msgid "Find Previous Occurrence"
+msgstr "查找上一个"
+
+msgid "Show Context Actions"
+msgstr "显示上下文操作"
+
+msgid "Basic Completion"
+msgstr "基本补全"
+
+msgid "Type-Matching Completion"
+msgstr "类型匹配补全"
+
+msgid "Complete Current Statement"
+msgstr "补全当前语句"
+
+msgid "Insert Live Template"
+msgstr "插入实时模板"
+
+msgid "Surround With"
+msgstr "包围"
+
+msgid "Generate..."
+msgstr "生成..."
+
+msgid "Override Methods..."
+msgstr "重写方法..."
+
+msgid "Implement Methods..."
+msgstr "实现方法..."
+
+msgid "Comment with Line Comment"
+msgstr "使用行注释"
+
+msgid "Comment with Block Comment"
+msgstr "使用块注释"
+
+msgid "Reformat Code"
+msgstr "重新格式化代码"
+
+msgid "Optimize Imports"
+msgstr "优化导入"
+
+msgid "Code Cleanup"
+msgstr "代码清理"
+
+msgid "Inspect Code..."
+msgstr "检查代码..."
+
+msgid "Unwrap/Remove..."
+msgstr "解包/移除..."
+
+msgid "Expand"
+msgstr "展开"
+
+msgid "Collapse"
+msgstr "折叠"
+
+msgid "Expand All"
+msgstr "全部展开"
+
+msgid "Collapse All"
+msgstr "全部折叠"
+
+msgid "Refactor This"
+msgstr "重构此项"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Change Signature"
+msgstr "更改签名"
+
+msgid "Extract Variable"
+msgstr "提取变量"
+
+msgid "Extract Method"
+msgstr "提取方法"
+
+msgid "Extract Constant"
+msgstr "提取常量"
+
+msgid "Introduce Parameter"
+msgstr "引入参数"
+
+msgid "Introduce Field"
+msgstr "引入字段"
+
+msgid "Inline"
+msgstr "内联"
+
+msgid "Move"
+msgstr "移动"
+
+msgid "Copy Class"
+msgstr "复制类"
+
+msgid "Pull Members Up"
+msgstr "上移成员"
+
+msgid "Push Members Down"
+msgstr "下移成员"
+
+msgid "Extract Superclass"
+msgstr "提取父类"
+
+msgid "Safe Delete"
+msgstr "安全删除"
+
+msgid "Undo"
+msgstr "撤销"
+
+msgid "Redo"
+msgstr "重做"
+
+msgid "Cut"
+msgstr "剪切"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Paste"
+msgstr "粘贴"
+
+msgid "Paste from History"
+msgstr "从历史记录粘贴"
+
+msgid "Copy Path/Reference"
+msgstr "复制路径/引用"
+
+msgid "Select All"
+msgstr "全选"
+
+msgid "Duplicate Line or Selection"
+msgstr "复制行或所选内容"
+
+msgid "Delete Line"
+msgstr "删除行"
+
+msgid "Join Lines"
+msgstr "合并行"
+
+msgid "Toggle Case"
+msgstr "切换大小写"
+
+msgid "Insert Sequence…"
+msgstr "插入序列…"
+
+msgid "Convert Selection…"
+msgstr "转换所选内容…"
+
+msgid "Move Line Up"
+msgstr "上移行"
+
+msgid "Move Line Down"
+msgstr "下移行"
+
+msgid "Move Statement Up"
+msgstr "上移语句"
+
+msgid "Move Statement Down"
+msgstr "下移语句"
+
+msgid "Extend Selection"
+msgstr "扩大选区"
+
+msgid "Shrink Selection"
+msgstr "缩小选区"
+
+msgid "Sort Lines Ascending"
+msgstr "按升序排列行"
+
+msgid "Sort Lines Descending"
+msgstr "按降序排列行"
+
+msgid "Sort Lines Ignoring Case"
+msgstr "忽略大小写排列行"
+
+msgid "Sort Lines as Numbers"
+msgstr "按数字排列行"
+
+msgid "Sort Lines by Length"
+msgstr "按长度排列行"
+
+msgid "Remove Duplicate Lines"
+msgstr "删除重复行"
+
+msgid "Remove Duplicate Lines and Sort"
+msgstr "删除重复行并排序"
+
+msgid "Remove Empty Lines"
+msgstr "删除空行"
+
+msgid "Trim Trailing Whitespace"
+msgstr "删除行尾空白"
+
+msgid "Reverse Lines"
+msgstr "反转行顺序"
+
+msgid "Shuffle Lines"
+msgstr "随机打乱行"
+
+msgid "Keep Lines Matching Find"
+msgstr "保留与查找匹配的行"
+
+msgid "Delete Lines Matching Find"
+msgstr "删除与查找匹配的行"
+
+msgid "Add Selection for Next Occurrence"
+msgstr "为下一个匹配项添加选区"
+
+msgid "Unselect Occurrence"
+msgstr "取消选择匹配项"
+
+msgid "Select All Occurrences"
+msgstr "选择所有匹配项"
+
+msgid "Clone Caret Above"
+msgstr "在上方克隆光标"
+
+msgid "Clone Caret Below"
+msgstr "在下方克隆光标"
+
+msgid "Column Selection Mode"
+msgstr "列选择模式"
+
+msgid "Start New Line"
+msgstr "开始新行"
+
+msgid "Start New Line Before Current"
+msgstr "在当前行之前开始新行"
+
+msgid "Enter"
+msgstr "回车"
+
+msgid "Backspace"
+msgstr "退格"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Tab"
+msgstr "制表符"
+
+msgid "Unindent"
+msgstr "减少缩进"
+
+msgid "Delete to Word Start"
+msgstr "删除到词首"
+
+msgid "Delete to Word End"
+msgstr "删除到词尾"
+
+msgid "Escape"
+msgstr "Esc"
+
+msgid "Left"
+msgstr "左"
+
+msgid "Right"
+msgstr "右"
+
+msgid "Up"
+msgstr "上"
+
+msgid "Down"
+msgstr "下"
+
+msgid "Move Caret to Previous Word"
+msgstr "光标移到上一个词"
+
+msgid "Move Caret to Next Word"
+msgstr "光标移到下一个词"
+
+msgid "Move Caret to Line Start"
+msgstr "光标移到行首"
+
+msgid "Move Caret to Line End"
+msgstr "光标移到行尾"
+
+msgid "Move Caret to Text Start"
+msgstr "光标移到文本开头"
+
+msgid "Move Caret to Text End"
+msgstr "光标移到文本末尾"
+
+msgid "Page Up"
+msgstr "上一页"
+
+msgid "Page Down"
+msgstr "下一页"
+
+msgid "Left with Selection"
+msgstr "向左并选择"
+
+msgid "Right with Selection"
+msgstr "向右并选择"
+
+msgid "Up with Selection"
+msgstr "向上并选择"
+
+msgid "Down with Selection"
+msgstr "向下并选择"
+
+msgid "Previous Word with Selection"
+msgstr "上一个词并选择"
+
+msgid "Next Word with Selection"
+msgstr "下一个词并选择"
+
+msgid "Line Start with Selection"
+msgstr "行首并选择"
+
+msgid "Line End with Selection"
+msgstr "行尾并选择"
+
+msgid "Text Start with Selection"
+msgstr "文本开头并选择"
+
+msgid "Text End with Selection"
+msgstr "文本末尾并选择"
+
+msgid "Scroll Up"
+msgstr "向上滚动"
+
+msgid "Scroll Down"
+msgstr "向下滚动"
+
+msgid "Open..."
+msgstr "打开..."
+
+msgid "Open File..."
+msgstr "打开文件..."
+
+msgid "Main Menu"
+msgstr "主菜单"
+
+msgid "New Project..."
+msgstr "新建项目..."
+
+msgid "New..."
+msgstr "新建..."
+
+msgid "Copy..."
+msgstr "复制..."
+
+msgid "Delete..."
+msgstr "删除..."
+
+msgid "Select Next Tab"
+msgstr "选择下一个标签页"
+
+msgid "Select Previous Tab"
+msgstr "选择上一个标签页"
+
+msgid "Close Other Tabs"
+msgstr "关闭其他标签页"
+
+msgid "Close All Tabs"
+msgstr "关闭所有标签页"
+
+msgid "Close Tabs to the Right"
+msgstr "关闭右侧标签页"
+
+msgid "Close Tabs to the Left"
+msgstr "关闭左侧标签页"
+
+msgid "Pin Tab"
+msgstr "固定标签页"
+
+msgid "Split Right"
+msgstr "向右拆分"
+
+msgid "Split Down"
+msgstr "向下拆分"
+
+msgid "Unsplit"
+msgstr "取消拆分"
+
+msgid "Move to Opposite Group"
+msgstr "移到另一组"
+
+msgid "Go to Next Splitter"
+msgstr "转到下一个拆分区"
+
+msgid "Keymap"
+msgstr "快捷键"
+
+msgid "Check for Updates"
+msgstr "检查更新"
+
+msgid "What's New in Litebrisk IDE"
+msgstr "Litebrisk IDE 新功能"
+
+msgid "Increase Font Size in All Editors"
+msgstr "增大所有编辑器的字号"
+
+msgid "Decrease Font Size in All Editors"
+msgstr "减小所有编辑器的字号"
+
+msgid "Reset Font Size"
+msgstr "重置字号"
+
+msgid "Zoom In IDE"
+msgstr "放大 IDE"
+
+msgid "Zoom Out IDE"
+msgstr "缩小 IDE"
+
+msgid "Reset IDE Zoom"
+msgstr "重置 IDE 缩放"
+
+msgid "Switch Light / Dark Theme"
+msgstr "切换浅色/深色主题"
+
+msgid "Toggle Distraction Free Mode"
+msgstr "切换免打扰模式"
+
+msgid "Toggle Zen Mode"
+msgstr "切换禅模式"
+
+msgid "Export Settings..."
+msgstr "导出设置..."
+
+msgid "Import Settings..."
+msgstr "导入设置..."
+
+msgid "Show Whitespaces"
+msgstr "显示空白字符"
+
+msgid "Soft-Wrap"
+msgstr "软换行"
+
+msgid "Project Structure"
+msgstr "项目结构"
+
+msgid "Open / Jump to Source"
+msgstr "打开/跳转到源代码"
+
+msgid "Debug"
+msgstr "调试"
+
+msgid "Run Context Configuration"
+msgstr "运行上下文配置"
+
+msgid "Debug Context Configuration"
+msgstr "调试上下文配置"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Rerun"
+msgstr "重新运行"
+
+msgid "Run Anything"
+msgstr "运行任何内容"
+
+msgid "Run with Coverage"
+msgstr "运行并统计覆盖率"
+
+msgid "Profile"
+msgstr "性能分析"
+
+msgid "Run..."
+msgstr "运行..."
+
+msgid "Edit Configurations"
+msgstr "编辑配置"
+
+msgid "Toggle Line Breakpoint"
+msgstr "切换行断点"
+
+msgid "View Breakpoints"
+msgstr "查看断点"
+
+msgid "Mute Breakpoints"
+msgstr "禁用断点"
+
+msgid "Step Over"
+msgstr "单步跳过"
+
+msgid "Step Into"
+msgstr "单步进入"
+
+msgid "Smart Step Into"
+msgstr "智能单步进入"
+
+msgid "Attach to Process..."
+msgstr "附加到进程..."
+
+msgid "Step Out"
+msgstr "单步跳出"
+
+msgid "Resume Program"
+msgstr "恢复程序"
+
+msgid "Jump to Cursor (Set Next Statement)"
+msgstr "跳转到光标处（设置下一条语句）"
+
+msgid "Run to Cursor"
+msgstr "运行到光标处"
+
+msgid "Step Into My Code"
+msgstr "单步进入我的代码"
+
+msgid "Force Step Over"
+msgstr "强制单步跳过"
+
+msgid "Force Run to Cursor"
+msgstr "强制运行到光标处"
+
+msgid "Evaluate Expression"
+msgstr "计算表达式"
+
+msgid "Pause Program"
+msgstr "暂停程序"
+
+msgid "Rerun Debug Session"
+msgstr "重新运行调试会话"
+
+msgid "Add to Watches"
+msgstr "添加到监视"
+
+msgid "Commit"
+msgstr "提交"
+
+msgid "Push"
+msgstr "推送"
+
+msgid "Update Project"
+msgstr "更新项目"
+
+msgid "VCS Operations"
+msgstr "VCS 操作"
+
+msgid "Branches"
+msgstr "分支"
+
+msgid "Show Diff"
+msgstr "显示差异"
+
+msgid "Rollback"
+msgstr "回滚"
+
+msgid "Annotate with Git Blame"
+msgstr "使用 Git Blame 注解"
+
+msgid "Resolve Conflicts"
+msgstr "解决冲突"
+
+msgid "Stash Changes"
+msgstr "储藏更改"
+
+msgid "Unstash Changes"
+msgstr "取消储藏更改"
+
+msgid "Shelve Changes"
+msgstr "搁置更改"
+
+msgid "Unshelve Changes"
+msgstr "取消搁置更改"
+
+msgid "Create Patch"
+msgstr "创建补丁"
+
+msgid "Apply Patch"
+msgstr "应用补丁"
+
+msgid "Show History"
+msgstr "显示历史记录"
+
+msgid "Compare with Branch…"
+msgstr "与分支比较…"
+
+msgid "Fetch"
+msgstr "获取"
+
+msgid "Show Local History"
+msgstr "显示本地历史记录"
+
+msgid "Local History: Put Label…"
+msgstr "本地历史记录：添加标签…"
+
+msgid "View Pull Requests"
+msgstr "查看拉取请求"
+
+msgid "Create Pull Request…"
+msgstr "创建拉取请求…"
+
+msgid "Continue Rebase"
+msgstr "继续变基"
+
+msgid "Abort Rebase"
+msgstr "中止变基"
+
+msgid "Skip Commit"
+msgstr "跳过提交"
+
+msgid "Execute"
+msgstr "执行"
+
+msgid "New Data Source"
+msgstr "新建数据源"
+
+msgid "Data Source Properties"
+msgstr "数据源属性"
+
+msgid "Jump to Query Console"
+msgstr "跳转到查询控制台"
+
+msgid "Edit Data"
+msgstr "编辑数据"
+
+msgid "Refresh Database"
+msgstr "刷新数据库"
+
+msgid "Disconnect"
+msgstr "断开连接"
+
+msgid "Jump to DDL"
+msgstr "跳转到 DDL"
+
+msgid "Add Row"
+msgstr "添加行"
+
+msgid "Delete Rows"
+msgstr "删除行"
+
+msgid "Set NULL"
+msgstr "设为 NULL"
+
+msgid "Submit Changes"
+msgstr "提交更改"
+
+msgid "Revert Changes"
+msgstr "还原更改"
+
+msgid "Export Data…"
+msgstr "导出数据…"
+
+msgid "Compare Files"
+msgstr "比较文件"
+
+msgid "Compare with Clipboard"
+msgstr "与剪贴板比较"
+
+msgid "Run All Requests in File"
+msgstr "运行文件中的所有请求"
+
+msgid "Python Console"
+msgstr "Python 控制台"
+
+msgid "Rerun Python Console"
+msgstr "重新运行 Python 控制台"
+
+msgid "Stop Python Console"
+msgstr "停止 Python 控制台"
+
+msgid "Clear Python Console"
+msgstr "清除 Python 控制台"
+
+msgid "Python Packages"
+msgstr "Python 软件包"
+
+msgid "Sync Python Environment (uv / Poetry)"
+msgstr "同步 Python 环境（uv / Poetry）"
+
+msgid "Reload Python Packages"
+msgstr "重新加载 Python 软件包"
+
+msgid "Install Package…"
+msgstr "安装软件包…"
+
+msgid "Uninstall Package"
+msgstr "卸载软件包"
+
+msgid "Database"
+msgstr "数据库"
+
+msgid "Plots"
+msgstr "图表"
+
+msgid "Project"
+msgstr "项目"
+
+msgid "Bookmarks"
+msgstr "书签"
+
+msgid "Problems"
+msgstr "问题"
+
+msgid "Structure"
+msgstr "结构"
+
+msgid "Services"
+msgstr "服务"
+
+msgid "Terminal"
+msgstr "终端"
+
+msgid "TODO"
+msgstr "TODO"
+
+msgid "Endpoints"
+msgstr "端点"
+
+msgid "Coverage"
+msgstr "覆盖率"
+
+msgid "Profiler"
+msgstr "性能分析器"
+
+msgid "Pull Requests"
+msgstr "拉取请求"
+
+msgid "Hide All Tool Windows"
+msgstr "隐藏所有工具窗口"
+
+msgid "Hide Active Tool Window"
+msgstr "隐藏当前工具窗口"
+
+msgid "Focus Editor"
+msgstr "聚焦编辑器"
+
+msgid "Enter Distraction Free Mode"
+msgstr "进入免打扰模式"
+
+msgid "Exit Distraction Free Mode"
+msgstr "退出免打扰模式"
+
+msgid "Enter Zen Mode"
+msgstr "进入禅模式"
+
+msgid "Exit Zen Mode"
+msgstr "退出禅模式"
+
+msgid "{n} file(s)"
+msgstr "{n} 个文件"
+
+msgid "Compare"
+msgstr "比较"
+
+msgid "HTTP Client"
+msgstr "HTTP 客户端"

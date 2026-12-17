@@ -1,17 +1,19 @@
 //! The main menu (☰ in the title bar): File, Edit, View, Navigate,
 //! Code, Refactor, Run, Git, Tools, Window, Help. File is laid out by hand; the others list the
-//! actions of their keymap groups, so every action is reachable with the mouse.
+//! actions of their keymap groups, so every action is reachable with the mouse. Labels go
+//! through `i18n::tr`.
 
 use super::menu_ui::Entry;
 use super::Workspace;
 use gpui::{Context, PathPromptOptions, Window};
+use i18n::tr;
 use keymap::{Action, ALL_ACTIONS};
 use std::rc::Rc;
 
 impl Workspace {
     pub(super) fn main_menu_entries(&self) -> Vec<Entry> {
         use Action as A;
-        let a = |label: &str, act: Action| self.action_entry(label, act, true, false);
+        let a = |label: &str, act: Action| self.action_entry(tr(label), act, true, false);
         let file = vec![
             a("New Project…", A::NewProject),
             a("New…", A::NewElement),
@@ -28,7 +30,7 @@ impl Workspace {
             a("Settings…", A::Settings),
             a("Keymap…", A::Keymap),
             Entry::Submenu {
-                label: "Manage IDE Settings".into(),
+                label: tr("Manage IDE Settings").into(),
                 entries: vec![a("Export Settings…", A::ExportSettings), a("Import Settings…", A::ImportSettings)],
             },
             Entry::Separator,
@@ -36,7 +38,7 @@ impl Workspace {
             a("Reload All from Disk", A::ReloadFromDisk),
             Entry::Separator,
             Entry::Item {
-                label: "Exit".into(),
+                label: tr("Exit").into(),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(|this, _, cx| {
@@ -53,11 +55,11 @@ impl Workspace {
                 if n > 0 {
                     v.push(Entry::Separator);
                 }
-                v.extend(ALL_ACTIONS.iter().filter(|x| x.info().group == *g).map(|x| self.action_entry(x.info().title, *x, true, editor)));
+                v.extend(ALL_ACTIONS.iter().filter(|x| x.info().group == *g).map(|x| self.action_entry(tr(x.info().title), *x, true, editor)));
             }
             v
         };
-        let sub = |label: &str, entries: Vec<Entry>| Entry::Submenu { label: label.into(), entries };
+        let sub = |label: &str, entries: Vec<Entry>| Entry::Submenu { label: tr(label).into(), entries };
         vec![
             sub("File", file),
             sub("Edit", {

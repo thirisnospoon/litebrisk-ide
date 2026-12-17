@@ -7,6 +7,7 @@ use crate::theme::ui_px;
 use crate::theme::Theme;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Window};
+use i18n::tr;
 use keymap::Action;
 use settings::{self as settings, Settings};
 
@@ -29,6 +30,8 @@ pub struct SettingsDialog {
 /// A Settings control, in Tab order; steppers carry their step (-1 / +1).
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum SetCtl {
+    /// 0: the system's language; then `i18n::LANGUAGES` from 1.
+    Language(u8),
     Theme(bool),
     Style(bool),
     UiSize(i8),
@@ -68,7 +71,7 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            vec![Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Updates, Smooth, Scrollbar(false), Scrollbar(true)];
+            (0..=i18n::LANGUAGES.len() as u8).map(Language).chain([Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Updates, Smooth, Scrollbar(false), Scrollbar(true)]).collect::<Vec<_>>();
         if settings::current().scrollbar_map {
             v.extend((0..3).map(MapWidth));
         }
@@ -218,6 +221,13 @@ impl Workspace {
             SetCtl::WrapExtra(d) => self.settings_edit(|s| s.soft_wrap_extra_indent = (s.soft_wrap_extra_indent as i32 + d as i32).clamp(0, 16) as u32, window),
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
             SetCtl::CommentSpace => self.settings_edit(|s| s.line_comment_space = !s.line_comment_space, window),
+            SetCtl::Language(i) => {
+                let code = match i {
+                    0 => String::new(),
+                    i => i18n::LANGUAGES.get(i as usize - 1).map(|(c, _)| c.to_string()).unwrap_or_default(),
+                };
+                self.settings_edit(|s| s.language = code, window)
+            }
             SetCtl::Theme(light) => self.settings_edit(|s| s.light = light, window),
             SetCtl::Style(floating) => self.settings_edit(|s| s.floating = floating, window),
             SetCtl::UiSize(d) => self.settings_edit(|s| s.ui_font_size += d as f32, window),
@@ -317,10 +327,10 @@ impl Workspace {
                 .children(items.into_iter().enumerate().map(|(i, (label, on, c))| chip((id, i), on, label, c).on_click(Self::settings_click(c, cx))))
         };
         let theme =
-            choices("set-theme", vec![("Dark".into(), !s.light, SetCtl::Theme(false)), ("Light".into(), s.light, SetCtl::Theme(true))], cx).into_any_element();
+            choices("set-theme", vec![(tr("Dark").into(), !s.light, SetCtl::Theme(false)), (tr("Light").into(), s.light, SetCtl::Theme(true))], cx).into_any_element();
         // UI style: the setting; LITEBRISK_IDE_DESIGN, when it names a style, wins (and says so).
         let forced = crate::theme::floating_override();
-        let style = choices("set-style", vec![("Classic".into(), !s.floating, SetCtl::Style(false)), ("Floating".into(), s.floating, SetCtl::Style(true))], cx)
+        let style = choices("set-style", vec![(tr("Classic").into(), !s.floating, SetCtl::Style(false)), (tr("Floating").into(), s.floating, SetCtl::Style(true))], cx)
             .when_some(forced, |d, on| {
                 d.child(
                     div()
@@ -331,6 +341,12 @@ impl Workspace {
                 )
             })
             .into_any_element();
+        // Appearance › Language: the system's language, or one of the catalogs.
+        let languages = {
+            let mut items = vec![(tr("System").to_string(), s.language.is_empty(), SetCtl::Language(0))];
+            items.extend(i18n::LANGUAGES.iter().enumerate().map(|(i, (code, name))| (name.to_string(), s.language == *code, SetCtl::Language(i as u8 + 1))));
+            choices("set-language", items, cx).into_any_element()
+        };
         let fonts = div()
             .flex()
             .flex_wrap()
@@ -352,7 +368,7 @@ impl Workspace {
             .gap(px(12.))
             .child(choices(
                 "set-scrollbar",
-                vec![("Bar".into(), !s.scrollbar_map, SetCtl::Scrollbar(false)), ("Map".into(), s.scrollbar_map, SetCtl::Scrollbar(true))],
+                vec![(tr("Bar").into(), !s.scrollbar_map, SetCtl::Scrollbar(false)), (tr("Map").into(), s.scrollbar_map, SetCtl::Scrollbar(true))],
                 cx,
             ))
             .when(s.scrollbar_map, |d| {
@@ -361,9 +377,9 @@ impl Workspace {
                     .enumerate()
                     .map(|(i, w)| {
                         let name = match w {
-                            settings::MapWidth::Narrow => "Narrow",
-                            settings::MapWidth::Medium => "Medium",
-                            settings::MapWidth::Wide => "Wide",
+                            settings::MapWidth::Narrow => tr("Narrow"),
+                            settings::MapWidth::Medium => tr("Medium"),
+                            settings::MapWidth::Wide => tr("Wide"),
                         };
                         (name.to_string(), s.scrollbar_map_width == *w, SetCtl::MapWidth(i as u8))
                     })
@@ -373,7 +389,7 @@ impl Workspace {
             .into_any_element();
         let tab_rows = choices(
             "set-tab-rows",
-            vec![("One row".into(), !s.tab_rows, SetCtl::TabRows(false)), ("Multiple rows".into(), s.tab_rows, SetCtl::TabRows(true))],
+            vec![(tr("One row").into(), !s.tab_rows, SetCtl::TabRows(false)), (tr("Multiple rows").into(), s.tab_rows, SetCtl::TabRows(true))],
             cx,
         )
         .into_any_element();
@@ -403,34 +419,30 @@ impl Workspace {
                 .on_click(Self::settings_click(c, cx))
                 .into_any_element()
         };
-        let inlay = checkbox("set-inlay", s.inlay_hints, "Show inlay hints", "(inferred types, parameter names)", SetCtl::Inlay, cx);
-        let vision = checkbox("set-vision", s.code_vision_usages, "Show usages", "(\u{201c}N usages\u{201d} above Python definitions)", SetCtl::CodeVision, cx);
+        let inlay = checkbox("set-inlay", s.inlay_hints, tr("Show inlay hints"), tr("(inferred types, parameter names)"), SetCtl::Inlay, cx);
+        let vision = checkbox("set-vision", s.code_vision_usages, tr("Show usages"), tr("(\u{201c}N usages\u{201d} above Python definitions)"), SetCtl::CodeVision, cx);
         let biome =
-            checkbox("set-biome", s.biome_everywhere, "Use Biome without biome.json", "(its recommended rules for JS, TS, CSS, JSON)", SetCtl::Biome, cx);
-        let reformat = checkbox(
-            "set-reformat",
-            s.reformat_on_save,
-            "Reformat code",
-            "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)",
+            checkbox("set-biome", s.biome_everywhere, tr("Use Biome without biome.json"), tr("(its recommended rules for JS, TS, CSS, JSON)"), SetCtl::Biome, cx);
+        let reformat = checkbox("set-reformat", s.reformat_on_save, tr("Reformat code"), tr("(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"),
             SetCtl::Reformat,
             cx,
         );
-        let imports = checkbox("set-imports", s.optimize_imports_on_save, "Optimize imports", "(ruff: unused, sorted)", SetCtl::Imports, cx);
-        let animations = checkbox("set-anim", s.animations, "Animate popups, dialogs and tool windows", "(off: they appear at once)", SetCtl::Animations, cx);
-        let plots = checkbox("set-plots", s.python_plots, "Show plots in tool window", "(matplotlib figures of runs and debug sessions)", SetCtl::Plots, cx);
-        let updates = checkbox("set-updates", s.check_updates, "Check for updates automatically", "(once a day, on GitHub)", SetCtl::Updates, cx);
-        let smooth = checkbox("set-smooth", s.smooth_scrolling, "Enable smooth scrolling", "", SetCtl::Smooth, cx);
+        let imports = checkbox("set-imports", s.optimize_imports_on_save, tr("Optimize imports"), tr("(ruff: unused, sorted)"), SetCtl::Imports, cx);
+        let animations = checkbox("set-anim", s.animations, tr("Animate popups, dialogs and tool windows"), tr("(off: they appear at once)"), SetCtl::Animations, cx);
+        let plots = checkbox("set-plots", s.python_plots, tr("Show plots in tool window"), tr("(matplotlib figures of runs and debug sessions)"), SetCtl::Plots, cx);
+        let updates = checkbox("set-updates", s.check_updates, tr("Check for updates automatically"), tr("(once a day, on GitHub)"), SetCtl::Updates, cx);
+        let smooth = checkbox("set-smooth", s.smooth_scrolling, tr("Enable smooth scrolling"), tr(""), SetCtl::Smooth, cx);
         let caret = div()
             .flex()
             .flex_col()
             .gap(px(8.))
             .py(px(4.))
-            .child(checkbox("set-blink", s.caret_blinking, "Caret blinking", "", SetCtl::Blink, cx))
-            .child(checkbox("set-slide", s.smooth_caret, "Smooth caret movement", "(the caret slides to its new place)", SetCtl::Slide, cx))
+            .child(checkbox("set-blink", s.caret_blinking, tr("Caret blinking"), tr(""), SetCtl::Blink, cx))
+            .child(checkbox("set-slide", s.smooth_caret, tr("Smooth caret movement"), tr("(the caret slides to its new place)"), SetCtl::Slide, cx))
             .into_any_element();
-        let whitespace = checkbox("set-ws", s.show_whitespaces, "Show whitespaces", "(· for spaces, → for tabs)", SetCtl::Whitespace, cx);
-        let spell = checkbox("set-spell", s.spell_check, "Check spelling", "(comments and strings, with the system's dictionaries)", SetCtl::Spell, cx);
-        let sticky = checkbox("set-sticky", s.sticky_lines, "Show sticky lines", "(enclosing class and def headers stay on top)", SetCtl::Sticky, cx);
+        let whitespace = checkbox("set-ws", s.show_whitespaces, tr("Show whitespaces"), tr("(· for spaces, → for tabs)"), SetCtl::Whitespace, cx);
+        let spell = checkbox("set-spell", s.spell_check, tr("Check spelling"), tr("(comments and strings, with the system's dictionaries)"), SetCtl::Spell, cx);
+        let sticky = checkbox("set-sticky", s.sticky_lines, tr("Show sticky lines"), tr("(enclosing class and def headers stay on top)"), SetCtl::Sticky, cx);
         let editing = d.mask_edit;
         let masks = div()
             .id("set-wrap-files")
@@ -450,10 +462,10 @@ impl Workspace {
             .when(focus == Some(SetCtl::WrapFiles) && !editing, |x| x.child(crate::ui_kit::focus_ring(4., 0.)))
             .on_click(Self::settings_click(SetCtl::WrapFiles, cx))
             .into_any_element();
-        let wrap_indent = checkbox("set-wrap-indent", s.soft_wrap_indent, "Use original line's indent for wrapped parts", "", SetCtl::WrapIndent, cx);
+        let wrap_indent = checkbox("set-wrap-indent", s.soft_wrap_indent, tr("Use original line's indent for wrapped parts"), tr(""), SetCtl::WrapIndent, cx);
         let wrap_extra = stepper("set-wrap-extra", format!("+{}", s.soft_wrap_extra_indent), SetCtl::WrapExtra, cx);
-        let comment_col = checkbox("set-comment-col", s.line_comment_first_column, "Line comment at first column", "", SetCtl::CommentCol, cx);
-        let comment_space = checkbox("set-comment-space", s.line_comment_space, "Add a space at line comment start", "", SetCtl::CommentSpace, cx);
+        let comment_col = checkbox("set-comment-col", s.line_comment_first_column, tr("Line comment at first column"), tr(""), SetCtl::CommentCol, cx);
+        let comment_space = checkbox("set-comment-space", s.line_comment_space, tr("Add a space at line comment start"), tr(""), SetCtl::CommentSpace, cx);
         let preview = div()
             .mt(px(6.))
             .p(px(10.))
@@ -511,7 +523,7 @@ impl Workspace {
                         .map(crate::ui_kit::floating)
                         .text_size(ui_px(13.))
                         .text_color(Theme::text())
-                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).px(px(16.)).pt(px(16.)).pb(px(8.)).child("Settings"))
+                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).px(px(16.)).pt(px(16.)).pb(px(8.)).child(tr("Settings")))
                         .child(
                             div()
                                 .id("settings-body")
@@ -522,33 +534,34 @@ impl Workspace {
                                 .flex_col()
                                 .gap(px(2.))
                                 .px(px(16.))
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pb(px(2.)).child("APPEARANCE"))
-                                .child(row("Theme", theme))
-                                .child(row("UI style", style))
-                                .child(row("UI font size", ui_size))
-                                .child(row("Animations", animations))
-                                .child(row("Updates", updates))
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child("EDITOR › GENERAL"))
-                                .child(row("Scrolling", smooth))
-                                .child(row("Scrollbar", scrollbar))
-                                .child(row("Caret", caret))
-                                .child(row("Sticky lines", sticky))
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child("EDITOR › FONT"))
-                                .child(row("Font", fonts))
-                                .child(row("Size", size))
-                                .child(row("Line spacing", spacing))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pb(px(2.)).child(tr("APPEARANCE")))
+                                .child(row(tr("Language"), languages))
+                                .child(row(tr("Theme"), theme))
+                                .child(row(tr("UI style"), style))
+                                .child(row(tr("UI font size"), ui_size))
+                                .child(row(tr("Animations"), animations))
+                                .child(row(tr("Updates"), updates))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL")))
+                                .child(row(tr("Scrolling"), smooth))
+                                .child(row(tr("Scrollbar"), scrollbar))
+                                .child(row(tr("Caret"), caret))
+                                .child(row(tr("Sticky lines"), sticky))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › FONT")))
+                                .child(row(tr("Font"), fonts))
+                                .child(row(tr("Size"), size))
+                                .child(row(tr("Line spacing"), spacing))
                                 .child(preview)
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child("EDITOR › APPEARANCE"))
-                                .child(row("Inlay hints", inlay))
-                                .child(row("Code Vision", vision))
-                                .child(row("Whitespaces", whitespace))
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child("EDITOR › NATURAL LANGUAGES"))
-                                .child(row("Spelling", spell))
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child("EDITOR › EDITOR TABS"))
-                                .child(row("Show tabs in", tab_rows))
-                                .child(row("Tab limit", tab_limit))
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child("EDITOR › GENERAL › SOFT WRAPS"))
-                                .child(row("Soft-wrap files", masks))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › APPEARANCE")))
+                                .child(row(tr("Inlay hints"), inlay))
+                                .child(row(tr("Code Vision"), vision))
+                                .child(row(tr("Whitespaces"), whitespace))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › NATURAL LANGUAGES")))
+                                .child(row(tr("Spelling"), spell))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › EDITOR TABS")))
+                                .child(row(tr("Show tabs in"), tab_rows))
+                                .child(row(tr("Tab limit"), tab_limit))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL › SOFT WRAPS")))
+                                .child(row(tr("Soft-wrap files"), masks))
                                 .child(row("", div().flex().items_center().gap(px(12.)).child(wrap_indent).child(wrap_extra).into_any_element()))
                                 .child(
                                     div()
@@ -556,9 +569,9 @@ impl Workspace {
                                         .text_color(Theme::text_dim())
                                         .pt(px(8.))
                                         .pb(px(2.))
-                                        .child("EDITOR › CODE STYLE › PYTHON › CODE GENERATION"),
+                                        .child(tr("EDITOR › CODE STYLE › PYTHON › CODE GENERATION")),
                                 )
-                                .child(row("Comment code", comment_col))
+                                .child(row(tr("Comment code"), comment_col))
                                 .child(row("", comment_space))
                                 .child(
                                     div()
@@ -566,12 +579,12 @@ impl Workspace {
                                         .text_color(Theme::text_dim())
                                         .pt(px(8.))
                                         .pb(px(2.))
-                                        .child("LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME"),
+                                        .child(tr("LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME")),
                                 )
                                 .child(row("", biome))
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child("TOOLS › PYTHON PLOTS"))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PYTHON PLOTS")))
                                 .child(row("", plots))
-                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child("TOOLS › ACTIONS ON SAVE"))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › ACTIONS ON SAVE")))
                                 .child(row("", reformat))
                                 .child(row("", imports)),
                         )
@@ -589,10 +602,10 @@ impl Workspace {
                                         .flex_1()
                                         .text_size(ui_px(11.))
                                         .text_color(Theme::text_dim())
-                                        .child("Alt+Shift+. / Alt+Shift+, or Ctrl+wheel: zoom all editors"),
+                                        .child(tr("Alt+Shift+. / Alt+Shift+, or Ctrl+wheel: zoom all editors")),
                                 )
-                                .child(button("set-cancel", "Cancel", false, SetCtl::Cancel, cx))
-                                .child(button("set-ok", "OK", true, SetCtl::Ok, cx)),
+                                .child(button("set-cancel", tr("Cancel"), false, SetCtl::Cancel, cx))
+                                .child(button("set-ok", tr("OK"), true, SetCtl::Ok, cx)),
                         ),
                 )
                 .into_any_element(),

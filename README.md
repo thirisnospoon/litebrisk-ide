@@ -488,8 +488,9 @@ far less mature.
 - **New in 0.3.0:** uv and Poetry projects; Django, FastAPI and Flask navigation with an
   Endpoints window; SSH interpreters; Mark Directory as; a configurable keymap with
   PyCharm keymap import; animations and a round of interface polish.
-- **In progress:** interface translations, Simplified Chinese first (help with
-  translating is welcome).
+- **In progress:** interface translations. Simplified Chinese covers the menus, actions and
+  Settings so far; the rest of the interface and more languages follow (help is welcome,
+  see [docs/translations.md](docs/translations.md)).
 - **Next:** a batch of small things PyCharm users have been asking for, such as clickable
   paths in the Terminal and searching the Git log by what a commit changed.
 - **Planned:** a macOS build; WSL interpreters; a local PostgreSQL with one click; Docker containers
@@ -508,6 +509,7 @@ Issues and pull requests are welcome.
 - Code: build with the steps above, run `cargo test --workspace`, and see
   [docs/testing.md](docs/testing.md) for the UI smoke tests. Keep changes inside the
   size and memory budget (`scripts\budget.ps1`).
+- Translations: a `.po` file per language, see [docs/translations.md](docs/translations.md).
 - Code, comments and docs are in English. Bug reports may be emotional, as long as they
   include steps to reproduce.
 - If the IDE crashed or froze, attach `crash.log` and `stall.log` from the settings folder

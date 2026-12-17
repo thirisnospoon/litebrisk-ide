@@ -14,6 +14,7 @@ members = [
     "crates/history",
     "crates/run",
     "crates/settings",
+    "crates/i18n",
     "crates/lint",
     "crates/format",
     "crates/lsp",
@@ -61,6 +62,7 @@ db = { path = "crates/db" }
 history = { path = "crates/history" }
 run = { path = "crates/run" }
 settings = { path = "crates/settings" }
+i18n = { path = "crates/i18n" }
 lint = { path = "crates/lint" }
 format = { path = "crates/format" }
 lsp = { path = "crates/lsp" }

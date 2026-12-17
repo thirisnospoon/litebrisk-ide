@@ -2806,6 +2806,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "i18n"
+version = "0.7.9"
+
+[[package]]
 name = "icu_collections"
 version = "2.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3289,6 +3293,7 @@ dependencies = [
  "gpui",
  "history",
  "http-client",
+ "i18n",
  "image",
  "index",
  "keymap",
@@ -5518,6 +5523,7 @@ name = "settings"
 version = "0.7.9"
 dependencies = [
  "flate2",
+ "i18n",
  "platform",
  "serde_json",
  "zip",
