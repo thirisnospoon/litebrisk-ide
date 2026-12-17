@@ -444,6 +444,8 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.11:** Restart Now after an update works again; the update check runs every
+  three hours as a conditional request; main menu actions with nothing to act on are greyed out.
 - **New in 0.7.10:** the interface in ten languages: Simplified and Traditional Chinese,
   Japanese, Korean, Russian, Ukrainian, German, French, Spanish and Brazilian Portuguese
   (Settings › Appearance › Language; it follows the system by default). Corrections from
