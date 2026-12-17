@@ -37,6 +37,8 @@ mod disk;
 pub(crate) mod doc_view;
 mod extract;
 pub use extract::suggest_name;
+#[cfg(feature = "smoke")]
+pub use secrets::forget_revealed as forget_revealed_secrets;
 mod find;
 mod fold;
 mod guides;
@@ -62,6 +64,7 @@ mod stripe;
 pub mod templates;
 pub mod type_hint;
 mod whitespace;
+mod secrets;
 mod word_complete;
 mod wrap;
 pub use centered::set_distraction_free;
@@ -127,6 +130,8 @@ pub struct Editor {
     map: map::MapState,
     /// View › Active Editor › Show Whitespaces and the per-line cache (editor/whitespace.rs).
     whitespace: whitespace::Whitespace,
+    /// Hide Secrets: found keys and passwords, reveals and their wipes (editor/secrets.rs).
+    secrets: secrets::Secrets,
     /// (buffer version, longest line in chars): the horizontal scroll range.
     max_line: (u64, usize),
     big: big::BigFile,
@@ -381,6 +386,30 @@ fn recolor(runs: Vec<TextRun>, range: Range<usize>, color: gpui::Hsla) -> Vec<Te
     out
 }
 
+/// Scale the alpha of a byte range of a line's text runs by `k` (Hide Secrets).
+fn fade(runs: Vec<TextRun>, range: Range<usize>, k: f32) -> Vec<TextRun> {
+    let mut out = Vec::with_capacity(runs.len() + 2);
+    let mut at = 0;
+    for r in runs {
+        let (s, e) = (at, at + r.len);
+        at = e;
+        let (a, b) = (range.start.clamp(s, e), range.end.clamp(s, e));
+        if a >= b {
+            out.push(r);
+            continue;
+        }
+        if a > s {
+            out.push(TextRun { len: a - s, ..r.clone() });
+        }
+        let color = r.color.opacity(k);
+        out.push(TextRun { len: b - a, color, ..r.clone() });
+        if e > b {
+            out.push(TextRun { len: e - b, ..r });
+        }
+    }
+    out
+}
+
 /// The runs covering `range` of a line's text, cut to it (run lengths are bytes).
 /// A wrapped row to paint: (row index, wrapped row, the whole line's origin, the row's origin, clip).
 type Piece = (usize, usize, Point<Pixels>, Point<Pixels>, Bounds<Pixels>);
@@ -509,6 +538,7 @@ impl Editor {
             stripe: Default::default(),
             map: Default::default(),
             whitespace: Default::default(),
+            secrets: Default::default(),
             max_line: (u64::MAX, 0),
             big: Default::default(),
             occ: Default::default(),
@@ -620,6 +650,7 @@ impl Editor {
             stripe: Default::default(),
             map: Default::default(),
             whitespace: Default::default(),
+            secrets: Default::default(),
             max_line: (u64::MAX, 0),
             big: Default::default(),
             occ: Default::default(),
@@ -2155,6 +2186,8 @@ struct Prepaint {
     marks: marks::CaretMarks,
     /// Sticky lines: (text, line number, top offset, under the mouse).
     sticky: Vec<(ShapedLine, ShapedLine, f32, bool)>,
+    /// Hide Secrets: the blurred secrets on screen (line, columns, how clear each char is).
+    secrets: Vec<(usize, secrets::Shown)>,
 }
 
 impl IntoElement for EditorElement {
@@ -2279,6 +2312,13 @@ impl Element for EditorElement {
                 let _s = crate::stall::span("ed.update_whitespace");
                 ed.update_whitespace(f32::from(bounds.size.height));
             }
+            {
+                let _s = crate::stall::span("ed.update_secrets");
+                ed.update_secrets(f32::from(bounds.size.height));
+                if ed.secrets_animating() {
+                    window.request_animation_frame();
+                }
+            }
             if ed.find.is_some() {
                 let first = ed.line_of_row((ed.scroll_y / line_height()).floor() as usize);
                 let rows = (f32::from(bounds.size.height) / line_height()).ceil() as usize + 1;
@@ -2368,6 +2408,7 @@ impl Element for EditorElement {
         let mut inline_vals = Vec::new();
         let mut vision_labels = Vec::new();
         let mut chips = Vec::new();
+        let mut secret_marks = Vec::new();
         let mut si = 0;
         let lines_span = crate::stall::span("editor.lines");
         for (ri, &l) in rows.iter().enumerate() {
@@ -2393,6 +2434,16 @@ impl Element for EditorElement {
                     if b1 > b0 {
                         runs = recolor(runs, b0..b1, severity_color(Severity::Unused));
                     }
+                }
+                // Hide Secrets: the text of a blurred secret is not drawn (a wipe fades it in).
+                for sh in ed.secrets_of(l, &text) {
+                    for (i, &k) in sh.clear.iter().enumerate() {
+                        if k < 1. {
+                            let c = sh.cols.start + i;
+                            runs = fade(runs, char_to_byte(&text, c)..char_to_byte(&text, c + 1), k);
+                        }
+                    }
+                    secret_marks.push((l, sh));
                 }
                 for d in ed.diagnostics.iter().filter(|d| squiggle::is_deprecated(d) && d.start.line <= l && l <= d.end.line) {
                     let c0 = if d.start.line == l { d.start.col } else { 0 };
@@ -2551,6 +2602,7 @@ impl Element for EditorElement {
             char_w,
             marks,
             sticky,
+            secrets: secret_marks,
         }
     }
 
@@ -2753,6 +2805,44 @@ impl Element for EditorElement {
                         let cx_ = (x0 + x1) / 2.;
                         under.push(fill(Bounds::new(point(snap(cx_ - px(dot / 2.)), snap(mid - px(dot / 2.))), size(px(dot), px(dot))), Theme::whitespace()));
                     }
+                }
+            }
+        }
+        // Hide Secrets: a frosted strip over each hidden secret and, for each char, a soft
+        // smudge of its rough height (three nested rounded shapes, fainter outwards), so the
+        // value reads as blurred text; a wipe fades them out char by char.
+        for (l, sh) in pp.secrets.iter() {
+            let l = *l;
+            if idx_of(l).is_none() {
+                continue;
+            }
+            let t = b.line(l);
+            let chars: Vec<char> = t.chars().skip(sh.cols.start).take(sh.cols.len()).collect();
+            let hidden = sh.clear.iter().map(|k| 1. - k).sum::<f32>() / sh.clear.len().max(1) as f32;
+            for (x0, x1, y) in spans(l, sh.cols.start, sh.cols.end, false) {
+                under.push(fill(Bounds::from_corners(point(x0 - px(2.), y + px(2.)), point(x1 + px(2.), y + lh - px(2.))), Theme::text().opacity(0.06 * hidden)).corner_radii(px(4.)));
+            }
+            let ink = Theme::text();
+            for (i, ch) in chars.iter().enumerate() {
+                let a = 1. - sh.clear.get(i).copied().unwrap_or(1.);
+                if a <= 0. || ch.is_whitespace() {
+                    continue;
+                }
+                let c = sh.cols.start + i;
+                let sub = ed.wrap_sub(l, c);
+                let (x0, x1) = (x_in(l, sub, c), x_in(l, sub, c + 1));
+                let y = yc(l, c);
+                let tall = ch.is_ascii_uppercase() || ch.is_ascii_digit() || "bdfhklt/|".contains(*ch);
+                let low = "gjpqy".contains(*ch);
+                let h = lh * if tall { 0.50 } else { 0.36 };
+                let base = y + lh * if low { 0.80 } else { 0.72 };
+                let w = x1 - x0;
+                // Wider than the char, so neighbours melt together; soft edges from five
+                // faint layers growing outwards.
+                for (grow, alpha) in [(4.0, 0.025), (3.0, 0.035), (2.0, 0.045), (1.0, 0.055), (0.0, 0.065)] {
+                    let g = px(grow);
+                    let r = (w.min(h) / 2.) + g;
+                    under.push(fill(Bounds::from_corners(point(x0 - w * 0.2 - g, base - h - g), point(x1 + w * 0.2 + g, base + g)), ink.opacity(alpha * a)).corner_radii(r));
                 }
             }
         }

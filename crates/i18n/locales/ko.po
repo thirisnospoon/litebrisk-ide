@@ -6299,6 +6299,12 @@ msgstr "공백 표시"
 msgid "(· for spaces, → for tabs)"
 msgstr "(공백은 ·, 탭은 →)"
 
+msgid "Hide secrets"
+msgstr "비밀 값 숨기기"
+
+msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
+msgstr "(API 키, 토큰, 비밀번호는 캐럿이 들어갈 때까지 흐리게 표시)"
+
 msgid "Check spelling"
 msgstr "맞춤법 검사"
 
@@ -6373,6 +6379,9 @@ msgstr "Code Vision"
 
 msgid "Whitespaces"
 msgstr "공백"
+
+msgid "Secrets"
+msgstr "비밀 값"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "편집기 › 자연어"

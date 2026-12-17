@@ -6299,6 +6299,12 @@ msgstr "Показувати пробіли"
 msgid "(· for spaces, → for tabs)"
 msgstr "(· для пробілів, → для табуляцій)"
 
+msgid "Hide secrets"
+msgstr "Приховувати секрети"
+
+msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
+msgstr "(API-ключі, токени й паролі розмиті, доки в них не перейде курсор)"
+
 msgid "Check spelling"
 msgstr "Перевіряти правопис"
 
@@ -6373,6 +6379,9 @@ msgstr "Code Vision"
 
 msgid "Whitespaces"
 msgstr "Пробіли"
+
+msgid "Secrets"
+msgstr "Секрети"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "РЕДАКТОР › ПРИРОДНІ МОВИ"

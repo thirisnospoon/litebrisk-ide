@@ -52,6 +52,7 @@ pub(super) enum SetCtl {
     Animations,
     Updates,
     Whitespace,
+    Secrets,
     Spell,
     Plots,
     TabRows(bool),
@@ -79,7 +80,7 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Whitespace, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Whitespace, Secrets, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), CommentCol, CommentSpace]);
         v.extend([Biome, Plots, Reformat, Imports, Cancel, Ok]);
         v
@@ -245,6 +246,7 @@ impl Workspace {
             SetCtl::Scrollbar(map) => self.settings_edit(|s| s.scrollbar_map = map, window),
             SetCtl::MapWidth(i) => self.settings_edit(|s| s.scrollbar_map_width = settings::MapWidth::ALL[i as usize % 3], window),
             SetCtl::Whitespace => self.settings_edit(|s| s.show_whitespaces = !s.show_whitespaces, window),
+            SetCtl::Secrets => self.settings_edit(|s| s.hide_secrets = !s.hide_secrets, window),
             SetCtl::Spell => self.settings_edit(|s| s.spell_check = !s.spell_check, window),
             SetCtl::Inlay => self.settings_edit(|s| s.inlay_hints = !s.inlay_hints, window),
             SetCtl::CodeVision => self.settings_edit(|s| s.code_vision_usages = !s.code_vision_usages, window),
@@ -483,6 +485,7 @@ impl Workspace {
             .child(checkbox("set-slide", s.smooth_caret, tr("Smooth caret movement"), tr("(the caret slides to its new place)"), SetCtl::Slide, cx))
             .into_any_element();
         let whitespace = checkbox("set-ws", s.show_whitespaces, tr("Show whitespaces"), tr("(· for spaces, → for tabs)"), SetCtl::Whitespace, cx);
+        let secrets = checkbox("set-secrets", s.hide_secrets, tr("Hide secrets"), tr("(API keys, tokens and passwords are blurred until the caret moves into them)"), SetCtl::Secrets, cx);
         let spell = checkbox("set-spell", s.spell_check, tr("Check spelling"), tr("(comments and strings, with the system's dictionaries)"), SetCtl::Spell, cx);
         let sticky = checkbox("set-sticky", s.sticky_lines, tr("Show sticky lines"), tr("(enclosing class and def headers stay on top)"), SetCtl::Sticky, cx);
         let editing = d.mask_edit;
@@ -597,6 +600,7 @@ impl Workspace {
                                 .child(row(tr("Inlay hints"), inlay))
                                 .child(row(tr("Code Vision"), vision))
                                 .child(row(tr("Whitespaces"), whitespace))
+                                .child(row(tr("Secrets"), secrets))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › NATURAL LANGUAGES")))
                                 .child(row(tr("Spelling"), spell))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › EDITOR TABS")))

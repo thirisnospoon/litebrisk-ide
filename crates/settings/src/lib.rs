@@ -48,6 +48,9 @@ pub struct Settings {
     pub sticky_lines: bool,
     /// Editor › General › Appearance: "Show whitespaces" (the default for every editor).
     pub show_whitespaces: bool,
+    /// Editor › General › Appearance: "Hide secrets" (API keys, tokens and passwords drawn
+    /// blurred until the caret moves into them).
+    pub hide_secrets: bool,
     /// Editor › Scrollbar: the vertical scrollbar as a map of the file (Visual Studio's map
     /// mode) instead of a plain bar, and the map's width.
     pub scrollbar_map: bool,
@@ -140,6 +143,7 @@ impl Default for Settings {
             line_comment_first_column: true,
             line_comment_space: true,
             show_whitespaces: false,
+            hide_secrets: true,
             scrollbar_map: false,
             scrollbar_map_width: MapWidth::Medium,
             animations: true,
@@ -178,6 +182,7 @@ static CARET_BLINKING: AtomicBool = AtomicBool::new(true);
 static SMOOTH_CARET: AtomicBool = AtomicBool::new(false);
 static STICKY_LINES: AtomicBool = AtomicBool::new(true);
 static SHOW_WHITESPACES: AtomicBool = AtomicBool::new(false);
+static HIDE_SECRETS: AtomicBool = AtomicBool::new(true);
 /// 0: a plain bar; otherwise the map's width in px.
 static SCROLLBAR_MAP: AtomicU32 = AtomicU32::new(0);
 static ANIMATIONS: AtomicBool = AtomicBool::new(true);
@@ -270,6 +275,7 @@ fn read(p: &Path) -> Settings {
             s.smooth_caret = flag("smooth_caret").unwrap_or(s.smooth_caret);
             s.sticky_lines = flag("sticky_lines").unwrap_or(s.sticky_lines);
             s.show_whitespaces = flag("show_whitespaces").unwrap_or(s.show_whitespaces);
+            s.hide_secrets = flag("hide_secrets").unwrap_or(s.hide_secrets);
             s.animations = flag("animations").unwrap_or(s.animations);
             s.check_updates = flag("check_updates").unwrap_or(s.check_updates);
             s.biome_everywhere = flag("biome_everywhere").unwrap_or(s.biome_everywhere);
@@ -323,6 +329,7 @@ pub fn apply(s: &Settings) {
     SMOOTH_CARET.store(s.smooth_caret, Ordering::Relaxed);
     STICKY_LINES.store(s.sticky_lines, Ordering::Relaxed);
     SHOW_WHITESPACES.store(s.show_whitespaces, Ordering::Relaxed);
+    HIDE_SECRETS.store(s.hide_secrets, Ordering::Relaxed);
     SCROLLBAR_MAP.store(if s.scrollbar_map { s.scrollbar_map_width.px() } else { 0 }, Ordering::Relaxed);
     ANIMATIONS.store(s.animations, Ordering::Relaxed);
     // An editor zoom (Alt+Shift+. / Ctrl+wheel) lasts until the font size setting itself
@@ -397,6 +404,7 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "smooth_caret": s.smooth_caret,
         "sticky_lines": s.sticky_lines,
         "show_whitespaces": s.show_whitespaces,
+        "hide_secrets": s.hide_secrets,
         "scrollbar": if s.scrollbar_map { "map" } else { "bar" },
         "scrollbar_map_width": s.scrollbar_map_width.as_str(),
         "animations": s.animations,
@@ -520,6 +528,10 @@ pub fn show_whitespaces() -> bool {
     SHOW_WHITESPACES.load(Ordering::Relaxed)
 }
 
+pub fn hide_secrets() -> bool {
+    HIDE_SECRETS.load(Ordering::Relaxed)
+}
+
 /// The editor's vertical scrollbar: None for a plain bar, or the map's width in px.
 pub fn scrollbar_map() -> Option<f32> {
     let w = SCROLLBAR_MAP.load(Ordering::Relaxed);
@@ -638,6 +650,7 @@ mod tests {
             smooth_caret: true,
             sticky_lines: false,
             show_whitespaces: true,
+            hide_secrets: false,
             scrollbar_map: true,
             scrollbar_map_width: MapWidth::Wide,
             soft_wrap_files: "*.md".into(),
@@ -693,6 +706,7 @@ mod tests {
             "smooth_caret": false,
             "sticky_lines": true,
             "show_whitespaces": false,
+            "hide_secrets": true,
             "scrollbar": "bar",
             "scrollbar_map_width": "medium",
             "animations": true,

@@ -6299,6 +6299,12 @@ msgstr "空白文字を表示"
 msgid "(· for spaces, → for tabs)"
 msgstr "(スペースは ·、タブは →)"
 
+msgid "Hide secrets"
+msgstr "シークレットを隠す"
+
+msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
+msgstr "（API キー、トークン、パスワードはキャレットが入るまでぼかして表示）"
+
 msgid "Check spelling"
 msgstr "スペルチェック"
 
@@ -6373,6 +6379,9 @@ msgstr "Code Vision"
 
 msgid "Whitespaces"
 msgstr "空白文字"
+
+msgid "Secrets"
+msgstr "シークレット"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "エディター › 自然言語"

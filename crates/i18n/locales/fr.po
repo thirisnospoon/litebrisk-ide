@@ -6299,6 +6299,12 @@ msgstr "Afficher les espaces"
 msgid "(· for spaces, → for tabs)"
 msgstr "(· pour les espaces, → pour les tabulations)"
 
+msgid "Hide secrets"
+msgstr "Masquer les secrets"
+
+msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
+msgstr "(clés d’API, jetons et mots de passe restent flous jusqu’à ce que le curseur y entre)"
+
 msgid "Check spelling"
 msgstr "Vérifier l'orthographe"
 
@@ -6373,6 +6379,9 @@ msgstr "Code Vision"
 
 msgid "Whitespaces"
 msgstr "Espaces"
+
+msgid "Secrets"
+msgstr "Secrets"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "ÉDITEUR › LANGUES NATURELLES"

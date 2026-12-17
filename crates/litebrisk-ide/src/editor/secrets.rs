@@ -1,0 +1,489 @@
+//! Hide Secrets (Settings › Editor › General, on by default): API keys, tokens and passwords
+//! in the text are drawn blurred. Moving the caret into one reveals it with a short wipe from
+//! the caret, and keeps that value shown for ten minutes in this run; nothing is written to
+//! disk. Only the look changes: copying, search and editing see the real text.
+//!
+//! What counts as a secret: tokens with a known shape (OpenAI, Anthropic, GitHub, GitLab,
+//! Slack, Stripe, AWS, Google, Hugging Face, npm, PyPI, SendGrid, DigitalOcean, Telegram bot
+//! tokens, JWTs), the password in `scheme://user:password@host`, the body of a PEM private
+//! key, and the value of an assignment whose name says secret (`API_KEY=…`, `"password":
+//! "…"`) when the value looks random, not like a placeholder or a word.
+//! Lines are scanned when shown and cached for the current text version.
+
+use super::Editor;
+use std::collections::HashMap;
+use std::ops::Range;
+use std::rc::Rc;
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+/// More cached lines than this and the cache starts over.
+const MAX_LINES: usize = 4000;
+/// Lines longer than this are not scanned (minified files).
+const MAX_LINE: usize = 4000;
+/// How long a revealed value stays shown.
+pub(super) const KEEP: Duration = Duration::from_secs(10 * 60);
+/// How long the reveal wipe takes.
+pub(super) const WIPE: Duration = Duration::from_millis(260);
+
+/// Revealed values (by hash) and when; shared by all editors of this run.
+static REVEALED: Mutex<Option<HashMap<u64, Instant>>> = Mutex::new(None);
+
+#[derive(Default)]
+pub(super) struct Secrets {
+    version: u64,
+    /// The file has a PEM private key, so long base64 lines are its body.
+    pem: bool,
+    /// Line → its secrets, as char columns.
+    lines: HashMap<usize, Rc<[Range<usize>]>>,
+    /// The caret at the last frame, to reveal on a move into a secret only.
+    last_caret: Option<(usize, usize)>,
+    /// Wipes running: value hash → (start, column in the value it spreads from).
+    wipes: HashMap<u64, (Instant, usize)>,
+}
+
+/// How a secret on a line is drawn this frame.
+pub(super) struct Shown {
+    pub cols: Range<usize>,
+    /// Per char of `cols`: 0 blurred … 1 clear.
+    pub clear: Vec<f32>,
+}
+
+fn hash(s: &str) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    s.hash(&mut h);
+    h.finish()
+}
+
+fn revealed_at(h: u64) -> Option<Instant> {
+    let mut g = REVEALED.lock().unwrap_or_else(|e| e.into_inner());
+    let map = g.get_or_insert_with(HashMap::new);
+    map.retain(|_, t| t.elapsed() < KEEP);
+    map.get(&h).copied()
+}
+
+fn reveal(h: u64) {
+    let mut g = REVEALED.lock().unwrap_or_else(|e| e.into_inner());
+    g.get_or_insert_with(HashMap::new).insert(h, Instant::now());
+}
+
+/// Files of `NAME=value` lines, where an unquoted value runs to the end of the line.
+pub(super) fn env_like(path: Option<&std::path::Path>) -> bool {
+    let Some(p) = path else { return false };
+    let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    name.starts_with(".env") || name.ends_with(".env") || matches!(ext.as_str(), "env" | "ini" | "cfg" | "conf" | "properties" | "sh" | "bash" | "zsh" | "ps1" | "bat" | "cmd")
+}
+
+fn tok(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '_' || c == '-'
+}
+
+/// Known token shapes: (prefix, shortest whole token, also '.' inside).
+const PREFIXES: &[(&str, usize, bool)] = &[
+    ("sk-ant-", 40, false),
+    ("sk-proj-", 40, false),
+    ("sk-svcacct-", 40, false),
+    ("sk-", 32, false),
+    ("ghp_", 36, false),
+    ("gho_", 36, false),
+    ("ghu_", 36, false),
+    ("ghs_", 36, false),
+    ("ghr_", 36, false),
+    ("github_pat_", 40, false),
+    ("glpat-", 24, false),
+    ("xoxb-", 24, false),
+    ("xoxp-", 24, false),
+    ("xoxa-", 24, false),
+    ("xoxr-", 24, false),
+    ("xoxe-", 24, false),
+    ("xapp-", 24, false),
+    ("sk_live_", 24, false),
+    ("rk_live_", 24, false),
+    ("sk_test_", 24, false),
+    ("rk_test_", 24, false),
+    ("whsec_", 24, false),
+    ("AIza", 39, false),
+    ("hf_", 30, false),
+    ("npm_", 36, false),
+    ("pypi-", 50, false),
+    ("dop_v1_", 60, false),
+    ("SG.", 60, true),
+    ("eyJ", 36, true),
+];
+
+/// The secrets of one line, as char columns.
+pub(super) fn scan(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
+    let line = line.trim_end_matches(['\n', '\r']);
+    if line.len() > MAX_LINE || line.len() < 8 {
+        return Vec::new();
+    }
+    let c: Vec<char> = line.chars().collect();
+    let mut out: Vec<Range<usize>> = Vec::new();
+    known_tokens(&c, &mut out);
+    url_password(&c, &mut out);
+    assignment(&c, env, &mut out);
+    if pem {
+        let t = line.trim().trim_matches(|ch| ch == '"' || ch == '\'' || ch == ',');
+        let t = t.strip_suffix("\\n").unwrap_or(t);
+        if t.len() >= 40 && t.chars().all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, '+' | '/' | '=')) {
+            let start = line.find(t).map(|b| line[..b].chars().count()).unwrap_or(0);
+            out.push(start..start + t.chars().count());
+        }
+    }
+    out.sort_by_key(|r| (r.start, std::cmp::Reverse(r.end)));
+    let mut merged: Vec<Range<usize>> = Vec::new();
+    for r in out {
+        match merged.last_mut() {
+            Some(m) if r.start <= m.end => m.end = m.end.max(r.end),
+            _ => merged.push(r),
+        }
+    }
+    merged
+}
+
+fn known_tokens(c: &[char], out: &mut Vec<Range<usize>>) {
+    let n = c.len();
+    let mut i = 0;
+    while i < n {
+        if (i > 0 && (tok(c[i - 1]) || c[i - 1] == '.')) || !tok(c[i]) {
+            i += 1;
+            continue;
+        }
+        let rest: String = c[i..n.min(i + 12)].iter().collect();
+        let mut hit = None;
+        for &(p, min, dots) in PREFIXES {
+            if rest.starts_with(p) {
+                let mut e = i;
+                while e < n && (tok(c[e]) || (dots && c[e] == '.')) {
+                    e += 1;
+                }
+                let ok = e - i >= min && (!dots || c[i..e].iter().filter(|&&ch| ch == '.').count() >= if p == "eyJ" { 2 } else { 1 });
+                if ok && looks_random(&c[i + p.len()..e]) {
+                    hit = Some(e);
+                }
+                break;
+            }
+        }
+        // AWS access key ids: AKIA / ASIA and 16 upper-case letters or digits.
+        if hit.is_none() && (rest.starts_with("AKIA") || rest.starts_with("ASIA")) && i + 20 <= n {
+            let body = &c[i + 4..i + 20];
+            if body.iter().all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit()) && (i + 20 == n || !tok(c[i + 20])) {
+                hit = Some(i + 20);
+            }
+        }
+        // Telegram bot tokens: 8–10 digits, ':', 35 more.
+        if hit.is_none() && c[i].is_ascii_digit() {
+            let mut d = i;
+            while d < n && c[d].is_ascii_digit() {
+                d += 1;
+            }
+            if (8..=10).contains(&(d - i)) && d + 1 < n && c[d] == ':' {
+                let mut e = d + 1;
+                while e < n && tok(c[e]) {
+                    e += 1;
+                }
+                if e - d > 35 {
+                    hit = Some(e);
+                }
+            }
+        }
+        match hit {
+            Some(e) => {
+                out.push(i..e);
+                i = e;
+            }
+            None => {
+                while i < n && (tok(c[i]) || c[i] == '.') {
+                    i += 1;
+                }
+            }
+        }
+    }
+}
+
+/// `scheme://user:password@host`: the password.
+fn url_password(c: &[char], out: &mut Vec<Range<usize>>) {
+    let n = c.len();
+    let mut i = 0;
+    while i + 3 < n {
+        if c[i] == ':' && c[i + 1] == '/' && c[i + 2] == '/' {
+            let s = i + 3;
+            let mut e = s;
+            while e < n && !matches!(c[e], '/' | ' ' | '"' | '\'' | '`' | '@' | '?' | '#') {
+                e += 1;
+            }
+            if e < n && c[e] == '@' {
+                if let Some(colon) = (s..e).find(|&k| c[k] == ':') {
+                    let pw = &c[colon + 1..e];
+                    let s: String = pw.iter().collect();
+                    if pw.len() >= 3 && !placeholder(&s) {
+                        out.push(colon + 1..e);
+                    }
+                }
+            }
+            i = e.max(i + 3);
+        } else {
+            i += 1;
+        }
+    }
+}
+
+/// Names that say the value is a secret.
+fn secret_name(name: &str) -> bool {
+    let l = name.to_ascii_lowercase();
+    if ["public", "_url", "_file", "_path", "_name", "_id", "_type", "_header", "_len", "_length", "_expir", "_ttl", "_timeout", "_field"].iter().any(|w| l.contains(w)) {
+        return false;
+    }
+    ["secret", "token", "passw", "pwd", "apikey", "api_key", "api-key", "access_key", "accesskey", "private_key", "privatekey", "credential", "auth_key", "signing_key", "encryption_key", "client_key", "master_key"]
+        .iter()
+        .any(|w| l.contains(w))
+        || (name.len() > 4 && name.chars().all(|ch| ch.is_ascii_uppercase() || ch.is_ascii_digit() || ch == '_') && name.ends_with("_KEY"))
+}
+
+/// `NAME = "value"`, `"name": "value"`, `NAME=value` (the last in env-like files or as a
+/// shell-style line): the value, when the name says secret and the value looks random.
+fn assignment(c: &[char], env: bool, out: &mut Vec<Range<usize>>) {
+    let n = c.len();
+    let mut i = 0;
+    while i < n {
+        if !(c[i].is_ascii_alphabetic() || c[i] == '_') || (i > 0 && (tok(c[i - 1]) || c[i - 1] == '.')) {
+            i += 1;
+            continue;
+        }
+        let s = i;
+        while i < n && (tok(c[i]) || c[i] == '.') {
+            i += 1;
+        }
+        let name: String = c[s..i].iter().collect();
+        let mut j = i;
+        if j < n && matches!(c[j], '"' | '\'') {
+            j += 1;
+        }
+        while j < n && c[j] == ' ' {
+            j += 1;
+        }
+        if j >= n || !matches!(c[j], '=' | ':') || (c[j] == '=' && j + 1 < n && c[j + 1] == '=') {
+            continue;
+        }
+        let sep = c[j];
+        j += 1;
+        while j < n && c[j] == ' ' {
+            j += 1;
+        }
+        if !secret_name(&name) || j >= n {
+            continue;
+        }
+        let (vs, ve) = if matches!(c[j], '"' | '\'' | '`') {
+            let q = c[j];
+            let Some(k) = (j + 1..n).find(|&k| c[k] == q && c[k - 1] != '\\') else { continue };
+            (j + 1, k)
+        } else {
+            // Unquoted: only where a line is `NAME=value` (env files, shell, a line of its own).
+            let head: String = c[..s].iter().collect();
+            let head = head.trim();
+            let line_start = head.is_empty() || head == "export" || head == "set";
+            if !(sep == '=' && (env || line_start) || sep == ':' && env && line_start) {
+                continue;
+            }
+            let mut k = j;
+            while k < n && !c[k].is_whitespace() && !(c[k] == '#' && k > j && c[k - 1] == ' ') {
+                k += 1;
+            }
+            (j, k)
+        };
+        let v: String = c[vs..ve].iter().collect();
+        if ve > vs && v.len() >= 8 && !placeholder(&v) && looks_random(&c[vs..ve]) {
+            out.push(vs..ve);
+        }
+        i = ve.max(i);
+    }
+}
+
+/// Template text, examples and the like.
+fn placeholder(v: &str) -> bool {
+    let l = v.to_ascii_lowercase();
+    v.contains("${")
+        || v.contains("{{")
+        || v.contains('{') && v.contains('}')
+        || v.starts_with(['<', '$', '%', '*'])
+        || v.contains("(")
+        || ["your", "example", "changeme", "change_me", "placeholder", "xxxx", "****", "dummy", "sample", "redacted", "none", "null", "secret", "password", "replace"]
+            .iter()
+            .any(|w| l.contains(w))
+        || v.chars().all(|ch| ch == v.chars().next().unwrap_or(' '))
+}
+
+/// Random-looking: letters and digits (or mixed case), many distinct chars, no spaces.
+fn looks_random(c: &[char]) -> bool {
+    if c.len() < 8 || c.iter().any(|ch| ch.is_whitespace()) {
+        return false;
+    }
+    let digits = c.iter().any(|ch| ch.is_ascii_digit());
+    let lower = c.iter().any(|ch| ch.is_ascii_lowercase());
+    let upper = c.iter().any(|ch| ch.is_ascii_uppercase());
+    let other = c.iter().any(|ch| !ch.is_ascii_alphanumeric());
+    let mut set: Vec<char> = c.to_vec();
+    set.sort_unstable();
+    set.dedup();
+    let kinds = [digits, lower, upper, other].iter().filter(|&&b| b).count();
+    kinds >= 2 && set.len() * 3 >= c.len().min(48) && !(c.iter().all(|ch| ch.is_ascii_lowercase() || *ch == '_' || *ch == '-' || *ch == '.') )
+}
+
+impl Editor {
+    pub(super) fn secrets_on(&self) -> bool {
+        !self.is_field && settings::hide_secrets()
+    }
+
+    /// Before a frame: scan the shown lines not cached yet, and reveal a secret the caret
+    /// has just moved into.
+    pub(super) fn update_secrets(&mut self, height: f32) {
+        if !self.secrets_on() {
+            return;
+        }
+        let v = self.buffer.version();
+        if self.secrets.version != v || self.secrets.lines.len() > MAX_LINES {
+            self.secrets.version = v;
+            self.secrets.lines.clear();
+            self.secrets.pem = self.buffer.len_chars() < 2_000_000 && self.buffer.text().contains("PRIVATE KEY-----");
+        }
+        let env = env_like(self.path.as_deref());
+        let n = self.buffer.len_lines();
+        let first = ((self.scroll_y / super::line_height()).floor() as usize).min(self.display_rows().saturating_sub(1));
+        let visible = (height / super::line_height()).ceil() as usize + 1;
+        let mut next = self.line_of_row(first);
+        let mut k = 0;
+        while k < visible && next < n {
+            if !self.secrets.lines.contains_key(&next) {
+                let found: Rc<[Range<usize>]> = scan(&self.buffer.line(next), env, self.secrets.pem).into();
+                self.secrets.lines.insert(next, found);
+            }
+            next = self.next_shown_line(next);
+            k += 1;
+        }
+        let caret = self.caret_line_col();
+        let moved = self.secrets.last_caret.is_some_and(|c| c != caret);
+        self.secrets.last_caret = Some(caret);
+        if moved {
+            let (l, col) = caret;
+            if let Some(r) = self.secrets.lines.get(&l).and_then(|rs| rs.iter().find(|r| r.start < col && col < r.end).cloned()) {
+                let value: String = self.buffer.line(l).chars().skip(r.start).take(r.len()).collect();
+                let h = hash(&value);
+                if revealed_at(h).is_none() {
+                    reveal(h);
+                    self.secrets.wipes.insert(h, (Instant::now(), col - r.start));
+                }
+            }
+        }
+        self.secrets.wipes.retain(|_, (t, _)| t.elapsed() < WIPE);
+    }
+
+    /// Whether a reveal wipe is running (the view asks for the next frame).
+    pub(super) fn secrets_animating(&self) -> bool {
+        !self.secrets.wipes.is_empty()
+    }
+
+    /// The secrets of a line to draw blurred, fully or partly (none when off or all revealed).
+    pub(super) fn secrets_of(&self, line: usize, text: &str) -> Vec<Shown> {
+        if !self.secrets_on() {
+            return Vec::new();
+        }
+        let Some(rs) = self.secrets.lines.get(&line) else { return Vec::new() };
+        let mut out = Vec::new();
+        for r in rs.iter() {
+            let value: String = text.chars().skip(r.start).take(r.len()).collect();
+            let h = hash(&value);
+            let len = r.len();
+            let clear = match (revealed_at(h), self.secrets.wipes.get(&h)) {
+                (Some(_), Some(&(t, from))) => {
+                    // A wipe from the caret outwards, each char fading over a few neighbours.
+                    let p = (t.elapsed().as_secs_f32() / WIPE.as_secs_f32()).min(1.);
+                    let p = 1. - (1. - p).powi(3);
+                    let reach = from.max(len - from) as f32 + 4.;
+                    (0..len).map(|i| ((p * reach - (i as f32 - from as f32).abs()) / 4.).clamp(0., 1.)).collect()
+                }
+                (Some(_), None) => continue,
+                (None, _) => vec![0.; len],
+            };
+            out.push(Shown { cols: r.clone(), clear });
+        }
+        out
+    }
+
+    /// Smoke: the secrets found on a line (char columns) and whether each is hidden now.
+    #[cfg(feature = "smoke")]
+    pub fn secrets_for_smoke(&self, line: usize) -> Vec<(Range<usize>, bool)> {
+        let text = self.buffer.line(line);
+        let shown = self.secrets_of(line, &text);
+        self.secrets.lines.get(&line).map_or(Vec::new(), |rs| rs.iter().map(|r| (r.clone(), shown.iter().any(|s| s.cols == *r))).collect())
+    }
+}
+
+/// Forget every revealed value (smokes).
+#[cfg(feature = "smoke")]
+pub fn forget_revealed() {
+    *REVEALED.lock().unwrap_or_else(|e| e.into_inner()) = None;
+}
+
+#[cfg(test)]
+mod tests {
+    use super::scan;
+
+    fn hidden(line: &str, env: bool) -> Vec<String> {
+        let c: Vec<char> = line.chars().collect();
+        scan(line, env, false).into_iter().map(|r| c[r].iter().collect()).collect()
+    }
+
+    #[test]
+    fn known_tokens() {
+        let k = "sk-proj-nfsHyxwA9DOLwLA2cPg55sQstNeBoW6UsEEd4W7oBvU31uMkkE987qg";
+        assert_eq!(hidden(k, false), vec![k]);
+        assert_eq!(hidden(&format!("key = \"{k}\""), false), vec![k]);
+        let gh = "ghp_aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5";
+        assert_eq!(hidden(&format!("token: {gh}"), false), vec![gh]);
+        assert_eq!(hidden("aws = AKIAIOSFODNN7EXAMPL3 x", false), vec!["AKIAIOSFODNN7EXAMPL3"]);
+        let tg = "123456789:AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw1";
+        assert_eq!(hidden(&format!("BOT={tg}"), false), vec![tg]);
+        let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
+        assert_eq!(hidden(jwt, false), vec![jwt]);
+    }
+
+    #[test]
+    fn ordinary_code_stays() {
+        for l in [
+            "def task-runner-for-the-project-with-long-name(): pass",
+            "x = sk-learn",
+            "color: #a1b2c3;",
+            "password = request.form['password']",
+            "SECRET_KEY = os.environ['SECRET_KEY']",
+            "token = get_token(user_id)",
+            "DEBUG=True",
+            "PORT=8000",
+            "API_KEY=your-api-key-here",
+            "PASSWORD=${DB_PASSWORD}",
+            "primary_key = models.AutoField(primary_key=True)",
+            "if password == 'x1y2z3w4v5':",
+        ] {
+            assert!(hidden(l, true).is_empty(), "{l}: {:?}", hidden(l, true));
+        }
+    }
+
+    #[test]
+    fn assignments() {
+        assert_eq!(hidden("DATABASE_PASSWORD=Xk9fT2mQ8vLp", true), vec!["Xk9fT2mQ8vLp"]);
+        assert_eq!(hidden("export STRIPE_KEY=a8Fh3kL0qP2zX7wM # live", false), vec!["a8Fh3kL0qP2zX7wM"]);
+        assert_eq!(hidden("    \"client_secret\": \"9f8e7D6c5B4a3F2e1D0c\",", false), vec!["9f8e7D6c5B4a3F2e1D0c"]);
+        assert_eq!(hidden("SECRET_KEY = 'django-insecure-4k#9x!m2p@q7w'", false), vec!["django-insecure-4k#9x!m2p@q7w"]);
+        assert!(hidden("SECRET_KEY = 'django-insecure-4k#9x!m2p@q7w'", false).len() == 1);
+    }
+
+    #[test]
+    fn url_passwords_and_pem() {
+        assert_eq!(hidden("DSN=postgres://app:S3cr3tPw@db:5432/app", true), vec!["S3cr3tPw"]);
+        assert!(hidden("see https://user:${PASS}@host/x", false).is_empty());
+        let body = "MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC7";
+        assert_eq!(scan(body, false, true), vec![0..body.len()]);
+        assert!(scan(body, false, false).is_empty());
+    }
+}

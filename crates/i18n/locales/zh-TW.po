@@ -6299,6 +6299,12 @@ msgstr "顯示空白字元"
 msgid "(· for spaces, → for tabs)"
 msgstr "(空格以 · 表示,Tab 以 → 表示)"
 
+msgid "Hide secrets"
+msgstr "隱藏金鑰"
+
+msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
+msgstr "（API 金鑰、權杖和密碼會模糊顯示，直到游標移入）"
+
 msgid "Check spelling"
 msgstr "檢查拼字"
 
@@ -6373,6 +6379,9 @@ msgstr "Code Vision"
 
 msgid "Whitespaces"
 msgstr "空白字元"
+
+msgid "Secrets"
+msgstr "金鑰"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "編輯器 › 自然語言"
