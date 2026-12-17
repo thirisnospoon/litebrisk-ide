@@ -9,7 +9,7 @@ use crate::theme::ui_px;
 use crate::theme::Theme;
 use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
-use gpui::{div, point, px, ClipboardItem, Context, Entity, KeyDownEvent, Pixels, Point, Size, Window};
+use gpui::{div, point, px, App, ClipboardItem, Context, Entity, KeyDownEvent, Pixels, Point, Size, Window};
 use i18n::{tr, trf};
 use keymap::Action;
 use std::cell::Cell;
@@ -138,6 +138,31 @@ impl Workspace {
                 }
                 this.dispatch(a, window, cx);
             }),
+        }
+    }
+
+    /// Whether `a` has something to act on now; the main menu greys out the rest instead of
+    /// offering an item that does nothing.
+    pub(super) fn action_enabled(&self, a: Action, cx: &App) -> bool {
+        use Action as A;
+        match a {
+            A::StopPythonConsole => self.pyc.as_ref().is_some_and(|p| p.running()),
+            A::ClearPythonConsole => self.pyc.is_some(),
+            A::RefreshPythonPackages => self.packages.is_some(),
+            A::UninstallPythonPackage => self.packages.as_ref().is_some_and(|p| p.visible(cx).get(p.selected).is_some()),
+            A::ExecuteQuery
+            | A::DataSourceProperties
+            | A::EditTableData
+            | A::RefreshDatabase
+            | A::Disconnect
+            | A::JumpToDdl
+            | A::GridAddRow
+            | A::GridDeleteRows
+            | A::GridSetNull
+            | A::GridSubmit
+            | A::GridRevert
+            | A::GridExport => self.db_action_enabled(a, cx),
+            _ => true,
         }
     }
 

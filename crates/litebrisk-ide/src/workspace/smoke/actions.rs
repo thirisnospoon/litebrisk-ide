@@ -101,7 +101,7 @@ impl Workspace {
                 );
 
                 // Tools lists the Python tool windows.
-                let menu = this.main_menu_entries();
+                let menu = this.main_menu_entries(cx);
                 let tools: Vec<String> = menu.iter().flat_map(|e| e.labels()).skip_while(|l| l != "Tools:").collect();
                 check(
                     &mut failed,

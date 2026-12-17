@@ -6278,8 +6278,8 @@ msgstr "(figuras de matplotlib de ejecuciones y sesiones de depuración)"
 msgid "Check for updates automatically"
 msgstr "Buscar actualizaciones automáticamente"
 
-msgid "(once a day, on GitHub)"
-msgstr "(una vez al día, en GitHub)"
+msgid "(every three hours, on GitHub)"
+msgstr "(cada tres horas, en GitHub)"
 
 msgid "Enable smooth scrolling"
 msgstr "Activar desplazamiento suave"

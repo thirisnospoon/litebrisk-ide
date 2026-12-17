@@ -6278,8 +6278,8 @@ msgstr "(실행 및 디버그 세션의 matplotlib 그림)"
 msgid "Check for updates automatically"
 msgstr "업데이트 자동 확인"
 
-msgid "(once a day, on GitHub)"
-msgstr "(하루에 한 번, GitHub에서)"
+msgid "(every three hours, on GitHub)"
+msgstr "(3시간마다, GitHub에서)"
 
 msgid "Enable smooth scrolling"
 msgstr "부드러운 스크롤 사용"

@@ -6278,8 +6278,8 @@ msgstr "（运行和调试会话中的 matplotlib 图形）"
 msgid "Check for updates automatically"
 msgstr "自动检查更新"
 
-msgid "(once a day, on GitHub)"
-msgstr "（每天一次，通过 GitHub）"
+msgid "(every three hours, on GitHub)"
+msgstr "（每三小时一次，通过 GitHub）"
 
 msgid "Enable smooth scrolling"
 msgstr "启用平滑滚动"

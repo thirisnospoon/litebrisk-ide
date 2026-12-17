@@ -6278,8 +6278,8 @@ msgstr "(執行與偵錯工作階段產生的 matplotlib 圖形)"
 msgid "Check for updates automatically"
 msgstr "自動檢查更新"
 
-msgid "(once a day, on GitHub)"
-msgstr "(每天一次,透過 GitHub)"
+msgid "(every three hours, on GitHub)"
+msgstr "（每三小時一次，透過 GitHub）"
 
 msgid "Enable smooth scrolling"
 msgstr "啟用平滑捲動"

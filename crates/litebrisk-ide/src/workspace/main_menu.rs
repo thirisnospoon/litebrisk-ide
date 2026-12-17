@@ -5,13 +5,13 @@
 
 use super::menu_ui::Entry;
 use super::Workspace;
-use gpui::{Context, PathPromptOptions, Window};
+use gpui::{App, Context, PathPromptOptions, Window};
 use i18n::tr;
 use keymap::{Action, ALL_ACTIONS};
 use std::rc::Rc;
 
 impl Workspace {
-    pub(super) fn main_menu_entries(&self) -> Vec<Entry> {
+    pub(super) fn main_menu_entries(&self, cx: &App) -> Vec<Entry> {
         use Action as A;
         let a = |label: &str, act: Action| self.action_entry(label, act, true, false);
         let file = vec![
@@ -55,7 +55,7 @@ impl Workspace {
                 if n > 0 {
                     v.push(Entry::Separator);
                 }
-                v.extend(ALL_ACTIONS.iter().filter(|x| x.info().group == *g).map(|x| self.action_entry(tr(x.info().title), *x, true, editor)));
+                v.extend(ALL_ACTIONS.iter().filter(|x| x.info().group == *g).map(|x| self.action_entry(tr(x.info().title), *x, self.action_enabled(*x, cx), editor)));
             }
             v
         };

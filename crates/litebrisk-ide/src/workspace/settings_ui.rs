@@ -472,7 +472,7 @@ impl Workspace {
         let imports = checkbox("set-imports", s.optimize_imports_on_save, tr("Optimize imports"), tr("(ruff: unused, sorted)"), SetCtl::Imports, cx);
         let animations = checkbox("set-anim", s.animations, tr("Animate popups, dialogs and tool windows"), tr("(off: they appear at once)"), SetCtl::Animations, cx);
         let plots = checkbox("set-plots", s.python_plots, tr("Show plots in tool window"), tr("(matplotlib figures of runs and debug sessions)"), SetCtl::Plots, cx);
-        let updates = checkbox("set-updates", s.check_updates, tr("Check for updates automatically"), tr("(once a day, on GitHub)"), SetCtl::Updates, cx);
+        let updates = checkbox("set-updates", s.check_updates, tr("Check for updates automatically"), tr("(every three hours, on GitHub)"), SetCtl::Updates, cx);
         let smooth = checkbox("set-smooth", s.smooth_scrolling, tr("Enable smooth scrolling"), tr(""), SetCtl::Smooth, cx);
         let caret = div()
             .flex()

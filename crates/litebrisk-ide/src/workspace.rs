@@ -1604,7 +1604,7 @@ impl Workspace {
             A::OpenProject => self.project_cmd(project_ui::ProjectCmd::Open, cx),
             A::OpenFile => self.open_file_dialog(window, cx),
             A::MainMenu => {
-                let entries = self.main_menu_entries();
+                let entries = self.main_menu_entries(cx);
                 self.open_menu(gpui::point(px(8.), px(40.)), entries, cx);
             }
             A::NewProject => self.project_cmd(project_ui::ProjectCmd::New, cx),

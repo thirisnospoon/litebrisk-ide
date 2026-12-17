@@ -1796,6 +1796,28 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Whether a Database action has something to act on now, for the main menu: grid
+    /// actions need a data tab, the tree actions a selected data source.
+    pub(super) fn db_action_enabled(&self, action: Action, cx: &App) -> bool {
+        use Action as A;
+        let grid = matches!(self.active.and_then(|i| self.tabs.get(i)), Some(Tab::Grid(_)));
+        let model = self.db.model.as_ref().map(|m| m.read(cx));
+        let source = model.and_then(|m| m.selected_source());
+        let table = model.and_then(|m| m.rows.get(m.selected)).is_some_and(|r| matches!(r.kind, RowKind::Table(..) | RowKind::Column(..)));
+        match action {
+            A::GridAddRow | A::GridDeleteRows | A::GridSetNull | A::GridSubmit | A::GridRevert | A::GridExport => grid,
+            A::RefreshDatabase => grid || source.is_some(),
+            A::DataSourceProperties | A::EditTableData => source.is_some(),
+            A::Disconnect => model.zip(source).is_some_and(|(m, d)| m.sources.get(d).is_some_and(|s| m.states.contains_key(&s.id))),
+            A::JumpToDdl => table,
+            A::ExecuteQuery => {
+                let path = self.active_editor().and_then(|e| e.read(cx).path.clone());
+                model.zip(path).is_some_and(|(m, p)| m.source_for_file(&p).is_some())
+            }
+            _ => true,
+        }
+    }
+
     pub(super) fn focused_grid(&self, window: &Window, cx: &App) -> Option<Entity<GridView>> {
         if let Some(Tab::Grid(g)) = self.active.and_then(|i| self.tabs.get(i)) {
             if g.read(cx).focus_handle(cx).is_focused(window) {

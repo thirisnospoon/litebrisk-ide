@@ -63,7 +63,7 @@ pub struct Settings {
     pub line_comment_space: bool,
     /// Appearance: popups, dialogs and tool windows ease in (off: they appear at once).
     pub animations: bool,
-    /// System: look for a new Litebrisk IDE release once a day.
+    /// System: look for a new Litebrisk IDE release every three hours.
     pub check_updates: bool,
     /// JavaScript: lint and format with Biome also in projects without `biome.json`.
     pub biome_everywhere: bool,

@@ -1,4 +1,4 @@
-//! Updates: once a day Litebrisk IDE asks GitHub for the latest release, and a newer
+//! Updates: every three hours Litebrisk IDE asks GitHub for the latest release, and a newer
 //! one shows a balloon. Its dialog has the version, the date, the size and the release notes;
 //! Update downloads the zip, swaps the files of the portable install (`update`) and
 //! offers to restart. Help › Check for Updates asks at once, Help › What's New in Litebrisk IDE shows
@@ -6,7 +6,8 @@
 //! source) gets the release page instead of Update. While a newer release is known, the
 //! title bar shows its version; the last check's answer is kept in `update.json`, so later
 //! starts show it without asking GitHub again. The check itself runs on a background
-//! thread, once a day, also in a window that stays open for days.
+//! thread, every three hours, also in a window that stays open for days; it is a conditional
+//! request, so while nothing changed GitHub answers "not modified" with no body.
 
 use super::Workspace;
 use crate::theme::{ui_px, Theme};
@@ -168,7 +169,7 @@ fn progress(part: f32) -> gpui::Div {
 }
 
 impl Workspace {
-    /// At startup: remove what the last update retired, then, once a day and when Settings
+    /// At startup: remove what the last update retired, then, every three hours and when Settings
     /// allows it, ask for a newer release. Release builds only, and never under a smoke
     /// unless it brings its own feed.
     pub(super) fn update_on_start(&mut self, cx: &mut Context<Self>) {
@@ -188,7 +189,7 @@ impl Workspace {
             return;
         }
         // A moment after the window is up, so the check never competes with startup; then a
-        // look once an hour whether a day has passed. One small request on a background
+        // look once an hour whether the check is due (every few hours). One small request on a background
         // thread, nothing waits for it.
         let bg = cx.background_executor().clone();
         cx.spawn(async move |this, cx| {
@@ -229,12 +230,28 @@ impl Workspace {
         if manual {
             self.status = tr("Checking for updates…").into();
         }
-        let task = cx.background_executor().spawn(async move { update::latest() });
+        // The automatic check asks only for a change since the last answer (a 304 costs
+        // GitHub nothing and us one tiny request); Check for Updates asks in full.
+        let etag = if manual { None } else { update::State::load(&state_path()).etag };
+        let task = cx.background_executor().spawn(async move { update::latest_since(etag.as_deref()) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |this, cx| {
                 this.update.phase = Phase::Idle;
                 let mut state = update::State::load(&state_path());
+                let res = match res {
+                    Ok(update::Latest::Unchanged) => {
+                        state.last_check = update::now();
+                        let _ = state.save(&state_path());
+                        cx.notify();
+                        return;
+                    }
+                    Ok(update::Latest::Release(r, etag)) => {
+                        state.etag = etag;
+                        Ok(*r)
+                    }
+                    Err(e) => Err(e),
+                };
                 match res {
                     Ok(r) => {
                         state.last_check = update::now();
@@ -396,7 +413,8 @@ impl Workspace {
         if !self.save_all_for_quit(cx) {
             return;
         }
-        let exe = dir.join(format!("litebrisk{}", std::env::consts::EXE_SUFFIX));
+        // The name the package ships (the running exe has been renamed aside by now).
+        let exe = dir.join(format!("litebrisk-ide{}", std::env::consts::EXE_SUFFIX));
         match std::process::Command::new(&exe).arg(&self.root).current_dir(&dir).spawn() {
             Ok(_) => cx.quit(),
             Err(e) => self.show_toast(

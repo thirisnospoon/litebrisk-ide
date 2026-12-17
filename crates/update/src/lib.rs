@@ -55,8 +55,10 @@ pub const FEED: &str = "https://api.github.com/repos/thirisnospoon/litebrisk-ide
 pub const RELEASES_PAGE: &str = "https://github.com/thirisnospoon/litebrisk-ide/releases";
 /// What replaced files are renamed to until the next start.
 pub const OLD_SUFFIX: &str = ".litebrisk-ide-old";
-/// How often the automatic check runs.
-pub const CHECK_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
+/// How often the automatic check runs. It is a conditional request (`If-None-Match`), so
+/// while nothing changed GitHub answers 304 with no body, which does not count against its
+/// rate limit.
+pub const CHECK_EVERY: Duration = Duration::from_secs(3 * 60 * 60);
 
 /// The ed25519 public keys (64 hex digits each) whose signature on a release's manifest lets
 /// [`update`] install it. More than one allows a key rotation: sign with the new key once
@@ -379,6 +381,52 @@ fn fetch(url: &str) -> Result<Release, String> {
 /// thread.
 pub fn latest() -> Result<Release, String> {
     fetch(&feed_url())
+}
+
+/// What a conditional check found.
+#[derive(Debug)]
+pub enum Latest {
+    /// The feed is as it was when it gave `etag`.
+    Unchanged,
+    /// The latest release, and the ETag to send next time.
+    Release(Box<Release>, Option<String>),
+}
+
+/// [`latest`], asking GitHub only for a change since the answer that came with `etag`.
+pub fn latest_since(etag: Option<&str>) -> Result<Latest, String> {
+    let mut c = curl(&feed_url());
+    c.args(["--max-time", "30", "--include"]);
+    if let Some(tag) = etag.filter(|t| !t.is_empty() && !t.contains(['\r', '\n'])) {
+        c.args(["-H", &format!("If-None-Match: {tag}")]);
+    }
+    let out = c.output().map_err(|e| format!("cannot start curl: {e}"))?;
+    if !out.status.success() {
+        return Err(curl_error(&out.stderr, out.status));
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    let (status, etag, body) = split_response(&text);
+    if status == 304 {
+        return Ok(Latest::Unchanged);
+    }
+    Ok(Latest::Release(Box::new(parse_release(body)?), etag))
+}
+
+/// The status, the ETag and the body of a `curl --include` answer; after redirects the last
+/// header block is the one that counts.
+fn split_response(text: &str) -> (u16, Option<String>, &str) {
+    let mut rest = text;
+    let mut status = 0;
+    let mut etag = None;
+    while rest.starts_with("HTTP/") {
+        let (head, body) = rest.split_once("\r\n\r\n").or_else(|| rest.split_once("\n\n")).unwrap_or((rest, ""));
+        status = head.split_whitespace().nth(1).and_then(|c| c.parse().ok()).unwrap_or(0);
+        etag = head.lines().find_map(|l| {
+            let (k, v) = l.split_once(':')?;
+            k.trim().eq_ignore_ascii_case("etag").then(|| v.trim().to_string())
+        });
+        rest = body;
+    }
+    (status, etag, rest)
 }
 
 /// Downloads `asset` to `dest`, keeping `got` at the bytes written so far. Stops with an
@@ -807,6 +855,8 @@ pub struct State {
     /// The newer release the last check found: the title bar shows it on later starts
     /// without asking GitHub again.
     pub available: Option<Release>,
+    /// The feed's ETag from the last full answer, for a conditional next check.
+    pub etag: Option<String>,
 }
 
 fn release_json(r: &Release) -> serde_json::Value {
@@ -844,6 +894,7 @@ impl State {
             last_check: v.get("last_check").and_then(|x| x.as_u64()).unwrap_or(0),
             skipped: v.get("skipped").and_then(|x| x.as_str()).map(str::to_string),
             available: v.get("available").and_then(release_from),
+            etag: v.get("etag").and_then(|x| x.as_str()).map(str::to_string),
         }
     }
 
@@ -854,6 +905,9 @@ impl State {
         }
         if let Some(r) = &self.available {
             v["available"] = release_json(r);
+        }
+        if let Some(e) = &self.etag {
+            v["etag"] = e.clone().into();
         }
         if let Some(dir) = path.parent() {
             std::fs::create_dir_all(dir)?;
@@ -999,6 +1053,13 @@ mod tests {
     }
 
     #[test]
+    fn splits_conditional_answers() {
+        let full = "HTTP/1.1 302 Found\r\nLocation: x\r\n\r\nHTTP/2 200\r\nETag: W/\"abc\"\r\n\r\n{\"tag_name\":\"v1\"}";
+        assert_eq!(split_response(full), (200, Some("W/\"abc\"".into()), "{\"tag_name\":\"v1\"}"));
+        assert_eq!(split_response("HTTP/2 304\r\netag: W/\"abc\"\r\n\r\n").0, 304);
+    }
+
+    #[test]
     fn state_round_trip_and_due() {
         let d = temp("state");
         let p = d.join("update.json");
@@ -1018,7 +1079,7 @@ mod tests {
             page: "https://x".into(),
             asset,
         });
-        let s = State { last_check: 1000, skipped: Some("0.5.0".into()), available };
+        let s = State { last_check: 1000, skipped: Some("0.5.0".into()), available, etag: Some("W/\"abc\"".into()) };
         s.save(&p).unwrap();
         assert_eq!(State::load(&p), s);
         assert!(!s.due(1000 + 3600));
