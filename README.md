@@ -444,6 +444,8 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.12:** Hide Secrets: API keys, tokens and passwords in the editor are drawn
+  blurred until the caret moves into them (Settings › Editor › Appearance › Secrets).
 - **New in 0.7.11:** Restart Now after an update works again; the update check runs every
   three hours as a conditional request; main menu actions with nothing to act on are greyed out.
 - **New in 0.7.10:** the interface in ten languages: Simplified and Traditional Chinese,
