@@ -21,6 +21,7 @@
   · <a href="docs/features.md">Features</a>
   · <a href="#frequently-asked-questions">FAQ</a>
   · <a href="docs/building.md">Build from source</a>
+  · <a href="#support-the-project">Support</a>
 </p>
 
 ![Litebrisk IDE lightweight Python IDE with the project tree, a Python file open in the editor, inlay hints and the toolbar](docs/images/litebrisk-ide.png)
@@ -520,6 +521,13 @@ Issues and pull requests are welcome.
 - If the IDE crashed or froze, attach `crash.log` and `stall.log` from the settings folder
   (`%USERPROFILE%\Litebrisk IDE` or `~/.config/litebrisk-ide`). They say where it happened,
   which beats "it broke" by a comfortable margin.
+
+## Support the project
+
+Litebrisk IDE is free and built by one developer in Ukraine. If it saved your laptop fan a few hours of work, you can buy the developer
+a coffee through a [Monobank jar](https://send.monobank.ua/jar/9awV7RDgFa) (any Visa or
+Mastercard, Apple Pay or Google Pay). A star, a bug report or a mention to a colleague
+helps just as much and costs nothing.
 
 ## Independence and trademarks
 
