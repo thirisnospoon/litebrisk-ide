@@ -137,6 +137,22 @@ Folder: a copy of the project.
 
 Checks reload from disk, the conflict with unsaved edits, a new file appearing in the tree, closing the tab of a deleted file, saving in an ANSI encoding, and a binary file.
 
+### `LITEBRISK_IDE_SMOKE_DROP=1`
+
+Folder: empty.
+
+Drops files as the file manager does (enter, move, drop) over the editor area and on a folder in the Project view. Checks that the copy confirmation targets the right folder, that a name already there offers Skip and Replace, and that each does what it says. `=hold` stops with that question open, for screenshots.
+
+### `LITEBRISK_IDE_SMOKE_PYCONFIG=1`
+
+Folder: empty. Needs ruff; the ty part runs when ty does.
+
+Writes `ruff.toml` and `ty.toml` from outside the IDE and checks that the open file's warnings follow them without reopening it, and that removing `ruff.toml` brings the warning back. Exits with code 1 on a failure.
+
+### `LITEBRISK_IDE_SMOKE_SUPPORT=1`
+
+Set next to any other smoke: shows the one-time balloon asking for a star a second after startup instead of after ten launches over a week, for screenshots.
+
 ### `LITEBRISK_IDE_SMOKE_BIG=<file.py>`
 
 Opens a large file, waits 6 s, puts the caret in the middle and types a line character by character. Prints the median and maximum key handling time and time to the next frame, the number of problems, the number of lines with inlay hints, and whether folding markers are up to date.

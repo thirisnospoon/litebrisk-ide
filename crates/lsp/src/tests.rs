@@ -295,3 +295,31 @@ fn real_typescript() {
     drop(t);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// `workspace/diagnostic/refresh` from the server is counted, so the IDE pulls diagnostics again.
+#[test]
+fn diagnostic_refresh_is_counted() {
+    let dir = std::env::temp_dir().join(format!("litebrisk-lsp-refresh-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("server-output.bin");
+    let mut out = Vec::new();
+    for id in [7, 8] {
+        let req = serde_json::to_vec(&json!({"jsonrpc": "2.0", "id": id, "method": "workspace/diagnostic/refresh"})).unwrap();
+        out.extend_from_slice(format!("Content-Length: {}\r\n\r\n", req.len()).as_bytes());
+        out.extend_from_slice(&req);
+    }
+    std::fs::write(&file, &out).unwrap();
+    let file_arg = file.to_string_lossy().into_owned();
+    let client = if cfg!(windows) {
+        Client::start(Path::new("cmd"), &["/c", "type", &file_arg], &dir, &[])
+    } else {
+        Client::start(Path::new("cat"), &[&file_arg], &dir, &[])
+    }
+    .unwrap();
+    let start = std::time::Instant::now();
+    while client.refreshes.load(Ordering::SeqCst) < 2 && start.elapsed() < std::time::Duration::from_secs(10) {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(client.refreshes.load(Ordering::SeqCst), 2);
+}

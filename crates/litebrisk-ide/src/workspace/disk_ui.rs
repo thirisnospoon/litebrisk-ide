@@ -201,6 +201,12 @@ impl Workspace {
         self.relint_all(cx);
     }
 
+    /// The disk poll has seen the Python tool configs once: from now on their changes count.
+    #[cfg(feature = "smoke")]
+    pub(super) fn configs_watched(&self) -> bool {
+        !self.dir_stamps.2.is_empty()
+    }
+
     /// Reload All from Disk (Ctrl+Alt+Y): the disk poll now, re-reading every expanded folder.
     /// Unsaved edits are kept; a file changed under them gets the conflict banner.
     pub(super) fn reload_all_from_disk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -220,6 +226,7 @@ impl Workspace {
 
     fn apply_disk_poll(&mut self, polled: Polled, window: &mut Window, cx: &mut Context<Self>) {
         crate::stall::note("disk poll: apply");
+        self.diagnostics_refreshed(cx);
         // Open files.
         let mut gone = Vec::new();
         let mut reloaded = false;

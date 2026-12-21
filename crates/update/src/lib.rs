@@ -426,6 +426,12 @@ fn split_response(text: &str) -> (u16, Option<String>, &str) {
         });
         rest = body;
     }
+    // A `file://` feed (tests and smokes) gets a header block with no status line.
+    if status == 0 && !rest.trim_start().starts_with('{') {
+        if let Some((_, body)) = rest.split_once("\r\n\r\n").or_else(|| rest.split_once("\n\n")) {
+            return (200, None, body);
+        }
+    }
     (status, etag, rest)
 }
 
@@ -1070,6 +1076,8 @@ mod tests {
         let full = "HTTP/1.1 302 Found\r\nLocation: x\r\n\r\nHTTP/2 200\r\nETag: W/\"abc\"\r\n\r\n{\"tag_name\":\"v1\"}";
         assert_eq!(split_response(full), (200, Some("W/\"abc\"".into()), "{\"tag_name\":\"v1\"}"));
         assert_eq!(split_response("HTTP/2 304\r\netag: W/\"abc\"\r\n\r\n").0, 304);
+        let file = "Content-Length: 17\r\nAccept-ranges: bytes\r\n\r\n{\"tag_name\":\"v1\"}";
+        assert_eq!(split_response(file), (200, None, "{\"tag_name\":\"v1\"}"), "curl --include on a file:// URL");
     }
 
     #[test]

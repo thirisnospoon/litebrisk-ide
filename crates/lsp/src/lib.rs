@@ -12,7 +12,7 @@ use std::future::Future;
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 type Reply = Result<Value, String>;
@@ -42,6 +42,9 @@ pub struct Client {
     pushed: Arc<Mutex<Pushed>>,
     /// When we last sent the server something (see [`manager`]'s idle shutdown).
     last_sent: Mutex<std::time::Instant>,
+    /// How many times the server said the diagnostics it gave are out of date
+    /// (`workspace/diagnostic/refresh`, after a config file changed, say).
+    refreshes: Arc<AtomicU64>,
     pid: u32,
     stderr: Arc<StderrTail>,
 }
@@ -153,11 +156,13 @@ impl Client {
             config: Arc::new(Mutex::new(Value::Null)),
             pushed: Arc::default(),
             last_sent: Mutex::new(std::time::Instant::now()),
+            refreshes: Arc::default(),
             pid,
             stderr,
         });
         let weak = Arc::downgrade(&client);
         let (pending, alive, config, pushed) = (client.pending.clone(), client.alive.clone(), client.config.clone(), client.pushed.clone());
+        let refreshes = client.refreshes.clone();
         std::thread::spawn(move || {
             let mut r = BufReader::new(stdout);
             while let Some(msg) = read_msg(&mut r) {
@@ -177,6 +182,9 @@ impl Client {
                     }
                     // A request from the server: answer so it never waits on us.
                     (Some(method), Some(id)) => {
+                        if method == "workspace/diagnostic/refresh" {
+                            refreshes.fetch_add(1, Ordering::SeqCst);
+                        }
                         let result = answer_server(method, msg.get("params").unwrap_or(&Value::Null), &config);
                         if let Some(c) = weak.upgrade() {
                             c.send(json!({"jsonrpc": "2.0", "id": id, "result": result}));
@@ -846,7 +854,14 @@ impl Server {
                 "references": {},
                 "rename": {"prepareSupport": true}
             },
-            "workspace": {"configuration": true, "workspaceEdit": {"documentChanges": true}, "fileOperations": {"willRename": true, "didRename": true}}
+            "workspace": {
+                "configuration": true,
+                "workspaceEdit": {"documentChanges": true},
+                "fileOperations": {"willRename": true, "didRename": true},
+                // Diagnostics are pulled after each edit; the server asks for a new pull when
+                // something else changed them (`Server::diagnostic_refreshes`).
+                "diagnostics": {"refreshSupport": true}
+            }
         });
         // ty does not watch the disk; the IDE's disk poll tells it what changed. Saying so is
         // what makes older ty versions (the bundled one) apply a changed `ty.toml` or
@@ -946,6 +961,12 @@ impl Server {
             .notify("textDocument/didChange", json!({"textDocument": {"uri": path_to_uri(path), "version": version}, "contentChanges": [{"text": text}]}));
         self.client.forget_pushed(&path_to_uri(path));
         self.keep_text(path, Some(text));
+    }
+
+    /// Grows each time the server asks for its diagnostics to be pulled again
+    /// (`workspace/diagnostic/refresh`): what it said before is out of date.
+    pub fn diagnostic_refreshes(&self) -> u64 {
+        self.client.refreshes.load(Ordering::SeqCst)
     }
 
     /// Files changed on disk behind ty's back (a rename edited closed files).

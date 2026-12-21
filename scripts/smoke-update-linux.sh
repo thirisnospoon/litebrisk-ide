@@ -28,14 +28,14 @@ pub=$("$sign" pubkey "$work/test.key")
 inst="$work/install"
 mkdir -p "$inst/lib"
 cp "$EXE" "$inst/litebrisk-ide"
-cp "$ROOT/LICENSE-MIT" "$inst/THIRD-PARTY-NOTICES.txt"
+cp "$ROOT/NOTICE" "$inst/THIRD-PARTY-NOTICES.txt"
 echo old > "$inst/lib/marker.txt"
 
 # The new release: the same files and UPDATED.txt, as litebrisk-ide-9.9.9-linux-x64.tar.gz.
 top=litebrisk-ide-9.9.9-linux-x64
 mkdir -p "$work/new/$top/lib"
 cp "$EXE" "$work/new/$top/litebrisk-ide"
-cp "$ROOT/LICENSE-MIT" "$work/new/$top/THIRD-PARTY-NOTICES.txt"
+cp "$ROOT/NOTICE" "$work/new/$top/THIRD-PARTY-NOTICES.txt"
 echo new > "$work/new/$top/lib/marker.txt"
 echo "updated to 9.9.9" > "$work/new/$top/UPDATED.txt"
 tar --owner=0 --group=0 --numeric-owner -czf "$work/$top.tar.gz" -C "$work/new" "$top"

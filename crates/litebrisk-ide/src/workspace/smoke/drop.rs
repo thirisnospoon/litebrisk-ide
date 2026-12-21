@@ -20,6 +20,7 @@ impl Workspace {
         let ok = |c: bool| if c { "ok" } else { "FAIL" };
         let hold = std::env::var("LITEBRISK_IDE_SMOKE_DROP").as_deref() == Ok("hold");
         cx.spawn_in(window, async move |this, cx| {
+            let mut failed = false;
             let bg = cx.background_executor().clone();
             let settle = async || bg.timer(Duration::from_millis(400)).await;
             settle().await;
@@ -40,6 +41,7 @@ impl Workspace {
                 })
                 .unwrap_or(false);
             eprintln!("smoke-drop: drop over the editor asks to copy into the root -> {}", ok(asked));
+            failed |= !asked;
             let _ = this.update_in(cx, |t, window, cx| {
                 t.popup = None;
                 t.run_import(false, window, cx)
@@ -47,6 +49,7 @@ impl Workspace {
             settle().await;
             let copied = root.join("ruff.toml").is_file() && root.join("conf/app.ini").is_file();
             eprintln!("smoke-drop: copied into the root -> {}", ok(copied));
+            failed |= !copied;
 
             // On the src folder, where ruff.toml exists: Replace and Skip are offered.
             let _ = this.update(cx, |t, cx| t.drop_files(&paths, root.join("src"), cx));
@@ -60,6 +63,7 @@ impl Workspace {
                 })
                 .unwrap_or(false);
             eprintln!("smoke-drop: an existing name offers Replace and Skip -> {}", ok(offers));
+            failed |= !offers;
             let _ = this.update_in(cx, |t, window, cx| {
                 t.popup = None;
                 t.run_import(false, window, cx)
@@ -67,6 +71,7 @@ impl Workspace {
             settle().await;
             let kept = std::fs::read_to_string(root.join("src/ruff.toml")).is_ok_and(|s| s == "old\n") && root.join("src/conf/app.ini").is_file();
             eprintln!("smoke-drop: Skip keeps the old file, copies the rest -> {}", ok(kept));
+            failed |= !kept;
             let _ = this.update(cx, |t, cx| t.drop_files(&paths, root.join("src"), cx));
             let _ = this.update_in(cx, |t, window, cx| {
                 t.popup = None;
@@ -75,10 +80,15 @@ impl Workspace {
             settle().await;
             let replaced = std::fs::read_to_string(root.join("src/ruff.toml")).is_ok_and(|s| s.starts_with("line-length"));
             eprintln!("smoke-drop: Replace overwrites it -> {}", ok(replaced));
+            failed |= !replaced;
             let shown = this.update(cx, |t, _| t.tree.find(&root.join("src").join("conf")).is_some()).unwrap_or(false);
             eprintln!("smoke-drop: the tree shows what came in -> {}", ok(shown));
+            failed |= !shown;
             let _ = std::fs::remove_dir_all(&outside);
             eprintln!("smoke-drop: done");
+            if failed {
+                std::process::exit(1);
+            }
             let _ = this.update(cx, |_, cx| cx.quit());
         })
         .detach();

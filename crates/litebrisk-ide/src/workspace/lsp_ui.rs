@@ -48,6 +48,9 @@ pub(super) struct Lsp {
     pub biome: super::biome_ui::BiomeLsp,
     /// Volar and ESLint, from the project's node_modules (workspace/web_lsp_ui.rs).
     pub web: super::web_lsp_ui::WebLsp,
+    /// The diagnostic refreshes already acted on, per running server (its address, its
+    /// count): a restarted server counts from zero again.
+    refreshes_seen: HashMap<&'static str, (usize, u64)>,
 }
 
 impl Lsp {
@@ -62,6 +65,7 @@ impl Lsp {
             ts: Default::default(),
             biome: Default::default(),
             web: Default::default(),
+            refreshes_seen: HashMap::new(),
         }
     }
 
@@ -341,6 +345,21 @@ impl Workspace {
         self.lsp.servers.get(if is_ts_path(path) { TS } else { TY })
     }
 
+    /// ty or TypeScript said the diagnostics it gave are out of date (a config file it reads
+    /// changed): pull them again for every open file. Looked at on each disk poll.
+    pub(super) fn diagnostics_refreshed(&mut self, cx: &mut Context<Self>) {
+        let mut stale = false;
+        for key in [TY, TS] {
+            let Some(s) = self.lsp.servers.get(key) else { continue };
+            let now = (Arc::as_ptr(&s) as usize, s.diagnostic_refreshes());
+            let seen = self.lsp.refreshes_seen.insert(key, now);
+            stale |= now.1 > 0 && seen != Some(now);
+        }
+        if stale {
+            self.relint_all(cx);
+        }
+    }
+
     /// ty for a request at the editor's caret, with the text synced first.
     pub(super) fn ty_at_caret(&mut self, ed: &Entity<Editor>, cx: &mut Context<Self>) -> Option<(Arc<Ty>, PathBuf, Pos)> {
         let path = ed.read(cx).path.clone()?;
@@ -366,6 +385,9 @@ impl Workspace {
         self.ensure_server(&path, cx);
         let Some(ty) = self.ty_sync(&path, version, text) else { return };
         let fut = ty.diagnostics(&path);
+        // The check this pull belongs to (`schedule_lint`): a newer one wins even when its
+        // answer comes first.
+        let gen = self.problems.lint_gen(ed.entity_id());
         // Inlay hints for the whole file, with the same text; off in large files.
         let big = ed.read(cx).is_big();
         let hints = (!big).then(|| ty.inlay_hints(&path, 0..text.lines().count() + 1));
@@ -385,7 +407,7 @@ impl Workspace {
         cx.spawn(async move |this, cx| {
             let res = fut.await;
             let _ = this.update(cx, |this, cx| {
-                if this.lsp.epoch != epoch {
+                if this.lsp.epoch != epoch || this.problems.lint_gen(ed.entity_id()) != gen {
                     return;
                 }
                 match res {

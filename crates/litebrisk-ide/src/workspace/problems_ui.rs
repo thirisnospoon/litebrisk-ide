@@ -159,6 +159,7 @@ pub(super) struct Problems {
     pub scope: Option<PathBuf>,
     /// Why ruff could not run (not installed, bad config).
     pub error: Option<String>,
+    /// Per editor, the latest check `schedule_lint` started; answers of older ones are dropped.
     lint_gen: HashMap<EntityId, u64>,
     pub(super) intents: Vec<PopupItem>,
     /// Popup title when the list is not Alt+Enter's (Surround With, Insert Live Template).
@@ -170,6 +171,11 @@ pub(super) struct Problems {
 }
 
 impl Problems {
+    /// The latest check started for the editor `id` (see `schedule_lint`).
+    pub(super) fn lint_gen(&self, id: EntityId) -> Option<u64> {
+        self.lint_gen.get(&id).copied()
+    }
+
     pub fn new(cx: &mut gpui::App) -> Self {
         Problems {
             tab: ProblemsTab::File,
@@ -389,6 +395,11 @@ impl Workspace {
             };
             let res = bg.spawn(async move { lint::check_text(&ruff, &root, &path, &text) }).await;
             let _ = this.update(cx, |this, cx| {
+                // A later check of the same text (a config changed meanwhile) may have
+                // finished first: an older answer must not replace it.
+                if this.problems.lint_gen.get(&ed.entity_id()) != Some(&my) {
+                    return;
+                }
                 match res {
                     Ok(diags) => {
                         this.problems.error = None;
