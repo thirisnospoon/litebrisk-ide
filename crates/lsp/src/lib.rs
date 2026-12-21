@@ -832,7 +832,7 @@ impl Server {
     ) -> Result<Server, String> {
         let client = Client::start(program, args, root, env).map_err(|e| format!("cannot start {name}: {e}"))?;
         client.set_config(settings);
-        let caps = json!({
+        let mut caps = json!({
             "general": {"positionEncodings": ["utf-32", "utf-16"]},
             "textDocument": {
                 "synchronization": {"didSave": false},
@@ -848,6 +848,12 @@ impl Server {
             },
             "workspace": {"configuration": true, "workspaceEdit": {"documentChanges": true}, "fileOperations": {"willRename": true, "didRename": true}}
         });
+        // ty does not watch the disk; the IDE's disk poll tells it what changed. Saying so is
+        // what makes older ty versions (the bundled one) apply a changed `ty.toml` or
+        // `pyproject.toml`. Other servers keep their own watchers.
+        if name == "ty" {
+            caps["workspace"]["didChangeWatchedFiles"] = json!({"dynamicRegistration": true});
+        }
         let mut params = json!({"processId": std::process::id(), "rootUri": path_to_uri(root), "workspaceFolders": [{"uri": path_to_uri(root), "name": "project"}], "capabilities": caps});
         if !init_options.is_null() {
             params["initializationOptions"] = init_options;
