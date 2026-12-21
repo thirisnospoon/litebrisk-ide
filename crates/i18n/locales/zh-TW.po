@@ -4442,6 +4442,33 @@ msgstr "選取回應"
 msgid "Added {request} to {file}"
 msgstr "已將 {request} 新增至 {file}"
 
+msgid "Cannot copy '{name}' into itself"
+msgstr "無法將 '{name}' 複製到其自身中"
+
+msgid "'{name}' is a file on one side and a folder on the other"
+msgstr "'{name}' 一邊是檔案，另一邊是資料夾"
+
+msgid "Copy '{name}' to {place}"
+msgstr "將 '{name}' 複製到 {place}"
+
+msgid "Copy {count} items to {place}"
+msgstr "將 {count} 個項目複製到 {place}"
+
+msgid "Skip existing, copy the rest ({count})"
+msgstr "略過已存在的，複製其餘 ({count})"
+
+msgid "Replace existing ({count})"
+msgstr "取代已存在的 ({count})"
+
+msgid "Copying…"
+msgstr "正在複製…"
+
+msgid "Copied {count} to {place}"
+msgstr "已將 {count} 個複製到 {place}"
+
+msgid "Copy failed: {error}"
+msgstr "複製失敗：{error}"
+
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{env} 中未安裝 {package}。要安裝並以涵蓋率執行「{config}」嗎?"
 
@@ -7081,6 +7108,9 @@ msgstr "中斷點條件"
 
 msgid "Python expression, e.g. i == 3"
 msgstr "Python 運算式,例如 i == 3"
+
+msgid "Copy into Project"
+msgstr "複製到專案"
 
 msgid "Tab to switch"
 msgstr "按 Tab 切換"

@@ -4442,6 +4442,33 @@ msgstr "レスポンスを選択"
 msgid "Added {request} to {file}"
 msgstr "{request} を {file} に追加しました"
 
+msgid "Cannot copy '{name}' into itself"
+msgstr "'{name}' をそれ自身の中にコピーすることはできません"
+
+msgid "'{name}' is a file on one side and a folder on the other"
+msgstr "'{name}' は一方ではファイル、もう一方ではフォルダーです"
+
+msgid "Copy '{name}' to {place}"
+msgstr "'{name}' を {place} にコピー"
+
+msgid "Copy {count} items to {place}"
+msgstr "{count} 個の項目を {place} にコピー"
+
+msgid "Skip existing, copy the rest ({count})"
+msgstr "既存のものをスキップし、残りをコピー ({count})"
+
+msgid "Replace existing ({count})"
+msgstr "既存のものを置き換え ({count})"
+
+msgid "Copying…"
+msgstr "コピー中…"
+
+msgid "Copied {count} to {place}"
+msgstr "{count} 個を {place} にコピーしました"
+
+msgid "Copy failed: {error}"
+msgstr "コピーに失敗しました: {error}"
+
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{env} に {package} がインストールされていません。インストールして '{config}' をカバレッジ付きで実行しますか?"
 
@@ -7081,6 +7108,9 @@ msgstr "ブレークポイントの条件"
 
 msgid "Python expression, e.g. i == 3"
 msgstr "Python 式 (例: i == 3)"
+
+msgid "Copy into Project"
+msgstr "プロジェクトにコピー"
 
 msgid "Tab to switch"
 msgstr "Tab で切り替え"

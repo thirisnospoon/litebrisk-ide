@@ -61,3 +61,8 @@ presented nothing: the window stayed black. `X11WindowState::new` in
 `litebrisk:`.
 
 This copy goes once a GPUI release has these fixes.
+
+`ExternalPaths::new` in `src/interactive.rs` builds the paths of a file drop, and
+`DispatchEventResult` in `src/window.rs` is public, so the IDE's smoke tests can send a whole
+drop from the file manager through `Window::dispatch_event`.
+Marked `litebrisk:`.

@@ -4442,6 +4442,33 @@ msgstr "请选择一个响应"
 msgid "Added {request} to {file}"
 msgstr "已将 {request} 添加到 {file}"
 
+msgid "Cannot copy '{name}' into itself"
+msgstr "无法将 '{name}' 复制到其自身中"
+
+msgid "'{name}' is a file on one side and a folder on the other"
+msgstr "'{name}' 一边是文件，另一边是文件夹"
+
+msgid "Copy '{name}' to {place}"
+msgstr "将 '{name}' 复制到 {place}"
+
+msgid "Copy {count} items to {place}"
+msgstr "将 {count} 个项目复制到 {place}"
+
+msgid "Skip existing, copy the rest ({count})"
+msgstr "跳过已存在的，复制其余 ({count})"
+
+msgid "Replace existing ({count})"
+msgstr "替换已存在的 ({count})"
+
+msgid "Copying…"
+msgstr "正在复制…"
+
+msgid "Copied {count} to {place}"
+msgstr "已将 {count} 个复制到 {place}"
+
+msgid "Copy failed: {error}"
+msgstr "复制失败：{error}"
+
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{env} 中未安装 {package}。是否安装并使用覆盖率运行“{config}”？"
 
@@ -7081,6 +7108,9 @@ msgstr "断点条件"
 
 msgid "Python expression, e.g. i == 3"
 msgstr "Python 表达式，例如 i == 3"
+
+msgid "Copy into Project"
+msgstr "复制到项目"
 
 msgid "Tab to switch"
 msgstr "按 Tab 切换"

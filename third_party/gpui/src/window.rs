@@ -1269,9 +1269,13 @@ impl Window {
     }
 }
 
+/// What became of an input event sent to a window.
+// litebrisk: public, so `Window::dispatch_event` can be called from outside the crate.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct DispatchEventResult {
+pub struct DispatchEventResult {
+    /// No handler stopped it.
     pub propagate: bool,
+    /// A handler prevented the default action.
     pub default_prevented: bool,
 }
 

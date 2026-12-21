@@ -79,7 +79,7 @@ fn name_of(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
-fn copy_recursive(from: &Path, to: &Path) -> std::io::Result<()> {
+pub(super) fn copy_recursive(from: &Path, to: &Path) -> std::io::Result<()> {
     if from.is_dir() {
         std::fs::create_dir_all(to)?;
         for e in std::fs::read_dir(from)? {
@@ -112,6 +112,29 @@ impl Workspace {
             Some((_, p, true)) => p,
             Some((_, p, false)) => p.parent().map(Path::to_path_buf).unwrap_or_else(|| self.root.clone()),
             None => self.root.clone(),
+        }
+    }
+
+    /// Reloads the folder in the tree, or its nearest loaded ancestor (new nested folders are
+    /// not loaded yet).
+    pub(super) fn reload_tree_near(&mut self, dir: &Path) {
+        let mut cur = Some(dir);
+        while let Some(c) = cur {
+            if let Some(id) = self.tree.find(c) {
+                self.tree.reload(id);
+                return;
+            }
+            cur = c.parent();
+        }
+    }
+
+    /// Expands the tree down to the path, selects it and scrolls it into view.
+    pub(super) fn select_in_tree(&mut self, path: &Path) {
+        if let Some(id) = self.tree.reveal(path) {
+            self.tree_selected = Some(id);
+            if let Some(ix) = self.tree.rows().iter().position(|r| r.id == id) {
+                self.tree_scroll.scroll_to_item(ix, gpui::ScrollStrategy::Center);
+            }
         }
     }
 
@@ -306,23 +329,10 @@ impl Workspace {
             dirs.push(src.parent().map(Path::to_path_buf).unwrap_or_else(|| self.root.clone()));
         }
         for d in dirs {
-            // The nearest loaded ancestor (new nested folders are not loaded yet).
-            let mut cur = Some(d.as_path());
-            while let Some(c) = cur {
-                if let Some(id) = self.tree.find(c) {
-                    self.tree.reload(id);
-                    break;
-                }
-                cur = c.parent();
-            }
+            self.reload_tree_near(&d);
         }
         if !matches!(op, FileOp::Delete(_)) {
-            if let Some(id) = self.tree.reveal(&target) {
-                self.tree_selected = Some(id);
-                if let Some(ix) = self.tree.rows().iter().position(|r| r.id == id) {
-                    self.tree_scroll.scroll_to_item(ix, gpui::ScrollStrategy::Center);
-                }
-            }
+            self.select_in_tree(&target);
         } else {
             self.tree_selected = target.parent().and_then(|p| self.tree.find(p));
         }

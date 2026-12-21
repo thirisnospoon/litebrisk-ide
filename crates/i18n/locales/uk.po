@@ -4442,6 +4442,33 @@ msgstr "Виберіть відповідь"
 msgid "Added {request} to {file}"
 msgstr "Додано {request} до {file}"
 
+msgid "Cannot copy '{name}' into itself"
+msgstr "Не можна скопіювати '{name}' у саму себе"
+
+msgid "'{name}' is a file on one side and a folder on the other"
+msgstr "'{name}': з одного боку файл, з іншого тека"
+
+msgid "Copy '{name}' to {place}"
+msgstr "Копіювати '{name}' до {place}"
+
+msgid "Copy {count} items to {place}"
+msgstr "Копіювати елементи ({count}) до {place}"
+
+msgid "Skip existing, copy the rest ({count})"
+msgstr "Пропустити наявні, скопіювати решту ({count})"
+
+msgid "Replace existing ({count})"
+msgstr "Замінити наявні ({count})"
+
+msgid "Copying…"
+msgstr "Копіювання…"
+
+msgid "Copied {count} to {place}"
+msgstr "Скопійовано до {place}: {count}"
+
+msgid "Copy failed: {error}"
+msgstr "Не вдалося скопіювати: {error}"
+
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{package} не встановлено в {env}. Установити його та запустити '{config}' з покриттям?"
 
@@ -7081,6 +7108,9 @@ msgstr "Умова точки зупину"
 
 msgid "Python expression, e.g. i == 3"
 msgstr "Вираз Python, напр. i == 3"
+
+msgid "Copy into Project"
+msgstr "Копіювати в проєкт"
 
 msgid "Tab to switch"
 msgstr "Tab для перемикання"

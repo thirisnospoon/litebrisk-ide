@@ -12,6 +12,7 @@ mod debug;
 mod disk_ui;
 mod docker_ui;
 mod files_ui;
+mod import_ui;
 mod find_ui;
 mod folder_picker_ui;
 mod git_annotate_ui;
@@ -237,6 +238,8 @@ enum PopupKind {
     FileName,
     /// Delete confirmation.
     FileDelete,
+    /// Files dropped from the file manager: copy them in?
+    Import,
     /// Ctrl+F12.
     FileStructure,
     /// Shift+F11.
@@ -413,6 +416,8 @@ enum Target {
     Symbol(PathBuf, usize, usize, syntax::OutlineKind),
     /// Run the pending file operation with this target.
     FileDo(PathBuf),
+    /// Copy the dropped files in; true replaces names that exist.
+    Import(bool),
     /// A bookmark: file and line.
     Bookmark(PathBuf, usize),
     /// Ctrl+F11: set a bookmark with this mnemonic.
@@ -482,6 +487,7 @@ pub struct Workspace {
     menu: Option<menu_ui::ContextMenu>,
     /// The file operation waiting for a name or a confirmation.
     file_op: Option<files_ui::FileOp>,
+    import: Option<import_ui::Import>,
     /// The folder waiting for the This Window / New Window choice.
     project_pending: Option<PathBuf>,
     folder_picker: Option<folder_picker_ui::FolderPicker>,
@@ -789,6 +795,7 @@ impl Workspace {
             text_index: Default::default(),
             menu: None,
             file_op: None,
+            import: None,
             project_pending: None,
             folder_picker: None,
             rebase_dialog: None,
@@ -2058,6 +2065,7 @@ impl Workspace {
             PopupKind::Projects => self.project_items(&q),
             PopupKind::OpenWhere => self.open_where_items(&q),
             PopupKind::FileName | PopupKind::FileDelete => self.file_op_items(&q),
+            PopupKind::Import => self.import_items(),
             PopupKind::FileStructure | PopupKind::Bookmarks | PopupKind::LocalHistory => self.structure_items(&q),
             PopupKind::BookmarkMnemonic => self.mnemonic_items(&q),
             PopupKind::PasteHistory => clip_items(&q),
@@ -2281,6 +2289,7 @@ impl Workspace {
                     }
                     Some(Target::Symbol(path, line, col, _)) => self.open_symbol(path, line, col, window, cx),
                     Some(Target::FileDo(t)) => self.run_file_op(t, window, cx),
+                    Some(Target::Import(replace)) => self.run_import(replace, window, cx),
                     Some(Target::Bookmark(path, line)) => self.open_symbol(path, line, 0, window, cx),
                     Some(Target::Mnemonic(c)) => self.pick_mnemonic(c, window, cx),
                     Some(Target::History(path, at)) => self.history_diff(path, at, window, cx),
@@ -2647,6 +2656,7 @@ impl Workspace {
                                             Theme::text()
                                         };
                                         let id = r.id;
+                                        let drop_dir = if node.is_dir { Some(node.path.clone()) } else { node.path.parent().map(PathBuf::from) };
                                         // The root shows where the project lives, shortened; the full
                                         // path is in the tooltip.
                                         let place = (r.id == 0).then(|| (short_dir(node.path.parent().unwrap_or(&node.path)), node.path.display().to_string()));
@@ -2661,6 +2671,14 @@ impl Workspace {
                                             .w_full()
                                             .when(selected, |d| d.bg(if focused { Theme::selection_row() } else { Theme::hover_row() }))
                                             .when(!selected, |d| d.hover(|s| s.bg(Theme::hover_row())))
+                                            // Files from the file manager: a folder takes them in (and lights up
+                                            // while they are over it), a file passes them to its folder.
+                                            .when(node.is_dir, |d| {
+                                                d.drag_over::<gpui::ExternalPaths>(|s, _, _, _| s.bg(Theme::accent().opacity(0.22)))
+                                            })
+                                            .when_some(drop_dir, |d, dir| {
+                                                d.on_drop(cx.listener(move |this, p: &gpui::ExternalPaths, _, cx| this.drop_files(p.paths(), dir.clone(), cx)))
+                                            })
                                             .on_mouse_down(
                                                 gpui::MouseButton::Left,
                                                 cx.listener(move |this, e: &gpui::MouseDownEvent, window, cx| {
@@ -3242,6 +3260,7 @@ impl Workspace {
                 Some(op) => (op.title(), op.placeholder()),
                 None => ("", ""),
             },
+            PopupKind::Import => (tr("Copy into Project"), ""),
         };
         let tabs = match p.kind {
             PopupKind::SearchEverywhere(t) => Some(t),
@@ -3434,7 +3453,7 @@ impl Workspace {
             Target::Symbol(_, _, _, syntax::OutlineKind::Method) => ("m", gpui::rgb(0xe0a85a).into()),
             Target::Symbol(_, _, _, syntax::OutlineKind::Variable) => ("v", gpui::rgb(0x9876aa).into()),
             Target::Symbol(..) => ("ƒ", gpui::rgb(0xb07fd5).into()),
-            Target::FileDo(_) => ("✓", Theme::file_added()),
+            Target::FileDo(_) | Target::Import(_) => ("✓", Theme::file_added()),
             Target::Bookmark(..) | Target::Mnemonic(_) => ("▮", Theme::bookmark()),
             Target::Clip(_) => ("¶", Theme::text_muted()),
             Target::History(..) => ("◷", Theme::text_muted()),
@@ -3710,6 +3729,8 @@ impl Render for Workspace {
             .on_modifiers_changed(cx.listener(Self::on_modifiers))
             .on_drag_move(cx.listener(Self::split_drag_move))
             .capture_any_mouse_up(cx.listener(|this, _: &gpui::MouseUpEvent, _, _| this.split_drag_end()))
+            // Files from the file manager dropped outside the Project view's rows: the project root.
+            .on_drop(cx.listener(|this, p: &gpui::ExternalPaths, _, cx| this.drop_files(p.paths(), this.root.clone(), cx)))
             .size_full()
             .flex()
             .flex_col()

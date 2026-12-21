@@ -4442,6 +4442,33 @@ msgstr "응답 선택"
 msgid "Added {request} to {file}"
 msgstr "{request}을(를) {file}에 추가했습니다"
 
+msgid "Cannot copy '{name}' into itself"
+msgstr "'{name}'을(를) 자기 자신 안으로 복사할 수 없습니다"
+
+msgid "'{name}' is a file on one side and a folder on the other"
+msgstr "'{name}'은(는) 한쪽은 파일이고 다른 쪽은 폴더입니다"
+
+msgid "Copy '{name}' to {place}"
+msgstr "'{name}'을(를) {place}(으)로 복사"
+
+msgid "Copy {count} items to {place}"
+msgstr "항목 {count}개를 {place}(으)로 복사"
+
+msgid "Skip existing, copy the rest ({count})"
+msgstr "기존 항목 건너뛰고 나머지 복사 ({count})"
+
+msgid "Replace existing ({count})"
+msgstr "기존 항목 바꾸기 ({count})"
+
+msgid "Copying…"
+msgstr "복사 중…"
+
+msgid "Copied {count} to {place}"
+msgstr "{count}개를 {place}(으)로 복사했습니다"
+
+msgid "Copy failed: {error}"
+msgstr "복사 실패: {error}"
+
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{package}이(가) {env}에 설치되어 있지 않습니다. 설치한 뒤 '{config}'을(를) 커버리지와 함께 실행할까요?"
 
@@ -7081,6 +7108,9 @@ msgstr "중단점 조건"
 
 msgid "Python expression, e.g. i == 3"
 msgstr "Python 식, 예: i == 3"
+
+msgid "Copy into Project"
+msgstr "프로젝트로 복사"
 
 msgid "Tab to switch"
 msgstr "Tab으로 전환"

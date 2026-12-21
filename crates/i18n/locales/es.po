@@ -4442,6 +4442,33 @@ msgstr "Seleccione una respuesta"
 msgid "Added {request} to {file}"
 msgstr "{request} añadida a {file}"
 
+msgid "Cannot copy '{name}' into itself"
+msgstr "No se puede copiar '{name}' dentro de sí mismo"
+
+msgid "'{name}' is a file on one side and a folder on the other"
+msgstr "'{name}' es un archivo en un lado y una carpeta en el otro"
+
+msgid "Copy '{name}' to {place}"
+msgstr "Copiar '{name}' a {place}"
+
+msgid "Copy {count} items to {place}"
+msgstr "Copiar {count} elementos a {place}"
+
+msgid "Skip existing, copy the rest ({count})"
+msgstr "Omitir los existentes, copiar el resto ({count})"
+
+msgid "Replace existing ({count})"
+msgstr "Reemplazar los existentes ({count})"
+
+msgid "Copying…"
+msgstr "Copiando…"
+
+msgid "Copied {count} to {place}"
+msgstr "Copiados {count} a {place}"
+
+msgid "Copy failed: {error}"
+msgstr "Error al copiar: {error}"
+
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{package} no está instalado en {env}. ¿Instalarlo y ejecutar '{config}' con cobertura?"
 
@@ -7081,6 +7108,9 @@ msgstr "Condición del punto de interrupción"
 
 msgid "Python expression, e.g. i == 3"
 msgstr "Expresión de Python, p. ej. i == 3"
+
+msgid "Copy into Project"
+msgstr "Copiar al proyecto"
 
 msgid "Tab to switch"
 msgstr "Tab para cambiar"
