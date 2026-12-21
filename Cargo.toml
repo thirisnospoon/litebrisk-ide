@@ -45,7 +45,7 @@ alacritty_terminal = { path = "third_party/alacritty_terminal" }
 gpui = { path = "third_party/gpui" }
 
 [workspace.package]
-version = "0.7.13"
+version = "0.7.14"
 edition = "2021"
 license = "GPL-3.0-only"
 

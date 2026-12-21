@@ -484,6 +484,8 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.14:** the license is now GPL-3.0 (see [License](#license)); Help › About;
+  Ruff and ty problems stay current after a config change.
 - **New in 0.7.13:** drag files and folders in from Explorer to copy them into the
   project; Ruff and ty apply config files that change on disk right away; hidden secrets
   show an outline on hover and open with a click.
