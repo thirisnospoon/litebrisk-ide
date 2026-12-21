@@ -292,7 +292,7 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
   HTML and CSS get highlighting and some navigation, other languages highlighting only.
 - No plugins (on the bright side, no plugin can slow it down either) and no WSL interpreters. Notebooks cover running cells and their outputs, not
   widgets, interactive plots or debugging a cell.
-- Windows and Linux x64 only; no macOS build yet. The Linux build is new: it is tested on
+- Windows and Linux x64 only; no macOS build yet ([why](#what-about-macos)). The Linux build is new: it is tested on
   Ubuntu with X11. Wayland (supported by GPUI) and other distributions are not tested yet.
 - Far fewer features than PyCharm overall. It covers everyday editing, running,
   debugging, testing and Git for a Python project, not everything a full IDE does.
@@ -465,7 +465,7 @@ promise to read them faster than the old machine boots.
 
 **Which operating systems does Litebrisk IDE support?**
 Windows 10 (version 1803 or later) and 11, 64-bit, and Linux x64 (tested with X11; Wayland is not tested yet).
-macOS is not started.
+macOS is waiting for a Mac: see [What about macOS?](#what-about-macos)
 
 **Why does it look a bit like PyCharm, but not quite?**
 Because your fingers should feel at home and your eyes should not feel déjà vu. Litebrisk
@@ -555,6 +555,19 @@ Issues and pull requests are welcome.
 - If the IDE crashed or froze, attach `crash.log` and `stall.log` from the settings folder
   (`%USERPROFILE%\Litebrisk IDE` or `~/.config/litebrisk-ide`). They say where it happened,
   which beats "it broke" by a comfortable margin.
+
+## What about macOS?
+
+I don't have a MacBook, and writing software for a MacBook without a MacBook turns out to
+be a bit tricky. The code is ready for it: everything that depends on the system sits behind
+its own interface, and GPUI, the UI framework, runs on macOS. What is missing is the Mac
+to build it on and to try it every day.
+
+If you want Litebrisk IDE on your Mac, you can speed this up: send me a MacBook by mail
+(an old Apple Silicon one is perfect; [open an issue](https://github.com/thirisnospoon/litebrisk-ide/issues/new/choose)
+and we will sort out the shipping), or chip in through the
+[Monobank jar](https://send.monobank.ua/jar/9awV7RDgFa). The day I get a Mac, I start, and
+I give you my word: the macOS version comes out the next day.
 
 ## Support the project
 
