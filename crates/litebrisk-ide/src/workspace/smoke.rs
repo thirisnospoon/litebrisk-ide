@@ -71,6 +71,7 @@ mod web_css;
 mod webnav;
 mod whitespace;
 mod secrets;
+mod pyconfig;
 pub(super) mod win_input;
 
 /// Starts every smoke or helper the environment asks for. Each runs deferred, after the
@@ -213,6 +214,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_TEXTTOOLS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.text_tools_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_PYCONFIG").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.pyconfig_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SECRETS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.secrets_smoke(window, cx));
