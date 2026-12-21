@@ -771,6 +771,13 @@ impl Workspace {
                                 .child(link("update-page", tr("View on GitHub")).on_click(move |_, _, cx| {
                                     let _ = crate::links::open_url(cx, &page);
                                 }))
+                                // After reading what is new, the natural moment for a star; only in
+                                // What's New, never next to an update waiting to be installed.
+                                .when(self.update.whats_new, |d| {
+                                    d.child(link("update-star", tr("Star on GitHub")).on_click(|_, _, cx| {
+                                        let _ = crate::links::open_url(cx, super::support_ui::STAR_PAGE);
+                                    }))
+                                })
                                 .child(div().flex_1())
                                 .children(self.update_actions(true, cx)),
                         ),

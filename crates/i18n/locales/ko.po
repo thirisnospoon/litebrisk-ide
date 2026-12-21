@@ -563,6 +563,9 @@ msgstr "도움말"
 msgid "What's New in Litebrisk IDE"
 msgstr "Litebrisk IDE의 새로운 기능"
 
+msgid "Support Litebrisk IDE"
+msgstr "Litebrisk IDE 후원"
+
 msgid "About Litebrisk IDE"
 msgstr "Litebrisk IDE 정보"
 
@@ -1936,6 +1939,9 @@ msgstr "라이선스"
 
 msgid "Third-Party Notices"
 msgstr "타사 고지"
+
+msgid "Star on GitHub"
+msgstr "GitHub에서 별 주기"
 
 msgid "Close"
 msgstr "닫기"
@@ -6559,6 +6565,30 @@ msgstr "심볼 인덱싱 중…"
 
 msgid "No background tasks"
 msgstr "백그라운드 작업 없음"
+
+msgid "helps other developers find it"
+msgstr "다른 개발자가 찾는 데 도움이 됩니다"
+
+msgid "Support Development"
+msgstr "개발 후원"
+
+msgid "a donation through a Monobank jar, any card"
+msgstr "Monobank 모금함을 통한 기부, 모든 카드 가능"
+
+msgid "Report a Problem or Suggest an Idea"
+msgstr "문제 보고 또는 아이디어 제안"
+
+msgid "GitHub issues"
+msgstr "GitHub 이슈"
+
+msgid "Enjoying Litebrisk IDE?"
+msgstr "Litebrisk IDE가 마음에 드시나요?"
+
+msgid "It is free and made by one person. A star on GitHub helps other developers find it."
+msgstr "무료이며 한 사람이 만듭니다. GitHub 별은 다른 개발자가 찾는 데 도움이 됩니다."
+
+msgid "No Thanks"
+msgstr "괜찮습니다"
 
 msgid "Open another file to split the editor"
 msgstr "편집기를 분할하려면 다른 파일을 여세요"

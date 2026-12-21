@@ -48,7 +48,7 @@ impl Workspace {
                 .child(
                     div()
                         .id("about-dialog")
-                        .w(ui_px(480.))
+                        .w(ui_px(560.))
                         .max_w(gpui::relative(0.95))
                         .flex()
                         .flex_col()
@@ -105,6 +105,9 @@ impl Workspace {
                                 }))
                                 .child(link("about-notices", tr("Third-Party Notices")).on_click(|_, _, cx| {
                                     let _ = crate::links::open_url(cx, NOTICES_PAGE);
+                                }))
+                                .child(link("about-star", tr("Star on GitHub")).on_click(|_, _, cx| {
+                                    let _ = crate::links::open_url(cx, super::support_ui::STAR_PAGE);
                                 }))
                                 .child(div().flex_1())
                                 .child(button("about-close", tr("Close"), true).on_click(cx.listener(|this, _, _, cx| {

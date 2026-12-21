@@ -563,6 +563,9 @@ msgstr "Довідка"
 msgid "What's New in Litebrisk IDE"
 msgstr "Що нового в Litebrisk IDE"
 
+msgid "Support Litebrisk IDE"
+msgstr "Підтримати Litebrisk IDE"
+
 msgid "About Litebrisk IDE"
 msgstr "Про Litebrisk IDE"
 
@@ -1936,6 +1939,9 @@ msgstr "Ліцензія"
 
 msgid "Third-Party Notices"
 msgstr "Сторонні ліцензії"
+
+msgid "Star on GitHub"
+msgstr "Поставити зірку на GitHub"
 
 msgid "Close"
 msgstr "Закрити"
@@ -6559,6 +6565,30 @@ msgstr "Індексування символів…"
 
 msgid "No background tasks"
 msgstr "Немає фонових завдань"
+
+msgid "helps other developers find it"
+msgstr "допомагає іншим розробникам знайти проєкт"
+
+msgid "Support Development"
+msgstr "Підтримати розробку"
+
+msgid "a donation through a Monobank jar, any card"
+msgstr "донат через банку Monobank, будь-якою карткою"
+
+msgid "Report a Problem or Suggest an Idea"
+msgstr "Повідомити про проблему або запропонувати ідею"
+
+msgid "GitHub issues"
+msgstr "задачі на GitHub"
+
+msgid "Enjoying Litebrisk IDE?"
+msgstr "Подобається Litebrisk IDE?"
+
+msgid "It is free and made by one person. A star on GitHub helps other developers find it."
+msgstr "Вона безкоштовна, і її робить одна людина. Зірка на GitHub допомагає іншим розробникам її знайти."
+
+msgid "No Thanks"
+msgstr "Ні, дякую"
 
 msgid "Open another file to split the editor"
 msgstr "Відкрийте інший файл, щоб розділити редактор"

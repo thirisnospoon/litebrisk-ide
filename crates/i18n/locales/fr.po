@@ -563,6 +563,9 @@ msgstr "Aide"
 msgid "What's New in Litebrisk IDE"
 msgstr "Nouveautés de Litebrisk IDE"
 
+msgid "Support Litebrisk IDE"
+msgstr "Soutenir Litebrisk IDE"
+
 msgid "About Litebrisk IDE"
 msgstr "À propos de Litebrisk IDE"
 
@@ -1936,6 +1939,9 @@ msgstr "Licence"
 
 msgid "Third-Party Notices"
 msgstr "Avis de tiers"
+
+msgid "Star on GitHub"
+msgstr "Mettre une étoile sur GitHub"
 
 msgid "Close"
 msgstr "Fermer"
@@ -6559,6 +6565,30 @@ msgstr "Indexation des symboles…"
 
 msgid "No background tasks"
 msgstr "Aucune tâche en arrière-plan"
+
+msgid "helps other developers find it"
+msgstr "aide d'autres développeurs à le trouver"
+
+msgid "Support Development"
+msgstr "Soutenir le développement"
+
+msgid "a donation through a Monobank jar, any card"
+msgstr "un don via une cagnotte Monobank, avec n'importe quelle carte"
+
+msgid "Report a Problem or Suggest an Idea"
+msgstr "Signaler un problème ou proposer une idée"
+
+msgid "GitHub issues"
+msgstr "issues GitHub"
+
+msgid "Enjoying Litebrisk IDE?"
+msgstr "Vous aimez Litebrisk IDE ?"
+
+msgid "It is free and made by one person. A star on GitHub helps other developers find it."
+msgstr "Il est gratuit et fait par une seule personne. Une étoile sur GitHub aide d'autres développeurs à le trouver."
+
+msgid "No Thanks"
+msgstr "Non merci"
 
 msgid "Open another file to split the editor"
 msgstr "Ouvrez un autre fichier pour diviser l'éditeur"

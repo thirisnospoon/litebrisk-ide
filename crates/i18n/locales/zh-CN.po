@@ -563,6 +563,9 @@ msgstr "帮助"
 msgid "What's New in Litebrisk IDE"
 msgstr "Litebrisk IDE 新功能"
 
+msgid "Support Litebrisk IDE"
+msgstr "支持 Litebrisk IDE"
+
 msgid "About Litebrisk IDE"
 msgstr "关于 Litebrisk IDE"
 
@@ -1936,6 +1939,9 @@ msgstr "许可证"
 
 msgid "Third-Party Notices"
 msgstr "第三方声明"
+
+msgid "Star on GitHub"
+msgstr "在 GitHub 上加星"
 
 msgid "Close"
 msgstr "关闭"
@@ -6559,6 +6565,30 @@ msgstr "正在为符号建立索引…"
 
 msgid "No background tasks"
 msgstr "没有后台任务"
+
+msgid "helps other developers find it"
+msgstr "帮助其他开发者发现它"
+
+msgid "Support Development"
+msgstr "支持开发"
+
+msgid "a donation through a Monobank jar, any card"
+msgstr "通过 Monobank 捐款罐捐赠，任何银行卡均可"
+
+msgid "Report a Problem or Suggest an Idea"
+msgstr "报告问题或提出建议"
+
+msgid "GitHub issues"
+msgstr "GitHub issues"
+
+msgid "Enjoying Litebrisk IDE?"
+msgstr "喜欢 Litebrisk IDE 吗？"
+
+msgid "It is free and made by one person. A star on GitHub helps other developers find it."
+msgstr "它是免费的，由一个人开发。在 GitHub 上加星能帮助其他开发者发现它。"
+
+msgid "No Thanks"
+msgstr "不用了，谢谢"
 
 msgid "Open another file to split the editor"
 msgstr "请打开另一个文件以拆分编辑器"

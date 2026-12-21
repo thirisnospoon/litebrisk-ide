@@ -563,6 +563,9 @@ msgstr "ヘルプ"
 msgid "What's New in Litebrisk IDE"
 msgstr "Litebrisk IDE の新機能"
 
+msgid "Support Litebrisk IDE"
+msgstr "Litebrisk IDE を応援"
+
 msgid "About Litebrisk IDE"
 msgstr "Litebrisk IDE について"
 
@@ -1936,6 +1939,9 @@ msgstr "ライセンス"
 
 msgid "Third-Party Notices"
 msgstr "サードパーティーの通知"
+
+msgid "Star on GitHub"
+msgstr "GitHub でスターを付ける"
 
 msgid "Close"
 msgstr "閉じる"
@@ -6559,6 +6565,30 @@ msgstr "シンボルのインデックス作成中…"
 
 msgid "No background tasks"
 msgstr "バックグラウンドタスクなし"
+
+msgid "helps other developers find it"
+msgstr "ほかの開発者が見つけやすくなります"
+
+msgid "Support Development"
+msgstr "開発を支援"
+
+msgid "a donation through a Monobank jar, any card"
+msgstr "Monobank の募金箱から寄付（どのカードでも可）"
+
+msgid "Report a Problem or Suggest an Idea"
+msgstr "問題を報告・アイデアを提案"
+
+msgid "GitHub issues"
+msgstr "GitHub の Issue"
+
+msgid "Enjoying Litebrisk IDE?"
+msgstr "Litebrisk IDE を気に入っていただけましたか?"
+
+msgid "It is free and made by one person. A star on GitHub helps other developers find it."
+msgstr "無料で、ひとりで開発しています。GitHub のスターは、ほかの開発者が見つける助けになります。"
+
+msgid "No Thanks"
+msgstr "結構です"
 
 msgid "Open another file to split the editor"
 msgstr "エディターを分割するには別のファイルを開いてください"

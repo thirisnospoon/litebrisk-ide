@@ -563,6 +563,9 @@ msgstr "說明"
 msgid "What's New in Litebrisk IDE"
 msgstr "Litebrisk IDE 新功能"
 
+msgid "Support Litebrisk IDE"
+msgstr "支持 Litebrisk IDE"
+
 msgid "About Litebrisk IDE"
 msgstr "關於 Litebrisk IDE"
 
@@ -1936,6 +1939,9 @@ msgstr "授權條款"
 
 msgid "Third-Party Notices"
 msgstr "第三方聲明"
+
+msgid "Star on GitHub"
+msgstr "在 GitHub 上加星"
 
 msgid "Close"
 msgstr "關閉"
@@ -6559,6 +6565,30 @@ msgstr "正在為符號建立索引…"
 
 msgid "No background tasks"
 msgstr "沒有背景工作"
+
+msgid "helps other developers find it"
+msgstr "幫助其他開發者發現它"
+
+msgid "Support Development"
+msgstr "支持開發"
+
+msgid "a donation through a Monobank jar, any card"
+msgstr "透過 Monobank 捐款罐捐贈，任何卡片皆可"
+
+msgid "Report a Problem or Suggest an Idea"
+msgstr "回報問題或提出建議"
+
+msgid "GitHub issues"
+msgstr "GitHub issues"
+
+msgid "Enjoying Litebrisk IDE?"
+msgstr "喜歡 Litebrisk IDE 嗎？"
+
+msgid "It is free and made by one person. A star on GitHub helps other developers find it."
+msgstr "它是免費的，由一個人開發。在 GitHub 上加星能幫助其他開發者發現它。"
+
+msgid "No Thanks"
+msgstr "不用了，謝謝"
 
 msgid "Open another file to split the editor"
 msgstr "請開啟另一個檔案以分割編輯器"

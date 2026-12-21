@@ -44,6 +44,7 @@ mod http_ui;
 pub(crate) use git_ui::fmt_time;
 pub(crate) use trust_ui::decide as decide_trust;
 mod about_ui;
+mod support_ui;
 mod auto_test_ui;
 mod before_launch_ui;
 mod biome_ui;
@@ -241,6 +242,8 @@ enum PopupKind {
     FileDelete,
     /// Files dropped from the file manager: copy them in?
     Import,
+    /// Help › Support Litebrisk IDE.
+    Support,
     /// Ctrl+F12.
     FileStructure,
     /// Shift+F11.
@@ -275,7 +278,7 @@ impl PopupKind {
     /// A question with a few fixed answers: no text field, typing does nothing; the arrows,
     /// Enter, Escape and the mouse pick.
     fn is_choice(self) -> bool {
-        matches!(self, PopupKind::Confirm | PopupKind::FileDelete | PopupKind::Import | PopupKind::OpenWhere | PopupKind::KeymapAction(_))
+        matches!(self, PopupKind::Confirm | PopupKind::FileDelete | PopupKind::Import | PopupKind::Support | PopupKind::OpenWhere | PopupKind::KeymapAction(_))
     }
 
     /// A list picked from more than searched: its filter field shows only once the list is
@@ -446,6 +449,8 @@ enum Target {
     FileDo(PathBuf),
     /// Copy the dropped files in; true replaces names that exist.
     Import(bool),
+    /// A web page to open.
+    Url(&'static str),
     /// A bookmark: file and line.
     Bookmark(PathBuf, usize),
     /// Ctrl+F11: set a bookmark with this mnemonic.
@@ -572,6 +577,8 @@ pub struct Workspace {
     update: update_ui::Update,
     /// Help › About is open.
     about: bool,
+    /// The one-time balloon asking for a star (`support_ui`).
+    support_balloon: bool,
     /// The last profile (Run › Profile).
     profile: profile_ui::Profiler,
     /// A profiled run whose stats come when its tab finishes.
@@ -804,6 +811,7 @@ impl Workspace {
         }
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_memory_trim(window, cx));
         cx.defer_in(window, |this: &mut Self, _, cx| this.update_on_start(cx));
+        cx.defer_in(window, |this: &mut Self, _, cx| this.support_on_start(cx));
         // Closing the window saves everything first, without asking.
         let me = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_, cx| me.update(cx, |this, cx| this.save_all_for_quit(cx)).unwrap_or(true));
@@ -864,6 +872,7 @@ impl Workspace {
             trust_balloon,
             update: Default::default(),
             about: false,
+            support_balloon: false,
             profile: profile_ui::Profiler::new(cx),
             prof_pending: None,
             before: None,
@@ -1656,6 +1665,7 @@ impl Workspace {
             A::CheckForUpdates => self.check_for_updates(true, cx),
             A::WhatsNew => self.whats_new(cx),
             A::About => self.open_about(cx),
+            A::SupportProject => self.open_support(),
             A::FindAction => self.open_popup(PopupKind::FindAction),
             A::RecentFiles => self.open_popup(PopupKind::RecentFiles),
             A::GotoLine if self.active.is_some() => self.open_popup(PopupKind::GotoLine),
@@ -2103,6 +2113,7 @@ impl Workspace {
             PopupKind::OpenWhere => self.open_where_items(&q),
             PopupKind::FileName | PopupKind::FileDelete => self.file_op_items(&q),
             PopupKind::Import => self.import_items(),
+            PopupKind::Support => Self::support_items(),
             PopupKind::FileStructure | PopupKind::Bookmarks | PopupKind::LocalHistory => self.structure_items(&q),
             PopupKind::BookmarkMnemonic => self.mnemonic_items(&q),
             PopupKind::PasteHistory => clip_items(&q),
@@ -2327,6 +2338,9 @@ impl Workspace {
                     Some(Target::Symbol(path, line, col, _)) => self.open_symbol(path, line, col, window, cx),
                     Some(Target::FileDo(t)) => self.run_file_op(t, window, cx),
                     Some(Target::Import(replace)) => self.run_import(replace, window, cx),
+                    Some(Target::Url(url)) => {
+                        let _ = crate::links::open_url(cx, url);
+                    }
                     Some(Target::Bookmark(path, line)) => self.open_symbol(path, line, 0, window, cx),
                     Some(Target::Mnemonic(c)) => self.pick_mnemonic(c, window, cx),
                     Some(Target::History(path, at)) => self.history_diff(path, at, window, cx),
@@ -3300,6 +3314,7 @@ impl Workspace {
                 None => ("", ""),
             },
             PopupKind::Import => (tr("Copy into Project"), ""),
+            PopupKind::Support => (tr("Support Litebrisk IDE"), ""),
         };
         let tabs = match p.kind {
             PopupKind::SearchEverywhere(t) => Some(t),
@@ -3499,6 +3514,7 @@ impl Workspace {
             Target::Symbol(_, _, _, syntax::OutlineKind::Variable) => ("v", gpui::rgb(0x9876aa).into()),
             Target::Symbol(..) => ("ƒ", gpui::rgb(0xb07fd5).into()),
             Target::FileDo(_) | Target::Import(_) => ("✓", Theme::file_added()),
+            Target::Url(_) => ("↗", Theme::accent()),
             Target::Bookmark(..) | Target::Mnemonic(_) => ("▮", Theme::bookmark()),
             Target::Clip(_) => ("¶", Theme::text_muted()),
             Target::History(..) => ("◷", Theme::text_muted()),
@@ -3852,6 +3868,7 @@ impl Render for Workspace {
             .children(self.render_transfer(cx).map(|e| fade_in("transfer-in", e, Enter::Dialog)))
             .children(self.render_update_dialog(cx).map(|e| fade_in("update-dialog-in", e, Enter::Dialog)))
             .children(self.render_about(cx).map(|e| fade_in("about-in", e, Enter::Dialog)))
+            .children(self.render_support_balloon(cx).map(|e| fade_in("support-balloon-in", e, Enter::Toast)))
             .children(self.render_folder_picker(cx).map(|e| fade_in("folder-picker-in", e, Enter::Dialog)))
             .children(self.render_key_capture())
             .children(self.render_bp_dialog(cx).map(|e| fade_in("bp-dialog-in", e, Enter::Dialog)))
