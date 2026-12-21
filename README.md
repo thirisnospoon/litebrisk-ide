@@ -484,6 +484,9 @@ far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.7.13:** drag files and folders in from Explorer to copy them into the
+  project; Ruff and ty apply config files that change on disk right away; hidden secrets
+  show an outline on hover and open with a click.
 - **New in 0.7.12:** Hide Secrets: API keys, tokens and passwords in the editor are drawn
   blurred until the caret moves into them (Settings › Editor › Appearance › Secrets).
 - **New in 0.7.11:** Restart Now after an update works again; the update check runs every
