@@ -5,6 +5,7 @@
 <h1 align="center">Litebrisk IDE: a lightweight, open-source PyCharm alternative</h1>
 
 <p align="center">
+  <b>PyCharm's workflow and shortcuts. Opens a project in under a second, idles at about 70 MB.</b><br>
   A fast, native Python IDE written in Rust, for developers who like the PyCharm workflow
   but not the sound of their laptop fan.
 </p>
@@ -24,7 +25,15 @@
   · <a href="#support-the-project">Support</a>
 </p>
 
-![Litebrisk IDE lightweight Python IDE with the project tree, a Python file open in the editor, inlay hints and the toolbar](docs/images/litebrisk-ide.png)
+![Litebrisk IDE in action: Go to File, completion from ty, Run and the debugger stopped at a breakpoint with the variables shown](docs/images/litebrisk-ide-demo.gif)
+
+| On the same laptop, same project | Litebrisk IDE 0.7.12 | PyCharm 2026.3 |
+|---|---|---|
+| Launch to the project window | **0.8 s** | 6.3 s |
+| Memory once settled (private bytes) | **70 MB** | 2,000 MB |
+| Processes | 1 | 9 |
+
+<sub>Median of three launches, details and method in [Performance and memory usage](#litebrisk-ide-and-pycharm-side-by-side).</sub>
 
 Litebrisk IDE is a free, open-source Python IDE. It keeps PyCharm's window layout, default
 keymap and action names, so your habits carry over, and it is written from scratch
@@ -133,14 +142,44 @@ What these numbers do and do not say:
   reaches the screen at the next refresh.
 - A 10-minute session of opening files, running, searching and Git shows no growth in
   handles or threads, and memory settles after the caches fill.
-- Litebrisk IDE has not been benchmarked against other IDEs here. If you compare, measure on
+- The side-by-side numbers with PyCharm are below. If you compare, measure on
   your own machine and project.
+
+### Litebrisk IDE and PyCharm side by side
+
+Measured on 2026-12-21 on the same laptop (Windows 11 Pro, Ryzen 7 7735HS, 28 GB RAM),
+opening a copy of `examples\demo_project` with no file open. A script starts the IDE,
+times how long until a window titled with the project appears, waits, then adds up the
+memory of the IDE process and every process it started. Three launches each; the table
+shows the median, the range is in brackets.
+
+| | Litebrisk IDE 0.7.12 | PyCharm 2026.3 |
+|---|---|---|
+| Launch to the project window | 0.77 s (0.62–0.79) | 6.26 s (5.62–8.67) |
+| Private bytes, all processes, once settled | 70 MB | 2,017 MB (1,967–2,027) |
+| Working set, all processes | 60–85 MB | 2,494 MB (2,407–2,499) |
+| Processes | 1 | 9 (the IDE, 5 browser-engine helpers, fsnotifier, 2 consoles) |
+
+- Launch time runs from the script's start command until the project's window is on
+  screen, so it includes Windows creating the process and the script's own polling; the
+  IDE's internal measure, process start to first frame, is in the table above.
+- Memory was read 30 s after launch for Litebrisk IDE (60 s gave the same) and 60 s
+  after launch for PyCharm, once its indexing had finished.
+- PyCharm ran with its own default settings (2 GB heap) and an everyday profile with a few
+  plugins; its caches were in a fresh folder, so the first launch also built them. A
+  differently set up PyCharm will give different numbers.
+- With no file open neither IDE has started its Python language server yet. Opening
+  Python files adds ty and ruff to Litebrisk IDE (about 100 MB together for a small
+  project, see the table above).
+- VS Code was not measured: it is not installed on this machine.
 
 We wanted a splash screen like PyCharm's: a nice logo, a progress bar, time to make tea.
 Sadly, Litebrisk IDE opens a project in under half a second, and the splash would not get its
 first frame on screen. We are not slowing the IDE down to show it.
 
 ## Features
+
+![Litebrisk IDE with the project tree, a Python file open in the editor, inlay hints and the toolbar](docs/images/litebrisk-ide.png)
 
 The full list, including the places where Litebrisk IDE deliberately differs from PyCharm, is in
 [docs/features.md](docs/features.md). In short:
@@ -263,8 +302,8 @@ not be offended. Much.
 
 ## Litebrisk IDE, PyCharm and VS Code compared
 
-A factual comparison of how the three are built and what they cover. It is not a
-benchmark.
+A factual comparison of how the three are built and what they cover. For measured
+startup and memory see [the side-by-side numbers](#litebrisk-ide-and-pycharm-side-by-side).
 
 | | Litebrisk IDE | PyCharm | VS Code |
 |---|---|---|---|
@@ -275,13 +314,13 @@ benchmark.
 | Database, Docker, pull requests | Yes, basic | Yes (Professional) | Through extensions |
 | Plugins | No | Large marketplace | Large marketplace |
 | Remote development | SSH and Docker interpreters, dev containers | Yes | Yes |
-| Platforms | Windows 10/11 x64, Linux x64 | Windows, macOS, Linux | Windows, macOS, Linux |
+| Platforms | Windows 10 (1803 or later) and 11 x64, Linux x64 | Windows, macOS, Linux | Windows, macOS, Linux |
 | License | MIT OR Apache-2.0 | Proprietary; free core features, paid Pro | Code - OSS is MIT; Microsoft's builds are proprietary |
 | Maturity | Early (0.7.x) | Mature | Mature |
 
 ## Download and installation
 
-**Requirements:** Windows 10 or 11, 64-bit, or Linux x64 with X11 (Wayland is not tested yet) and Vulkan
+**Requirements:** Windows 10 (version 1803 or later) or 11, 64-bit, or Linux x64 with X11 (Wayland is not tested yet) and Vulkan
 (Ubuntu 22.04 or newer, or a distribution of the same age). A Python interpreter on the machine
 to run and debug code (Litebrisk IDE does not bundle Python itself).
 
@@ -425,7 +464,7 @@ been tested on modern hardware so far. Reports from older machines are welcome; 
 promise to read them faster than the old machine boots.
 
 **Which operating systems does Litebrisk IDE support?**
-Windows 10 and 11, 64-bit, and Linux x64 (tested with X11; Wayland is not tested yet).
+Windows 10 (version 1803 or later) and 11, 64-bit, and Linux x64 (tested with X11; Wayland is not tested yet).
 macOS is not started.
 
 **Why does it look a bit like PyCharm, but not quite?**
@@ -483,20 +522,10 @@ far less mature.
   scrollbar as in Visual Studio; the Database window pages, sorts, filters, edits rows
   and exports; pull request comments, reviews and merge; a key reaches the screen in
   about 8 ms; a memory leak in long sessions fixed.
-- **New in 0.6.0:** Search Everywhere from a saved index (also installed packages),
-  Find in Files on a trigram index, imports with Alt+Enter, a Pull Requests window,
-  a faster Git log, debugging in Chrome and Edge, Vitest and Jest, Vue and ESLint, CSS
-  and Tailwind, smooth typing in big files, and fixes for two leaks in long sessions.
-- **New in 0.5.x:** Docker in Services, Docker interpreters and dev containers with
-  Features; JavaScript and TypeScript code insight; Biome; the installer.
-- **New in 0.4.1:** updates from inside the app: a balloon when a new version is out, its
-  release notes, and Update and Restart (Help › Check for Updates).
-- **New in 0.4.0:** Litebrisk IDE's own folder picker for Open and New Project; darker consoles;
-  a round of speed and memory work (the heavy session from 152 to 85 MB, the exe from
-  26 to 22 MB).
-- **New in 0.3.0:** uv and Poetry projects; Django, FastAPI and Flask navigation with an
-  Endpoints window; SSH interpreters; Mark Directory as; a configurable keymap with
-  PyCharm keymap import; animations and a round of interface polish.
+- **Earlier:** Docker, dev containers, JavaScript and TypeScript, uv and Poetry, Django,
+  FastAPI and Flask navigation, SSH interpreters, updates from inside the app and more, in
+  0.3 to 0.6; each version's notes are on the
+  [releases page](https://github.com/thirisnospoon/litebrisk-ide/releases).
 - **Next:** a batch of small things PyCharm users have been asking for, such as clickable
   paths in the Terminal and searching the Git log by what a commit changed.
 - **Planned:** a macOS build; WSL interpreters; a local PostgreSQL with one click; Docker containers
@@ -504,7 +533,7 @@ far less mature.
 - **Idea:** LitebriskAPI, a FastAPI application generated from a visual model of entities
   and relations, which stays editable visually and by hand: an API in two clicks, three
   if you read the dialog ([design](docs/design/litebriskapi.md)).
-- **Not started:** a macOS build, plugins.
+- **Not started:** plugins.
 
 ## Contributing
 

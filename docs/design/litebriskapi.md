@@ -1,7 +1,7 @@
 # LitebriskAPI: a web API from a visual model
 
-Status: idea, not started. Work on it begins after the basics listed in the README
-roadmap (source roots, Git hunks).
+Status: idea, not started. Work on it begins after the items planned in the README
+roadmap.
 
 Goal: describe entities and their relations in a small visual editor, pick a preset, and
 get a working FastAPI application with a sound architecture in a couple of clicks. Then
