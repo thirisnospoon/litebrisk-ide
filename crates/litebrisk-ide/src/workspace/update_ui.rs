@@ -127,7 +127,7 @@ fn notes(md: &str) -> Vec<Note> {
     out
 }
 
-fn button(id: &'static str, text: impl Into<gpui::SharedString>, primary: bool) -> gpui::Stateful<gpui::Div> {
+pub(super) fn button(id: &'static str, text: impl Into<gpui::SharedString>, primary: bool) -> gpui::Stateful<gpui::Div> {
     div()
         .id(id)
         .h(ui_px(26.))
@@ -144,7 +144,7 @@ fn button(id: &'static str, text: impl Into<gpui::SharedString>, primary: bool) 
         .child(text.into())
 }
 
-fn link(id: &'static str, text: &'static str) -> gpui::Stateful<gpui::Div> {
+pub(super) fn link(id: &'static str, text: &'static str) -> gpui::Stateful<gpui::Div> {
     div()
         .id(id)
         .flex()

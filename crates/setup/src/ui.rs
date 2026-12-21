@@ -258,7 +258,7 @@ impl Setup {
                             if self.mode == Mode::Install { ops::VERSION.to_string() } else { self.existing.clone().unwrap_or_default() }
                         )),
                     )
-                    .child(div().text_size(px(12.)).text_color(rgba(0xffffff99)).child("Open source · MIT / Apache-2.0")),
+                    .child(div().text_size(px(12.)).text_color(rgba(0xffffff99)).child("Open source · GPL-3.0")),
             )
     }
 

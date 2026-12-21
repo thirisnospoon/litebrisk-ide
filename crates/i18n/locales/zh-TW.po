@@ -563,6 +563,9 @@ msgstr "說明"
 msgid "What's New in Litebrisk IDE"
 msgstr "Litebrisk IDE 新功能"
 
+msgid "About Litebrisk IDE"
+msgstr "關於 Litebrisk IDE"
+
 msgid "Increase Font Size in All Editors"
 msgstr "放大所有編輯器的字型"
 
@@ -1918,6 +1921,24 @@ msgstr "全部清除"
 
 msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
 msgstr "目前沒有執行中的項目。按 Ctrl+Shift+F10 執行檔案,按 Shift+F10 執行所選組態。"
+
+msgid "Version {version}"
+msgstr "版本 {version}"
+
+msgid "Litebrisk IDE is free software under the GNU General Public License v3.0, with an additional term that keeps the credit below. It comes with no warranty."
+msgstr "Litebrisk IDE 是依據 GNU General Public License v3.0 發布的自由軟體，附加條款要求保留下方的署名。本軟體不提供任何擔保。"
+
+msgid "Project Page"
+msgstr "專案頁面"
+
+msgid "License"
+msgstr "授權條款"
+
+msgid "Third-Party Notices"
+msgstr "第三方聲明"
+
+msgid "Close"
+msgstr "關閉"
 
 msgid "Auto-test is on for '{name}': saving a file runs it again"
 msgstr "已為「{name}」開啟自動測試:儲存檔案時會重新執行"
@@ -3733,9 +3754,6 @@ msgstr "↑↓ 選取 · Enter、Ctrl+D 或按兩下:完整差異 · Esc 關閉"
 
 msgid "Compare with Local"
 msgstr "與本機比較"
-
-msgid "Close"
-msgstr "關閉"
 
 msgid "All branches"
 msgstr "所有分支"

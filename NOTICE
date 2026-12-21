@@ -1,0 +1,23 @@
+Litebrisk IDE
+Copyright (C) 2026 Andrii Yelshyn
+
+This program is free software: you can redistribute it and/or modify it under the terms of
+the GNU General Public License version 3 as published by the Free Software Foundation, with
+the additional term below. This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+A PARTICULAR PURPOSE. See the GNU General Public License in the file LICENSE for details.
+
+Additional term (section 7(b) of the GNU General Public License version 3)
+
+Every copy of this program and of a work based on it, in source or object form, must keep
+the following author attribution, unchanged, in this NOTICE file or an equivalent notices
+file distributed with it, and, where the work has an interactive user interface, in the
+Appropriate Legal Notices that interface displays (such as an About or Credits window):
+
+    This software is based on Litebrisk IDE developed by Andrii Yelshyn
+    Original project: https://github.com/thirisnospoon/litebrisk-ide
+
+Releases up to and including 0.7.13 were published under MIT OR Apache-2.0 and remain
+available under those terms.
+
+Third-party components keep their own licenses, listed in THIRD-PARTY-NOTICES.txt.

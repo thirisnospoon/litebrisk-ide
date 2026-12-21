@@ -13,7 +13,7 @@
 <p align="center">
   <a href="https://github.com/thirisnospoon/litebrisk-ide/releases/latest"><img src="https://img.shields.io/github/v/release/thirisnospoon/litebrisk-ide?include_prereleases&label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20x64-blue" alt="Platform: Windows and Linux x64">
-  <img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green" alt="License: MIT or Apache-2.0">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="License: GPL-3.0">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
   · <a href="#support-the-project">Support</a>
 </p>
 
-![Litebrisk IDE in action: Go to File, completion from ty, Run and the debugger stopped at a breakpoint with the variables shown](docs/images/litebrisk-ide-demo.gif)
+![Litebrisk IDE in action: Go to File, completion from ty, Run and the debugger stopped at a breakpoint with the variables shown](docs/images/litebrisk-ide-demo.webp)
 
 | On the same laptop, same project | Litebrisk IDE 0.7.12 | PyCharm 2026.3 |
 |---|---|---|
@@ -315,7 +315,7 @@ startup and memory see [the side-by-side numbers](#litebrisk-ide-and-pycharm-sid
 | Plugins | No | Large marketplace | Large marketplace |
 | Remote development | SSH and Docker interpreters, dev containers | Yes | Yes |
 | Platforms | Windows 10 (1803 or later) and 11 x64, Linux x64 | Windows, macOS, Linux | Windows, macOS, Linux |
-| License | MIT OR Apache-2.0 | Proprietary; free core features, paid Pro | Code - OSS is MIT; Microsoft's builds are proprietary |
+| License | GPL-3.0 | Proprietary; free core features, paid Pro | Code - OSS is MIT; Microsoft's builds are proprietary |
 | Maturity | Early (0.7.x) | Mature | Mature |
 
 ## Download and installation
@@ -437,7 +437,7 @@ A lightweight, open-source Python IDE for Windows and Linux, written in Rust. It
 a familiar workflow and a PyCharm-compatible keymap, and it is free of JVMs, Electron and guilt.
 
 **Is Litebrisk IDE a free and open-source PyCharm alternative?**
-Yes. It is free and licensed under MIT OR Apache-2.0. It is an alternative for
+Yes. It is free and licensed under GPL-3.0. It is an alternative for
 everyday Python work, not a full replacement for PyCharm (see the next answers).
 
 **Is Litebrisk IDE lighter than PyCharm? How much RAM does it use?**
@@ -579,8 +579,24 @@ Third-party components are distributed under their own licenses, listed in
 
 ## License
 
-Licensed under either of [Apache License 2.0](LICENSE-APACHE) or
-[MIT license](LICENSE-MIT) at your option.
+Litebrisk IDE is free software under the [GNU General Public License v3.0](LICENSE), with
+one additional term allowed by its section 7(b): keep the credit line below (see
+[NOTICE](NOTICE)).
+
+Up to 0.7.13 it was MIT OR Apache-2.0. Then I read the fine print, saw that it lets anyone
+rename the IDE, close the source and sell it without a word about where it came from,
+clutched my head, and switched to GPLv3. Fork it, change it, even sell it: just keep it
+open and keep this line in the About window and the notices:
+
+```
+This software is based on Litebrisk IDE developed by Andrii Yelshyn
+Original project: https://github.com/thirisnospoon/litebrisk-ide
+```
+
+For you as a user nothing changes: the license covers the IDE itself, not the code you
+write in it. Work projects, closed projects, anything goes.
+
+Releases up to 0.7.13 stay under MIT OR Apache-2.0, as they were published.
 
 Bundled third-party components keep their own licenses: Lucide icons (ISC),
 ty and ruff (MIT), debugpy (MIT), and the Rust crates compiled into `litebrisk-ide.exe`.

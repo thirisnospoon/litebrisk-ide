@@ -563,6 +563,9 @@ msgstr "ヘルプ"
 msgid "What's New in Litebrisk IDE"
 msgstr "Litebrisk IDE の新機能"
 
+msgid "About Litebrisk IDE"
+msgstr "Litebrisk IDE について"
+
 msgid "Increase Font Size in All Editors"
 msgstr "すべてのエディターのフォントサイズを拡大"
 
@@ -1918,6 +1921,24 @@ msgstr "すべてクリア"
 
 msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
 msgstr "実行中のものはありません。Ctrl+Shift+F10 でファイルを、Shift+F10 で選択中の構成を実行できます。"
+
+msgid "Version {version}"
+msgstr "バージョン {version}"
+
+msgid "Litebrisk IDE is free software under the GNU General Public License v3.0, with an additional term that keeps the credit below. It comes with no warranty."
+msgstr "Litebrisk IDE は GNU General Public License v3.0 のもとで提供されるフリーソフトウェアで、下記のクレジット表示を保持する追加条項があります。いかなる保証もありません。"
+
+msgid "Project Page"
+msgstr "プロジェクトページ"
+
+msgid "License"
+msgstr "ライセンス"
+
+msgid "Third-Party Notices"
+msgstr "サードパーティーの通知"
+
+msgid "Close"
+msgstr "閉じる"
 
 msgid "Auto-test is on for '{name}': saving a file runs it again"
 msgstr "'{name}' の自動テストはオンです: ファイルを保存すると再実行します"
@@ -3733,9 +3754,6 @@ msgstr "↑↓ 選択 · Enter、Ctrl+D、ダブルクリック: 全体の差分
 
 msgid "Compare with Local"
 msgstr "ローカルと比較"
-
-msgid "Close"
-msgstr "閉じる"
 
 msgid "All branches"
 msgstr "すべてのブランチ"

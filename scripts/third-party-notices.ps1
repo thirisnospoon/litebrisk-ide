@@ -105,7 +105,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SO
 "@
 Add ""
 Add "--- Apache License 2.0 ---"
-Add (Get-Content -Raw -Encoding UTF8 'LICENSE-APACHE')
+Add (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'Apache-2.0.txt'))
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 [IO.File]::WriteAllText((Join-Path $root 'THIRD-PARTY-NOTICES.txt'), $out.ToString(), $utf8)

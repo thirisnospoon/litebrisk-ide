@@ -490,8 +490,20 @@ fn check_sha256(asset: &Asset, file: &Path) -> Result<(), String> {
 }
 
 /// The text files the package puts next to litebrisk-ide.exe that a user might also keep in a
-/// folder of their own.
-pub const DOCS: &[&str] = &["README.md", "LICENSE-MIT", "LICENSE-APACHE", "THIRD-PARTY-NOTICES.txt"];
+/// folder of their own, and [`RETIRED_DOCS`], which earlier packages put there.
+pub const DOCS: &[&str] = &["README.md", "LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.txt", "LICENSE-MIT", "LICENSE-APACHE"];
+
+/// The license texts of the packages up to 0.7.13 (MIT OR Apache-2.0). An update removes them
+/// when they are the package's own, unchanged; a user's own copies stay.
+const RETIRED_DOCS: &[&str] = &["LICENSE-MIT", "LICENSE-APACHE"];
+
+fn remove_retired_docs(dir: &Path) {
+    for name in RETIRED_DOCS {
+        if doc_is_ours(dir, name) == Some(true) {
+            let _ = std::fs::remove_file(dir.join(name));
+        }
+    }
+}
 
 /// Where an install records the SHA-256 of the [`DOCS`] it wrote, so the uninstaller deletes
 /// only those, unchanged.
@@ -665,6 +677,7 @@ fn install_locked(zip: &Path, dir: &Path, manifest: Option<&Manifest>) -> Result
         None => root.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_prefix("litebrisk-ide-")).and_then(|n| n.split('-').next()).map(str::to_string),
     };
     let n = swap(&root, dir)?;
+    remove_retired_docs(dir);
     // The uninstaller deletes only these texts as written, not a user's own.
     let _ = record_docs(dir);
     // Apps & features shows the new version.
@@ -1087,6 +1100,19 @@ mod tests {
         assert!(s.due(10), "a clock set back checks again");
         std::fs::write(&p, "not json").unwrap();
         assert_eq!(State::load(&p), State::default());
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn retired_licenses_go_only_as_written() {
+        let d = temp("retired");
+        write(&d.join("LICENSE-MIT"), "mit");
+        write(&d.join("LICENSE-APACHE"), "apache");
+        record_docs(&d).unwrap();
+        write(&d.join("LICENSE-APACHE"), "the user's edit");
+        remove_retired_docs(&d);
+        assert!(!d.join("LICENSE-MIT").exists(), "unchanged: removed");
+        assert!(d.join("LICENSE-APACHE").exists(), "changed: kept");
         let _ = std::fs::remove_dir_all(&d);
     }
 

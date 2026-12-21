@@ -60,7 +60,7 @@ cargo xtask package-portable   # --no-build packages an already built exe
 The zip contains:
 
 - `litebrisk-ide.exe`
-- `README.md`, `LICENSE-MIT`, `LICENSE-APACHE`
+- `README.md`, `LICENSE` (GPL-3.0) and `NOTICE` (its additional term: the credit line)
 - `THIRD-PARTY-NOTICES.txt`, the licenses of the Rust crates and icons compiled into `litebrisk-ide.exe`
 - `lib\debugpy`, the debugger, with its license files
 - `lib\ty.exe` and `lib\ruff.exe` with their licenses, so code insight and inspections work without installing anything

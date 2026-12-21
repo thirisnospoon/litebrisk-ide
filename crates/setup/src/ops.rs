@@ -119,9 +119,12 @@ const TOP: &[&str] = &[
     "litebrisk-ide.exe",
     "uninstall.exe",
     "README.md",
+    "LICENSE",
+    "NOTICE",
+    "THIRD-PARTY-NOTICES.txt",
+    // Up to 0.7.13.
     "LICENSE-MIT",
     "LICENSE-APACHE",
-    "THIRD-PARTY-NOTICES.txt",
     "portable",
     update::MANIFEST,
     "lib",
@@ -300,7 +303,7 @@ mod tests {
         "litebrisk-ide.exe.litebrisk-ide-old",
         "uninstall.exe",
         "README.md",
-        "LICENSE-MIT",
+        "LICENSE",
         "lib/ty.exe",
         "lib/ruff.LICENSE.txt",
         "lib/debugpy/__init__.py",
@@ -324,12 +327,12 @@ mod tests {
         for f in PACKAGE {
             write(&d.join(f));
         }
-        write(&d.join("LICENSE-APACHE"));
+        write(&d.join("NOTICE"));
         update::record_docs(&d).unwrap();
         std::fs::write(d.join("README.md"), "my notes").unwrap();
         assert_eq!(remove_install(&d), (0, true, 1));
         assert!(d.join("README.md").is_file(), "changed: kept");
-        assert!(!d.join("LICENSE-MIT").exists() && !d.join("LICENSE-APACHE").exists(), "unchanged: deleted");
+        assert!(!d.join("LICENSE").exists() && !d.join("NOTICE").exists(), "unchanged: deleted");
         assert!(!d.join(update::MANIFEST).exists());
         let _ = std::fs::remove_dir_all(&d);
     }
@@ -341,9 +344,9 @@ mod tests {
         for f in PACKAGE.iter().chain(&["notes.txt"]) {
             write(&d.join(f));
         }
-        // notes.txt, README.md, LICENSE-MIT
+        // notes.txt, README.md, LICENSE
         assert_eq!(remove_install(&d), (0, true, 3));
-        assert!(d.join("README.md").is_file() && d.join("LICENSE-MIT").is_file());
+        assert!(d.join("README.md").is_file() && d.join("LICENSE").is_file());
         let _ = std::fs::remove_dir_all(&d);
     }
 

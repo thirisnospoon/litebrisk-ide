@@ -563,6 +563,9 @@ msgstr "Довідка"
 msgid "What's New in Litebrisk IDE"
 msgstr "Що нового в Litebrisk IDE"
 
+msgid "About Litebrisk IDE"
+msgstr "Про Litebrisk IDE"
+
 msgid "Increase Font Size in All Editors"
 msgstr "Збільшити розмір шрифту в усіх редакторах"
 
@@ -1918,6 +1921,24 @@ msgstr "Очистити все"
 
 msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
 msgstr "Нічого не виконується. Запустіть файл за допомогою Ctrl+Shift+F10, вибрану конфігурацію — за допомогою Shift+F10."
+
+msgid "Version {version}"
+msgstr "Версія {version}"
+
+msgid "Litebrisk IDE is free software under the GNU General Public License v3.0, with an additional term that keeps the credit below. It comes with no warranty."
+msgstr "Litebrisk IDE — вільна програма під GNU General Public License v3.0 з додатковою умовою зберігати зазначення авторства нижче. Надається без жодних гарантій."
+
+msgid "Project Page"
+msgstr "Сторінка проєкту"
+
+msgid "License"
+msgstr "Ліцензія"
+
+msgid "Third-Party Notices"
+msgstr "Сторонні ліцензії"
+
+msgid "Close"
+msgstr "Закрити"
 
 msgid "Auto-test is on for '{name}': saving a file runs it again"
 msgstr "Автотест увімкнено для '{name}': збереження файлу знову запускає його"
@@ -3733,9 +3754,6 @@ msgstr "↑↓ — вибір · Enter, Ctrl+D або подвійне клац�
 
 msgid "Compare with Local"
 msgstr "Порівняти з локальним"
-
-msgid "Close"
-msgstr "Закрити"
 
 msgid "All branches"
 msgstr "Усі гілки"

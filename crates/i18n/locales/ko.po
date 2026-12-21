@@ -563,6 +563,9 @@ msgstr "도움말"
 msgid "What's New in Litebrisk IDE"
 msgstr "Litebrisk IDE의 새로운 기능"
 
+msgid "About Litebrisk IDE"
+msgstr "Litebrisk IDE 정보"
+
 msgid "Increase Font Size in All Editors"
 msgstr "모든 편집기의 글꼴 크기 늘리기"
 
@@ -1918,6 +1921,24 @@ msgstr "모두 지우기"
 
 msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
 msgstr "실행 중인 항목이 없습니다. Ctrl+Shift+F10으로 파일을, Shift+F10으로 선택한 구성을 실행하세요."
+
+msgid "Version {version}"
+msgstr "버전 {version}"
+
+msgid "Litebrisk IDE is free software under the GNU General Public License v3.0, with an additional term that keeps the credit below. It comes with no warranty."
+msgstr "Litebrisk IDE는 GNU General Public License v3.0에 따른 자유 소프트웨어이며, 아래 저작자 표시를 유지하는 추가 조항이 있습니다. 어떠한 보증도 제공되지 않습니다."
+
+msgid "Project Page"
+msgstr "프로젝트 페이지"
+
+msgid "License"
+msgstr "라이선스"
+
+msgid "Third-Party Notices"
+msgstr "타사 고지"
+
+msgid "Close"
+msgstr "닫기"
 
 msgid "Auto-test is on for '{name}': saving a file runs it again"
 msgstr "'{name}'의 자동 테스트가 켜졌습니다: 파일을 저장하면 다시 실행합니다"
@@ -3733,9 +3754,6 @@ msgstr "↑↓ 선택 · Enter, Ctrl+D 또는 더블 클릭: 전체 차이 · Es
 
 msgid "Compare with Local"
 msgstr "로컬과 비교"
-
-msgid "Close"
-msgstr "닫기"
 
 msgid "All branches"
 msgstr "모든 브랜치"

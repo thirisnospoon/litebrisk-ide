@@ -89,7 +89,7 @@ pub fn package(root: &Path, no_build: bool) -> Result<PathBuf, String> {
     if cfg!(windows) {
         crate::sign(&dir.join(&program))?;
     }
-    for f in ["README.md", "LICENSE-MIT", "LICENSE-APACHE"] {
+    for f in ["README.md", "LICENSE", "NOTICE"] {
         copy(&root.join(f), &dir)?;
     }
     // The icon of the Linux menu entry (`--install`).
