@@ -1,5 +1,5 @@
-//! The balloon that offers to install a missing package (coverage.py, debugpy) into the
-//! interpreter a launch needs, then starts that launch again.
+//! The balloon that offers to install a missing package (coverage.py, debugpy, ty) into the
+//! interpreter a launch needs, then starts that launch (or ty) again.
 
 use super::Workspace;
 use crate::theme::{ui_px, Theme};
@@ -18,6 +18,8 @@ pub enum Then {
     Debug(RunConfig),
     /// Attach to Process `.0` (shown as `.1`).
     Attach(u32, String),
+    /// Start ty: code insight comes on.
+    Ty,
 }
 
 pub struct InstallOffer {
@@ -46,6 +48,10 @@ impl Workspace {
             Then::Attach(_, process) => trf(
                 "{package} is not installed in {env}. Install it and attach to {process}?",
                 &[("package", shown), ("env", &label), ("process", &process.to_string())],
+            ),
+            Then::Ty => trf(
+                "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?",
+                &[("env", &label)],
             ),
         };
         let button = |id: &'static str, text: String, primary: bool| {
@@ -125,6 +131,7 @@ impl Workspace {
                                 this.before_passed = None;
                             }
                             Then::Attach(pid, process) => this.reattach(pid, process, cx),
+                            Then::Ty => this.retry_ty(cx),
                         }
                     }
                     Err(e) => {

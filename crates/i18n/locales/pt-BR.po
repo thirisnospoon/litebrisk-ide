@@ -4478,6 +4478,9 @@ msgstr "{package} não está instalado em {env}. Instalá-lo e depurar '{config}
 msgid "{package} is not installed in {env}. Install it and attach to {process}?"
 msgstr "{package} não está instalado em {env}. Instalá-lo e anexar a {process}?"
 
+msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
+msgstr "A análise de código está desligada: ty não está instalado em {env}. Instalar para tipos, navegação e correções rápidas?"
+
 msgid "Installing {package}…"
 msgstr "Instalando {package}…"
 

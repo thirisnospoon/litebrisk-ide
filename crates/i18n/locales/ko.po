@@ -4478,6 +4478,9 @@ msgstr "{package}이(가) {env}에 설치되어 있지 않습니다. 설치한 �
 msgid "{package} is not installed in {env}. Install it and attach to {process}?"
 msgstr "{package}이(가) {env}에 설치되어 있지 않습니다. 설치한 뒤 {process}에 연결할까요?"
 
+msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
+msgstr "코드 분석이 꺼져 있습니다: {env}에 ty가 설치되어 있지 않습니다. 타입, 탐색, 빠른 수정을 위해 설치할까요?"
+
 msgid "Installing {package}…"
 msgstr "{package} 설치 중…"
 

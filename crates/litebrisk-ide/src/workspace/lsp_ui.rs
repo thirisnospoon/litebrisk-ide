@@ -83,6 +83,14 @@ impl Workspace {
         project.into_iter().chain(others).find_map(|p| lsp::find_tool("ty", Some(&p))).or_else(|| lsp::find_tool("ty", None))
     }
 
+    /// ty was just installed: look for it again and start it.
+    pub(super) fn retry_ty(&mut self, cx: &mut Context<Self>) {
+        if self.lsp.state == TyState::Missing {
+            self.lsp.state = TyState::Unknown;
+        }
+        self.ensure_ty(cx);
+    }
+
     /// Start ty once interpreters are known. Cheap to call often.
     pub(super) fn ensure_ty(&mut self, cx: &mut Context<Self>) {
         if self.lsp.state == TyState::Ready {
@@ -107,7 +115,14 @@ impl Workspace {
             self.lsp.state = TyState::Missing;
             let msg = tr("Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter");
             self.status = msg.into();
-            self.show_toast(msg.into(), false, cx);
+            // A local interpreter can get it with one click; otherwise say how.
+            match self.interpreter(cx).filter(|_| self.env.read(cx).ssh().is_none()) {
+                Some(i) if self.install_offer.is_none() => {
+                    self.install_offer = Some(super::install_offer_ui::InstallOffer { package: "ty", python: i.path, then: super::install_offer_ui::Then::Ty });
+                    cx.notify();
+                }
+                _ => self.show_toast(msg.into(), false, cx),
+            }
             return;
         };
         self.lsp.state = TyState::Starting;

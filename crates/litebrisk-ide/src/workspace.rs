@@ -270,6 +270,33 @@ enum PopupKind {
     CompareWith,
 }
 
+impl PopupKind {
+    /// A question with a few fixed answers: no text field, typing does nothing; the arrows,
+    /// Enter, Escape and the mouse pick.
+    fn is_choice(self) -> bool {
+        matches!(self, PopupKind::Confirm | PopupKind::FileDelete | PopupKind::Import | PopupKind::OpenWhere | PopupKind::KeymapAction(_))
+    }
+
+    /// A list picked from more than searched: its filter field shows only once the list is
+    /// long or something is typed (typing filters either way).
+    fn filters_on_demand(self) -> bool {
+        matches!(
+            self,
+            PopupKind::RunConfigs(_)
+                | PopupKind::Interpreters
+                | PopupKind::AddInterpreter
+                | PopupKind::Projects
+                | PopupKind::VcsOperations
+                | PopupKind::Intentions
+                | PopupKind::DockerConnections
+                | PopupKind::SshHosts
+        )
+    }
+
+    /// Lists up to this long show no filter field until something is typed.
+    const SHORT_LIST: usize = 8;
+}
+
 #[derive(Clone)]
 pub enum Tab {
     Editor(Entity<Editor>),
@@ -2319,6 +2346,7 @@ impl Workspace {
                     Some(Target::Dir(_) | Target::Task) | None => self.focus_editor(window, cx),
                 }
             }
+            "backspace" if p.kind.is_choice() => {}
             "backspace" => {
                 if k.modifiers.control {
                     p.query.clear();
@@ -2328,6 +2356,7 @@ impl Workspace {
                 p.selected = 0;
                 self.refresh_popup_in(cx);
             }
+            _ if p.kind.is_choice() => {}
             _ => {
                 if !(k.modifiers.control || k.modifiers.alt || k.modifiers.platform) {
                     if let Some(ch) = crate::keys::typed_text(k) {
@@ -3266,6 +3295,9 @@ impl Workspace {
             PopupKind::SearchEverywhere(t) => Some(t),
             _ => None,
         };
+        // The filter field: not on a question with fixed answers, and on a short pick list only
+        // once something is typed.
+        let field = !p.kind.is_choice() && !(p.kind.filters_on_demand() && p.query.is_empty() && p.items.len() <= PopupKind::SHORT_LIST);
         let indexing = match p.kind {
             PopupKind::SearchEverywhere(SeTab::Classes | SeTab::Symbols) => self.symbols_indexing(),
             PopupKind::SearchEverywhere(_) => self.files.is_none(),
@@ -3334,7 +3366,9 @@ impl Workspace {
                             )
                         })
                         .when(!title.is_empty(), |d| d.child(div().px(px(14.)).pt(px(10.)).font_weight(gpui::FontWeight::SEMIBOLD).child(title.to_string())))
-                        .child(
+                        .when(!field, |d| d.child(div().h(px(6.))))
+                        .when(field, |d| {
+                            d.child(
                             div()
                                 .m(px(10.))
                                 .px(px(10.))
@@ -3352,7 +3386,8 @@ impl Workspace {
                                 } else {
                                     div().flex().child(p.query.clone()).child(div().w(px(1.5)).h(ui_px(16.)).bg(Theme::caret())).into_any_element()
                                 }),
-                        )
+                            )
+                        })
                         .child(
                             div()
                                 .id("popup-list")

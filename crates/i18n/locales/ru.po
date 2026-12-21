@@ -4478,6 +4478,9 @@ msgstr "{package} не установлен в {env}. Установить ег�
 msgid "{package} is not installed in {env}. Install it and attach to {process}?"
 msgstr "{package} не установлен в {env}. Установить его и присоединиться к {process}?"
 
+msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
+msgstr "Анализ кода выключен: ty не установлен в {env}. Установить его для типов, навигации и быстрых исправлений?"
+
 msgid "Installing {package}…"
 msgstr "Установка {package}…"
 

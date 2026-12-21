@@ -4478,6 +4478,9 @@ msgstr "{env} に {package} がインストールされていません。イン�
 msgid "{package} is not installed in {env}. Install it and attach to {process}?"
 msgstr "{env} に {package} がインストールされていません。インストールして {process} にアタッチしますか?"
 
+msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
+msgstr "コード解析はオフです: {env} に ty がインストールされていません。型、ナビゲーション、クイックフィックスのためにインストールしますか?"
+
 msgid "Installing {package}…"
 msgstr "{package} をインストール中…"
 

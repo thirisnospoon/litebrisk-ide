@@ -4478,6 +4478,9 @@ msgstr "{package} n'est pas installé dans {env}. L'installer et déboguer « {c
 msgid "{package} is not installed in {env}. Install it and attach to {process}?"
 msgstr "{package} n'est pas installé dans {env}. L'installer et s'attacher à {process} ?"
 
+msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
+msgstr "L'analyse du code est désactivée : ty n'est pas installé dans {env}. L'installer pour les types, la navigation et les corrections rapides ?"
+
 msgid "Installing {package}…"
 msgstr "Installation de {package}…"
 

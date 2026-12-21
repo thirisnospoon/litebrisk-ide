@@ -4478,6 +4478,9 @@ msgstr "{env} 中未安裝 {package}。要安裝並偵錯「{config}」嗎?"
 msgid "{package} is not installed in {env}. Install it and attach to {process}?"
 msgstr "{env} 中未安裝 {package}。要安裝並附加至 {process} 嗎?"
 
+msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
+msgstr "程式碼分析已關閉：{env} 中未安裝 ty。要安裝它以取得型別、導覽和快速修正嗎？"
+
 msgid "Installing {package}…"
 msgstr "正在安裝 {package}…"
 
