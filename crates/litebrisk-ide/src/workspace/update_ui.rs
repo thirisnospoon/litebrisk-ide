@@ -395,10 +395,12 @@ impl Workspace {
     }
 
     /// Later / Close / Esc. A download keeps going; the balloon shows it.
+    /// Close, Later, × and Escape. A download in progress goes on in the balloon; an installed
+    /// update closes for good, the title bar's Restart pill keeps it at hand.
     fn update_close(&mut self, cx: &mut Context<Self>) {
         let keep = self.update.busy() || self.update.phase == Phase::Ready;
         self.update.dialog = false;
-        self.update.balloon = keep && !self.update.whats_new;
+        self.update.balloon = self.update.busy() && !self.update.whats_new;
         if !keep {
             self.update.release = None;
             self.update.phase = Phase::Idle;

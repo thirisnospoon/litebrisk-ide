@@ -1524,6 +1524,9 @@ impl Editor {
 
     fn on_mouse_down(&mut self, e: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.focus);
+        if e.button == MouseButton::Left {
+            self.reveal_hovered_secret();
+        }
         self.caret_tip = None;
         self.hover = None;
         self.tip_hovered = false;
@@ -1633,6 +1636,10 @@ impl Editor {
             return;
         }
         if self.hover_inlay(e.position) {
+            cx.notify();
+        }
+        let over_text = if in_gutter { None } else { self.pos_for_point(e.position) };
+        if self.secret_hover(over_text) {
             cx.notify();
         }
         // On the problem tooltip itself: it stays, whatever text is under it.
@@ -1974,6 +1981,9 @@ impl Render for Editor {
                     cx.notify();
                 }
                 if !*hovered {
+                    if this.secret_hover(None) {
+                        cx.notify();
+                    }
                     this.hover_scrollbar(None, cx);
                     this.sticky_hover(None, cx);
                     this.stripe_hover(None, cx);
@@ -2819,8 +2829,20 @@ impl Element for EditorElement {
             let t = b.line(l);
             let chars: Vec<char> = t.chars().skip(sh.cols.start).take(sh.cols.len()).collect();
             let hidden = sh.clear.iter().map(|k| 1. - k).sum::<f32>() / sh.clear.len().max(1) as f32;
+            // Under the mouse (it takes a click): an accent tint and a thin accent outline.
+            let hovered = ed.secrets.hover.as_ref().is_some_and(|(hl, hr, _)| *hl == l && *hr == sh.cols);
             for (x0, x1, y) in spans(l, sh.cols.start, sh.cols.end, false) {
-                under.push(fill(Bounds::from_corners(point(x0 - px(2.), y + px(2.)), point(x1 + px(2.), y + lh - px(2.))), Theme::text().opacity(0.06 * hidden)).corner_radii(px(4.)));
+                let strip = Bounds::from_corners(point(x0 - px(3.), y + px(2.)), point(x1 + px(3.), y + lh - px(2.)));
+                if hovered {
+                    under.push(
+                        fill(strip, Theme::accent().opacity(0.10 * hidden))
+                            .corner_radii(px(4.))
+                            .border_widths(px(1.))
+                            .border_color(Theme::accent().opacity(0.45 * hidden)),
+                    );
+                } else {
+                    under.push(fill(strip, Theme::text().opacity(0.06 * hidden)).corner_radii(px(4.)));
+                }
             }
             let ink = Theme::text();
             for (i, ch) in chars.iter().enumerate() {

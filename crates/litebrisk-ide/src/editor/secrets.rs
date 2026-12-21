@@ -40,6 +40,8 @@ pub(super) struct Secrets {
     last_caret: Option<(usize, usize)>,
     /// Wipes running: value hash → (start, column in the value it spreads from).
     wipes: HashMap<u64, (Instant, usize)>,
+    /// The hidden secret under the mouse: (line, columns, the column pointed at).
+    pub(super) hover: Option<(usize, Range<usize>, usize)>,
 }
 
 /// How a secret on a line is drawn this frame.
@@ -68,12 +70,15 @@ fn reveal(h: u64) {
     g.get_or_insert_with(HashMap::new).insert(h, Instant::now());
 }
 
-/// Files of `NAME=value` lines, where an unquoted value runs to the end of the line.
+/// Config, script and plain-text files, where a value may stand unquoted (`NAME=value`,
+/// `API Key: value`); in code an unquoted value is an expression.
 pub(super) fn env_like(path: Option<&std::path::Path>) -> bool {
-    let Some(p) = path else { return false };
+    let Some(p) = path else { return true };
     let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
-    name.starts_with(".env") || name.ends_with(".env") || matches!(ext.as_str(), "env" | "ini" | "cfg" | "conf" | "properties" | "sh" | "bash" | "zsh" | "ps1" | "bat" | "cmd")
+    name.starts_with(".env")
+        || name.ends_with(".env")
+        || matches!(ext.as_str(), "" | "env" | "ini" | "cfg" | "conf" | "properties" | "sh" | "bash" | "zsh" | "ps1" | "bat" | "cmd" | "txt" | "md" | "yaml" | "yml" | "log")
 }
 
 fn tok(c: char) -> bool {
@@ -124,6 +129,9 @@ pub(super) fn scan(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
     known_tokens(&c, &mut out);
     url_password(&c, &mut out);
     assignment(&c, env, &mut out);
+    if env {
+        label(&c, &mut out);
+    }
     if pem {
         let t = line.trim().trim_matches(|ch| ch == '"' || ch == '\'' || ch == ',');
         let t = t.strip_suffix("\\n").unwrap_or(t);
@@ -301,6 +309,42 @@ fn assignment(c: &[char], env: bool, out: &mut Vec<Range<usize>>) {
     }
 }
 
+/// A line `Label words: value` or `Label words = value` (notes, YAML): the value, when the
+/// label says secret (`API Key`, `Client Secret`, `Password`) and the value is the line's
+/// last word and looks random.
+fn label(c: &[char], out: &mut Vec<Range<usize>>) {
+    let n = c.len();
+    let mut s = 0;
+    while s < n && c[s].is_whitespace() {
+        s += 1;
+    }
+    let Some(sep) = (s..n.min(s + 48)).find(|&k| matches!(c[k], ':' | '=')) else { return };
+    let name: String = c[s..sep].iter().collect();
+    let name = name.trim();
+    if name.is_empty() || !name.chars().all(|ch| ch.is_ascii_alphanumeric() || matches!(ch, ' ' | '_' | '-' | '.')) {
+        return;
+    }
+    let key = name.to_ascii_lowercase().replace([' ', '-', '.'], "_");
+    if !(secret_name(&key) || key.ends_with("_key") || key == "key") {
+        return;
+    }
+    let mut vs = sep + 1;
+    while vs < n && c[vs].is_whitespace() {
+        vs += 1;
+    }
+    let mut ve = vs;
+    while ve < n && !c[ve].is_whitespace() {
+        ve += 1;
+    }
+    if c[ve..].iter().any(|ch| !ch.is_whitespace()) || ve - vs < 8 {
+        return;
+    }
+    let v: String = c[vs..ve].iter().collect();
+    if !placeholder(&v) && looks_random(&c[vs..ve]) {
+        out.push(vs..ve);
+    }
+}
+
 /// Template text, examples and the like.
 fn placeholder(v: &str) -> bool {
     let l = v.to_ascii_lowercase();
@@ -368,15 +412,41 @@ impl Editor {
         if moved {
             let (l, col) = caret;
             if let Some(r) = self.secrets.lines.get(&l).and_then(|rs| rs.iter().find(|r| r.start < col && col < r.end).cloned()) {
-                let value: String = self.buffer.line(l).chars().skip(r.start).take(r.len()).collect();
-                let h = hash(&value);
-                if revealed_at(h).is_none() {
-                    reveal(h);
-                    self.secrets.wipes.insert(h, (Instant::now(), col - r.start));
-                }
+                self.reveal_secret(l, r, col);
             }
         }
         self.secrets.wipes.retain(|_, (t, _)| t.elapsed() < WIPE);
+    }
+
+    /// Reveal the secret at `cols` of `line`, the wipe spreading from column `from`.
+    fn reveal_secret(&mut self, line: usize, cols: Range<usize>, from: usize) {
+        let value: String = self.buffer.line(line).chars().skip(cols.start).take(cols.len()).collect();
+        let h = hash(&value);
+        if revealed_at(h).is_none() {
+            reveal(h);
+            self.secrets.wipes.insert(h, (Instant::now(), from.clamp(cols.start, cols.end.saturating_sub(1)) - cols.start));
+        }
+    }
+
+    /// The mouse over the text at `pos` (None: it left): which hidden secret it is on, for the
+    /// hand pointer and the hover look. True when that changed.
+    pub(super) fn secret_hover(&mut self, pos: Option<usize>) -> bool {
+        let found = pos.filter(|_| self.secrets_on()).and_then(|pos| {
+            let (l, col) = self.buffer.pos_to_line_col(pos);
+            let r = self.secrets.lines.get(&l)?.iter().find(|r| r.start <= col && col < r.end)?.clone();
+            let value: String = self.buffer.line(l).chars().skip(r.start).take(r.len()).collect();
+            revealed_at(hash(&value)).is_none().then_some((l, r, col))
+        });
+        let changed = found.as_ref().map(|(l, r, _)| (*l, r.clone())) != self.secrets.hover.as_ref().map(|(l, r, _)| (*l, r.clone()));
+        self.secrets.hover = found;
+        changed
+    }
+
+    /// A click on a hidden secret reveals it from the point clicked (the caret goes there too).
+    pub(super) fn reveal_hovered_secret(&mut self) {
+        if let Some((l, r, col)) = self.secrets.hover.take() {
+            self.reveal_secret(l, r, col);
+        }
     }
 
     /// Whether a reveal wipe is running (the view asks for the next frame).
@@ -476,6 +546,17 @@ mod tests {
         assert_eq!(hidden("    \"client_secret\": \"9f8e7D6c5B4a3F2e1D0c\",", false), vec!["9f8e7D6c5B4a3F2e1D0c"]);
         assert_eq!(hidden("SECRET_KEY = 'django-insecure-4k#9x!m2p@q7w'", false), vec!["django-insecure-4k#9x!m2p@q7w"]);
         assert!(hidden("SECRET_KEY = 'django-insecure-4k#9x!m2p@q7w'", false).len() == 1);
+    }
+
+    #[test]
+    fn labels_in_notes() {
+        assert_eq!(hidden("API Key: deec74-0cfb8a2", true), vec!["deec74-0cfb8a2"]);
+        assert_eq!(hidden("API Secret: c51dfc-a8f9f0-401c65-74ac1e-dfdc6ad0", true), vec!["c51dfc-a8f9f0-401c65-74ac1e-dfdc6ad0"]);
+        assert_eq!(hidden("  client secret = Zq8pL2xV9mT4", true), vec!["Zq8pL2xV9mT4"]);
+        assert!(hidden("API Key: deec74-0cfb8a2", false).is_empty(), "not in code files");
+        for l in ["Monkey: 12345678abc", "API Key: see the vault", "Password: hunter2", "key: value-with-words", "API Key: ab12cd34 and more"] {
+            assert!(hidden(l, true).is_empty(), "{l}: {:?}", hidden(l, true));
+        }
     }
 
     #[test]
