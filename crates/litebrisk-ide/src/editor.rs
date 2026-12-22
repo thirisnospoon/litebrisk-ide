@@ -33,6 +33,7 @@ mod big;
 mod column;
 mod complete_statement;
 pub mod convert;
+mod curl_paste;
 mod disk;
 pub(crate) mod doc_view;
 mod extract;
@@ -1481,7 +1482,7 @@ impl Editor {
                 if let Some(t) = cx.read_from_clipboard().and_then(|c| c.text()) {
                     let t = t.replace("\r\n", "\n");
                     remember_clip(&t);
-                    b.paste(&t);
+                    self.paste_with_curl(&t, |b| b.paste(&t));
                 }
             }
             A::ExtendSelection => {

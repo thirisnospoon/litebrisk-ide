@@ -278,6 +278,9 @@ impl Workspace {
                 v.push(self.action_entry(tr("Jump to Cursor (Set Next Statement)"), Action::SetNextStatement, true, true));
             }
         }
+        if path.as_deref().is_some_and(http_client::is_http_path) {
+            v.push(self.action_entry(tr(Action::CopyRequestAsCurl.info().title), Action::CopyRequestAsCurl, true, true));
+        }
         if let Some(p) = path {
             v.extend(self.git_menu_entries(&p, Some(&ed), cx));
             v.push(self.path_entries(p));

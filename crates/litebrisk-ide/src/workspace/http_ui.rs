@@ -259,9 +259,43 @@ impl Workspace {
                 }
                 true
             }
+            keymap::Action::CopyRequestAsCurl => {
+                self.http_copy_as_curl(cx);
+                true
+            }
             keymap::Action::RunContext => self.http_run_current(cx),
             _ => false,
         }
+    }
+
+    /// Copy Request as cURL: the request at the caret as a command for bash, its variables
+    /// filled in from the environment picked for the file.
+    fn http_copy_as_curl(&mut self, cx: &mut Context<Self>) {
+        let ed = self.active_editor().map(|e| e.read(cx)).filter(|e| e.path.as_deref().is_some_and(http_client::is_http_path));
+        let Some((path, text, line)) = ed.and_then(|e| Some((e.path.clone()?, e.text_string(), e.caret_line_col().0))) else {
+            self.status = tr("Open an .http file to copy its requests").into();
+            return;
+        };
+        let file = http_client::parse(&text);
+        let Some(ix) = file.request_at(line) else {
+            self.status = tr("No request here").into();
+            return;
+        };
+        let rel = self.rel(&path);
+        let env = self.http_envs().get(&rel).cloned();
+        let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
+        let task = cx.background_executor().spawn(async move { http_client::curl::command(&file, ix, &Envs::load(&dir), env.as_deref(), &dir) });
+        cx.spawn(async move |this, cx| {
+            let command = task.await;
+            let _ = this.update(cx, |this, cx| match command {
+                Ok(c) => {
+                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(c));
+                    this.show_toast(tr("Copied the request as a curl command").into(), false, cx);
+                }
+                Err(e) => this.show_toast(e, true, cx),
+            });
+        })
+        .detach();
     }
 
     /// Rerun from a response: the request at that line of the file, as it is now.

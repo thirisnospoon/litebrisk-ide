@@ -323,6 +323,7 @@ actions! {
     CompareFiles => "Compare Files", "Compare";
     CompareWithClipboard => "Compare with Clipboard", "Compare";
     RunAllHttpRequests => "Run All Requests in File", "HTTP Client";
+    CopyRequestAsCurl => "Copy Request as cURL", "HTTP Client";
 
     // Python tools
     RunCell => "Run Cell (# %%) in Python Console", "Tools";

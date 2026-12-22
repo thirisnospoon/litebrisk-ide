@@ -110,7 +110,8 @@ impl Editor {
     /// Paste from History: insert this text at every caret.
     pub fn paste_text(&mut self, text: &str, cx: &mut gpui::Context<Self>) {
         remember_clip(text);
-        self.buffer.paste_python(&text.replace("\r\n", "\n"));
+        let text = text.replace("\r\n", "\n");
+        self.paste_with_curl(&text, |b| b.paste_python(&text));
         self.ensure_caret_visible();
         cx.notify();
     }
