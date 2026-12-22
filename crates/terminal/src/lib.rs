@@ -922,6 +922,18 @@ fn kill_tree(pid: u32) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A color equal to `FG` or `BG` would be drawn as the theme's text or background. Only
+    /// the black of a dark theme may vanish: it is as good as the background there.
+    #[test]
+    fn no_theme_color_stands_for_text_or_background() {
+        for t in &themes::THEMES {
+            for (i, c) in t.ansi.iter().enumerate().filter(|(i, _)| t.light || *i > 0) {
+                let [_, r, g, b] = c.to_be_bytes();
+                assert!([r, g, b] != FG && [r, g, b] != BG, "{}: color {i}", t.id);
+            }
+        }
+    }
     use std::sync::mpsc;
     use std::time::{Duration, Instant};
 
