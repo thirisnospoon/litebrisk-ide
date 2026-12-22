@@ -847,3 +847,45 @@ fn select_next_occurrence_never_selects_a_word_twice() {
     b.type_char('x');
     assert_eq!(b.text(), "x cd ab");
 }
+
+#[test]
+fn merged_steps_undo_and_redo_as_one() {
+    let mut b = Buffer::new("abc");
+    b.insert("0");
+    b.break_undo_group();
+    let state = b.undo_state();
+    b.replace_ranges(vec![(1..2, String::new())]);
+    b.insert("xy");
+    b.newline();
+    b.insert("z");
+    let after = b.text();
+    b.merge_undo_since(state);
+    b.undo();
+    assert_eq!(b.text(), "0abc");
+    b.redo();
+    assert_eq!(b.text(), after);
+    assert_eq!(b.undo_carets(), Some(&[Selection::caret(1)][..]));
+    b.undo();
+    b.undo();
+    assert_eq!(b.text(), "abc");
+    // The state was undone past: nothing is merged.
+    b.insert("1");
+    b.insert("2");
+    b.merge_undo_since(state);
+    assert_eq!(b.text(), "12abc");
+}
+
+#[test]
+fn merging_keeps_the_saved_state() {
+    let mut b = Buffer::new("abc");
+    let state = b.undo_state();
+    b.insert("x");
+    b.newline();
+    b.mark_saved();
+    b.merge_undo_since(state);
+    assert!(!b.is_dirty());
+    b.undo();
+    assert!(b.is_dirty());
+    b.redo();
+    assert!(!b.is_dirty());
+}

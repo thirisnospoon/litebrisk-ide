@@ -538,6 +538,34 @@ impl Buffer {
         }
     }
 
+    /// Names the text before the next undo step, for [`Self::merge_undo_since`].
+    pub fn undo_state(&self) -> u64 {
+        self.state()
+    }
+
+    /// Make the steps after `state` (from [`Self::undo_state`]) one step: a Vim command and the
+    /// typing it starts. Nothing happens when `state` was undone past or dropped meanwhile.
+    pub fn merge_undo_since(&mut self, state: u64) {
+        let from = match self.undo.iter().rposition(|t| t.id == state) {
+            Some(i) => i + 1,
+            None if state == self.base_state => 0,
+            None => return,
+        };
+        self.break_undo_group();
+        let mut steps = self.undo.drain(from..);
+        let Some(mut one) = steps.next() else { return };
+        for t in steps {
+            one.edits.extend(t.edits);
+            (one.after, one.at, one.id) = (t.after, t.at, t.id);
+        }
+        self.undo.push(one);
+    }
+
+    /// The carets from before the newest undo step was made.
+    pub fn undo_carets(&self) -> Option<&[Selection]> {
+        self.undo.last().map(|t| t.before.as_slice())
+    }
+
     /// Record one rope edit (tagged with the version it produces).
     fn log_change(&mut self, start: usize, removed: usize, inserted: usize) {
         self.changes.push_back((self.version + 1, start, removed, inserted));
