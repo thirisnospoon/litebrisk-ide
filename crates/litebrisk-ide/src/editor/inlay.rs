@@ -21,7 +21,7 @@ const PAD: &str = " ";
 #[derive(Clone, Debug, PartialEq)]
 pub struct Hint {
     /// Byte offset in the line it stands before.
-    byte: usize,
+    pub(super) byte: usize,
     /// Drawn text, with the padding.
     shown: String,
     /// The whole label when `shown` is shortened.
@@ -40,7 +40,7 @@ impl Hint {
     /// The label as drawn, without the padding.
     #[cfg(feature = "smoke")]
     fn label(&self) -> &str {
-        &self.shown[PAD.len()..self.shown.len() - PAD.len()]
+        self.shown.trim()
     }
 }
 
@@ -108,7 +108,8 @@ impl Editor {
         let ghost = self.live_type_ghost().filter(|g| g.line == line && g.text == text);
         let tabs = text.contains('\t');
         let previews = self.inline_previews(line);
-        if ghost.is_none() && !tabs && previews.is_none() {
+        let notes = self.version_notes.on_line(line, text);
+        if ghost.is_none() && !tabs && previews.is_none() && notes.is_empty() {
             return std::borrow::Cow::Borrowed(hints);
         }
         let mut all = hints.to_vec();
@@ -124,6 +125,9 @@ impl Editor {
             if text.is_char_boundary(*byte) {
                 add(Hint { byte: *byte, shown: shown.clone(), full: None, ghost: false });
             }
+        }
+        for (byte, n) in notes {
+            add(Hint { byte: *byte, shown: format!("  {}", n.label), full: (!n.action.is_empty()).then(|| n.action.clone()), ghost: true });
         }
         // The text system draws a tab with no width: spaces after it reach the next tab stop.
         for (byte, width) in tab_pads(text) {
@@ -205,21 +209,27 @@ impl Editor {
     /// Mouse move: the full text of a shortened hint under `p` becomes a tooltip. True when
     /// the tooltip changed.
     pub(super) fn hover_inlay(&mut self, p: Point<Pixels>) -> bool {
-        let tip = (|| {
-            let l = self.layout.as_ref()?;
-            let y = f32::from(p.y - l.bounds.top()) + self.scroll_y;
-            let line = self.line_of_row((y / super::line_height()).floor().max(0.0) as usize);
-            let text = self.buffer.line(line);
-            let hints = self.hints_on(line, &text);
-            if hints.iter().all(|h| h.full.is_none()) {
-                return None;
-            }
-            let shown = l.shaped(line)?.index_for_x(p.x - l.text_x)?;
-            Some((p, hint_at(&hints, shown)?.full.clone()?))
-        })();
+        let hint = self.hint_under(p);
+        let on_note = hint.as_ref().is_some_and(|(line, h)| self.version_notes.on_line(*line, &self.buffer.line(*line)).iter().any(|(b, _)| *b == h.byte));
+        let hand = std::mem::replace(&mut self.version_notes.hover, on_note) != on_note;
+        let tip = hint.and_then(|(_, h)| Some((p, h.full?)));
         let changed = tip.as_ref().map(|t| &t.1) != self.inlays.tip.as_ref().map(|t| &t.1);
         self.inlays.tip = tip;
-        changed
+        changed || hand
+    }
+
+    /// The hint under `p` that has more to say, and its line.
+    pub(super) fn hint_under(&self, p: Point<Pixels>) -> Option<(usize, Hint)> {
+        let l = self.layout.as_ref()?;
+        let y = f32::from(p.y - l.bounds.top()) + self.scroll_y;
+        let line = self.line_of_row((y / super::line_height()).floor().max(0.0) as usize);
+        let text = self.buffer.line(line);
+        let hints = self.hints_on(line, &text);
+        if hints.iter().all(|h| h.full.is_none()) {
+            return None;
+        }
+        let shown = l.shaped(line)?.index_for_x(p.x - l.text_x)?;
+        hint_at(&hints, shown).filter(|h| h.full.is_some()).map(|h| (line, h.clone()))
     }
 
     pub(super) fn render_inlay_tip(&self) -> Option<gpui::AnyElement> {

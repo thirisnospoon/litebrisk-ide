@@ -42,6 +42,8 @@ impl Workspace {
         // ty picks its executable when it starts: from the project interpreter now.
         self.restart_ty(cx);
         self.sync_terminal_env(cx);
+        // Newer package versions are looked up for trusted projects only.
+        self.relint_all(cx);
         cx.notify();
     }
 

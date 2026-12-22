@@ -1,7 +1,7 @@
 //! What an interpreter has installed, read from its site-packages folder (no Python started),
 //! the requirement lines of a requirements file, and the distribution an import comes from.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 
@@ -21,25 +21,45 @@ pub fn site_packages(python: &Path) -> Vec<PathBuf> {
     lib.flatten().map(|d| d.path().join("site-packages")).filter(|p| p.is_dir()).collect()
 }
 
-/// The normalized names of the installed distributions (`*.dist-info`, `*.egg-info`), or
-/// `None` when the site-packages folder is not known.
-pub fn installed(python: &Path) -> Option<HashSet<String>> {
+/// An installed distribution: its version and its `*.dist-info` (`*.egg-info`) folder.
+#[derive(Clone, Debug)]
+pub struct Dist {
+    pub version: String,
+    info: PathBuf,
+}
+
+impl Dist {
+    /// Installed from a folder, a file or Git, not from a package index (PEP 610).
+    pub fn is_direct(&self) -> bool {
+        self.info.join("direct_url.json").is_file()
+    }
+}
+
+/// The installed distributions by normalized name, or `None` when the site-packages folder
+/// is not known.
+pub fn dists(python: &Path) -> Option<HashMap<String, Dist>> {
     let dirs = site_packages(python);
     if dirs.is_empty() {
         return None;
     }
-    let mut out = HashSet::new();
+    let mut out = HashMap::new();
     for d in dirs {
         for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
             let n = e.file_name().to_string_lossy().to_string();
             if let Some(stem) = n.strip_suffix(".dist-info").or_else(|| n.strip_suffix(".egg-info")) {
                 // `Name-1.2.3` (the version never has a `-`).
-                let name = stem.rsplit_once('-').map_or(stem, |(n, _)| n);
-                out.insert(normalize(name));
+                let (name, version) = stem.rsplit_once('-').unwrap_or((stem, ""));
+                out.insert(normalize(name), Dist { version: version.to_string(), info: e.path() });
             }
         }
     }
     Some(out)
+}
+
+/// The normalized names of the installed distributions, or `None` when the site-packages
+/// folder is not known.
+pub fn installed(python: &Path) -> Option<HashSet<String>> {
+    dists(python).map(|d| d.into_keys().collect())
 }
 
 /// A requirement of a requirements file: the project name and where it is (bytes of the
@@ -154,7 +174,7 @@ mod tests {
     }
 
     #[test]
-    fn dists() {
+    fn import_names() {
         assert_eq!(dist_for_module("cv2"), "opencv-python");
         assert_eq!(dist_for_module("google.protobuf.message"), "protobuf");
         assert_eq!(dist_for_module("requests.adapters"), "requests");
@@ -168,13 +188,16 @@ mod tests {
         let site = d.join("Lib").join("site-packages");
         std::fs::create_dir_all(site.join("Flask_Login-0.6.3.dist-info")).unwrap();
         std::fs::create_dir_all(site.join("six-1.16.0.egg-info")).unwrap();
+        std::fs::write(site.join("Flask_Login-0.6.3.dist-info").join("direct_url.json"), "{}").unwrap();
         std::fs::write(d.join("pyvenv.cfg"), "home = x\n").unwrap();
         std::fs::create_dir_all(d.join("Scripts")).unwrap();
         let py = d.join("Scripts").join("python.exe");
         std::fs::write(&py, "").unwrap();
         let got = installed(&py);
+        let direct = dists(&py).map(|d| (d["flask-login"].is_direct(), d["six"].is_direct(), d["six"].version.clone()));
         let _ = std::fs::remove_dir_all(&d);
         let got = got.expect("site-packages");
         assert!(got.contains("flask-login") && got.contains("six"), "{got:?}");
+        assert_eq!(direct, Some((true, false, "1.16.0".to_string())));
     }
 }

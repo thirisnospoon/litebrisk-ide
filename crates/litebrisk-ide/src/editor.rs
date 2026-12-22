@@ -64,6 +64,7 @@ mod sticky;
 mod stripe;
 pub mod templates;
 pub mod type_hint;
+pub mod version_notes;
 mod whitespace;
 mod secrets;
 mod word_complete;
@@ -211,6 +212,7 @@ pub struct Editor {
     /// A live template / Surround With being filled in (Tab moves between its fields).
     tpl: Option<templates::TemplateRun>,
     inlays: inlay::Inlays,
+    version_notes: version_notes::VersionNotes,
     /// Ctrl+F / Ctrl+R bar.
     find: Option<find::FindBar>,
     /// The last search, for F3 after the bar is closed and for reopening it.
@@ -585,6 +587,7 @@ impl Editor {
             insight: lsp::Insight::default(),
             tpl: None,
             inlays: Default::default(),
+            version_notes: Default::default(),
             find: None,
             last_find: find::FindOpts::default(),
             last_replace: String::new(),
@@ -697,6 +700,7 @@ impl Editor {
             insight: lsp::Insight::default(),
             tpl: None,
             inlays: Default::default(),
+            version_notes: Default::default(),
             find: None,
             last_find: find::FindOpts::default(),
             last_replace: String::new(),
@@ -919,7 +923,7 @@ impl Editor {
                 .and_then(|p| p.extension())
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "md" | "markdown" | "txt" | "rst"));
-        let req = self.path.as_deref().is_some_and(run::env::installed::is_requirements_file);
+        let req = self.path.as_deref().is_some_and(run::env::versions::has_dependencies);
         if !(self.is_python() || ts || prose || req) || self.lint_sent == v {
             return None;
         }
@@ -1555,7 +1559,7 @@ impl Editor {
         if e.button == MouseButton::Left && self.sticky_click(e.position, cx) {
             return;
         }
-        if e.button == MouseButton::Left && self.vision_click(e.position, cx) {
+        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.version_click(e.position, cx)) {
             return;
         }
         if self.fold_click(e.position) {

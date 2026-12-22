@@ -325,6 +325,14 @@ Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely 
 - `Alt+Enter` there offers Install requirement `'x'` and, when several are missing, Install all missing requirements.
 - Only missing packages are reported, not version mismatches. Interpreters whose `site-packages` folder Litebrisk IDE cannot find (conda, Linux system Pythons) are not checked.
 
+### Package versions
+
+- After a dependency in `requirements*.txt` and `pyproject.toml` (also Poetry's tables and dependency groups), dimmed text names a newer version ("2.32.5 available") and the installed one when it does not fit ("1.0 installed"). A click on it, or `Alt+Enter` → Update `'x'` to …, changes the version and keeps the way it is written: the operator, the count of numbers of `~=` and `^`, extras, markers and comments. `Alt+Enter` also updates the whole file at once.
+- Not offered: pre-releases, yanked versions, versions for a newer Python than the project's, and versions above a limit in the file (`<3`).
+- Versions come from the same index as the suggestions of the Python Packages window. It is asked for the package names once when the file is opened, for trusted projects only, and the answers are kept for 6 hours. Nothing is asked when the project or pip is set to another or an extra index, a package folder or an index with a password, or when uv works offline; packages installed from a folder or Git are not asked about either.
+- Settings → Editor → Appearance → Show newer package versions turns it off.
+- Not supported: `package.json`.
+
 ### Environment variables
 
 - Inside `os.getenv("…")`, `os.environ["…"]`, `os.environ.get("…")`, python-decouple's `config("…")` and `process.env.…`, completion lists the names from the project's `.env` files and run configurations with the file each comes from. Values are never shown.

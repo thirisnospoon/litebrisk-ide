@@ -104,6 +104,7 @@ mod ts_ui;
 mod update_ui;
 mod vcs_model;
 mod venv_ui;
+mod versions_ui;
 mod zen_ui;
 
 use crate::diff_view::DiffView;
@@ -544,6 +545,8 @@ pub struct Workspace {
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
     json_classes: Option<json_classes_ui::JsonDialog>,
+    /// The editors whose file's dependencies the package index was asked about.
+    versions_asked: std::collections::HashSet<gpui::EntityId>,
     tree: ProjectTree,
     tree_selected: Option<NodeId>,
     tree_scroll: UniformListScrollHandle,
@@ -870,6 +873,7 @@ impl Workspace {
             new_project: None,
             seq: None,
             json_classes: None,
+            versions_asked: Default::default(),
             tree,
             tree_selected: Some(0),
             tree_scroll: UniformListScrollHandle::new(),

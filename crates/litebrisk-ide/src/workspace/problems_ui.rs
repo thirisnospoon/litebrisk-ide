@@ -301,7 +301,7 @@ impl Workspace {
                         || this.biome_wanted(p)
                         || this.web_lsp_wanted(p)
                         || super::spell_ui::spell_wanted(p)
-                        || run::env::installed::is_requirements_file(p)
+                        || run::env::versions::has_dependencies(p)
                 });
             if ed.read(cx).lint_sent != v && checked {
                 this.schedule_lint(ed.clone(), LINT_DELAY, cx);
@@ -361,6 +361,7 @@ impl Workspace {
                 let (v, t) = ed.update(cx, |e, _| e.take_lint_request())?;
                 this.spell_check(ed.clone(), v, &t, cx);
                 this.requirements_check(ed.clone(), v, &t, cx);
+                this.versions_check(ed.clone(), v, &t, cx);
                 this.env_check(ed.clone(), v, &t, cx);
                 if ed.read(cx).is_python() || super::ts_ui::is_ts_path(&path) {
                     this.ty_check(ed.clone(), path.clone(), v, &t, cx);
@@ -797,7 +798,7 @@ impl Workspace {
     pub(super) fn show_intentions(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let mut typos = self.focused_editor(window, cx).map(|ed| self.typo_items(&ed, cx)).unwrap_or_default();
         if let Some(ed) = self.focused_editor(window, cx) {
-            typos.splice(0..0, self.requirement_items(&ed, cx));
+            typos.splice(0..0, self.requirement_items(&ed, cx).into_iter().chain(self.version_items(&ed, cx)));
         }
         // On a selection: Convert Selection (Base64, URL, JSON, escapes, hashes) at the end.
         let conv = self.focused_editor(window, cx).map(|ed| self.convert_items(&ed, cx)).unwrap_or_default();
