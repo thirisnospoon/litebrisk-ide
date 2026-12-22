@@ -47,25 +47,7 @@ pub(super) fn paint_wave(window: &mut Window, x0: Pixels, x1: Pixels, y: Pixels,
 
 /// Strike a byte range of a line's text runs through (deprecated names).
 pub(super) fn strike(runs: Vec<TextRun>, range: Range<usize>) -> Vec<TextRun> {
-    let mut out = Vec::with_capacity(runs.len() + 2);
-    let mut at = 0;
-    for r in runs {
-        let (s, e) = (at, at + r.len);
-        at = e;
-        let (a, b) = (range.start.clamp(s, e), range.end.clamp(s, e));
-        if a >= b {
-            out.push(r);
-            continue;
-        }
-        if a > s {
-            out.push(TextRun { len: a - s, ..r.clone() });
-        }
-        out.push(TextRun { len: b - a, strikethrough: Some(StrikethroughStyle { thickness: px(1.), color: Some(r.color) }), ..r.clone() });
-        if e > b {
-            out.push(TextRun { len: e - b, ..r });
-        }
-    }
-    out
+    super::map_runs(runs, range, |r| TextRun { strikethrough: Some(StrikethroughStyle { thickness: px(1.), color: Some(r.color) }), ..r })
 }
 
 /// Where the wave's top goes in a row: just under the text's baseline area.

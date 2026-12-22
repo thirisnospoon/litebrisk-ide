@@ -331,6 +331,7 @@ impl Workspace {
                 }
             }
             EditorEvent::UsagesWanted => this.code_vision_wanted(ed.clone(), cx),
+            EditorEvent::BlameWanted => this.line_blame_wanted(ed.clone(), cx),
             EditorEvent::ShowUsagesAtCaret => this.dispatch(keymap::Action::FindUsages, window, cx),
             ev => this.lsp_editor_event(ed.clone(), ev, window, cx),
         })

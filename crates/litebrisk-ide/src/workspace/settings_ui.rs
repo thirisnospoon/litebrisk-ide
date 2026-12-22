@@ -49,6 +49,11 @@ pub(super) enum SetCtl {
     Spacing(i8),
     Inlay,
     CodeVision,
+    Brackets,
+    CommentMarks,
+    /// Problems at the end of the line: an index into `settings::LineProblems::ALL`.
+    LineProblems(u8),
+    LineBlame,
     Animations,
     Updates,
     Whitespace,
@@ -80,7 +85,9 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Whitespace, Secrets, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Brackets, CommentMarks]);
+        v.extend((0..3).map(LineProblems));
+        v.extend([LineBlame, Whitespace, Secrets, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), CommentCol, CommentSpace]);
         v.extend([Biome, Plots, Reformat, Imports, Cancel, Ok]);
         v
@@ -250,6 +257,10 @@ impl Workspace {
             SetCtl::Spell => self.settings_edit(|s| s.spell_check = !s.spell_check, window),
             SetCtl::Inlay => self.settings_edit(|s| s.inlay_hints = !s.inlay_hints, window),
             SetCtl::CodeVision => self.settings_edit(|s| s.code_vision_usages = !s.code_vision_usages, window),
+            SetCtl::Brackets => self.settings_edit(|s| s.rainbow_brackets = !s.rainbow_brackets, window),
+            SetCtl::CommentMarks => self.settings_edit(|s| s.comment_marks = !s.comment_marks, window),
+            SetCtl::LineProblems(i) => self.settings_edit(|s| s.line_problems = settings::LineProblems::ALL[i as usize % 3], window),
+            SetCtl::LineBlame => self.settings_edit(|s| s.line_blame = !s.line_blame, window),
             SetCtl::Animations => self.settings_edit(|s| s.animations = !s.animations, window),
             SetCtl::Updates => self.settings_edit(|s| s.check_updates = !s.check_updates, window),
             SetCtl::Biome => self.settings_edit(|s| s.biome_everywhere = !s.biome_everywhere, window),
@@ -465,6 +476,24 @@ impl Workspace {
         };
         let inlay = checkbox("set-inlay", s.inlay_hints, tr("Show inlay hints"), tr("(inferred types, parameter names)"), SetCtl::Inlay, cx);
         let vision = checkbox("set-vision", s.code_vision_usages, tr("Show usages"), tr("(\u{201c}N usages\u{201d} above Python definitions)"), SetCtl::CodeVision, cx);
+        let brackets = checkbox("set-brackets", s.rainbow_brackets, tr("Color brackets by nesting depth"), tr(""), SetCtl::Brackets, cx);
+        let comment_marks =
+            checkbox("set-comment-marks", s.comment_marks, tr("Color marked comments"), tr("(that begin with !, ?, TODO or FIXME)"), SetCtl::CommentMarks, cx);
+        let line_blame =
+            checkbox("set-line-blame", s.line_blame, tr("Show the author of the caret line"), tr("(who changed it last, when and why, from Git)"), SetCtl::LineBlame, cx);
+        let line_problems = settings::LineProblems::ALL
+            .iter()
+            .enumerate()
+            .map(|(i, l)| {
+                let name = match l {
+                    settings::LineProblems::Off => tr("Off"),
+                    settings::LineProblems::Caret => tr("Caret line only"),
+                    settings::LineProblems::All => tr("All lines"),
+                };
+                (name.to_string(), s.line_problems == *l, SetCtl::LineProblems(i as u8))
+            })
+            .collect();
+        let line_problems = choices("set-line-problems", line_problems, cx).into_any_element();
         let biome =
             checkbox("set-biome", s.biome_everywhere, tr("Use Biome without biome.json"), tr("(its recommended rules for JS, TS, CSS, JSON)"), SetCtl::Biome, cx);
         let reformat = checkbox("set-reformat", s.reformat_on_save, tr("Reformat code"), tr("(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"),
@@ -599,6 +628,10 @@ impl Workspace {
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › APPEARANCE")))
                                 .child(row(tr("Inlay hints"), inlay))
                                 .child(row(tr("Code Vision"), vision))
+                                .child(row(tr("Brackets"), brackets))
+                                .child(row(tr("Comments"), comment_marks))
+                                .child(row(tr("Inline problems"), line_problems))
+                                .child(row(tr("Git blame"), line_blame))
                                 .child(row(tr("Whitespaces"), whitespace))
                                 .child(row(tr("Secrets"), secrets))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › NATURAL LANGUAGES")))

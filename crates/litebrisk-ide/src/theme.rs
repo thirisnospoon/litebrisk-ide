@@ -248,6 +248,32 @@ impl Theme {
     pub fn bookmark() -> Hsla {
         ui("bookmark", 0x5f8dd3, 0x3574f0)
     }
+    /// Matching brackets, by how many pairs are around them; the colours repeat.
+    pub fn bracket(depth: usize) -> Hsla {
+        const DARK: [u32; 6] = [0xc9b26b, 0xb58ac2, 0x6fa3cf, 0x74ad8b, 0xc98f6d, 0x62aab0];
+        const LIGHT: [u32; 6] = [0x8f6a00, 0x8a4a9e, 0x2f6cab, 0x2f7d4f, 0xa3552a, 0x1f7a80];
+        let i = depth % DARK.len();
+        pick(DARK[i], LIGHT[i])
+    }
+    /// A problem's text after its line: the severity's hue, quieter than its wave.
+    pub fn line_problem(severity: lint::Severity) -> Hsla {
+        match severity {
+            lint::Severity::Error => pick(0xa85560, 0xc0625a),
+            _ => pick(0x8f7a3c, 0x9a7420),
+        }
+    }
+    /// The author of the caret's line, after it.
+    pub fn line_blame() -> Hsla {
+        ui("line_blame", 0x63666d, 0x969aa5)
+    }
+    /// Comments that begin with a mark: quieter than a problem of the same hue.
+    pub fn comment_mark(mark: syntax::CommentMark) -> Hsla {
+        match mark {
+            syntax::CommentMark::Important => pick(0xd0737c, 0xb5403a),
+            syntax::CommentMark::Question => pick(0x6d9fd6, 0x2b67b5),
+            syntax::CommentMark::Todo => pick(0xcc9455, 0xa65f0c),
+        }
+    }
     /// TODO comments (marks on the error stripe).
     pub fn todo() -> Hsla {
         ui("todo", 0x8bb33d, 0x008dde)

@@ -162,25 +162,28 @@ impl Workspace {
                 }
             }
             RunEvent::OpenFile(path) => self.open_file(path, window, cx),
-            RunEvent::OpenUrl(url) => {
-                // The program's output chose this link (OSC 8 can name any target): only web
-                // and mail links are opened.
-                let Some(url) = crate::links::external_url(url) else {
-                    self.status = crate::links::refused(url);
-                    return;
-                };
-                // A server bound to all interfaces is reached through localhost.
-                let url = url.replacen("://0.0.0.0", "://127.0.0.1", 1);
-                self.status = trf("Opening {url}", &[("url", &url)]);
-                // Smokes record the address instead of opening a browser.
-                if !crate::smoke::active() {
-                    let _ = crate::links::open_url(cx, &url);
-                }
-                self.last_url = Some(url);
-            }
+            RunEvent::OpenUrl(url) => self.open_web_link(url, cx),
             _ => {}
         }
         cx.notify();
+    }
+
+    /// Opens a link a program printed or a file holds. Its text can name any target (OSC 8):
+    /// only web and mail links are opened.
+    pub(super) fn open_web_link(&mut self, url: &str, cx: &mut Context<Self>) {
+        cx.notify();
+        let Some(url) = crate::links::external_url(url) else {
+            self.status = crate::links::refused(url);
+            return;
+        };
+        // A server bound to all interfaces is reached through localhost.
+        let url = url.replacen("://0.0.0.0", "://127.0.0.1", 1);
+        self.status = trf("Opening {url}", &[("url", &crate::editor::secrets::masked(&url))]);
+        // Smokes record the address instead of opening a browser.
+        if !crate::smoke::active() {
+            let _ = crate::links::open_url(cx, &url);
+        }
+        self.last_url = Some(url);
     }
 
     fn open_at(&mut self, path: &Path, line: usize, window: &mut Window, cx: &mut Context<Self>) {

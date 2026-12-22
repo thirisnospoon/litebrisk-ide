@@ -32,6 +32,8 @@ pub use select::{clipboard_history, remember_clip};
 mod big;
 mod column;
 mod complete_statement;
+mod count;
+mod decor;
 pub mod convert;
 mod disk;
 pub(crate) mod doc_view;
@@ -44,6 +46,7 @@ mod fold;
 mod guides;
 mod html_edit;
 mod inlay;
+mod line_end;
 mod lines;
 mod local_sig;
 mod lsp;
@@ -64,7 +67,8 @@ mod stripe;
 pub mod templates;
 pub mod type_hint;
 mod whitespace;
-mod secrets;
+pub(crate) mod secrets;
+mod web_link;
 mod word_complete;
 mod wrap;
 pub use centered::set_distraction_free;
@@ -79,6 +83,10 @@ const RIGHT_MARGIN: usize = 120;
 /// Files shorter than this are diffed against HEAD on every edit, longer ones in the
 /// background after `VCS_DEBOUNCE` without typing.
 const VCS_SYNC_LINES: usize = 2_000;
+/// Longer files get no change marks.
+const VCS_MAX_LINES: usize = 20_000;
+/// Lines that start above this (from the editor's top) share their row with the problem counts.
+const WIDGET_BOTTOM: f32 = 24.;
 const VCS_DEBOUNCE: std::time::Duration = std::time::Duration::from_millis(150);
 
 pub fn line_height() -> f32 {
@@ -184,7 +192,7 @@ pub struct Editor {
     /// ruff and ty problems merged, sorted by position, for buffer version `diag_version`.
     pub diagnostics: Vec<Diagnostic>,
     /// Each checker's latest results (ruff, ty).
-    by_source: [Vec<Diagnostic>; 7],
+    by_source: Found,
     /// The buffer version and text each checker's results were found in: their problem and
     /// fix positions are in it (a rope copy shares its storage). Checkers report at different
     /// times, so the shown problems can come from different versions.
@@ -267,6 +275,15 @@ pub struct Editor {
     drawn: std::time::Instant,
     /// Code Vision's "N usages" lines (editor/vision.rs).
     vision: vision::Vision,
+    /// The status bar's text for the selection (editor/count.rs).
+    selection_info: count::SelectionInfo,
+    /// The link under the pointer while Ctrl is held (editor/web_link.rs).
+    web_link: Option<web_link::WebLink>,
+    /// The texts after the code: problems and the author of the caret's line, and where they
+    /// were painted (editor/line_end.rs).
+    line_problems: line_end::Problems,
+    caret_blame: line_end::CaretBlame,
+    line_end_texts: line_end::PaintedTexts,
     _live: Live,
 }
 
@@ -310,6 +327,9 @@ pub enum DiagSource {
     Eslint = 6,
 }
 
+/// The problems of each checker, by [`DiagSource`]; shared with background work.
+type Found = [std::sync::Arc<[Diagnostic]>; 7];
+
 /// Events for the workspace.
 pub enum EditorEvent {
     /// The inspection widget (✗ 1 ⚠ 3) was clicked.
@@ -348,6 +368,8 @@ pub enum EditorEvent {
     ReplaceSetsMenu(Point<Pixels>),
     /// Code Vision needs usage counts: see [`Editor::vision_request`].
     UsagesWanted,
+    /// The author of the caret's line is needed: see [`Editor::set_line_blame`].
+    BlameWanted,
     /// A usage count was clicked (the caret is on the name): Find Usages.
     ShowUsagesAtCaret,
 }
@@ -363,8 +385,8 @@ fn severity_color(s: Severity) -> gpui::Hsla {
     }
 }
 
-/// Recolor a byte range of a line's text runs (unused code is greyed out).
-fn recolor(runs: Vec<TextRun>, range: Range<usize>, color: gpui::Hsla) -> Vec<TextRun> {
+/// The text runs of a line with `f` applied to the byte range `range`.
+fn map_runs(runs: Vec<TextRun>, range: Range<usize>, f: impl Fn(TextRun) -> TextRun) -> Vec<TextRun> {
     let mut out = Vec::with_capacity(runs.len() + 2);
     let mut at = 0;
     for r in runs {
@@ -378,7 +400,7 @@ fn recolor(runs: Vec<TextRun>, range: Range<usize>, color: gpui::Hsla) -> Vec<Te
         if a > s {
             out.push(TextRun { len: a - s, ..r.clone() });
         }
-        out.push(TextRun { len: b - a, color, ..r.clone() });
+        out.push(f(TextRun { len: b - a, ..r.clone() }));
         if e > b {
             out.push(TextRun { len: e - b, ..r });
         }
@@ -386,28 +408,14 @@ fn recolor(runs: Vec<TextRun>, range: Range<usize>, color: gpui::Hsla) -> Vec<Te
     out
 }
 
+/// Recolor a byte range of a line's text runs (unused code is greyed out).
+fn recolor(runs: Vec<TextRun>, range: Range<usize>, color: gpui::Hsla) -> Vec<TextRun> {
+    map_runs(runs, range, |r| TextRun { color, ..r })
+}
+
 /// Scale the alpha of a byte range of a line's text runs by `k` (Hide Secrets).
 fn fade(runs: Vec<TextRun>, range: Range<usize>, k: f32) -> Vec<TextRun> {
-    let mut out = Vec::with_capacity(runs.len() + 2);
-    let mut at = 0;
-    for r in runs {
-        let (s, e) = (at, at + r.len);
-        at = e;
-        let (a, b) = (range.start.clamp(s, e), range.end.clamp(s, e));
-        if a >= b {
-            out.push(r);
-            continue;
-        }
-        if a > s {
-            out.push(TextRun { len: a - s, ..r.clone() });
-        }
-        let color = r.color.opacity(k);
-        out.push(TextRun { len: b - a, color, ..r.clone() });
-        if e > b {
-            out.push(TextRun { len: e - b, ..r });
-        }
-    }
-    out
+    map_runs(runs, range, |r| TextRun { color: r.color.opacity(k), ..r })
 }
 
 /// The runs covering `range` of a line's text, cut to it (run lengths are bytes).
@@ -478,7 +486,7 @@ fn map_edits(b: &Buffer, edits: &[lint::Edit], version: u64, rope: &text::TextRo
 }
 
 /// The (version, text) of the checker whose results hold a problem `found` picks.
-fn diag_base(by_source: &[Vec<Diagnostic>], bases: &[(u64, text::TextRope)], found: impl Fn(&Diagnostic) -> bool) -> Option<(u64, text::TextRope)> {
+fn diag_base(by_source: &Found, bases: &[(u64, text::TextRope)], found: impl Fn(&Diagnostic) -> bool) -> Option<(u64, text::TextRope)> {
     by_source.iter().zip(bases).find(|(ds, _)| ds.iter().any(&found)).map(|(_, b)| b.clone())
 }
 
@@ -565,6 +573,11 @@ impl Editor {
             diff_blocks: Vec::new(),
             revision: None,
             vision: Default::default(),
+            selection_info: Default::default(),
+            web_link: None,
+            line_problems: Default::default(),
+            caret_blame: Default::default(),
+            line_end_texts: Default::default(),
             coverage: None,
             vcs_version: u64::MAX,
             show_gutter: true,
@@ -677,6 +690,11 @@ impl Editor {
             diff_blocks: Vec::new(),
             revision: None,
             vision: Default::default(),
+            selection_info: Default::default(),
+            web_link: None,
+            line_problems: Default::default(),
+            caret_blame: Default::default(),
+            line_end_texts: Default::default(),
             coverage: None,
             vcs_version: u64::MAX,
             show_gutter: false,
@@ -732,6 +750,7 @@ impl Editor {
             self.vcs_base = base.map(Into::into);
             self.vcs_version = u64::MAX;
             self.vcs_job = None;
+            self.forget_line_blame();
             if self.vcs_base.is_none() {
                 self.vcs_changes.clear();
             }
@@ -746,7 +765,7 @@ impl Editor {
         if self.vcs_version == v || self.vcs_job == Some(v) {
             return;
         }
-        if self.vcs_base.is_none() || self.buffer.len_lines() < VCS_SYNC_LINES || self.buffer.len_lines() > 20_000 {
+        if self.vcs_base.is_none() || self.buffer.len_lines() < VCS_SYNC_LINES || self.buffer.len_lines() > VCS_MAX_LINES {
             self.vcs_now();
             return;
         }
@@ -785,7 +804,7 @@ impl Editor {
             return;
         }
         self.vcs_version = v;
-        if self.vcs_base.is_none() || self.buffer.len_lines() > 20_000 {
+        if self.vcs_base.is_none() || self.buffer.len_lines() > VCS_MAX_LINES {
             self.vcs_changes.clear();
             return;
         }
@@ -934,19 +953,20 @@ impl Editor {
         if version != self.buffer.version() {
             return false;
         }
-        self.by_source[source as usize] = diags;
+        self.by_source[source as usize] = diags.into();
         self.source_base[source as usize] = (version, self.buffer.rope().clone());
         // ty repeats some ruff findings (undefined names): keep ruff's, it has fixes and noqa.
         // A graver ty finding on the same span stays (`import-not-found` under ruff's F401).
         let ruff = &self.by_source[0];
-        let mut all = ruff.clone();
+        let mut all = ruff.to_vec();
         all.extend(self.by_source[1].iter().filter(|t| !ruff.iter().any(|r| r.start == t.start && r.end == t.end && r.severity <= t.severity)).cloned());
         all.extend(self.by_source[2].iter().cloned());
         all.extend(self.by_source[3].iter().cloned());
         all.extend(self.by_source[4].iter().cloned());
-        all.extend(self.by_source[5..].iter().flatten().cloned());
+        all.extend(self.by_source[5..].iter().flat_map(|found| found.iter()).cloned());
         all.sort_by_key(|d| (d.start, d.severity));
         self.diagnostics = all;
+        self.line_problems.reported();
         self.diag_version = version;
         self.hover = None;
         self.tip_hovered = false;
@@ -1552,7 +1572,7 @@ impl Editor {
         if e.button == MouseButton::Left && self.sticky_click(e.position, cx) {
             return;
         }
-        if e.button == MouseButton::Left && self.vision_click(e.position, cx) {
+        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.blame_click(e.position, cx)) {
             return;
         }
         if self.fold_click(e.position) {
@@ -1640,7 +1660,8 @@ impl Editor {
         if self.selecting || self.drag.is_some() {
             return;
         }
-        if self.vision_hover(Some(e.position), cx) {
+        self.hover_web_link(Some(e.position), e.modifiers.control, cx);
+        if self.vision_hover(Some(e.position), cx) || self.blame_hover(Some(e.position), cx) {
             self.mouse_left_text(cx);
             return;
         }
@@ -1775,6 +1796,17 @@ impl Editor {
 
 impl Editor {
     /// The inspection widget in the editor's top-right corner.
+    /// How much of the first lines' right end the problem counts take.
+    fn widget_width(&self) -> Pixels {
+        if !self.is_python() || self.diag_version == u64::MAX {
+            return px(0.);
+        }
+        let (e, w) = self.problem_counts();
+        let digits: usize = [e, w].iter().filter(|n| **n > 0).map(|n| n.to_string().len()).sum();
+        // Padding, and for each count its icon, its digits and the gap after it.
+        px(20. + 24. * 2. + 8. * digits as f32)
+    }
+
     fn render_widget(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let (e, w) = self.problem_counts();
         let stale = self.diag_version != self.buffer.version();
@@ -1977,6 +2009,9 @@ impl Render for Editor {
             .on_mouse_down(MouseButton::Middle, cx.listener(Self::on_middle_down))
             .on_mouse_up(MouseButton::Middle, cx.listener(|this, _, _, cx| this.middle_up(true, cx)))
             .on_mouse_move(cx.listener(Self::on_mouse_move))
+            .on_modifiers_changed(
+                cx.listener(|this, e: &gpui::ModifiersChangedEvent, window, cx| this.hover_web_link(Some(window.mouse_position()), e.modifiers.control, cx)),
+            )
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_scroll_wheel(cx.listener(Self::on_scroll))
@@ -1993,6 +2028,8 @@ impl Render for Editor {
                     if this.secret_hover(None) {
                         cx.notify();
                     }
+                    this.hover_web_link(None, false, cx);
+                    this.blame_hover(None, cx);
                     this.hover_scrollbar(None, cx);
                     this.sticky_hover(None, cx);
                     this.stripe_hover(None, cx);
@@ -2279,6 +2316,11 @@ impl Element for EditorElement {
                 ed.refresh_vcs(cx);
             }
             {
+                let _s = crate::stall::span("ed.update_line_ends");
+                ed.update_line_problems(cx);
+                ed.update_caret_blame(cx);
+            }
+            {
                 let _s = crate::stall::span("ed.refresh_line_extent");
                 ed.refresh_line_extent();
             }
@@ -2395,6 +2437,7 @@ impl Element for EditorElement {
             })
             .collect();
         let mut spans = Vec::new();
+        let mut tints = Vec::new();
         let mut i = 0;
         while i < rows.len() {
             let mut j = i;
@@ -2402,6 +2445,7 @@ impl Element for EditorElement {
                 j += 1;
             }
             let range = long[i].clone().unwrap_or_else(|| line_bytes(rows[i])..end_bytes(rows[j]));
+            tints.extend(ed.tints(range.clone()));
             spans.extend(match &ed.syntax {
                 Some(s) => {
                     let _s = crate::stall::span("editor.highlights");
@@ -2438,14 +2482,17 @@ impl Element for EditorElement {
             if let Some(shown) = long[ri].clone() {
                 let lb = line_bytes(l);
                 let piece = rope.byte_slice(shown.clone()).to_string();
-                let runs = color_runs(&spans, &mut si, shown.clone(), run);
+                let runs = decor::tint(color_runs(&spans, &mut si, shown.clone(), run), shown.start, &tints);
                 let len = b.line_len_bytes(l);
                 lines.push(long_line::shape(window, rope, l, len, shown.start - lb..shown.end - lb, piece, &runs, font_size, char_w));
             } else {
                 let text = b.line(l);
                 let lb = rope.char_to_byte(b.line_start(l));
                 let le = lb + text.len();
-                let mut runs = color_runs(&spans, &mut si, lb..le, run);
+                let mut runs = decor::tint(color_runs(&spans, &mut si, lb..le, run), lb, &tints);
+                if let Some(link) = ed.web_link.as_ref().filter(|k| k.line == l) {
+                    runs = web_link::underline(runs, char_to_byte(&text, link.cols.start)..char_to_byte(&text, link.cols.end));
+                }
                 for d in ed.diagnostics.iter().filter(|d| d.severity == Severity::Unused && d.start.line <= l && l <= d.end.line) {
                     let c0 = if d.start.line == l { d.start.col } else { 0 };
                     let c1 = if d.end.line == l { d.end.col } else { usize::MAX };
@@ -3007,6 +3054,26 @@ impl Element for EditorElement {
                 folded_boxes.push((q, point(x + px(4.), y)));
             }
         }
+        // Problems and the author of the caret's line go after everything else on the line.
+        let mut line_ends = Vec::new();
+        if !is_field && !self.diff_bg {
+            let right = bounds.right() - px(ed.bar_w() + 8.);
+            let widget = ed.widget_width();
+            for (i, &l) in rows.iter().enumerate() {
+                let k = n_rows(l);
+                let mut x = if k > 1 { x_of(l, b.line_len(l)) } else { text_x + pp.lines[i].width };
+                if ed.is_folded_header(l) {
+                    x += pp.char_w + pp.placeholder.width + px(8.);
+                }
+                if let Some((_, v)) = pp.inline_vals.iter().find(|(row, _)| *row == i) {
+                    x += pp.char_w * 3. + v.width;
+                }
+                let y = line_ys[i] + lh * (k - 1) as f32;
+                // The problem counts float over the first lines.
+                let right = if y < bounds.top() + px(WIDGET_BOTTOM) { right - widget } else { right };
+                line_ends.push(line_end::Place { line: l, end: point(x, y), right });
+            }
+        }
         // Problems: wavy underlines (errors and warnings) and marks on the right edge.
         let mut waves: Vec<(Pixels, Pixels, Pixels, gpui::Hsla)> = Vec::new();
         let mut stripe: Vec<gpui::PaintQuad> = Vec::new();
@@ -3167,6 +3234,7 @@ impl Element for EditorElement {
 
         drop(geom_span);
         let vision_painted = ed.vision.painted.clone();
+        let line_ends = ed.shape_line_ends(line_ends, pp.char_w, window);
         window.with_content_mask(Some(ContentMask { bounds }), |window| {
             for q in under {
                 window.paint_quad(q);
@@ -3231,6 +3299,9 @@ impl Element for EditorElement {
             for (q, at) in folded_boxes {
                 window.paint_quad(q);
                 let _ = pp.placeholder.paint(at, lh, window, cx);
+            }
+            for (at, text) in &line_ends {
+                let _ = text.paint(*at, lh, window, cx);
             }
             for (x0, x1, y, color) in waves {
                 squiggle::paint_wave(window, x0, x1, y, color);
@@ -3493,9 +3564,9 @@ mod map_edits_tests {
         };
         let del = Edit { start: Pos { line: 0, col: 0 }, end: Pos { line: 1, col: 0 }, content: String::new() };
         let fix = Fix { message: "Remove unused import".into(), safe: true, edits: vec![del] };
-        let mut by_source: [Vec<Diagnostic>; 7] = Default::default();
-        by_source[0] = vec![diag("F401", Some(fix.clone()))];
-        by_source[1] = vec![diag("unresolved-import", None)];
+        let mut by_source = Found::default();
+        by_source[0] = vec![diag("F401", Some(fix.clone()))].into();
+        by_source[1] = vec![diag("unresolved-import", None)].into();
         let mut bases: [(u64, text::TextRope); 7] = Default::default();
         bases[0] = ruff_base;
         bases[1] = ty_base;

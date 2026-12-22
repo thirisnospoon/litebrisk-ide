@@ -76,12 +76,45 @@ pub struct Settings {
     pub python_plots: bool,
     /// Editor › Inlay Hints › Code Vision: "N usages" above Python definitions.
     pub code_vision_usages: bool,
+    /// Editor › Appearance: matching brackets coloured by nesting depth.
+    pub rainbow_brackets: bool,
+    /// Comments that begin with `!`, `?`, TODO or FIXME in a colour of their own.
+    pub comment_marks: bool,
+    /// Which lines show their problem's text after the code.
+    pub line_problems: LineProblems,
+    /// Who changed the caret's line last, after the code.
+    pub line_blame: bool,
     /// Appearance › Language: an `i18n::LANGUAGES` code; empty follows the system's language.
     pub language: String,
     /// Tool window buttons on the window's edges, by name: their order (empty: the default
     /// one) and those hidden.
     pub tool_button_order: Vec<String>,
     pub hidden_tool_buttons: Vec<String>,
+}
+
+/// Which lines show the text of their most severe problem after the code.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum LineProblems {
+    Off,
+    Caret,
+    #[default]
+    All,
+}
+
+impl LineProblems {
+    pub const ALL: [LineProblems; 3] = [LineProblems::Off, LineProblems::Caret, LineProblems::All];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            LineProblems::Off => "off",
+            LineProblems::Caret => "caret",
+            LineProblems::All => "all",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|w| w.as_str() == s)
+    }
 }
 
 /// How wide the scrollbar's map is.
@@ -156,6 +189,10 @@ impl Default for Settings {
             spell_check: true,
             python_plots: true,
             code_vision_usages: true,
+            rainbow_brackets: true,
+            comment_marks: true,
+            line_problems: LineProblems::All,
+            line_blame: true,
             language: String::new(),
             tool_button_order: Vec::new(),
             hidden_tool_buttons: Vec::new(),
@@ -168,6 +205,10 @@ static INLAY_HINTS: AtomicBool = AtomicBool::new(true);
 static BIOME_EVERYWHERE: AtomicBool = AtomicBool::new(false);
 static SPELL_CHECK: AtomicBool = AtomicBool::new(true);
 static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
+static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
+static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
+static LINE_PROBLEMS: AtomicU32 = AtomicU32::new(LineProblems::All as u32);
+static LINE_BLAME: AtomicBool = AtomicBool::new(true);
 static FLOATING: AtomicBool = AtomicBool::new(false);
 static TAB_LIMIT: AtomicU32 = AtomicU32::new(DEFAULT_TAB_LIMIT);
 static DB_PAGE_SIZE: AtomicU32 = AtomicU32::new(DEFAULT_DB_PAGE_SIZE);
@@ -288,6 +329,12 @@ fn read(p: &Path) -> Settings {
             s.spell_check = flag("spell_check").unwrap_or(s.spell_check);
             s.python_plots = flag("python_plots").unwrap_or(s.python_plots);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
+            s.rainbow_brackets = flag("rainbow_brackets").unwrap_or(s.rainbow_brackets);
+            s.comment_marks = flag("comment_marks").unwrap_or(s.comment_marks);
+            s.line_blame = flag("line_blame").unwrap_or(s.line_blame);
+            if let Some(l) = v.get("line_problems").and_then(|t| t.as_str()).and_then(LineProblems::parse) {
+                s.line_problems = l;
+            }
             let names = |k: &str| -> Vec<String> {
                 v.get(k).and_then(|t| t.as_array()).map(|a| a.iter().filter_map(|n| n.as_str().map(str::to_string)).collect()).unwrap_or_default()
             };
@@ -329,6 +376,10 @@ pub fn apply(s: &Settings) {
     BIOME_EVERYWHERE.store(s.biome_everywhere, Ordering::Relaxed);
     SPELL_CHECK.store(s.spell_check, Ordering::Relaxed);
     CODE_VISION_USAGES.store(s.code_vision_usages, Ordering::Relaxed);
+    RAINBOW_BRACKETS.store(s.rainbow_brackets, Ordering::Relaxed);
+    COMMENT_MARKS.store(s.comment_marks, Ordering::Relaxed);
+    LINE_PROBLEMS.store(s.line_problems as u32, Ordering::Relaxed);
+    LINE_BLAME.store(s.line_blame, Ordering::Relaxed);
     FLOATING.store(s.floating, Ordering::Relaxed);
     TAB_LIMIT.store(s.tab_limit.clamp(1, 100), Ordering::Relaxed);
     DB_PAGE_SIZE.store(s.db_page_size.clamp(MIN_DB_PAGE_SIZE, MAX_DB_PAGE_SIZE), Ordering::Relaxed);
@@ -424,6 +475,10 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "spell_check": s.spell_check,
         "python_plots": s.python_plots,
         "code_vision_usages": s.code_vision_usages,
+        "rainbow_brackets": s.rainbow_brackets,
+        "comment_marks": s.comment_marks,
+        "line_problems": s.line_problems.as_str(),
+        "line_blame": s.line_blame,
         "language": s.language,
         "tool_button_order": s.tool_button_order,
         "hidden_tool_buttons": s.hidden_tool_buttons,
@@ -570,6 +625,26 @@ pub fn code_vision_usages() -> bool {
     CODE_VISION_USAGES.load(Ordering::Relaxed)
 }
 
+/// Matching brackets coloured by nesting depth.
+pub fn rainbow_brackets() -> bool {
+    RAINBOW_BRACKETS.load(Ordering::Relaxed)
+}
+
+/// Comments that begin with `!`, `?`, TODO or FIXME in a colour of their own.
+pub fn comment_marks() -> bool {
+    COMMENT_MARKS.load(Ordering::Relaxed)
+}
+
+/// Which lines show their problem's text after the code.
+pub fn line_problems() -> LineProblems {
+    LineProblems::ALL[LINE_PROBLEMS.load(Ordering::Relaxed) as usize % LineProblems::ALL.len()]
+}
+
+/// Who changed the caret's line last, after the code.
+pub fn line_blame() -> bool {
+    LINE_BLAME.load(Ordering::Relaxed)
+}
+
 pub fn inlay_hints() -> bool {
     INLAY_HINTS.load(Ordering::Relaxed)
 }
@@ -677,6 +752,10 @@ mod tests {
             spell_check: false,
             python_plots: false,
             code_vision_usages: false,
+            rainbow_brackets: false,
+            comment_marks: false,
+            line_problems: LineProblems::Caret,
+            line_blame: false,
             language: "zh-CN".into(),
             tool_button_order: vec!["commit".into(), "project".into()],
             hidden_tool_buttons: vec!["todo".into()],
@@ -730,6 +809,10 @@ mod tests {
             "spell_check": true,
             "python_plots": true,
             "code_vision_usages": true,
+            "rainbow_brackets": true,
+            "comment_marks": true,
+            "line_problems": "all",
+            "line_blame": true,
             "language": "",
             "tool_button_order": [],
             "hidden_tool_buttons": [],

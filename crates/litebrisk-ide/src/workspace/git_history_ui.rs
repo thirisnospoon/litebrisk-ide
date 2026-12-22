@@ -96,6 +96,7 @@ impl Workspace {
         }
         if editor.is_some() {
             v.push(self.action_entry(tr("Git: Annotate with Git Blame"), keymap::Action::Annotate, true, true));
+            v.push(self.action_entry(tr("Git: Copy GitHub Link"), keymap::Action::CopyGitHubLink, true, true));
         }
         v
     }
@@ -108,6 +109,58 @@ impl Workspace {
         let Some(path) = ed.read(cx).path.clone() else { return };
         let lines = Self::selected_lines(&ed, cx);
         self.show_history(&path, lines, cx);
+    }
+
+    /// Copy GitHub Link: the selected lines (or the caret's) of the active editor's file at the
+    /// current commit, on the site of the repository's remote.
+    pub(super) fn copy_github_link(&mut self, cx: &mut Context<Self>) {
+        use git::LinkError as E;
+        let Some(ed) = self.active_editor().cloned() else {
+            self.status = tr("Copy GitHub Link: open a file first").into();
+            return;
+        };
+        let repo = self.git(cx).map(|g| g.repo.clone());
+        let e = ed.read(cx);
+        let target = repo.and_then(|repo| {
+            let (rel, rev) = match (&e.revision, &e.path) {
+                (Some((rel, rev)), _) => (rel.clone(), Some(rev.clone())),
+                (None, path) => (repo.rel(path.as_ref()?)?, None),
+            };
+            Some((repo, rel, rev))
+        });
+        let Some((repo, rel, rev)) = target else {
+            return self.show_toast(tr("Copy GitHub Link: the file is not under Git").into(), true, cx);
+        };
+        let caret = e.caret_line_col().0 + 1;
+        let lines = Self::selected_lines(&ed, cx).unwrap_or((caret, caret));
+        let text = ed.read(cx).buffer.rope().clone();
+        let task = cx.background_executor().spawn(async move { repo.permalink(&rel, rev.as_deref(), &text.to_string(), lines) });
+        cx.spawn(async move |this, cx| {
+            let res = task.await;
+            let _ = this.update(cx, |this, cx| {
+                let problem = match res {
+                    Ok(link) => {
+                        this.status = match (link.pushed, link.differs) {
+                            (true, false) => trf("Copied {url}", &[("url", &link.url)]),
+                            (true, true) => tr("Link copied. The file has changes that are not in the commit it shows").into(),
+                            (false, false) => tr("Link copied. It works once the current commit is pushed").into(),
+                            (false, true) => tr("Link copied. It works once the current commit is pushed, and the file has changes that are not in it").into(),
+                        };
+                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(link.url));
+                        cx.notify();
+                        return;
+                    }
+                    Err(E::NoCommit) => tr("Copy GitHub Link: the repository has no commit yet").into(),
+                    Err(E::NotInCommit) => tr("Copy GitHub Link: the file is not in the current commit").into(),
+                    Err(E::NoRemote) => tr("Copy GitHub Link: the repository has no remote").into(),
+                    Err(E::UnknownHost(Some(host))) => trf("Copy GitHub Link: how links to {host} look is not known", &[("host", &host)]),
+                    Err(E::UnknownHost(None)) => tr("Copy GitHub Link: no remote is on a web site").into(),
+                    Err(E::Git(e)) => trf("Copy GitHub Link: {e}", &[("e", &e.to_string())]),
+                };
+                this.show_toast(problem, true, cx);
+            });
+        })
+        .detach();
     }
 
     pub(super) fn show_history(&mut self, path: &Path, lines: Option<(usize, usize)>, cx: &mut Context<Self>) {
