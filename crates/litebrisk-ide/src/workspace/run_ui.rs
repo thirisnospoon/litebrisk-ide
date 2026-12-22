@@ -109,8 +109,13 @@ impl Workspace {
                     this.status = e;
                 }
             }
-            RunEvent::Finished { name, code, tests, failed } => {
+            RunEvent::TestsRunning(now) => this.tests_running(now, cx),
+            RunEvent::Finished { name, code, tests, failed, tab, stopped, took } => {
+                if !stopped && !this.before_goes_on(name, *code) {
+                    this.long_task_ended(*took);
+                }
                 if let Some(t) = tests {
+                    this.tests_ended(*tab, (!stopped).then_some(t.count), cx);
                     this.take_test_results(&t.results, cx);
                 }
                 this.coverage_finished(name, window, cx);

@@ -37,6 +37,7 @@ mod multi;
 mod node;
 mod notebook;
 mod open;
+mod osbar;
 mod packages;
 mod picker;
 mod pin;
@@ -233,6 +234,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_RUNHELP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.run_help_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_OSBAR").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.osbar_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_DJTEMPLATES").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.django_templates_smoke(window, cx));

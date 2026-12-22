@@ -466,6 +466,7 @@ this crate; callers do not change.
 | `fs` | `replace_atomic(tmp, target)`, `reveal(path)`, `trash(path)`, `open_with_default(path)` | `ReplaceFileW`, Explorer |
 | `secrets` | `protect(&[u8])`, `unprotect(&[u8])` | DPAPI. The Unix side returns "no secret store" until a keyring backend is written; the data source dialog then refuses to save the password and says why, instead of writing it in clear text. |
 | `dirs` | `config_dir()`, `data_dir()`, `cache_dir()`, `portable()`, `home()`, `roots()` | `%USERPROFILE%\Litebrisk IDE`, `data` next to the exe, `%USERPROFILE%`, drive letters |
+| `taskbar` | `flash(window)`, `set_progress(window, progress)`, `set_recent(category, folders)`, `separate_app(id)` | `FlashWindowEx`, `ITaskbarList3`, the jump list; nothing elsewhere. When to call them is decided in `litebrisk-ide/src/taskbar.rs`. |
 | `fonts` | default UI and editor font names, extra font folders | Segoe UI, Consolas (now in `theme.rs` and `main.rs`) |
 
 Rules:

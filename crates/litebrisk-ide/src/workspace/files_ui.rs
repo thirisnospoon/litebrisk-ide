@@ -686,6 +686,9 @@ impl Workspace {
                 },
             ],
         });
+        if root && settings::project_colors() {
+            v.push(Entry::Submenu { label: tr("Project Color").into(), entries: self.project_color_entries(&path, false) });
+        }
         v.push(Entry::Separator);
         v.push(Entry::Item {
             label: tr("Reload from Disk").into(),

@@ -666,6 +666,7 @@ impl DebugModel {
                     Some(c) => self.exit_text(c),
                     None => tr("Debugger disconnected").into(),
                 });
+                self.program_ended(cx);
                 self.end_session(cx);
             }
             cx.notify();
@@ -720,6 +721,7 @@ impl DebugModel {
                         Some(c) => format!("\n{}", self.exit_text(c)),
                         None => format!("\n{}", tr("Process finished")),
                     });
+                    self.program_ended(cx);
                 }
                 self.end_session(cx);
                 self.request("disconnect", json!({}), cx);
@@ -727,6 +729,12 @@ impl DebugModel {
             _ => {}
         }
         cx.notify();
+    }
+
+    fn program_ended(&self, cx: &mut Context<Self>) {
+        if let Some(t) = self.started {
+            cx.emit(DebugEvent::ProgramEnded(t.elapsed()));
+        }
     }
 
     /// Stopped on an exception: its type, message and traceback (DAP exceptionInfo).

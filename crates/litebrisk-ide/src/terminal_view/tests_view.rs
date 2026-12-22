@@ -2,6 +2,7 @@
 //! the console (or the selected test's output and failure) on the right.
 
 use super::{RunEvent, TermEvent, TerminalPanel, LINK};
+use crate::taskbar::TestCount;
 use crate::theme::{mono_font, Theme};
 use futures::channel::mpsc;
 use gpui::prelude::*;
@@ -51,8 +52,14 @@ impl Drop for TestsView {
 pub struct TestsOutcome {
     pub summary: String,
     pub failed: bool,
+    pub count: TestCount,
     /// Every test that ran: (file, node id, status), for the editor's run icons.
     pub results: Vec<(Option<PathBuf>, String, TestStatus)>,
+}
+
+pub(super) fn test_count(tree: &TestTree) -> TestCount {
+    let c = tree.counts();
+    TestCount { done: (c.total - c.pending) as u64, failed: c.failed as u64, total: c.total as u64, all_known: tree.collected }
 }
 
 /// The status as an icon of the test tree.
@@ -176,7 +183,7 @@ impl TestsView {
     pub fn finish(&mut self, ok: bool) -> TestsOutcome {
         self.stop.store(true, Ordering::SeqCst);
         self.finished = true;
-        let (summary, failed, passed, first, results) = {
+        let (summary, failed, passed, count, first, results) = {
             let mut f = self.tree();
             f.poll();
             let c = f.tree.counts();
@@ -194,13 +201,13 @@ impl TestsView {
                     )
                 })
                 .collect();
-            (f.tree.summary(true), c.failed > 0, c.failed == 0 && c.passed > 0, f.tree.first_failed(), results)
+            (f.tree.summary(true), c.failed > 0, c.failed == 0 && c.passed > 0, test_count(&f.tree), f.tree.first_failed(), results)
         };
         self.passed_at = (ok && passed).then(std::time::Instant::now);
         if let Some(i) = first {
             self.select(i);
         }
-        TestsOutcome { summary, failed, results }
+        TestsOutcome { summary, failed, count, results }
     }
 
     /// Select a node, expanding its parents and scrolling it into view.

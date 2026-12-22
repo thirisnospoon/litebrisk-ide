@@ -52,6 +52,10 @@ pub(super) enum SetCtl {
     Animations,
     Celebrate,
     ShortcutHints,
+    ProjectColors,
+    TaskbarFlash,
+    TaskbarProgress,
+    TaskbarRecent,
     Updates,
     Whitespace,
     Secrets,
@@ -77,8 +81,11 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            [Language, Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ShortcutHints, Updates, Smooth].to_vec();
-        v.extend([Scrollbar(false), Scrollbar(true)]);
+            [Language, Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors].to_vec();
+        if platform::taskbar::SUPPORTED {
+            v.extend([TaskbarFlash, TaskbarProgress, TaskbarRecent]);
+        }
+        v.extend([ShortcutHints, Updates, Smooth, Scrollbar(false), Scrollbar(true)]);
         if settings::current().scrollbar_map {
             v.extend((0..3).map(MapWidth));
         }
@@ -163,6 +170,9 @@ impl Workspace {
             settings::apply(&d.draft);
             if let Err(e) = settings::save(&d.draft) {
                 self.status = format!("Cannot save settings: {e}");
+            }
+            if d.draft.taskbar_recent != d.orig.taskbar_recent {
+                self.update_taskbar_recent(cx);
             }
         } else {
             settings::apply(&d.orig);
@@ -258,6 +268,10 @@ impl Workspace {
             SetCtl::Celebrate => self.settings_edit(|s| s.celebrate_tests = !s.celebrate_tests, window),
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
+            SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
+            SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
+            SetCtl::TaskbarProgress => self.settings_edit(|s| s.taskbar_progress = !s.taskbar_progress, window),
+            SetCtl::TaskbarRecent => self.settings_edit(|s| s.taskbar_recent = !s.taskbar_recent, window),
             SetCtl::Updates => self.settings_edit(|s| s.check_updates = !s.check_updates, window),
             SetCtl::Biome => self.settings_edit(|s| s.biome_everywhere = !s.biome_everywhere, window),
             SetCtl::Plots => self.settings_edit(|s| s.python_plots = !s.python_plots, window),
@@ -497,6 +511,18 @@ impl Workspace {
             SetCtl::RunHelp,
             cx,
         );
+        let colors = checkbox("set-colors", s.project_colors, tr("A color for every project"), tr("(on its badge in the title bar)"), SetCtl::ProjectColors, cx);
+        let taskbar = platform::taskbar::SUPPORTED.then(|| {
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .py(px(4.))
+                .child(checkbox("set-tb-flash", s.taskbar_flash, tr("Flash when a long task ends"), tr("(while another window is active)"), SetCtl::TaskbarFlash, cx))
+                .child(checkbox("set-tb-progress", s.taskbar_progress, tr("Show the progress of tests"), tr(""), SetCtl::TaskbarProgress, cx))
+                .child(checkbox("set-tb-recent", s.taskbar_recent, tr("List recent projects in its menu"), tr("(right-click the button)"), SetCtl::TaskbarRecent, cx))
+                .into_any_element()
+        });
         let plots = checkbox("set-plots", s.python_plots, tr("Show plots in tool window"), tr("(matplotlib figures of runs and debug sessions)"), SetCtl::Plots, cx);
         let updates = checkbox("set-updates", s.check_updates, tr("Check for updates automatically"), tr("(every three hours, on GitHub)"), SetCtl::Updates, cx);
         let smooth = checkbox("set-smooth", s.smooth_scrolling, tr("Enable smooth scrolling"), tr(""), SetCtl::Smooth, cx);
@@ -610,6 +636,8 @@ impl Workspace {
                                 .child(row(tr("UI font size"), ui_size))
                                 .child(row(tr("Animations"), animations))
                                 .child(row("", celebrate))
+                                .child(row(tr("Project colors"), colors))
+                                .when_some(taskbar, |d, t| d.child(row(tr("Taskbar button"), t)))
                                 .child(row(tr("Shortcuts"), hints))
                                 .child(row(tr("Updates"), updates))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL")))

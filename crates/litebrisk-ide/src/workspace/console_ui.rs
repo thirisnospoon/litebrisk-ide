@@ -14,7 +14,7 @@ use run::console::{Console, Event, Var};
 use run::ssh;
 use std::collections::VecDeque;
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Kind {
@@ -70,6 +70,8 @@ pub struct PyConsole {
     python: Option<PathBuf>,
     /// A command is running (Enter waits).
     pub busy: bool,
+    /// When the running code was sent, unless the user interrupted it since.
+    sent: Option<Instant>,
     /// Code sent from the editor while the console starts or runs something else.
     queue: VecDeque<Snippet>,
     /// The code Enter sent to `check`; the answer runs it or adds a line.
@@ -123,6 +125,7 @@ impl PyConsole {
             version: String::new(),
             python: None,
             busy: false,
+            sent: None,
             queue: VecDeque::new(),
             checking: None,
             waiting_input: None,
@@ -254,6 +257,7 @@ impl Workspace {
         let Some(p) = self.pyc.as_mut() else { return };
         p.console = None;
         p.busy = true;
+        p.sent = None;
         p.checking = None;
         p.waiting_input = None;
         p.vars.clear();
@@ -380,9 +384,13 @@ impl Workspace {
                     p.vars = vars;
                     p.busy = false;
                     p.waiting_input = None;
+                    let sent = p.sent.take();
                     if exit {
                         p.queue.clear();
                         p.info(tr("The console process has finished. Rerun to start a new one."));
+                    }
+                    if let Some(t) = sent {
+                        self.long_task_ended(t.elapsed());
                     }
                     self.python_console_next(cx);
                 }
@@ -394,6 +402,9 @@ impl Workspace {
                     p.busy = false;
                     p.waiting_input = None;
                     p.queue.clear();
+                    if let Some(t) = p.sent.take() {
+                        self.long_task_ended(t.elapsed());
+                    }
                 }
             }
         }
@@ -455,9 +466,11 @@ impl Workspace {
             return;
         };
         p.busy = true;
+        p.sent = Some(Instant::now());
         kick(&p.kick);
         if let Err(e) = run(c) {
             p.busy = false;
+            p.sent = None;
             p.info(trf("Cannot send the command: {error}", &[("error", &e.to_string())]));
         }
     }
@@ -577,6 +590,7 @@ impl Workspace {
         if c.interrupt().is_err() {
             return;
         }
+        p.sent = None;
         p.queue.clear();
         let (gen, runs) = (p.generation, p.runs);
         cx.spawn(async move |this, cx| {

@@ -113,6 +113,11 @@ impl Workspace {
     }
 
     /// A Run tab finished: the next Before launch step, or the end of the chain.
+    /// Whether '{name}' ending with `code` starts the next step before a launch.
+    pub(super) fn before_goes_on(&self, name: &str, code: Option<i32>) -> bool {
+        code == Some(0) && self.before.as_ref().and_then(|c| c.waiting.as_deref()) == Some(name)
+    }
+
     pub(super) fn before_finished(&mut self, name: &str, code: Option<i32>, window: &mut Window, cx: &mut Context<Self>) {
         if self.before.as_ref().and_then(|c| c.waiting.as_deref()) != Some(name) {
             return;

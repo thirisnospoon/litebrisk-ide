@@ -70,6 +70,7 @@ mod places_ui;
 mod plots_ui;
 mod problems_ui;
 mod profile_ui;
+mod project_color_ui;
 pub(crate) mod project_ui;
 mod python_env;
 mod quickfix_ui;
@@ -91,6 +92,7 @@ mod spell_ui;
 mod splitter_ui;
 mod status_ui;
 mod tabs_ui;
+mod taskbar_ui;
 mod templates_ui;
 mod terminal_env_ui;
 mod tool_strips_ui;
@@ -668,6 +670,8 @@ pub struct Workspace {
     shortcut_hints: shortcut_hints_ui::Hints,
     /// The menu item being run was clicked, not chosen with Enter.
     menu_clicked: bool,
+    project_colors: project_color_ui::ProjectColors,
+    taskbar: taskbar_ui::Taskbar,
     started: Instant,
 }
 
@@ -796,6 +800,8 @@ impl Workspace {
                 this.reload_editors(cx);
                 this.refresh_git(cx);
                 this.poll_disk_now(window, cx);
+                this.release_progress(cx);
+                this.reload_project_colors(cx);
             }
         })
         .detach();
@@ -834,7 +840,10 @@ impl Workspace {
         window.on_window_should_close(cx, move |_, cx| me.update(cx, |this, cx| this.save_all_for_quit(cx)).unwrap_or(true));
         #[cfg(feature = "smoke")]
         smoke::schedule(window, cx);
+        cx.defer_in(window, |this: &mut Self, _, cx| this.update_taskbar_recent(cx));
         Self {
+            project_colors: project_color_ui::ProjectColors::new(&root),
+            taskbar: taskbar_ui::Taskbar::new(window),
             root,
             runs,
             env,
@@ -2547,23 +2556,13 @@ impl Workspace {
                         }),
                     ),
             )
-            .child(
-                div()
-                    .w(px(24.))
-                    .h(ui_px(24.))
-                    .rounded(px(5.))
-                    .bg(Theme::accent())
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .text_size(ui_px(11.))
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .child(self.project_name().chars().take(2).collect::<String>().to_uppercase()),
-            )
-            .child(chip("tb-project", None, project).on_click(cx.listener(|this, _, _, cx| {
-                this.open_popup(PopupKind::Projects);
-                cx.notify();
-            })))
+            .child(self.title_badge().id("tb-badge").on_mouse_down(MouseButton::Right, cx.listener(Self::title_badge_menu)))
+            .child(chip("tb-project", None, project).on_mouse_down(MouseButton::Right, cx.listener(Self::title_badge_menu)).on_click(cx.listener(
+                |this, _, _, cx| {
+                    this.open_popup(PopupKind::Projects);
+                    cx.notify();
+                },
+            )))
             .child(chip("tb-branch", Some("git-branch"), branch).on_click(cx.listener(|this, _, w, cx| this.dispatch_clicked(Action::Branches, w, cx))))
             .child(drag().flex_1())
             .child(chip("tb-config", None, config).on_click(cx.listener(|this, _, _, cx| {
@@ -3383,6 +3382,10 @@ impl Workspace {
                                                     let look = RowLook {
                                                         number: vcs.then(|| if i < 9 { format!("{}", i + 1) } else { String::new() }),
                                                         group_start: vcs && VCS_GROUP_STARTS.contains(&i),
+                                                        badge: match &it.target {
+                                                            Target::Project(project_ui::ProjectCmd::Go(p, _)) => this.project_row_color(p),
+                                                            _ => None,
+                                                        },
                                                     };
                                                     Self::popup_row(i, &it, selected, look, cx)
                                                 })
@@ -3521,11 +3524,15 @@ impl Workspace {
                     }),
                 )
             })
+            .when_some(if let Target::Project(project_ui::ProjectCmd::Go(p, true)) = &it.target { Some(p.clone()) } else { None }, |d, p| {
+                d.on_mouse_down(gpui::MouseButton::Right, cx.listener(move |this, e: &gpui::MouseDownEvent, _, cx| this.recent_project_menu(&p, e.position, cx)))
+            })
             // Fixed slots: the icon and the hint keep their size, the label
             // shrinks with an ellipsis, and the detail only takes what is
             // left (it goes first when the label is long).
-            .child(match look.number {
-                Some(n) => div()
+            .child(match (look.number, look.badge) {
+                (None, Some(c)) => project_color_ui::badge(&it.label, c, 16., 8.),
+                (Some(n), _) => div()
                     .w(ui_px(16.))
                     .flex_shrink_0()
                     .flex()
@@ -3535,7 +3542,7 @@ impl Workspace {
                     .text_size(ui_px(12.))
                     .text_color(Theme::text_dim())
                     .child(n),
-                None => div().w(ui_px(16.)).flex_shrink_0().flex().items_center().justify_center().child(crate::icons::glyph(icon, 14., color)),
+                (None, None) => div().w(ui_px(16.)).flex_shrink_0().flex().items_center().justify_center().child(crate::icons::glyph(icon, 14., color)),
             })
             .child(div().min_w_0().flex_shrink().overflow_hidden().one_line().child(label))
             .child(
@@ -3589,6 +3596,8 @@ struct RowLook {
     number: Option<String>,
     /// A line above the row: a new group starts.
     group_start: bool,
+    /// A project's badge in the icon slot, in this color.
+    badge: Option<gpui::Hsla>,
 }
 
 /// VCS Operations: where its groups start (Commit…Fetch | Branches…Rollback | Annotate…

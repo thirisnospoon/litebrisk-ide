@@ -11,7 +11,7 @@ use i18n::{tr, trf};
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Commits the Git log loads (git log, parsing and the graph run off the UI thread; the
 /// list draws only the rows on screen).
@@ -759,6 +759,7 @@ impl Workspace {
         let repo = g.repo.clone();
         drop(g);
         self.status = format!("{title}…");
+        let started = Instant::now();
         let task = cx.background_executor().spawn(async move { op(&repo) });
         cx.spawn(async move |this, cx| {
             let (res, v) = task.await;
@@ -766,6 +767,7 @@ impl Workspace {
                 if let Some(mut g) = this.git_mut(cx) {
                     g.busy = None;
                 }
+                this.long_task_ended(started.elapsed());
                 this.status.clear();
                 let ok = res.is_ok();
                 match res {

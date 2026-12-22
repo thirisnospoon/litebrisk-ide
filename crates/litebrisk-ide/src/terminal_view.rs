@@ -22,6 +22,7 @@ mod tests_view;
 mod trace_tab;
 pub use dashboard::RunInfo;
 pub(crate) use exit_line::{finished, words};
+use crate::taskbar::TestCount;
 pub use tests_view::TestsOutcome;
 pub use trace_tab::TracePaths;
 
@@ -114,7 +115,14 @@ pub enum RunEvent {
         tests: Option<TestsOutcome>,
         /// How it failed, when it did and nobody stopped it.
         failed: Option<Box<FailedRun>>,
+        /// Its tab.
+        tab: u64,
+        /// The user stopped it.
+        stopped: bool,
+        took: std::time::Duration,
     },
+    /// The test runs going on, by their tab, when one of them moved on.
+    TestsRunning(Vec<(u64, TestCount)>),
     /// Toggle Auto-test was clicked: (on now, the tab's name).
     AutoTestToggled(bool, String),
     /// The Rerun button: the workspace saves files first, then calls [`TerminalPanel::rerun`].
@@ -235,6 +243,8 @@ pub struct TerminalPanel {
     bar: crate::scrollbar::BarState,
     /// The tab the console was last drawn with.
     drawn_tab: Option<u64>,
+    /// The running test tabs and the revision of their trees at the last [`RunEvent::TestsRunning`].
+    reported_tests: Vec<(u64, u64)>,
 }
 
 #[derive(Clone, Copy)]
@@ -358,7 +368,8 @@ impl TerminalPanel {
                                             Box::new(FailedRun { tab: id, cfg: r.cfg.clone(), cmd: r.cmd.clone(), output })
                                         });
                                         // The exit line and how long it ran; the tab's icon shows how it ended.
-                                        let end = exit_line::exit_line(r.code, run::exit::Codes::of(&r.cmd), r.cfg.kind, r.started.elapsed());
+                                        let elapsed = r.started.elapsed();
+                                        let end = exit_line::exit_line(r.code, run::exit::Codes::of(&r.cmd), r.cfg.kind, elapsed);
                                         t.session.inject(format!("\r\n\x1b[0m{end}\r\n\x1b[?25l").as_bytes());
                                         // The last events of a remote run are still on their way.
                                         if let Some(mut f) = r.follower.take() {
@@ -371,7 +382,7 @@ impl TerminalPanel {
                                         if let Some(t) = r.tests.as_ref() {
                                             TerminalPanel::save_test_history(&this.root, &r.name, t);
                                         }
-                                        cx.emit(RunEvent::Finished { name: r.name.clone(), code: r.code, tests, failed });
+                                        cx.emit(RunEvent::Finished { name: r.name.clone(), code: r.code, tests, failed, tab: id, stopped: r.stopped, took: elapsed });
                                     }
                                 }
                             }
@@ -384,6 +395,7 @@ impl TerminalPanel {
                             TermEvent::Wakeup | TermEvent::Bell => {}
                         }
                     }
+                    this.report_running_tests(cx);
                     if redraw {
                         this.search_output_changed(cx);
                         PUMP_NOTIFIES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -424,7 +436,27 @@ impl TerminalPanel {
             link_hover: None,
             bar: Default::default(),
             drawn_tab: None,
+            reported_tests: Vec::new(),
         }
+    }
+
+    /// Tells the workspace how far the test runs are, when that changed.
+    fn report_running_tests(&mut self, cx: &mut Context<Self>) {
+        let running = || self.tabs.iter().filter_map(|t| t.run.as_ref().filter(|r| r.running).and_then(|r| Some((t.id, r, r.tests.as_ref()?))));
+        let now: Vec<(u64, u64)> = running().map(|(id, _, t)| (id, t.tree().tree.revision)).collect();
+        if now == self.reported_tests {
+            return;
+        }
+        let counts = running()
+            .map(|(id, r, t)| {
+                let mut c = tests_view::test_count(&t.tree().tree);
+                // Vitest and Jest report their tests file by file.
+                c.all_known &= !matches!(r.cfg.kind, run::RunKind::Vitest | run::RunKind::Jest);
+                (id, c)
+            })
+            .collect();
+        self.reported_tests = now;
+        cx.emit(RunEvent::TestsRunning(counts));
     }
 
     /// Start (or restart, in its own tab) a run configuration.

@@ -123,6 +123,7 @@ impl Workspace {
                 if r.parts.contains(&"settings") {
                     let s = settings::load();
                     settings::apply(&s);
+                    self.update_taskbar_recent(cx);
                     window.refresh();
                 }
                 if r.parts.contains(&"keymap") {

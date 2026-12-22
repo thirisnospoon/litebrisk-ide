@@ -65,6 +65,17 @@ pub(crate) fn remember_project(root: &Path) {
     v.retain(|p| !same_path(p, root));
     v.insert(0, root.to_path_buf());
     v.truncate(RECENT_LIMIT);
+    save_recent(&v);
+}
+
+/// Takes `root` out of the recent projects.
+pub(super) fn forget_project(root: &Path) {
+    let mut v = recent_projects();
+    v.retain(|p| !same_path(p, root));
+    save_recent(&v);
+}
+
+fn save_recent(v: &[PathBuf]) {
     let list: Vec<String> = v.iter().map(|p| p.to_string_lossy().into_owned()).collect();
     let path = recent_path();
     if let Some(d) = path.parent() {

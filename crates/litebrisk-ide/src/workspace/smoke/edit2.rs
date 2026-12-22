@@ -524,6 +524,7 @@ impl Workspace {
                         crate::workspace::menu_ui::Entry::Item { label, enabled, .. } => Some(format!("{label}{}", if *enabled { "" } else { " (off)" })),
                         crate::workspace::menu_ui::Entry::Separator => None,
                         crate::workspace::menu_ui::Entry::Submenu { label, .. } => Some(format!("{label} ›")),
+                        crate::workspace::menu_ui::Entry::Color { label, .. } => Some(label.clone()),
                     })
                     .collect()
             })

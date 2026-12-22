@@ -73,6 +73,8 @@ pub struct Packages {
     pub loading: bool,
     /// The running operation's text ("Installing requests…").
     pub busy: Option<String>,
+    /// When the first of the operations going on one after another started.
+    busy_since: Option<std::time::Instant>,
     pub running: Option<Op>,
     pub queue: VecDeque<Op>,
     /// The package waiting for the Uninstall confirmation.
@@ -134,6 +136,7 @@ impl Packages {
             selected: 0,
             loading: false,
             busy: None,
+            busy_since: None,
             running: None,
             queue: VecDeque::new(),
             confirm: None,
@@ -360,6 +363,7 @@ impl Workspace {
         let Some(op) = p.queue.pop_front() else { return };
         let label = op.label();
         p.busy = Some(label.clone());
+        p.busy_since.get_or_insert_with(std::time::Instant::now);
         p.running = Some(op.clone());
         self.status = label;
         let project = p.project.clone().flatten();
@@ -413,6 +417,9 @@ impl Workspace {
                 if more {
                     this.start_next_package_op(cx);
                 } else {
+                    if let Some(t) = this.packages.as_mut().and_then(|p| p.busy_since.take()) {
+                        this.long_task_ended(t.elapsed());
+                    }
                     this.refresh_packages(cx);
                 }
                 cx.notify();
