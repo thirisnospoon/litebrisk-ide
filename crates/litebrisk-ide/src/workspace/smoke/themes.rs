@@ -46,11 +46,12 @@ def page(orders: list[Order], size: int = LIMIT):
 
 const LINE: &str = "value = compute(1, 'two')\n";
 
-/// Prints "ink<n>" in each of the 16 terminal colors, in the default shell.
+/// Prints "ink<n>" in each of the 16 terminal colors, in the default shell; last, so that it
+/// stays on screen.
 const INKS: &str = if cfg!(windows) {
-    "clear; $e=[char]27; (30..37 + 90..97 | % { \"$e[${_}mink$_\" }) -join ' '; \"$e[0mplain\"; git status --short"
+    "clear; git status --short; $e=[char]27; (30..37 + 90..97 | % { \"$e[${_}mink$_\" }) -join ' '; \"$e[0mplain\""
 } else {
-    r#"clear; for i in 30 31 32 33 34 35 36 37 90 91 92 93 94 95 96 97; do printf '\033[%smink%s ' $i $i; done; printf '\033[0m\nplain\n'; git status --short"#
+    r#"clear; git status --short; for i in 30 31 32 33 34 35 36 37 90 91 92 93 94 95 96 97; do printf '\033[%smink%s ' $i $i; done; printf '\033[0m\nplain\n'"#
 };
 
 impl Workspace {
