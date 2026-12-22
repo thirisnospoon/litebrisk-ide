@@ -70,6 +70,7 @@ impl Workspace {
         let ql = q.to_lowercase();
         // A uv or Poetry project gets its environment from the lock file first.
         let mut managed = Vec::new();
+        let mut conda = Vec::new();
         if let Some(m) = pyproj::detect(&self.root) {
             let (label, detail) = match m {
                 Manager::Uv => ("uv sync", tr("create or update .venv from pyproject.toml and uv.lock")),
@@ -77,6 +78,11 @@ impl Workspace {
             };
             if label.contains(&ql) || m.name().to_lowercase().contains(&ql) {
                 managed.push(PopupItem { label: label.into(), detail: detail.into(), hint: String::new(), target: Target::SyncEnv(m) });
+            }
+        }
+        for step in self.env_view.conda.iter().flat_map(|c| scaffold::setup::conda_steps(&self.root, c)) {
+            if step.title.to_lowercase().contains(&ql) {
+                conda.push(PopupItem { label: step.title.clone(), detail: String::new(), hint: String::new(), target: Target::SetupStep(Box::new(step)) });
             }
         }
         let dir = py_venv::free_dir(&self.root).and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()));
@@ -87,6 +93,7 @@ impl Workspace {
                 hint: String::new(),
                 target: Target::Cancel,
             });
+            managed.append(&mut conda);
             return managed;
         };
         let mut v: Vec<PopupItem> = self
@@ -106,7 +113,7 @@ impl Workspace {
         v.dedup_by(|a, b| a.detail == b.detail);
         if self.env_view.machine.is_none() {
             v.push(PopupItem { label: tr("Detecting interpreters…").into(), detail: String::new(), hint: String::new(), target: Target::Cancel });
-        } else if v.is_empty() && managed.is_empty() {
+        } else if v.is_empty() && managed.is_empty() && conda.is_empty() {
             v.push(PopupItem {
                 label: tr("No base Python found").into(),
                 detail: tr("install Python from python.org").into(),
@@ -115,6 +122,7 @@ impl Workspace {
             });
         }
         managed.extend(v);
+        managed.append(&mut conda);
         managed
     }
 

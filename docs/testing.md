@@ -396,6 +396,36 @@ Checks File › New Project: a Pure Python project with pip + venv and Git gets 
 
 The real installs are a test of their own, with the network: `cargo test -p scaffold --test online -- --ignored --nocapture` makes every template with pip + venv (with `LITEBRISK_SCAFFOLD_UV=1`, with uv) and runs each project's own tests in its new environment.
 
+### `LITEBRISK_IDE_SMOKE_PROJSETUP=1`
+
+Folder: empty. Needs a Python on the machine.
+
+Checks setting up a project without an environment: no offer for an empty folder, in restricted mode and after Never for this project; the offer for a project with `requirements.txt`, a script and tests; then the dialog: `.venv` is made, the install fails (pip stays offline under smokes), the run configurations are added all the same, Try Again finishes without repeating what was done, and Cancel stops a step and removes its half-made environment. `=hold` stops at the balloon, `=dialog` at the dialog with the failed step.
+
+### `LITEBRISK_IDE_SMOKE_CLIPLINK=1`
+
+Folder: empty. Uses the clipboard and puts its text back. Needs `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder: it changes `settings.json`.
+
+Checks the link to a repository in the clipboard: offered once and without its token, gone when the clipboard has something else, filled into Get from Version Control with the folder, not offered while a file is open or when switched off. `=hold` stops at the offer, `=dialog` at the dialog.
+
+### `LITEBRISK_IDE_SMOKE_REQCHECK=1`
+
+Folder: empty. Needs a Python on the machine.
+
+Checks Python Packages › Check Requirements against a `.venv` with made-up package metadata: Pillow imported as `PIL`, a requirement nothing imports, a tool, a missing package that is installed and one that is not. Remove and Add change `requirements.txt` (open, CRLF) and `pyproject.toml` (on disk) and nothing else in them. `=hold` stops at the report.
+
+### `LITEBRISK_IDE_SMOKE_CONDA=1`
+
+Folder: empty. Windows; needs a Python on the machine, not conda: `smoke/fake_conda.py` stands in for it, so this checks Litebrisk IDE's side only.
+
+Checks a conda environment made from `environment.yml` through Add Interpreter, its packages in Python Packages (conda's and pip's, a newer version, install, an uninstall refused because another package needs it, pip for what conda does not have), the installed packages the requirements check sees, and the environment of a run and of the terminal. `=hold` stops at the package list.
+
+### `LITEBRISK_IDE_SMOKE_WELCOMEBACK=1`
+
+Folder: empty. Needs git, and `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder: it changes `settings.json`.
+
+Checks the card shown after a break: an unfinished merge, two changed files, a failed test run, the last file (one that was deleted is left out) and only the TODO that is not committed; a click on the tests opens the run. No card after a minute's break or once switched off. `=hold` stops at the card.
+
 ### `LITEBRISK_IDE_SMOKE_UPDATE=1`
 
 Folder: any. The exe must run from a copy of a portable install (a `portable` file next to it; on Linux an unpacked `.tar.gz` package in a writable folder), and `LITEBRISK_IDE_UPDATE_FEED` must point at a release JSON (`file:///…/feed.json`, GitHub's `/releases/latest` format) whose `.zip` asset (`.tar.gz` on Linux) is a `file://` URL with its `"digest": "sha256:<hex>"`, next to a `<zip name>.sig.json` asset (also `file://`) signed for a version newer than the build's. Make a test key and the manifest with `cargo run -p update --example update-sign -- keygen <key file>` and `... sign <key file> <zip> <version>`, and set `LITEBRISK_IDE_UPDATE_TEST_KEY` to the printed public key: the update refuses a zip without a matching digest and a signed manifest (docs/building.md, "Signed update manifest"). Only debug builds and the smoke build (the `smoke` feature turns on `update/test-feed`) read `LITEBRISK_IDE_UPDATE_FEED` and `LITEBRISK_IDE_UPDATE_TEST_KEY`; a release build ignores them. Without the feed the smoke never reaches the network: the check stays off under smokes.

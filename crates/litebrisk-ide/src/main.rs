@@ -22,6 +22,7 @@ mod icons;
 mod image_view;
 mod keymap_store;
 mod keys;
+mod last_session;
 mod links;
 mod log_stderr;
 mod markdown_view;

@@ -13,7 +13,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 /// Waits up to `secs` for `f` to hold.
-async fn until(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext, secs: u64, f: impl Fn(&Workspace) -> bool) -> bool {
+pub(super) async fn until(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext, secs: u64, f: impl Fn(&Workspace) -> bool) -> bool {
     let start = Instant::now();
     while start.elapsed() < Duration::from_secs(secs) {
         if this.update(cx, |t, _| f(t)).unwrap_or(false) {

@@ -96,6 +96,8 @@ pub struct Packages {
     /// The name the suggestions were computed for (or picked).
     suggested_for: String,
     scroll: UniformListScrollHandle,
+    /// Check Requirements, shown in place of the list.
+    pub(super) check: Option<super::requirements_ui::RequirementsCheck>,
 }
 
 fn field(cx: &mut Context<Workspace>) -> Entity<Editor> {
@@ -151,6 +153,7 @@ impl Packages {
             suggestion: None,
             suggested_for: String::new(),
             scroll: UniformListScrollHandle::new(),
+            check: None,
         }
     }
 
@@ -709,6 +712,7 @@ impl Workspace {
                             .text_size(ui_px(12.5))
                             .text_color(Theme::text_muted())
                             .child(pk.version.clone())
+                            .when(!pk.via.is_empty(), |d| d.child(div().text_color(Theme::text_dim()).child(pk.via)))
                             .when_some(latest, |d, l| d.child(div().text_color(Theme::accent()).child(format!("→ {l}")))),
                     )
                     .children(busy_row)
@@ -843,6 +847,11 @@ impl Workspace {
                 }
             })))
             .child(
+                ui_kit::button("pkg-check", tr("Check Requirements"), true, false)
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Find requirements that are not imported, and imports that are not in the requirements").into())).into())
+                    .on_click(cx.listener(|this, _, window, cx| this.open_requirements_check(window, cx))),
+            )
+            .child(
                 div().flex_1().min_w_0().overflow_hidden().text_size(ui_px(12.)).text_color(Theme::text_muted()).one_line().child(format!("{tool} · {interp}")),
             );
         let notice: Option<gpui::AnyElement> = if let Some(pk) = &p.confirm {
@@ -930,6 +939,19 @@ impl Workspace {
             .child(div().w(px(320.)).child(trf("Package ({n})", &[("n", &visible.len().to_string())])))
             .child(div().w(px(200.)).child(tr("Version")))
             .child(div().flex_1().min_w_0().overflow_hidden().one_line().child(busy_note));
-        div().id("pkg-window").size_full().flex().flex_col().text_size(ui_px(13.)).child(toolbar).children(notice).child(header).child(rows).into_any_element()
+        let check = self.render_requirements_check(cx);
+        div()
+            .id("pkg-window")
+            .size_full()
+            .flex()
+            .flex_col()
+            .text_size(ui_px(13.))
+            .child(toolbar)
+            .children(notice)
+            .map(|d| match check {
+                Some(check) => d.child(check),
+                None => d.child(header).child(rows),
+            })
+            .into_any_element()
     }
 }
