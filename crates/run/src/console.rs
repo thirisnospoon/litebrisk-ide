@@ -6,7 +6,7 @@ use std::path::Path;
 use std::process::{Child, ChildStdin, Stdio};
 use std::sync::mpsc::{channel, Receiver, Sender};
 
-const BOOT: &str = include_str!("console_boot.py");
+const BOOT: &str = concat!(include_str!("boot_path.py"), include_str!("inline_value.py"), include_str!("console_boot.py"));
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Var {
@@ -25,6 +25,8 @@ pub enum Event {
     Check(bool),
     /// `input(prompt)` waits for a line.
     Input(String),
+    /// Answer to `evaluate`; `Done` follows.
+    Value(crate::value::Answer),
     /// A `run` finished; `exit`: the code called `exit()`.
     Done {
         vars: Vec<Var>,
@@ -89,6 +91,12 @@ impl Console {
     /// them; `file` is relative to the console's folder.
     pub fn run_from(&mut self, code: &str, file: &str, line: usize) -> std::io::Result<()> {
         self.send(serde_json::json!({ "op": "run", "code": code, "file": file, "line": line }))
+    }
+
+    /// Runs lines like [`Self::run_from`] for the value of the last one, which comes back in
+    /// [`Event::Value`] instead of the output.
+    pub fn evaluate(&mut self, code: &str, file: &str, line: usize) -> std::io::Result<()> {
+        self.send(serde_json::json!({ "op": "eval", "code": code, "file": file, "line": line }))
     }
 
     pub fn check(&mut self, code: &str) -> std::io::Result<()> {
@@ -219,6 +227,7 @@ fn parse_event(line: &str) -> Option<Event> {
         "err" => Event::Err(v.as_str().unwrap_or("").to_string()),
         "check" => Event::Check(v["complete"].as_bool().unwrap_or(true)),
         "input" => Event::Input(v.as_str().unwrap_or("").to_string()),
+        "value" => Event::Value(crate::value::Answer::parse(&v)),
         "done" => Event::Done {
             exit: v["exit"].as_bool().unwrap_or(false),
             vars: v["vars"]
@@ -354,6 +363,67 @@ mod tests {
         assert_eq!(text(&evs, false), "41\n");
         c.run("exit()").unwrap();
         wait(&mut c, |e| matches!(e, Event::Exited(_)));
+    }
+
+    /// The value of a line, in every shape a line comes in. Needs `python` on PATH.
+    #[test]
+    fn values() {
+        use crate::value::Answer;
+        let Ok(mut c) = Console::start(Path::new("python"), &std::env::temp_dir()) else {
+            platform::skip_test("python", "values");
+            return;
+        };
+        let mut ask = |code: &str| {
+            c.evaluate(code, "part.py", 4).unwrap();
+            let evs = wait(&mut c, |e| matches!(e, Event::Done { .. }));
+            let answer = evs.iter().find_map(|e| if let Event::Value(a) = e { Some(a.clone()) } else { None }).expect("a value");
+            (answer, text(&evs, false))
+        };
+        let mut value = |code: &str| match ask(code).0 {
+            Answer::Value { text, .. } => text,
+            a => format!("{a:?}"),
+        };
+        assert_eq!(value("x = 41"), "41");
+        assert_eq!(value("x + 1"), "42");
+        assert_eq!(value("x += 1"), "42");
+        assert_eq!(value("a, b = 1, 'жук'"), "(1, 'жук')");
+        assert_eq!(value("d = {'k': [1]}; d['k'].append(2); d"), "{'k': [1, 2]}");
+        assert_eq!(value("return b"), "'жук'");
+        assert_eq!(value("if x > 3:"), "True");
+        assert_eq!(value("elif x < 3:"), "False");
+        assert_eq!(value("for i in range(3):"), "range(0, 3)");
+        assert_eq!(value("match d:"), "{'k': [1, 2]}");
+        assert_eq!(value("a\n    + x"), "43", "an expression over lines without its brackets");
+        assert_eq!(value("def f(n):\n\treturn n\n\nf(5)"), "5");
+        assert_eq!(value("print('a'); print('b')"), "a b");
+        assert_eq!(value("n: int = 3"), "3");
+        assert_eq!(value("big = list(range(10**6))").chars().last(), Some(']'));
+        assert_eq!(value("object()"), "<object object>");
+        assert_eq!(value("[k for k in globals() if 'litebrisk' in k]"), "[]");
+        for code in ["", "# nothing", "else:", "try:", "def g():", "class C:", "with open('x') as f:"] {
+            assert_eq!(ask(code).0, Answer::Nothing, "{code}");
+        }
+        for code in ["import os", "del n", "n: int", "None and 1; pass"] {
+            assert_eq!(ask(code).0, Answer::None, "{code}");
+        }
+        let (a, out) = ask("print('hello')");
+        assert_eq!((a, out.as_str()), (Answer::Value { text: "hello".into(), full: "hello".into(), printed: true }, "hello\n"), "the console shows the output too");
+        let mut error = |code: &str| match ask(code).0 {
+            Answer::Error { text, full } => (text, full),
+            a => panic!("{code}: {a:?}"),
+        };
+        let (short, full) = error("1 / 0");
+        assert_eq!(short, "ZeroDivisionError: division by zero");
+        assert!(full.contains("File \"part.py\", line 5") && !full.contains("evaluate"), "{full}");
+        assert!(error("x = = 1").0.starts_with("SyntaxError"));
+        assert!(error("input()").0.starts_with("EOFError"));
+        assert!(error("raise SystemExit(2)").0.starts_with("SystemExit"), "the console goes on");
+        // Interrupted, as Esc does.
+        c.evaluate("while True: pass", "part.py", 0).unwrap();
+        std::thread::sleep(Duration::from_millis(400));
+        c.interrupt().unwrap();
+        let evs = wait(&mut c, |e| matches!(e, Event::Done { .. }));
+        assert!(evs.iter().any(|e| matches!(e, Event::Value(Answer::Error { text, .. }) if text.starts_with("KeyboardInterrupt"))), "{evs:?}");
     }
 
     /// Against a real host: `LITEBRISK_IDE_SSH_TEST_HOST=dev-server cargo test -p run console -- --ignored`.

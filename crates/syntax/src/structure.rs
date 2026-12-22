@@ -31,6 +31,36 @@ fn block_holding<'t>(n: Node<'t>, first: usize, last: usize) -> Option<Node<'t>>
     None
 }
 
+/// The code whose value the line `row` stands for, in bytes: its statements, and for the first
+/// lines of a compound statement those lines up to the colon. None on an empty line, a comment
+/// and a decorator.
+pub fn value_range(tree: &Tree, row: usize) -> Option<Range<usize>> {
+    let mut node = tree.root_node();
+    loop {
+        let kids = named_children(node);
+        let mut on_row = kids.iter().filter(|k| rows(k).contains(&row) && k.kind() != "comment");
+        let first = *on_row.next()?;
+        if let Some(inner) = block_holding(first, row, row) {
+            node = inner;
+            continue;
+        }
+        let last = on_row.next_back().unwrap_or(&first);
+        if !has_block(first) {
+            return Some(first.start_byte()..last.end_byte());
+        }
+        let mut part = first;
+        while let Some(clause) = named_children(part).into_iter().find(|c| rows(c).contains(&row) && has_block(*c)) {
+            part = clause;
+        }
+        let colon = (0..part.child_count()).filter_map(|i| part.child(i as _)).find(|c| c.kind() == ":")?;
+        return (rows(&colon).end > row).then(|| part.start_byte()..colon.end_byte());
+    }
+}
+
+fn has_block(n: Node) -> bool {
+    named_children(n).iter().any(|c| c.kind() == "block" || c.kind().ends_with("_definition"))
+}
+
 /// Move Statement: the statements covering rows `first..=last` (whole statements of one
 /// block) and the neighbouring statement they swap with (`None` at the block's edge).
 pub fn statement_move(tree: &Tree, first: usize, last: usize, up: bool) -> Option<(Range<usize>, Option<Range<usize>>)> {
@@ -174,6 +204,30 @@ mod tests {
         // `y = 2` inside b swaps with `x = 1`, and stops at the block's end.
         assert_eq!(statement_move(&t, 6, 6, true), Some((6..7, Some(5..6))));
         assert_eq!(statement_move(&t, 6, 6, false), Some((6..7, None)));
+    }
+
+    #[test]
+    fn what_a_line_stands_for() {
+        let src = "@dec\ndef f(\n  a: int,\n):  # c\n    x = g(\n        1,\n    )\n    if x: y = 2\n    elif (x\n          > 3):\n        return 'жук'\n    else:\n        pass\n\n# note\na = 1; b = 2\nmatch a:\n    case 1:\n        z\n";
+        let t = parse(src);
+        let at = |row| value_range(&t, row).map(|r| &src[r]);
+        assert_eq!(at(1), Some("def f(\n  a: int,\n):"));
+        assert_eq!(at(3), at(1));
+        assert_eq!(at(5), Some("x = g(\n        1,\n    )"));
+        assert_eq!(at(7), Some("y = 2"));
+        assert_eq!(at(9), Some("elif (x\n          > 3):"));
+        assert_eq!(at(10), Some("return 'жук'"));
+        assert_eq!(at(11), Some("else:"));
+        assert_eq!(at(15), Some("a = 1; b = 2"));
+        assert_eq!(at(16), Some("match a:"));
+        assert_eq!(at(18), Some("z"));
+        for row in [0, 13, 14, 40] {
+            assert_eq!(at(row), None, "{row}");
+        }
+        // A statement that is not finished is still the line's.
+        let t = parse("foo(1,\nb = 2\n");
+        assert!(value_range(&t, 0).is_some());
+        assert_eq!(value_range(&parse(""), 0), None);
     }
 
     #[test]

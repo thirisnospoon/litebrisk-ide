@@ -1,28 +1,26 @@
 # Litebrisk IDE Python Console backend. Requests come as JSON lines on stdin:
 #   {"op": "run", "code": "..."}    run a statement block (the last expression is echoed);
 #                                   with "file" and "line" (0-based): lines of that file
+#   {"op": "eval", "code": "...", "file": "...", "line": 3}
+#                                   the same for a value shown beside the code: answered with
+#                                   a "value" event (see inline_value.py) before "done"
 #   {"op": "check", "code": "..."}  is the code a complete statement?
 #   {"op": "input", "text": "..."}  a line for a pending input() call
 #   {"op": "interrupt"}             KeyboardInterrupt in the running code (the session stays)
 # Replies and events go to stdout as "\x1e<kind> <json>\n"; anything else on stdout is the
 # program's own output. stderr from Python code is sent in-band as "err" events so it keeps
 # its order with stdout.
+import ast
+import builtins
+import codeop
+import json
+import os
+import queue
+import signal
 import sys
-
-# With -c the working directory comes first on sys.path: a project file named like a standard
-# module (types.py, json.py) must not break the console's own imports. It is put back after.
-_cwd_entry = sys.path.pop(0) if sys.path and sys.path[0] in ("", ".") else None
-
-import ast  # noqa: E402
-import builtins  # noqa: E402
-import codeop  # noqa: E402
-import json  # noqa: E402
-import os  # noqa: E402
-import queue  # noqa: E402
-import signal  # noqa: E402
-import threading  # noqa: E402
-import traceback  # noqa: E402
-import types  # noqa: E402
+import threading
+import traceback
+import types
 
 sys.path.insert(0, os.getcwd())
 try:
@@ -99,6 +97,10 @@ def _input(prompt=""):
 
 
 builtins.input = _input
+
+
+def _no_input(prompt=""):
+    raise EOFError("input() needs the Python Console: run the line there")
 
 
 class _Quitter:
@@ -186,6 +188,20 @@ def _main():
             except (SyntaxError, ValueError, OverflowError):
                 complete = True  # running it shows the error
             _send("check", {"complete": complete})
+        elif op == "eval":
+            builtins.input = _no_input
+            _busy.set()
+            try:
+                value = evaluate(req.get("code", ""), ns, req.get("file", "<value>"), req.get("line", 0))
+            except KeyboardInterrupt:
+                # Raised outside the user's code.
+                value = {"kind": "error", "text": "KeyboardInterrupt", "full": "KeyboardInterrupt"}
+            finally:
+                _busy.clear()
+                builtins.input = _input
+            sys.stdout.flush()
+            _send("value", value)
+            _send("done", {"vars": _variables()})
         elif op == "run":
             _busy.set()
             try:
