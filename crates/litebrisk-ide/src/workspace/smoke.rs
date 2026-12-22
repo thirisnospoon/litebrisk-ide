@@ -63,6 +63,7 @@ mod test_view;
 mod text_tools;
 mod tour;
 mod ts;
+mod touches;
 mod typing;
 mod vcs;
 mod vcs_dialogs;
@@ -85,6 +86,9 @@ pub(super) mod win_input;
 pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     if std::env::var_os("LITEBRISK_IDE_SMOKE_VISION").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.vision_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_TOUCHES").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.touches_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_AUTOTEST").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.autotest_smoke(window, cx));
