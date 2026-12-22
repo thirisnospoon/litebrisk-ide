@@ -55,7 +55,7 @@ impl EventListener for Listener {
             Event::Title(t) => (self.callback)(TermEvent::Title(t)),
             Event::ResetTitle => (self.callback)(TermEvent::Title(String::new())),
             Event::Bell => (self.callback)(TermEvent::Bell),
-            Event::ChildExit(status) => (self.callback)(TermEvent::ChildExit(status.code())),
+            Event::ChildExit(status) => (self.callback)(TermEvent::ChildExit(platform::process::exit_code(status))),
             Event::Exit => (self.callback)(TermEvent::Exit),
             Event::PtyWrite(s) => {
                 if let Some(tx) = self.sender.get() {
@@ -629,13 +629,18 @@ impl Session {
 
     /// Plain text of the whole buffer (history and screen), trailing blanks trimmed.
     pub fn text(&self) -> String {
+        self.last_lines(usize::MAX)
+    }
+
+    /// The end of [`Self::text`]: its last `n` lines (of a terminal grid, rows).
+    pub fn last_lines(&self, n: usize) -> String {
         let term = match &self.screen {
             Screen::Grid(term) => term.lock(),
-            Screen::Log(log) => return log.lock().text(),
+            Screen::Log(log) => return log.lock().last_lines(n),
         };
         let grid = term.grid();
-        let top = -(grid.history_size() as i32);
         let bottom = grid.screen_lines() as i32;
+        let top = (-(grid.history_size() as i32)).max(bottom.saturating_sub(i32::try_from(n).unwrap_or(i32::MAX)));
         let mut out = String::new();
         for l in top..bottom {
             let row = &grid[Line(l)];

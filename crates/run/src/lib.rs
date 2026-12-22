@@ -8,6 +8,8 @@ pub mod devcontainer;
 pub mod django;
 pub mod env;
 pub mod envfile;
+pub mod exit;
+pub mod failure;
 mod interp;
 pub mod jstest;
 mod links;
@@ -20,6 +22,7 @@ pub mod pytest;
 pub mod run_anything;
 pub mod ssh;
 pub mod ssh_libs;
+pub mod trace;
 pub mod web;
 pub mod wsl;
 

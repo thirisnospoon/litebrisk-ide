@@ -89,6 +89,18 @@ const STDLIB: &str = concat!(
     "wsgiref xml xmlrpc zipapp zipfile zipimport zlib zoneinfo ",
 );
 
+/// Modules that left the standard library before Python 3.14.
+const REMOVED: &str = "aifc asynchat asyncore audioop binhex cgi cgitb chunk crypt formatter imghdr imp lib2to3 mailcap msilib nis nntplib \
+                       ossaudiodev parser pipes smtpd sndhdr spwd sunau symbol telnetlib uu xdrlib";
+
+/// Whether `module` belongs to Python itself, in this or an earlier version: when it is
+/// missing (a Python built without tkinter, a module that was removed), a package of the
+/// same name on the index is something else.
+pub fn is_stdlib(module: &str) -> bool {
+    let top = module.split('.').next().unwrap_or(module);
+    STDLIB.split_ascii_whitespace().chain(REMOVED.split_ascii_whitespace()).any(|m| m == top)
+}
+
 /// The section an import belongs to, in the order isort puts them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 enum Section {
@@ -216,6 +228,12 @@ mod tests {
 
     fn s(v: &[&str]) -> Vec<String> {
         v.iter().map(|x| x.to_string()).collect()
+    }
+
+    #[test]
+    fn stdlib_of_any_version() {
+        assert!(is_stdlib("tkinter") && is_stdlib("os.path") && is_stdlib("cgi"));
+        assert!(!is_stdlib("yaml") && !is_stdlib("distutils"));
     }
 
     #[test]

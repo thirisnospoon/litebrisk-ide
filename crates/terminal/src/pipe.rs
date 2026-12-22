@@ -196,7 +196,7 @@ impl PipeIo {
         let exited = Arc::new(AtomicBool::new(false));
         let io = PipeIo { stdin: Mutex::new(child.stdin.take().map(stdin_writer)), line: Mutex::new(String::new()), exited: exited.clone() };
         std::thread::spawn(move || {
-            let code = child.wait().ok().and_then(|s| s.code());
+            let code = child.wait().ok().and_then(platform::process::exit_code);
             exited.store(true, Ordering::SeqCst);
             // Normally the pipes close with the process. A detached grandchild may keep them
             // open: report the exit anyway after a second of the readers waiting on the pipes

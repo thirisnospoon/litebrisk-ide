@@ -461,6 +461,7 @@ this crate; callers do not change.
 | `process` | `command(program) -> Command` (no console window, adopted into the kill-on-close group on spawn), `kill_tree`, `memory`, `live_children` | `CREATE_NO_WINDOW`, Job Object (all of `litebrisk-proc` moves here) |
 | `python` | `Layout::Windows` / `Layout::Unix` with `python()`, `scripts_dir()`, `activate()`; `Layout::host()` for this machine | `Scripts\python.exe`. The layout is a value, not a `cfg`, because an SSH or WSL interpreter has the Unix layout on a Windows host. |
 | `shell` | `default_shell()`, `shell_command(line)` | `cmd` / PowerShell |
+| `port` | `holder(port)`, `stop(process)` | `GetExtendedTcpTable` on Windows, `/proc/net/tcp` and `/proc/<pid>/fd` on Linux; elsewhere only whether the port is taken. |
 | `wsl` | `distros()`, `running(distro)`, `program()`; no distributions elsewhere | The registry (`HKCU\…\Lxss`) and `wsl --list --running`: neither starts WSL's virtual machine. |
 | `fs` | `replace_atomic(tmp, target)`, `reveal(path)`, `trash(path)`, `open_with_default(path)` | `ReplaceFileW`, Explorer |
 | `secrets` | `protect(&[u8])`, `unprotect(&[u8])` | DPAPI. The Unix side returns "no secret store" until a keyring backend is written; the data source dialog then refuses to save the password and says why, instead of writing it in clear text. |

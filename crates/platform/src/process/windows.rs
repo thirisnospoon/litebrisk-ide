@@ -293,6 +293,23 @@ pub fn start_unix_ms(child: &Child) -> Option<u64> {
     ticks.checked_sub(116_444_736_000_000_000).map(|t| t / 10_000)
 }
 
+pub fn started(pid: u32) -> Option<u64> {
+    // SAFETY: the handle is closed after the call that uses it.
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            return None;
+        }
+        let born = created(h);
+        CloseHandle(h);
+        born
+    }
+}
+
+pub fn exit_code(status: std::process::ExitStatus) -> Option<i32> {
+    status.code()
+}
+
 pub fn has_window(pid: u32) -> bool {
     use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM};
     use windows_sys::Win32::UI::WindowsAndMessaging::{EnumWindows, GetWindow, GetWindowThreadProcessId, IsWindowVisible, GW_OWNER};

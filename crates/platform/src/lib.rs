@@ -12,6 +12,7 @@ pub mod install;
 pub mod instance;
 pub mod jsonrpc;
 pub mod locale;
+pub mod port;
 pub mod process;
 pub mod python;
 pub mod screen;

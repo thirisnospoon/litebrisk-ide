@@ -125,6 +125,8 @@ const DISTS: &[(&str, &str)] = &[
     ("kafka", "kafka-python"),
     ("pkg_resources", "setuptools"),
     ("websocket", "websocket-client"),
+    // Left the standard library in Python 3.12; setuptools brings its own copy.
+    ("distutils", "setuptools"),
 ];
 
 /// The distribution to install for an unresolved import (`cv2.data` → `opencv-python`).

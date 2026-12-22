@@ -96,13 +96,28 @@ pub fn memory_of(pid: u32) -> Option<(u64, u64)> {
 /// From the process's start in `/proc/<pid>/stat` (clock ticks after boot) and the boot time
 /// in `/proc/stat`.
 pub fn start_unix_ms(child: &Child) -> Option<u64> {
-    let stat = std::fs::read_to_string(format!("/proc/{}/stat", child.id())).ok()?;
-    // Field 22; the fields after `comm` start with field 3.
-    let ticks: u64 = stat.rsplit_once(')')?.1.split_whitespace().nth(19)?.parse().ok()?;
+    let ticks = started(child.id())?;
     let boot: u64 = std::fs::read_to_string("/proc/stat").ok()?.lines().find_map(|l| l.strip_prefix("btime "))?.trim().parse().ok()?;
     // SAFETY: sysconf has no preconditions.
     let hz = unsafe { libc::sysconf(libc::_SC_CLK_TCK) };
     (hz > 0).then(|| boot * 1000 + ticks * 1000 / hz as u64)
+}
+
+/// Clock ticks after boot, from `/proc/<pid>/stat`. A process that has ended and waits for
+/// its parent to notice has none.
+pub fn started(pid: u32) -> Option<u64> {
+    let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
+    // The fields after `comm` start with field 3, the state; the start is field 22.
+    let mut fields = stat.rsplit_once(')')?.1.split_whitespace();
+    if fields.next()? == "Z" {
+        return None;
+    }
+    fields.nth(18)?.parse().ok()
+}
+
+pub fn exit_code(status: std::process::ExitStatus) -> Option<i32> {
+    use std::os::unix::process::ExitStatusExt;
+    status.code().or_else(|| status.signal().map(|s| 128 + s))
 }
 
 pub fn has_window(_: u32) -> bool {

@@ -164,6 +164,17 @@ pub fn start_unix_ms(child: &Child) -> Option<u64> {
     sys::start_unix_ms(child)
 }
 
+/// When `pid` started, in units of the system's own, to tell a process from a later one
+/// that got the same pid. `None` when it has ended or the system does not tell.
+pub fn started(pid: u32) -> Option<u64> {
+    sys::started(pid)
+}
+
+/// The exit code as a shell shows it: a program ended by a signal has 128 plus its number.
+pub fn exit_code(status: std::process::ExitStatus) -> Option<i32> {
+    sys::exit_code(status)
+}
+
 /// Whether `pid` has a visible top-level window of its own (`MainWindowHandle` in .NET).
 /// Always false where windows are not tracked per process.
 pub fn has_window(pid: u32) -> bool {
@@ -356,6 +367,21 @@ mod tests {
         let arg = if cfg!(windows) { "/C" } else { "-c" };
         let out = super::command(program).args([arg, "echo hi"]).output().unwrap();
         assert!(String::from_utf8_lossy(&out.stdout).contains("hi"));
+    }
+
+    #[test]
+    fn exit_codes_and_starts() {
+        let shell = |script: &str| {
+            let (program, arg) = if cfg!(windows) { ("cmd", "/C") } else { ("sh", "-c") };
+            super::command(program).args([arg, script]).status().unwrap()
+        };
+        assert_eq!(super::exit_code(shell("exit 3")), Some(3));
+        if !cfg!(windows) {
+            assert_eq!(super::exit_code(shell("kill -9 $$")), Some(137));
+        }
+        let me = super::started(std::process::id());
+        assert_eq!(me, super::started(std::process::id()));
+        assert!(me.is_some() || !cfg!(any(windows, target_os = "linux")));
     }
 
     #[test]

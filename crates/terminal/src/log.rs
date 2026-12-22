@@ -961,14 +961,20 @@ impl Buf {
     }
 
     /// Plain text of everything kept, trailing blanks of each line trimmed.
-    pub(crate) fn text(&self) -> String {
-        let mut out = String::with_capacity(self.text.len() - self.line_start(0) + self.n_lines());
-        for i in 0..self.n_lines() {
+    pub(crate) fn last_lines(&self, n: usize) -> String {
+        let first = self.n_lines().saturating_sub(n);
+        let mut out = String::with_capacity(self.text.len() - self.line_start(first) + self.n_lines() - first);
+        for i in first..self.n_lines() {
             out.push_str(self.line(i).trim_end());
             out.push('\n');
         }
         out.truncate(out.trim_end().len());
         out
+    }
+
+    #[cfg(test)]
+    fn text(&self) -> String {
+        self.last_lines(usize::MAX)
     }
 
     /// Matches of `needle` (case-insensitive unless `case`), top to bottom, at most
