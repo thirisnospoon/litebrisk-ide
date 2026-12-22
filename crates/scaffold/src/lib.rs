@@ -3,6 +3,7 @@
 //! the dialog is `workspace/new_project_ui.rs` (docs/design/new-project.md).
 
 mod files;
+pub mod json_classes;
 mod steps;
 
 pub use files::{files, main_file, run_file};

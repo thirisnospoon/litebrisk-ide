@@ -125,6 +125,7 @@ actions! {
     Copy => "Copy", "Edit";
     Paste => "Paste", "Edit";
     PasteFromHistory => "Paste from History", "Edit";
+    PasteJsonAsClasses => "Paste JSON as Classes…", "Edit";
     CopyPath => "Copy Path/Reference", "Edit";
     SelectAll => "Select All", "Edit";
     DuplicateLine => "Duplicate Line or Selection", "Edit";
