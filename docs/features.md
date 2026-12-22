@@ -185,10 +185,11 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 - Cells run in a Jupyter kernel of the project interpreter, started with the first run, in the notebook's folder, with the project root and source roots on `PYTHONPATH`. The interpreter needs `ipykernel`; without it the notebook says so and offers Install ipykernel. Litebrisk IDE talks to the kernel through a small Python bridge (`jupyter_client`), so the download carries no ZeroMQ library.
 - `Shift+Enter` runs the cell and moves to the next one (adding a code cell after the last), `Ctrl+Enter` runs it in place. `Up` on a cell's first line and `Down` on its last move between cells. `Esc` in a Markdown cell shows it rendered; a double click edits it again.
 - Toolbar: Run All, Interrupt, Restart, Clear All Outputs, add a code or Markdown cell below the selected one, and the kernel's state. The selected cell has Code / Markdown, Move Up, Move Down and Delete.
+- Debugging a cell: click a line number in the cell to set a breakpoint, then `Alt+Shift+Enter` (also `Ctrl+Shift+F9`, or the bug button next to the cell). The debugger attaches to the notebook's kernel, so the variables of the cells run before are there; the Debug window, stepping, Run to Cursor, watches, conditions and inline values work as in a file. Breakpoints in functions that other cells define stop too. When the cell ends the debugger leaves and the kernel goes on; Stop interrupts the cell. Uses `debugpy`, which comes with `ipykernel` (6 or newer).
 - A failing cell stops the cells queued after it, as in Jupyter. `input()` is not supported.
 - Saved with the other files, in Jupyter's own format (sorted keys, one-space indent, text as lists of lines): a notebook Jupyter wrote and Litebrisk IDE did not change is written back byte for byte. Metadata, attachments and fields Litebrisk IDE does not know are kept. A file that is not a notebook shows why and is never written.
 - Restricted mode: cells do not run until the project is trusted. A remote (SSH) interpreter is not used for notebooks.
-- Limitations: no widgets, interactive plots, completion inside cells, debugging of cells, or reloading a notebook changed on disk while it is open.
+- Limitations: no widgets, interactive plots, completion inside cells, breakpoints kept after the notebook is closed, debugging of `%%` magic cells, or reloading a notebook changed on disk while it is open.
 
 ### Compare files
 

@@ -1,5 +1,6 @@
 //! Threads, frames, variables and watches: loading, editing, copying and viewing values.
 
+use super::cells::is_ipython_name;
 use super::*;
 use i18n::{tr, trf};
 
@@ -194,6 +195,7 @@ impl DebugModel {
         let client = s.client.clone();
         let frame_path = f.path.clone();
         let frame_line = f.line;
+        let at_top = f.name == "<module>";
         cx.spawn(async move |this, cx| {
             let Ok(Ok(v)) = rx.await else { return };
             let scopes = dap::parse_scopes(&v);
@@ -209,6 +211,9 @@ impl DebugModel {
                 v.sort_by_key(|v| return_label(&v.name).is_none());
             }
             let _ = this.update(cx, |this, cx| {
+                if let (true, Some(v)) = (this.cell.is_some() && at_top, first.as_mut()) {
+                    v.retain(|v| !is_ipython_name(&v.name));
+                }
                 let mut rows = Vec::new();
                 for (k, s) in scopes.into_iter().enumerate() {
                     let open = k == 0 && first.is_some();

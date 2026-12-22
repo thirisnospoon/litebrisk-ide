@@ -1730,8 +1730,14 @@ msgstr "{file} を保存できません: {error}"
 msgid "Cannot reach the kernel: {error}"
 msgstr "カーネルに接続できません: {error}"
 
+msgid "The kernel is busy: debug the cell when the others are done"
+msgstr "カーネルは実行中です。他のセルが終わってからデバッグしてください"
+
 msgid "Cannot start {program}: {error}"
 msgstr "{program} を起動できません: {error}"
+
+msgid "Cannot debug the cell: {error}"
+msgstr "セルをデバッグできません: {error}"
 
 msgid "Kernel restarted"
 msgstr "カーネルを再起動しました"
@@ -1822,6 +1828,9 @@ msgstr "セルを削除"
 
 msgid "Run Cell (Ctrl+Enter)"
 msgstr "セルを実行 (Ctrl+Enter)"
+
+msgid "Debug Cell (Alt+Shift+Enter)"
+msgstr "セルをデバッグ (Alt+Shift+Enter)"
 
 msgid "Cannot show {file}: {error}"
 msgstr "{file} を表示できません: {error}"
@@ -2804,6 +2813,15 @@ msgstr "移動"
 msgid "Done"
 msgstr "完了"
 
+msgid "Cell {n}"
+msgstr "セル {n}"
+
+msgid "Debugging '{name}'"
+msgstr "'{name}' をデバッグ中"
+
+msgid "The cell finished"
+msgstr "セルが完了しました"
+
 msgid "The debugger is not running"
 msgstr "デバッガーは実行されていません"
 
@@ -2843,9 +2861,6 @@ msgstr "'{name}' は複合構成です: 実行するか、構成を 1 つずつ�
 msgid "Debugging"
 msgstr "デバッグ中"
 
-msgid "Debugging '{name}'"
-msgstr "'{name}' をデバッグ中"
-
 msgid "{command} (on {host})"
 msgstr "{command} ({host} 上)"
 
@@ -2881,6 +2896,9 @@ msgstr "一時停止中…"
 
 msgid "cannot start the browser debugger: {error}"
 msgstr "ブラウザーデバッガーを起動できません: {error}"
+
+msgid "cannot reach the debugger in the kernel: {error}"
+msgstr "カーネルのデバッガーに接続できません: {error}"
 
 msgid "cannot start debugpy: {error}"
 msgstr "debugpy を起動できません: {error}"

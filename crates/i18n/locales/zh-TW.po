@@ -1730,8 +1730,14 @@ msgstr "無法儲存 {file}:{error}"
 msgid "Cannot reach the kernel: {error}"
 msgstr "無法連線至核心:{error}"
 
+msgid "The kernel is busy: debug the cell when the others are done"
+msgstr "核心忙碌中：請等其他儲存格完成後再偵錯"
+
 msgid "Cannot start {program}: {error}"
 msgstr "無法啟動 {program}:{error}"
+
+msgid "Cannot debug the cell: {error}"
+msgstr "無法偵錯儲存格：{error}"
 
 msgid "Kernel restarted"
 msgstr "核心已重新啟動"
@@ -1822,6 +1828,9 @@ msgstr "刪除儲存格"
 
 msgid "Run Cell (Ctrl+Enter)"
 msgstr "執行儲存格 (Ctrl+Enter)"
+
+msgid "Debug Cell (Alt+Shift+Enter)"
+msgstr "偵錯儲存格 (Alt+Shift+Enter)"
 
 msgid "Cannot show {file}: {error}"
 msgstr "無法顯示 {file}:{error}"
@@ -2804,6 +2813,15 @@ msgstr "前往"
 msgid "Done"
 msgstr "完成"
 
+msgid "Cell {n}"
+msgstr "儲存格 {n}"
+
+msgid "Debugging '{name}'"
+msgstr "正在偵錯「{name}」"
+
+msgid "The cell finished"
+msgstr "儲存格已完成"
+
 msgid "The debugger is not running"
 msgstr "偵錯工具未在執行"
 
@@ -2843,9 +2861,6 @@ msgstr "「{name}」是複合組態:請執行它,或逐一偵錯其組態"
 msgid "Debugging"
 msgstr "偵錯中"
 
-msgid "Debugging '{name}'"
-msgstr "正在偵錯「{name}」"
-
 msgid "{command} (on {host})"
 msgstr "{command} (在 {host} 上)"
 
@@ -2881,6 +2896,9 @@ msgstr "正在暫停…"
 
 msgid "cannot start the browser debugger: {error}"
 msgstr "無法啟動瀏覽器偵錯工具:{error}"
+
+msgid "cannot reach the debugger in the kernel: {error}"
+msgstr "無法連線到核心中的偵錯工具：{error}"
 
 msgid "cannot start debugpy: {error}"
 msgstr "無法啟動 debugpy:{error}"

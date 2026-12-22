@@ -472,14 +472,14 @@ pub(super) struct MapState {
 impl Editor {
     /// Whether the vertical scrollbar is a map.
     pub(super) fn map_on(&self) -> bool {
-        self.show_gutter && !self.is_field && settings::scrollbar_map().is_some()
+        self.has_bars() && !self.is_field && settings::scrollbar_map().is_some()
     }
 
     /// The vertical scrollbar's width: the plain bar's, or the map's (narrower in a narrow
     /// editor: at most an eighth of it, not less than 36 px).
     pub(super) fn bar_w(&self) -> f32 {
         match settings::scrollbar_map() {
-            Some(w) if self.show_gutter && !self.is_field => {
+            Some(w) if self.has_bars() && !self.is_field => {
                 let ed_w = self.layout.as_ref().map_or(800.0, |l| f32::from(l.bounds.size.width));
                 w.min((ed_w / 8.0).max(36.0))
             }

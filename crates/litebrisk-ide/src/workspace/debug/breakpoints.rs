@@ -65,13 +65,13 @@ impl Workspace {
     pub(in crate::workspace) fn toggle_mute_breakpoints(&mut self, cx: &mut Context<Self>) {
         self.debug.as_mut(cx).muted = !self.debug.read(cx).muted;
         let muted = self.debug.read(cx).muted;
-        for ed in self.editors().cloned().collect::<Vec<_>>() {
+        for ed in self.debug_editors(cx) {
             ed.update(cx, |e, cx| {
                 e.set_breakpoints_muted(muted);
                 cx.notify();
             });
         }
-        for (p, _) in self.all_breakpoints(cx) {
+        for (p, _) in self.debug_breakpoints(cx) {
             self.send_breakpoints(&p, cx);
         }
         if self.debug.read(cx).session.as_ref().is_some_and(|s| s.state != State::Ended) {
@@ -92,7 +92,7 @@ impl Workspace {
     /// A breakpoint changed in an editor: save, and tell a running debugger.
     pub(in crate::workspace) fn breakpoints_changed(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
         self.persist_breakpoints(cx);
-        if let Some(p) = ed.read(cx).path.clone() {
+        if let Some(p) = self.debug_path(&ed, cx) {
             self.send_breakpoints(&p, cx);
         }
     }
@@ -101,7 +101,7 @@ impl Workspace {
         let d = self.debug.read(cx);
         let off = d.muted || d.session.as_ref().is_some_and(|s| s.force);
         let mut v: Vec<SourceBreakpoint> = self
-            .all_breakpoints(cx)
+            .debug_breakpoints(cx)
             .into_iter()
             .filter(|(p, _)| p == path && !off)
             .flat_map(|(_, l)| {

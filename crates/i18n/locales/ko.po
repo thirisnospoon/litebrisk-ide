@@ -1730,8 +1730,14 @@ msgstr "{file}을(를) 저장할 수 없습니다: {error}"
 msgid "Cannot reach the kernel: {error}"
 msgstr "커널에 연결할 수 없습니다: {error}"
 
+msgid "The kernel is busy: debug the cell when the others are done"
+msgstr "커널이 실행 중입니다. 다른 셀이 끝난 뒤 디버그하세요"
+
 msgid "Cannot start {program}: {error}"
 msgstr "{program}을(를) 시작할 수 없습니다: {error}"
+
+msgid "Cannot debug the cell: {error}"
+msgstr "셀을 디버그할 수 없습니다: {error}"
 
 msgid "Kernel restarted"
 msgstr "커널이 다시 시작되었습니다"
@@ -1822,6 +1828,9 @@ msgstr "셀 삭제"
 
 msgid "Run Cell (Ctrl+Enter)"
 msgstr "셀 실행 (Ctrl+Enter)"
+
+msgid "Debug Cell (Alt+Shift+Enter)"
+msgstr "셀 디버그 (Alt+Shift+Enter)"
 
 msgid "Cannot show {file}: {error}"
 msgstr "{file}을(를) 표시할 수 없습니다: {error}"
@@ -2804,6 +2813,15 @@ msgstr "이동"
 msgid "Done"
 msgstr "완료"
 
+msgid "Cell {n}"
+msgstr "셀 {n}"
+
+msgid "Debugging '{name}'"
+msgstr "'{name}' 디버깅 중"
+
+msgid "The cell finished"
+msgstr "셀이 완료되었습니다"
+
 msgid "The debugger is not running"
 msgstr "디버거가 실행 중이 아닙니다"
 
@@ -2843,9 +2861,6 @@ msgstr "'{name}'은(는) 복합 구성입니다: 실행하거나 구성을 하�
 msgid "Debugging"
 msgstr "디버깅"
 
-msgid "Debugging '{name}'"
-msgstr "'{name}' 디버깅 중"
-
 msgid "{command} (on {host})"
 msgstr "{command} ({host})"
 
@@ -2881,6 +2896,9 @@ msgstr "일시 중지 중…"
 
 msgid "cannot start the browser debugger: {error}"
 msgstr "브라우저 디버거를 시작할 수 없습니다: {error}"
+
+msgid "cannot reach the debugger in the kernel: {error}"
+msgstr "커널의 디버거에 연결할 수 없습니다: {error}"
 
 msgid "cannot start debugpy: {error}"
 msgstr "debugpy를 시작할 수 없습니다: {error}"

@@ -51,6 +51,11 @@ impl Workspace {
                 self.status = msg.clone();
                 self.show_toast(msg.clone(), *error, cx);
             }
+            NbEvent::DebugReady(uid, port) => self.attach_to_cell(nb, *uid, *port, cx),
+            NbEvent::DebugDone(uid) => self.cell_debugged(&nb, *uid, cx),
+            NbEvent::BreakpointsChanged(ed) => self.breakpoints_changed(ed.clone(), cx),
+            NbEvent::EditBreakpoint(ed, line) => self.edit_breakpoint(ed.clone(), *line, cx),
+            NbEvent::SetNextStatement(ed, line) => self.set_next_statement(ed.clone(), *line, cx),
         }
         cx.notify();
     }
@@ -74,7 +79,7 @@ impl Workspace {
     }
 
     /// The notebook tab in front, when it has the keyboard.
-    fn focused_notebook(&self, window: &Window, cx: &gpui::App) -> Option<Entity<NotebookView>> {
+    pub(super) fn focused_notebook(&self, window: &Window, cx: &gpui::App) -> Option<Entity<NotebookView>> {
         match self.active.and_then(|i| self.tabs.get(i)) {
             Some(Tab::Notebook(v))
                 if gpui::Focusable::focus_handle(v.read(cx), cx).contains_focused(window, cx) || v.read(cx).focused_editor(window, cx).is_some() =>
@@ -85,13 +90,14 @@ impl Workspace {
         }
     }
 
-    /// Shift+Enter, Ctrl+Enter, Up and Down at a cell's edge, Esc in a Markdown cell.
+    /// Shift+Enter, Ctrl+Enter, Alt+Shift+Enter, Up and Down at a cell's edge, Esc in a Markdown cell.
     pub(super) fn notebook_key(&mut self, e: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(nb) = self.focused_notebook(window, cx) else { return false };
         let m = e.keystroke.modifiers;
         let plain = !(m.control || m.alt || m.shift || m.platform);
         match e.keystroke.key.as_str() {
             "enter" if m.shift && !m.control && !m.alt => nb.update(cx, |v, cx| v.run_and_advance(window, cx)),
+            "enter" if m.alt && m.shift && !m.control => nb.update(cx, |v, cx| v.debug_selected(window, cx)),
             "enter" if m.control && !m.shift && !m.alt => nb.update(cx, |v, cx| v.run_selected(window, cx)),
             "up" | "down" if plain => return nb.update(cx, |v, cx| v.arrow(e.keystroke.key == "up", window, cx)),
             "escape" if plain => return nb.update(cx, |v, cx| v.escape(window, cx)),

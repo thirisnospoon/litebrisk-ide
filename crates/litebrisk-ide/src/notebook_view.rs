@@ -7,7 +7,7 @@
 //! place; the toolbar runs all, interrupts, restarts and clears. The notebook is saved like
 //! any file (Save All, closing the tab, leaving the window), in Jupyter's own format.
 
-use crate::editor::Editor;
+use crate::editor::{Editor, EditorEvent};
 use crate::markdown_view::{OnLink, Prepared};
 use crate::theme::{mono_font, ui_font, ui_px, Theme};
 use gpui::prelude::*;
@@ -31,6 +31,17 @@ pub enum NbEvent {
     Install(String),
     /// A message for the status bar and a toast.
     Status(String, bool),
+    /// The kernel waits for a debugger on this port, to debug this cell
+    /// ([`NotebookView::run_debugged`] once it is attached).
+    DebugReady(u64, u16),
+    /// The cell being debugged finished.
+    DebugDone(u64),
+    /// A breakpoint of this cell's editor was added, removed or changed.
+    BreakpointsChanged(Entity<Editor>),
+    /// Right click on the breakpoint of a cell's line: edit its condition.
+    EditBreakpoint(Entity<Editor>, usize),
+    /// The execution arrow was dragged to a cell's line.
+    SetNextStatement(Entity<Editor>, usize),
 }
 
 impl EventEmitter<NbEvent> for NotebookView {}
@@ -79,7 +90,20 @@ struct CellView {
     rest: Map<String, Value>,
     /// Lines of the editor at the last layout: the cell grows when they change.
     lines: usize,
-    _watch: gpui::Subscription,
+    /// The file name the kernel ran the code under when the debugger last asked: the debugger
+    /// knows the cell by it.
+    file: Option<PathBuf>,
+    _watch: [Subscription; 2],
+}
+
+impl CellView {
+    /// About to run: its old output goes.
+    fn queue(&mut self) {
+        self.outputs.clear();
+        self.shown.clear();
+        self.clear_next = false;
+        self.run = Run::Queued;
+    }
 }
 
 pub struct NotebookView {
@@ -99,6 +123,8 @@ pub struct NotebookView {
     pub kstate: KState,
     /// Cells to send once the kernel is up.
     waiting: Vec<u64>,
+    /// The cell being debugged, from the click on Debug Cell to its end.
+    debug: Option<u64>,
     /// The interpreter lacks this package (`ipykernel`).
     missing: Option<String>,
     python: Option<PathBuf>,
@@ -119,24 +145,32 @@ fn new_editor(kind: CellKind, text: &str, cx: &mut Context<NotebookView>) -> Ent
             CellKind::Raw => None,
         });
         e.fit_height = true;
-        e.show_gutter = false;
+        // Line numbers and breakpoints.
+        e.show_gutter = kind == CellKind::Code;
         e.buffer.mark_saved();
         e
     })
 }
 
 /// Lays the notebook out again when cell `uid`'s editor gains or loses lines (typing alone
-/// redraws only the editor).
-fn watch(uid: u64, editor: &Entity<Editor>, cx: &mut Context<NotebookView>) -> Subscription {
-    cx.observe(editor, move |v, ed, cx| {
-        let n = ed.read(cx).buffer.len_lines();
+/// redraws only the editor), and passes its gutter's events on.
+fn watch(uid: u64, editor: &Entity<Editor>, cx: &mut Context<NotebookView>) -> [Subscription; 2] {
+    let gutter = cx.subscribe(editor, |_, ed, e: &EditorEvent, cx| match e {
+        EditorEvent::BreakpointsChanged => cx.emit(NbEvent::BreakpointsChanged(ed)),
+        EditorEvent::EditBreakpoint(line) => cx.emit(NbEvent::EditBreakpoint(ed, *line)),
+        EditorEvent::SetNextStatement(line) => cx.emit(NbEvent::SetNextStatement(ed, *line)),
+        _ => {}
+    });
+    let size = cx.observe(editor, move |v, ed, cx| {
+        let n = ed.read(cx).display_rows();
         if let Some(c) = v.cells.iter_mut().find(|c| c.uid == uid) {
             if c.lines != n {
                 c.lines = n;
                 cx.notify();
             }
         }
-    })
+    });
+    [size, gutter]
 }
 
 impl NotebookView {
@@ -161,6 +195,7 @@ impl NotebookView {
             kernel: None,
             kstate: KState::Off,
             waiting: Vec::new(),
+            debug: None,
             missing: None,
             python: None,
             stderr: String::new(),
@@ -179,7 +214,7 @@ impl NotebookView {
         let uid = self.next_uid;
         self.next_uid += 1;
         let editor = new_editor(c.kind, &c.source, cx);
-        let lines = editor.read(cx).buffer.len_lines();
+        let lines = editor.read(cx).display_rows();
         let _watch = watch(uid, &editor, cx);
         let mut cv = CellView {
             uid,
@@ -194,6 +229,7 @@ impl NotebookView {
             md: None,
             rest: c.rest,
             lines,
+            file: None,
             _watch,
         };
         cv.shown = cv.outputs.iter().map(|o| out_of(o, &self.dir)).collect();
@@ -291,10 +327,7 @@ impl NotebookView {
         if c.run != Run::Idle {
             return;
         }
-        c.outputs.clear();
-        c.shown.clear();
-        c.clear_next = false;
-        c.run = Run::Queued;
+        c.queue();
         self.changed = true;
         let (uid, code) = (c.uid, c.editor.read(cx).text_string());
         match (&self.kstate, self.kernel.as_mut()) {
@@ -312,6 +345,103 @@ impl NotebookView {
             }
         }
         cx.notify();
+    }
+
+    // --- Debugging a cell ----------------------------------------------------------
+
+    /// Debugs code cell `i`: the kernel (started first when needed) gets ready for a debugger,
+    /// the workspace attaches one ([`NbEvent::DebugReady`]) and the cell runs.
+    pub fn debug_cell(&mut self, i: usize, cx: &mut Context<Self>) {
+        let busy = self.debug.is_some() || self.cells.iter().any(|c| c.run != Run::Idle);
+        let Some(c) = self.cells.get_mut(i).filter(|c| c.kind == CellKind::Code) else { return };
+        if busy {
+            cx.emit(NbEvent::Status(tr("The kernel is busy: debug the cell when the others are done").into(), true));
+            return;
+        }
+        c.queue();
+        let uid = c.uid;
+        self.changed = true;
+        self.debug = Some(uid);
+        match &self.kstate {
+            KState::Idle(_) | KState::Busy(_) => self.prepare_debug(cx),
+            KState::Starting => {}
+            _ => {
+                self.missing = None;
+                self.kstate = KState::Starting;
+                cx.emit(NbEvent::NeedKernel);
+            }
+        }
+        cx.notify();
+    }
+
+    pub fn debug_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.sync_selection(window, cx);
+        self.debug_cell(self.selected, cx);
+    }
+
+    pub fn debug_uid(&mut self, uid: u64, cx: &mut Context<Self>) {
+        if let Some(i) = self.cells.iter().position(|c| c.uid == uid) {
+            self.debug_cell(i, cx);
+        }
+    }
+
+    /// The kernel is up: ask it to let a debugger attach. Every code cell goes along, for
+    /// breakpoints in the functions other cells define.
+    fn prepare_debug(&mut self, cx: &mut Context<Self>) {
+        let (Some(uid), Some(k)) = (self.debug, self.kernel.as_mut()) else { return };
+        let cells: Vec<(u64, String)> = self.cells.iter().filter(|c| c.kind == CellKind::Code).map(|c| (c.uid, c.editor.read(cx).text_string())).collect();
+        if let Err(e) = k.debug(uid, &cells) {
+            self.kernel_failed(trf("Cannot reach the kernel: {error}", &[("error", &e.to_string())]), cx);
+        }
+    }
+
+    /// The debugger is attached and has the breakpoints: runs the cell.
+    pub fn run_debugged(&mut self, uid: u64, cx: &mut Context<Self>) {
+        if self.debug != Some(uid) {
+            return;
+        }
+        let Some(code) = self.cells.iter().find(|c| c.uid == uid).map(|c| c.editor.read(cx).text_string()) else { return };
+        if let Some(k) = self.kernel.as_mut() {
+            if let Err(e) = k.execute(uid, &code) {
+                self.kernel_failed(trf("Cannot reach the kernel: {error}", &[("error", &e.to_string())]), cx);
+            }
+        }
+    }
+
+    /// The debugger was stopped, or could not attach: interrupts the cell if it runs.
+    pub fn stop_debugged(&mut self, uid: u64, cx: &mut Context<Self>) {
+        if self.debug != Some(uid) {
+            return;
+        }
+        if self.cells.iter().any(|c| c.uid == uid && c.run == Run::Running) {
+            self.interrupt(cx);
+        } else {
+            self.debug = None;
+            if let Some(c) = self.cell_mut(uid) {
+                c.run = Run::Idle;
+            }
+            cx.notify();
+        }
+    }
+
+    /// The code cells the debugger knows: the file each ran as, its number from 1 and editor.
+    pub fn debugged_cells(&self) -> impl Iterator<Item = (&PathBuf, usize, &Entity<Editor>)> {
+        self.cells.iter().enumerate().filter_map(|(i, c)| Some((c.file.as_ref()?, i + 1, &c.editor)))
+    }
+
+    /// Selects the cell of this editor and brings `line` into view.
+    pub fn reveal(&mut self, editor: &Entity<Editor>, line: usize, focus: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(i) = self.cells.iter().position(|c| c.editor == *editor) else { return };
+        self.select(i, focus, window, cx);
+        // A cell can be taller than the window: its line decides, not the cell.
+        let (Some(cell), view) = (self.scroll.bounds_for_item(i), self.scroll.bounds()) else { return };
+        let row = editor.read(cx).row_of(line) as f32 * crate::editor::line_height();
+        let y = cell.top() + px(11. + row);
+        let mut offset = self.scroll.offset();
+        if y + offset.y < view.top() + px(20.) || y + offset.y > view.bottom() - px(60.) {
+            offset.y = (view.top() + view.size.height / 3. - y).min(px(0.));
+            self.scroll.set_offset(offset);
+        }
     }
 
     /// Shift+Enter: run the selected cell and go to the next one (a new code cell after the
@@ -397,10 +527,18 @@ impl NotebookView {
         self.kernel = None;
         self.kstate = KState::Failed(why);
         self.waiting.clear();
+        self.end_debug(cx);
         for c in &mut self.cells {
             c.run = Run::Idle;
         }
         cx.notify();
+    }
+
+    /// The debugged cell is over, however it ended.
+    fn end_debug(&mut self, cx: &mut Context<Self>) {
+        if let Some(uid) = self.debug.take() {
+            cx.emit(NbEvent::DebugDone(uid));
+        }
     }
 
     fn poll(&mut self, generation: u64, cx: &mut Context<Self>) {
@@ -427,6 +565,7 @@ impl NotebookView {
                     self.kstate = KState::Off;
                     self.missing = Some(m);
                     self.waiting.clear();
+                    self.end_debug(cx);
                     for c in &mut self.cells {
                         c.run = Run::Idle;
                     }
@@ -439,6 +578,25 @@ impl NotebookView {
                         if let Some(k) = self.kernel.as_mut() {
                             let _ = k.execute(uid, &code);
                         }
+                    }
+                    self.prepare_debug(cx);
+                }
+                Event::Debug { id, port, files } => {
+                    for c in &mut self.cells {
+                        c.file = files.iter().find(|(uid, _)| *uid == c.uid).map(|(_, p)| p.clone());
+                    }
+                    if self.debug == Some(id) {
+                        cx.emit(NbEvent::DebugReady(id, port));
+                    }
+                }
+                Event::DebugFail { id, missing, message } => {
+                    if let Some(c) = self.cell_mut(id) {
+                        c.run = Run::Idle;
+                    }
+                    self.end_debug(cx);
+                    match missing {
+                        Some(m) => self.missing = Some(m),
+                        None => cx.emit(NbEvent::Status(trf("Cannot debug the cell: {error}", &[("error", &message)]), true)),
                     }
                 }
                 Event::Started { id, count } => {
@@ -475,6 +633,9 @@ impl NotebookView {
                     if let Some(c) = self.cell_mut(id) {
                         c.run = Run::Idle;
                     }
+                    if self.debug == Some(id) {
+                        self.end_debug(cx);
+                    }
                     if self.cells.iter().all(|c| c.run == Run::Idle) {
                         if let KState::Busy(v) = &self.kstate {
                             self.kstate = KState::Idle(v.clone());
@@ -484,6 +645,7 @@ impl NotebookView {
                 Event::Restarted => {
                     let v = self.python_version();
                     self.kstate = KState::Idle(v);
+                    self.end_debug(cx);
                     for c in &mut self.cells {
                         c.run = Run::Idle;
                     }
@@ -587,6 +749,7 @@ impl NotebookView {
         c.kind = kind;
         c.editor = editor;
         c._watch = watcher;
+        c.file = None;
         c.outputs.clear();
         c.shown.clear();
         c.count = None;
@@ -938,7 +1101,7 @@ impl NotebookView {
             (CellKind::Code, Run::Idle) => format!("[{}]:", c.count.map_or(" ".to_string(), |n| n.to_string())),
             _ => String::new(),
         };
-        let lines = c.editor.read(cx).buffer.len_lines().max(1);
+        let lines = c.editor.read(cx).display_rows();
         let lh = crate::editor::line_height();
         let edit_box = |editor: Entity<Editor>| {
             div()
@@ -1046,6 +1209,12 @@ impl NotebookView {
                     v.run_cell(i, cx);
                 }
             }));
+        let debug = tool_small(uid, "debug", "bug", tr("Debug Cell (Alt+Shift+Enter)")).on_click(cx.listener(move |v, _, window, cx| {
+            if let Some(i) = v.cells.iter().position(|c| c.uid == uid) {
+                v.select(i, false, window, cx);
+                v.debug_cell(i, cx);
+            }
+        }));
         div()
             .id(SharedString::from(format!("nb-cell-{uid}")))
             .group("nb-cell")
@@ -1081,7 +1250,7 @@ impl NotebookView {
                     .text_color(if c.run == Run::Idle { Theme::text_muted() } else { Theme::accent() })
                     .child(label)
                     .when(kind == CellKind::Code, |d| {
-                        d.child(div().invisible().when(selected, |d| d.visible()).group_hover("nb-cell", |s| s.visible()).child(run))
+                        d.child(div().invisible().when(selected, |d| d.visible()).group_hover("nb-cell", |s| s.visible()).flex().child(debug).child(run))
                     }),
             )
             .child(div().flex_1().min_w_0().flex().flex_col().gap(px(4.)).child(content).children(outs))

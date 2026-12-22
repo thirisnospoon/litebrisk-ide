@@ -65,6 +65,11 @@ impl Editor {
         (extent - self.view_width()).max(0.0)
     }
 
+    /// Scrollbars, the error stripe and the map: not in an editor as tall as its text.
+    pub(super) fn has_bars(&self) -> bool {
+        self.show_gutter && !self.fit_height
+    }
+
     pub(super) fn max_scroll_y(&self) -> f32 {
         if self.fit_height {
             return 0.0;
@@ -123,7 +128,7 @@ impl Editor {
     /// The scrollbar under `p`, if it is shown there.
     pub(super) fn scrollbar_at(&self, p: Point<Pixels>) -> Option<Bar> {
         let l = self.layout.as_ref()?;
-        if !self.show_gutter {
+        if !self.has_bars() {
             return None;
         }
         let b = l.bounds;
@@ -160,7 +165,7 @@ impl Editor {
     /// A press on a scrollbar: on the thumb start dragging it; beside it scroll a page that way.
     pub(super) fn scrollbar_down(&mut self, p: Point<Pixels>) -> bool {
         let Some(l) = self.layout.as_ref() else { return false };
-        if !self.show_gutter {
+        if !self.has_bars() {
             return false;
         }
         let (b, text_left) = (l.bounds, l.text_left);

@@ -5,12 +5,14 @@
 //! error and is never written. With `LITEBRISK_IDE_SMOKE_NB_PYTHON` (an interpreter with ipykernel)
 //! it also runs the cells: Shift+Enter runs a cell and selects the next, Run All fills
 //! `[1]` `[2]` `[3]` with `hello`, `42` and a matplotlib picture, and the outputs are saved.
+//! Then it debugs a cell: a breakpoint stops, the variables show, Resume finishes, Stop
+//! interrupts (`=debug` stays at the breakpoint).
 //! `=view` stays open after the run for `scripts/ui-shot.ps1`. Prints `smoke-notebook:`
 //! lines; exits 1 on a failure.
 
 use crate::notebook_view::NotebookView;
 use crate::workspace::{Tab, Workspace};
-use gpui::{AsyncWindowContext, Context, Entity, Window};
+use gpui::{AsyncWindowContext, Context, Entity, WeakEntity, Window};
 use std::time::Duration;
 
 fn wait(cx: &AsyncWindowContext, ms: u64) -> gpui::Task<()> {
@@ -70,6 +72,56 @@ fn active_notebook(t: &Workspace) -> Option<Entity<NotebookView>> {
         Some(Tab::Notebook(v)) => Some(v.clone()),
         _ => None,
     }
+}
+
+/// Waits up to `secs` for `ok` of the workspace.
+async fn until(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext, secs: u64, mut ok: impl FnMut(&Workspace, &gpui::App) -> bool) -> bool {
+    for _ in 0..secs * 20 {
+        if this.update(cx, |t, cx| ok(t, cx)).unwrap_or(false) {
+            return true;
+        }
+        wait(cx, 50).await;
+    }
+    false
+}
+
+/// A breakpoint in a cell stops there, the cell's variables show, and Stop interrupts it.
+async fn debug_cells(this: &WeakEntity<Workspace>, nb: &Entity<NotebookView>, hold: bool, cx: &mut AsyncWindowContext) {
+    let Some(ed) = nb.update(cx, |v, _| v.cell_editor(1)).ok().flatten() else { return check(false, "a cell to debug", ()) };
+    let press = |cx: &mut AsyncWindowContext| {
+        let _ = this.update_in(cx, |t, window, cx| {
+            let f = gpui::Focusable::focus_handle(ed.read(cx), cx);
+            window.focus(&f);
+            t.smoke_press("alt-shift-enter", window, cx);
+        });
+    };
+    let _ = ed.update(cx, |e, cx| e.toggle_breakpoint(1, cx));
+    press(cx);
+    let paused = until(this, cx, 60, |t, cx| t.debug.read(cx).paused_thread().is_some() && ed.read(cx).exec_line.is_some()).await;
+    let exec = ed.update(cx, |e, _| e.exec_line).ok().flatten();
+    check(paused && exec == Some(1), "a breakpoint in a cell stops there", exec);
+    until(this, cx, 10, |t, cx| t.debug.read(cx).vars.iter().any(|v| v.var.name == "x")).await;
+    let vars: Vec<String> = this.update(cx, |t, cx| t.debug.read(cx).vars.iter().map(|v| format!("{}={}", v.var.name, v.var.value)).collect()).unwrap_or_default();
+    check(vars.iter().any(|v| v == "x=40") && !vars.iter().any(|v| v.starts_with("In=") || v.starts_with("_i")), "the notebook's variables, not IPython's", &vars);
+    if hold {
+        return;
+    }
+    let _ = this.update_in(cx, |t, window, cx| t.dispatch(crate::workspace::Action::Resume, window, cx));
+    let ended = until(this, cx, 30, |t, cx| !t.debug.read(cx).is_live() && !nb.read(cx).busy()).await;
+    let (out, exec) = (nb.update(cx, |v, _| v.output_summary(1)).unwrap_or_default(), ed.update(cx, |e, _| e.exec_line).ok().flatten());
+    check(ended && out == ["hello"] && exec.is_none(), "Resume finishes the cell and the session", (ended, &out, exec));
+
+    // The same kernel again; Stop at the breakpoint interrupts the cell.
+    press(cx);
+    let paused = until(this, cx, 60, |t, cx| t.debug.read(cx).paused_thread().is_some()).await;
+    check(paused, "the kernel is debugged a second time", ());
+    let _ = this.update_in(cx, |t, window, cx| t.dispatch(crate::workspace::Action::Stop, window, cx));
+    let ended = until(this, cx, 30, |t, cx| !t.debug.read(cx).is_live() && !nb.read(cx).busy()).await;
+    let out = nb.update(cx, |v, _| v.output_summary(1)).unwrap_or_default();
+    check(ended && out.iter().any(|o| o.contains("KeyboardInterrupt")), "Stop interrupts the cell", (ended, &out));
+    let state = nb.update(cx, |v, _| v.kstate.clone()).ok();
+    check(matches!(state, Some(crate::notebook_view::KState::Idle(_))), "the kernel lives on", &state);
+    let _ = ed.update(cx, |e, cx| e.toggle_breakpoint(1, cx));
 }
 
 impl Workspace {
@@ -169,6 +221,10 @@ impl Workspace {
                 let kept = saved.as_ref().map(|n| n.cells[2].outputs.len()).unwrap_or(0);
                 check(kept == 1, "outputs are saved", kept);
                 if hold == "view" {
+                    return;
+                }
+                debug_cells(&this, &nb, hold == "debug", cx).await;
+                if hold == "debug" {
                     return;
                 }
             } else {

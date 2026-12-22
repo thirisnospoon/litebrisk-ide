@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Stdio};
 use std::sync::mpsc::{channel, Receiver};
 
@@ -35,6 +35,19 @@ pub enum Event {
     Done {
         id: u64,
         status: String,
+    },
+    /// A debugger can attach on `port` to debug cell `id`; the file name each cell's code
+    /// runs under.
+    Debug {
+        id: u64,
+        port: u16,
+        files: Vec<(u64, PathBuf)>,
+    },
+    /// Cell `id` cannot be debugged: a package is missing, or why.
+    DebugFail {
+        id: u64,
+        missing: Option<String>,
+        message: String,
     },
     Restarted,
     /// The kernel process ended on its own (a crash, `os._exit`, out of memory).
@@ -114,6 +127,13 @@ impl Kernel {
         self.send(serde_json::json!({ "op": "execute", "id": id, "code": code }))
     }
 
+    /// Gets the kernel ready for a debugger, to debug cell `id`; answered with
+    /// [`Event::Debug`] or [`Event::DebugFail`]. `cells`: the code cells as they are now.
+    pub fn debug(&mut self, id: u64, cells: &[(u64, String)]) -> std::io::Result<()> {
+        let cells: Vec<Value> = cells.iter().map(|(id, code)| serde_json::json!({ "id": id, "code": code })).collect();
+        self.send(serde_json::json!({ "op": "debug", "id": id, "cells": cells }))
+    }
+
     pub fn interrupt(&mut self) -> std::io::Result<()> {
         self.send(serde_json::json!({ "op": "interrupt" }))
     }
@@ -164,6 +184,17 @@ pub fn parse_event(line: &str) -> Option<Event> {
         "output" => Event::Output { id: id()?, output: v.get("output")?.clone() },
         "clear" => Event::Clear { id: id()?, wait: v.get("wait").and_then(Value::as_bool).unwrap_or(false) },
         "done" => Event::Done { id: id()?, status: s("status") },
+        "debug" => Event::Debug {
+            id: id()?,
+            port: v.get("port").and_then(Value::as_u64).and_then(|p| u16::try_from(p).ok())?,
+            files: v
+                .get("files")
+                .and_then(Value::as_array)?
+                .iter()
+                .filter_map(|f| Some((f.get("id")?.as_u64()?, PathBuf::from(f.get("path")?.as_str()?))))
+                .collect(),
+        },
+        "debug_fail" => Event::DebugFail { id: id()?, missing: v.get("module").and_then(Value::as_str).map(str::to_string), message: s("message") },
         "restarted" => Event::Restarted,
         "died" => Event::Died,
         "fail" => Event::Fail(s("message")),
@@ -184,6 +215,14 @@ mod tests {
         assert_eq!(parse_event(r#"{"ev": "missing", "module": "ipykernel"}"#), Some(Event::Missing("ipykernel".into())));
         assert_eq!(parse_event(r#"{"ev": "clear", "id": 1, "wait": true}"#), Some(Event::Clear { id: 1, wait: true }));
         assert!(matches!(parse_event(r#"{"ev": "output", "id": 1, "output": {"output_type": "stream"}}"#), Some(Event::Output { id: 1, .. })));
+        assert_eq!(
+            parse_event(r#"{"ev": "debug", "id": 7, "port": 5678, "files": [{"id": 3, "path": "/tmp/1.py"}]}"#),
+            Some(Event::Debug { id: 7, port: 5678, files: vec![(3, "/tmp/1.py".into())] })
+        );
+        assert_eq!(
+            parse_event(r#"{"ev": "debug_fail", "id": 7, "module": null, "message": "no"}"#),
+            Some(Event::DebugFail { id: 7, missing: None, message: "no".into() })
+        );
         assert_eq!(parse_event("stray print"), None);
         assert_eq!(parse_event(r#"{"ev": "done"}"#), None);
         assert_eq!(parse_event(r#"{"ev": "later"}"#), None);

@@ -1730,8 +1730,14 @@ msgstr "无法保存 {file}：{error}"
 msgid "Cannot reach the kernel: {error}"
 msgstr "无法连接内核：{error}"
 
+msgid "The kernel is busy: debug the cell when the others are done"
+msgstr "内核正忙：请等其他单元格完成后再调试"
+
 msgid "Cannot start {program}: {error}"
 msgstr "无法启动 {program}：{error}"
+
+msgid "Cannot debug the cell: {error}"
+msgstr "无法调试单元格：{error}"
 
 msgid "Kernel restarted"
 msgstr "内核已重启"
@@ -1822,6 +1828,9 @@ msgstr "删除单元格"
 
 msgid "Run Cell (Ctrl+Enter)"
 msgstr "运行单元格 (Ctrl+Enter)"
+
+msgid "Debug Cell (Alt+Shift+Enter)"
+msgstr "调试单元格 (Alt+Shift+Enter)"
 
 msgid "Cannot show {file}: {error}"
 msgstr "无法显示 {file}：{error}"
@@ -2804,6 +2813,15 @@ msgstr "转到"
 msgid "Done"
 msgstr "完成"
 
+msgid "Cell {n}"
+msgstr "单元格 {n}"
+
+msgid "Debugging '{name}'"
+msgstr "正在调试“{name}”"
+
+msgid "The cell finished"
+msgstr "单元格已完成"
+
 msgid "The debugger is not running"
 msgstr "调试器未运行"
 
@@ -2843,9 +2861,6 @@ msgstr "“{name}”是复合配置：请运行它，或逐个调试其中的配
 msgid "Debugging"
 msgstr "调试中"
 
-msgid "Debugging '{name}'"
-msgstr "正在调试“{name}”"
-
 msgid "{command} (on {host})"
 msgstr "{command}（在 {host} 上）"
 
@@ -2881,6 +2896,9 @@ msgstr "正在暂停…"
 
 msgid "cannot start the browser debugger: {error}"
 msgstr "无法启动浏览器调试器：{error}"
+
+msgid "cannot reach the debugger in the kernel: {error}"
+msgstr "无法连接内核中的调试器：{error}"
 
 msgid "cannot start debugpy: {error}"
 msgstr "无法启动 debugpy：{error}"

@@ -29,6 +29,10 @@ impl Workspace {
                 }
             }
             A::DebugContext => {
+                if let Some(nb) = self.focused_notebook(window, cx) {
+                    nb.update(cx, |v, cx| v.debug_selected(window, cx));
+                    return true;
+                }
                 let Some(ctx) = self.context_config(window, cx) else {
                     self.status = tr("Debug: open a Python file first").into();
                     return true;
@@ -52,13 +56,13 @@ impl Workspace {
                     if let Some(s) = self.debug.as_mut(cx).session.as_mut() {
                         s.force = true;
                     }
-                    for (p, _) in self.all_breakpoints(cx) {
+                    for (p, _) in self.debug_breakpoints(cx) {
                         self.send_breakpoints(&p, cx);
                     }
                 }
                 if matches!(action, A::RunToCursor | A::ForceRunToCursor) {
-                    let Some(ed) = self.active_editor().cloned() else { return true };
-                    let (path, line) = (ed.read(cx).path.clone(), ed.read(cx).caret_line_col().0);
+                    let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return true };
+                    let (path, line) = (self.debug_path(&ed, cx), ed.read(cx).caret_line_col().0);
                     let Some(path) = path else { return true };
                     if let Some(s) = self.debug.as_mut(cx).session.as_mut() {
                         s.temp = Some((path.clone(), line));
@@ -97,6 +101,11 @@ impl Workspace {
                     _ => self.debug.as_mut(cx).edit = Some(VarEdit { target: EditTarget::NewWatch, text: String::new() }),
                 }
                 window.focus(&self.debug.read(cx).focus.clone());
+            }
+            A::RerunDebug if self.debug.read(cx).cell.is_some() => {
+                if let Some(c) = self.debug.read(cx).cell.clone() {
+                    let _ = c.notebook.update(cx, |v, cx| v.debug_uid(c.uid, cx));
+                }
             }
             A::RerunDebug => match (self.debug.read(cx).last.clone(), self.debug.read(cx).last_attach.clone()) {
                 (Some(cfg), _) => self.start_debug(cfg, window, cx),
@@ -198,7 +207,7 @@ impl Workspace {
         };
         self.debug.update(cx, |d, cx| {
             d.cwd = if remote.is_some() { self.root.clone() } else { launch.cwd.clone() };
-            d.start(Adapter::Python(python), remote, name, intro, ("launch", dap::launch_args(&launch)), Then::Debug(cfg), cx);
+            d.start(Adapter::Python(python), remote, name, intro, ("launch", dap::launch_args(&launch)), Some(Then::Debug(cfg)), cx);
         });
         cx.notify();
     }
@@ -227,7 +236,7 @@ impl Workspace {
         let root = self.root.clone();
         self.debug.update(cx, |d, cx| {
             d.cwd = root;
-            d.start(Adapter::Browser, None, name, trf("Opening {url}", &[("url", &url)]), ("launch", args), Then::Debug(cfg), cx);
+            d.start(Adapter::Browser, None, name, trf("Opening {url}", &[("url", &url)]), ("launch", args), Some(Then::Debug(cfg)), cx);
         });
         cx.notify();
     }
@@ -265,7 +274,7 @@ impl Workspace {
         self.status = trf("Debugging '{name}' with {runner}", &[("name", &name), ("runner", runner)]);
         self.debug.update(cx, |d, cx| {
             d.cwd = cmd.cwd.clone();
-            d.start(Adapter::Browser, None, name, trf("Starting {runner}", &[("runner", runner)]), ("launch", args), Then::Debug(cfg), cx);
+            d.start(Adapter::Browser, None, name, trf("Starting {runner}", &[("runner", runner)]), ("launch", args), Some(Then::Debug(cfg)), cx);
         });
         cx.notify();
     }
@@ -306,7 +315,7 @@ impl Workspace {
             self.status = tr("Jump to Cursor: the debugger is not paused").into();
             return;
         }
-        let Some(path) = ed.read(cx).path.clone() else { return };
+        let Some(path) = self.debug_path(&ed, cx) else { return };
         self.debug.update(cx, |d, cx| d.set_next_statement(path, line, cx));
     }
 
@@ -353,7 +362,7 @@ impl Workspace {
         self.status = trf("Attaching to process {pid}", &[("pid", &pid.to_string())]);
         let intro = trf("Attaching to {process}", &[("process", &label)]);
         let req = ("attach", dap::attach_args(pid, true));
-        self.debug.update(cx, |d, cx| d.start(Adapter::Python(python), None, format!("pid {pid}"), intro, req, Then::Attach(pid, label), cx));
+        self.debug.update(cx, |d, cx| d.start(Adapter::Python(python), None, format!("pid {pid}"), intro, req, Some(Then::Attach(pid, label)), cx));
         cx.notify();
     }
 
@@ -433,7 +442,7 @@ impl DebugModel {
     }
 
     /// Start debugpy's adapter for `python`, then `req` (launch or attach) as session `name`.
-    /// Without debugpy, `then` is what an install starts again. With an SSH interpreter the
+    /// Without debugpy, `then` is what an install starts again (None: nothing to offer). With an SSH interpreter the
     /// project is uploaded, the bundled debugpy goes to the host once, and the adapter runs
     /// there over `ssh`, its paths mapped to the project's.
     #[allow(clippy::too_many_arguments)]
@@ -444,9 +453,13 @@ impl DebugModel {
         name: String,
         intro: impl Into<String>,
         req: (&'static str, Value),
-        then: Then,
+        then: Option<Then>,
         cx: &mut Context<Self>,
     ) {
+        if !matches!(adapter, Adapter::Kernel(_)) {
+            self.cell = None;
+            self.cell_names.clear();
+        }
         self.exception = None;
         self.console.clear();
         self.console_changed(false);
@@ -471,6 +484,11 @@ impl DebugModel {
                 }
                 None => match adapter.clone() {
                     Adapter::Browser => Ok(dap::cdp::start().map_err(|e| trf("cannot start the browser debugger: {error}", &[("error", &e.to_string())]))),
+                    Adapter::Kernel(port) => Ok(cx
+                        .background_executor()
+                        .spawn(async move { Client::connect(port) })
+                        .await
+                        .map_err(|e| trf("cannot reach the debugger in the kernel: {error}", &[("error", &e.to_string())]))),
                     Adapter::Python(python) => {
                         let adapter = cx.background_executor().spawn(async move { dap::adapter_command(&python) }).await;
                         adapter.map(|a| {
@@ -491,12 +509,13 @@ impl DebugModel {
                 match started {
                     Err(missing) => {
                         this.info(missing.to_string());
-                        let Adapter::Python(python) = adapter else { return };
+                        let (Adapter::Python(python), Some(then)) = (adapter, then) else { return };
                         cx.emit(DebugEvent::OfferDebugpy(missing.to_string(), python, Box::new(then)));
                     }
                     Ok(Err(e)) => {
                         this.info(e.clone());
                         cx.emit(DebugEvent::Toast(e, true));
+                        this.cell_stopped(cx);
                     }
                     Ok(Ok((client, events))) => this.attach_session(client, events, name, req, cx),
                 }
@@ -546,7 +565,14 @@ impl DebugModel {
                 let _ = this.update(cx, |this, cx| {
                     this.info(trf("Cannot {command}: {error}", &[("command", command), ("error", &e.to_string())]));
                     this.end_session(cx);
+                    this.cell_stopped(cx);
                     cx.notify();
+                });
+            } else {
+                let _ = this.update(cx, |this, cx| {
+                    if let Some(c) = this.cell.clone() {
+                        cx.emit(DebugEvent::CellAttached(c));
+                    }
                 });
             }
         })
@@ -554,20 +580,46 @@ impl DebugModel {
     }
 
     pub(super) fn stop(&mut self, cx: &mut Context<Self>) {
+        let detached = self.cell.is_none() && self.session.as_ref().is_some_and(|s| s.attached && s.state != State::Ended);
+        self.disconnect(self.cell.clone(), cx);
+        self.info(if detached { tr("Detached: the process keeps running") } else { tr("Stopped") });
+        self.end_session(cx);
+    }
+
+    /// The debugged cell finished: the debugger leaves the kernel.
+    pub(super) fn cell_finished(&mut self, cx: &mut Context<Self>) {
+        self.disconnect(None, cx);
+        self.info(tr("The cell finished"));
+        self.end_session(cx);
+        cx.notify();
+    }
+
+    /// The debugger could not attach: the notebook lets the cell go.
+    fn cell_stopped(&self, cx: &mut Context<Self>) {
+        if let Some(c) = self.cell.clone() {
+            cx.emit(DebugEvent::CellStopped(c));
+        }
+    }
+
+    /// Ends the connection to the adapter. `cell` is interrupted after it: until then the
+    /// debugger may hold it at a breakpoint.
+    fn disconnect(&mut self, cell: Option<DebuggedCell>, cx: &mut Context<Self>) {
         self.gen += 1;
         self.pending = false;
         if let Some(s) = self.session.as_ref().filter(|s| s.state != State::Ended) {
             let rx = s.client.request("disconnect", json!({"terminateDebuggee": !s.attached}));
             let client = s.client.clone();
-            cx.spawn(async move |_, cx| {
+            cx.spawn(async move |this, cx| {
                 let _ = futures::future::select(rx, cx.background_executor().timer(std::time::Duration::from_secs(2))).await;
                 client.kill();
+                if let Some(c) = cell {
+                    let _ = this.update(cx, |_, cx| cx.emit(DebugEvent::CellStopped(c)));
+                }
             })
             .detach();
+        } else if let Some(c) = cell {
+            cx.emit(DebugEvent::CellStopped(c));
         }
-        let detached = self.session.as_ref().is_some_and(|s| s.attached && s.state != State::Ended);
-        self.info(if detached { tr("Detached: the process keeps running") } else { tr("Stopped") });
-        self.end_session(cx);
     }
 
     fn end_session(&mut self, cx: &mut Context<Self>) {

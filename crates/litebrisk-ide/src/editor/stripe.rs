@@ -96,7 +96,7 @@ impl Editor {
 
     /// Before a frame: rebuild the marks if their sources changed.
     pub(super) fn update_stripe(&mut self) {
-        if !self.show_gutter {
+        if !self.has_bars() {
             return;
         }
         let key = self.stripe_key();
@@ -207,7 +207,7 @@ impl Editor {
     /// Marks at this point on the scrollbar, the most important first.
     fn stripe_at(&self, p: Point<Pixels>) -> Option<(Vec<usize>, f32)> {
         let l = self.layout.as_ref()?;
-        if !self.show_gutter || self.stripe.marks.is_empty() {
+        if !self.has_bars() || self.stripe.marks.is_empty() {
             return None;
         }
         let x = f32::from(p.x - l.bounds.left());

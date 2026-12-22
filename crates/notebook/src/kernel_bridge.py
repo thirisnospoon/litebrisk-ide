@@ -5,6 +5,8 @@
 #   {"op": "execute", "id": 7, "code": "..."}   run a cell (the kernel queues them)
 #   {"op": "interrupt"}                         KeyboardInterrupt in the running cell
 #   {"op": "restart"}                           a fresh kernel, variables gone
+#   {"op": "debug", "id": 7, "cells": [{"id": 3, "code": "..."}]}
+#                                               let a debugger attach, to debug cell 7
 #   {"op": "shutdown"}                          stop the kernel and exit (also on EOF)
 # Events on stdout, one JSON object per line:
 #   {"ev": "missing", "module": "ipykernel"}    the interpreter lacks a package
@@ -13,6 +15,9 @@
 #   {"ev": "output", "id": 7, "output": {...}}  an nbformat output object
 #   {"ev": "clear", "id": 7, "wait": false}     clear_output()
 #   {"ev": "done", "id": 7, "status": "ok"}     finished: ok, error or aborted
+#   {"ev": "debug", "id": 7, "port": 5678, "files": [{"id": 3, "path": "..."}]}
+#                                               debugpy listens; the files the cells run as
+#   {"ev": "debug_fail", "id": 7, "module": "debugpy" or null, "message": "..."}
 #   {"ev": "restarted"} / {"ev": "died"} / {"ev": "fail", "message": "..."}
 import sys
 
@@ -21,6 +26,7 @@ import sys
 if sys.path and sys.path[0] in ("", "."):
     sys.path.pop(0)
 
+import ast  # noqa: E402
 import json  # noqa: E402
 import os  # noqa: E402
 import threading  # noqa: E402
@@ -51,14 +57,55 @@ except ImportError:
 
 _lock = threading.Lock()
 _cells = {}  # msg_id -> {"id", "reply", "idle"}
+_debug = {}  # msg_id -> the cell to debug
 _alive = True
+
+# Runs in the kernel: debugpy listens (once per kernel) and every cell gets the file name
+# ipykernel compiles its code under, with the code in it for the debugger to show.
+_DEBUG = r"""
+def prepare(cells):
+    import json, os
+    import debugpy
+    from IPython import get_ipython
+
+    port = getattr(debugpy, "_litebrisk_port", None)
+    if port is None:
+        port = debugpy._litebrisk_port = debugpy.listen(("127.0.0.1", 0))[1]
+    files = []
+    for cell in cells:
+        path = get_ipython().compile.get_code_name(cell["code"], cell["code"], 0)
+        if not os.path.isabs(path):
+            raise RuntimeError("debugging cells needs ipykernel 6 or newer")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(cell["code"])
+        files.append({"id": cell["id"], "path": path})
+    return json.dumps({"port": port, "files": files})
+"""
+
+
+def _ask_debug(cell, cells):
+    # An expression with its own namespace: the notebook's variables stay as they are.
+    expr = "(lambda ns: (exec(%r, ns), ns['prepare'](%r))[1])({})" % (_DEBUG, cells)
+    with _lock:
+        _debug[_kc[0].execute("", silent=True, store_history=False, user_expressions={"debug": expr})] = cell
+
+
+def _debug_reply(cell, content):
+    r = content.get("user_expressions", {}).get("debug", {})
+    if r.get("status") == "ok":
+        emit(ev="debug", id=cell, **json.loads(ast.literal_eval(r["data"]["text/plain"])))
+        return
+    missing = "debugpy" if r.get("ename") in ("ModuleNotFoundError", "ImportError") else None
+    emit(ev="debug_fail", id=cell, module=missing, message=r.get("evalue") or "the kernel did not answer")
 
 
 def _start():
     km = KernelManager()
     # This interpreter's ipykernel, whatever kernels Jupyter has registered elsewhere.
     km._kernel_spec = KernelSpec(
-        argv=[sys.executable, "-m", "ipykernel_launcher", "-f", "{connection_file}"],
+        # Without frozen modules a debugger sees the standard library's code.
+        argv=[sys.executable, *(["-Xfrozen_modules=off"] if sys.version_info >= (3, 11) else []), "-m", "ipykernel_launcher", "-f", "{connection_file}"],
         display_name="Python 3",
         language="python",
         env={},
@@ -129,7 +176,13 @@ def _shell(kc, gen):
         except Exception:
             continue
         if msg["header"]["msg_type"] == "execute_reply":
-            _finish(msg.get("parent_header", {}).get("msg_id"), "reply", msg["content"].get("status", "ok"))
+            parent = msg.get("parent_header", {}).get("msg_id")
+            with _lock:
+                cell = _debug.pop(parent, None)
+            if cell is not None:
+                _debug_reply(cell, msg["content"])
+            else:
+                _finish(parent, "reply", msg["content"].get("status", "ok"))
 
 
 _km = [None]
@@ -155,6 +208,7 @@ def _abandon_all():
     with _lock:
         pending = list(_cells.values())
         _cells.clear()
+        _debug.clear()
     for c in pending:
         emit(ev="done", id=c["id"], status="aborted")
 
@@ -179,6 +233,8 @@ def main():
                 msg_id = _kc[0].execute(req.get("code", ""), allow_stdin=False, stop_on_error=True)
                 with _lock:
                     _cells[msg_id] = {"id": req.get("id")}
+            elif op == "debug":
+                _ask_debug(req.get("id"), req.get("cells", []))
             elif op == "interrupt":
                 _km[0].interrupt_kernel()
             elif op == "restart":

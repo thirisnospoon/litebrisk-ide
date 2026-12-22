@@ -72,6 +72,17 @@ fn runs_cells_in_a_kernel() {
     assert_eq!(outputs_of(&ev, 1).iter().map(output::show).collect::<Vec<_>>(), vec![Shown::Text { text: "hello\n".into(), err: false }]);
     assert_eq!(outputs_of(&ev, 2).iter().map(output::show).collect::<Vec<_>>(), vec![Shown::Text { text: "42".into(), err: false }]);
 
+    // Ready for a debugger: it listens, and each cell's file holds its code. Asking leaves
+    // the notebook's variables and counts alone.
+    k.debug(2, &[(1, "x = 40\nprint('hello')".into()), (2, "x + 2".into())]).unwrap();
+    let ev = wait(&mut k, 60, |e| e.iter().any(|e| matches!(e, Event::Debug { .. } | Event::DebugFail { .. })));
+    let Some(Event::Debug { id: 2, port, files }) = ev.iter().find(|e| matches!(e, Event::Debug { .. })) else { panic!("{ev:#?}") };
+    std::net::TcpStream::connect(("127.0.0.1", *port)).unwrap();
+    assert_eq!(files.iter().map(|(id, p)| (*id, std::fs::read_to_string(p).unwrap())).collect::<Vec<_>>(), [(1, "x = 40\nprint('hello')".into()), (2, "x + 2".into())]);
+    k.execute(9, "'prepare' in dir(), 'debugpy' in dir(), len(In)").unwrap();
+    let ev = wait(&mut k, 60, |e| done_of(e, 9).is_some());
+    assert_eq!(outputs_of(&ev, 9).iter().map(output::show).collect::<Vec<_>>(), vec![Shown::Text { text: "(False, False, 4)".into(), err: false }]);
+
     // An error stops the cells queued after it.
     k.execute(3, "1/0").unwrap();
     k.execute(4, "print('not run')").unwrap();

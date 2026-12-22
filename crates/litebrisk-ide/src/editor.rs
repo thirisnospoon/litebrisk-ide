@@ -3031,7 +3031,7 @@ impl Element for EditorElement {
         let mut thumbs: Vec<gpui::PaintQuad> = Vec::new();
         let bar_w = ed.bar_w();
         let map_on = ed.map_on();
-        if ed.show_gutter {
+        if ed.has_bars() {
             let vh = f32::from(bounds.size.height);
             let k = ed.track_k(vh, total);
             let line_y = |l: usize| bounds.top() + px(ed.row_of(l) as f32 * k);

@@ -1730,8 +1730,14 @@ msgstr "Impossible d'enregistrer {file} : {error}"
 msgid "Cannot reach the kernel: {error}"
 msgstr "Impossible de joindre le noyau : {error}"
 
+msgid "The kernel is busy: debug the cell when the others are done"
+msgstr "Le noyau est occupé : déboguez la cellule quand les autres auront fini"
+
 msgid "Cannot start {program}: {error}"
 msgstr "Impossible de démarrer {program} : {error}"
+
+msgid "Cannot debug the cell: {error}"
+msgstr "Impossible de déboguer la cellule : {error}"
 
 msgid "Kernel restarted"
 msgstr "Noyau redémarré"
@@ -1822,6 +1828,9 @@ msgstr "Supprimer la cellule"
 
 msgid "Run Cell (Ctrl+Enter)"
 msgstr "Exécuter la cellule (Ctrl+Enter)"
+
+msgid "Debug Cell (Alt+Shift+Enter)"
+msgstr "Déboguer la cellule (Alt+Shift+Enter)"
 
 msgid "Cannot show {file}: {error}"
 msgstr "Impossible d'afficher {file} : {error}"
@@ -2804,6 +2813,15 @@ msgstr "Aller à"
 msgid "Done"
 msgstr "Terminé"
 
+msgid "Cell {n}"
+msgstr "Cellule {n}"
+
+msgid "Debugging '{name}'"
+msgstr "Débogage de « {name} »"
+
+msgid "The cell finished"
+msgstr "La cellule est terminée"
+
 msgid "The debugger is not running"
 msgstr "Le débogueur n'est pas lancé"
 
@@ -2843,9 +2861,6 @@ msgstr "« {name} » est une configuration composée : exécutez-la, ou débogue
 msgid "Debugging"
 msgstr "Débogage"
 
-msgid "Debugging '{name}'"
-msgstr "Débogage de « {name} »"
-
 msgid "{command} (on {host})"
 msgstr "{command} (sur {host})"
 
@@ -2881,6 +2896,9 @@ msgstr "Mise en pause…"
 
 msgid "cannot start the browser debugger: {error}"
 msgstr "impossible de démarrer le débogueur du navigateur : {error}"
+
+msgid "cannot reach the debugger in the kernel: {error}"
+msgstr "impossible de joindre le débogueur du noyau : {error}"
 
 msgid "cannot start debugpy: {error}"
 msgstr "impossible de démarrer debugpy : {error}"

@@ -28,6 +28,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 mod breakpoints;
+mod cells;
 #[cfg(feature = "smoke")]
 mod browser_smoke;
 mod console;
@@ -196,6 +197,15 @@ pub struct VarEdit {
 pub enum Adapter {
     Python(PathBuf),
     Browser,
+    /// debugpy in a notebook's kernel, listening on this port.
+    Kernel(u16),
+}
+
+/// The notebook cell a session debugs.
+#[derive(Clone)]
+pub struct DebuggedCell {
+    pub notebook: gpui::WeakEntity<crate::notebook_view::NotebookView>,
+    pub uid: u64,
 }
 
 /// What the debugger needs from the workspace: editors, tabs, the status bar and toasts.
@@ -215,6 +225,10 @@ pub enum DebugEvent {
     Ended,
     /// The adapter is initialized: every file's breakpoints, then `DebugModel::configure`.
     Initialized,
+    /// The debugger is attached to the kernel, with the breakpoints: the cell can run.
+    CellAttached(DebuggedCell),
+    /// Stop, or the debugger could not attach: the cell is not to run on.
+    CellStopped(DebuggedCell),
     /// This file's breakpoints changed for the debugger (Run to Cursor's temporary one went).
     SendBreakpoints(PathBuf),
     /// A forced step stopped: every file's breakpoints go back to the debugger.
@@ -263,6 +277,19 @@ impl Workspace {
             DebugEvent::ShowWindow => self.bottom = Some(BottomTool::Debug),
             DebugEvent::ShowFrame(p, line) => {
                 let focus_back = self.debug.read(cx).focus.is_focused(window);
+                if let Some((nb, ed)) = self.cell_of(p, cx) {
+                    let path = nb.read(cx).path.clone();
+                    self.open_notebook(&path, window, cx);
+                    ed.update(cx, |e, cx| {
+                        e.exec_line = Some(*line);
+                        cx.notify();
+                    });
+                    nb.update(cx, |v, cx| v.reveal(&ed, *line, !focus_back, window, cx));
+                    if focus_back {
+                        window.focus(&self.debug.read(cx).focus.clone());
+                    }
+                    return cx.notify();
+                }
                 self.open_file(p, window, cx);
                 if let Some(ed) = self.active_editor().cloned() {
                     let line = *line;
@@ -276,7 +303,7 @@ impl Workspace {
                 }
             }
             DebugEvent::InlineValues(p, line, vars) => {
-                if let Some(ed) = self.editors().find(|e| e.read(cx).path.as_ref() == Some(p)).cloned() {
+                if let Some(ed) = self.debug_editor(p, cx) {
                     let b = &ed.read(cx).buffer;
                     let lines: Vec<String> = (0..=(*line).min(b.len_lines().saturating_sub(1))).map(|l| b.line(l)).collect();
                     let values = inline_values(&lines, *line, vars);
@@ -287,7 +314,7 @@ impl Workspace {
                 }
             }
             DebugEvent::ClearMarks(marked) => {
-                for e in self.editors().cloned().collect::<Vec<_>>() {
+                for e in self.debug_editors(cx) {
                     if e.read(cx).path.as_ref().is_some_and(|p| marked.contains(p)) || e.read(cx).exec_line.is_some() {
                         e.update(cx, |e, cx| {
                             e.exec_line = None;
@@ -298,7 +325,7 @@ impl Workspace {
                 }
             }
             DebugEvent::Ended => {
-                for e in self.editors().cloned().collect::<Vec<_>>() {
+                for e in self.debug_editors(cx) {
                     e.update(cx, |e, cx| {
                         e.clear_breakpoints_verified();
                         cx.notify();
@@ -306,19 +333,25 @@ impl Workspace {
                 }
             }
             DebugEvent::Initialized => {
-                for (p, _) in self.all_breakpoints(cx) {
+                for (p, _) in self.debug_breakpoints(cx) {
                     self.send_breakpoints(&p, cx);
                 }
                 self.debug.update(cx, |d, cx| d.configure(cx));
             }
+            DebugEvent::CellAttached(c) => {
+                let _ = c.notebook.update(cx, |v, cx| v.run_debugged(c.uid, cx));
+            }
+            DebugEvent::CellStopped(c) => {
+                let _ = c.notebook.update(cx, |v, cx| v.stop_debugged(c.uid, cx));
+            }
             DebugEvent::SendBreakpoints(p) => self.send_breakpoints(p, cx),
             DebugEvent::RestoreBreakpoints => {
-                for (p, _) in self.all_breakpoints(cx) {
+                for (p, _) in self.debug_breakpoints(cx) {
                     self.send_breakpoints(&p, cx);
                 }
             }
             DebugEvent::Verified(p, verified) => {
-                if let Some(ed) = self.editors().find(|e| e.read(cx).path.as_ref() == Some(p)).cloned() {
+                if let Some(ed) = self.debug_editor(p, cx) {
                     ed.update(cx, |e, cx| {
                         e.set_breakpoints_verified(verified);
                         cx.notify();
@@ -422,6 +455,10 @@ pub struct DebugModel {
     pub chooser: Option<Chooser>,
     /// The process of the last Attach (Rerun attaches again while it lives): (pid, label).
     pub last_attach: Option<(u32, String)>,
+    /// The notebook cell of the last session (None: a program or a process).
+    pub cell: Option<DebuggedCell>,
+    /// The notebook's cells by the file names they run as, with what the Frames list calls them.
+    pub cell_names: Vec<(PathBuf, String)>,
 }
 
 pub enum ChooserKind {
@@ -481,6 +518,8 @@ impl DebugModel {
             threads_open: false,
             chooser: None,
             last_attach: None,
+            cell: None,
+            cell_names: Vec::new(),
         }
     }
 

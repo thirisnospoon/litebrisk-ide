@@ -1730,8 +1730,14 @@ msgstr "Не удалось сохранить {file}: {error}"
 msgid "Cannot reach the kernel: {error}"
 msgstr "Не удалось связаться с ядром: {error}"
 
+msgid "The kernel is busy: debug the cell when the others are done"
+msgstr "Ядро занято: отлаживайте ячейку, когда закончатся остальные"
+
 msgid "Cannot start {program}: {error}"
 msgstr "Не удалось запустить {program}: {error}"
+
+msgid "Cannot debug the cell: {error}"
+msgstr "Не удалось отладить ячейку: {error}"
 
 msgid "Kernel restarted"
 msgstr "Ядро перезапущено"
@@ -1822,6 +1828,9 @@ msgstr "Удалить ячейку"
 
 msgid "Run Cell (Ctrl+Enter)"
 msgstr "Выполнить ячейку (Ctrl+Enter)"
+
+msgid "Debug Cell (Alt+Shift+Enter)"
+msgstr "Отладить ячейку (Alt+Shift+Enter)"
 
 msgid "Cannot show {file}: {error}"
 msgstr "Не удаётся показать {file}: {error}"
@@ -2804,6 +2813,15 @@ msgstr "Перейти"
 msgid "Done"
 msgstr "Готово"
 
+msgid "Cell {n}"
+msgstr "Ячейка {n}"
+
+msgid "Debugging '{name}'"
+msgstr "Отладка «{name}»"
+
+msgid "The cell finished"
+msgstr "Ячейка выполнена"
+
 msgid "The debugger is not running"
 msgstr "Отладчик не запущен"
 
@@ -2843,9 +2861,6 @@ msgstr "«{name}» — составная конфигурация: запуст
 msgid "Debugging"
 msgstr "Отладка"
 
-msgid "Debugging '{name}'"
-msgstr "Отладка «{name}»"
-
 msgid "{command} (on {host})"
 msgstr "{command} (на {host})"
 
@@ -2881,6 +2896,9 @@ msgstr "Приостановка…"
 
 msgid "cannot start the browser debugger: {error}"
 msgstr "не удалось запустить отладчик браузера: {error}"
+
+msgid "cannot reach the debugger in the kernel: {error}"
+msgstr "не удалось подключиться к отладчику в ядре: {error}"
 
 msgid "cannot start debugpy: {error}"
 msgstr "не удалось запустить debugpy: {error}"

@@ -124,6 +124,19 @@ impl Client {
         Ok(Self::over(Box::new(stdin), stdout, Some(child), None, map))
     }
 
+    /// A client for an adapter that already listens on this machine (`debugpy.listen` in a
+    /// notebook's kernel). [`Client::kill`] closes the connection; the adapter stays.
+    pub fn connect(port: u16) -> std::io::Result<(Arc<Client>, mpsc::UnboundedReceiver<Event>)> {
+        let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+        let sock = std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_secs(5))?;
+        sock.set_nodelay(true)?;
+        let (reader, closer) = (sock.try_clone()?, sock.try_clone()?);
+        let stop = move || {
+            let _ = closer.shutdown(std::net::Shutdown::Both);
+        };
+        Ok(Self::over(Box::new(sock), reader, None, Some(Box::new(stop)), None))
+    }
+
     /// A client for an adapter that runs in this process (a thread speaking DAP over two
     /// pipes): `adapter` gets the requests to read and the writer for its replies and
     /// events; `stop` is called by [`Client::kill`].
@@ -387,6 +400,20 @@ pub fn attach_args(pid: u32, just_my_code: bool) -> Value {
         "justMyCode": just_my_code,
         "showReturnValue": true,
         "redirectOutput": true,
+        "subProcess": false,
+    })
+}
+
+/// Attach to the process whose `debugpy.listen` this connection reached. Its output is not
+/// redirected: a notebook shows it under the cell.
+pub fn attach_listening_args(just_my_code: bool) -> Value {
+    json!({
+        "name": "Litebrisk IDE",
+        "type": "python",
+        "request": "attach",
+        "justMyCode": just_my_code,
+        "showReturnValue": true,
+        "redirectOutput": false,
         "subProcess": false,
     })
 }

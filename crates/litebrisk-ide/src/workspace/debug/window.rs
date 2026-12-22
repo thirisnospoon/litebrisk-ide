@@ -221,8 +221,8 @@ impl DebugModel {
                 }))
             })
             .children(self.frames.iter().enumerate().map(|(i, f)| {
-                let file = f.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-                let mine = f.path.as_ref().is_some_and(|p| p.starts_with(&self.root));
+                let file = self.frame_file(f);
+                let mine = f.path.as_ref().is_some_and(|p| p.starts_with(&self.root) || self.cell_names.iter().any(|(c, _)| c == p));
                 div()
                     .id(("dbg-frame", i))
                     .h(ui_px(22.))
@@ -514,7 +514,7 @@ impl Render for DebugModel {
             _ if self.pending => trf("{name} — starting debugpy…", &[("name", self.last.as_ref().map(|c| c.name.as_str()).unwrap_or(""))]),
             (Some(s), Some(State::Paused(_))) => {
                 let at = self.frames.get(self.frame).map(|f| {
-                    format!("{}:{}", f.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default(), f.line + 1)
+                    format!("{}:{}", self.frame_file(f), f.line + 1)
                 });
                 match at {
                     Some(at) => trf("{name} — paused at {location}", &[("name", &s.name), ("location", &at)]),

@@ -1730,8 +1730,14 @@ msgstr "No se puede guardar {file}: {error}"
 msgid "Cannot reach the kernel: {error}"
 msgstr "No se puede conectar con el kernel: {error}"
 
+msgid "The kernel is busy: debug the cell when the others are done"
+msgstr "El kernel está ocupado: depure la celda cuando terminen las demás"
+
 msgid "Cannot start {program}: {error}"
 msgstr "No se puede iniciar {program}: {error}"
+
+msgid "Cannot debug the cell: {error}"
+msgstr "No se puede depurar la celda: {error}"
 
 msgid "Kernel restarted"
 msgstr "Kernel reiniciado"
@@ -1822,6 +1828,9 @@ msgstr "Eliminar celda"
 
 msgid "Run Cell (Ctrl+Enter)"
 msgstr "Ejecutar celda (Ctrl+Enter)"
+
+msgid "Debug Cell (Alt+Shift+Enter)"
+msgstr "Depurar celda (Alt+Shift+Enter)"
 
 msgid "Cannot show {file}: {error}"
 msgstr "No se puede mostrar {file}: {error}"
@@ -2804,6 +2813,15 @@ msgstr "Ir a"
 msgid "Done"
 msgstr "Listo"
 
+msgid "Cell {n}"
+msgstr "Celda {n}"
+
+msgid "Debugging '{name}'"
+msgstr "Depurando '{name}'"
+
+msgid "The cell finished"
+msgstr "La celda terminó"
+
 msgid "The debugger is not running"
 msgstr "El depurador no se está ejecutando"
 
@@ -2843,9 +2861,6 @@ msgstr "'{name}' es un Compound: ejecútelo o depure sus configuraciones una por
 msgid "Debugging"
 msgstr "Depuración"
 
-msgid "Debugging '{name}'"
-msgstr "Depurando '{name}'"
-
 msgid "{command} (on {host})"
 msgstr "{command} (en {host})"
 
@@ -2881,6 +2896,9 @@ msgstr "Pausando…"
 
 msgid "cannot start the browser debugger: {error}"
 msgstr "no se puede iniciar el depurador del navegador: {error}"
+
+msgid "cannot reach the debugger in the kernel: {error}"
+msgstr "no se puede conectar con el depurador del kernel: {error}"
 
 msgid "cannot start debugpy: {error}"
 msgstr "no se puede iniciar debugpy: {error}"

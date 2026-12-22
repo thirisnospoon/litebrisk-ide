@@ -1730,8 +1730,14 @@ msgstr "Não foi possível salvar {file}: {error}"
 msgid "Cannot reach the kernel: {error}"
 msgstr "Não foi possível alcançar o kernel: {error}"
 
+msgid "The kernel is busy: debug the cell when the others are done"
+msgstr "O kernel está ocupado: depure a célula quando as outras terminarem"
+
 msgid "Cannot start {program}: {error}"
 msgstr "Não foi possível iniciar {program}: {error}"
+
+msgid "Cannot debug the cell: {error}"
+msgstr "Não é possível depurar a célula: {error}"
 
 msgid "Kernel restarted"
 msgstr "Kernel reiniciado"
@@ -1822,6 +1828,9 @@ msgstr "Excluir Célula"
 
 msgid "Run Cell (Ctrl+Enter)"
 msgstr "Executar Célula (Ctrl+Enter)"
+
+msgid "Debug Cell (Alt+Shift+Enter)"
+msgstr "Depurar célula (Alt+Shift+Enter)"
 
 msgid "Cannot show {file}: {error}"
 msgstr "Não foi possível exibir {file}: {error}"
@@ -2804,6 +2813,15 @@ msgstr "Ir para"
 msgid "Done"
 msgstr "Concluído"
 
+msgid "Cell {n}"
+msgstr "Célula {n}"
+
+msgid "Debugging '{name}'"
+msgstr "Depurando '{name}'"
+
+msgid "The cell finished"
+msgstr "A célula terminou"
+
 msgid "The debugger is not running"
 msgstr "O depurador não está em execução"
 
@@ -2843,9 +2861,6 @@ msgstr "'{name}' é uma configuração Composta: execute-a ou depure suas config
 msgid "Debugging"
 msgstr "Depurando"
 
-msgid "Debugging '{name}'"
-msgstr "Depurando '{name}'"
-
 msgid "{command} (on {host})"
 msgstr "{command} (em {host})"
 
@@ -2881,6 +2896,9 @@ msgstr "Pausando…"
 
 msgid "cannot start the browser debugger: {error}"
 msgstr "não foi possível iniciar o depurador do navegador: {error}"
+
+msgid "cannot reach the debugger in the kernel: {error}"
+msgstr "não é possível conectar ao depurador do kernel: {error}"
 
 msgid "cannot start debugpy: {error}"
 msgstr "não foi possível iniciar o debugpy: {error}"
