@@ -103,8 +103,8 @@ impl Bench {
         buffer.indent_unit = "    ".into();
         buffer.line_comment = Some("#".into());
         buffer.set_caret(at, false);
-        let desk = Desk { buffer, top: 0, clip: None, fold: None, asked: Vec::new(), told: Vec::new() };
-        let vim = Vim::new(&desk);
+        let mut desk = Desk { buffer, top: 0, clip: None, fold: None, asked: Vec::new(), told: Vec::new() };
+        let vim = Vim::new(&mut desk);
         Self { vim, desk, shared: Shared::default() }
     }
 
@@ -424,6 +424,70 @@ fn registers_and_put() {
         ("|a\nb", "yjP", "|a\nb\na\nb"),
         ("a\nb|b", "yk", "|a\nbb"),
         ("a\n\nb1\nb|2", "yip", "a\n\n|b1\nb2"),
+    ]);
+}
+
+/// A text without a final newline keeps none: what is after its last line break is a line, also
+/// when it is empty. After a final newline there is none.
+#[test]
+fn the_end_of_the_text() {
+    check(&[
+        ("|a", "o<Esc>", "a\n|"),
+        ("|a", "ob<Esc>", "a\n|b"),
+        ("  |a", "o<Esc>", "  a\n|"),
+        ("|a\n", "o<Esc>", "a\n|\n"),
+        ("|a\n", "ob<Esc>", "a\n|b\n"),
+        ("|a", "3o<Esc>", "a\n\n\n|"),
+        ("|a", "o<Esc>ix<Esc>", "a\n|x"),
+        ("|a", "o<Esc>k", "|a\n"),
+        ("|a", "o<Esc>kj", "a\n|"),
+        ("|a", "o<Esc>ggG", "a\n|"),
+        ("|a", "o<Esc>o<Esc>", "a\n\n|"),
+        ("|a", "o<Esc>.", "a\n\n|"),
+        ("|a", "o<Esc>u", "|a"),
+        ("|a", "o<Esc>u<C-r>", "a\n|"),
+        ("|a\nb", "yypu<C-r>", "a\n|a\nb"),
+        ("|a\nb", "yyjpu<C-r>", "a\nb\n|a"),
+        ("a\n|b", "ddu", "a\n|b"),
+        ("a|b", "i<CR><Esc>u<C-r>", "|a\nb"),
+        ("|a", "O<Esc>", "|\na"),
+        ("|a", "Ob<Esc>", "|b\na"),
+        ("|a", "o<Esc>Ob<Esc>", "a\n|b\n"),
+        ("|a\n", "O<Esc>", "|\na\n"),
+        ("|", "o<Esc>", "\n|"),
+        ("|", "ob<Esc>", "\n|b"),
+        ("|a", "yyp", "a\n|a"),
+        ("|a\n", "yyp", "a\n|a\n"),
+        ("|a", "yyP", "|a\na"),
+        ("|a", "yy2p", "a\n|a\na"),
+        ("|a", "o<Esc>yyp", "a\n\n|"),
+        ("|a", "o<Esc>kyyjp", "a\n\n|a"),
+        ("|a", "o<Esc>kyyjP", "a\n|a\n"),
+        ("a|b", "yyo<Esc>pp", "ab\n\nab\n|ab"),
+        ("|a\nb", "ddp", "b\n|a"),
+        ("|a\nb\n", "ddp", "b\n|a\n"),
+        ("a\n|b", "dd", "|a"),
+        ("a\n|b\n", "dd", "|a\n"),
+        ("|a", "dd", "|"),
+        ("|a\n", "dd", "|"),
+        ("|a", "o<Esc>dd", "|a"),
+        ("|a", "o<Esc>o<Esc>dd", "a\n|"),
+        ("|a", "o<Esc>o<Esc>dk", "|a"),
+        ("|a", "o<Esc>o<Esc>ykP", "a\n|\n\n\n"),
+        ("|a\nb", "J", "a| b"),
+        ("|a\nb\n", "J", "a| b\n"),
+        ("a\n|b", "J", "a\n|b"),
+        ("a\n|b\n", "J", "a\n|b\n"),
+        ("|a", "o<Esc>kJ", "|a"),
+        ("a\n|b", "x", "a\n|"),
+        ("a\n|b", "cc<Esc>", "a\n|"),
+        ("a\n|b", "D", "a\n|"),
+        ("a\n|b\n", "x", "a\n|\n"),
+        ("|a\nb", ":2s/b//<CR>", "a\n|"),
+        ("|a", "o<Esc>:t.<CR>", "a\n\n|"),
+        ("|a", "o<Esc>:m0<CR>", "|\na"),
+        ("|a", "o<Esc>:g/^$/d<CR>", "|a"),
+        ("a|b", "a<CR><Esc>", "ab\n|"),
     ]);
 }
 

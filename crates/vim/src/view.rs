@@ -51,21 +51,23 @@ pub fn is_word(c: char) -> bool {
 #[derive(Clone, Copy)]
 pub struct View<'a> {
     pub rope: &'a TextRope,
+    empty_last: bool,
 }
 
 impl<'a> View<'a> {
     pub fn new(b: &'a Buffer) -> Self {
-        Self { rope: b.rope() }
+        Self { rope: b.rope(), empty_last: b.open_end }
     }
 
     pub fn len_chars(&self) -> usize {
         self.rope.len_chars()
     }
 
-    /// The last line: the empty one after a final newline does not count.
+    /// The last line: the empty one after a final newline does not count, unless the text is
+    /// one without a final newline.
     pub fn last_line(&self) -> usize {
         let n = self.rope.len_lines() - 1;
-        if n > 0 && self.rope.line(n).len_chars() == 0 {
+        if n > 0 && !self.empty_last && self.rope.line(n).len_chars() == 0 {
             n - 1
         } else {
             n
@@ -75,6 +77,11 @@ impl<'a> View<'a> {
     /// The end of the last line.
     pub fn end(&self) -> usize {
         self.eol(self.last_line())
+    }
+
+    /// The last line has no line break.
+    pub fn is_open(&self) -> bool {
+        self.end() == self.len_chars()
     }
 
     /// The character at `p`; a line break at the end of the text.

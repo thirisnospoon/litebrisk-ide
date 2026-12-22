@@ -451,7 +451,7 @@ impl Vim {
                     b.set_selections(sels);
                 }
                 b.insert(&t.text);
-                self.follow_text(host.buffer());
+                self.follow_text(host.buffer_mut());
             }
             Mode::Replace => t.text.chars().for_each(|c| self.replace_char(c, host)),
             // The command before it failed to start insert mode: the text is not commands.

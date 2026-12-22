@@ -97,6 +97,9 @@ struct LayoutCache {
     rows: Vec<usize>,
     lines: Vec<long_line::RowLine>,
     char_w: Pixels,
+    /// Vim's block caret as painted.
+    #[cfg(feature = "smoke")]
+    vim_block: Option<Bounds<Pixels>>,
 }
 
 impl LayoutCache {
@@ -3006,6 +3009,8 @@ impl Element for EditorElement {
             }
             look
         });
+        #[cfg(feature = "smoke")]
+        let mut vim_block = None;
         if let Some(look) = caret_look.as_ref().filter(|k| k.alpha > 0.0) {
             let scale = window.scale_factor();
             let snap = |v: Pixels| px((f32::from(v) * scale).round() / scale);
@@ -3025,14 +3030,27 @@ impl Element for EditorElement {
                         carets.push(fill(Bounds::new(point(snap(at.x), snap(at.y)), size(w, lh)), color));
                         continue;
                     };
-                    // As wide as the character; one column on a tab and at the end of a line.
-                    let glyph = match ed.char_cols(head) {
-                        Some(cols) => x_in(l, ed.wrap_sub(l, c), cols.end) - x_of(l, c),
-                        None => pp.char_w,
+                    // As wide as the character; one column on a tab and at the end of a line. An
+                    // inlay hint before the character is not a part of it.
+                    let (hint, glyph) = match (ed.char_cols(head), idx_of(l)) {
+                        (Some(cols), Some(i)) => {
+                            let t = b.line(l);
+                            let hint = pp.lines[i].x_for_index(ed.char_byte(l, &t, char_to_byte(&t, c))) - sx_of(l, &t, c);
+                            (hint, sx_of(l, &t, cols.end) - sx_of(l, &t, c) - hint)
+                        }
+                        _ => (px(0.), pp.char_w),
                     };
+                    let at = point(at.x + hint, at.y);
                     let wide = if glyph > px(0.) { glyph } else { pp.char_w };
                     match shape {
-                        vim::VimCaret::Block => under.push(fill(Bounds::new(point(snap(at.x), snap(at.y)), size(wide, lh)), color)),
+                        vim::VimCaret::Block => {
+                            let block = Bounds::new(point(snap(at.x), snap(at.y)), size(wide, lh));
+                            #[cfg(feature = "smoke")]
+                            if head == primary {
+                                vim_block = Some(block);
+                            }
+                            under.push(fill(block, color));
+                        }
                         vim::VimCaret::Underline => {
                             let h = w * 1.5;
                             carets.push(fill(Bounds::new(point(snap(at.x), snap(at.y + lh - h)), size(wide, h)), color));
@@ -3506,7 +3524,17 @@ impl Element for EditorElement {
         let char_w = pp.char_w;
         let me = self.editor.clone();
         self.editor.update(cx, |ed, cx| {
-            ed.layout = Some(LayoutCache { bounds, caret_xy, text_left, text_x, rows, lines, char_w });
+            ed.layout = Some(LayoutCache {
+                bounds,
+                caret_xy,
+                text_left,
+                text_x,
+                rows,
+                lines,
+                char_w,
+                #[cfg(feature = "smoke")]
+                vim_block,
+            });
             match caret_look {
                 Some(look) => ed.keep_caret_look(look, &me, window, cx),
                 None => ed.stop_caret_look(),

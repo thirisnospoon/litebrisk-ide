@@ -494,7 +494,7 @@ impl Vim {
         let v = View::new(host.buffer());
         let n = last - first + 1;
         let mut text = v.slice(v.start(first)..v.whole(last).end);
-        if !text.ends_with('\n') {
+        if last == v.last_line() && v.is_open() {
             text.push('\n');
         }
         if !cut {
@@ -851,7 +851,7 @@ impl Vim {
         // deleted lines that end the text.
         let tail = lines.iter().rev().zip((0..=end).rev()).take_while(|(l, e)| **l == *e).count();
         let mut edits: Vec<_> = lines.iter().map(|&l| (v.whole(l), String::new())).collect();
-        if tail > 0 && v.whole(end).end == v.len_chars() && v.ch(v.len_chars().saturating_sub(1)) != '\n' {
+        if tail > 0 && v.is_open() {
             let at = edits.len() - tail;
             if edits[at].0.start > 0 {
                 for (r, _) in &mut edits[at..] {

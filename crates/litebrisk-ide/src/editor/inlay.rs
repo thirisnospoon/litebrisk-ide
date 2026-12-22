@@ -186,6 +186,13 @@ impl Editor {
         display_byte(&self.hints_on(line, text), byte)
     }
 
+    /// Where the character at `byte` itself is drawn: after a hint that stands before it, which
+    /// [`Self::display_byte`], the caret's place, is in front of.
+    pub(super) fn char_byte(&self, line: usize, text: &str, byte: usize) -> usize {
+        let hints = self.hints_on(line, text);
+        display_byte(&hints, byte) + hints.iter().filter(|h| h.byte == byte && !h.ghost).map(|h| h.shown.len()).sum::<usize>()
+    }
+
     /// [`Self::display_byte`] for many bytes at once (in order), finding the hints once.
     pub(super) fn display_bytes(&self, line: usize, text: &str, bytes: &mut [usize]) {
         let hints = self.hints_on(line, text);

@@ -5,12 +5,13 @@
 //! folds, tabs, Back, live templates, popups, a Cyrillic layout, the shortcuts that stay the
 //! IDE's, and how long a command takes in 5,000 lines. Exits with code 1 on a failed check.
 //! `=hold` leaves a selection, matches and relative line numbers on screen, `=settings` the
-//! mode's section of Settings.
+//! mode's section of Settings. `=lsp` checks `gd`, `gr`, `K`, `]d` and `[d` and the block next to
+//! real hints with ty instead (`LITEBRISK_IDE_TY=<ty.exe>`); without ty it says so and passes.
 //!
 //! Typing latency with the mode on: `LITEBRISK_IDE_SMOKE_TYPING=1` with `"vim_mode": true` in
 //! settings.json.
 
-use crate::workspace::Workspace;
+use crate::workspace::{lsp_ui::TyState, Workspace};
 use gpui::{AsyncWindowContext, Context, Keystroke, Modifiers, WeakEntity, Window};
 use keymap::Action;
 use std::time::{Duration, Instant};
@@ -140,6 +141,176 @@ fn place(this: &This, cx: &mut AsyncWindowContext) -> (String, (usize, usize), S
     .unwrap_or_default()
 }
 
+type Check<'a> = &'a mut dyn FnMut(bool, &str, &dyn std::fmt::Debug);
+
+async fn pause(cx: &mut AsyncWindowContext, ms: u64) {
+    cx.background_executor().timer(Duration::from_millis(ms)).await;
+}
+
+/// The row the block was painted on and the text under it, after a frame.
+async fn block(this: &This, cx: &mut AsyncWindowContext) -> Option<(usize, String)> {
+    pause(cx, 250).await;
+    this.update(cx, |t, cx| t.active_editor()?.read(cx).vim_block_for_smoke()).ok().flatten()
+}
+
+fn act(this: &This, cx: &mut AsyncWindowContext, action: Action) {
+    let _ = this.update_in(cx, |t, window, cx| t.dispatch(action, window, cx));
+}
+
+/// Soft wrap: `j` goes by lines, `gj` by rows, and the block is on the caret's row.
+async fn check_wrap(this: &This, cx: &mut AsyncWindowContext, check: Check<'_>) {
+    let words: String = (0..60).map(|i| format!("word{i:02} ")).collect();
+    put(this, cx, &format!("{words}\nsecond\nthird\n"));
+    act(this, cx, Action::ToggleSoftWrap);
+    let first = block(this, cx).await;
+    check(first == Some((0, "w".into())), "soft wrap: the block is on the first character", &first);
+    for (keys, line, row) in [("gj", 1, 1), ("gj", 1, 2), ("gk", 1, 1)] {
+        press(cx, keys);
+        let (b, (_, (l, c), _)) = (block(this, cx).await, place(this, cx));
+        let under = words.chars().nth(c - 1).map(String::from);
+        check(l == line && b.as_ref().is_some_and(|b| b.0 == row && Some(&b.1) == under.as_ref()), &format!("soft wrap: {keys} goes by rows"), &(b, l, c));
+    }
+    press(cx, "g$");
+    let (b, (_, (l, c), _)) = (block(this, cx).await, place(this, cx));
+    check(l == 1 && c > 20 && b.as_ref().is_some_and(|b| b.0 == 1), "soft wrap: g$ stays on its row", &(b, l, c));
+    press(cx, "j");
+    let (b, p) = (block(this, cx).await, place(this, cx).1);
+    check(p.0 == 2 && b.as_ref().is_some_and(|b| b.0 > 2 && b.1 == "d"), "soft wrap: j goes by lines", &(b, p));
+    press(cx, "0k");
+    let (b, p) = (block(this, cx).await, place(this, cx).1);
+    check(p == (1, 1) && b == Some((0, "w".into())), "soft wrap: k goes by lines", &(b, p));
+    act(this, cx, Action::ToggleSoftWrap);
+}
+
+/// A closed fold is one line for motions and for commands on lines.
+async fn check_folds(this: &This, cx: &mut AsyncWindowContext, check: Check<'_>) {
+    let without = SRC.replace("def area(width, height):\n    size = width * height\n    return size\n", "");
+    for (keys, line) in [("4Gzc", 4), ("j", 7), ("k", 4), ("kj", 4), ("jj", 8), ("2k", 4)] {
+        if keys == "4Gzc" {
+            put(this, cx, SRC);
+            pause(cx, 300).await;
+        }
+        press(cx, keys);
+        let (b, p) = (block(this, cx).await, place(this, cx).1);
+        check(p.0 == line && b.is_some(), &format!("folds: {keys} is on line {line}"), &(b, p));
+    }
+    press(cx, "dd");
+    pause(cx, 200).await;
+    let t = text(this, cx);
+    check(t == without, "folds: dd takes the whole function", &t);
+    press(cx, "P");
+    let t = text(this, cx);
+    check(t == SRC, "folds: P puts it back", &t);
+    press(cx, "uu");
+    let t = text(this, cx);
+    check(t == SRC, "folds: undo brings it back", &t);
+    pause(cx, 300).await;
+    press(cx, "zR4Gzcyyp");
+    pause(cx, 200).await;
+    let t = text(this, cx);
+    let twice = "    return size\ndef area(width, height):\n    size = width * height\n    return size\n";
+    check(t.contains(twice), "folds: p goes after the fold", &t);
+    press(cx, "zR");
+}
+
+/// The block is on the character, not on the hint drawn before it.
+async fn check_hints(this: &This, cx: &mut AsyncWindowContext, check: Check<'_>) {
+    put(this, cx, "x = f(1, 2)\n");
+    let _ = this.update(cx, |t, cx| {
+        let Some(ed) = t.active_editor().cloned() else { return };
+        ed.update(cx, |e, cx| {
+            let hint = |col, label: &str, parameter| lsp::InlayHint { pos: lint::Pos { line: 0, col }, label: label.into(), parameter };
+            e.set_inlay_hints(e.buffer.version(), vec![hint(1, ": int", false), hint(6, "left=", true), hint(9, "right=", true)]);
+            cx.notify();
+        });
+    });
+    for (keys, col, under) in [("0", 1, "x"), ("w", 3, "="), ("f(", 6, "("), ("l", 7, "1"), ("l", 8, ","), ("2l", 10, "2"), ("h", 9, " "), ("$", 11, ")")] {
+        press(cx, keys);
+        let (b, p) = (block(this, cx).await, place(this, cx).1);
+        check(p == (1, col) && b.as_ref().is_some_and(|b| b.1 == under), &format!("hints: {keys} has the block on {under:?} only"), &(b, p));
+    }
+}
+
+/// Hide Secrets: going over the lines, to their ends and into a search leaves the values
+/// blurred; going into a value shows it.
+async fn check_secrets(this: &This, cx: &mut AsyncWindowContext, check: Check<'_>) {
+    let _ = this.update_in(cx, |t, window, cx| {
+        let env = t.root.join(".env");
+        let _ = std::fs::write(&env, "PORT=8000\nDATABASE_PASSWORD=Xk9fT2mQ8vLp\nSECRET_TOKEN=Zq7wR4nB1cYd\nDEBUG=True\n");
+        t.open_file(&env, window, cx);
+    });
+    pause(cx, 500).await;
+    let hidden = |cx: &mut AsyncWindowContext| {
+        this.update(cx, |t, cx| t.active_editor().map(|e| [1, 2].map(|l| e.read(cx).secrets_for_smoke(l).iter().map(|s| s.1).collect::<Vec<_>>()))).ok().flatten()
+    };
+    let all = Some([vec![true], vec![true]]);
+    for keys in ["gg", "jj", "gg$", "j", "j", "j", "gg0jw", "w", "e", "j", "/TOKEN<CR>", "ggVG", "<Esc>", "yyP", "u", ":2<CR>"] {
+        press(cx, keys);
+        let b = block(this, cx).await;
+        let h = hidden(cx);
+        check(h == all, &format!("secrets: hidden after {keys}"), &(h, b, place(this, cx)));
+    }
+    press(cx, "2G0f=5l");
+    pause(cx, 600).await;
+    let h = hidden(cx);
+    check(h == Some([vec![false], vec![true]]), "secrets: going into a value shows it, the other one stays hidden", &h);
+    crate::editor::forget_revealed_secrets();
+    press(cx, ":q!<CR>");
+    pause(cx, 200).await;
+}
+
+/// What the language server answers: `=lsp`.
+async fn check_lsp(this: &This, cx: &mut AsyncWindowContext, check: Check<'_>) {
+    let ready = |t: &Workspace, cx: &gpui::App| t.active_editor().is_some_and(|e| e.read(cx).diagnostics.iter().any(|d| lint::is_ty_code(&d.code)));
+    for _ in 0..200 {
+        if this.update(cx, |t, cx| t.lsp.state == TyState::Missing || ready(t, cx)).unwrap_or(true) {
+            break;
+        }
+        pause(cx, 100).await;
+    }
+    if this.update(cx, |t, _| t.lsp.state == TyState::Missing).unwrap_or(true) {
+        eprintln!("smoke-vim: no ty, its commands are not checked");
+        return;
+    }
+    check(this.update(cx, |t, cx| ready(t, cx)).unwrap_or(false), "ty: checks the file", &());
+    press(cx, "4Gfa");
+    let from = place(this, cx);
+    check(from.1 == (4, 7), "ty: the caret is on the call", &from);
+    press(cx, "gd");
+    pause(cx, 1000).await;
+    let p = place(this, cx);
+    check(p.0 == "util.py" && p.1 == (1, 5) && p.2 == "NORMAL", "ty: gd goes to the declaration", &p);
+    press(cx, "<C-o>");
+    pause(cx, 300).await;
+    let p = place(this, cx);
+    check(p == from, "ty: Ctrl+O goes back", &p);
+    press(cx, "K");
+    pause(cx, 1000).await;
+    let doc = |cx: &mut AsyncWindowContext| this.update(cx, |t, cx| t.active_editor().map(|e| e.read(cx).insight_summary())).ok().flatten().unwrap_or_default();
+    let d = doc(cx);
+    check(d.contains("doc blocks Some"), "ty: K shows the documentation", &d);
+    press(cx, "<Esc>");
+    let d = doc(cx);
+    check(d.contains("doc blocks None") && place(this, cx) == from, "ty: Esc closes it", &d);
+    // `add(a=3, b=4)`: the hints are ty's own.
+    for (keys, under) in [("f3", "3"), ("f4", "4")] {
+        press(cx, keys);
+        let b = block(this, cx).await;
+        let labels = this.update(cx, |t, cx| t.active_editor().map(|e| e.read(cx).inlay_labels(3))).ok().flatten().unwrap_or_default();
+        check(labels.len() == 2 && b.as_ref().is_some_and(|b| b.1 == under), &format!("ty: the block is on {under}, not on its hint"), &(b, labels));
+    }
+    for (keys, line) in [("4G0]d", 5), ("]d", 7), ("[d", 5)] {
+        press(cx, keys);
+        pause(cx, 300).await;
+        let p = place(this, cx);
+        check(p.0 == "main.py" && p.1 .0 == line && p.2 == "NORMAL", &format!("ty: {keys} goes to the problem on line {line}"), &p);
+    }
+    press(cx, "<Esc>4G0fagr");
+    pause(cx, 1500).await;
+    let found = this.update(cx, |t, _| (t.status.clone(), t.find.window.as_ref().map_or(0, |w| w.rows_len()))).unwrap_or_default();
+    check(found.1 > 2, "ty: gr finds the usages", &found);
+}
+
 impl Workspace {
     pub(in crate::workspace) fn vim_smoke(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let (file, other, big) = (self.root.join("vim.py"), self.root.join("other.py"), self.root.join("big.py"));
@@ -147,9 +318,18 @@ impl Workspace {
         for (f, t) in [(&file, SRC), (&other, "x = 1\n"), (&big, &long)] {
             let _ = std::fs::write(f, t);
         }
-        self.open_file(&other, window, cx);
-        self.open_file(&file, window, cx);
         let variant = std::env::var("LITEBRISK_IDE_SMOKE_VIM").unwrap_or_default();
+        if variant == "lsp" {
+            let (main, util) = (self.root.join("main.py"), self.root.join("pkg").join("util.py"));
+            let _ = std::fs::create_dir_all(self.root.join("pkg"));
+            let _ = std::fs::write(self.root.join("pkg").join("__init__.py"), "");
+            let _ = std::fs::write(&util, "def add(a: int, b: int) -> int:\n    \"\"\"The sum of two numbers.\"\"\"\n    return a + b\n");
+            let _ = std::fs::write(&main, "from pkg.util import add\n\n\nprint(add(3, 4))\nx: int = \"one\"\ny = 2\nz: int = \"three\"\n");
+            self.open_file(&main, window, cx);
+        } else {
+            self.open_file(&other, window, cx);
+            self.open_file(&file, window, cx);
+        }
         let hold = variant == "hold";
         cx.spawn_in(window, async move |this, cx| {
             let mut failed = false;
@@ -179,6 +359,12 @@ impl Workspace {
                 });
                 eprintln!("smoke-vim: holding");
                 return;
+            }
+            if variant == "lsp" {
+                act(&this, cx, Action::ToggleVimMode);
+                check_lsp(&this, cx, &mut check).await;
+                eprintln!("smoke-vim: {}", if failed { "FAIL" } else { "OK" });
+                std::process::exit(i32::from(failed));
             }
 
             // Off: letters are text, and there is no mode.
@@ -294,6 +480,15 @@ impl Workspace {
             check(!open, ":q! closes the tab", &open);
             let _ = this.update_in(cx, |t, window, cx| t.open_file(&file, window, cx));
             pause(200).await;
+
+            check_wrap(&this, cx, &mut check).await;
+            check_folds(&this, cx, &mut check).await;
+            check_hints(&this, cx, &mut check).await;
+            check_secrets(&this, cx, &mut check).await;
+            put(&this, cx, "a = 1\n");
+            press(cx, ":set nonumber<CR>");
+            let status = this.update(cx, |t, _| t.status.clone()).unwrap_or_default();
+            check(status.contains("always shown"), ":set nonumber says that numbers stay", &status);
 
             // With the IDE: saving, a live template, popups, a shortcut that stays the IDE's.
             put(&this, cx, "a = 1\n");

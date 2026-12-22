@@ -275,8 +275,15 @@ pub struct Vim {
     escape: Option<(usize, Instant)>,
 }
 
+fn ends_with_break(b: &Buffer) -> bool {
+    let n = b.len_chars();
+    n > 0 && b.rope().char(n - 1) == '\n'
+}
+
 impl Vim {
-    pub fn new(host: &dyn Host) -> Self {
+    pub fn new(host: &mut dyn Host) -> Self {
+        let b = host.buffer_mut();
+        b.open_end = !ends_with_break(b);
         let mut v = Self { version: host.buffer().version(), ..Default::default() };
         v.cur = host.buffer().primary().head;
         v
@@ -321,7 +328,11 @@ impl Vim {
     /// of the IDE, undo. `select`: a selection is one to work on (visual mode); without it, it
     /// only shows a place, like a match of Find.
     pub fn sync(&mut self, host: &mut dyn Host, select: bool) {
-        self.follow_text(host.buffer());
+        // The IDE made the text another one. What is typed goes on from what it was.
+        if self.version != host.buffer().version() && !self.mode.is_typing() {
+            host.buffer_mut().open_end = false;
+        }
+        self.follow_text(host.buffer_mut());
         if self.mode.is_typing() {
             return;
         }
@@ -368,7 +379,10 @@ impl Vim {
     }
 
     /// Move the marks along with edits made since the last look.
-    fn follow_text(&mut self, b: &Buffer) {
+    fn follow_text(&mut self, b: &mut Buffer) {
+        if !ends_with_break(b) {
+            b.open_end = true;
+        }
         if let Some(s) = &mut self.session {
             s.follow(b);
         }
@@ -459,7 +473,7 @@ impl Vim {
     }
 
     fn after(&mut self, host: &mut dyn Host) {
-        self.follow_text(host.buffer());
+        self.follow_text(host.buffer_mut());
         self.show(host);
     }
 
@@ -862,14 +876,20 @@ impl Vim {
             let v = View::new(b);
             let changes = b.changes_since(version).unwrap_or_default();
             // The first line that changed, in the text as it is now.
-            let mut top = usize::MAX;
+            let (mut top, mut added) = (usize::MAX, 0);
             for (s, removed, inserted) in changes {
                 if top != usize::MAX && top > s + removed {
                     top = top - removed + inserted;
                 }
-                top = top.min(s);
+                if s <= top {
+                    (top, added) = (s, if removed == 0 { inserted } else { 0 });
+                }
             }
-            let line = v.line_of(top.min(v.len_chars()));
+            let mut line = v.line_of(top.min(v.len_chars()));
+            // Lines put in after a line's end start on the next one.
+            if added > 0 && top > v.start(line) && v.ch(top) == '\n' && v.ch(top + added) == '\n' {
+                line += 1;
+            }
             let was = carets.as_ref().and_then(|c| c.last()).map(|s| s.range().start.min(v.len_chars()));
             self.settle(match was {
                 Some(p) if v.line_of(p) == line || (!redo && v.line_of(p) + 1 == line) => p,

@@ -163,6 +163,10 @@ Folder: empty. Writes `vim.py`, `other.py` and `big.py`. Exits with code 1 when 
 
 Sends key events through the window. Checks that letters are typed while Vim mode is off, the action that switches it on, commands in all modes, a macro, search and `:s`, the same keys on a Russian layout, the mode in the status bar, folds, `Ctrl+O`, tabs, `:e`, `:w`, `:q!`, completion and `Esc`, `Ctrl+Z`, that a popup's field is not in Vim mode, and in 5,000 lines how long commands take with their frames: each key under 10 ms (p95), printed next to the same done by the actions of the IDE. `=hold` leaves a visual selection, matches and relative line numbers on screen, `=settings` the Vim section of Settings.
 
+It also checks soft wrap (`j` by lines, `gj` by rows), closed folds, inlay hints and Hide Secrets against what was painted: the row of the block caret and the text under it.
+
+`LITEBRISK_IDE_SMOKE_VIM=lsp` with `LITEBRISK_IDE_TY=<ty.exe>` checks `gd`, `gr`, `K`, `]d`, `[d` and the block next to the server's own hints. Without ty it says so and passes.
+
 For typing latency with the mode on, run `LITEBRISK_IDE_SMOKE_TYPING=1` with `"vim_mode": true` in `settings.json`.
 
 ### `LITEBRISK_IDE_SMOKE_MOTION=1`

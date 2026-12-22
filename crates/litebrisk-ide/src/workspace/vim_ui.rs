@@ -112,7 +112,7 @@ impl Workspace {
             Request::OnlySplit => A::Unsplit,
             Request::LineNumbers(on) => {
                 if !on {
-                    self.status = tr("Line numbers cannot be hidden").into();
+                    self.status = tr("Line numbers are always shown in the editor").into();
                 }
                 return;
             }

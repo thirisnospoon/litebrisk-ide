@@ -60,7 +60,7 @@ impl Extent {
             Extent::Chars(_) => Kind::Chars,
             Extent::Block { .. } => Kind::Block,
             Extent::Lines(..) => {
-                if !text.ends_with('\n') {
+                if v.is_open() && self.lines(&v).1 == v.last_line() {
                     text.push('\n');
                 }
                 Kind::Lines
@@ -391,7 +391,7 @@ impl Vim {
         let v = View::new(host.buffer());
         let mut r = v.start(first)..v.whole(last).end;
         // The last line of a text without a final newline takes the break before it along.
-        if r.end == v.len_chars() && first > 0 && (r.is_empty() || v.ch(r.end - 1) != '\n') {
+        if last == v.last_line() && first > 0 && v.is_open() {
             r.start -= 1;
         }
         self.edit(vec![(r, String::new())], host, shared)?;
@@ -771,7 +771,7 @@ impl Vim {
         let v = View::new(host.buffer());
         let count = text.matches('\n').count();
         let at = if line > v.last_line() { v.whole(v.last_line()).end } else { v.start(line) };
-        let text = if at == v.len_chars() && at > 0 && v.ch(at - 1) != '\n' || (line > v.last_line() && at == 0) {
+        let text = if line > v.last_line() && v.is_open() {
             format!("\n{}", text.strip_suffix('\n').unwrap_or(text))
         } else {
             text.to_string()

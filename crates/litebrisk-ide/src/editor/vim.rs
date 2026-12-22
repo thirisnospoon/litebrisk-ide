@@ -317,6 +317,31 @@ impl Editor {
         (pos < v.eol(line) && v.ch(pos) != '\t').then(|| col..v.next(pos) - v.start(line))
     }
 
+    /// Smoke: the display row the block caret was painted on, and the drawn text under it.
+    #[cfg(feature = "smoke")]
+    pub fn vim_block_for_smoke(&self) -> Option<(usize, String)> {
+        let l = self.layout.as_ref()?;
+        let block = l.vim_block?;
+        let row = (f32::from(block.top() - l.bounds.top()) + self.scroll_y) / line_height();
+        let row = row.round() as usize;
+        let line = self.line_of_row(row);
+        let shaped = l.shaped(line)?;
+        let text = self.buffer.line(line);
+        let sub = row.saturating_sub(self.row_of(line));
+        let x0 = match sub {
+            0 => l.text_x,
+            _ => {
+                let (start, _) = self.wrap_segment(line, sub);
+                l.text_x + l.char_w * self.wrap_indent(line) as f32 - shaped.x_for_index(self.display_byte(line, &text, super::char_to_byte(&text, start)))
+            }
+        };
+        let under = |i: usize, c: char| {
+            let mid = x0 + (shaped.x_for_index(i) + shaped.x_for_index(i + c.len_utf8())) / 2.;
+            block.left() <= mid && mid < block.right()
+        };
+        Some((row, shaped.shaped.text.char_indices().filter(|(i, c)| under(*i, *c)).map(|(_, c)| c).collect()))
+    }
+
     fn text_height(&self) -> f32 {
         self.layout.as_ref().map_or(600., |l| f32::from(l.bounds.size.height))
     }
@@ -325,7 +350,7 @@ impl Editor {
     fn with_vim<R>(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut Vim, &mut Desk, &mut Shared) -> R) -> (R, bool) {
         let state = self.vim.take();
         let mut desk = Desk { ed: self, cx, scrolled: false };
-        let mut state = state.unwrap_or_else(|| Box::new(VimState { vim: Vim::new(&desk), search_from: None, marks: Marks::default() }));
+        let mut state = state.unwrap_or_else(|| Box::new(VimState { vim: Vim::new(&mut desk), search_from: None, marks: Marks::default() }));
         let mut shared = SHARED.take();
         let s = settings::current();
         shared.registers.use_clipboard = s.vim_clipboard;

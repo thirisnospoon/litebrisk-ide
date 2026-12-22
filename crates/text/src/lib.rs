@@ -107,6 +107,9 @@ pub struct Buffer {
     pub python: bool,
     /// No edits at all (a file at a revision): every change and undo is ignored.
     pub read_only: bool,
+    /// The text had no line break at its end, so the empty line after one that it has now is a
+    /// line like the others. Only Vim mode, which keeps this, tells the two apart.
+    pub open_end: bool,
     /// Ctrl+/ (Code Style › Code Generation): the mark at column 0, or at the lines' indent;
     /// a space after it.
     pub comment_first_column: bool,
@@ -267,6 +270,7 @@ impl Buffer {
             auto_pairs: true,
             python: false,
             read_only: false,
+            open_end: false,
             comment_first_column: true,
             comment_space: true,
             undo: Vec::new(),
