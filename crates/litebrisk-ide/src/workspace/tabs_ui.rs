@@ -273,7 +273,10 @@ impl Workspace {
 
     fn pane_content(&self, tabs: &[Tab], active: Option<usize>, cx: &mut Context<Self>) -> gpui::AnyElement {
         match active.and_then(|i| tabs.get(i)) {
-            Some(Tab::Editor(e)) => self.editor_frame(e),
+            Some(Tab::Editor(e)) => match self.slider_over(e) {
+                Some(slider) => slider.into_any_element(),
+                None => self.editor_frame(e),
+            },
             Some(Tab::Diff(d)) => d.clone().into_any_element(),
             Some(Tab::Grid(g)) => g.clone().into_any_element(),
             Some(Tab::Data(v)) => v.clone().into_any_element(),

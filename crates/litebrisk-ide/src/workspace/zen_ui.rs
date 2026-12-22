@@ -1,8 +1,10 @@
-//! View › Appearance › Distraction Free Mode and Zen Mode. Distraction Free
+//! View › Appearance › Distraction Free Mode, Zen Mode and Presentation Mode. Distraction Free
 //! hides the tool windows, their stripes and the editor tabs, and centers the code at the
 //! right margin's width without line numbers or gutter icons. Zen does the same, hides the
-//! toolbar and the status bar too, and makes the window full screen. The same action (or the
-//! other mode's) brings back the layout from before; the mode is not kept across restarts.
+//! toolbar and the status bar too, and makes the window full screen. Presentation is Zen with
+//! the large font of the settings. The same action (or another mode's) brings back the layout
+//! and the font size from before; the mode is not kept across restarts, and nothing of it is
+//! written to a file, so a crash in it leaves the next start as it was.
 
 use super::{BottomTool, LeftTool, Workspace};
 use gpui::{Context, Window};
@@ -12,6 +14,7 @@ use i18n::{tr, trf};
 pub(super) enum Mode {
     DistractionFree,
     Zen,
+    Presentation,
 }
 
 impl Mode {
@@ -19,7 +22,13 @@ impl Mode {
         match self {
             Mode::DistractionFree => tr("Distraction Free Mode"),
             Mode::Zen => tr("Zen Mode"),
+            Mode::Presentation => tr("Presentation Mode"),
         }
+    }
+
+    /// The window is full screen, and the toolbar and the status bar are hidden.
+    fn whole_screen(self) -> bool {
+        self != Mode::DistractionFree
     }
 }
 
@@ -30,7 +39,7 @@ pub(super) struct Zen {
     bottom: Option<BottomTool>,
     db_open: bool,
     plots_open: bool,
-    /// Zen made the window full screen: leaving it ends that.
+    /// The mode made the window full screen: leaving it ends that.
     fullscreen: bool,
 }
 
@@ -39,22 +48,25 @@ impl Workspace {
     pub(super) fn toggle_zen(&mut self, mode: Mode, window: &mut Window, cx: &mut Context<Self>) {
         let was = self.zen.take();
         let same = was.as_ref().is_some_and(|z| z.mode == mode);
+        let mut fullscreen = false;
         if let Some(z) = was {
             self.left = z.left;
             self.bottom = z.bottom;
             self.db.open = z.db_open;
             self.plots.open = z.plots_open;
-            // Switching between the two keeps the full screen only for Zen.
-            if z.fullscreen && window.is_fullscreen() && (same || mode != Mode::Zen) {
+            // Switching between two modes of the whole screen keeps it.
+            fullscreen = z.fullscreen && window.is_fullscreen();
+            if fullscreen && (same || !mode.whole_screen()) {
                 window.toggle_fullscreen();
+                fullscreen = false;
             }
         }
         if same {
             self.status = trf("Left {mode}", &[("mode", mode.name())]);
         } else {
-            let fullscreen = mode == Mode::Zen && !window.is_fullscreen() && !crate::smoke::active();
-            if fullscreen {
+            if mode.whole_screen() && !window.is_fullscreen() && !crate::smoke::active() {
                 window.toggle_fullscreen();
+                fullscreen = true;
             }
             self.zen = Some(Zen { mode, left: self.left, bottom: self.bottom, db_open: self.db.open, plots_open: self.plots.open, fullscreen });
             self.left = None;
@@ -64,6 +76,10 @@ impl Workspace {
             self.status = trf("{mode}: run the same action again (View › Appearance, or Ctrl+Shift+A) to leave it", &[("mode", mode.name())]);
         }
         crate::editor::set_distraction_free(self.zen.is_some());
+        settings::present(self.presenting());
+        if !self.shortcuts_shown() {
+            self.look.shortcuts = Default::default();
+        }
         self.focus_editor(window, cx);
         window.refresh();
         cx.notify();
@@ -76,7 +92,11 @@ impl Workspace {
 
     /// The toolbar and the status bar are hidden too.
     pub(super) fn zen_bars_hidden(&self) -> bool {
-        self.zen.as_ref().is_some_and(|z| z.mode == Mode::Zen)
+        self.zen.as_ref().is_some_and(|z| z.mode.whole_screen())
+    }
+
+    pub(super) fn presenting(&self) -> bool {
+        self.zen.as_ref().is_some_and(|z| z.mode == Mode::Presentation)
     }
 
     /// The menu label of a mode's action: Enter … / Exit ….
@@ -87,6 +107,8 @@ impl Workspace {
             (Mode::DistractionFree, true) => tr("Exit Distraction Free Mode"),
             (Mode::Zen, false) => tr("Enter Zen Mode"),
             (Mode::Zen, true) => tr("Exit Zen Mode"),
+            (Mode::Presentation, false) => tr("Enter Presentation Mode"),
+            (Mode::Presentation, true) => tr("Exit Presentation Mode"),
         }
         .to_string()
     }

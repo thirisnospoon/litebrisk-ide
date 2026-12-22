@@ -110,6 +110,11 @@ mod venv_ui;
 mod vim_ui;
 mod versions_ui;
 mod zen_ui;
+mod history_slider_ui;
+mod look;
+mod my_day_ui;
+mod picture_theme_ui;
+mod shortcut_overlay_ui;
 
 use crate::diff_view::DiffView;
 use crate::editor::Editor;
@@ -677,6 +682,7 @@ pub struct Workspace {
     auto_test: auto_test_ui::AutoTest,
     /// Distraction Free or Zen Mode, and the layout from before it.
     zen: Option<zen_ui::Zen>,
+    look: look::Look,
     /// The Export / Import Settings dialog.
     transfer: Option<settings_transfer_ui::Transfer>,
     /// What can be done about the last run that failed.
@@ -809,6 +815,9 @@ impl Workspace {
             this.window_active = window.is_window_active();
             if !window.is_window_active() {
                 this.save_all(cx);
+                crate::my_day::action();
+                crate::my_day::left();
+                cx.background_executor().spawn(async { crate::my_day::save() }).detach();
             } else {
                 // Back from another app: pick up external edits and git changes.
                 this.reload_editors(cx);
@@ -961,6 +970,7 @@ impl Workspace {
             code_vision: Default::default(),
             auto_test: Default::default(),
             zen: None,
+            look: Default::default(),
             transfer: None,
             run_help: Default::default(),
             shortcut_hints: Default::default(),
@@ -975,7 +985,8 @@ impl Workspace {
 
     fn active_editor(&self) -> Option<&Entity<Editor>> {
         match self.active.and_then(|i| self.tabs.get(i)) {
-            Some(Tab::Editor(e)) => Some(e),
+            // Under the history slider the file is not to be edited.
+            Some(Tab::Editor(e)) if self.slider_over(e).is_none() => Some(e),
             _ => None,
         }
     }
@@ -1045,7 +1056,7 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
-        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase);
+        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields());
         git_fields.chain(console).chain(table).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1264,7 +1275,10 @@ impl Workspace {
                 v.read(cx).focus(window, cx);
                 return;
             }
-            let f = t.focus(cx);
+            let f = match t {
+                Tab::Editor(e) => self.slider_over(e).map_or_else(|| t.focus(cx), |s| s.read(cx).focus_handle(cx)),
+                _ => t.focus(cx),
+            };
             window.focus(&f);
         }
     }
@@ -1408,6 +1422,8 @@ impl Workspace {
     fn on_key_down(&mut self, e: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         crate::paint_now::request(window);
         self.sync_keymap();
+        self.note_key(&e.keystroke, window, cx);
+        self.count_action(cx);
         if self.key_capture.is_some() {
             self.key_capture_key(e, window, cx);
             cx.stop_propagation();
@@ -1438,6 +1454,10 @@ impl Workspace {
                 return;
             }
             self.menu = None;
+        }
+        if self.look_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
         }
         if self.first_run.is_some() {
             self.first_run_key(e, window, cx);
@@ -1522,6 +1542,10 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
+        if self.history_slider_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if self.popup.is_none() && self.debug_key(e, window, cx) {
             cx.stop_propagation();
             return;
@@ -1589,10 +1613,13 @@ impl Workspace {
         match self.resolver.key_down(stroke, &ctx) {
             Resolution::Action(a) => {
                 cx.stop_propagation();
-                self.shortcut_used(a, cx);
+                self.shortcut_used(a, false, cx);
                 self.dispatch(a, window, cx);
             }
-            Resolution::Pending => cx.stop_propagation(),
+            Resolution::Pending => {
+                self.note_chord();
+                cx.stop_propagation()
+            }
             Resolution::Unhandled => {
                 let handled = match ctx.first() {
                     Some(&KeyContext::ProjectView) => self.tree_key(&e.keystroke.key, window, cx),
@@ -1672,7 +1699,7 @@ impl Workspace {
         }
         if let Resolution::Action(a) = self.resolver.key_down(stroke, ctx) {
             if IDE_ACTIONS.contains(&a) {
-                self.shortcut_used(a, cx);
+                self.shortcut_used(a, false, cx);
                 self.dispatch(a, window, cx);
                 return;
             }
@@ -1685,7 +1712,7 @@ impl Workspace {
         let m = e.modifiers;
         if self.track_ctrl(m) {
             // Ctrl tapped twice with nothing in between: Run Anything.
-            self.shortcut_used(Action::RunAnything, cx);
+            self.shortcut_used(Action::RunAnything, true, cx);
             self.dispatch(Action::RunAnything, window, cx);
             return;
         }
@@ -1695,7 +1722,7 @@ impl Workspace {
         } else if !m.shift && !m.control && !m.alt && !m.platform && self.shift_alone {
             self.shift_alone = false;
             if let Resolution::Action(a) = self.resolver.modifier_tapped("shift", Instant::now()) {
-                self.shortcut_used(a, cx);
+                self.shortcut_used(a, true, cx);
                 self.dispatch(a, window, cx);
             }
         } else {
@@ -1878,6 +1905,7 @@ impl Workspace {
             A::ToggleFindWindow => self.toggle_find_window(window, cx),
             A::PasteFromHistory if self.focused_editor(window, cx).is_some() => self.open_popup(PopupKind::PasteHistory),
             A::ShowLocalHistory => self.show_local_history(cx),
+            A::ShowTimeLine => self.open_history_slider(window, cx),
             A::PutLabel => self.start_put_label(),
             A::NewScratchFile => self.start_new_scratch(cx),
             A::RecentLocations => self.recent_locations(cx),
@@ -2010,6 +2038,10 @@ impl Workspace {
             A::NewElement => self.new_element_menu(window, cx),
             A::ToggleDistractionFreeMode => self.toggle_zen(zen_ui::Mode::DistractionFree, window, cx),
             A::ToggleZenMode => self.toggle_zen(zen_ui::Mode::Zen, window, cx),
+            A::TogglePresentationMode => self.toggle_zen(zen_ui::Mode::Presentation, window, cx),
+            A::ToggleShownShortcuts => self.toggle_shown_shortcuts(cx),
+            A::MyProductivity => self.open_my_day(window, cx),
+            A::ThemeFromPicture => self.open_picture_theme(None, window, cx),
             A::ExportSettings => self.export_settings(cx),
             A::ImportSettings => self.import_settings(cx),
             A::CopyCodeAsPicture => self.open_picture(window, cx),
@@ -3379,7 +3411,15 @@ impl Workspace {
                                     .child(div().text_color(Theme::text_dim()).text_size(ui_px(11.)).child(tr("Tab to switch"))),
                             )
                         })
-                        .when(!title.is_empty(), |d| d.child(div().px(px(14.)).pt(px(10.)).font_weight(gpui::FontWeight::SEMIBOLD).child(title.to_string())))
+                        .when(!title.is_empty(), |d| {
+                            // Local History: the time line of the selected row's file.
+                            let more = match p.items.get(p.selected).map(|i| &i.target) {
+                                Some(Target::History(path, _)) => Some(self.show_history_more(path.clone(), cx)),
+                                _ => None,
+                            };
+                            let title = div().flex_1().font_weight(gpui::FontWeight::SEMIBOLD).child(title.to_string());
+                            d.child(div().px(px(14.)).pt(px(10.)).flex().items_center().child(title).children(more))
+                        })
                         .when(!field, |d| d.child(div().h(px(6.))))
                         .when(field, |d| {
                             d.child(
@@ -3729,6 +3769,7 @@ impl Focusable for Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.track_status(cx);
+        self.drop_closed_slider();
         crate::stall::note("Workspace render, layout or paint");
         budget_probe::on_render(window);
         // Text without a size of its own follows the UI scale too.
@@ -3793,6 +3834,7 @@ impl Render for Workspace {
             .on_modifiers_changed(cx.listener(Self::on_modifiers))
             .on_drag_move(cx.listener(Self::split_drag_move))
             .capture_any_mouse_up(cx.listener(|this, _: &gpui::MouseUpEvent, _, _| this.split_drag_end()))
+            .on_mouse_move(cx.listener(|this, _: &gpui::MouseMoveEvent, _, cx| this.count_action(cx)))
             // Files from the file manager dropped outside the Project view's rows: the project root.
             .on_drop(cx.listener(|this, p: &gpui::ExternalPaths, _, cx| this.drop_files(p.paths(), this.root.clone(), cx)))
             .size_full()
@@ -3886,6 +3928,7 @@ impl Render for Workspace {
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
             .children(self.render_first_run(cx).map(|e| fade_in("first-run-in", e, Enter::Dialog)))
+            .children(self.render_look(window, cx))
             .children(self.render_menu(viewport, cx).map(|e| fade_in("menu-in", e, Enter::Menu)))
             .children(crate::stall::frame_probe())
     }

@@ -7,7 +7,7 @@ use crate::theme::ui_px;
 use crate::theme::Theme;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Window};
-use i18n::tr;
+use i18n::{tr, trf};
 use keymap::Action;
 use settings::{self as settings, Settings};
 
@@ -38,6 +38,7 @@ pub(super) enum SetCtl {
     Language,
     /// The grid of theme previews: the arrow keys move in it.
     Themes,
+    ThemeFromPicture,
     Style(bool),
     UiSize(i8),
     Smooth,
@@ -61,6 +62,10 @@ pub(super) enum SetCtl {
     Celebrate,
     ShortcutHints,
     ProjectColors,
+    PresentationSize(i8),
+    /// An index into `settings::ShownShortcuts::ALL`.
+    ShownShortcuts(u8),
+    MyDay,
     TaskbarFlash,
     TaskbarProgress,
     TaskbarRecent,
@@ -99,11 +104,13 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            [Language, Themes, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors].to_vec();
+            [Language, Themes, ThemeFromPicture, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors].to_vec();
         if platform::taskbar::SUPPORTED {
             v.extend([TaskbarFlash, TaskbarProgress, TaskbarRecent]);
         }
-        v.extend([ShortcutHints, Updates, Smooth, Scrollbar(false), Scrollbar(true)]);
+        v.push(ShortcutHints);
+        v.extend((0..3).map(ShownShortcuts));
+        v.extend([PresentationSize(-1), PresentationSize(1), MyDay, Updates, Smooth, Scrollbar(false), Scrollbar(true)]);
         if settings::current().scrollbar_map {
             v.extend((0..3).map(MapWidth));
         }
@@ -179,6 +186,30 @@ impl Workspace {
         }
     }
 
+    /// The theme that was just made is the dialog's choice.
+    pub(super) fn settings_set_theme(&mut self, id: &str, window: &mut Window) {
+        self.settings_edit(|s| s.theme = id.into(), window);
+        if let Some(d) = &self.settings_dialog {
+            super::theme_ui::grid_reveal(id, &d.theme_scroll);
+        }
+    }
+
+    /// The theme `id` was deleted: Cancel must not bring it back, nor the settings file name it.
+    pub(super) fn settings_forget_theme(&mut self, id: &str, instead: &str, window: &mut Window) {
+        let Some(mut d) = self.settings_dialog.take() else { return };
+        if d.draft.theme == id {
+            d.draft.theme = instead.into();
+            self.show_settings(&mut d.draft, window);
+        }
+        if d.orig.theme == id {
+            d.orig.theme = instead.into();
+            if let Err(e) = settings::save(&d.orig) {
+                self.status = trf("Cannot save settings: {err}", &[("err", &e.to_string())]);
+            }
+        }
+        self.settings_dialog = Some(d);
+    }
+
     /// Brings the sizes of `s` within their limits and applies it, without saving.
     pub(super) fn show_settings(&mut self, s: &mut Settings, window: &mut Window) {
         s.font_size = s.font_size.clamp(settings::MIN_FONT_SIZE, settings::MAX_FONT_SIZE);
@@ -243,6 +274,9 @@ impl Workspace {
                         (Some(i), true) => (i + n - 1) % n,
                     });
                     d.mask_edit = d.focused() == Some(SetCtl::WrapFiles);
+                    if d.focused() == Some(SetCtl::ThemeFromPicture) {
+                        super::theme_ui::grid_reveal_last(&d.theme_scroll);
+                    }
                 }
             }
             _ if self.settings_dialog.as_ref().is_some_and(|d| d.mask_edit)
@@ -283,6 +317,13 @@ impl Workspace {
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
             SetCtl::CommentSpace => self.settings_edit(|s| s.line_comment_space = !s.line_comment_space, window),
             SetCtl::Language => self.language_menu(cx),
+            SetCtl::ThemeFromPicture => return self.open_picture_theme(None, window, cx),
+            SetCtl::PresentationSize(d) => self.settings_edit(
+                |s| s.presentation_font_size = (s.presentation_font_size + d as f32).clamp(settings::MIN_FONT_SIZE, settings::MAX_FONT_SIZE),
+                window,
+            ),
+            SetCtl::ShownShortcuts(i) => self.settings_edit(|s| s.shown_shortcuts = settings::ShownShortcuts::ALL[i as usize % 3], window),
+            SetCtl::MyDay => self.settings_edit(|s| s.my_day = !s.my_day, window),
             SetCtl::Style(floating) => self.settings_edit(|s| s.floating = floating, window),
             SetCtl::UiSize(d) => self.settings_edit(|s| s.ui_font_size += d as f32, window),
             SetCtl::Font(i) => {
@@ -395,8 +436,13 @@ impl Workspace {
                 .gap(px(6.))
                 .children(items.into_iter().enumerate().map(|(i, (label, on, c))| chip((id, i), on, label, c).on_click(Self::settings_click(c, cx))))
         };
-        let theme = super::theme_ui::theme_grid(&s.theme, focus == Some(SetCtl::Themes), px(232.).into(), &d.theme_scroll, &d.theme_bar, Self::settings_theme, cx)
-            .into_any_element();
+        let from_picture = chip(("set-theme-picture", 0), false, tr("Theme from Picture…").into(), SetCtl::ThemeFromPicture)
+            .on_click(Self::settings_click(SetCtl::ThemeFromPicture, cx));
+        // The space around it is for the focus ring.
+        let from_picture = div().flex().flex_shrink_0().p(px(4.)).child(from_picture).into_any_element();
+        let on_themes = focus == Some(SetCtl::Themes);
+        let theme =
+            super::theme_ui::theme_grid(&s.theme, on_themes, px(232.).into(), (&d.theme_scroll, &d.theme_bar), Self::settings_theme, Some(from_picture), cx).into_any_element();
         // UI style: the setting; LITEBRISK_IDE_DESIGN, when it names a style, wins (and says so).
         let forced = crate::theme::floating_override();
         let style = choices("set-style", vec![(tr("Classic").into(), !s.floating, SetCtl::Style(false)), (tr("Floating").into(), s.floating, SetCtl::Style(true))], cx)
@@ -442,6 +488,20 @@ impl Workspace {
             .into_any_element();
         let size = stepper("set-size", format!("{}", s.font_size), SetCtl::Size, cx);
         let spacing = stepper("set-spacing", format!("{:.1}", s.line_spacing), SetCtl::Spacing, cx);
+        let shown = settings::ShownShortcuts::ALL
+            .iter()
+            .enumerate()
+            .map(|(i, w)| {
+                let name = match w {
+                    settings::ShownShortcuts::Off => tr("Off"),
+                    settings::ShownShortcuts::Presentation => tr("In Presentation Mode"),
+                    settings::ShownShortcuts::Always => tr("Always"),
+                };
+                (name.to_string(), s.shown_shortcuts == *w, SetCtl::ShownShortcuts(i as u8))
+            })
+            .collect();
+        let shown = choices("set-shown-shortcuts", shown, cx).into_any_element();
+        let presentation_size = stepper("set-presentation-size", format!("{}", s.presentation_font_size), SetCtl::PresentationSize, cx);
         let ui_size = stepper("set-ui-size", format!("{}", s.ui_font_size), SetCtl::UiSize, cx);
         let tab_limit = stepper("set-tab-limit", format!("{}", s.tab_limit), SetCtl::TabLimit, cx);
         let scrollbar = div()
@@ -516,6 +576,7 @@ impl Workspace {
             SetCtl::ShortcutHints,
             cx,
         );
+        let my_day = checkbox("set-my-day", s.my_day, tr("Count lines, tests, commits and time"), tr("(for Help › My Productivity; kept only on this computer)"), SetCtl::MyDay, cx);
         let env_names = checkbox(
             "set-env-names",
             s.env_names,
@@ -694,6 +755,9 @@ impl Workspace {
                                 .child(row(tr("Project colors"), colors))
                                 .when_some(taskbar, |d, t| d.child(row(tr("Taskbar button"), t)))
                                 .child(row(tr("Shortcuts"), hints))
+                                .child(row(tr("Pressed shortcuts"), shown))
+                                .child(row(tr("Presentation size"), presentation_size))
+                                .child(row(tr("My Productivity"), my_day))
                                 .child(row(tr("Updates"), updates))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL")))
                                 .child(row(tr("Scrolling"), smooth))

@@ -8,7 +8,6 @@ use gpui::prelude::*;
 use gpui::{div, px, rgb, Context, KeyDownEvent, ScrollHandle, Window};
 use i18n::{tr, trf};
 use syntax::Highlight as H;
-use themes::THEMES;
 
 /// Preview cards in a row of the grid.
 const COLS: usize = 3;
@@ -17,18 +16,27 @@ const GAP: f32 = 8.;
 /// The grid with room for its scrollbar.
 pub(super) const GRID_W: f32 = COLS as f32 * CARD_W + (COLS - 1) as f32 * GAP + 14.;
 
-/// A row of the grid or of the list: a heading, or themes by their place in `THEMES`.
+/// Every theme, the user's too.
+fn all() -> Vec<&'static themes::Theme> {
+    settings::user_themes::list();
+    themes::all()
+}
+
+/// A row of the grid or of the list: a heading, or themes by their place in `themes::all`.
 #[derive(Debug, PartialEq)]
 enum Row {
     Heading(&'static str),
     Themes(Vec<usize>),
 }
 
-/// The themes `keep` accepts, dark ones first, `cols` in a row, each group under its heading.
+/// The themes `keep` accepts, the user's first, then dark and light ones, `cols` in a row, each
+/// group under its heading.
 fn rows(cols: usize, keep: impl Fn(&themes::Theme) -> bool) -> Vec<Row> {
     let mut out = Vec::new();
-    for (light, title) in [(false, i18n::mark("Dark")), (true, i18n::mark("Light"))] {
-        let group: Vec<usize> = (0..THEMES.len()).filter(|&i| THEMES[i].light == light && keep(&THEMES[i])).collect();
+    let all = all();
+    for (user, light, title) in [(true, None, i18n::mark("Your themes")), (false, Some(false), i18n::mark("Dark")), (false, Some(true), i18n::mark("Light"))] {
+        let in_group = |t: &themes::Theme| settings::user_themes::is_user(t.id) == user && light.is_none_or(|l| t.light == l);
+        let group: Vec<usize> = (0..all.len()).filter(|&i| in_group(all[i]) && keep(all[i])).collect();
         if !group.is_empty() {
             out.push(Row::Heading(title));
             out.extend(group.chunks(cols).map(|c| Row::Themes(c.to_vec())));
@@ -60,12 +68,17 @@ fn step(rows: &[Row], at: usize, key: &str) -> Option<usize> {
 
 /// The theme an arrow key moves to in the grid.
 pub(super) fn grid_step(at: &str, key: &str) -> Option<&'static str> {
-    step(&rows(COLS, |_| true), themes::index_of(at), key).map(|i| THEMES[i].id)
+    step(&rows(COLS, |_| true), themes::index_of(at), key).and_then(|i| all().get(i).map(|t| t.id))
 }
 
 /// Scrolls the grid to the theme `id`.
 pub(super) fn grid_reveal(id: &str, scroll: &ScrollHandle) {
     reveal(&rows(COLS, |_| true), themes::index_of(id), scroll);
+}
+
+/// Scrolls the grid to the entry below the themes.
+pub(super) fn grid_reveal_last(scroll: &ScrollHandle) {
+    scroll.scroll_to_item(rows(COLS, |_| true).len());
 }
 
 fn reveal(rows: &[Row], theme: usize, scroll: &ScrollHandle) {
@@ -82,8 +95,9 @@ fn first_shown(rows: &[Row]) -> usize {
     rows.iter().find_map(|r| if let Row::Themes(t) = r { t.first().copied() } else { None }).unwrap_or(0)
 }
 
-/// A few lines of code beside a tool window, in the colors of theme `t`.
-fn preview(t: &'static themes::Theme) -> gpui::Div {
+/// A few lines of code beside a tool window, in the colors of theme `t`, `k` times the size of
+/// a card's.
+pub(super) fn preview(t: &themes::Theme, k: f32) -> gpui::Div {
     const CODE: [&[(&str, Option<H>)]; 5] = [
         &[("@cache", Some(H::Decorator))],
         &[("def ", Some(H::Keyword)), ("area", Some(H::Function)), ("(r):", None)],
@@ -91,50 +105,52 @@ fn preview(t: &'static themes::Theme) -> gpui::Div {
         &[("  s = ", None), ("\"pi\"", Some(H::String))],
         &[("  return ", Some(H::Keyword)), ("3.14", Some(H::Number)), (" * r", None)],
     ];
-    let bar = |w: f32, c: u32| div().h(px(3.)).w(px(w)).rounded(px(1.5)).bg(rgb(c));
+    let bar = |w: f32, c: u32| div().h(px(3. * k)).w(px(w * k)).rounded(px(1.5 * k)).bg(rgb(c));
     let (u, h) = (&t.ui, &t.hues);
     let tree = div()
-        .w(px(30.))
+        .w(px(30. * k))
         .h_full()
         .flex_shrink_0()
         .bg(rgb(u.panel))
         .border_r_1()
         .border_color(rgb(u.divider))
-        .pt(px(8.))
+        .pt(px(8. * k))
         .flex()
         .flex_col()
-        .gap(px(3.))
-        .child(div().px(px(5.)).py(px(2.)).child(bar(16., u.text_muted)))
-        .child(div().px(px(5.)).py(px(2.)).bg(rgb(u.selection_row)).child(bar(19., u.text)))
-        .child(div().px(px(5.)).py(px(2.)).child(bar(13., h.green)))
-        .child(div().px(px(5.)).py(px(2.)).child(bar(17., h.blue)))
-        .child(div().px(px(5.)).py(px(2.)).child(bar(11., u.text_muted)));
-    let code = div().flex_1().min_w_0().h_full().bg(rgb(u.editor_bg)).pt(px(5.)).overflow_hidden().children(CODE.iter().enumerate().map(|(i, line)| {
+        .gap(px(3. * k))
+        .child(div().px(px(5. * k)).py(px(2. * k)).child(bar(16., u.text_muted)))
+        .child(div().px(px(5. * k)).py(px(2. * k)).bg(rgb(u.selection_row)).child(bar(19., u.text)))
+        .child(div().px(px(5. * k)).py(px(2. * k)).child(bar(13., h.green)))
+        .child(div().px(px(5. * k)).py(px(2. * k)).child(bar(17., h.blue)))
+        .child(div().px(px(5. * k)).py(px(2. * k)).child(bar(11., u.text_muted)));
+    let code = div().flex_1().min_w_0().h_full().bg(rgb(u.editor_bg)).pt(px(5. * k)).overflow_hidden().children(CODE.iter().enumerate().map(|(i, line)| {
         div()
             .flex()
-            .h(px(12.))
-            .pl(px(6.))
+            .h(px(12. * k))
+            .pl(px(6. * k))
             .when(i == 3, |d| d.bg(rgb(u.current_line)))
             .whitespace_nowrap()
             .children(line.iter().map(|&(text, kind)| div().text_color(rgb(kind.map_or(u.text, |k| syntax_color(&t.syntax, k)))).child(text)))
     }));
-    div().h(px(70.)).w_full().flex().overflow_hidden().font_family(mono_font()).text_size(px(9.)).line_height(px(12.)).child(tree).child(code)
+    div().h(px(70. * k)).w_full().flex().overflow_hidden().font_family(mono_font()).text_size(px(9. * k)).line_height(px(12. * k)).child(tree).child(code)
 }
 
 /// The grid of every theme's preview in a box `height` high; `current` is marked, and a click
-/// calls `pick`. `focused`: the keyboard is on it.
+/// calls `pick`. `focused`: the keyboard is on it. `last` goes below the themes.
 pub(super) fn theme_grid(
     current: &str,
     focused: bool,
     height: gpui::Length,
-    scroll: &ScrollHandle,
-    bar: &crate::scrollbar::BarState,
+    (scroll, bar): (&ScrollHandle, &crate::scrollbar::BarState),
     pick: fn(&mut Workspace, &'static str, &mut Window, &mut Context<Workspace>),
+    last: Option<gpui::AnyElement>,
     cx: &mut Context<Workspace>,
 ) -> gpui::Div {
     let current = themes::index_of(current);
+    let all = all();
     let card = |i: usize, cx: &mut Context<Workspace>| {
-        let t = &THEMES[i];
+        let t = all[i];
+        let own = settings::user_themes::is_user(t.id);
         let on = i == current;
         div()
             .id(("theme-card", i))
@@ -148,7 +164,7 @@ pub(super) fn theme_grid(
             .overflow_hidden()
             .bg(Theme::panel_alt())
             .when(!on, |d| d.hover(|s| s.border_color(Theme::text_dim())))
-            .child(preview(t))
+            .child(preview(t, 1.))
             .child(
                 div()
                     .px(px(7.))
@@ -160,7 +176,22 @@ pub(super) fn theme_grid(
                     .when(on, |d| d.bg(Theme::selection_row()))
                     .text_size(ui_px(11.5))
                     .text_color(if on { Theme::text() } else { Theme::text_muted() })
-                    .child(div().min_w_0().truncate().child(t.name)),
+                    .child(div().flex_1().min_w_0().truncate().child(t.name))
+                    .when(own, |d| {
+                        d.child(
+                            div()
+                                .id(("theme-change", i))
+                                .p(px(2.))
+                                .rounded(px(4.))
+                                .hover(|s| s.bg(Theme::hover_row()))
+                                .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Change or delete this theme").into())).into())
+                                .child(crate::icons::ui_icon("pencil", 12., Theme::text_muted()))
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    cx.stop_propagation();
+                                    this.open_picture_theme(Some(t.id), window, cx);
+                                })),
+                        )
+                    }),
             )
             .on_click(cx.listener(move |this, _, window, cx| {
                 pick(this, t.id, window, cx);
@@ -181,7 +212,7 @@ pub(super) fn theme_grid(
         .h(height)
         // The wheel over the grid scrolls the grid, not also the dialog around it.
         .occlude()
-        .child(div().id("theme-grid").size_full().overflow_y_scroll().track_scroll(scroll).flex().flex_col().children(list))
+        .child(div().id("theme-grid").size_full().overflow_y_scroll().track_scroll(scroll).flex().flex_col().children(list).children(last))
         .child(crate::scrollbar::scrollbar(crate::scrollbar::Source::Handle(scroll.clone()), bar.clone()))
 }
 
@@ -246,18 +277,20 @@ impl Workspace {
             }
             key => {
                 let rows = s.rows();
-                if let Some(to) = step(&rows, themes::active_index(), key).filter(|_| !matches!(key, "left" | "right")) {
-                    show(THEMES[to].id, window);
+                let now = themes::index_of(themes::active().id);
+                let all = all();
+                if let Some(to) = step(&rows, now, key).filter(|_| !matches!(key, "left" | "right")) {
+                    show(all[to].id, window);
                     reveal(&rows, to, &s.scroll);
                 } else if let Some(t) = crate::keys::typed_text(k).filter(|_| !k.modifiers.control && !k.modifiers.alt) {
                     s.query.push_str(t);
                     // The theme in use stays while it matches, else the first match shows.
                     let rows = s.rows();
-                    let shown = rows.iter().any(|r| matches!(r, Row::Themes(t) if t.contains(&themes::active_index())));
+                    let shown = rows.iter().any(|r| matches!(r, Row::Themes(t) if t.contains(&now)));
                     if !shown && !rows.is_empty() {
-                        show(THEMES[first_shown(&rows)].id, window);
+                        show(all[first_shown(&rows)].id, window);
                     }
-                    reveal(&rows, themes::active_index(), &s.scroll);
+                    reveal(&rows, themes::index_of(themes::active().id), &s.scroll);
                 }
             }
         }
@@ -266,10 +299,11 @@ impl Workspace {
 
     pub(super) fn render_theme_switch(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let s = self.theme_switch.as_ref()?;
-        let now = themes::active_index();
+        let now = themes::index_of(themes::active().id);
+        let all = all();
         let rows = s.rows();
         let row = |i: usize, cx: &mut Context<Self>| {
-            let t = &THEMES[i];
+            let t = all[i];
             let dots = [t.syntax.keyword, t.syntax.function, t.syntax.string, t.syntax.number];
             div().flex_shrink_0().px(px(6.)).child(
                 div()
@@ -367,6 +401,7 @@ impl Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use themes::THEMES;
 
     #[test]
     fn every_theme_once_dark_before_light() {

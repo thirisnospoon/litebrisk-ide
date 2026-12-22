@@ -1164,6 +1164,9 @@ impl Workspace {
                 Ok(if n == 1 { trf("{n} file committed: {subject} ({commit})", &args) } else { trf("{n} files committed: {subject} ({commit})", &args) })
             },
             move |this, cx| {
+                if !amend {
+                    crate::my_day::committed();
+                }
                 // Commit and Push…: the Push dialog follows.
                 if push {
                     this.open_push_dialog(cx);

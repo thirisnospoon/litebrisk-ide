@@ -393,7 +393,7 @@ fn palette() -> Palette {
 }
 
 fn palette_key() -> u64 {
-    themes::active_index() as u64
+    std::ptr::from_ref(themes::active()).addr() as u64
 }
 
 /// One line's ink: lex it and average its colours.

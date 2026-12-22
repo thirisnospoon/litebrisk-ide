@@ -656,6 +656,15 @@ impl Workspace {
                     }),
                 },
                 Entry::Item {
+                    label: tr("Show Time Line").into(),
+                    shortcut: self.resolver.keymap().shortcut_label(Action::ShowTimeLine).unwrap_or_default(),
+                    enabled: !is_dir,
+                    run: Rc::new({
+                        let p = path.clone();
+                        move |this: &mut Workspace, window, cx| this.show_time_line_of(&p, window, cx)
+                    }),
+                },
+                Entry::Item {
                     label: tr("Put Label…").into(),
                     shortcut: String::new(),
                     enabled: true,

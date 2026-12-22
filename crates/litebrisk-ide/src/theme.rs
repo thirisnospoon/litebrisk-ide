@@ -2,7 +2,8 @@
 //! scale, style and fonts. The themes themselves are data in the `themes` crate.
 
 use gpui::{rgb, Hsla};
-use std::sync::OnceLock;
+use std::cell::Cell;
+use std::sync::{Mutex, OnceLock};
 use syntax::Highlight;
 use themes::{Hues, Notes, Syntax, Ui};
 
@@ -379,13 +380,32 @@ struct Colors {
 /// The colors of the theme in use. Painting asks thousands of times per frame: they are
 /// converted once per theme.
 fn colors() -> &'static Colors {
-    static CONVERTED: [OnceLock<Colors>; themes::COUNT] = [const { OnceLock::new() }; themes::COUNT];
-    let i = themes::active_index();
-    CONVERTED[i].get_or_init(|| {
-        let t = &themes::THEMES[i];
+    type Converted = (&'static themes::Theme, &'static Colors);
+    thread_local! {
+        static LAST: Cell<Option<Converted>> = const { Cell::new(None) };
+    }
+    static ALL: Mutex<Vec<Converted>> = Mutex::new(Vec::new());
+    let t = themes::active();
+    if let Some((_, colors)) = LAST.get().filter(|l| std::ptr::eq(l.0, t)) {
+        return colors;
+    }
+    let mut all = ALL.lock().unwrap_or_else(|e| e.into_inner());
+    let known = all.iter().find(|a| std::ptr::eq(a.0, t)).copied();
+    let last = known.unwrap_or_else(|| {
         let c = |c: u32| Hsla::from(rgb(c));
-        Colors { ui: t.ui.map(c), syntax: t.syntax.map(c), hues: t.hues.map(c), lanes: t.lanes.map(c), brackets: t.brackets.map(c), notes: t.notes().map(c) }
-    })
+        let colors: &'static Colors = Box::leak(Box::new(Colors {
+            ui: t.ui.map(c),
+            syntax: t.syntax.map(c),
+            hues: t.hues.map(c),
+            lanes: t.lanes.map(c),
+            brackets: t.brackets.map(c),
+            notes: t.notes().map(c),
+        }));
+        all.push((t, colors));
+        (t, colors)
+    });
+    LAST.set(Some(last));
+    last.1
 }
 
 /// The UI scale (Settings › Appearance › UI font size, times View › Zoom IDE).

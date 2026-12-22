@@ -23,6 +23,7 @@ pub struct Part {
 pub const PARTS: &[Part] = &[
     Part { id: "settings", label: i18n::mark("Settings (settings.json)"), path: "settings.json", dir: false, restart: false },
     Part { id: "keymap", label: i18n::mark("Keymap (keymap.json)"), path: "keymap.json", dir: false, restart: false },
+    Part { id: "themes", label: i18n::mark("Your themes"), path: crate::user_themes::DIR, dir: true, restart: false },
     Part { id: "file-templates", label: i18n::mark("File templates"), path: "fileTemplates", dir: true, restart: false },
     Part { id: "replace-sets", label: i18n::mark("Replace Sets"), path: "replace_sets.json", dir: false, restart: false },
     Part { id: "dictionary", label: i18n::mark("Spelling dictionary"), path: "dictionary.txt", dir: false, restart: true },

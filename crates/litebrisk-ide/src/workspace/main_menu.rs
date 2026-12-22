@@ -61,6 +61,11 @@ impl Workspace {
             a(tr("Save All"), A::SaveAll),
             a(tr("Reload All from Disk"), A::ReloadFromDisk),
             Entry::Separator,
+            Entry::Submenu {
+                label: tr("Local History").into(),
+                entries: vec![a(tr("Show History"), A::ShowLocalHistory), a(tr("Show Time Line"), A::ShowTimeLine), a(tr("Put Label…"), A::PutLabel)],
+            },
+            Entry::Separator,
             Entry::Item {
                 label: tr("Exit").into(),
                 shortcut: String::new(),
@@ -103,6 +108,8 @@ impl Workspace {
                     vec![
                         a(&self.zen_label(super::zen_ui::Mode::DistractionFree), A::ToggleDistractionFreeMode),
                         a(&self.zen_label(super::zen_ui::Mode::Zen), A::ToggleZenMode),
+                        a(&self.zen_label(super::zen_ui::Mode::Presentation), A::TogglePresentationMode),
+                        a(tr("Show Pressed Shortcuts"), A::ToggleShownShortcuts),
                         sub(tr("Tool Window Buttons"), self.tool_button_entries()),
                     ],
                 ));
