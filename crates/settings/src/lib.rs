@@ -2,6 +2,9 @@
 //! inlay hints, smooth scrolling, the caret and sticky lines.
 //! Stored in `<config dir>/settings.json`; read by painting code through cheap globals.
 
+// `json!` with every setting nests deeper than the default 128.
+#![recursion_limit = "256"]
+
 pub mod transfer;
 
 use std::path::Path;

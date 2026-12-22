@@ -116,10 +116,12 @@ fn same_user(process: HANDLE) -> bool {
 pub fn stop(p: &PortProcess) -> bool {
     // Open until it has ended: the pid stays its own.
     let Some(open) = Process::open(p.pid) else { return false };
-    if stoppable(p.pid) != Some(p.started) {
+    // SAFETY: the handle is open for the calls.
+    let ended = |ms| unsafe { WaitForSingleObject(open.0, ms) == WAIT_OBJECT_0 };
+    // A process that has ended can still be opened while anybody holds a handle to it.
+    if ended(0) || stoppable(p.pid) != Some(p.started) {
         return false;
     }
     crate::process::kill_pid_tree(p.pid);
-    // SAFETY: the handle is open for the call.
-    unsafe { WaitForSingleObject(open.0, 5000) == WAIT_OBJECT_0 }
+    ended(5000)
 }
