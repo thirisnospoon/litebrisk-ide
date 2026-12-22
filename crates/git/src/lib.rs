@@ -154,6 +154,11 @@ impl Refs {
     }
 }
 
+/// Whether git can be run.
+pub fn installed() -> bool {
+    git_cmd().arg("--version").stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
+}
+
 fn git_cmd() -> Command {
     let mut c = Command::new("git");
     c.env("GIT_OPTIONAL_LOCKS", "0") // never fight the user's own git for index.lock
@@ -236,6 +241,12 @@ impl Repo {
 
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    /// Stages everything in the working tree and commits it (a new project's first commit).
+    pub fn commit_all(&self, message: &str) -> Result<()> {
+        self.git(&["add", "-A"])?;
+        self.git(&["commit", "-q", "-m", message]).map(drop)
     }
 
     /// Path relative to the repo root with '/' separators.

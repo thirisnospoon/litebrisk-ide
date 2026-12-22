@@ -3536,29 +3536,20 @@ msgstr "Диски"
 msgid "Recent"
 msgstr "Недавние"
 
+msgid "Select Folder"
+msgstr "Выберите папку"
+
 msgid "No folder {path}"
 msgstr "Нет папки {path}"
-
-msgid "Type the new project's folder name"
-msgstr "Введите имя папки нового проекта"
-
-msgid "'{name}' cannot be a folder name"
-msgstr "«{name}» не может быть именем папки"
-
-msgid "{path} already exists"
-msgstr "{path} уже существует"
-
-msgid "Cannot create {path}: {e}"
-msgstr "Не удалось создать {path}: {e}"
-
-msgid "New Project"
-msgstr "Новый проект"
 
 msgid "Open Folder or Project"
 msgstr "Открыть папку или проект"
 
 msgid "Directory to Clone Into"
 msgstr "Каталог для клонирования"
+
+msgid "Location of the New Project"
+msgstr "Расположение нового проекта"
 
 msgid "Cannot read this folder: {e}"
 msgstr "Не удалось прочитать эту папку: {e}"
@@ -3569,17 +3560,8 @@ msgstr "Здесь нет папок"
 msgid "project"
 msgstr "проект"
 
-msgid "In {path}"
-msgstr "В {path}"
-
-msgid "Creates {path}"
-msgstr "Создаёт {path}"
-
 msgid "Opens {path}"
 msgstr "Открывает {path}"
-
-msgid "Create"
-msgstr "Создать"
 
 msgid "Select"
 msgstr "Выбрать"
@@ -3598,12 +3580,6 @@ msgstr "Скрытые"
 
 msgid "Show hidden folders (Ctrl+H)"
 msgstr "Показывать скрытые папки (Ctrl+H)"
-
-msgid "Name"
-msgstr "Имя"
-
-msgid "new project folder"
-msgstr "новая папка проекта"
 
 msgid "Generate: put the caret inside a Python class"
 msgstr "Сгенерировать: поставьте курсор внутрь класса Python"
@@ -4766,6 +4742,12 @@ msgstr "Не удалось обновить импорты: {files}"
 msgid "The code changed where the import goes; it was not added"
 msgstr "Код изменился в месте вставки импорта; импорт не добавлен"
 
+msgid "No recent projects"
+msgstr "Недавних проектов нет"
+
+msgid "Manage Recent Projects…"
+msgstr "Управление недавними проектами…"
+
 msgid "New Project…"
 msgstr "Новый проект…"
 
@@ -4840,6 +4822,96 @@ msgstr "Скопировано: {path}"
 
 msgid "No file to copy the path of"
 msgstr "Нет файла, путь которого можно скопировать"
+
+msgid "Python {version} (uv downloads it)"
+msgstr "Python {version} (скачает uv)"
+
+msgid "More Versions… (installs uv)"
+msgstr "Другие версии… (установит uv)"
+
+msgid "No Python found: choose None under Packages, or install Python"
+msgstr "Python не найден: выберите «Нет» в поле «Пакеты» или установите Python"
+
+msgid "Created {path}"
+msgstr "Создано: {path}"
+
+msgid "Installing uv…"
+msgstr "Установка uv…"
+
+msgid "Looking for Python…"
+msgstr "Поиск Python…"
+
+msgid "No Python found"
+msgstr "Python не найден"
+
+msgid "pip + venv"
+msgstr "pip + venv"
+
+msgid "None"
+msgstr "Нет"
+
+msgid "Git repository"
+msgstr "Репозиторий Git"
+
+msgid "GitHub repository"
+msgstr "Репозиторий GitHub"
+
+msgid "Private"
+msgstr "Приватный"
+
+msgid "Git is not installed: git-scm.com"
+msgstr "Git не установлен: git-scm.com"
+
+msgid "GitHub needs the GitHub CLI: cli.github.com, then gh auth login"
+msgstr "Для GitHub нужен GitHub CLI: cli.github.com, затем gh auth login"
+
+msgid "GitHub needs gh auth login in a terminal"
+msgstr "Для GitHub выполните gh auth login в терминале"
+
+msgid "Django:"
+msgstr "Django:"
+
+msgid "5.2 LTS instead of the latest"
+msgstr "5.2 LTS вместо последней"
+
+msgid "Notebook:"
+msgstr "Ноутбук:"
+
+msgid "pandas and matplotlib"
+msgstr "pandas и matplotlib"
+
+msgid "Cannot install uv: {e}"
+msgstr "Не удалось установить uv: {e}"
+
+msgid "Project folder name"
+msgstr "Имя папки проекта"
+
+msgid "Location:"
+msgstr "Расположение:"
+
+msgid "Folder the project goes into"
+msgstr "Папка, в которой будет проект"
+
+msgid "Python:"
+msgstr "Python:"
+
+msgid "Packages:"
+msgstr "Пакеты:"
+
+msgid "The project is not complete: the files made so far are kept"
+msgstr "Проект создан не полностью: готовые файлы сохранены"
+
+msgid "Creates {path}"
+msgstr "Создаёт {path}"
+
+msgid "New Project"
+msgstr "Новый проект"
+
+msgid "Create"
+msgstr "Создать"
+
+msgid "Open Anyway"
+msgstr "Всё равно открыть"
 
 msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
 msgstr "Установка {m} в интерпретатор проекта. Запустите ячейку снова, когда она закончится."
@@ -5393,6 +5465,9 @@ msgstr "Профилировать снова"
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "«{name}»: функций — {n}, всего {ms} мс (время в мс)"
 
+msgid "Name"
+msgstr "Имя"
+
 msgid "Call Count"
 msgstr "Число вызовов"
 
@@ -5405,8 +5480,8 @@ msgstr "Время"
 msgid "Indexing packages…"
 msgstr "Индексация пакетов…"
 
-msgid "create a folder and open it"
-msgstr "создать папку и открыть её"
+msgid "from a template, with its environment"
+msgstr "из шаблона, сразу с окружением"
 
 msgid "a folder with your code"
 msgstr "папка с вашим кодом"
@@ -7201,6 +7276,102 @@ msgstr "скрипт с интерпретатором проекта"
 
 msgid "a shell command, project venv activated"
 msgstr "команда оболочки, venv проекта активировано"
+
+msgid "Pure Python"
+msgstr "Чистый Python"
+
+msgid "Command Line App"
+msgstr "Консольная программа"
+
+msgid "Library"
+msgstr "Библиотека"
+
+msgid "Notebook"
+msgstr "Ноутбук"
+
+msgid "Empty Project"
+msgstr "Пустой проект"
+
+msgid "A script with a main function"
+msgstr "Скрипт с функцией main"
+
+msgid "A web API with a test, run by uvicorn"
+msgstr "Веб-API с тестом, запускается через uvicorn"
+
+msgid "A project from django-admin startproject"
+msgstr "Проект из django-admin startproject"
+
+msgid "A small web app with a test"
+msgstr "Небольшое веб-приложение с тестом"
+
+msgid "An installable command with argparse and a test"
+msgstr "Устанавливаемая команда с argparse и тестом"
+
+msgid "A package in the src layout with a test"
+msgstr "Пакет со структурой src и тестом"
+
+msgid "A Jupyter notebook with its kernel"
+msgstr "Ноутбук Jupyter с ядром"
+
+msgid "A folder and, if you want, an environment"
+msgstr "Папка и, если нужно, окружение"
+
+msgid "Enter a name"
+msgstr "Введите имя"
+
+msgid "A folder name cannot contain < > : \" / \\ | ? * or end with a dot or a space"
+msgstr "Имя папки не может содержать < > : \" / \\ | ? * и заканчиваться точкой или пробелом"
+
+msgid "Enter the full path of the location"
+msgstr "Введите полный путь расположения"
+
+msgid "This folder already exists"
+msgstr "Такая папка уже есть"
+
+msgid "Create the folder"
+msgstr "Создать папку"
+
+msgid "Write the files"
+msgstr "Записать файлы"
+
+msgid "Create .venv with {python} and install the packages (uv)"
+msgstr "Создать .venv с {python} и установить пакеты (uv)"
+
+msgid "Create .venv with {python}"
+msgstr "Создать .venv с {python}"
+
+msgid "Install {packages}"
+msgstr "Установить {packages}"
+
+msgid "Create the Django project"
+msgstr "Создать проект Django"
+
+msgid "Create the Git repository"
+msgstr "Создать репозиторий Git"
+
+msgid "Create the GitHub repository and push"
+msgstr "Создать репозиторий GitHub и отправить коммит"
+
+msgid "Cannot create {path}: {e}"
+msgstr "Не удалось создать {path}: {e}"
+
+msgid "The Git repository is missing"
+msgstr "Репозиторий Git отсутствует"
+
+msgid "Choose an installed Python for pip + venv"
+msgstr "Для pip + venv выберите установленный Python"
+
+msgid "uv is not installed"
+msgstr "uv не установлен"
+
+msgid "The new environment has no Python"
+msgstr "В новом окружении нет Python"
+
+msgid "Cancelled"
+msgstr "Отменено"
+
+msgid "The environment for uv has no Python"
+msgstr "В окружении для uv нет Python"
 
 msgid "Settings (settings.json)"
 msgstr "Настройки (settings.json)"

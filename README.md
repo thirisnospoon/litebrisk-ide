@@ -25,7 +25,7 @@
   · <a href="#support-the-project">Support</a>
 </p>
 
-![Litebrisk IDE in action: Go to File, completion from ty, Run and the debugger stopped at a breakpoint with the variables shown](docs/images/litebrisk-ide-demo.webp)
+![Litebrisk IDE in action: a notebook with a plot, types shown in the code, the debugger with values next to the lines, passed tests, the Git graph and the light theme](docs/images/litebrisk-ide-demo.webp)
 
 | On the same laptop, same project | Litebrisk IDE 0.7.12 | PyCharm 2026.3 |
 |---|---|---|

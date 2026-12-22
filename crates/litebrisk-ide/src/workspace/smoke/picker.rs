@@ -1,12 +1,11 @@
-//! `LITEBRISK_IDE_SMOKE_PICKER=1` (on an empty scratch folder): the folder browser of Open… and New
-//! Project…. In `picker/` of the project it makes `alpha` (with `.git`), `beta` and `.hidden`,
+//! `LITEBRISK_IDE_SMOKE_PICKER=1` (on an empty scratch folder): Litebrisk IDE's own folder browser,
+//! which Open… shows where the system has no folder dialog (and under a smoke). In `picker/` of the project it makes `alpha` (with `.git`), `beta` and `.hidden`,
 //! then checks: the listing (hidden folder left out, `alpha` marked as a project), the places
 //! (home and the drives), `↓` / `→` step into a folder and `Backspace` back up with it
-//! selected, Ctrl+H shows hidden folders, and New Project creates the typed folder and asks
-//! where to open it. With LITEBRISK_IDE_TOUR_SYNC=<dir> it also asks for screenshots the way the tour
+//! selected and Ctrl+H shows hidden folders. With LITEBRISK_IDE_TOUR_SYNC=<dir> it also asks for screenshots the way the tour
 //! does. Exits with code 1 on the first failed check.
 
-use crate::workspace::{PopupKind, Workspace};
+use crate::workspace::Workspace;
 use gpui::{AsyncWindowContext, Context, KeyDownEvent, WeakEntity, Window};
 use keymap::Action;
 use std::path::{Path, PathBuf};
@@ -19,15 +18,6 @@ fn wait(cx: &AsyncWindowContext, ms: u64) -> gpui::Task<()> {
 fn key(this: &mut Workspace, k: &str, window: &mut Window, cx: &mut Context<Workspace>) {
     let ev = KeyDownEvent { keystroke: gpui::Keystroke::parse(k).unwrap(), is_held: false };
     this.picker_key(&ev, window, cx);
-}
-
-/// Types `text` into the browser's focused field, one key at a time.
-fn type_text(this: &mut Workspace, text: &str, window: &mut Window, cx: &mut Context<Workspace>) {
-    for c in text.chars() {
-        let mut stroke = gpui::Keystroke::parse(&c.to_string()).unwrap();
-        stroke.key_char = Some(c.to_string());
-        this.picker_key(&KeyDownEvent { keystroke: stroke, is_held: false }, window, cx);
-    }
 }
 
 /// The folder shown and its rows as `name[project]`, once listed.
@@ -116,24 +106,6 @@ impl Workspace {
             let (_, got) = rows(&this, cx).await;
             check(got.iter().any(|r| r == ".hidden"), "show hidden", &got);
 
-            // New Project…: the typed name becomes a new folder, then This Window / New Window.
-            let b = base.clone();
-            let _ = this.update_in(cx, |this, window, cx| {
-                key(this, "escape", window, cx);
-                this.dispatch(Action::NewProject, window, cx);
-                this.picker_go(b, None, cx);
-            });
-            let _ = rows(&this, cx).await;
-            let _ = this.update_in(cx, |this, window, cx| type_text(this, "fresh", window, cx));
-            shot("new", cx).await;
-            let kind = this
-                .update_in(cx, |this, window, cx| {
-                    key(this, "enter", window, cx);
-                    this.popup.as_ref().map(|p| p.kind)
-                })
-                .ok()
-                .flatten();
-            check(root.join("picker/fresh").is_dir() && kind == Some(PopupKind::OpenWhere), "created and asks where", kind);
             eprintln!("smoke-picker: PASS");
             std::process::exit(0);
         })

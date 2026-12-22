@@ -361,7 +361,15 @@ Folder: empty. Writes minified JSON, CSS, HTML, SQL and TOML plus a broken JSON 
 
 Folder: empty. Writes `picker/alpha/.git`, `picker/beta` and `picker/.hidden`.
 
-Checks the folder browser of Open… and New Project…: the listing (the hidden folder left out, `alpha` marked as a project), the places, that Down and Right step into `alpha` and Backspace comes back with it selected, that Ctrl+H shows `.hidden`, and that New Project creates the typed folder and asks This Window / New Window. With `LITEBRISK_IDE_TOUR_SYNC=<dir>` it asks for screenshots the way the tour does.
+Checks Litebrisk IDE's own folder browser, which Open… and Browse… show where the system has no folder dialog (Linux without an XDG desktop portal) and under smokes: the listing (the hidden folder left out, `alpha` marked as a project), the places, that Down and Right step into `alpha` and Backspace comes back with it selected, and that Ctrl+H shows `.hidden`. With `LITEBRISK_IDE_TOUR_SYNC=<dir>` it asks for screenshots the way the tour does.
+
+### `LITEBRISK_IDE_SMOKE_NEWPROJ=1`
+
+Folder: any. Needs a Python and git on the machine; makes its projects in a scratch folder under the system temp folder and removes it.
+
+Checks File › New Project: a Pure Python project with pip + venv and Git gets `main.py`, `pyproject.toml`, a `.venv` with a Python, a repository with `.gitignore` and the `main` run configuration selected, then asks This Window / New Window at `main.py`. A FastAPI project with pip + venv follows: pip stays offline under smokes, so installing fails; the dialog must show that step failed with pip's error, Git not run, the files kept, and Open Anyway opening `app/main.py`.
+
+The real installs are a test of their own, with the network: `cargo test -p scaffold --test online -- --ignored --nocapture` makes every template with pip + venv (with `LITEBRISK_SCAFFOLD_UV=1`, with uv) and runs each project's own tests in its new environment.
 
 ### `LITEBRISK_IDE_SMOKE_UPDATE=1`
 

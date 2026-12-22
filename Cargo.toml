@@ -26,6 +26,7 @@ members = [
     "crates/http-client",
     "crates/notebook",
     "crates/update",
+    "crates/scaffold",
     "crates/litebrisk-ide",
     "crates/setup",
     "xtask",
@@ -70,6 +71,7 @@ dap = { path = "crates/dap" }
 docker = { path = "crates/docker" }
 web = { path = "crates/web" }
 update = { path = "crates/update" }
+scaffold = { path = "crates/scaffold" }
 index = { path = "crates/index" }
 markdown = { path = "crates/markdown" }
 http-client = { path = "crates/http-client" }

@@ -3308,6 +3308,7 @@ dependencies = [
  "project",
  "raw-window-handle",
  "run",
+ "scaffold",
  "search",
  "serde",
  "serde_json",
@@ -5279,6 +5280,18 @@ name = "saturating"
 version = "0.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ece8e78b2f38ec51c51f5d475df0a7187ba5111b2a28bdc761ee05b075d40a71"
+
+[[package]]
+name = "scaffold"
+version = "0.7.14"
+dependencies = [
+ "git",
+ "i18n",
+ "platform",
+ "project",
+ "run",
+ "serde_json",
+]
 
 [[package]]
 name = "schannel"

@@ -255,7 +255,22 @@ pub fn find_tool(manager: Manager, project_python: Option<&Path>) -> Option<Path
         dirs.push(a.join("Python").join("Scripts"));
         dirs.push(a.join("pypoetry").join("venv").join("Scripts"));
     }
+    // The one New Project installs when it is nowhere else.
+    if let Some(p) = own_tool_python(manager).as_deref().and_then(Path::parent) {
+        dirs.push(p.to_path_buf());
+    }
     dirs.into_iter().map(|d| d.join(&exe)).find(|p| p.is_file())
+}
+
+/// The environment Litebrisk IDE installs a tool into when it is not installed anywhere
+/// (New Project: "More versions…" installs uv there).
+pub fn own_tool_env(manager: Manager) -> PathBuf {
+    platform::dirs::config_dir().join("tools").join(manager.exe())
+}
+
+/// The Python of [`own_tool_env`], if that environment exists.
+pub fn own_tool_python(manager: Manager) -> Option<PathBuf> {
+    crate::venv_python(&own_tool_env(manager))
 }
 
 /// Whether the lock file is missing or older than `pyproject.toml`.

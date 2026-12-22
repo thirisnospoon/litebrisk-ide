@@ -3536,29 +3536,20 @@ msgstr "驱动器"
 msgid "Recent"
 msgstr "最近"
 
+msgid "Select Folder"
+msgstr "选择文件夹"
+
 msgid "No folder {path}"
 msgstr "没有文件夹 {path}"
-
-msgid "Type the new project's folder name"
-msgstr "请输入新项目的文件夹名称"
-
-msgid "'{name}' cannot be a folder name"
-msgstr "“{name}”不能用作文件夹名称"
-
-msgid "{path} already exists"
-msgstr "{path} 已存在"
-
-msgid "Cannot create {path}: {e}"
-msgstr "无法创建 {path}：{e}"
-
-msgid "New Project"
-msgstr "新建项目"
 
 msgid "Open Folder or Project"
 msgstr "打开文件夹或项目"
 
 msgid "Directory to Clone Into"
 msgstr "克隆到的目录"
+
+msgid "Location of the New Project"
+msgstr "新项目的位置"
 
 msgid "Cannot read this folder: {e}"
 msgstr "无法读取此文件夹：{e}"
@@ -3569,17 +3560,8 @@ msgstr "此处没有文件夹"
 msgid "project"
 msgstr "项目"
 
-msgid "In {path}"
-msgstr "在 {path} 中"
-
-msgid "Creates {path}"
-msgstr "将创建 {path}"
-
 msgid "Opens {path}"
 msgstr "将打开 {path}"
-
-msgid "Create"
-msgstr "创建"
 
 msgid "Select"
 msgstr "选择"
@@ -3598,12 +3580,6 @@ msgstr "隐藏"
 
 msgid "Show hidden folders (Ctrl+H)"
 msgstr "显示隐藏的文件夹 (Ctrl+H)"
-
-msgid "Name"
-msgstr "名称"
-
-msgid "new project folder"
-msgstr "新项目文件夹"
 
 msgid "Generate: put the caret inside a Python class"
 msgstr "生成：请将光标放在 Python 类中"
@@ -4766,6 +4742,12 @@ msgstr "无法更新导入：{files}"
 msgid "The code changed where the import goes; it was not added"
 msgstr "导入位置的代码已更改；未添加"
 
+msgid "No recent projects"
+msgstr "没有最近的项目"
+
+msgid "Manage Recent Projects…"
+msgstr "管理最近的项目…"
+
 msgid "New Project…"
 msgstr "新建项目…"
 
@@ -4840,6 +4822,96 @@ msgstr "已复制 {path}"
 
 msgid "No file to copy the path of"
 msgstr "没有可复制路径的文件"
+
+msgid "Python {version} (uv downloads it)"
+msgstr "Python {version}（由 uv 下载）"
+
+msgid "More Versions… (installs uv)"
+msgstr "更多版本…（将安装 uv）"
+
+msgid "No Python found: choose None under Packages, or install Python"
+msgstr "未找到 Python：请在“软件包”中选择“无”，或安装 Python"
+
+msgid "Created {path}"
+msgstr "已创建 {path}"
+
+msgid "Installing uv…"
+msgstr "正在安装 uv…"
+
+msgid "Looking for Python…"
+msgstr "正在查找 Python…"
+
+msgid "No Python found"
+msgstr "未找到 Python"
+
+msgid "pip + venv"
+msgstr "pip + venv"
+
+msgid "None"
+msgstr "无"
+
+msgid "Git repository"
+msgstr "Git 仓库"
+
+msgid "GitHub repository"
+msgstr "GitHub 仓库"
+
+msgid "Private"
+msgstr "私有"
+
+msgid "Git is not installed: git-scm.com"
+msgstr "未安装 Git：git-scm.com"
+
+msgid "GitHub needs the GitHub CLI: cli.github.com, then gh auth login"
+msgstr "GitHub 需要 GitHub CLI：cli.github.com，然后运行 gh auth login"
+
+msgid "GitHub needs gh auth login in a terminal"
+msgstr "GitHub 需要在终端中运行 gh auth login"
+
+msgid "Django:"
+msgstr "Django:"
+
+msgid "5.2 LTS instead of the latest"
+msgstr "使用 5.2 LTS 而非最新版"
+
+msgid "Notebook:"
+msgstr "笔记本："
+
+msgid "pandas and matplotlib"
+msgstr "pandas 和 matplotlib"
+
+msgid "Cannot install uv: {e}"
+msgstr "无法安装 uv：{e}"
+
+msgid "Project folder name"
+msgstr "项目文件夹名称"
+
+msgid "Location:"
+msgstr "位置："
+
+msgid "Folder the project goes into"
+msgstr "存放项目的文件夹"
+
+msgid "Python:"
+msgstr "Python："
+
+msgid "Packages:"
+msgstr "软件包："
+
+msgid "The project is not complete: the files made so far are kept"
+msgstr "项目未完成：已创建的文件会保留"
+
+msgid "Creates {path}"
+msgstr "将创建 {path}"
+
+msgid "New Project"
+msgstr "新建项目"
+
+msgid "Create"
+msgstr "创建"
+
+msgid "Open Anyway"
+msgstr "仍然打开"
 
 msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
 msgstr "正在将 {m} 安装到项目解释器。完成后请再次运行该单元格。"
@@ -5393,6 +5465,9 @@ msgstr "再次分析"
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "“{name}”：{n} 个函数，共 {ms} 毫秒（时间单位为毫秒）"
 
+msgid "Name"
+msgstr "名称"
+
 msgid "Call Count"
 msgstr "调用次数"
 
@@ -5405,8 +5480,8 @@ msgstr "耗时"
 msgid "Indexing packages…"
 msgstr "正在为软件包建立索引…"
 
-msgid "create a folder and open it"
-msgstr "创建文件夹并打开"
+msgid "from a template, with its environment"
+msgstr "基于模板，并附带环境"
 
 msgid "a folder with your code"
 msgstr "包含您代码的文件夹"
@@ -7201,6 +7276,102 @@ msgstr "使用项目解释器运行脚本"
 
 msgid "a shell command, project venv activated"
 msgstr "shell 命令，已激活项目 venv"
+
+msgid "Pure Python"
+msgstr "纯 Python"
+
+msgid "Command Line App"
+msgstr "命令行应用"
+
+msgid "Library"
+msgstr "库"
+
+msgid "Notebook"
+msgstr "笔记本"
+
+msgid "Empty Project"
+msgstr "空项目"
+
+msgid "A script with a main function"
+msgstr "带有 main 函数的脚本"
+
+msgid "A web API with a test, run by uvicorn"
+msgstr "带测试的 Web API，由 uvicorn 运行"
+
+msgid "A project from django-admin startproject"
+msgstr "由 django-admin startproject 生成的项目"
+
+msgid "A small web app with a test"
+msgstr "带测试的小型 Web 应用"
+
+msgid "An installable command with argparse and a test"
+msgstr "带 argparse 和测试的可安装命令"
+
+msgid "A package in the src layout with a test"
+msgstr "采用 src 布局并带测试的包"
+
+msgid "A Jupyter notebook with its kernel"
+msgstr "带内核的 Jupyter 笔记本"
+
+msgid "A folder and, if you want, an environment"
+msgstr "一个文件夹，并可选择创建环境"
+
+msgid "Enter a name"
+msgstr "请输入名称"
+
+msgid "A folder name cannot contain < > : \" / \\ | ? * or end with a dot or a space"
+msgstr "文件夹名称不能包含 < > : \" / \\ | ? *，也不能以点或空格结尾"
+
+msgid "Enter the full path of the location"
+msgstr "请输入位置的完整路径"
+
+msgid "This folder already exists"
+msgstr "此文件夹已存在"
+
+msgid "Create the folder"
+msgstr "创建文件夹"
+
+msgid "Write the files"
+msgstr "写入文件"
+
+msgid "Create .venv with {python} and install the packages (uv)"
+msgstr "使用 {python} 创建 .venv 并安装软件包（uv）"
+
+msgid "Create .venv with {python}"
+msgstr "使用 {python} 创建 .venv"
+
+msgid "Install {packages}"
+msgstr "安装 {packages}"
+
+msgid "Create the Django project"
+msgstr "创建 Django 项目"
+
+msgid "Create the Git repository"
+msgstr "创建 Git 仓库"
+
+msgid "Create the GitHub repository and push"
+msgstr "创建 GitHub 仓库并推送"
+
+msgid "Cannot create {path}: {e}"
+msgstr "无法创建 {path}：{e}"
+
+msgid "The Git repository is missing"
+msgstr "缺少 Git 仓库"
+
+msgid "Choose an installed Python for pip + venv"
+msgstr "pip + venv 需要选择已安装的 Python"
+
+msgid "uv is not installed"
+msgstr "未安装 uv"
+
+msgid "The new environment has no Python"
+msgstr "新环境中没有 Python"
+
+msgid "Cancelled"
+msgstr "已取消"
+
+msgid "The environment for uv has no Python"
+msgstr "uv 的环境中没有 Python"
 
 msgid "Settings (settings.json)"
 msgstr "设置 (settings.json)"

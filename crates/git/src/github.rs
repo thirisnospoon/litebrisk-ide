@@ -1002,6 +1002,18 @@ impl Gh {
         }
     }
 
+    /// Whether gh is signed in to GitHub (`gh auth status`).
+    pub fn signed_in(&self) -> bool {
+        self.cmd(&["auth", "status"]).output().is_ok_and(|o| o.status.success())
+    }
+
+    /// `gh repo create name` from the repository at the root, with `origin` set to it and the
+    /// current branch pushed.
+    pub fn repo_create(&self, name: &str, private: bool) -> Result<String, String> {
+        let visibility = if private { "--private" } else { "--public" };
+        self.run(&["repo", "create", name, visibility, "--source", ".", "--remote", "origin", "--push"])
+    }
+
     /// Sends `w` to GitHub; returns gh's output.
     pub fn write(&self, w: &Write) -> Result<String, String> {
         self.run_call(&w.call())

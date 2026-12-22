@@ -25,7 +25,7 @@ fn recent_path() -> PathBuf {
     db::config_dir().join(RECENT_FILE)
 }
 
-fn same_path(a: &Path, b: &Path) -> bool {
+pub(super) fn same_path(a: &Path, b: &Path) -> bool {
     platform::fs::same_path(a, b)
 }
 
@@ -75,8 +75,17 @@ pub(crate) fn remember_project(root: &Path) {
     }
 }
 
-fn folder_name(p: &Path) -> String {
+pub(super) fn folder_name(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.to_string_lossy().into_owned())
+}
+
+/// The project of `p`: the folder itself, or the project a file belongs to.
+fn project_folder(p: &Path) -> PathBuf {
+    if p.is_file() {
+        platform::instance::project_root_of(p)
+    } else {
+        p.to_path_buf()
+    }
 }
 
 /// A symbol with the index of its file in the file list.
@@ -577,18 +586,23 @@ impl Workspace {
         let mut v = Vec::new();
         let new_project = i18n::tr("New Project…");
         if "new project".contains(&ql) || new_project.to_lowercase().contains(&ql) {
-            v.push(item(new_project, i18n::tr("create a folder and open it").into(), ProjectCmd::New));
+            v.push(item(new_project, i18n::tr("from a template, with its environment").into(), ProjectCmd::New));
         }
         let open = i18n::tr("Open…");
         if "open".contains(&ql) || open.to_lowercase().contains(&ql) {
             v.push(item(open, i18n::tr("a folder with your code").into(), ProjectCmd::Open));
         }
+        let mut recent: Vec<PopupItem> = Vec::new();
         for p in recent_projects().into_iter().filter(|p| !same_path(p, &self.root)) {
             let name = folder_name(&p);
             let path = p.to_string_lossy().into_owned();
             if name.to_lowercase().contains(&ql) || path.to_lowercase().contains(&ql) {
-                v.push(PopupItem { label: name, detail: path, hint: i18n::tr("new window").into(), target: Target::Project(ProjectCmd::Go(p, true)) });
+                recent.push(PopupItem { label: name, detail: path, hint: i18n::tr("new window").into(), target: Target::Project(ProjectCmd::Go(p, true)) });
             }
+        }
+        if !recent.is_empty() {
+            v.push(PopupItem { label: i18n::tr("Recent Projects").into(), detail: String::new(), hint: String::new(), target: Target::Heading });
+            v.extend(recent);
         }
         v
     }
@@ -596,22 +610,26 @@ impl Workspace {
     pub(super) fn open_where_items(&self, q: &str) -> Vec<PopupItem> {
         let Some(path) = self.project_pending.clone() else { return Vec::new() };
         let ql = q.to_lowercase();
+        let project = project_folder(&path).to_string_lossy().into_owned();
         [(i18n::tr("This Window"), false), (i18n::tr("New Window"), true)]
             .into_iter()
             .filter(|(l, _)| l.to_lowercase().contains(&ql))
             .map(|(l, new)| PopupItem {
                 label: l.into(),
-                detail: path.to_string_lossy().into_owned(),
+                detail: project.clone(),
                 hint: String::new(),
                 target: Target::Project(ProjectCmd::Go(path.clone(), new)),
             })
             .collect()
     }
 
-    pub(super) fn project_cmd(&mut self, cmd: ProjectCmd, cx: &mut Context<Self>) {
+    pub(super) fn project_cmd(&mut self, cmd: ProjectCmd, window: &mut Window, cx: &mut Context<Self>) {
         match cmd {
-            ProjectCmd::Open => self.open_folder_picker(super::folder_picker_ui::Purpose::Open, cx),
-            ProjectCmd::New => self.open_folder_picker(super::folder_picker_ui::Purpose::New, cx),
+            ProjectCmd::Open => {
+                let start = self.root.parent().map(Path::to_path_buf);
+                self.choose_folder(super::folder_picker_ui::Purpose::Open, start, window, cx)
+            }
+            ProjectCmd::New => self.open_new_project(window, cx),
             ProjectCmd::Go(p, new_window) => self.open_project(&p, new_window, cx),
         }
     }
@@ -627,7 +645,8 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Starts Litebrisk IDE on `p`. "This Window" saves everything and closes this one.
+    /// Starts Litebrisk IDE on `p`, a project folder or a file in one (it opens in the editor).
+    /// "This Window" saves everything and closes this one.
     fn open_project(&mut self, p: &Path, new_window: bool, cx: &mut Context<Self>) {
         if new_window {
             self.save_all(cx);
@@ -651,11 +670,12 @@ impl Workspace {
             .spawn();
         match spawned {
             Ok(_) => {
-                remember_project(p);
+                let project = project_folder(p);
+                remember_project(&project);
                 if !new_window {
                     cx.quit();
                 } else {
-                    self.status = i18n::trf("Opening {name} in a new window", &[("name", &folder_name(p))]);
+                    self.status = i18n::trf("Opening {name} in a new window", &[("name", &folder_name(&project))]);
                 }
             }
             Err(e) => self.status = i18n::trf("Cannot open project: {error}", &[("error", &e.to_string())]),

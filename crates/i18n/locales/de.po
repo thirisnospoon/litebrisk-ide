@@ -3536,29 +3536,20 @@ msgstr "Laufwerke"
 msgid "Recent"
 msgstr "Zuletzt verwendet"
 
+msgid "Select Folder"
+msgstr "Ordner auswählen"
+
 msgid "No folder {path}"
 msgstr "Kein Ordner {path}"
-
-msgid "Type the new project's folder name"
-msgstr "Ordnernamen des neuen Projekts eingeben"
-
-msgid "'{name}' cannot be a folder name"
-msgstr "„{name}“ kann kein Ordnername sein"
-
-msgid "{path} already exists"
-msgstr "{path} existiert bereits"
-
-msgid "Cannot create {path}: {e}"
-msgstr "{path} kann nicht erstellt werden: {e}"
-
-msgid "New Project"
-msgstr "Neues Projekt"
 
 msgid "Open Folder or Project"
 msgstr "Ordner oder Projekt öffnen"
 
 msgid "Directory to Clone Into"
 msgstr "Zielverzeichnis zum Klonen"
+
+msgid "Location of the New Project"
+msgstr "Speicherort des neuen Projekts"
 
 msgid "Cannot read this folder: {e}"
 msgstr "Dieser Ordner kann nicht gelesen werden: {e}"
@@ -3569,17 +3560,8 @@ msgstr "Keine Ordner vorhanden"
 msgid "project"
 msgstr "Projekt"
 
-msgid "In {path}"
-msgstr "In {path}"
-
-msgid "Creates {path}"
-msgstr "Erstellt {path}"
-
 msgid "Opens {path}"
 msgstr "Öffnet {path}"
-
-msgid "Create"
-msgstr "Erstellen"
 
 msgid "Select"
 msgstr "Auswählen"
@@ -3598,12 +3580,6 @@ msgstr "Versteckt"
 
 msgid "Show hidden folders (Ctrl+H)"
 msgstr "Versteckte Ordner anzeigen (Ctrl+H)"
-
-msgid "Name"
-msgstr "Name"
-
-msgid "new project folder"
-msgstr "neuer Projektordner"
 
 msgid "Generate: put the caret inside a Python class"
 msgstr "Generieren: Setzen Sie den Cursor in eine Python-Klasse"
@@ -4766,6 +4742,12 @@ msgstr "Imports konnten nicht aktualisiert werden: {files}"
 msgid "The code changed where the import goes; it was not added"
 msgstr "Der Code hat sich dort geändert, wo der Import hinkommt; er wurde nicht hinzugefügt"
 
+msgid "No recent projects"
+msgstr "Keine zuletzt geöffneten Projekte"
+
+msgid "Manage Recent Projects…"
+msgstr "Zuletzt geöffnete Projekte verwalten…"
+
 msgid "New Project…"
 msgstr "Neues Projekt…"
 
@@ -4840,6 +4822,96 @@ msgstr "{path} kopiert"
 
 msgid "No file to copy the path of"
 msgstr "Keine Datei, deren Pfad kopiert werden kann"
+
+msgid "Python {version} (uv downloads it)"
+msgstr "Python {version} (wird von uv heruntergeladen)"
+
+msgid "More Versions… (installs uv)"
+msgstr "Weitere Versionen… (installiert uv)"
+
+msgid "No Python found: choose None under Packages, or install Python"
+msgstr "Kein Python gefunden: Wählen Sie unter „Pakete“ die Option „Keine“ oder installieren Sie Python"
+
+msgid "Created {path}"
+msgstr "{path} erstellt"
+
+msgid "Installing uv…"
+msgstr "uv wird installiert…"
+
+msgid "Looking for Python…"
+msgstr "Python wird gesucht…"
+
+msgid "No Python found"
+msgstr "Kein Python gefunden"
+
+msgid "pip + venv"
+msgstr "pip + venv"
+
+msgid "None"
+msgstr "Keine"
+
+msgid "Git repository"
+msgstr "Git-Repository"
+
+msgid "GitHub repository"
+msgstr "GitHub-Repository"
+
+msgid "Private"
+msgstr "Privat"
+
+msgid "Git is not installed: git-scm.com"
+msgstr "Git ist nicht installiert: git-scm.com"
+
+msgid "GitHub needs the GitHub CLI: cli.github.com, then gh auth login"
+msgstr "GitHub benötigt die GitHub CLI: cli.github.com, danach gh auth login"
+
+msgid "GitHub needs gh auth login in a terminal"
+msgstr "GitHub benötigt gh auth login in einem Terminal"
+
+msgid "Django:"
+msgstr "Django:"
+
+msgid "5.2 LTS instead of the latest"
+msgstr "5.2 LTS statt der neuesten Version"
+
+msgid "Notebook:"
+msgstr "Notebook:"
+
+msgid "pandas and matplotlib"
+msgstr "pandas und matplotlib"
+
+msgid "Cannot install uv: {e}"
+msgstr "uv kann nicht installiert werden: {e}"
+
+msgid "Project folder name"
+msgstr "Name des Projektordners"
+
+msgid "Location:"
+msgstr "Speicherort:"
+
+msgid "Folder the project goes into"
+msgstr "Ordner, in dem das Projekt angelegt wird"
+
+msgid "Python:"
+msgstr "Python:"
+
+msgid "Packages:"
+msgstr "Pakete:"
+
+msgid "The project is not complete: the files made so far are kept"
+msgstr "Das Projekt ist unvollständig: Die bisher erstellten Dateien bleiben erhalten"
+
+msgid "Creates {path}"
+msgstr "Erstellt {path}"
+
+msgid "New Project"
+msgstr "Neues Projekt"
+
+msgid "Create"
+msgstr "Erstellen"
+
+msgid "Open Anyway"
+msgstr "Trotzdem öffnen"
 
 msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
 msgstr "{m} wird im Projektinterpreter installiert. Führen Sie die Zelle danach erneut aus."
@@ -5393,6 +5465,9 @@ msgstr "Erneut profilieren"
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "„{name}“: {n} Funktionen, {ms} ms gesamt (Zeiten in ms)"
 
+msgid "Name"
+msgstr "Name"
+
 msgid "Call Count"
 msgstr "Aufrufanzahl"
 
@@ -5405,8 +5480,8 @@ msgstr "Zeit"
 msgid "Indexing packages…"
 msgstr "Pakete werden indiziert…"
 
-msgid "create a folder and open it"
-msgstr "einen Ordner erstellen und öffnen"
+msgid "from a template, with its environment"
+msgstr "aus einer Vorlage, mit Umgebung"
 
 msgid "a folder with your code"
 msgstr "einen Ordner mit Ihrem Code"
@@ -7201,6 +7276,102 @@ msgstr "ein Skript mit dem Projektinterpreter"
 
 msgid "a shell command, project venv activated"
 msgstr "ein Shell-Befehl, Projekt-venv aktiviert"
+
+msgid "Pure Python"
+msgstr "Reines Python"
+
+msgid "Command Line App"
+msgstr "Kommandozeilen-App"
+
+msgid "Library"
+msgstr "Bibliothek"
+
+msgid "Notebook"
+msgstr "Notebook"
+
+msgid "Empty Project"
+msgstr "Leeres Projekt"
+
+msgid "A script with a main function"
+msgstr "Ein Skript mit einer main-Funktion"
+
+msgid "A web API with a test, run by uvicorn"
+msgstr "Eine Web-API mit Test, ausgeführt von uvicorn"
+
+msgid "A project from django-admin startproject"
+msgstr "Ein Projekt aus django-admin startproject"
+
+msgid "A small web app with a test"
+msgstr "Eine kleine Web-App mit Test"
+
+msgid "An installable command with argparse and a test"
+msgstr "Ein installierbarer Befehl mit argparse und Test"
+
+msgid "A package in the src layout with a test"
+msgstr "Ein Paket im src-Layout mit Test"
+
+msgid "A Jupyter notebook with its kernel"
+msgstr "Ein Jupyter-Notebook mit Kernel"
+
+msgid "A folder and, if you want, an environment"
+msgstr "Ein Ordner und auf Wunsch eine Umgebung"
+
+msgid "Enter a name"
+msgstr "Geben Sie einen Namen ein"
+
+msgid "A folder name cannot contain < > : \" / \\ | ? * or end with a dot or a space"
+msgstr "Ein Ordnername darf nicht < > : \" / \\ | ? * enthalten oder mit einem Punkt oder Leerzeichen enden"
+
+msgid "Enter the full path of the location"
+msgstr "Geben Sie den vollständigen Pfad des Speicherorts ein"
+
+msgid "This folder already exists"
+msgstr "Dieser Ordner existiert bereits"
+
+msgid "Create the folder"
+msgstr "Ordner erstellen"
+
+msgid "Write the files"
+msgstr "Dateien schreiben"
+
+msgid "Create .venv with {python} and install the packages (uv)"
+msgstr ".venv mit {python} erstellen und Pakete installieren (uv)"
+
+msgid "Create .venv with {python}"
+msgstr ".venv mit {python} erstellen"
+
+msgid "Install {packages}"
+msgstr "{packages} installieren"
+
+msgid "Create the Django project"
+msgstr "Django-Projekt erstellen"
+
+msgid "Create the Git repository"
+msgstr "Git-Repository erstellen"
+
+msgid "Create the GitHub repository and push"
+msgstr "GitHub-Repository erstellen und pushen"
+
+msgid "Cannot create {path}: {e}"
+msgstr "{path} kann nicht erstellt werden: {e}"
+
+msgid "The Git repository is missing"
+msgstr "Das Git-Repository fehlt"
+
+msgid "Choose an installed Python for pip + venv"
+msgstr "Wählen Sie für pip + venv ein installiertes Python"
+
+msgid "uv is not installed"
+msgstr "uv ist nicht installiert"
+
+msgid "The new environment has no Python"
+msgstr "Die neue Umgebung enthält kein Python"
+
+msgid "Cancelled"
+msgstr "Abgebrochen"
+
+msgid "The environment for uv has no Python"
+msgstr "Die Umgebung für uv enthält kein Python"
 
 msgid "Settings (settings.json)"
 msgstr "Einstellungen (settings.json)"

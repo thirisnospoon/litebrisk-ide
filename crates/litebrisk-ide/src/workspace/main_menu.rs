@@ -11,6 +11,30 @@ use keymap::{Action, ALL_ACTIONS};
 use std::rc::Rc;
 
 impl Workspace {
+    /// File › Recent Projects: the last projects but this one, each opening in a new window,
+    /// then the Projects popup for the full list.
+    fn recent_project_entries(&self) -> Vec<Entry> {
+        let mut v: Vec<Entry> = super::project_ui::recent_projects()
+            .into_iter()
+            .filter(|p| !super::project_ui::same_path(p, &self.root))
+            .take(10)
+            .map(|p| Entry::Item {
+                label: format!("{}  ·  {}", super::project_ui::folder_name(&p), p.display()),
+                shortcut: String::new(),
+                enabled: true,
+                run: Rc::new(move |this: &mut Workspace, window: &mut Window, cx: &mut Context<Workspace>| {
+                    this.project_cmd(super::project_ui::ProjectCmd::Go(p.clone(), true), window, cx)
+                }),
+            })
+            .collect();
+        if v.is_empty() {
+            v.push(Entry::Item { label: tr("No recent projects").into(), shortcut: String::new(), enabled: false, run: Rc::new(|_: &mut Workspace, _: &mut Window, _: &mut Context<Workspace>| {}) });
+        }
+        v.push(Entry::Separator);
+        v.push(self.action_entry(tr("Manage Recent Projects…"), Action::RecentProjects, true, false));
+        v
+    }
+
     pub(super) fn main_menu_entries(&self, cx: &App) -> Vec<Entry> {
         use Action as A;
         let a = |label: &str, act: Action| self.action_entry(label, act, true, false);
@@ -22,7 +46,7 @@ impl Workspace {
             a(tr("Open…"), A::OpenProject),
             a(tr("Get from Version Control…"), A::GetFromVcs),
             a(tr("Open File…"), A::OpenFile),
-            a(tr("Recent Projects"), A::RecentProjects),
+            Entry::Submenu { label: tr("Recent Projects").into(), entries: self.recent_project_entries() },
             Entry::Separator,
             a(tr("Close Tab"), A::CloseTab),
             a(tr("Reopen Closed Tab"), A::ReopenClosedTab),
@@ -104,7 +128,7 @@ impl Workspace {
                 let _ = this.update_in(cx, |this, window, cx| {
                     for p in paths {
                         if p.is_dir() {
-                            this.project_cmd(super::project_ui::ProjectCmd::Go(p, true), cx);
+                            this.project_cmd(super::project_ui::ProjectCmd::Go(p, true), window, cx);
                         } else {
                             this.open_file(&p, window, cx);
                         }

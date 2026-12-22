@@ -104,6 +104,9 @@ pub struct Git {
     amend_message: Option<String>,
     head_seen: Option<String>,
     pub(super) loaded: bool,
+    /// The log was read at least once: it is read only while the Git window is open, after
+    /// the status, so `loaded` alone does not make an empty log mean "no commits".
+    log_loaded: bool,
     /// Conflicts, Merge Revisions, Stash dialogs.
     pub dialog: Option<super::git_merge_ui::GitDialog>,
     /// Conflicted files at the last refresh: the Conflicts dialog opens when they appear.
@@ -158,6 +161,7 @@ impl Git {
             amend_message: None,
             head_seen: None,
             loaded: false,
+            log_loaded: false,
             dialog: None,
             conflicts_seen: 0,
             filter: super::git_log_filter::LogFilter::new(cx),
@@ -624,6 +628,7 @@ impl Workspace {
             let sel_hash = g.log_selected.and_then(|i| g.log.get(i)).map(|c| c.hash.clone());
             g.graph = graph;
             g.log = log;
+            g.log_loaded = true;
             g.log_selected = sel_hash.and_then(|h| g.log.iter().position(|c| c.hash == h));
         }
         drop(guard);
@@ -2059,7 +2064,7 @@ impl Workspace {
             .flex()
             .flex_col()
             .when(n == 0, |d| {
-                d.child(div().p(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(if !g.loaded {
+                d.child(div().p(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(if !g.log_loaded {
                     tr("Loading…")
                 } else if g.filter.query.is_empty() {
                     tr("No commits yet")

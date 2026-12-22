@@ -15,6 +15,7 @@ mod files_ui;
 mod import_ui;
 mod find_ui;
 mod folder_picker_ui;
+mod new_project_ui;
 mod git_annotate_ui;
 mod git_branch_ui;
 mod git_compare_ui;
@@ -528,6 +529,7 @@ pub struct Workspace {
     rebase_dialog: Option<git_rebase_ui::RebaseDialog>,
     /// File › Get from Version Control… while open.
     clone_dialog: Option<clone_ui::CloneDialog>,
+    new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
     tree: ProjectTree,
@@ -838,6 +840,7 @@ impl Workspace {
             folder_picker: None,
             rebase_dialog: None,
             clone_dialog: None,
+            new_project: None,
             seq: None,
             tree,
             tree_selected: Some(0),
@@ -1414,7 +1417,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) {
+        if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) || self.new_project_key(e, window, cx) {
             cx.stop_propagation();
             return;
         }
@@ -1653,13 +1656,13 @@ impl Workspace {
             A::GotoFile => self.open_popup(PopupKind::SearchEverywhere(SeTab::Files)),
             A::GotoClass => self.open_popup(PopupKind::SearchEverywhere(SeTab::Classes)),
             A::GotoSymbol => self.open_popup(PopupKind::SearchEverywhere(SeTab::Symbols)),
-            A::OpenProject => self.project_cmd(project_ui::ProjectCmd::Open, cx),
+            A::OpenProject => self.project_cmd(project_ui::ProjectCmd::Open, window, cx),
             A::OpenFile => self.open_file_dialog(window, cx),
             A::MainMenu => {
                 let entries = self.main_menu_entries(cx);
                 self.open_menu(gpui::point(px(8.), px(40.)), entries, cx);
             }
-            A::NewProject => self.project_cmd(project_ui::ProjectCmd::New, cx),
+            A::NewProject => self.project_cmd(project_ui::ProjectCmd::New, window, cx),
             A::RecentProjects => self.open_popup(PopupKind::Projects),
             A::Keymap => self.open_popup(PopupKind::Keymap),
             A::CheckForUpdates => self.check_for_updates(true, cx),
@@ -1718,7 +1721,7 @@ impl Workspace {
                     if let Some(g) = self.git(cx) {
                         window.focus(&g.log_focus);
                     }
-                    self.refresh_git(cx);
+                    self.refresh_git_now(cx);
                 }
             }
             A::TogglePythonConsole => self.toggle_python_console(window, cx),
@@ -2333,7 +2336,7 @@ impl Workspace {
                     Some(Target::Rename(n)) => self.apply_rename(n, window, cx),
                     Some(Target::Project(c)) => {
                         self.focus_editor(window, cx);
-                        self.project_cmd(c, cx);
+                        self.project_cmd(c, window, cx);
                     }
                     Some(Target::Symbol(path, line, col, _)) => self.open_symbol(path, line, col, window, cx),
                     Some(Target::FileDo(t)) => self.run_file_op(t, window, cx),
@@ -3877,6 +3880,7 @@ impl Render for Workspace {
             .children(self.render_git_dialog(cx).map(|e| fade_in("git-dialog-in", e, Enter::Dialog)))
             .children(self.render_rebase_dialog(cx).map(|e| fade_in("rebase-dialog-in", e, Enter::Dialog)))
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
+            .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_menu(viewport, cx).map(|e| fade_in("menu-in", e, Enter::Menu)))
             .children(crate::stall::frame_probe())
     }

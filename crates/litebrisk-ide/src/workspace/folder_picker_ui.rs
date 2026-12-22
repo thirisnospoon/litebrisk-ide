@@ -22,10 +22,10 @@ pub(super) enum Purpose {
     /// Open an existing folder.
     #[default]
     Open,
-    /// Create a folder for a new project and open it.
-    New,
     /// Choose the folder a clone goes into (Get from Version Control).
     CloneDir,
+    /// Choose the folder a new project goes into (New Project's Location).
+    Location,
 }
 
 /// Where typing goes.
@@ -33,7 +33,6 @@ pub(super) enum Purpose {
 pub(super) enum Field {
     Path,
     List,
-    Name,
 }
 
 struct Place {
@@ -55,8 +54,6 @@ pub(super) struct FolderPicker {
     pub field: Field,
     /// The path field's text.
     pub path: String,
-    /// The new project's folder name.
-    pub name: String,
     /// The focused field's text is selected: typing replaces it.
     select_all: bool,
     pub show_hidden: bool,
@@ -91,7 +88,6 @@ impl FolderPicker {
     fn text_mut(&mut self) -> Option<&mut String> {
         match self.field {
             Field::Path => Some(&mut self.path),
-            Field::Name => Some(&mut self.name),
             Field::List => None,
         }
     }
@@ -122,6 +118,48 @@ fn places() -> Vec<Place> {
 }
 
 impl Workspace {
+    /// Asks for a folder with the system's folder dialog and acts on the choice by `purpose`.
+    /// Where there is no system dialog (Linux without an XDG desktop portal) and under a
+    /// smoke, Litebrisk IDE's own folder browser opens instead, at `start`.
+    pub(super) fn choose_folder(&mut self, purpose: Purpose, start: Option<PathBuf>, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::smoke::active() {
+            return self.open_folder_picker_at(purpose, start, cx);
+        }
+        let prompt = match purpose {
+            Purpose::Open => tr("Open"),
+            Purpose::CloneDir | Purpose::Location => tr("Select Folder"),
+        };
+        let rx = cx.prompt_for_paths(gpui::PathPromptOptions { files: false, directories: true, multiple: false, prompt: Some(prompt.into()) });
+        cx.spawn_in(window, async move |this, cx| {
+            let res = rx.await;
+            let _ = this.update_in(cx, |this, window, cx| match res {
+                Ok(Ok(Some(paths))) => {
+                    if let Some(p) = paths.into_iter().next() {
+                        this.folder_chosen(purpose, p, window, cx);
+                    }
+                }
+                Ok(Ok(None)) => {}
+                Ok(Err(_)) | Err(_) => this.open_folder_picker_at(purpose, start, cx),
+            });
+        })
+        .detach();
+    }
+
+    fn folder_chosen(&mut self, purpose: Purpose, dir: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
+        match purpose {
+            Purpose::Open => self.ask_open_where(dir, cx),
+            Purpose::CloneDir => self.clone_dir_chosen(dir, window, cx),
+            Purpose::Location => self.new_project_location_chosen(dir, window, cx),
+        }
+    }
+
+    fn open_folder_picker_at(&mut self, purpose: Purpose, start: Option<PathBuf>, cx: &mut Context<Self>) {
+        self.open_folder_picker(purpose, cx);
+        if let Some(dir) = start.filter(|d| d.is_dir()) {
+            self.picker_go(dir, None, cx);
+        }
+    }
+
     /// Opens the browser at the folder that holds the current project.
     pub(super) fn open_folder_picker(&mut self, purpose: Purpose, cx: &mut Context<Self>) {
         let start = self.root.parent().map(Path::to_path_buf).or_else(platform::dirs::home).unwrap_or_else(|| self.root.clone());
@@ -131,9 +169,8 @@ impl Workspace {
             dir: start.clone(),
             listing: None,
             selected: None,
-            field: if purpose == Purpose::New { Field::Name } else { Field::List },
+            field: Field::List,
             path: String::new(),
-            name: String::new(),
             select_all: false,
             show_hidden: false,
             error: None,
@@ -207,50 +244,15 @@ impl Workspace {
         }
     }
 
-    /// OK: open the target folder, or create the new project's folder in it.
+    /// OK: act on the target folder.
     pub(super) fn picker_ok(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(b) = self.folder_picker.as_mut() else { return };
         if b.field == Field::Path && Path::new(b.path.trim()) != b.dir {
             return self.picker_go_typed(cx);
         }
-        let target = b.target();
-        match b.purpose {
-            Purpose::Open => {
-                self.picker_close(window, cx);
-                self.ask_open_where(target, cx);
-            }
-            Purpose::CloneDir => {
-                self.picker_close(window, cx);
-                self.clone_dir_chosen(target, window, cx);
-            }
-            Purpose::New => {
-                let name = b.name.trim().to_string();
-                if name.is_empty() {
-                    b.field = Field::Name;
-                    b.error = Some(tr("Type the new project's folder name").into());
-                } else if !folders::valid_new_name(&name) {
-                    b.field = Field::Name;
-                    b.error = Some(trf("'{name}' cannot be a folder name", &[("name", &name)]));
-                } else {
-                    let path = target.join(&name);
-                    if path.exists() {
-                        b.error = Some(trf("{path} already exists", &[("path", &path.display().to_string())]));
-                    } else {
-                        match std::fs::create_dir(&path) {
-                            Ok(()) => {
-                                // A folder Litebrisk IDE just made holds nothing to distrust.
-                                let _ = platform::trust::trust(&path);
-                                self.picker_close(window, cx);
-                                self.ask_open_where(path, cx);
-                                return;
-                            }
-                            Err(e) => b.error = Some(trf("Cannot create {path}: {e}", &[("path", &path.display().to_string()), ("e", &e.to_string())])),
-                        }
-                    }
-                }
-                cx.notify();
-            }
-        }
+        let (purpose, target) = (b.purpose, b.target());
+        self.picker_close(window, cx);
+        self.folder_chosen(purpose, target, window, cx);
     }
 
     fn picker_select(&mut self, i: Option<usize>, cx: &mut Context<Self>) {
@@ -281,9 +283,7 @@ impl Workspace {
             "escape" => return self.picker_close(window, cx),
             "enter" => return self.picker_ok(window, cx),
             "tab" => {
-                let order: &[Field] = if b.purpose == Purpose::New { &[Field::Path, Field::List, Field::Name] } else { &[Field::Path, Field::List] };
-                let pos = order.iter().position(|f| *f == b.field).unwrap_or(0);
-                b.field = order[if m.shift { (pos + order.len() - 1) % order.len() } else { (pos + 1) % order.len() }];
+                b.field = if b.field == Field::List { Field::Path } else { Field::List };
                 b.select_all = b.field != Field::List;
             }
             "up" if m.alt => return self.picker_up(cx),
@@ -364,11 +364,10 @@ impl Workspace {
 
     pub(super) fn render_folder_picker(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let b = self.folder_picker.as_ref()?;
-        let new = b.purpose == Purpose::New;
         let title = match b.purpose {
-            Purpose::New => tr("New Project"),
             Purpose::Open => tr("Open Folder or Project"),
             Purpose::CloneDir => tr("Directory to Clone Into"),
+            Purpose::Location => tr("Location of the New Project"),
         };
         let visible = b.visible();
         let field = |id: &'static str, f: Field, text: &str, placeholder: &'static str, cx: &mut Context<Self>| {
@@ -470,7 +469,7 @@ impl Workspace {
                             if e.click_count() >= 2 {
                                 this.picker_go(path.clone(), None, cx);
                             } else if let Some(b) = this.folder_picker.as_mut() {
-                                b.field = if b.field == Field::Name { Field::Name } else { Field::List };
+                                b.field = Field::List;
                                 b.selected = Some(i);
                                 b.error = None;
                                 cx.notify();
@@ -485,22 +484,14 @@ impl Workspace {
         };
 
         let target = b.target();
-        let status: SharedString = match (&b.error, new) {
+        let status: SharedString = match (&b.error, b.purpose) {
             (Some(e), _) => e.clone().into(),
-            (None, true) => {
-                let name = b.name.trim();
-                if name.is_empty() {
-                    trf("In {path}", &[("path", &tail(&target.to_string_lossy(), 90))]).into()
-                } else {
-                    trf("Creates {path}", &[("path", &tail(&target.join(name).to_string_lossy(), 90))]).into()
-                }
-            }
-            (None, false) => trf("Opens {path}", &[("path", &tail(&target.to_string_lossy(), 90))]).into(),
+            (None, Purpose::Open) => trf("Opens {path}", &[("path", &tail(&target.to_string_lossy(), 90))]).into(),
+            (None, Purpose::CloneDir | Purpose::Location) => tail(&target.to_string_lossy(), 90).into(),
         };
         let ok = match b.purpose {
-            Purpose::New => tr("Create"),
             Purpose::Open => tr("Open"),
-            Purpose::CloneDir => tr("Select"),
+            Purpose::CloneDir | Purpose::Location => tr("Select"),
         };
         let can_up = b.dir.parent().is_some();
 
@@ -602,18 +593,6 @@ impl Workspace {
                                 ),
                         )
                         .child(div().h(px(1.)).bg(Theme::divider()))
-                        .when(new, |d| {
-                            d.child(
-                                div()
-                                    .px(px(16.))
-                                    .pt(px(12.))
-                                    .flex()
-                                    .items_center()
-                                    .gap(px(10.))
-                                    .child(div().w(ui_px(44.)).text_color(Theme::text_muted()).child(tr("Name")))
-                                    .child(field("picker-name", Field::Name, &b.name, tr("new project folder"), cx)),
-                            )
-                        })
                         .child(
                             div()
                                 .px(px(16.))

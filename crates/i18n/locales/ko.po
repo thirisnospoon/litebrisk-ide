@@ -3536,29 +3536,20 @@ msgstr "드라이브"
 msgid "Recent"
 msgstr "최근"
 
+msgid "Select Folder"
+msgstr "폴더 선택"
+
 msgid "No folder {path}"
 msgstr "{path} 폴더가 없습니다"
-
-msgid "Type the new project's folder name"
-msgstr "새 프로젝트의 폴더 이름을 입력하세요"
-
-msgid "'{name}' cannot be a folder name"
-msgstr "'{name}'은(는) 폴더 이름으로 쓸 수 없습니다"
-
-msgid "{path} already exists"
-msgstr "{path}이(가) 이미 있습니다"
-
-msgid "Cannot create {path}: {e}"
-msgstr "{path}을(를) 만들 수 없습니다: {e}"
-
-msgid "New Project"
-msgstr "새 프로젝트"
 
 msgid "Open Folder or Project"
 msgstr "폴더 또는 프로젝트 열기"
 
 msgid "Directory to Clone Into"
 msgstr "복제할 디렉터리"
+
+msgid "Location of the New Project"
+msgstr "새 프로젝트 위치"
 
 msgid "Cannot read this folder: {e}"
 msgstr "이 폴더를 읽을 수 없습니다: {e}"
@@ -3569,17 +3560,8 @@ msgstr "여기에 폴더가 없습니다"
 msgid "project"
 msgstr "프로젝트"
 
-msgid "In {path}"
-msgstr "{path} 안에서"
-
-msgid "Creates {path}"
-msgstr "{path}을(를) 만듭니다"
-
 msgid "Opens {path}"
 msgstr "{path}을(를) 엽니다"
-
-msgid "Create"
-msgstr "만들기"
 
 msgid "Select"
 msgstr "선택"
@@ -3598,12 +3580,6 @@ msgstr "숨김"
 
 msgid "Show hidden folders (Ctrl+H)"
 msgstr "숨김 폴더 표시 (Ctrl+H)"
-
-msgid "Name"
-msgstr "이름"
-
-msgid "new project folder"
-msgstr "새 프로젝트 폴더"
 
 msgid "Generate: put the caret inside a Python class"
 msgstr "생성: Python 클래스 안에 캐럿을 놓으세요"
@@ -4766,6 +4742,12 @@ msgstr "임포트를 업데이트할 수 없음: {files}"
 msgid "The code changed where the import goes; it was not added"
 msgstr "임포트가 들어갈 위치의 코드가 변경되어 추가하지 않았습니다"
 
+msgid "No recent projects"
+msgstr "최근 프로젝트 없음"
+
+msgid "Manage Recent Projects…"
+msgstr "최근 프로젝트 관리…"
+
 msgid "New Project…"
 msgstr "새 프로젝트…"
 
@@ -4840,6 +4822,96 @@ msgstr "{path}을(를) 복사했습니다"
 
 msgid "No file to copy the path of"
 msgstr "경로를 복사할 파일이 없습니다"
+
+msgid "Python {version} (uv downloads it)"
+msgstr "Python {version}(uv가 다운로드)"
+
+msgid "More Versions… (installs uv)"
+msgstr "다른 버전…(uv 설치)"
+
+msgid "No Python found: choose None under Packages, or install Python"
+msgstr "Python을 찾을 수 없습니다. 패키지에서 없음을 선택하거나 Python을 설치하세요"
+
+msgid "Created {path}"
+msgstr "{path} 생성됨"
+
+msgid "Installing uv…"
+msgstr "uv 설치 중…"
+
+msgid "Looking for Python…"
+msgstr "Python 찾는 중…"
+
+msgid "No Python found"
+msgstr "Python을 찾을 수 없음"
+
+msgid "pip + venv"
+msgstr "pip + venv"
+
+msgid "None"
+msgstr "없음"
+
+msgid "Git repository"
+msgstr "Git 저장소"
+
+msgid "GitHub repository"
+msgstr "GitHub 저장소"
+
+msgid "Private"
+msgstr "비공개"
+
+msgid "Git is not installed: git-scm.com"
+msgstr "Git이 설치되어 있지 않습니다: git-scm.com"
+
+msgid "GitHub needs the GitHub CLI: cli.github.com, then gh auth login"
+msgstr "GitHub에는 GitHub CLI가 필요합니다: cli.github.com, 그다음 gh auth login"
+
+msgid "GitHub needs gh auth login in a terminal"
+msgstr "GitHub를 쓰려면 터미널에서 gh auth login을 실행하세요"
+
+msgid "Django:"
+msgstr "Django:"
+
+msgid "5.2 LTS instead of the latest"
+msgstr "최신 버전 대신 5.2 LTS"
+
+msgid "Notebook:"
+msgstr "노트북:"
+
+msgid "pandas and matplotlib"
+msgstr "pandas 및 matplotlib"
+
+msgid "Cannot install uv: {e}"
+msgstr "uv를 설치할 수 없습니다: {e}"
+
+msgid "Project folder name"
+msgstr "프로젝트 폴더 이름"
+
+msgid "Location:"
+msgstr "위치:"
+
+msgid "Folder the project goes into"
+msgstr "프로젝트를 만들 폴더"
+
+msgid "Python:"
+msgstr "Python:"
+
+msgid "Packages:"
+msgstr "패키지:"
+
+msgid "The project is not complete: the files made so far are kept"
+msgstr "프로젝트가 완성되지 않았습니다. 지금까지 만든 파일은 유지됩니다"
+
+msgid "Creates {path}"
+msgstr "{path}을(를) 만듭니다"
+
+msgid "New Project"
+msgstr "새 프로젝트"
+
+msgid "Create"
+msgstr "만들기"
+
+msgid "Open Anyway"
+msgstr "그래도 열기"
 
 msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
 msgstr "프로젝트 인터프리터에 {m}을(를) 설치하는 중입니다. 완료되면 셀을 다시 실행하세요."
@@ -5393,6 +5465,9 @@ msgstr "다시 프로파일"
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "'{name}': 함수 {n}개, 총 {ms}ms (시간 단위: ms)"
 
+msgid "Name"
+msgstr "이름"
+
 msgid "Call Count"
 msgstr "호출 횟수"
 
@@ -5405,8 +5480,8 @@ msgstr "시간"
 msgid "Indexing packages…"
 msgstr "패키지 인덱싱 중…"
 
-msgid "create a folder and open it"
-msgstr "폴더를 만들고 열기"
+msgid "from a template, with its environment"
+msgstr "템플릿에서 환경과 함께"
 
 msgid "a folder with your code"
 msgstr "코드가 있는 폴더"
@@ -7201,6 +7276,102 @@ msgstr "프로젝트 인터프리터로 스크립트 실행"
 
 msgid "a shell command, project venv activated"
 msgstr "셸 명령, 프로젝트 venv 활성화됨"
+
+msgid "Pure Python"
+msgstr "순수 Python"
+
+msgid "Command Line App"
+msgstr "명령줄 앱"
+
+msgid "Library"
+msgstr "라이브러리"
+
+msgid "Notebook"
+msgstr "노트북"
+
+msgid "Empty Project"
+msgstr "빈 프로젝트"
+
+msgid "A script with a main function"
+msgstr "main 함수가 있는 스크립트"
+
+msgid "A web API with a test, run by uvicorn"
+msgstr "테스트가 있는 웹 API, uvicorn으로 실행"
+
+msgid "A project from django-admin startproject"
+msgstr "django-admin startproject로 만든 프로젝트"
+
+msgid "A small web app with a test"
+msgstr "테스트가 있는 작은 웹 앱"
+
+msgid "An installable command with argparse and a test"
+msgstr "argparse와 테스트가 있는 설치 가능한 명령"
+
+msgid "A package in the src layout with a test"
+msgstr "테스트가 있는 src 레이아웃 패키지"
+
+msgid "A Jupyter notebook with its kernel"
+msgstr "커널이 있는 Jupyter 노트북"
+
+msgid "A folder and, if you want, an environment"
+msgstr "폴더와, 원하면 환경"
+
+msgid "Enter a name"
+msgstr "이름을 입력하세요"
+
+msgid "A folder name cannot contain < > : \" / \\ | ? * or end with a dot or a space"
+msgstr "폴더 이름에는 < > : \" / \\ | ? * 를 쓸 수 없고 점이나 공백으로 끝날 수 없습니다"
+
+msgid "Enter the full path of the location"
+msgstr "위치의 전체 경로를 입력하세요"
+
+msgid "This folder already exists"
+msgstr "이 폴더는 이미 있습니다"
+
+msgid "Create the folder"
+msgstr "폴더 만들기"
+
+msgid "Write the files"
+msgstr "파일 쓰기"
+
+msgid "Create .venv with {python} and install the packages (uv)"
+msgstr "{python}(으)로 .venv를 만들고 패키지 설치(uv)"
+
+msgid "Create .venv with {python}"
+msgstr "{python}(으)로 .venv 만들기"
+
+msgid "Install {packages}"
+msgstr "{packages} 설치"
+
+msgid "Create the Django project"
+msgstr "Django 프로젝트 만들기"
+
+msgid "Create the Git repository"
+msgstr "Git 저장소 만들기"
+
+msgid "Create the GitHub repository and push"
+msgstr "GitHub 저장소를 만들고 푸시"
+
+msgid "Cannot create {path}: {e}"
+msgstr "{path}을(를) 만들 수 없습니다: {e}"
+
+msgid "The Git repository is missing"
+msgstr "Git 저장소가 없습니다"
+
+msgid "Choose an installed Python for pip + venv"
+msgstr "pip + venv에는 설치된 Python을 선택하세요"
+
+msgid "uv is not installed"
+msgstr "uv가 설치되어 있지 않습니다"
+
+msgid "The new environment has no Python"
+msgstr "새 환경에 Python이 없습니다"
+
+msgid "Cancelled"
+msgstr "취소됨"
+
+msgid "The environment for uv has no Python"
+msgstr "uv용 환경에 Python이 없습니다"
 
 msgid "Settings (settings.json)"
 msgstr "설정 (settings.json)"

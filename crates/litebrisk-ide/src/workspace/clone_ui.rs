@@ -195,15 +195,12 @@ impl Workspace {
         cx.notify();
     }
 
-    fn clone_browse(&mut self, cx: &mut Context<Self>) {
+    fn clone_browse(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(d) = &self.clone_dialog else { return };
         let typed = PathBuf::from(d.dir.read(cx).text_string().trim());
         // Start at the typed folder's parent when it exists, else at the default parent.
         let start = typed.parent().filter(|p| p.is_dir()).map(Path::to_path_buf).unwrap_or_else(|| d.parent.clone());
-        self.open_folder_picker(Purpose::CloneDir, cx);
-        if start.is_dir() {
-            self.picker_go(start, None, cx);
-        }
+        self.choose_folder(Purpose::CloneDir, Some(start), window, cx);
     }
 
     fn clone_pick_repo(&mut self, i: usize, cx: &mut Context<Self>) {
@@ -352,7 +349,7 @@ impl Workspace {
             .gap(px(8.))
             .child(label(tr("Directory:")))
             .child(field_el(&d.dir, tr("Folder to clone into"), cx))
-            .child(button("clone-browse", tr("Browse…"), false).on_click(cx.listener(|this, _, _, cx| this.clone_browse(cx))));
+            .child(button("clone-browse", tr("Browse…"), false).on_click(cx.listener(|this, _, window, cx| this.clone_browse(window, cx))));
         let visible = d.visible(cx);
         let list: gpui::AnyElement = match &d.repos {
             Repos::Loading => div().p(px(8.)).text_color(Theme::text_dim()).child(tr("Loading your GitHub repositories…")).into_any_element(),

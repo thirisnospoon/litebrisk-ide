@@ -3536,29 +3536,20 @@ msgstr "ドライブ"
 msgid "Recent"
 msgstr "最近"
 
+msgid "Select Folder"
+msgstr "フォルダーを選択"
+
 msgid "No folder {path}"
 msgstr "フォルダー {path} がありません"
-
-msgid "Type the new project's folder name"
-msgstr "新しいプロジェクトのフォルダー名を入力してください"
-
-msgid "'{name}' cannot be a folder name"
-msgstr "'{name}' はフォルダー名にできません"
-
-msgid "{path} already exists"
-msgstr "{path} はすでに存在します"
-
-msgid "Cannot create {path}: {e}"
-msgstr "{path} を作成できません: {e}"
-
-msgid "New Project"
-msgstr "新規プロジェクト"
 
 msgid "Open Folder or Project"
 msgstr "フォルダーまたはプロジェクトを開く"
 
 msgid "Directory to Clone Into"
 msgstr "クローン先のディレクトリ"
+
+msgid "Location of the New Project"
+msgstr "新規プロジェクトの場所"
 
 msgid "Cannot read this folder: {e}"
 msgstr "このフォルダーを読み取れません: {e}"
@@ -3569,17 +3560,8 @@ msgstr "フォルダーがありません"
 msgid "project"
 msgstr "プロジェクト"
 
-msgid "In {path}"
-msgstr "{path} 内"
-
-msgid "Creates {path}"
-msgstr "{path} を作成します"
-
 msgid "Opens {path}"
 msgstr "{path} を開きます"
-
-msgid "Create"
-msgstr "作成"
 
 msgid "Select"
 msgstr "選択"
@@ -3598,12 +3580,6 @@ msgstr "隠しフォルダー"
 
 msgid "Show hidden folders (Ctrl+H)"
 msgstr "隠しフォルダーを表示 (Ctrl+H)"
-
-msgid "Name"
-msgstr "名前"
-
-msgid "new project folder"
-msgstr "新しいプロジェクトフォルダー"
 
 msgid "Generate: put the caret inside a Python class"
 msgstr "生成: キャレットを Python クラスの中に置いてください"
@@ -4766,6 +4742,12 @@ msgstr "インポートを更新できませんでした: {files}"
 msgid "The code changed where the import goes; it was not added"
 msgstr "インポートを入れる場所のコードが変更されたため、追加されませんでした"
 
+msgid "No recent projects"
+msgstr "最近のプロジェクトはありません"
+
+msgid "Manage Recent Projects…"
+msgstr "最近のプロジェクトを管理…"
+
 msgid "New Project…"
 msgstr "新規プロジェクト…"
 
@@ -4840,6 +4822,96 @@ msgstr "{path} をコピーしました"
 
 msgid "No file to copy the path of"
 msgstr "パスをコピーするファイルがありません"
+
+msgid "Python {version} (uv downloads it)"
+msgstr "Python {version}(uv がダウンロード)"
+
+msgid "More Versions… (installs uv)"
+msgstr "他のバージョン…(uv をインストール)"
+
+msgid "No Python found: choose None under Packages, or install Python"
+msgstr "Python が見つかりません:「パッケージ」で「なし」を選ぶか、Python をインストールしてください"
+
+msgid "Created {path}"
+msgstr "{path} を作成しました"
+
+msgid "Installing uv…"
+msgstr "uv をインストール中…"
+
+msgid "Looking for Python…"
+msgstr "Python を検索中…"
+
+msgid "No Python found"
+msgstr "Python が見つかりません"
+
+msgid "pip + venv"
+msgstr "pip + venv"
+
+msgid "None"
+msgstr "なし"
+
+msgid "Git repository"
+msgstr "Git リポジトリ"
+
+msgid "GitHub repository"
+msgstr "GitHub リポジトリ"
+
+msgid "Private"
+msgstr "非公開"
+
+msgid "Git is not installed: git-scm.com"
+msgstr "Git がインストールされていません: git-scm.com"
+
+msgid "GitHub needs the GitHub CLI: cli.github.com, then gh auth login"
+msgstr "GitHub には GitHub CLI が必要です: cli.github.com、その後 gh auth login"
+
+msgid "GitHub needs gh auth login in a terminal"
+msgstr "GitHub にはターミナルでの gh auth login が必要です"
+
+msgid "Django:"
+msgstr "Django:"
+
+msgid "5.2 LTS instead of the latest"
+msgstr "最新版ではなく 5.2 LTS"
+
+msgid "Notebook:"
+msgstr "ノートブック:"
+
+msgid "pandas and matplotlib"
+msgstr "pandas と matplotlib"
+
+msgid "Cannot install uv: {e}"
+msgstr "uv をインストールできません: {e}"
+
+msgid "Project folder name"
+msgstr "プロジェクトフォルダー名"
+
+msgid "Location:"
+msgstr "場所:"
+
+msgid "Folder the project goes into"
+msgstr "プロジェクトを置くフォルダー"
+
+msgid "Python:"
+msgstr "Python:"
+
+msgid "Packages:"
+msgstr "パッケージ:"
+
+msgid "The project is not complete: the files made so far are kept"
+msgstr "プロジェクトは未完成です: 作成済みのファイルは残ります"
+
+msgid "Creates {path}"
+msgstr "{path} を作成します"
+
+msgid "New Project"
+msgstr "新規プロジェクト"
+
+msgid "Create"
+msgstr "作成"
+
+msgid "Open Anyway"
+msgstr "このまま開く"
 
 msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
 msgstr "{m} をプロジェクトインタープリターにインストールしています。完了したらセルをもう一度実行してください。"
@@ -5393,6 +5465,9 @@ msgstr "もう一度プロファイル"
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "'{name}': 関数 {n} 件、合計 {ms} ms (時間の単位は ms)"
 
+msgid "Name"
+msgstr "名前"
+
 msgid "Call Count"
 msgstr "呼び出し回数"
 
@@ -5405,8 +5480,8 @@ msgstr "時間"
 msgid "Indexing packages…"
 msgstr "パッケージのインデックスを作成中…"
 
-msgid "create a folder and open it"
-msgstr "フォルダーを作成して開く"
+msgid "from a template, with its environment"
+msgstr "テンプレートから環境付きで作成"
 
 msgid "a folder with your code"
 msgstr "コードが入ったフォルダー"
@@ -7201,6 +7276,102 @@ msgstr "プロジェクトインタープリターのスクリプト"
 
 msgid "a shell command, project venv activated"
 msgstr "シェルコマンド (プロジェクトの venv を有効化)"
+
+msgid "Pure Python"
+msgstr "Pure Python"
+
+msgid "Command Line App"
+msgstr "コマンドラインアプリ"
+
+msgid "Library"
+msgstr "ライブラリ"
+
+msgid "Notebook"
+msgstr "ノートブック"
+
+msgid "Empty Project"
+msgstr "空のプロジェクト"
+
+msgid "A script with a main function"
+msgstr "main 関数を持つスクリプト"
+
+msgid "A web API with a test, run by uvicorn"
+msgstr "テスト付きの Web API、uvicorn で実行"
+
+msgid "A project from django-admin startproject"
+msgstr "django-admin startproject によるプロジェクト"
+
+msgid "A small web app with a test"
+msgstr "テスト付きの小さな Web アプリ"
+
+msgid "An installable command with argparse and a test"
+msgstr "argparse とテスト付きのインストール可能なコマンド"
+
+msgid "A package in the src layout with a test"
+msgstr "テスト付きの src レイアウトのパッケージ"
+
+msgid "A Jupyter notebook with its kernel"
+msgstr "カーネル付きの Jupyter ノートブック"
+
+msgid "A folder and, if you want, an environment"
+msgstr "フォルダーと、必要なら環境"
+
+msgid "Enter a name"
+msgstr "名前を入力してください"
+
+msgid "A folder name cannot contain < > : \" / \\ | ? * or end with a dot or a space"
+msgstr "フォルダー名に < > : \" / \\ | ? * は使えず、末尾をドットや空白にすることもできません"
+
+msgid "Enter the full path of the location"
+msgstr "場所の完全パスを入力してください"
+
+msgid "This folder already exists"
+msgstr "このフォルダーは既に存在します"
+
+msgid "Create the folder"
+msgstr "フォルダーを作成"
+
+msgid "Write the files"
+msgstr "ファイルを書き込む"
+
+msgid "Create .venv with {python} and install the packages (uv)"
+msgstr "{python} で .venv を作成し、パッケージをインストール(uv)"
+
+msgid "Create .venv with {python}"
+msgstr "{python} で .venv を作成"
+
+msgid "Install {packages}"
+msgstr "{packages} をインストール"
+
+msgid "Create the Django project"
+msgstr "Django プロジェクトを作成"
+
+msgid "Create the Git repository"
+msgstr "Git リポジトリを作成"
+
+msgid "Create the GitHub repository and push"
+msgstr "GitHub リポジトリを作成してプッシュ"
+
+msgid "Cannot create {path}: {e}"
+msgstr "{path} を作成できません: {e}"
+
+msgid "The Git repository is missing"
+msgstr "Git リポジトリがありません"
+
+msgid "Choose an installed Python for pip + venv"
+msgstr "pip + venv にはインストール済みの Python を選んでください"
+
+msgid "uv is not installed"
+msgstr "uv がインストールされていません"
+
+msgid "The new environment has no Python"
+msgstr "新しい環境に Python がありません"
+
+msgid "Cancelled"
+msgstr "キャンセルしました"
+
+msgid "The environment for uv has no Python"
+msgstr "uv 用の環境に Python がありません"
 
 msgid "Settings (settings.json)"
 msgstr "設定 (settings.json)"

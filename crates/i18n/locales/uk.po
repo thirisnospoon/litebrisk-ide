@@ -3536,29 +3536,20 @@ msgstr "Диски"
 msgid "Recent"
 msgstr "Нещодавні"
 
+msgid "Select Folder"
+msgstr "Виберіть папку"
+
 msgid "No folder {path}"
 msgstr "Немає папки {path}"
-
-msgid "Type the new project's folder name"
-msgstr "Введіть назву папки нового проєкту"
-
-msgid "'{name}' cannot be a folder name"
-msgstr "'{name}' не може бути назвою папки"
-
-msgid "{path} already exists"
-msgstr "{path} уже існує"
-
-msgid "Cannot create {path}: {e}"
-msgstr "Не вдалося створити {path}: {e}"
-
-msgid "New Project"
-msgstr "Новий проєкт"
 
 msgid "Open Folder or Project"
 msgstr "Відкрити папку або проєкт"
 
 msgid "Directory to Clone Into"
 msgstr "Каталог для клонування"
+
+msgid "Location of the New Project"
+msgstr "Розташування нового проєкту"
 
 msgid "Cannot read this folder: {e}"
 msgstr "Не вдалося прочитати цю папку: {e}"
@@ -3569,17 +3560,8 @@ msgstr "Тут немає папок"
 msgid "project"
 msgstr "проєкт"
 
-msgid "In {path}"
-msgstr "У {path}"
-
-msgid "Creates {path}"
-msgstr "Створить {path}"
-
 msgid "Opens {path}"
 msgstr "Відкриє {path}"
-
-msgid "Create"
-msgstr "Створити"
 
 msgid "Select"
 msgstr "Вибрати"
@@ -3598,12 +3580,6 @@ msgstr "Приховані"
 
 msgid "Show hidden folders (Ctrl+H)"
 msgstr "Показувати приховані папки (Ctrl+H)"
-
-msgid "Name"
-msgstr "Назва"
-
-msgid "new project folder"
-msgstr "нова папка проєкту"
 
 msgid "Generate: put the caret inside a Python class"
 msgstr "Генерація: розмістіть курсор усередині класу Python"
@@ -4766,6 +4742,12 @@ msgstr "Не вдалося оновити імпорти: {files}"
 msgid "The code changed where the import goes; it was not added"
 msgstr "Код змінився там, куди додається імпорт; його не додано"
 
+msgid "No recent projects"
+msgstr "Недавніх проєктів немає"
+
+msgid "Manage Recent Projects…"
+msgstr "Керування недавніми проєктами…"
+
 msgid "New Project…"
 msgstr "Новий проєкт…"
 
@@ -4840,6 +4822,96 @@ msgstr "Скопійовано {path}"
 
 msgid "No file to copy the path of"
 msgstr "Немає файлу, шлях до якого можна скопіювати"
+
+msgid "Python {version} (uv downloads it)"
+msgstr "Python {version} (завантажить uv)"
+
+msgid "More Versions… (installs uv)"
+msgstr "Інші версії… (встановить uv)"
+
+msgid "No Python found: choose None under Packages, or install Python"
+msgstr "Python не знайдено: виберіть «Немає» в полі «Пакети» або встановіть Python"
+
+msgid "Created {path}"
+msgstr "Створено: {path}"
+
+msgid "Installing uv…"
+msgstr "Встановлення uv…"
+
+msgid "Looking for Python…"
+msgstr "Пошук Python…"
+
+msgid "No Python found"
+msgstr "Python не знайдено"
+
+msgid "pip + venv"
+msgstr "pip + venv"
+
+msgid "None"
+msgstr "Немає"
+
+msgid "Git repository"
+msgstr "Репозиторій Git"
+
+msgid "GitHub repository"
+msgstr "Репозиторій GitHub"
+
+msgid "Private"
+msgstr "Приватний"
+
+msgid "Git is not installed: git-scm.com"
+msgstr "Git не встановлено: git-scm.com"
+
+msgid "GitHub needs the GitHub CLI: cli.github.com, then gh auth login"
+msgstr "Для GitHub потрібен GitHub CLI: cli.github.com, потім gh auth login"
+
+msgid "GitHub needs gh auth login in a terminal"
+msgstr "Для GitHub виконайте gh auth login у терміналі"
+
+msgid "Django:"
+msgstr "Django:"
+
+msgid "5.2 LTS instead of the latest"
+msgstr "5.2 LTS замість останньої"
+
+msgid "Notebook:"
+msgstr "Блокнот:"
+
+msgid "pandas and matplotlib"
+msgstr "pandas і matplotlib"
+
+msgid "Cannot install uv: {e}"
+msgstr "Не вдалося встановити uv: {e}"
+
+msgid "Project folder name"
+msgstr "Назва папки проєкту"
+
+msgid "Location:"
+msgstr "Розташування:"
+
+msgid "Folder the project goes into"
+msgstr "Папка, у якій буде проєкт"
+
+msgid "Python:"
+msgstr "Python:"
+
+msgid "Packages:"
+msgstr "Пакети:"
+
+msgid "The project is not complete: the files made so far are kept"
+msgstr "Проєкт створено не повністю: готові файли збережено"
+
+msgid "Creates {path}"
+msgstr "Створить {path}"
+
+msgid "New Project"
+msgstr "Новий проєкт"
+
+msgid "Create"
+msgstr "Створити"
+
+msgid "Open Anyway"
+msgstr "Усе одно відкрити"
 
 msgid "Installing {m} into the project interpreter. Run the cell again when it is done."
 msgstr "Установлення {m} в інтерпретатор проєкту. Виконайте комірку ще раз, коли воно завершиться."
@@ -5393,6 +5465,9 @@ msgstr "Профілювати ще раз"
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "'{name}': функцій — {n}, усього {ms} мс (час у мс)"
 
+msgid "Name"
+msgstr "Назва"
+
 msgid "Call Count"
 msgstr "Кількість викликів"
 
@@ -5405,8 +5480,8 @@ msgstr "Час"
 msgid "Indexing packages…"
 msgstr "Індексування пакетів…"
 
-msgid "create a folder and open it"
-msgstr "створити папку й відкрити її"
+msgid "from a template, with its environment"
+msgstr "із шаблону, одразу із середовищем"
 
 msgid "a folder with your code"
 msgstr "папка з вашим кодом"
@@ -7201,6 +7276,102 @@ msgstr "скрипт з інтерпретатором проєкту"
 
 msgid "a shell command, project venv activated"
 msgstr "команда оболонки, з активованим venv проєкту"
+
+msgid "Pure Python"
+msgstr "Чистий Python"
+
+msgid "Command Line App"
+msgstr "Консольна програма"
+
+msgid "Library"
+msgstr "Бібліотека"
+
+msgid "Notebook"
+msgstr "Блокнот"
+
+msgid "Empty Project"
+msgstr "Порожній проєкт"
+
+msgid "A script with a main function"
+msgstr "Скрипт із функцією main"
+
+msgid "A web API with a test, run by uvicorn"
+msgstr "Веб-API з тестом, запускається через uvicorn"
+
+msgid "A project from django-admin startproject"
+msgstr "Проєкт із django-admin startproject"
+
+msgid "A small web app with a test"
+msgstr "Невеликий вебзастосунок із тестом"
+
+msgid "An installable command with argparse and a test"
+msgstr "Команда для встановлення з argparse і тестом"
+
+msgid "A package in the src layout with a test"
+msgstr "Пакет зі структурою src і тестом"
+
+msgid "A Jupyter notebook with its kernel"
+msgstr "Блокнот Jupyter з ядром"
+
+msgid "A folder and, if you want, an environment"
+msgstr "Папка і, за потреби, середовище"
+
+msgid "Enter a name"
+msgstr "Введіть назву"
+
+msgid "A folder name cannot contain < > : \" / \\ | ? * or end with a dot or a space"
+msgstr "Назва папки не може містити < > : \" / \\ | ? * і закінчуватися крапкою або пробілом"
+
+msgid "Enter the full path of the location"
+msgstr "Введіть повний шлях розташування"
+
+msgid "This folder already exists"
+msgstr "Така папка вже є"
+
+msgid "Create the folder"
+msgstr "Створити папку"
+
+msgid "Write the files"
+msgstr "Записати файли"
+
+msgid "Create .venv with {python} and install the packages (uv)"
+msgstr "Створити .venv з {python} і встановити пакети (uv)"
+
+msgid "Create .venv with {python}"
+msgstr "Створити .venv з {python}"
+
+msgid "Install {packages}"
+msgstr "Встановити {packages}"
+
+msgid "Create the Django project"
+msgstr "Створити проєкт Django"
+
+msgid "Create the Git repository"
+msgstr "Створити репозиторій Git"
+
+msgid "Create the GitHub repository and push"
+msgstr "Створити репозиторій GitHub і надіслати коміт"
+
+msgid "Cannot create {path}: {e}"
+msgstr "Не вдалося створити {path}: {e}"
+
+msgid "The Git repository is missing"
+msgstr "Репозиторій Git відсутній"
+
+msgid "Choose an installed Python for pip + venv"
+msgstr "Для pip + venv виберіть встановлений Python"
+
+msgid "uv is not installed"
+msgstr "uv не встановлено"
+
+msgid "The new environment has no Python"
+msgstr "У новому середовищі немає Python"
+
+msgid "Cancelled"
+msgstr "Скасовано"
+
+msgid "The environment for uv has no Python"
+msgstr "У середовищі для uv немає Python"
 
 msgid "Settings (settings.json)"
 msgstr "Налаштування (settings.json)"

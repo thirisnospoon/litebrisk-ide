@@ -189,7 +189,7 @@ fn text(e: &Entity<Editor>, cx: &gpui::App) -> String {
 }
 
 /// A turning loader icon.
-fn spinner(id: impl Into<gpui::ElementId>) -> impl IntoElement {
+pub(super) fn spinner(id: impl Into<gpui::ElementId>) -> impl IntoElement {
     crate::icons::ui_icon("loader-circle", 13., Theme::text_muted()).with_animation(
         id,
         Animation::new(std::time::Duration::from_millis(900)).repeat(),
