@@ -5,6 +5,7 @@
 pub mod classes;
 pub mod css;
 pub mod env_names;
+mod decor;
 pub mod fixtures;
 mod generate;
 pub mod html;
@@ -16,6 +17,7 @@ pub mod signature;
 mod sql;
 mod structure;
 mod template_tags;
+pub use decor::{CommentMark, Decorations};
 pub use generate::{
     class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
 };
@@ -304,13 +306,52 @@ pub struct SyntaxTree {
     stale: bool,
     /// Changes whenever `tree` or `preview` does.
     generation: u64,
-    /// Highlights of the last few byte ranges (the view, sticky lines) for `generation`: a
-    /// frame that only blinks the caret does not run the query again.
-    hl_cache: std::cell::RefCell<(u64, Vec<HlEntry>)>,
+    /// A frame that only blinks the caret does not run the query again.
+    hl_cache: RangeCache<Vec<Span>>,
+    decor_cache: RangeCache<Decorations>,
 }
 
-/// A cached highlight: (byte range, text length) and its spans.
-type HlEntry = ((Range<usize>, usize), Vec<Span>);
+/// What was made of the last few byte ranges (the view, sticky lines) of one tree generation.
+struct RangeCache<T>(std::cell::RefCell<(u64, Vec<RangeEntry<T>>)>);
+
+/// (byte range, text length) and what was made of it.
+type RangeEntry<T> = ((Range<usize>, usize), T);
+
+impl<T> Default for RangeCache<T> {
+    fn default() -> Self {
+        RangeCache(std::cell::RefCell::new((0, Vec::new())))
+    }
+}
+
+impl<T: Clone> RangeCache<T> {
+    /// The value for `bytes` of a text of `len` bytes, made with `make` when it is not kept.
+    fn get(&self, generation: u64, bytes: Range<usize>, len: usize, make: impl FnOnce(Range<usize>) -> T) -> T {
+        const KEEP: usize = 8;
+        let key = (bytes.clone(), len);
+        {
+            let c = self.0.borrow();
+            if c.0 == generation {
+                if let Some((_, v)) = c.1.iter().find(|(k, _)| *k == key) {
+                    return v.clone();
+                }
+            }
+        }
+        let v = make(bytes);
+        let mut c = self.0.borrow_mut();
+        if c.0 != generation {
+            *c = (generation, Vec::new());
+        }
+        if c.1.len() >= KEEP {
+            c.1.remove(0);
+        }
+        c.1.push((key, v.clone()));
+        v
+    }
+
+    fn clear(&self) {
+        *self.0.borrow_mut() = (0, Vec::new());
+    }
+}
 
 /// A complete parse with its own parser (for a background thread), reusing `old` edited to
 /// `text` when given.
@@ -346,7 +387,7 @@ impl SyntaxTree {
             }
         };
         drop(cache);
-        Self { lang, parser, query, names, preview: None, tree: None, parsed: String::new(), stale: false, generation: 0, hl_cache: Default::default() }
+        Self { lang, parser, query, names, preview: None, tree: None, parsed: String::new(), stale: false, generation: 0, hl_cache: Default::default(), decor_cache: Default::default() }
     }
 
     pub fn lang(&self) -> Lang {
@@ -477,7 +518,8 @@ impl SyntaxTree {
         self.parsed = String::new();
         self.stale = false;
         self.generation += 1;
-        *self.hl_cache.borrow_mut() = Default::default();
+        self.hl_cache.clear();
+        self.decor_cache.clear();
         self.parser.reset();
         freed
     }
@@ -492,32 +534,13 @@ impl SyntaxTree {
     pub fn retained_bytes(&self) -> usize {
         let text = self.parsed.capacity();
         let tree = if self.tree.is_some() || self.preview.is_some() { self.parsed.len() * 3 } else { 0 };
-        let hl: usize = self.hl_cache.borrow().1.iter().map(|(_, s)| s.capacity() * std::mem::size_of::<Span>()).sum();
+        let hl: usize = self.hl_cache.0.borrow().1.iter().map(|(_, s)| s.capacity() * std::mem::size_of::<Span>()).sum();
         text + tree + hl
     }
 
     /// Spans intersecting `bytes`, non-overlapping and sorted. Innermost capture wins.
     pub fn highlights(&self, text: &str, bytes: Range<usize>) -> Vec<Span> {
-        const KEEP: usize = 8;
-        let key = (bytes.clone(), text.len());
-        {
-            let c = self.hl_cache.borrow();
-            if c.0 == self.generation {
-                if let Some((_, v)) = c.1.iter().find(|(k, _)| *k == key) {
-                    return v.clone();
-                }
-            }
-        }
-        let v = self.highlights_uncached(text, bytes);
-        let mut c = self.hl_cache.borrow_mut();
-        if c.0 != self.generation {
-            *c = (self.generation, Vec::new());
-        }
-        if c.1.len() >= KEEP {
-            c.1.remove(0);
-        }
-        c.1.push((key, v.clone()));
-        v
+        self.hl_cache.get(self.generation, bytes, text.len(), |bytes| self.highlights_uncached(text, bytes))
     }
 
     fn highlights_uncached(&self, text: &str, bytes: Range<usize>) -> Vec<Span> {

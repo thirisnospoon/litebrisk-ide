@@ -1762,6 +1762,7 @@ impl Workspace {
             | A::ShowDiff
             | A::RollbackChanges
             | A::Annotate
+            | A::CopyGitHubLink
             | A::ResolveConflicts
             | A::StashChanges
             | A::UnstashChanges
@@ -3165,6 +3166,7 @@ impl Workspace {
         }
         let enc = self.active_editor().map(|e| e.read(cx).encoding_label()).unwrap_or_default();
         let indent = self.active_editor().map(|e| e.read(cx).indent_label()).unwrap_or_default();
+        let selected = self.active_editor().cloned().map(|e| e.update(cx, |e, cx| e.selection_label(cx))).unwrap_or_default();
         let (pos, eol, lang, crumbs) = match self.active_editor() {
             Some(e) => {
                 let e = e.read(cx);
@@ -3179,10 +3181,7 @@ impl Workspace {
                     .and_then(|p| p.strip_prefix(&self.root).ok())
                     .map(|p| format!("{} › {}", self.project_name(), p.to_string_lossy().replace(['\\', '/'], " › ")))
                     .unwrap_or_default();
-                // "3 carets" with several, and the column selection mode.
-                let n = e.buffer.selections.len();
-                let carets = if n > 1 { format!("{}  ", trf("{n} carets", &[("n", &n.to_string())])) } else { String::new() };
-                let pos = format!("{carets}{}:{}{}", l + 1, c + 1, if e.column_mode() { format!("  {}", tr("Column")) } else { String::new() });
+                let pos = format!("{}:{}{}", l + 1, c + 1, if e.column_mode() { format!("  {}", tr("Column")) } else { String::new() });
                 (pos, eol, e.language_name(), crumbs)
             }
             None => (String::new(), "", "", self.project_name()),
@@ -3203,7 +3202,7 @@ impl Workspace {
             .child(div().px(px(8.)).min_w_0().child(self.status_message(cx)))
             .children(self.vim_status(cx).map(|s| item(s).flex_shrink_0().whitespace_nowrap()))
             .when(!pos.is_empty(), |d| {
-                d.child(item(pos)).child(item(eol.into())).child(item(enc)).child(item(indent)).when(lang != "Python", |d| d.child(item(lang.into())))
+                d.when(!selected.is_empty(), |d| d.child(item(selected))).child(item(pos)).child(item(eol.into())).child(item(enc)).child(item(indent)).when(lang != "Python", |d| d.child(item(lang.into())))
             })
             .child(
                 div()

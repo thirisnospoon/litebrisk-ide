@@ -493,6 +493,27 @@ impl Editor {
     }
 }
 
+/// `text` from somewhere else (a problem's message, a link) with the secrets in it that are
+/// still hidden replaced by dots.
+pub fn masked(text: &str) -> String {
+    let hidden = if settings::hide_secrets() { scan(text, true, false) } else { Vec::new() };
+    if hidden.is_empty() {
+        return text.to_string();
+    }
+    let chars: Vec<char> = text.chars().collect();
+    let (mut out, mut at) = (String::new(), 0);
+    for r in hidden {
+        let value: String = chars[r.clone()].iter().collect();
+        if r.start >= at && revealed_at(hash(&value)).is_none() {
+            out.extend(&chars[at..r.start]);
+            out.push_str("•••");
+            at = r.end;
+        }
+    }
+    out.extend(&chars[at..]);
+    out
+}
+
 /// Forget every revealed value (smokes).
 #[cfg(feature = "smoke")]
 pub fn forget_revealed() {
@@ -501,7 +522,7 @@ pub fn forget_revealed() {
 
 #[cfg(test)]
 mod tests {
-    use super::scan;
+    use super::{masked, scan};
 
     fn hidden(line: &str, env: bool) -> Vec<String> {
         let c: Vec<char> = line.chars().collect();
@@ -520,6 +541,14 @@ mod tests {
         assert_eq!(hidden(&format!("BOT={tg}"), false), vec![tg]);
         let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
         assert_eq!(hidden(jwt, false), vec![jwt]);
+    }
+
+    #[test]
+    fn messages_are_masked() {
+        let gh = "ghp_zZ9dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5";
+        assert_eq!(masked(&format!("Name `{gh}` twice: {gh}")), "Name `•••` twice: •••");
+        assert_eq!(masked("Undefined name `прайс`"), "Undefined name `прайс`");
+        assert_eq!(masked(""), "");
     }
 
     #[test]

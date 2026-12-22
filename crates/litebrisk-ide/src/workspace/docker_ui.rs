@@ -967,7 +967,7 @@ impl Workspace {
                     .child(line(i18n::mark("Tags"), tags))
                     .child(line(i18n::mark("ID"), im.id.clone()))
                     .child(line(i18n::mark("Size"), docker::size_text(im.size)))
-                    .child(line(i18n::mark("Created"), ago(im.created)));
+                    .child(line(i18n::mark("Created"), crate::ago::ago(im.created)));
                 div().size_full().flex().flex_col().child(toolbar).children(confirm(self, cx)).child(body).into_any_element()
             }
             Item::Container(i, k) => {
@@ -1081,18 +1081,6 @@ impl Workspace {
                 .track_scroll(scroll),
             )
             .into_any_element()
-    }
-}
-
-/// "3 days ago" for a Unix time.
-fn ago(t: i64) -> String {
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
-    let s = (now - t).max(0);
-    match s {
-        0..=59 => tr("just now").into(),
-        60..=3599 => trf("{n} minutes ago", &[("n", &(s / 60).to_string())]),
-        3600..=86399 => trf("{n} hours ago", &[("n", &(s / 3600).to_string())]),
-        _ => trf("{n} days ago", &[("n", &(s / 86400).to_string())]),
     }
 }
 

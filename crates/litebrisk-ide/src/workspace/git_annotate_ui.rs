@@ -114,8 +114,35 @@ impl Workspace {
         .detach();
     }
 
+    /// The blame of HEAD for the author of the caret's line, in the background. A file git
+    /// cannot blame (not at HEAD, a project that is not trusted) shows no author.
+    pub(super) fn line_blame_wanted(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
+        let Some(rel) = self.annotate_target(&ed, cx) else { return };
+        let Some((repo, head)) = self.git(cx).and_then(|g| Some((g.repo.clone(), g.status.head.clone()?))) else { return };
+        let task = cx.background_executor().spawn({
+            let head = head.clone();
+            async move { repo.blame_at(&head, &rel) }
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(blame) = task.await else { return };
+            let _ = this.update(cx, |this, cx| {
+                // HEAD moved meanwhile: the editor asks again.
+                if this.git(cx).is_some_and(|g| g.status.head.as_deref() == Some(head.as_str())) {
+                    ed.update(cx, |e, cx| e.set_line_blame(blame, cx));
+                }
+            });
+        })
+        .detach();
+    }
+
     /// After a save or a new HEAD: refresh open annotations that went stale.
     pub(super) fn refresh_annotations(&mut self, head_changed: bool, cx: &mut Context<Self>) {
+        if head_changed {
+            let eds: Vec<Entity<Editor>> = self.editors().cloned().collect();
+            for e in eds {
+                e.update(cx, |e, _| e.forget_line_blame());
+            }
+        }
         let eds: Vec<Entity<Editor>> = self
             .editors()
             .filter(|e| {

@@ -298,10 +298,14 @@ impl Workspace {
             None
         };
         if let Some(req) = request {
+            // The address of another server: no handler here, but a link to open.
+            let link = at.and_then(|pos| ed.read(cx).web_link_at(pos));
             self.with_web(window, cx, move |this, idx, window, cx| {
                 let locs = idx.request_targets(&req);
                 let shown = format!("{} {}", req.method.as_deref().unwrap_or(""), req.path).trim().to_string();
-                if locs.is_empty() {
+                if let Some(link) = link.filter(|_| locs.is_empty()) {
+                    this.open_web_link(&link.url, cx);
+                } else if locs.is_empty() {
                     this.status = trf("No route of the project handles {request}", &[("request", &shown)]);
                 } else {
                     this.go_to_locs(trf("Handlers of {request}", &[("request", &shown)]), locs, window, cx);

@@ -7,6 +7,7 @@
 
 #[cfg(feature = "smoke")]
 mod alloc_count;
+mod ago;
 mod cli;
 mod crash;
 mod data_view;

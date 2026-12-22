@@ -4,7 +4,7 @@
 use gpui::{rgb, Hsla};
 use std::sync::OnceLock;
 use syntax::Highlight;
-use themes::{Hues, Syntax, Ui};
+use themes::{Hues, Notes, Syntax, Ui};
 
 pub struct Theme;
 
@@ -260,6 +260,30 @@ impl Theme {
     pub fn bookmark() -> Hsla {
         colors().ui.bookmark
     }
+    /// Matching brackets, by how many pairs are around them; the colours repeat.
+    pub fn bracket(depth: usize) -> Hsla {
+        let b = &colors().brackets;
+        b[depth % b.len()]
+    }
+    /// A problem's text after its line: the severity's hue, quieter than its wave.
+    pub fn line_problem(severity: lint::Severity) -> Hsla {
+        match severity {
+            lint::Severity::Error => colors().notes.error,
+            _ => colors().notes.warning,
+        }
+    }
+    /// The author of the caret's line, after it.
+    pub fn line_blame() -> Hsla {
+        colors().ui.text_dim
+    }
+    /// Comments that begin with a mark: quieter than a problem of the same hue.
+    pub fn comment_mark(mark: syntax::CommentMark) -> Hsla {
+        match mark {
+            syntax::CommentMark::Important => colors().notes.important,
+            syntax::CommentMark::Question => colors().notes.question,
+            syntax::CommentMark::Todo => colors().notes.todo,
+        }
+    }
     /// TODO comments (marks on the error stripe).
     pub fn todo() -> Hsla {
         colors().ui.todo
@@ -348,6 +372,8 @@ struct Colors {
     syntax: Syntax<Hsla>,
     hues: Hues<Hsla>,
     lanes: [Hsla; 8],
+    brackets: [Hsla; 6],
+    notes: Notes<Hsla>,
 }
 
 /// The colors of the theme in use. Painting asks thousands of times per frame: they are
@@ -358,7 +384,7 @@ fn colors() -> &'static Colors {
     CONVERTED[i].get_or_init(|| {
         let t = &themes::THEMES[i];
         let c = |c: u32| Hsla::from(rgb(c));
-        Colors { ui: t.ui.map(c), syntax: t.syntax.map(c), hues: t.hues.map(c), lanes: t.lanes.map(c) }
+        Colors { ui: t.ui.map(c), syntax: t.syntax.map(c), hues: t.hues.map(c), lanes: t.lanes.map(c), brackets: t.brackets.map(c), notes: t.notes().map(c) }
     })
 }
 

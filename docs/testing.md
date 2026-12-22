@@ -822,3 +822,9 @@ Folder: empty; set `APPDATA` to an empty temporary folder. Writes settings, a ke
 ### `LITEBRISK_IDE_SMOKE_ZEN=1|df|zen`
 
 Folder: empty. Opens a file with the Project and Problems windows open, enters Distraction Free Mode, then Zen Mode, then leaves it, checking each time what is hidden and that the text is centered (equal space on both sides of the right-margin-wide text). After leaving, the layout and the text position are as before. Exits with code 1 on a failure. `=df` / `=zen` stay in that mode, for screenshots. The smoke does not make the window full screen.
+
+### `LITEBRISK_IDE_SMOKE_TOUCHES=1|hold`
+
+Folder: empty. Needs git and ruff. Makes the folder a Git repository with one commit of `touches.py` and a GitHub remote whose URL holds a password.
+
+Checks the problem and the author after the caret's line (both inside the editor, apart from the code and each other, and unchanged while the line is typed on), "You, not committed yet" on a changed line, the bracket colours of a line by depth and none in a string, the three kinds of marked comments, Caret line only and the other switches, the selection and its sum in the status bar, a web link under `Ctrl` and `Ctrl+Click` on it (the address is recorded, no browser opens), Copy GitHub Link (no password in it, the status names what is missing) and a click on the author. The clipboard is put back. Exits with code 1 on a failure. `=hold` leaves the window open with all of it on screen, for screenshots.

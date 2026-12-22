@@ -174,7 +174,7 @@ const DARK: Theme = Theme {
     hues: DEFAULT_HUES,
     ansi: DEFAULT_ANSI,
     lanes: DEFAULT_LANES,
-    brackets: [0xe0b84a, 0xc77dbb, 0x56a8f5, 0x6aab73, 0xcf8e6d, 0x2aacb8],
+    brackets: [0xc9b26b, 0xb58ac2, 0x6fa3cf, 0x74ad8b, 0xc98f6d, 0x62aab0],
     brand_icons: true,
 };
 
@@ -286,7 +286,7 @@ const LIGHT: Theme = Theme {
     hues: DEFAULT_HUES,
     ansi: LIGHT_ANSI,
     lanes: DEFAULT_LANES,
-    brackets: [0xa06a00, 0x9b3fa8, 0x1750eb, 0x067d17, 0xb0521b, 0x007a88],
+    brackets: [0x8f6a00, 0x8a4a9e, 0x2f6cab, 0x2f7d4f, 0xa3552a, 0x1f7a80],
     brand_icons: true,
 };
 

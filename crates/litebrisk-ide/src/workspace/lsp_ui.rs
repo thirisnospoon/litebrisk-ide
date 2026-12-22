@@ -713,7 +713,10 @@ impl Workspace {
                     || self.css_goto(&ed, Some(pos), window, cx)
                     || self.js_goto(&ed, Some(pos), window, cx)
                     || self.web_goto(&ed, Some(pos), window, cx) => {}
-            E::CtrlClick(pos) => self.goto_declaration(ed, Some(pos), false, window, cx),
+            E::CtrlClick(pos) => match ed.read(cx).web_link_at(pos) {
+                Some(link) => self.open_web_link(&link.url, cx),
+                None => self.goto_declaration(ed, Some(pos), false, window, cx),
+            },
             E::OpenLocation(ref path, line) => self.open_symbol(path.clone(), line, 0, window, cx),
             E::ResolveCompletion(ref raw) => self.resolve_completion(ed, raw.clone(), cx),
             E::Status(ref s) => {
@@ -733,6 +736,7 @@ impl Workspace {
             | E::SetNextStatement(_)
             | E::UsagesWanted
             | E::Vim
+            | E::BlameWanted
             | E::ShowUsagesAtCaret => {}
         }
     }

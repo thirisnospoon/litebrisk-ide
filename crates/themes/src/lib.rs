@@ -186,6 +186,32 @@ colors! {
     }
 }
 
+colors! {
+    /// Colored text among the code: comments that begin with a mark, problems after their line.
+    Notes {
+        important,
+        question,
+        todo,
+        error,
+        warning,
+    }
+}
+
+impl Theme {
+    pub fn notes(&self) -> Notes<Rgb> {
+        let away = if self.light { 0x000000 } else { 0xffffff };
+        let h = &self.hues;
+        let note = |c, faded, min| readable(mix(c, self.ui.editor_bg, faded), self.ui.editor_bg, min, away);
+        Notes {
+            important: note(h.red, 10, 4.),
+            question: note(h.blue, 10, 4.),
+            todo: note(h.orange, 10, 4.),
+            error: note(h.red, 25, 3.2),
+            warning: note(h.amber, 30, 3.2),
+        }
+    }
+}
+
 static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 
 /// The theme with this id.
@@ -697,6 +723,19 @@ mod tests {
             for (i, a) in t.brackets.iter().enumerate() {
                 assert!(!t.brackets[i + 1..].contains(a), "{}: bracket color {a:06x} twice", t.id);
             }
+        }
+    }
+
+    #[test]
+    fn notes_are_readable_and_differ() {
+        for t in &THEMES {
+            let n = t.notes();
+            for (c, min) in [(n.important, 4.), (n.question, 4.), (n.todo, 4.), (n.error, 3.2), (n.warning, 3.2)] {
+                assert!(contrast(c, t.ui.editor_bg) >= min, "{}: {c:06x}", t.id);
+                assert_ne!(c, t.syntax.comment, "{}", t.id);
+            }
+            assert!(n.important != n.question && n.question != n.todo && n.important != n.todo, "{}", t.id);
+            assert_ne!(n.error, n.warning, "{}", t.id);
         }
     }
 

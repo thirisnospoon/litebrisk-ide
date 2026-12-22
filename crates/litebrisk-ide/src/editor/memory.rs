@@ -61,6 +61,7 @@ impl Editor {
         self.text_cache = (u64::MAX, std::sync::Arc::from(""));
         self.run_cache = (u64::MAX, Vec::new());
         self.scope_cache = Default::default();
+        self.forget_line_blame();
         if freed == 0 {
             freed = 1;
         }

@@ -10,7 +10,7 @@ use crate::ui_kit;
 use gpui::prelude::*;
 use gpui::{div, px, Context, KeyDownEvent, Pixels, Point, ScrollHandle, Window};
 use i18n::{mark, tr};
-use settings::Settings;
+use settings::{LineProblems, Settings};
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -28,6 +28,13 @@ struct Switch {
 const SWITCHES: &[Switch] = &[
     Switch { label: mark("Show inlay hints (inferred types, parameter names)"), get: |s| s.inlay_hints, set: |s, on| s.inlay_hints = on },
     Switch { label: mark("Show usages above classes and functions"), get: |s| s.code_vision_usages, set: |s, on| s.code_vision_usages = on },
+    Switch { label: mark("Color matching brackets by depth"), get: |s| s.rainbow_brackets, set: |s, on| s.rainbow_brackets = on },
+    Switch {
+        label: mark("Show problems at the end of the line"),
+        get: |s| s.line_problems != LineProblems::Off,
+        set: |s, on| s.line_problems = if on { LineProblems::All } else { LineProblems::Off },
+    },
+    Switch { label: mark("Show who last changed the caret's line"), get: |s| s.line_blame, set: |s, on| s.line_blame = on },
     Switch { label: mark("Show a map of the file in the scrollbar"), get: |s| s.scrollbar_map, set: |s, on| s.scrollbar_map = on },
     Switch { label: mark("Reformat code on save"), get: |s| s.reformat_on_save, set: |s, on| s.reformat_on_save = on },
     Switch { label: mark("Check spelling in comments and strings"), get: |s| s.spell_check, set: |s, on| s.spell_check = on },

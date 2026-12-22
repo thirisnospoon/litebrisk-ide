@@ -902,6 +902,7 @@ impl Workspace {
                 Some(ed) => self.toggle_annotate(ed, cx),
                 None => self.status = tr("Annotate: open a file first").into(),
             },
+            A::CopyGitHubLink => self.copy_github_link(cx),
             // Ctrl+Alt+Z with the caret in a changed block of the editor: Rollback Lines.
             A::RollbackChanges
                 if !self.commit_focused(window, cx) && self.focused_editor(window, cx).is_some_and(|e| e.read(cx).vcs_change_at_caret().is_some()) =>
@@ -1291,6 +1292,7 @@ impl Workspace {
                         A::ShowDiff,
                         A::RollbackChanges,
                         A::Annotate,
+                        A::CopyGitHubLink,
                         A::ShowFileHistory,
                         A::CompareWithBranch,
                         A::ResolveConflicts,

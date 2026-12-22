@@ -127,7 +127,7 @@ impl Editor {
         if le > cur {
             runs.push(run(le - cur, Theme::text()));
         }
-        (text, runs)
+        (text, super::decor::tint(runs, lb, &self.tints(lb..le)))
     }
 
     /// For smokes: the sticky lines shown (buffer lines, top offsets).

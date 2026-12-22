@@ -159,6 +159,7 @@ impl Workspace {
     }
 
     pub(super) fn render_status_floating(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let selected = self.active_editor().cloned().map(|e| e.update(cx, |e, cx| e.selection_label(cx))).unwrap_or_default();
         let ed = self.active_editor().map(|e| e.read(cx));
         // The routine `git status` after every save and window switch is not shown in the bar:
         // its spinner would redraw the whole window at the display's rate while it runs. It
@@ -185,6 +186,7 @@ impl Workspace {
                 text::LineEnding::CrLf => "CRLF",
             };
             right = right
+                .when(!selected.is_empty(), |r| r.child(widget("sb-selection").child(selected)))
                 .child(widget("sb-pos").child(format!("{}:{}", l + 1, c + 1)).cursor_pointer().on_click(cx.listener(|this, _, _, cx| {
                     this.open_popup(PopupKind::GotoLine);
                     cx.notify();
