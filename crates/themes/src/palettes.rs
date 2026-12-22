@@ -10,10 +10,10 @@ pub const COUNT: usize = 27;
 pub static THEMES: [Theme; COUNT] = [
     DARK,
     EMBER,
+    NEON_DUSK,
     OLED_BLACK,
     HIGH_CONTRAST,
     DRACULA,
-    MONOKAI,
     ONE_DARK,
     CATPPUCCIN_MOCHA,
     CATPPUCCIN_MACCHIATO,
@@ -446,6 +446,58 @@ const HIGH_CONTRAST: Theme = theme(
     ],
 );
 
+const NEON_DUSK: Theme = theme(
+    "neon-dusk",
+    "Neon Dusk",
+    Seed {
+        light: false,
+        editor: 0x25212b,
+        panel: 0x1d1a22,
+        chrome: 0x1d1a22,
+        raised: 0x322d3a,
+        border: 0x141118,
+        divider: 0x3a3443,
+        text: 0xf4eff7,
+        muted: 0xb8afc0,
+        dim: 0x8d8497,
+        accent: 0xff5c8f,
+        on_accent: 0x240a14,
+        line: 0x2d2834,
+        selection: 0x513a5e,
+        caret: 0xffd166,
+        gutter: 0x70677b,
+        red: 0xff5f6d,
+        orange: 0xffa15c,
+        yellow: 0xf4d56f,
+        green: 0xa9e05b,
+        teal: 0x4fd6be,
+        blue: 0x62bdf5,
+        purple: 0xb99bff,
+        pink: 0xff5c8f,
+    },
+    Code {
+        keyword: 0xff5c8f,
+        function: 0xa9e05b,
+        builtin: 0x4fd6be,
+        class: 0x62d5e6,
+        string: 0xf4d56f,
+        escape: 0xffa15c,
+        comment: 0x8f8599,
+        number: 0xb99bff,
+        constant: 0xb99bff,
+        property: 0xf4eff7,
+        decorator: 0xa9e05b,
+        operator: 0xff8fb1,
+        self_param: 0xffa15c,
+        call: 0xa9e05b,
+        argument: 0xffbe8a,
+    },
+    [
+        0x3a3443, 0xff5f6d, 0x98cf4e, 0xe8c65c, 0x62bdf5, 0xd17be0, 0x4fd6be, 0xd9d2de, //
+        0x7a7085, 0xff8791, 0xbdec7d, 0xffe08a, 0x8fd0fa, 0xe39df0, 0x82e6d4, 0xffffff,
+    ],
+);
+
 const DRACULA: Theme = theme(
     "dracula",
     "Dracula",
@@ -495,59 +547,6 @@ const DRACULA: Theme = theme(
     [
         0x21222c, 0xff5555, 0x50fa7b, 0xf1fa8c, 0xbd93f9, 0xff79c6, 0x8be9fd, 0xf8f8f2, //
         0x6272a4, 0xff6e6e, 0x69ff94, 0xffffa5, 0xd6acff, 0xff92df, 0xa4ffff, 0xffffff,
-    ],
-);
-
-// The TextMate original; the terminal and the caret's line are those of VS Code's port.
-const MONOKAI: Theme = theme(
-    "monokai",
-    "Monokai",
-    Seed {
-        light: false,
-        editor: 0x272822,
-        panel: 0x1e1f1c,
-        chrome: 0x1e1f1c,
-        raised: 0x34352f,
-        border: 0x161613,
-        divider: 0x3b3c35,
-        text: 0xf8f8f2,
-        muted: 0xb5b5a8,
-        dim: 0x88877a,
-        accent: 0xa6e22e,
-        on_accent: 0x1e1f1c,
-        line: 0x3e3d32,
-        selection: 0x49483e,
-        caret: 0xf8f8f0,
-        gutter: 0x90908a,
-        red: 0xf92672,
-        orange: 0xfd971f,
-        yellow: 0xe6db74,
-        green: 0xa6e22e,
-        teal: 0x66d9ef,
-        blue: 0x66d9ef,
-        purple: 0xae81ff,
-        pink: 0xf92672,
-    },
-    Code {
-        keyword: 0xf92672,
-        function: 0xa6e22e,
-        builtin: 0x66d9ef,
-        class: 0xa6e22e,
-        string: 0xe6db74,
-        escape: 0xae81ff,
-        comment: 0x88846f,
-        number: 0xae81ff,
-        constant: 0xae81ff,
-        property: 0xf8f8f2,
-        decorator: 0xa6e22e,
-        operator: 0xf92672,
-        self_param: 0xfd971f,
-        call: 0xf8f8f2,
-        argument: 0xfd971f,
-    },
-    [
-        0x333333, 0xc4265e, 0x86b42b, 0xb3b42b, 0x6a7ec8, 0x8c6bc8, 0x56adbc, 0xe3e3dd, //
-        0x666666, 0xf92672, 0xa6e22e, 0xe2e22e, 0x819aff, 0xae81ff, 0x66d9ef, 0xf8f8f2,
     ],
 );
 
