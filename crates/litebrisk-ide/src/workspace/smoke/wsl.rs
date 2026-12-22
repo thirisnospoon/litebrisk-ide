@@ -2,7 +2,10 @@
 //! Interpreter for the default distribution, a run in the project itself with its traceback
 //! link, unittest's tree, a profile, a server reached from Windows, and Stop on a program that ignores
 //! Ctrl+C. Exits with 1 on a failed check; `hold` leaves the window open at the end.
+//! `=pip` instead makes a `.venv` in the project there, installs pytest and coverage into it
+//! from PyPI in Python Packages, and runs pytest and Run with Coverage.
 
+use crate::workspace::packages_ui::Op;
 use crate::workspace::{PopupKind, Workspace};
 use gpui::{Context, Window};
 use run::{wsl, RunConfig, RunKind};
@@ -15,7 +18,123 @@ fn port_open() -> bool {
     TcpStream::connect_timeout(&SocketAddr::from(([127, 0, 0, 1], PORT)), Duration::from_millis(500)).is_ok()
 }
 
+type This = gpui::WeakEntity<Workspace>;
+
 impl Workspace {
+    pub(in crate::workspace) fn wsl_pip_smoke(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let root = self.root.clone();
+        let _ = std::fs::write(root.join("calc.py"), "def add(a, b):\n    return a + b\n\n\ndef sub(a, b):\n    return a - b\n");
+        let _ = std::fs::write(
+            root.join("test_calc.py"),
+            "import pytest\nfrom calc import add\n\n\n@pytest.mark.parametrize('a', [1, 2])\ndef test_add(a):\n    assert add(a, 1) == 2\n",
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            let bg = cx.background_executor().clone();
+            let pause = |ms| bg.timer(Duration::from_millis(ms));
+            let failed = std::cell::Cell::new(false);
+            let check = |ok: bool, what: &str| {
+                failed.set(failed.get() || !ok);
+                eprintln!("smoke-wsl: {} {what}", if ok { "ok" } else { "FAIL" });
+            };
+            let until = async |this: &This, cx: &mut gpui::AsyncWindowContext, seconds: u32, done: &dyn Fn(&Workspace, &gpui::App) -> bool| {
+                for _ in 0..seconds * 10 {
+                    pause(100).await;
+                    if this.update(cx, |t, cx| done(t, cx)).unwrap_or(false) {
+                        return true;
+                    }
+                }
+                false
+            };
+            let Some(distro) = wsl::distros().into_iter().next() else {
+                eprintln!("smoke-wsl: FAIL no distribution");
+                std::process::exit(1);
+            };
+            let (host, there) = (wsl::host(&distro), wsl::folder(&distro, &root).unwrap_or_default());
+            let script = format!("cd {} && {{ [ -x .venv/bin/python ] || python3 -m venv .venv; }}", run::ssh::quote(&there));
+            let h = host.clone();
+            let made = bg.spawn(async move { run::ssh::run_script(&h, &script, None) }).await;
+            check(made.is_ok(), &format!("a venv in the project: {made:?}"));
+
+            let _ = this.update_in(cx, |t, w, cx| t.ssh_pick_host(host.clone(), w, cx));
+            until(&this, cx, 30, &|t, _| t.popup.as_ref().is_some_and(|p| p.kind == PopupKind::SshPythons)).await;
+            let found = this.update(cx, |t, cx| t.env.read(cx).ssh_found.clone()).ok().flatten().and_then(|(_, i)| i.pythons.first().cloned());
+            let Some((py, ver)) = found.filter(|(p, _)| *p == format!("{there}/.venv/bin/python")) else {
+                eprintln!("smoke-wsl: FAIL the project's venv is not first");
+                std::process::exit(1);
+            };
+            check(true, "the project's venv is offered first");
+            let _ = this.update_in(cx, |t, w, cx| {
+                t.ssh_pick_python(host.clone(), py, ver, w, cx);
+                t.toggle_python_packages(w, cx);
+            });
+            let names = |t: &Workspace| t.packages.as_ref().map(|p| p.list.iter().map(|p| p.name.clone()).collect::<Vec<_>>()).unwrap_or_default();
+            until(&this, cx, 30, &|t, _| !names(t).is_empty()).await;
+            for package in ["pytest", "coverage"] {
+                let _ = this.update(cx, |t, cx| t.package_op(Op::Install(package.into(), String::new()), cx));
+                let there = until(&this, cx, 120, &|t, _| {
+                    names(t).iter().any(|n| n == package) || t.packages.as_ref().is_some_and(|p| p.error.is_some())
+                })
+                .await;
+                let (list, error) = this.update(cx, |t, _| (names(t), t.packages.as_ref().and_then(|p| p.error.clone()))).unwrap_or_default();
+                check(there && error.is_none(), &format!("installed {package}: {list:?} {error:?}"));
+            }
+
+            let cfg = RunConfig { name: "test_calc".into(), kind: RunKind::Pytest, target: "test_calc.py".into(), ..Default::default() };
+            let run = cfg.clone();
+            let _ = this.update_in(cx, |t, w, cx| t.run_config(run, w, cx));
+            let summary = |t: &Workspace, cx: &gpui::App| t.runs.panel.as_ref().and_then(|p| p.read(cx).tests_summary()).unwrap_or_default();
+            until(&this, cx, 40, &|t, cx| summary(t, cx).starts_with("Tests failed: 1, passed: 1 of 2")).await;
+            let (said, tree) = this
+                .update(cx, |t, cx| (summary(t, cx), t.runs.panel.as_ref().and_then(|p| p.read(cx).tests_tree_text()).unwrap_or_default()))
+                .unwrap_or_default();
+            check(said.starts_with("Tests failed: 1, passed: 1 of 2") && tree.contains("✓ [1]") && tree.contains("✗ [2]"), &format!("pytest {said:?}, tree {tree:?}"));
+
+            let _ = this.update_in(cx, |t, w, cx| {
+                t.open_file(&t.root.join("calc.py"), w, cx);
+                t.runs.file.configurations.push(cfg.clone());
+                t.runs.file.selected = Some(cfg.name.clone());
+                t.save_runs(cx);
+                t.dispatch(keymap::Action::RunWithCoverage, w, cx);
+            });
+            until(&this, cx, 60, &|t, cx| t.coverage.report(cx).is_some()).await;
+            let (files, marks, toast) = this
+                .update(cx, |t, cx| {
+                    let calc = t.root.join("calc.py");
+                    let files: Vec<_> = t.coverage.report(cx).map(|r| r.files.iter().map(|f| (f.path.clone(), f.missed.clone())).collect()).unwrap_or_default();
+                    let marks = t.active_editor().map(|e| {
+                        let e = e.read(cx);
+                        [1, 5].map(|l| e.coverage_at(l))
+                    });
+                    (files.into_iter().find(|(p, _)| *p == calc), marks, t.toast.as_ref().map(|t| t.0.clone()))
+                })
+                .unwrap_or_default();
+            check(files.is_some(), &format!("the report has the local calc.py: {files:?}, toast {toast:?}"));
+            check(marks == Some([Some(true), Some(false)]), &format!("its gutter: line 2 covered, line 6 not: {marks:?}"));
+
+            let coverage = this.update(cx, |t, _| t.packages.as_ref().and_then(|p| p.list.iter().find(|p| p.name == "coverage").cloned())).ok().flatten();
+            if let Some(p) = coverage {
+                let _ = this.update(cx, |t, cx| t.package_op(Op::Uninstall(p), cx));
+            }
+            let gone = until(&this, cx, 60, &|t, _| !names(t).is_empty() && !names(t).iter().any(|n| n == "coverage")).await;
+            check(gone, "uninstalled coverage");
+            let extra: Vec<String> = std::fs::read_dir(&root)
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .filter(|n| n.contains("coverage"))
+                .collect();
+            check(extra.is_empty(), &format!("no coverage files are left in the project: {extra:?}"));
+            if failed.get() {
+                eprintln!("smoke-wsl: FAILED");
+                std::process::exit(1);
+            }
+            eprintln!("smoke-wsl: OK");
+            let _ = this.update(cx, |_, cx| cx.quit());
+        })
+        .detach();
+    }
+
     pub(in crate::workspace) fn wsl_smoke(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let hold = std::env::var("LITEBRISK_IDE_SMOKE_WSL").is_ok_and(|v| v == "hold");
         let root = self.root.clone();

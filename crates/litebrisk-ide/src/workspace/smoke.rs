@@ -366,7 +366,10 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.ssh_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_WSL").is_some() {
-        cx.defer_in(window, |this: &mut Workspace, window, cx| this.wsl_smoke(window, cx));
+        cx.defer_in(window, |this: &mut Workspace, window, cx| match std::env::var("LITEBRISK_IDE_SMOKE_WSL").as_deref() {
+            Ok("pip") => this.wsl_pip_smoke(window, cx),
+            _ => this.wsl_smoke(window, cx),
+        });
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_FASTAPI").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.fastapi_smoke(window, cx));
