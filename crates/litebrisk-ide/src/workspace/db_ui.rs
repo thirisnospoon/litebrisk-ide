@@ -692,6 +692,8 @@ impl DbModel {
             GridEvent::Page(offset) => this.page(g, *offset, cx),
             GridEvent::Submit(stmts) => this.submit(g, stmts.clone(), cx),
             GridEvent::Export(format, path) => this.export(g, *format, path.clone(), cx),
+            // Of a file's grid (`csv_view.rs`).
+            GridEvent::SortFile(_) | GridEvent::Open(..) => {}
         })
         .detach();
         g
@@ -1822,6 +1824,11 @@ impl Workspace {
         if let Some(Tab::Grid(g)) = self.active.and_then(|i| self.tabs.get(i)) {
             if g.read(cx).focus_handle(cx).is_focused(window) {
                 return Some(g.clone());
+            }
+        }
+        if let Some(g) = self.active_table(cx).map(|v| v.read(cx).grid().clone()) {
+            if g.read(cx).focus_handle(cx).is_focused(window) {
+                return Some(g);
             }
         }
         self.db.results(cx).filter(|g| g.read(cx).focus_handle(cx).is_focused(window))

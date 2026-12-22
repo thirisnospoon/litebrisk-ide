@@ -8,7 +8,9 @@
 #[cfg(feature = "smoke")]
 mod alloc_count;
 mod cli;
+mod code_picture;
 mod crash;
+mod csv_view;
 mod data_view;
 mod diff_view;
 mod editor;
@@ -23,6 +25,7 @@ mod links;
 mod log_stderr;
 mod markdown_view;
 mod merge_view;
+mod mermaid_view;
 mod notebook_view;
 mod paint_now;
 mod recovery;

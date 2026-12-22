@@ -10,18 +10,23 @@
 //!   transaction; Ctrl+Alt+Z reverts them.
 //! - Shift+arrows or Shift+click select a range; Ctrl+C copies it as tab-separated values.
 //!   Export writes all rows of the result as CSV, JSON or SQL INSERTs.
+//! - The same grid shows the rows of a CSV file ([`FileRows`], from `csv_view.rs`): read from
+//!   the file's text as they come into view, for viewing only.
+//! - Dragging a header's right edge sets the column's width, a double click there fits it.
 
-use crate::editor::Editor;
+use crate::editor::{column_color, masked_value, Editor};
+use crate::scrollbar::{scrollbar, BarState, Source, BAR};
 use crate::theme::{mono_font, ui_font, Theme};
 use crate::ui_kit;
 use db::{Driver, QueryOutput, RowChange, TableView};
 use gpui::prelude::*;
 use gpui::{
-    div, px, uniform_list, App, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, Keystroke, ScrollHandle, ScrollStrategy,
-    Task, UniformListScrollHandle, Window,
+    div, px, uniform_list, App, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, Keystroke, MouseButton, MouseMoveEvent,
+    ScrollHandle, ScrollStrategy, Task, UniformListScrollHandle, Window,
 };
 use i18n::{tr, trf};
 use std::collections::{BTreeSet, HashMap};
+use std::ops::Range;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -29,6 +34,14 @@ use std::time::{Duration, Instant};
 const ROW_H: f32 = 22.;
 const NUM_W: f32 = 52.;
 const CHAR_W: f32 = 7.0;
+const MIN_COL_W: f32 = 56.;
+const MAX_COL_W: f32 = 420.;
+/// Columns are built this far outside the view too.
+const OVERSCAN: f32 = 200.;
+/// A cell of a file is read up to this many characters to be drawn.
+const CELL_CHARS: usize = 400;
+/// More rows than this are copied in the background.
+const COPY_ROWS: usize = 5000;
 /// The page sizes the header's chip steps through.
 const PAGE_SIZES: [u32; 5] = [100, 500, 1000, 5000, 20000];
 
@@ -60,6 +73,57 @@ pub enum GridEvent {
     Submit(Vec<db::Statement>),
     /// Write all rows of the result to this file.
     Export(ExportFormat, PathBuf),
+    /// A click on a header of a file's column: sort by it.
+    SortFile(usize),
+    /// Enter or a double click in a cell of a file: (shown row, column).
+    Open(usize, usize),
+}
+
+/// The rows of a CSV file.
+pub struct FileRows {
+    pub table: Arc<tabular::Table>,
+    /// The rows to show, in order; None for all of them as they stand in the file.
+    pub order: Option<Arc<Vec<u32>>>,
+    /// The first row holds the names of the columns.
+    pub header: bool,
+    pub names: Vec<String>,
+    /// Columns of numbers stand on the right.
+    pub numeric: Vec<bool>,
+    pub sort: Option<tabular::Sort>,
+}
+
+impl FileRows {
+    pub fn len(&self) -> usize {
+        self.order.as_ref().map_or(self.table.len().saturating_sub(self.header as usize), |o| o.len())
+    }
+
+    /// The table's row that is shown in row `r`.
+    pub fn row(&self, r: usize) -> usize {
+        self.order.as_ref().map_or(r + self.header as usize, |o| o[r] as usize)
+    }
+
+    /// A cell as it is drawn (smokes).
+    #[cfg(feature = "smoke")]
+    pub fn shown(&self, r: usize, c: usize) -> Option<String> {
+        self.cells(r, c..c + 1).pop().flatten()
+    }
+
+    /// The cells of a shown row in `columns` as they are drawn; None where the row has fewer.
+    fn cells(&self, r: usize, columns: Range<usize>) -> Vec<Option<String>> {
+        let hide = settings::hide_secrets();
+        let mut fields = self.table.fields(self.row(r)).skip(columns.start);
+        columns
+            .map(|c| {
+                let text = self.table.preview(fields.next()?, CELL_CHARS);
+                Some(if hide { masked_value(&self.names[c], &text) } else { text })
+            })
+            .collect()
+    }
+}
+
+/// The width of a column whose longest text has `chars` characters.
+pub fn fit_width(chars: usize) -> f32 {
+    (chars as f32 * CHAR_W + 18.).clamp(MIN_COL_W, MAX_COL_W)
 }
 
 pub enum GridState {
@@ -123,8 +187,12 @@ pub struct GridView {
     /// The other corner of a range selection.
     anchor: Option<(usize, usize)>,
     widths: Vec<f32>,
+    /// A header's edge being dragged: (column, the pointer's x at the start, the width then).
+    resize: Option<(usize, f32, f32)>,
     scroll: UniformListScrollHandle,
     hscroll: ScrollHandle,
+    bar: BarState,
+    file: Option<FileRows>,
 }
 
 impl EventEmitter<GridEvent> for GridView {}
@@ -177,8 +245,11 @@ impl GridView {
             sel: (0, 0),
             anchor: None,
             widths: Vec::new(),
+            resize: None,
             scroll: UniformListScrollHandle::new(),
             hscroll: ScrollHandle::new(),
+            bar: BarState::default(),
+            file: None,
         }
     }
 
@@ -312,7 +383,7 @@ impl GridView {
                     let n = r[c].as_ref().map_or(6, |v| v.chars().count().min(60));
                     w = w.max(n);
                 }
-                (w as f32 * CHAR_W + 18.).clamp(56., 420.)
+                fit_width(w)
             })
             .collect();
         self.sel = (0, 0);
@@ -323,6 +394,47 @@ impl GridView {
         self.scroll.scroll_to_item(0, ScrollStrategy::Top);
         self.hscroll.set_offset(gpui::point(px(0.), px(0.)));
         self.state = GridState::Done { out: Arc::new(out), message };
+        cx.notify();
+    }
+
+    /// Show the rows of a file. The widths change with the columns only, so an edit or another
+    /// order keeps those set by hand.
+    pub fn set_file(&mut self, rows: FileRows, widths: Vec<f32>, cx: &mut Context<Self>) {
+        if self.file.as_ref().is_none_or(|f| f.names != rows.names) {
+            self.widths = widths;
+        }
+        self.sel = (self.sel.0.min(rows.len().saturating_sub(1)), self.sel.1.min(rows.names.len().saturating_sub(1)));
+        self.anchor = None;
+        self.file = Some(rows);
+        cx.notify();
+    }
+
+    /// Forget the file's rows (its text is another one now).
+    pub fn clear_file(&mut self) {
+        self.file = None;
+    }
+
+    pub fn file(&self) -> Option<&FileRows> {
+        self.file.as_ref()
+    }
+
+    /// The column's width that fits what is in view (and its name).
+    fn fit_column(&mut self, c: usize, cx: &mut Context<Self>) {
+        let name = self.column_name(c).chars().count() + 3;
+        let first = (-f32::from(self.scroll.0.borrow().base_handle.offset().y) / ROW_H) as usize;
+        let out = self.output().cloned();
+        let chars = (first..(first + 200).min(self.row_count())).map(|r| match (&self.file, &out) {
+            (Some(f), _) => f.cells(r, c..c + 1).pop().flatten().map_or(0, |t| t.chars().count()),
+            (None, Some(o)) => match self.cell(o, r, c) {
+                Cell::Value(Some(v), _) => v.chars().count(),
+                _ => 9,
+            },
+            _ => 0,
+        });
+        let w = fit_width(chars.fold(name, usize::max));
+        if let Some(x) = self.widths.get_mut(c) {
+            *x = w;
+        }
         cx.notify();
     }
 
@@ -369,7 +481,42 @@ impl GridView {
 
     /// Loaded rows plus added ones.
     fn row_count(&self) -> usize {
+        if let Some(f) = &self.file {
+            return f.len();
+        }
         self.output().map_or(0, |o| o.rows.len()) + self.edits.added.len()
+    }
+
+    fn column_name(&self, c: usize) -> &str {
+        let names = self.file.as_ref().map(|f| &f.names).or(self.output().map(|o| &o.columns));
+        names.and_then(|n| n.get(c)).map_or("", String::as_str)
+    }
+
+    /// The width of the row numbers.
+    fn num_w(&self) -> f32 {
+        let last = self.file.as_ref().map_or(0, |f| f.table.len());
+        NUM_W.max(last.max(1).ilog10() as f32 * CHAR_W + CHAR_W + 14.)
+    }
+
+    /// The columns in view (and a little around), and the width of those before them. A file
+    /// may have thousands.
+    fn shown_columns(&self) -> (Range<usize>, f32) {
+        let view = f32::from(self.hscroll.bounds().size.width);
+        // Not laid out yet: as wide as a screen.
+        let view = if view > 0. { view } else { 2000. };
+        let left = -f32::from(self.hscroll.offset().x) - OVERSCAN;
+        let right = left + view + 2. * OVERSCAN;
+        let (mut x, mut start, mut before) = (self.num_w(), 0, 0.);
+        for (c, w) in self.widths.iter().enumerate() {
+            if x >= right {
+                return (start..c, before);
+            }
+            x += w;
+            if x < left {
+                (start, before) = (c + 1, x - self.num_w());
+            }
+        }
+        (start..self.widths.len(), before)
     }
 
     fn cell(&self, out: &QueryOutput, r: usize, c: usize) -> Cell {
@@ -393,6 +540,10 @@ impl GridView {
 
     /// Ctrl+C: the selected value, or the selected range as tab-separated values.
     pub fn copy(&self, cx: &mut App) -> bool {
+        if let Some(f) = &self.file {
+            self.copy_file(f, cx);
+            return true;
+        }
         let Some(out) = self.output().cloned() else { return false };
         let ((r0, c0), (r1, c1)) = self.range();
         let value = |r: usize, c: usize| match self.cell(&out, r, c) {
@@ -413,6 +564,22 @@ impl GridView {
         true
     }
 
+    fn copy_file(&self, f: &FileRows, cx: &mut App) {
+        let ((r0, c0), (r1, c1)) = self.range();
+        let rows: Vec<usize> = (r0..(r1 + 1).min(f.len())).map(|r| f.row(r)).collect();
+        let table = f.table.clone();
+        if rows.len() <= COPY_ROWS {
+            cx.write_to_clipboard(ClipboardItem::new_string(table.tsv(&rows, c0..c1 + 1)));
+            return;
+        }
+        let text = cx.background_executor().spawn(async move { table.tsv(&rows, c0..c1 + 1) });
+        cx.spawn(async move |cx| {
+            let text = text.await;
+            let _ = cx.update(|cx| cx.write_to_clipboard(ClipboardItem::new_string(text)));
+        })
+        .detach();
+    }
+
     /// All loaded rows as TSV with a header row, for pasting into a spreadsheet.
     fn copy_all(&mut self, cx: &mut Context<Self>) {
         let Some(out) = self.output().cloned() else { return };
@@ -425,8 +592,10 @@ impl GridView {
 
     /// Grid keys the keymap leaves alone. Returns false for keys the grid doesn't use.
     pub fn key(&mut self, k: &Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some(out) = self.output() else { return false };
-        let (nr, nc) = (self.row_count(), out.columns.len());
+        if self.file.is_none() && self.output().is_none() {
+            return false;
+        }
+        let (nr, nc) = (self.row_count(), self.widths.len());
         if nr == 0 || nc == 0 {
             return false;
         }
@@ -434,6 +603,10 @@ impl GridView {
         let (mut r, mut c) = self.sel;
         let page = 15;
         match k.key.as_str() {
+            "enter" | "f2" if !m.control && !m.alt && self.file.is_some() => {
+                cx.emit(GridEvent::Open(r, c));
+                return true;
+            }
             "enter" | "f2" if !m.control && !m.alt => {
                 self.start_edit(r, c, window, cx);
                 return true;
@@ -482,13 +655,14 @@ impl GridView {
         self.sel = (r, c);
         self.scroll.scroll_to_item(r, ScrollStrategy::Top);
         // Horizontal: bring the column into view.
-        let x0: f32 = NUM_W + self.widths[..c.min(self.widths.len())].iter().sum::<f32>();
+        let num_w = self.num_w();
+        let x0: f32 = num_w + self.widths[..c.min(self.widths.len())].iter().sum::<f32>();
         let x1 = x0 + self.widths.get(c).copied().unwrap_or(0.);
         let view_w = f32::from(self.hscroll.bounds().size.width);
         let off = -f32::from(self.hscroll.offset().x);
         if view_w > 0. {
-            let new = if x0 < off + NUM_W {
-                (x0 - NUM_W).max(0.)
+            let new = if x0 < off + num_w {
+                (x0 - num_w).max(0.)
             } else if x1 > off + view_w {
                 x1 - view_w
             } else {
@@ -590,6 +764,9 @@ impl GridView {
     /// The grid's database actions: Add Row, Delete Rows, Set NULL, Submit, Revert, Export.
     pub fn action(&mut self, a: keymap::Action, window: &mut Window, cx: &mut Context<Self>) {
         use keymap::Action as A;
+        if self.file.is_some() {
+            return;
+        }
         if a == A::GridExport {
             self.export_open = !self.export_open;
             cx.notify();
@@ -874,12 +1051,17 @@ impl GridView {
         )
     }
 
-    fn render_table(&self, out: Arc<QueryOutput>, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let total_w: f32 = NUM_W + self.widths.iter().sum::<f32>();
-        let widths = self.widths.clone();
-        let sortable = self.table.is_some();
-        let sort = self.table.as_ref().and_then(|t| t.sort.clone());
-        let offset = out.offset;
+    fn render_table(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let num_w = self.num_w();
+        let total_w: f32 = num_w + self.widths.iter().sum::<f32>();
+        let (columns, before) = self.shown_columns();
+        let sortable = self.table.is_some() || self.file.is_some();
+        let sort = match &self.file {
+            Some(f) => f.sort.map(|s| (s.column, s.ascending)),
+            None => self.table.as_ref().and_then(|t| t.sort.clone()).and_then(|(name, up)| Some((self.output()?.columns.iter().position(|c| *c == name)?, up))),
+        };
+        let offset = self.output().map_or(0, |o| o.offset);
+        let colors = self.file.is_some() && settings::csv_colors();
         let pk = self.pk.clone();
         let header = div()
             .h(px(ROW_H + 2.))
@@ -888,17 +1070,16 @@ impl GridView {
             .bg(Theme::panel_alt())
             .border_b_1()
             .border_color(Theme::divider())
-            .child(div().w(px(NUM_W)).flex_shrink_0())
-            .children(out.columns.iter().zip(&widths).enumerate().map(|(c, (name, w))| {
-                let arrow = match &sort {
-                    Some((s, true)) if s == name => Some("▲"),
-                    Some((s, false)) if s == name => Some("▼"),
-                    _ => None,
-                };
-                let key = pk.contains(name);
+            .child(div().w(px(num_w + before)).flex_shrink_0())
+            .children(columns.clone().map(|c| {
+                let (name, w) = (self.column_name(c), self.widths[c]);
+                let arrow = sort.filter(|s| s.0 == c).map(|s| if s.1 { "▲" } else { "▼" });
+                let key = pk.iter().any(|k| k == name);
                 div()
                     .id(("grid-col", c))
-                    .w(px(*w))
+                    .relative()
+                    .when(colors, |d| d.text_color(column_color(c)))
+                    .w(px(w))
                     .flex_shrink_0()
                     .px(px(6.))
                     .flex()
@@ -915,26 +1096,57 @@ impl GridView {
                     .when(sortable, |d| {
                         d.cursor_pointer().hover(|s| s.bg(Theme::hover_row())).on_click(cx.listener(move |this, _, window, cx| {
                             window.focus(&this.focus);
-                            this.sort_by(c, cx);
+                            match this.file {
+                                Some(_) => cx.emit(GridEvent::SortFile(c)),
+                                None => this.sort_by(c, cx),
+                            }
                         }))
                     })
+                    .child(
+                        div()
+                            .id(("grid-col-edge", c))
+                            .absolute()
+                            .top_0()
+                            .bottom_0()
+                            .right_0()
+                            .w(px(6.))
+                            .cursor_col_resize()
+                            .on_mouse_down(
+                                MouseButton::Left,
+                                cx.listener(move |this, e: &gpui::MouseDownEvent, _, cx| {
+                                    cx.stop_propagation();
+                                    if e.click_count >= 2 {
+                                        this.fit_column(c, cx);
+                                    } else {
+                                        this.resize = Some((c, f32::from(e.position.x), this.widths[c]));
+                                    }
+                                }),
+                            ),
+                    )
             }));
         let n = self.row_count();
-        let _ = window;
         let list = uniform_list(
             "grid-rows",
             n,
             cx.processor(move |this, range: std::ops::Range<usize>, window, cx| {
                 let focused = this.focus.is_focused(window);
-                let Some(out) = this.output().cloned() else { return Vec::new() };
-                let loaded = out.rows.len();
-                let widths = this.widths.clone();
+                let out = this.output().cloned();
+                if out.is_none() && this.file.is_none() {
+                    return Vec::new();
+                }
+                let loaded = out.as_ref().map_or(usize::MAX, |o| o.rows.len());
                 let ((r0, c0), (r1, c1)) = this.range();
                 let editing = this.editing.as_ref().map(|(r, c, f)| (*r, *c, f.clone()));
                 range
                     .map(|r| {
                         let deleted = this.edits.deleted.contains(&r);
                         let added = r >= loaded;
+                        let number = match &this.file {
+                            Some(f) => (f.row(r) + 1 - f.header as usize).to_string(),
+                            None if added => "+".to_string(),
+                            None => (offset + r + 1).to_string(),
+                        };
+                        let mut texts = this.file.as_ref().map(|f| f.cells(r, columns.clone()).into_iter());
                         div()
                             .id(("grid-row", r))
                             .h(px(ROW_H))
@@ -944,21 +1156,22 @@ impl GridView {
                             .when(added, |d| d.bg(Theme::diff_added_bg()))
                             .child(
                                 div()
-                                    .w(px(NUM_W))
+                                    .w(px(num_w))
                                     .flex_shrink_0()
                                     .px(px(6.))
                                     .flex()
                                     .items_center()
                                     .justify_end()
                                     .text_color(Theme::text_dim())
-                                    .child(if added { "+".to_string() } else { (offset + r + 1).to_string() }),
+                                    .child(number),
                             )
-                            .children(widths.iter().enumerate().map(|(c, w)| {
-                                let w = *w;
+                            .child(div().w(px(before)).flex_shrink_0())
+                            .children(columns.clone().map(|c| {
+                                let w = this.widths[c];
                                 let selected = (r0..=r1).contains(&r) && (c0..=c1).contains(&c);
                                 let max = ((w - 12.) / CHAR_W).max(1.) as usize;
                                 let cell = div()
-                                    .id(("cell", r * 4096 + c))
+                                    .id(("cell", r * tabular::MAX_COLUMNS + c))
                                     .w(px(w))
                                     .flex_shrink_0()
                                     .px(px(6.))
@@ -981,7 +1194,10 @@ impl GridView {
                                         }
                                         this.select(r, c, cx);
                                         if e.click_count() >= 2 {
-                                            this.start_edit(r, c, window, cx);
+                                            match this.file {
+                                                Some(_) => cx.emit(GridEvent::Open(r, c)),
+                                                None => this.start_edit(r, c, window, cx),
+                                            }
                                         }
                                     }));
                                 if let Some((_, _, f)) = editing.as_ref().filter(|(er, ec, _)| (*er, *ec) == (r, c)) {
@@ -1010,7 +1226,13 @@ impl GridView {
                                         }))
                                         .child(ui_kit::editor_field(f, "", true, false, ROW_H, cx).w_full());
                                 }
-                                match this.cell(&out, r, c) {
+                                if let Some(texts) = &mut texts {
+                                    let right = this.file.as_ref().is_some_and(|f| f.numeric[c]);
+                                    let text = texts.next().flatten().unwrap_or_default();
+                                    return cell.when(right, |d| d.justify_end()).child(one_line(&text, max));
+                                }
+                                let Some(out) = &out else { return cell };
+                                match this.cell(out, r, c) {
                                     Cell::Value(Some(s), edited) => cell.when(edited, |d| d.bg(Theme::diff_modified_bg())).child(one_line(&s, max)),
                                     Cell::Value(None, edited) => {
                                         cell.when(edited, |d| d.bg(Theme::diff_modified_bg())).text_color(Theme::text_dim()).italic().child("<null>")
@@ -1025,12 +1247,19 @@ impl GridView {
         .track_scroll(self.scroll.clone())
         .flex_1();
         div()
-            .id("grid-hscroll")
+            .relative()
             .flex_1()
             .min_h_0()
-            .overflow_x_scroll()
-            .track_scroll(&self.hscroll)
-            .child(div().w(px(total_w)).h_full().flex().flex_col().child(header).child(list))
+            .child(
+                div()
+                    .id("grid-hscroll")
+                    .size_full()
+                    .overflow_x_scroll()
+                    .track_scroll(&self.hscroll)
+                    // The last column can be scrolled out from under the scrollbar.
+                    .child(div().w(px(total_w + BAR)).h_full().flex().flex_col().child(header).child(list)),
+            )
+            .child(div().absolute().top(px(ROW_H + 2.)).right_0().bottom_0().w(px(BAR)).child(scrollbar(Source::list(&self.scroll), self.bar.clone())))
     }
 }
 
@@ -1042,7 +1271,8 @@ impl Focusable for GridView {
 
 impl Render for GridView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let table = self.output().cloned();
+        let file = self.file.is_some();
+        let table = file || self.output().is_some();
         let filter = self.render_filter(window, cx);
         let export = self.render_export(cx);
         let preview = self.render_preview(cx);
@@ -1061,10 +1291,20 @@ impl Render for GridView {
             .font_family(mono_font())
             .text_size(px(12.5))
             .text_color(Theme::text())
-            .child(self.render_header(cx))
+            .on_mouse_move(cx.listener(|this, e: &MouseMoveEvent, _, cx| {
+                let Some((c, x, w)) = this.resize else { return };
+                if e.dragging() {
+                    this.widths[c] = (w + f32::from(e.position.x) - x).clamp(24., 2000.);
+                } else {
+                    this.resize = None;
+                }
+                cx.notify();
+            }))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| this.resize = None))
+            .when(!file, |d| d.child(self.render_header(cx)))
             .when_some(export, |d, e| d.child(e))
             .when_some(filter, |d, f| d.child(f))
-            .when_some(table, |d, out| d.child(self.render_table(out, window, cx)))
+            .when(table, |d| d.child(self.render_table(cx)))
             .when_some(statement, |d, s| d.child(div().p(px(10.)).text_color(Theme::text_muted()).child(one_line(&s, 300))))
             .when_some(preview, |d, p| d.child(p))
     }

@@ -345,6 +345,31 @@ fn label(c: &[char], out: &mut Vec<Range<usize>>) {
     }
 }
 
+/// `line` with its secrets as bullets (one for each character, so columns hold), for text
+/// drawn outside the editor. `path` says how to read it, `pem` that its file has a private key.
+pub fn masked(line: &str, path: Option<&std::path::Path>, pem: bool) -> String {
+    bullets(line, &scan(line, env_like(path), pem))
+}
+
+/// A value of a table as it may be drawn: like [`masked`], and all of it when `name`, its
+/// column, says that it is a secret.
+pub fn masked_value(name: &str, value: &str) -> String {
+    let c: Vec<char> = value.trim().chars().collect();
+    let key = name.trim().to_ascii_lowercase().replace([' ', '-', '.'], "_");
+    let named = (secret_name(&key) || key.ends_with("_key")) && !placeholder(value) && looks_random(&c);
+    if named || value.contains("PRIVATE KEY-----") {
+        return "•".repeat(c.len());
+    }
+    bullets(value, &scan(value, true, false))
+}
+
+fn bullets(text: &str, secrets: &[Range<usize>]) -> String {
+    if secrets.is_empty() {
+        return text.to_string();
+    }
+    text.chars().enumerate().map(|(i, c)| if secrets.iter().any(|r| r.contains(&i)) { '•' } else { c }).collect()
+}
+
 /// Template text, examples and the like.
 fn placeholder(v: &str) -> bool {
     let l = v.to_ascii_lowercase();
@@ -517,6 +542,19 @@ mod tests {
         assert_eq!(hidden(&format!("BOT={tg}"), false), vec![tg]);
         let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
         assert_eq!(hidden(jwt, false), vec![jwt]);
+    }
+
+    #[test]
+    fn masked_text() {
+        let k = "ghp_aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5";
+        let line = format!("é = \"{k}\" # x");
+        let m = super::masked(&line, None, false);
+        assert_eq!(m, format!("é = \"{}\" # x", "•".repeat(k.len())));
+        assert_eq!(m.chars().count(), line.chars().count());
+        assert_eq!(super::masked_value("API Key", "a8Fk29dkQ0xx1"), "•".repeat(13));
+        assert_eq!(super::masked_value("city", "a8Fk29dkQ0xx1"), "a8Fk29dkQ0xx1");
+        assert_eq!(super::masked_value("password", "<your password>"), "<your password>");
+        assert_eq!(super::masked_value("note", &format!("see {k}")), format!("see {}", "•".repeat(k.len())));
     }
 
     #[test]

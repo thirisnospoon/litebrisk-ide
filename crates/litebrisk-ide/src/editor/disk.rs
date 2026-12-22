@@ -127,8 +127,13 @@ pub fn stamp(p: &Path) -> Stamp {
 
 /// Read a file: (text with LF line ends left as they are, encoding, error to show read-only).
 pub fn load(p: &Path) -> (String, TextEncoding, Option<String>) {
+    load_up_to(p, MAX_TEXT_BYTES)
+}
+
+/// [`load`] with another limit, for a view that needs less than the editor does.
+pub fn load_up_to(p: &Path, max_bytes: u64) -> (String, TextEncoding, Option<String>) {
     if let Ok(m) = std::fs::metadata(p) {
-        if m.len() > MAX_TEXT_BYTES {
+        if m.len() > max_bytes {
             let mb = m.len() as f64 / 1_048_576.0;
             return (String::new(), TextEncoding::default(), Some(i18n::trf("File too large to open as text ({mb} MB)", &[("mb", &format!("{mb:.1}"))])));
         }

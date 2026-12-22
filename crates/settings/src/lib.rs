@@ -2,6 +2,9 @@
 //! inlay hints, smooth scrolling, the caret and sticky lines.
 //! Stored in `<config dir>/settings.json`; read by painting code through cheap globals.
 
+// `json!` recurses once for every few tokens, and the settings file is one big object.
+#![recursion_limit = "256"]
+
 pub mod transfer;
 
 use std::path::Path;
@@ -51,6 +54,15 @@ pub struct Settings {
     /// Editor › General › Appearance: "Hide secrets" (API keys, tokens and passwords drawn
     /// blurred until the caret moves into them).
     pub hide_secrets: bool,
+    /// Each column of a CSV or TSV file in a color of its own.
+    pub csv_colors: bool,
+    /// Mermaid blocks of a Markdown preview drawn as diagrams, not as their source.
+    pub mermaid_diagrams: bool,
+    /// What Copy Code as Picture adds to the code: the file's name, the line numbers and a
+    /// small "Litebrisk IDE".
+    pub picture_title: bool,
+    pub picture_numbers: bool,
+    pub picture_signature: bool,
     /// Editor › Scrollbar: the vertical scrollbar as a map of the file (Visual Studio's map
     /// mode) instead of a plain bar, and the map's width.
     pub scrollbar_map: bool,
@@ -154,6 +166,11 @@ impl Default for Settings {
             line_comment_space: true,
             show_whitespaces: false,
             hide_secrets: true,
+            csv_colors: true,
+            mermaid_diagrams: true,
+            picture_title: true,
+            picture_numbers: true,
+            picture_signature: true,
             scrollbar_map: false,
             scrollbar_map_width: MapWidth::Medium,
             animations: true,
@@ -199,6 +216,8 @@ static SMOOTH_CARET: AtomicBool = AtomicBool::new(false);
 static STICKY_LINES: AtomicBool = AtomicBool::new(true);
 static SHOW_WHITESPACES: AtomicBool = AtomicBool::new(false);
 static HIDE_SECRETS: AtomicBool = AtomicBool::new(true);
+static CSV_COLORS: AtomicBool = AtomicBool::new(true);
+static MERMAID_DIAGRAMS: AtomicBool = AtomicBool::new(true);
 /// 0: a plain bar; otherwise the map's width in px.
 static SCROLLBAR_MAP: AtomicU32 = AtomicU32::new(0);
 static ANIMATIONS: AtomicBool = AtomicBool::new(true);
@@ -292,6 +311,11 @@ fn read(p: &Path) -> Settings {
             s.sticky_lines = flag("sticky_lines").unwrap_or(s.sticky_lines);
             s.show_whitespaces = flag("show_whitespaces").unwrap_or(s.show_whitespaces);
             s.hide_secrets = flag("hide_secrets").unwrap_or(s.hide_secrets);
+            s.csv_colors = flag("csv_colors").unwrap_or(s.csv_colors);
+            s.mermaid_diagrams = flag("mermaid_diagrams").unwrap_or(s.mermaid_diagrams);
+            s.picture_title = flag("picture_title").unwrap_or(s.picture_title);
+            s.picture_numbers = flag("picture_numbers").unwrap_or(s.picture_numbers);
+            s.picture_signature = flag("picture_signature").unwrap_or(s.picture_signature);
             s.animations = flag("animations").unwrap_or(s.animations);
             s.check_updates = flag("check_updates").unwrap_or(s.check_updates);
             s.biome_everywhere = flag("biome_everywhere").unwrap_or(s.biome_everywhere);
@@ -355,6 +379,8 @@ pub fn apply(s: &Settings) {
     STICKY_LINES.store(s.sticky_lines, Ordering::Relaxed);
     SHOW_WHITESPACES.store(s.show_whitespaces, Ordering::Relaxed);
     HIDE_SECRETS.store(s.hide_secrets, Ordering::Relaxed);
+    CSV_COLORS.store(s.csv_colors, Ordering::Relaxed);
+    MERMAID_DIAGRAMS.store(s.mermaid_diagrams, Ordering::Relaxed);
     SCROLLBAR_MAP.store(if s.scrollbar_map { s.scrollbar_map_width.px() } else { 0 }, Ordering::Relaxed);
     ANIMATIONS.store(s.animations, Ordering::Relaxed);
     // An editor zoom (Alt+Shift+. / Ctrl+wheel) lasts until the font size setting itself
@@ -430,6 +456,11 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "sticky_lines": s.sticky_lines,
         "show_whitespaces": s.show_whitespaces,
         "hide_secrets": s.hide_secrets,
+        "csv_colors": s.csv_colors,
+        "mermaid_diagrams": s.mermaid_diagrams,
+        "picture_title": s.picture_title,
+        "picture_numbers": s.picture_numbers,
+        "picture_signature": s.picture_signature,
         "scrollbar": if s.scrollbar_map { "map" } else { "bar" },
         "scrollbar_map_width": s.scrollbar_map_width.as_str(),
         "animations": s.animations,
@@ -562,6 +593,14 @@ pub fn hide_secrets() -> bool {
     HIDE_SECRETS.load(Ordering::Relaxed)
 }
 
+pub fn csv_colors() -> bool {
+    CSV_COLORS.load(Ordering::Relaxed)
+}
+
+pub fn mermaid_diagrams() -> bool {
+    MERMAID_DIAGRAMS.load(Ordering::Relaxed)
+}
+
 /// The editor's vertical scrollbar: None for a plain bar, or the map's width in px.
 pub fn scrollbar_map() -> Option<f32> {
     let w = SCROLLBAR_MAP.load(Ordering::Relaxed);
@@ -686,6 +725,11 @@ mod tests {
             sticky_lines: false,
             show_whitespaces: true,
             hide_secrets: false,
+            csv_colors: false,
+            mermaid_diagrams: false,
+            picture_title: false,
+            picture_numbers: false,
+            picture_signature: false,
             scrollbar_map: true,
             scrollbar_map_width: MapWidth::Wide,
             soft_wrap_files: "*.md".into(),
@@ -747,6 +791,11 @@ mod tests {
             "sticky_lines": true,
             "show_whitespaces": false,
             "hide_secrets": true,
+            "csv_colors": true,
+            "mermaid_diagrams": true,
+            "picture_title": true,
+            "picture_numbers": true,
+            "picture_signature": true,
             "scrollbar": "bar",
             "scrollbar_map_width": "medium",
             "animations": true,

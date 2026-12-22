@@ -42,7 +42,7 @@ mod web_ui;
 mod companion_ui;
 mod compare_ui;
 mod http_ui;
-pub(crate) use git_ui::fmt_time;
+pub(crate) use git_ui::{checkbox, fmt_time};
 pub(crate) use trust_ui::decide as decide_trust;
 mod about_ui;
 mod support_ui;
@@ -66,6 +66,7 @@ mod memory_ui;
 mod menu_ui;
 mod notebook_ui;
 mod open_ui;
+mod picture_ui;
 mod places_ui;
 mod plots_ui;
 mod problems_ui;
@@ -586,6 +587,8 @@ pub struct Workspace {
     update: update_ui::Update,
     /// Help › About is open.
     about: bool,
+    /// Copy Code as Picture.
+    picture: Option<picture_ui::PictureDialog>,
     /// The one-time balloon asking for a star (`support_ui`).
     support_balloon: bool,
     /// The last profile (Run › Profile).
@@ -890,6 +893,7 @@ impl Workspace {
             trust_balloon,
             update: Default::default(),
             about: false,
+            picture: None,
             support_balloon: false,
             profile: profile_ui::Profiler::new(cx),
             prof_pending: None,
@@ -1008,9 +1012,10 @@ impl Workspace {
         }
         let git_fields = self.git(cx).map(|g| [g.message.clone(), g.filter.field.clone()]).into_iter().flatten();
         let console = self.pyc.as_ref().map(|p| p.input.clone());
+        let table = self.active_table(cx).map(|v| v.read(cx).filter_field().clone());
         let packages = self.packages.as_ref().map(|p| p.fields()).into_iter().flatten();
         let pulls = self.pulls.fields(cx);
-        git_fields.chain(console).chain(packages).chain(pulls).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
+        git_fields.chain(console).chain(table).chain(packages).chain(pulls).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
     /// Save All before the window closes. False (stay open) when an editor still has edits
@@ -1143,10 +1148,7 @@ impl Workspace {
             self.add_tab(Tab::Editor(ed));
             self.enforce_tab_limit(window, cx);
         }
-        if let Some(e) = self.active_editor() {
-            let f = e.read(cx).focus_handle(cx);
-            window.focus(&f);
-        }
+        self.focus_editor(window, cx);
         window.set_window_title(&format!("{} – {} - Litebrisk IDE", self.project_name(), path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
         cx.notify();
     }
@@ -1204,12 +1206,10 @@ impl Workspace {
             return;
         }
         self.active = if self.tabs.is_empty() { None } else { Some(i.min(self.tabs.len() - 1)) };
-        match self.active.and_then(|i| self.tabs.get(i)) {
-            Some(t) => {
-                let f = t.focus(cx);
-                window.focus(&f);
-            }
-            None => window.focus(&self.tree_focus),
+        if self.active.is_some() {
+            self.focus_editor(window, cx);
+        } else {
+            window.focus(&self.tree_focus);
         }
         cx.notify();
     }
@@ -1227,6 +1227,11 @@ impl Workspace {
 
     fn focus_editor(&self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(t) = self.active.and_then(|i| self.tabs.get(i)) {
+            // A file shown as a table takes the keys there, not in the text that is not in view.
+            if let Some(v) = self.active_table(cx) {
+                v.read(cx).focus(window, cx);
+                return;
+            }
             let f = t.focus(cx);
             window.focus(&f);
         }
@@ -1450,6 +1455,11 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
+        if self.picture.is_some() {
+            self.picture_key(e, window, cx);
+            cx.stop_propagation();
+            return;
+        }
         if self.about {
             self.about_key(e, cx);
             cx.stop_propagation();
@@ -1501,6 +1511,7 @@ impl Workspace {
             || self.todo_key(e, window, cx)
             || self.pr_key(e, window, cx)
             || self.endpoints_key(e, window, cx)
+            || self.active_table(cx).is_some_and(|v| v.update(cx, |v, cx| v.filter_key(&e.keystroke, window, cx)))
         {
             cx.stop_propagation();
             return;
@@ -1805,6 +1816,15 @@ impl Workspace {
                     g.update(cx, |g, cx| g.copy(cx));
                 }
             }
+            A::Find if self.active_table(cx).is_some() => {
+                if let Some(v) = self.active_table(cx) {
+                    window.focus(&v.read(cx).filter_field().read(cx).focus_handle(cx));
+                }
+            }
+            A::ToggleCsvTable => self.toggle_csv_table(window, cx),
+            A::Undo | A::Redo | A::Cut | A::Paste | A::CommentLine if self.active_table(cx).is_some() && self.focused_editor(window, cx).is_none() => {
+                self.status = tr("The table is for viewing: Enter goes to the cell in the text").into();
+            }
             A::ToggleFindWindow => self.toggle_find_window(window, cx),
             A::PasteFromHistory if self.focused_editor(window, cx).is_some() => self.open_popup(PopupKind::PasteHistory),
             A::ShowLocalHistory => self.show_local_history(cx),
@@ -1942,6 +1962,7 @@ impl Workspace {
             A::ToggleZenMode => self.toggle_zen(zen_ui::Mode::Zen, window, cx),
             A::ExportSettings => self.export_settings(cx),
             A::ImportSettings => self.import_settings(cx),
+            A::CopyCodeAsPicture => self.open_picture(window, cx),
             A::CopyPath => self.copy_current_path(window, cx),
             A::ReloadFromDisk => self.reload_all_from_disk(window, cx),
             A::ProjectStructure => {
@@ -3143,7 +3164,7 @@ impl Workspace {
                 let n = e.buffer.selections.len();
                 let carets = if n > 1 { format!("{}  ", trf("{n} carets", &[("n", &n.to_string())])) } else { String::new() };
                 let pos = format!("{carets}{}:{}{}", l + 1, c + 1, if e.column_mode() { format!("  {}", tr("Column")) } else { String::new() });
-                (pos, eol, e.language_name(), crumbs)
+                (e.caret_column().filter(|_| self.active_table(cx).is_none()).map_or(pos.clone(), |c| format!("{c}    {pos}")), eol, e.language_name(), crumbs)
             }
             None => (String::new(), "", "", self.project_name()),
         };
@@ -3800,6 +3821,7 @@ impl Render for Workspace {
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))
             .children(self.render_transfer(cx).map(|e| fade_in("transfer-in", e, Enter::Dialog)))
             .children(self.render_update_dialog(cx).map(|e| fade_in("update-dialog-in", e, Enter::Dialog)))
+            .children(self.render_picture(window, cx).map(|e| fade_in("picture-in", e, Enter::Dialog)))
             .children(self.render_about(cx).map(|e| fade_in("about-in", e, Enter::Dialog)))
             .children(self.render_support_balloon(cx).map(|e| fade_in("support-balloon-in", e, Enter::Toast)))
             .children(self.render_folder_picker(cx).map(|e| fade_in("folder-picker-in", e, Enter::Dialog)))

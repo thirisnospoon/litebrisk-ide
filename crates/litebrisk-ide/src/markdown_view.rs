@@ -2,13 +2,14 @@
 //! side, or the preview alone (the three buttons in its top-right corner). The preview is
 //! drawn by GPUI from `markdown`'s blocks: headings, paragraphs with bold, italics,
 //! inline code, strikethrough and links, nested and task lists, quotes, tables, rules, code
-//! blocks highlighted like the editor, and local images.
+//! blocks highlighted like the editor, Mermaid diagrams (`mermaid_view.rs`) and local images.
 //!
 //! The text is parsed on a background thread after typing pauses; the preview keeps the old
 //! blocks until the new ones land. In the split view the preview follows the editor's
 //! scroll position by source line.
 
 use crate::editor::Editor;
+use crate::mermaid_view::{self, Layouter};
 use crate::theme::{mono_font, ui_font, ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{
@@ -64,6 +65,8 @@ type CodeSpans = Vec<Vec<(Range<usize>, Highlight)>>;
 
 /// The local image files of a document that exist, by the image's `src` (trimmed).
 type Images = std::collections::HashMap<String, PathBuf>;
+/// The Mermaid blocks, by their index among the code blocks in document order.
+type Diagrams = std::collections::HashMap<usize, mermaid_view::Outcome>;
 /// What a click on a link does.
 pub type OnLink = std::rc::Rc<dyn Fn(&str, &mut gpui::App)>;
 
@@ -97,7 +100,7 @@ impl Prepared {
             .line_height(gpui::relative(1.5))
             .text_color(Theme::text())
             .children(self.doc.blocks.iter().enumerate().map(|(ix, b)| {
-                let mut r = Render { images: &self.images, code: &self.code, code_ix: self.code_ix[ix], on_link: on_link.clone(), block: ix, seq: 0 };
+                let mut r = Render { images: &self.images, code: &self.code, diagrams: None, code_ix: self.code_ix[ix], on_link: on_link.clone(), block: ix, seq: 0 };
                 r.block(b, 0)
             }))
             .into_any_element()
@@ -133,6 +136,24 @@ fn image_files(doc: &Document, dir: &Path) -> Images {
     out
 }
 
+/// The sources of a document's diagrams are laid out up to this much together.
+const DIAGRAM_BYTES: usize = 512 * 1024;
+
+/// Lays out the Mermaid blocks of `doc`.
+fn diagrams_of(doc: &Document, layouter: &Layouter) -> Diagrams {
+    let mut left = DIAGRAM_BYTES;
+    code_blocks(doc)
+        .into_iter()
+        .enumerate()
+        .filter(|(_, (lang, _))| mermaid::is_mermaid(lang))
+        .map(|(ix, (_, text))| {
+            let fits = text.len() <= left;
+            left = left.saturating_sub(text.len());
+            (ix, if fits { layouter.layout(text) } else { Err(mermaid::Error::TooBig) })
+        })
+        .collect()
+}
+
 /// Typing pauses this long before the preview is rebuilt; longer for long files.
 const DEBOUNCE: Duration = Duration::from_millis(120);
 const DEBOUNCE_LONG: Duration = Duration::from_millis(400);
@@ -148,6 +169,7 @@ pub struct MarkdownView {
     /// The local image files of `doc` that exist, by their `src`: looked up with the parse,
     /// on its thread, so drawing never touches the disk.
     images: Arc<Images>,
+    diagrams: Arc<Diagrams>,
     /// Buffer version of `doc` (`u64::MAX`: none yet).
     parsed: u64,
     /// A parse is scheduled or running for this version.
@@ -177,6 +199,7 @@ impl MarkdownView {
             doc: Arc::new(Document::default()),
             code: Arc::new(Vec::new()),
             images: Arc::new(Images::new()),
+            diagrams: Arc::default(),
             parsed: u64::MAX,
             pending: None,
             list: ListState::new(0, ListAlignment::Top, px(600.)),
@@ -207,6 +230,13 @@ impl MarkdownView {
     #[cfg(feature = "smoke")]
     pub fn parsed_version(&self) -> u64 {
         self.parsed
+    }
+
+    /// How many diagrams are drawn, and how many are shown as their source (smokes).
+    #[cfg(feature = "smoke")]
+    pub fn diagram_counts(&self) -> (usize, usize) {
+        let drawn = self.diagrams.values().filter(|d| d.is_ok()).count();
+        (drawn, self.diagrams.len() - drawn)
     }
 
     /// Blocks laid out in the preview's list, and whether the first one was painted (smokes).
@@ -255,6 +285,7 @@ impl MarkdownView {
         let long = ed.read(cx).buffer.len_chars() > LONG_TEXT;
         let weak = ed.downgrade();
         let dir = self.dir.clone();
+        let fonts = cx.text_system().clone();
         cx.spawn(async move |this, cx| {
             if debounce {
                 cx.background_executor().timer(if long { DEBOUNCE_LONG } else { DEBOUNCE }).await;
@@ -266,20 +297,22 @@ impl MarkdownView {
             }) else {
                 return;
             };
-            let (doc, code, images, ms) = cx
+            let (doc, code, images, diagrams, ms) = cx
                 .background_executor()
                 .spawn(async move {
                     let t = std::time::Instant::now();
                     let doc = markdown::parse(&text);
                     let code = highlight_code(&doc);
                     let images = image_files(&doc, &dir);
-                    (doc, code, images, t.elapsed().as_secs_f32() * 1000.)
+                    let diagrams = diagrams_of(&doc, &Layouter::new(fonts));
+                    (doc, code, images, diagrams, t.elapsed().as_secs_f32() * 1000.)
                 })
                 .await;
             let _ = this.update(cx, |v, cx| {
                 if v.pending == Some(version) {
                     v.pending = None;
                 }
+                v.diagrams = Arc::new(diagrams);
                 v.apply(doc, code, images, version, ms);
                 cx.notify();
             });
@@ -406,6 +439,7 @@ impl MarkdownView {
         let doc = self.doc.clone();
         let code = self.code.clone();
         let images = self.images.clone();
+        let diagrams = self.diagrams.clone();
         let weak = cx.entity().downgrade();
         let on_link: OnLink = std::rc::Rc::new(move |url, cx| {
             let _ = weak.update(cx, |v, cx| v.open_link(url, cx));
@@ -419,7 +453,7 @@ impl MarkdownView {
             list(self.list.clone(), move |ix, _, _| {
                 let Some(b) = doc.blocks.get(ix) else { return div().into_any_element() };
                 let _s = crate::stall::span("markdown.block");
-                let mut r = Render { images: &images, code: &code, code_ix: code_ix[ix], on_link: on_link.clone(), block: ix, seq: 0 };
+                let mut r = Render { images: &images, code: &code, diagrams: settings::mermaid_diagrams().then_some(&*diagrams), code_ix: code_ix[ix], on_link: on_link.clone(), block: ix, seq: 0 };
                 div().w_full().px(px(28.)).pb(px(12.)).when(ix == 0, |d| d.pt(px(18.))).child(r.block(b, 0)).into_any_element()
             })
             .size_full()
@@ -502,24 +536,30 @@ thread_local! {
 
 /// The highlights of every code block, in document order (empty for unknown languages).
 fn highlight_code(doc: &Document) -> CodeSpans {
+    let spans = |(lang, text): (&str, &str)| {
+        let spans = match fence_lang(lang) {
+            _ if text.len() > 256 * 1024 => Vec::new(),
+            Some(FenceLang::Tree(l)) => TREES.with_borrow_mut(|t| {
+                let tree = t.entry(l).or_insert_with(|| syntax::SyntaxTree::new(l));
+                tree.parse(text);
+                tree.highlights(text, 0..text.len())
+            }),
+            Some(FenceLang::Sql) => syntax::highlight_sql(text, 0..text.len()),
+            Some(FenceLang::Http) => http_client::highlight::highlight(text, 0..text.len()),
+            None => Vec::new(),
+        };
+        spans.into_iter().map(|s| (s.range, s.kind)).collect()
+    };
+    code_blocks(doc).into_iter().map(spans).collect()
+}
+
+/// The language and text of every code block, in document order.
+fn code_blocks(doc: &Document) -> Vec<(&str, &str)> {
     let mut out = Vec::new();
     let mut stack: Vec<&Block> = doc.blocks.iter().rev().collect();
     while let Some(b) = stack.pop() {
         match &b.kind {
-            BlockKind::Code { lang, text } => {
-                let spans = match fence_lang(lang) {
-                    _ if text.len() > 256 * 1024 => Vec::new(),
-                    Some(FenceLang::Tree(l)) => TREES.with_borrow_mut(|t| {
-                        let tree = t.entry(l).or_insert_with(|| syntax::SyntaxTree::new(l));
-                        tree.parse(text);
-                        tree.highlights(text, 0..text.len())
-                    }),
-                    Some(FenceLang::Sql) => syntax::highlight_sql(text, 0..text.len()),
-                    Some(FenceLang::Http) => http_client::highlight::highlight(text, 0..text.len()),
-                    None => Vec::new(),
-                };
-                out.push(spans.into_iter().map(|s| (s.range, s.kind)).collect());
-            }
+            BlockKind::Code { lang, text } => out.push((lang.as_str(), text.as_str())),
             BlockKind::Quote(bs) => stack.extend(bs.iter().rev()),
             BlockKind::List { items, .. } => stack.extend(items.iter().rev().flat_map(|i| i.blocks.iter().rev())),
             _ => {}
@@ -601,6 +641,8 @@ fn style_of(s: &Style) -> HighlightStyle {
 struct Render<'a> {
     images: &'a Images,
     code: &'a CodeSpans,
+    /// None where diagrams are shown as their source.
+    diagrams: Option<&'a Diagrams>,
     /// The next code block's index in document order.
     code_ix: usize,
     on_link: OnLink,
@@ -714,10 +756,14 @@ impl Render<'_> {
             BlockKind::Rule => div().w_full().my(px(6.)).h(px(2.)).bg(Theme::divider()).into_any_element(),
             BlockKind::Code { text, .. } => {
                 let spans = self.code.get(self.code_ix).cloned().unwrap_or_default();
+                let diagram = self.diagrams.and_then(|d| d.get(&self.code_ix));
                 self.code_ix += 1;
+                if let Some(Ok(d)) = diagram {
+                    return div().w_full().py(px(4.)).flex().justify_center().child(mermaid_view::diagram(d.clone())).into_any_element();
+                }
                 let hl = spans.into_iter().map(|(r, k)| (r, HighlightStyle { color: Some(Theme::syntax(k)), ..Default::default() })).collect::<Vec<_>>();
                 let id = self.id();
-                div()
+                let source = div()
                     .id(id)
                     .w_full()
                     .overflow_x_scroll()
@@ -729,8 +775,18 @@ impl Render<'_> {
                     .text_size(ui_px(13.))
                     .line_height(gpui::relative(1.4))
                     .whitespace_nowrap()
-                    .child(StyledText::new(SharedString::from(text.clone())).with_highlights(hl))
-                    .into_any_element()
+                    .child(StyledText::new(SharedString::from(text.clone())).with_highlights(hl));
+                match diagram {
+                    Some(Err(e)) => div()
+                        .w_full()
+                        .flex()
+                        .flex_col()
+                        .gap(px(3.))
+                        .child(source)
+                        .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(mermaid_view::why_not(e)))
+                        .into_any_element(),
+                    _ => source.into_any_element(),
+                }
             }
             BlockKind::Quote(blocks) => div()
                 .w_full()

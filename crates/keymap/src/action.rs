@@ -126,6 +126,7 @@ actions! {
     Paste => "Paste", "Edit";
     PasteFromHistory => "Paste from History", "Edit";
     CopyPath => "Copy Path/Reference", "Edit";
+    CopyCodeAsPicture => "Copy Code as Picture…", "Edit";
     SelectAll => "Select All", "Edit";
     DuplicateLine => "Duplicate Line or Selection", "Edit";
     DeleteLine => "Delete Line", "Edit";
@@ -239,6 +240,7 @@ actions! {
     ImportSettings => "Import Settings...", "File";
     ShowWhitespaces => "Show Whitespaces", "Active Editor";
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
+    ToggleCsvTable => "CSV as Table", "Active Editor";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
     OpenSelected => "Open / Jump to Source", "File";
