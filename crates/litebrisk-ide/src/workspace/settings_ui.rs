@@ -725,7 +725,7 @@ impl Workspace {
                                 .child(row(tr("Tab limit"), tab_limit))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL › SOFT WRAPS")))
                                 .child(row(tr("Soft-wrap files"), masks))
-                                .child(row("", div().flex().items_center().gap(px(12.)).child(wrap_indent).child(wrap_extra).into_any_element()))
+                                .child(row("", div().flex().flex_wrap().items_center().gap(px(12.)).child(wrap_indent).child(wrap_extra).into_any_element()))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › VIM")))
                                 .child(row("", vim))
                                 .children(vim_options)

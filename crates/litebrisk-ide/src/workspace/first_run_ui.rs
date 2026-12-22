@@ -234,7 +234,7 @@ impl Workspace {
                 .flex()
                 .items_center()
                 .gap(px(10.))
-                .child(div().w(ui_px(96.)).flex_shrink_0().text_color(Theme::text_muted()).child(label))
+                .child(div().w(ui_px(120.)).flex_shrink_0().line_height(gpui::relative(1.2)).text_color(Theme::text_muted()).child(label))
                 .child(value.flex_1().min_w_0())
         };
         let style = div()

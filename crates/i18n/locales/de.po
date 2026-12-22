@@ -3780,7 +3780,7 @@ msgid "Do Refactor"
 msgstr "Refaktorierung ausführen"
 
 msgid "Show inlay hints (inferred types, parameter names)"
-msgstr "Inlay-Hinweise anzeigen (abgeleitete Typen, Parameternamen)"
+msgstr "Inlay-Hinweise anzeigen (Typen, Parameternamen)"
 
 msgid "Show usages above classes and functions"
 msgstr "Verwendungen über Klassen und Funktionen anzeigen"
@@ -7086,7 +7086,7 @@ msgid "Project colors"
 msgstr "Projektfarben"
 
 msgid "Taskbar button"
-msgstr "Taskleisten-Schaltfläche"
+msgstr "Taskleiste"
 
 msgid "Shortcuts"
 msgstr "Tastenkürzel"

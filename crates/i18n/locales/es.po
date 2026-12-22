@@ -3780,7 +3780,7 @@ msgid "Do Refactor"
 msgstr "Refactorizar"
 
 msgid "Show inlay hints (inferred types, parameter names)"
-msgstr "Mostrar sugerencias en línea (tipos inferidos, nombres de parámetros)"
+msgstr "Mostrar sugerencias en línea (tipos, parámetros)"
 
 msgid "Show usages above classes and functions"
 msgstr "Mostrar usos sobre clases y funciones"
