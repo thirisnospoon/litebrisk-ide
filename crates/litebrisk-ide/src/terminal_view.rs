@@ -150,7 +150,11 @@ pub struct FailedRun {
 
 impl gpui::EventEmitter<RunEvent> for TerminalPanel {}
 
-const LINK: [u8; 3] = [0x56, 0x8a, 0xf2];
+/// The color of a link in the console.
+fn link_color() -> [u8; 3] {
+    let [_, r, g, b] = themes::active().ui.console_link.to_be_bytes();
+    [r, g, b]
+}
 /// Shortest gap between two redraws caused by process output (Windows timers tick every 15.6 ms, so 8 ms
 /// waits come out as about one frame at 60 Hz).
 const FRAME: std::time::Duration = std::time::Duration::from_millis(8);
@@ -256,8 +260,8 @@ struct GridGeom {
 fn hsla(c: [u8; 3]) -> Hsla {
     // The terminal's default colors follow the theme.
     match c {
-        [0xdf, 0xe1, 0xe5] => return Theme::text(),
-        [0x1e, 0x1f, 0x22] => return Theme::console_bg(),
+        terminal::FG => return Theme::text(),
+        terminal::BG => return Theme::console_bg(),
         _ => {}
     }
     rgb(((c[0] as u32) << 16) | ((c[1] as u32) << 8) | c[2] as u32).into()
@@ -1466,7 +1470,7 @@ impl Render for TerminalPanel {
             .flex_col()
             .child(self.render_tabs(cx))
             // Above the console and the test details alike, so neither hides it.
-            .when_some(self.error.clone(), |d, e| d.child(div().flex_shrink_0().px(px(8.)).py(px(2.)).text_color(rgb(0xf05d5d)).child(e)))
+            .when_some(self.error.clone(), |d, e| d.child(div().flex_shrink_0().px(px(8.)).py(px(2.)).text_color(Theme::hues().red).child(e)))
             .when(self.run_mode && self.tabs.is_empty(), |d| {
                 d.child(
                     div()
@@ -1617,10 +1621,11 @@ impl Element for TerminalElement {
             }
             let tab = p.tabs.get(p.active)?;
             let mut snap = tab.session.snapshot();
+            let link = link_color();
             if let Some(h) = &p.link_hover {
                 if h.cells.iter().map(|&i| snap.cells.get(i).map(|c| c.c)).eq(h.text.chars().map(Some)) {
                     for &i in &h.cells {
-                        snap.cells[i].fg = LINK;
+                        snap.cells[i].fg = link;
                         snap.cells[i].underline = true;
                     }
                 }
@@ -1629,6 +1634,7 @@ impl Element for TerminalElement {
         });
         let Some((mut snap, run_mode, trace)) = snap else { return Prepaint { rects: vec![], texts: vec![], cursor: None } };
         if run_mode {
+            let link = link_color();
             // Traceback and `file.py:12` links: blue and underlined. Found in whole
             // lines, so a long path wrapped onto the next row is still one link.
             for cell in snap.cells.iter_mut().filter(|c| c.link) {
@@ -1642,7 +1648,7 @@ impl Element for TerminalElement {
                 for cols in places.map(|l| l.cols).chain(urls) {
                     for ch in cols {
                         if let Some(&i) = idx.get(ch) {
-                            snap.cells[i].fg = LINK;
+                            snap.cells[i].fg = link;
                             snap.cells[i].underline = true;
                         }
                     }

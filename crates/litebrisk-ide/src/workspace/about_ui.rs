@@ -67,7 +67,7 @@ impl Workspace {
                                 .gap(px(12.))
                                 .items_center()
                                 .child(div().size(ui_px(40.)).flex_shrink_0().flex().items_center().justify_center().rounded(px(9.)).bg(Theme::accent()).child(
-                                    crate::icons::ui_icon("zap", 20., gpui::white()),
+                                    crate::icons::ui_icon("zap", 20., Theme::on_accent()),
                                 ))
                                 .child(
                                     div()

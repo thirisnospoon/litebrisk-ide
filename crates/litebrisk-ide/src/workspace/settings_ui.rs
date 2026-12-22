@@ -1,6 +1,6 @@
 //! Settings dialog (Ctrl+Alt+S): theme, smooth scrolling, the caret, sticky lines, editor font, font
 //! size, line spacing, inlay hints, editor tabs, actions on save; font zoom
-//! (Alt+Shift+. / Alt+Shift+, / Ctrl+wheel) and the quick theme switch.
+//! (Alt+Shift+. / Alt+Shift+, / Ctrl+wheel).
 
 use super::Workspace;
 use crate::theme::ui_px;
@@ -12,7 +12,7 @@ use keymap::Action;
 use settings::{self as settings, Settings};
 
 /// A control's `on_click` handler.
-type ClickHandler = Box<dyn Fn(&gpui::ClickEvent, &mut Window, &mut gpui::App) + 'static>;
+pub(super) type ClickHandler = Box<dyn Fn(&gpui::ClickEvent, &mut Window, &mut gpui::App) + 'static>;
 
 pub struct SettingsDialog {
     /// The settings when the dialog opened (Cancel goes back to them).
@@ -27,6 +27,8 @@ pub struct SettingsDialog {
     pub mask_edit: bool,
     /// The bottom left of the Language button, where its menu opens.
     lang_at: std::rc::Rc<std::cell::Cell<gpui::Point<gpui::Pixels>>>,
+    theme_scroll: gpui::ScrollHandle,
+    theme_bar: crate::scrollbar::BarState,
 }
 
 /// A Settings control, in Tab order; steppers carry their step (-1 / +1).
@@ -34,7 +36,8 @@ pub struct SettingsDialog {
 pub(super) enum SetCtl {
     /// The Language button: a menu of the system's language and `i18n::LANGUAGES`.
     Language,
-    Theme(bool),
+    /// The grid of theme previews: the arrow keys move in it.
+    Themes,
     Style(bool),
     UiSize(i8),
     Smooth,
@@ -81,7 +84,7 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            [Language, Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors].to_vec();
+            [Language, Themes, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors].to_vec();
         if platform::taskbar::SUPPORTED {
             v.extend([TaskbarFlash, TaskbarProgress, TaskbarRecent]);
         }
@@ -124,14 +127,7 @@ impl Workspace {
                 self.status = format!("IDE zoom: {:.0}%", z * 100.);
                 window.refresh();
             }
-            Action::QuickSwitchTheme => {
-                let mut s = settings::current();
-                s.light = !s.light;
-                settings::apply(&s);
-                let _ = settings::save(&s);
-                self.status = format!("Theme: {}", if s.light { "Light" } else { "Dark" });
-                window.refresh();
-            }
+            Action::QuickSwitchTheme => self.open_theme_switch(cx),
             _ => {}
         }
         cx.notify();
@@ -139,23 +135,34 @@ impl Workspace {
 
     pub(super) fn open_settings(&mut self, window: &mut Window) {
         let s = settings::current();
-        let installed = window.text_system().all_font_names();
-        let mut fonts: Vec<String> =
-            settings::FONT_CHOICES.iter().filter(|f| installed.iter().any(|i| i.eq_ignore_ascii_case(f))).map(|f| f.to_string()).collect();
-        if !fonts.iter().any(|f| f.eq_ignore_ascii_case(&s.editor_font)) {
-            fonts.insert(0, s.editor_font.clone());
-        }
-        self.settings_dialog = Some(SettingsDialog { orig: s.clone(), draft: s, fonts, kb: None, mask_edit: false, lang_at: Default::default() });
+        let fonts = font_choices(&s.editor_font, window);
+        let theme_scroll = gpui::ScrollHandle::new();
+        super::theme_ui::grid_reveal(&s.theme, &theme_scroll);
+        self.settings_dialog = Some(SettingsDialog { orig: s.clone(), draft: s, fonts, kb: None, mask_edit: false, lang_at: Default::default(), theme_scroll, theme_bar: Default::default() });
     }
 
     /// Change the draft and show it at once.
     pub(super) fn settings_edit(&mut self, f: impl FnOnce(&mut Settings), window: &mut Window) {
-        let Some(d) = self.settings_dialog.as_mut() else { return };
+        let Some(mut d) = self.settings_dialog.take() else { return };
         f(&mut d.draft);
-        d.draft.font_size = d.draft.font_size.clamp(settings::MIN_FONT_SIZE, settings::MAX_FONT_SIZE);
-        d.draft.ui_font_size = d.draft.ui_font_size.clamp(settings::MIN_UI_FONT_SIZE, settings::MAX_UI_FONT_SIZE);
-        d.draft.line_spacing = (d.draft.line_spacing.clamp(0.8, 2.0) * 10.0).round() / 10.0;
-        settings::apply(&d.draft);
+        self.show_settings(&mut d.draft, window);
+        self.settings_dialog = Some(d);
+    }
+
+    fn settings_theme(&mut self, id: &'static str, window: &mut Window, _: &mut Context<Self>) {
+        self.settings_edit(|s| s.theme = id.into(), window);
+        if let Some(d) = self.settings_dialog.as_mut() {
+            d.kb = d.controls().iter().position(|c| *c == SetCtl::Themes);
+            d.mask_edit = false;
+        }
+    }
+
+    /// Brings the sizes of `s` within their limits and applies it, without saving.
+    pub(super) fn show_settings(&mut self, s: &mut Settings, window: &mut Window) {
+        s.font_size = s.font_size.clamp(settings::MIN_FONT_SIZE, settings::MAX_FONT_SIZE);
+        s.ui_font_size = s.ui_font_size.clamp(settings::MIN_UI_FONT_SIZE, settings::MAX_UI_FONT_SIZE);
+        s.line_spacing = (s.line_spacing.clamp(0.8, 2.0) * 10.0).round() / 10.0;
+        settings::apply(s);
         // The Scratches root keeps its name in the tree; it follows a language switch.
         let scratch = super::scratch_ui::scratch_dir();
         if let Some(n) = self.tree.nodes.iter_mut().find(|n| n.parent.is_none() && n.path == scratch) {
@@ -221,6 +228,13 @@ impl Workspace {
                 let t = crate::keys::typed_text(k).unwrap_or_default().to_string();
                 self.settings_edit(|s| s.soft_wrap_files.push_str(&t), window);
             }
+            key @ ("up" | "down" | "left" | "right" | "home" | "end") => {
+                let Some(d) = self.settings_dialog.as_ref().filter(|d| d.focused() == Some(SetCtl::Themes)) else { return };
+                if let Some(id) = super::theme_ui::grid_step(&d.draft.theme, key) {
+                    super::theme_ui::grid_reveal(id, &d.theme_scroll);
+                    self.settings_theme(id, window, cx);
+                }
+            }
             "space" => {
                 if let Some(c) = self.settings_dialog.as_ref().and_then(|d| d.focused()) {
                     self.settings_press(c, window, cx);
@@ -238,13 +252,12 @@ impl Workspace {
             d.mask_edit = c == SetCtl::WrapFiles;
         }
         match c {
-            SetCtl::WrapFiles => {}
+            SetCtl::WrapFiles | SetCtl::Themes => {}
             SetCtl::WrapIndent => self.settings_edit(|s| s.soft_wrap_indent = !s.soft_wrap_indent, window),
             SetCtl::WrapExtra(d) => self.settings_edit(|s| s.soft_wrap_extra_indent = (s.soft_wrap_extra_indent as i32 + d as i32).clamp(0, 16) as u32, window),
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
             SetCtl::CommentSpace => self.settings_edit(|s| s.line_comment_space = !s.line_comment_space, window),
             SetCtl::Language => self.language_menu(cx),
-            SetCtl::Theme(light) => self.settings_edit(|s| s.light = light, window),
             SetCtl::Style(floating) => self.settings_edit(|s| s.floating = floating, window),
             SetCtl::UiSize(d) => self.settings_edit(|s| s.ui_font_size += d as f32, window),
             SetCtl::Font(i) => {
@@ -299,17 +312,7 @@ impl Workspace {
     /// one chosen is checked.
     fn language_menu(&mut self, cx: &mut Context<Self>) {
         let Some(d) = self.settings_dialog.as_ref() else { return };
-        let (at, current) = (d.lang_at.get(), d.draft.language.clone());
-        let item = |label: String, code: &'static str| super::menu_ui::Entry::Item {
-            label,
-            shortcut: if current == code { "\u{2713}".into() } else { String::new() },
-            enabled: true,
-            run: std::rc::Rc::new(move |this: &mut Workspace, w: &mut Window, _: &mut Context<Workspace>| {
-                this.settings_edit(|s| s.language = code.to_string(), w)
-            }),
-        };
-        let mut entries = vec![item(tr("System").to_string(), ""), super::menu_ui::Entry::Separator];
-        entries.extend(i18n::LANGUAGES.iter().map(|(code, name)| item(name.to_string(), code)));
+        let (at, entries) = (d.lang_at.get(), language_entries(&d.draft.language, |this, code, w| this.settings_edit(|s| s.language = code.into(), w)));
         self.open_menu(at, entries, cx);
     }
 
@@ -318,21 +321,7 @@ impl Workspace {
         let s = d.draft.clone();
         let focus = d.focused();
         let chip = |id: (&'static str, usize), on: bool, label: String, c: SetCtl| {
-            div()
-                .id(id)
-                .relative()
-                .px(px(10.))
-                .h(ui_px(26.))
-                .flex()
-                .items_center()
-                .rounded(px(5.))
-                .cursor_pointer()
-                .border_1()
-                .border_color(if on { Theme::accent() } else { Theme::divider() })
-                .when(on, |x| x.bg(Theme::selection_row()))
-                .when(!on, |x| x.hover(|st| st.bg(Theme::hover_row())).active(|st| st.bg(Theme::press())))
-                .child(label)
-                .when(focus == Some(c), |x| x.child(crate::ui_kit::focus_ring(5., 0.)))
+            crate::ui_kit::chip(id, label, on, focus == Some(c))
         };
         let row = |label: &'static str, value: gpui::AnyElement| {
             // The value takes the rest of the width, so a wrapping value (the fonts) grows the
@@ -368,8 +357,8 @@ impl Workspace {
                 .gap(px(6.))
                 .children(items.into_iter().enumerate().map(|(i, (label, on, c))| chip((id, i), on, label, c).on_click(Self::settings_click(c, cx))))
         };
-        let theme =
-            choices("set-theme", vec![(tr("Dark").into(), !s.light, SetCtl::Theme(false)), (tr("Light").into(), s.light, SetCtl::Theme(true))], cx).into_any_element();
+        let theme = super::theme_ui::theme_grid(&s.theme, focus == Some(SetCtl::Themes), px(232.).into(), &d.theme_scroll, &d.theme_bar, Self::settings_theme, cx)
+            .into_any_element();
         // UI style: the setting; LITEBRISK_IDE_DESIGN, when it names a style, wins (and says so).
         let forced = crate::theme::floating_override();
         let style = choices("set-style", vec![(tr("Classic").into(), !s.floating, SetCtl::Style(false)), (tr("Floating").into(), s.floating, SetCtl::Style(true))], cx)
@@ -449,40 +438,8 @@ impl Workspace {
             cx,
         )
         .into_any_element();
-        // A checkbox; filled with the accent when on, so its focus ring sits outside.
         let checkbox = |id: &'static str, on: bool, label: &'static str, note: &'static str, c: SetCtl, cx: &mut Context<Self>| {
-            div()
-                .id(id)
-                .flex()
-                .items_center()
-                .gap(px(8.))
-                .cursor_pointer()
-                .child(
-                    div()
-                        .relative()
-                        .size(ui_px(16.))
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .rounded(px(3.))
-                        .border_1()
-                        .border_color(if on { Theme::accent() } else { Theme::divider() })
-                        .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 12., gpui::white())))
-                        .when(focus == Some(c), |x| x.child(crate::ui_kit::focus_ring(3., if on { 3. } else { 0. }))),
-                )
-                // Label and note wrap when a translation is longer than the row.
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .flex()
-                        .flex_wrap()
-                        .gap_x(px(8.))
-                        .child(div().min_w_0().child(label))
-                        .when(!note.is_empty(), |x| x.child(div().min_w_0().text_color(Theme::text_dim()).child(note))),
-                )
-                .on_click(Self::settings_click(c, cx))
-                .into_any_element()
+            crate::ui_kit::checkbox(id, on, focus == Some(c), label, note).on_click(Self::settings_click(c, cx)).into_any_element()
         };
         let inlay = checkbox("set-inlay", s.inlay_hints, tr("Show inlay hints"), tr("(inferred types, parameter names)"), SetCtl::Inlay, cx);
         let vision = checkbox("set-vision", s.code_vision_usages, tr("Show usages"), tr("(\u{201c}N usages\u{201d} above Python definitions)"), SetCtl::CodeVision, cx);
@@ -631,7 +588,8 @@ impl Workspace {
                                 .px(px(16.))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pb(px(2.)).child(tr("APPEARANCE")))
                                 .child(row(tr("Language"), languages))
-                                .child(row(tr("Theme"), theme))
+                                // The label stands at the top of the tall grid.
+                                .child(row(tr("Theme"), theme).items_start())
                                 .child(row(tr("UI style"), style))
                                 .child(row(tr("UI font size"), ui_size))
                                 .child(row(tr("Animations"), animations))
@@ -720,8 +678,8 @@ impl Workspace {
         let show = || {
             let s = settings::current();
             format!(
-                "light={} font={} size={} spacing={} line_height={}",
-                s.light,
+                "theme={} font={} size={} spacing={} line_height={}",
+                s.theme,
                 s.editor_font,
                 settings::font_size(),
                 s.line_spacing,
@@ -735,7 +693,7 @@ impl Workspace {
             return;
         }
         eprintln!("smoke-settings: dialog open={} fonts={:?}", self.settings_dialog.is_some(), self.settings_dialog.as_ref().map(|d| d.fonts.clone()));
-        self.settings_edit(|s| s.light = true, window);
+        self.settings_edit(|s| s.theme = "light".into(), window);
         self.settings_edit(|s| s.font_size += 2.0, window);
         eprintln!("smoke-settings: light + size+2 (live) -> {} text color {:?}", show(), Theme::editor_bg());
         self.smoke_press("escape", window, cx);
@@ -764,24 +722,24 @@ impl Workspace {
         // Keyboard focus: Tab / Shift+Tab move the ring, Space presses the focused control,
         // Enter on Cancel cancels.
         self.dispatch(Action::Settings, window, cx);
-        let light0 = settings::current().light;
-        self.smoke_press("tab tab space", window, cx);
-        let (at, light) = (self.settings_dialog.as_ref().and_then(|d| d.focused()), settings::current().light);
+        let theme0 = settings::current().theme;
+        self.smoke_press("tab tab right", window, cx);
+        let (at, theme) = (self.settings_dialog.as_ref().and_then(|d| d.focused()), settings::current().theme);
         self.smoke_press("shift-tab", window, cx);
         let back = self.settings_dialog.as_ref().and_then(|d| d.focused());
         self.smoke_press("shift-tab shift-tab", window, cx);
         let wrapped = self.settings_dialog.as_ref().and_then(|d| d.focused());
         self.smoke_press("enter", window, cx);
         eprintln!(
-            "smoke-settings: tab tab space -> {at:?} light {light0}->{light}; shift-tab -> {back:?}; twice more -> {wrapped:?}; Cancel+Enter -> open={} light={}",
+            "smoke-settings: tab tab right -> {at:?} theme {theme0}->{theme}; shift-tab -> {back:?}; twice more -> {wrapped:?}; Cancel+Enter -> open={} theme={}",
             self.settings_dialog.is_some(),
-            settings::current().light
+            settings::current().theme
         );
         self.dispatch(Action::Settings, window, cx);
         let font = self.settings_dialog.as_ref().and_then(|d| d.fonts.last().cloned()).unwrap_or_default();
         self.settings_edit(
             |s| {
-                s.light = true;
+                s.theme = "light".into();
                 s.font_size = 15.0;
                 s.line_spacing = 1.2;
                 s.editor_font = font;
@@ -878,7 +836,7 @@ impl Workspace {
             eprintln!("smoke-history: undo -> {:?}, revisions now {}", ed.read(cx).buffer.text(), history::revisions(&file).len());
         }
         let back = settings::load();
-        eprintln!("smoke-settings: reloaded from disk -> light={} size={}", back.light, back.font_size);
+        eprintln!("smoke-settings: reloaded from disk -> theme={} size={}", back.theme, back.font_size);
         settings::apply(&Settings::default());
         let _ = settings::save(&Settings::default());
         eprintln!("smoke-settings: done");
@@ -886,8 +844,31 @@ impl Workspace {
     }
 }
 
+/// The monospaced fonts to offer: those of `FONT_CHOICES` that are installed, and `current`.
+pub(super) fn font_choices(current: &str, window: &Window) -> Vec<String> {
+    let installed = window.text_system().all_font_names();
+    let mut fonts: Vec<String> = settings::FONT_CHOICES.iter().filter(|f| installed.iter().any(|i| i.eq_ignore_ascii_case(f))).map(|f| f.to_string()).collect();
+    if !fonts.iter().any(|f| f.eq_ignore_ascii_case(current)) {
+        fonts.insert(0, current.to_string());
+    }
+    fonts
+}
+
+/// The Language menu: System, then each language by its own name; `current` is checked.
+pub(super) fn language_entries(current: &str, pick: fn(&mut Workspace, &'static str, &mut Window)) -> Vec<super::menu_ui::Entry> {
+    let item = |label: String, code: &'static str| super::menu_ui::Entry::Item {
+        label,
+        shortcut: if current == code { "\u{2713}".into() } else { String::new() },
+        enabled: true,
+        run: std::rc::Rc::new(move |this: &mut Workspace, w: &mut Window, _: &mut Context<Workspace>| pick(this, code, w)),
+    };
+    let mut entries = vec![item(tr("System").to_string(), ""), super::menu_ui::Entry::Separator];
+    entries.extend(i18n::LANGUAGES.iter().map(|(code, name)| item(name.to_string(), code)));
+    entries
+}
+
 /// The Language button's text: the language's own name, or "System (<name>)".
-fn language_label(setting: &str) -> String {
+pub(super) fn language_label(setting: &str) -> String {
     let name = |code: &str| i18n::LANGUAGES.iter().find(|(c, _)| *c == code).map_or("English", |(_, n)| *n);
     if setting.is_empty() {
         i18n::trf("System ({language})", &[("language", name(settings::language_in_use("")))])

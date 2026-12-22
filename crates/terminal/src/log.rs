@@ -1264,7 +1264,7 @@ mod tests {
         feed(&mut l, "\x1b[31mred\x1b[0m n \x1b[38;5;196mi\x1b[38;2;1;2;3mt\x1b[1;3;4mB\x1b[0;7mv\x1b[0m\n");
         let s = l.snapshot();
         let c = &s.cells;
-        assert_eq!(c[0].fg, crate::ANSI[1]);
+        assert_eq!(c[0].fg, crate::ansi(1));
         assert_eq!((c[0].c, c[2].c), ('r', 'd'));
         assert_eq!(c[4].fg, crate::FG);
         assert_eq!(c[6].fg, [255, 0, 0]);
@@ -1281,7 +1281,7 @@ mod tests {
         feed(&mut l, "\x1b[31merr 1\rE\x1b[39m\n");
         let s = l.snapshot();
         let row = &s.cells[s.cols..2 * s.cols];
-        assert_eq!((row[0].c, row[0].fg, row[1].fg), ('E', crate::ANSI[1], crate::ANSI[1]));
+        assert_eq!((row[0].c, row[0].fg, row[1].fg), ('E', crate::ansi(1), crate::ansi(1)));
     }
 
     #[test]

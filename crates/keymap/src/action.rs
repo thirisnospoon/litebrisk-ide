@@ -225,6 +225,7 @@ actions! {
     CheckForUpdates => "Check for Updates", "Help";
     WhatsNew => "What's New in Litebrisk IDE", "Help";
     SupportProject => "Support Litebrisk IDE", "Help";
+    FirstRunSetup => "First-Run Setup...", "Help";
     About => "About Litebrisk IDE", "Help";
     IncreaseFontSize => "Increase Font Size in All Editors", "View";
     DecreaseFontSize => "Decrease Font Size in All Editors", "View";
@@ -232,7 +233,7 @@ actions! {
     ZoomInIde => "Zoom In IDE", "View";
     ZoomOutIde => "Zoom Out IDE", "View";
     ResetIdeZoom => "Reset IDE Zoom", "View";
-    QuickSwitchTheme => "Switch Light / Dark Theme", "View";
+    QuickSwitchTheme => "Switch Theme...", "View";
     ToggleDistractionFreeMode => "Toggle Distraction Free Mode", "Appearance";
     ToggleZenMode => "Toggle Zen Mode", "Appearance";
     ExportSettings => "Export Settings...", "File";

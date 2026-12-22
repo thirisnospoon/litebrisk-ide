@@ -120,6 +120,8 @@ fn main() {
     // The current folder was read above (a relative argument, the start folder). From here
     // on it is not the project's: Windows finds programs started by bare name there.
     platform::process::leave_current_dir();
+    // Before anything below writes to the settings folder.
+    let first_run = workspace::first_run_ui::wanted();
     // Before the project joins the recent list, which the first trust check trusts.
     project::tidy_folder(&root);
     workspace::decide_trust(&root);
@@ -176,6 +178,9 @@ fn main() {
         #[cfg(feature = "smoke")]
         let options = smoke::window_options(options);
         let handle = cx.open_window(options, |window, cx| cx.new(|cx| Workspace::new(root.clone(), window, cx))).expect("failed to open window");
+        if first_run {
+            let _ = handle.update(cx, |ws, window, cx| ws.first_run_after_frame(window, cx));
+        }
         if let Some(f) = initial_file.clone() {
             let _ = handle.update(cx, |ws, window, cx| ws.open_file(&f, window, cx));
         }

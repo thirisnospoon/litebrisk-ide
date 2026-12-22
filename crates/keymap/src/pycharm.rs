@@ -200,6 +200,7 @@ pub fn pycharm_keymap() -> Keymap {
     k.bind("ctrl-shift-k", A::Push, None);
     k.bind("ctrl-t", A::UpdateProject, None);
     k.bind("alt-`", A::VcsQuickList, None);
+    k.bind("ctrl-`", A::QuickSwitchTheme, None);
     k.bind("ctrl-shift-`", A::Branches, None);
     k.bind("ctrl-alt-z", A::RollbackChanges, None);
     k.bind("ctrl-d", A::ShowDiff, Some(KeyContext::CommitView));

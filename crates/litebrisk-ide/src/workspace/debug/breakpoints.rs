@@ -467,7 +467,7 @@ impl Workspace {
                 .rounded(px(3.))
                 .border_1()
                 .border_color(if on { Theme::accent() } else { Theme::text_dim() })
-                .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 10., gpui::white())))
+                .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 10., Theme::on_accent())))
         };
         let group = |label: &'static str| div().px(px(8.)).pt(px(6.)).pb(px(2.)).text_size(ui_px(11.)).text_color(Theme::text_dim()).child(tr(label));
         let mut list: Vec<gpui::AnyElement> = vec![group(i18n::mark("PYTHON EXCEPTION BREAKPOINTS")).into_any_element()];
@@ -541,7 +541,7 @@ impl Workspace {
                 .rounded(px(5.))
                 .when(!on, |b| b.text_color(Theme::text_dim()).border_1().border_color(Theme::divider()))
                 .when(on, |b| b.cursor_pointer().active(|s| s.bg(Theme::press())))
-                .when(on && primary, |b| b.bg(Theme::accent()).text_color(gpui::white()))
+                .when(on && primary, |b| b.bg(Theme::accent()).text_color(Theme::on_accent()))
                 .when(on && !primary, |b| b.border_1().border_color(Theme::divider()).hover(|st| st.bg(Theme::hover_row())))
                 .child(tr(label))
         };

@@ -4,6 +4,7 @@
 
 use std::borrow::Cow;
 
+use crate::theme::Theme;
 use gpui::{px, svg, AssetSource, Bounds, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Point, SharedString, Styled, Svg, Window};
 
 macro_rules! icons {
@@ -347,47 +348,51 @@ pub fn file_kind(name: &str, is_dir: bool) -> &'static str {
     }
 }
 
-/// A file kind's layers: SVG masks and their colors (two for two-color marks).
-fn file_layers(kind: &str) -> &'static [(&'static str, u32)] {
+/// A layer of a file icon: its SVG mask, its color in the default themes, and the hue it takes
+/// in the others.
+type Layer = (&'static str, u32, fn(&themes::Hues<Hsla>) -> Hsla);
+
+/// A file kind's layers (two for two-color marks).
+fn file_layers(kind: &str) -> &'static [Layer] {
     const GRAY: u32 = 0x9aa0a6;
     match kind {
-        "ft:py" => &[("ft-py-a", 0x3d7ab8), ("ft-py-b", 0xf2c744)],
-        "ft:pyi" => &[("ft-py-a", 0x7f95b3), ("ft-py-b", 0xb8a96e)],
-        "ft:ipynb" => &[("ft-nb-a", 0xf0812b), ("ft-nb-b", GRAY)],
-        "ft:json" => &[("ft-json", 0xe0b84a)],
-        "ft:toml" => &[("ft-file", GRAY), ("ft-letter-t", 0xd08a4f)],
-        "ft:yaml" => &[("ft-file", GRAY), ("ft-letter-y", 0xd9534f)],
-        "ft:cfg" => &[("ft-file", GRAY), ("ft-config", 0x6f9fd8)],
-        "ft:env" => &[("ft-file", GRAY), ("ft-config", 0xe0b84a)],
-        "ft:md" => &[("ft-md", 0x6a9ad8)],
-        "ft:txt" => &[("ft-text", GRAY)],
-        "ft:req" => &[("ft-file", GRAY), ("ft-req-mark", 0x3d7ab8)],
-        "ft:rs" => &[("ft-rs", 0xdea584)],
-        "ft:js" => &[("ft-js", 0xe8c547)],
-        "ft:ts" => &[("ft-ts", 0x3d8fe0)],
-        "ft:html" => &[("ft-html", 0xe8663d)],
-        "ft:css" => &[("ft-css", 0x8a6fd6)],
-        "ft:scss" => &[("ft-css", 0xcf649a)],
-        "ft:sql" => &[("ft-sql", 0x5ba6d6)],
-        "ft:sh" => &[("ft-shell", GRAY)],
-        "ft:ps1" => &[("ft-shell", 0x4f8fd6)],
-        "ft:xml" => &[("ft-xml", 0xf0a050)],
-        "ft:csv" => &[("ft-csv", 0x5fb865)],
-        "ft:lock" => &[("ft-lock", GRAY)],
-        "ft:gitignore" => &[("ft-file", GRAY), ("ft-ignore", 0xf05133)],
-        "ft:dockerignore" => &[("ft-file", GRAY), ("ft-ignore", 0x2496ed)],
-        "ft:docker" => &[("ft-docker", 0x2496ed)],
-        "ft:image" => &[("ft-image", 0x4fb3a6)],
-        "ft:archive" => &[("ft-archive", 0xc9a052)],
-        "ft:pdf" => &[("ft-file", GRAY), ("ft-letter-p", 0xe0544e)],
-        "ft:doc" => &[("ft-file", GRAY), ("ft-letter-w", 0x4a86d8)],
-        "ft:sheet" => &[("ft-file", GRAY), ("ft-letter-x", 0x4fae6a)],
-        "ft:slides" => &[("ft-file", GRAY), ("ft-letter-p", 0xe07a3c)],
-        "ft:dir" => &[("ft-folder", GRAY)],
-        "ft:dir-src" => &[("ft-folder", 0x4b8bbe)],
-        "ft:dir-test" => &[("ft-folder", 0x5fb865)],
-        "ft:dir-ex" => &[("ft-folder", 0xc48a3c)],
-        _ => &[("ft-file", GRAY)],
+        "ft:py" => &[("ft-py-a", 0x3d7ab8, |h| h.blue), ("ft-py-b", 0xf2c744, |h| h.yellow)],
+        "ft:pyi" => &[("ft-py-a", 0x7f95b3, |h| h.blue), ("ft-py-b", 0xb8a96e, |h| h.yellow)],
+        "ft:ipynb" => &[("ft-nb-a", 0xf0812b, |h| h.orange), ("ft-nb-b", GRAY, |h| h.file)],
+        "ft:json" => &[("ft-json", 0xe0b84a, |h| h.yellow)],
+        "ft:toml" => &[("ft-file", GRAY, |h| h.file), ("ft-letter-t", 0xd08a4f, |h| h.orange)],
+        "ft:yaml" => &[("ft-file", GRAY, |h| h.file), ("ft-letter-y", 0xd9534f, |h| h.red)],
+        "ft:cfg" => &[("ft-file", GRAY, |h| h.file), ("ft-config", 0x6f9fd8, |h| h.blue)],
+        "ft:env" => &[("ft-file", GRAY, |h| h.file), ("ft-config", 0xe0b84a, |h| h.yellow)],
+        "ft:md" => &[("ft-md", 0x6a9ad8, |h| h.blue)],
+        "ft:txt" => &[("ft-text", GRAY, |h| h.file)],
+        "ft:req" => &[("ft-file", GRAY, |h| h.file), ("ft-req-mark", 0x3d7ab8, |h| h.blue)],
+        "ft:rs" => &[("ft-rs", 0xdea584, |h| h.orange)],
+        "ft:js" => &[("ft-js", 0xe8c547, |h| h.yellow)],
+        "ft:ts" => &[("ft-ts", 0x3d8fe0, |h| h.blue)],
+        "ft:html" => &[("ft-html", 0xe8663d, |h| h.orange)],
+        "ft:css" => &[("ft-css", 0x8a6fd6, |h| h.purple)],
+        "ft:scss" => &[("ft-css", 0xcf649a, |h| h.pink)],
+        "ft:sql" => &[("ft-sql", 0x5ba6d6, |h| h.teal)],
+        "ft:sh" => &[("ft-shell", GRAY, |h| h.file)],
+        "ft:ps1" => &[("ft-shell", 0x4f8fd6, |h| h.blue)],
+        "ft:xml" => &[("ft-xml", 0xf0a050, |h| h.orange)],
+        "ft:csv" => &[("ft-csv", 0x5fb865, |h| h.green)],
+        "ft:lock" => &[("ft-lock", GRAY, |h| h.file)],
+        "ft:gitignore" => &[("ft-file", GRAY, |h| h.file), ("ft-ignore", 0xf05133, |h| h.red)],
+        "ft:dockerignore" => &[("ft-file", GRAY, |h| h.file), ("ft-ignore", 0x2496ed, |h| h.blue)],
+        "ft:docker" => &[("ft-docker", 0x2496ed, |h| h.blue)],
+        "ft:image" => &[("ft-image", 0x4fb3a6, |h| h.teal)],
+        "ft:archive" => &[("ft-archive", 0xc9a052, |h| h.yellow)],
+        "ft:pdf" => &[("ft-file", GRAY, |h| h.file), ("ft-letter-p", 0xe0544e, |h| h.red)],
+        "ft:doc" => &[("ft-file", GRAY, |h| h.file), ("ft-letter-w", 0x4a86d8, |h| h.blue)],
+        "ft:sheet" => &[("ft-file", GRAY, |h| h.file), ("ft-letter-x", 0x4fae6a, |h| h.green)],
+        "ft:slides" => &[("ft-file", GRAY, |h| h.file), ("ft-letter-p", 0xe07a3c, |h| h.orange)],
+        "ft:dir" => &[("ft-folder", GRAY, |h| h.file)],
+        "ft:dir-src" => &[("ft-folder", 0x4b8bbe, |h| h.blue)],
+        "ft:dir-test" => &[("ft-folder", 0x5fb865, |h| h.green)],
+        "ft:dir-ex" => &[("ft-folder", 0xc48a3c, |h| h.orange)],
+        _ => &[("ft-file", GRAY, |h| h.file)],
     }
 }
 
@@ -395,8 +400,8 @@ fn file_layers(kind: &str) -> &'static [(&'static str, u32)] {
 pub fn file_icon_el(kind: &str, size: f32) -> gpui::AnyElement {
     let s = size * crate::theme::ui_scale();
     let mut d = gpui::div().relative().size(px(s)).flex_none();
-    for (i, &(name, c)) in file_layers(kind).iter().enumerate() {
-        let layer = icon(name, s, gpui::rgb(c));
+    for (i, &(name, brand, hue)) in file_layers(kind).iter().enumerate() {
+        let layer = icon(name, s, Theme::file_icon(brand, hue));
         d = if i == 0 { d.child(layer) } else { d.child(gpui::div().absolute().top_0().left_0().child(layer)) };
     }
     d.into_any_element()
@@ -526,7 +531,7 @@ mod tests {
             ("pkg", true, "ft:dir"),
         ] {
             assert_eq!(file_kind(name, dir), kind, "{name}");
-            for (layer, _) in file_layers(kind) {
+            for (layer, ..) in file_layers(kind) {
                 assert!(Assets.load(&format!("icons/{layer}.svg")).unwrap().is_some(), "{kind}: {layer}");
             }
         }

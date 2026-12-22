@@ -1,0 +1,8 @@
+[package]
+name = "themes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Litebrisk IDE's color themes as data: interface, syntax and terminal colors of each, and the one in use."
+
+[dependencies]

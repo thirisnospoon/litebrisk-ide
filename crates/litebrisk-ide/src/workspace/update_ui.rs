@@ -138,7 +138,7 @@ pub(super) fn button(id: &'static str, text: impl Into<gpui::SharedString>, prim
         .rounded(px(5.))
         .cursor_pointer()
         .text_size(ui_px(12.5))
-        .when(primary, |d| d.bg(Theme::accent()).text_color(gpui::white()))
+        .when(primary, |d| d.bg(Theme::accent()).text_color(Theme::on_accent()))
         .when(!primary, |d| d.border_1().border_color(Theme::divider()))
         .map(|d| crate::ui_kit::button_states(d, primary))
         .child(text.into())
@@ -733,7 +733,7 @@ impl Workspace {
                                 .pt(px(16.))
                                 .pb(px(12.))
                                 .child(div().size(ui_px(40.)).flex_shrink_0().flex().items_center().justify_center().rounded(px(9.)).bg(Theme::accent()).child(
-                                    crate::icons::ui_icon(if self.update.whats_new { "wand-sparkles" } else { "arrow-down-to-line" }, 20., gpui::white()),
+                                    crate::icons::ui_icon(if self.update.whats_new { "wand-sparkles" } else { "arrow-down-to-line" }, 20., Theme::on_accent()),
                                 ))
                                 .child(
                                     div()

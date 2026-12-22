@@ -1017,7 +1017,7 @@ impl NotebookView {
                             .items_center()
                             .rounded(px(4.))
                             .bg(Theme::accent())
-                            .text_color(gpui::white())
+                            .text_color(Theme::on_accent())
                             .cursor_pointer()
                             .child(label)
                             .on_click(cx.listener(move |v, _, _, cx| {

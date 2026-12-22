@@ -417,7 +417,7 @@ impl PythonEnv {
                 .items_center()
                 .rounded(px(5.))
                 .cursor_pointer()
-                .when(primary, |d| d.bg(Theme::accent()).text_color(gpui::white()))
+                .when(primary, |d| d.bg(Theme::accent()).text_color(Theme::on_accent()))
                 .when(!primary, |d| d.border_1().border_color(Theme::border()))
                 .map(|d| crate::ui_kit::button_states(d, primary))
                 .child(label)

@@ -23,7 +23,7 @@ impl Workspace {
         };
         // Settings to carry: a light theme, a keymap change, a file template, a dictionary.
         let mut s = settings::current();
-        s.light = true;
+        s.theme = "nord".into();
         s.font_size = 15.0;
         settings::apply(&s);
         check(settings::save(&s).is_ok(), format!("settings saved in {}", cfg.display()));
@@ -43,7 +43,7 @@ impl Workspace {
             format!("exported to {} ({} bytes)", zip.display(), std::fs::metadata(&zip).map(|m| m.len()).unwrap_or(0)),
         );
         // Change everything, then import.
-        s.light = false;
+        s.theme = settings::DEFAULT_THEME.into();
         s.font_size = 12.0;
         settings::apply(&s);
         let _ = settings::save(&s);
@@ -57,7 +57,7 @@ impl Workspace {
         }
         self.transfer_import(window, cx);
         let now = settings::current();
-        check(now.light && (now.font_size - 15.0).abs() < 0.01, format!("settings back: light={} font {}", now.light, now.font_size));
+        check(now.theme == "nord" && (now.font_size - 15.0).abs() < 0.01, format!("settings back: theme={} font {}", now.theme, now.font_size));
         check(cfg.join("keymap.json").is_file() && cfg.join("fileTemplates").join("Python Script.py").is_file(), "keymap and file template back".into());
         check(cfg.join("settings.json.bak").is_file(), "the replaced settings.json kept as settings.json.bak".into());
         let done = self.transfer.as_ref().and_then(|t| t.done_message()).unwrap_or_default();

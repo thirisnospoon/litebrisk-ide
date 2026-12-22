@@ -235,7 +235,7 @@ impl Workspace {
                                 .rounded(px(3.))
                                 .border_1()
                                 .border_color(if on { Theme::accent() } else { Theme::divider() })
-                                .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 12., gpui::white())))
+                                .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 12., Theme::on_accent())))
                                 .when(focused, |x| x.child(crate::ui_kit::focus_ring(3., if on { 3. } else { 0. }))),
                         )
                         .child(tr(p.label))

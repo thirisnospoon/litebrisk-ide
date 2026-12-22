@@ -19,7 +19,9 @@ const LINE_FACTOR: f32 = 20.0 / 13.5;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
-    pub light: bool,
+    /// The color theme: a `themes::Theme::id`. One this version does not know (settings of a
+    /// newer version) is kept in the file and shown as the default theme.
+    pub theme: String,
     pub editor_font: String,
     pub font_size: f32,
     pub line_spacing: f32,
@@ -135,13 +137,15 @@ impl MapWidth {
     }
 }
 
+pub const DEFAULT_THEME: &str = "dark";
+
 /// The default for "Soft-wrap these files".
 pub const DEFAULT_SOFT_WRAP_FILES: &str = "*.md; *.txt; *.rst; *.adoc";
 
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            light: false,
+            theme: DEFAULT_THEME.into(),
             editor_font: platform::fonts::mono().to_string(),
             font_size: DEFAULT_FONT_SIZE,
             line_spacing: 1.0,
@@ -187,7 +191,6 @@ impl Default for Settings {
     }
 }
 
-static LIGHT: AtomicBool = AtomicBool::new(false);
 static INLAY_HINTS: AtomicBool = AtomicBool::new(true);
 static BIOME_EVERYWHERE: AtomicBool = AtomicBool::new(false);
 static SPELL_CHECK: AtomicBool = AtomicBool::new(true);
@@ -264,8 +267,8 @@ fn read(p: &Path) -> Settings {
             let _ = std::fs::copy(p, p.with_extension("json.bak"));
         }
         if let Ok(v) = parsed {
-            if let Some(t) = v.get("theme").and_then(|t| t.as_str()) {
-                s.light = t == "light";
+            if let Some(t) = v.get("theme").and_then(|t| t.as_str()).filter(|t| !t.is_empty()) {
+                s.theme = t.to_string();
             }
             if let Some(f) = v.get("editor_font").and_then(|t| t.as_str()).filter(|f| !f.trim().is_empty()) {
                 s.editor_font = f.to_string();
@@ -360,7 +363,7 @@ fn read(p: &Path) -> Settings {
 
 /// Make `s` current (painting picks it up on the next frame).
 pub fn apply(s: &Settings) {
-    LIGHT.store(s.light, Ordering::Relaxed);
+    themes::set_active(&s.theme);
     INLAY_HINTS.store(s.inlay_hints, Ordering::Relaxed);
     BIOME_EVERYWHERE.store(s.biome_everywhere, Ordering::Relaxed);
     SPELL_CHECK.store(s.spell_check, Ordering::Relaxed);
@@ -438,7 +441,7 @@ fn save_at(p: &Path, s: &Settings, loaded: &mut Option<serde_json::Value>) -> st
 
 fn to_json(s: &Settings) -> serde_json::Value {
     serde_json::json!({
-        "theme": if s.light { "light" } else { "dark" },
+        "theme": s.theme,
         "editor_font": s.editor_font,
         "font_size": (s.font_size as f64 * 10.0).round() / 10.0,
         "line_spacing": (s.line_spacing as f64 * 10.0).round() / 10.0,
@@ -516,8 +519,9 @@ pub fn line_comment_style() -> (bool, bool) {
     (s.line_comment_first_column, s.line_comment_space)
 }
 
+/// Whether the theme in use is a light one.
 pub fn is_light() -> bool {
-    LIGHT.load(Ordering::Relaxed)
+    themes::active().light
 }
 
 /// The UI style setting (`theme::floating()` is what is in effect: LITEBRISK_IDE_DESIGN overrides it).
@@ -714,7 +718,7 @@ mod tests {
     /// Every setting away from its default.
     fn changed() -> Settings {
         Settings {
-            light: true,
+            theme: "nord".into(),
             editor_font: "JetBrains Mono".into(),
             font_size: 15.5,
             line_spacing: 1.2,
@@ -826,7 +830,7 @@ mod tests {
         // An old file with a few keys: those are read, the rest are defaults; values out of
         // range are clamped.
         std::fs::write(&p, r#"{"theme": "light", "font_size": 99, "ui_style": "islands"}"#).unwrap();
-        assert_eq!(read(&p), Settings { light: true, font_size: MAX_FONT_SIZE, floating: true, ..Settings::default() });
+        assert_eq!(read(&p), Settings { theme: "light".into(), font_size: MAX_FONT_SIZE, floating: true, ..Settings::default() });
         cleanup(&p);
     }
 
@@ -849,6 +853,21 @@ mod tests {
         assert_eq!(v["font_size"], json!(18.0));
         assert_eq!(v["tab_rows"], json!(true));
         assert_eq!(loaded, Some(to_json(&saved)));
+        cleanup(&p);
+    }
+
+    /// What 0.7 wrote still means the same two themes, and a theme of a newer version is not
+    /// lost by saving something else.
+    #[test]
+    fn themes_of_other_versions() {
+        assert_eq!((themes::THEMES[themes::index_of("dark")].light, themes::THEMES[themes::index_of("light")].light), (false, true));
+        assert_eq!(themes::THEMES[0].id, DEFAULT_THEME);
+        let p = file("theme");
+        std::fs::write(&p, r#"{"theme": "from-the-future"}"#).unwrap();
+        let s = read(&p);
+        assert_eq!(themes::index_of(&s.theme), 0);
+        save_at(&p, &Settings { tab_rows: true, ..s }, &mut None).unwrap();
+        assert_eq!(json_of(&p)["theme"], json!("from-the-future"));
         cleanup(&p);
     }
 

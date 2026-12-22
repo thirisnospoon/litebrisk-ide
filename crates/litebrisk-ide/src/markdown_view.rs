@@ -757,7 +757,7 @@ impl Render<'_> {
                             .rounded(px(3.))
                             .border_1()
                             .border_color(if done { Theme::accent() } else { Theme::text_dim() })
-                            .when(done, |d| d.bg(Theme::accent()).child(crate::icons::ui_icon("check", 10., gpui::white())))
+                            .when(done, |d| d.bg(Theme::accent()).child(crate::icons::ui_icon("check", 10., Theme::on_accent())))
                             .into_any_element(),
                         (None, Some(n)) => div().child(format!("{}.", n + i as u64)).into_any_element(),
                         (None, None) => div().child(bullet).into_any_element(),

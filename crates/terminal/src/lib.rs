@@ -820,34 +820,23 @@ pub enum SelectKind {
     Line,
 }
 
-/// Our own dark ANSI palette (readable on #1e1f22), overridable by OSC 4/10/11.
+/// The theme's ANSI palette, overridable by OSC 4/10/11.
 struct Palette<'a> {
     overrides: &'a alacritty_terminal::term::color::Colors,
 }
 
-const ANSI: [[u8; 3]; 16] = [
-    [0x1e, 0x1f, 0x22], // black
-    [0xf0, 0x5d, 0x5d], // red
-    [0x5f, 0xb8, 0x65], // green
-    [0xe0, 0xa8, 0x5a], // yellow
-    [0x56, 0x8a, 0xf2], // blue
-    [0xc7, 0x7d, 0xbb], // magenta
-    [0x2a, 0xac, 0xb8], // cyan
-    [0xbc, 0xbe, 0xc4], // white
-    [0x6f, 0x73, 0x7a], // bright black
-    [0xff, 0x7b, 0x72], // bright red
-    [0x7e, 0xd3, 0x84], // bright green
-    [0xf2, 0xc5, 0x5c], // bright yellow
-    [0x7c, 0xa8, 0xff], // bright blue
-    [0xe0, 0x9e, 0xd6], // bright magenta
-    [0x5c, 0xd2, 0xdc], // bright cyan
-    [0xf0, 0xf1, 0xf3], // bright white
-];
-const FG: [u8; 3] = [0xdf, 0xe1, 0xe5];
-const BG: [u8; 3] = [0x1e, 0x1f, 0x22];
+/// Stand for the theme's text and console background: the view draws those instead.
+pub const FG: [u8; 3] = [0xdf, 0xe1, 0xe5];
+pub const BG: [u8; 3] = [0x1e, 0x1f, 0x22];
 
 fn rgb(c: Rgb) -> [u8; 3] {
     [c.r, c.g, c.b]
+}
+
+/// Color `i` (0..16) of the theme in use.
+fn ansi(i: usize) -> [u8; 3] {
+    let [_, r, g, b] = themes::active().ansi[i].to_be_bytes();
+    [r, g, b]
 }
 
 fn dim(c: [u8; 3]) -> [u8; 3] {
@@ -865,11 +854,11 @@ impl Palette<'_> {
             NamedColor::Background => BG,
             NamedColor::Cursor => FG,
             NamedColor::DimForeground => dim(FG),
-            _ if i < 16 => ANSI[i],
+            _ if i < 16 => ansi(i),
             // Dim variants (DimBlack..DimWhite) follow Cursor in the enum.
             _ => {
                 let base = i.saturating_sub(NamedColor::DimBlack as usize).min(7);
-                dim(ANSI[base])
+                dim(ansi(base))
             }
         }
     }
@@ -879,7 +868,7 @@ impl Palette<'_> {
             return rgb(c);
         }
         match i {
-            0..=15 => ANSI[i as usize],
+            0..=15 => ansi(i as usize),
             16..=231 => {
                 let i = i - 16;
                 let level = |v: u8| if v == 0 { 0 } else { 55 + v * 40 };

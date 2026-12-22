@@ -106,8 +106,8 @@ enum RowKind {
     Column(usize, usize, usize, usize),
     Message(usize, String, bool),
     /// Under a table: a keys / foreign keys / indexes folder or one of its items, with its
-    /// icon, color, name and detail.
-    Detail(usize, &'static str, u32, String, String),
+    /// icon, name and detail.
+    Detail(usize, &'static str, String, String),
 }
 
 /// A table's keys and indexes, loaded the first time the table is expanded.
@@ -1304,21 +1304,21 @@ impl DbModel {
             },
             RowKind::Table(di, si, ti) => match self.live(*di).and_then(|l| l.schemas.get(*si)?.tables.get(*ti)) {
                 Some(t) => {
-                    let (g, c) = if t.kind == TableKind::View { ("◫", 0x9876aa) } else { ("▦", 0x6c9be8) };
-                    (g.into(), gpui::rgb(c).into(), t.name.clone(), String::new(), Theme::text())
+                    let (g, c) = if t.kind == TableKind::View { ("◫", Theme::hues().purple) } else { ("▦", Theme::hues().blue) };
+                    (g.into(), c, t.name.clone(), String::new(), Theme::text())
                 }
                 None => (String::new(), Theme::text_muted(), String::new(), String::new(), Theme::text()),
             },
             RowKind::Column(di, si, ti, ci) => match self.live(*di).and_then(|l| l.schemas.get(*si)?.tables.get(*ti)?.columns.get(*ci)) {
                 Some(c) => {
                     let icon = if c.primary_key { "⚷" } else { "▪" };
-                    let color = if c.primary_key { gpui::rgb(0xe0a85a).into() } else { Theme::text_dim() };
+                    let color = if c.primary_key { Theme::hues().orange } else { Theme::text_dim() };
                     let null = if c.nullable { "" } else { " not null" };
                     (icon.into(), color, c.name.clone(), format!("{}{null}", c.type_name), Theme::text())
                 }
                 None => (String::new(), Theme::text_muted(), String::new(), String::new(), Theme::text()),
             },
-            RowKind::Detail(_, icon, color, label, detail) => (icon.to_string(), gpui::rgb(*color).into(), label.clone(), detail.clone(), Theme::text()),
+            RowKind::Detail(_, icon, label, detail) => (icon.to_string(), detail_color(icon), label.clone(), detail.clone(), Theme::text()),
             RowKind::Message(_, m, err) => (
                 if *err { "!".into() } else { "…".into() },
                 Theme::text_muted(),
@@ -1597,7 +1597,7 @@ impl DbModel {
                 .items_center()
                 .rounded(px(5.))
                 .cursor_pointer()
-                .when(primary, |b| b.bg(Theme::accent()).text_color(gpui::white()))
+                .when(primary, |b| b.bg(Theme::accent()).text_color(Theme::on_accent()))
                 .when(!primary, |b| b.border_1().border_color(Theme::divider()).hover(|s| s.bg(Theme::hover_row())))
                 .child(label)
         };
@@ -2239,43 +2239,54 @@ async fn db_smoke_more(this: WeakEntity<Workspace>, m: Entity<DbModel>, bg: gpui
     eprintln!("smoke-db: more done");
 }
 
+/// The color of a key, index or trigger in the tree, by its icon.
+fn detail_color(icon: &str) -> gpui::Hsla {
+    let h = Theme::hues();
+    match icon {
+        "⚷" => h.orange,
+        "↗" => h.blue,
+        "ϟ" => h.pink,
+        _ => h.gray,
+    }
+}
+
 /// The keys / foreign keys / indexes folders of a table and, when open, their items.
 fn detail_rows(rows: &mut Vec<Row>, expanded: &HashSet<String>, di: usize, tk: &str, d: &TableDetails) {
     let cols = |c: &[String]| format!("({})", c.join(", "));
-    let keys: Vec<(&'static str, u32, String, String)> = d
+    let keys: Vec<(&'static str, String, String)> = d
         .keys
         .iter()
         .filter(|k| k.kind != KeyKind::Foreign)
         .map(|k| {
-            let (icon, color, what) = if k.kind == KeyKind::Primary { ("⚷", 0xe0a85a, tr("primary")) } else { ("◆", 0x8c8c8c, tr("unique")) };
-            (icon, color, k.name.clone(), format!("{} {what}", cols(&k.columns)))
+            let (icon, what) = if k.kind == KeyKind::Primary { ("⚷", tr("primary")) } else { ("◆", tr("unique")) };
+            (icon, k.name.clone(), format!("{} {what}", cols(&k.columns)))
         })
         .collect();
-    let fks: Vec<(&'static str, u32, String, String)> = d
+    let fks: Vec<(&'static str, String, String)> = d
         .keys
         .iter()
         .filter(|k| k.kind == KeyKind::Foreign)
         .map(|k| {
             let to = k.references.as_ref().map(|(t, c)| if c.is_empty() { t.clone() } else { format!("{t}{}", cols(c)) }).unwrap_or_default();
-            ("↗", 0x6c9be8, k.name.clone(), format!("{} → {to}", cols(&k.columns)))
+            ("↗", k.name.clone(), format!("{} → {to}", cols(&k.columns)))
         })
         .collect();
-    let idx: Vec<(&'static str, u32, String, String)> = d
+    let idx: Vec<(&'static str, String, String)> = d
         .indexes
         .iter()
-        .map(|i| ("≡", 0x8c8c8c, i.name.clone(), format!("{}{}", cols(&i.columns), if i.unique { format!(" {}", tr("unique")) } else { String::new() })))
+        .map(|i| ("≡", i.name.clone(), format!("{}{}", cols(&i.columns), if i.unique { format!(" {}", tr("unique")) } else { String::new() })))
         .collect();
-    let trg: Vec<(&'static str, u32, String, String)> = d.triggers.iter().map(|t| ("ϟ", 0xc77dbb, t.name.clone(), t.when.to_lowercase())).collect();
+    let trg: Vec<(&'static str, String, String)> = d.triggers.iter().map(|t| ("ϟ", t.name.clone(), t.when.to_lowercase())).collect();
     for (name, items) in [(mark("keys"), keys), (mark("foreign keys"), fks), (mark("indexes"), idx), (mark("triggers"), trg)] {
         if items.is_empty() {
             continue;
         }
         let gk = format!("{tk}/g:{name}");
         let n = items.len();
-        rows.push(Row { depth: 3, kind: RowKind::Detail(di, "▣", 0x8c8c8c, tr(name).into(), n.to_string()), key: gk.clone(), expandable: true });
+        rows.push(Row { depth: 3, kind: RowKind::Detail(di, "▣", tr(name).into(), n.to_string()), key: gk.clone(), expandable: true });
         if expanded.contains(&gk) {
-            for (icon, color, label, detail) in items {
-                rows.push(Row { depth: 4, kind: RowKind::Detail(di, icon, color, label, detail), key: String::new(), expandable: false });
+            for (icon, label, detail) in items {
+                rows.push(Row { depth: 4, kind: RowKind::Detail(di, icon, label, detail), key: String::new(), expandable: false });
             }
         }
     }
@@ -2297,9 +2308,9 @@ fn console_path(ds: &DataSource) -> PathBuf {
 
 pub fn driver_badge(d: Driver) -> (&'static str, gpui::Hsla) {
     match d {
-        Driver::Postgres => ("Pg", gpui::rgb(0x6c9be8).into()),
-        Driver::Mysql => ("My", gpui::rgb(0xe0a85a).into()),
-        Driver::Sqlite => ("Lt", gpui::rgb(0x5fb865).into()),
+        Driver::Postgres => ("Pg", Theme::hues().blue),
+        Driver::Mysql => ("My", Theme::hues().orange),
+        Driver::Sqlite => ("Lt", Theme::hues().green),
     }
 }
 

@@ -100,7 +100,10 @@ impl Workspace {
                 self.dispatch(Action::ToggleBreakpoint, window, cx);
                 self.dispatch(Action::DebugContext, window, cx);
             }
-            "light_theme" => self.dispatch(Action::QuickSwitchTheme, window, cx),
+            "light_theme" => {
+                settings::apply(&settings::Settings { theme: "light".into(), ..settings::current() });
+                window.refresh();
+            }
             _ => {}
         }
         cx.notify();
@@ -128,10 +131,7 @@ impl Workspace {
                     }
                 }
             }
-            let _ = this.update_in(cx, |this, window, cx| {
-                this.dispatch(Action::QuickSwitchTheme, window, cx);
-                cx.quit();
-            });
+            let _ = cx.update(|_, cx| cx.quit());
         })
         .detach();
     }

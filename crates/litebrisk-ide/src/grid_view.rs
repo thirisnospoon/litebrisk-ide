@@ -909,7 +909,7 @@ impl GridView {
                     .border_color(Theme::divider())
                     .font_weight(gpui::FontWeight::SEMIBOLD)
                     .gap(px(4.))
-                    .when(key, |d| d.child(div().text_color(gpui::rgb(0xe0a85a)).child("⚷")))
+                    .when(key, |d| d.child(div().text_color(Theme::hues().orange).child("⚷")))
                     .child(one_line(name, ((w - 12. - if arrow.is_some() { 14. } else { 0. } - if key { 14. } else { 0. }) / CHAR_W) as usize))
                     .when_some(arrow, |d, a| d.child(div().text_size(px(9.)).text_color(Theme::accent()).child(a)))
                     .when(sortable, |d| {

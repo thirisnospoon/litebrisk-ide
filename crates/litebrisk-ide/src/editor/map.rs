@@ -393,7 +393,7 @@ fn palette() -> Palette {
 }
 
 fn palette_key() -> u64 {
-    settings::is_light() as u64
+    themes::active_index() as u64
 }
 
 /// One line's ink: lex it and average its colours.

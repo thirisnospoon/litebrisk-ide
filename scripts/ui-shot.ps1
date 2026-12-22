@@ -32,6 +32,8 @@ public class W {
 "@
 [void][W]::SetProcessDPIAware()
 $env:APPDATA = $AppData
+# A new settings folder would open the first-run setup over what the shots are of; $Env can ask for it (=1).
+$env:LITEBRISK_IDE_FIRST_RUN = "0"
 foreach ($kv in ($Env -split ',')) { if ($kv) { $n, $v = $kv -split '=', 2; Set-Item -Path "env:$n" -Value $v } }
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $log = Join-Path $OutDir "log.txt"

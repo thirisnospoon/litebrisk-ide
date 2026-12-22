@@ -70,7 +70,8 @@ These are not smokes. They open something at startup, for screenshots and measur
 - `LITEBRISK_IDE_OPEN_TERMINAL=1` opens the terminal.
 - `LITEBRISK_IDE_TY=<ty.exe>` sets the ty executable explicitly.
 - `LITEBRISK_IDE_PYPI_INDEX=<url or file>` sets the index for package name suggestions in Python Packages.
-- `LITEBRISK_IDE_DESIGN=floating|classic` overrides the UI style setting (it can be combined with a palette, e.g. `floating,graphite`).
+- `LITEBRISK_IDE_DESIGN=floating|classic` overrides the UI style setting.
+- `LITEBRISK_IDE_FIRST_RUN=0` keeps the first-run setup from opening when the settings folder is new. `scripts\ui-shot.ps1` sets it; pass `LITEBRISK_IDE_FIRST_RUN=1` in `-Env` for a shot of the setup itself. Smokes, `LITEBRISK_IDE_OPEN_*` helpers and the budget probe never open it.
 
 ## Budget probe
 
@@ -711,6 +712,18 @@ kill %1; ssh dev-server 'docker rm -f litebrisk-pg-test'
 ```
 
 ## Settings, history and TODO
+
+### `LITEBRISK_IDE_SMOKE_THEMES=1`
+
+Folder: an empty one; the smoke makes a git repository there. Needs a scratch `LITEBRISK_IDE_CONFIG_DIR`: it saves a theme.
+
+Goes through every color theme with the keys of Switch Theme… and checks that each reaches the editor's background, the file map and the text already in the Terminal. Then `Esc` restores the theme, a typed name filters and `Enter` saves, and the grid in Settings shows a theme without saving it. `=hold` stops with the list open. With `LITEBRISK_IDE_TOUR_SYNC=<dir>` it asks for two pictures of every theme the way the tour does: `<theme>-code` (editor, Project, Terminal) and `<theme>-diff` (diff, Git window, a menu).
+
+### `LITEBRISK_IDE_SMOKE_FIRSTRUN=1`
+
+Folder: any. Needs a scratch `LITEBRISK_IDE_CONFIG_DIR`: it ends with default settings.
+
+Checks the first-run setup: it does not open by itself under a smoke, Help opens it, the arrows and `Space` change the theme, a size and a switch at once, `Esc` puts everything back, `Enter` saves. `=hold` leaves the window open.
 
 ### `LITEBRISK_IDE_SMOKE_SETTINGS=1`
 
