@@ -4778,6 +4778,9 @@ msgstr "Импортировать настройки…"
 msgid "Exit"
 msgstr "Выход"
 
+msgid "Tool Window Buttons"
+msgstr "Кнопки окон инструментов"
+
 msgid "Run '{name}' (1 step)"
 msgstr "Запустить «{name}» (1 шаг)"
 
@@ -6751,6 +6754,15 @@ msgstr "Пересканировать проект"
 
 msgid "No TODO or FIXME comments in the project"
 msgstr "В проекте нет комментариев TODO или FIXME"
+
+msgid "Hide {name}"
+msgstr "Скрыть «{name}»"
+
+msgid "Restore Defaults"
+msgstr "Восстановить по умолчанию"
+
+msgid "Cannot save settings: {error}"
+msgstr "Не удалось сохранить настройки: {error}"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "Ограниченный режим: доверьте этому проекту запуск его кода"

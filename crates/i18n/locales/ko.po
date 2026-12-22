@@ -4778,6 +4778,9 @@ msgstr "설정 가져오기…"
 msgid "Exit"
 msgstr "종료"
 
+msgid "Tool Window Buttons"
+msgstr "도구 창 버튼"
+
 msgid "Run '{name}' (1 step)"
 msgstr "'{name}' 실행 (1단계)"
 
@@ -6751,6 +6754,15 @@ msgstr "프로젝트 다시 검사"
 
 msgid "No TODO or FIXME comments in the project"
 msgstr "프로젝트에 TODO 또는 FIXME 주석이 없습니다"
+
+msgid "Hide {name}"
+msgstr "{name} 숨기기"
+
+msgid "Restore Defaults"
+msgstr "기본값 복원"
+
+msgid "Cannot save settings: {error}"
+msgstr "설정을 저장할 수 없습니다: {error}"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "제한 모드: 코드를 실행하려면 이 프로젝트를 신뢰하세요"

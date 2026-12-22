@@ -90,6 +90,7 @@ mod status_ui;
 mod tabs_ui;
 mod templates_ui;
 mod terminal_env_ui;
+mod tool_strips_ui;
 mod trust_ui;
 mod ts_ui;
 mod update_ui;
@@ -2419,35 +2420,6 @@ impl Workspace {
 
     // --- Rendering -------------------------------------------------------------
 
-    fn stripe_button(&self, id: &'static str, icon: &'static str, tip: &'static str, active: bool, action: Action, cx: &mut Context<Self>) -> impl IntoElement {
-        let shortcut = self.resolver.keymap().shortcut_label(action).unwrap_or_default();
-        let tooltip: SharedString = format!("{}  {shortcut}", tr(tip)).into();
-        div()
-            .id(id)
-            .w(px(30.))
-            .h(ui_px(30.))
-            .flex()
-            .items_center()
-            .justify_center()
-            .rounded(px(5.))
-            .when(active && !crate::theme::floating(), |d| d.bg(Theme::selection_row()))
-            .when(crate::theme::floating(), |d| d.size(ui_px(32.)).rounded(px(8.)))
-            .when(active && crate::theme::floating(), |d| d.bg(Theme::text().opacity(0.14)))
-            .when(!active, |d| d.hover(|s| s.bg(Theme::hover_row())))
-            .active(|s| s.bg(Theme::press()))
-            .cursor_pointer()
-            .on_click(cx.listener(move |this, _, window, cx| {
-                if active {
-                    this.hide_tool_window(ToolSide::of(action), window, cx);
-                } else {
-                    this.dispatch(action, window, cx);
-                }
-            }))
-            .tooltip(move |_window, cx| cx.new(|_| Tip(tooltip.clone())).into())
-            .child(crate::icons::tool_icon(icon, 16., if active { Theme::text() } else { Theme::text_muted() }))
-            .map(|d| crate::ui_kit::pill_in(d, gpui::ElementId::Name(format!("pill-{id}").into()), active, Theme::text().opacity(0.14)))
-    }
-
     /// Hides the tool window on one side and gives the editor the focus.
     fn hide_tool_window(&mut self, side: ToolSide, window: &mut Window, cx: &mut Context<Self>) {
         match side {
@@ -2578,87 +2550,6 @@ impl Workspace {
             )
             .children(self.render_update_pill(cx).map(|p| div().pl(px(6.)).child(p)))
             .when(caption, |d| d.child(drag().w(px(10.))).child(caption_buttons(maximized)))
-    }
-
-    fn render_left_stripe(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .w(px(40.))
-            .h_full()
-            .flex()
-            .flex_col()
-            .items_center()
-            .py(px(6.))
-            .gap(px(4.))
-            .bg(if crate::theme::floating() { Theme::frame() } else { Theme::panel() })
-            .when(!crate::theme::floating(), |d| d.border_r_1().border_color(Theme::border()))
-            .child(self.stripe_button("st-project", "project", "Project", self.left == Some(LeftTool::Project), Action::ToggleProjectWindow, cx))
-            .child(self.stripe_button("st-commit", "commit", "Commit", self.left == Some(LeftTool::Commit), Action::ToggleCommitWindow, cx))
-            .child(self.stripe_button("st-structure", "structure", "Structure", self.left == Some(LeftTool::Structure), Action::ToggleStructureWindow, cx))
-            .child(self.stripe_button("st-bookmarks", "bookmarks", "Bookmarks", self.left == Some(LeftTool::Bookmarks), Action::ToggleBookmarksWindow, cx))
-            .child(div().flex_1())
-            .child(self.stripe_button(
-                "st-pyconsole",
-                "python-console",
-                "Python Console",
-                self.bottom == Some(BottomTool::PythonConsole),
-                Action::TogglePythonConsole,
-                cx,
-            ))
-            .child(self.stripe_button(
-                "st-packages",
-                "packages",
-                "Python Packages",
-                self.bottom == Some(BottomTool::Packages),
-                Action::TogglePythonPackages,
-                cx,
-            ))
-            .child(self.stripe_button("st-services", "services", "Services", self.bottom == Some(BottomTool::Services), Action::ToggleServicesWindow, cx))
-            .child(self.stripe_button("st-run", "run", "Run", self.bottom == Some(BottomTool::Run), Action::ToggleRunWindow, cx))
-            .child(self.stripe_button("st-terminal", "terminal", "Terminal", self.bottom == Some(BottomTool::Terminal), Action::ToggleTerminalWindow, cx))
-            .child(self.stripe_button("st-todo", "todo", "TODO", self.bottom == Some(BottomTool::Todo), Action::ToggleTodoWindow, cx))
-            .when(self.pulls.github, |d| {
-                d.child(self.stripe_button(
-                    "st-pulls",
-                    "pulls",
-                    "Pull Requests",
-                    self.bottom == Some(BottomTool::PullRequests),
-                    Action::TogglePullRequestsWindow,
-                    cx,
-                ))
-            })
-            .when(self.web.index.as_ref().is_some_and(|i| !i.routes.is_empty()), |d| {
-                d.child(self.stripe_button(
-                    "st-endpoints",
-                    "endpoints",
-                    "Endpoints",
-                    self.bottom == Some(BottomTool::Endpoints),
-                    Action::ToggleEndpointsWindow,
-                    cx,
-                ))
-            })
-            .when(self.coverage.report(cx).is_some(), |d| {
-                d.child(self.stripe_button("st-coverage", "coverage", "Coverage", self.bottom == Some(BottomTool::Coverage), Action::ToggleCoverageWindow, cx))
-            })
-            .when(self.profile.has_profile(cx), |d| {
-                d.child(self.stripe_button("st-profiler", "profiler", "Profiler", self.bottom == Some(BottomTool::Profiler), Action::ToggleProfilerWindow, cx))
-            })
-            .child(self.stripe_button("st-problems", "problems", "Problems", self.bottom == Some(BottomTool::Problems), Action::ToggleProblemsWindow, cx))
-            .child(self.stripe_button("st-git", "git", "Git", self.bottom == Some(BottomTool::Git), Action::ToggleGitWindow, cx))
-    }
-
-    fn render_right_stripe(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .w(px(RIGHT_STRIPE_W))
-            .h_full()
-            .flex()
-            .flex_col()
-            .items_center()
-            .py(px(6.))
-            .gap(px(4.))
-            .bg(if crate::theme::floating() { Theme::frame() } else { Theme::panel() })
-            .when(!crate::theme::floating(), |d| d.border_l_1().border_color(Theme::border()))
-            .child(self.stripe_button("st-database", "database", "Database", self.db.open, Action::ToggleDatabaseWindow, cx))
-            .child(self.stripe_button("st-plots", "plots", "Plots", self.plots.open, Action::TogglePlotsWindow, cx))
     }
 
     fn panel_header(title: &str) -> impl IntoElement {
@@ -3152,6 +3043,8 @@ impl Workspace {
         let cell = || div().h(ui_px(30.)).flex().items_center();
         div()
             .size_full()
+            // Under a tall tool window the hints are cut, not drawn over the title bar.
+            .overflow_hidden()
             .flex()
             .items_center()
             .justify_center()

@@ -363,6 +363,12 @@ Folder: empty. Writes `picker/alpha/.git`, `picker/beta` and `picker/.hidden`.
 
 Checks Litebrisk IDE's own folder browser, which Open… and Browse… show where the system has no folder dialog (Linux without an XDG desktop portal) and under smokes: the listing (the hidden folder left out, `alpha` marked as a project), the places, that Down and Right step into `alpha` and Backspace comes back with it selected, and that Ctrl+H shows `.hidden`. With `LITEBRISK_IDE_TOUR_SYNC=<dir>` it asks for screenshots the way the tour does.
 
+### `LITEBRISK_IDE_SMOKE_STRIPS=1`
+
+Folder: any. Needs `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder: it changes `settings.json`.
+
+Checks the tool window buttons with real mouse input: Project dragged onto Structure takes its place and does not open; a click opens Commit; the right click menu's Hide Commit removes the button and closes its window; a hidden TODO shows its button while its window is open; the order and the hidden buttons are in `settings.json`; Restore Defaults brings everything back.
+
 ### `LITEBRISK_IDE_SMOKE_NEWPROJ=1`
 
 Folder: any. Needs a Python and git on the machine; makes its projects in a scratch folder under the system temp folder and removes it.

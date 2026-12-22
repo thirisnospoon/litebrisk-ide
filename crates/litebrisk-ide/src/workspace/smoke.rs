@@ -55,6 +55,7 @@ mod space;
 mod squiggle;
 mod ssh;
 mod stripe;
+mod tool_strips;
 mod test_runners;
 mod test_view;
 mod text_tools;
@@ -219,6 +220,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_NEWPROJ").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.new_project_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_STRIPS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.tool_strips_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_DROP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.drop_smoke(window, cx));

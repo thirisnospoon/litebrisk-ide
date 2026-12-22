@@ -4778,6 +4778,9 @@ msgstr "設定をインポート…"
 msgid "Exit"
 msgstr "終了"
 
+msgid "Tool Window Buttons"
+msgstr "ツールウィンドウのボタン"
+
 msgid "Run '{name}' (1 step)"
 msgstr "'{name}' を実行 (1 ステップ)"
 
@@ -6751,6 +6754,15 @@ msgstr "プロジェクトを再スキャン"
 
 msgid "No TODO or FIXME comments in the project"
 msgstr "プロジェクトに TODO または FIXME コメントはありません"
+
+msgid "Hide {name}"
+msgstr "{name} を非表示"
+
+msgid "Restore Defaults"
+msgstr "デフォルトに戻す"
+
+msgid "Cannot save settings: {error}"
+msgstr "設定を保存できません: {error}"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "制限モード: コードを実行するにはこのプロジェクトを信頼してください"

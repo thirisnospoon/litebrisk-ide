@@ -78,6 +78,10 @@ pub struct Settings {
     pub code_vision_usages: bool,
     /// Appearance › Language: an `i18n::LANGUAGES` code; empty follows the system's language.
     pub language: String,
+    /// Tool window buttons on the window's edges, by name: their order (empty: the default
+    /// one) and those hidden.
+    pub tool_button_order: Vec<String>,
+    pub hidden_tool_buttons: Vec<String>,
 }
 
 /// How wide the scrollbar's map is.
@@ -153,6 +157,8 @@ impl Default for Settings {
             python_plots: true,
             code_vision_usages: true,
             language: String::new(),
+            tool_button_order: Vec::new(),
+            hidden_tool_buttons: Vec::new(),
         }
     }
 }
@@ -282,6 +288,11 @@ fn read(p: &Path) -> Settings {
             s.spell_check = flag("spell_check").unwrap_or(s.spell_check);
             s.python_plots = flag("python_plots").unwrap_or(s.python_plots);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
+            let names = |k: &str| -> Vec<String> {
+                v.get(k).and_then(|t| t.as_array()).map(|a| a.iter().filter_map(|n| n.as_str().map(str::to_string)).collect()).unwrap_or_default()
+            };
+            s.tool_button_order = names("tool_button_order");
+            s.hidden_tool_buttons = names("hidden_tool_buttons");
             if let Some(l) = v.get("language").and_then(|t| t.as_str()) {
                 s.language = l.to_string();
             }
@@ -414,6 +425,8 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "python_plots": s.python_plots,
         "code_vision_usages": s.code_vision_usages,
         "language": s.language,
+        "tool_button_order": s.tool_button_order,
+        "hidden_tool_buttons": s.hidden_tool_buttons,
         "soft_wrap_files": s.soft_wrap_files,
         "soft_wrap_indent": s.soft_wrap_indent,
         "soft_wrap_extra_indent": s.soft_wrap_extra_indent,
@@ -665,6 +678,8 @@ mod tests {
             python_plots: false,
             code_vision_usages: false,
             language: "zh-CN".into(),
+            tool_button_order: vec!["commit".into(), "project".into()],
+            hidden_tool_buttons: vec!["todo".into()],
         }
     }
 
@@ -716,6 +731,8 @@ mod tests {
             "python_plots": true,
             "code_vision_usages": true,
             "language": "",
+            "tool_button_order": [],
+            "hidden_tool_buttons": [],
             "soft_wrap_files": "*.md; *.txt; *.rst; *.adoc",
             "soft_wrap_indent": true,
             "soft_wrap_extra_indent": 0,

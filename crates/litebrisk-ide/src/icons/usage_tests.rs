@@ -17,7 +17,7 @@ const HELPERS: &[(&str, &str, usize, &str)] = &[
     ("", "empty_state", 0, ""),
     ("", "icon_button", 1, ""),
     ("", "title_button", 1, ""),
-    ("", "stripe_button", 1, "tw-"),
+    ("tool_strips_ui.rs", "tool", 1, "tw-"),
     // diff_view::tool, also imported by merge_view and vcs_popup.
     ("diff_view.rs", "tool", 1, ""),
     ("merge_view.rs", "tool", 1, ""),

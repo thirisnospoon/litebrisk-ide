@@ -4778,6 +4778,9 @@ msgstr "Einstellungen importieren…"
 msgid "Exit"
 msgstr "Beenden"
 
+msgid "Tool Window Buttons"
+msgstr "Werkzeugfenster-Schaltflächen"
+
 msgid "Run '{name}' (1 step)"
 msgstr "„{name}“ ausführen (1 Schritt)"
 
@@ -6751,6 +6754,15 @@ msgstr "Projekt erneut durchsuchen"
 
 msgid "No TODO or FIXME comments in the project"
 msgstr "Keine TODO- oder FIXME-Kommentare im Projekt"
+
+msgid "Hide {name}"
+msgstr "{name} ausblenden"
+
+msgid "Restore Defaults"
+msgstr "Standard wiederherstellen"
+
+msgid "Cannot save settings: {error}"
+msgstr "Einstellungen können nicht gespeichert werden: {error}"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "Eingeschränkter Modus: Vertrauen Sie diesem Projekt, um seinen Code auszuführen"

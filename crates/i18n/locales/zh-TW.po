@@ -4778,6 +4778,9 @@ msgstr "匯入設定…"
 msgid "Exit"
 msgstr "結束"
 
+msgid "Tool Window Buttons"
+msgstr "工具視窗按鈕"
+
 msgid "Run '{name}' (1 step)"
 msgstr "執行「{name}」(1 個步驟)"
 
@@ -6751,6 +6754,15 @@ msgstr "重新掃描專案"
 
 msgid "No TODO or FIXME comments in the project"
 msgstr "專案中沒有 TODO 或 FIXME 註解"
+
+msgid "Hide {name}"
+msgstr "隱藏 {name}"
+
+msgid "Restore Defaults"
+msgstr "還原預設值"
+
+msgid "Cannot save settings: {error}"
+msgstr "無法儲存設定：{error}"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "受限模式:請信任此專案以執行其程式碼"

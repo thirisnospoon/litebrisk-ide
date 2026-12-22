@@ -103,6 +103,7 @@ impl Workspace {
                     vec![
                         a(&self.zen_label(super::zen_ui::Mode::DistractionFree), A::ToggleDistractionFreeMode),
                         a(&self.zen_label(super::zen_ui::Mode::Zen), A::ToggleZenMode),
+                        sub(tr("Tool Window Buttons"), self.tool_button_entries()),
                     ],
                 ));
                 v.push(Entry::Separator);

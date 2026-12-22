@@ -4778,6 +4778,9 @@ msgstr "导入设置…"
 msgid "Exit"
 msgstr "退出"
 
+msgid "Tool Window Buttons"
+msgstr "工具窗口按钮"
+
 msgid "Run '{name}' (1 step)"
 msgstr "运行“{name}”（1 步）"
 
@@ -6751,6 +6754,15 @@ msgstr "重新扫描项目"
 
 msgid "No TODO or FIXME comments in the project"
 msgstr "项目中没有 TODO 或 FIXME 注释"
+
+msgid "Hide {name}"
+msgstr "隐藏 {name}"
+
+msgid "Restore Defaults"
+msgstr "恢复默认设置"
+
+msgid "Cannot save settings: {error}"
+msgstr "无法保存设置：{error}"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "受限模式：信任此项目后才能运行其代码"
