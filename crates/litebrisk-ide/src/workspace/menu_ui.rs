@@ -22,6 +22,8 @@ pub(super) enum Entry {
     Item { label: String, shortcut: String, enabled: bool, run: MenuFn },
     Separator,
     Submenu { label: String, entries: Vec<Entry> },
+    /// A color to pick, with a sample of it.
+    Color { label: String, color: gpui::Hsla, chosen: bool, run: MenuFn },
 }
 
 impl Entry {
@@ -29,14 +31,14 @@ impl Entry {
     #[cfg(feature = "smoke")]
     pub(super) fn labels(&self) -> Vec<String> {
         match self {
-            Entry::Item { label, .. } => vec![label.clone()],
+            Entry::Item { label, .. } | Entry::Color { label, .. } => vec![label.clone()],
             Entry::Separator => Vec::new(),
             Entry::Submenu { label, entries } => std::iter::once(format!("{label}:")).chain(entries.iter().flat_map(Entry::labels)).collect(),
         }
     }
 
     fn selectable(&self) -> bool {
-        matches!(self, Entry::Item { enabled: true, .. } | Entry::Submenu { .. })
+        matches!(self, Entry::Item { enabled: true, .. } | Entry::Submenu { .. } | Entry::Color { .. })
     }
 
     /// The painted height (rows are `ui_px`), so placement and submenus line up at any IDE zoom.
@@ -329,7 +331,7 @@ impl Workspace {
                 m.selected = Some(i);
                 m.open_child(i, true);
             }
-            Some(Entry::Item { enabled: true, run, .. }) => {
+            Some(Entry::Item { enabled: true, run, .. } | Entry::Color { run, .. }) => {
                 let run = run.clone();
                 self.menu = None;
                 run(self, window, cx);
@@ -423,10 +425,11 @@ impl Workspace {
         let open = m.child.as_ref().map(|(i, _)| *i);
         let rows = m.entries.iter().enumerate().map(|(i, e)| match e {
             Entry::Separator => div().h(ui_px(9.)).flex().items_center().child(div().h(ui_px(1.)).w_full().bg(Theme::divider())).into_any_element(),
-            Entry::Item { .. } | Entry::Submenu { .. } => {
+            Entry::Item { .. } | Entry::Submenu { .. } | Entry::Color { .. } => {
                 let (label, enabled, right, sub) = match e {
                     Entry::Item { label, shortcut, enabled, .. } => (label.clone(), *enabled, shortcut.clone(), false),
                     Entry::Submenu { label, .. } => (label.clone(), true, "›".to_string(), true),
+                    Entry::Color { label, chosen, .. } => (label.clone(), true, if *chosen { "\u{2713}".to_string() } else { String::new() }, false),
                     Entry::Separator => unreachable!(),
                 };
                 div()
@@ -495,6 +498,9 @@ impl Workspace {
                         }))
                     })
                     .on_click(cx.listener(move |this, _, window, cx| this.run_menu_entry(depth, i, window, cx)))
+                    .when_some(if let Entry::Color { color, .. } = e { Some(*color) } else { None }, |d, c| {
+                        d.gap(px(8.)).child(div().flex_none().size(ui_px(14.)).rounded(px(3.)).bg(c))
+                    })
                     // A long label gives way to its shortcut (cut with an ellipsis), so the
                     // shortcut never runs past the menu's edge.
                     .child(div().flex_1().min_w_0().overflow_hidden().one_line().child(label))

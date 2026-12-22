@@ -63,8 +63,17 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
   - Git repository (on when git is installed) runs `git init` with a `.gitignore` for Python. GitHub repository (with the GitHub CLI signed in) commits everything as "Initial commit" and runs `gh repo create --source . --push`, private unless unticked. Without git or gh, a line says what to install.
   - Create shows each step with its state (waiting, running, done, failed); Cancel stops the running tool. A failed step shows the tool's own error line, the files made so far stay, and Open Anyway opens the folder. When all steps are done the project opens at its main file (This Window / New Window).
   - Keys: `↑` / `↓` choose the template, `Tab` moves between Name and Location, `Enter` creates, `Esc` cancels.
+- Remove from Recent Projects: right click on a project in the Projects popup.
+- Every project has a color: its badge (the first two letters) in the title bar and in the Projects popup, so windows of different projects are easy to tell apart. The color comes from the project's path and stays the same. Right click on the badge or the project name (or Project Color in the menu of a recent project or of the project's root folder) picks another of the eight colors; Reset Color goes back. Picked colors are kept in `projectColors.json` in the settings folder, not in the project. Settings › Project colors turns them off.
 - Started without an argument, Litebrisk IDE opens the last project.
 - Opening a folder or a file writes nothing into it. What Litebrisk IDE remembers about a project (run configurations, Run Anything and test history, view modes, saved responses, coverage and profiler data) is kept in `<state>`: `projects\<folder name>-<hash>` in the settings folder (`%USERPROFILE%\Litebrisk IDE`, or `data` of a portable copy), created only when there is something to keep. The project's own `.litebrisk-ide` folder (hidden on Windows) is made only for settings meant to be committed: data sources and marked folders. Shared run configurations go to `.run/*.run.xml`. Files older versions left in `.litebrisk-ide` move out when the project opens, and an emptied folder is removed.
+
+### Taskbar button (Windows)
+
+- It flashes until you come back to the window when a task that took ten seconds or longer ends while another window is active: a run, a test run, a debugged program, cells of a notebook, code in the Python Console, a Git operation, a clone, a new project, installing packages, creating or syncing an environment. It does not flash for something you stopped.
+- During a test run it shows the progress: green, red from the first failed test. While the number of tests is not known (they are being collected, or the runner reports them file by file, as Vitest and Jest do) it only shows that something runs. The result stays for three seconds, or until you come back to the window. Test runs at the same time share one bar.
+- Its menu (right click) lists Recent Projects; a click opens the project. It is the list of the Projects popup: a project removed in one place leaves the other (the menu follows the popup at once, the popup follows the menu when Litebrisk IDE next starts). An installed and a portable copy have a button and a list each. Windows leaves the list out when its own "Show recently opened items" setting is off.
+- Settings › Taskbar button has a switch for each of the three.
 
 ### Updates
 

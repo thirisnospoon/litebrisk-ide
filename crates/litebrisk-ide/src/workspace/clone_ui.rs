@@ -19,7 +19,7 @@ use i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// How many repositories `gh repo list` returns.
 const REPO_LIMIT: usize = 200;
@@ -32,6 +32,7 @@ enum Repos {
 }
 
 struct Running {
+    started: Instant,
     cancel: Arc<AtomicBool>,
     progress: Arc<Mutex<CloneProgress>>,
 }
@@ -244,7 +245,7 @@ impl Workspace {
         }
         let cancel = Arc::new(AtomicBool::new(false));
         let progress = Arc::new(Mutex::new(CloneProgress { phase: tr("Starting").into(), percent: None }));
-        d.running = Some(Running { cancel: cancel.clone(), progress: progress.clone() });
+        d.running = Some(Running { started: Instant::now(), cancel: cancel.clone(), progress: progress.clone() });
         d.error = None;
         let p = progress.clone();
         let target = dir.clone();
@@ -278,7 +279,7 @@ impl Workspace {
 
     fn clone_finished(&mut self, res: git::Result<()>, dir: PathBuf, cx: &mut Context<Self>) {
         let Some(d) = self.clone_dialog.as_mut() else { return };
-        d.running = None;
+        let ran = d.running.take();
         match res {
             Ok(()) => {
                 self.clone_dialog = None;
@@ -286,6 +287,9 @@ impl Workspace {
                 self.ask_open_where(dir, cx);
             }
             Err(e) => d.error = Some(e.0),
+        }
+        if let Some(r) = ran.filter(|r| !r.cancel.load(Ordering::Relaxed)) {
+            self.long_task_ended(r.started.elapsed());
         }
         cx.notify();
     }

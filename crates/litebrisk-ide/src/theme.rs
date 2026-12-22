@@ -11,8 +11,19 @@ fn pick(dark: u32, light: u32) -> Hsla {
     rgb(if settings::is_light() { light } else { dark }).into()
 }
 
+/// The badges of projects (`crate::project_color`), the same in both themes: dark enough for
+/// white letters and far enough from the dark title bar.
+pub const PROJECT_COLORS: [u32; 8] = [0x3a6bc4, 0x1f7f86, 0x3b7d45, 0x75701f, 0xa8581f, 0xb3474a, 0xa8468a, 0x7656b8];
+
 #[allow(dead_code)]
 impl Theme {
+    pub fn project(color: usize) -> Hsla {
+        rgb(PROJECT_COLORS[color % PROJECT_COLORS.len()]).into()
+    }
+    /// The letters on a project's badge.
+    pub fn on_project() -> Hsla {
+        gpui::white()
+    }
     pub fn is_light() -> bool {
         settings::is_light()
     }
@@ -530,4 +541,30 @@ pub fn ui_font() -> &'static str {
 /// The default editor and console font: `LITEBRISK_IDE_MONO_FONT` overrides the platform default.
 pub fn mono_font() -> &'static str {
     platform::fonts::mono()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::PROJECT_COLORS;
+
+    /// WCAG: the relative luminance of a color.
+    fn luminance(c: u32) -> f64 {
+        let part = |shift: u32| {
+            let v = f64::from(c >> shift & 0xff) / 255.;
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * part(16) + 0.7152 * part(8) + 0.0722 * part(0)
+    }
+
+    #[test]
+    fn white_letters_are_readable_on_every_project_color() {
+        for c in PROJECT_COLORS {
+            let contrast = 1.05 / (luminance(c) + 0.05);
+            assert!(contrast >= 4.5, "{c:06x}: {contrast:.2}");
+        }
+    }
 }

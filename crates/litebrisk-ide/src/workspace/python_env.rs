@@ -24,6 +24,7 @@ use run::pyproj::{self, Manager};
 use run::ssh::{self, HostInfo, SshInterpreter};
 use run::{InterpKind, Interpreter};
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 /// What [`PythonEnv`] asks the workspace to do.
 pub enum EnvEvent {
@@ -39,6 +40,8 @@ pub enum EnvEvent {
     Status(String),
     /// A balloon; `true` for an error.
     Toast(String, bool),
+    /// Creating, syncing or filling an environment ended after this long.
+    TaskEnded(Duration),
 }
 
 /// Whether `p`, a path written in a project file, is a network or device path while the
@@ -274,6 +277,7 @@ impl PythonEnv {
         self.busy = true;
         cx.emit(EnvEvent::Status(format!("{what}…")));
         let root = self.root.clone();
+        let started = Instant::now();
         let task = cx.background_executor().spawn(async move { py_manager::sync(m, &tool, &root) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
@@ -283,6 +287,7 @@ impl PythonEnv {
                     Ok(python) => this.use_new_environment(python, trf("{command}: done", &[("command", &what)]), cx),
                     Err(e) => this.tell(trf("{command} failed: {error}", &[("command", &what), ("error", &e.to_string())]), true, cx),
                 }
+                cx.emit(EnvEvent::TaskEnded(started.elapsed()));
                 cx.notify();
             });
         })
@@ -305,6 +310,7 @@ impl PythonEnv {
         self.busy = true;
         cx.emit(EnvEvent::Status(trf("Creating {name} with {python}…", &[("name", &name), ("python", &base_label)])));
         let root = self.root.clone();
+        let started = Instant::now();
         let task = cx.background_executor().spawn(async move {
             let python = py_venv::create(&base, &dir)?;
             Ok::<_, String>((python, py_venv::requirements(&root)))
@@ -320,6 +326,7 @@ impl PythonEnv {
                     }
                     Err(e) => this.tell(trf("Cannot create {name}: {error}", &[("name", &name), ("error", &e.to_string())]), true, cx),
                 }
+                cx.emit(EnvEvent::TaskEnded(started.elapsed()));
                 cx.notify();
             });
         })
@@ -359,6 +366,7 @@ impl PythonEnv {
         o.installing = true;
         let (python, root) = (o.python.clone(), self.root.clone());
         cx.emit(EnvEvent::Status(trf("Installing requirements from {file}…", &[("file", &req.label())])));
+        let started = Instant::now();
         let task = cx.background_executor().spawn(async move { py_venv::install(&python, &root, &req) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
@@ -369,6 +377,7 @@ impl PythonEnv {
                     Err(e) => this.tell(trf("Installing requirements failed: {error}", &[("error", &e.to_string())]), true, cx),
                 }
                 cx.emit(EnvEvent::PackagesChanged);
+                cx.emit(EnvEvent::TaskEnded(started.elapsed()));
                 cx.notify();
             });
         })
@@ -520,6 +529,7 @@ impl Workspace {
                 }
                 self.console_interpreter_changed(cx);
             }
+            EnvEvent::TaskEnded(took) => self.long_task_ended(*took),
             EnvEvent::ChoiceChanged => self.save_runs(cx),
             EnvEvent::Discovered => {
                 self.relint_all(cx);

@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// Text outputs longer than this are cut (the rest is counted).
 const MAX_OUTPUT_LINES: usize = 1_000;
@@ -36,6 +36,8 @@ pub enum NbEvent {
     DebugReady(u64, u16),
     /// The cell being debugged finished.
     DebugDone(u64),
+    /// The cells that ran, one or a queue of them, ended by themselves after this long.
+    RunEnded(Duration),
     /// A breakpoint of this cell's editor was added, removed or changed.
     BreakpointsChanged(Entity<Editor>),
     /// Right click on the breakpoint of a cell's line: edit its condition.
@@ -121,6 +123,8 @@ pub struct NotebookView {
     pub load_error: Option<String>,
     kernel: Option<Kernel>,
     pub kstate: KState,
+    /// Since when cells run, unless the user interrupted them.
+    running_since: Option<Instant>,
     /// Cells to send once the kernel is up.
     waiting: Vec<u64>,
     /// The cell being debugged, from the click on Debug Cell to its end.
@@ -194,6 +198,7 @@ impl NotebookView {
             load_error,
             kernel: None,
             kstate: KState::Off,
+            running_since: None,
             waiting: Vec::new(),
             debug: None,
             missing: None,
@@ -472,6 +477,7 @@ impl NotebookView {
     }
 
     pub fn interrupt(&mut self, cx: &mut Context<Self>) {
+        self.running_since = None;
         if let Some(k) = self.kernel.as_mut() {
             if let Err(e) = k.interrupt() {
                 self.kernel_failed(trf("Cannot reach the kernel: {error}", &[("error", &e.to_string())]), cx);
@@ -480,6 +486,7 @@ impl NotebookView {
     }
 
     pub fn restart(&mut self, cx: &mut Context<Self>) {
+        self.running_since = None;
         let Some(k) = self.kernel.as_mut() else { return };
         if let Err(e) = k.restart() {
             self.kernel_failed(trf("Cannot reach the kernel: {error}", &[("error", &e.to_string())]), cx);
@@ -526,12 +533,19 @@ impl NotebookView {
     fn kernel_failed(&mut self, why: String, cx: &mut Context<Self>) {
         self.kernel = None;
         self.kstate = KState::Failed(why);
+        self.run_ended(cx);
         self.waiting.clear();
         self.end_debug(cx);
         for c in &mut self.cells {
             c.run = Run::Idle;
         }
         cx.notify();
+    }
+
+    fn run_ended(&mut self, cx: &mut Context<Self>) {
+        if let Some(t) = self.running_since.take() {
+            cx.emit(NbEvent::RunEnded(t.elapsed()));
+        }
     }
 
     /// The debugged cell is over, however it ended.
@@ -606,6 +620,7 @@ impl NotebookView {
                     }
                     if let KState::Idle(v) = &self.kstate {
                         self.kstate = KState::Busy(v.clone());
+                        self.running_since = Some(Instant::now());
                     }
                 }
                 Event::Output { id, output } => {
@@ -639,6 +654,7 @@ impl NotebookView {
                     if self.cells.iter().all(|c| c.run == Run::Idle) {
                         if let KState::Busy(v) = &self.kstate {
                             self.kstate = KState::Idle(v.clone());
+                            self.run_ended(cx);
                         }
                     }
                 }

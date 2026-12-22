@@ -20,7 +20,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// A choice in the Python menu.
 #[derive(Clone, Debug, PartialEq)]
@@ -58,6 +58,7 @@ enum StepState {
 }
 
 struct Running {
+    started: Instant,
     opts: Options,
     steps: Vec<(Step, String)>,
     states: Arc<Mutex<Vec<StepState>>>,
@@ -340,7 +341,7 @@ impl Workspace {
         let steps: Vec<(Step, String)> = scaffold::steps(&o).into_iter().map(|s| (s, s.title(&o))).collect();
         let states = Arc::new(Mutex::new(vec![StepState::Waiting; steps.len()]));
         let cancel = Arc::new(AtomicBool::new(false));
-        d.running = Some(Running { opts: o.clone(), steps: steps.clone(), states: states.clone(), cancel: cancel.clone(), error: None, finished: false });
+        d.running = Some(Running { started: Instant::now(), opts: o.clone(), steps: steps.clone(), states: states.clone(), cancel: cancel.clone(), error: None, finished: false });
         d.error = None;
         let task = cx.background_executor().spawn(async move {
             for (i, (step, _)) in steps.iter().enumerate() {
@@ -382,6 +383,7 @@ impl Workspace {
     fn new_project_finished(&mut self, res: Result<(), String>, cx: &mut Context<Self>) {
         let Some(r) = self.new_project.as_mut().and_then(|d| d.running.as_mut()) else { return };
         r.finished = true;
+        let took = (!r.cancel.load(Ordering::Relaxed)).then(|| r.started.elapsed());
         match res {
             Ok(()) => {
                 let o = r.opts.clone();
@@ -390,6 +392,9 @@ impl Workspace {
                 self.new_project_open(&o, cx);
             }
             Err(e) => r.error = Some(e),
+        }
+        if let Some(t) = took {
+            self.long_task_ended(t);
         }
         cx.notify();
     }

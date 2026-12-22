@@ -25,10 +25,12 @@ mod markdown_view;
 mod merge_view;
 mod notebook_view;
 mod paint_now;
+mod project_color;
 mod recovery;
 mod scrollbar;
 mod smoke;
 mod stall;
+mod taskbar;
 mod terminal_view;
 mod theme;
 mod ui_kit;
@@ -59,6 +61,13 @@ fn main() {
     if smoke::active() && std::env::var_os(platform::dirs::CONFIG_DIR_VAR).is_none() {
         if let Some(a) = std::env::var_os("APPDATA").filter(|a| !a.is_empty()) {
             std::env::set_var(platform::dirs::CONFIG_DIR_VAR, PathBuf::from(a).join(platform::dirs::NAME));
+        }
+    }
+    // Smokes get a taskbar button of their own: the jump list of a copy in use stays as it is.
+    if smoke::active() {
+        if let Err(e) = platform::taskbar::separate_app("LitebriskIDE.Smoke") {
+            eprintln!("{e}");
+            std::process::exit(1);
         }
     }
     crash::install();

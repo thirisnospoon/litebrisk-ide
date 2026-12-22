@@ -44,6 +44,14 @@ pub struct Settings {
     pub caret_blinking: bool,
     /// The caret slides to its new place instead of jumping (off: it jumps).
     pub smooth_caret: bool,
+    /// The taskbar button flashes when a long task ends while the window is not active.
+    pub taskbar_flash: bool,
+    /// The taskbar button shows how far a test run is.
+    pub taskbar_progress: bool,
+    /// The taskbar button's menu lists the recent projects.
+    pub taskbar_recent: bool,
+    /// Every project's badge has a color of its own.
+    pub project_colors: bool,
     /// Editor › General › Sticky Lines: "Show sticky lines".
     pub sticky_lines: bool,
     /// Editor › General › Appearance: "Show whitespaces" (the default for every editor).
@@ -141,6 +149,10 @@ impl Default for Settings {
             caret_blinking: true,
             smooth_caret: false,
             sticky_lines: true,
+            taskbar_flash: true,
+            taskbar_progress: true,
+            taskbar_recent: true,
+            project_colors: true,
             soft_wrap_files: DEFAULT_SOFT_WRAP_FILES.into(),
             soft_wrap_indent: true,
             soft_wrap_extra_indent: 0,
@@ -187,6 +199,10 @@ static SMOOTH_SCROLLING: AtomicBool = AtomicBool::new(true);
 static CARET_BLINKING: AtomicBool = AtomicBool::new(true);
 static SMOOTH_CARET: AtomicBool = AtomicBool::new(false);
 static STICKY_LINES: AtomicBool = AtomicBool::new(true);
+static TASKBAR_FLASH: AtomicBool = AtomicBool::new(true);
+static TASKBAR_PROGRESS: AtomicBool = AtomicBool::new(true);
+static TASKBAR_RECENT: AtomicBool = AtomicBool::new(true);
+static PROJECT_COLORS: AtomicBool = AtomicBool::new(true);
 static SHOW_WHITESPACES: AtomicBool = AtomicBool::new(false);
 static HIDE_SECRETS: AtomicBool = AtomicBool::new(true);
 /// 0: a plain bar; otherwise the map's width in px.
@@ -280,6 +296,10 @@ fn read(p: &Path) -> Settings {
             s.caret_blinking = flag("caret_blinking").unwrap_or(s.caret_blinking);
             s.smooth_caret = flag("smooth_caret").unwrap_or(s.smooth_caret);
             s.sticky_lines = flag("sticky_lines").unwrap_or(s.sticky_lines);
+            s.taskbar_flash = flag("taskbar_flash").unwrap_or(s.taskbar_flash);
+            s.taskbar_progress = flag("taskbar_progress").unwrap_or(s.taskbar_progress);
+            s.taskbar_recent = flag("taskbar_recent").unwrap_or(s.taskbar_recent);
+            s.project_colors = flag("project_colors").unwrap_or(s.project_colors);
             s.show_whitespaces = flag("show_whitespaces").unwrap_or(s.show_whitespaces);
             s.hide_secrets = flag("hide_secrets").unwrap_or(s.hide_secrets);
             s.animations = flag("animations").unwrap_or(s.animations);
@@ -339,6 +359,10 @@ pub fn apply(s: &Settings) {
     CARET_BLINKING.store(s.caret_blinking, Ordering::Relaxed);
     SMOOTH_CARET.store(s.smooth_caret, Ordering::Relaxed);
     STICKY_LINES.store(s.sticky_lines, Ordering::Relaxed);
+    TASKBAR_FLASH.store(s.taskbar_flash, Ordering::Relaxed);
+    TASKBAR_PROGRESS.store(s.taskbar_progress, Ordering::Relaxed);
+    TASKBAR_RECENT.store(s.taskbar_recent, Ordering::Relaxed);
+    PROJECT_COLORS.store(s.project_colors, Ordering::Relaxed);
     SHOW_WHITESPACES.store(s.show_whitespaces, Ordering::Relaxed);
     HIDE_SECRETS.store(s.hide_secrets, Ordering::Relaxed);
     SCROLLBAR_MAP.store(if s.scrollbar_map { s.scrollbar_map_width.px() } else { 0 }, Ordering::Relaxed);
@@ -414,6 +438,10 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "caret_blinking": s.caret_blinking,
         "smooth_caret": s.smooth_caret,
         "sticky_lines": s.sticky_lines,
+        "taskbar_flash": s.taskbar_flash,
+        "taskbar_progress": s.taskbar_progress,
+        "taskbar_recent": s.taskbar_recent,
+        "project_colors": s.project_colors,
         "show_whitespaces": s.show_whitespaces,
         "hide_secrets": s.hide_secrets,
         "scrollbar": if s.scrollbar_map { "map" } else { "bar" },
@@ -555,6 +583,22 @@ pub fn sticky_lines() -> bool {
     STICKY_LINES.load(Ordering::Relaxed)
 }
 
+pub fn taskbar_flash() -> bool {
+    TASKBAR_FLASH.load(Ordering::Relaxed)
+}
+
+pub fn taskbar_progress() -> bool {
+    TASKBAR_PROGRESS.load(Ordering::Relaxed)
+}
+
+pub fn taskbar_recent() -> bool {
+    TASKBAR_RECENT.load(Ordering::Relaxed)
+}
+
+pub fn project_colors() -> bool {
+    PROJECT_COLORS.load(Ordering::Relaxed)
+}
+
 /// Lint and format with Biome also in projects without `biome.json`.
 pub fn biome_everywhere() -> bool {
     BIOME_EVERYWHERE.load(Ordering::Relaxed)
@@ -662,6 +706,10 @@ mod tests {
             caret_blinking: false,
             smooth_caret: true,
             sticky_lines: false,
+            taskbar_flash: false,
+            taskbar_progress: false,
+            taskbar_recent: false,
+            project_colors: false,
             show_whitespaces: true,
             hide_secrets: false,
             scrollbar_map: true,
@@ -720,6 +768,10 @@ mod tests {
             "caret_blinking": true,
             "smooth_caret": false,
             "sticky_lines": true,
+            "taskbar_flash": true,
+            "taskbar_progress": true,
+            "taskbar_recent": true,
+            "project_colors": true,
             "show_whitespaces": false,
             "hide_secrets": true,
             "scrollbar": "bar",

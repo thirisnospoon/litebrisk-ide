@@ -198,6 +198,8 @@ pub struct TestTree {
     pub rootdir: Option<PathBuf>,
     /// pytest's exit status once the session finished.
     pub done: Option<i32>,
+    /// The runner listed its tests before running them.
+    pub collected: bool,
     /// Bumped by every change `apply` makes: views cache their rows by it.
     pub revision: u64,
 }
@@ -243,7 +245,7 @@ impl TestTree {
             message: String::new(),
             output: String::new(),
         };
-        TestTree { nodes: vec![root], index: HashMap::new(), rootdir: None, done: None, revision: 0 }
+        TestTree { nodes: vec![root], index: HashMap::new(), rootdir: None, done: None, collected: false, revision: 0 }
     }
 
     fn file_for(&self, module: &str) -> Option<PathBuf> {
@@ -312,6 +314,7 @@ impl TestTree {
         match ev {
             Event::Session { rootdir } => self.rootdir = Some(PathBuf::from(rootdir)),
             Event::Collected { tests } => {
+                self.collected = true;
                 for t in tests {
                     let i = self.ensure(&t.id);
                     let n = &mut self.nodes[i];

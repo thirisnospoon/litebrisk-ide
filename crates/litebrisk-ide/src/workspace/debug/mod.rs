@@ -223,6 +223,8 @@ pub enum DebugEvent {
     ClearMarks(Vec<PathBuf>),
     /// The session ended: no breakpoint is verified any more.
     Ended,
+    /// The debugged program ended by itself, this long after its start.
+    ProgramEnded(std::time::Duration),
     /// The adapter is initialized: every file's breakpoints, then `DebugModel::configure`.
     Initialized,
     /// The debugger is attached to the kernel, with the breakpoints: the cell can run.
@@ -332,6 +334,7 @@ impl Workspace {
                     });
                 }
             }
+            DebugEvent::ProgramEnded(took) => self.long_task_ended(*took),
             DebugEvent::Initialized => {
                 for (p, _) in self.debug_breakpoints(cx) {
                     self.send_breakpoints(&p, cx);

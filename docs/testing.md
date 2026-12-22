@@ -599,6 +599,14 @@ Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.
 
 Runs a cell by clicking its ▶ (the console starts and the code waits for it), three cells in a row with `Ctrl+Enter`, and an indented line with `Alt+Shift+E`; checks the output, the line in a traceback, the focus and the caret. Then a shell in Terminal prints paths and `Ctrl+click` opens a file, and a file at a line. `=hold` stops after the cells.
 
+### `LITEBRISK_IDE_SMOKE_OSBAR=1`
+
+Folder: empty, in a folder of its own (it makes `shop-api`, `notes` and `website` next to it). Writes `test_pass.py`, `test_fail.py` and `long.py`; needs Python and debugpy. Takes about a minute and a half.
+
+Picks a color from the menu of the project's badge, reads one another window saved, and resets it; removes a recent project; writes a jump list and deletes it. Then runs passing, failing and stopped tests and a script of eleven seconds (also debugged) as if another window was active, and checks what the taskbar button was told, that the shell returned no error, and when it was made to flash. `=badge` and `=popup` stop with the badge's menu or the Projects popup open.
+
+Every smoke runs under an AppUserModelID of its own (`LitebriskIDE.Smoke`), so the taskbar button and the jump list of an installed copy stay as they are. The smoke cannot see the taskbar: look at the flashing, the colors of the progress and the jump list by hand, in a normal build.
+
 ### `LITEBRISK_IDE_SMOKE_PYPROJ=uv` / `LITEBRISK_IDE_SMOKE_PYPROJ=poetry`
 
 Folder: empty. Needs uv or Poetry on `PATH`. Writes `pyproject.toml` and local wheels in `wheels/`, and keeps uv offline (`UV_NO_INDEX`, `UV_FIND_LINKS`) and Poetry's environments in a `<folder>-poetry-cache` folder next to it.
