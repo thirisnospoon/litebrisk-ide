@@ -5,6 +5,8 @@
 //! never need a `cfg` of their own.
 
 pub mod clock;
+#[cfg(windows)]
+mod com;
 pub mod dirs;
 pub mod fonts;
 pub mod fs;
@@ -19,6 +21,7 @@ pub mod secrets;
 pub mod shell;
 pub mod spell;
 pub mod stack;
+pub mod taskbar;
 pub mod thread;
 pub mod trust;
 pub mod wsl;

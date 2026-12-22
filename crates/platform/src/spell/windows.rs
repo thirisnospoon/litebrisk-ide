@@ -2,25 +2,18 @@
 //! its COM vtables. The provider loads into the process on the first question; one thread
 //! owns the checkers and answers the others through a channel.
 
+use crate::com::{wide, Com, Raw, Unknown};
 use std::ffi::c_void;
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{Mutex, OnceLock};
 use windows_sys::core::{GUID, HRESULT};
 use windows_sys::Win32::Globalization::GetUserDefaultLocaleName;
-use windows_sys::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED};
+use windows_sys::Win32::System::Com::{CoInitializeEx, CoTaskMemFree, COINIT_MULTITHREADED};
 
 const CLSID_FACTORY: GUID = GUID::from_u128(0x7ab36653_1796_484b_bdfa_e74f1db7c1dc);
 const IID_FACTORY: GUID = GUID::from_u128(0x8e018a9d_2415_4677_bf08_794ea61f94bb);
 
-type Raw = *mut c_void;
 type Hr = HRESULT;
-
-#[repr(C)]
-struct Unknown {
-    _qi: usize,
-    _add_ref: usize,
-    release: unsafe extern "system" fn(Raw) -> u32,
-}
 
 #[repr(C)]
 struct FactoryVtbl {
@@ -58,27 +51,6 @@ struct EnumStringVtbl {
     next: unsafe extern "system" fn(Raw, u32, *mut *mut u16, *mut u32) -> Hr,
 }
 
-/// A COM pointer released on drop.
-struct Com(Raw);
-
-impl Com {
-    unsafe fn vtbl<T>(&self) -> &T {
-        &**(self.0 as *const *const T)
-    }
-}
-
-impl Drop for Com {
-    fn drop(&mut self) {
-        if !self.0.is_null() {
-            unsafe { (self.vtbl::<Unknown>().release)(self.0) };
-        }
-    }
-}
-
-fn wide(s: &str) -> Vec<u16> {
-    s.encode_utf16().chain(std::iter::once(0)).collect()
-}
-
 enum Req {
     Check(Vec<String>, Sender<Vec<bool>>),
     Suggest(String, usize, Sender<Vec<String>>),
@@ -90,11 +62,7 @@ impl Checkers {
     fn open() -> Option<Self> {
         unsafe {
             CoInitializeEx(std::ptr::null(), COINIT_MULTITHREADED as u32);
-            let mut f: Raw = std::ptr::null_mut();
-            if CoCreateInstance(&CLSID_FACTORY, std::ptr::null_mut(), CLSCTX_INPROC_SERVER, &IID_FACTORY, &mut f) < 0 || f.is_null() {
-                return None;
-            }
-            let factory = Com(f);
+            let factory = Com::create(&CLSID_FACTORY, &IID_FACTORY).ok()?;
             let mut langs = vec!["en-US".to_string()];
             let mut buf = [0u16; 85];
             let n = GetUserDefaultLocaleName(buf.as_mut_ptr(), buf.len() as i32);

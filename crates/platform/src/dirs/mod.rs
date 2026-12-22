@@ -43,14 +43,20 @@ pub fn project_state_dir(root: &Path) -> PathBuf {
     config_dir().join("projects").join(project_key(root))
 }
 
-/// `<folder name>-<16 hex digits>`: the name says which project it is, the hash of the whole
-/// path (compared as the file system compares names) keeps two `app` folders apart.
-fn project_key(root: &Path) -> String {
+/// A number that stands for the project at `root`: the same for every spelling of its path
+/// and in every version of Litebrisk IDE.
+pub fn project_hash(root: &Path) -> u64 {
     let full = crate::fs::strip_verbatim(root).to_string_lossy().replace('\\', "/");
     let full = full.trim_end_matches('/');
     let full = if cfg!(windows) { full.to_lowercase() } else { full.to_string() };
-    // FNV-1a: the same path gives the same folder in every version, unlike std's hasher.
-    let hash = full.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
+    // FNV-1a: std's hasher may change between versions.
+    full.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3))
+}
+
+/// `<folder name>-<16 hex digits>`: the name says which project it is, the hash of the whole
+/// path (compared as the file system compares names) keeps two `app` folders apart.
+fn project_key(root: &Path) -> String {
+    let hash = project_hash(root);
     let name: String = root
         .file_name()
         .map(|n| n.to_string_lossy().chars().map(|c| if c.is_alphanumeric() || "._-".contains(c) { c } else { '_' }).take(40).collect())
