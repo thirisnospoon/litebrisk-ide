@@ -2366,9 +2366,6 @@ msgstr "다음과 비교…"
 msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
 msgstr "프로젝트 인터프리터가 이제 {interpreter}입니다. 사용하려면 콘솔을 다시 실행하세요."
 
-msgid "Uploading the project to {host}…"
-msgstr "프로젝트를 {host}에 업로드하는 중…"
-
 msgid "Cannot start ssh: {error}"
 msgstr "ssh를 시작할 수 없습니다: {error}"
 
@@ -6605,6 +6602,12 @@ msgstr "사전을 저장할 수 없습니다: {error}"
 msgid "'{word}' saved to the dictionary"
 msgstr "'{word}'을(를) 사전에 저장했습니다"
 
+msgid "Starting in {place}…"
+msgstr "{place}에서 시작하는 중…"
+
+msgid "Uploading the project to {host}…"
+msgstr "프로젝트를 {host}에 업로드하는 중…"
+
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "{what}은(는) npm 및 Node.js 구성에서 아직 사용할 수 없습니다: 대신 '{name}'을(를) 실행하세요"
 
@@ -6628,6 +6631,12 @@ msgstr "SSH 인터프리터 추가…"
 
 msgid "a Python on another machine, through ssh"
 msgstr "ssh를 통한 다른 컴퓨터의 Python"
+
+msgid "Add WSL Interpreter ({distro})…"
+msgstr "WSL 인터프리터 추가({distro})…"
+
+msgid "a Python in Linux on this machine; starts WSL if it is not running"
+msgstr "이 컴퓨터의 Linux에 있는 Python. WSL이 실행 중이 아니면 시작합니다"
 
 msgid "Add Docker Interpreter…"
 msgstr "Docker 인터프리터 추가…"
@@ -6658,6 +6667,9 @@ msgstr "{host}: Python 인터프리터 {n}개"
 
 msgid "Cannot connect to {host}: {error}"
 msgstr "{host}에 연결할 수 없습니다: {error}"
+
+msgid "Runs use {python} in the project's own folder, {dir} there."
+msgstr "실행에는 {python}을(를) 사용하며 프로젝트 폴더에서 바로 실행합니다(그곳에서는 {dir})."
 
 msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
 msgstr "실행 시 {host}의 {python}을(를) 사용합니다. 실행할 때마다 프로젝트가 {dir}에 업로드됩니다."
@@ -7189,6 +7201,12 @@ msgstr "이 동작의 단축키"
 
 msgid "Python in the container"
 msgstr "컨테이너의 Python"
+
+msgid "Add WSL Interpreter"
+msgstr "WSL 인터프리터 추가"
+
+msgid "Python in the distribution"
+msgstr "배포판의 Python"
 
 msgid "Python on the host"
 msgstr "호스트의 Python"

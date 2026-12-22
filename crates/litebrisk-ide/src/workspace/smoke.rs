@@ -77,6 +77,7 @@ mod secrets;
 mod pyconfig;
 mod drop;
 mod newproj;
+mod wsl;
 pub(super) mod win_input;
 
 /// Starts every smoke or helper the environment asks for. Each runs deferred, after the
@@ -363,6 +364,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SSH").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.ssh_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_WSL").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.wsl_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_FASTAPI").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.fastapi_smoke(window, cx));

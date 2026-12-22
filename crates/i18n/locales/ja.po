@@ -2366,9 +2366,6 @@ msgstr "比較対象…"
 msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
 msgstr "プロジェクトインタープリターは {interpreter} になりました。使用するにはコンソールを再実行してください。"
 
-msgid "Uploading the project to {host}…"
-msgstr "プロジェクトを {host} にアップロード中…"
-
 msgid "Cannot start ssh: {error}"
 msgstr "ssh を起動できません: {error}"
 
@@ -6605,6 +6602,12 @@ msgstr "辞書を保存できません: {error}"
 msgid "'{word}' saved to the dictionary"
 msgstr "'{word}' を辞書に保存しました"
 
+msgid "Starting in {place}…"
+msgstr "{place} で開始しています…"
+
+msgid "Uploading the project to {host}…"
+msgstr "プロジェクトを {host} にアップロード中…"
+
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "{what} は npm と Node.js の構成ではまだ使用できません: 代わりに '{name}' を実行してください"
 
@@ -6628,6 +6631,12 @@ msgstr "SSH インタープリターを追加…"
 
 msgid "a Python on another machine, through ssh"
 msgstr "ssh 経由の別のマシン上の Python"
+
+msgid "Add WSL Interpreter ({distro})…"
+msgstr "WSL インタープリターを追加 ({distro})…"
+
+msgid "a Python in Linux on this machine; starts WSL if it is not running"
+msgstr "このマシンの Linux にある Python。WSL が動作していなければ起動します"
 
 msgid "Add Docker Interpreter…"
 msgstr "Docker インタープリターを追加…"
@@ -6658,6 +6667,9 @@ msgstr "{host}: Python インタープリター {n} 件"
 
 msgid "Cannot connect to {host}: {error}"
 msgstr "{host} に接続できません: {error}"
+
+msgid "Runs use {python} in the project's own folder, {dir} there."
+msgstr "実行には {python} を使い、プロジェクトのフォルダーでそのまま実行します (そこでは {dir})。"
 
 msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
 msgstr "実行には {host} 上の {python} を使用します。プロジェクトは実行のたびに {dir} にアップロードされます。"
@@ -7189,6 +7201,12 @@ msgstr "このアクションのショートカット"
 
 msgid "Python in the container"
 msgstr "コンテナー内の Python"
+
+msgid "Add WSL Interpreter"
+msgstr "WSL インタープリターを追加"
+
+msgid "Python in the distribution"
+msgstr "ディストリビューション内の Python"
 
 msgid "Python on the host"
 msgstr "ホスト上の Python"

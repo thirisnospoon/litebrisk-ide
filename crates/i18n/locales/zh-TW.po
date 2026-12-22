@@ -2366,9 +2366,6 @@ msgstr "比較對象…"
 msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
 msgstr "專案直譯器現在是 {interpreter}。請重新執行主控台以使用它。"
 
-msgid "Uploading the project to {host}…"
-msgstr "正在將專案上傳至 {host}…"
-
 msgid "Cannot start ssh: {error}"
 msgstr "無法啟動 ssh:{error}"
 
@@ -6605,6 +6602,12 @@ msgstr "無法儲存字典:{error}"
 msgid "'{word}' saved to the dictionary"
 msgstr "已將「{word}」儲存到字典"
 
+msgid "Starting in {place}…"
+msgstr "正在 {place} 中啟動…"
+
+msgid "Uploading the project to {host}…"
+msgstr "正在將專案上傳至 {host}…"
+
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "npm 與 Node.js 組態尚不支援{what}:請改為執行「{name}」"
 
@@ -6628,6 +6631,12 @@ msgstr "新增 SSH 直譯器…"
 
 msgid "a Python on another machine, through ssh"
 msgstr "透過 ssh 連線至另一台電腦上的 Python"
+
+msgid "Add WSL Interpreter ({distro})…"
+msgstr "新增 WSL 直譯器 ({distro})…"
+
+msgid "a Python in Linux on this machine; starts WSL if it is not running"
+msgstr "本機 Linux 中的 Python；如果 WSL 未執行則會啟動它"
 
 msgid "Add Docker Interpreter…"
 msgstr "新增 Docker 直譯器…"
@@ -6658,6 +6667,9 @@ msgstr "{host}:{n} 個 Python 直譯器"
 
 msgid "Cannot connect to {host}: {error}"
 msgstr "無法連線至 {host}:{error}"
+
+msgid "Runs use {python} in the project's own folder, {dir} there."
+msgstr "執行使用 {python}，直接在專案資料夾中進行（在那裡為 {dir}）。"
 
 msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
 msgstr "執行時使用 {host} 上的 {python}。每次執行前,專案都會上傳到 {dir}。"
@@ -7189,6 +7201,12 @@ msgstr "此動作的快速鍵"
 
 msgid "Python in the container"
 msgstr "容器中的 Python"
+
+msgid "Add WSL Interpreter"
+msgstr "新增 WSL 直譯器"
+
+msgid "Python in the distribution"
+msgstr "發行版中的 Python"
 
 msgid "Python on the host"
 msgstr "主機上的 Python"

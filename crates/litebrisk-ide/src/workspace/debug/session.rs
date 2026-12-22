@@ -474,7 +474,7 @@ impl DebugModel {
         let gen = self.gen;
         self.remote = remote.as_ref().map(|r| dap::PathMap { local: root.clone(), remote: r.remote_root.clone() });
         if let Some(r) = &remote {
-            self.info(trf("Uploading the project to {host}…", &[("host", &run::ssh::place(&r.host))]));
+            self.info(crate::workspace::ssh_ui::preparing(&r.host, &root, &r.remote_root));
         }
         cx.spawn(async move |this, cx| {
             let started = match remote {
@@ -997,7 +997,7 @@ fn start_remote(root: &Path, r: &SshInterpreter) -> Result<(Arc<Client>, futures
         .and_then(|rd| rd.flatten().find_map(|e| e.file_name().to_string_lossy().strip_suffix(".dist-info").map(String::from)))
         .unwrap_or_else(|| "debugpy".into());
     let helper = ssh::ensure_helper(&r.host, &lib, &version)
-        .map_err(|e| trf("Cannot put debugpy on {host}: {error}", &[("host", &r.host), ("error", &e.to_string())]))?;
+        .map_err(|e| trf("Cannot put debugpy on {host}: {error}", &[("host", &ssh::place(&r.host)), ("error", &e.to_string())]))?;
     let (program, args) = ssh::debug_adapter(r, &helper);
     let map = dap::PathMap { local: root.to_path_buf(), remote: r.remote_root.clone() };
     Client::start_mapped(&program, &args, root, &[], Some(map)).map_err(|e| trf("cannot start ssh: {error}", &[("error", &e.to_string())]))

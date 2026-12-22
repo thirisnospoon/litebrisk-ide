@@ -72,22 +72,22 @@ pub fn wrap(cmd: &mut Command, cfg: &RunConfig, stats: &Path) {
     cmd.args.splice(at..at, extra);
 }
 
-/// The pstats dump: `python -c DUMP <stats> <out.json>`.
+/// The pstats dump: `python -c DUMP <stats> <out.json>`; `-` prints it. (`/dev/stdout` is not
+/// a way to ask for that: in WSL it is a pipe of root's, which cannot be opened again.)
 pub const DUMP: &str = "import json, pstats, sys\n\
 s = pstats.Stats(sys.argv[1])\n\
 rows = [[f, l, n, nc, cc, tt, ct] for (f, l, n), (cc, nc, tt, ct, _) in s.stats.items()]\n\
-json.dump({'total': s.total_tt, 'rows': rows}, open(sys.argv[2], 'w', encoding='utf-8'))\n";
+json.dump({'total': s.total_tt, 'rows': rows}, sys.stdout if sys.argv[2] == '-' else open(sys.argv[2], 'w', encoding='utf-8'))\n";
 
-/// The stats file of a run on an SSH interpreter: next to the project on the host (the upload
-/// leaves it alone, it is not a project file).
+/// The stats file of a run on an SSH interpreter, on the host.
 pub fn remote_stats_file(remote_root: &str) -> String {
-    format!("{}/.litebrisk-ide-profile.pstats", remote_root.trim_end_matches('/'))
+    crate::ssh::report_file(remote_root, "profile.pstats")
 }
 
 /// The shell script that prints the dump of a run's stats on the host, then removes them.
 pub fn remote_dump_script(python: &str, stats: &str) -> String {
     use crate::ssh::quote;
-    format!("{} -c {} {s} /dev/stdout && rm -f {s}", quote(python), quote(DUMP), s = quote(stats))
+    format!("{} -c {} {s} - && rm -f {s}", quote(python), quote(DUMP), s = quote(stats))
 }
 
 /// [`parse`] for a dump made on the host: functions in the project folder there point at the

@@ -258,6 +258,13 @@ impl Workspace {
 
     // --- Smoke --------------------------------------------------------------------------
 
+    /// The functions of the profile shown (smoke tests).
+    #[cfg(feature = "smoke")]
+    pub(super) fn profiled_functions(&self, cx: &App) -> Vec<String> {
+        let stats = self.profile.model.as_ref().and_then(|m| m.read(cx).stats.as_ref());
+        stats.map(|p| p.rows.iter().map(|r| r.name(&self.root)).collect()).unwrap_or_default()
+    }
+
     /// LITEBRISK_IDE_SMOKE_PROFILE=1|hold on an empty folder: writes `prof.py` (a slow loop, a
     /// recursive fib, many cheap calls), profiles it, checks the top rows, sorts by real
     /// clicks on the Call Count and Name headers, and opens a function by Enter.

@@ -2366,9 +2366,6 @@ msgstr "Comparar com…"
 msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
 msgstr "O interpretador do projeto agora é {interpreter}. Reinicie o console para usá-lo."
 
-msgid "Uploading the project to {host}…"
-msgstr "Enviando o projeto para {host}…"
-
 msgid "Cannot start ssh: {error}"
 msgstr "Não foi possível iniciar o ssh: {error}"
 
@@ -6605,6 +6602,12 @@ msgstr "Não foi possível salvar o dicionário: {error}"
 msgid "'{word}' saved to the dictionary"
 msgstr "'{word}' salvo no dicionário"
 
+msgid "Starting in {place}…"
+msgstr "Iniciando em {place}…"
+
+msgid "Uploading the project to {host}…"
+msgstr "Enviando o projeto para {host}…"
+
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "{what} ainda não está disponível para configurações npm e Node.js: execute '{name}' em vez disso"
 
@@ -6628,6 +6631,12 @@ msgstr "Adicionar Interpretador SSH…"
 
 msgid "a Python on another machine, through ssh"
 msgstr "um Python em outra máquina, via ssh"
+
+msgid "Add WSL Interpreter ({distro})…"
+msgstr "Adicionar interpretador WSL ({distro})…"
+
+msgid "a Python in Linux on this machine; starts WSL if it is not running"
+msgstr "um Python no Linux desta máquina; inicia o WSL se não estiver em execução"
 
 msgid "Add Docker Interpreter…"
 msgstr "Adicionar Interpretador Docker…"
@@ -6658,6 +6667,9 @@ msgstr "{host}: {n} interpretador(es) Python"
 
 msgid "Cannot connect to {host}: {error}"
 msgstr "Não foi possível conectar a {host}: {error}"
+
+msgid "Runs use {python} in the project's own folder, {dir} there."
+msgstr "As execuções usam {python} na própria pasta do projeto, lá {dir}."
 
 msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
 msgstr "As execuções usam {python} em {host}. O projeto é enviado para {dir} antes de cada execução."
@@ -7189,6 +7201,12 @@ msgstr "Atalhos desta ação"
 
 msgid "Python in the container"
 msgstr "Python no contêiner"
+
+msgid "Add WSL Interpreter"
+msgstr "Adicionar interpretador WSL"
+
+msgid "Python in the distribution"
+msgstr "Python na distribuição"
 
 msgid "Python on the host"
 msgstr "Python no host"

@@ -49,6 +49,10 @@ const SITE_DIRS: &str =
 
 /// Brings the cache up to date with the host and returns its folders.
 pub fn mirror(remote: &SshInterpreter) -> Result<Mirror, String> {
+    // Asking a stopped distribution would start it: opening a project must not.
+    if crate::wsl::distro_of(&remote.host).is_some_and(|d| !platform::wsl::running(d)) {
+        return Ok(Mirror { dirs: cached(remote), ..Default::default() });
+    }
     let listing = run_script(&remote.host, &format!("{} -c {}", quote(&remote.python), quote(SITE_DIRS)), None)?;
     let fingerprint: String = listing.lines().filter(|l| l.contains(" /")).map(|l| format!("{}\n", l.trim())).collect();
     let dir = cache_dir(remote);
@@ -162,7 +166,7 @@ mod tests {
     #[ignore]
     fn mirrors_a_hosts_packages() {
         let Ok(host) = std::env::var("LITEBRISK_IDE_SSH_TEST_HOST") else { return };
-        let info = crate::ssh::probe(&host).unwrap();
+        let info = crate::ssh::probe(&host, Path::new("")).unwrap();
         let (python, _) = info.pythons.first().cloned().unwrap();
         let remote = SshInterpreter { host, python, ..Default::default() };
         let first = mirror(&remote).unwrap();

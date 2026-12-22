@@ -2366,9 +2366,6 @@ msgstr "Порівняти з…"
 msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
 msgstr "Інтерпретатором проєкту тепер є {interpreter}. Перезапустіть консоль, щоб використовувати його."
 
-msgid "Uploading the project to {host}…"
-msgstr "Передавання проєкту на {host}…"
-
 msgid "Cannot start ssh: {error}"
 msgstr "Не вдалося запустити ssh: {error}"
 
@@ -6605,6 +6602,12 @@ msgstr "Не вдалося зберегти словник: {error}"
 msgid "'{word}' saved to the dictionary"
 msgstr "'{word}' збережено до словника"
 
+msgid "Starting in {place}…"
+msgstr "Запуск у {place}…"
+
+msgid "Uploading the project to {host}…"
+msgstr "Передавання проєкту на {host}…"
+
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "{what} поки недоступно для конфігурацій npm і Node.js: запустіть натомість '{name}'"
 
@@ -6628,6 +6631,12 @@ msgstr "Додати інтерпретатор SSH…"
 
 msgid "a Python on another machine, through ssh"
 msgstr "Python на іншому комп'ютері через ssh"
+
+msgid "Add WSL Interpreter ({distro})…"
+msgstr "Додати інтерпретатор WSL ({distro})…"
+
+msgid "a Python in Linux on this machine; starts WSL if it is not running"
+msgstr "Python у Linux на цьому комп'ютері; запускає WSL, якщо його не запущено"
 
 msgid "Add Docker Interpreter…"
 msgstr "Додати інтерпретатор Docker…"
@@ -6658,6 +6667,9 @@ msgstr "{host}: інтерпретаторів Python — {n}"
 
 msgid "Cannot connect to {host}: {error}"
 msgstr "Не вдалося підключитися до {host}: {error}"
+
+msgid "Runs use {python} in the project's own folder, {dir} there."
+msgstr "Запуски використовують {python} просто в теці проєкту, там це {dir}."
 
 msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
 msgstr "Запуски використовують {python} на {host}. Проєкт передається до {dir} перед кожним запуском."
@@ -7189,6 +7201,12 @@ msgstr "Скорочення цієї дії"
 
 msgid "Python in the container"
 msgstr "Python у контейнері"
+
+msgid "Add WSL Interpreter"
+msgstr "Додати інтерпретатор WSL"
+
+msgid "Python in the distribution"
+msgstr "Python у дистрибутиві"
 
 msgid "Python on the host"
 msgstr "Python на хості"

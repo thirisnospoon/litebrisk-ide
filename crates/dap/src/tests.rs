@@ -240,7 +240,7 @@ fn remote_debug_over_ssh() {
     use run::ssh;
     let Ok(host) = std::env::var("LITEBRISK_IDE_SSH_TEST_HOST") else { return };
     let lib = bundled_debugpy().expect("bundled debugpy");
-    let info = ssh::probe(&host).unwrap();
+    let info = ssh::probe(&host, Path::new("")).unwrap();
     let (python, version) = info.pythons.first().cloned().expect("a Python on the host");
     let root = std::env::temp_dir().join(format!("litebrisk-dap-remote-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();

@@ -21,7 +21,8 @@ impl Workspace {
             let bg = cx.background_executor().clone();
             let pause = |ms| bg.timer(std::time::Duration::from_millis(ms));
             let h = host.clone();
-            let info = bg.spawn(async move { run::ssh::probe(&h) }).await;
+            let r = root.clone();
+            let info = bg.spawn(async move { run::ssh::probe(&h, &r) }).await;
             let info = match info {
                 Ok(i) => i,
                 Err(e) => {

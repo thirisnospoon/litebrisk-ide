@@ -3178,6 +3178,9 @@ impl Workspace {
             PopupKind::SshPythons if self.env_view.ssh_found.as_ref().is_some_and(|(h, _)| run::ssh::container_of(h).is_some()) => {
                 (tr("Add Docker Interpreter"), tr("Python in the container"))
             }
+            PopupKind::SshPythons if self.env_view.ssh_found.as_ref().is_some_and(|(h, _)| run::wsl::distro_of(h).is_some()) => {
+                (tr("Add WSL Interpreter"), tr("Python in the distribution"))
+            }
             PopupKind::SshPythons => (tr("Add SSH Interpreter"), tr("Python on the host")),
             PopupKind::RunAnything => (tr("Run Anything"), tr("python x.py, pytest …, pip install …, a configuration or any command")),
             PopupKind::Intentions => (self.problems.intents_title.unwrap_or(tr("Context Actions")), tr("Type to filter")),
@@ -3395,6 +3398,7 @@ impl Workspace {
             Target::SaveRunConfig(_) => ("⎙", Theme::text_muted()),
             Target::Interpreter(_) => ("◆", gpui::rgb(0x4b8bbe).into()),
             Target::AddInterpreter | Target::CreateVenv(_) | Target::SyncEnv(_) | Target::AddSsh | Target::AddDocker => ("+", gpui::rgb(0x4b8bbe).into()),
+            Target::SshHost(h) if run::wsl::distro_of(h).is_some() => ("+", gpui::rgb(0x4b8bbe).into()),
             Target::SshUse(_) | Target::SshHost(_) | Target::SshPython(..) => ("◆", gpui::rgb(0x4b8bbe).into()),
             Target::DockerConnect(_) | Target::DockerPython(_) | Target::DockerUp(..) => ("+", gpui::rgb(0x2496ed).into()),
             Target::KeymapPick(_)

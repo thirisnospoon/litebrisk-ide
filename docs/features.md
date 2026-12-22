@@ -439,6 +439,14 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Tests (pytest, unittest, doctest) show the live test tree as locally: Litebrisk IDE's small reporting runner is uploaded once to `~/.litebrisk-ide/helpers`, writes its progress to a file on the host, and a second `ssh` connection brings it back. Tests and tracebacks point at the local files.
 - Profile runs cProfile on the host and shows the report here; the project's functions open the local files.
 
+### WSL interpreters
+
+- Add WSL Interpreter (Ubuntu)… in the interpreter list, one row for each installed distribution: pick one of the Pythons found in it, the project's own `.venv` / `venv` first. Saved in `run.json` as `wsl://<distribution>/<python>`.
+- Nothing is uploaded: the distribution sees Windows' drives, so runs work on the project itself (`C:\work\app` is `/mnt/c/work/app` there). A project opened from the distribution's own files (`\\wsl.localhost\Ubuntu\home\me\app`) runs at its Linux path. Only a project WSL cannot see, such as one on a network drive, is uploaded to `~/litebrisk-projects` as for SSH.
+- Runs, tests with the live tree, debugging, coverage, profiling, the Python Console, Python Packages and code insight work as with an SSH interpreter, through `wsl.exe`. Paths in the output open the local files. A web server's port is on localhost here too: WSL 2 forwards it.
+- Litebrisk IDE starts WSL only for something you do: adding the interpreter, a run, the console, Python Packages. Opening a project does not: while the distribution is stopped, code insight uses the last copy of its packages.
+- A Debian or Ubuntu system Python has neither pip nor venv until `python3-venv` and `python3-pip` are installed there (`sudo apt install`).
+
 ### Docker interpreters
 
 - Add Docker Interpreter… in the interpreter list: pick a running container (from the Docker engines in Services, including ones on other machines over ssh), then one of the Pythons found in it. Saved in `run.json` as `docker://<container>@<host>/<python>`, or `docker://<container>/<python>` for this machine's engine.

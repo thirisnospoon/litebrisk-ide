@@ -140,7 +140,7 @@ impl PythonEnv {
         if platform::trust::restricted() {
             return None;
         }
-        self.ssh.iter().find(|s| s.uri() == uri).cloned()
+        self.ssh.iter().find(|s| s.uri() == uri).map(|s| s.clone().at(&self.root))
     }
 
     /// A local interpreter is configured, or the project has a venv: known before discovery

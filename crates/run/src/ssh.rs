@@ -4,7 +4,7 @@
 //! (only what changed), the run executes there, and paths in its output map back to the
 //! project.
 
-use crate::{Command, RunConfig, RunKind};
+use crate::{wsl, Command, RunConfig, RunKind};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::io::Write;
@@ -19,8 +19,8 @@ pub const SCHEME: &str = "ssh://";
 pub const MAP_ENV: &str = "LITEBRISK_IDE_REMOTE_MAP";
 /// The host of a remote run's command (what to sync to before it starts).
 pub const HOST_ENV: &str = "LITEBRISK_IDE_REMOTE_HOST";
-/// What the console shows as a container run's command line in place of the `ssh` / `docker`
-/// plumbing around it: `docker exec <container> <python> <args>`.
+/// What the console shows as a container or WSL run's command line in place of the `ssh` /
+/// `docker` / `wsl` plumbing around it: `docker exec <container> <python> <args>`.
 pub const SHOW_ENV: &str = "LITEBRISK_IDE_REMOTE_SHOW";
 /// A remote test run's events file on the host and the host's Python: `<file>\t<python>`.
 pub const TESTS_ENV: &str = "LITEBRISK_IDE_REMOTE_TESTS";
@@ -104,23 +104,39 @@ pub struct SshInterpreter {
     pub python: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub version: String,
-    /// The project's folder on the host.
+    /// The project's folder on the host. Empty for a WSL interpreter that finds the project
+    /// where WSL shows it by default (see [`Self::at`]), so the project can be moved.
     #[serde(rename = "remoteRoot")]
     pub remote_root: String,
 }
 
 impl SshInterpreter {
+    /// This interpreter for the project at `root`, with its folder on the host filled in.
+    pub fn at(mut self, root: &Path) -> Self {
+        if let Some(d) = wsl::distro_of(&self.host).filter(|_| self.remote_root.is_empty()) {
+            self.remote_root = wsl::folder(d, root).unwrap_or_default();
+        }
+        self
+    }
+
     pub fn uri(&self) -> String {
+        if let Some(d) = wsl::distro_of(&self.host) {
+            return format!("{}{d}{}", wsl::SCHEME, self.python);
+        }
         match container_of(&self.host) {
             Some(_) => format!("{DOCKER_SCHEME}{}{}", &self.host[CONTAINER.len()..], self.python),
             None => format!("{SCHEME}{}{}", self.host, self.python),
         }
     }
 
-    /// "Remote Python 3.12 (dev-server)", "Docker Python 3.12 (app on dev-server)".
+    /// "Remote Python 3.12 (dev-server)", "Docker Python 3.12 (app on dev-server)",
+    /// "WSL Python 3.12 (Ubuntu)".
     pub fn label(&self) -> String {
         let v: String = self.version.split('.').take(2).collect::<Vec<_>>().join(".");
         let v = if v.is_empty() { "Python".to_string() } else { format!("Python {v}") };
+        if let Some(d) = wsl::distro_of(&self.host) {
+            return format!("WSL {v} ({d})");
+        }
         match container_of(&self.host) {
             Some(_) => format!("Docker {v} ({})", place(&self.host)),
             None => format!("Remote {v} ({})", self.host),
@@ -138,9 +154,9 @@ pub const DOCKER_SCHEME: &str = "docker://";
 /// helpers, scripts): `docker:app@dev-server` or `docker:app`.
 const CONTAINER: &str = "docker:";
 
-/// An SSH or container interpreter's URI.
+/// An SSH, container or WSL interpreter's URI.
 pub fn is_uri(s: &str) -> bool {
-    s.starts_with(SCHEME) || s.starts_with(DOCKER_SCHEME)
+    s.starts_with(SCHEME) || s.starts_with(DOCKER_SCHEME) || s.starts_with(wsl::SCHEME)
 }
 
 /// The "host" of container `name` on the engine reached through `via` (an SSH host), or on
@@ -161,8 +177,11 @@ pub fn container_of(host: &str) -> Option<(&str, Option<&str>)> {
     })
 }
 
-/// A host as people read it: "dev-server", "app on dev-server", "app".
+/// A host as people read it: "dev-server", "app on dev-server", "app", "Ubuntu (WSL)".
 pub fn place(host: &str) -> String {
+    if let Some(d) = wsl::distro_of(host) {
+        return format!("{d} (WSL)");
+    }
     match container_of(host) {
         Some((name, Some(via))) => format!("{name} on {via}"),
         Some((name, None)) => name.to_string(),
@@ -170,15 +189,15 @@ pub fn place(host: &str) -> String {
     }
 }
 
-/// `ssh://host/abs/python` or `docker://container[@host]/abs/python` → (host, python).
+/// `ssh://host/abs/python`, `docker://container[@host]/abs/python` or
+/// `wsl://distribution/abs/python` → (host, python).
 pub fn parse_uri(s: &str) -> Option<(String, String)> {
-    let (rest, container) = match s.strip_prefix(SCHEME) {
-        Some(r) => (r, false),
-        None => (s.strip_prefix(DOCKER_SCHEME)?, true),
-    };
+    let (prefix, rest) = [(SCHEME, ""), (DOCKER_SCHEME, CONTAINER), (wsl::SCHEME, wsl::HOST)]
+        .into_iter()
+        .find_map(|(scheme, prefix)| Some((prefix, s.strip_prefix(scheme)?)))?;
     let slash = rest.find('/')?;
     let (host, python) = rest.split_at(slash);
-    let host = if container { format!("{CONTAINER}{host}") } else { host.to_string() };
+    let host = format!("{prefix}{host}");
     check_host(&host).ok().map(|_| (host, python.to_string()))
 }
 
@@ -197,6 +216,9 @@ pub fn docker_exe() -> PathBuf {
 /// group, with SIGHUP as a hangup would) once `docker exec` returns. Without a terminal the
 /// process sees its input close instead.
 pub fn invocation(host: &str, script: &str, tty: bool, ssh_opts: &[String]) -> (PathBuf, Vec<String>) {
+    if let Some(d) = wsl::distro_of(host) {
+        return (platform::wsl::program(), wsl::args(d, script));
+    }
     let t = if tty { "-tt" } else { "-T" };
     match container_of(host) {
         None => {
@@ -263,6 +285,9 @@ pub fn quote(s: &str) -> String {
 
 /// A host that ssh would read as an option is refused outright (see [`connect_args`]).
 pub fn check_host(host: &str) -> Result<(), String> {
+    if let Some(d) = wsl::distro_of(host) {
+        return wsl::check(d);
+    }
     if let Some((name, via)) = container_of(host) {
         // Docker's names: [a-zA-Z0-9][a-zA-Z0-9_.-]*, so never an option of docker or ssh.
         let ok = name.bytes().next().is_some_and(|b| b.is_ascii_alphanumeric()) && name.bytes().all(|b| b.is_ascii_alphanumeric() || b"_.-".contains(&b));
@@ -282,8 +307,31 @@ fn script_command(host: &str, script: &str) -> std::process::Command {
     let (program, args) = invocation(host, script, false, &[]);
     let mut c = std::process::Command::new(program);
     c.args(args);
+    if wsl::distro_of(host).is_some() {
+        // Its own messages are UTF-16 otherwise.
+        c.env("WSL_UTF8", "1");
+    }
     platform::process::no_window(&mut c);
     c
+}
+
+/// Why a script at `host` failed: the last line it, ssh or docker printed. `wsl.exe` prints
+/// its own errors (no such distribution) to stdout, as a message and then a code.
+fn failure(host: &str, out: &std::process::Output) -> String {
+    let err = String::from_utf8_lossy(&out.stderr);
+    if let Some(l) = err.lines().rev().map(str::trim).find(|l| !l.is_empty()) {
+        return l.to_string();
+    }
+    let said = String::from_utf8_lossy(&out.stdout);
+    match said.lines().map(str::trim).find(|l| !l.is_empty()).filter(|_| wsl::distro_of(host).is_some()) {
+        Some(l) => l.to_string(),
+        None => format!("{} failed ({})", place(host), out.status),
+    }
+}
+
+fn cannot_start(c: &std::process::Command, e: std::io::Error) -> String {
+    let program = Path::new(c.get_program()).file_stem().unwrap_or(c.get_program());
+    format!("Cannot start {}: {e}", program.to_string_lossy())
 }
 
 /// Runs a shell script on the host; its stdout, or the error ssh or the script printed.
@@ -291,7 +339,7 @@ pub fn run_script(host: &str, script: &str, input: Option<&[u8]>) -> Result<Stri
     check_host(host)?;
     let mut c = script_command(host, script);
     c.stdin(if input.is_some() { Stdio::piped() } else { Stdio::null() }).stdout(Stdio::piped()).stderr(Stdio::piped());
-    let mut child = c.spawn().map_err(|e| format!("Cannot start ssh: {e}"))?;
+    let mut child = c.spawn().map_err(|e| cannot_start(&c, e))?;
     if let (Some(data), Some(stdin)) = (input, child.stdin.take()) {
         platform::process::feed_stdin(stdin, data.to_vec());
     }
@@ -299,9 +347,7 @@ pub fn run_script(host: &str, script: &str, input: Option<&[u8]>) -> Result<Stri
     if out.status.success() {
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     } else {
-        let err = String::from_utf8_lossy(&out.stderr);
-        let line = err.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").trim().to_string();
-        Err(if line.is_empty() { format!("ssh {host} failed ({})", out.status) } else { line })
+        Err(failure(host, &out))
     }
 }
 
@@ -310,13 +356,11 @@ pub fn run_script_bytes(host: &str, script: &str) -> Result<Vec<u8>, String> {
     check_host(host)?;
     let mut c = script_command(host, script);
     c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
-    let out = c.output().map_err(|e| format!("Cannot start ssh: {e}"))?;
+    let out = c.output().map_err(|e| cannot_start(&c, e))?;
     if out.status.success() {
         return Ok(out.stdout);
     }
-    let err = String::from_utf8_lossy(&out.stderr);
-    let line = err.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or("").trim().to_string();
-    Err(if line.is_empty() { format!("ssh {host} failed ({})", out.status) } else { line })
+    Err(failure(host, &out))
 }
 
 /// Host aliases from `~/.ssh/config` (no wildcards), for the host list.
@@ -336,26 +380,35 @@ pub fn config_hosts() -> Vec<String> {
     out
 }
 
-/// What [`probe`] found on a host: its home folder and the Pythons with their versions.
+/// What [`probe`] found on a host: its home folder, the Pythons with their versions, and
+/// where the host sees the project itself (WSL does).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct HostInfo {
     pub home: String,
     pub pythons: Vec<(String, String)>,
+    pub project: Option<String>,
 }
 
+/// Runs with `P` set to the project's folder on the host, or empty.
 const PROBE: &str = r#"echo "HOME $HOME"
-for p in python3 python python3.14 python3.13 python3.12 python3.11 python3.10 python3.9 \
+if [ -d "$P" ]; then echo "PROJECT $P"; else P=/nonexistent; fi
+for p in "$P"/.venv/bin/python "$P"/venv/bin/python python3 python python3.14 python3.13 python3.12 python3.11 python3.10 python3.9 \
     "$HOME"/.venv/bin/python "$HOME"/venv/bin/python "$HOME"/*/.venv/bin/python "$HOME"/*/venv/bin/python \
-    "$HOME"/.pyenv/shims/python "$HOME"/miniconda3/bin/python "$HOME"/anaconda3/bin/python /opt/conda/bin/python; do
+    "$HOME"/venvs/*/bin/python "$HOME"/.virtualenvs/*/bin/python "$HOME"/.pyenv/shims/python "$HOME"/miniconda3/bin/python "$HOME"/anaconda3/bin/python /opt/conda/bin/python; do
   f=$(command -v "$p" 2>/dev/null) || continue
   case "$f" in /*) ;; *) continue ;; esac
-  v=$("$f" -c 'import sys; print(".".join(map(str, sys.version_info[:3])))' 2>/dev/null) || continue
+  v=$("$f" -c 'import sys; assert sys.platform != "win32"; print(".".join(map(str, sys.version_info[:3])))' 2>/dev/null) || continue
   echo "PY $f $v"
 done"#;
 
-/// Connects and lists the host's Pythons (`which` ones and common venv / conda places).
-pub fn probe(host: &str) -> Result<HostInfo, String> {
-    let out = run_script(host, PROBE, None)?;
+/// Connects and lists the host's Pythons (`which` ones and common venv / conda places). In
+/// WSL also where it sees the project at `root`, and the environments in it.
+pub fn probe(host: &str, root: &Path) -> Result<HostInfo, String> {
+    let project = match wsl::distro_of(host) {
+        Some(_) => format!("$(wslpath -a {} 2>/dev/null)", quote(&root.display().to_string())),
+        None => "''".into(),
+    };
+    let out = run_script(host, &format!("P={project}\n{PROBE}"), None)?;
     Ok(parse_probe(&out))
 }
 
@@ -364,6 +417,8 @@ fn parse_probe(out: &str) -> HostInfo {
     for line in out.lines() {
         if let Some(h) = line.strip_prefix("HOME ") {
             info.home = h.trim().to_string();
+        } else if let Some(p) = line.strip_prefix("PROJECT ") {
+            info.project = Some(p.trim_end_matches('/').to_string()).filter(|p| !p.is_empty());
         } else if let Some(rest) = line.strip_prefix("PY ") {
             if let Some((path, v)) = rest.rsplit_once(' ') {
                 if !info.pythons.iter().any(|(p, _)| p == path) {
@@ -416,6 +471,9 @@ fn manifest_path(host: &str, root: &Path, remote_root: &str) -> PathBuf {
 /// Uploads the project's files (`.gitignore`d ones, `.git`, venvs and caches excluded) to
 /// `remote_root`: only files changed since the last sync, and removes files deleted locally.
 pub fn sync(host: &str, root: &Path, remote_root: &str) -> Result<SyncStats, String> {
+    if wsl::in_place(host, root, remote_root) {
+        return Ok(SyncStats::default());
+    }
     let list = project::FileList::scan(root);
     let mut now: HashMap<String, (u64, u64)> = HashMap::new();
     for rel in list.files {
@@ -597,6 +655,8 @@ pub fn wrap(root: &Path, remote: &SshInterpreter, cfg: &RunConfig, cmd: &Command
     let mut opts = vec!["-q".to_string()];
     let forward = match (relay, container_of(&remote.host)) {
         (Some((p, r)), _) => Some(format!("{p}:127.0.0.1:{r}")),
+        // WSL makes its ports on localhost ours.
+        (None, None) if wsl::distro_of(&remote.host).is_some() => None,
         (None, None) => port.map(|p| format!("{p}:127.0.0.1:{p}")),
         (None, Some(_)) => None,
     };
@@ -607,9 +667,14 @@ pub fn wrap(root: &Path, remote: &SshInterpreter, cfg: &RunConfig, cmd: &Command
     let mut local_env = HashMap::new();
     local_env.insert(HOST_ENV.to_string(), remote.host.clone());
     local_env.insert(MAP_ENV.to_string(), format!("{}\t{}", remote.remote_root.trim_end_matches('/'), root.display()));
-    if let Some((name, _)) = container_of(&remote.host) {
+    let via = match (container_of(&remote.host), wsl::distro_of(&remote.host)) {
+        (Some((name, _)), _) => Some(format!("docker exec {name}")),
+        (None, Some(d)) => Some(format!("wsl -d {d}")),
+        (None, None) => None,
+    };
+    if let Some(via) = via {
         let shown: Vec<String> = std::iter::once(remote.python.as_str()).chain(args.iter().map(String::as_str)).map(quote).collect();
-        local_env.insert(SHOW_ENV.to_string(), format!("docker exec {name} {}", shown.join(" ")));
+        local_env.insert(SHOW_ENV.to_string(), format!("{via} {}", shown.join(" ")));
     }
     if let Some((p, r)) = relay {
         local_env.insert(FORWARD_ENV.to_string(), format!("{p}\t{r}"));
@@ -882,7 +947,13 @@ pub fn python_output(remote: &SshInterpreter, args: &[&str]) -> Result<std::proc
     }
     let mut c = script_command(&remote.host, &script);
     c.stdin(Stdio::null());
-    c.output().map_err(|e| format!("Cannot start ssh: {e}"))
+    c.output().map_err(|e| cannot_start(&c, e))
+}
+
+/// Where a run at the host leaves a report (coverage, a profile) until it is read: outside
+/// the project's folder, which in WSL or a dev container is the project itself.
+pub(crate) fn report_file(remote_root: &str, name: &str) -> String {
+    format!("/tmp/litebrisk-{}-{:06x}-{name}", std::process::id(), crate::devcontainer::path_hash(Path::new(remote_root)))
 }
 
 /// Whether a command is a remote run made by [`wrap`].
@@ -955,6 +1026,34 @@ mod tests {
         assert_eq!(parse_uri(&s.uri()), Some(("dev-server".into(), "/usr/bin/python3".into())));
         assert_eq!(s.label(), "Remote Python 3.12 (dev-server)");
         assert_eq!(parse_uri("C:\\py\\python.exe"), None);
+    }
+
+    #[test]
+    fn wsl_runs_the_project_in_place() {
+        let root = Path::new(r"C:\work\my app");
+        let s = SshInterpreter { host: "wsl:Ubuntu".into(), python: "/usr/bin/python3".into(), version: "3.12.3".into(), remote_root: String::new() };
+        assert_eq!(s.uri(), "wsl://Ubuntu/usr/bin/python3");
+        assert_eq!(parse_uri(&s.uri()), Some(("wsl:Ubuntu".into(), "/usr/bin/python3".into())));
+        assert_eq!(parse_uri("wsl://--shutdown/usr/bin/python3"), None);
+        assert_eq!(s.label(), "WSL Python 3.12 (Ubuntu)");
+        assert_eq!(place(&s.host), "Ubuntu (WSL)");
+        let s = s.at(root);
+        assert_eq!(s.remote_root, "/mnt/c/work/my app");
+        assert_eq!(sync(&s.host, root, &s.remote_root), Ok(SyncStats::default()));
+
+        let cfg = RunConfig { kind: RunKind::Flask, ..Default::default() };
+        let local = Command {
+            program: "python".into(),
+            args: vec!["-m".into(), "flask".into(), r"C:\work\my app\web.py".into()],
+            cwd: root.to_path_buf(),
+            env: HashMap::new(),
+        };
+        let cmd = wrap(root, &s, &cfg, &local);
+        assert_eq!(cmd.args[..5], ["-d", "Ubuntu", "--exec", "sh", "-c"]);
+        assert!(cmd.args[5].starts_with("cd; cd '/mnt/c/work/my app' && exec env "), "{}", cmd.args[5]);
+        assert_eq!(cmd.args.len(), 6, "no port to forward");
+        assert_eq!(cmd.env[SHOW_ENV], "wsl -d Ubuntu /usr/bin/python3 -m flask '/mnt/c/work/my app/web.py'");
+        assert_eq!(to_local(&cmd.env, "/mnt/c/work/my app/web.py"), Some(root.join("web.py")));
     }
 
     #[test]
@@ -1211,7 +1310,7 @@ mod tests {
     #[ignore]
     fn sync_and_run_on_a_host() {
         let Ok(host) = std::env::var("LITEBRISK_IDE_SSH_TEST_HOST") else { return };
-        let info = probe(&host).unwrap();
+        let info = probe(&host, Path::new("")).unwrap();
         let (python, _) = info.pythons.first().cloned().expect("a Python on the host");
         let root = std::env::temp_dir().join(format!("litebrisk-ssh-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
@@ -1258,7 +1357,7 @@ print('sum', pkg.util.add(2, 3))
     #[ignore]
     fn remote_tests_report_events() {
         let Ok(host) = std::env::var("LITEBRISK_IDE_SSH_TEST_HOST") else { return };
-        let info = probe(&host).unwrap();
+        let info = probe(&host, Path::new("")).unwrap();
         let (python, version) = info.pythons.first().cloned().expect("a Python on the host");
         let root = std::env::temp_dir().join(format!("litebrisk-ssh-tests-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);

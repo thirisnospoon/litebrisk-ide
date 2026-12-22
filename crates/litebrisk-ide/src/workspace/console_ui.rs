@@ -262,7 +262,7 @@ impl Workspace {
         p.python = Some(python.clone());
         if let Some(r) = remote {
             // The project goes up first, so the console imports what is open here.
-            p.info(trf("Uploading the project to {host}…", &[("host", &run::ssh::place(&r.host).to_string())]));
+            p.info(super::ssh_ui::preparing(&r.host, &root, &r.remote_root));
             let task = cx.background_executor().spawn(async move {
                 ssh::sync(&r.host, &root, &r.remote_root)?;
                 Console::start_remote(&root, &r).map_err(|e| trf("Cannot start ssh: {error}", &[("error", &e.to_string())]))

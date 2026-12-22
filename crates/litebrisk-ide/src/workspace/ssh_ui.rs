@@ -1,12 +1,24 @@
 //! SSH interpreters in the UI: Add SSH Interpreter (a host from `~/.ssh/config` or typed,
 //! then one of the Pythons found there), choosing one in the interpreter popup, and runs
-//! that upload the project and execute on the host (see `run::ssh`).
+//! that upload the project and execute on the host (see `run::ssh`). Interpreters in
+//! containers and in WSL (`run::wsl`) are picked and used in the same way.
 
 use super::{PopupItem, PopupKind, Target, Workspace};
 use gpui::{Context, Window};
 use i18n::{tr, trf};
 use run::ssh::{self, HostInfo, SshInterpreter};
-use run::{Command, RunConfig};
+use run::{wsl, Command, RunConfig};
+use std::path::Path;
+
+/// What is said while the project gets ready to run at `host`: uploaded, or used as it is.
+pub(super) fn preparing(host: &str, root: &Path, remote_root: &str) -> String {
+    let place = ssh::place(host);
+    if wsl::in_place(host, root, remote_root) {
+        trf("Starting in {place}…", &[("place", &place)])
+    } else {
+        trf("Uploading the project to {host}…", &[("host", &place)])
+    }
+}
 
 impl Workspace {
     /// The SSH interpreter a configuration runs with: its own, else the project's.
@@ -34,7 +46,7 @@ impl Workspace {
         if !self.env_files_ok(&cfg, cx) {
             return;
         }
-        let local = run::build(&self.root, &cfg, std::path::Path::new(&remote.python));
+        let local = run::build(&self.root, &cfg, Path::new(&remote.python));
         let cmd = ssh::wrap(&self.root, &remote, &cfg, &local);
         self.run_command(cfg, cmd, window, cx);
     }
@@ -42,7 +54,7 @@ impl Workspace {
     /// A remote command: upload what changed, then start it. False for a local command.
     pub(super) fn run_remote_command(&mut self, cfg: RunConfig, cmd: Command, tab: Option<u64>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some((host, local, rr)) = ssh::sync_target(&cmd) else { return false };
-        self.status = trf("Uploading the project to {host}…", &[("host", &ssh::place(&host))]);
+        self.status = preparing(&host, &local, &rr);
         cx.notify();
         let tests = ssh::test_events(&cmd).is_some();
         let mut cmd = cmd;
@@ -89,7 +101,7 @@ impl Workspace {
             .filter(|s| s.label().to_lowercase().contains(ql) || s.uri().to_lowercase().contains(ql))
             .map(|s| PopupItem {
                 label: s.label(),
-                detail: trf("{uri} · project in {dir}", &[("uri", &s.uri()), ("dir", &s.remote_root)]),
+                detail: trf("{uri} · project in {dir}", &[("uri", &s.uri()), ("dir", &s.clone().at(&self.root).remote_root)]),
                 hint: if current.as_deref() == Some(s.uri().as_str()) { "✓".into() } else { String::new() },
                 target: Target::SshUse(s.uri()),
             })
@@ -101,6 +113,17 @@ impl Workspace {
                 hint: String::new(),
                 target: Target::AddSsh,
             });
+        }
+        for distro in wsl::distros() {
+            let label = trf("Add WSL Interpreter ({distro})…", &[("distro", &distro)]);
+            if format!("add wsl interpreter ({distro})").to_lowercase().contains(ql) || label.to_lowercase().contains(ql) {
+                v.push(PopupItem {
+                    label,
+                    detail: tr("a Python in Linux on this machine; starts WSL if it is not running").into(),
+                    hint: String::new(),
+                    target: Target::SshHost(wsl::host(&distro)),
+                });
+            }
         }
         if "add docker interpreter".contains(ql) || tr("Add Docker Interpreter…").to_lowercase().contains(ql) {
             v.push(PopupItem {
@@ -180,7 +203,8 @@ impl Workspace {
         self.popup = None;
         self.status = trf("Connecting to {host}…", &[("host", &ssh::place(&host))]);
         let h = host.clone();
-        let task = cx.background_executor().spawn(async move { ssh::probe(&h) });
+        let root = self.root.clone();
+        let task = cx.background_executor().spawn(async move { ssh::probe(&h, &root) });
         cx.spawn_in(window, async move |this, cx| {
             let res: Result<HostInfo, String> = task.await;
             let _ = this.update_in(cx, |this, _, cx| {
@@ -205,22 +229,34 @@ impl Workspace {
     }
 
     /// A picked Python: becomes the project interpreter, with the project folder on the host
-    /// at `~/litebrisk-projects/<name>`.
+    /// at `~/litebrisk-projects/<name>`, or where WSL sees the project itself.
     pub(super) fn ssh_pick_python(&mut self, host: String, python: String, version: String, window: &mut Window, cx: &mut Context<Self>) {
         self.popup = None;
-        let home = self.env.update(cx, |e, _| e.ssh_found.take()).map(|(_, i)| i.home).unwrap_or_default();
+        let found = self.env.update(cx, |e, _| e.ssh_found.take()).map(|(_, i)| i).unwrap_or_default();
         self.reload_runs(cx);
         let existing = self.env.read(cx).ssh_interpreters().iter().find(|s| s.host == host).map(|s| s.remote_root.clone());
         // A dev container has the project mounted: its folder there, not an upload of its own.
         let mounted = self.docker_take_mount(&host);
-        let remote_root = mounted.or(existing).unwrap_or_else(|| ssh::default_remote_root(&home, &self.root));
+        let remote_root = match (wsl::distro_of(&host), found.project) {
+            // Its usual place is not written down: it stays right when the project moves.
+            (Some(d), Some(p)) if wsl::folder(d, &self.root).as_deref() == Some(&p) => String::new(),
+            (Some(_), Some(p)) => p,
+            (Some(_), None) => ssh::default_remote_root(&found.home, &self.root),
+            (None, _) => mounted.or(existing).unwrap_or_else(|| ssh::default_remote_root(&found.home, &self.root)),
+        };
         let s = SshInterpreter { host, python, version, remote_root };
         self.env.update(cx, |e, cx| e.add_ssh(s.clone(), cx));
         self.status = trf("Interpreter: {name}", &[("name", &s.label())]);
-        self.show_toast(trf(
+        let s = s.at(&self.root);
+        let msg = if wsl::in_place(&s.host, &self.root, &s.remote_root) {
+            trf("Runs use {python} in the project's own folder, {dir} there.", &[("python", &s.label()), ("dir", &s.remote_root)])
+        } else {
+            trf(
                 "Runs use {python} on {host}. The project is uploaded to {dir} before each run.",
                 &[("python", &s.label()), ("host", &ssh::place(&s.host)), ("dir", &s.remote_root)],
-            ), false, cx);
+            )
+        };
+        self.show_toast(msg, false, cx);
         self.focus_editor(window, cx);
         cx.notify();
     }

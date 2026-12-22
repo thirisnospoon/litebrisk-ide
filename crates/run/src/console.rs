@@ -364,7 +364,7 @@ mod tests {
     fn console_and_packages_on_a_host() {
         use crate::ssh;
         let Ok(host) = std::env::var("LITEBRISK_IDE_SSH_TEST_HOST") else { return };
-        let info = ssh::probe(&host).unwrap();
+        let info = ssh::probe(&host, Path::new("")).unwrap();
         let (python, version) = info.pythons.first().cloned().expect("a Python on the host");
         let root = std::env::temp_dir().join(format!("litebrisk-console-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);

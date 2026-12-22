@@ -248,8 +248,9 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
   View as DataFrame.
 
 **Remote and containers**
-- SSH interpreters and Docker interpreters: runs, tests, debugging, coverage, the
-  Python Console and Packages happen on the host or in the container.
+- SSH, Docker and WSL interpreters: runs, tests, debugging, coverage, the Python Console
+  and Packages happen on the host, in the container or in Linux on this machine (WSL runs
+  the project in place, with nothing to upload).
 - Dev containers (`devcontainer.json`, also Compose-based) with Features, forwarded
   ports and lifecycle commands. Docker in Services: containers, images, logs, Compose,
   local engines and engines over SSH, without Docker Desktop's CLI.
@@ -290,8 +291,8 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
 
 - Full code insight covers Python, JavaScript, TypeScript and Vue. JSON, TOML, YAML,
   HTML and CSS get highlighting and some navigation, other languages highlighting only.
-- No plugins (on the bright side, no plugin can slow it down either) and no WSL interpreters. Notebooks cover running cells and their outputs, not
-  widgets, interactive plots or debugging a cell.
+- No plugins (on the bright side, no plugin can slow it down either). Notebooks cover running and debugging cells and
+  their outputs, not widgets or interactive plots.
 - Windows and Linux x64 only; no macOS build yet ([why](#what-about-macos)). The Linux build is new: it is tested on
   Ubuntu with X11. Wayland (supported by GPUI) and other distributions are not tested yet.
 - Far fewer features than PyCharm overall. It covers everyday editing, running,
@@ -533,7 +534,7 @@ far less mature.
   [releases page](https://github.com/thirisnospoon/litebrisk-ide/releases).
 - **Next:** a batch of small things PyCharm users have been asking for, such as clickable
   paths in the Terminal and searching the Git log by what a commit changed.
-- **Planned:** a macOS build; WSL interpreters; a local PostgreSQL with one click; Docker containers
+- **Planned:** a macOS build; a local PostgreSQL with one click; Docker containers
   without Docker Desktop or WSL ([design](docs/design/containers.md)).
 - **Idea:** LitebriskAPI, a FastAPI application generated from a visual model of entities
   and relations, which stays editable visually and by hand: an API in two clicks, three

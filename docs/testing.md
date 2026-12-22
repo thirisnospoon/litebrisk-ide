@@ -475,6 +475,12 @@ Folder: empty. Needs a host reachable with `ssh <host>` without a password, with
 
 Makes the host's first Python the project interpreter, runs `app.py` (it imports `pkg/util.py` and raises), checks the output and that the first traceback link opens the local `app.py`, edits it and runs again (one file uploaded), debugs it with a breakpoint on its `print` line (the stop must be in the local `app.py`), then removes `~/litebrisk-projects/<folder>` on the host. A container works as the host too: `LITEBRISK_IDE_SMOKE_SSH=docker:<container>@<engine host>` (for example a dev container Litebrisk IDE brought up), which checks running and debugging inside it. `cargo test -p run ssh -- --ignored` with `LITEBRISK_IDE_SSH_TEST_HOST=<host>` checks the upload and a run without the UI.
 
+### `LITEBRISK_IDE_SMOKE_WSL=1|hold`
+
+Folder: empty. Needs WSL with Python 3 in the default distribution, and starts it.
+
+Checks that the interpreter list offers the distribution, picks its first Python, then runs a script in the project itself (its folder, the command line shown, the first traceback link), a unittest file (the tree's counts), profiles the script (nothing may be left in the project) and runs a server that must answer on `localhost:18765` here, and stops that server, which ignores Ctrl+C: its process must be gone. Exits with 1 on a failed check. `LITEBRISK_IDE_SMOKE_SSH=wsl:Ubuntu` checks debugging there, and `LITEBRISK_IDE_SSH_TEST_HOST=wsl:Ubuntu` runs the remote-host tests of the `run` and `dap` crates against it.
+
 ### `LITEBRISK_IDE_SMOKE_FASTAPI=1|hold`
 
 Empty folder. Writes a FastAPI app with a router, `requests.http` and a test, then checks the endpoint icons next to the handlers, `Ctrl+B` from a GET and a POST request line of the `.http` file and from `client.get(...)` in the test, Find Requests of a route, and Search Everywhere by a concrete path and by method and path. Exits with 1 on a failed check. `hold` leaves the window open at the end.

@@ -21,6 +21,7 @@ pub mod spell;
 pub mod stack;
 pub mod thread;
 pub mod trust;
+pub mod wsl;
 
 /// Tests that need a tool on this machine (python, ty, ruff, debugpy, pytest, tsc) call this
 /// when it is missing and return. By default they then pass, so `cargo test` works on any

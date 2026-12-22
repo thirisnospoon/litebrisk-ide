@@ -51,23 +51,23 @@ pub fn json_command(python: &Path, data: &Path, out: &Path, cwd: &Path) -> std::
     c
 }
 
-/// The data file of a run on an SSH interpreter: next to the project on the host (the upload
-/// leaves it alone, it is not a project file).
+/// The data file of a run on an SSH interpreter, on the host.
 pub fn remote_data_file(remote_root: &str) -> String {
-    format!("{}/.litebrisk-ide-coverage.data", remote_root.trim_end_matches('/'))
+    crate::ssh::report_file(remote_root, "coverage.data")
 }
 
-/// The shell script that prints `coverage json` of a run on the host (run it over ssh).
+/// The shell script that prints `coverage json` of a run on the host (run it over ssh), then
+/// removes the run's data.
 pub fn remote_json_script(python: &str, data: &str, cwd: &str) -> String {
     use crate::ssh::quote;
     let out = format!("{data}.json");
     format!(
-        "cd {} && PYTHONIOENCODING=utf-8 {} -m coverage json -q --ignore-errors --data-file={} -o {} >&2 && cat {}",
+        "cd {} && PYTHONIOENCODING=utf-8 {} -m coverage json -q --ignore-errors --data-file={} -o {out} >&2 && cat {out} && rm -f {data} {out}",
         quote(cwd),
         quote(python),
         quote(data),
-        quote(&out),
-        quote(&out)
+        out = quote(&out),
+        data = quote(data)
     )
 }
 
@@ -182,7 +182,7 @@ mod tests {
         assert_eq!(r.files.iter().map(|f| f.path.clone()).collect::<Vec<_>>(), [root.join("b.py"), root.join("pkg").join("a.py")]);
         assert_eq!(r.file(&root.join("pkg").join("a.py")).unwrap().missed, [2]);
         assert!(
-            remote_json_script("/usr/bin/python3", "/h/app/.litebrisk-ide-coverage.data", "/h/app").ends_with("cat /h/app/.litebrisk-ide-coverage.data.json")
+            remote_json_script("/usr/bin/python3", "/tmp/x.data", "/h/app").ends_with("cat /tmp/x.data.json && rm -f /tmp/x.data /tmp/x.data.json")
         );
     }
 }

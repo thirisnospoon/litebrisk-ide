@@ -2366,9 +2366,6 @@ msgstr "比较对象…"
 msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
 msgstr "项目解释器现在是 {interpreter}。请重新运行控制台以使用它。"
 
-msgid "Uploading the project to {host}…"
-msgstr "正在将项目上传到 {host}…"
-
 msgid "Cannot start ssh: {error}"
 msgstr "无法启动 ssh：{error}"
 
@@ -6605,6 +6602,12 @@ msgstr "无法保存词典：{error}"
 msgid "'{word}' saved to the dictionary"
 msgstr "“{word}”已保存到词典"
 
+msgid "Starting in {place}…"
+msgstr "正在 {place} 中启动…"
+
+msgid "Uploading the project to {host}…"
+msgstr "正在将项目上传到 {host}…"
+
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "{what}暂不适用于 npm 和 Node.js 配置：请改为运行“{name}”"
 
@@ -6628,6 +6631,12 @@ msgstr "添加 SSH 解释器…"
 
 msgid "a Python on another machine, through ssh"
 msgstr "通过 ssh 使用另一台机器上的 Python"
+
+msgid "Add WSL Interpreter ({distro})…"
+msgstr "添加 WSL 解释器 ({distro})…"
+
+msgid "a Python in Linux on this machine; starts WSL if it is not running"
+msgstr "本机 Linux 中的 Python；如果 WSL 未运行则会启动它"
 
 msgid "Add Docker Interpreter…"
 msgstr "添加 Docker 解释器…"
@@ -6658,6 +6667,9 @@ msgstr "{host}：{n} 个 Python 解释器"
 
 msgid "Cannot connect to {host}: {error}"
 msgstr "无法连接到 {host}：{error}"
+
+msgid "Runs use {python} in the project's own folder, {dir} there."
+msgstr "运行使用 {python}，直接在项目文件夹中进行（在那里为 {dir}）。"
 
 msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
 msgstr "运行使用 {host} 上的 {python}。每次运行前，项目都会上传到 {dir}。"
@@ -7189,6 +7201,12 @@ msgstr "此操作的快捷键"
 
 msgid "Python in the container"
 msgstr "容器中的 Python"
+
+msgid "Add WSL Interpreter"
+msgstr "添加 WSL 解释器"
+
+msgid "Python in the distribution"
+msgstr "发行版中的 Python"
 
 msgid "Python on the host"
 msgstr "主机上的 Python"
