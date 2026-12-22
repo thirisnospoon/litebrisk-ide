@@ -165,6 +165,9 @@ pub struct Shared {
     history: [Vec<String>; 2],
     playing: Vec<Playing>,
     play_until: Option<Instant>,
+    /// Stops a macro after so many steps, in place of the clock.
+    #[cfg(test)]
+    play_steps: Option<usize>,
     last_macro: Option<char>,
     recording: Option<Recording>,
 }
@@ -187,6 +190,15 @@ impl Shared {
     /// The pattern to show the matches of.
     pub fn highlighted(&self) -> Option<&Pattern> {
         self.search.as_ref().filter(|_| self.options.highlight && !self.search_hidden).map(|(p, _)| p)
+    }
+
+    fn out_of_time(&mut self) -> bool {
+        #[cfg(test)]
+        if let Some(n) = &mut self.play_steps {
+            *n = n.saturating_sub(1);
+            return *n == 0;
+        }
+        self.play_until.is_some_and(|t| Instant::now() > t)
     }
 
     /// End the macro that is being played.
@@ -800,16 +812,20 @@ impl Vim {
                 }
                 continue;
             }
-            if shared.play_until.is_some_and(|t| Instant::now() > t) {
+            let step = p.steps[p.at].clone();
+            p.at += 1;
+            if shared.out_of_time() {
                 shared.playing.clear();
+                // Nothing half done stays: the next key is the user's.
+                self.pending.clear();
+                self.prompt = None;
                 if self.mode.is_typing() {
                     self.press(Key::Esc, host, shared);
+                    host.buffer_mut().merge_undo_since(undo);
                 }
                 shared.tell(Notice::Stopped);
                 break;
             }
-            let step = p.steps[p.at].clone();
-            p.at += 1;
             match step {
                 Step::Key(k) => {
                     self.press(k, host, shared);

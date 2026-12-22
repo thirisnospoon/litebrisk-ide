@@ -965,6 +965,22 @@ fn endless_macros_stop() {
 }
 
 #[test]
+fn a_macro_stopped_at_any_step_is_one_step_of_undo() {
+    for steps in 1..12 {
+        let mut b = Bench::new("|a");
+        b.shared.registers.record('q', Key::parse("ix<Esc>@q").into_iter().map(Step::Key).collect());
+        b.shared.play_steps = Some(steps);
+        b.keys("@q");
+        assert_eq!(b.desk.told, [Notice::Stopped], "{steps}");
+        assert_eq!(b.vim.mode(), Mode::Normal, "{steps}");
+        if b.text() != "a" {
+            b.keys("u");
+        }
+        assert_eq!(b.text(), "a", "{steps}");
+    }
+}
+
+#[test]
 fn long_commands_are_one_step_of_undo() {
     let text = "a b\n".repeat(3 * text::UNDO_LIMIT);
     let mut b = Bench::new(&format!("|{text}"));
