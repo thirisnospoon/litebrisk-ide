@@ -263,8 +263,14 @@ msgstr "粘贴"
 msgid "Paste from History"
 msgstr "从历史记录粘贴"
 
+msgid "Paste JSON as Classes…"
+msgstr "将 JSON 粘贴为类…"
+
 msgid "Copy Path/Reference"
 msgstr "复制路径/引用"
+
+msgid "Copy Code as Picture…"
+msgstr "将代码复制为图片…"
 
 msgid "Select All"
 msgstr "全选"
@@ -566,6 +572,9 @@ msgstr "Litebrisk IDE 新功能"
 msgid "Support Litebrisk IDE"
 msgstr "支持 Litebrisk IDE"
 
+msgid "First-Run Setup..."
+msgstr "首次运行设置..."
+
 msgid "About Litebrisk IDE"
 msgstr "关于 Litebrisk IDE"
 
@@ -587,8 +596,8 @@ msgstr "缩小 IDE"
 msgid "Reset IDE Zoom"
 msgstr "重置 IDE 缩放"
 
-msgid "Switch Light / Dark Theme"
-msgstr "切换浅色/深色主题"
+msgid "Switch Theme..."
+msgstr "切换主题..."
 
 msgid "Toggle Distraction Free Mode"
 msgstr "切换免打扰模式"
@@ -613,6 +622,12 @@ msgstr "当前编辑器"
 
 msgid "Soft-Wrap"
 msgstr "软换行"
+
+msgid "Vim Mode"
+msgstr "Vim 模式"
+
+msgid "CSV as Table"
+msgstr "以表格显示 CSV"
 
 msgid "Project Structure"
 msgstr "项目结构"
@@ -643,6 +658,9 @@ msgstr "重新运行"
 
 msgid "Run Anything"
 msgstr "运行任何内容"
+
+msgid "Analyze Stack Trace…"
+msgstr "分析堆栈跟踪…"
 
 msgid "Run with Coverage"
 msgstr "运行并统计覆盖率"
@@ -736,6 +754,9 @@ msgstr "回滚"
 
 msgid "Annotate with Git Blame"
 msgstr "使用 Git Blame 注解"
+
+msgid "Copy GitHub Link"
+msgstr "复制 GitHub 链接"
 
 msgid "Resolve Conflicts"
 msgstr "解决冲突"
@@ -850,6 +871,9 @@ msgstr "运行文件中的所有请求"
 
 msgid "HTTP Client"
 msgstr "HTTP 客户端"
+
+msgid "Copy Request as cURL"
+msgstr "将请求复制为 cURL"
 
 msgid "Run Cell (# %%) in Python Console"
 msgstr "在 Python 控制台中运行单元格 (# %%)"
@@ -1118,6 +1142,81 @@ msgstr "修正"
 msgid "Drop"
 msgstr "丢弃"
 
+msgid "just now"
+msgstr "刚刚"
+
+msgid "1 minute ago"
+msgstr "1 分钟前"
+
+msgid "{n} minutes ago"
+msgstr "{n} 分钟前"
+
+msgid "1 hour ago"
+msgstr "1 小时前"
+
+msgid "{n} hours ago"
+msgstr "{n} 小时前"
+
+msgid "1 day ago"
+msgstr "1 天前"
+
+msgid "{n} days ago"
+msgstr "{n} 天前"
+
+msgid "1 month ago"
+msgstr "1 个月前"
+
+msgid "{n} months ago"
+msgstr "{n} 个月前"
+
+msgid "1 year ago"
+msgstr "1 年前"
+
+msgid "{n} years ago"
+msgstr "{n} 年前"
+
+msgid "Column {n}"
+msgstr "第 {n} 列"
+
+msgid "The file is too large for a table"
+msgstr "文件过大，无法以表格显示"
+
+msgid "The file is too large for the editor: it has only the table"
+msgstr "文件过大，无法在编辑器中打开，只能查看表格"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "Table"
+msgstr "表格"
+
+msgid "Reading the table…"
+msgstr "正在读取表格…"
+
+msgid "semicolons"
+msgstr "分号"
+
+msgid "tabs"
+msgstr "制表符"
+
+msgid "vertical bars"
+msgstr "竖线"
+
+msgid "commas"
+msgstr "逗号"
+
+msgid "{rows} rows, {columns} columns, separated by {separator}"
+msgstr "{rows} 行，{columns} 列，分隔符：{separator}"
+
+msgid "{shown} of {rows} rows, {columns} columns, separated by {separator}"
+msgstr "{shown} / {rows} 行，{columns} 列，分隔符：{separator}"
+
+msgid "Filter rows"
+msgstr "筛选行"
+
+msgid "First row is a header"
+msgstr "首行为标题"
+
 msgid "Unexpected reply: {reply}"
 msgstr "意外的回复：{reply}"
 
@@ -1199,6 +1298,9 @@ msgstr "已禁用"
 msgid "The debugger cannot stop on this line"
 msgstr "调试器无法在此行停止"
 
+msgid "Column {n}: {name}"
+msgstr "第 {n} 列：{name}"
+
 msgid "Base64 Encode"
 msgstr "Base64 编码"
 
@@ -1264,6 +1366,27 @@ msgstr "{error}（所选内容 {n}）"
 
 msgid "The file is read-only"
 msgstr "文件为只读"
+
+msgid "1 caret"
+msgstr "1 个光标"
+
+msgid "{n} carets"
+msgstr "{n} 个光标"
+
+msgid "1 line"
+msgstr "1 行"
+
+msgid "{n} lines"
+msgstr "{n} 行"
+
+msgid "1 character"
+msgstr "1 个字符"
+
+msgid "{n} characters"
+msgstr "{n} 个字符"
+
+msgid "sum {n}"
+msgstr "总和 {n}"
 
 msgid "File too large to open as text ({mb} MB)"
 msgstr "文件过大，无法以文本方式打开（{mb} MB）"
@@ -1366,6 +1489,12 @@ msgstr "集合"
 
 msgid "Replace All"
 msgstr "全部替换"
+
+msgid "You, not committed yet"
+msgstr "您，尚未提交"
+
+msgid "{author}, {when}: {message}"
+msgstr "{author}，{when}：{message}"
 
 msgid "Find query: {error}"
 msgstr "查找查询：{error}"
@@ -1486,6 +1615,9 @@ msgstr "{kind} · 第 {i} 项，共 {n} 项"
 
 msgid "Close (Esc)"
 msgstr "关闭 (Esc)"
+
+msgid "Replace with “{text}”? y: yes, n: no, a: all, l: this one and stop, q: stop"
+msgstr "替换为“{text}”？y：是，n：否，a：全部，l：替换此处后停止，q：停止"
 
 msgid "no usages"
 msgstr "无用法"
@@ -1730,6 +1862,18 @@ msgstr "» / « 接受一侧 · × 忽略 · F7 / Shift+F7 更改 · Alt+Shift+�
 msgid "Apply"
 msgstr "应用"
 
+msgid "Shown as source: {kind} diagrams are not drawn yet"
+msgstr "显示源代码：尚不支持绘制 {kind} 图"
+
+msgid "Shown as source: line {n} is not understood"
+msgstr "显示源代码：无法解析第 {n} 行"
+
+msgid "Shown as source: the diagram is too big to draw"
+msgstr "显示源代码：图表过大，无法绘制"
+
+msgid "Shown as source: the diagram is empty"
+msgstr "显示源代码：图表为空"
+
 msgid "Cannot save {file}: {error}"
 msgstr "无法保存 {file}：{error}"
 
@@ -1841,6 +1985,30 @@ msgstr "调试单元格 (Alt+Shift+Enter)"
 msgid "Cannot show {file}: {error}"
 msgstr "无法显示 {file}：{error}"
 
+msgid "Blue"
+msgstr "蓝色"
+
+msgid "Teal"
+msgstr "蓝绿色"
+
+msgid "Green"
+msgstr "绿色"
+
+msgid "Olive"
+msgstr "橄榄色"
+
+msgid "Orange"
+msgstr "橙色"
+
+msgid "Red"
+msgstr "红色"
+
+msgid "Pink"
+msgstr "粉色"
+
+msgid "Purple"
+msgstr "紫色"
+
 msgid "No matches"
 msgstr "无匹配项"
 
@@ -1849,6 +2017,99 @@ msgstr "在输出中查找"
 
 msgid "No lines match"
 msgstr "没有匹配的行"
+
+msgid "Process terminated"
+msgstr "进程已终止"
+
+msgid "after {time}"
+msgstr "{time}后"
+
+msgid "in {time}"
+msgstr "用时 {time}"
+
+msgid "Process finished with exit code {code}"
+msgstr "进程已结束，退出代码 {code}"
+
+msgid "Interrupted, as by Ctrl+C."
+msgstr "已中断（如按下 Ctrl+C）。"
+
+msgid "Ended by SIGHUP: its terminal or connection was closed."
+msgstr "被 SIGHUP 结束：其终端或连接已关闭。"
+
+msgid "Ended by SIGQUIT."
+msgstr "被 SIGQUIT 结束。"
+
+msgid "Illegal instruction: usually a native extension built for another processor."
+msgstr "非法指令：通常是因为原生扩展是为其他处理器构建的。"
+
+msgid "Aborted (SIGABRT): native code, such as an extension, gave up on an internal error."
+msgstr "已中止 (SIGABRT)：原生代码（例如扩展模块）因内部错误而放弃执行。"
+
+msgid "Arithmetic error in native code (SIGFPE), usually a division by zero."
+msgstr "原生代码中发生算术错误 (SIGFPE)，通常是除以零。"
+
+msgid "Killed (SIGKILL) by the system or another process, possibly because memory ran out."
+msgstr "被系统或其他进程强制终止 (SIGKILL)，可能是内存耗尽所致。"
+
+msgid "Segmentation fault (SIGSEGV): native code, usually an extension, used memory that is not its own."
+msgstr "段错误 (SIGSEGV)：原生代码（通常是扩展模块）访问了不属于它的内存。"
+
+msgid "Broken pipe (SIGPIPE): the program reading its output had ended."
+msgstr "管道破裂 (SIGPIPE)：读取其输出的程序已经结束。"
+
+msgid "Asked to end (SIGTERM) by the system or another process."
+msgstr "系统或其他进程要求其结束 (SIGTERM)。"
+
+msgid "A command was found but cannot be executed: no permission, or not a program for this system."
+msgstr "找到了命令但无法执行：没有权限，或者不是适用于本系统的程序。"
+
+msgid "A command was not found."
+msgstr "找不到命令。"
+
+msgid "Access violation: native code, usually an extension, used memory that is not its own."
+msgstr "访问冲突：原生代码（通常是扩展模块）访问了不属于它的内存。"
+
+msgid "Stack overflow: usually recursion that goes too deep."
+msgstr "堆栈溢出：通常是递归过深。"
+
+msgid "Division by zero in native code."
+msgstr "原生代码中发生除以零。"
+
+msgid "Heap corruption: native code, usually an extension, damaged the program's memory."
+msgstr "堆损坏：原生代码（通常是扩展模块）破坏了程序的内存。"
+
+msgid "Native code, such as an extension, stopped the program on an internal error."
+msgstr "原生代码（例如扩展模块）因内部错误终止了程序。"
+
+msgid "Not enough memory."
+msgstr "内存不足。"
+
+msgid "The program could not start: a DLL it needs was not found."
+msgstr "程序无法启动：找不到所需的 DLL。"
+
+msgid "The program could not start: a DLL it uses is of another version and lacks a function it needs."
+msgstr "程序无法启动：它使用的某个 DLL 版本不同，缺少所需的函数。"
+
+msgid "The program could not start: a DLL failed to initialize."
+msgstr "程序无法启动：某个 DLL 初始化失败。"
+
+msgid "The program could not start: a DLL is damaged, or 32-bit and 64-bit files are mixed."
+msgstr "程序无法启动：某个 DLL 已损坏，或者混用了 32 位和 64 位文件。"
+
+msgid "Native code ended with a C++ exception that nothing handled."
+msgstr "原生代码因未处理的 C++ 异常而结束。"
+
+msgid "pytest was interrupted: by Ctrl+C, or by errors while collecting the tests."
+msgstr "pytest 被中断：按下了 Ctrl+C，或收集测试时出错。"
+
+msgid "Internal error in pytest or one of its plugins."
+msgstr "pytest 或其某个插件发生内部错误。"
+
+msgid "pytest was given a wrong option or a path that does not exist."
+msgstr "传给 pytest 的选项有误，或路径不存在。"
+
+msgid "No tests were found."
+msgstr "未找到任何测试。"
 
 msgid "No test results in this tab"
 msgstr "此标签页中没有测试结果"
@@ -1889,17 +2150,8 @@ msgstr "运行此节点 (Ctrl+Shift+F10)"
 msgid "No test runs yet"
 msgstr "尚无测试运行记录"
 
-msgid "Process finished with exit code {code}"
-msgstr "进程已结束，退出代码 {code}"
-
-msgid "in {time}"
-msgstr "用时 {time}"
-
-msgid "Process terminated"
-msgstr "进程已终止"
-
-msgid "after {time}"
-msgstr "{time}后"
+msgid "Stack Trace"
+msgstr "堆栈跟踪"
 
 msgid "Cannot prepare the test runner: {err}"
 msgstr "无法准备测试运行器：{err}"
@@ -2323,6 +2575,9 @@ msgstr "仍然提交"
 
 msgid "Cannot save the preview mode: {error}"
 msgstr "无法保存预览模式：{error}"
+
+msgid "Open a CSV or TSV file to see it as a table"
+msgstr "打开 CSV 或 TSV 文件以表格形式查看"
 
 msgid "Cannot read {file}: {err}"
 msgstr "无法读取 {file}：{err}"
@@ -3236,17 +3491,14 @@ msgstr "正在读取日志…"
 msgid "The container has written nothing yet"
 msgstr "容器尚未写入任何内容"
 
-msgid "just now"
-msgstr "刚刚"
+msgid "'{name}' is not in the project's .env files"
+msgstr "项目的 .env 文件中没有“{name}”"
 
-msgid "{n} minutes ago"
-msgstr "{n} 分钟前"
+msgid "'{name}' is set in the run configuration '{config}'"
+msgstr "“{name}”在运行配置“{config}”中设置"
 
-msgid "{n} hours ago"
-msgstr "{n} 小时前"
-
-msgid "{n} days ago"
-msgstr "{n} 天前"
+msgid "The project has no .env files"
+msgstr "项目中没有 .env 文件"
 
 msgid "New File"
 msgstr "新建文件"
@@ -3416,6 +3668,9 @@ msgstr "添加标签…"
 msgid "Open In"
 msgstr "打开方式"
 
+msgid "Project Color"
+msgstr "项目颜色"
+
 msgid "1 occurrence"
 msgstr "1 处匹配"
 
@@ -3523,6 +3778,72 @@ msgstr "注释和字符串中的用法"
 
 msgid "Do Refactor"
 msgstr "执行重构"
+
+msgid "Show inlay hints (inferred types, parameter names)"
+msgstr "显示内嵌提示（推断的类型、参数名）"
+
+msgid "Show usages above classes and functions"
+msgstr "在类和函数上方显示用法"
+
+msgid "Color matching brackets by depth"
+msgstr "按嵌套层级为匹配的括号着色"
+
+msgid "Show problems at the end of the line"
+msgstr "在行尾显示问题"
+
+msgid "Show who last changed the caret's line"
+msgstr "显示光标所在行的最后修改者"
+
+msgid "Show a map of the file in the scrollbar"
+msgstr "在滚动条中显示文件缩略图"
+
+msgid "Reformat code on save"
+msgstr "保存时重新格式化代码"
+
+msgid "Check spelling in comments and strings"
+msgstr "检查注释和字符串中的拼写"
+
+msgid "Vim keys in the editor"
+msgstr "在编辑器中使用 Vim 按键"
+
+msgid "Check for updates automatically"
+msgstr "自动检查更新"
+
+msgid "Cannot save settings: {err}"
+msgstr "无法保存设置：{err}"
+
+msgid "Classic"
+msgstr "经典"
+
+msgid "Floating"
+msgstr "浮动"
+
+msgid "Language"
+msgstr "语言"
+
+msgid "UI style"
+msgstr "界面风格"
+
+msgid "UI font size"
+msgstr "界面字号"
+
+msgid "Code font"
+msgstr "代码字体"
+
+msgid "Welcome to Litebrisk IDE"
+msgstr "欢迎使用 Litebrisk IDE"
+
+msgid "Make it yours. All of this can be changed later in Settings."
+msgstr "按您的喜好来设置。这些之后都可以在“设置”中更改。"
+
+msgid "Light themes are below the dark ones. The arrow keys move through them all."
+msgstr "浅色主题位于深色主题下方。用方向键可在所有主题间移动。"
+
+msgid "Skip"
+msgstr "跳过"
+
+msgid "Start Working"
+msgstr "开始工作"
 
 msgid "'{name}' is a pytest built-in fixture"
 msgstr "“{name}”是 pytest 内置夹具"
@@ -3731,8 +4052,47 @@ msgstr "Git：显示所选内容的历史记录（第 {from}–{to} 行）"
 msgid "Git: Annotate with Git Blame"
 msgstr "Git：使用 Git Blame 注解"
 
+msgid "Git: Copy GitHub Link"
+msgstr "Git：复制 GitHub 链接"
+
 msgid "Open a file to see its history"
 msgstr "请打开一个文件以查看其历史记录"
+
+msgid "Copy GitHub Link: open a file first"
+msgstr "复制 GitHub 链接：请先打开一个文件"
+
+msgid "Copy GitHub Link: the file is not under Git"
+msgstr "复制 GitHub 链接：该文件不在 Git 管理之下"
+
+msgid "Copied {url}"
+msgstr "已复制 {url}"
+
+msgid "Link copied. The file has changes that are not in the commit it shows"
+msgstr "链接已复制。该文件有一些更改不在链接所示的提交中"
+
+msgid "Link copied. It works once the current commit is pushed"
+msgstr "链接已复制。推送当前提交后链接才能打开"
+
+msgid "Link copied. It works once the current commit is pushed, and the file has changes that are not in it"
+msgstr "链接已复制。推送当前提交后链接才能打开，且该文件有一些更改不在该提交中"
+
+msgid "Copy GitHub Link: the repository has no commit yet"
+msgstr "复制 GitHub 链接：仓库还没有任何提交"
+
+msgid "Copy GitHub Link: the file is not in the current commit"
+msgstr "复制 GitHub 链接：该文件不在当前提交中"
+
+msgid "Copy GitHub Link: the repository has no remote"
+msgstr "复制 GitHub 链接：仓库没有远程"
+
+msgid "Copy GitHub Link: how links to {host} look is not known"
+msgstr "复制 GitHub 链接：不知道 {host} 的链接格式"
+
+msgid "Copy GitHub Link: no remote is on a web site"
+msgstr "复制 GitHub 链接：没有位于网站上的远程"
+
+msgid "Copy GitHub Link: {e}"
+msgstr "复制 GitHub 链接：{e}"
 
 msgid "{file} is not in the repository"
 msgstr "{file} 不在仓库中"
@@ -4448,6 +4808,12 @@ msgstr "此文件中没有请求"
 msgid "Open an .http file to run its requests"
 msgstr "请打开 .http 文件以运行其中的请求"
 
+msgid "Open an .http file to copy its requests"
+msgstr "请打开 .http 文件以复制其中的请求"
+
+msgid "Copied the request as a curl command"
+msgstr "已将请求复制为 curl 命令"
+
 msgid "Cannot read {file}"
 msgstr "无法读取 {file}"
 
@@ -4522,6 +4888,39 @@ msgstr "找不到“{name}”"
 
 msgid "Cannot find module '{module}'"
 msgstr "找不到模块“{module}”"
+
+msgid "Paste JSON as Classes works in a Python file"
+msgstr "“将 JSON 粘贴为类”适用于 Python 文件"
+
+msgid "Copy some JSON first"
+msgstr "请先复制一些 JSON"
+
+msgid "The text on the clipboard is too long to make classes from"
+msgstr "剪贴板中的文本过长，无法据此生成类"
+
+msgid "The clipboard has no valid JSON: {error}"
+msgstr "剪贴板中没有有效的 JSON：{error}"
+
+msgid "The JSON has no object to make a class from"
+msgstr "JSON 中没有可用于生成类的对象"
+
+msgid "Not a valid class name"
+msgstr "不是有效的类名"
+
+msgid "'{name}' is already in this file"
+msgstr "此文件中已有“{name}”"
+
+msgid "Enter insert · ↑↓ kind of class · Esc cancel"
+msgstr "Enter 插入 · ↑↓ 类的种类 · Esc 取消"
+
+msgid "Paste JSON as Classes"
+msgstr "将 JSON 粘贴为类"
+
+msgid "Class name"
+msgstr "类名"
+
+msgid "Insert"
+msgstr "插入"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "无法读取您的 keymap.json：正在使用默认设置"
@@ -4991,20 +5390,20 @@ msgstr "正在卸载…"
 msgid "Upgrading…"
 msgstr "正在升级…"
 
-msgid "No Python interpreter: set one for the project to manage its packages."
-msgstr "没有 Python 解释器：请为项目设置一个以管理其软件包。"
-
 msgid "Added {package} to pyproject.toml"
 msgstr "已将 {package} 添加到 pyproject.toml"
+
+msgid "Installed {package}"
+msgstr "已安装 {package}"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "没有 Python 解释器：请为项目设置一个以管理其软件包。"
 
 msgid "Removed {package} from pyproject.toml"
 msgstr "已从 pyproject.toml 移除 {package}"
 
 msgid "Upgraded {package}"
 msgstr "已升级 {package}"
-
-msgid "Installed {package}"
-msgstr "已安装 {package}"
 
 msgid "Uninstalled {package}"
 msgstr "已卸载 {package}"
@@ -5065,6 +5464,48 @@ msgstr "正在检查更新…"
 
 msgid "Package ({n})"
 msgstr "软件包 ({n})"
+
+msgid "Open a file to make a picture of its code"
+msgstr "打开文件以生成其代码图片"
+
+msgid "There is no code to make a picture of"
+msgstr "没有可生成图片的代码"
+
+msgid "Picture of the code copied to the clipboard"
+msgstr "代码图片已复制到剪贴板"
+
+msgid "Picture saved to {file}"
+msgstr "图片已保存到 {file}"
+
+msgid "Cannot save the picture: {error}"
+msgstr "无法保存图片：{error}"
+
+msgid "Cannot save the settings: {error}"
+msgstr "无法保存设置：{error}"
+
+msgid "Cannot draw the picture: {error}"
+msgstr "无法绘制图片：{error}"
+
+msgid "Drawing…"
+msgstr "正在绘制…"
+
+msgid "Long code is cut: 200 lines of 160 characters at most"
+msgstr "过长的代码会被截断：最多 200 行，每行 160 个字符"
+
+msgid "Copy Code as Picture"
+msgstr "将代码复制为图片"
+
+msgid "File name"
+msgstr "文件名"
+
+msgid "Line numbers"
+msgstr "行号"
+
+msgid "Signature"
+msgstr "署名"
+
+msgid "Save as PNG…"
+msgstr "另存为 PNG…"
 
 msgid "No edit locations"
 msgstr "没有编辑位置"
@@ -5506,6 +5947,15 @@ msgstr "自身耗时"
 
 msgid "Time"
 msgstr "耗时"
+
+msgid "Remove from Recent Projects"
+msgstr "从最近的项目中移除"
+
+msgid "Reset Color"
+msgstr "重置颜色"
+
+msgid "Cannot save the project color: {error}"
+msgstr "无法保存项目颜色：{error}"
 
 msgid "Indexing packages…"
 msgstr "正在为软件包建立索引…"
@@ -6161,6 +6611,45 @@ msgstr "Chrome 或 Edge"
 msgid "{browser} {url} (debugging, temporary profile)"
 msgstr "{browser} {url}（调试，临时配置文件）"
 
+msgid "Stop {process} (PID {pid})"
+msgstr "停止 {process} (PID {pid})"
+
+msgid "it holds port {port}; what it has not saved is lost"
+msgstr "它占用着端口 {port}；未保存的内容将丢失"
+
+msgid "Stopping {process}…"
+msgstr "正在停止 {process}…"
+
+msgid "Stopped {process}"
+msgstr "已停止 {process}"
+
+msgid "Cannot stop {process}"
+msgstr "无法停止 {process}"
+
+msgid "Rerun '{name}'"
+msgstr "重新运行“{name}”"
+
+msgid "'{name}' needs the module {module}. Install the package {package} into {env}?"
+msgstr "“{name}”需要模块 {module}。要将软件包 {package} 安装到 {env} 吗？"
+
+msgid "{package} is installed. Run '{name}' again?"
+msgstr "{package} 已安装。要再次运行“{name}”吗？"
+
+msgid "'{name}' could not start: port {port} is in use by {process} (PID {pid})."
+msgstr "“{name}”无法启动：端口 {port} 正被 {process} (PID {pid}) 占用。"
+
+msgid "Stop Process…"
+msgstr "停止进程…"
+
+msgid "'{name}' could not start: port {port} is in use by a process of the system or of another user."
+msgstr "“{name}”无法启动：端口 {port} 正被系统或其他用户的进程占用。"
+
+msgid "'{name}' could not start: port {port} was in use. It is free now."
+msgstr "“{name}”未能启动：端口 {port} 当时被占用，现在已空闲。"
+
+msgid "Dismiss"
+msgstr "关闭"
+
 msgid "Debug '{name}'"
 msgstr "调试“{name}”"
 
@@ -6368,18 +6857,6 @@ msgstr "导出…"
 msgid "Later"
 msgstr "稍后"
 
-msgid "Dark"
-msgstr "深色"
-
-msgid "Light"
-msgstr "浅色"
-
-msgid "Classic"
-msgstr "经典"
-
-msgid "Floating"
-msgstr "浮动"
-
 msgid "Bar"
 msgstr "滚动条"
 
@@ -6413,6 +6890,30 @@ msgstr "显示用法"
 msgid "(“N usages” above Python definitions)"
 msgstr "（在 Python 定义上方显示“N 个用法”）"
 
+msgid "Color brackets by nesting depth"
+msgstr "按嵌套层级为括号着色"
+
+msgid "Color marked comments"
+msgstr "为带标记的注释着色"
+
+msgid "(that begin with !, ?, TODO or FIXME)"
+msgstr "（以 !、?、TODO 或 FIXME 开头的注释）"
+
+msgid "Show the author of the caret line"
+msgstr "显示光标所在行的作者"
+
+msgid "(who changed it last, when and why, from Git)"
+msgstr "（来自 Git：最后由谁修改、何时修改、为何修改）"
+
+msgid "Off"
+msgstr "关闭"
+
+msgid "Caret line only"
+msgstr "仅光标所在行"
+
+msgid "All lines"
+msgstr "所有行"
+
 msgid "Use Biome without biome.json"
 msgstr "没有 biome.json 时也使用 Biome"
 
@@ -6431,14 +6932,62 @@ msgstr "弹出窗口、对话框和工具窗口使用动画"
 msgid "(off: they appear at once)"
 msgstr "（关闭时立即出现）"
 
+msgid "Green wave when all tests pass"
+msgstr "测试全部通过时显示绿色波浪"
+
+msgid "(once, over the test summary)"
+msgstr "（在测试摘要上播放一次）"
+
+msgid "Show the shortcut of what you click often"
+msgstr "显示常点操作的快捷键"
+
+msgid "(once per action, in the status bar)"
+msgstr "（每个操作提示一次，显示在状态栏）"
+
+msgid "Check names against .env files"
+msgstr "对照 .env 文件检查名称"
+
+msgid "(completion, Go to Declaration and a warning)"
+msgstr "（补全、转到声明和警告）"
+
+msgid "Show newer package versions"
+msgstr "显示软件包的新版本"
+
+msgid "(asks the package index about them)"
+msgstr "（向软件包索引查询）"
+
+msgid "Offer help when a run fails"
+msgstr "运行失败时提供帮助"
+
+msgid "(install a missing module, free a port that is in use)"
+msgstr "（安装缺失的模块、释放被占用的端口）"
+
+msgid "A color for every project"
+msgstr "为每个项目分配颜色"
+
+msgid "(on its badge in the title bar)"
+msgstr "（显示在标题栏的徽标上）"
+
+msgid "Flash when a long task ends"
+msgstr "长时间任务结束时闪烁"
+
+msgid "(while another window is active)"
+msgstr "（当其他窗口处于活动状态时）"
+
+msgid "Show the progress of tests"
+msgstr "显示测试进度"
+
+msgid "List recent projects in its menu"
+msgstr "在其菜单中列出最近的项目"
+
+msgid "(right-click the button)"
+msgstr "（右键单击该按钮）"
+
 msgid "Show plots in tool window"
 msgstr "在工具窗口中显示图表"
 
 msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "（运行和调试会话中的 matplotlib 图形）"
-
-msgid "Check for updates automatically"
-msgstr "自动检查更新"
 
 msgid "(every three hours, on GitHub)"
 msgstr "（每三小时一次，通过 GitHub）"
@@ -6467,6 +7016,18 @@ msgstr "隐藏密钥"
 msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
 msgstr "（API 密钥、令牌和密码会模糊显示，直到光标移入）"
 
+msgid "Color the columns"
+msgstr "为各列着色"
+
+msgid "(each column of a CSV or TSV file in its own color)"
+msgstr "（CSV 或 TSV 文件的每一列使用不同颜色）"
+
+msgid "Draw Mermaid diagrams"
+msgstr "绘制 Mermaid 图表"
+
+msgid "(in the Markdown preview; off: their source)"
+msgstr "（在 Markdown 预览中；关闭时显示源代码）"
+
 msgid "Check spelling"
 msgstr "拼写检查"
 
@@ -6482,6 +7043,30 @@ msgstr "（外层 class 和 def 的标题固定在顶部）"
 msgid "Use original line's indent for wrapped parts"
 msgstr "换行部分使用原行的缩进"
 
+msgid "Vim mode"
+msgstr "Vim 模式"
+
+msgid "(the keys of Vim in code editors)"
+msgstr "（在代码编辑器中使用 Vim 按键）"
+
+msgid "Relative line numbers"
+msgstr "相对行号"
+
+msgid "Yank and put with the system clipboard"
+msgstr "yank 和 put 使用系统剪贴板"
+
+msgid "(off: “+y and “+p do)"
+msgstr "（关闭时仍可用 “+y 和 “+p）"
+
+msgid "(in normal and visual mode Ctrl+A B D E F I O R U V W X Y ] are Vim's)"
+msgstr "（在普通模式和可视模式下，Ctrl+A B D E F I O R U V W X Y ] 归 Vim 使用）"
+
+msgid "Vim shortcuts with Ctrl"
+msgstr "使用 Ctrl 的 Vim 快捷键"
+
+msgid "Leave insert mode"
+msgstr "退出插入模式"
+
 msgid "Line comment at first column"
 msgstr "行注释位于第一列"
 
@@ -6491,20 +7076,20 @@ msgstr "行注释开头添加空格"
 msgid "APPEARANCE"
 msgstr "外观"
 
-msgid "Language"
-msgstr "语言"
-
 msgid "Theme"
 msgstr "主题"
 
-msgid "UI style"
-msgstr "界面风格"
-
-msgid "UI font size"
-msgstr "界面字号"
-
 msgid "Animations"
 msgstr "动画"
+
+msgid "Project colors"
+msgstr "项目颜色"
+
+msgid "Taskbar button"
+msgstr "任务栏按钮"
+
+msgid "Shortcuts"
+msgstr "快捷键"
 
 msgid "Updates"
 msgstr "更新"
@@ -6539,11 +7124,35 @@ msgstr "内嵌提示"
 msgid "Code Vision"
 msgstr "Code Vision"
 
+msgid "Environment"
+msgstr "环境"
+
+msgid "Dependencies"
+msgstr "依赖项"
+
+msgid "Brackets"
+msgstr "括号"
+
+msgid "Comments"
+msgstr "注释"
+
+msgid "Inline problems"
+msgstr "行内问题"
+
+msgid "Git blame"
+msgstr "Git Blame"
+
 msgid "Whitespaces"
 msgstr "空白字符"
 
 msgid "Secrets"
 msgstr "密钥"
+
+msgid "CSV files"
+msgstr "CSV 文件"
+
+msgid "Diagrams"
+msgstr "图表"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "编辑器 › 自然语言"
@@ -6566,6 +7175,9 @@ msgstr "编辑器 › 常规 › 软换行"
 msgid "Soft-wrap files"
 msgstr "软换行的文件"
 
+msgid "EDITOR › VIM"
+msgstr "编辑器 › VIM"
+
 msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
 msgstr "编辑器 › 代码样式 › PYTHON › 代码生成"
 
@@ -6577,6 +7189,9 @@ msgstr "语言和框架 › JAVASCRIPT › BIOME"
 
 msgid "TOOLS › PYTHON PLOTS"
 msgstr "工具 › PYTHON 图表"
+
+msgid "TOOLS › RUN"
+msgstr "工具 › 运行"
 
 msgid "TOOLS › ACTIONS ON SAVE"
 msgstr "工具 › 保存时的操作"
@@ -6788,6 +7403,24 @@ msgstr "已复制{what}：{value}…"
 msgid "{action}: done"
 msgstr "{action}：完成"
 
+msgid "Dark"
+msgstr "深色"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Theme: {name}"
+msgstr "主题：{name}"
+
+msgid "Switch Theme"
+msgstr "切换主题"
+
+msgid "Type to search"
+msgstr "输入以搜索"
+
+msgid "Nothing found"
+msgstr "未找到任何内容"
+
 msgid "Scanning…"
 msgstr "正在扫描…"
 
@@ -6808,6 +7441,15 @@ msgstr "恢复默认设置"
 
 msgid "Cannot save settings: {error}"
 msgstr "无法保存设置：{error}"
+
+msgid "The stack trace names no file of this project"
+msgstr "堆栈跟踪中没有提到本项目的任何文件"
+
+msgid "Files found for the stack trace: {n}"
+msgstr "为堆栈跟踪找到的文件数：{n}"
+
+msgid "There is no stack trace in the clipboard. Copy one, then press Ctrl+V here."
+msgstr "剪贴板中没有堆栈跟踪。请先复制一段，然后在此处按 Ctrl+V。"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "受限模式：信任此项目后才能运行其代码"
@@ -6959,6 +7601,60 @@ msgstr "未找到基础 Python"
 msgid "install Python from python.org"
 msgstr "请从 python.org 安装 Python"
 
+msgid "{version} available"
+msgstr "{version} 可用"
+
+msgid "{version} installed"
+msgstr "已安装 {version}"
+
+msgid "Update '{name}' to {version}"
+msgstr "将“{name}”更新到 {version}"
+
+msgid "Package versions"
+msgstr "软件包版本"
+
+msgid "Update all {n} dependencies with newer versions"
+msgstr "更新全部 {n} 个有新版本的依赖项"
+
+msgid "Nothing to redo"
+msgstr "没有可重做的内容"
+
+msgid "Nothing to undo"
+msgstr "没有可撤销的内容"
+
+msgid "Line numbers are always shown in the editor"
+msgstr "编辑器中始终显示行号"
+
+msgid "Cannot save {file}: {err}"
+msgstr "无法保存 {file}：{err}"
+
+msgid "Vim mode is on"
+msgstr "Vim 模式已开启"
+
+msgid "Vim mode is off"
+msgstr "Vim 模式已关闭"
+
+msgid "There is no file {file}"
+msgstr "没有文件 {file}"
+
+msgid "Nothing was searched for yet"
+msgstr "尚未搜索任何内容"
+
+msgid "There are no such lines"
+msgstr "没有这样的行"
+
+msgid "This file is read-only"
+msgstr "此文件为只读"
+
+msgid "Replaced: {n}, on lines: {lines}"
+msgstr "已替换：{n} 处，涉及行数：{lines}"
+
+msgid "Stopped: the command ran for too long"
+msgstr "已停止：命令运行时间过长"
+
+msgid "Line {line} of {lines}"
+msgstr "第 {line} 行，共 {lines} 行"
+
 msgid "Find Requests"
 msgstr "查找请求"
 
@@ -7082,9 +7778,6 @@ msgstr "已从 .idea 导入 {n} 个运行配置"
 msgid "Indexed {n} files in {time}"
 msgstr "已在 {time}内为 {n} 个文件建立索引"
 
-msgid "Cannot save {file}: {err}"
-msgstr "无法保存 {file}：{err}"
-
 msgid "{file} has unsaved changes, and {hint}"
 msgstr "{file} 有未保存的更改，并且{hint}"
 
@@ -7105,6 +7798,9 @@ msgstr "项目既未使用 uv 也未使用 Poetry：没有 uv.lock、poetry.lock
 
 msgid "Cancelling the running statement…"
 msgstr "正在取消正在运行的语句…"
+
+msgid "The table is for viewing: Enter goes to the cell in the text"
+msgstr "表格仅供查看：按 Enter 可转到文本中的对应单元格"
 
 msgid "All files are up to date"
 msgstr "所有文件均为最新"
@@ -7132,9 +7828,6 @@ msgstr "显示隐藏的标签页"
 
 msgid "Project View"
 msgstr "项目视图"
-
-msgid "{n} carets"
-msgstr "{n} 个光标"
 
 msgid "Column"
 msgstr "列"
@@ -7304,14 +7997,8 @@ msgstr "复制到项目"
 msgid "Tab to switch"
 msgstr "按 Tab 切换"
 
-msgid "Nothing found"
-msgstr "未找到任何内容"
-
 msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
 msgstr "输入名称：前缀，或单词首字母，如 gcw 匹配 get_current_window"
-
-msgid "{n} lines"
-msgstr "{n} 行"
 
 msgid "Show Run window"
 msgstr "显示“运行”窗口"

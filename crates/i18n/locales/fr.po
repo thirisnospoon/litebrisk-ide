@@ -263,8 +263,14 @@ msgstr "Coller"
 msgid "Paste from History"
 msgstr "Coller depuis l'historique"
 
+msgid "Paste JSON as Classes…"
+msgstr "Coller le JSON en tant que classes…"
+
 msgid "Copy Path/Reference"
 msgstr "Copier le chemin/la référence"
+
+msgid "Copy Code as Picture…"
+msgstr "Copier le code en image…"
 
 msgid "Select All"
 msgstr "Tout sélectionner"
@@ -566,6 +572,9 @@ msgstr "Nouveautés de Litebrisk IDE"
 msgid "Support Litebrisk IDE"
 msgstr "Soutenir Litebrisk IDE"
 
+msgid "First-Run Setup..."
+msgstr "Configuration initiale..."
+
 msgid "About Litebrisk IDE"
 msgstr "À propos de Litebrisk IDE"
 
@@ -587,8 +596,8 @@ msgstr "Réduire l'IDE"
 msgid "Reset IDE Zoom"
 msgstr "Réinitialiser le zoom de l'IDE"
 
-msgid "Switch Light / Dark Theme"
-msgstr "Basculer entre thème clair et sombre"
+msgid "Switch Theme..."
+msgstr "Changer de thème..."
 
 msgid "Toggle Distraction Free Mode"
 msgstr "Basculer le mode sans distraction"
@@ -613,6 +622,12 @@ msgstr "Éditeur actif"
 
 msgid "Soft-Wrap"
 msgstr "Retour à la ligne automatique"
+
+msgid "Vim Mode"
+msgstr "Mode Vim"
+
+msgid "CSV as Table"
+msgstr "CSV en tableau"
 
 msgid "Project Structure"
 msgstr "Structure du projet"
@@ -643,6 +658,9 @@ msgstr "Relancer"
 
 msgid "Run Anything"
 msgstr "Tout exécuter"
+
+msgid "Analyze Stack Trace…"
+msgstr "Analyser la trace de pile…"
 
 msgid "Run with Coverage"
 msgstr "Exécuter avec couverture"
@@ -736,6 +754,9 @@ msgstr "Annuler les modifications"
 
 msgid "Annotate with Git Blame"
 msgstr "Annoter avec Git Blame"
+
+msgid "Copy GitHub Link"
+msgstr "Copier le lien GitHub"
 
 msgid "Resolve Conflicts"
 msgstr "Résoudre les conflits"
@@ -850,6 +871,9 @@ msgstr "Exécuter toutes les requêtes du fichier"
 
 msgid "HTTP Client"
 msgstr "Client HTTP"
+
+msgid "Copy Request as cURL"
+msgstr "Copier la requête en cURL"
 
 msgid "Run Cell (# %%) in Python Console"
 msgstr "Exécuter la cellule (# %%) dans la console Python"
@@ -1118,6 +1142,81 @@ msgstr "Fixup"
 msgid "Drop"
 msgstr "Drop"
 
+msgid "just now"
+msgstr "à l'instant"
+
+msgid "1 minute ago"
+msgstr "il y a 1 minute"
+
+msgid "{n} minutes ago"
+msgstr "il y a {n} minutes"
+
+msgid "1 hour ago"
+msgstr "il y a 1 heure"
+
+msgid "{n} hours ago"
+msgstr "il y a {n} heures"
+
+msgid "1 day ago"
+msgstr "il y a 1 jour"
+
+msgid "{n} days ago"
+msgstr "il y a {n} jours"
+
+msgid "1 month ago"
+msgstr "il y a 1 mois"
+
+msgid "{n} months ago"
+msgstr "il y a {n} mois"
+
+msgid "1 year ago"
+msgstr "il y a 1 an"
+
+msgid "{n} years ago"
+msgstr "il y a {n} ans"
+
+msgid "Column {n}"
+msgstr "Colonne {n}"
+
+msgid "The file is too large for a table"
+msgstr "Le fichier est trop volumineux pour un tableau"
+
+msgid "The file is too large for the editor: it has only the table"
+msgstr "Le fichier est trop volumineux pour l'éditeur : seul le tableau est disponible"
+
+msgid "Text"
+msgstr "Texte"
+
+msgid "Table"
+msgstr "Tableau"
+
+msgid "Reading the table…"
+msgstr "Lecture du tableau…"
+
+msgid "semicolons"
+msgstr "point-virgule"
+
+msgid "tabs"
+msgstr "tabulation"
+
+msgid "vertical bars"
+msgstr "barre verticale"
+
+msgid "commas"
+msgstr "virgule"
+
+msgid "{rows} rows, {columns} columns, separated by {separator}"
+msgstr "Lignes : {rows}, colonnes : {columns}, séparateur : {separator}"
+
+msgid "{shown} of {rows} rows, {columns} columns, separated by {separator}"
+msgstr "Lignes : {shown} sur {rows}, colonnes : {columns}, séparateur : {separator}"
+
+msgid "Filter rows"
+msgstr "Filtrer les lignes"
+
+msgid "First row is a header"
+msgstr "La première ligne est un en-tête"
+
 msgid "Unexpected reply: {reply}"
 msgstr "Réponse inattendue : {reply}"
 
@@ -1199,6 +1298,9 @@ msgstr "Désactivé"
 msgid "The debugger cannot stop on this line"
 msgstr "Le débogueur ne peut pas s'arrêter sur cette ligne"
 
+msgid "Column {n}: {name}"
+msgstr "Colonne {n} : {name}"
+
 msgid "Base64 Encode"
 msgstr "Encoder en Base64"
 
@@ -1264,6 +1366,27 @@ msgstr "{error} (sélection {n})"
 
 msgid "The file is read-only"
 msgstr "Le fichier est en lecture seule"
+
+msgid "1 caret"
+msgstr "1 curseur"
+
+msgid "{n} carets"
+msgstr "{n} curseurs"
+
+msgid "1 line"
+msgstr "1 ligne"
+
+msgid "{n} lines"
+msgstr "{n} lignes"
+
+msgid "1 character"
+msgstr "1 caractère"
+
+msgid "{n} characters"
+msgstr "{n} caractères"
+
+msgid "sum {n}"
+msgstr "somme {n}"
 
 msgid "File too large to open as text ({mb} MB)"
 msgstr "Fichier trop volumineux pour être ouvert comme texte ({mb} Mo)"
@@ -1366,6 +1489,12 @@ msgstr "Jeux"
 
 msgid "Replace All"
 msgstr "Tout remplacer"
+
+msgid "You, not committed yet"
+msgstr "Vous, pas encore commité"
+
+msgid "{author}, {when}: {message}"
+msgstr "{author}, {when} : {message}"
 
 msgid "Find query: {error}"
 msgstr "Requête de recherche : {error}"
@@ -1486,6 +1615,9 @@ msgstr "{kind} · {i} sur {n}"
 
 msgid "Close (Esc)"
 msgstr "Fermer (Esc)"
+
+msgid "Replace with “{text}”? y: yes, n: no, a: all, l: this one and stop, q: stop"
+msgstr "Remplacer par « {text} » ? y : oui, n : non, a : tout, l : celui-ci puis arrêter, q : arrêter"
 
 msgid "no usages"
 msgstr "aucun usage"
@@ -1730,6 +1862,18 @@ msgstr "» / « accepter un côté · × l'ignorer · F7 / Shift+F7 modification
 msgid "Apply"
 msgstr "Appliquer"
 
+msgid "Shown as source: {kind} diagrams are not drawn yet"
+msgstr "Affiché en source : les diagrammes {kind} ne sont pas encore dessinés"
+
+msgid "Shown as source: line {n} is not understood"
+msgstr "Affiché en source : la ligne {n} n'est pas comprise"
+
+msgid "Shown as source: the diagram is too big to draw"
+msgstr "Affiché en source : le diagramme est trop grand pour être dessiné"
+
+msgid "Shown as source: the diagram is empty"
+msgstr "Affiché en source : le diagramme est vide"
+
 msgid "Cannot save {file}: {error}"
 msgstr "Impossible d'enregistrer {file} : {error}"
 
@@ -1841,6 +1985,30 @@ msgstr "Déboguer la cellule (Alt+Shift+Enter)"
 msgid "Cannot show {file}: {error}"
 msgstr "Impossible d'afficher {file} : {error}"
 
+msgid "Blue"
+msgstr "Bleu"
+
+msgid "Teal"
+msgstr "Bleu canard"
+
+msgid "Green"
+msgstr "Vert"
+
+msgid "Olive"
+msgstr "Olive"
+
+msgid "Orange"
+msgstr "Orange"
+
+msgid "Red"
+msgstr "Rouge"
+
+msgid "Pink"
+msgstr "Rose"
+
+msgid "Purple"
+msgstr "Violet"
+
 msgid "No matches"
 msgstr "Aucune correspondance"
 
@@ -1849,6 +2017,99 @@ msgstr "Rechercher dans la sortie"
 
 msgid "No lines match"
 msgstr "Aucune ligne ne correspond"
+
+msgid "Process terminated"
+msgstr "Processus interrompu"
+
+msgid "after {time}"
+msgstr "après {time}"
+
+msgid "in {time}"
+msgstr "en {time}"
+
+msgid "Process finished with exit code {code}"
+msgstr "Processus terminé avec le code de sortie {code}"
+
+msgid "Interrupted, as by Ctrl+C."
+msgstr "Interrompu, comme par Ctrl+C."
+
+msgid "Ended by SIGHUP: its terminal or connection was closed."
+msgstr "Terminé par SIGHUP : son terminal a été fermé ou sa connexion coupée."
+
+msgid "Ended by SIGQUIT."
+msgstr "Terminé par SIGQUIT."
+
+msgid "Illegal instruction: usually a native extension built for another processor."
+msgstr "Instruction illégale : en général une extension native compilée pour un autre processeur."
+
+msgid "Aborted (SIGABRT): native code, such as an extension, gave up on an internal error."
+msgstr "Abandon (SIGABRT) : du code natif, une extension par exemple, a renoncé après une erreur interne."
+
+msgid "Arithmetic error in native code (SIGFPE), usually a division by zero."
+msgstr "Erreur arithmétique dans du code natif (SIGFPE), en général une division par zéro."
+
+msgid "Killed (SIGKILL) by the system or another process, possibly because memory ran out."
+msgstr "Tué (SIGKILL) par le système ou un autre processus, peut-être parce que la mémoire était épuisée."
+
+msgid "Segmentation fault (SIGSEGV): native code, usually an extension, used memory that is not its own."
+msgstr "Erreur de segmentation (SIGSEGV) : du code natif, en général une extension, a utilisé de la mémoire qui n'est pas la sienne."
+
+msgid "Broken pipe (SIGPIPE): the program reading its output had ended."
+msgstr "Tube rompu (SIGPIPE) : le programme qui lisait sa sortie s'était terminé."
+
+msgid "Asked to end (SIGTERM) by the system or another process."
+msgstr "Arrêt demandé (SIGTERM) par le système ou un autre processus."
+
+msgid "A command was found but cannot be executed: no permission, or not a program for this system."
+msgstr "Une commande a été trouvée mais ne peut pas être exécutée : pas d'autorisation, ou pas un programme pour ce système."
+
+msgid "A command was not found."
+msgstr "Une commande est introuvable."
+
+msgid "Access violation: native code, usually an extension, used memory that is not its own."
+msgstr "Violation d'accès : du code natif, en général une extension, a utilisé de la mémoire qui n'est pas la sienne."
+
+msgid "Stack overflow: usually recursion that goes too deep."
+msgstr "Débordement de pile : en général une récursion trop profonde."
+
+msgid "Division by zero in native code."
+msgstr "Division par zéro dans du code natif."
+
+msgid "Heap corruption: native code, usually an extension, damaged the program's memory."
+msgstr "Corruption du tas : du code natif, en général une extension, a endommagé la mémoire du programme."
+
+msgid "Native code, such as an extension, stopped the program on an internal error."
+msgstr "Du code natif, une extension par exemple, a arrêté le programme à cause d'une erreur interne."
+
+msgid "Not enough memory."
+msgstr "Mémoire insuffisante."
+
+msgid "The program could not start: a DLL it needs was not found."
+msgstr "Le programme n'a pas pu démarrer : une DLL nécessaire est introuvable."
+
+msgid "The program could not start: a DLL it uses is of another version and lacks a function it needs."
+msgstr "Le programme n'a pas pu démarrer : une DLL qu'il utilise est d'une autre version et il lui manque une fonction nécessaire."
+
+msgid "The program could not start: a DLL failed to initialize."
+msgstr "Le programme n'a pas pu démarrer : l'initialisation d'une DLL a échoué."
+
+msgid "The program could not start: a DLL is damaged, or 32-bit and 64-bit files are mixed."
+msgstr "Le programme n'a pas pu démarrer : une DLL est endommagée, ou des fichiers 32 bits et 64 bits sont mélangés."
+
+msgid "Native code ended with a C++ exception that nothing handled."
+msgstr "Du code natif s'est terminé sur une exception C++ que rien n'a gérée."
+
+msgid "pytest was interrupted: by Ctrl+C, or by errors while collecting the tests."
+msgstr "pytest a été interrompu : par Ctrl+C ou par des erreurs lors de la collecte des tests."
+
+msgid "Internal error in pytest or one of its plugins."
+msgstr "Erreur interne dans pytest ou l'un de ses plugins."
+
+msgid "pytest was given a wrong option or a path that does not exist."
+msgstr "pytest a reçu une option incorrecte ou un chemin qui n'existe pas."
+
+msgid "No tests were found."
+msgstr "Aucun test trouvé."
 
 msgid "No test results in this tab"
 msgstr "Aucun résultat de test dans cet onglet"
@@ -1889,17 +2150,8 @@ msgstr "Exécuter ce nœud (Ctrl+Shift+F10)"
 msgid "No test runs yet"
 msgstr "Aucune exécution de test pour l'instant"
 
-msgid "Process finished with exit code {code}"
-msgstr "Processus terminé avec le code de sortie {code}"
-
-msgid "in {time}"
-msgstr "en {time}"
-
-msgid "Process terminated"
-msgstr "Processus interrompu"
-
-msgid "after {time}"
-msgstr "après {time}"
+msgid "Stack Trace"
+msgstr "Trace de pile"
 
 msgid "Cannot prepare the test runner: {err}"
 msgstr "Impossible de préparer l'exécuteur de tests : {err}"
@@ -2323,6 +2575,9 @@ msgstr "Commiter quand même"
 
 msgid "Cannot save the preview mode: {error}"
 msgstr "Impossible d'enregistrer le mode d'aperçu : {error}"
+
+msgid "Open a CSV or TSV file to see it as a table"
+msgstr "Ouvrez un fichier CSV ou TSV pour l'afficher en tableau"
 
 msgid "Cannot read {file}: {err}"
 msgstr "Impossible de lire {file} : {err}"
@@ -3236,17 +3491,14 @@ msgstr "Lecture du journal…"
 msgid "The container has written nothing yet"
 msgstr "Le conteneur n'a encore rien écrit"
 
-msgid "just now"
-msgstr "à l'instant"
+msgid "'{name}' is not in the project's .env files"
+msgstr "« {name} » ne figure pas dans les fichiers .env du projet"
 
-msgid "{n} minutes ago"
-msgstr "il y a {n} minutes"
+msgid "'{name}' is set in the run configuration '{config}'"
+msgstr "« {name} » est défini dans la configuration d'exécution « {config} »"
 
-msgid "{n} hours ago"
-msgstr "il y a {n} heures"
-
-msgid "{n} days ago"
-msgstr "il y a {n} jours"
+msgid "The project has no .env files"
+msgstr "Le projet n'a aucun fichier .env"
 
 msgid "New File"
 msgstr "Nouveau fichier"
@@ -3416,6 +3668,9 @@ msgstr "Ajouter une étiquette…"
 msgid "Open In"
 msgstr "Ouvrir dans"
 
+msgid "Project Color"
+msgstr "Couleur du projet"
+
 msgid "1 occurrence"
 msgstr "1 occurrence"
 
@@ -3523,6 +3778,72 @@ msgstr "Usages dans les commentaires et les chaînes"
 
 msgid "Do Refactor"
 msgstr "Refactoriser"
+
+msgid "Show inlay hints (inferred types, parameter names)"
+msgstr "Afficher les indications en ligne (types inférés, noms des paramètres)"
+
+msgid "Show usages above classes and functions"
+msgstr "Afficher les usages au-dessus des classes et fonctions"
+
+msgid "Color matching brackets by depth"
+msgstr "Colorer les paires de parenthèses selon leur profondeur"
+
+msgid "Show problems at the end of the line"
+msgstr "Afficher les problèmes en fin de ligne"
+
+msgid "Show who last changed the caret's line"
+msgstr "Afficher qui a modifié en dernier la ligne du curseur"
+
+msgid "Show a map of the file in the scrollbar"
+msgstr "Afficher une carte du fichier dans la barre de défilement"
+
+msgid "Reformat code on save"
+msgstr "Reformater le code à l'enregistrement"
+
+msgid "Check spelling in comments and strings"
+msgstr "Vérifier l'orthographe dans les commentaires et les chaînes"
+
+msgid "Vim keys in the editor"
+msgstr "Touches de Vim dans l'éditeur"
+
+msgid "Check for updates automatically"
+msgstr "Rechercher les mises à jour automatiquement"
+
+msgid "Cannot save settings: {err}"
+msgstr "Impossible d'enregistrer les paramètres : {err}"
+
+msgid "Classic"
+msgstr "Classique"
+
+msgid "Floating"
+msgstr "Flottante"
+
+msgid "Language"
+msgstr "Langue"
+
+msgid "UI style"
+msgstr "Style de l'interface"
+
+msgid "UI font size"
+msgstr "Taille de police de l'interface"
+
+msgid "Code font"
+msgstr "Police du code"
+
+msgid "Welcome to Litebrisk IDE"
+msgstr "Bienvenue dans Litebrisk IDE"
+
+msgid "Make it yours. All of this can be changed later in Settings."
+msgstr "Adaptez-le à votre goût. Tout cela peut être modifié plus tard dans les Paramètres."
+
+msgid "Light themes are below the dark ones. The arrow keys move through them all."
+msgstr "Les thèmes clairs sont sous les thèmes sombres. Les touches fléchées permettent de tous les parcourir."
+
+msgid "Skip"
+msgstr "Passer"
+
+msgid "Start Working"
+msgstr "Commencer"
 
 msgid "'{name}' is a pytest built-in fixture"
 msgstr "« {name} » est une fixture intégrée de pytest"
@@ -3731,8 +4052,47 @@ msgstr "Git : afficher l'historique de la sélection (lignes {from}–{to})"
 msgid "Git: Annotate with Git Blame"
 msgstr "Git : annoter avec Git Blame"
 
+msgid "Git: Copy GitHub Link"
+msgstr "Git : Copier le lien GitHub"
+
 msgid "Open a file to see its history"
 msgstr "Ouvrez un fichier pour voir son historique"
+
+msgid "Copy GitHub Link: open a file first"
+msgstr "Copier le lien GitHub : ouvrez d'abord un fichier"
+
+msgid "Copy GitHub Link: the file is not under Git"
+msgstr "Copier le lien GitHub : le fichier n'est pas suivi par Git"
+
+msgid "Copied {url}"
+msgstr "{url} copié"
+
+msgid "Link copied. The file has changes that are not in the commit it shows"
+msgstr "Lien copié. Le fichier contient des modifications absentes du commit affiché par le lien"
+
+msgid "Link copied. It works once the current commit is pushed"
+msgstr "Lien copié. Il fonctionnera une fois le commit actuel poussé"
+
+msgid "Link copied. It works once the current commit is pushed, and the file has changes that are not in it"
+msgstr "Lien copié. Il fonctionnera une fois le commit actuel poussé, et le fichier contient des modifications qui n'y figurent pas"
+
+msgid "Copy GitHub Link: the repository has no commit yet"
+msgstr "Copier le lien GitHub : le dépôt n'a pas encore de commit"
+
+msgid "Copy GitHub Link: the file is not in the current commit"
+msgstr "Copier le lien GitHub : le fichier n'est pas dans le commit actuel"
+
+msgid "Copy GitHub Link: the repository has no remote"
+msgstr "Copier le lien GitHub : le dépôt n'a aucun dépôt distant"
+
+msgid "Copy GitHub Link: how links to {host} look is not known"
+msgstr "Copier le lien GitHub : la forme des liens vers {host} est inconnue"
+
+msgid "Copy GitHub Link: no remote is on a web site"
+msgstr "Copier le lien GitHub : aucun dépôt distant n'est sur un site web"
+
+msgid "Copy GitHub Link: {e}"
+msgstr "Copier le lien GitHub : {e}"
 
 msgid "{file} is not in the repository"
 msgstr "{file} n'est pas dans le dépôt"
@@ -4448,6 +4808,12 @@ msgstr "Aucune requête dans ce fichier"
 msgid "Open an .http file to run its requests"
 msgstr "Ouvrez un fichier .http pour exécuter ses requêtes"
 
+msgid "Open an .http file to copy its requests"
+msgstr "Ouvrez un fichier .http pour copier ses requêtes"
+
+msgid "Copied the request as a curl command"
+msgstr "Requête copiée sous forme de commande curl"
+
 msgid "Cannot read {file}"
 msgstr "Impossible de lire {file}"
 
@@ -4522,6 +4888,39 @@ msgstr "Impossible de trouver « {name} »"
 
 msgid "Cannot find module '{module}'"
 msgstr "Impossible de trouver le module « {module} »"
+
+msgid "Paste JSON as Classes works in a Python file"
+msgstr "Coller le JSON en tant que classes fonctionne dans un fichier Python"
+
+msgid "Copy some JSON first"
+msgstr "Copiez d'abord du JSON"
+
+msgid "The text on the clipboard is too long to make classes from"
+msgstr "Le texte du presse-papiers est trop long pour en faire des classes"
+
+msgid "The clipboard has no valid JSON: {error}"
+msgstr "Le presse-papiers ne contient pas de JSON valide : {error}"
+
+msgid "The JSON has no object to make a class from"
+msgstr "Le JSON ne contient aucun objet dont faire une classe"
+
+msgid "Not a valid class name"
+msgstr "Nom de classe non valide"
+
+msgid "'{name}' is already in this file"
+msgstr "« {name} » est déjà dans ce fichier"
+
+msgid "Enter insert · ↑↓ kind of class · Esc cancel"
+msgstr "Enter insérer · ↑↓ type de classe · Esc annuler"
+
+msgid "Paste JSON as Classes"
+msgstr "Coller le JSON en tant que classes"
+
+msgid "Class name"
+msgstr "Nom de la classe"
+
+msgid "Insert"
+msgstr "Insérer"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "Votre keymap.json n'a pas pu être lu : les valeurs par défaut sont utilisées"
@@ -4991,20 +5390,20 @@ msgstr "Désinstallation…"
 msgid "Upgrading…"
 msgstr "Mise à niveau…"
 
-msgid "No Python interpreter: set one for the project to manage its packages."
-msgstr "Aucun interpréteur Python : définissez-en un pour le projet afin de gérer ses paquets."
-
 msgid "Added {package} to pyproject.toml"
 msgstr "{package} ajouté à pyproject.toml"
+
+msgid "Installed {package}"
+msgstr "{package} installé"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "Aucun interpréteur Python : définissez-en un pour le projet afin de gérer ses paquets."
 
 msgid "Removed {package} from pyproject.toml"
 msgstr "{package} retiré de pyproject.toml"
 
 msgid "Upgraded {package}"
 msgstr "{package} mis à niveau"
-
-msgid "Installed {package}"
-msgstr "{package} installé"
 
 msgid "Uninstalled {package}"
 msgstr "{package} désinstallé"
@@ -5065,6 +5464,48 @@ msgstr "Recherche de mises à jour…"
 
 msgid "Package ({n})"
 msgstr "Paquet ({n})"
+
+msgid "Open a file to make a picture of its code"
+msgstr "Ouvrez un fichier pour créer une image de son code"
+
+msgid "There is no code to make a picture of"
+msgstr "Aucun code à mettre en image"
+
+msgid "Picture of the code copied to the clipboard"
+msgstr "Image du code copiée dans le presse-papiers"
+
+msgid "Picture saved to {file}"
+msgstr "Image enregistrée dans {file}"
+
+msgid "Cannot save the picture: {error}"
+msgstr "Impossible d'enregistrer l'image : {error}"
+
+msgid "Cannot save the settings: {error}"
+msgstr "Impossible d'enregistrer les paramètres : {error}"
+
+msgid "Cannot draw the picture: {error}"
+msgstr "Impossible de dessiner l'image : {error}"
+
+msgid "Drawing…"
+msgstr "Dessin en cours…"
+
+msgid "Long code is cut: 200 lines of 160 characters at most"
+msgstr "Le code long est coupé : 200 lignes de 160 caractères au maximum"
+
+msgid "Copy Code as Picture"
+msgstr "Copier le code en image"
+
+msgid "File name"
+msgstr "Nom du fichier"
+
+msgid "Line numbers"
+msgstr "Numéros de ligne"
+
+msgid "Signature"
+msgstr "Signature"
+
+msgid "Save as PNG…"
+msgstr "Enregistrer en PNG…"
 
 msgid "No edit locations"
 msgstr "Aucun emplacement de modification"
@@ -5506,6 +5947,15 @@ msgstr "Temps propre"
 
 msgid "Time"
 msgstr "Temps"
+
+msgid "Remove from Recent Projects"
+msgstr "Retirer des projets récents"
+
+msgid "Reset Color"
+msgstr "Réinitialiser la couleur"
+
+msgid "Cannot save the project color: {error}"
+msgstr "Impossible d'enregistrer la couleur du projet : {error}"
 
 msgid "Indexing packages…"
 msgstr "Indexation des paquets…"
@@ -6161,6 +6611,45 @@ msgstr "Chrome ou Edge"
 msgid "{browser} {url} (debugging, temporary profile)"
 msgstr "{browser} {url} (débogage, profil temporaire)"
 
+msgid "Stop {process} (PID {pid})"
+msgstr "Arrêter {process} (PID {pid})"
+
+msgid "it holds port {port}; what it has not saved is lost"
+msgstr "occupe le port {port} ; ce qui n'est pas enregistré sera perdu"
+
+msgid "Stopping {process}…"
+msgstr "Arrêt de {process}…"
+
+msgid "Stopped {process}"
+msgstr "{process} arrêté"
+
+msgid "Cannot stop {process}"
+msgstr "Impossible d'arrêter {process}"
+
+msgid "Rerun '{name}'"
+msgstr "Relancer « {name} »"
+
+msgid "'{name}' needs the module {module}. Install the package {package} into {env}?"
+msgstr "« {name} » a besoin du module {module}. Installer le paquet {package} dans {env} ?"
+
+msgid "{package} is installed. Run '{name}' again?"
+msgstr "{package} est installé. Relancer « {name} » ?"
+
+msgid "'{name}' could not start: port {port} is in use by {process} (PID {pid})."
+msgstr "« {name} » n'a pas pu démarrer : le port {port} est utilisé par {process} (PID {pid})."
+
+msgid "Stop Process…"
+msgstr "Arrêter le processus…"
+
+msgid "'{name}' could not start: port {port} is in use by a process of the system or of another user."
+msgstr "« {name} » n'a pas pu démarrer : le port {port} est utilisé par un processus du système ou d'un autre utilisateur."
+
+msgid "'{name}' could not start: port {port} was in use. It is free now."
+msgstr "« {name} » n'a pas pu démarrer : le port {port} était utilisé. Il est libre maintenant."
+
+msgid "Dismiss"
+msgstr "Ignorer"
+
 msgid "Debug '{name}'"
 msgstr "Déboguer « {name} »"
 
@@ -6368,18 +6857,6 @@ msgstr "Exporter…"
 msgid "Later"
 msgstr "Plus tard"
 
-msgid "Dark"
-msgstr "Sombre"
-
-msgid "Light"
-msgstr "Clair"
-
-msgid "Classic"
-msgstr "Classique"
-
-msgid "Floating"
-msgstr "Flottante"
-
 msgid "Bar"
 msgstr "Barre"
 
@@ -6413,6 +6890,30 @@ msgstr "Afficher les usages"
 msgid "(“N usages” above Python definitions)"
 msgstr "(« N usages » au-dessus des définitions Python)"
 
+msgid "Color brackets by nesting depth"
+msgstr "Colorer les parenthèses selon l'imbrication"
+
+msgid "Color marked comments"
+msgstr "Colorer les commentaires marqués"
+
+msgid "(that begin with !, ?, TODO or FIXME)"
+msgstr "(ceux qui commencent par !, ?, TODO ou FIXME)"
+
+msgid "Show the author of the caret line"
+msgstr "Afficher l'auteur de la ligne du curseur"
+
+msgid "(who changed it last, when and why, from Git)"
+msgstr "(qui l'a modifiée en dernier, quand et pourquoi, d'après Git)"
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Caret line only"
+msgstr "Ligne du curseur seule"
+
+msgid "All lines"
+msgstr "Toutes les lignes"
+
 msgid "Use Biome without biome.json"
 msgstr "Utiliser Biome sans biome.json"
 
@@ -6431,14 +6932,62 @@ msgstr "Animer les fenêtres contextuelles, boîtes de dialogue et fenêtres d'o
 msgid "(off: they appear at once)"
 msgstr "(désactivé : elles apparaissent instantanément)"
 
+msgid "Green wave when all tests pass"
+msgstr "Vague verte quand tous les tests réussissent"
+
+msgid "(once, over the test summary)"
+msgstr "(une fois, sur le résumé des tests)"
+
+msgid "Show the shortcut of what you click often"
+msgstr "Afficher le raccourci des actions souvent cliquées"
+
+msgid "(once per action, in the status bar)"
+msgstr "(une fois par action, dans la barre d'état)"
+
+msgid "Check names against .env files"
+msgstr "Vérifier les noms avec les fichiers .env"
+
+msgid "(completion, Go to Declaration and a warning)"
+msgstr "(complétion, Aller à la déclaration et un avertissement)"
+
+msgid "Show newer package versions"
+msgstr "Afficher les versions plus récentes des paquets"
+
+msgid "(asks the package index about them)"
+msgstr "(interroge l'index des paquets)"
+
+msgid "Offer help when a run fails"
+msgstr "Proposer de l'aide quand une exécution échoue"
+
+msgid "(install a missing module, free a port that is in use)"
+msgstr "(installer un module manquant, libérer un port occupé)"
+
+msgid "A color for every project"
+msgstr "Une couleur pour chaque projet"
+
+msgid "(on its badge in the title bar)"
+msgstr "(sur son badge dans la barre de titre)"
+
+msgid "Flash when a long task ends"
+msgstr "Clignoter à la fin d'une longue tâche"
+
+msgid "(while another window is active)"
+msgstr "(quand une autre fenêtre est active)"
+
+msgid "Show the progress of tests"
+msgstr "Afficher la progression des tests"
+
+msgid "List recent projects in its menu"
+msgstr "Lister les projets récents dans son menu"
+
+msgid "(right-click the button)"
+msgstr "(clic droit sur le bouton)"
+
 msgid "Show plots in tool window"
 msgstr "Afficher les graphiques dans une fenêtre d'outils"
 
 msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(figures matplotlib des exécutions et sessions de débogage)"
-
-msgid "Check for updates automatically"
-msgstr "Rechercher les mises à jour automatiquement"
 
 msgid "(every three hours, on GitHub)"
 msgstr "(toutes les trois heures, sur GitHub)"
@@ -6467,6 +7016,18 @@ msgstr "Masquer les secrets"
 msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
 msgstr "(clés d’API, jetons et mots de passe restent flous jusqu’à ce que le curseur y entre)"
 
+msgid "Color the columns"
+msgstr "Colorer les colonnes"
+
+msgid "(each column of a CSV or TSV file in its own color)"
+msgstr "(chaque colonne d'un fichier CSV ou TSV a sa couleur)"
+
+msgid "Draw Mermaid diagrams"
+msgstr "Dessiner les diagrammes Mermaid"
+
+msgid "(in the Markdown preview; off: their source)"
+msgstr "(dans l'aperçu Markdown ; sinon leur source)"
+
 msgid "Check spelling"
 msgstr "Vérifier l'orthographe"
 
@@ -6482,6 +7043,30 @@ msgstr "(les en-têtes de classe et de def englobants restent en haut)"
 msgid "Use original line's indent for wrapped parts"
 msgstr "Utiliser l'indentation de la ligne d'origine pour les parties repliées"
 
+msgid "Vim mode"
+msgstr "Mode Vim"
+
+msgid "(the keys of Vim in code editors)"
+msgstr "(les touches de Vim dans les éditeurs de code)"
+
+msgid "Relative line numbers"
+msgstr "Numéros de ligne relatifs"
+
+msgid "Yank and put with the system clipboard"
+msgstr "Yank et put avec le presse-papiers système"
+
+msgid "(off: “+y and “+p do)"
+msgstr "(désactivé : “+y et “+p le font)"
+
+msgid "(in normal and visual mode Ctrl+A B D E F I O R U V W X Y ] are Vim's)"
+msgstr "(en modes normal et visuel, Ctrl+A B D E F I O R U V W X Y ] sont ceux de Vim)"
+
+msgid "Vim shortcuts with Ctrl"
+msgstr "Raccourcis Vim avec Ctrl"
+
+msgid "Leave insert mode"
+msgstr "Quitter le mode insertion"
+
 msgid "Line comment at first column"
 msgstr "Commentaire de ligne en première colonne"
 
@@ -6491,20 +7076,20 @@ msgstr "Ajouter une espace au début du commentaire de ligne"
 msgid "APPEARANCE"
 msgstr "APPARENCE"
 
-msgid "Language"
-msgstr "Langue"
-
 msgid "Theme"
 msgstr "Thème"
 
-msgid "UI style"
-msgstr "Style de l'interface"
-
-msgid "UI font size"
-msgstr "Taille de police de l'interface"
-
 msgid "Animations"
 msgstr "Animations"
+
+msgid "Project colors"
+msgstr "Couleurs des projets"
+
+msgid "Taskbar button"
+msgstr "Bouton de la barre des tâches"
+
+msgid "Shortcuts"
+msgstr "Raccourcis"
 
 msgid "Updates"
 msgstr "Mises à jour"
@@ -6539,11 +7124,35 @@ msgstr "Indications en ligne"
 msgid "Code Vision"
 msgstr "Code Vision"
 
+msgid "Environment"
+msgstr "Environnement"
+
+msgid "Dependencies"
+msgstr "Dépendances"
+
+msgid "Brackets"
+msgstr "Parenthèses"
+
+msgid "Comments"
+msgstr "Commentaires"
+
+msgid "Inline problems"
+msgstr "Problèmes en ligne"
+
+msgid "Git blame"
+msgstr "Git Blame"
+
 msgid "Whitespaces"
 msgstr "Espaces"
 
 msgid "Secrets"
 msgstr "Secrets"
+
+msgid "CSV files"
+msgstr "Fichiers CSV"
+
+msgid "Diagrams"
+msgstr "Diagrammes"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "ÉDITEUR › LANGUES NATURELLES"
@@ -6566,6 +7175,9 @@ msgstr "ÉDITEUR › GÉNÉRAL › RETOURS À LA LIGNE AUTOMATIQUES"
 msgid "Soft-wrap files"
 msgstr "Retour à la ligne automatique des fichiers"
 
+msgid "EDITOR › VIM"
+msgstr "ÉDITEUR › VIM"
+
 msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
 msgstr "ÉDITEUR › STYLE DE CODE › PYTHON › GÉNÉRATION DE CODE"
 
@@ -6577,6 +7189,9 @@ msgstr "LANGAGES ET FRAMEWORKS › JAVASCRIPT › BIOME"
 
 msgid "TOOLS › PYTHON PLOTS"
 msgstr "OUTILS › GRAPHIQUES PYTHON"
+
+msgid "TOOLS › RUN"
+msgstr "OUTILS › EXÉCUTER"
 
 msgid "TOOLS › ACTIONS ON SAVE"
 msgstr "OUTILS › ACTIONS À L'ENREGISTREMENT"
@@ -6788,6 +7403,24 @@ msgstr "{what} copié : {value}…"
 msgid "{action}: done"
 msgstr "{action} : terminé"
 
+msgid "Dark"
+msgstr "Sombre"
+
+msgid "Light"
+msgstr "Clair"
+
+msgid "Theme: {name}"
+msgstr "Thème : {name}"
+
+msgid "Switch Theme"
+msgstr "Changer de thème"
+
+msgid "Type to search"
+msgstr "Saisissez pour rechercher"
+
+msgid "Nothing found"
+msgstr "Aucun résultat"
+
 msgid "Scanning…"
 msgstr "Analyse…"
 
@@ -6808,6 +7441,15 @@ msgstr "Rétablir les valeurs par défaut"
 
 msgid "Cannot save settings: {error}"
 msgstr "Impossible d'enregistrer les paramètres : {error}"
+
+msgid "The stack trace names no file of this project"
+msgstr "La trace de pile ne cite aucun fichier de ce projet"
+
+msgid "Files found for the stack trace: {n}"
+msgstr "Fichiers trouvés pour la trace de pile : {n}"
+
+msgid "There is no stack trace in the clipboard. Copy one, then press Ctrl+V here."
+msgstr "Aucune trace de pile dans le presse-papiers. Copiez-en une, puis appuyez ici sur Ctrl+V."
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "Mode restreint : accordez votre confiance à ce projet pour exécuter son code"
@@ -6959,6 +7601,60 @@ msgstr "Aucun Python de base trouvé"
 msgid "install Python from python.org"
 msgstr "installez Python depuis python.org"
 
+msgid "{version} available"
+msgstr "{version} disponible"
+
+msgid "{version} installed"
+msgstr "{version} installée"
+
+msgid "Update '{name}' to {version}"
+msgstr "Mettre à jour « {name} » vers {version}"
+
+msgid "Package versions"
+msgstr "Versions des paquets"
+
+msgid "Update all {n} dependencies with newer versions"
+msgstr "Mettre à jour les {n} dépendances ayant une version plus récente"
+
+msgid "Nothing to redo"
+msgstr "Rien à rétablir"
+
+msgid "Nothing to undo"
+msgstr "Rien à annuler"
+
+msgid "Line numbers are always shown in the editor"
+msgstr "Les numéros de ligne sont toujours affichés dans l'éditeur"
+
+msgid "Cannot save {file}: {err}"
+msgstr "Impossible d'enregistrer {file} : {err}"
+
+msgid "Vim mode is on"
+msgstr "Mode Vim activé"
+
+msgid "Vim mode is off"
+msgstr "Mode Vim désactivé"
+
+msgid "There is no file {file}"
+msgstr "Le fichier {file} n'existe pas"
+
+msgid "Nothing was searched for yet"
+msgstr "Rien n'a encore été recherché"
+
+msgid "There are no such lines"
+msgstr "Ces lignes n'existent pas"
+
+msgid "This file is read-only"
+msgstr "Ce fichier est en lecture seule"
+
+msgid "Replaced: {n}, on lines: {lines}"
+msgstr "Remplacements : {n}, lignes : {lines}"
+
+msgid "Stopped: the command ran for too long"
+msgstr "Arrêté : la commande a duré trop longtemps"
+
+msgid "Line {line} of {lines}"
+msgstr "Ligne {line} sur {lines}"
+
 msgid "Find Requests"
 msgstr "Rechercher les requêtes"
 
@@ -7082,9 +7778,6 @@ msgstr "{n} configuration(s) d'exécution importée(s) depuis .idea"
 msgid "Indexed {n} files in {time}"
 msgstr "{n} fichiers indexés en {time}"
 
-msgid "Cannot save {file}: {err}"
-msgstr "Impossible d'enregistrer {file} : {err}"
-
 msgid "{file} has unsaved changes, and {hint}"
 msgstr "{file} a des modifications non enregistrées, et {hint}"
 
@@ -7105,6 +7798,9 @@ msgstr "Le projet n'utilise ni uv ni Poetry : pas de uv.lock, poetry.lock, [tool
 
 msgid "Cancelling the running statement…"
 msgstr "Annulation de l'instruction en cours…"
+
+msgid "The table is for viewing: Enter goes to the cell in the text"
+msgstr "Le tableau est en lecture seule : Entrée mène à la cellule dans le texte"
 
 msgid "All files are up to date"
 msgstr "Tous les fichiers sont à jour"
@@ -7132,9 +7828,6 @@ msgstr "Afficher les onglets masqués"
 
 msgid "Project View"
 msgstr "Vue du projet"
-
-msgid "{n} carets"
-msgstr "{n} curseurs"
 
 msgid "Column"
 msgstr "Colonne"
@@ -7304,14 +7997,8 @@ msgstr "Copier dans le projet"
 msgid "Tab to switch"
 msgstr "Tab pour basculer"
 
-msgid "Nothing found"
-msgstr "Aucun résultat"
-
 msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
 msgstr "Saisissez un nom : un préfixe, ou des débuts de mots comme gcw pour get_current_window"
-
-msgid "{n} lines"
-msgstr "{n} lignes"
 
 msgid "Show Run window"
 msgstr "Afficher la fenêtre Exécuter"

@@ -263,8 +263,14 @@ msgstr "貼上"
 msgid "Paste from History"
 msgstr "從歷程記錄貼上"
 
+msgid "Paste JSON as Classes…"
+msgstr "將 JSON 貼上為類別…"
+
 msgid "Copy Path/Reference"
 msgstr "複製路徑/參照"
+
+msgid "Copy Code as Picture…"
+msgstr "將程式碼複製為圖片…"
 
 msgid "Select All"
 msgstr "全選"
@@ -566,6 +572,9 @@ msgstr "Litebrisk IDE 新功能"
 msgid "Support Litebrisk IDE"
 msgstr "支持 Litebrisk IDE"
 
+msgid "First-Run Setup..."
+msgstr "初次執行設定..."
+
 msgid "About Litebrisk IDE"
 msgstr "關於 Litebrisk IDE"
 
@@ -587,8 +596,8 @@ msgstr "縮小 IDE"
 msgid "Reset IDE Zoom"
 msgstr "重設 IDE 縮放"
 
-msgid "Switch Light / Dark Theme"
-msgstr "切換淺色/深色佈景主題"
+msgid "Switch Theme..."
+msgstr "切換佈景主題..."
 
 msgid "Toggle Distraction Free Mode"
 msgstr "切換無干擾模式"
@@ -613,6 +622,12 @@ msgstr "使用中的編輯器"
 
 msgid "Soft-Wrap"
 msgstr "自動換行"
+
+msgid "Vim Mode"
+msgstr "Vim 模式"
+
+msgid "CSV as Table"
+msgstr "以表格顯示 CSV"
 
 msgid "Project Structure"
 msgstr "專案結構"
@@ -643,6 +658,9 @@ msgstr "重新執行"
 
 msgid "Run Anything"
 msgstr "執行任何項目"
+
+msgid "Analyze Stack Trace…"
+msgstr "分析堆疊追蹤…"
 
 msgid "Run with Coverage"
 msgstr "以涵蓋率執行"
@@ -736,6 +754,9 @@ msgstr "回復"
 
 msgid "Annotate with Git Blame"
 msgstr "以 Git Blame 註解"
+
+msgid "Copy GitHub Link"
+msgstr "複製 GitHub 連結"
 
 msgid "Resolve Conflicts"
 msgstr "解決衝突"
@@ -850,6 +871,9 @@ msgstr "執行檔案中的所有要求"
 
 msgid "HTTP Client"
 msgstr "HTTP 用戶端"
+
+msgid "Copy Request as cURL"
+msgstr "將要求複製為 cURL"
 
 msgid "Run Cell (# %%) in Python Console"
 msgstr "在 Python 主控台中執行儲存格 (# %%)"
@@ -1118,6 +1142,81 @@ msgstr "修正"
 msgid "Drop"
 msgstr "捨棄"
 
+msgid "just now"
+msgstr "剛剛"
+
+msgid "1 minute ago"
+msgstr "1 分鐘前"
+
+msgid "{n} minutes ago"
+msgstr "{n} 分鐘前"
+
+msgid "1 hour ago"
+msgstr "1 小時前"
+
+msgid "{n} hours ago"
+msgstr "{n} 小時前"
+
+msgid "1 day ago"
+msgstr "1 天前"
+
+msgid "{n} days ago"
+msgstr "{n} 天前"
+
+msgid "1 month ago"
+msgstr "1 個月前"
+
+msgid "{n} months ago"
+msgstr "{n} 個月前"
+
+msgid "1 year ago"
+msgstr "1 年前"
+
+msgid "{n} years ago"
+msgstr "{n} 年前"
+
+msgid "Column {n}"
+msgstr "第 {n} 欄"
+
+msgid "The file is too large for a table"
+msgstr "檔案過大，無法以表格顯示"
+
+msgid "The file is too large for the editor: it has only the table"
+msgstr "檔案過大，無法在編輯器中開啟，只能檢視表格"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Table"
+msgstr "表格"
+
+msgid "Reading the table…"
+msgstr "正在讀取表格…"
+
+msgid "semicolons"
+msgstr "分號"
+
+msgid "tabs"
+msgstr "定位字元"
+
+msgid "vertical bars"
+msgstr "直線符號"
+
+msgid "commas"
+msgstr "逗號"
+
+msgid "{rows} rows, {columns} columns, separated by {separator}"
+msgstr "{rows} 列，{columns} 欄，分隔符號：{separator}"
+
+msgid "{shown} of {rows} rows, {columns} columns, separated by {separator}"
+msgstr "{shown} / {rows} 列，{columns} 欄，分隔符號：{separator}"
+
+msgid "Filter rows"
+msgstr "篩選列"
+
+msgid "First row is a header"
+msgstr "首列為標題"
+
 msgid "Unexpected reply: {reply}"
 msgstr "非預期的回應:{reply}"
 
@@ -1199,6 +1298,9 @@ msgstr "已停用"
 msgid "The debugger cannot stop on this line"
 msgstr "偵錯工具無法在此行停止"
 
+msgid "Column {n}: {name}"
+msgstr "第 {n} 欄：{name}"
+
 msgid "Base64 Encode"
 msgstr "Base64 編碼"
 
@@ -1264,6 +1366,27 @@ msgstr "{error}(選取範圍 {n})"
 
 msgid "The file is read-only"
 msgstr "檔案為唯讀"
+
+msgid "1 caret"
+msgstr "1 個插入點"
+
+msgid "{n} carets"
+msgstr "{n} 個插入點"
+
+msgid "1 line"
+msgstr "1 行"
+
+msgid "{n} lines"
+msgstr "{n} 行"
+
+msgid "1 character"
+msgstr "1 個字元"
+
+msgid "{n} characters"
+msgstr "{n} 個字元"
+
+msgid "sum {n}"
+msgstr "總和 {n}"
 
 msgid "File too large to open as text ({mb} MB)"
 msgstr "檔案太大,無法以文字開啟 ({mb} MB)"
@@ -1366,6 +1489,12 @@ msgstr "集合"
 
 msgid "Replace All"
 msgstr "全部取代"
+
+msgid "You, not committed yet"
+msgstr "您,尚未提交"
+
+msgid "{author}, {when}: {message}"
+msgstr "{author},{when}:{message}"
 
 msgid "Find query: {error}"
 msgstr "尋找查詢:{error}"
@@ -1486,6 +1615,9 @@ msgstr "{kind} · 第 {i} 項,共 {n} 項"
 
 msgid "Close (Esc)"
 msgstr "關閉 (Esc)"
+
+msgid "Replace with “{text}”? y: yes, n: no, a: all, l: this one and stop, q: stop"
+msgstr "要取代為「{text}」嗎?y:是,n:否,a:全部,l:取代此處後停止,q:停止"
 
 msgid "no usages"
 msgstr "無用法"
@@ -1730,6 +1862,18 @@ msgstr "» / « 接受一側 · × 忽略 · F7 / Shift+F7 變更 · Alt+Shift+�
 msgid "Apply"
 msgstr "套用"
 
+msgid "Shown as source: {kind} diagrams are not drawn yet"
+msgstr "顯示原始碼：尚不支援繪製 {kind} 圖"
+
+msgid "Shown as source: line {n} is not understood"
+msgstr "顯示原始碼：無法解析第 {n} 行"
+
+msgid "Shown as source: the diagram is too big to draw"
+msgstr "顯示原始碼：圖表過大，無法繪製"
+
+msgid "Shown as source: the diagram is empty"
+msgstr "顯示原始碼：圖表為空"
+
 msgid "Cannot save {file}: {error}"
 msgstr "無法儲存 {file}:{error}"
 
@@ -1841,6 +1985,30 @@ msgstr "偵錯儲存格 (Alt+Shift+Enter)"
 msgid "Cannot show {file}: {error}"
 msgstr "無法顯示 {file}:{error}"
 
+msgid "Blue"
+msgstr "藍色"
+
+msgid "Teal"
+msgstr "藍綠色"
+
+msgid "Green"
+msgstr "綠色"
+
+msgid "Olive"
+msgstr "橄欖色"
+
+msgid "Orange"
+msgstr "橘色"
+
+msgid "Red"
+msgstr "紅色"
+
+msgid "Pink"
+msgstr "粉紅色"
+
+msgid "Purple"
+msgstr "紫色"
+
 msgid "No matches"
 msgstr "沒有相符項"
 
@@ -1849,6 +2017,99 @@ msgstr "在輸出中尋找"
 
 msgid "No lines match"
 msgstr "沒有相符的行"
+
+msgid "Process terminated"
+msgstr "處理程序已終止"
+
+msgid "after {time}"
+msgstr "經過 {time} 後"
+
+msgid "in {time}"
+msgstr "耗時 {time}"
+
+msgid "Process finished with exit code {code}"
+msgstr "處理程序已結束,結束代碼 {code}"
+
+msgid "Interrupted, as by Ctrl+C."
+msgstr "已中斷 (例如按下 Ctrl+C)。"
+
+msgid "Ended by SIGHUP: its terminal or connection was closed."
+msgstr "因 SIGHUP 而結束:其終端機或連線已關閉。"
+
+msgid "Ended by SIGQUIT."
+msgstr "因 SIGQUIT 而結束。"
+
+msgid "Illegal instruction: usually a native extension built for another processor."
+msgstr "不合法的指令:通常是因為原生擴充模組是為其他處理器建置的。"
+
+msgid "Aborted (SIGABRT): native code, such as an extension, gave up on an internal error."
+msgstr "已中止 (SIGABRT):原生程式碼 (例如擴充模組) 因內部錯誤而放棄執行。"
+
+msgid "Arithmetic error in native code (SIGFPE), usually a division by zero."
+msgstr "原生程式碼發生算術錯誤 (SIGFPE),通常是除以零。"
+
+msgid "Killed (SIGKILL) by the system or another process, possibly because memory ran out."
+msgstr "遭系統或其他處理程序強制終止 (SIGKILL),可能是記憶體不足所致。"
+
+msgid "Segmentation fault (SIGSEGV): native code, usually an extension, used memory that is not its own."
+msgstr "區段錯誤 (SIGSEGV):原生程式碼 (通常是擴充模組) 存取了不屬於它的記憶體。"
+
+msgid "Broken pipe (SIGPIPE): the program reading its output had ended."
+msgstr "管線中斷 (SIGPIPE):讀取其輸出的程式已經結束。"
+
+msgid "Asked to end (SIGTERM) by the system or another process."
+msgstr "系統或其他處理程序要求其結束 (SIGTERM)。"
+
+msgid "A command was found but cannot be executed: no permission, or not a program for this system."
+msgstr "找到了指令但無法執行:沒有權限,或不是適用於此系統的程式。"
+
+msgid "A command was not found."
+msgstr "找不到指令。"
+
+msgid "Access violation: native code, usually an extension, used memory that is not its own."
+msgstr "存取違規:原生程式碼 (通常是擴充模組) 存取了不屬於它的記憶體。"
+
+msgid "Stack overflow: usually recursion that goes too deep."
+msgstr "堆疊溢位:通常是遞迴過深。"
+
+msgid "Division by zero in native code."
+msgstr "原生程式碼發生除以零。"
+
+msgid "Heap corruption: native code, usually an extension, damaged the program's memory."
+msgstr "堆積損毀:原生程式碼 (通常是擴充模組) 破壞了程式的記憶體。"
+
+msgid "Native code, such as an extension, stopped the program on an internal error."
+msgstr "原生程式碼 (例如擴充模組) 因內部錯誤而停止了程式。"
+
+msgid "Not enough memory."
+msgstr "記憶體不足。"
+
+msgid "The program could not start: a DLL it needs was not found."
+msgstr "程式無法啟動:找不到所需的 DLL。"
+
+msgid "The program could not start: a DLL it uses is of another version and lacks a function it needs."
+msgstr "程式無法啟動:它使用的某個 DLL 版本不同,缺少所需的函式。"
+
+msgid "The program could not start: a DLL failed to initialize."
+msgstr "程式無法啟動:某個 DLL 初始化失敗。"
+
+msgid "The program could not start: a DLL is damaged, or 32-bit and 64-bit files are mixed."
+msgstr "程式無法啟動:某個 DLL 已損毀,或混用了 32 位元與 64 位元檔案。"
+
+msgid "Native code ended with a C++ exception that nothing handled."
+msgstr "原生程式碼因未處理的 C++ 例外而結束。"
+
+msgid "pytest was interrupted: by Ctrl+C, or by errors while collecting the tests."
+msgstr "pytest 已中斷:按下了 Ctrl+C,或收集測試時發生錯誤。"
+
+msgid "Internal error in pytest or one of its plugins."
+msgstr "pytest 或其某個外掛程式發生內部錯誤。"
+
+msgid "pytest was given a wrong option or a path that does not exist."
+msgstr "傳給 pytest 的選項錯誤,或路徑不存在。"
+
+msgid "No tests were found."
+msgstr "找不到任何測試。"
 
 msgid "No test results in this tab"
 msgstr "此索引標籤中沒有測試結果"
@@ -1889,17 +2150,8 @@ msgstr "執行此節點 (Ctrl+Shift+F10)"
 msgid "No test runs yet"
 msgstr "尚無測試執行紀錄"
 
-msgid "Process finished with exit code {code}"
-msgstr "處理程序已結束,結束代碼 {code}"
-
-msgid "in {time}"
-msgstr "耗時 {time}"
-
-msgid "Process terminated"
-msgstr "處理程序已終止"
-
-msgid "after {time}"
-msgstr "經過 {time} 後"
+msgid "Stack Trace"
+msgstr "堆疊追蹤"
 
 msgid "Cannot prepare the test runner: {err}"
 msgstr "無法準備測試執行器:{err}"
@@ -2323,6 +2575,9 @@ msgstr "仍要提交"
 
 msgid "Cannot save the preview mode: {error}"
 msgstr "無法儲存預覽模式:{error}"
+
+msgid "Open a CSV or TSV file to see it as a table"
+msgstr "開啟 CSV 或 TSV 檔案以表格形式檢視"
 
 msgid "Cannot read {file}: {err}"
 msgstr "無法讀取 {file}:{err}"
@@ -3236,17 +3491,14 @@ msgstr "正在讀取記錄…"
 msgid "The container has written nothing yet"
 msgstr "容器尚未寫入任何內容"
 
-msgid "just now"
-msgstr "剛剛"
+msgid "'{name}' is not in the project's .env files"
+msgstr "專案的 .env 檔案中沒有「{name}」"
 
-msgid "{n} minutes ago"
-msgstr "{n} 分鐘前"
+msgid "'{name}' is set in the run configuration '{config}'"
+msgstr "「{name}」設定於執行組態「{config}」中"
 
-msgid "{n} hours ago"
-msgstr "{n} 小時前"
-
-msgid "{n} days ago"
-msgstr "{n} 天前"
+msgid "The project has no .env files"
+msgstr "專案中沒有 .env 檔案"
 
 msgid "New File"
 msgstr "新增檔案"
@@ -3416,6 +3668,9 @@ msgstr "加上標籤…"
 msgid "Open In"
 msgstr "開啟於"
 
+msgid "Project Color"
+msgstr "專案顏色"
+
 msgid "1 occurrence"
 msgstr "1 處"
 
@@ -3523,6 +3778,72 @@ msgstr "註解與字串中的用法"
 
 msgid "Do Refactor"
 msgstr "執行重構"
+
+msgid "Show inlay hints (inferred types, parameter names)"
+msgstr "顯示內嵌提示 (推斷的型別、參數名稱)"
+
+msgid "Show usages above classes and functions"
+msgstr "在類別與函式上方顯示用法"
+
+msgid "Color matching brackets by depth"
+msgstr "依巢狀層級為成對的括號上色"
+
+msgid "Show problems at the end of the line"
+msgstr "在行尾顯示問題"
+
+msgid "Show who last changed the caret's line"
+msgstr "顯示插入點所在行的最後修改者"
+
+msgid "Show a map of the file in the scrollbar"
+msgstr "在捲軸中顯示檔案縮圖"
+
+msgid "Reformat code on save"
+msgstr "儲存時重新格式化程式碼"
+
+msgid "Check spelling in comments and strings"
+msgstr "檢查註解與字串中的拼字"
+
+msgid "Vim keys in the editor"
+msgstr "在編輯器中使用 Vim 按鍵"
+
+msgid "Check for updates automatically"
+msgstr "自動檢查更新"
+
+msgid "Cannot save settings: {err}"
+msgstr "無法儲存設定:{err}"
+
+msgid "Classic"
+msgstr "傳統"
+
+msgid "Floating"
+msgstr "浮動"
+
+msgid "Language"
+msgstr "語言"
+
+msgid "UI style"
+msgstr "UI 樣式"
+
+msgid "UI font size"
+msgstr "UI 字型大小"
+
+msgid "Code font"
+msgstr "程式碼字型"
+
+msgid "Welcome to Litebrisk IDE"
+msgstr "歡迎使用 Litebrisk IDE"
+
+msgid "Make it yours. All of this can be changed later in Settings."
+msgstr "依您的喜好調整。這些之後都能在「設定」中變更。"
+
+msgid "Light themes are below the dark ones. The arrow keys move through them all."
+msgstr "淺色佈景主題位於深色佈景主題下方。可用方向鍵在所有佈景主題間移動。"
+
+msgid "Skip"
+msgstr "略過"
+
+msgid "Start Working"
+msgstr "開始工作"
 
 msgid "'{name}' is a pytest built-in fixture"
 msgstr "「{name}」是 pytest 內建的 fixture"
@@ -3731,8 +4052,47 @@ msgstr "Git:顯示選取範圍的歷程記錄 (第 {from}–{to} 行)"
 msgid "Git: Annotate with Git Blame"
 msgstr "Git:以 Git Blame 註解"
 
+msgid "Git: Copy GitHub Link"
+msgstr "Git:複製 GitHub 連結"
+
 msgid "Open a file to see its history"
 msgstr "請開啟檔案以檢視其歷程記錄"
+
+msgid "Copy GitHub Link: open a file first"
+msgstr "複製 GitHub 連結:請先開啟檔案"
+
+msgid "Copy GitHub Link: the file is not under Git"
+msgstr "複製 GitHub 連結:此檔案不在 Git 管理中"
+
+msgid "Copied {url}"
+msgstr "已複製 {url}"
+
+msgid "Link copied. The file has changes that are not in the commit it shows"
+msgstr "已複製連結。此檔案有些變更不在連結顯示的提交中"
+
+msgid "Link copied. It works once the current commit is pushed"
+msgstr "已複製連結。推送目前的提交後連結才能開啟"
+
+msgid "Link copied. It works once the current commit is pushed, and the file has changes that are not in it"
+msgstr "已複製連結。推送目前的提交後連結才能開啟,且此檔案有些變更不在該提交中"
+
+msgid "Copy GitHub Link: the repository has no commit yet"
+msgstr "複製 GitHub 連結:儲存庫尚無任何提交"
+
+msgid "Copy GitHub Link: the file is not in the current commit"
+msgstr "複製 GitHub 連結:此檔案不在目前的提交中"
+
+msgid "Copy GitHub Link: the repository has no remote"
+msgstr "複製 GitHub 連結:儲存庫沒有遠端"
+
+msgid "Copy GitHub Link: how links to {host} look is not known"
+msgstr "複製 GitHub 連結:不知道 {host} 的連結格式"
+
+msgid "Copy GitHub Link: no remote is on a web site"
+msgstr "複製 GitHub 連結:沒有任何遠端位於網站上"
+
+msgid "Copy GitHub Link: {e}"
+msgstr "複製 GitHub 連結:{e}"
 
 msgid "{file} is not in the repository"
 msgstr "{file} 不在儲存庫中"
@@ -4448,6 +4808,12 @@ msgstr "此檔案中沒有要求"
 msgid "Open an .http file to run its requests"
 msgstr "請開啟 .http 檔案以執行其要求"
 
+msgid "Open an .http file to copy its requests"
+msgstr "請開啟 .http 檔案以複製其中的要求"
+
+msgid "Copied the request as a curl command"
+msgstr "已將要求複製為 curl 指令"
+
 msgid "Cannot read {file}"
 msgstr "無法讀取 {file}"
 
@@ -4522,6 +4888,39 @@ msgstr "找不到「{name}」"
 
 msgid "Cannot find module '{module}'"
 msgstr "找不到模組「{module}」"
+
+msgid "Paste JSON as Classes works in a Python file"
+msgstr "「將 JSON 貼上為類別」適用於 Python 檔案"
+
+msgid "Copy some JSON first"
+msgstr "請先複製 JSON"
+
+msgid "The text on the clipboard is too long to make classes from"
+msgstr "剪貼簿中的文字太長,無法據以產生類別"
+
+msgid "The clipboard has no valid JSON: {error}"
+msgstr "剪貼簿中沒有有效的 JSON:{error}"
+
+msgid "The JSON has no object to make a class from"
+msgstr "JSON 中沒有可用來產生類別的物件"
+
+msgid "Not a valid class name"
+msgstr "不是有效的類別名稱"
+
+msgid "'{name}' is already in this file"
+msgstr "此檔案中已有「{name}」"
+
+msgid "Enter insert · ↑↓ kind of class · Esc cancel"
+msgstr "Enter 插入 · ↑↓ 類別種類 · Esc 取消"
+
+msgid "Paste JSON as Classes"
+msgstr "將 JSON 貼上為類別"
+
+msgid "Class name"
+msgstr "類別名稱"
+
+msgid "Insert"
+msgstr "插入"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "無法讀取您的 keymap.json:目前使用預設值"
@@ -4991,20 +5390,20 @@ msgstr "解除安裝中…"
 msgid "Upgrading…"
 msgstr "升級中…"
 
-msgid "No Python interpreter: set one for the project to manage its packages."
-msgstr "沒有 Python 直譯器:請為專案設定一個,才能管理其套件。"
-
 msgid "Added {package} to pyproject.toml"
 msgstr "已將 {package} 加入 pyproject.toml"
+
+msgid "Installed {package}"
+msgstr "已安裝 {package}"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "沒有 Python 直譯器:請為專案設定一個,才能管理其套件。"
 
 msgid "Removed {package} from pyproject.toml"
 msgstr "已從 pyproject.toml 移除 {package}"
 
 msgid "Upgraded {package}"
 msgstr "已升級 {package}"
-
-msgid "Installed {package}"
-msgstr "已安裝 {package}"
 
 msgid "Uninstalled {package}"
 msgstr "已解除安裝 {package}"
@@ -5065,6 +5464,48 @@ msgstr "正在檢查更新…"
 
 msgid "Package ({n})"
 msgstr "套件 ({n})"
+
+msgid "Open a file to make a picture of its code"
+msgstr "開啟檔案以產生其程式碼圖片"
+
+msgid "There is no code to make a picture of"
+msgstr "沒有可產生圖片的程式碼"
+
+msgid "Picture of the code copied to the clipboard"
+msgstr "程式碼圖片已複製到剪貼簿"
+
+msgid "Picture saved to {file}"
+msgstr "圖片已儲存至 {file}"
+
+msgid "Cannot save the picture: {error}"
+msgstr "無法儲存圖片：{error}"
+
+msgid "Cannot save the settings: {error}"
+msgstr "無法儲存設定：{error}"
+
+msgid "Cannot draw the picture: {error}"
+msgstr "無法繪製圖片：{error}"
+
+msgid "Drawing…"
+msgstr "正在繪製…"
+
+msgid "Long code is cut: 200 lines of 160 characters at most"
+msgstr "過長的程式碼會被截斷：最多 200 行，每行 160 個字元"
+
+msgid "Copy Code as Picture"
+msgstr "將程式碼複製為圖片"
+
+msgid "File name"
+msgstr "檔案名稱"
+
+msgid "Line numbers"
+msgstr "行號"
+
+msgid "Signature"
+msgstr "署名"
+
+msgid "Save as PNG…"
+msgstr "另存為 PNG…"
 
 msgid "No edit locations"
 msgstr "沒有編輯位置"
@@ -5506,6 +5947,15 @@ msgstr "自身時間"
 
 msgid "Time"
 msgstr "時間"
+
+msgid "Remove from Recent Projects"
+msgstr "從最近的專案中移除"
+
+msgid "Reset Color"
+msgstr "重設顏色"
+
+msgid "Cannot save the project color: {error}"
+msgstr "無法儲存專案顏色:{error}"
 
 msgid "Indexing packages…"
 msgstr "正在為套件建立索引…"
@@ -6161,6 +6611,45 @@ msgstr "Chrome 或 Edge"
 msgid "{browser} {url} (debugging, temporary profile)"
 msgstr "{browser} {url} (偵錯,暫時設定檔)"
 
+msgid "Stop {process} (PID {pid})"
+msgstr "停止 {process} (PID {pid})"
+
+msgid "it holds port {port}; what it has not saved is lost"
+msgstr "它占用連接埠 {port};尚未儲存的內容將遺失"
+
+msgid "Stopping {process}…"
+msgstr "正在停止 {process}…"
+
+msgid "Stopped {process}"
+msgstr "已停止 {process}"
+
+msgid "Cannot stop {process}"
+msgstr "無法停止 {process}"
+
+msgid "Rerun '{name}'"
+msgstr "重新執行「{name}」"
+
+msgid "'{name}' needs the module {module}. Install the package {package} into {env}?"
+msgstr "「{name}」需要模組 {module}。要將套件 {package} 安裝到 {env} 嗎?"
+
+msgid "{package} is installed. Run '{name}' again?"
+msgstr "已安裝 {package}。要再次執行「{name}」嗎?"
+
+msgid "'{name}' could not start: port {port} is in use by {process} (PID {pid})."
+msgstr "「{name}」無法啟動:連接埠 {port} 正由 {process} (PID {pid}) 使用中。"
+
+msgid "Stop Process…"
+msgstr "停止處理程序…"
+
+msgid "'{name}' could not start: port {port} is in use by a process of the system or of another user."
+msgstr "「{name}」無法啟動:連接埠 {port} 正由系統或其他使用者的處理程序使用中。"
+
+msgid "'{name}' could not start: port {port} was in use. It is free now."
+msgstr "「{name}」未能啟動:連接埠 {port} 先前被占用,現在已可使用。"
+
+msgid "Dismiss"
+msgstr "關閉"
+
 msgid "Debug '{name}'"
 msgstr "偵錯「{name}」"
 
@@ -6368,18 +6857,6 @@ msgstr "匯出…"
 msgid "Later"
 msgstr "稍後"
 
-msgid "Dark"
-msgstr "深色"
-
-msgid "Light"
-msgstr "淺色"
-
-msgid "Classic"
-msgstr "傳統"
-
-msgid "Floating"
-msgstr "浮動"
-
 msgid "Bar"
 msgstr "列"
 
@@ -6413,6 +6890,30 @@ msgstr "顯示用法"
 msgid "(“N usages” above Python definitions)"
 msgstr "(Python 定義上方的「N 個用法」)"
 
+msgid "Color brackets by nesting depth"
+msgstr "依巢狀層級為括號上色"
+
+msgid "Color marked comments"
+msgstr "為標記的註解上色"
+
+msgid "(that begin with !, ?, TODO or FIXME)"
+msgstr "(以 !、?、TODO 或 FIXME 開頭的註解)"
+
+msgid "Show the author of the caret line"
+msgstr "顯示插入點所在行的作者"
+
+msgid "(who changed it last, when and why, from Git)"
+msgstr "(取自 Git:最後由誰、何時、為何修改)"
+
+msgid "Off"
+msgstr "關閉"
+
+msgid "Caret line only"
+msgstr "僅插入點所在行"
+
+msgid "All lines"
+msgstr "所有行"
+
 msgid "Use Biome without biome.json"
 msgstr "在沒有 biome.json 時使用 Biome"
 
@@ -6431,14 +6932,62 @@ msgstr "為快顯視窗、對話方塊與工具視窗加上動畫"
 msgid "(off: they appear at once)"
 msgstr "(關閉:立即顯示)"
 
+msgid "Green wave when all tests pass"
+msgstr "測試全部通過時顯示綠色波浪"
+
+msgid "(once, over the test summary)"
+msgstr "(在測試摘要上播放一次)"
+
+msgid "Show the shortcut of what you click often"
+msgstr "顯示常點選動作的快速鍵"
+
+msgid "(once per action, in the status bar)"
+msgstr "(每個動作提示一次,顯示於狀態列)"
+
+msgid "Check names against .env files"
+msgstr "對照 .env 檔案檢查名稱"
+
+msgid "(completion, Go to Declaration and a warning)"
+msgstr "(自動完成、前往宣告與警告)"
+
+msgid "Show newer package versions"
+msgstr "顯示套件的新版本"
+
+msgid "(asks the package index about them)"
+msgstr "(向套件索引查詢)"
+
+msgid "Offer help when a run fails"
+msgstr "執行失敗時提供協助"
+
+msgid "(install a missing module, free a port that is in use)"
+msgstr "(安裝缺少的模組、釋放使用中的連接埠)"
+
+msgid "A color for every project"
+msgstr "為每個專案指定顏色"
+
+msgid "(on its badge in the title bar)"
+msgstr "(顯示於標題列的徽章上)"
+
+msgid "Flash when a long task ends"
+msgstr "長時間工作結束時閃爍"
+
+msgid "(while another window is active)"
+msgstr "(當其他視窗為使用中時)"
+
+msgid "Show the progress of tests"
+msgstr "顯示測試進度"
+
+msgid "List recent projects in its menu"
+msgstr "在其選單中列出最近的專案"
+
+msgid "(right-click the button)"
+msgstr "(在按鈕上按右鍵)"
+
 msgid "Show plots in tool window"
 msgstr "在工具視窗中顯示圖表"
 
 msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(執行與偵錯工作階段產生的 matplotlib 圖形)"
-
-msgid "Check for updates automatically"
-msgstr "自動檢查更新"
 
 msgid "(every three hours, on GitHub)"
 msgstr "（每三小時一次，透過 GitHub）"
@@ -6467,6 +7016,18 @@ msgstr "隱藏金鑰"
 msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
 msgstr "（API 金鑰、權杖和密碼會模糊顯示，直到游標移入）"
 
+msgid "Color the columns"
+msgstr "為各欄著色"
+
+msgid "(each column of a CSV or TSV file in its own color)"
+msgstr "（CSV 或 TSV 檔案的每一欄使用不同顏色）"
+
+msgid "Draw Mermaid diagrams"
+msgstr "繪製 Mermaid 圖表"
+
+msgid "(in the Markdown preview; off: their source)"
+msgstr "（在 Markdown 預覽中；關閉時顯示原始碼）"
+
 msgid "Check spelling"
 msgstr "檢查拼字"
 
@@ -6482,6 +7043,30 @@ msgstr "(外層的 class 與 def 標頭會固定在頂端)"
 msgid "Use original line's indent for wrapped parts"
 msgstr "換行的部分沿用原行的縮排"
 
+msgid "Vim mode"
+msgstr "Vim 模式"
+
+msgid "(the keys of Vim in code editors)"
+msgstr "(在程式碼編輯器中使用 Vim 按鍵)"
+
+msgid "Relative line numbers"
+msgstr "相對行號"
+
+msgid "Yank and put with the system clipboard"
+msgstr "yank 與 put 使用系統剪貼簿"
+
+msgid "(off: “+y and “+p do)"
+msgstr "(關閉時仍可用 “+y 與 “+p)"
+
+msgid "(in normal and visual mode Ctrl+A B D E F I O R U V W X Y ] are Vim's)"
+msgstr "(在一般模式與視覺模式中,Ctrl+A B D E F I O R U V W X Y ] 歸 Vim 使用)"
+
+msgid "Vim shortcuts with Ctrl"
+msgstr "使用 Ctrl 的 Vim 快速鍵"
+
+msgid "Leave insert mode"
+msgstr "離開插入模式"
+
 msgid "Line comment at first column"
 msgstr "行註解從第一欄開始"
 
@@ -6491,20 +7076,20 @@ msgstr "在行註解開頭加上空格"
 msgid "APPEARANCE"
 msgstr "外觀"
 
-msgid "Language"
-msgstr "語言"
-
 msgid "Theme"
 msgstr "佈景主題"
 
-msgid "UI style"
-msgstr "UI 樣式"
-
-msgid "UI font size"
-msgstr "UI 字型大小"
-
 msgid "Animations"
 msgstr "動畫"
+
+msgid "Project colors"
+msgstr "專案顏色"
+
+msgid "Taskbar button"
+msgstr "工作列按鈕"
+
+msgid "Shortcuts"
+msgstr "快速鍵"
 
 msgid "Updates"
 msgstr "更新"
@@ -6539,11 +7124,35 @@ msgstr "內嵌提示"
 msgid "Code Vision"
 msgstr "Code Vision"
 
+msgid "Environment"
+msgstr "環境"
+
+msgid "Dependencies"
+msgstr "相依套件"
+
+msgid "Brackets"
+msgstr "括號"
+
+msgid "Comments"
+msgstr "註解"
+
+msgid "Inline problems"
+msgstr "行內問題"
+
+msgid "Git blame"
+msgstr "Git Blame"
+
 msgid "Whitespaces"
 msgstr "空白字元"
 
 msgid "Secrets"
 msgstr "金鑰"
+
+msgid "CSV files"
+msgstr "CSV 檔案"
+
+msgid "Diagrams"
+msgstr "圖表"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "編輯器 › 自然語言"
@@ -6566,6 +7175,9 @@ msgstr "編輯器 › 一般 › 自動換行"
 msgid "Soft-wrap files"
 msgstr "自動換行的檔案"
 
+msgid "EDITOR › VIM"
+msgstr "編輯器 › VIM"
+
 msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
 msgstr "編輯器 › 程式碼樣式 › PYTHON › 程式碼產生"
 
@@ -6577,6 +7189,9 @@ msgstr "語言與架構 › JAVASCRIPT › BIOME"
 
 msgid "TOOLS › PYTHON PLOTS"
 msgstr "工具 › PYTHON 圖表"
+
+msgid "TOOLS › RUN"
+msgstr "工具 › 執行"
 
 msgid "TOOLS › ACTIONS ON SAVE"
 msgstr "工具 › 儲存時動作"
@@ -6788,6 +7403,24 @@ msgstr "已複製{what}:{value}…"
 msgid "{action}: done"
 msgstr "{action}:完成"
 
+msgid "Dark"
+msgstr "深色"
+
+msgid "Light"
+msgstr "淺色"
+
+msgid "Theme: {name}"
+msgstr "佈景主題:{name}"
+
+msgid "Switch Theme"
+msgstr "切換佈景主題"
+
+msgid "Type to search"
+msgstr "輸入以搜尋"
+
+msgid "Nothing found"
+msgstr "找不到任何項目"
+
 msgid "Scanning…"
 msgstr "掃描中…"
 
@@ -6808,6 +7441,15 @@ msgstr "還原預設值"
 
 msgid "Cannot save settings: {error}"
 msgstr "無法儲存設定：{error}"
+
+msgid "The stack trace names no file of this project"
+msgstr "堆疊追蹤中未提及此專案的任何檔案"
+
+msgid "Files found for the stack trace: {n}"
+msgstr "為堆疊追蹤找到的檔案數:{n}"
+
+msgid "There is no stack trace in the clipboard. Copy one, then press Ctrl+V here."
+msgstr "剪貼簿中沒有堆疊追蹤。請先複製一段,然後在此按 Ctrl+V。"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "受限模式:請信任此專案以執行其程式碼"
@@ -6959,6 +7601,60 @@ msgstr "找不到基礎 Python"
 msgid "install Python from python.org"
 msgstr "請從 python.org 安裝 Python"
 
+msgid "{version} available"
+msgstr "{version} 可用"
+
+msgid "{version} installed"
+msgstr "已安裝 {version}"
+
+msgid "Update '{name}' to {version}"
+msgstr "將「{name}」更新至 {version}"
+
+msgid "Package versions"
+msgstr "套件版本"
+
+msgid "Update all {n} dependencies with newer versions"
+msgstr "更新全部 {n} 個有新版本的相依套件"
+
+msgid "Nothing to redo"
+msgstr "沒有可重做的項目"
+
+msgid "Nothing to undo"
+msgstr "沒有可復原的項目"
+
+msgid "Line numbers are always shown in the editor"
+msgstr "編輯器一律顯示行號"
+
+msgid "Cannot save {file}: {err}"
+msgstr "無法儲存 {file}:{err}"
+
+msgid "Vim mode is on"
+msgstr "Vim 模式已開啟"
+
+msgid "Vim mode is off"
+msgstr "Vim 模式已關閉"
+
+msgid "There is no file {file}"
+msgstr "沒有檔案 {file}"
+
+msgid "Nothing was searched for yet"
+msgstr "尚未搜尋任何內容"
+
+msgid "There are no such lines"
+msgstr "沒有這樣的行"
+
+msgid "This file is read-only"
+msgstr "此檔案為唯讀"
+
+msgid "Replaced: {n}, on lines: {lines}"
+msgstr "已取代:{n} 處,涉及行數:{lines}"
+
+msgid "Stopped: the command ran for too long"
+msgstr "已停止:指令執行時間過長"
+
+msgid "Line {line} of {lines}"
+msgstr "第 {line} 行,共 {lines} 行"
+
 msgid "Find Requests"
 msgstr "尋找要求"
 
@@ -7082,9 +7778,6 @@ msgstr "已從 .idea 匯入 {n} 個執行組態"
 msgid "Indexed {n} files in {time}"
 msgstr "已在 {time} 內為 {n} 個檔案建立索引"
 
-msgid "Cannot save {file}: {err}"
-msgstr "無法儲存 {file}:{err}"
-
 msgid "{file} has unsaved changes, and {hint}"
 msgstr "{file} 有未儲存的變更,而且{hint}"
 
@@ -7105,6 +7798,9 @@ msgstr "專案既未使用 uv 也未使用 Poetry:沒有 uv.lock、poetry.lock�
 
 msgid "Cancelling the running statement…"
 msgstr "正在取消執行中的陳述式…"
+
+msgid "The table is for viewing: Enter goes to the cell in the text"
+msgstr "表格僅供檢視：按 Enter 可前往文字中的對應儲存格"
 
 msgid "All files are up to date"
 msgstr "所有檔案皆為最新"
@@ -7132,9 +7828,6 @@ msgstr "顯示隱藏的索引標籤"
 
 msgid "Project View"
 msgstr "專案檢視"
-
-msgid "{n} carets"
-msgstr "{n} 個插入點"
 
 msgid "Column"
 msgstr "欄"
@@ -7304,14 +7997,8 @@ msgstr "複製到專案"
 msgid "Tab to switch"
 msgstr "按 Tab 切換"
 
-msgid "Nothing found"
-msgstr "找不到任何項目"
-
 msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
 msgstr "輸入名稱:前綴,或字首縮寫,例如 gcw 代表 get_current_window"
-
-msgid "{n} lines"
-msgstr "{n} 行"
 
 msgid "Show Run window"
 msgstr "顯示執行視窗"

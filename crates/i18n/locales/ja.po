@@ -263,8 +263,14 @@ msgstr "貼り付け"
 msgid "Paste from History"
 msgstr "履歴から貼り付け"
 
+msgid "Paste JSON as Classes…"
+msgstr "JSON をクラスとして貼り付け…"
+
 msgid "Copy Path/Reference"
 msgstr "パス/参照をコピー"
+
+msgid "Copy Code as Picture…"
+msgstr "コードを画像としてコピー…"
 
 msgid "Select All"
 msgstr "すべて選択"
@@ -566,6 +572,9 @@ msgstr "Litebrisk IDE の新機能"
 msgid "Support Litebrisk IDE"
 msgstr "Litebrisk IDE を応援"
 
+msgid "First-Run Setup..."
+msgstr "初回セットアップ..."
+
 msgid "About Litebrisk IDE"
 msgstr "Litebrisk IDE について"
 
@@ -587,8 +596,8 @@ msgstr "IDE を縮小"
 msgid "Reset IDE Zoom"
 msgstr "IDE の拡大率をリセット"
 
-msgid "Switch Light / Dark Theme"
-msgstr "ライト/ダークテーマを切り替え"
+msgid "Switch Theme..."
+msgstr "テーマを切り替え..."
 
 msgid "Toggle Distraction Free Mode"
 msgstr "気を散らさないモードを切り替え"
@@ -613,6 +622,12 @@ msgstr "アクティブなエディター"
 
 msgid "Soft-Wrap"
 msgstr "ソフトラップ"
+
+msgid "Vim Mode"
+msgstr "Vim モード"
+
+msgid "CSV as Table"
+msgstr "CSV を表として表示"
 
 msgid "Project Structure"
 msgstr "プロジェクト構造"
@@ -643,6 +658,9 @@ msgstr "再実行"
 
 msgid "Run Anything"
 msgstr "何でも実行"
+
+msgid "Analyze Stack Trace…"
+msgstr "スタックトレースを解析…"
 
 msgid "Run with Coverage"
 msgstr "カバレッジ付きで実行"
@@ -736,6 +754,9 @@ msgstr "ロールバック"
 
 msgid "Annotate with Git Blame"
 msgstr "Git Blame で注釈表示"
+
+msgid "Copy GitHub Link"
+msgstr "GitHub リンクをコピー"
 
 msgid "Resolve Conflicts"
 msgstr "競合を解決"
@@ -850,6 +871,9 @@ msgstr "ファイル内のすべてのリクエストを実行"
 
 msgid "HTTP Client"
 msgstr "HTTP クライアント"
+
+msgid "Copy Request as cURL"
+msgstr "リクエストを cURL としてコピー"
 
 msgid "Run Cell (# %%) in Python Console"
 msgstr "セル (# %%) を Python コンソールで実行"
@@ -1118,6 +1142,81 @@ msgstr "Fixup"
 msgid "Drop"
 msgstr "Drop"
 
+msgid "just now"
+msgstr "たった今"
+
+msgid "1 minute ago"
+msgstr "1 分前"
+
+msgid "{n} minutes ago"
+msgstr "{n} 分前"
+
+msgid "1 hour ago"
+msgstr "1 時間前"
+
+msgid "{n} hours ago"
+msgstr "{n} 時間前"
+
+msgid "1 day ago"
+msgstr "1 日前"
+
+msgid "{n} days ago"
+msgstr "{n} 日前"
+
+msgid "1 month ago"
+msgstr "1 か月前"
+
+msgid "{n} months ago"
+msgstr "{n} か月前"
+
+msgid "1 year ago"
+msgstr "1 年前"
+
+msgid "{n} years ago"
+msgstr "{n} 年前"
+
+msgid "Column {n}"
+msgstr "列 {n}"
+
+msgid "The file is too large for a table"
+msgstr "ファイルが大きすぎるため表にできません"
+
+msgid "The file is too large for the editor: it has only the table"
+msgstr "ファイルが大きすぎるためエディターでは開けません。表のみ表示できます"
+
+msgid "Text"
+msgstr "テキスト"
+
+msgid "Table"
+msgstr "表"
+
+msgid "Reading the table…"
+msgstr "表を読み込んでいます…"
+
+msgid "semicolons"
+msgstr "セミコロン"
+
+msgid "tabs"
+msgstr "タブ"
+
+msgid "vertical bars"
+msgstr "縦棒"
+
+msgid "commas"
+msgstr "カンマ"
+
+msgid "{rows} rows, {columns} columns, separated by {separator}"
+msgstr "{rows} 行、{columns} 列、区切り: {separator}"
+
+msgid "{shown} of {rows} rows, {columns} columns, separated by {separator}"
+msgstr "{rows} 行中 {shown} 行、{columns} 列、区切り: {separator}"
+
+msgid "Filter rows"
+msgstr "行を絞り込み"
+
+msgid "First row is a header"
+msgstr "先頭行を見出しにする"
+
 msgid "Unexpected reply: {reply}"
 msgstr "予期しない応答: {reply}"
 
@@ -1199,6 +1298,9 @@ msgstr "無効"
 msgid "The debugger cannot stop on this line"
 msgstr "デバッガーはこの行で停止できません"
 
+msgid "Column {n}: {name}"
+msgstr "列 {n}: {name}"
+
 msgid "Base64 Encode"
 msgstr "Base64 エンコード"
 
@@ -1264,6 +1366,27 @@ msgstr "{error} (選択範囲 {n})"
 
 msgid "The file is read-only"
 msgstr "ファイルは読み取り専用です"
+
+msgid "1 caret"
+msgstr "キャレット 1 個"
+
+msgid "{n} carets"
+msgstr "キャレット {n} 個"
+
+msgid "1 line"
+msgstr "1 行"
+
+msgid "{n} lines"
+msgstr "{n} 行"
+
+msgid "1 character"
+msgstr "1 文字"
+
+msgid "{n} characters"
+msgstr "{n} 文字"
+
+msgid "sum {n}"
+msgstr "合計 {n}"
 
 msgid "File too large to open as text ({mb} MB)"
 msgstr "ファイルが大きすぎるためテキストとして開けません ({mb} MB)"
@@ -1366,6 +1489,12 @@ msgstr "セット"
 
 msgid "Replace All"
 msgstr "すべて置換"
+
+msgid "You, not committed yet"
+msgstr "自分、未コミット"
+
+msgid "{author}, {when}: {message}"
+msgstr "{author}、{when}: {message}"
 
 msgid "Find query: {error}"
 msgstr "検索クエリ: {error}"
@@ -1486,6 +1615,9 @@ msgstr "{kind} · {i} / {n}"
 
 msgid "Close (Esc)"
 msgstr "閉じる (Esc)"
+
+msgid "Replace with “{text}”? y: yes, n: no, a: all, l: this one and stop, q: stop"
+msgstr "「{text}」に置換しますか? y: はい、n: いいえ、a: すべて、l: これを置換して終了、q: 終了"
 
 msgid "no usages"
 msgstr "使用箇所なし"
@@ -1730,6 +1862,18 @@ msgstr "» / « 一方を採用 · × 無視 · F7 / Shift+F7 変更 · Alt+Shif
 msgid "Apply"
 msgstr "適用"
 
+msgid "Shown as source: {kind} diagrams are not drawn yet"
+msgstr "ソースを表示しています: {kind} の図の描画にはまだ対応していません"
+
+msgid "Shown as source: line {n} is not understood"
+msgstr "ソースを表示しています: {n} 行目を解釈できません"
+
+msgid "Shown as source: the diagram is too big to draw"
+msgstr "ソースを表示しています: 図が大きすぎるため描画できません"
+
+msgid "Shown as source: the diagram is empty"
+msgstr "ソースを表示しています: 図が空です"
+
 msgid "Cannot save {file}: {error}"
 msgstr "{file} を保存できません: {error}"
 
@@ -1841,6 +1985,30 @@ msgstr "セルをデバッグ (Alt+Shift+Enter)"
 msgid "Cannot show {file}: {error}"
 msgstr "{file} を表示できません: {error}"
 
+msgid "Blue"
+msgstr "青"
+
+msgid "Teal"
+msgstr "青緑"
+
+msgid "Green"
+msgstr "緑"
+
+msgid "Olive"
+msgstr "オリーブ"
+
+msgid "Orange"
+msgstr "オレンジ"
+
+msgid "Red"
+msgstr "赤"
+
+msgid "Pink"
+msgstr "ピンク"
+
+msgid "Purple"
+msgstr "紫"
+
 msgid "No matches"
 msgstr "一致なし"
 
@@ -1849,6 +2017,99 @@ msgstr "出力内を検索"
 
 msgid "No lines match"
 msgstr "一致する行がありません"
+
+msgid "Process terminated"
+msgstr "プロセスが強制終了されました"
+
+msgid "after {time}"
+msgstr "{time} 後"
+
+msgid "in {time}"
+msgstr "{time}"
+
+msgid "Process finished with exit code {code}"
+msgstr "プロセスが終了コード {code} で終了しました"
+
+msgid "Interrupted, as by Ctrl+C."
+msgstr "Ctrl+C などで中断されました。"
+
+msgid "Ended by SIGHUP: its terminal or connection was closed."
+msgstr "SIGHUP で終了: ターミナルまたは接続が閉じられました。"
+
+msgid "Ended by SIGQUIT."
+msgstr "SIGQUIT で終了しました。"
+
+msgid "Illegal instruction: usually a native extension built for another processor."
+msgstr "不正な命令: 多くの場合、別のプロセッサ向けにビルドされたネイティブ拡張が原因です。"
+
+msgid "Aborted (SIGABRT): native code, such as an extension, gave up on an internal error."
+msgstr "異常終了 (SIGABRT): 拡張モジュールなどのネイティブコードが内部エラーで処理を打ち切りました。"
+
+msgid "Arithmetic error in native code (SIGFPE), usually a division by zero."
+msgstr "ネイティブコードで演算エラー (SIGFPE)。多くの場合はゼロ除算です。"
+
+msgid "Killed (SIGKILL) by the system or another process, possibly because memory ran out."
+msgstr "システムまたは他のプロセスに強制終了されました (SIGKILL)。メモリ不足の可能性があります。"
+
+msgid "Segmentation fault (SIGSEGV): native code, usually an extension, used memory that is not its own."
+msgstr "セグメンテーション違反 (SIGSEGV): ネイティブコード (通常は拡張モジュール) が自分のものではないメモリにアクセスしました。"
+
+msgid "Broken pipe (SIGPIPE): the program reading its output had ended."
+msgstr "パイプが壊れています (SIGPIPE): 出力を読み取るプログラムが終了していました。"
+
+msgid "Asked to end (SIGTERM) by the system or another process."
+msgstr "システムまたは他のプロセスから終了を要求されました (SIGTERM)。"
+
+msgid "A command was found but cannot be executed: no permission, or not a program for this system."
+msgstr "コマンドは見つかりましたが実行できません: 権限がないか、このシステム向けのプログラムではありません。"
+
+msgid "A command was not found."
+msgstr "コマンドが見つかりませんでした。"
+
+msgid "Access violation: native code, usually an extension, used memory that is not its own."
+msgstr "アクセス違反: ネイティブコード (通常は拡張モジュール) が自分のものではないメモリにアクセスしました。"
+
+msgid "Stack overflow: usually recursion that goes too deep."
+msgstr "スタックオーバーフロー: 多くの場合、再帰が深すぎることが原因です。"
+
+msgid "Division by zero in native code."
+msgstr "ネイティブコードでゼロ除算が発生しました。"
+
+msgid "Heap corruption: native code, usually an extension, damaged the program's memory."
+msgstr "ヒープ破損: ネイティブコード (通常は拡張モジュール) がプログラムのメモリを破壊しました。"
+
+msgid "Native code, such as an extension, stopped the program on an internal error."
+msgstr "拡張モジュールなどのネイティブコードが、内部エラーでプログラムを停止しました。"
+
+msgid "Not enough memory."
+msgstr "メモリが不足しています。"
+
+msgid "The program could not start: a DLL it needs was not found."
+msgstr "プログラムを起動できませんでした: 必要な DLL が見つかりません。"
+
+msgid "The program could not start: a DLL it uses is of another version and lacks a function it needs."
+msgstr "プログラムを起動できませんでした: 使用する DLL のバージョンが異なり、必要な関数がありません。"
+
+msgid "The program could not start: a DLL failed to initialize."
+msgstr "プログラムを起動できませんでした: DLL の初期化に失敗しました。"
+
+msgid "The program could not start: a DLL is damaged, or 32-bit and 64-bit files are mixed."
+msgstr "プログラムを起動できませんでした: DLL が破損しているか、32 ビットと 64 ビットのファイルが混在しています。"
+
+msgid "Native code ended with a C++ exception that nothing handled."
+msgstr "ネイティブコードが、処理されない C++ 例外で終了しました。"
+
+msgid "pytest was interrupted: by Ctrl+C, or by errors while collecting the tests."
+msgstr "pytest が中断されました: Ctrl+C、またはテスト収集中のエラーが原因です。"
+
+msgid "Internal error in pytest or one of its plugins."
+msgstr "pytest またはそのプラグインで内部エラーが発生しました。"
+
+msgid "pytest was given a wrong option or a path that does not exist."
+msgstr "pytest に誤ったオプションか、存在しないパスが渡されました。"
+
+msgid "No tests were found."
+msgstr "テストが見つかりませんでした。"
 
 msgid "No test results in this tab"
 msgstr "このタブにテスト結果はありません"
@@ -1889,17 +2150,8 @@ msgstr "このノードを実行 (Ctrl+Shift+F10)"
 msgid "No test runs yet"
 msgstr "テストの実行履歴はまだありません"
 
-msgid "Process finished with exit code {code}"
-msgstr "プロセスが終了コード {code} で終了しました"
-
-msgid "in {time}"
-msgstr "{time}"
-
-msgid "Process terminated"
-msgstr "プロセスが強制終了されました"
-
-msgid "after {time}"
-msgstr "{time} 後"
+msgid "Stack Trace"
+msgstr "スタックトレース"
 
 msgid "Cannot prepare the test runner: {err}"
 msgstr "テストランナーを準備できません: {err}"
@@ -2323,6 +2575,9 @@ msgstr "そのままコミット"
 
 msgid "Cannot save the preview mode: {error}"
 msgstr "プレビューモードを保存できません: {error}"
+
+msgid "Open a CSV or TSV file to see it as a table"
+msgstr "表として表示するには CSV または TSV ファイルを開いてください"
 
 msgid "Cannot read {file}: {err}"
 msgstr "{file} を読み取れません: {err}"
@@ -3236,17 +3491,14 @@ msgstr "ログを読み込み中…"
 msgid "The container has written nothing yet"
 msgstr "コンテナーはまだ何も出力していません"
 
-msgid "just now"
-msgstr "たった今"
+msgid "'{name}' is not in the project's .env files"
+msgstr "'{name}' はプロジェクトの .env ファイルにありません"
 
-msgid "{n} minutes ago"
-msgstr "{n} 分前"
+msgid "'{name}' is set in the run configuration '{config}'"
+msgstr "'{name}' は実行構成 '{config}' で設定されています"
 
-msgid "{n} hours ago"
-msgstr "{n} 時間前"
-
-msgid "{n} days ago"
-msgstr "{n} 日前"
+msgid "The project has no .env files"
+msgstr "プロジェクトに .env ファイルがありません"
 
 msgid "New File"
 msgstr "新規ファイル"
@@ -3416,6 +3668,9 @@ msgstr "ラベルを付ける…"
 msgid "Open In"
 msgstr "次で開く"
 
+msgid "Project Color"
+msgstr "プロジェクトの色"
+
 msgid "1 occurrence"
 msgstr "1 件"
 
@@ -3523,6 +3778,72 @@ msgstr "コメントと文字列内の使用箇所"
 
 msgid "Do Refactor"
 msgstr "リファクタリングを実行"
+
+msgid "Show inlay hints (inferred types, parameter names)"
+msgstr "インレイヒントを表示 (推論された型、パラメーター名)"
+
+msgid "Show usages above classes and functions"
+msgstr "クラスと関数の上に使用箇所を表示"
+
+msgid "Color matching brackets by depth"
+msgstr "対応する括弧を深さごとに色分け"
+
+msgid "Show problems at the end of the line"
+msgstr "行末に問題を表示"
+
+msgid "Show who last changed the caret's line"
+msgstr "キャレット行を最後に変更した人を表示"
+
+msgid "Show a map of the file in the scrollbar"
+msgstr "スクロールバーにファイルの全体マップを表示"
+
+msgid "Reformat code on save"
+msgstr "保存時にコードを整形"
+
+msgid "Check spelling in comments and strings"
+msgstr "コメントと文字列のスペルチェック"
+
+msgid "Vim keys in the editor"
+msgstr "エディターで Vim のキー操作を使う"
+
+msgid "Check for updates automatically"
+msgstr "更新を自動的に確認"
+
+msgid "Cannot save settings: {err}"
+msgstr "設定を保存できません: {err}"
+
+msgid "Classic"
+msgstr "クラシック"
+
+msgid "Floating"
+msgstr "フローティング"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "UI style"
+msgstr "UI スタイル"
+
+msgid "UI font size"
+msgstr "UI フォントサイズ"
+
+msgid "Code font"
+msgstr "コードのフォント"
+
+msgid "Welcome to Litebrisk IDE"
+msgstr "Litebrisk IDE へようこそ"
+
+msgid "Make it yours. All of this can be changed later in Settings."
+msgstr "自分好みに設定しましょう。どれも後から「設定」で変更できます。"
+
+msgid "Light themes are below the dark ones. The arrow keys move through them all."
+msgstr "ライトテーマはダークテーマの下にあります。矢印キーですべてのテーマを移動できます。"
+
+msgid "Skip"
+msgstr "スキップ"
+
+msgid "Start Working"
+msgstr "作業を開始"
 
 msgid "'{name}' is a pytest built-in fixture"
 msgstr "'{name}' は pytest 組み込みのフィクスチャです"
@@ -3731,8 +4052,47 @@ msgstr "Git: 選択範囲の履歴を表示 ({from}–{to} 行目)"
 msgid "Git: Annotate with Git Blame"
 msgstr "Git: Git Blame で注釈表示"
 
+msgid "Git: Copy GitHub Link"
+msgstr "Git: GitHub リンクをコピー"
+
 msgid "Open a file to see its history"
 msgstr "履歴を表示するファイルを開いてください"
+
+msgid "Copy GitHub Link: open a file first"
+msgstr "GitHub リンクをコピー: 先にファイルを開いてください"
+
+msgid "Copy GitHub Link: the file is not under Git"
+msgstr "GitHub リンクをコピー: ファイルは Git で管理されていません"
+
+msgid "Copied {url}"
+msgstr "{url} をコピーしました"
+
+msgid "Link copied. The file has changes that are not in the commit it shows"
+msgstr "リンクをコピーしました。ファイルには、リンク先のコミットに含まれない変更があります"
+
+msgid "Link copied. It works once the current commit is pushed"
+msgstr "リンクをコピーしました。現在のコミットをプッシュすると開けるようになります"
+
+msgid "Link copied. It works once the current commit is pushed, and the file has changes that are not in it"
+msgstr "リンクをコピーしました。現在のコミットをプッシュすると開けるようになります。また、ファイルにはそのコミットに含まれない変更があります"
+
+msgid "Copy GitHub Link: the repository has no commit yet"
+msgstr "GitHub リンクをコピー: リポジトリにはまだコミットがありません"
+
+msgid "Copy GitHub Link: the file is not in the current commit"
+msgstr "GitHub リンクをコピー: ファイルは現在のコミットに含まれていません"
+
+msgid "Copy GitHub Link: the repository has no remote"
+msgstr "GitHub リンクをコピー: リポジトリにリモートがありません"
+
+msgid "Copy GitHub Link: how links to {host} look is not known"
+msgstr "GitHub リンクをコピー: {host} のリンク形式が分かりません"
+
+msgid "Copy GitHub Link: no remote is on a web site"
+msgstr "GitHub リンクをコピー: Web サイト上のリモートがありません"
+
+msgid "Copy GitHub Link: {e}"
+msgstr "GitHub リンクをコピー: {e}"
 
 msgid "{file} is not in the repository"
 msgstr "{file} はリポジトリにありません"
@@ -4448,6 +4808,12 @@ msgstr "このファイルにリクエストはありません"
 msgid "Open an .http file to run its requests"
 msgstr ".http ファイルを開いてリクエストを実行してください"
 
+msgid "Open an .http file to copy its requests"
+msgstr "リクエストをコピーするには .http ファイルを開いてください"
+
+msgid "Copied the request as a curl command"
+msgstr "リクエストを curl コマンドとしてコピーしました"
+
 msgid "Cannot read {file}"
 msgstr "{file} を読み取れません"
 
@@ -4522,6 +4888,39 @@ msgstr "'{name}' が見つかりません"
 
 msgid "Cannot find module '{module}'"
 msgstr "モジュール '{module}' が見つかりません"
+
+msgid "Paste JSON as Classes works in a Python file"
+msgstr "「JSON をクラスとして貼り付け」は Python ファイルで使用できます"
+
+msgid "Copy some JSON first"
+msgstr "先に JSON をコピーしてください"
+
+msgid "The text on the clipboard is too long to make classes from"
+msgstr "クリップボードのテキストが長すぎて、クラスを作成できません"
+
+msgid "The clipboard has no valid JSON: {error}"
+msgstr "クリップボードに有効な JSON がありません: {error}"
+
+msgid "The JSON has no object to make a class from"
+msgstr "JSON にクラスの元になるオブジェクトがありません"
+
+msgid "Not a valid class name"
+msgstr "有効なクラス名ではありません"
+
+msgid "'{name}' is already in this file"
+msgstr "'{name}' はすでにこのファイルにあります"
+
+msgid "Enter insert · ↑↓ kind of class · Esc cancel"
+msgstr "Enter 挿入 · ↑↓ クラスの種類 · Esc キャンセル"
+
+msgid "Paste JSON as Classes"
+msgstr "JSON をクラスとして貼り付け"
+
+msgid "Class name"
+msgstr "クラス名"
+
+msgid "Insert"
+msgstr "挿入"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "keymap.json を読み取れませんでした: デフォルトを使用します"
@@ -4991,20 +5390,20 @@ msgstr "アンインストール中…"
 msgid "Upgrading…"
 msgstr "アップグレード中…"
 
-msgid "No Python interpreter: set one for the project to manage its packages."
-msgstr "Python インタープリターがありません: パッケージを管理するにはプロジェクトに設定してください。"
-
 msgid "Added {package} to pyproject.toml"
 msgstr "{package} を pyproject.toml に追加しました"
+
+msgid "Installed {package}"
+msgstr "{package} をインストールしました"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "Python インタープリターがありません: パッケージを管理するにはプロジェクトに設定してください。"
 
 msgid "Removed {package} from pyproject.toml"
 msgstr "{package} を pyproject.toml から削除しました"
 
 msgid "Upgraded {package}"
 msgstr "{package} をアップグレードしました"
-
-msgid "Installed {package}"
-msgstr "{package} をインストールしました"
 
 msgid "Uninstalled {package}"
 msgstr "{package} をアンインストールしました"
@@ -5065,6 +5464,48 @@ msgstr "更新を確認中…"
 
 msgid "Package ({n})"
 msgstr "パッケージ ({n})"
+
+msgid "Open a file to make a picture of its code"
+msgstr "コードの画像を作成するにはファイルを開いてください"
+
+msgid "There is no code to make a picture of"
+msgstr "画像にするコードがありません"
+
+msgid "Picture of the code copied to the clipboard"
+msgstr "コードの画像をクリップボードにコピーしました"
+
+msgid "Picture saved to {file}"
+msgstr "画像を {file} に保存しました"
+
+msgid "Cannot save the picture: {error}"
+msgstr "画像を保存できません: {error}"
+
+msgid "Cannot save the settings: {error}"
+msgstr "設定を保存できません: {error}"
+
+msgid "Cannot draw the picture: {error}"
+msgstr "画像を描画できません: {error}"
+
+msgid "Drawing…"
+msgstr "描画しています…"
+
+msgid "Long code is cut: 200 lines of 160 characters at most"
+msgstr "長いコードは省略されます: 最大 200 行、1 行 160 文字まで"
+
+msgid "Copy Code as Picture"
+msgstr "コードを画像としてコピー"
+
+msgid "File name"
+msgstr "ファイル名"
+
+msgid "Line numbers"
+msgstr "行番号"
+
+msgid "Signature"
+msgstr "署名"
+
+msgid "Save as PNG…"
+msgstr "PNG として保存…"
 
 msgid "No edit locations"
 msgstr "編集位置がありません"
@@ -5506,6 +5947,15 @@ msgstr "自己時間"
 
 msgid "Time"
 msgstr "時間"
+
+msgid "Remove from Recent Projects"
+msgstr "最近のプロジェクトから削除"
+
+msgid "Reset Color"
+msgstr "色をリセット"
+
+msgid "Cannot save the project color: {error}"
+msgstr "プロジェクトの色を保存できません: {error}"
 
 msgid "Indexing packages…"
 msgstr "パッケージのインデックスを作成中…"
@@ -6161,6 +6611,45 @@ msgstr "Chrome または Edge"
 msgid "{browser} {url} (debugging, temporary profile)"
 msgstr "{browser} {url} (デバッグ、一時プロファイル)"
 
+msgid "Stop {process} (PID {pid})"
+msgstr "{process} を停止 (PID {pid})"
+
+msgid "it holds port {port}; what it has not saved is lost"
+msgstr "ポート {port} を使用中です。未保存の内容は失われます"
+
+msgid "Stopping {process}…"
+msgstr "{process} を停止中…"
+
+msgid "Stopped {process}"
+msgstr "{process} を停止しました"
+
+msgid "Cannot stop {process}"
+msgstr "{process} を停止できません"
+
+msgid "Rerun '{name}'"
+msgstr "'{name}' を再実行"
+
+msgid "'{name}' needs the module {module}. Install the package {package} into {env}?"
+msgstr "'{name}' にはモジュール {module} が必要です。パッケージ {package} を {env} にインストールしますか?"
+
+msgid "{package} is installed. Run '{name}' again?"
+msgstr "{package} をインストールしました。'{name}' をもう一度実行しますか?"
+
+msgid "'{name}' could not start: port {port} is in use by {process} (PID {pid})."
+msgstr "'{name}' を起動できませんでした: ポート {port} は {process} (PID {pid}) が使用中です。"
+
+msgid "Stop Process…"
+msgstr "プロセスを停止…"
+
+msgid "'{name}' could not start: port {port} is in use by a process of the system or of another user."
+msgstr "'{name}' を起動できませんでした: ポート {port} はシステムまたは別のユーザーのプロセスが使用中です。"
+
+msgid "'{name}' could not start: port {port} was in use. It is free now."
+msgstr "'{name}' を起動できませんでした: ポート {port} が使用中でした。現在は空いています。"
+
+msgid "Dismiss"
+msgstr "閉じる"
+
 msgid "Debug '{name}'"
 msgstr "'{name}' をデバッグ"
 
@@ -6368,18 +6857,6 @@ msgstr "エクスポート…"
 msgid "Later"
 msgstr "後で"
 
-msgid "Dark"
-msgstr "ダーク"
-
-msgid "Light"
-msgstr "ライト"
-
-msgid "Classic"
-msgstr "クラシック"
-
-msgid "Floating"
-msgstr "フローティング"
-
 msgid "Bar"
 msgstr "バー"
 
@@ -6413,6 +6890,30 @@ msgstr "使用箇所を表示"
 msgid "(“N usages” above Python definitions)"
 msgstr "(Python の定義の上に「N 件の使用箇所」を表示)"
 
+msgid "Color brackets by nesting depth"
+msgstr "括弧をネストの深さで色分け"
+
+msgid "Color marked comments"
+msgstr "マーク付きコメントを色分け"
+
+msgid "(that begin with !, ?, TODO or FIXME)"
+msgstr "(!、?、TODO、FIXME で始まるもの)"
+
+msgid "Show the author of the caret line"
+msgstr "キャレット行の作成者を表示"
+
+msgid "(who changed it last, when and why, from Git)"
+msgstr "(最後に変更した人、日時、理由を Git から取得)"
+
+msgid "Off"
+msgstr "オフ"
+
+msgid "Caret line only"
+msgstr "キャレット行のみ"
+
+msgid "All lines"
+msgstr "すべての行"
+
 msgid "Use Biome without biome.json"
 msgstr "biome.json なしで Biome を使用"
 
@@ -6431,14 +6932,62 @@ msgstr "ポップアップ、ダイアログ、ツールウィンドウをアニ
 msgid "(off: they appear at once)"
 msgstr "(オフ: すぐに表示されます)"
 
+msgid "Green wave when all tests pass"
+msgstr "全テスト成功時に緑のウェーブを表示"
+
+msgid "(once, over the test summary)"
+msgstr "(テスト結果の概要の上に 1 回)"
+
+msgid "Show the shortcut of what you click often"
+msgstr "よくクリックする操作のショートカットを表示"
+
+msgid "(once per action, in the status bar)"
+msgstr "(アクションごとに 1 回、ステータスバーに表示)"
+
+msgid "Check names against .env files"
+msgstr "名前を .env ファイルと照合"
+
+msgid "(completion, Go to Declaration and a warning)"
+msgstr "(補完、宣言へ移動、警告)"
+
+msgid "Show newer package versions"
+msgstr "パッケージの新しいバージョンを表示"
+
+msgid "(asks the package index about them)"
+msgstr "(パッケージインデックスに問い合わせます)"
+
+msgid "Offer help when a run fails"
+msgstr "実行が失敗したら対処を提案"
+
+msgid "(install a missing module, free a port that is in use)"
+msgstr "(不足モジュールのインストール、使用中ポートの解放)"
+
+msgid "A color for every project"
+msgstr "プロジェクトごとに色を割り当てる"
+
+msgid "(on its badge in the title bar)"
+msgstr "(タイトルバーのバッジに表示)"
+
+msgid "Flash when a long task ends"
+msgstr "長いタスクが終わったら点滅"
+
+msgid "(while another window is active)"
+msgstr "(別のウィンドウがアクティブなとき)"
+
+msgid "Show the progress of tests"
+msgstr "テストの進行状況を表示"
+
+msgid "List recent projects in its menu"
+msgstr "メニューに最近のプロジェクトを表示"
+
+msgid "(right-click the button)"
+msgstr "(ボタンを右クリック)"
+
 msgid "Show plots in tool window"
 msgstr "ツールウィンドウにプロットを表示"
 
 msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(実行とデバッグセッションの matplotlib の図)"
-
-msgid "Check for updates automatically"
-msgstr "更新を自動的に確認"
 
 msgid "(every three hours, on GitHub)"
 msgstr "（3 時間ごと、GitHub で）"
@@ -6467,6 +7016,18 @@ msgstr "シークレットを隠す"
 msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
 msgstr "（API キー、トークン、パスワードはキャレットが入るまでぼかして表示）"
 
+msgid "Color the columns"
+msgstr "列を色分け"
+
+msgid "(each column of a CSV or TSV file in its own color)"
+msgstr "(CSV、TSV ファイルの列ごとに色を変えます)"
+
+msgid "Draw Mermaid diagrams"
+msgstr "Mermaid の図を描画"
+
+msgid "(in the Markdown preview; off: their source)"
+msgstr "(Markdown プレビュー内。オフの場合はソースを表示)"
+
 msgid "Check spelling"
 msgstr "スペルチェック"
 
@@ -6482,6 +7043,30 @@ msgstr "(囲んでいるクラスや def のヘッダーを上部に固定)"
 msgid "Use original line's indent for wrapped parts"
 msgstr "折り返した部分に元の行のインデントを使用"
 
+msgid "Vim mode"
+msgstr "Vim モード"
+
+msgid "(the keys of Vim in code editors)"
+msgstr "(コードエディターで Vim のキー操作)"
+
+msgid "Relative line numbers"
+msgstr "相対行番号"
+
+msgid "Yank and put with the system clipboard"
+msgstr "ヤンクとプットにシステムクリップボードを使う"
+
+msgid "(off: “+y and “+p do)"
+msgstr "(オフでも “+y と “+p は使えます)"
+
+msgid "(in normal and visual mode Ctrl+A B D E F I O R U V W X Y ] are Vim's)"
+msgstr "(ノーマルモードとビジュアルモードでは Ctrl+A B D E F I O R U V W X Y ] が Vim の操作になります)"
+
+msgid "Vim shortcuts with Ctrl"
+msgstr "Ctrl を使う Vim ショートカット"
+
+msgid "Leave insert mode"
+msgstr "挿入モードを終了"
+
 msgid "Line comment at first column"
 msgstr "行コメントを先頭の桁に置く"
 
@@ -6491,20 +7076,20 @@ msgstr "行コメントの先頭にスペースを追加"
 msgid "APPEARANCE"
 msgstr "外観"
 
-msgid "Language"
-msgstr "言語"
-
 msgid "Theme"
 msgstr "テーマ"
 
-msgid "UI style"
-msgstr "UI スタイル"
-
-msgid "UI font size"
-msgstr "UI フォントサイズ"
-
 msgid "Animations"
 msgstr "アニメーション"
+
+msgid "Project colors"
+msgstr "プロジェクトの色"
+
+msgid "Taskbar button"
+msgstr "タスクバーのボタン"
+
+msgid "Shortcuts"
+msgstr "ショートカット"
 
 msgid "Updates"
 msgstr "更新"
@@ -6539,11 +7124,35 @@ msgstr "インレイヒント"
 msgid "Code Vision"
 msgstr "Code Vision"
 
+msgid "Environment"
+msgstr "環境"
+
+msgid "Dependencies"
+msgstr "依存関係"
+
+msgid "Brackets"
+msgstr "括弧"
+
+msgid "Comments"
+msgstr "コメント"
+
+msgid "Inline problems"
+msgstr "行内の問題表示"
+
+msgid "Git blame"
+msgstr "Git Blame"
+
 msgid "Whitespaces"
 msgstr "空白文字"
 
 msgid "Secrets"
 msgstr "シークレット"
+
+msgid "CSV files"
+msgstr "CSV ファイル"
+
+msgid "Diagrams"
+msgstr "図"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "エディター › 自然言語"
@@ -6566,6 +7175,9 @@ msgstr "エディター › 全般 › ソフトラップ"
 msgid "Soft-wrap files"
 msgstr "ファイルをソフトラップ"
 
+msgid "EDITOR › VIM"
+msgstr "エディター › VIM"
+
 msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
 msgstr "エディター › コードスタイル › PYTHON › コード生成"
 
@@ -6577,6 +7189,9 @@ msgstr "言語とフレームワーク › JAVASCRIPT › BIOME"
 
 msgid "TOOLS › PYTHON PLOTS"
 msgstr "ツール › PYTHON プロット"
+
+msgid "TOOLS › RUN"
+msgstr "ツール › 実行"
 
 msgid "TOOLS › ACTIONS ON SAVE"
 msgstr "ツール › 保存時のアクション"
@@ -6788,6 +7403,24 @@ msgstr "{what} をコピーしました: {value}…"
 msgid "{action}: done"
 msgstr "{action}: 完了"
 
+msgid "Dark"
+msgstr "ダーク"
+
+msgid "Light"
+msgstr "ライト"
+
+msgid "Theme: {name}"
+msgstr "テーマ: {name}"
+
+msgid "Switch Theme"
+msgstr "テーマを切り替え"
+
+msgid "Type to search"
+msgstr "入力して検索"
+
+msgid "Nothing found"
+msgstr "見つかりません"
+
 msgid "Scanning…"
 msgstr "スキャン中…"
 
@@ -6808,6 +7441,15 @@ msgstr "デフォルトに戻す"
 
 msgid "Cannot save settings: {error}"
 msgstr "設定を保存できません: {error}"
+
+msgid "The stack trace names no file of this project"
+msgstr "スタックトレースにこのプロジェクトのファイルがありません"
+
+msgid "Files found for the stack trace: {n}"
+msgstr "スタックトレースに該当するファイル: {n} 件"
+
+msgid "There is no stack trace in the clipboard. Copy one, then press Ctrl+V here."
+msgstr "クリップボードにスタックトレースがありません。コピーしてから、ここで Ctrl+V を押してください。"
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "制限モード: コードを実行するにはこのプロジェクトを信頼してください"
@@ -6959,6 +7601,60 @@ msgstr "ベースとなる Python が見つかりません"
 msgid "install Python from python.org"
 msgstr "python.org から Python をインストールしてください"
 
+msgid "{version} available"
+msgstr "{version} が利用可能"
+
+msgid "{version} installed"
+msgstr "{version} インストール済み"
+
+msgid "Update '{name}' to {version}"
+msgstr "'{name}' を {version} に更新"
+
+msgid "Package versions"
+msgstr "パッケージのバージョン"
+
+msgid "Update all {n} dependencies with newer versions"
+msgstr "新しいバージョンがある {n} 個の依存関係をすべて更新"
+
+msgid "Nothing to redo"
+msgstr "やり直す操作はありません"
+
+msgid "Nothing to undo"
+msgstr "元に戻す操作はありません"
+
+msgid "Line numbers are always shown in the editor"
+msgstr "エディターでは行番号が常に表示されます"
+
+msgid "Cannot save {file}: {err}"
+msgstr "{file} を保存できません: {err}"
+
+msgid "Vim mode is on"
+msgstr "Vim モードはオンです"
+
+msgid "Vim mode is off"
+msgstr "Vim モードはオフです"
+
+msgid "There is no file {file}"
+msgstr "ファイル {file} はありません"
+
+msgid "Nothing was searched for yet"
+msgstr "まだ何も検索していません"
+
+msgid "There are no such lines"
+msgstr "そのような行はありません"
+
+msgid "This file is read-only"
+msgstr "このファイルは読み取り専用です"
+
+msgid "Replaced: {n}, on lines: {lines}"
+msgstr "置換: {n} 件、対象行数: {lines}"
+
+msgid "Stopped: the command ran for too long"
+msgstr "停止しました: コマンドの実行時間が長すぎます"
+
+msgid "Line {line} of {lines}"
+msgstr "{line} 行目 / 全 {lines} 行"
+
 msgid "Find Requests"
 msgstr "リクエストを検索"
 
@@ -7082,9 +7778,6 @@ msgstr ".idea から {n} 個の実行構成をインポートしました"
 msgid "Indexed {n} files in {time}"
 msgstr "{n} 個のファイルのインデックスを {time} で作成しました"
 
-msgid "Cannot save {file}: {err}"
-msgstr "{file} を保存できません: {err}"
-
 msgid "{file} has unsaved changes, and {hint}"
 msgstr "{file} には未保存の変更があり、{hint}"
 
@@ -7105,6 +7798,9 @@ msgstr "このプロジェクトは uv も Poetry も使用していません: u
 
 msgid "Cancelling the running statement…"
 msgstr "実行中のステートメントをキャンセル中…"
+
+msgid "The table is for viewing: Enter goes to the cell in the text"
+msgstr "表は表示専用です。Enter でテキスト内のセルに移動します"
 
 msgid "All files are up to date"
 msgstr "すべてのファイルは最新です"
@@ -7132,9 +7828,6 @@ msgstr "非表示のタブを表示"
 
 msgid "Project View"
 msgstr "プロジェクトビュー"
-
-msgid "{n} carets"
-msgstr "キャレット {n} 個"
 
 msgid "Column"
 msgstr "列"
@@ -7304,14 +7997,8 @@ msgstr "プロジェクトにコピー"
 msgid "Tab to switch"
 msgstr "Tab で切り替え"
 
-msgid "Nothing found"
-msgstr "見つかりません"
-
 msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
 msgstr "名前を入力: 先頭部分、または get_current_window なら gcw のように単語の頭文字"
-
-msgid "{n} lines"
-msgstr "{n} 行"
 
 msgid "Show Run window"
 msgstr "実行ウィンドウを表示"

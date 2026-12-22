@@ -263,8 +263,14 @@ msgstr "Вставити"
 msgid "Paste from History"
 msgstr "Вставити з історії"
 
+msgid "Paste JSON as Classes…"
+msgstr "Вставити JSON як класи…"
+
 msgid "Copy Path/Reference"
 msgstr "Копіювати шлях/посилання"
+
+msgid "Copy Code as Picture…"
+msgstr "Копіювати код як зображення…"
 
 msgid "Select All"
 msgstr "Вибрати все"
@@ -566,6 +572,9 @@ msgstr "Що нового в Litebrisk IDE"
 msgid "Support Litebrisk IDE"
 msgstr "Підтримати Litebrisk IDE"
 
+msgid "First-Run Setup..."
+msgstr "Налаштування першого запуску..."
+
 msgid "About Litebrisk IDE"
 msgstr "Про Litebrisk IDE"
 
@@ -587,8 +596,8 @@ msgstr "Зменшити масштаб IDE"
 msgid "Reset IDE Zoom"
 msgstr "Скинути масштаб IDE"
 
-msgid "Switch Light / Dark Theme"
-msgstr "Перемкнути світлу / темну тему"
+msgid "Switch Theme..."
+msgstr "Змінити тему..."
 
 msgid "Toggle Distraction Free Mode"
 msgstr "Перемкнути режим без відволікань"
@@ -613,6 +622,12 @@ msgstr "Активний редактор"
 
 msgid "Soft-Wrap"
 msgstr "Перенесення рядків"
+
+msgid "Vim Mode"
+msgstr "Режим Vim"
+
+msgid "CSV as Table"
+msgstr "CSV як таблиця"
 
 msgid "Project Structure"
 msgstr "Структура проєкту"
@@ -643,6 +658,9 @@ msgstr "Перезапустити"
 
 msgid "Run Anything"
 msgstr "Запустити будь-що"
+
+msgid "Analyze Stack Trace…"
+msgstr "Аналізувати трасування стека…"
 
 msgid "Run with Coverage"
 msgstr "Запустити з покриттям"
@@ -736,6 +754,9 @@ msgstr "Відкотити"
 
 msgid "Annotate with Git Blame"
 msgstr "Анотувати за допомогою Git Blame"
+
+msgid "Copy GitHub Link"
+msgstr "Копіювати посилання GitHub"
 
 msgid "Resolve Conflicts"
 msgstr "Розв'язати конфлікти"
@@ -850,6 +871,9 @@ msgstr "Виконати всі запити у файлі"
 
 msgid "HTTP Client"
 msgstr "HTTP-клієнт"
+
+msgid "Copy Request as cURL"
+msgstr "Копіювати запит як cURL"
 
 msgid "Run Cell (# %%) in Python Console"
 msgstr "Виконати комірку (# %%) у консолі Python"
@@ -1118,6 +1142,81 @@ msgstr "Fixup"
 msgid "Drop"
 msgstr "Drop"
 
+msgid "just now"
+msgstr "щойно"
+
+msgid "1 minute ago"
+msgstr "1 хвилину тому"
+
+msgid "{n} minutes ago"
+msgstr "{n} хв тому"
+
+msgid "1 hour ago"
+msgstr "1 годину тому"
+
+msgid "{n} hours ago"
+msgstr "{n} год тому"
+
+msgid "1 day ago"
+msgstr "1 день тому"
+
+msgid "{n} days ago"
+msgstr "{n} дн. тому"
+
+msgid "1 month ago"
+msgstr "1 місяць тому"
+
+msgid "{n} months ago"
+msgstr "{n} міс. тому"
+
+msgid "1 year ago"
+msgstr "1 рік тому"
+
+msgid "{n} years ago"
+msgstr "{n} р. тому"
+
+msgid "Column {n}"
+msgstr "Колонка {n}"
+
+msgid "The file is too large for a table"
+msgstr "Файл завеликий для таблиці"
+
+msgid "The file is too large for the editor: it has only the table"
+msgstr "Файл завеликий для редактора: доступна лише таблиця"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Table"
+msgstr "Таблиця"
+
+msgid "Reading the table…"
+msgstr "Читання таблиці…"
+
+msgid "semicolons"
+msgstr "крапка з комою"
+
+msgid "tabs"
+msgstr "табуляція"
+
+msgid "vertical bars"
+msgstr "вертикальна риска"
+
+msgid "commas"
+msgstr "кома"
+
+msgid "{rows} rows, {columns} columns, separated by {separator}"
+msgstr "Рядків: {rows}, колонок: {columns}, роздільник: {separator}"
+
+msgid "{shown} of {rows} rows, {columns} columns, separated by {separator}"
+msgstr "Рядків: {shown} з {rows}, колонок: {columns}, роздільник: {separator}"
+
+msgid "Filter rows"
+msgstr "Фільтр рядків"
+
+msgid "First row is a header"
+msgstr "Перший рядок — заголовок"
+
 msgid "Unexpected reply: {reply}"
 msgstr "Неочікувана відповідь: {reply}"
 
@@ -1199,6 +1298,9 @@ msgstr "Вимкнено"
 msgid "The debugger cannot stop on this line"
 msgstr "Налагоджувач не може зупинитися на цьому рядку"
 
+msgid "Column {n}: {name}"
+msgstr "Колонка {n}: {name}"
+
 msgid "Base64 Encode"
 msgstr "Кодування Base64"
 
@@ -1264,6 +1366,27 @@ msgstr "{error} (виділення {n})"
 
 msgid "The file is read-only"
 msgstr "Файл лише для читання"
+
+msgid "1 caret"
+msgstr "1 курсор"
+
+msgid "{n} carets"
+msgstr "Курсорів: {n}"
+
+msgid "1 line"
+msgstr "1 рядок"
+
+msgid "{n} lines"
+msgstr "Рядків: {n}"
+
+msgid "1 character"
+msgstr "1 символ"
+
+msgid "{n} characters"
+msgstr "Символів: {n}"
+
+msgid "sum {n}"
+msgstr "сума: {n}"
 
 msgid "File too large to open as text ({mb} MB)"
 msgstr "Файл завеликий, щоб відкрити його як текст ({mb} МБ)"
@@ -1366,6 +1489,12 @@ msgstr "Набори"
 
 msgid "Replace All"
 msgstr "Замінити все"
+
+msgid "You, not committed yet"
+msgstr "Ви, ще не закомічено"
+
+msgid "{author}, {when}: {message}"
+msgstr "{author}, {when}: {message}"
 
 msgid "Find query: {error}"
 msgstr "Запит пошуку: {error}"
@@ -1486,6 +1615,9 @@ msgstr "{kind} · {i} з {n}"
 
 msgid "Close (Esc)"
 msgstr "Закрити (Esc)"
+
+msgid "Replace with “{text}”? y: yes, n: no, a: all, l: this one and stop, q: stop"
+msgstr "Замінити на «{text}»? y: так, n: ні, a: усі, l: це і стоп, q: стоп"
 
 msgid "no usages"
 msgstr "немає використань"
@@ -1730,6 +1862,18 @@ msgstr "» / « прийняти бік · × ігнорувати · F7 / Shift
 msgid "Apply"
 msgstr "Застосувати"
 
+msgid "Shown as source: {kind} diagrams are not drawn yet"
+msgstr "Показано вихідний текст: діаграми {kind} поки не малюються"
+
+msgid "Shown as source: line {n} is not understood"
+msgstr "Показано вихідний текст: незрозумілий рядок {n}"
+
+msgid "Shown as source: the diagram is too big to draw"
+msgstr "Показано вихідний текст: діаграма завелика"
+
+msgid "Shown as source: the diagram is empty"
+msgstr "Показано вихідний текст: діаграма порожня"
+
 msgid "Cannot save {file}: {error}"
 msgstr "Не вдалося зберегти {file}: {error}"
 
@@ -1841,6 +1985,30 @@ msgstr "Налагодити комірку (Alt+Shift+Enter)"
 msgid "Cannot show {file}: {error}"
 msgstr "Не вдалося показати {file}: {error}"
 
+msgid "Blue"
+msgstr "Синій"
+
+msgid "Teal"
+msgstr "Бірюзовий"
+
+msgid "Green"
+msgstr "Зелений"
+
+msgid "Olive"
+msgstr "Оливковий"
+
+msgid "Orange"
+msgstr "Помаранчевий"
+
+msgid "Red"
+msgstr "Червоний"
+
+msgid "Pink"
+msgstr "Рожевий"
+
+msgid "Purple"
+msgstr "Фіолетовий"
+
 msgid "No matches"
 msgstr "Немає збігів"
 
@@ -1849,6 +2017,99 @@ msgstr "Знайти у виводі"
 
 msgid "No lines match"
 msgstr "Немає відповідних рядків"
+
+msgid "Process terminated"
+msgstr "Процес перервано"
+
+msgid "after {time}"
+msgstr "через {time}"
+
+msgid "in {time}"
+msgstr "за {time}"
+
+msgid "Process finished with exit code {code}"
+msgstr "Процес завершився з кодом виходу {code}"
+
+msgid "Interrupted, as by Ctrl+C."
+msgstr "Перервано, як після Ctrl+C."
+
+msgid "Ended by SIGHUP: its terminal or connection was closed."
+msgstr "Завершено сигналом SIGHUP: було закрито термінал або з'єднання."
+
+msgid "Ended by SIGQUIT."
+msgstr "Завершено сигналом SIGQUIT."
+
+msgid "Illegal instruction: usually a native extension built for another processor."
+msgstr "Неприпустима інструкція: зазвичай це нативне розширення, зібране для іншого процесора."
+
+msgid "Aborted (SIGABRT): native code, such as an extension, gave up on an internal error."
+msgstr "Аварійне переривання (SIGABRT): нативний код, наприклад розширення, зупинився через внутрішню помилку."
+
+msgid "Arithmetic error in native code (SIGFPE), usually a division by zero."
+msgstr "Арифметична помилка в нативному коді (SIGFPE), зазвичай ділення на нуль."
+
+msgid "Killed (SIGKILL) by the system or another process, possibly because memory ran out."
+msgstr "Примусово завершено (SIGKILL) системою або іншим процесом, можливо через брак пам'яті."
+
+msgid "Segmentation fault (SIGSEGV): native code, usually an extension, used memory that is not its own."
+msgstr "Помилка сегментації (SIGSEGV): нативний код, зазвичай розширення, звернувся до чужої пам'яті."
+
+msgid "Broken pipe (SIGPIPE): the program reading its output had ended."
+msgstr "Розрив каналу (SIGPIPE): програма, що читала вивід, уже завершилася."
+
+msgid "Asked to end (SIGTERM) by the system or another process."
+msgstr "Система або інший процес надіслали запит на завершення (SIGTERM)."
+
+msgid "A command was found but cannot be executed: no permission, or not a program for this system."
+msgstr "Команду знайдено, але її не можна виконати: немає прав або це не програма для цієї системи."
+
+msgid "A command was not found."
+msgstr "Команду не знайдено."
+
+msgid "Access violation: native code, usually an extension, used memory that is not its own."
+msgstr "Порушення доступу: нативний код, зазвичай розширення, звернувся до чужої пам'яті."
+
+msgid "Stack overflow: usually recursion that goes too deep."
+msgstr "Переповнення стека: зазвичай надто глибока рекурсія."
+
+msgid "Division by zero in native code."
+msgstr "Ділення на нуль у нативному коді."
+
+msgid "Heap corruption: native code, usually an extension, damaged the program's memory."
+msgstr "Пошкодження купи: нативний код, зазвичай розширення, зіпсував пам'ять програми."
+
+msgid "Native code, such as an extension, stopped the program on an internal error."
+msgstr "Нативний код, наприклад розширення, зупинив програму через внутрішню помилку."
+
+msgid "Not enough memory."
+msgstr "Недостатньо пам'яті."
+
+msgid "The program could not start: a DLL it needs was not found."
+msgstr "Програма не змогла запуститися: не знайдено потрібну їй DLL."
+
+msgid "The program could not start: a DLL it uses is of another version and lacks a function it needs."
+msgstr "Програма не змогла запуститися: одна з DLL іншої версії, і в ній немає потрібної функції."
+
+msgid "The program could not start: a DLL failed to initialize."
+msgstr "Програма не змогла запуститися: не вдалося ініціалізувати DLL."
+
+msgid "The program could not start: a DLL is damaged, or 32-bit and 64-bit files are mixed."
+msgstr "Програма не змогла запуститися: DLL пошкоджена або змішано 32- та 64-розрядні файли."
+
+msgid "Native code ended with a C++ exception that nothing handled."
+msgstr "Нативний код завершився через необроблений виняток C++."
+
+msgid "pytest was interrupted: by Ctrl+C, or by errors while collecting the tests."
+msgstr "pytest перервано: через Ctrl+C або помилки під час збирання тестів."
+
+msgid "Internal error in pytest or one of its plugins."
+msgstr "Внутрішня помилка pytest або одного з його плагінів."
+
+msgid "pytest was given a wrong option or a path that does not exist."
+msgstr "pytest отримав хибний параметр або шлях, якого не існує."
+
+msgid "No tests were found."
+msgstr "Тестів не знайдено."
 
 msgid "No test results in this tab"
 msgstr "Немає результатів тестів на цій вкладці"
@@ -1889,17 +2150,8 @@ msgstr "Виконати цей вузол (Ctrl+Shift+F10)"
 msgid "No test runs yet"
 msgstr "Запусків тестів ще не було"
 
-msgid "Process finished with exit code {code}"
-msgstr "Процес завершився з кодом виходу {code}"
-
-msgid "in {time}"
-msgstr "за {time}"
-
-msgid "Process terminated"
-msgstr "Процес перервано"
-
-msgid "after {time}"
-msgstr "через {time}"
+msgid "Stack Trace"
+msgstr "Трасування стека"
 
 msgid "Cannot prepare the test runner: {err}"
 msgstr "Не вдалося підготувати засіб запуску тестів: {err}"
@@ -2323,6 +2575,9 @@ msgstr "Все одно закомітити"
 
 msgid "Cannot save the preview mode: {error}"
 msgstr "Не вдалося зберегти режим перегляду: {error}"
+
+msgid "Open a CSV or TSV file to see it as a table"
+msgstr "Відкрийте файл CSV або TSV, щоб побачити його як таблицю"
 
 msgid "Cannot read {file}: {err}"
 msgstr "Не вдалося прочитати {file}: {err}"
@@ -3236,17 +3491,14 @@ msgstr "Читання журналу…"
 msgid "The container has written nothing yet"
 msgstr "Контейнер ще нічого не записав"
 
-msgid "just now"
-msgstr "щойно"
+msgid "'{name}' is not in the project's .env files"
+msgstr "'{name}' немає у файлах .env проєкту"
 
-msgid "{n} minutes ago"
-msgstr "{n} хв тому"
+msgid "'{name}' is set in the run configuration '{config}'"
+msgstr "'{name}' задано в конфігурації запуску '{config}'"
 
-msgid "{n} hours ago"
-msgstr "{n} год тому"
-
-msgid "{n} days ago"
-msgstr "{n} дн. тому"
+msgid "The project has no .env files"
+msgstr "У проєкті немає файлів .env"
 
 msgid "New File"
 msgstr "Новий файл"
@@ -3416,6 +3668,9 @@ msgstr "Додати мітку…"
 msgid "Open In"
 msgstr "Відкрити в"
 
+msgid "Project Color"
+msgstr "Колір проєкту"
+
 msgid "1 occurrence"
 msgstr "1 входження"
 
@@ -3523,6 +3778,72 @@ msgstr "Використання в коментарях і рядках"
 
 msgid "Do Refactor"
 msgstr "Виконати рефакторинг"
+
+msgid "Show inlay hints (inferred types, parameter names)"
+msgstr "Показувати вбудовані підказки (виведені типи, назви параметрів)"
+
+msgid "Show usages above classes and functions"
+msgstr "Показувати використання над класами та функціями"
+
+msgid "Color matching brackets by depth"
+msgstr "Розфарбовувати парні дужки за глибиною вкладеності"
+
+msgid "Show problems at the end of the line"
+msgstr "Показувати проблеми в кінці рядка"
+
+msgid "Show who last changed the caret's line"
+msgstr "Показувати, хто востаннє змінював рядок із курсором"
+
+msgid "Show a map of the file in the scrollbar"
+msgstr "Показувати мапу файлу на смузі прокручування"
+
+msgid "Reformat code on save"
+msgstr "Переформатовувати код під час збереження"
+
+msgid "Check spelling in comments and strings"
+msgstr "Перевіряти правопис у коментарях і рядках"
+
+msgid "Vim keys in the editor"
+msgstr "Клавіші Vim у редакторі"
+
+msgid "Check for updates automatically"
+msgstr "Автоматично перевіряти оновлення"
+
+msgid "Cannot save settings: {err}"
+msgstr "Не вдалося зберегти налаштування: {err}"
+
+msgid "Classic"
+msgstr "Класичний"
+
+msgid "Floating"
+msgstr "Плаваючий"
+
+msgid "Language"
+msgstr "Мова"
+
+msgid "UI style"
+msgstr "Стиль інтерфейсу"
+
+msgid "UI font size"
+msgstr "Розмір шрифту інтерфейсу"
+
+msgid "Code font"
+msgstr "Шрифт коду"
+
+msgid "Welcome to Litebrisk IDE"
+msgstr "Ласкаво просимо до Litebrisk IDE"
+
+msgid "Make it yours. All of this can be changed later in Settings."
+msgstr "Налаштуйте під себе. Усе це можна потім змінити в налаштуваннях."
+
+msgid "Light themes are below the dark ones. The arrow keys move through them all."
+msgstr "Світлі теми — під темними. Стрілками можна перебрати їх усі."
+
+msgid "Skip"
+msgstr "Пропустити"
+
+msgid "Start Working"
+msgstr "Почати роботу"
 
 msgid "'{name}' is a pytest built-in fixture"
 msgstr "'{name}' — вбудована фікстура pytest"
@@ -3731,8 +4052,47 @@ msgstr "Git: показати історію виділеного (рядки {f
 msgid "Git: Annotate with Git Blame"
 msgstr "Git: анотувати за допомогою Git Blame"
 
+msgid "Git: Copy GitHub Link"
+msgstr "Git: копіювати посилання GitHub"
+
 msgid "Open a file to see its history"
 msgstr "Відкрийте файл, щоб побачити його історію"
+
+msgid "Copy GitHub Link: open a file first"
+msgstr "Копіювати посилання GitHub: спочатку відкрийте файл"
+
+msgid "Copy GitHub Link: the file is not under Git"
+msgstr "Копіювати посилання GitHub: файл не під керуванням Git"
+
+msgid "Copied {url}"
+msgstr "Скопійовано: {url}"
+
+msgid "Link copied. The file has changes that are not in the commit it shows"
+msgstr "Посилання скопійовано. У файлі є зміни, яких немає в коміті за посиланням"
+
+msgid "Link copied. It works once the current commit is pushed"
+msgstr "Посилання скопійовано. Воно запрацює після надсилання поточного коміту"
+
+msgid "Link copied. It works once the current commit is pushed, and the file has changes that are not in it"
+msgstr "Посилання скопійовано. Воно запрацює після надсилання поточного коміту; у файлі є зміни, яких у ньому немає"
+
+msgid "Copy GitHub Link: the repository has no commit yet"
+msgstr "Копіювати посилання GitHub: у репозиторії ще немає комітів"
+
+msgid "Copy GitHub Link: the file is not in the current commit"
+msgstr "Копіювати посилання GitHub: файлу немає в поточному коміті"
+
+msgid "Copy GitHub Link: the repository has no remote"
+msgstr "Копіювати посилання GitHub: у репозиторію не налаштовано remote"
+
+msgid "Copy GitHub Link: how links to {host} look is not known"
+msgstr "Копіювати посилання GitHub: формат посилань на {host} невідомий"
+
+msgid "Copy GitHub Link: no remote is on a web site"
+msgstr "Копіювати посилання GitHub: жоден віддалений репозиторій не розміщений на вебсайті"
+
+msgid "Copy GitHub Link: {e}"
+msgstr "Копіювати посилання GitHub: {e}"
 
 msgid "{file} is not in the repository"
 msgstr "{file} немає в репозиторії"
@@ -4448,6 +4808,12 @@ msgstr "У цьому файлі немає запитів"
 msgid "Open an .http file to run its requests"
 msgstr "Відкрийте файл .http, щоб виконати його запити"
 
+msgid "Open an .http file to copy its requests"
+msgstr "Відкрийте файл .http, щоб копіювати запити з нього"
+
+msgid "Copied the request as a curl command"
+msgstr "Запит скопійовано як команду curl"
+
 msgid "Cannot read {file}"
 msgstr "Не вдалося прочитати {file}"
 
@@ -4522,6 +4888,39 @@ msgstr "Не вдалося знайти '{name}'"
 
 msgid "Cannot find module '{module}'"
 msgstr "Не вдалося знайти модуль '{module}'"
+
+msgid "Paste JSON as Classes works in a Python file"
+msgstr "«Вставити JSON як класи» працює у файлі Python"
+
+msgid "Copy some JSON first"
+msgstr "Спочатку скопіюйте JSON"
+
+msgid "The text on the clipboard is too long to make classes from"
+msgstr "Текст у буфері обміну задовгий, щоб створювати з нього класи"
+
+msgid "The clipboard has no valid JSON: {error}"
+msgstr "У буфері обміну немає коректного JSON: {error}"
+
+msgid "The JSON has no object to make a class from"
+msgstr "У JSON немає об'єкта, з якого можна створити клас"
+
+msgid "Not a valid class name"
+msgstr "Недійсна назва класу"
+
+msgid "'{name}' is already in this file"
+msgstr "'{name}' уже є в цьому файлі"
+
+msgid "Enter insert · ↑↓ kind of class · Esc cancel"
+msgstr "Enter: вставити · ↑↓: вид класу · Esc: скасувати"
+
+msgid "Paste JSON as Classes"
+msgstr "Вставити JSON як класи"
+
+msgid "Class name"
+msgstr "Назва класу"
+
+msgid "Insert"
+msgstr "Вставити"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "Не вдалося прочитати ваш keymap.json: використовуються типові значення"
@@ -4991,20 +5390,20 @@ msgstr "Видалення…"
 msgid "Upgrading…"
 msgstr "Оновлення…"
 
-msgid "No Python interpreter: set one for the project to manage its packages."
-msgstr "Немає інтерпретатора Python: задайте його для проєкту, щоб керувати пакетами."
-
 msgid "Added {package} to pyproject.toml"
 msgstr "Додано {package} до pyproject.toml"
+
+msgid "Installed {package}"
+msgstr "Установлено {package}"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "Немає інтерпретатора Python: задайте його для проєкту, щоб керувати пакетами."
 
 msgid "Removed {package} from pyproject.toml"
 msgstr "Видалено {package} з pyproject.toml"
 
 msgid "Upgraded {package}"
 msgstr "Оновлено {package}"
-
-msgid "Installed {package}"
-msgstr "Установлено {package}"
 
 msgid "Uninstalled {package}"
 msgstr "Видалено {package}"
@@ -5065,6 +5464,48 @@ msgstr "Перевірка оновлень…"
 
 msgid "Package ({n})"
 msgstr "Пакет ({n})"
+
+msgid "Open a file to make a picture of its code"
+msgstr "Відкрийте файл, щоб зробити зображення з його коду"
+
+msgid "There is no code to make a picture of"
+msgstr "Немає коду для зображення"
+
+msgid "Picture of the code copied to the clipboard"
+msgstr "Зображення коду скопійовано в буфер обміну"
+
+msgid "Picture saved to {file}"
+msgstr "Зображення збережено: {file}"
+
+msgid "Cannot save the picture: {error}"
+msgstr "Не вдалося зберегти зображення: {error}"
+
+msgid "Cannot save the settings: {error}"
+msgstr "Не вдалося зберегти налаштування: {error}"
+
+msgid "Cannot draw the picture: {error}"
+msgstr "Не вдалося намалювати зображення: {error}"
+
+msgid "Drawing…"
+msgstr "Малювання…"
+
+msgid "Long code is cut: 200 lines of 160 characters at most"
+msgstr "Довгий код обрізається: щонайбільше 200 рядків по 160 символів"
+
+msgid "Copy Code as Picture"
+msgstr "Копіювати код як зображення"
+
+msgid "File name"
+msgstr "Ім'я файлу"
+
+msgid "Line numbers"
+msgstr "Номери рядків"
+
+msgid "Signature"
+msgstr "Підпис"
+
+msgid "Save as PNG…"
+msgstr "Зберегти як PNG…"
 
 msgid "No edit locations"
 msgstr "Немає місць правок"
@@ -5506,6 +5947,15 @@ msgstr "Власний час"
 
 msgid "Time"
 msgstr "Час"
+
+msgid "Remove from Recent Projects"
+msgstr "Прибрати з недавніх проєктів"
+
+msgid "Reset Color"
+msgstr "Скинути колір"
+
+msgid "Cannot save the project color: {error}"
+msgstr "Не вдалося зберегти колір проєкту: {error}"
 
 msgid "Indexing packages…"
 msgstr "Індексування пакетів…"
@@ -6161,6 +6611,45 @@ msgstr "Chrome або Edge"
 msgid "{browser} {url} (debugging, temporary profile)"
 msgstr "{browser} {url} (налагодження, тимчасовий профіль)"
 
+msgid "Stop {process} (PID {pid})"
+msgstr "Зупинити {process} (PID {pid})"
+
+msgid "it holds port {port}; what it has not saved is lost"
+msgstr "займає порт {port}; незбережене буде втрачено"
+
+msgid "Stopping {process}…"
+msgstr "Зупинення {process}…"
+
+msgid "Stopped {process}"
+msgstr "Процес {process} зупинено"
+
+msgid "Cannot stop {process}"
+msgstr "Не вдалося зупинити {process}"
+
+msgid "Rerun '{name}'"
+msgstr "Перезапустити '{name}'"
+
+msgid "'{name}' needs the module {module}. Install the package {package} into {env}?"
+msgstr "'{name}' потребує модуль {module}. Установити пакет {package} в {env}?"
+
+msgid "{package} is installed. Run '{name}' again?"
+msgstr "{package} встановлено. Запустити '{name}' знову?"
+
+msgid "'{name}' could not start: port {port} is in use by {process} (PID {pid})."
+msgstr "'{name}' не запустився: порт {port} зайнятий процесом {process} (PID {pid})."
+
+msgid "Stop Process…"
+msgstr "Зупинити процес…"
+
+msgid "'{name}' could not start: port {port} is in use by a process of the system or of another user."
+msgstr "'{name}' не запустився: порт {port} зайнятий процесом системи або іншого користувача."
+
+msgid "'{name}' could not start: port {port} was in use. It is free now."
+msgstr "'{name}' не запустився: порт {port} був зайнятий. Зараз він вільний."
+
+msgid "Dismiss"
+msgstr "Закрити"
+
 msgid "Debug '{name}'"
 msgstr "Налагодити '{name}'"
 
@@ -6368,18 +6857,6 @@ msgstr "Експортувати…"
 msgid "Later"
 msgstr "Пізніше"
 
-msgid "Dark"
-msgstr "Темна"
-
-msgid "Light"
-msgstr "Світла"
-
-msgid "Classic"
-msgstr "Класичний"
-
-msgid "Floating"
-msgstr "Плаваючий"
-
 msgid "Bar"
 msgstr "Панель"
 
@@ -6413,6 +6890,30 @@ msgstr "Показувати використання"
 msgid "(“N usages” above Python definitions)"
 msgstr "(«N використань» над визначеннями Python)"
 
+msgid "Color brackets by nesting depth"
+msgstr "Розфарбовувати дужки за глибиною вкладеності"
+
+msgid "Color marked comments"
+msgstr "Виділяти кольором коментарі з позначками"
+
+msgid "(that begin with !, ?, TODO or FIXME)"
+msgstr "(починаються з !, ?, TODO або FIXME)"
+
+msgid "Show the author of the caret line"
+msgstr "Показувати автора рядка з курсором"
+
+msgid "(who changed it last, when and why, from Git)"
+msgstr "(хто, коли й навіщо змінював його востаннє, за даними Git)"
+
+msgid "Off"
+msgstr "Вимк."
+
+msgid "Caret line only"
+msgstr "Лише рядок із курсором"
+
+msgid "All lines"
+msgstr "Усі рядки"
+
 msgid "Use Biome without biome.json"
 msgstr "Використовувати Biome без biome.json"
 
@@ -6431,14 +6932,62 @@ msgstr "Анімувати спливні вікна, діалоги та пан
 msgid "(off: they appear at once)"
 msgstr "(вимкнено: вони з'являються одразу)"
 
+msgid "Green wave when all tests pass"
+msgstr "Зелена хвиля, коли всі тести пройдено"
+
+msgid "(once, over the test summary)"
+msgstr "(один раз, поверх підсумку тестів)"
+
+msgid "Show the shortcut of what you click often"
+msgstr "Нагадувати скорочення для того, що часто клацають"
+
+msgid "(once per action, in the status bar)"
+msgstr "(один раз для кожної дії, у рядку стану)"
+
+msgid "Check names against .env files"
+msgstr "Звіряти назви з файлами .env"
+
+msgid "(completion, Go to Declaration and a warning)"
+msgstr "(доповнення, перехід до оголошення та попередження)"
+
+msgid "Show newer package versions"
+msgstr "Показувати новіші версії пакетів"
+
+msgid "(asks the package index about them)"
+msgstr "(запитує про них індекс пакетів)"
+
+msgid "Offer help when a run fails"
+msgstr "Пропонувати допомогу, коли запуск не вдався"
+
+msgid "(install a missing module, free a port that is in use)"
+msgstr "(установити відсутній модуль, звільнити зайнятий порт)"
+
+msgid "A color for every project"
+msgstr "Свій колір для кожного проєкту"
+
+msgid "(on its badge in the title bar)"
+msgstr "(на його значку в заголовку вікна)"
+
+msgid "Flash when a long task ends"
+msgstr "Блимати після завершення довгого завдання"
+
+msgid "(while another window is active)"
+msgstr "(поки активне інше вікно)"
+
+msgid "Show the progress of tests"
+msgstr "Показувати перебіг тестів"
+
+msgid "List recent projects in its menu"
+msgstr "Недавні проєкти в меню кнопки"
+
+msgid "(right-click the button)"
+msgstr "(клацніть кнопку правою клавішею)"
+
 msgid "Show plots in tool window"
 msgstr "Показувати графіки на панелі"
 
 msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(фігури matplotlib із запусків і сеансів налагодження)"
-
-msgid "Check for updates automatically"
-msgstr "Автоматично перевіряти оновлення"
 
 msgid "(every three hours, on GitHub)"
 msgstr "(кожні три години, на GitHub)"
@@ -6467,6 +7016,18 @@ msgstr "Приховувати секрети"
 msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
 msgstr "(API-ключі, токени й паролі розмиті, доки в них не перейде курсор)"
 
+msgid "Color the columns"
+msgstr "Розфарбовувати колонки"
+
+msgid "(each column of a CSV or TSV file in its own color)"
+msgstr "(кожна колонка файлу CSV або TSV має свій колір)"
+
+msgid "Draw Mermaid diagrams"
+msgstr "Малювати діаграми Mermaid"
+
+msgid "(in the Markdown preview; off: their source)"
+msgstr "(у попередньому перегляді Markdown; вимк.: вихідний текст)"
+
 msgid "Check spelling"
 msgstr "Перевіряти правопис"
 
@@ -6482,6 +7043,30 @@ msgstr "(заголовки охоплювальних class і def залиша
 msgid "Use original line's indent for wrapped parts"
 msgstr "Використовувати відступ вихідного рядка для перенесених частин"
 
+msgid "Vim mode"
+msgstr "Режим Vim"
+
+msgid "(the keys of Vim in code editors)"
+msgstr "(клавіші Vim у редакторах коду)"
+
+msgid "Relative line numbers"
+msgstr "Відносні номери рядків"
+
+msgid "Yank and put with the system clipboard"
+msgstr "y і p працюють із системним буфером обміну"
+
+msgid "(off: “+y and “+p do)"
+msgstr "(вимкнено: лише “+y і “+p)"
+
+msgid "(in normal and visual mode Ctrl+A B D E F I O R U V W X Y ] are Vim's)"
+msgstr "(у звичайному й візуальному режимах Ctrl+A B D E F I O R U V W X Y ] працюють як у Vim)"
+
+msgid "Vim shortcuts with Ctrl"
+msgstr "Скорочення Vim із Ctrl"
+
+msgid "Leave insert mode"
+msgstr "Вихід із режиму вставки"
+
 msgid "Line comment at first column"
 msgstr "Коментар рядка в першому стовпці"
 
@@ -6491,20 +7076,20 @@ msgstr "Додавати пробіл на початку коментаря р�
 msgid "APPEARANCE"
 msgstr "ВИГЛЯД"
 
-msgid "Language"
-msgstr "Мова"
-
 msgid "Theme"
 msgstr "Тема"
 
-msgid "UI style"
-msgstr "Стиль інтерфейсу"
-
-msgid "UI font size"
-msgstr "Розмір шрифту інтерфейсу"
-
 msgid "Animations"
 msgstr "Анімації"
+
+msgid "Project colors"
+msgstr "Кольори проєктів"
+
+msgid "Taskbar button"
+msgstr "Кнопка на панелі завдань"
+
+msgid "Shortcuts"
+msgstr "Скорочення"
 
 msgid "Updates"
 msgstr "Оновлення"
@@ -6539,11 +7124,35 @@ msgstr "Вбудовані підказки"
 msgid "Code Vision"
 msgstr "Code Vision"
 
+msgid "Environment"
+msgstr "Середовище"
+
+msgid "Dependencies"
+msgstr "Залежності"
+
+msgid "Brackets"
+msgstr "Дужки"
+
+msgid "Comments"
+msgstr "Коментарі"
+
+msgid "Inline problems"
+msgstr "Проблеми в рядку"
+
+msgid "Git blame"
+msgstr "Git blame"
+
 msgid "Whitespaces"
 msgstr "Пробіли"
 
 msgid "Secrets"
 msgstr "Секрети"
+
+msgid "CSV files"
+msgstr "Файли CSV"
+
+msgid "Diagrams"
+msgstr "Діаграми"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "РЕДАКТОР › ПРИРОДНІ МОВИ"
@@ -6566,6 +7175,9 @@ msgstr "РЕДАКТОР › ЗАГАЛЬНІ › ПЕРЕНЕСЕННЯ РЯД�
 msgid "Soft-wrap files"
 msgstr "Переносити рядки у файлах"
 
+msgid "EDITOR › VIM"
+msgstr "РЕДАКТОР › VIM"
+
 msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
 msgstr "РЕДАКТОР › СТИЛЬ КОДУ › PYTHON › ГЕНЕРАЦІЯ КОДУ"
 
@@ -6577,6 +7189,9 @@ msgstr "МОВИ ТА ФРЕЙМВОРКИ › JAVASCRIPT › BIOME"
 
 msgid "TOOLS › PYTHON PLOTS"
 msgstr "ІНСТРУМЕНТИ › ГРАФІКИ PYTHON"
+
+msgid "TOOLS › RUN"
+msgstr "ІНСТРУМЕНТИ › ЗАПУСК"
 
 msgid "TOOLS › ACTIONS ON SAVE"
 msgstr "ІНСТРУМЕНТИ › ДІЇ ПРИ ЗБЕРЕЖЕННІ"
@@ -6788,6 +7403,24 @@ msgstr "{what} скопійовано: {value}…"
 msgid "{action}: done"
 msgstr "{action}: готово"
 
+msgid "Dark"
+msgstr "Темна"
+
+msgid "Light"
+msgstr "Світла"
+
+msgid "Theme: {name}"
+msgstr "Тема: {name}"
+
+msgid "Switch Theme"
+msgstr "Змінити тему"
+
+msgid "Type to search"
+msgstr "Почніть вводити для пошуку"
+
+msgid "Nothing found"
+msgstr "Нічого не знайдено"
+
 msgid "Scanning…"
 msgstr "Сканування…"
 
@@ -6808,6 +7441,15 @@ msgstr "Відновити типові"
 
 msgid "Cannot save settings: {error}"
 msgstr "Не вдалося зберегти налаштування: {error}"
+
+msgid "The stack trace names no file of this project"
+msgstr "У трасуванні стека немає файлів цього проєкту"
+
+msgid "Files found for the stack trace: {n}"
+msgstr "Знайдено файлів із трасування стека: {n}"
+
+msgid "There is no stack trace in the clipboard. Copy one, then press Ctrl+V here."
+msgstr "У буфері обміну немає трасування стека. Скопіюйте його й натисніть тут Ctrl+V."
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "Обмежений режим: довіряйте цьому проєкту, щоб запускати його код"
@@ -6959,6 +7601,60 @@ msgstr "Базовий Python не знайдено"
 msgid "install Python from python.org"
 msgstr "установіть Python з python.org"
 
+msgid "{version} available"
+msgstr "доступна {version}"
+
+msgid "{version} installed"
+msgstr "встановлена {version}"
+
+msgid "Update '{name}' to {version}"
+msgstr "Оновити '{name}' до {version}"
+
+msgid "Package versions"
+msgstr "Версії пакетів"
+
+msgid "Update all {n} dependencies with newer versions"
+msgstr "Оновити всі залежності з новішими версіями: {n}"
+
+msgid "Nothing to redo"
+msgstr "Нічого повторювати"
+
+msgid "Nothing to undo"
+msgstr "Нічого скасовувати"
+
+msgid "Line numbers are always shown in the editor"
+msgstr "Номери рядків у редакторі показуються завжди"
+
+msgid "Cannot save {file}: {err}"
+msgstr "Не вдалося зберегти {file}: {err}"
+
+msgid "Vim mode is on"
+msgstr "Режим Vim увімкнено"
+
+msgid "Vim mode is off"
+msgstr "Режим Vim вимкнено"
+
+msgid "There is no file {file}"
+msgstr "Файлу {file} немає"
+
+msgid "Nothing was searched for yet"
+msgstr "Пошуку ще не було"
+
+msgid "There are no such lines"
+msgstr "Таких рядків немає"
+
+msgid "This file is read-only"
+msgstr "Цей файл лише для читання"
+
+msgid "Replaced: {n}, on lines: {lines}"
+msgstr "Замін: {n}, зачеплено рядків: {lines}"
+
+msgid "Stopped: the command ran for too long"
+msgstr "Зупинено: команда виконувалася занадто довго"
+
+msgid "Line {line} of {lines}"
+msgstr "Рядок {line} із {lines}"
+
 msgid "Find Requests"
 msgstr "Знайти запити"
 
@@ -7082,9 +7778,6 @@ msgstr "Імпортовано конфігурацій запуску з .idea:
 msgid "Indexed {n} files in {time}"
 msgstr "Проіндексовано файлів: {n}, за {time}"
 
-msgid "Cannot save {file}: {err}"
-msgstr "Не вдалося зберегти {file}: {err}"
-
 msgid "{file} has unsaved changes, and {hint}"
 msgstr "{file} має незбережені зміни, і {hint}"
 
@@ -7105,6 +7798,9 @@ msgstr "Проєкт не використовує ні uv, ні Poetry: нем�
 
 msgid "Cancelling the running statement…"
 msgstr "Скасування виконуваної інструкції…"
+
+msgid "The table is for viewing: Enter goes to the cell in the text"
+msgstr "Таблиця лише для перегляду: Enter веде до комірки в тексті"
 
 msgid "All files are up to date"
 msgstr "Усі файли актуальні"
@@ -7132,9 +7828,6 @@ msgstr "Показати приховані вкладки"
 
 msgid "Project View"
 msgstr "Подання проєкту"
-
-msgid "{n} carets"
-msgstr "Курсорів: {n}"
 
 msgid "Column"
 msgstr "Стовпець"
@@ -7304,14 +7997,8 @@ msgstr "Копіювати в проєкт"
 msgid "Tab to switch"
 msgstr "Tab для перемикання"
 
-msgid "Nothing found"
-msgstr "Нічого не знайдено"
-
 msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
 msgstr "Введіть назву: префікс або початки слів, як-от gcw для get_current_window"
-
-msgid "{n} lines"
-msgstr "Рядків: {n}"
 
 msgid "Show Run window"
 msgstr "Показати вікно запуску"

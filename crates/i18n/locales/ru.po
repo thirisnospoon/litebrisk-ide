@@ -263,8 +263,14 @@ msgstr "Вставить"
 msgid "Paste from History"
 msgstr "Вставить из истории"
 
+msgid "Paste JSON as Classes…"
+msgstr "Вставить JSON как классы…"
+
 msgid "Copy Path/Reference"
 msgstr "Копировать путь/ссылку"
+
+msgid "Copy Code as Picture…"
+msgstr "Копировать код как картинку…"
 
 msgid "Select All"
 msgstr "Выделить все"
@@ -566,6 +572,9 @@ msgstr "Что нового в Litebrisk IDE"
 msgid "Support Litebrisk IDE"
 msgstr "Поддержать Litebrisk IDE"
 
+msgid "First-Run Setup..."
+msgstr "Настройка при первом запуске..."
+
 msgid "About Litebrisk IDE"
 msgstr "О Litebrisk IDE"
 
@@ -587,8 +596,8 @@ msgstr "Уменьшить масштаб IDE"
 msgid "Reset IDE Zoom"
 msgstr "Сбросить масштаб IDE"
 
-msgid "Switch Light / Dark Theme"
-msgstr "Переключить светлую / тёмную тему"
+msgid "Switch Theme..."
+msgstr "Сменить тему..."
 
 msgid "Toggle Distraction Free Mode"
 msgstr "Переключить режим без отвлекающих элементов"
@@ -613,6 +622,12 @@ msgstr "Активный редактор"
 
 msgid "Soft-Wrap"
 msgstr "Перенос строк"
+
+msgid "Vim Mode"
+msgstr "Режим Vim"
+
+msgid "CSV as Table"
+msgstr "CSV как таблица"
 
 msgid "Project Structure"
 msgstr "Структура проекта"
@@ -643,6 +658,9 @@ msgstr "Перезапустить"
 
 msgid "Run Anything"
 msgstr "Запустить что угодно"
+
+msgid "Analyze Stack Trace…"
+msgstr "Анализировать трассировку стека…"
 
 msgid "Run with Coverage"
 msgstr "Запустить с покрытием"
@@ -736,6 +754,9 @@ msgstr "Откатить"
 
 msgid "Annotate with Git Blame"
 msgstr "Аннотировать с помощью Git Blame"
+
+msgid "Copy GitHub Link"
+msgstr "Копировать ссылку GitHub"
 
 msgid "Resolve Conflicts"
 msgstr "Разрешить конфликты"
@@ -850,6 +871,9 @@ msgstr "Выполнить все запросы в файле"
 
 msgid "HTTP Client"
 msgstr "HTTP-клиент"
+
+msgid "Copy Request as cURL"
+msgstr "Копировать запрос как cURL"
 
 msgid "Run Cell (# %%) in Python Console"
 msgstr "Выполнить ячейку (# %%) в консоли Python"
@@ -1118,6 +1142,81 @@ msgstr "Fixup"
 msgid "Drop"
 msgstr "Drop"
 
+msgid "just now"
+msgstr "только что"
+
+msgid "1 minute ago"
+msgstr "1 мин назад"
+
+msgid "{n} minutes ago"
+msgstr "{n} мин назад"
+
+msgid "1 hour ago"
+msgstr "1 ч назад"
+
+msgid "{n} hours ago"
+msgstr "{n} ч назад"
+
+msgid "1 day ago"
+msgstr "1 день назад"
+
+msgid "{n} days ago"
+msgstr "{n} дн. назад"
+
+msgid "1 month ago"
+msgstr "1 месяц назад"
+
+msgid "{n} months ago"
+msgstr "{n} мес. назад"
+
+msgid "1 year ago"
+msgstr "1 год назад"
+
+msgid "{n} years ago"
+msgstr "{n} г. назад"
+
+msgid "Column {n}"
+msgstr "Колонка {n}"
+
+msgid "The file is too large for a table"
+msgstr "Файл слишком большой для таблицы"
+
+msgid "The file is too large for the editor: it has only the table"
+msgstr "Файл слишком большой для редактора: доступна только таблица"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Table"
+msgstr "Таблица"
+
+msgid "Reading the table…"
+msgstr "Чтение таблицы…"
+
+msgid "semicolons"
+msgstr "точка с запятой"
+
+msgid "tabs"
+msgstr "табуляция"
+
+msgid "vertical bars"
+msgstr "вертикальная черта"
+
+msgid "commas"
+msgstr "запятая"
+
+msgid "{rows} rows, {columns} columns, separated by {separator}"
+msgstr "Строк: {rows}, колонок: {columns}, разделитель: {separator}"
+
+msgid "{shown} of {rows} rows, {columns} columns, separated by {separator}"
+msgstr "Строк: {shown} из {rows}, колонок: {columns}, разделитель: {separator}"
+
+msgid "Filter rows"
+msgstr "Фильтр строк"
+
+msgid "First row is a header"
+msgstr "Первая строка — заголовок"
+
 msgid "Unexpected reply: {reply}"
 msgstr "Неожиданный ответ: {reply}"
 
@@ -1199,6 +1298,9 @@ msgstr "Отключено"
 msgid "The debugger cannot stop on this line"
 msgstr "Отладчик не может остановиться на этой строке"
 
+msgid "Column {n}: {name}"
+msgstr "Колонка {n}: {name}"
+
 msgid "Base64 Encode"
 msgstr "Кодировать в Base64"
 
@@ -1264,6 +1366,27 @@ msgstr "{error} (выделение {n})"
 
 msgid "The file is read-only"
 msgstr "Файл доступен только для чтения"
+
+msgid "1 caret"
+msgstr "1 курсор"
+
+msgid "{n} carets"
+msgstr "Курсоров: {n}"
+
+msgid "1 line"
+msgstr "1 строка"
+
+msgid "{n} lines"
+msgstr "Строк: {n}"
+
+msgid "1 character"
+msgstr "1 символ"
+
+msgid "{n} characters"
+msgstr "Символов: {n}"
+
+msgid "sum {n}"
+msgstr "сумма: {n}"
 
 msgid "File too large to open as text ({mb} MB)"
 msgstr "Файл слишком велик для открытия как текст ({mb} МБ)"
@@ -1366,6 +1489,12 @@ msgstr "Наборы"
 
 msgid "Replace All"
 msgstr "Заменить все"
+
+msgid "You, not committed yet"
+msgstr "Вы, ещё не закоммичено"
+
+msgid "{author}, {when}: {message}"
+msgstr "{author}, {when}: {message}"
 
 msgid "Find query: {error}"
 msgstr "Запрос поиска: {error}"
@@ -1486,6 +1615,9 @@ msgstr "{kind} · {i} из {n}"
 
 msgid "Close (Esc)"
 msgstr "Закрыть (Esc)"
+
+msgid "Replace with “{text}”? y: yes, n: no, a: all, l: this one and stop, q: stop"
+msgstr "Заменить на «{text}»? y — да, n — нет, a — все, l — это и стоп, q — стоп"
 
 msgid "no usages"
 msgstr "нет использований"
@@ -1730,6 +1862,18 @@ msgstr "» / « принять сторону · × игнорировать · 
 msgid "Apply"
 msgstr "Применить"
 
+msgid "Shown as source: {kind} diagrams are not drawn yet"
+msgstr "Показан исходный текст: диаграммы {kind} пока не рисуются"
+
+msgid "Shown as source: line {n} is not understood"
+msgstr "Показан исходный текст: непонятна строка {n}"
+
+msgid "Shown as source: the diagram is too big to draw"
+msgstr "Показан исходный текст: диаграмма слишком большая"
+
+msgid "Shown as source: the diagram is empty"
+msgstr "Показан исходный текст: диаграмма пуста"
+
 msgid "Cannot save {file}: {error}"
 msgstr "Не удалось сохранить {file}: {error}"
 
@@ -1841,6 +1985,30 @@ msgstr "Отладить ячейку (Alt+Shift+Enter)"
 msgid "Cannot show {file}: {error}"
 msgstr "Не удаётся показать {file}: {error}"
 
+msgid "Blue"
+msgstr "Синий"
+
+msgid "Teal"
+msgstr "Бирюзовый"
+
+msgid "Green"
+msgstr "Зелёный"
+
+msgid "Olive"
+msgstr "Оливковый"
+
+msgid "Orange"
+msgstr "Оранжевый"
+
+msgid "Red"
+msgstr "Красный"
+
+msgid "Pink"
+msgstr "Розовый"
+
+msgid "Purple"
+msgstr "Фиолетовый"
+
 msgid "No matches"
 msgstr "Нет совпадений"
 
@@ -1849,6 +2017,99 @@ msgstr "Поиск в выводе"
 
 msgid "No lines match"
 msgstr "Нет подходящих строк"
+
+msgid "Process terminated"
+msgstr "Процесс прерван"
+
+msgid "after {time}"
+msgstr "через {time}"
+
+msgid "in {time}"
+msgstr "за {time}"
+
+msgid "Process finished with exit code {code}"
+msgstr "Процесс завершён с кодом {code}"
+
+msgid "Interrupted, as by Ctrl+C."
+msgstr "Прервано, как по Ctrl+C."
+
+msgid "Ended by SIGHUP: its terminal or connection was closed."
+msgstr "Завершено сигналом SIGHUP: был закрыт терминал или соединение."
+
+msgid "Ended by SIGQUIT."
+msgstr "Завершено сигналом SIGQUIT."
+
+msgid "Illegal instruction: usually a native extension built for another processor."
+msgstr "Недопустимая инструкция: обычно это нативное расширение, собранное для другого процессора."
+
+msgid "Aborted (SIGABRT): native code, such as an extension, gave up on an internal error."
+msgstr "Аварийное прерывание (SIGABRT): нативный код, например расширение, остановился из-за внутренней ошибки."
+
+msgid "Arithmetic error in native code (SIGFPE), usually a division by zero."
+msgstr "Арифметическая ошибка в нативном коде (SIGFPE), обычно деление на ноль."
+
+msgid "Killed (SIGKILL) by the system or another process, possibly because memory ran out."
+msgstr "Принудительно завершено (SIGKILL) системой или другим процессом, возможно из-за нехватки памяти."
+
+msgid "Segmentation fault (SIGSEGV): native code, usually an extension, used memory that is not its own."
+msgstr "Ошибка сегментации (SIGSEGV): нативный код, обычно расширение, обратился к чужой памяти."
+
+msgid "Broken pipe (SIGPIPE): the program reading its output had ended."
+msgstr "Разрыв канала (SIGPIPE): программа, читавшая вывод, уже завершилась."
+
+msgid "Asked to end (SIGTERM) by the system or another process."
+msgstr "Система или другой процесс запросили завершение (SIGTERM)."
+
+msgid "A command was found but cannot be executed: no permission, or not a program for this system."
+msgstr "Команда найдена, но её нельзя выполнить: нет прав или это не программа для этой системы."
+
+msgid "A command was not found."
+msgstr "Команда не найдена."
+
+msgid "Access violation: native code, usually an extension, used memory that is not its own."
+msgstr "Нарушение доступа: нативный код, обычно расширение, обратился к чужой памяти."
+
+msgid "Stack overflow: usually recursion that goes too deep."
+msgstr "Переполнение стека: обычно слишком глубокая рекурсия."
+
+msgid "Division by zero in native code."
+msgstr "Деление на ноль в нативном коде."
+
+msgid "Heap corruption: native code, usually an extension, damaged the program's memory."
+msgstr "Повреждение кучи: нативный код, обычно расширение, испортил память программы."
+
+msgid "Native code, such as an extension, stopped the program on an internal error."
+msgstr "Нативный код, например расширение, остановил программу из-за внутренней ошибки."
+
+msgid "Not enough memory."
+msgstr "Недостаточно памяти."
+
+msgid "The program could not start: a DLL it needs was not found."
+msgstr "Программа не смогла запуститься: не найдена нужная ей DLL."
+
+msgid "The program could not start: a DLL it uses is of another version and lacks a function it needs."
+msgstr "Программа не смогла запуститься: одна из DLL другой версии, и в ней нет нужной функции."
+
+msgid "The program could not start: a DLL failed to initialize."
+msgstr "Программа не смогла запуститься: не удалось инициализировать DLL."
+
+msgid "The program could not start: a DLL is damaged, or 32-bit and 64-bit files are mixed."
+msgstr "Программа не смогла запуститься: DLL повреждена или смешаны 32- и 64-разрядные файлы."
+
+msgid "Native code ended with a C++ exception that nothing handled."
+msgstr "Нативный код завершился из-за необработанного исключения C++."
+
+msgid "pytest was interrupted: by Ctrl+C, or by errors while collecting the tests."
+msgstr "pytest прерван: по Ctrl+C или из-за ошибок при сборе тестов."
+
+msgid "Internal error in pytest or one of its plugins."
+msgstr "Внутренняя ошибка pytest или одного из его плагинов."
+
+msgid "pytest was given a wrong option or a path that does not exist."
+msgstr "pytest получил неверный параметр или несуществующий путь."
+
+msgid "No tests were found."
+msgstr "Тесты не найдены."
 
 msgid "No test results in this tab"
 msgstr "В этой вкладке нет результатов тестов"
@@ -1889,17 +2150,8 @@ msgstr "Запустить этот узел (Ctrl+Shift+F10)"
 msgid "No test runs yet"
 msgstr "Запусков тестов пока нет"
 
-msgid "Process finished with exit code {code}"
-msgstr "Процесс завершён с кодом {code}"
-
-msgid "in {time}"
-msgstr "за {time}"
-
-msgid "Process terminated"
-msgstr "Процесс прерван"
-
-msgid "after {time}"
-msgstr "через {time}"
+msgid "Stack Trace"
+msgstr "Трассировка стека"
 
 msgid "Cannot prepare the test runner: {err}"
 msgstr "Не удалось подготовить средство запуска тестов: {err}"
@@ -2323,6 +2575,9 @@ msgstr "Всё равно закоммитить"
 
 msgid "Cannot save the preview mode: {error}"
 msgstr "Не удалось сохранить режим просмотра: {error}"
+
+msgid "Open a CSV or TSV file to see it as a table"
+msgstr "Откройте файл CSV или TSV, чтобы увидеть его как таблицу"
 
 msgid "Cannot read {file}: {err}"
 msgstr "Не удалось прочитать {file}: {err}"
@@ -3236,17 +3491,14 @@ msgstr "Чтение журнала…"
 msgid "The container has written nothing yet"
 msgstr "Контейнер пока ничего не записал"
 
-msgid "just now"
-msgstr "только что"
+msgid "'{name}' is not in the project's .env files"
+msgstr "«{name}» нет в файлах .env проекта"
 
-msgid "{n} minutes ago"
-msgstr "{n} мин назад"
+msgid "'{name}' is set in the run configuration '{config}'"
+msgstr "«{name}» задаётся в конфигурации запуска «{config}»"
 
-msgid "{n} hours ago"
-msgstr "{n} ч назад"
-
-msgid "{n} days ago"
-msgstr "{n} дн. назад"
+msgid "The project has no .env files"
+msgstr "В проекте нет файлов .env"
 
 msgid "New File"
 msgstr "Новый файл"
@@ -3416,6 +3668,9 @@ msgstr "Поставить метку…"
 msgid "Open In"
 msgstr "Открыть в"
 
+msgid "Project Color"
+msgstr "Цвет проекта"
+
 msgid "1 occurrence"
 msgstr "1 вхождение"
 
@@ -3523,6 +3778,72 @@ msgstr "Использования в комментариях и строках
 
 msgid "Do Refactor"
 msgstr "Выполнить рефакторинг"
+
+msgid "Show inlay hints (inferred types, parameter names)"
+msgstr "Показывать подсказки в коде (выведенные типы, имена параметров)"
+
+msgid "Show usages above classes and functions"
+msgstr "Показывать использования над классами и функциями"
+
+msgid "Color matching brackets by depth"
+msgstr "Раскрашивать парные скобки по глубине вложенности"
+
+msgid "Show problems at the end of the line"
+msgstr "Показывать проблемы в конце строки"
+
+msgid "Show who last changed the caret's line"
+msgstr "Показывать, кто последним менял строку с курсором"
+
+msgid "Show a map of the file in the scrollbar"
+msgstr "Показывать карту файла на полосе прокрутки"
+
+msgid "Reformat code on save"
+msgstr "Переформатировать код при сохранении"
+
+msgid "Check spelling in comments and strings"
+msgstr "Проверять орфографию в комментариях и строках"
+
+msgid "Vim keys in the editor"
+msgstr "Клавиши Vim в редакторе"
+
+msgid "Check for updates automatically"
+msgstr "Проверять обновления автоматически"
+
+msgid "Cannot save settings: {err}"
+msgstr "Не удалось сохранить настройки: {err}"
+
+msgid "Classic"
+msgstr "Классическая"
+
+msgid "Floating"
+msgstr "Плавающая"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "UI style"
+msgstr "Стиль интерфейса"
+
+msgid "UI font size"
+msgstr "Размер шрифта интерфейса"
+
+msgid "Code font"
+msgstr "Шрифт кода"
+
+msgid "Welcome to Litebrisk IDE"
+msgstr "Добро пожаловать в Litebrisk IDE"
+
+msgid "Make it yours. All of this can be changed later in Settings."
+msgstr "Настройте под себя. Всё это можно потом изменить в настройках."
+
+msgid "Light themes are below the dark ones. The arrow keys move through them all."
+msgstr "Светлые темы — под тёмными. Стрелками можно перебрать их все."
+
+msgid "Skip"
+msgstr "Пропустить"
+
+msgid "Start Working"
+msgstr "Начать работу"
 
 msgid "'{name}' is a pytest built-in fixture"
 msgstr "«{name}» — встроенная фикстура pytest"
@@ -3731,8 +4052,47 @@ msgstr "Git: показать историю выделенного (строк�
 msgid "Git: Annotate with Git Blame"
 msgstr "Git: аннотировать с помощью Git Blame"
 
+msgid "Git: Copy GitHub Link"
+msgstr "Git: копировать ссылку GitHub"
+
 msgid "Open a file to see its history"
 msgstr "Откройте файл, чтобы увидеть его историю"
+
+msgid "Copy GitHub Link: open a file first"
+msgstr "Копировать ссылку GitHub: сначала откройте файл"
+
+msgid "Copy GitHub Link: the file is not under Git"
+msgstr "Копировать ссылку GitHub: файл не находится под управлением Git"
+
+msgid "Copied {url}"
+msgstr "Скопировано: {url}"
+
+msgid "Link copied. The file has changes that are not in the commit it shows"
+msgstr "Ссылка скопирована. В файле есть изменения, которых нет в коммите по ссылке"
+
+msgid "Link copied. It works once the current commit is pushed"
+msgstr "Ссылка скопирована. Она заработает после отправки текущего коммита"
+
+msgid "Link copied. It works once the current commit is pushed, and the file has changes that are not in it"
+msgstr "Ссылка скопирована. Она заработает после отправки текущего коммита; в файле есть изменения, которых в нём нет"
+
+msgid "Copy GitHub Link: the repository has no commit yet"
+msgstr "Копировать ссылку GitHub: в репозитории ещё нет коммитов"
+
+msgid "Copy GitHub Link: the file is not in the current commit"
+msgstr "Копировать ссылку GitHub: файла нет в текущем коммите"
+
+msgid "Copy GitHub Link: the repository has no remote"
+msgstr "Копировать ссылку GitHub: у репозитория не настроен remote"
+
+msgid "Copy GitHub Link: how links to {host} look is not known"
+msgstr "Копировать ссылку GitHub: формат ссылок на {host} неизвестен"
+
+msgid "Copy GitHub Link: no remote is on a web site"
+msgstr "Копировать ссылку GitHub: ни один удалённый репозиторий не находится на веб-сайте"
+
+msgid "Copy GitHub Link: {e}"
+msgstr "Копировать ссылку GitHub: {e}"
 
 msgid "{file} is not in the repository"
 msgstr "{file} нет в репозитории"
@@ -4448,6 +4808,12 @@ msgstr "В этом файле нет запросов"
 msgid "Open an .http file to run its requests"
 msgstr "Откройте файл .http, чтобы выполнить его запросы"
 
+msgid "Open an .http file to copy its requests"
+msgstr "Откройте файл .http, чтобы копировать запросы из него"
+
+msgid "Copied the request as a curl command"
+msgstr "Запрос скопирован как команда curl"
+
 msgid "Cannot read {file}"
 msgstr "Не удалось прочитать {file}"
 
@@ -4522,6 +4888,39 @@ msgstr "Не удалось найти «{name}»"
 
 msgid "Cannot find module '{module}'"
 msgstr "Не удалось найти модуль «{module}»"
+
+msgid "Paste JSON as Classes works in a Python file"
+msgstr "«Вставить JSON как классы» работает в файле Python"
+
+msgid "Copy some JSON first"
+msgstr "Сначала скопируйте JSON"
+
+msgid "The text on the clipboard is too long to make classes from"
+msgstr "Текст в буфере обмена слишком длинный, чтобы делать из него классы"
+
+msgid "The clipboard has no valid JSON: {error}"
+msgstr "В буфере обмена нет корректного JSON: {error}"
+
+msgid "The JSON has no object to make a class from"
+msgstr "В JSON нет объекта, из которого можно сделать класс"
+
+msgid "Not a valid class name"
+msgstr "Недопустимое имя класса"
+
+msgid "'{name}' is already in this file"
+msgstr "«{name}» уже есть в этом файле"
+
+msgid "Enter insert · ↑↓ kind of class · Esc cancel"
+msgstr "Enter — вставить · ↑↓ — вид класса · Esc — отмена"
+
+msgid "Paste JSON as Classes"
+msgstr "Вставить JSON как классы"
+
+msgid "Class name"
+msgstr "Имя класса"
+
+msgid "Insert"
+msgstr "Вставить"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "Не удалось прочитать ваш keymap.json: используются значения по умолчанию"
@@ -4991,20 +5390,20 @@ msgstr "Удаление…"
 msgid "Upgrading…"
 msgstr "Обновление…"
 
-msgid "No Python interpreter: set one for the project to manage its packages."
-msgstr "Нет интерпретатора Python: задайте его для проекта, чтобы управлять пакетами."
-
 msgid "Added {package} to pyproject.toml"
 msgstr "{package} добавлен в pyproject.toml"
+
+msgid "Installed {package}"
+msgstr "{package} установлен"
+
+msgid "No Python interpreter: set one for the project to manage its packages."
+msgstr "Нет интерпретатора Python: задайте его для проекта, чтобы управлять пакетами."
 
 msgid "Removed {package} from pyproject.toml"
 msgstr "{package} удалён из pyproject.toml"
 
 msgid "Upgraded {package}"
 msgstr "{package} обновлён"
-
-msgid "Installed {package}"
-msgstr "{package} установлен"
 
 msgid "Uninstalled {package}"
 msgstr "{package} удалён"
@@ -5065,6 +5464,48 @@ msgstr "Проверка обновлений…"
 
 msgid "Package ({n})"
 msgstr "Пакет ({n})"
+
+msgid "Open a file to make a picture of its code"
+msgstr "Откройте файл, чтобы сделать картинку из его кода"
+
+msgid "There is no code to make a picture of"
+msgstr "Нет кода для картинки"
+
+msgid "Picture of the code copied to the clipboard"
+msgstr "Картинка с кодом скопирована в буфер обмена"
+
+msgid "Picture saved to {file}"
+msgstr "Картинка сохранена: {file}"
+
+msgid "Cannot save the picture: {error}"
+msgstr "Не удалось сохранить картинку: {error}"
+
+msgid "Cannot save the settings: {error}"
+msgstr "Не удалось сохранить настройки: {error}"
+
+msgid "Cannot draw the picture: {error}"
+msgstr "Не удалось нарисовать картинку: {error}"
+
+msgid "Drawing…"
+msgstr "Рисование…"
+
+msgid "Long code is cut: 200 lines of 160 characters at most"
+msgstr "Длинный код обрезается: не больше 200 строк по 160 символов"
+
+msgid "Copy Code as Picture"
+msgstr "Копировать код как картинку"
+
+msgid "File name"
+msgstr "Имя файла"
+
+msgid "Line numbers"
+msgstr "Номера строк"
+
+msgid "Signature"
+msgstr "Подпись"
+
+msgid "Save as PNG…"
+msgstr "Сохранить как PNG…"
 
 msgid "No edit locations"
 msgstr "Нет мест правок"
@@ -5506,6 +5947,15 @@ msgstr "Собственное время"
 
 msgid "Time"
 msgstr "Время"
+
+msgid "Remove from Recent Projects"
+msgstr "Убрать из недавних проектов"
+
+msgid "Reset Color"
+msgstr "Сбросить цвет"
+
+msgid "Cannot save the project color: {error}"
+msgstr "Не удалось сохранить цвет проекта: {error}"
 
 msgid "Indexing packages…"
 msgstr "Индексация пакетов…"
@@ -6161,6 +6611,45 @@ msgstr "Chrome или Edge"
 msgid "{browser} {url} (debugging, temporary profile)"
 msgstr "{browser} {url} (отладка, временный профиль)"
 
+msgid "Stop {process} (PID {pid})"
+msgstr "Остановить {process} (PID {pid})"
+
+msgid "it holds port {port}; what it has not saved is lost"
+msgstr "занимает порт {port}; несохранённое будет потеряно"
+
+msgid "Stopping {process}…"
+msgstr "Остановка {process}…"
+
+msgid "Stopped {process}"
+msgstr "Процесс {process} остановлен"
+
+msgid "Cannot stop {process}"
+msgstr "Не удалось остановить {process}"
+
+msgid "Rerun '{name}'"
+msgstr "Перезапустить «{name}»"
+
+msgid "'{name}' needs the module {module}. Install the package {package} into {env}?"
+msgstr "«{name}» требует модуль {module}. Установить пакет {package} в {env}?"
+
+msgid "{package} is installed. Run '{name}' again?"
+msgstr "{package} установлен. Запустить «{name}» снова?"
+
+msgid "'{name}' could not start: port {port} is in use by {process} (PID {pid})."
+msgstr "«{name}» не запустился: порт {port} занят процессом {process} (PID {pid})."
+
+msgid "Stop Process…"
+msgstr "Остановить процесс…"
+
+msgid "'{name}' could not start: port {port} is in use by a process of the system or of another user."
+msgstr "«{name}» не запустился: порт {port} занят процессом системы или другого пользователя."
+
+msgid "'{name}' could not start: port {port} was in use. It is free now."
+msgstr "«{name}» не запустился: порт {port} был занят. Сейчас он свободен."
+
+msgid "Dismiss"
+msgstr "Закрыть"
+
 msgid "Debug '{name}'"
 msgstr "Отладить «{name}»"
 
@@ -6368,18 +6857,6 @@ msgstr "Экспорт…"
 msgid "Later"
 msgstr "Позже"
 
-msgid "Dark"
-msgstr "Тёмная"
-
-msgid "Light"
-msgstr "Светлая"
-
-msgid "Classic"
-msgstr "Классическая"
-
-msgid "Floating"
-msgstr "Плавающая"
-
 msgid "Bar"
 msgstr "Панель"
 
@@ -6413,6 +6890,30 @@ msgstr "Показывать использования"
 msgid "(“N usages” above Python definitions)"
 msgstr "(«N использований» над определениями Python)"
 
+msgid "Color brackets by nesting depth"
+msgstr "Раскрашивать скобки по глубине вложенности"
+
+msgid "Color marked comments"
+msgstr "Выделять цветом комментарии с метками"
+
+msgid "(that begin with !, ?, TODO or FIXME)"
+msgstr "(начинаются с !, ?, TODO или FIXME)"
+
+msgid "Show the author of the caret line"
+msgstr "Показывать автора строки с курсором"
+
+msgid "(who changed it last, when and why, from Git)"
+msgstr "(кто, когда и зачем менял её последним, по данным Git)"
+
+msgid "Off"
+msgstr "Выкл."
+
+msgid "Caret line only"
+msgstr "Только строка с курсором"
+
+msgid "All lines"
+msgstr "Все строки"
+
 msgid "Use Biome without biome.json"
 msgstr "Использовать Biome без biome.json"
 
@@ -6431,14 +6932,62 @@ msgstr "Анимировать всплывающие окна, диалоги �
 msgid "(off: they appear at once)"
 msgstr "(выкл.: появляются сразу)"
 
+msgid "Green wave when all tests pass"
+msgstr "Зелёная волна, когда все тесты пройдены"
+
+msgid "(once, over the test summary)"
+msgstr "(один раз, поверх сводки тестов)"
+
+msgid "Show the shortcut of what you click often"
+msgstr "Подсказывать сочетания для частых действий"
+
+msgid "(once per action, in the status bar)"
+msgstr "(один раз для действия, в строке состояния)"
+
+msgid "Check names against .env files"
+msgstr "Сверять имена с файлами .env"
+
+msgid "(completion, Go to Declaration and a warning)"
+msgstr "(автодополнение, переход к объявлению и предупреждение)"
+
+msgid "Show newer package versions"
+msgstr "Показывать новые версии пакетов"
+
+msgid "(asks the package index about them)"
+msgstr "(запрашивает их в индексе пакетов)"
+
+msgid "Offer help when a run fails"
+msgstr "Предлагать помощь при сбое запуска"
+
+msgid "(install a missing module, free a port that is in use)"
+msgstr "(установить недостающий модуль, освободить занятый порт)"
+
+msgid "A color for every project"
+msgstr "Свой цвет у каждого проекта"
+
+msgid "(on its badge in the title bar)"
+msgstr "(на его значке в заголовке окна)"
+
+msgid "Flash when a long task ends"
+msgstr "Мигать по окончании долгой задачи"
+
+msgid "(while another window is active)"
+msgstr "(пока активно другое окно)"
+
+msgid "Show the progress of tests"
+msgstr "Показывать ход тестов"
+
+msgid "List recent projects in its menu"
+msgstr "Недавние проекты в меню кнопки"
+
+msgid "(right-click the button)"
+msgstr "(щелчок по кнопке правой клавишей)"
+
 msgid "Show plots in tool window"
 msgstr "Показывать графики в окне инструментов"
 
 msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(фигуры matplotlib из запусков и сеансов отладки)"
-
-msgid "Check for updates automatically"
-msgstr "Проверять обновления автоматически"
 
 msgid "(every three hours, on GitHub)"
 msgstr "(каждые три часа, на GitHub)"
@@ -6467,6 +7016,18 @@ msgstr "Скрывать секреты"
 msgid "(API keys, tokens and passwords are blurred until the caret moves into them)"
 msgstr "(API-ключи, токены и пароли размыты, пока в них не перейдёт курсор)"
 
+msgid "Color the columns"
+msgstr "Раскрашивать колонки"
+
+msgid "(each column of a CSV or TSV file in its own color)"
+msgstr "(у каждой колонки файла CSV или TSV свой цвет)"
+
+msgid "Draw Mermaid diagrams"
+msgstr "Рисовать диаграммы Mermaid"
+
+msgid "(in the Markdown preview; off: their source)"
+msgstr "(в предпросмотре Markdown; выкл.: исходный текст)"
+
 msgid "Check spelling"
 msgstr "Проверять орфографию"
 
@@ -6482,6 +7043,30 @@ msgstr "(заголовки охватывающих class и def остаютс
 msgid "Use original line's indent for wrapped parts"
 msgstr "Использовать отступ исходной строки для перенесённых частей"
 
+msgid "Vim mode"
+msgstr "Режим Vim"
+
+msgid "(the keys of Vim in code editors)"
+msgstr "(клавиши Vim в редакторах кода)"
+
+msgid "Relative line numbers"
+msgstr "Относительные номера строк"
+
+msgid "Yank and put with the system clipboard"
+msgstr "y и p работают с системным буфером обмена"
+
+msgid "(off: “+y and “+p do)"
+msgstr "(выкл.: только “+y и “+p)"
+
+msgid "(in normal and visual mode Ctrl+A B D E F I O R U V W X Y ] are Vim's)"
+msgstr "(в обычном и визуальном режимах Ctrl+A B D E F I O R U V W X Y ] работают как в Vim)"
+
+msgid "Vim shortcuts with Ctrl"
+msgstr "Сочетания Vim с Ctrl"
+
+msgid "Leave insert mode"
+msgstr "Выход из режима вставки"
+
 msgid "Line comment at first column"
 msgstr "Комментарий строки с первого столбца"
 
@@ -6491,20 +7076,20 @@ msgstr "Добавлять пробел в начале комментария �
 msgid "APPEARANCE"
 msgstr "ВНЕШНИЙ ВИД"
 
-msgid "Language"
-msgstr "Язык"
-
 msgid "Theme"
 msgstr "Тема"
 
-msgid "UI style"
-msgstr "Стиль интерфейса"
-
-msgid "UI font size"
-msgstr "Размер шрифта интерфейса"
-
 msgid "Animations"
 msgstr "Анимация"
+
+msgid "Project colors"
+msgstr "Цвета проектов"
+
+msgid "Taskbar button"
+msgstr "Кнопка на панели задач"
+
+msgid "Shortcuts"
+msgstr "Сочетания клавиш"
 
 msgid "Updates"
 msgstr "Обновления"
@@ -6539,11 +7124,35 @@ msgstr "Подсказки в коде"
 msgid "Code Vision"
 msgstr "Code Vision"
 
+msgid "Environment"
+msgstr "Окружение"
+
+msgid "Dependencies"
+msgstr "Зависимости"
+
+msgid "Brackets"
+msgstr "Скобки"
+
+msgid "Comments"
+msgstr "Комментарии"
+
+msgid "Inline problems"
+msgstr "Проблемы в строке"
+
+msgid "Git blame"
+msgstr "Git blame"
+
 msgid "Whitespaces"
 msgstr "Пробельные символы"
 
 msgid "Secrets"
 msgstr "Секреты"
+
+msgid "CSV files"
+msgstr "Файлы CSV"
+
+msgid "Diagrams"
+msgstr "Диаграммы"
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "РЕДАКТОР › ЕСТЕСТВЕННЫЕ ЯЗЫКИ"
@@ -6566,6 +7175,9 @@ msgstr "РЕДАКТОР › ОБЩИЕ › ПЕРЕНОС СТРОК"
 msgid "Soft-wrap files"
 msgstr "Переносить строки в файлах"
 
+msgid "EDITOR › VIM"
+msgstr "РЕДАКТОР › VIM"
+
 msgid "EDITOR › CODE STYLE › PYTHON › CODE GENERATION"
 msgstr "РЕДАКТОР › СТИЛЬ КОДА › PYTHON › ГЕНЕРАЦИЯ КОДА"
 
@@ -6577,6 +7189,9 @@ msgstr "ЯЗЫКИ И ФРЕЙМВОРКИ › JAVASCRIPT › BIOME"
 
 msgid "TOOLS › PYTHON PLOTS"
 msgstr "ИНСТРУМЕНТЫ › ГРАФИКИ PYTHON"
+
+msgid "TOOLS › RUN"
+msgstr "ИНСТРУМЕНТЫ › ЗАПУСК"
 
 msgid "TOOLS › ACTIONS ON SAVE"
 msgstr "ИНСТРУМЕНТЫ › ДЕЙСТВИЯ ПРИ СОХРАНЕНИИ"
@@ -6788,6 +7403,24 @@ msgstr "{what} скопировано: {value}…"
 msgid "{action}: done"
 msgstr "{action}: готово"
 
+msgid "Dark"
+msgstr "Тёмная"
+
+msgid "Light"
+msgstr "Светлая"
+
+msgid "Theme: {name}"
+msgstr "Тема: {name}"
+
+msgid "Switch Theme"
+msgstr "Сменить тему"
+
+msgid "Type to search"
+msgstr "Начните вводить для поиска"
+
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
 msgid "Scanning…"
 msgstr "Сканирование…"
 
@@ -6808,6 +7441,15 @@ msgstr "Восстановить по умолчанию"
 
 msgid "Cannot save settings: {error}"
 msgstr "Не удалось сохранить настройки: {error}"
+
+msgid "The stack trace names no file of this project"
+msgstr "В трассировке стека нет файлов этого проекта"
+
+msgid "Files found for the stack trace: {n}"
+msgstr "Найдено файлов из трассировки стека: {n}"
+
+msgid "There is no stack trace in the clipboard. Copy one, then press Ctrl+V here."
+msgstr "В буфере обмена нет трассировки стека. Скопируйте её и нажмите здесь Ctrl+V."
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "Ограниченный режим: доверьте этому проекту запуск его кода"
@@ -6959,6 +7601,60 @@ msgstr "Базовый Python не найден"
 msgid "install Python from python.org"
 msgstr "установите Python с python.org"
 
+msgid "{version} available"
+msgstr "доступна {version}"
+
+msgid "{version} installed"
+msgstr "установлена {version}"
+
+msgid "Update '{name}' to {version}"
+msgstr "Обновить «{name}» до {version}"
+
+msgid "Package versions"
+msgstr "Версии пакетов"
+
+msgid "Update all {n} dependencies with newer versions"
+msgstr "Обновить все зависимости с новыми версиями: {n}"
+
+msgid "Nothing to redo"
+msgstr "Нечего повторить"
+
+msgid "Nothing to undo"
+msgstr "Нечего отменять"
+
+msgid "Line numbers are always shown in the editor"
+msgstr "Номера строк в редакторе показываются всегда"
+
+msgid "Cannot save {file}: {err}"
+msgstr "Не удалось сохранить {file}: {err}"
+
+msgid "Vim mode is on"
+msgstr "Режим Vim включён"
+
+msgid "Vim mode is off"
+msgstr "Режим Vim выключен"
+
+msgid "There is no file {file}"
+msgstr "Файла {file} нет"
+
+msgid "Nothing was searched for yet"
+msgstr "Поиска ещё не было"
+
+msgid "There are no such lines"
+msgstr "Таких строк нет"
+
+msgid "This file is read-only"
+msgstr "Этот файл доступен только для чтения"
+
+msgid "Replaced: {n}, on lines: {lines}"
+msgstr "Замен: {n}, строк затронуто: {lines}"
+
+msgid "Stopped: the command ran for too long"
+msgstr "Остановлено: команда выполнялась слишком долго"
+
+msgid "Line {line} of {lines}"
+msgstr "Строка {line} из {lines}"
+
 msgid "Find Requests"
 msgstr "Найти запросы"
 
@@ -7082,9 +7778,6 @@ msgstr "Импортировано конфигураций запуска из 
 msgid "Indexed {n} files in {time}"
 msgstr "Проиндексировано файлов: {n} за {time}"
 
-msgid "Cannot save {file}: {err}"
-msgstr "Не удалось сохранить {file}: {err}"
-
 msgid "{file} has unsaved changes, and {hint}"
 msgstr "В {file} есть несохранённые изменения, и {hint}"
 
@@ -7105,6 +7798,9 @@ msgstr "Проект не использует ни uv, ни Poetry: нет uv.l
 
 msgid "Cancelling the running statement…"
 msgstr "Отмена выполняемой инструкции…"
+
+msgid "The table is for viewing: Enter goes to the cell in the text"
+msgstr "Таблица только для просмотра: Enter ведёт к ячейке в тексте"
 
 msgid "All files are up to date"
 msgstr "Все файлы актуальны"
@@ -7132,9 +7828,6 @@ msgstr "Показать скрытые вкладки"
 
 msgid "Project View"
 msgstr "Вид проекта"
-
-msgid "{n} carets"
-msgstr "Курсоров: {n}"
 
 msgid "Column"
 msgstr "Столбец"
@@ -7304,14 +7997,8 @@ msgstr "Копировать в проект"
 msgid "Tab to switch"
 msgstr "Tab — переключить"
 
-msgid "Nothing found"
-msgstr "Ничего не найдено"
-
 msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
 msgstr "Введите имя: префикс или начала слов, например gcw для get_current_window"
-
-msgid "{n} lines"
-msgstr "Строк: {n}"
 
 msgid "Show Run window"
 msgstr "Показать окно запуска"
