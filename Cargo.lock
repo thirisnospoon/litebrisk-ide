@@ -3303,6 +3303,7 @@ dependencies = [
  "lsp",
  "markdown",
  "md-5 0.10.6",
+ "mermaid",
  "notebook",
  "platform",
  "project",
@@ -3315,6 +3316,7 @@ dependencies = [
  "settings",
  "sha2 0.10.9",
  "syntax",
+ "tabular",
  "terminal",
  "text",
  "update",
@@ -3509,6 +3511,10 @@ checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
 dependencies = [
  "autocfg",
 ]
+
+[[package]]
+name = "mermaid"
+version = "0.7.14"
 
 [[package]]
 name = "metal"
@@ -6117,6 +6123,10 @@ dependencies = [
  "core-foundation-sys",
  "libc",
 ]
+
+[[package]]
+name = "tabular"
+version = "0.7.14"
 
 [[package]]
 name = "taffy"

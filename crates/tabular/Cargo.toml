@@ -1,0 +1,8 @@
+[package]
+name = "tabular"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CSV and TSV text: delimiter detection, a row index over the text, sorting, filtering and column spans"
+
+[dependencies]
