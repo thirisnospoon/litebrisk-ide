@@ -194,7 +194,7 @@ impl Workspace {
             let names = |this: &Workspace, cx: &gpui::App| {
                 this.packages
                     .as_ref()
-                    .map(|p| p.visible(cx).iter().filter(|p| p.name.starts_with("brisk")).map(|p| format!("{} {}", p.name, p.version)).collect::<Vec<_>>())
+                    .map(|p| p.visible(cx).iter().filter(|p| p.name.starts_with("litebrisk")).map(|p| format!("{} {}", p.name, p.version)).collect::<Vec<_>>())
                     .unwrap_or_default()
             };
             let _ = this.update_in(cx, |this, window, cx| {
@@ -203,7 +203,7 @@ impl Workspace {
                 eprintln!("smoke-pkgqueue: working set before suggestions {:.1} MB", mb());
                 let name = p.name.clone();
                 window.focus(&name.read(cx).focus_handle(cx));
-                this.smoke_type("brisk", window, cx);
+                this.smoke_type("litebrisk", window, cx);
             });
             for _ in 0..100 {
                 pause(100).await;
@@ -243,7 +243,7 @@ impl Workspace {
             pause(2000).await;
             eprintln!("smoke-pkgqueue: working set 2 s later {:.1} MB", mb());
             let _ = this.update_in(cx, |this, window, cx| {
-                eprintln!("smoke-pkgqueue: typed brisk -> suggestions {:?}", this.packages.as_ref().map(|p| p.suggestions.clone()));
+                eprintln!("smoke-pkgqueue: typed litebrisk -> suggestions {:?}", this.packages.as_ref().map(|p| p.suggestions.clone()));
                 this.smoke_press("down enter", window, cx);
                 let p = this.packages.as_ref().unwrap();
                 let in_version = p.version.read(cx).focus_handle(cx).is_focused(window);
