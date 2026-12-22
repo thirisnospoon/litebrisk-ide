@@ -350,10 +350,10 @@ impl Workspace {
         for (k, &ix) in chain.iter().enumerate() {
             let o = &outline[ix];
             let (icon, color): (&str, gpui::Hsla) = match o.kind {
-                syntax::OutlineKind::Class => ("C", gpui::rgb(0x4b8bbe).into()),
-                syntax::OutlineKind::Method => ("m", gpui::rgb(0xe0a85a).into()),
-                syntax::OutlineKind::Function => ("ƒ", gpui::rgb(0xb07fd5).into()),
-                syntax::OutlineKind::Variable => ("v", gpui::rgb(0x9876aa).into()),
+                syntax::OutlineKind::Class => ("C", Theme::hues().steel),
+                syntax::OutlineKind::Method => ("m", Theme::hues().orange),
+                syntax::OutlineKind::Function => ("ƒ", Theme::hues().violet),
+                syntax::OutlineKind::Variable => ("v", Theme::hues().purple),
             };
             let ed = e.clone();
             row = row.child(crate::icons::ui_icon("chevron-right", 10., Theme::text_dim())).child(

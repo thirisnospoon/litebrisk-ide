@@ -217,11 +217,65 @@ pub fn button(id: &'static str, label: &'static str, enabled: bool, primary: boo
         .rounded(px(RADIUS))
         .border_1()
         .text_size(ui_px(12.5))
-        .when(primary && enabled, |d| d.bg(Theme::accent()).border_color(Theme::accent()).text_color(gpui::white()))
+        .when(primary && enabled, |d| d.bg(Theme::accent()).border_color(Theme::accent()).text_color(Theme::on_accent()))
         .when(!(primary && enabled), |d| d.border_color(Theme::divider()))
         .when(!enabled, |d| d.text_color(Theme::text_dim()))
         .when(enabled, |d| button_states(d.cursor_pointer(), primary))
         .child(label)
+}
+
+/// One of several choices (or the half of a − / + pair): outlined, tinted when `on`.
+pub fn chip(id: impl Into<gpui::ElementId>, label: String, on: bool, focused: bool) -> Stateful<Div> {
+    div()
+        .id(id)
+        .relative()
+        .px(px(10.))
+        .h(ui_px(26.))
+        .flex()
+        .items_center()
+        .rounded(px(5.))
+        .cursor_pointer()
+        .border_1()
+        .border_color(if on { Theme::accent() } else { Theme::divider() })
+        .when(on, |x| x.bg(Theme::selection_row()))
+        .when(!on, |x| x.hover(|st| st.bg(Theme::hover_row())).active(|st| st.bg(Theme::press())))
+        .child(label)
+        .when(focused, |x| x.child(focus_ring(5., 0.)))
+}
+
+/// A checkbox with its label and a dimmer note; filled with the accent when on, so its focus
+/// ring sits outside.
+pub fn checkbox(id: impl Into<gpui::ElementId>, on: bool, focused: bool, label: &'static str, note: &'static str) -> Stateful<Div> {
+    div()
+        .id(id)
+        .flex()
+        .items_center()
+        .gap(px(8.))
+        .cursor_pointer()
+        .child(
+            div()
+                .relative()
+                .size(ui_px(16.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(3.))
+                .border_1()
+                .border_color(if on { Theme::accent() } else { Theme::divider() })
+                .when(on, |x| x.bg(Theme::accent()).child(crate::icons::ui_icon("check-bold", 12., Theme::on_accent())))
+                .when(focused, |x| x.child(focus_ring(3., if on { 3. } else { 0. }))),
+        )
+        // Label and note wrap when a translation is longer than the row.
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_wrap()
+                .gap_x(px(8.))
+                .child(div().min_w_0().child(label))
+                .when(!note.is_empty(), |x| x.child(div().min_w_0().text_color(Theme::text_dim()).child(note))),
+        )
 }
 
 /// A square icon button of the same height as the inputs.

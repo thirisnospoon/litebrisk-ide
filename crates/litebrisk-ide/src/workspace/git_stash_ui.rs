@@ -456,8 +456,8 @@ impl Workspace {
                     .items_center()
                     .justify_center()
                     .text_size(ui_px(10.))
-                    .text_color(gpui::white())
-                    .when(untracked, |x| x.child(crate::icons::ui_icon("check-bold", 10., gpui::white()))),
+                    .text_color(Theme::on_accent())
+                    .when(untracked, |x| x.child(crate::icons::ui_icon("check-bold", 10., Theme::on_accent()))),
             )
             .child(tr("Include untracked files"))
             .on_mouse_down(

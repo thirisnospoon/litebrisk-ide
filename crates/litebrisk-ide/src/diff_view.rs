@@ -22,6 +22,7 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::path::PathBuf;
 use std::rc::Rc;
+use syntax::Highlight;
 
 /// Unchanged lines kept around a change when the rest is collapsed.
 const CONTEXT: usize = 4;
@@ -64,10 +65,10 @@ impl DiffPrefs {
     }
 }
 
-/// One side's text, split into lines (tabs expanded), with syntax colors per line.
+/// One side's text, split into lines (tabs expanded), with the kinds of code per line.
 pub(crate) struct Side {
     pub(crate) lines: Vec<SharedString>,
-    colors: Vec<Vec<(Range<usize>, Hsla)>>,
+    colors: Vec<Vec<(Range<usize>, Highlight)>>,
 }
 
 /// Tabs as 4 spaces, and where each original byte lands in the expanded line.
@@ -123,7 +124,7 @@ impl Side {
                 let r = &spans[k].range;
                 let (a, b) = (r.start.max(s) - s, r.end.min(e) - s);
                 if a < b {
-                    cs.push((map[a]..map[b], Theme::syntax(spans[k].kind)));
+                    cs.push((map[a]..map[b], spans[k].kind));
                 }
                 k += 1;
             }
@@ -133,13 +134,13 @@ impl Side {
         Self { lines, colors }
     }
 
-    pub(crate) fn line(&self, i: Option<usize>) -> (SharedString, &[(Range<usize>, Hsla)]) {
+    pub(crate) fn line(&self, i: Option<usize>) -> (SharedString, &[(Range<usize>, Highlight)]) {
         i.and_then(|i| self.lines.get(i).map(|l| (l.clone(), self.colors[i].as_slice()))).unwrap_or_default()
     }
 }
 
 /// Text runs for a line: syntax colors, plus a background on the changed words.
-fn runs(len: usize, colors: &[(Range<usize>, Hsla)], words: &[Range<usize>], word_bg: Hsla) -> Vec<TextRun> {
+fn runs(len: usize, colors: &[(Range<usize>, Highlight)], words: &[Range<usize>], word_bg: Hsla) -> Vec<TextRun> {
     let mut cuts = vec![0, len];
     for (r, _) in colors {
         cuts.extend([r.start.min(len), r.end.min(len)]);
@@ -154,14 +155,14 @@ fn runs(len: usize, colors: &[(Range<usize>, Hsla)], words: &[Range<usize>], wor
         .filter(|w| w[0] < w[1])
         .map(|w| {
             let a = w[0];
-            let color = colors.iter().find(|(r, _)| r.start <= a && a < r.end).map(|(_, c)| *c).unwrap_or_else(Theme::text);
+            let color = colors.iter().find(|(r, _)| r.start <= a && a < r.end).map(|(_, h)| Theme::syntax(*h)).unwrap_or_else(Theme::text);
             let bg = words.iter().any(|r| r.start <= a && a < r.end).then_some(word_bg);
             TextRun { len: w[1] - a, font: font.clone(), color, background_color: bg, underline: None, strikethrough: None }
         })
         .collect()
 }
 
-pub(crate) fn line_text(text: SharedString, colors: &[(Range<usize>, Hsla)], words: &[Range<usize>], word_bg: Hsla) -> gpui::AnyElement {
+pub(crate) fn line_text(text: SharedString, colors: &[(Range<usize>, Highlight)], words: &[Range<usize>], word_bg: Hsla) -> gpui::AnyElement {
     if text.is_empty() {
         return div().into_any_element();
     }
@@ -264,8 +265,8 @@ fn hunk_checkbox(on: Option<bool>, size: f32) -> gpui::Div {
         .flex()
         .items_center()
         .justify_center()
-        .when(on == Some(true), |d| d.child(crate::icons::ui_icon("check-bold", size - 4., gpui::white())))
-        .when(on.is_none(), |d| d.child(crate::icons::ui_icon("minus", size - 4., gpui::white())))
+        .when(on == Some(true), |d| d.child(crate::icons::ui_icon("check-bold", size - 4., Theme::on_accent())))
+        .when(on.is_none(), |d| d.child(crate::icons::ui_icon("minus", size - 4., Theme::on_accent())))
 }
 
 /// Sizes in the strip between the panes when it has commit checkboxes: a line's box, a

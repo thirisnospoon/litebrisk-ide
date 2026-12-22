@@ -42,7 +42,7 @@ async fn rows(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext) -> (Pat
 }
 
 /// With LITEBRISK_IDE_TOUR_SYNC: asks the screenshot script for a picture and waits for it.
-async fn shot(name: &str, cx: &AsyncWindowContext) {
+pub(super) async fn shot(name: &str, cx: &AsyncWindowContext) {
     let Some(dir) = std::env::var_os("LITEBRISK_IDE_TOUR_SYNC").map(std::path::PathBuf::from) else { return };
     wait(cx, 400).await;
     let _ = std::fs::write(dir.join(format!("{name}.ready")), name);

@@ -658,7 +658,7 @@ impl Workspace {
                     }
                 }))
         };
-        let green: gpui::Hsla = gpui::rgb(0x5fb865).into();
+        let green: gpui::Hsla = Theme::hues().green;
         let state = if !running {
             tr("not running").to_string()
         } else if p.waiting_input.is_some() {

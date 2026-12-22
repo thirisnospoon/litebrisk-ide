@@ -61,12 +61,12 @@ The zip contains:
 
 - `litebrisk-ide.exe`
 - `README.md`, `LICENSE` (GPL-3.0) and `NOTICE` (its additional term: the credit line)
-- `THIRD-PARTY-NOTICES.txt`, the licenses of the Rust crates and icons compiled into `litebrisk-ide.exe`
+- `THIRD-PARTY-NOTICES.txt`, the licenses of the Rust crates, icons and color theme palettes compiled into `litebrisk-ide.exe`
 - `lib\debugpy`, the debugger, with its license files
 - `lib\ty.exe` and `lib\ruff.exe` with their licenses, so code insight and inspections work without installing anything
 - `portable`, a marker file that switches on portable mode
 
-`THIRD-PARTY-NOTICES.txt` is committed to the repository. After changing dependencies, regenerate it with `scripts\third-party-notices.ps1`, which reads `cargo metadata` and the license files in the crate sources.
+`THIRD-PARTY-NOTICES.txt` is committed to the repository. After changing dependencies, regenerate it with `scripts\third-party-notices.ps1`, which reads `cargo metadata` and the license files in the crate sources, and adds `THIRD-PARTY-THEMES.md`, the credits of the color themes.
 
 Before a release, `cargo deny check licenses` (with [cargo-deny](https://github.com/EmbarkStudios/cargo-deny)) checks every crate compiled for Windows and Linux against the licenses allowed in `deny.toml`: permissive ones and MPL-2.0. A new dependency under GPL, LGPL or AGPL fails the check. Where a crate offers a choice (`self_cell` is Apache-2.0 OR GPL-2.0), the permissive license applies.
 

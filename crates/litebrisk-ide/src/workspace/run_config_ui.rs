@@ -878,7 +878,7 @@ impl Workspace {
                 .items_center()
                 .rounded(px(5.))
                 .cursor_pointer()
-                .when(primary, |b| b.bg(Theme::accent()).text_color(gpui::white()))
+                .when(primary, |b| b.bg(Theme::accent()).text_color(Theme::on_accent()))
                 .when(!primary, |b| b.border_1().border_color(Theme::divider()).hover(|s| s.bg(Theme::hover_row())))
                 .active(|s| s.bg(Theme::press()))
                 .child(tr(label))

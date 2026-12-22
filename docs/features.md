@@ -22,12 +22,21 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 - File → Manage IDE Settings → Export Settings… writes a zip with the parts you tick: Settings (`settings.json`), Keymap, File templates, Replace sets, Spelling dictionary. Only parts that exist are offered. Recent projects, window layout, per-project files (`.litebrisk-ide`, data sources) and passwords are never exported.
 - Import Settings… asks for the zip, lists the parts it holds and applies the ones you tick. A file it replaces is kept next to it with `.bak` added. Settings and the keymap apply at once; the dictionary after a restart, which the dialog offers. Both the installed and the portable layout (`data` folder) use their own settings folder. Zips from elsewhere: entries that are not one of these parts, or that point outside the folder, are ignored; files over 16 MB are refused.
 
+### Color themes
+
+- Settings → Appearance → Theme shows every theme as a small picture of code in its colors, the dark ones first. A click or an arrow key applies it to the whole window at once; `Esc` or Cancel brings the previous one back, OK saves.
+- View → Switch Theme… (``Ctrl+` ``, also in Find Action) is the same as a list: the arrows show the themes, typing filters them, `Enter` keeps the one shown, `Esc` or a click outside goes back.
+- Litebrisk IDE's own: Litebrisk Dark (the default), Litebrisk Light, Ember (warm), OLED Black, High Contrast. From known palettes: Dracula, Monokai, One Dark, One Light, Catppuccin Mocha, Macchiato and Latte, Nord, Gruvbox Dark and Light, Tokyo Night, Solarized Dark and Light, GitHub Dark and Light, Ayu Dark, Mirage and Light, Rosé Pine and Rosé Pine Dawn, Everforest, Night Owl. Their authors are in [THIRD-PARTY-THEMES.md](../THIRD-PARTY-THEMES.md).
+- A theme covers the interface, code, diffs, the Terminal and the Run console with their 16 ANSI colors, Markdown previews, notebooks, the file map and the file icons. Where a palette's color is too faint for text on one of its backgrounds, Litebrisk IDE uses a lighter or darker shade of it.
+- The theme is saved in `settings.json` as `"theme": "<id>"` and goes with Export Settings…. An id this version does not know shows Litebrisk Dark and is kept in the file.
+- A theme is one table in `crates/themes/src/palettes.rs`. The tests of the crate check the contrast of every text color on every background it is drawn on.
+
 ### UI style: Floating and Classic
 
 - Settings → Appearance → UI style switches between Classic and Floating. The change applies immediately and is saved in `settings.json`.
 - Floating: tool windows and the editor are rounded panels (radius 8, gap 6 px) on a slightly darker frame. Tabs are pills. Each group of a split editor has its own panel. The file path is shown as breadcrumbs in the editor panel header. Active stripe buttons are pills. Popups, menus and dialogs have radius 10 and a soft shadow.
 - Called Islands before 0.7.8; a saved `"ui_style": "islands"` still means Floating.
-- `LITEBRISK_IDE_DESIGN=floating` or `LITEBRISK_IDE_DESIGN=classic` overrides the setting. It can be combined with a palette, e.g. `floating,graphite`.
+- `LITEBRISK_IDE_DESIGN=floating` or `LITEBRISK_IDE_DESIGN=classic` overrides the setting.
 
 ### Scaling
 

@@ -25,6 +25,7 @@ history.workspace = true
 run.workspace = true
 docker.workspace = true
 settings.workspace = true
+themes.workspace = true
 i18n.workspace = true
 lint.workspace = true
 format.workspace = true

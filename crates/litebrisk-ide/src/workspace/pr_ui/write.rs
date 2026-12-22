@@ -87,7 +87,7 @@ fn button(id: impl Into<SharedString>, label: impl Into<SharedString>, enabled: 
         .rounded(px(4.))
         .border_1()
         .text_size(ui_px(12.5))
-        .when(primary && enabled, |d| d.bg(Theme::accent()).border_color(Theme::accent()).text_color(gpui::white()))
+        .when(primary && enabled, |d| d.bg(Theme::accent()).border_color(Theme::accent()).text_color(Theme::on_accent()))
         .when(!(primary && enabled), |d| d.border_color(Theme::divider()))
         .when(!enabled, |d| d.text_color(Theme::text_dim()))
         .child(label.into());
@@ -594,7 +594,7 @@ impl PrModel {
                                     .items_center()
                                     .justify_center()
                                     .text_size(ui_px(10.))
-                                    .text_color(gpui::white())
+                                    .text_color(Theme::on_accent())
                                     .when(del, |d| d.child("✓")),
                             )
                             .child(tr("Delete branch"))

@@ -1073,7 +1073,7 @@ impl PrModel {
                                     .items_center()
                                     .justify_center()
                                     .text_size(ui_px(10.))
-                                    .text_color(gpui::white())
+                                    .text_color(Theme::on_accent())
                                     .when(draft, |d| d.child("✓")),
                             )
                             .child(tr("Draft"))

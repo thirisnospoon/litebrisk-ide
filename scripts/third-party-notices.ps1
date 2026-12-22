@@ -84,6 +84,11 @@ foreach ($p in $deps) {
 }
 
 Add $rule
+Add "Color themes"
+Add $rule
+Add (Get-Content -Raw -Encoding UTF8 (Join-Path $root 'THIRD-PARTY-THEMES.md'))
+Add ""
+Add $rule
 Add "Standard license texts"
 Add $rule
 Add "--- MIT License ---"

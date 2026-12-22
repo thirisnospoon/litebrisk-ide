@@ -1127,8 +1127,8 @@ impl Workspace {
                         .rounded(px(5.))
                         .text_size(ui_px(13.))
                         .cursor_pointer()
-                        .when(f.confirm_replace, |d| d.bg(Theme::error()))
-                        .when(!f.confirm_replace, |d| d.bg(Theme::accent()))
+                        .when(f.confirm_replace, |d| d.bg(Theme::error()).text_color(Theme::on_error()))
+                        .when(!f.confirm_replace, |d| d.bg(Theme::accent()).text_color(Theme::accent_label()))
                         .child(label)
                         .on_click(cx.listener(|this, _, window, cx| this.replace_all(window, cx))),
                 )

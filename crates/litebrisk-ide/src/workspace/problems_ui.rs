@@ -251,7 +251,7 @@ enum Row {
 fn icon(s: Severity) -> (&'static str, gpui::Hsla) {
     match s {
         Severity::Error => ("✗", Theme::error()),
-        Severity::Warning => ("⚠", gpui::rgb(0xc9a032).into()),
+        Severity::Warning => ("⚠", Theme::hues().amber),
         Severity::Unused => ("⚠", Theme::text_muted()),
         Severity::Typo => ("✎", Theme::typo()),
     }

@@ -95,23 +95,24 @@ fn matches(label: &str, prefix: &str) -> Option<u8> {
 }
 
 /// One-letter kind badge and its color.
-fn kind_badge(kind: u32) -> (&'static str, u32) {
+fn kind_badge(kind: u32) -> (&'static str, gpui::Hsla) {
+    let h = Theme::hues();
     match kind {
         // Method, function, constructor.
-        2 => ("m", 0xc77dbb),
-        3 | 4 => ("f", 0xc77dbb),
+        2 => ("m", h.pink),
+        3 | 4 => ("f", h.pink),
         // Field, property.
-        5 | 10 => ("p", 0xcf8e6d),
-        6 | 12 => ("v", 0x6aab73),
-        7 | 22 => ("c", 0x56a8f5),
-        8 => ("I", 0x56a8f5),
-        13 | 20 => ("e", 0x56a8f5),
-        25 => ("T", 0x56a8f5),
-        9 | 19 => ("▣", 0x8c8c8c),
-        14 => ("k", 0xcf8e6d),
-        21 => ("C", 0x6aab73),
-        15 => ("s", 0x8c8c8c),
-        _ => ("·", 0x8c8c8c),
+        5 | 10 => ("p", h.copper),
+        6 | 12 => ("v", h.leaf),
+        7 | 22 => ("c", h.sky),
+        8 => ("I", h.sky),
+        13 | 20 => ("e", h.sky),
+        25 => ("T", h.sky),
+        9 | 19 => ("▣", h.gray),
+        14 => ("k", h.copper),
+        21 => ("C", h.leaf),
+        15 => ("s", h.gray),
+        _ => ("·", h.gray),
     }
 }
 
@@ -583,7 +584,7 @@ impl Editor {
                         .gap(px(6.))
                         .px(px(6.))
                         .when(i == c.selected, |d| d.bg(Theme::selection_row()))
-                        .child(gpui::div().w(px(14.)).text_color(gpui::rgb(color)).child(badge))
+                        .child(gpui::div().w(px(14.)).text_color(color).child(badge))
                         .child(gpui::div().text_color(Theme::text()).whitespace_nowrap().child(it.label.clone()))
                         .child(
                             gpui::div()

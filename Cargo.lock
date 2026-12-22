@@ -3317,6 +3317,7 @@ dependencies = [
  "syntax",
  "terminal",
  "text",
+ "themes",
  "update",
  "web",
  "zip",
@@ -5541,6 +5542,7 @@ dependencies = [
  "i18n",
  "platform",
  "serde_json",
+ "themes",
  "zip",
 ]
 
@@ -6193,6 +6195,7 @@ version = "0.7.14"
 dependencies = [
  "alacritty_terminal",
  "platform",
+ "themes",
  "unicode-width",
 ]
 
@@ -6204,6 +6207,10 @@ dependencies = [
  "ropey",
  "similar",
 ]
+
+[[package]]
+name = "themes"
+version = "0.7.14"
 
 [[package]]
 name = "thiserror"

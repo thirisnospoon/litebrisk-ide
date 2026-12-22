@@ -45,6 +45,7 @@ mod http_ui;
 pub(crate) use git_ui::fmt_time;
 pub(crate) use trust_ui::decide as decide_trust;
 mod about_ui;
+mod theme_ui;
 mod support_ui;
 mod auto_test_ui;
 mod before_launch_ui;
@@ -607,6 +608,7 @@ pub struct Workspace {
     /// The breakpoint whose condition the popup edits.
     debug_edit: Option<(Entity<Editor>, usize)>,
     settings_dialog: Option<settings_ui::SettingsDialog>,
+    theme_switch: Option<theme_ui::ThemeSwitch>,
     recent: Vec<PathBuf>,
     /// Bookmarks of files that are not open.
     bookmarks: Vec<bookmarks_ui::Stored>,
@@ -912,6 +914,7 @@ impl Workspace {
             ctrl_alone: false,
             ctrl_clone: false,
             settings_dialog: None,
+            theme_switch: None,
             status: tr("Indexing…").into(),
             status_log: Default::default(),
             reindex_gen: 0,
@@ -1385,6 +1388,11 @@ impl Workspace {
                 return;
             }
             self.menu = None;
+        }
+        if self.theme_switch.is_some() {
+            self.theme_switch_key(e, window, cx);
+            cx.stop_propagation();
+            return;
         }
         if self.db.dialog_open(cx) {
             self.db_dialog_key(e, window, cx);
@@ -2528,6 +2536,7 @@ impl Workspace {
                     .h(ui_px(24.))
                     .rounded(px(5.))
                     .bg(Theme::accent())
+                    .text_color(Theme::accent_label())
                     .flex()
                     .items_center()
                     .justify_center()
@@ -2739,10 +2748,10 @@ impl Workspace {
     fn structure_row(i: usize, it: syntax::OutlineItem, current: Option<usize>, ed: Option<Entity<Editor>>, cx: &mut Context<Self>) -> gpui::AnyElement {
         {
             let (glyph, color) = match it.kind {
-                syntax::OutlineKind::Class => ("C", gpui::rgb(0x6c9be8)),
-                syntax::OutlineKind::Function => ("f", gpui::rgb(0xe0a85a)),
-                syntax::OutlineKind::Method => ("m", gpui::rgb(0xcf8e6d)),
-                syntax::OutlineKind::Variable => ("v", gpui::rgb(0x9876aa)),
+                syntax::OutlineKind::Class => ("C", Theme::hues().blue),
+                syntax::OutlineKind::Function => ("f", Theme::hues().orange),
+                syntax::OutlineKind::Method => ("m", Theme::hues().copper),
+                syntax::OutlineKind::Variable => ("v", Theme::hues().purple),
             };
             let ed = ed.clone();
             let line = it.line;
@@ -2855,12 +2864,12 @@ impl Workspace {
                         let name = ed.revision.as_ref().map(|r| r.0.rsplit('/').next().unwrap_or(&r.0).to_string());
                         let (icon, color) = file_icon(name.as_deref().unwrap_or(&title), false);
                         let vcs = ed.path.as_deref().and_then(|p| self.file_status(p, cx)).map(git_ui::status_color);
-                        let vcs = if ed.disk_conflict.is_some() { Some(gpui::rgb(0xe0b84a).into()) } else { vcs };
+                        let vcs = if ed.disk_conflict.is_some() { Some(Theme::hues().yellow) } else { vcs };
                         (title, icon, color, vcs, ed.buffer.is_dirty())
                     }
                     Tab::Diff(d) => (d.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
-                    Tab::Grid(g) => (g.read(cx).title.clone(), "▦", gpui::rgb(0x6c9be8).into(), None, false),
-                    Tab::Data(v) => (v.read(cx).title.clone(), "▦", gpui::rgb(0xd0a35c).into(), None, false),
+                    Tab::Grid(g) => (g.read(cx).title.clone(), "▦", Theme::hues().blue, None, false),
+                    Tab::Data(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
                     Tab::Image(v) => {
                         let title = v.read(cx).title.clone();
@@ -3378,9 +3387,9 @@ impl Workspace {
         let (icon, color) = match &it.target {
             Target::File(_) => file_icon(&it.label, false),
             Target::Dir(_) => file_icon(&it.label, true),
-            Target::Action(_) => ("⚡", gpui::rgb(0xb3ae60).into()),
+            Target::Action(_) => ("⚡", Theme::hues().olive),
             Target::Line(_) | Target::LineCol(..) => ("↧", Theme::text_muted()),
-            Target::Branch(b) if b.current => ("★", gpui::rgb(0xe0a85a).into()),
+            Target::Branch(b) if b.current => ("★", Theme::hues().orange),
             Target::Branch(b) if b.remote => ("☁", Theme::text_muted()),
             Target::Branch(_) => ("⎇", Theme::text_muted()),
             Target::NewBranch => ("+", Theme::text_muted()),
@@ -3391,15 +3400,15 @@ impl Workspace {
             Target::Task => ("◷", Theme::accent()),
             Target::Tab(_) | Target::CompareWith(_) => file_icon(&it.label, false),
             Target::RunConfig(None, _) => ("▤", Theme::text_muted()),
-            Target::RunConfig(Some(_), _) | Target::StopAndRerun(_) => ("▶", gpui::rgb(0x5fb865).into()),
+            Target::RunConfig(Some(_), _) | Target::StopAndRerun(_) => ("▶", Theme::hues().green),
             Target::Extract(..) => ("ft:archive", Theme::text_muted()),
             Target::OpenInSystem(_) => ("↗", Theme::text_muted()),
             Target::EditRunConfigs => ("✎", Theme::text_muted()),
             Target::SaveRunConfig(_) => ("⎙", Theme::text_muted()),
-            Target::Interpreter(_) => ("◆", gpui::rgb(0x4b8bbe).into()),
-            Target::AddInterpreter | Target::CreateVenv(_) | Target::SyncEnv(_) | Target::AddSsh | Target::AddDocker => ("+", gpui::rgb(0x4b8bbe).into()),
-            Target::SshHost(h) if run::wsl::distro_of(h).is_some() => ("+", gpui::rgb(0x4b8bbe).into()),
-            Target::SshUse(_) | Target::SshHost(_) | Target::SshPython(..) => ("◆", gpui::rgb(0x4b8bbe).into()),
+            Target::Interpreter(_) => ("◆", Theme::hues().steel),
+            Target::AddInterpreter | Target::CreateVenv(_) | Target::SyncEnv(_) | Target::AddSsh | Target::AddDocker => ("+", Theme::hues().steel),
+            Target::SshHost(h) if run::wsl::distro_of(h).is_some() => ("+", Theme::hues().steel),
+            Target::SshUse(_) | Target::SshHost(_) | Target::SshPython(..) => ("◆", Theme::hues().steel),
             Target::DockerConnect(_) | Target::DockerPython(_) | Target::DockerUp(..) => ("+", gpui::rgb(0x2496ed).into()),
             Target::KeymapPick(_)
             | Target::KeymapAdd(_)
@@ -3407,16 +3416,16 @@ impl Workspace {
             | Target::KeymapReset(_)
             | Target::KeymapResetAll
             | Target::KeymapImport => ("⌨", Theme::text_muted()),
-            Target::RunAnything(_) => ("▶", gpui::rgb(0x5fb865).into()),
-            Target::Intention(_) => ("✦", gpui::rgb(0xe0b84a).into()),
-            Target::Rename(_) => ("✎", gpui::rgb(0x4b8bbe).into()),
+            Target::RunAnything(_) => ("▶", Theme::hues().green),
+            Target::Intention(_) => ("✦", Theme::hues().yellow),
+            Target::Rename(_) => ("✎", Theme::hues().steel),
             Target::Project(project_ui::ProjectCmd::New) => ("+", Theme::text_muted()),
-            Target::Project(project_ui::ProjectCmd::Open) => ("▰", gpui::rgb(0x8c8f96).into()),
-            Target::Project(_) => ("▣", gpui::rgb(0x4b8bbe).into()),
-            Target::Symbol(_, _, _, syntax::OutlineKind::Class) => ("C", gpui::rgb(0x4b8bbe).into()),
-            Target::Symbol(_, _, _, syntax::OutlineKind::Method) => ("m", gpui::rgb(0xe0a85a).into()),
-            Target::Symbol(_, _, _, syntax::OutlineKind::Variable) => ("v", gpui::rgb(0x9876aa).into()),
-            Target::Symbol(..) => ("ƒ", gpui::rgb(0xb07fd5).into()),
+            Target::Project(project_ui::ProjectCmd::Open) => ("▰", Theme::hues().slate),
+            Target::Project(_) => ("▣", Theme::hues().steel),
+            Target::Symbol(_, _, _, syntax::OutlineKind::Class) => ("C", Theme::hues().steel),
+            Target::Symbol(_, _, _, syntax::OutlineKind::Method) => ("m", Theme::hues().orange),
+            Target::Symbol(_, _, _, syntax::OutlineKind::Variable) => ("v", Theme::hues().purple),
+            Target::Symbol(..) => ("ƒ", Theme::hues().violet),
             Target::FileDo(_) | Target::Import(_) => ("✓", Theme::file_added()),
             Target::Url(_) => ("↗", Theme::accent()),
             Target::Bookmark(..) | Target::Mnemonic(_) => ("▮", Theme::bookmark()),
@@ -3782,6 +3791,7 @@ impl Render for Workspace {
             .children(self.render_rebase_dialog(cx).map(|e| fade_in("rebase-dialog-in", e, Enter::Dialog)))
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
+            .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
             .children(self.render_menu(viewport, cx).map(|e| fade_in("menu-in", e, Enter::Menu)))
             .children(crate::stall::frame_probe())
     }

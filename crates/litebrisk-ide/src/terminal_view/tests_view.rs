@@ -1,11 +1,11 @@
 //! The test runner part of a Run tab: a live tree of tests on the left,
 //! the console (or the selected test's output and failure) on the right.
 
-use super::{RunEvent, TermEvent, TerminalPanel, LINK};
+use super::{RunEvent, TermEvent, TerminalPanel};
 use crate::theme::{mono_font, Theme};
 use futures::channel::mpsc;
 use gpui::prelude::*;
-use gpui::{div, font, px, rgb, uniform_list, Context, Hsla, ScrollHandle, ScrollStrategy, UniformListScrollHandle};
+use gpui::{div, font, px, uniform_list, Context, Hsla, ScrollHandle, ScrollStrategy, UniformListScrollHandle};
 use i18n::{tr, trf};
 use run::pytest::history;
 use run::{TestFeed, TestStatus, TestTree, TreeView};
@@ -57,7 +57,7 @@ pub(super) fn status_icon(s: TestStatus) -> gpui::Svg {
         TestStatus::Failed => ("circle-x", Theme::error()),
         TestStatus::Error => ("circle-alert", Theme::error()),
         TestStatus::Skipped => ("circle-slash", Theme::text_muted()),
-        TestStatus::Running => ("loader-circle", rgb(0x6c9be8).into()),
+        TestStatus::Running => ("loader-circle", Theme::hues().blue),
         TestStatus::Pending => ("circle", Theme::text_dim()),
     };
     crate::icons::icon(name, 14., color)
@@ -66,11 +66,11 @@ pub(super) fn status_icon(s: TestStatus) -> gpui::Svg {
 #[cfg(feature = "smoke")]
 pub(super) fn status_glyph(s: TestStatus) -> (&'static str, Hsla) {
     match s {
-        TestStatus::Passed => ("✓", rgb(0x5fb865).into()),
-        TestStatus::Failed => ("✗", rgb(0xf05d5d).into()),
-        TestStatus::Error => ("!", rgb(0xf05d5d).into()),
+        TestStatus::Passed => ("✓", Theme::hues().green),
+        TestStatus::Failed => ("✗", Theme::hues().red),
+        TestStatus::Error => ("!", Theme::hues().red),
         TestStatus::Skipped => ("⊘", Theme::text_muted()),
-        TestStatus::Running => ("◌", rgb(0x6c9be8).into()),
+        TestStatus::Running => ("◌", Theme::hues().blue),
         TestStatus::Pending => ("○", Theme::text_dim()),
     }
 }
@@ -615,8 +615,8 @@ impl TerminalPanel {
                                                     .justify_center()
                                                     .rounded(px(3.))
                                                     .text_size(px(11.))
-                                                    .text_color(if sel { rgb(0x5fb865).into() } else { gpui::transparent_black() })
-                                                    .group_hover("test-row", |s| s.text_color(rgb(0x5fb865)))
+                                                    .text_color(if sel { Theme::hues().green } else { gpui::transparent_black() })
+                                                    .group_hover("test-row", |s| s.text_color(Theme::hues().green))
                                                     .hover(|s| s.bg(Theme::hover_row()))
                                                     .active(|s| s.bg(Theme::press()))
                                                     .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tr("Run this node (Ctrl+Shift+F10)").into())).into())
@@ -722,7 +722,7 @@ impl TerminalPanel {
                     pieces.push(
                         div()
                             .id(("test-link", ln * 64 + k))
-                            .text_color(super::hsla(LINK))
+                            .text_color(super::hsla(super::link_color()))
                             .underline()
                             .cursor_pointer()
                             .child(label)
@@ -734,7 +734,7 @@ impl TerminalPanel {
                 if at < chars.len() {
                     pieces.push(div().child(chars[at..].iter().collect::<String>()).into_any_element());
                 }
-                div().min_h(px(super::CELL_H)).flex().whitespace_nowrap().text_color(if red { rgb(0xf05d5d).into() } else { Theme::text() }).children(pieces)
+                div().min_h(px(super::CELL_H)).flex().whitespace_nowrap().text_color(if red { Theme::hues().red } else { Theme::text() }).children(pieces)
             })
             .collect();
         div()

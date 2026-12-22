@@ -6,5 +6,6 @@ license.workspace = true
 
 [dependencies]
 platform.workspace = true
+themes.workspace = true
 alacritty_terminal = { version = "0.26", default-features = false }
 unicode-width = "0.2"

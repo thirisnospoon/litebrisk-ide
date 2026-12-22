@@ -358,8 +358,8 @@ pub(super) fn checkbox(on: Option<bool>) -> gpui::Div {
         .text_size(ui_px(10.))
         .text_color(Theme::text())
         .child(match on {
-            Some(true) => crate::icons::ui_icon("check-bold", 10., gpui::white()).into_any_element(),
-            None => crate::icons::ui_icon("minus", 10., gpui::white()).into_any_element(),
+            Some(true) => crate::icons::ui_icon("check-bold", 10., Theme::on_accent()).into_any_element(),
+            None => crate::icons::ui_icon("minus", 10., Theme::on_accent()).into_any_element(),
             Some(false) => div().into_any_element(),
         })
 }
@@ -1579,6 +1579,7 @@ impl Workspace {
                         .py(px(6.))
                         .rounded(px(5.))
                         .bg(Theme::accent())
+                        .text_color(Theme::accent_label())
                         .text_size(ui_px(13.))
                         .cursor_pointer()
                         .child(tr("Create Git Repository…"))
@@ -1680,7 +1681,7 @@ impl Workspace {
                 .rounded(px(5.))
                 .text_size(ui_px(13.))
                 .cursor_pointer()
-                .when(primary, |d| d.bg(Theme::accent()))
+                .when(primary, |d| d.bg(Theme::accent()).text_color(Theme::accent_label()))
                 .when(!primary, |d| d.border_1().border_color(Theme::divider()))
                 .map(|d| crate::ui_kit::button_states(d, primary))
                 .child(label)
@@ -1806,7 +1807,7 @@ impl Workspace {
                 .child(crate::icons::ui_icon(
                     if b.current { "star" } else { "git-branch" },
                     14.,
-                    if b.current { gpui::rgb(0xe0a85a).into() } else { Theme::text_muted() },
+                    if b.current { Theme::hues().orange } else { Theme::text_muted() },
                 ))
                 .child(div().min_w_0().overflow_hidden().one_line().child(b.name.clone()))
         };
@@ -1972,7 +1973,7 @@ impl Workspace {
                         }
                         if pills.len() > keep {
                             let rest: Vec<String> = pills.drain(keep..).map(|p| p.2).collect();
-                            pills.push(("", format!("+{}", rest.len()), rest.join("\n"), gpui::rgb(0x9a9da3)));
+                            pills.push(("", format!("+{}", rest.len()), rest.join("\n"), Theme::hues().silver));
                         }
                         // Room for a cut first label and "+N" beside it.
                         let pills_min = match pills.len() {
@@ -1981,7 +1982,6 @@ impl Workspace {
                             _ => 76.,
                         };
                         let refs = pills.into_iter().enumerate().map(|(k, (icon, label, tip, color))| {
-                            let color: gpui::Hsla = color.into();
                             div()
                                 .id(("ref", i * 64 + k))
                                 .h(ui_px(17.))
@@ -2227,11 +2227,9 @@ impl Workspace {
 /// A commit's refs as labels: (icon, text, full name for the tooltip, color). A local branch
 /// and its remote twin on the same commit share one label, "origin & main"; HEAD marks the
 /// branch it points at.
-fn ref_pills(refs: &[String], remotes: &[&str]) -> Vec<(&'static str, String, String, gpui::Rgba)> {
-    const HEAD: u32 = 0xe0a85a;
-    const BRANCH: u32 = 0x6c9be8;
-    const REMOTE: u32 = 0x5fb865;
-    const TAG: u32 = 0xb3ae60;
+fn ref_pills(refs: &[String], remotes: &[&str]) -> Vec<(&'static str, String, String, gpui::Hsla)> {
+    let hues = Theme::hues();
+    let (head_color, branch_color, remote_color, tag_color) = (hues.orange, hues.blue, hues.green, hues.olive);
     let is_remote = |r: &str| remotes.contains(&r);
     let local: Vec<&str> =
         refs.iter().map(|r| r.strip_prefix("HEAD -> ").unwrap_or(r)).filter(|r| *r != "HEAD" && !r.starts_with("tag: ") && !is_remote(r)).collect();
@@ -2242,9 +2240,9 @@ fn ref_pills(refs: &[String], remotes: &[&str]) -> Vec<(&'static str, String, St
     let mut out = Vec::new();
     for r in refs {
         let (icon, label, tip, color) = if let Some(t) = r.strip_prefix("tag: ") {
-            ("tag", t.to_string(), trf("Tag {name}", &[("name", t)]), TAG)
+            ("tag", t.to_string(), trf("Tag {name}", &[("name", t)]), tag_color)
         } else if r == "HEAD" {
-            ("star", "HEAD".to_string(), tr("HEAD (detached)").to_string(), HEAD)
+            ("star", "HEAD".to_string(), tr("HEAD (detached)").to_string(), head_color)
         } else if r.ends_with("/HEAD") {
             // origin/HEAD only says which branch the remote checks out.
             continue;
@@ -2252,7 +2250,7 @@ fn ref_pills(refs: &[String], remotes: &[&str]) -> Vec<(&'static str, String, St
             if r.split_once('/').is_some_and(|(_, b)| local.contains(&b)) {
                 continue;
             }
-            ("cloud", r.clone(), trf("Remote branch {name}", &[("name", r)]), REMOTE)
+            ("cloud", r.clone(), trf("Remote branch {name}", &[("name", r)]), remote_color)
         } else {
             let (b, head) = match r.strip_prefix("HEAD -> ") {
                 Some(b) => (b, true),
@@ -2263,12 +2261,12 @@ fn ref_pills(refs: &[String], remotes: &[&str]) -> Vec<(&'static str, String, St
                 None => (b.to_string(), String::new()),
             };
             if head {
-                ("star", label, trf("Current branch {name}{also}", &[("name", b), ("also", &also)]), HEAD)
+                ("star", label, trf("Current branch {name}{also}", &[("name", b), ("also", &also)]), head_color)
             } else {
-                ("git-branch", label, trf("Branch {name}{also}", &[("name", b), ("also", &also)]), BRANCH)
+                ("git-branch", label, trf("Branch {name}{also}", &[("name", b), ("also", &also)]), branch_color)
             }
         };
-        out.push((icon, label, tip, gpui::rgb(color)));
+        out.push((icon, label, tip, color));
     }
     out
 }
