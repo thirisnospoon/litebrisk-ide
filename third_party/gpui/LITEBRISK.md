@@ -34,6 +34,13 @@ character. `src/platform/windows/keyboard.rs` now asks the layout (does some key
 give a character with Ctrl+Alt held?) and keeps the answer per layout, and
 `events.rs` uses that. The changed lines are marked `litebrisk:`.
 
+Idle frames on Windows: the vsync thread invalidated every window on every monitor frame, so
+an idle program woke 60 to 240 times a second. `FrameGate` in
+`src/platform/windows/vsync.rs` lets the thread rest after 10 frames in which no message
+was handled, nothing was drawn and no next frame was asked for
+(`PlatformWindow::frame_wanted`), and wakes it at the first of these. A resting thread still
+checks for a lost GPU device once a second. Marked `litebrisk:`.
+
 Very long lines: `ShapedLine::placed` in `src/text_system/line.rs` puts a piece of a
 line, shaped alone, where it sits in the whole line, so the editor shapes only the
 part of a 600 KB line that is in view. Marked `litebrisk:`.

@@ -841,7 +841,13 @@ impl PlatformWindow for WindowsWindow {
         self.0.state.borrow_mut().callbacks.appearance_changed = Some(callback);
     }
 
+    // litebrisk: see `FrameGate`.
+    fn frame_wanted(&self) {
+        FRAME_GATE.activity();
+    }
+
     fn draw(&self, scene: &Scene) {
+        FRAME_GATE.activity(); // litebrisk
         self.0.state.borrow_mut().renderer.draw(scene).log_err();
     }
 

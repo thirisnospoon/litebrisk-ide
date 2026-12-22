@@ -268,8 +268,15 @@ impl WindowsPlatform {
             .name("VSyncProvider".to_owned())
             .spawn(move || {
                 let vsync_provider = VSyncProvider::new();
+                // litebrisk: no frames are asked for while nothing happens (`FrameGate`).
+                let (mut quiet, mut resting) = (0, false);
                 loop {
-                    vsync_provider.wait_for_vsync();
+                    if resting {
+                        resting = !FRAME_GATE.rest(REST_CHECK);
+                    }
+                    if !resting {
+                        vsync_provider.wait_for_vsync();
+                    }
                     if check_device_lost(&directx_device.device) {
                         handle_gpu_device_lost(
                             &mut directx_device,
@@ -282,10 +289,17 @@ impl WindowsPlatform {
                     let Some(all_windows) = all_windows.upgrade() else {
                         break;
                     };
+                    if resting {
+                        continue;
+                    }
                     for hwnd in all_windows.read().iter() {
                         unsafe {
                             let _ = RedrawWindow(Some(hwnd.as_raw()), None, None, RDW_INVALIDATE);
                         }
+                    }
+                    resting = FRAME_GATE.frame_done(&mut quiet);
+                    if resting {
+                        quiet = 0;
                     }
                 }
             })
@@ -720,7 +734,11 @@ impl WindowsPlatformInner {
             | WM_GPUI_TASK_DISPATCHED_ON_MAIN_THREAD
             | WM_GPUI_DOCK_MENU_ACTION
             | WM_GPUI_KEYBOARD_LAYOUT_CHANGED
-            | WM_GPUI_GPU_DEVICE_LOST => self.handle_gpui_events(msg, wparam, lparam),
+            | WM_GPUI_GPU_DEVICE_LOST => {
+                let handled = self.handle_gpui_events(msg, wparam, lparam);
+                FRAME_GATE.activity(); // litebrisk: tasks may have changed what is shown
+                handled
+            }
             _ => None,
         };
         if let Some(result) = handled {

@@ -110,6 +110,11 @@ impl WindowsWindowInner {
             WM_GPUI_GPU_DEVICE_LOST => self.handle_device_lost(lparam),
             _ => None,
         };
+        // litebrisk: the vsync thread's own WM_PAINT is not activity; what it draws is
+        // (`WindowsWindow::draw`).
+        if msg != WM_PAINT {
+            FRAME_GATE.activity();
+        }
         if let Some(n) = handled {
             LRESULT(n)
         } else {
