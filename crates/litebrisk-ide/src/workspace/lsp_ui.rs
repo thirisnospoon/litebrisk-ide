@@ -473,7 +473,19 @@ pub(super) struct Nav {
 /// A file a refactoring changed: its path, text before and after, and whether it was open.
 type RefactoredFile = (PathBuf, String, String, bool);
 
-const NAV_LIMIT: usize = 100;
+pub(super) const NAV_LIMIT: usize = 100;
+
+impl Nav {
+    /// Remember a place for Back.
+    pub(super) fn leave(&mut self, from: NavPos) {
+        if self.back.last() != Some(&from) {
+            self.back.push(from);
+            if self.back.len() > NAV_LIMIT {
+                self.back.remove(0);
+            }
+        }
+    }
+}
 
 fn is_ident(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
@@ -513,11 +525,8 @@ impl Workspace {
     /// Navigate and remember where we came from.
     pub(super) fn navigate_to(&mut self, to: NavPos, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(h) = self.here(cx) {
-            if h != to && self.nav.back.last() != Some(&h) {
-                self.nav.back.push(h);
-                if self.nav.back.len() > NAV_LIMIT {
-                    self.nav.back.remove(0);
-                }
+            if h != to {
+                self.nav.leave(h);
             }
         }
         self.nav.forward.clear();
@@ -720,6 +729,7 @@ impl Workspace {
             | E::RunMark(..)
             | E::SetNextStatement(_)
             | E::UsagesWanted
+            | E::Vim
             | E::ShowUsagesAtCaret => {}
         }
     }

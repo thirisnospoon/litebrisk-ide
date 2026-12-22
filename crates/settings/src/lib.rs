@@ -46,6 +46,16 @@ pub struct Settings {
     pub smooth_caret: bool,
     /// Editor › General › Sticky Lines: "Show sticky lines".
     pub sticky_lines: bool,
+    /// Editor › Vim: the editors take Vim's commands.
+    pub vim_mode: bool,
+    /// `y`, `d` and `p` without a register name use the system clipboard.
+    pub vim_clipboard: bool,
+    /// Line numbers count from the caret's line.
+    pub vim_relative_numbers: bool,
+    /// Letters that leave insert mode like Esc.
+    pub vim_escape: VimEscape,
+    /// Ctrl+D, Ctrl+V, Ctrl+R... are Vim's in normal and visual mode, not the IDE's shortcuts.
+    pub vim_ctrl_keys: bool,
     /// Editor › General › Appearance: "Show whitespaces" (the default for every editor).
     pub show_whitespaces: bool,
     /// Editor › General › Appearance: "Hide secrets" (API keys, tokens and passwords drawn
@@ -82,6 +92,31 @@ pub struct Settings {
     /// one) and those hidden.
     pub tool_button_order: Vec<String>,
     pub hidden_tool_buttons: Vec<String>,
+}
+
+/// Vim mode: what leaves insert mode besides Esc.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum VimEscape {
+    #[default]
+    Off,
+    Jk,
+    Jj,
+}
+
+impl VimEscape {
+    pub const ALL: [VimEscape; 3] = [VimEscape::Off, VimEscape::Jk, VimEscape::Jj];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            VimEscape::Off => "",
+            VimEscape::Jk => "jk",
+            VimEscape::Jj => "jj",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|e| e.as_str() == s)
+    }
 }
 
 /// How wide the scrollbar's map is.
@@ -141,6 +176,11 @@ impl Default for Settings {
             caret_blinking: true,
             smooth_caret: false,
             sticky_lines: true,
+            vim_mode: false,
+            vim_clipboard: false,
+            vim_relative_numbers: false,
+            vim_escape: VimEscape::Off,
+            vim_ctrl_keys: true,
             soft_wrap_files: DEFAULT_SOFT_WRAP_FILES.into(),
             soft_wrap_indent: true,
             soft_wrap_extra_indent: 0,
@@ -187,6 +227,7 @@ static SMOOTH_SCROLLING: AtomicBool = AtomicBool::new(true);
 static CARET_BLINKING: AtomicBool = AtomicBool::new(true);
 static SMOOTH_CARET: AtomicBool = AtomicBool::new(false);
 static STICKY_LINES: AtomicBool = AtomicBool::new(true);
+static VIM_MODE: AtomicBool = AtomicBool::new(false);
 static SHOW_WHITESPACES: AtomicBool = AtomicBool::new(false);
 static HIDE_SECRETS: AtomicBool = AtomicBool::new(true);
 /// 0: a plain bar; otherwise the map's width in px.
@@ -280,6 +321,13 @@ fn read(p: &Path) -> Settings {
             s.caret_blinking = flag("caret_blinking").unwrap_or(s.caret_blinking);
             s.smooth_caret = flag("smooth_caret").unwrap_or(s.smooth_caret);
             s.sticky_lines = flag("sticky_lines").unwrap_or(s.sticky_lines);
+            s.vim_mode = flag("vim_mode").unwrap_or(s.vim_mode);
+            s.vim_clipboard = flag("vim_clipboard").unwrap_or(s.vim_clipboard);
+            s.vim_relative_numbers = flag("vim_relative_numbers").unwrap_or(s.vim_relative_numbers);
+            s.vim_ctrl_keys = flag("vim_ctrl_keys").unwrap_or(s.vim_ctrl_keys);
+            if let Some(e) = v.get("vim_escape").and_then(|t| t.as_str()).and_then(VimEscape::parse) {
+                s.vim_escape = e;
+            }
             s.show_whitespaces = flag("show_whitespaces").unwrap_or(s.show_whitespaces);
             s.hide_secrets = flag("hide_secrets").unwrap_or(s.hide_secrets);
             s.animations = flag("animations").unwrap_or(s.animations);
@@ -339,6 +387,7 @@ pub fn apply(s: &Settings) {
     CARET_BLINKING.store(s.caret_blinking, Ordering::Relaxed);
     SMOOTH_CARET.store(s.smooth_caret, Ordering::Relaxed);
     STICKY_LINES.store(s.sticky_lines, Ordering::Relaxed);
+    VIM_MODE.store(s.vim_mode, Ordering::Relaxed);
     SHOW_WHITESPACES.store(s.show_whitespaces, Ordering::Relaxed);
     HIDE_SECRETS.store(s.hide_secrets, Ordering::Relaxed);
     SCROLLBAR_MAP.store(if s.scrollbar_map { s.scrollbar_map_width.px() } else { 0 }, Ordering::Relaxed);
@@ -414,6 +463,11 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "caret_blinking": s.caret_blinking,
         "smooth_caret": s.smooth_caret,
         "sticky_lines": s.sticky_lines,
+        "vim_mode": s.vim_mode,
+        "vim_clipboard": s.vim_clipboard,
+        "vim_relative_numbers": s.vim_relative_numbers,
+        "vim_escape": s.vim_escape.as_str(),
+        "vim_ctrl_keys": s.vim_ctrl_keys,
         "show_whitespaces": s.show_whitespaces,
         "hide_secrets": s.hide_secrets,
         "scrollbar": if s.scrollbar_map { "map" } else { "bar" },
@@ -551,6 +605,11 @@ pub fn scrollbar_map() -> Option<f32> {
     (w > 0).then_some(w as f32)
 }
 
+/// Vim mode is on. Its other options are read from [`current`] when they are needed.
+pub fn vim_mode() -> bool {
+    VIM_MODE.load(Ordering::Relaxed)
+}
+
 pub fn sticky_lines() -> bool {
     STICKY_LINES.load(Ordering::Relaxed)
 }
@@ -662,6 +721,11 @@ mod tests {
             caret_blinking: false,
             smooth_caret: true,
             sticky_lines: false,
+            vim_mode: true,
+            vim_clipboard: true,
+            vim_relative_numbers: true,
+            vim_escape: VimEscape::Jj,
+            vim_ctrl_keys: false,
             show_whitespaces: true,
             hide_secrets: false,
             scrollbar_map: true,
@@ -720,6 +784,11 @@ mod tests {
             "caret_blinking": true,
             "smooth_caret": false,
             "sticky_lines": true,
+            "vim_mode": false,
+            "vim_clipboard": false,
+            "vim_relative_numbers": false,
+            "vim_escape": "",
+            "vim_ctrl_keys": true,
             "show_whitespaces": false,
             "hide_secrets": true,
             "scrollbar": "bar",

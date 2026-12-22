@@ -89,7 +89,7 @@ impl Editor {
             return;
         }
         let Some(l) = self.layout.as_ref() else { return };
-        let (line, col) = self.buffer.pos_to_line_col(self.buffer.primary().head);
+        let (line, col) = self.caret_line_col();
         let text = self.buffer.line(line);
         let x = if let Some(shaped) = l.shaped(line) {
             f32::from(shaped.x_for_index(self.display_byte(line, &text, super::char_to_byte(&text, col))))

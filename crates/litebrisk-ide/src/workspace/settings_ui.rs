@@ -62,6 +62,12 @@ pub(super) enum SetCtl {
     WrapExtra(i8),
     CommentCol,
     CommentSpace,
+    /// Editor › Vim, and its options, shown while it is on.
+    Vim,
+    VimEscape(u8),
+    VimNumbers,
+    VimClipboard,
+    VimCtrl,
     Biome,
     Reformat,
     Imports,
@@ -81,7 +87,12 @@ impl SettingsDialog {
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Whitespace, Secrets, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
-        v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), CommentCol, CommentSpace]);
+        v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
+        if settings::vim_mode() {
+            v.extend((0..3).map(VimEscape));
+            v.extend([VimNumbers, VimClipboard, VimCtrl]);
+        }
+        v.extend([CommentCol, CommentSpace]);
         v.extend([Biome, Plots, Reformat, Imports, Cancel, Ok]);
         v
     }
@@ -245,6 +256,11 @@ impl Workspace {
             SetCtl::Sticky => self.settings_edit(|s| s.sticky_lines = !s.sticky_lines, window),
             SetCtl::Scrollbar(map) => self.settings_edit(|s| s.scrollbar_map = map, window),
             SetCtl::MapWidth(i) => self.settings_edit(|s| s.scrollbar_map_width = settings::MapWidth::ALL[i as usize % 3], window),
+            SetCtl::Vim => self.settings_edit(|s| s.vim_mode = !s.vim_mode, window),
+            SetCtl::VimEscape(i) => self.settings_edit(|s| s.vim_escape = settings::VimEscape::ALL[i as usize % 3], window),
+            SetCtl::VimNumbers => self.settings_edit(|s| s.vim_relative_numbers = !s.vim_relative_numbers, window),
+            SetCtl::VimClipboard => self.settings_edit(|s| s.vim_clipboard = !s.vim_clipboard, window),
+            SetCtl::VimCtrl => self.settings_edit(|s| s.vim_ctrl_keys = !s.vim_ctrl_keys, window),
             SetCtl::Whitespace => self.settings_edit(|s| s.show_whitespaces = !s.show_whitespaces, window),
             SetCtl::Secrets => self.settings_edit(|s| s.hide_secrets = !s.hide_secrets, window),
             SetCtl::Spell => self.settings_edit(|s| s.spell_check = !s.spell_check, window),
@@ -509,6 +525,29 @@ impl Workspace {
             .into_any_element();
         let wrap_indent = checkbox("set-wrap-indent", s.soft_wrap_indent, tr("Use original line's indent for wrapped parts"), tr(""), SetCtl::WrapIndent, cx);
         let wrap_extra = stepper("set-wrap-extra", format!("+{}", s.soft_wrap_extra_indent), SetCtl::WrapExtra, cx);
+        let vim = checkbox("set-vim", s.vim_mode, tr("Vim mode"), tr("(the keys of Vim in code editors)"), SetCtl::Vim, cx);
+        let vim_options = s.vim_mode.then(|| {
+            let leave = settings::VimEscape::ALL
+                .iter()
+                .enumerate()
+                .map(|(i, e)| {
+                    let name = if *e == settings::VimEscape::Off { "Esc".to_string() } else { format!("Esc, {}", e.as_str()) };
+                    (name, s.vim_escape == *e, SetCtl::VimEscape(i as u8))
+                })
+                .collect();
+            let numbers = checkbox("set-vim-numbers", s.vim_relative_numbers, tr("Relative line numbers"), tr(""), SetCtl::VimNumbers, cx);
+            let clip = checkbox("set-vim-clip", s.vim_clipboard, tr("Yank and put with the system clipboard"), tr("(off: \u{201c}+y and \u{201c}+p do)"), SetCtl::VimClipboard, cx);
+            let note = tr("(in normal and visual mode Ctrl+A B D E F I O R U V W X Y ] are Vim's)");
+            let ctrl = checkbox("set-vim-ctrl", s.vim_ctrl_keys, tr("Vim shortcuts with Ctrl"), note, SetCtl::VimCtrl, cx);
+            div()
+                .flex()
+                .flex_col()
+                .gap(px(2.))
+                .child(row(tr("Leave insert mode"), choices("set-vim-escape", leave, cx).into_any_element()))
+                .child(row("", numbers))
+                .child(row("", clip))
+                .child(row("", ctrl))
+        });
         let comment_col = checkbox("set-comment-col", s.line_comment_first_column, tr("Line comment at first column"), tr(""), SetCtl::CommentCol, cx);
         let comment_space = checkbox("set-comment-space", s.line_comment_space, tr("Add a space at line comment start"), tr(""), SetCtl::CommentSpace, cx);
         let preview = div()
@@ -609,6 +648,9 @@ impl Workspace {
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL › SOFT WRAPS")))
                                 .child(row(tr("Soft-wrap files"), masks))
                                 .child(row("", div().flex().items_center().gap(px(12.)).child(wrap_indent).child(wrap_extra).into_any_element()))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › VIM")))
+                                .child(row("", vim))
+                                .children(vim_options)
                                 .child(
                                     div()
                                         .text_size(ui_px(11.))

@@ -65,6 +65,7 @@ pub mod templates;
 pub mod type_hint;
 mod whitespace;
 mod secrets;
+pub mod vim;
 mod word_complete;
 mod wrap;
 pub use centered::set_distraction_free;
@@ -210,6 +211,11 @@ pub struct Editor {
     /// A live template / Surround With being filled in (Tab moves between its fields).
     tpl: Option<templates::TemplateRun>,
     inlays: inlay::Inlays,
+    /// Vim mode while it is on (editor/vim.rs).
+    vim: Option<Box<vim::VimState>>,
+    /// The selection shows a place that was gone to, like a search match: Vim mode puts the
+    /// caret there instead of going to visual mode.
+    selection_is_place: bool,
     /// Ctrl+F / Ctrl+R bar.
     find: Option<find::FindBar>,
     /// The last search, for F3 after the bar is closed and for reopening it.
@@ -316,6 +322,8 @@ pub enum EditorEvent {
     ShowProblems,
     /// The action line of a problem tooltip was clicked: show Alt+Enter at the caret.
     ShowContextActions,
+    /// Text typed in Vim mode was a command: the IDE may have something to do for it.
+    Vim,
     /// One character was typed (completion and parameter info triggers).
     Typed(char),
     /// The mouse rested on the word at this char position: show its documentation.
@@ -581,6 +589,8 @@ impl Editor {
             caret_tip: None,
             insight: lsp::Insight::default(),
             tpl: None,
+            vim: None,
+            selection_is_place: false,
             inlays: Default::default(),
             find: None,
             last_find: find::FindOpts::default(),
@@ -693,6 +703,8 @@ impl Editor {
             caret_tip: None,
             insight: lsp::Insight::default(),
             tpl: None,
+            vim: None,
+            selection_is_place: false,
             inlays: Default::default(),
             find: None,
             last_find: find::FindOpts::default(),
@@ -1132,7 +1144,13 @@ impl Editor {
     }
 
     pub fn caret_line_col(&self) -> (usize, usize) {
-        self.buffer.pos_to_line_col(self.buffer.primary().head)
+        self.buffer.pos_to_line_col(self.caret_pos())
+    }
+
+    /// The primary caret. In Vim's visual mode it is on a character of the selection, not at
+    /// its end.
+    fn caret_pos(&self) -> usize {
+        self.vim_caret_pos().unwrap_or(self.buffer.primary().head)
     }
 
     pub fn language_name(&self) -> &'static str {
@@ -1175,6 +1193,7 @@ impl Editor {
         let anchor = self.buffer.line_col_to_pos(line, cols.start);
         let head = self.buffer.line_col_to_pos(line, cols.end);
         self.buffer.selections = vec![Selection { anchor, head, goal_col: None }];
+        self.selection_is_place = self.vim_on();
         self.center_caret();
         cx.notify();
     }
@@ -2017,6 +2036,7 @@ impl Render for Editor {
             .when_some(self.render_middle_anchor(), |d, a| d.child(a))
             .when_some(self.render_annotation_tip(), |d, t| d.child(t))
             .when_some(self.render_vcs_popup(cx), |d, t| d.child(t))
+            .children(self.render_vim_line())
             .children(self.render_insight(cx));
         gpui::div()
             .id("editor")
@@ -2085,6 +2105,9 @@ impl EntityInputHandler for Editor {
         if text.is_empty() || text.chars().any(|c| c.is_control() && c != '\t') {
             return;
         }
+        if self.vim_on() && self.vim_text(text, cx) {
+            return;
+        }
         let mut chars = text.chars();
         self.insight.doc = None;
         match (chars.next(), chars.next()) {
@@ -2112,7 +2135,8 @@ impl EntityInputHandler for Editor {
     }
 
     fn replace_and_mark_text_in_range(&mut self, range: Option<Range<usize>>, text: &str, _sel: Option<Range<usize>>, _: &mut Window, cx: &mut Context<Self>) {
-        if self.read_error.is_some() {
+        // Vim's commands take the finished text only.
+        if self.read_error.is_some() || (self.vim_on() && !self.vim_typing()) {
             return;
         }
         let len = self.buffer.len_chars();
@@ -2252,7 +2276,11 @@ impl Element for EditorElement {
         let digit = window.text_system().shape_line("0".into(), font_size, &[run(1, Theme::text())], None);
         let char_w = digit.width;
 
+        let focused = self.editor.read(cx).focus.is_focused(window);
         let headers = self.editor.update(cx, |ed, cx| {
+            if focused {
+                ed.vim_sync(cx);
+            }
             if ed.step_glide() {
                 window.request_animation_frame();
             }
@@ -2338,9 +2366,17 @@ impl Element for EditorElement {
                     window.request_animation_frame();
                 }
             }
-            if ed.find.is_some() {
+            let shown_lines = |ed: &Editor| {
                 let first = ed.line_of_row((ed.scroll_y / line_height()).floor() as usize);
                 let rows = (f32::from(bounds.size.height) / line_height()).ceil() as usize + 1;
+                (first, rows)
+            };
+            if ed.vim.is_some() {
+                let (first, rows) = shown_lines(ed);
+                ed.update_vim_marks(first..ed.line_of_row(ed.row_of(first) + rows) + 1);
+            }
+            if ed.find.is_some() {
+                let (first, rows) = shown_lines(ed);
                 ed.refresh_inline_preview(first, ed.line_of_row(ed.row_of(first) + rows), cx);
             }
 
@@ -2420,6 +2456,7 @@ impl Element for EditorElement {
         let marks = ed.caret_marks(byte_lo..byte_hi);
 
         let (caret_line, _) = ed.caret_line_col();
+        let relative_to = ed.vim_relative_numbers().then(|| ed.fold_row_of(caret_line));
         let mut lines = Vec::with_capacity(rows.len());
         let mut row_lines: std::collections::HashMap<usize, Vec<ShapedLine>> = std::collections::HashMap::new();
         let mut numbers = Vec::with_capacity(rows.len());
@@ -2438,7 +2475,10 @@ impl Element for EditorElement {
             if let Some(shown) = long[ri].clone() {
                 let lb = line_bytes(l);
                 let piece = rope.byte_slice(shown.clone()).to_string();
-                let runs = color_runs(&spans, &mut si, shown.clone(), run);
+                let mut runs = color_runs(&spans, &mut si, shown.clone(), run);
+                if let Some(r) = ed.vim_block_on(l).filter(|r| focused && r.start >= shown.start && r.end <= shown.end) {
+                    runs = recolor(runs, r.start - shown.start..r.end - shown.start, Theme::editor_bg());
+                }
                 let len = b.line_len_bytes(l);
                 lines.push(long_line::shape(window, rope, l, len, shown.start - lb..shown.end - lb, piece, &runs, font_size, char_w));
             } else {
@@ -2453,6 +2493,9 @@ impl Element for EditorElement {
                     if b1 > b0 {
                         runs = recolor(runs, b0..b1, severity_color(Severity::Unused));
                     }
+                }
+                if let Some(r) = ed.vim_block_on(l).filter(|_| focused) {
+                    runs = recolor(runs, r.start - lb..r.end - lb, Theme::editor_bg());
                 }
                 // Hide Secrets: the text of a blurred secret is not drawn (a wipe fades it in).
                 for sh in ed.secrets_of(l, &text) {
@@ -2520,7 +2563,11 @@ impl Element for EditorElement {
             if !ed.gutter_shown() {
                 continue;
             }
-            let num = (l + 1).to_string();
+            // The caret's line keeps its own number.
+            let num = match relative_to {
+                Some(row) if l != caret_line => ed.fold_row_of(l).abs_diff(row).to_string(),
+                _ => (l + 1).to_string(),
+            };
             let color = if l == caret_line { Theme::gutter_fg_active() } else { Theme::gutter_fg() };
             numbers.push(window.text_system().shape_line(SharedString::from(num.clone()), font_size, &[run(num.len(), color)], None));
         }
@@ -2878,10 +2925,11 @@ impl Element for EditorElement {
             }
         }
         // Search matches: all of them, the current one brighter.
-        if ed.find.is_some() {
+        if ed.find.is_some() || ed.vim.is_some() {
             let lo = b.line_start(first);
             let hi = if last < b.len_lines() { b.line_start(last) } else { b.len_chars() };
-            for (r, cur) in ed.visible_matches(lo, hi) {
+            let found = if ed.find.is_some() { ed.visible_matches(lo, hi) } else { ed.vim_matches() };
+            for (r, cur) in found {
                 let (l1, c1) = b.pos_to_line_col(r.start);
                 let (l2, c2) = b.pos_to_line_col(r.end);
                 let mut shape = Vec::new();
@@ -2937,15 +2985,22 @@ impl Element for EditorElement {
             rounded::push(&shape, rounded::SELECTION, scale, Theme::selection(), &mut under);
         }
         // Carets: fading blink, optional slide of the primary one, 2 px snapped to device pixels.
+        let vim_caret = ed.vim_caret();
         let caret_look = focused.then(|| {
-            let (l, c) = b.pos_to_line_col(b.primary().head);
+            let (l, c) = b.pos_to_line_col(ed.caret_pos());
             let target = idx_of(l).map(|_| point(x_of(l, c), yc(l, c)));
-            let key = (b.version(), b.primary().head, b.selections.len());
+            let key = (b.version(), ed.caret_pos(), b.selections.len());
             let mut look = ed.motion.caret_look(key, target, point(px(ed.scroll_x), px(ed.scroll_y)));
             // Behind another application the caret stays solid and nothing wakes the window
             // at all; activation repaints it and the blink resumes. Smoke
             // windows run in the background without focus and still check the blink.
             if !window.is_window_active() && !crate::smoke::active() {
+                look.alpha = 1.0;
+                look.wake_in = None;
+            }
+            // Vim's block is always there: the character under it is drawn in the background's
+            // colour.
+            if vim_caret.is_some() {
                 look.alpha = 1.0;
                 look.wake_in = None;
             }
@@ -2955,12 +3010,34 @@ impl Element for EditorElement {
             let scale = window.scale_factor();
             let snap = |v: Pixels| px((f32::from(v) * scale).round() / scale);
             let w = px((2.0 * scale).round().max(1.0) / scale);
-            let primary = b.primary().head;
-            for s in &b.selections {
-                let (l, c) = b.pos_to_line_col(s.head);
+            let primary = ed.caret_pos();
+            // Vim's visual mode has one caret, on a character of the selection.
+            let heads: Vec<usize> = match ed.vim_caret_pos().filter(|_| b.selections.iter().any(|s| !s.is_empty())) {
+                Some(p) => vec![p],
+                None => b.selections.iter().map(|s| s.head).collect(),
+            };
+            for head in heads {
+                let (l, c) = b.pos_to_line_col(head);
                 if idx_of(l).is_some() {
-                    let at = look.primary.filter(|_| s.head == primary).unwrap_or_else(|| point(x_of(l, c), yc(l, c)));
-                    carets.push(fill(Bounds::new(point(snap(at.x), snap(at.y)), size(w, lh)), Theme::caret().opacity(look.alpha)));
+                    let at = look.primary.filter(|_| head == primary).unwrap_or_else(|| point(x_of(l, c), yc(l, c)));
+                    let color = Theme::caret().opacity(look.alpha);
+                    let Some(shape) = vim_caret else {
+                        carets.push(fill(Bounds::new(point(snap(at.x), snap(at.y)), size(w, lh)), color));
+                        continue;
+                    };
+                    // As wide as the character; one column on a tab and at the end of a line.
+                    let glyph = match ed.char_cols(head) {
+                        Some(cols) => x_in(l, ed.wrap_sub(l, c), cols.end) - x_of(l, c),
+                        None => pp.char_w,
+                    };
+                    let wide = if glyph > px(0.) { glyph } else { pp.char_w };
+                    match shape {
+                        vim::VimCaret::Block => under.push(fill(Bounds::new(point(snap(at.x), snap(at.y)), size(wide, lh)), color)),
+                        vim::VimCaret::Underline => {
+                            let h = w * 1.5;
+                            carets.push(fill(Bounds::new(point(snap(at.x), snap(at.y + lh - h)), size(wide, h)), color));
+                        }
+                    }
                 }
             }
         }
@@ -3116,7 +3193,7 @@ impl Element for EditorElement {
         let dragging = ed.selecting || ed.drag.is_some() || ed.exec_dragging();
         let ed_sticky_h = ed.sticky_height();
         let caret_xy = {
-            let (l, c) = b.pos_to_line_col(b.primary().head);
+            let (l, c) = b.pos_to_line_col(ed.caret_pos());
             idx_of(l).is_some().then(|| point(x_of(l, c), yc(l, c)))
         };
         // Soft-wrapped lines: each row shows its piece of the shaped line, clipped to it, and the

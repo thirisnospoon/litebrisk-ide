@@ -140,6 +140,21 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 - Brace matching at the caret. After the caret rests for 300 ms, other usages of the name under it are highlighted, with marks on the right edge. In Python this respects scopes and does not need ty.
 - Code folding: markers in the gutter for classes, functions, blocks, multi-line brackets and import groups (other languages fold by syntax or indentation). `Ctrl+-` / `Ctrl+=` collapse / expand, `Ctrl+Shift+-` / `Ctrl+Shift+=` collapse / expand all. Folds move with edits. When a Python file opens, the first import group is folded to its first line.
 
+### Vim mode
+
+Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switches it on in all code editors. Search fields, dialogs, the terminal, consoles, notebook cells and the commit message are not affected. The status bar shows the mode, the keys of an unfinished command and the register being recorded.
+
+- Modes: normal, insert, replace, visual, visual line and visual block, and the command line. `Esc` first closes a popup, then leaves the mode.
+- Motions: `h j k l`, `w W b B e E ge gE`, `0 ^ $ g_`, `gg G`, `f F t T ; ,`, `% { } ( )`, `H M L`, `* # n N / ?`, marks (`m`, `'`, `` ` ``; they belong to one file), `Ctrl+D U F B E Y`, `zz zt zb`, `gj gk` in wrapped text, and `Ctrl+O` / `Ctrl+I`, which are the IDE's Back and Forward.
+- Operators: `d c y > < = g~ gu gU gq J gJ`, with counts, motions and text objects: words, sentences, paragraphs, quotes, brackets, tags (`it`, `at`), arguments (`ia`, `aa`), functions (`if`, `af`) and classes (`ic`, `ac`). `x X s S D C Y p P gp gP r R ~`, `Ctrl+A` / `Ctrl+X`, `gv gi`, `.`, macros (`q`, `@`, `@@`), surround (`ys cs ds`, `S` in visual mode) and comments (`gc`).
+- Registers: unnamed, `a` to `z` (capitals append), `0` to `9`, `-`, `_`, and `+` / `*` for the system clipboard. A setting makes plain `y` and `p` use the clipboard.
+- Command line: `:w :q :wq :x :e`, line numbers and ranges, `:s` with the flags `g i I c n`, `:g` and `:v`, `:d :y :m :t :j :> :< :sort :normal`, `:noh`, `:sp`, `:vs`, `:tabn`, and `:set` for `number`, `relativenumber`, `ignorecase`, `smartcase`, `hlsearch` and `wrap`. `:w` saves all files, like `Ctrl+S`; `:q` closes the tab. Shell commands (`:!`) are not supported.
+- Patterns are written as in Vim (`\<word\>`, `\(a\|b\)`, `\v`, `\c`); references inside a pattern (`\1`) and lookaround are not supported. A pattern without capitals ignores case; `:set noignorecase` changes that.
+- With the IDE: `gd` Go to Declaration, `gr` Find Usages, `K` Quick Documentation, `gt` / `gT` tabs, `[d` / `]d` problems, `[m` / `]m` methods, `za zo zc zR zM` folds. Completion, live templates and several carets work in insert mode. One insertion is one step of undo.
+- `Ctrl+A B D E F I O R U V W X Y ]` belong to Vim in normal and visual mode; a setting gives them back to the IDE. `Ctrl+C`, `Ctrl+S`, `Ctrl+Z`, `Ctrl+N` and all other shortcuts stay the IDE's, and so do all of them in insert mode, except `Ctrl+[`, which is `Esc`.
+- With a Russian, Ukrainian or Belarusian keyboard layout commands go by the place of the key: `в` is `d`. Text that is inserted or searched for is what the layout types.
+- More options: `jk` or `jj` leaves insert mode, and relative line numbers.
+
 ### Files, saving and encodings
 
 - Files are saved automatically when you switch tabs, leave the window or close it. `Ctrl+S` is Save All. Save errors are reported. A tab with unsaved changes is marked `•` and does not close until the changes are written.

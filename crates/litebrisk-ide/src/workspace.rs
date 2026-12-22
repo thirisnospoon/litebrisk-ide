@@ -97,6 +97,7 @@ mod ts_ui;
 mod update_ui;
 mod vcs_model;
 mod venv_ui;
+mod vim_ui;
 mod zen_ui;
 
 use crate::diff_view::DiffView;
@@ -1511,6 +1512,10 @@ impl Workspace {
                 }
             }
         }
+        if self.vim_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         let ctx = self.contexts(window, cx);
         match self.resolver.key_down(stroke, &ctx) {
             Resolution::Action(a) => {
@@ -1926,6 +1931,7 @@ impl Workspace {
             A::ProjectStructure => {
                 self.status = trf("{action} — coming soon", &[("action", tr(action.info().title))]);
             }
+            A::ToggleVimMode => self.toggle_vim_mode(window),
             A::Undo if self.undo_refactor(window, cx) => {}
             _ => {
                 let target = self.focused_editor(window, cx).or_else(|| {
@@ -3136,6 +3142,7 @@ impl Workspace {
             .child(div().flex_1())
             .children(self.render_replace_progress(cx))
             .child(div().px(px(8.)).min_w_0().child(self.status_message(cx)))
+            .children(self.vim_status(cx).map(|s| item(s).flex_shrink_0().whitespace_nowrap()))
             .when(!pos.is_empty(), |d| {
                 d.child(item(pos)).child(item(eol.into())).child(item(enc)).child(item(indent)).when(lang != "Python", |d| d.child(item(lang.into())))
             })

@@ -8,7 +8,8 @@
 //! display refresh (DWM's timing), and at which refresh after the key it is on screen. Exits
 //! with 1 when the key-to-frame p95 is over 16 ms or a key or a frame took over 50 ms
 //! (`LITEBRISK_IDE_SMOKE_TYPING=report` only prints). `LITEBRISK_IDE_PAINT_ON_TICK=1` measures GPUI's own
-//! scheduling (a frame on the next vsync tick) for comparison.
+//! scheduling (a frame on the next vsync tick) for comparison. With `"vim_mode": true` in
+//! settings.json it types in Vim's insert mode.
 
 use crate::workspace::lsp_ui::TyState;
 use crate::workspace::Workspace;
@@ -129,6 +130,9 @@ impl Workspace {
                         ed.update(cx, |e, cx| e.go_to_line(target, cx));
                     }
                     this.focus_editor(window, cx);
+                    if settings::vim_mode() {
+                        this.smoke_type("i", window, cx);
+                    }
                     this.smoke_press("home enter up", window, cx);
                 });
                 pause(500).await;

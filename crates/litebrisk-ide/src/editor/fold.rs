@@ -145,6 +145,11 @@ impl Editor {
         line - hidden
     }
 
+    /// The runs of lines that folds hide (first, last), in order.
+    pub(super) fn hidden_lines(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        self.folds.hidden.iter().copied()
+    }
+
     /// Whether a fold hides this line.
     pub(super) fn line_hidden(&self, l: usize) -> bool {
         let h = &self.folds.hidden;
