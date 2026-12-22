@@ -118,7 +118,7 @@ impl Workspace {
 
     pub(super) fn render_support_balloon(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         // Gives way to anything the user is busy with.
-        if !self.support_balloon || self.update.balloon || self.update.dialog || self.about || self.settings_dialog.is_some() || self.popup.is_some() {
+        if !self.support_balloon || self.update.balloon || self.update.dialog || self.about || self.settings_dialog.is_some() || self.first_run.is_some() || self.popup.is_some() {
             return None;
         }
         Some(

@@ -45,6 +45,7 @@ mod http_ui;
 pub(crate) use git_ui::fmt_time;
 pub(crate) use trust_ui::decide as decide_trust;
 mod about_ui;
+pub(crate) mod first_run_ui;
 mod theme_ui;
 mod support_ui;
 mod auto_test_ui;
@@ -609,6 +610,7 @@ pub struct Workspace {
     debug_edit: Option<(Entity<Editor>, usize)>,
     settings_dialog: Option<settings_ui::SettingsDialog>,
     theme_switch: Option<theme_ui::ThemeSwitch>,
+    first_run: Option<first_run_ui::FirstRun>,
     recent: Vec<PathBuf>,
     /// Bookmarks of files that are not open.
     bookmarks: Vec<bookmarks_ui::Stored>,
@@ -915,6 +917,7 @@ impl Workspace {
             ctrl_clone: false,
             settings_dialog: None,
             theme_switch: None,
+            first_run: None,
             status: tr("Indexing…").into(),
             status_log: Default::default(),
             reindex_gen: 0,
@@ -1389,6 +1392,11 @@ impl Workspace {
             }
             self.menu = None;
         }
+        if self.first_run.is_some() {
+            self.first_run_key(e, window, cx);
+            cx.stop_propagation();
+            return;
+        }
         if self.theme_switch.is_some() {
             self.theme_switch_key(e, window, cx);
             cx.stop_propagation();
@@ -1679,6 +1687,7 @@ impl Workspace {
             A::CheckForUpdates => self.check_for_updates(true, cx),
             A::WhatsNew => self.whats_new(cx),
             A::About => self.open_about(cx),
+            A::FirstRunSetup => self.open_first_run(window, cx),
             A::SupportProject => self.open_support(),
             A::FindAction => self.open_popup(PopupKind::FindAction),
             A::RecentFiles => self.open_popup(PopupKind::RecentFiles),
@@ -3792,6 +3801,7 @@ impl Render for Workspace {
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
+            .children(self.render_first_run(cx).map(|e| fade_in("first-run-in", e, Enter::Dialog)))
             .children(self.render_menu(viewport, cx).map(|e| fade_in("menu-in", e, Enter::Menu)))
             .children(crate::stall::frame_probe())
     }

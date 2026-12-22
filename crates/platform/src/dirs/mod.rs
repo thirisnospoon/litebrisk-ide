@@ -83,6 +83,15 @@ pub fn mark_config_dir() {
     }
 }
 
+/// Whether the settings folder `dir` was never used: it does not exist or is empty. One that
+/// cannot be read counts as used.
+pub fn is_unused(dir: &Path) -> bool {
+    match std::fs::read_dir(dir) {
+        Ok(mut entries) => entries.next().is_none(),
+        Err(e) => e.kind() == std::io::ErrorKind::NotFound,
+    }
+}
+
 /// Settings of Brisk, the old name, move over once: when the settings folder does not exist
 /// yet and the old one does, the old folder is copied into it and left as it is. A portable
 /// install keeps its `data` folder as it is.
@@ -208,6 +217,18 @@ fn config_dir_from(portable: Option<PathBuf>, env: Env) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_folder_with_any_file_is_used() {
+        let dir = std::env::temp_dir().join(format!("litebrisk-unused-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(is_unused(&dir));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert!(is_unused(&dir));
+        std::fs::write(dir.join(SETTINGS_MARKER), "").unwrap();
+        assert!(!is_unused(&dir));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn project_key_names_the_folder_and_tells_paths_apart() {

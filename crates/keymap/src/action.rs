@@ -225,6 +225,7 @@ actions! {
     CheckForUpdates => "Check for Updates", "Help";
     WhatsNew => "What's New in Litebrisk IDE", "Help";
     SupportProject => "Support Litebrisk IDE", "Help";
+    FirstRunSetup => "First-Run Setup...", "Help";
     About => "About Litebrisk IDE", "Help";
     IncreaseFontSize => "Increase Font Size in All Editors", "View";
     DecreaseFontSize => "Decrease Font Size in All Editors", "View";

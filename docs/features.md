@@ -31,6 +31,12 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 - The theme is saved in `settings.json` as `"theme": "<id>"` and goes with Export Settings…. An id this version does not know shows Litebrisk Dark and is kept in the file.
 - A theme is one table in `crates/themes/src/palettes.rs`. The tests of the crate check the contrast of every text color on every background it is drawn on.
 
+### First-run setup
+
+- The very first start of a new installation opens one window over the project: the language, the theme with its preview, UI style, the interface and code font sizes, the code font and a few switches (inlay hints, usages, the map in the scrollbar, reformat on save, spelling, updates). Everything applies at once.
+- Start Working or `Enter` saves the choice. Skip or `Esc` keeps the defaults. The arrow keys move through the themes, `Tab` and `Space` reach the rest.
+- It opens by itself only when the settings folder does not exist or is empty, so never after an update. Help → First-Run Setup… opens it again with the settings in use.
+
 ### UI style: Floating and Classic
 
 - Settings → Appearance → UI style switches between Classic and Floating. The change applies immediately and is saved in `settings.json`.
