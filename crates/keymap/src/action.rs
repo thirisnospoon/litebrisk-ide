@@ -240,6 +240,7 @@ actions! {
     ImportSettings => "Import Settings...", "File";
     ShowWhitespaces => "Show Whitespaces", "Active Editor";
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
+    ToggleVimMode => "Vim Mode", "Active Editor";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
     OpenSelected => "Open / Jump to Source", "File";

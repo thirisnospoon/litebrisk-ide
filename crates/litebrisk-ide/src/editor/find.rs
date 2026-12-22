@@ -232,6 +232,7 @@ impl Editor {
 
     fn select_match(&mut self, m: Range<usize>) {
         self.buffer.selections = vec![text::Selection { anchor: m.start, head: m.end, goal_col: None }];
+        self.selection_is_place = self.vim_on();
         let vh = self.layout.as_ref().map(|l| f32::from(l.bounds.size.height)).unwrap_or(600.0);
         self.refresh_wrap();
         let y = self.caret_row() as f32 * line_height();
@@ -276,6 +277,7 @@ impl Editor {
     }
 
     fn step_match(&mut self, forward: bool) {
+        let vim_caret = self.vim_caret_pos();
         let Some(f) = self.find.as_mut() else { return };
         if f.matches.is_empty() {
             return;
@@ -291,7 +293,12 @@ impl Editor {
                 }
             }
             None => {
-                let at = if forward { sel.end } else { sel.start };
+                // Vim's caret is on the first character of the match gone to before.
+                let at = match (forward, vim_caret) {
+                    (true, Some(p)) => p + 1,
+                    (true, None) => sel.end,
+                    (false, _) => sel.start,
+                };
                 if forward {
                     f.matches.iter().position(|m| m.start >= at).unwrap_or(0)
                 } else {

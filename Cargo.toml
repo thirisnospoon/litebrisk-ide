@@ -22,6 +22,7 @@ members = [
     "crates/dap",
     "crates/docker",
     "crates/vm",
+    "crates/vim",
     "crates/web",
     "crates/markdown",
     "crates/http-client",
@@ -71,6 +72,7 @@ format = { path = "crates/format" }
 lsp = { path = "crates/lsp" }
 dap = { path = "crates/dap" }
 docker = { path = "crates/docker" }
+vim = { path = "crates/vim" }
 web = { path = "crates/web" }
 update = { path = "crates/update" }
 scaffold = { path = "crates/scaffold" }

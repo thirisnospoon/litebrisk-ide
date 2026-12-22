@@ -1,0 +1,11 @@
+[package]
+name = "vim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Vim mode: a state machine from keys to edits, carets and requests to the editor"
+
+[dependencies]
+# Already in the binary through search.
+regex = "1"
+text.workspace = true

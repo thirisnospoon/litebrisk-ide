@@ -177,7 +177,7 @@ impl Workspace {
                 .text_color(Theme::text_muted())
                 .hover(|s| s.bg(Theme::hover_row()).text_color(Theme::text()))
         };
-        let mut right = div().flex().items_center().gap(px(2.));
+        let mut right = div().flex().items_center().gap(px(2.)).children(self.vim_status(cx).map(|s| widget("sb-vim").whitespace_nowrap().child(s)));
         if let Some(e) = ed {
             let (l, c) = e.caret_line_col();
             let eol = match e.buffer.line_ending {

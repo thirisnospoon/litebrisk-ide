@@ -330,6 +330,7 @@ impl Workspace {
                     this.show_change_diff(&c, window, cx);
                 }
             }
+            EditorEvent::Vim => this.vim_events(window, cx),
             EditorEvent::UsagesWanted => this.code_vision_wanted(ed.clone(), cx),
             EditorEvent::ShowUsagesAtCaret => this.dispatch(keymap::Action::FindUsages, window, cx),
             ev => this.lsp_editor_event(ed.clone(), ev, window, cx),

@@ -411,7 +411,10 @@ impl Editor {
         self.secrets.last_caret = Some(caret);
         if moved {
             let (l, col) = caret;
-            if let Some(r) = self.secrets.lines.get(&l).and_then(|rs| rs.iter().find(|r| r.start < col && col < r.end).cloned()) {
+            // Vim's block on the last character is where the thin caret is after it: `$` goes
+            // along the ends of the lines without going into their values.
+            let end = col + usize::from(self.vim_caret_pos().is_some());
+            if let Some(r) = self.secrets.lines.get(&l).and_then(|rs| rs.iter().find(|r| r.start < col && end < r.end).cloned()) {
                 self.reveal_secret(l, r, col);
             }
         }

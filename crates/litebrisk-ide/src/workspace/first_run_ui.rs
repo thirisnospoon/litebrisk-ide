@@ -31,6 +31,7 @@ const SWITCHES: &[Switch] = &[
     Switch { label: mark("Show a map of the file in the scrollbar"), get: |s| s.scrollbar_map, set: |s, on| s.scrollbar_map = on },
     Switch { label: mark("Reformat code on save"), get: |s| s.reformat_on_save, set: |s, on| s.reformat_on_save = on },
     Switch { label: mark("Check spelling in comments and strings"), get: |s| s.spell_check, set: |s, on| s.spell_check = on },
+    Switch { label: mark("Vim keys in the editor"), get: |s| s.vim_mode, set: |s, on| s.vim_mode = on },
     Switch { label: mark("Check for updates automatically"), get: |s| s.check_updates, set: |s, on| s.check_updates = on },
 ];
 

@@ -109,6 +109,11 @@ impl Editor {
         shown
     }
 
+    /// Where the view is, or where a glide in progress is taking it.
+    pub(super) fn scroll_target(&self) -> f32 {
+        self.motion.glide.as_ref().map_or(self.scroll_y, |g| g.to)
+    }
+
     /// End of a change started with `begin_scroll`: glide from `shown` to the new position, or
     /// jump there when it is close (or smooth scrolling is off).
     pub(super) fn end_scroll(&mut self, shown: f32, dur: Duration) {

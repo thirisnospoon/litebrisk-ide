@@ -107,6 +107,9 @@ pub struct Buffer {
     pub python: bool,
     /// No edits at all (a file at a revision): every change and undo is ignored.
     pub read_only: bool,
+    /// The text had no line break at its end, so the empty line after one that it has now is a
+    /// line like the others. Only Vim mode, which keeps this, tells the two apart.
+    pub open_end: bool,
     /// Ctrl+/ (Code Style › Code Generation): the mark at column 0, or at the lines' indent;
     /// a space after it.
     pub comment_first_column: bool,
@@ -267,6 +270,7 @@ impl Buffer {
             auto_pairs: true,
             python: false,
             read_only: false,
+            open_end: false,
             comment_first_column: true,
             comment_space: true,
             undo: Vec::new(),
@@ -536,6 +540,34 @@ impl Buffer {
         if let Some(t) = self.undo.last_mut() {
             t.kind = EditKind::Other;
         }
+    }
+
+    /// Names the text before the next undo step, for [`Self::merge_undo_since`].
+    pub fn undo_state(&self) -> u64 {
+        self.state()
+    }
+
+    /// Make the steps after `state` (from [`Self::undo_state`]) one step: a Vim command and the
+    /// typing it starts. Nothing happens when `state` was undone past or dropped meanwhile.
+    pub fn merge_undo_since(&mut self, state: u64) {
+        let from = match self.undo.iter().rposition(|t| t.id == state) {
+            Some(i) => i + 1,
+            None if state == self.base_state => 0,
+            None => return,
+        };
+        self.break_undo_group();
+        let mut steps = self.undo.drain(from..);
+        let Some(mut one) = steps.next() else { return };
+        for t in steps {
+            one.edits.extend(t.edits);
+            (one.after, one.at, one.id) = (t.after, t.at, t.id);
+        }
+        self.undo.push(one);
+    }
+
+    /// The carets from before the newest undo step was made.
+    pub fn undo_carets(&self) -> Option<&[Selection]> {
+        self.undo.last().map(|t| t.before.as_slice())
     }
 
     /// Record one rope edit (tagged with the version it produces).

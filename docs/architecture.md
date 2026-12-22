@@ -44,6 +44,7 @@ of `src/`.
 | `litebrisk-proc` | 178 | 2 | | The kill-on-close Job Object every long-lived child is adopted into. |
 | `keymap` | 1,512 | 13 | | The `Action` enum (238 actions, `action.rs`), the `KeyContext` enum of focus contexts (`context.rs`), the PyCharm default keymap (`pycharm.rs`), the user keymap and its import from PyCharm XML, and `KeyResolver` (chords, double Shift). |
 | `text` | 2,459 | 40 | | The rope buffer, multi-caret selections, undo / redo, edit operations. |
+| `vim` | 6,100 | 25 | text | Vim mode without the editor: keys in, edits, carets and requests to the IDE out (`Vim`, the `Host` trait it works through). |
 | `project` | 672 | 6 | | The lazy project tree, the flat file list for Go to File, and `.editorconfig` (`editorconfig`). |
 | `syntax` | 3,396 | 35 | | tree-sitter parsing, highlighting of the visible range, folding, outline, the symbol index. |
 | `search` | 398 | 7 | project | Find / Replace in Files, and the TODO / FIXME scan of the TODO tool window (`todo`). |
