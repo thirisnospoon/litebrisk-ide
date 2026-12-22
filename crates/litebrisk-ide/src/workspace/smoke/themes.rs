@@ -46,6 +46,13 @@ def page(orders: list[Order], size: int = LIMIT):
 
 const LINE: &str = "value = compute(1, 'two')\n";
 
+/// Prints "ink<n>" in each of the 16 terminal colors, in the default shell.
+const INKS: &str = if cfg!(windows) {
+    "clear; $e=[char]27; (30..37 + 90..97 | % { \"$e[${_}mink$_\" }) -join ' '; \"$e[0mplain\"; git status --short"
+} else {
+    r#"clear; for i in 30 31 32 33 34 35 36 37 90 91 92 93 94 95 96 97; do printf '\033[%smink%s ' $i $i; done; printf '\033[0m\nplain\n'; git status --short"#
+};
+
 impl Workspace {
     pub(in crate::workspace) fn themes_smoke(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let root = self.root.clone();
@@ -91,7 +98,7 @@ impl Workspace {
             pause(2500).await;
             let _ = this.update_in(cx, |t, window, cx| {
                 if let Some(p) = &t.terminal {
-                    p.read(cx).type_line("clear; $e=[char]27; (30..37 + 90..97 | % { \"$e[${_}mink$_\" }) -join ' '; \"$e[0mplain\"; git status --short");
+                    p.read(cx).type_line(INKS);
                 }
                 t.focus_editor(window, cx);
             });
