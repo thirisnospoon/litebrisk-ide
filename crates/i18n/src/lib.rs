@@ -1,15 +1,19 @@
 //! Interface translations. Every string shown to the user goes through [`tr`], keyed by its
 //! English text, so English needs no catalog and a missing translation falls back to it.
 //! Catalogs are gettext `.po` files in `locales/` (Poedit, Weblate and the like edit them),
-//! built into the binary. The language is set at start-up and from Settings; text drawn
-//! after the change uses it at once.
+//! built into the binary compressed; only the one in use is unpacked. The language is set at
+//! start-up and from Settings; text drawn after the change uses it at once.
 //!
 //! Formatted strings keep their placeholders in the catalog: `tr("Shelved {n} files")`
 //! followed by `.replace("{n}", …)` (see [`trf`]), so word order can change per language.
 
 pub mod extract;
+mod po;
+
+pub use po::parse;
 
 use std::collections::HashMap;
+use std::io::Read;
 use std::sync::RwLock;
 
 /// The languages offered in Settings: code and name in that language.
@@ -27,19 +31,9 @@ pub const LANGUAGES: &[(&str, &str)] = &[
     ("pt-BR", "Português (Brasil)"),
 ];
 
-/// The catalog of each language besides English.
-const CATALOGS: &[(&str, &str)] = &[
-    ("zh-CN", include_str!("../locales/zh-CN.po")),
-    ("zh-TW", include_str!("../locales/zh-TW.po")),
-    ("ja", include_str!("../locales/ja.po")),
-    ("ko", include_str!("../locales/ko.po")),
-    ("ru", include_str!("../locales/ru.po")),
-    ("uk", include_str!("../locales/uk.po")),
-    ("de", include_str!("../locales/de.po")),
-    ("fr", include_str!("../locales/fr.po")),
-    ("es", include_str!("../locales/es.po")),
-    ("pt-BR", include_str!("../locales/pt-BR.po")),
-];
+// `CATALOGS: &[(&str, &[u8])]`: each language besides English with its translated strings,
+// deflated (`build.rs`).
+include!(concat!(env!("OUT_DIR"), "/catalogs.rs"));
 
 struct Current {
     code: &'static str,
@@ -50,7 +44,7 @@ static CURRENT: RwLock<Option<Current>> = RwLock::new(None);
 
 /// Switches the interface language; an unknown code (or "en") means English.
 pub fn set_language(code: &str) {
-    let Some((code, text)) = CATALOGS.iter().find(|(c, _)| c.eq_ignore_ascii_case(code)) else {
+    let Some((code, packed)) = CATALOGS.iter().find(|(c, _)| c.eq_ignore_ascii_case(code)) else {
         if let Ok(mut c) = CURRENT.write() {
             *c = None;
         }
@@ -59,16 +53,21 @@ pub fn set_language(code: &str) {
     if CURRENT.read().ok().is_some_and(|c| c.as_ref().is_some_and(|c| c.code == *code)) {
         return;
     }
-    let map = parse(text).into_iter().filter(|(_, t)| !t.is_empty()).map(|(k, v)| (leak(k), leak(v))).collect();
+    let map = unpack(packed);
     if let Ok(mut c) = CURRENT.write() {
         *c = Some(Current { code, map });
     }
 }
 
-// Catalog strings live as long as the program: switching back and forth leaks a catalog
-// per switch, a few hundred KB at most.
-fn leak(s: String) -> &'static str {
-    Box::leak(s.into_boxed_str())
+/// The strings of a packed catalog. They live as long as the program: switching back and forth
+/// leaks a catalog per switch, a few hundred KB at most.
+fn unpack(packed: &[u8]) -> HashMap<&'static str, &'static str> {
+    let mut text = String::new();
+    // Written by `build.rs` into this binary: it can only be broken if the binary is.
+    flate2::read::DeflateDecoder::new(packed).read_to_string(&mut text).expect("a built-in catalog");
+    let text: &'static str = Box::leak(text.into_boxed_str());
+    let mut strings = text.split_terminator('\0');
+    std::iter::from_fn(|| Some((strings.next()?, strings.next()?))).collect()
 }
 
 /// The language in use ("en" for English).
@@ -113,66 +112,6 @@ pub fn for_locale(locale: &str) -> Option<&'static str> {
     })
 }
 
-/// The `msgid` → `msgstr` pairs of a `.po` file (contexts and plurals are not used).
-pub fn parse(po: &str) -> Vec<(String, String)> {
-    #[derive(PartialEq)]
-    enum In {
-        None,
-        Id,
-        Str,
-    }
-    let mut out = Vec::new();
-    let (mut id, mut st, mut state) = (String::new(), String::new(), In::None);
-    let mut flush = |id: &mut String, st: &mut String| {
-        if !id.is_empty() {
-            out.push((std::mem::take(id), std::mem::take(st)));
-        } else {
-            st.clear();
-        }
-    };
-    for line in po.lines().map(str::trim) {
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        if let Some(rest) = line.strip_prefix("msgid ") {
-            flush(&mut id, &mut st);
-            id = unquote(rest);
-            state = In::Id;
-        } else if let Some(rest) = line.strip_prefix("msgstr ") {
-            st = unquote(rest);
-            state = In::Str;
-        } else if line.starts_with('"') {
-            match state {
-                In::Id => id.push_str(&unquote(line)),
-                In::Str => st.push_str(&unquote(line)),
-                In::None => {}
-            }
-        }
-    }
-    flush(&mut id, &mut st);
-    out
-}
-
-fn unquote(s: &str) -> String {
-    let s = s.trim();
-    let s = s.strip_prefix('"').and_then(|s| s.strip_suffix('"')).unwrap_or(s);
-    let mut out = String::new();
-    let mut chars = s.chars();
-    while let Some(c) = chars.next() {
-        if c != '\\' {
-            out.push(c);
-            continue;
-        }
-        match chars.next() {
-            Some('n') => out.push('\n'),
-            Some('t') => out.push('\t'),
-            Some(o) => out.push(o),
-            None => {}
-        }
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -202,14 +141,33 @@ mod tests {
         assert_eq!(for_locale("en_US"), None);
     }
 
+    /// The `.po` files as they are in the repository.
+    fn catalogs() -> Vec<(&'static str, String)> {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("locales");
+        let read = |code: &str| std::fs::read_to_string(dir.join(format!("{code}.po"))).unwrap();
+        LANGUAGES.iter().filter(|(c, _)| *c != "en").map(|(c, _)| (*c, read(c))).collect()
+    }
+
+    /// The built-in catalogs hold every translated string of the `.po` files, for every language.
+    #[test]
+    fn packed_catalogs_match_the_files() {
+        assert_eq!(CATALOGS.len(), LANGUAGES.len() - 1);
+        for (code, text) in catalogs() {
+            let packed = unpack(CATALOGS.iter().find(|(c, _)| *c == code).unwrap().1);
+            let pairs: Vec<_> = parse(&text).into_iter().filter(|(_, st)| !st.is_empty()).collect();
+            assert_eq!(packed.len(), pairs.len(), "{code}");
+            assert!(pairs.iter().all(|(id, st)| packed.get(id.as_str()) == Some(&st.as_str())), "{code}");
+        }
+    }
+
     /// Every catalog has every string of the sources (`cargo xtask i18n` adds new ones).
     #[test]
     fn catalogs_cover_the_sources() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let ids = extract::strings(&root);
         assert!(ids.len() > 300, "found only {} strings", ids.len());
-        for (code, text) in CATALOGS {
-            let have: std::collections::HashSet<String> = parse(text).into_iter().map(|(id, _)| id).collect();
+        for (code, text) in catalogs() {
+            let have: std::collections::HashSet<String> = parse(&text).into_iter().map(|(id, _)| id).collect();
             let missing: Vec<&String> = ids.iter().filter(|id| !have.contains(*id)).take(10).collect();
             assert!(missing.is_empty(), "{code}.po lacks {missing:?}…: run `cargo xtask i18n`");
         }
@@ -218,8 +176,8 @@ mod tests {
     /// Every catalog parses, has no duplicate ids, and keeps each placeholder of the English.
     #[test]
     fn catalogs_are_consistent() {
-        for (code, text) in CATALOGS {
-            let pairs = parse(text);
+        for (code, text) in catalogs() {
+            let pairs = parse(&text);
             let mut seen = std::collections::HashSet::new();
             for (id, st) in &pairs {
                 assert!(seen.insert(id), "{code}: duplicate {id:?}");

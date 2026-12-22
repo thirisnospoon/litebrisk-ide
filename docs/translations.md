@@ -26,7 +26,7 @@ such as `{n}` as they are; their order may change.
 1. Create `<code>.po` (a BCP 47 code such as `it` or `pl`) with the header of another
    catalog, run `cargo xtask i18n` to fill in every English string, and write the
    `msgstr` of each (an empty `msgstr` falls back to English).
-2. Add the file to `CATALOGS` and the language with its own name to `LANGUAGES` in
+2. Add the language with its own name to `LANGUAGES` in
    `crates/i18n/src/lib.rs`, and teach `for_locale` which system locales pick it.
 3. `cargo test -p i18n` checks that the file parses, has no duplicate entries and keeps
    the placeholders of every English string.
