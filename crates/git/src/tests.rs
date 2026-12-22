@@ -864,3 +864,35 @@ fn restricted_scan_finds_program_drivers() {
     assert!(keys.iter().any(|k| k.starts_with("merge.m.driver")), "{keys:?}");
     let _ = fs::remove_dir_all(&d);
 }
+
+#[test]
+fn permalinks() {
+    use crate::LinkError;
+    let (d, repo) = temp_repo("permalink");
+    fs::write(d.join("a.py"), "a\nb\nc\n").unwrap();
+    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1)), Err(LinkError::NoCommit)));
+    repo.commit_all("first").unwrap();
+    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1)), Err(LinkError::NoRemote)));
+    sh(&d, &["remote", "add", "backup", "https://git.example.com/o/r.git"]);
+    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1)), Err(LinkError::UnknownHost(Some(h))) if h == "git.example.com"));
+    sh(&d, &["remote", "add", "origin", "https://user:s3cret@github.com/o/r.git"]);
+    let sha = repo.log(1).unwrap()[0].hash.clone();
+
+    let l = repo.permalink("a.py", None, "a\nb\nc\n", (2, 3)).unwrap();
+    assert_eq!(l.url, format!("https://github.com/o/r/blob/{sha}/a.py#L2-L3"));
+    assert!(!l.pushed && !l.differs);
+    // The remote has the commit; a line typed above the selection does not move the link.
+    sh(&d, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let l = repo.permalink("a.py", None, "new\na\nb\nc\n", (3, 4)).unwrap();
+    assert_eq!(l.url, format!("https://github.com/o/r/blob/{sha}/a.py#L2-L3"));
+    assert!(l.pushed && l.differs);
+    assert!(matches!(repo.permalink("other.py", None, "", (1, 1)), Err(LinkError::NotInCommit)));
+
+    // The remote of the current branch comes before origin.
+    sh(&d, &["remote", "add", "fork", "git@gitlab.com:me/r.git"]);
+    sh(&d, &["update-ref", "refs/remotes/fork/main", "HEAD"]);
+    sh(&d, &["branch", "-q", "--set-upstream-to=fork/main"]);
+    let l = repo.permalink("a.py", Some(&sha), "a\nb\nc\n", (1, 1)).unwrap();
+    assert_eq!(l.url, format!("https://gitlab.com/me/r/-/blob/{sha}/a.py#L1"));
+    let _ = fs::remove_dir_all(&d);
+}

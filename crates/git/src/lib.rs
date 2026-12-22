@@ -15,6 +15,7 @@ mod log_ops;
 pub mod log_query;
 mod merge;
 mod partial;
+mod permalink;
 mod rebase;
 mod remote;
 mod restrict;
@@ -28,6 +29,7 @@ pub use diff::{align, foldable, inline_diff, line_changes, line_ops, unified, Al
 pub use graph::{layout, GraphRow, Segment};
 pub use log_ops::ResetMode;
 pub use log_query::LogQuery;
+pub use permalink::{base_line, LinkError, Permalink};
 pub use merge::{lines_of, merge3, resolve_simple, Chunk, ConflictVersions};
 pub use partial::{compose, hunk_key, hunk_state, hunks, is_binary, line_excluded, line_key, set_hunk, toggle_line, valid_keys};
 pub use rebase::{combined_message, rebase_todo, RebaseAction, RebaseCommit, RebaseOutcome, RebaseRange, RebaseState, RebaseStep};
