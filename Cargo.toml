@@ -156,19 +156,11 @@ opt-level = "s"
 opt-level = "s"
 [profile.release.package.image]
 opt-level = "s"
-[profile.release.package.exr]
-opt-level = "s"
 [profile.release.package.tiff]
 opt-level = "s"
 [profile.release.package.gif]
 opt-level = "s"
 [profile.release.package.image-webp]
-opt-level = "s"
-[profile.release.package.qoi]
-opt-level = "s"
-[profile.release.package.rav1e]
-opt-level = "s"
-[profile.release.package.ravif]
 opt-level = "s"
 [profile.release.package.zune-jpeg]
 opt-level = "s"
@@ -193,4 +185,28 @@ opt-level = "s"
 [profile.release.package.pulldown-cmark]
 opt-level = "s"
 [profile.release.package.http-client]
+opt-level = "s"
+[profile.release.package.run]
+opt-level = "s"
+[profile.release.package.vim]
+opt-level = "s"
+[profile.release.package.mermaid]
+opt-level = "s"
+[profile.release.package.scaffold]
+opt-level = "s"
+[profile.release.package.themes]
+opt-level = "s"
+[profile.release.package.update]
+opt-level = "s"
+[profile.release.package.keymap]
+opt-level = "s"
+[profile.release.package.settings]
+opt-level = "s"
+[profile.release.package.docker]
+opt-level = "s"
+[profile.release.package.notebook]
+opt-level = "s"
+[profile.release.package.dap]
+opt-level = "s"
+[profile.release.package.resvg]
 opt-level = "s"

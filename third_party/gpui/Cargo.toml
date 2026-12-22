@@ -160,6 +160,9 @@ package = "gpui_http_client"
 
 [dependencies.image]
 version = "0.25.1"
+# litebrisk: only the formats of `ImageFormat` and icons; no EXR, AVIF, QOI, TGA and the like.
+default-features = false
+features = ["bmp", "gif", "ico", "jpeg", "png", "tiff", "webp"]
 
 [dependencies.inventory]
 version = "0.3.19"

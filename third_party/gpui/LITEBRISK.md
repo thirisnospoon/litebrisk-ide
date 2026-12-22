@@ -41,6 +41,9 @@ was handled, nothing was drawn and no next frame was asked for
 (`PlatformWindow::frame_wanted`), and wakes it at the first of these. A resting thread still
 checks for a lost GPU device once a second. Marked `litebrisk:`.
 
+The `image` crate is built with the formats GPUI names (`ImageFormat`) and ICO, not with its
+defaults: EXR, AVIF, QOI and the rest only made the program and its build bigger.
+
 Very long lines: `ShapedLine::placed` in `src/text_system/line.rs` puts a piece of a
 line, shaped alone, where it sits in the whole line, so the editor shapes only the
 part of a 600 KB line that is in view. Marked `litebrisk:`.
