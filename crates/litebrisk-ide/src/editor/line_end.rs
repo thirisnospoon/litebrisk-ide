@@ -222,7 +222,7 @@ impl Editor {
         let worst = items[from..].iter().take_while(|i| i.at <= end).min_by_key(|i| i.severity)?;
         let text = worst.shown.get_or_init(|| {
             let headline = self.line_problems.found[worst.found.0][worst.found.1].headline();
-            super::secrets::masked(&headline.chars().take(MAX_TEXT).collect::<String>()).into()
+            super::secrets::masked_message(&headline.chars().take(MAX_TEXT).collect::<String>()).into()
         });
         Some((worst.severity, text.clone()))
     }
@@ -270,7 +270,7 @@ impl Editor {
             (None, _) => Some(Author { text: tr("You, not committed yet").into(), commit: None }),
             (Some(l), Some(file)) => file.at(l).map(|c| {
                 let when = crate::ago::ago(c.time);
-                let text = trf("{author}, {when}: {message}", &[("author", &c.author), ("when", &when), ("message", &super::secrets::masked(&c.summary))]);
+                let text = trf("{author}, {when}: {message}", &[("author", &c.author), ("when", &when), ("message", &super::secrets::masked_message(&c.summary))]);
                 Author { text: text.into(), commit: Some(c.hash.clone()) }
             }),
             (Some(_), None) => {

@@ -1,0 +1,8 @@
+[package]
+name = "mermaid"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Mermaid diagrams parsed and laid out into shapes that the Markdown preview draws"
+
+[dependencies]

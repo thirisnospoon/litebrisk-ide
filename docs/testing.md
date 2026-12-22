@@ -430,6 +430,12 @@ Folder: empty. Writes `README.md` with every kind of Markdown block, and `notes.
 
 Opens `README.md` and checks: Editor and Preview is the default, the preview has the expected blocks and has painted them, `#install` scrolls to its heading, typing a paragraph at the end shows it in the preview after the pause, the preview takes under 5 ms of any frame while typing and whole frames stay under 60 ms at p95 (printed with the parse time and the slowest frames' parts), and switching to Preview is saved in `<state>/markdown-preview.json`. Then it opens `long.md`, one soft-wrapped 15,000-character line, types at its end and checks the same 60 ms bound. Markdown from 4 KB is parsed off the UI thread, and a wrapped line is shaped row by row, so a keystroke reshapes only the row it changes. On a quiet machine both phases run at 5-15 ms p95; the bound leaves room for a busy one.
 
+### `LITEBRISK_IDE_SMOKE_FILEVIEW=1`
+
+Folder: empty. Writes `prices.csv`, `orders.md` and `order.py`, and for a while `long.csv` (150,000 rows) and `big.csv` (a million rows, about 110 MB).
+
+Checks the name of the column at the caret; the table of `prices.csv` (rows, header, a masked secret, a short row, the sort by numbers, the filter, `Enter` to the cell in the text); that the column is named at the end of `long.csv`; that `big.csv`, too large for the editor, opens as a table and is read and sorted while the UI thread answers (the times are printed); that four Mermaid diagrams are drawn and an unknown kind stays source; and that Copy Code as Picture draws the file with its secret masked and copies it (the clipboard is put back after). `=hold`, `=table`, `=mermaid` and `=picture` stop at the CSV text, its table, the diagrams and the picture's dialog, for screenshots.
+
 ### `LITEBRISK_IDE_SMOKE_FILEOPEN=1`
 
 Folder: empty. Writes a 40×20 `pic.png` and a `pack.zip` of two files.

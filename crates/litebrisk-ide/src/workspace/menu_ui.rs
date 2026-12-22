@@ -168,6 +168,8 @@ impl Workspace {
             | A::GridSubmit
             | A::GridRevert
             | A::GridExport => self.db_action_enabled(a, cx),
+            A::ToggleCsvTable => self.active_editor().is_some_and(|e| e.read(cx).is_table()),
+            A::CopyCodeAsPicture => self.picture_editor(cx).is_some(),
             _ => true,
         }
     }
@@ -255,6 +257,7 @@ impl Workspace {
             Entry::Separator,
             self.action_entry(tr("Cut"), Action::Cut, true, true),
             self.action_entry(tr("Copy"), Action::Copy, true, true),
+            self.action_entry(tr("Copy Code as Picture…"), Action::CopyCodeAsPicture, true, true),
             self.action_entry(tr("Paste"), Action::Paste, true, true),
             self.action_entry(tr(Action::PasteJsonAsClasses.info().title), Action::PasteJsonAsClasses, python, true),
             self.action_entry(tr("Compare with Clipboard"), Action::CompareWithClipboard, true, true),

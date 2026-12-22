@@ -36,6 +36,8 @@ vim.workspace = true
 update.workspace = true
 scaffold.workspace = true
 markdown.workspace = true
+mermaid.workspace = true
+tabular.workspace = true
 notebook.workspace = true
 http-client.workspace = true
 gpui = "0.2.2"
@@ -48,7 +50,7 @@ serde = "1"
 md-5 = "0.10"
 sha2 = "0.10"
 # Already in the binary through gpui; only the image smoke writes a PNG with it.
-image = { version = "0.25", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png"] }
 # Already in the binary through settings: Extract for .zip archives.
 zip = { version = "2", default-features = false, features = ["flate2", "deflate-flate2"] }
 # Already in the binary through gpui (png, usvg): Local History revisions are gzipped.

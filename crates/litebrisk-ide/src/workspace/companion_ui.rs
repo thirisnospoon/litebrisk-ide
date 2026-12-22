@@ -1,18 +1,19 @@
-//! Views that wrap a file's editor in its tab: the Markdown preview (`markdown_view.rs`) and
-//! the HTTP Client bar (`http_view.rs`). They are made when a `.md`, `.http` or `.rest` file
-//! is opened, so nothing of them exists for other files. They hold the editor weakly: the
-//! tab owns it, and a closed tab's wrapper is dropped on the next open.
+//! Views that wrap a file's editor in its tab: the Markdown preview (`markdown_view.rs`), the
+//! table of a CSV file (`csv_view.rs`) and the HTTP Client bar (`http_view.rs`). They are made
+//! when a `.md`, `.csv`, `.tsv`, `.http` or `.rest` file is opened, so nothing of
+//! them exists for other files. They hold the editor weakly: the tab owns it, and a closed
+//! tab's wrapper is dropped on the next open.
 //!
-//! Each Markdown file's view mode is kept in the project's state folder
-//! (`markdown-preview.json`); the last choice
-//! is the default for files opened later.
+//! Each file's view mode is kept in the project's state folder (`markdown-preview.json`,
+//! `csv-view.json`); the last choice is the default for files opened later.
 
 use super::Workspace;
+use crate::csv_view::{self, CsvEvent, CsvView};
 use crate::editor::Editor;
 use crate::http_view::{HttpFrame, HttpFrameEvent};
 use crate::markdown_view::{MarkdownView, MdEvent, Mode};
 use gpui::prelude::*;
-use gpui::{AnyElement, Context, Entity, EntityId, Window};
+use gpui::{AnyElement, App, Context, Entity, EntityId, Window};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -20,43 +21,47 @@ use std::path::{Path, PathBuf};
 pub enum Companion {
     Markdown(Entity<MarkdownView>),
     Http(Entity<HttpFrame>),
+    Csv(Entity<CsvView>),
 }
 
 #[derive(Default)]
 pub struct Companions {
     map: HashMap<EntityId, Companion>,
-    md: Option<MdPrefs>,
+    md: Option<ViewPrefs>,
+    csv: Option<ViewPrefs>,
 }
 
-#[derive(Default)]
-struct MdPrefs {
-    default: Option<Mode>,
-    files: BTreeMap<String, Mode>,
+/// The view modes chosen for files, by their keys.
+struct ViewPrefs {
+    path: PathBuf,
+    default: Option<String>,
+    files: BTreeMap<String, String>,
 }
 
-fn md_prefs_path(root: &Path) -> PathBuf {
-    project::state_file(root, "markdown-preview.json")
-}
-
-impl MdPrefs {
-    fn load(root: &Path) -> Self {
-        let v: Value = std::fs::read_to_string(md_prefs_path(root)).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
+impl ViewPrefs {
+    fn load(path: PathBuf) -> Self {
+        let v: Value = std::fs::read_to_string(&path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
         let files = v
             .get("files")
             .and_then(Value::as_object)
-            .map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), Mode::from_key(v.as_str()?)?))).collect())
+            .map(|m| m.iter().filter_map(|(k, v)| Some((k.clone(), v.as_str()?.to_string()))).collect())
             .unwrap_or_default();
-        MdPrefs { default: v.get("default").and_then(Value::as_str).and_then(Mode::from_key), files }
+        ViewPrefs { path, default: v.get("default").and_then(Value::as_str).map(str::to_string), files }
     }
 
-    fn save(&self, root: &Path) -> std::io::Result<()> {
-        let files: serde_json::Map<String, Value> = self.files.iter().map(|(k, m)| (k.clone(), Value::from(m.key()))).collect();
-        let v = json!({ "default": self.default.map(Mode::key), "files": files });
-        let path = md_prefs_path(root);
-        if let Some(d) = path.parent() {
+    /// The mode of a file: chosen for it, or the last one chosen for any.
+    fn mode<M>(&self, file: &str, from_key: fn(&str) -> Option<M>) -> Option<M> {
+        self.files.get(file).or(self.default.as_ref()).and_then(|k| from_key(k))
+    }
+
+    fn choose(&mut self, file: &str, mode: &str) -> std::io::Result<()> {
+        self.default = Some(mode.to_string());
+        self.files.insert(file.to_string(), mode.to_string());
+        let v = json!({ "default": self.default, "files": self.files });
+        if let Some(d) = self.path.parent() {
             std::fs::create_dir_all(d)?;
         }
-        platform::fs::write_atomic(&path, serde_json::to_string_pretty(&v).unwrap_or_default().as_bytes())
+        platform::fs::write_atomic(&self.path, serde_json::to_string_pretty(&v).unwrap_or_default().as_bytes())
     }
 }
 
@@ -71,19 +76,17 @@ impl Workspace {
         self.companions.map.retain(|_, c| match c {
             Companion::Markdown(v) => v.read(cx).editor().is_some(),
             Companion::Http(f) => f.read(cx).editor().is_some(),
+            Companion::Csv(v) => v.read(cx).editor().is_some(),
         });
         let Some(path) = ed.read(cx).path.clone() else { return };
         if is_markdown_path(&path) {
             let rel = self.rel(&path);
-            let prefs = self.companions.md.get_or_insert_with(|| MdPrefs::load(&self.root));
-            let mode = prefs.files.get(&rel).or(prefs.default.as_ref()).copied().unwrap_or(Mode::Split);
+            let prefs = self.companions.md.get_or_insert_with(|| ViewPrefs::load(project::state_file(&self.root, "markdown-preview.json")));
+            let mode = prefs.mode(&rel, Mode::from_key).unwrap_or(Mode::Split);
             let view = cx.new(|cx| MarkdownView::new(ed, mode, cx));
             cx.subscribe_in(&view, window, move |this: &mut Self, _, ev: &MdEvent, window, cx| match ev {
                 MdEvent::ModeChanged(m) => {
-                    let prefs = this.companions.md.get_or_insert_with(Default::default);
-                    prefs.default = Some(*m);
-                    prefs.files.insert(rel.clone(), *m);
-                    if let Err(e) = prefs.save(&this.root) {
+                    if let Some(Err(e)) = this.companions.md.as_mut().map(|p| p.choose(&rel, m.key())) {
                         this.status = i18n::trf("Cannot save the preview mode: {error}", &[("error", &e.to_string())]);
                     }
                 }
@@ -103,6 +106,24 @@ impl Workspace {
             })
             .detach();
             self.companions.map.insert(ed.entity_id(), Companion::Markdown(view));
+        } else if tabular::is_table_path(&path) {
+            let rel = self.rel(&path);
+            let prefs = self.companions.csv.get_or_insert_with(|| ViewPrefs::load(project::state_file(&self.root, "csv-view.json")));
+            let mode = prefs.mode(&rel, csv_view::Mode::from_key).unwrap_or(csv_view::Mode::Text);
+            let view = cx.new(|cx| CsvView::new(ed, mode, window, cx));
+            cx.subscribe(&view, move |this: &mut Self, _, ev: &CsvEvent, cx| {
+                match ev {
+                    CsvEvent::ModeChanged(m) => {
+                        if let Some(Err(e)) = this.companions.csv.as_mut().map(|p| p.choose(&rel, m.key())) {
+                            this.status = i18n::trf("Cannot save the preview mode: {error}", &[("error", &e.to_string())]);
+                        }
+                    }
+                    CsvEvent::Status(s) => this.status = s.clone(),
+                }
+                cx.notify();
+            })
+            .detach();
+            self.companions.map.insert(ed.entity_id(), Companion::Csv(view));
         } else if http_client::is_http_path(&path) {
             let frame = cx.new(|_| HttpFrame::new(ed));
             let weak_ed = ed.downgrade();
@@ -124,6 +145,7 @@ impl Workspace {
         match self.companions.map.get(&e.entity_id()) {
             Some(Companion::Markdown(v)) => v.clone().into_any_element(),
             Some(Companion::Http(f)) => f.clone().into_any_element(),
+            Some(Companion::Csv(v)) => v.clone().into_any_element(),
             None => e.clone().into_any_element(),
         }
     }
@@ -133,6 +155,29 @@ impl Workspace {
             Some(Companion::Markdown(v)) => Some(v.clone()),
             _ => None,
         }
+    }
+
+    pub(super) fn csv_view(&self, e: &Entity<Editor>) -> Option<Entity<CsvView>> {
+        match self.companions.map.get(&e.entity_id()) {
+            Some(Companion::Csv(v)) => Some(v.clone()),
+            _ => None,
+        }
+    }
+
+    /// The active tab's file when it is shown as a table.
+    pub(super) fn active_table(&self, cx: &App) -> Option<Entity<CsvView>> {
+        self.csv_view(self.active_editor()?).filter(|v| v.read(cx).mode() == csv_view::Mode::Table)
+    }
+
+    pub(super) fn toggle_csv_table(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(v) = self.active_editor().and_then(|e| self.csv_view(e)) else {
+            self.status = i18n::tr("Open a CSV or TSV file to see it as a table").into();
+            return;
+        };
+        v.update(cx, |v, cx| {
+            let other = if v.mode() == csv_view::Mode::Table { csv_view::Mode::Text } else { csv_view::Mode::Table };
+            v.set_mode(other, window, cx);
+        });
     }
 
     #[cfg(feature = "smoke")]

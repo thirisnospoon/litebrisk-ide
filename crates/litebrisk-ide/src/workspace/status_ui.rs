@@ -187,6 +187,7 @@ impl Workspace {
             };
             right = right
                 .when(!selected.is_empty(), |r| r.child(widget("sb-selection").child(selected)))
+                .children(e.caret_column().filter(|_| self.active_table(cx).is_none()).map(|c| widget("sb-column").child(super::fit_text(cx, &c, 12., 260.))))
                 .child(widget("sb-pos").child(format!("{}:{}", l + 1, c + 1)).cursor_pointer().on_click(cx.listener(|this, _, _, cx| {
                     this.open_popup(PopupKind::GotoLine);
                     cx.notify();

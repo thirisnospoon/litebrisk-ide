@@ -42,7 +42,7 @@ of `src/`.
 | Crate | Lines | Tests | Depends on | Owns |
 |---|---|---|---|---|
 | `litebrisk-proc` | 178 | 2 | | The kill-on-close Job Object every long-lived child is adopted into. |
-| `keymap` | 1,512 | 13 | | The `Action` enum (238 actions, `action.rs`), the `KeyContext` enum of focus contexts (`context.rs`), the PyCharm default keymap (`pycharm.rs`), the user keymap and its import from PyCharm XML, and `KeyResolver` (chords, double Shift). |
+| `keymap` | 1,512 | 13 | | The `Action` enum (240 actions, `action.rs`), the `KeyContext` enum of focus contexts (`context.rs`), the PyCharm default keymap (`pycharm.rs`), the user keymap and its import from PyCharm XML, and `KeyResolver` (chords, double Shift). |
 | `text` | 2,459 | 40 | | The rope buffer, multi-caret selections, undo / redo, edit operations. |
 | `vim` | 6,100 | 25 | text | Vim mode without the editor: keys in, edits, carets and requests to the IDE out (`Vim`, the `Host` trait it works through). |
 | `project` | 672 | 6 | | The lazy project tree, the flat file list for Go to File, and `.editorconfig` (`editorconfig`). |
@@ -58,6 +58,8 @@ of `src/`.
 | `terminal` | 1,282 | 6 | proc | The PTY (ConPTY, openpty) and VT emulation through `alacritty_terminal`. |
 | `db` | 1,777 | 14 | | PostgreSQL, MySQL / MariaDB and SQLite: connections, schema, queries. |
 | `history` | 465 | 3 | platform, git | Local History: revisions of a file at every save and before risky edits (gzip, in the settings folder), folder history, labels, pruning. |
+| `tabular` | 586 | 14 | | CSV and TSV text: finding the delimiter, an index of the rows, fields read by position, sort and filter, and which column each piece of the text is in. |
+| `mermaid` | 2,969 | 14 | | Mermaid diagrams: parsers (flowcharts, sequence and state diagrams, pie charts) and the layout into shapes that the app paints. |
 | `web` | 1,087 | 7 | project | Django / FastAPI / Flask routes and template references. |
 | `vm` | 198 | 3 | | The Windows Hypervisor Platform check for the planned container VM (`docs/design/containers.md`). |
 | `update` | 1,174 | 21 | platform | Updates from GitHub Releases: the latest release and its notes, version order, the zip download, the ed25519-signed update manifest that every in-place update must pass (`manifest`, and the `update-sign` example that makes keys and signs releases), the install lock, the file swap of a portable install and its rollback. HTTP through the system `curl`, unpacking through `tar`, so no HTTP or TLS code is added to the exe. |

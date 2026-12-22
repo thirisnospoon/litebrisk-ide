@@ -326,6 +326,59 @@ impl TextSystem {
         self.platform_text_system
             .rasterize_glyph(params, raster_bounds)
     }
+
+    /// litebrisk: one glyph of a laid out line as pixels, for pictures made without a window.
+    /// `baseline` is where the glyph's origin goes in the picture, in its pixels. None for a
+    /// glyph without a shape (a space). Works on any thread.
+    pub fn glyph_image(
+        &self,
+        font_id: FontId,
+        glyph: &ShapedGlyph,
+        font_size: Pixels,
+        scale_factor: f32,
+        baseline: Point<f32>,
+    ) -> Result<Option<GlyphImage>> {
+        let params = RenderGlyphParams {
+            font_id,
+            glyph_id: glyph.id,
+            font_size,
+            subpixel_variant: Point {
+                x: ((baseline.x - baseline.x.floor()) * SUBPIXEL_VARIANTS_X as f32) as u8,
+                y: ((baseline.y - baseline.y.floor()) * SUBPIXEL_VARIANTS_Y as f32) as u8,
+            },
+            scale_factor,
+            is_emoji: glyph.is_emoji,
+        };
+        // Not through the cache of bounds: these sizes are not the window's.
+        let bounds = self.platform_text_system.glyph_raster_bounds(&params)?;
+        if bounds.size.width.0 <= 0 || bounds.size.height.0 <= 0 {
+            return Ok(None);
+        }
+        let (size, bytes) = self
+            .platform_text_system
+            .rasterize_glyph(&params, bounds)?;
+        Ok(Some(GlyphImage {
+            left: baseline.x.floor() as i32 + bounds.origin.x.0,
+            top: baseline.y.floor() as i32 + bounds.origin.y.0,
+            width: size.width.0 as usize,
+            height: size.height.0 as usize,
+            bytes,
+        }))
+    }
+}
+
+/// litebrisk: a glyph from [`TextSystem::glyph_image`].
+pub struct GlyphImage {
+    /// Where its first pixel goes in the picture.
+    pub left: i32,
+    /// Where its first pixel goes in the picture.
+    pub top: i32,
+    /// In pixels.
+    pub width: usize,
+    /// In pixels.
+    pub height: usize,
+    /// One byte of coverage a pixel; for an emoji four: BGRA, not premultiplied.
+    pub bytes: Vec<u8>,
 }
 
 /// The GPUI text layout subsystem.

@@ -25,6 +25,8 @@ members = [
     "crates/vim",
     "crates/web",
     "crates/markdown",
+    "crates/tabular",
+    "crates/mermaid",
     "crates/http-client",
     "crates/notebook",
     "crates/update",
@@ -78,6 +80,8 @@ update = { path = "crates/update" }
 scaffold = { path = "crates/scaffold" }
 index = { path = "crates/index" }
 markdown = { path = "crates/markdown" }
+tabular = { path = "crates/tabular" }
+mermaid = { path = "crates/mermaid" }
 http-client = { path = "crates/http-client" }
 notebook = { path = "crates/notebook" }
 

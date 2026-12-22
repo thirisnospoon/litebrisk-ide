@@ -341,7 +341,7 @@ pub(crate) fn fmt_time(t: i64) -> String {
     format!("{year:04}-{month:02}-{day:02} {:02}:{:02}", secs / 3600, secs % 3600 / 60)
 }
 
-pub(super) fn checkbox(on: Option<bool>) -> gpui::Div {
+pub(crate) fn checkbox(on: Option<bool>) -> gpui::Div {
     // Some(true) checked, Some(false) unchecked, None partial.
     let filled = on != Some(false);
     div()

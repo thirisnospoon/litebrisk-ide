@@ -127,6 +127,7 @@ actions! {
     PasteFromHistory => "Paste from History", "Edit";
     PasteJsonAsClasses => "Paste JSON as Classes…", "Edit";
     CopyPath => "Copy Path/Reference", "Edit";
+    CopyCodeAsPicture => "Copy Code as Picture…", "Edit";
     SelectAll => "Select All", "Edit";
     DuplicateLine => "Duplicate Line or Selection", "Edit";
     DeleteLine => "Delete Line", "Edit";
@@ -242,6 +243,7 @@ actions! {
     ShowWhitespaces => "Show Whitespaces", "Active Editor";
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
     ToggleVimMode => "Vim Mode", "Active Editor";
+    ToggleCsvTable => "CSV as Table", "Active Editor";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
     OpenSelected => "Open / Jump to Source", "File";

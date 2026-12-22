@@ -66,3 +66,7 @@ This copy goes once a GPUI release has these fixes.
 `DispatchEventResult` in `src/window.rs` is public, so the IDE's smoke tests can send a whole
 drop from the file manager through `Window::dispatch_event`.
 Marked `litebrisk:`.
+
+`TextSystem::glyph_image` and `GlyphImage` in `src/text_system.rs` give a glyph's pixels, so
+the IDE can draw text into a picture (Copy Code as Picture) without a window. Marked
+`litebrisk:`.

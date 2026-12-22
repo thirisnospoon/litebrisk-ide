@@ -148,6 +148,7 @@ icons![
     "zap",
     "align-justify",
     "columns-2",
+    "table",
     "fold-vertical",
     "unfold-vertical",
     "chevrons-right",

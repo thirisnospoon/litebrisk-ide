@@ -191,7 +191,7 @@ impl Workspace {
         };
         // A server bound to all interfaces is reached through localhost.
         let url = url.replacen("://0.0.0.0", "://127.0.0.1", 1);
-        self.status = trf("Opening {url}", &[("url", &crate::editor::secrets::masked(&url))]);
+        self.status = trf("Opening {url}", &[("url", &crate::editor::secrets::masked_message(&url))]);
         // Smokes record the address instead of opening a browser.
         if !crate::smoke::active() {
             let _ = crate::links::open_url(cx, &url);

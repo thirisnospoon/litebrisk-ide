@@ -31,17 +31,20 @@ pub use scope::siblings as scope_siblings;
 pub use select::{clipboard_history, remember_clip};
 mod big;
 mod column;
+mod columns;
+pub use columns::column_color;
 mod complete_statement;
 mod count;
 mod decor;
 pub mod convert;
 mod curl_paste;
-mod disk;
+pub(crate) mod disk;
 pub(crate) mod doc_view;
 mod extract;
 pub use extract::suggest_name;
 #[cfg(feature = "smoke")]
 pub use secrets::forget_revealed as forget_revealed_secrets;
+pub use secrets::{masked, masked_value};
 mod find;
 mod fold;
 mod guides;
@@ -57,6 +60,8 @@ pub(crate) mod memory;
 mod middle_click;
 mod middle_scroll;
 mod motion;
+mod picture;
+pub use picture::{PictureCode, PictureLine};
 mod postfix;
 mod quick_def;
 pub mod replace_sets;
@@ -129,6 +134,7 @@ pub struct Editor {
     text_cache: (u64, std::sync::Arc<str>),
     /// Where the SQL highlighter may start lexing (big SQL files).
     sql_sync: std::cell::RefCell<syntax::SqlSync>,
+    columns: std::cell::RefCell<columns::Columns>,
     focus: FocusHandle,
     scroll_y: f32,
     scroll_x: f32,
@@ -553,6 +559,7 @@ impl Editor {
             parsed_version: u64::MAX,
             text_cache: (u64::MAX, "".into()),
             sql_sync: Default::default(),
+            columns: Default::default(),
             focus: cx.focus_handle(),
             scroll_y: 0.0,
             scroll_x: 0.0,
@@ -673,6 +680,7 @@ impl Editor {
             parsed_version: u64::MAX,
             text_cache: (u64::MAX, "".into()),
             sql_sync: Default::default(),
+            columns: Default::default(),
             focus: cx.focus_handle(),
             scroll_y: 0.0,
             scroll_x: 0.0,
@@ -901,9 +909,31 @@ impl Editor {
             if !sync.is_empty() {
                 sync.changed_from(common_prefix(self.text_cache.1.as_bytes(), new.as_bytes()));
             }
+            if self.is_table() {
+                let same = common_prefix(self.text_cache.1.as_bytes(), new.as_bytes());
+                self.columns.get_mut().changed_from(same);
+            }
             self.text_cache = (v, new);
         }
         &self.text_cache.1
+    }
+
+    /// The syntax colors of the bytes `range` of the text that was read last.
+    fn highlights(&self, range: Range<usize>) -> Vec<syntax::Span> {
+        let text = &self.text_cache.1;
+        match &self.syntax {
+            Some(s) => {
+                let _s = crate::stall::span("editor.highlights");
+                s.highlights(text, range)
+            }
+            None if self.is_table() => match settings::csv_colors() {
+                true => self.columns.borrow_mut().highlight(text, range),
+                false => Vec::new(),
+            },
+            None if self.is_sql() => self.sql_sync.borrow_mut().highlight(text, range),
+            None if self.path.as_deref().is_some_and(http_client::is_http_path) => http_client::highlight::highlight(text, range),
+            None => Vec::new(),
+        }
     }
 
     fn reparse(&mut self) {
@@ -1196,6 +1226,8 @@ impl Editor {
                 Some("html") => "HTML",
                 Some("yaml" | "yml") => "YAML",
                 Some("sql") => "SQL",
+                Some("csv") => "CSV",
+                Some("tsv") => "TSV",
                 _ => "Plain text",
             },
         }
@@ -2340,6 +2372,7 @@ impl Element for EditorElement {
             {
                 let _s = crate::stall::span("ed.background_parse");
                 ed.background_parse(cx);
+                ed.scan_columns(cx);
             }
             {
                 let _s = crate::stall::span("ed.schedule_folds");
@@ -2492,15 +2525,7 @@ impl Element for EditorElement {
             }
             let range = long[i].clone().unwrap_or_else(|| line_bytes(rows[i])..end_bytes(rows[j]));
             tints.extend(ed.tints(range.clone()));
-            spans.extend(match &ed.syntax {
-                Some(s) => {
-                    let _s = crate::stall::span("editor.highlights");
-                    s.highlights(&ed.text_cache.1, range)
-                }
-                None if ed.is_sql() => ed.sql_sync.borrow_mut().highlight(&ed.text_cache.1, range),
-                None if ed.path.as_deref().is_some_and(http_client::is_http_path) => http_client::highlight::highlight(&ed.text_cache.1, range),
-                None => Vec::new(),
-            });
+            spans.extend(ed.highlights(range));
             i = j + 1;
         }
         let (byte_lo, byte_hi) = match (rows.first(), rows.last()) {
