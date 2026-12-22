@@ -57,11 +57,15 @@ pub fn sync(manager: Manager, tool: &Path, root: &Path) -> Result<PathBuf, Strin
         run(manager, tool, root, &manager.lock_args())?;
     }
     run(manager, tool, root, &manager.sync_args())?;
+    environment_python(manager, tool, root).ok_or_else(|| format!("{} finished, but its environment was not found", manager.name()))
+}
+
+/// The interpreter of the environment the tool made for the project.
+pub fn environment_python(manager: Manager, tool: &Path, root: &Path) -> Option<PathBuf> {
     match manager {
         Manager::Uv => crate::venv_python(&root.join(".venv")),
         Manager::Poetry => crate::pyproj::poetry_env_python(tool, root),
     }
-    .ok_or_else(|| format!("{} finished, but its environment was not found", manager.name()))
 }
 
 /// uv or Poetry managing the dependencies of the project whose environment the Packages

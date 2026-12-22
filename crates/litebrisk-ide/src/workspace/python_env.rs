@@ -18,6 +18,7 @@ use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, EventEmitter, Window};
 use i18n::{tr, trf};
+use run::env::conda::Conda;
 use run::env::manager as py_manager;
 use run::env::venv as py_venv;
 use run::pyproj::{self, Manager};
@@ -63,6 +64,8 @@ pub struct PythonEnv {
     pub venvs: Vec<Interpreter>,
     /// Everything found on the machine; `None` while discovery runs in the background.
     pub all: Option<Vec<Interpreter>>,
+    /// The conda of this machine, looked for with the interpreters.
+    pub conda: Option<Conda>,
     /// A project venv is being created or synced (Add Interpreter, uv / Poetry).
     pub busy: bool,
     /// The offer to install requirements into a new venv, or to sync after a pyproject change.
@@ -79,7 +82,7 @@ impl PythonEnv {
     /// `selected` and `ssh` as read from `run.json`.
     pub fn new(root: PathBuf, selected: Option<String>, ssh: Vec<SshInterpreter>) -> Self {
         let venvs = run::project_venvs(&root);
-        PythonEnv { root, selected, ssh, venvs, all: None, busy: false, offer: None, pyproject_fp: None, ssh_found: None }
+        PythonEnv { root, selected, ssh, venvs, all: None, conda: None, busy: false, offer: None, pyproject_fp: None, ssh_found: None }
     }
 
     /// The project interpreter as `run.json` keeps it.
@@ -104,7 +107,11 @@ impl PythonEnv {
             Interpreter {
                 path: path.to_path_buf(),
                 version: venv.as_deref().map(run::venv_version).unwrap_or_default(),
-                kind: if venv.is_some() { InterpKind::Venv } else { InterpKind::System },
+                kind: match venv {
+                    Some(_) => InterpKind::Venv,
+                    None if run::env::conda::prefix(path).is_some() => InterpKind::Conda,
+                    None => InterpKind::System,
+                },
             }
         })
     }
@@ -169,11 +176,19 @@ impl PythonEnv {
     /// Looks for every Python on the machine in the background.
     pub fn start_discovery(&mut self, cx: &mut Context<Self>) {
         let root = self.root.clone();
-        let task = cx.background_executor().spawn(async move { run::discover_all(&root) });
+        // A chosen conda environment that conda did not record is looked at too, for its version.
+        let chosen = self.local().filter(|p| !self.known().any(|i| i.path == *p));
+        let task = cx.background_executor().spawn(async move {
+            let mut all = run::discover_all(&root);
+            let missing = chosen.filter(|p| !all.iter().any(|i| i.path == *p));
+            all.extend(missing.as_deref().and_then(run::env::conda::prefix).and_then(run::env::conda::interpreter));
+            (all, Conda::find(None))
+        });
         cx.spawn(async move |this, cx| {
-            let all = task.await;
+            let (all, conda) = task.await;
             let _ = this.update(cx, |this, cx| {
                 this.all = Some(all);
+                this.conda = conda;
                 cx.emit(EnvEvent::Discovered);
                 cx.notify();
             });
@@ -259,6 +274,12 @@ impl PythonEnv {
         cx.notify();
     }
 
+    /// The setup dialog is making an environment, or no longer.
+    pub(super) fn set_busy(&mut self, busy: bool, cx: &mut Context<Self>) {
+        self.busy = busy;
+        cx.notify();
+    }
+
     /// `uv sync` / `poetry install` in the background, then make the environment the project
     /// interpreter, as after creating a venv.
     pub fn sync_env(&mut self, m: Manager, cx: &mut Context<Self>) {
@@ -337,7 +358,7 @@ impl PythonEnv {
     /// Makes a freshly created or synced environment the project interpreter. Its packages
     /// are new even when the path is the same, so everything that follows the interpreter
     /// is told it changed.
-    fn use_new_environment(&mut self, python: PathBuf, msg: String, cx: &mut Context<Self>) {
+    pub(super) fn use_new_environment(&mut self, python: PathBuf, msg: String, cx: &mut Context<Self>) {
         self.remember_pyproject();
         self.venvs = run::project_venvs(&self.root);
         self.selected = Some(run::relativize(&self.root, &python));
@@ -466,6 +487,7 @@ pub struct EnvView {
     pub known: Vec<Interpreter>,
     /// The machine's interpreters; `None` while discovery runs.
     pub machine: Option<Vec<Interpreter>>,
+    pub conda: Option<Conda>,
     /// The local project interpreter.
     pub current: Option<PathBuf>,
     /// The project interpreter as `run.json` keeps it (a path or an `ssh://` URI).
@@ -482,6 +504,7 @@ impl PythonEnv {
         EnvView {
             known: self.known().cloned().collect(),
             machine: self.all.clone(),
+            conda: self.conda.clone(),
             current: self.local(),
             selected: self.selected.clone(),
             ssh_selected: self.ssh().is_some(),
@@ -495,7 +518,7 @@ impl PythonEnv {
     pub fn tasks(&self) -> Vec<&'static str> {
         let mut v = Vec::new();
         if self.busy {
-            v.push(tr("Creating virtual environment…"));
+            v.push(tr("Setting up the environment…"));
         }
         if self.offer.as_ref().is_some_and(|o| o.installing) {
             v.push(tr("Installing requirements…"));
@@ -533,6 +556,7 @@ impl Workspace {
             EnvEvent::ChoiceChanged => self.save_runs(cx),
             EnvEvent::Discovered => {
                 self.relint_all(cx);
+                self.check_project_setup(cx);
                 if self.bottom == Some(super::BottomTool::Problems) && self.problems.tab == super::problems_ui::ProblemsTab::Project {
                     self.check_project(cx);
                 }

@@ -120,7 +120,7 @@ impl Workspace {
                 pyproject().contains("litebriskdemo"),
                 this.update(cx, |t, _| t.status.clone()).unwrap_or_default()
             );
-            let _ = this.update(cx, |this, cx| this.package_op(Op::Uninstall(Package { name: "litebriskdemo".into(), version: "1.0".into() }), cx));
+            let _ = this.update(cx, |this, cx| this.package_op(Op::Uninstall(Package { name: "litebriskdemo".into(), version: "1.0".into(), ..Default::default() }), cx));
             wait_idle(&this, cx).await;
             let listed = this.update(cx, |t, _| names(t).contains(&"litebriskdemo".to_string())).unwrap_or(true);
             eprintln!("smoke-pyproj: remove litebriskdemo -> in pyproject.toml {}, installed {listed}", pyproject().contains("litebriskdemo"));

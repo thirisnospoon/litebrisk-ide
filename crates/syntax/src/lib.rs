@@ -26,7 +26,7 @@ pub use refactor::{constant_row, expressions_at, extract_method, inline_at, text
 pub use scope::{name_refs_of, occurrences_of, NameRefs};
 pub use sql::{highlight_sql, SqlSync};
 pub use structure::{statement_move, unwrap_options, Unwrap};
-pub use tree_sitter::Tree;
+pub use tree_sitter::{Node, Tree};
 
 use std::ops::Range;
 use std::path::Path;

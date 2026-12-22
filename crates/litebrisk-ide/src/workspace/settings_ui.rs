@@ -72,6 +72,9 @@ pub(super) enum SetCtl {
     Spell,
     Plots,
     RunHelp,
+    ProjectSetup,
+    WelcomeBack,
+    ClipboardLinks,
     EnvNames,
     PackageVersions,
     TabRows(bool),
@@ -118,7 +121,7 @@ impl SettingsDialog {
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -319,6 +322,9 @@ impl Workspace {
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
+            SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
+            SetCtl::WelcomeBack => self.settings_edit(|s| s.welcome_back = !s.welcome_back, window),
+            SetCtl::ClipboardLinks => self.settings_edit(|s| s.clipboard_links = !s.clipboard_links, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
             SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
             SetCtl::TaskbarProgress => self.settings_edit(|s| s.taskbar_progress = !s.taskbar_progress, window),
@@ -540,6 +546,30 @@ impl Workspace {
             SetCtl::RunHelp,
             cx,
         );
+        let setup = checkbox(
+            "set-project-setup",
+            s.project_setup,
+            tr("Offer to set up a project without an environment"),
+            tr("(environment, dependencies, run configurations)"),
+            SetCtl::ProjectSetup,
+            cx,
+        );
+        let welcome_back = checkbox(
+            "set-welcome-back",
+            s.welcome_back,
+            tr("Show what I was doing after a break"),
+            tr("(in the empty editor area)"),
+            SetCtl::WelcomeBack,
+            cx,
+        );
+        let links = checkbox(
+            "set-clipboard-links",
+            s.clipboard_links,
+            tr("Offer to clone a repository whose link was copied"),
+            tr("(reads the clipboard when no file is open)"),
+            SetCtl::ClipboardLinks,
+            cx,
+        );
         let colors = checkbox("set-colors", s.project_colors, tr("A color for every project"), tr("(on its badge in the title bar)"), SetCtl::ProjectColors, cx);
         let taskbar = platform::taskbar::SUPPORTED.then(|| {
             div()
@@ -752,6 +782,10 @@ impl Workspace {
                                 .child(row("", plots))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))
                                 .child(row("", run_help))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PROJECTS")))
+                                .child(row("", setup))
+                                .child(row("", welcome_back))
+                                .child(row("", links))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › ACTIONS ON SAVE")))
                                 .child(row("", reformat))
                                 .child(row("", imports)),

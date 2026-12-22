@@ -3,6 +3,7 @@
 
 mod bookmarks_ui;
 pub(crate) mod budget_probe;
+mod clipboard_link_ui;
 mod clone_ui;
 mod commit_checks_ui;
 mod console_ui;
@@ -76,8 +77,10 @@ mod plots_ui;
 mod problems_ui;
 mod profile_ui;
 mod project_color_ui;
+mod project_setup_ui;
 pub(crate) mod project_ui;
 mod python_env;
+mod requirements_ui;
 mod quickfix_ui;
 mod recovery_ui;
 mod refactor_ui;
@@ -109,6 +112,7 @@ mod vcs_model;
 mod venv_ui;
 mod vim_ui;
 mod versions_ui;
+mod welcome_back_ui;
 mod zen_ui;
 
 use crate::diff_view::DiffView;
@@ -452,6 +456,8 @@ enum Target {
     SshUse(String),
     /// A new project venv from this base interpreter.
     CreateVenv(PathBuf),
+    /// Add Interpreter: a conda environment to make.
+    SetupStep(Box<scaffold::setup::Step>),
     /// `uv sync` / `poetry install`: the project's environment from its lock file.
     SyncEnv(run::pyproj::Manager),
     /// A Run Anything command line.
@@ -545,6 +551,9 @@ pub struct Workspace {
     rebase_dialog: Option<git_rebase_ui::RebaseDialog>,
     /// File › Get from Version Control… while open.
     clone_dialog: Option<clone_ui::CloneDialog>,
+    clipboard_link: clipboard_link_ui::ClipboardLink,
+    project_setup: project_setup_ui::ProjectSetup,
+    welcome_back: welcome_back_ui::WelcomeBack,
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
@@ -809,7 +818,9 @@ impl Workspace {
             this.window_active = window.is_window_active();
             if !window.is_window_active() {
                 this.save_all(cx);
+                this.remember_session();
             } else {
+                this.check_clipboard_link(cx);
                 // Back from another app: pick up external edits and git changes.
                 this.reload_editors(cx);
                 this.refresh_git(cx);
@@ -845,9 +856,13 @@ impl Workspace {
         }
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_memory_trim(window, cx));
         cx.defer_in(window, |this: &mut Self, _, cx| this.update_on_start(cx));
-        cx.defer_in(window, |this: &mut Self, _, cx| {
+        cx.defer_in(window, |this: &mut Self, window, cx| {
             this.support_on_start(cx);
             this.load_shortcut_hints(cx);
+            this.welcome_back_on_start(cx);
+            if window.is_window_active() {
+                this.check_clipboard_link(cx);
+            }
         });
         // Closing the window saves everything first, without asking.
         let me = cx.entity().downgrade();
@@ -878,6 +893,9 @@ impl Workspace {
             folder_picker: None,
             rebase_dialog: None,
             clone_dialog: None,
+            clipboard_link: Default::default(),
+            project_setup: Default::default(),
+            welcome_back: Default::default(),
             new_project: None,
             seq: None,
             json_classes: None,
@@ -1068,6 +1086,7 @@ impl Workspace {
             // Everything is on disk: the crash copies of this window would only bring back
             // older text at the next start.
             crate::recovery::forget_all();
+            self.remember_session();
             return true;
         };
         // A write error gets the banner too (Save Again or Discard).
@@ -1487,6 +1506,10 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
+        if self.project_setup_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if self.transfer_open() {
             self.transfer_key(e, window, cx);
             cx.stop_propagation();
@@ -1821,6 +1844,8 @@ impl Workspace {
                     self.show_toast(msg, false, cx);
                 }
             },
+            A::SetUpProject => self.open_project_setup(window, cx),
+            A::CheckRequirements => self.open_requirements_check(window, cx),
             A::ToggleTodoWindow => self.toggle_todo_window(window, cx),
             A::TogglePullRequestsWindow => self.toggle_pull_requests(window, cx),
             A::ViewPullRequests => self.view_pull_requests(window, cx),
@@ -2428,6 +2453,10 @@ impl Workspace {
                         self.popup = None;
                         self.create_venv(base, cx);
                         self.focus_editor(window, cx);
+                    }
+                    Some(Target::SetupStep(step)) => {
+                        self.popup = None;
+                        self.run_setup_step(*step, window, cx);
                     }
                     Some(Target::SyncEnv(m)) => {
                         self.popup = None;
@@ -3132,6 +3161,27 @@ impl Workspace {
             (tr("Terminal"), Action::ToggleTerminalWindow),
         ];
         let cell = || div().h(ui_px(30.)).flex().items_center();
+        let back = self.render_welcome_back(cx);
+        let hints = back.is_none().then(|| {
+            div()
+                .flex()
+                .gap(px(18.))
+                .child(div().flex().flex_col().items_end().children(items.iter().map(|(label, _)| cell().text_color(Theme::text_muted()).child(*label))))
+                .child(div().flex().flex_col().items_start().children(items.iter().map(|(_, a)| {
+                    cell().child(
+                        div()
+                            .px(px(6.))
+                            .h(ui_px(20.))
+                            .flex()
+                            .items_center()
+                            .rounded(px(4.))
+                            .bg(Theme::hover_row())
+                            .text_color(Theme::accent())
+                            .text_size(ui_px(12.))
+                            .child(km.shortcut_label(*a).unwrap_or_default()),
+                    )
+                })))
+        });
         div()
             .size_full()
             // Under a tall tool window the hints are cut, not drawn over the title bar.
@@ -3144,27 +3194,12 @@ impl Workspace {
             .bg(Theme::editor_bg())
             .font_family(ui_font())
             .text_size(ui_px(13.))
-            .when(crate::theme::floating(), |d| d.gap(px(20.)).child(crate::icons::ui_icon("file-text", 40., Theme::text_dim().opacity(0.6))))
-            .child(
-                div()
-                    .flex()
-                    .gap(px(18.))
-                    .child(div().flex().flex_col().items_end().children(items.iter().map(|(label, _)| cell().text_color(Theme::text_muted()).child(*label))))
-                    .child(div().flex().flex_col().items_start().children(items.iter().map(|(_, a)| {
-                        cell().child(
-                            div()
-                                .px(px(6.))
-                                .h(ui_px(20.))
-                                .flex()
-                                .items_center()
-                                .rounded(px(4.))
-                                .bg(Theme::hover_row())
-                                .text_color(Theme::accent())
-                                .text_size(ui_px(12.))
-                                .child(km.shortcut_label(*a).unwrap_or_default()),
-                        )
-                    }))),
-            )
+            .when(crate::theme::floating(), |d| d.gap(px(20.)))
+            .when(crate::theme::floating() && hints.is_some(), |d| d.child(crate::icons::ui_icon("file-text", 40., Theme::text_dim().opacity(0.6))))
+            // The card takes the place of the hints: both do not fit beside a tool window.
+            .children(back)
+            .children(hints)
+            .children(self.render_clipboard_link(cx))
             .child(
                 div()
                     .id("welcome-clone")
@@ -3488,7 +3523,7 @@ impl Workspace {
             Target::EditRunConfigs => ("✎", Theme::text_muted()),
             Target::SaveRunConfig(_) => ("⎙", Theme::text_muted()),
             Target::Interpreter(_) => ("◆", Theme::hues().steel),
-            Target::AddInterpreter | Target::CreateVenv(_) | Target::SyncEnv(_) | Target::AddSsh | Target::AddDocker => ("+", Theme::hues().steel),
+            Target::AddInterpreter | Target::CreateVenv(_) | Target::SetupStep(_) | Target::SyncEnv(_) | Target::AddSsh | Target::AddDocker => ("+", Theme::hues().steel),
             Target::SshHost(h) if run::wsl::distro_of(h).is_some() => ("+", Theme::hues().steel),
             Target::SshUse(_) | Target::SshHost(_) | Target::SshPython(..) => ("◆", Theme::hues().steel),
             Target::DockerConnect(_) | Target::DockerPython(_) | Target::DockerUp(..) => ("+", gpui::rgb(0x2496ed).into()),
@@ -3859,6 +3894,7 @@ impl Render for Workspace {
             .children(self.render_toast().map(|e| fade_in("toast-in", e, Enter::Toast)))
             .children(self.render_venv_offer(cx).map(|e| fade_in("venv-offer-in", e, Enter::Toast)))
             .children(self.render_install_offer(cx).map(|e| fade_in("install-offer-in", e, Enter::Toast)))
+            .children(self.render_setup_offer(cx).map(|e| fade_in("setup-offer-in", e, Enter::Toast)))
             .children(self.render_run_help(help_lift, cx).map(|e| fade_in("run-help-in", e, Enter::Toast)))
             .children(self.render_trust_balloon(cx).map(|e| fade_in("trust-balloon-in", e, Enter::Toast)))
             .children(self.render_ts_offer(cx).map(|e| fade_in("ts-offer-in", e, Enter::Toast)))
@@ -3884,6 +3920,7 @@ impl Render for Workspace {
             .children(self.render_rebase_dialog(cx).map(|e| fade_in("rebase-dialog-in", e, Enter::Dialog)))
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
+            .children(self.render_project_setup(cx).map(|e| fade_in("project-setup-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
             .children(self.render_first_run(cx).map(|e| fade_in("first-run-in", e, Enter::Dialog)))
             .children(self.render_menu(viewport, cx).map(|e| fade_in("menu-in", e, Enter::Menu)))

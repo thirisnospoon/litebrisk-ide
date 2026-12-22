@@ -10,6 +10,7 @@ pub mod commit_graph;
 mod diff;
 pub mod github;
 mod graph;
+mod link;
 mod locate;
 mod log_ops;
 pub mod log_query;
@@ -27,6 +28,7 @@ pub use clone::{clone_error, clone_repo, clone_target_problem, parse_progress, r
 pub use commit_graph::{CommitGraph, GraphCommit};
 pub use diff::{align, foldable, inline_diff, line_changes, line_ops, unified, AlignedRow, LineChange, LineChangeKind, RowKind, UnifiedRow};
 pub use graph::{layout, GraphRow, Segment};
+pub use link::{repo_link, RepoLink};
 pub use log_ops::ResetMode;
 pub use log_query::LogQuery;
 pub use permalink::{base_line, LinkError, Permalink};

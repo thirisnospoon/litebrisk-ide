@@ -44,6 +44,7 @@ impl Workspace {
         self.sync_terminal_env(cx);
         // Newer package versions are looked up for trusted projects only.
         self.relint_all(cx);
+        self.check_project_setup(cx);
         cx.notify();
     }
 

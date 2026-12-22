@@ -71,9 +71,46 @@ impl Layout {
                 prefix.join("Library").join("usr").join("bin"),
                 prefix.join("Library").join("bin"),
                 prefix.join("Scripts"),
+                prefix.join("bin"),
             ],
             Layout::Unix => vec![prefix.join("bin")],
         }
+    }
+
+    /// Where the program `name` (conda, mamba, micromamba) of the conda installation at `base`
+    /// can be, a real executable before a script.
+    pub fn conda_programs(self, base: &Path, name: &str) -> Vec<PathBuf> {
+        match self {
+            Layout::Windows => vec![
+                base.join("Scripts").join(format!("{name}.exe")),
+                base.join("Library").join("bin").join(format!("{name}.exe")),
+                base.join("condabin").join(format!("{name}.bat")),
+            ],
+            Layout::Unix => vec![base.join("bin").join(name), base.join("condabin").join(name)],
+        }
+    }
+
+    /// The names of a program that may be a script, to look for on `PATH`.
+    pub fn program_names(self, name: &str) -> Vec<String> {
+        match self {
+            Layout::Windows => vec![format!("{name}.exe"), format!("{name}.bat")],
+            Layout::Unix => vec![name.to_string()],
+        }
+    }
+
+    /// The folders conda's installers use, for one user and for everyone.
+    pub fn conda_bases(self, home: &Path) -> Vec<PathBuf> {
+        let names = ["miniforge3", "miniconda3", "anaconda3", "mambaforge", "micromamba"];
+        let shared = match self {
+            Layout::Windows => std::env::var_os("ProgramData").map(PathBuf::from),
+            Layout::Unix => Some(PathBuf::from("/opt")),
+        };
+        let mut v: Vec<PathBuf> = names.iter().map(|n| home.join(n)).collect();
+        v.extend(shared.iter().flat_map(|d| names.iter().map(|n| d.join(n))));
+        if self == Layout::Unix {
+            v.push(PathBuf::from("/opt/conda"));
+        }
+        v
     }
 
     /// The folders a tool installed for the interpreter in `python_dir` can be in: next to
@@ -110,7 +147,9 @@ mod tests {
         assert_eq!(python, prefix.join("python.exe"));
         assert_eq!(Windows.prefix_of(&python), Some(prefix.as_path()));
         assert_eq!(Windows.conda_path_dirs(&prefix).first(), Some(&prefix));
-        assert_eq!(Windows.conda_path_dirs(&prefix).last(), Some(&prefix.join("Scripts")));
+        assert_eq!(Windows.conda_path_dirs(&prefix).last(), Some(&prefix.join("bin")));
+        assert_eq!(Windows.conda_programs(&prefix, "conda")[0], prefix.join("Scripts").join("conda.exe"));
+        assert_eq!(Windows.program_names("conda"), ["conda.exe", "conda.bat"]);
         assert_eq!(Windows.tool_dirs(&prefix), vec![prefix.clone(), prefix.join("Scripts")]);
     }
 
@@ -125,6 +164,8 @@ mod tests {
         assert_eq!(python, prefix.join("bin").join("python"));
         assert_eq!(Unix.prefix_of(&python), Some(prefix.as_path()));
         assert_eq!(Unix.conda_path_dirs(&prefix), vec![prefix.join("bin")]);
+        assert_eq!(Unix.conda_programs(&prefix, "mamba")[0], prefix.join("bin").join("mamba"));
+        assert_eq!(Unix.program_names("conda"), ["conda"]);
         assert_eq!(Unix.tool_dirs(&prefix), vec![prefix.clone()]);
         assert_eq!(Unix.python_names(), &["python3", "python"]);
     }

@@ -54,6 +54,8 @@ pub(super) struct CloneDialog {
     focus: FocusHandle,
     running: Option<Running>,
     error: Option<String>,
+    /// The link from the clipboard had a user name or token in it, which is not used.
+    secret_dropped: bool,
 }
 
 fn field(text: &str, cx: &mut Context<Workspace>) -> Entity<Editor> {
@@ -131,7 +133,19 @@ impl Workspace {
             focus: cx.focus_handle(),
             running: None,
             error: None,
+            secret_dropped: false,
         });
+        if let Some(link) = self.clipboard_link_for_dialog(cx) {
+            if let Some(d) = self.clone_dialog.as_mut() {
+                d.secret_dropped = link.credentials;
+                // Selected: typing another URL replaces it.
+                d.url.clone().update(cx, |e, cx| {
+                    e.replace_all_text(&link.url, cx);
+                    e.buffer.select_all();
+                });
+            }
+            self.clone_url_changed(cx);
+        }
         if !smoke {
             let root = self.root.clone();
             let task = cx.background_executor().spawn(async move {
@@ -445,6 +459,14 @@ impl Workspace {
                     .into_any_element(),
             ),
             (None, Some(e)) => Some(div().pt(px(10.)).text_size(ui_px(12.)).text_color(Theme::error()).child(e.clone()).into_any_element()),
+            (None, None) if d.secret_dropped => Some(
+                div()
+                    .pt(px(10.))
+                    .text_size(ui_px(12.))
+                    .text_color(Theme::text_muted())
+                    .child(tr("The link had a user name or token in it: it was left out, Git signs in with your saved credentials"))
+                    .into_any_element(),
+            ),
             (None, None) => None,
         };
         let busy = running.is_some();
@@ -481,6 +503,10 @@ impl Workspace {
     /// The URL and Directory fields of the open dialog.
     pub(super) fn clone_smoke_fields(&self) -> Option<(Entity<Editor>, Entity<Editor>)> {
         self.clone_dialog.as_ref().map(|d| (d.url.clone(), d.dir.clone()))
+    }
+
+    pub(super) fn clone_smoke_secret_dropped(&self) -> bool {
+        self.clone_dialog.as_ref().is_some_and(|d| d.secret_dropped)
     }
 
     pub(super) fn clone_smoke_error(&self) -> Option<String> {

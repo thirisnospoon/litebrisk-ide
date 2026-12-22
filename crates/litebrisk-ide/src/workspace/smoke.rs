@@ -85,6 +85,11 @@ mod secrets;
 mod pyconfig;
 mod drop;
 mod newproj;
+mod cliplink;
+mod conda;
+mod projsetup;
+mod reqcheck;
+mod welcomeback;
 mod wsl;
 pub(super) mod win_input;
 
@@ -234,6 +239,21 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_NEWPROJ").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.new_project_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_PROJSETUP").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.project_setup_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_CLIPLINK").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.clipboard_link_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_REQCHECK").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.requirements_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_CONDA").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.conda_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_WELCOMEBACK").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.welcome_back_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_STRIPS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.tool_strips_smoke(window, cx));

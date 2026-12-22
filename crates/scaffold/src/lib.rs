@@ -4,6 +4,8 @@
 
 mod files;
 pub mod json_classes;
+pub mod requirements;
+pub mod setup;
 mod steps;
 
 pub use files::{files, main_file, run_file};

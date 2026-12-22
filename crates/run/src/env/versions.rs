@@ -97,7 +97,7 @@ fn other_index(path: &Path, text: &str, depth: usize) -> bool {
 
 /// Strings of one TOML line (without their quotes), each with how many `{` it is inside of,
 /// and the line without its comment.
-fn toml_strings(line: &str) -> (Vec<(Range<usize>, usize)>, &str) {
+pub(super) fn toml_strings(line: &str) -> (Vec<(Range<usize>, usize)>, &str) {
     let mut out = Vec::new();
     let (mut depth, mut open) = (0usize, None);
     for (i, c) in line.char_indices() {
@@ -115,6 +115,73 @@ fn toml_strings(line: &str) -> (Vec<(Range<usize>, usize)>, &str) {
         }
     }
     (out, line)
+}
+
+/// The Python versions a `pyproject.toml` allows: `[project] requires-python`, or `python` of
+/// Poetry's dependencies.
+pub fn requires_python(text: &str) -> Option<Spec> {
+    let mut section = "";
+    for raw in text.lines() {
+        let (strings, line) = toml_strings(raw);
+        let body = line.trim();
+        if body.starts_with('[') {
+            section = body.trim_matches(['[', ']']).trim();
+            continue;
+        }
+        let key = body.split_once('=').map_or("", |(k, _)| k.trim());
+        let poetry = section == "tool.poetry.dependencies" && key == "python";
+        if poetry || section == "project" && key == "requires-python" {
+            return strings.first().and_then(|(r, _)| Spec::parse(&line[r.clone()], poetry));
+        }
+    }
+    None
+}
+
+/// The `[packages]` and `[dev-packages]` of a Pipfile as pip takes them, and the names of
+/// those that come from Git or a folder, which are left out.
+pub fn pipfile(text: &str) -> (Vec<String>, Vec<String>) {
+    let (mut specs, mut skipped) = (Vec::new(), Vec::new());
+    let mut wanted = false;
+    for raw in text.lines() {
+        let (strings, line) = toml_strings(raw);
+        let body = line.trim();
+        if body.starts_with('[') {
+            wanted = matches!(body, "[packages]" | "[dev-packages]");
+            continue;
+        }
+        let Some((key, value)) = body.split_once('=').filter(|_| wanted) else { continue };
+        let (name, value) = (key.trim().trim_matches(['"', '\'']), value.trim());
+        if !value.starts_with('{') {
+            let version = value.trim_matches(['"', '\'']);
+            specs.push(if version == "*" { name.to_string() } else { format!("{name}{version}") });
+            continue;
+        }
+        // `{version = ">=1", extras = ["x", "y"], markers = "…"}`: the key before each string.
+        let mut last = "";
+        let (mut version, mut markers, mut extras, mut elsewhere) = ("", "", Vec::new(), value.contains("path") && value.contains("editable"));
+        for (r, _) in &strings {
+            let before = line[..r.start - 1].trim_end();
+            if let Some(k) = before.strip_suffix('=').or_else(|| before.strip_suffix('[').and_then(|b| b.trim_end().strip_suffix('='))) {
+                last = k.trim_end().rsplit([' ', ',', '{']).next().unwrap_or_default();
+            }
+            let text = &line[r.clone()];
+            match last {
+                "version" => version = text,
+                "markers" => markers = text,
+                "extras" => extras.push(text),
+                "git" | "path" | "file" | "ref" => elsewhere = true,
+                _ => {}
+            }
+        }
+        if elsewhere {
+            skipped.push(name.to_string());
+            continue;
+        }
+        let extras = if extras.is_empty() { String::new() } else { format!("[{}]", extras.join(",")) };
+        let markers = if markers.is_empty() { String::new() } else { format!(" ; {markers}") };
+        specs.push(format!("{name}{extras}{}{markers}", if version == "*" { "" } else { version }));
+    }
+    (specs, skipped)
 }
 
 fn pyproject(text: &str) -> Dependencies {
@@ -566,5 +633,24 @@ git = "https://h/x"
         assert_eq!(got["some-pkg"], [Release("1.0".into(), Some(">=3.8".into())), Release("1.1".into(), None)]);
         assert_eq!(got["html"], [Release("2.0".into(), Some(">=3.7".into()))]);
         assert!(!got.contains_key("missing"));
+    }
+
+    #[test]
+    fn python_a_project_supports() {
+        let admits = |text: &str, v: &str| requires_python(text).map(|s| s.admits(&Version::parse(v).unwrap()));
+        assert_eq!(admits("[project]\nrequires-python = \">=3.9,<3.13\"  # x\n", "3.12.1"), Some(true));
+        assert_eq!(admits("[project]\r\nrequires-python = '>=3.9,<3.13'\r\n", "3.13.0"), Some(false));
+        assert_eq!(admits("[tool.poetry.dependencies]\npython = \"^3.11\"\n", "3.13.0"), Some(true));
+        assert_eq!(admits("[tool.black]\nrequires-python = \">=3.9\"\n", "3.9"), None);
+        assert_eq!(admits("[project]\nrequires-python = 3\n", "3.9"), None);
+    }
+
+    #[test]
+    fn a_pipfile() {
+        let text = "[[source]]\nurl = \"https://pypi.org/simple\"\n\n[packages]\nrequests = \"*\"  # http\nflask = \"==3.0\"\n\"ruamel.yaml\" = \">=0.17,<1\"\nuvicorn = {version = \"*\", extras = [\"standard\", \"x\"]}\npywin32 = {version = \">=300\", markers = \"sys_platform == 'win32'\"}\nmine = {git = \"https://h/x.git\", ref = \"main\"}\nlocal = {editable = true, path = \".\"}\n\n[dev-packages]\npytest = \"*\"\n\n[requires]\npython_version = \"3.12\"\n";
+        let (specs, skipped) = pipfile(text);
+        assert_eq!(specs, ["requests", "flask==3.0", "ruamel.yaml>=0.17,<1", "uvicorn[standard,x]", "pywin32>=300 ; sys_platform == 'win32'", "pytest"]);
+        assert_eq!(skipped, ["mine", "local"]);
+        assert_eq!(pipfile("[packages\n= {\n"), (vec![], vec![]));
     }
 }

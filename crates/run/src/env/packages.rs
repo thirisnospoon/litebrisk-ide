@@ -3,16 +3,20 @@
 
 use std::path::{Path, PathBuf};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Package {
     pub name: String,
     pub version: String,
+    /// In a conda environment, where both work side by side: "conda" or "pip". Empty elsewhere.
+    pub via: &'static str,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Tool {
     Pip,
     Uv(PathBuf),
+    /// conda (mamba, micromamba) in an environment of its own, with pip for what it lacks.
+    Conda(super::conda::Conda),
     /// pip of an interpreter on an SSH host, run there.
     Ssh(crate::ssh::SshInterpreter),
 }
@@ -22,6 +26,7 @@ impl Tool {
         match self {
             Tool::Pip | Tool::Ssh(_) => "pip",
             Tool::Uv(_) => "uv",
+            Tool::Conda(c) => c.kind.name(),
         }
     }
 }
@@ -33,8 +38,12 @@ fn on_path(exe: &str) -> Option<PathBuf> {
     std::env::split_paths(&std::env::var_os("PATH")?).map(|d| d.join(&name)).find(|p| p.is_file())
 }
 
-/// pip when the interpreter has it, else uv from PATH, else pip (its error is shown).
+/// conda in its environments; elsewhere pip when the interpreter has it, else uv from PATH,
+/// else pip (its error is shown).
 pub fn tool_for(python: &Path) -> Tool {
+    if let Some(c) = super::conda::prefix(python).and_then(|p| super::conda::Conda::find(Some(p))) {
+        return Tool::Conda(c);
+    }
     let pip = command(python).args(["-m", "pip", "--version"]).output().is_ok_and(|o| o.status.success());
     if pip {
         return Tool::Pip;
@@ -49,7 +58,8 @@ fn run(python: &Path, tool: &Tool, args: &[&str]) -> Result<String, String> {
             a.extend(args);
             return crate::ssh::python_output(r, &a).and_then(finish);
         }
-        Tool::Pip => command(python).args(["-m", "pip"]).args(args).output(),
+        // The callers send conda's own work to `Conda`; what is left is its pip's.
+        Tool::Pip | Tool::Conda(_) => command(python).args(["-m", "pip"]).args(args).output(),
         Tool::Uv(uv) => {
             let py = python.to_string_lossy().to_string();
             let mut a: Vec<&str> = vec!["pip", args[0], "--python", &py];
@@ -84,7 +94,8 @@ pub fn parse_list(json: &str) -> Vec<Package> {
     let mut list: Vec<Package> = v
         .as_array()
         .map(|a| {
-            a.iter().filter_map(|p| Some(Package { name: p["name"].as_str()?.to_string(), version: p["version"].as_str().unwrap_or("").to_string() })).collect()
+            let version = |p: &serde_json::Value| p["version"].as_str().unwrap_or("").to_string();
+            a.iter().filter_map(|p| Some(Package { name: p["name"].as_str()?.to_string(), version: version(p), via: "" })).collect()
         })
         .unwrap_or_default();
     list.sort_by_key(|p| p.name.to_lowercase());
@@ -105,6 +116,9 @@ pub fn list(python: &Path, tool: &Tool) -> Result<Vec<Package>, String> {
     if let Tool::Ssh(r) = tool {
         return crate::ssh::python_output(r, &["-c", LIST_REMOTE]).and_then(finish).map(|s| parse_list(&s));
     }
+    if let Tool::Conda(_) = tool {
+        return super::conda::list(python);
+    }
     run(python, tool, &["list", "--format=json"]).map(|s| parse_list(&s))
 }
 
@@ -121,15 +135,24 @@ pub fn requirement(name: &str, version: &str) -> String {
 }
 
 pub fn install(python: &Path, tool: &Tool, name: &str, version: &str) -> Result<(), String> {
+    if let Tool::Conda(c) = tool {
+        return c.install(python, name, version);
+    }
     run(python, tool, &["install", &requirement(name, version)]).map(|_| ())
 }
 
 pub fn uninstall(python: &Path, tool: &Tool, name: &str) -> Result<(), String> {
+    if let Tool::Conda(c) = tool {
+        return c.uninstall(python, name);
+    }
     run(python, tool, &["uninstall", "-y", name]).map(|_| ())
 }
 
 /// `pip install --upgrade name`.
 pub fn upgrade(python: &Path, tool: &Tool, name: &str) -> Result<(), String> {
+    if let Tool::Conda(c) = tool {
+        return c.upgrade(python, name);
+    }
     run(python, tool, &["install", "--upgrade", name]).map(|_| ())
 }
 
@@ -154,6 +177,9 @@ pub fn parse_outdated(json: &str) -> std::collections::HashMap<String, String> {
 }
 
 pub fn outdated(python: &Path, tool: &Tool) -> Result<std::collections::HashMap<String, String>, String> {
+    if let Tool::Conda(c) = tool {
+        return c.outdated(python);
+    }
     run(python, tool, &["list", "--outdated", "--format=json"]).map(|s| parse_outdated(&s))
 }
 
@@ -333,7 +359,8 @@ mod tests {
     #[test]
     fn list_json_and_requirements() {
         let l = parse_list(r#"[{"name": "requests", "version": "2.32.3"}, {"name": "Babel", "version": "2.1"}, {"bad": 1}]"#);
-        assert_eq!(l, vec![Package { name: "Babel".into(), version: "2.1".into() }, Package { name: "requests".into(), version: "2.32.3".into() }]);
+        let package = |name: &str, version: &str| Package { name: name.into(), version: version.into(), via: "" };
+        assert_eq!(l, vec![package("Babel", "2.1"), package("requests", "2.32.3")]);
         assert!(parse_list("not json").is_empty());
         assert_eq!(requirement(" requests ", ""), "requests");
         assert_eq!(requirement("requests", "2.31"), "requests==2.31");

@@ -108,6 +108,12 @@ pub struct Settings {
     pub python_plots: bool,
     /// Tools › Run: offer to install a missing module or to free a port when a run fails.
     pub run_help: bool,
+    /// Tools › Projects: offer to set up a project that has no environment.
+    pub project_setup: bool,
+    /// Tools › Projects: the empty editor area shows what the last session here was about.
+    pub welcome_back: bool,
+    /// Tools › Projects: offer to clone the repository whose link is on the clipboard.
+    pub clipboard_links: bool,
     /// Appearance › Animations: a green wave over the summary of a test run that passed.
     pub celebrate_tests: bool,
     /// Appearance › Shortcuts: name the shortcut of an action that is often clicked.
@@ -272,6 +278,9 @@ impl Default for Settings {
             spell_check: true,
             python_plots: true,
             run_help: true,
+            project_setup: true,
+            welcome_back: true,
+            clipboard_links: true,
             celebrate_tests: true,
             shortcut_hints: true,
             code_vision_usages: true,
@@ -442,6 +451,9 @@ fn read(p: &Path) -> Settings {
             s.spell_check = flag("spell_check").unwrap_or(s.spell_check);
             s.python_plots = flag("python_plots").unwrap_or(s.python_plots);
             s.run_help = flag("run_help").unwrap_or(s.run_help);
+            s.project_setup = flag("project_setup").unwrap_or(s.project_setup);
+            s.welcome_back = flag("welcome_back").unwrap_or(s.welcome_back);
+            s.clipboard_links = flag("clipboard_links").unwrap_or(s.clipboard_links);
             s.celebrate_tests = flag("celebrate_tests").unwrap_or(s.celebrate_tests);
             s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
@@ -617,6 +629,9 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "spell_check": s.spell_check,
         "python_plots": s.python_plots,
         "run_help": s.run_help,
+        "project_setup": s.project_setup,
+        "welcome_back": s.welcome_back,
+        "clipboard_links": s.clipboard_links,
         "celebrate_tests": s.celebrate_tests,
         "shortcut_hints": s.shortcut_hints,
         "code_vision_usages": s.code_vision_usages,
@@ -956,6 +971,9 @@ mod tests {
             spell_check: false,
             python_plots: false,
             run_help: false,
+            project_setup: false,
+            welcome_back: false,
+            clipboard_links: false,
             celebrate_tests: false,
             shortcut_hints: false,
             code_vision_usages: false,
@@ -1032,6 +1050,9 @@ mod tests {
             "spell_check": true,
             "python_plots": true,
             "run_help": true,
+            "project_setup": true,
+            "welcome_back": true,
+            "clipboard_links": true,
             "celebrate_tests": true,
             "shortcut_hints": true,
             "code_vision_usages": true,
