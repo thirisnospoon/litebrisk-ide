@@ -70,3 +70,7 @@ Marked `litebrisk:`.
 `TextSystem::glyph_image` and `GlyphImage` in `src/text_system.rs` give a glyph's pixels, so
 the IDE can draw text into a picture (Copy Code as Picture) without a window. Marked
 `litebrisk:`.
+
+Window handles on X11: asking an X11 window for its raw handle panicked with "not
+implemented". `HasWindowHandle for X11Window` in `src/platform/linux/x11/window.rs` gives the
+window's id, and the display handle is an error. Marked `litebrisk:`.
