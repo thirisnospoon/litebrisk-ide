@@ -53,6 +53,7 @@ mod biome_ui;
 mod class_refactor_ui;
 mod code_vision_ui;
 mod coverage_ui;
+mod env_ui;
 mod fixtures_ui;
 mod generate_ui;
 mod git_patch_ui;
@@ -1091,6 +1092,7 @@ impl Workspace {
         self.pyproject_saved(&saved_paths, cx);
         self.web_files_saved(&saved_paths, cx);
         self.disk_files_saved(&saved_paths, cx);
+        self.env_files_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
         if !saved_paths.is_empty() {
             self.code_vision_saved(cx);

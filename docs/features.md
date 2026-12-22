@@ -325,6 +325,13 @@ Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely 
 - `Alt+Enter` there offers Install requirement `'x'` and, when several are missing, Install all missing requirements.
 - Only missing packages are reported, not version mismatches. Interpreters whose `site-packages` folder Litebrisk IDE cannot find (conda, Linux system Pythons) are not checked.
 
+### Environment variables
+
+- Inside `os.getenv("…")`, `os.environ["…"]`, `os.environ.get("…")`, python-decouple's `config("…")` and `process.env.…`, completion lists the names from the project's `.env` files and run configurations with the file each comes from. Values are never shown.
+- `Ctrl+B` or `Ctrl+Click` on a name goes to its line in the `.env` file; if several files have it, they are listed.
+- A name that no `.env` file has gets a weak warning. There is none when the project has no `.env` files, when the code gives a default or sets the variable, or for variables of the system (`PATH`, `HOME`).
+- Settings → Editor → Appearance → Check names against .env files turns all of it off.
+
 ### Spelling
 
 - Words in comments, strings and docstrings (and in whole Markdown, `.txt` and `.rst` files) are checked with the system's spell checker, in English and the Windows display language, so Litebrisk IDE ships no dictionary. A typo gets a green wavy underline. It is not counted as a problem and `F2` skips it.

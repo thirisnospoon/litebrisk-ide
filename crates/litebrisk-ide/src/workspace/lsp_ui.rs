@@ -585,14 +585,14 @@ impl Workspace {
         // Templates, URL names and static files of a web project, also in templates.
         if action == A::GotoDeclaration {
             if let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) {
-                if self.css_goto(&ed, None, window, cx) || self.js_goto(&ed, None, window, cx) || self.web_goto(&ed, None, window, cx) {
+                if self.env_goto(&ed, None, window, cx) || self.css_goto(&ed, None, window, cx) || self.js_goto(&ed, None, window, cx) || self.web_goto(&ed, None, window, cx) {
                     return true;
                 }
             }
         }
         if matches!(action, A::CodeCompletion | A::SmartCompletion) {
             if let Some(ed) = self.focused_editor(window, cx) {
-                if self.web_completion(&ed, true, window, cx) || self.js_path_completion(&ed, cx) || self.css_name_completion(&ed, cx) || self.css_completion(&ed, cx) {
+                if self.env_completion(&ed, true, cx) || self.web_completion(&ed, true, window, cx) || self.js_path_completion(&ed, cx) || self.css_name_completion(&ed, cx) || self.css_completion(&ed, cx) {
                     return true;
                 }
             }
@@ -634,7 +634,7 @@ impl Workspace {
         use crate::editor::EditorEvent as E;
         match *ev {
             E::Typed(c) => {
-                if self.web_typed(&ed, c, window, cx) {
+                if self.env_typed(&ed, c, cx) || self.web_typed(&ed, c, window, cx) {
                     return;
                 }
                 if !ed.read(cx).is_python() {
@@ -700,7 +700,10 @@ impl Workspace {
             E::HoverDoc(pos, at) if self.debug_hover(&ed, pos, at, cx) => {}
             E::HoverDoc(pos, at) => self.quick_doc(ed, Some((pos, at)), cx),
             E::CtrlClick(pos)
-                if self.css_goto(&ed, Some(pos), window, cx) || self.js_goto(&ed, Some(pos), window, cx) || self.web_goto(&ed, Some(pos), window, cx) => {}
+                if self.env_goto(&ed, Some(pos), window, cx)
+                    || self.css_goto(&ed, Some(pos), window, cx)
+                    || self.js_goto(&ed, Some(pos), window, cx)
+                    || self.web_goto(&ed, Some(pos), window, cx) => {}
             E::CtrlClick(pos) => self.goto_declaration(ed, Some(pos), false, window, cx),
             E::OpenLocation(ref path, line) => self.open_symbol(path.clone(), line, 0, window, cx),
             E::ResolveCompletion(ref raw) => self.resolve_completion(ed, raw.clone(), cx),
@@ -736,7 +739,7 @@ impl Workspace {
 
     /// Ctrl+B / Ctrl+Click; on the declaration itself it shows usages ("Go to
     /// Declaration or Usages"). Ctrl+Shift+B goes to the type's declaration.
-    fn goto_declaration(&mut self, ed: Entity<Editor>, at: Option<usize>, type_def: bool, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn goto_declaration(&mut self, ed: Entity<Editor>, at: Option<usize>, type_def: bool, window: &mut Window, cx: &mut Context<Self>) {
         if !type_def && self.fixture_goto(&ed, at, window, cx) {
             return;
         }
@@ -1050,7 +1053,7 @@ impl Workspace {
     }
 
     /// Ctrl+Space (`explicit`), or automatically while typing an identifier or after `.`.
-    fn complete(&mut self, ed: Entity<Editor>, explicit: bool, cx: &mut Context<Self>) {
+    pub(super) fn complete(&mut self, ed: Entity<Editor>, explicit: bool, cx: &mut Context<Self>) {
         // A test's parameters: the fixtures it can ask for (ty knows nothing of them).
         if let Some(items) = self.fixture_completions(&ed, cx) {
             self.nav.completion_gen += 1;

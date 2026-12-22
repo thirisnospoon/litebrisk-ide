@@ -62,6 +62,8 @@ pub(super) enum SetCtl {
     Spell,
     Plots,
     RunHelp,
+    EnvNames,
+    PackageVersions,
     TabRows(bool),
     TabLimit(i8),
     WrapFiles,
@@ -91,7 +93,7 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Whitespace, Secrets, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Whitespace, Secrets, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), CommentCol, CommentSpace]);
         v.extend([Biome, Plots, RunHelp, Reformat, Imports, Cancel, Ok]);
         v
@@ -173,6 +175,9 @@ impl Workspace {
             }
             if d.draft.taskbar_recent != d.orig.taskbar_recent {
                 self.update_taskbar_recent(cx);
+            }
+            if (d.draft.env_names, d.draft.package_versions) != (d.orig.env_names, d.orig.package_versions) {
+                self.relint_all(cx);
             }
         } else {
             settings::apply(&d.orig);
@@ -267,6 +272,8 @@ impl Workspace {
             SetCtl::Animations => self.settings_edit(|s| s.animations = !s.animations, window),
             SetCtl::Celebrate => self.settings_edit(|s| s.celebrate_tests = !s.celebrate_tests, window),
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
+            SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
+            SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
             SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
@@ -503,6 +510,22 @@ impl Workspace {
             SetCtl::ShortcutHints,
             cx,
         );
+        let env_names = checkbox(
+            "set-env-names",
+            s.env_names,
+            tr("Check names against .env files"),
+            tr("(completion, Go to Declaration and a warning)"),
+            SetCtl::EnvNames,
+            cx,
+        );
+        let versions = checkbox(
+            "set-package-versions",
+            s.package_versions,
+            tr("Show newer package versions"),
+            tr("(asks the package index about them)"),
+            SetCtl::PackageVersions,
+            cx,
+        );
         let run_help = checkbox(
             "set-run-help",
             s.run_help,
@@ -653,6 +676,8 @@ impl Workspace {
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › APPEARANCE")))
                                 .child(row(tr("Inlay hints"), inlay))
                                 .child(row(tr("Code Vision"), vision))
+                                .child(row(tr("Environment"), env_names))
+                                .child(row(tr("Dependencies"), versions))
                                 .child(row(tr("Whitespaces"), whitespace))
                                 .child(row(tr("Secrets"), secrets))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › NATURAL LANGUAGES")))

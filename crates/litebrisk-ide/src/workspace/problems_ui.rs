@@ -361,6 +361,7 @@ impl Workspace {
                 let (v, t) = ed.update(cx, |e, _| e.take_lint_request())?;
                 this.spell_check(ed.clone(), v, &t, cx);
                 this.requirements_check(ed.clone(), v, &t, cx);
+                this.env_check(ed.clone(), v, &t, cx);
                 if ed.read(cx).is_python() || super::ts_ui::is_ts_path(&path) {
                     this.ty_check(ed.clone(), path.clone(), v, &t, cx);
                 }
