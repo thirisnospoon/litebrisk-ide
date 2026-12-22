@@ -503,7 +503,14 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - `Ctrl+B` on a request opens the handler it reaches: on a request line of an `.http` file (`GET http://127.0.0.1:8000/api/items/42`, `{{host}}/items`) and on the URL of a test or HTTP client call (`client.get("/api/items/7")`, `client.request("PUT", url)`, `requests.post(f"{BASE}/items")`; `get`, `post`, `put`, `patch`, `delete`, `head`, `options`, `websocket_connect`, `request`, `stream`). Path parameters match any segment (`{item_id}`, `<int:pk>` only digits, `{p:path}` several), `{{variables}}` and f-string parts match anything, and the query string is ignored.
 - Search Everywhere finds routes by URL path: a query with a `/` lists the routes whose path contains it or that a concrete path reaches (`/api/items/42` → `GET /api/items/{item_id}`), and a method narrows it (`post /items`). Enter opens the handler.
 - Django and Jinja2 tags in `.html`, `.jinja` and `.j2` files are highlighted: `{% %}` and `{{ }}` with the tag name, strings, numbers and `|filters`, and `{# #}` comments.
-- Limitations: routes are read from the source, not by importing the project, so URL patterns built in loops or by third-party routers (Django REST Framework's `DefaultRouter`) are not listed. No completion of template, URL or static names yet, and no code insight for template variables.
+- Completion in templates, as you type and with `Ctrl+Space`:
+  - Tags after `{%`: Django's or Jinja2's, whichever the project uses. Inside a block its `else`, `empty` and end tag come first. Tags of `{% load %}`ed libraries and of the project's own `templatetags` modules are included.
+  - Filters after `|`, also from `templatetags`.
+  - Variables: those the views pass to this template (the context dict of `render`, `TemplateResponse` and `render_template`, `context_object_name`, `extra_context` and `get_context_data` of class-based views), loop variables, `{% with %}`, `{% set %}` and `… as name`.
+  - Template names in `{% extends %}` and `{% include %}`, URL names in `{% url %}` and `url_for`, files in `{% static %}`, blocks of the parent templates after `{% block`, libraries after `{% load`. Typing the last part of a name is enough: `det` finds `polls:detail`.
+  - Typing `{%` adds the closing `%}`.
+- The same template, URL and static names are completed in Python strings: `render(request, "…")`, `template_name = "…"`, `reverse("…")`, `redirect("…")`, `url_for("…")`.
+- Limitations: routes are read from the source, not by importing the project, so URL patterns built in loops or by third-party routers (Django REST Framework's `DefaultRouter`) are not listed. In templates, attributes are not completed (`question.` shows nothing) and variables from context processors, other than Django's and Flask's usual ones, are not known.
 
 ### npm and Node.js
 

@@ -592,7 +592,7 @@ impl Workspace {
         }
         if matches!(action, A::CodeCompletion | A::SmartCompletion) {
             if let Some(ed) = self.focused_editor(window, cx) {
-                if self.js_path_completion(&ed, cx) || self.css_name_completion(&ed, cx) || self.css_completion(&ed, cx) {
+                if self.web_completion(&ed, true, window, cx) || self.js_path_completion(&ed, cx) || self.css_name_completion(&ed, cx) || self.css_completion(&ed, cx) {
                     return true;
                 }
             }
@@ -634,6 +634,9 @@ impl Workspace {
         use crate::editor::EditorEvent as E;
         match *ev {
             E::Typed(c) => {
+                if self.web_typed(&ed, c, window, cx) {
+                    return;
+                }
                 if !ed.read(cx).is_python() {
                     // A path in an import, src, href or url(): its folder's entries.
                     let web = ed.read(cx).path.as_deref().is_some_and(super::js_ui::is_web_file);

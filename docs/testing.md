@@ -369,6 +369,12 @@ Folder: any. Needs `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder: it change
 
 Checks the tool window buttons with real mouse input: Project dragged onto Structure takes its place and does not open; a click opens Commit; the right click menu's Hide Commit removes the button and closes its window; a hidden TODO shows its button while its window is open; the order and the hidden buttons are in `settings.json`; Restore Defaults brings everything back.
 
+### `LITEBRISK_IDE_SMOKE_DJTEMPLATES=1`
+
+Folder: empty (the smoke writes a small Django project; Django itself is not needed).
+
+Types in a template: `{%` closes itself, and tags, template names, a URL name by its last part, the view's variables, filters and the open block's end tag are offered and inserted. Then completes a template name in `render(request, "…")`. `=hold` stops with the variables' list open.
+
 ### `LITEBRISK_IDE_SMOKE_NEWPROJ=1`
 
 Folder: any. Needs a Python and git on the machine; makes its projects in a scratch folder under the system temp folder and removes it.

@@ -24,6 +24,30 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use web::{Index, Loc, Ref};
 
+/// After `{%`: adds ` %}`, or completes the `}` the editor paired with the `{`. False when
+/// the caret is not right after an unclosed `{%`.
+fn close_tag(e: &mut Editor, cx: &mut Context<Editor>) -> bool {
+    let caret = e.buffer.primary().head;
+    if caret < 2 || e.buffer.selections.len() > 1 {
+        return false;
+    }
+    let rope = e.buffer.rope();
+    if rope.slice(caret - 2..caret) != "{%" {
+        return false;
+    }
+    let (line, col) = e.caret_line_col();
+    let rest: String = e.buffer.line(line).chars().skip(col).collect();
+    let paired = rest.starts_with('}');
+    // Text follows: the tag is typed around something that has its own end.
+    if !paired && !rest.trim().is_empty() {
+        return false;
+    }
+    e.buffer.replace_ranges(vec![(caret..caret, if paired { " %" } else { " %}" }.to_string())]);
+    e.buffer.set_caret(caret, false);
+    cx.notify();
+    true
+}
+
 #[derive(Default)]
 pub struct WebState {
     pub index: Option<Arc<Index>>,
@@ -310,6 +334,102 @@ impl Workspace {
             cx.notify();
         });
         true
+    }
+
+    /// Completion in a template (tags, filters, variables, template and URL names, static
+    /// files) or of those names in a Python string; false when the caret is in none of them.
+    /// `explicit`: asked for with the shortcut, so an empty answer is reported.
+    pub(super) fn web_completion(&mut self, ed: &Entity<Editor>, explicit: bool, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some((path, text, byte)) = Self::web_context(ed, None, cx) else { return false };
+        let spot = if ed.read(cx).is_python() {
+            web::python_spot(&text, byte)
+        } else if self.is_template(&path) {
+            web::template_spot(&text, byte)
+        } else {
+            None
+        };
+        let Some((want, start)) = spot else { return false };
+        let start = ed.read(cx).buffer.rope().byte_to_char(start);
+        let ed = ed.downgrade();
+        self.with_web(window, cx, move |this, _, _, cx| {
+            let Some(idx) = this.web.index.clone() else { return };
+            let task = cx.background_executor().spawn(async move { idx.complete(&path, &text, byte, want) });
+            cx.spawn(async move |this, cx| {
+                // The badge: tags as keywords, filters as properties, variables as values.
+                // None is a function kind: those would get a call's brackets.
+                let kind = match want {
+                    web::Want::Tag => 14,
+                    web::Want::Filter => 10,
+                    web::Want::Variable => 6,
+                    _ => 17,
+                };
+                let items: Vec<lsp::CompletionItem> = task
+                    .await
+                    .into_iter()
+                    .map(|i| lsp::CompletionItem {
+                        insert: i.label.clone(),
+                        label: i.label,
+                        detail: i.detail,
+                        kind,
+                        sort: String::new(),
+                        range: None,
+                        resolve: None,
+                        extra: Vec::new(),
+                        doc: String::new(),
+                    })
+                    .collect();
+                let shown = !items.is_empty() && ed.update(cx, |e, cx| e.show_name_completion(items, start, cx)).unwrap_or(false);
+                if explicit && !shown {
+                    let _ = this.update(cx, |this, cx| {
+                        this.status = tr("No suggestions").into();
+                        cx.notify();
+                    });
+                }
+            })
+            .detach();
+        });
+        true
+    }
+
+    /// A page or Jinja2 file of a project that has templates.
+    fn is_template(&self, path: &Path) -> bool {
+        match path.extension().and_then(|e| e.to_str()) {
+            Some("jinja" | "jinja2" | "j2" | "djhtml") => true,
+            Some("html" | "htm") => self.web.index.as_ref().is_some_and(|i| i.is_web()),
+            _ => false,
+        }
+    }
+
+    /// A character typed in a template or a Python string: closes `{%`, completes names as
+    /// they are typed. True when the character is in a tag or name completed here.
+    pub(super) fn web_typed(&mut self, ed: &Entity<Editor>, c: char, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let python = ed.read(cx).is_python();
+        if !python {
+            let Some(path) = ed.read(cx).path.clone() else { return false };
+            if !self.is_template(&path) {
+                return false;
+            }
+            if c == '%' {
+                return ed.update(cx, close_tag);
+            }
+        }
+        if ed.read(cx).completion_open() {
+            return false;
+        }
+        let names = c.is_alphanumeric() || matches!(c, '_' | '"' | '\'' | '/' | ':');
+        let before: String = {
+            let e = ed.read(cx);
+            let (line, col) = e.caret_line_col();
+            e.buffer.line(line).chars().take(col).collect()
+        };
+        let wanted = if python {
+            // Only strings, and only then is the whole text looked at.
+            names && before.contains(['"', '\''])
+        } else {
+            // `{% `: the tags; `x|`: the filters. A space elsewhere opens nothing.
+            names || c == '|' || c == ' ' && before.trim_end().ends_with("{%")
+        };
+        wanted && self.web_completion(ed, false, window, cx)
     }
 
     /// One place: go there. Several: list them in the Find window.

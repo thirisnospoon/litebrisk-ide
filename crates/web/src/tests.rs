@@ -272,3 +272,57 @@ fn requests_to_a_route() {
     assert_eq!(got, ["requests.http:5", "tests/test_items.py:3"]);
     let _ = std::fs::remove_dir_all(&root);
 }
+
+/// Labels completed at `¦` in `text` as the file `rel`.
+fn complete(idx: &Index, root: &Path, rel: &str, text: &str) -> Vec<String> {
+    let at = text.find('¦').unwrap();
+    let src = text.replace('¦', "");
+    let spot = if rel.ends_with(".py") { python_spot(&src, at) } else { template_spot(&src, at) };
+    let Some((want, _)) = spot else { return Vec::new() };
+    idx.complete(&root.join(rel), &src, at, want).into_iter().map(|i| i.label).collect()
+}
+
+#[test]
+fn completion_in_a_django_project() {
+    let mut files = DJANGO.to_vec();
+    files.push(("src/polls/templatetags/__init__.py", ""));
+    files.push(("src/polls/templatetags/poll_extras.py", "@register.filter\ndef votes(v): ...\n"));
+    let root = project("complete", &files);
+    let idx = Index::scan(&root);
+    let detail = "src/polls/templates/polls/detail.html";
+    let c = |text: &str| complete(&idx, &root, detail, text);
+    assert_eq!(c("{% extends '¦' %}"), ["base.html", "polls/index.html"]);
+    assert_eq!(c("{% url '¦' %}"), ["polls:archive", "polls:detail", "polls:index"]);
+    assert_eq!(c("{% static '¦' %}"), ["polls/style.css"]);
+    assert_eq!(c("{% extends 'base.html' %}{% block ¦ %}"), ["content"]);
+    assert!(c("{% extends 'base.html' %}{% block content %}{% endblock %}{% block ¦ %}").is_empty());
+    let vars = c("{% for a in b %}{{ ¦ }}");
+    assert_eq!(&vars[..3], ["a", "forloop", "pk"]);
+    assert!(vars.contains(&"request".to_string()));
+    let tags = c("{% if x %}{% ¦");
+    assert_eq!(&tags[..3], ["elif", "else", "endif"]);
+    assert!(tags.contains(&"csrf_token".to_string()) && !tags.contains(&"static".to_string()));
+    assert!(c("{% load static %}{% ¦").contains(&"static".to_string()));
+    assert_eq!(c("{{ x|¦ }}")[0], "votes");
+    assert_eq!(c("{% load ¦ %}")[..2], ["poll_extras", "static"]);
+    assert_eq!(complete(&idx, &root, "src/polls/views.py", "render(request, '¦')"), ["base.html", "polls/detail.html", "polls/index.html"]);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn completion_in_a_flask_project() {
+    let root = project(
+        "complete-flask",
+        &[
+            ("app.py", "from flask import Flask, render_template\napp = Flask(__name__)\n\n@app.route('/')\ndef index():\n    return render_template('index.html', items=[1])\n"),
+            ("templates/index.html", ""),
+        ],
+    );
+    let idx = Index::scan(&root);
+    let c = |text: &str| complete(&idx, &root, "templates/index.html", text);
+    assert_eq!(c("{{ url_for('¦') }}"), ["index"]);
+    assert_eq!(c("{% for i in x %}{{ ¦ }}")[..3], ["i", "loop", "items"]);
+    assert!(c("{{ x|¦ }}").contains(&"tojson".to_string()));
+    assert!(!c("{% ¦").contains(&"csrf_token".to_string()));
+    let _ = std::fs::remove_dir_all(&root);
+}

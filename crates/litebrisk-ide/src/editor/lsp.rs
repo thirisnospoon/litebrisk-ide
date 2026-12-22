@@ -24,8 +24,8 @@ pub struct Completion {
     pub start: usize,
     /// The server sent only part of the matches: ask again as the prefix grows.
     pub incomplete: bool,
-    /// File and folder names: the typed prefix may hold `.`, `-`, `@`.
-    pub paths: bool,
+    /// Characters the typed prefix may hold besides those of an identifier.
+    pub punct: &'static str,
 }
 
 #[derive(Clone, Copy)]
@@ -61,6 +61,11 @@ fn is_ident(c: char) -> bool {
     c.is_alphanumeric() || c == '_'
 }
 
+/// In file and folder names.
+const PATH_PUNCT: &str = ".-@+~";
+/// In names of several parts: `polls/detail.html`, `polls:detail`.
+const NAME_PUNCT: &str = ".-@+~/:";
+
 /// Matching: prefix (any case) first, then camel-hump / subsequence matches.
 fn matches(label: &str, prefix: &str) -> Option<u8> {
     if prefix.is_empty() {
@@ -71,6 +76,10 @@ fn matches(label: &str, prefix: &str) -> Option<u8> {
     }
     if label.to_lowercase().starts_with(&prefix.to_lowercase()) {
         return Some(1);
+    }
+    // A later part of a name: "det" finds `polls/detail.html` and `polls:detail`.
+    if label.split(['/', ':']).skip(1).any(|part| part.to_lowercase().starts_with(&prefix.to_lowercase())) {
+        return Some(2);
     }
     let mut it = prefix.chars().map(|c| c.to_ascii_lowercase()).peekable();
     let first = label.chars().next().map(|c| c.to_ascii_lowercase());
@@ -135,19 +144,28 @@ impl Editor {
         s
     }
 
-    fn typed_prefix(&self, start: usize, paths: bool) -> Option<String> {
+    fn typed_prefix(&self, start: usize, punct: &str) -> Option<String> {
         let caret = self.buffer.primary().head;
         if caret < start || self.buffer.selections.len() > 1 {
             return None;
         }
         let p: String = self.buffer.rope().slice(start..caret).to_string();
-        p.chars().all(|c| is_ident(c) || paths && matches!(c, '.' | '-' | '@' | '+' | '~')).then_some(p)
+        p.chars().all(|c| is_ident(c) || punct.contains(c)).then_some(p)
     }
 
     /// File and folder names of a path being typed in a string (`./components/Bu`).
     pub fn show_path_completion(&mut self, items: Vec<CompletionItem>, start: usize, cx: &mut Context<Self>) -> bool {
+        self.show_punct_completion(items, start, PATH_PUNCT, cx)
+    }
+
+    /// Whole names of several parts, typed in a string: `polls/detail.html`, `polls:detail`.
+    pub fn show_name_completion(&mut self, items: Vec<CompletionItem>, start: usize, cx: &mut Context<Self>) -> bool {
+        self.show_punct_completion(items, start, NAME_PUNCT, cx)
+    }
+
+    fn show_punct_completion(&mut self, items: Vec<CompletionItem>, start: usize, punct: &'static str, cx: &mut Context<Self>) -> bool {
         self.insight.requery = None;
-        self.insight.completion = Some(Completion { items, shown: Vec::new(), selected: 0, top: 0, start, incomplete: false, paths: true });
+        self.insight.completion = Some(Completion { items, shown: Vec::new(), selected: 0, top: 0, start, incomplete: false, punct });
         self.refilter_completion();
         cx.notify();
         self.completion_open()
@@ -157,7 +175,7 @@ impl Editor {
     pub fn show_completion_list(&mut self, mut items: Vec<CompletionItem>, start: usize, incomplete: bool, cx: &mut Context<Self>) {
         items.extend(self.postfix_items(start));
         self.insight.requery = None;
-        self.insight.completion = Some(Completion { items, shown: Vec::new(), selected: 0, top: 0, start, incomplete, paths: false });
+        self.insight.completion = Some(Completion { items, shown: Vec::new(), selected: 0, top: 0, start, incomplete, punct: "" });
         self.refilter_completion();
         cx.notify();
     }
@@ -177,7 +195,7 @@ impl Editor {
     /// Re-match the list against what is typed now; closes it when nothing matches.
     pub(super) fn refilter_completion(&mut self) {
         let Some(c) = &self.insight.completion else { return };
-        let Some(prefix) = self.typed_prefix(c.start, c.paths) else {
+        let Some(prefix) = self.typed_prefix(c.start, c.punct) else {
             self.insight.completion = None;
             return;
         };
@@ -311,6 +329,12 @@ impl Editor {
             }
             None => false,
         }
+    }
+
+    /// Smoke tests: the labels the completion list shows, in order.
+    #[cfg(feature = "smoke")]
+    pub fn completion_labels_for_smoke(&self) -> Vec<String> {
+        self.insight.completion.as_ref().map(|c| c.shown.iter().map(|&i| c.items[i].label.clone()).collect()).unwrap_or_default()
     }
 
     /// Smoke tests: Esc on the completion list.
@@ -742,5 +766,7 @@ mod tests {
         assert_eq!(matches("getcwd", "gcw"), Some(2));
         assert_eq!(matches("environ", "gcw"), None);
         assert_eq!(matches("anything", ""), Some(1));
+        assert_eq!(matches("polls/detail.html", "det"), Some(2));
+        assert_eq!(matches("polls:detail", "polls:d"), Some(0));
     }
 }

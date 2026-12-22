@@ -6,6 +6,7 @@
 //!
 //! Everything is read from the source with tree-sitter; nothing is imported or run.
 
+mod complete;
 pub mod css;
 mod paths;
 mod refs;
@@ -13,6 +14,7 @@ mod scan;
 pub mod tailwind;
 mod ts;
 
+pub use complete::{python_spot, template_spot, Item, Want};
 pub use paths::{http_file_request, python_request, route_matches, routes_for, search, url_path, Request};
 pub use refs::{looks_like_template, python_ref, template_ref, templates_in_scope, Ref};
 
@@ -71,6 +73,7 @@ pub struct Index {
     /// `Jinja2Templates(directory=...)` / `Flask(template_folder=...)` folders.
     pub template_dirs: Vec<PathBuf>,
     pub static_dirs: Vec<PathBuf>,
+    pub static_files: Vec<PathBuf>,
     pub py_files: Vec<PathBuf>,
     pub template_files: Vec<PathBuf>,
     /// `.http` / `.rest` files of the HTTP Client.

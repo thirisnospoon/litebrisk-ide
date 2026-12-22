@@ -127,7 +127,9 @@ pub fn scan_files(list: &project::FileList) -> Index {
     }
     idx.template_dirs = tdirs.into_iter().collect();
     idx.static_dirs = sdirs.into_iter().collect();
-    idx.template_files = list.files.iter().map(|r| root.join(r)).filter(|p| idx.template_dirs.iter().any(|d| p.starts_with(d))).collect();
+    let under = |dirs: &[PathBuf]| list.files.iter().map(|r| root.join(r)).filter(|p| dirs.iter().any(|d| p.starts_with(d))).collect();
+    idx.template_files = under(&idx.template_dirs);
+    idx.static_files = under(&idx.static_dirs);
     let mut routes = django_routes(&idx, &infos);
     routes.extend(decorator_routes(&idx, &infos));
     routes.sort_by(|a, b| (a.framework, &a.path, &a.methods).cmp(&(b.framework, &b.path, &b.methods)));
