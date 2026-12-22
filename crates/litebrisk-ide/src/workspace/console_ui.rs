@@ -654,7 +654,7 @@ impl Workspace {
                 .tooltip(move |_, cx| cx.new(|_| super::Tip(tr(tip).into())).into())
                 .on_click(cx.listener(move |this, _, w, cx| {
                     if on {
-                        this.dispatch(action, w, cx);
+                        this.dispatch_clicked(action, w, cx);
                     }
                 }))
         };

@@ -59,7 +59,7 @@ fn setup_smoke_python(root: &Path, preinstall: &[&str]) -> Result<(), String> {
 
 impl Workspace {
     /// Set up the smoke's Python in the background, then point the project at its venv.
-    async fn smoke_python(this: &gpui::WeakEntity<Workspace>, cx: &mut gpui::AsyncWindowContext, preinstall: &'static [&'static str]) -> bool {
+    pub(super) async fn smoke_python(this: &gpui::WeakEntity<Workspace>, cx: &mut gpui::AsyncWindowContext, preinstall: &'static [&'static str]) -> bool {
         let Ok(root) = this.update(cx, |t, _| t.root.clone()) else { return false };
         let t0 = std::time::Instant::now();
         let res = cx.background_executor().spawn(async move { setup_smoke_python(&root, preinstall) }).await;

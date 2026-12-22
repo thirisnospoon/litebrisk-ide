@@ -251,6 +251,7 @@ actions! {
     Stop => "Stop", "Run";
     Rerun => "Rerun", "Run";
     RunAnything => "Run Anything", "Run";
+    AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
     Profile => "Profile", "Run";
     SelectRunConfiguration => "Run...", "Run";

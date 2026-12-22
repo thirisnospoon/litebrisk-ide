@@ -289,7 +289,7 @@ impl Workspace {
                 }
             }
             CoverageEvent::FocusEditor => self.focus_editor(window, cx),
-            CoverageEvent::Dispatch(action) => self.dispatch(*action, window, cx),
+            CoverageEvent::Dispatch(action) => self.dispatch_clicked(*action, window, cx),
             CoverageEvent::Clear => self.clear_coverage(window, cx),
         }
         cx.notify();

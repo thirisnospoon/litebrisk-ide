@@ -5,7 +5,10 @@ use super::{RunEvent, TermEvent, TerminalPanel, LINK};
 use crate::theme::{mono_font, Theme};
 use futures::channel::mpsc;
 use gpui::prelude::*;
-use gpui::{div, font, px, rgb, uniform_list, Context, Hsla, ScrollHandle, ScrollStrategy, UniformListScrollHandle};
+use gpui::{
+    div, font, linear_color_stop, linear_gradient, px, relative, rgb, uniform_list, Animation, AnimationExt, Context, Hsla, ScrollHandle, ScrollStrategy,
+    UniformListScrollHandle,
+};
 use i18n::{tr, trf};
 use run::pytest::history;
 use run::{TestFeed, TestStatus, TestTree, TreeView};
@@ -26,6 +29,8 @@ pub(super) struct TestsView {
     pub bar: crate::scrollbar::BarState,
     pub details_scroll: ScrollHandle,
     pub finished: bool,
+    /// When a run ended with every test passed: a wave of green goes over the summary once.
+    passed_at: Option<std::time::Instant>,
     /// Show Passed / Show Ignored / Sort by Duration.
     pub view: TreeView,
     /// The visible rows for (tree revision, view, collapsed set): rebuilt when one of them
@@ -75,6 +80,18 @@ pub(super) fn status_glyph(s: TestStatus) -> (&'static str, Hsla) {
     }
 }
 
+const WAVE: Duration = Duration::from_millis(550);
+
+/// The wave of green over the summary of a run that ended at `at`, while it lasts.
+fn passed_wave(at: std::time::Instant) -> Option<impl IntoElement> {
+    if !settings::celebrate_tests() || !settings::animations() || at.elapsed() >= WAVE {
+        return None;
+    }
+    let (clear, green) = (Theme::run_passed().opacity(0.), Theme::run_passed().opacity(0.45));
+    let band = div().absolute().top_0().h_full().w(relative(0.5)).bg(linear_gradient(90., linear_color_stop(clear, 0.), linear_color_stop(green, 1.)));
+    Some(band.with_animation("tests-passed", Animation::new(WAVE).with_easing(gpui::ease_in_out), |d, t| d.left(relative(1.5 * t - 0.5))))
+}
+
 impl TestsView {
     /// Tail the plugin's events file in the background; every change wakes the panel.
     pub fn start(events: PathBuf, tab: u64, tx: mpsc::UnboundedSender<(u64, TermEvent)>) -> Self {
@@ -101,6 +118,7 @@ impl TestsView {
             bar: Default::default(),
             details_scroll: ScrollHandle::new(),
             finished: false,
+            passed_at: None,
             view: TreeView::default(),
             rows_cache: Default::default(),
         }
@@ -117,6 +135,7 @@ impl TestsView {
             bar: Default::default(),
             details_scroll: ScrollHandle::new(),
             finished: true,
+            passed_at: None,
             view: TreeView::default(),
             rows_cache: Default::default(),
         };
@@ -153,10 +172,11 @@ impl TestsView {
     }
 
     /// The process exited: read the rest and select the first failed test.
-    pub fn finish(&mut self) -> TestsOutcome {
+    /// `ok`: the process ended with exit code 0.
+    pub fn finish(&mut self, ok: bool) -> TestsOutcome {
         self.stop.store(true, Ordering::SeqCst);
         self.finished = true;
-        let (summary, failed, first, results) = {
+        let (summary, failed, passed, first, results) = {
             let mut f = self.tree();
             f.poll();
             let c = f.tree.counts();
@@ -174,8 +194,9 @@ impl TestsView {
                     )
                 })
                 .collect();
-            (f.tree.summary(true), c.failed > 0, f.tree.first_failed(), results)
+            (f.tree.summary(true), c.failed > 0, c.failed == 0 && c.passed > 0, f.tree.first_failed(), results)
         };
+        self.passed_at = (ok && passed).then(std::time::Instant::now);
         if let Some(i) = first {
             self.select(i);
         }
@@ -315,31 +336,13 @@ impl TerminalPanel {
     pub fn open_history(&mut self, e: &history::Entry) -> Result<(), String> {
         let tree = history::load(e).ok_or_else(|| trf("Cannot read {path}", &[("path", &e.path.display().to_string())]))?;
         let summary = tree.summary(true);
-        let (cols, rows) = self.tabs.get(self.active).map(|t| t.session.size()).unwrap_or((120, 12));
         let when = crate::workspace::fmt_time(e.time);
-        let session = terminal::Session::offline(&format!("{}\n{summary}\n", trf("Test History: '{name}', {when}", &[("name", &e.name), ("when", &when)])), cols, rows);
-        let id = self.next_id;
-        self.next_id += 1;
-        let name = format!("{} ({when})", e.name);
-        let cfg = run::RunConfig { name: name.clone(), kind: run::RunKind::Pytest, ..Default::default() };
-        let cmd = run::Command { program: PathBuf::new(), args: Vec::new(), cwd: self.root.clone(), env: Default::default() };
-        let tests = Some(TestsView::done(tree));
-        let now = std::time::Instant::now();
-        let run = super::RunTab {
-            name,
-            cfg,
-            cmd,
-            running: false,
-            code: None,
-            tests,
-            started: now,
-            ended: Some(now),
-            pinned: true,
-            auto_test: false,
-            follower: None,
-            stopped: false,
-        };
-        self.tabs.push(super::Tab { id, session, title: String::new(), number: 0, shell: String::new(), dir: self.root.clone(), run: Some(run) });
+        let text = format!("{}\n{summary}\n", trf("Test History: '{name}', {when}", &[("name", &e.name), ("when", &when)]));
+        let (mut tab, mut run) = self.offline_tab(format!("{} ({when})", e.name), run::RunKind::Pytest, &text);
+        run.tests = Some(TestsView::done(tree));
+        run.pinned = true;
+        tab.run = Some(run);
+        self.tabs.push(tab);
         self.active = self.tabs.len() - 1;
         self.trim_run_tabs();
         self.history_open = false;
@@ -461,6 +464,12 @@ impl TerminalPanel {
         Some(true)
     }
 
+    /// The active tab's test run ended with every test passed (smoke tests).
+    #[cfg(feature = "smoke")]
+    pub fn tests_passed(&self) -> bool {
+        self.tests().is_some_and(|t| t.passed_at.is_some())
+    }
+
     pub(super) fn render_tests_tree(&self, t: &TestsView, cx: &mut Context<Self>) -> impl IntoElement {
         let (summary, root_status) = {
             let f = t.tree();
@@ -546,6 +555,8 @@ impl TerminalPanel {
                 div()
                     .h(px(24.))
                     .flex_none()
+                    .relative()
+                    .overflow_hidden()
                     .flex()
                     .items_center()
                     .gap(px(6.))
@@ -553,6 +564,7 @@ impl TerminalPanel {
                     .text_size(px(12.))
                     .border_b_1()
                     .border_color(Theme::divider())
+                    .children(t.passed_at.and_then(passed_wave))
                     .child(root_icon)
                     .child(div().text_color(Theme::text_muted()).overflow_hidden().whitespace_nowrap().child(summary)),
             )

@@ -197,6 +197,16 @@ pub(super) fn spinner(id: impl Into<gpui::ElementId>) -> impl IntoElement {
     )
 }
 
+/// Installs `name` for `python`. In a uv or Poetry project it goes into `pyproject.toml` and
+/// the lock file, elsewhere straight into the environment. The message for the status bar.
+pub(super) fn install(python: &std::path::Path, tool: &Tool, project: Option<&run::env::manager::ProjectTool>, name: &str, version: &str) -> Result<String, String> {
+    let package = py_packages::requirement(name, version);
+    match project {
+        Some(pt) => pt.install(&package).map(|_| trf("Added {package} to pyproject.toml", &[("package", &package)])),
+        None => py_packages::install(python, tool, name, version).map(|_| trf("Installed {package}", &[("package", &package)])),
+    }
+}
+
 impl Workspace {
     pub(super) fn toggle_python_packages(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.packages.is_none() {
@@ -218,7 +228,7 @@ impl Workspace {
 
     /// Whose packages the window shows: the SSH interpreter (its URI as the path), else the
     /// local project interpreter.
-    fn packages_python(&self, cx: &gpui::App) -> (Option<PathBuf>, Option<run::ssh::SshInterpreter>) {
+    pub(super) fn packages_python(&self, cx: &gpui::App) -> (Option<PathBuf>, Option<run::ssh::SshInterpreter>) {
         match self.env.read(cx).ssh() {
             Some(s) => (Some(PathBuf::from(s.uri())), Some(s)),
             None => (self.interpreter(cx).map(|i| i.path), None),
@@ -359,12 +369,9 @@ impl Workspace {
                 // In a uv or Poetry project the change goes into pyproject.toml and the lock
                 // file; elsewhere straight into the environment.
                 match (&op, &project) {
-                    (Op::Install(n, v), Some(pt)) => {
-                        pt.install(&py_packages::requirement(n, v)).map(|_| trf("Added {package} to pyproject.toml", &[("package", &py_packages::requirement(n, v))]))
-                    }
+                    (Op::Install(n, v), pt) => install(&py, &tool, pt.as_ref(), n, v),
                     (Op::Uninstall(pk), Some(pt)) => pt.uninstall(&pk.name).map(|_| trf("Removed {package} from pyproject.toml", &[("package", &pk.name)])),
                     (Op::Upgrade(n), Some(pt)) => pt.upgrade(n).map(|_| trf("Upgraded {package}", &[("package", n)])),
-                    (Op::Install(n, v), None) => py_packages::install(&py, &tool, n, v).map(|_| trf("Installed {package}", &[("package", &py_packages::requirement(n, v))])),
                     (Op::Uninstall(pk), None) => py_packages::uninstall(&py, &tool, &pk.name).map(|_| trf("Uninstalled {package}", &[("package", &pk.name)])),
                     (Op::Upgrade(n), None) => py_packages::upgrade(&py, &tool, n).map(|_| trf("Upgraded {package}", &[("package", n)])),
                 }
@@ -397,8 +404,11 @@ impl Workspace {
                 }
                 this.status = msg.clone();
                 this.show_toast(msg, !ok, cx);
-                if ok && matches!(op, Op::Install(..)) {
-                    this.after_install(cx);
+                if let Op::Install(name, _) = &op {
+                    if ok {
+                        this.after_install(cx);
+                    }
+                    this.run_help_installed(name, ok);
                 }
                 if more {
                     this.start_next_package_op(cx);

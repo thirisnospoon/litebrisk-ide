@@ -50,11 +50,14 @@ pub(super) enum SetCtl {
     Inlay,
     CodeVision,
     Animations,
+    Celebrate,
+    ShortcutHints,
     Updates,
     Whitespace,
     Secrets,
     Spell,
     Plots,
+    RunHelp,
     TabRows(bool),
     TabLimit(i8),
     WrapFiles,
@@ -74,7 +77,8 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            [Language, Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Updates, Smooth, Scrollbar(false), Scrollbar(true)].to_vec();
+            [Language, Theme(false), Theme(true), Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ShortcutHints, Updates, Smooth].to_vec();
+        v.extend([Scrollbar(false), Scrollbar(true)]);
         if settings::current().scrollbar_map {
             v.extend((0..3).map(MapWidth));
         }
@@ -82,7 +86,7 @@ impl SettingsDialog {
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Whitespace, Secrets, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -251,6 +255,9 @@ impl Workspace {
             SetCtl::Inlay => self.settings_edit(|s| s.inlay_hints = !s.inlay_hints, window),
             SetCtl::CodeVision => self.settings_edit(|s| s.code_vision_usages = !s.code_vision_usages, window),
             SetCtl::Animations => self.settings_edit(|s| s.animations = !s.animations, window),
+            SetCtl::Celebrate => self.settings_edit(|s| s.celebrate_tests = !s.celebrate_tests, window),
+            SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
+            SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::Updates => self.settings_edit(|s| s.check_updates = !s.check_updates, window),
             SetCtl::Biome => self.settings_edit(|s| s.biome_everywhere = !s.biome_everywhere, window),
             SetCtl::Plots => self.settings_edit(|s| s.python_plots = !s.python_plots, window),
@@ -473,6 +480,23 @@ impl Workspace {
         );
         let imports = checkbox("set-imports", s.optimize_imports_on_save, tr("Optimize imports"), tr("(ruff: unused, sorted)"), SetCtl::Imports, cx);
         let animations = checkbox("set-anim", s.animations, tr("Animate popups, dialogs and tool windows"), tr("(off: they appear at once)"), SetCtl::Animations, cx);
+        let celebrate = checkbox("set-celebrate", s.celebrate_tests, tr("Green wave when all tests pass"), tr("(once, over the test summary)"), SetCtl::Celebrate, cx);
+        let hints = checkbox(
+            "set-shortcut-hints",
+            s.shortcut_hints,
+            tr("Show the shortcut of what you click often"),
+            tr("(once per action, in the status bar)"),
+            SetCtl::ShortcutHints,
+            cx,
+        );
+        let run_help = checkbox(
+            "set-run-help",
+            s.run_help,
+            tr("Offer help when a run fails"),
+            tr("(install a missing module, free a port that is in use)"),
+            SetCtl::RunHelp,
+            cx,
+        );
         let plots = checkbox("set-plots", s.python_plots, tr("Show plots in tool window"), tr("(matplotlib figures of runs and debug sessions)"), SetCtl::Plots, cx);
         let updates = checkbox("set-updates", s.check_updates, tr("Check for updates automatically"), tr("(every three hours, on GitHub)"), SetCtl::Updates, cx);
         let smooth = checkbox("set-smooth", s.smooth_scrolling, tr("Enable smooth scrolling"), tr(""), SetCtl::Smooth, cx);
@@ -585,6 +609,8 @@ impl Workspace {
                                 .child(row(tr("UI style"), style))
                                 .child(row(tr("UI font size"), ui_size))
                                 .child(row(tr("Animations"), animations))
+                                .child(row("", celebrate))
+                                .child(row(tr("Shortcuts"), hints))
                                 .child(row(tr("Updates"), updates))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL")))
                                 .child(row(tr("Scrolling"), smooth))
@@ -630,6 +656,8 @@ impl Workspace {
                                 .child(row("", biome))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PYTHON PLOTS")))
                                 .child(row("", plots))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))
+                                .child(row("", run_help))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › ACTIONS ON SAVE")))
                                 .child(row("", reformat))
                                 .child(row("", imports)),

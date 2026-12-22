@@ -235,7 +235,7 @@ impl Workspace {
             }
             ProfileEvent::Status(s) => self.status = s.clone(),
             ProfileEvent::FocusEditor => self.focus_editor(window, cx),
-            ProfileEvent::Dispatch(action) => self.dispatch(*action, window, cx),
+            ProfileEvent::Dispatch(action) => self.dispatch_clicked(*action, window, cx),
         }
         cx.notify();
     }

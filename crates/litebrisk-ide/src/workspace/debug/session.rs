@@ -647,12 +647,23 @@ impl DebugModel {
         }
     }
 
+    /// The exit code, and in words what it says when it says anything.
+    fn exit_text(&self, code: i64) -> String {
+        // An adapter may report Windows' statuses without a sign.
+        let code = code as i32;
+        let end = crate::terminal_view::finished(code);
+        match run::exit::meaning(code, run::exit::Codes::on(self.remote.is_some()), run::RunKind::Python) {
+            Some(m) => format!("{end}\n{}", crate::terminal_view::words(m)),
+            None => end,
+        }
+    }
+
     fn adapter_event(&mut self, ev: Event, cx: &mut Context<Self>) {
         let Event::Dap { event, body } = ev else {
             if self.state().is_some_and(|s| s != State::Ended) {
                 let code = self.session.as_ref().and_then(|s| s.exit_code);
                 self.info(match code {
-                    Some(c) => trf("Process finished with exit code {code}", &[("code", &c.to_string())]),
+                    Some(c) => self.exit_text(c),
                     None => tr("Debugger disconnected").into(),
                 });
                 self.end_session(cx);
@@ -706,7 +717,7 @@ impl DebugModel {
                 let code = self.session.as_ref().and_then(|s| s.exit_code);
                 if self.state() != Some(State::Ended) {
                     self.info(match code {
-                        Some(c) => format!("\n{}", trf("Process finished with exit code {code}", &[("code", &c.to_string())])),
+                        Some(c) => format!("\n{}", self.exit_text(c)),
                         None => format!("\n{}", tr("Process finished")),
                     });
                 }

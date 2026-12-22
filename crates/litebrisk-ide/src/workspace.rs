@@ -77,12 +77,14 @@ mod recovery_ui;
 mod refactor_ui;
 mod run_anything_ui;
 mod run_config_ui;
+mod run_help_ui;
 mod run_marks_ui;
 mod script_cells_ui;
 mod run_ui;
 mod scratch_ui;
 mod settings_transfer_ui;
 mod settings_ui;
+mod shortcut_hints_ui;
 #[cfg(feature = "smoke")]
 mod smoke;
 mod spell_ui;
@@ -92,6 +94,7 @@ mod tabs_ui;
 mod templates_ui;
 mod terminal_env_ui;
 mod tool_strips_ui;
+mod trace_ui;
 mod trust_ui;
 mod ts_ui;
 mod update_ui;
@@ -401,6 +404,8 @@ enum Target {
     RunConfig(Option<String>, bool),
     /// The configuration is still running: stop it and run it again.
     StopAndRerun(Box<run::RunConfig>),
+    /// The process that holds the port a run needs: stop it and run again.
+    StopPortHolder(platform::port::PortProcess, u16),
     /// Extract an archive (it, the new folder).
     Extract(PathBuf, PathBuf),
     /// Open a file in the system's app for its type.
@@ -658,6 +663,11 @@ pub struct Workspace {
     zen: Option<zen_ui::Zen>,
     /// The Export / Import Settings dialog.
     transfer: Option<settings_transfer_ui::Transfer>,
+    /// What can be done about the last run that failed.
+    run_help: run_help_ui::RunHelp,
+    shortcut_hints: shortcut_hints_ui::Hints,
+    /// The menu item being run was clicked, not chosen with Enter.
+    menu_clicked: bool,
     started: Instant,
 }
 
@@ -815,7 +825,10 @@ impl Workspace {
         }
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_memory_trim(window, cx));
         cx.defer_in(window, |this: &mut Self, _, cx| this.update_on_start(cx));
-        cx.defer_in(window, |this: &mut Self, _, cx| this.support_on_start(cx));
+        cx.defer_in(window, |this: &mut Self, _, cx| {
+            this.support_on_start(cx);
+            this.load_shortcut_hints(cx);
+        });
         // Closing the window saves everything first, without asking.
         let me = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_, cx| me.update(cx, |this, cx| this.save_all_for_quit(cx)).unwrap_or(true));
@@ -921,6 +934,9 @@ impl Workspace {
             auto_test: Default::default(),
             zen: None,
             transfer: None,
+            run_help: Default::default(),
+            shortcut_hints: Default::default(),
+            menu_clicked: false,
             started: Instant::now(),
         }
     }
@@ -1515,6 +1531,7 @@ impl Workspace {
         match self.resolver.key_down(stroke, &ctx) {
             Resolution::Action(a) => {
                 cx.stop_propagation();
+                self.shortcut_used(a, cx);
                 self.dispatch(a, window, cx);
             }
             Resolution::Pending => cx.stop_propagation(),
@@ -1597,6 +1614,7 @@ impl Workspace {
         }
         if let Resolution::Action(a) = self.resolver.key_down(stroke, ctx) {
             if IDE_ACTIONS.contains(&a) {
+                self.shortcut_used(a, cx);
                 self.dispatch(a, window, cx);
                 return;
             }
@@ -1609,6 +1627,7 @@ impl Workspace {
         let m = e.modifiers;
         if self.track_ctrl(m) {
             // Ctrl tapped twice with nothing in between: Run Anything.
+            self.shortcut_used(Action::RunAnything, cx);
             self.dispatch(Action::RunAnything, window, cx);
             return;
         }
@@ -1618,6 +1637,7 @@ impl Workspace {
         } else if !m.shift && !m.control && !m.alt && !m.platform && self.shift_alone {
             self.shift_alone = false;
             if let Resolution::Action(a) = self.resolver.modifier_tapped("shift", Instant::now()) {
+                self.shortcut_used(a, cx);
                 self.dispatch(a, window, cx);
             }
         } else {
@@ -1710,6 +1730,7 @@ impl Workspace {
             A::ToggleRunWindow | A::Run | A::RunContext | A::Rerun | A::SelectRunConfiguration | A::EditRunConfigurations => {
                 self.run_action(action, window, cx)
             }
+            A::AnalyzeStackTrace => self.analyze_stack_trace(window, cx),
             A::ToggleDebugWindow => self.toggle_bottom(BottomTool::Debug, window, cx),
             A::ToggleProblemsWindow => self.toggle_problems(window, cx),
             A::NextError | A::PreviousError => self.goto_problem(action == A::NextError, window, cx),
@@ -2289,6 +2310,10 @@ impl Workspace {
                     Some(Target::Cancel) => self.focus_after_popup(window, cx),
                     Some(Target::Note | Target::Heading) => {}
                     Some(Target::StopAndRerun(c)) => self.stop_and_rerun(*c, window, cx),
+                    Some(Target::StopPortHolder(p, port)) => {
+                        self.focus_after_popup(window, cx);
+                        self.stop_port_holder(p, port, window, cx);
+                    }
                     Some(Target::Extract(a, d)) => {
                         self.focus_after_popup(window, cx);
                         self.extract_archive(a, d, cx);
@@ -2518,7 +2543,7 @@ impl Workspace {
                         MouseButton::Left,
                         cx.listener(|this, _, w, cx| {
                             cx.stop_propagation();
-                            this.dispatch(Action::MainMenu, w, cx);
+                            this.dispatch_clicked(Action::MainMenu, w, cx);
                         }),
                     ),
             )
@@ -2539,18 +2564,18 @@ impl Workspace {
                 this.open_popup(PopupKind::Projects);
                 cx.notify();
             })))
-            .child(chip("tb-branch", Some("git-branch"), branch).on_click(cx.listener(|this, _, w, cx| this.dispatch(Action::Branches, w, cx))))
+            .child(chip("tb-branch", Some("git-branch"), branch).on_click(cx.listener(|this, _, w, cx| this.dispatch_clicked(Action::Branches, w, cx))))
             .child(drag().flex_1())
             .child(chip("tb-config", None, config).on_click(cx.listener(|this, _, _, cx| {
                 this.reload_runs(cx);
                 this.open_popup(PopupKind::RunConfigs(false));
                 cx.notify();
             })))
-            .child(title_button("tb-run", "play", Theme::run_icon(), "Run").on_click(cx.listener(|this, _, w, cx| this.dispatch(Action::Run, w, cx))))
-            .child(title_button("tb-debug", "bug", Theme::run_icon(), "Debug").on_click(cx.listener(|this, _, w, cx| this.dispatch(Action::Debug, w, cx))))
+            .child(title_button("tb-run", "play", Theme::run_icon(), "Run").on_click(cx.listener(|this, _, w, cx| this.dispatch_clicked(Action::Run, w, cx))))
+            .child(title_button("tb-debug", "bug", Theme::run_icon(), "Debug").on_click(cx.listener(|this, _, w, cx| this.dispatch_clicked(Action::Debug, w, cx))))
             .child(
                 title_button("tb-search", "search", Theme::text_muted(), "Search Everywhere  Double Shift")
-                    .on_click(cx.listener(|this, _, w, cx| this.dispatch(Action::SearchEverywhere, w, cx))),
+                    .on_click(cx.listener(|this, _, w, cx| this.dispatch_clicked(Action::SearchEverywhere, w, cx))),
             )
             .children(self.render_update_pill(cx).map(|p| div().pl(px(6.)).child(p)))
             .when(caption, |d| d.child(drag().w(px(10.))).child(caption_buttons(maximized)))
@@ -3392,6 +3417,7 @@ impl Workspace {
             Target::Tab(_) | Target::CompareWith(_) => file_icon(&it.label, false),
             Target::RunConfig(None, _) => ("▤", Theme::text_muted()),
             Target::RunConfig(Some(_), _) | Target::StopAndRerun(_) => ("▶", gpui::rgb(0x5fb865).into()),
+            Target::StopPortHolder(..) => ("■", Theme::error()),
             Target::Extract(..) => ("ft:archive", Theme::text_muted()),
             Target::OpenInSystem(_) => ("↗", Theme::text_muted()),
             Target::EditRunConfigs => ("✎", Theme::text_muted()),
@@ -3651,6 +3677,8 @@ impl Render for Workspace {
         drop(left_span);
         self.splits.view = (f32::from(viewport.width), f32::from(viewport.height));
         let bottom_h = self.bottom.map(|b| self.bottom_height(b)).unwrap_or(240.);
+        // Help with a failed run stands above the console it is about, when there is room.
+        let help_lift = if self.bottom.is_some() && f32::from(window.viewport_size().height) - bottom_h > 240. { bottom_h } else { 0. };
         let (left_w, mut right_w) = (self.left_width(), self.right_width());
         if left.is_some() {
             right_w = self.right_beside(left_w, right_w);
@@ -3760,6 +3788,7 @@ impl Render for Workspace {
             .children(self.render_toast().map(|e| fade_in("toast-in", e, Enter::Toast)))
             .children(self.render_venv_offer(cx).map(|e| fade_in("venv-offer-in", e, Enter::Toast)))
             .children(self.render_install_offer(cx).map(|e| fade_in("install-offer-in", e, Enter::Toast)))
+            .children(self.render_run_help(help_lift, cx).map(|e| fade_in("run-help-in", e, Enter::Toast)))
             .children(self.render_trust_balloon(cx).map(|e| fade_in("trust-balloon-in", e, Enter::Toast)))
             .children(self.render_ts_offer(cx).map(|e| fade_in("ts-offer-in", e, Enter::Toast)))
             .children(self.render_biome_offer(cx).map(|e| fade_in("biome-offer-in", e, Enter::Toast)))

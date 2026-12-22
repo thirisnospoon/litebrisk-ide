@@ -386,7 +386,7 @@ impl Workspace {
                 self.install_offer =
                     Some(crate::workspace::install_offer_ui::InstallOffer { package: "debugpy", python: python.clone(), then: (**then).clone() });
             }
-            DebugEvent::Dispatch(action) => self.dispatch(*action, window, cx),
+            DebugEvent::Dispatch(action) => self.dispatch_clicked(*action, window, cx),
         }
         cx.notify();
     }

@@ -9,6 +9,7 @@ use crate::editor::run_marks::RunTarget;
 use crate::editor::Editor;
 use gpui::{Context, Entity, Pixels, Point, Window};
 use i18n::trf;
+use keymap::Action;
 use run::{RunConfig, TestStatus};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -141,15 +142,25 @@ impl Workspace {
         let mut entries = vec![
             Entry::Item {
                 label: trf("Run '{name}'", &[("name", &cfg.name)]),
-                shortcut: "Ctrl+Shift+F10".into(),
+                shortcut: self.resolver.keymap().shortcut_label(Action::RunContext).unwrap_or_default(),
                 enabled: true,
-                run: Rc::new(move |this: &mut Workspace, w: &mut Window, cx: &mut Context<Workspace>| this.launch_context(run_cfg.clone(), false, w, cx)),
+                run: Rc::new(move |this: &mut Workspace, w: &mut Window, cx: &mut Context<Workspace>| {
+                    this.launch_context(run_cfg.clone(), false, w, cx);
+                    if this.menu_clicked {
+                        this.action_clicked(Action::RunContext, cx);
+                    }
+                }),
             },
             Entry::Item {
                 label: trf("Debug '{name}'", &[("name", &cfg.name)]),
-                shortcut: "Ctrl+Shift+F9".into(),
+                shortcut: self.resolver.keymap().shortcut_label(Action::DebugContext).unwrap_or_default(),
                 enabled: can_debug,
-                run: Rc::new(move |this: &mut Workspace, w: &mut Window, cx: &mut Context<Workspace>| this.launch_context(debug_cfg.clone(), true, w, cx)),
+                run: Rc::new(move |this: &mut Workspace, w: &mut Window, cx: &mut Context<Workspace>| {
+                    this.launch_context(debug_cfg.clone(), true, w, cx);
+                    if this.menu_clicked {
+                        this.action_clicked(Action::DebugContext, cx);
+                    }
+                }),
             },
         ];
         for (label, status, c) in params {

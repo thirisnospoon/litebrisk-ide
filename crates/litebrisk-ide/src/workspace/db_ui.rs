@@ -1720,7 +1720,7 @@ impl Workspace {
                 }
             }
             DbEvent::FocusEditor => self.focus_editor(window, cx),
-            DbEvent::Dispatch(action) => self.dispatch(*action, window, cx),
+            DbEvent::Dispatch(action) => self.dispatch_clicked(*action, window, cx),
             DbEvent::ErrorAt(path, line, col) => {
                 let ed = self.tabs.iter().find_map(|t| match t {
                     Tab::Editor(e) if e.read(cx).path.as_deref() == Some(path.as_path()) => Some(e.clone()),

@@ -16,10 +16,14 @@ use terminal::{encode_key, KeyMods, SelectKind, Session, Snapshot, SpawnOptions,
 mod console_find;
 mod console_prefs;
 mod dashboard;
+mod exit_line;
 mod scroll_bar;
 mod tests_view;
+mod trace_tab;
 pub use dashboard::RunInfo;
+pub(crate) use exit_line::{finished, words};
 pub use tests_view::TestsOutcome;
+pub use trace_tab::TracePaths;
 
 const CELL_H: f32 = 18.0;
 const FONT_SIZE: f32 = 13.0;
@@ -70,6 +74,8 @@ struct RunTab {
     stopped: bool,
     /// A test run on an SSH host: the connection bringing its events here.
     follower: Option<run::ssh::EventsFollower>,
+    /// A stack trace being analyzed: the only paths that are links.
+    trace: Option<std::rc::Rc<TracePaths>>,
 }
 
 impl Tab {
@@ -106,17 +112,32 @@ pub enum RunEvent {
         name: String,
         code: Option<i32>,
         tests: Option<TestsOutcome>,
+        /// How it failed, when it did and nobody stopped it.
+        failed: Option<Box<FailedRun>>,
     },
     /// Toggle Auto-test was clicked: (on now, the tab's name).
     AutoTestToggled(bool, String),
     /// The Rerun button: the workspace saves files first, then calls [`TerminalPanel::rerun`].
     RerunRequested,
+    /// The Stop button, after it stopped the run.
+    StopClicked,
+    /// A stack trace was pasted into a Stack Trace tab.
+    TracePasted(String),
     /// "Open in Terminal": run this command in the project terminal.
     OpenInTerminal(run::Command),
     /// "Rerun Failed Tests": then [`TerminalPanel::rerun_failed`].
     RerunFailedRequested,
     /// ▶ on a node of the test tree: run it as a temporary configuration of its own.
     RunTests(Box<run::RunConfig>),
+}
+
+/// A run that ended with an error, for finding out why.
+pub struct FailedRun {
+    pub tab: u64,
+    pub cfg: run::RunConfig,
+    pub cmd: run::Command,
+    /// The end of what it printed.
+    pub output: String,
 }
 
 impl gpui::EventEmitter<RunEvent> for TerminalPanel {}
@@ -332,16 +353,12 @@ impl TerminalPanel {
                                         if r.stopped {
                                             r.code = None;
                                         }
+                                        let failed = r.code.is_some_and(|c| c != 0).then(|| {
+                                            let output = t.session.last_lines(run::failure::TAIL);
+                                            Box::new(FailedRun { tab: id, cfg: r.cfg.clone(), cmd: r.cmd.clone(), output })
+                                        });
                                         // The exit line and how long it ran; the tab's icon shows how it ended.
-                                        let took = took(r.started.elapsed());
-                                        let end = match r.code {
-                                            Some(c) => format!(
-                                                "{} \x1b[90m{}\x1b[0m",
-                                                trf("Process finished with exit code {code}", &[("code", &c.to_string())]),
-                                                trf("in {time}", &[("time", &took)])
-                                            ),
-                                            None => format!("{} \x1b[90m{}\x1b[0m", tr("Process terminated"), trf("after {time}", &[("time", &took)])),
-                                        };
+                                        let end = exit_line::exit_line(r.code, run::exit::Codes::of(&r.cmd), r.cfg.kind, r.started.elapsed());
                                         t.session.inject(format!("\r\n\x1b[0m{end}\r\n\x1b[?25l").as_bytes());
                                         // The last events of a remote run are still on their way.
                                         if let Some(mut f) = r.follower.take() {
@@ -349,11 +366,12 @@ impl TerminalPanel {
                                                 f.finish(std::time::Duration::from_millis(1500));
                                             }
                                         }
-                                        let tests = r.tests.as_mut().map(|t| t.finish());
+                                        let ok = r.code == Some(0);
+                                        let tests = r.tests.as_mut().map(|t| t.finish(ok));
                                         if let Some(t) = r.tests.as_ref() {
                                             TerminalPanel::save_test_history(&this.root, &r.name, t);
                                         }
-                                        cx.emit(RunEvent::Finished { name: r.name.clone(), code: r.code, tests });
+                                        cx.emit(RunEvent::Finished { name: r.name.clone(), code: r.code, tests, failed });
                                     }
                                 }
                             }
@@ -494,6 +512,7 @@ sys.exit(r)";
                 auto_test: false,
                 stopped: false,
                 follower,
+                trace: None,
             }),
         };
         let reuse = into
@@ -564,9 +583,11 @@ sys.exit(r)";
         self.session().map(|s| s.size().0).unwrap_or(0)
     }
 
-    /// The active Run tab's configuration and command (what Rerun starts again).
+    /// The active Run tab's configuration and command (what Rerun starts again). A stack
+    /// trace has none.
     pub fn active_run(&self) -> Option<(run::RunConfig, run::Command, u64)> {
-        self.tabs.get(self.active).and_then(|t| t.run.as_ref().map(|r| (r.cfg.clone(), r.cmd.clone(), t.id)))
+        let t = self.tabs.get(self.active)?;
+        t.run.as_ref().filter(|r| r.trace.is_none()).map(|r| (r.cfg.clone(), r.cmd.clone(), t.id))
     }
 
     /// "Copy command line" (Run toolbar): the active run's command, as its header shows it.
@@ -680,6 +701,9 @@ sys.exit(r)";
     /// The file a printed path names: looked up in the run's working directory, or in the
     /// folder the shell started in and the project.
     fn link_target(&self, path: &str) -> Option<PathBuf> {
+        if let Some(trace) = self.active_trace() {
+            return trace.get(path).cloned();
+        }
         // A network path printed by a program is not looked at: that alone connects to the
         // host with the user's credentials.
         if !crate::links::local_path(path) {
@@ -1028,7 +1052,11 @@ sys.exit(r)";
         }
         if (m.control && key == "v") || (m.shift && key == "insert") {
             if let Some(t) = cx.read_from_clipboard().and_then(|c| c.text()) {
-                s.paste(&t);
+                if self.active_trace().is_some() {
+                    cx.emit(RunEvent::TracePasted(t));
+                } else {
+                    s.paste(&t);
+                }
             }
             return true;
         }
@@ -1137,7 +1165,7 @@ sys.exit(r)";
                     None if t.number == 1 => t.shell.clone(),
                     None => format!("{} ({})", t.shell, t.number),
                 };
-                let state = t.run.as_ref().map(|r| match (r.running, r.code) {
+                let state = t.run.as_ref().filter(|r| r.trace.is_none()).map(|r| match (r.running, r.code) {
                     (true, _) => ("play", Theme::run_icon()),
                     (false, Some(0)) => ("circle-check", Theme::run_passed()),
                     (false, None) => ("circle-slash", Theme::text_muted()),
@@ -1322,7 +1350,7 @@ impl TerminalPanel {
             .border_r_1()
             .border_color(Theme::border())
             .child(
-                button("run-rerun", "rerun", Theme::run_icon())
+                button("run-rerun", "rerun", if self.active_run().is_some() { Theme::run_icon() } else { Theme::text_dim().opacity(0.5) })
                     .tooltip(tip(format!("{}  Ctrl+F5", tr("Rerun")).into()))
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(RunEvent::RerunRequested))),
             )
@@ -1347,7 +1375,9 @@ impl TerminalPanel {
                 button("run-stop", "stop", if running { Theme::error() } else { Theme::text_dim().opacity(0.5) })
                     .tooltip(tip(format!("{}  Ctrl+F2", tr("Stop")).into()))
                     .on_click(cx.listener(|this, _, _, cx| {
-                        this.stop();
+                        if this.stop() {
+                            cx.emit(RunEvent::StopClicked);
+                        }
                         cx.notify();
                     })),
             )
@@ -1537,7 +1567,7 @@ impl Element for TerminalElement {
         let mut h_off = 0;
 
         let mut marks: Vec<(i32, std::ops::Range<usize>, bool)> = Vec::new();
-        let snap: Option<(Snapshot, bool)> = self.panel.update(cx, |p, _| {
+        let snap: Option<(Snapshot, bool, Option<std::rc::Rc<TracePaths>>)> = self.panel.update(cx, |p, _| {
             p.grid = Some(GridGeom { bounds, cell_w });
             let run_mode = p.run_mode;
             let nowrap = run_mode && !p.soft_wrap;
@@ -1563,9 +1593,9 @@ impl Element for TerminalElement {
                     }
                 }
             }
-            Some((snap, run_mode))
+            Some((snap, run_mode, p.active_trace().cloned()))
         });
-        let Some((mut snap, run_mode)) = snap else { return Prepaint { rects: vec![], texts: vec![], cursor: None } };
+        let Some((mut snap, run_mode, trace)) = snap else { return Prepaint { rects: vec![], texts: vec![], cursor: None } };
         if run_mode {
             // Traceback and `file.py:12` links: blue and underlined. Found in whole
             // lines, so a long path wrapped onto the next row is still one link.
@@ -1576,7 +1606,8 @@ impl Element for TerminalElement {
             while r < snap.rows {
                 let (text, idx, rows) = line_text(&snap, r);
                 let urls = run::find_urls(&text).into_iter().map(|(r, _)| r);
-                for cols in run::find_links(&text).into_iter().map(|l| l.cols).chain(urls) {
+                let places = run::find_links(&text).into_iter().filter(|l| trace.as_ref().is_none_or(|t| t.contains_key(&l.path)));
+                for cols in places.map(|l| l.cols).chain(urls) {
                     for ch in cols {
                         if let Some(&i) = idx.get(ch) {
                             snap.cells[i].fg = LINK;
@@ -1722,7 +1753,7 @@ pub fn pin_button_center() -> Option<(f32, f32)> {
 }
 
 /// A Python interpreter (`python`, `python3.12`, `pythonw`, `py`, `pypy3`), judged by name.
-fn is_python(program: &std::path::Path) -> bool {
+pub(crate) fn is_python(program: &std::path::Path) -> bool {
     // Either separator: a configuration written on Windows may name a Windows path.
     let Some(name) = program.to_str().and_then(|p| p.rsplit(['/', '\\']).next()) else { return false };
     let stem = name.split_once('.').map_or(name, |(s, _)| s).to_ascii_lowercase();

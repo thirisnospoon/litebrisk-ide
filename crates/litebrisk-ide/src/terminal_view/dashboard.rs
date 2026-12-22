@@ -25,7 +25,7 @@ impl TerminalPanel {
             .iter()
             .enumerate()
             .filter_map(|(i, t)| {
-                let r = t.run.as_ref()?;
+                let r = t.run.as_ref().filter(|r| r.trace.is_none())?;
                 Some(RunInfo {
                     id: t.id,
                     name: r.name.clone(),

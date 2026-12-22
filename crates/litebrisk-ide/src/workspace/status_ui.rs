@@ -23,6 +23,13 @@ pub struct StatusLog {
     recent: std::collections::VecDeque<(String, Instant)>,
 }
 
+impl StatusLog {
+    /// The newest message that was drawn.
+    pub(super) fn last(&self) -> &str {
+        &self.last
+    }
+}
+
 fn ago(t: Instant) -> String {
     let s = t.elapsed().as_secs();
     match s {
@@ -200,7 +207,7 @@ impl Workspace {
                     .child(crate::icons::ui_icon("git-branch", 13., Theme::text_muted()))
                     .child(super::fit_text(cx, &b, 12., 220.))
                     .on_click(cx.listener(|this, _, window, cx| {
-                        this.dispatch(keymap::Action::Branches, window, cx);
+                        this.dispatch_clicked(keymap::Action::Branches, window, cx);
                         cx.notify();
                     })),
             );

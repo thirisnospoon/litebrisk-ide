@@ -74,6 +74,12 @@ pub struct Settings {
     pub spell_check: bool,
     /// Tools › Python Plots: matplotlib figures of runs go to the Plots tool window.
     pub python_plots: bool,
+    /// Tools › Run: offer to install a missing module or to free a port when a run fails.
+    pub run_help: bool,
+    /// Appearance › Animations: a green wave over the summary of a test run that passed.
+    pub celebrate_tests: bool,
+    /// Appearance › Shortcuts: name the shortcut of an action that is often clicked.
+    pub shortcut_hints: bool,
     /// Editor › Inlay Hints › Code Vision: "N usages" above Python definitions.
     pub code_vision_usages: bool,
     /// Appearance › Language: an `i18n::LANGUAGES` code; empty follows the system's language.
@@ -155,6 +161,9 @@ impl Default for Settings {
             biome_everywhere: false,
             spell_check: true,
             python_plots: true,
+            run_help: true,
+            celebrate_tests: true,
+            shortcut_hints: true,
             code_vision_usages: true,
             language: String::new(),
             tool_button_order: Vec::new(),
@@ -168,6 +177,7 @@ static INLAY_HINTS: AtomicBool = AtomicBool::new(true);
 static BIOME_EVERYWHERE: AtomicBool = AtomicBool::new(false);
 static SPELL_CHECK: AtomicBool = AtomicBool::new(true);
 static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
+static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static FLOATING: AtomicBool = AtomicBool::new(false);
 static TAB_LIMIT: AtomicU32 = AtomicU32::new(DEFAULT_TAB_LIMIT);
 static DB_PAGE_SIZE: AtomicU32 = AtomicU32::new(DEFAULT_DB_PAGE_SIZE);
@@ -287,6 +297,9 @@ fn read(p: &Path) -> Settings {
             s.biome_everywhere = flag("biome_everywhere").unwrap_or(s.biome_everywhere);
             s.spell_check = flag("spell_check").unwrap_or(s.spell_check);
             s.python_plots = flag("python_plots").unwrap_or(s.python_plots);
+            s.run_help = flag("run_help").unwrap_or(s.run_help);
+            s.celebrate_tests = flag("celebrate_tests").unwrap_or(s.celebrate_tests);
+            s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
             let names = |k: &str| -> Vec<String> {
                 v.get(k).and_then(|t| t.as_array()).map(|a| a.iter().filter_map(|n| n.as_str().map(str::to_string)).collect()).unwrap_or_default()
@@ -329,6 +342,7 @@ pub fn apply(s: &Settings) {
     BIOME_EVERYWHERE.store(s.biome_everywhere, Ordering::Relaxed);
     SPELL_CHECK.store(s.spell_check, Ordering::Relaxed);
     CODE_VISION_USAGES.store(s.code_vision_usages, Ordering::Relaxed);
+    CELEBRATE_TESTS.store(s.celebrate_tests, Ordering::Relaxed);
     FLOATING.store(s.floating, Ordering::Relaxed);
     TAB_LIMIT.store(s.tab_limit.clamp(1, 100), Ordering::Relaxed);
     DB_PAGE_SIZE.store(s.db_page_size.clamp(MIN_DB_PAGE_SIZE, MAX_DB_PAGE_SIZE), Ordering::Relaxed);
@@ -423,6 +437,9 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "biome_everywhere": s.biome_everywhere,
         "spell_check": s.spell_check,
         "python_plots": s.python_plots,
+        "run_help": s.run_help,
+        "celebrate_tests": s.celebrate_tests,
+        "shortcut_hints": s.shortcut_hints,
         "code_vision_usages": s.code_vision_usages,
         "language": s.language,
         "tool_button_order": s.tool_button_order,
@@ -565,6 +582,11 @@ pub fn spell_check() -> bool {
     SPELL_CHECK.load(Ordering::Relaxed)
 }
 
+/// A green wave over the summary of a test run that passed.
+pub fn celebrate_tests() -> bool {
+    CELEBRATE_TESTS.load(Ordering::Relaxed)
+}
+
 /// Code Vision: "N usages" above Python definitions.
 pub fn code_vision_usages() -> bool {
     CODE_VISION_USAGES.load(Ordering::Relaxed)
@@ -676,6 +698,9 @@ mod tests {
             biome_everywhere: true,
             spell_check: false,
             python_plots: false,
+            run_help: false,
+            celebrate_tests: false,
+            shortcut_hints: false,
             code_vision_usages: false,
             language: "zh-CN".into(),
             tool_button_order: vec!["commit".into(), "project".into()],
@@ -729,6 +754,9 @@ mod tests {
             "biome_everywhere": false,
             "spell_check": true,
             "python_plots": true,
+            "run_help": true,
+            "celebrate_tests": true,
+            "shortcut_hints": true,
             "code_vision_usages": true,
             "language": "",
             "tool_button_order": [],

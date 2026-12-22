@@ -481,6 +481,12 @@ Folder: empty. Needs WSL with Python 3 in the default distribution, and starts i
 
 Checks that the interpreter list offers the distribution, picks its first Python, then runs a script in the project itself (its folder, the command line shown, the first traceback link), a unittest file (the tree's counts), profiles the script (nothing may be left in the project) and runs a server that must answer on `localhost:18765` here, and stops that server, which ignores Ctrl+C: its process must be gone. Exits with 1 on a failed check. `pip` instead makes a `.venv` in the project there (this needs `python3-venv` in the distribution; without it, put a `.venv` with pip there first), installs pytest and coverage from PyPI in Python Packages, runs pytest and Run with Coverage (the local `calc.py` in the report and its gutter), and uninstalls coverage. `LITEBRISK_IDE_SMOKE_SSH=wsl:Ubuntu` checks debugging there, and `LITEBRISK_IDE_SSH_TEST_HOST=wsl:Ubuntu` runs the remote-host tests of the `run` and `dap` crates against it.
 
+### `LITEBRISK_IDE_SMOKE_RUNHELP=1|module|port|trace`
+
+Folder: empty, with `LITEBRISK_IDE_CONFIG_DIR` set to a temporary folder. Needs a Python on this machine; it makes a venv and local wheels and never reaches the network.
+
+Runs real processes and checks what follows: the words after an exit code (a crash, a program's own code, a stopped run), the offer to install a missing module (not for a module of the project), the installation and the rerun, the process that holds a port (a second Python started here), its confirmation, its end and the rerun, the mark of a passed test run, Analyze Stack Trace with paths of another machine, and the shortcut hint after three real clicks on a tool window button. It uses the clipboard and puts its text back. Exits with 1 on a failed check. `module`, `port` and `trace` stop at that step and leave the window open.
+
 ### `LITEBRISK_IDE_SMOKE_FASTAPI=1|hold`
 
 Empty folder. Writes a FastAPI app with a router, `requests.http` and a test, then checks the endpoint icons next to the handlers, `Ctrl+B` from a GET and a POST request line of the `.http` file and from `client.get(...)` in the test, Find Requests of a route, and Search Everywhere by a concrete path and by method and path. Exits with 1 on a failed check. `hold` leaves the window open at the end.

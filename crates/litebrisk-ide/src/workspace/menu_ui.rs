@@ -136,7 +136,11 @@ impl Workspace {
                 if editor {
                     this.focus_editor(window, cx);
                 }
-                this.dispatch(a, window, cx);
+                if this.menu_clicked {
+                    this.dispatch_clicked(a, window, cx);
+                } else {
+                    this.dispatch(a, window, cx);
+                }
             }),
         }
     }
@@ -322,7 +326,7 @@ impl Workspace {
     }
 
     /// Row `i` of the menu at `depth`: runs an item, opens a submenu.
-    fn run_menu_entry(&mut self, depth: usize, i: usize, window: &mut Window, cx: &mut Context<Self>) {
+    fn run_menu_entry(&mut self, depth: usize, i: usize, clicked: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some(m) = self.menu.as_mut().and_then(|m| m.level_mut(depth)) else { return };
         match m.entries.get(i) {
             Some(Entry::Submenu { .. }) => {
@@ -332,7 +336,9 @@ impl Workspace {
             Some(Entry::Item { enabled: true, run, .. }) => {
                 let run = run.clone();
                 self.menu = None;
+                self.menu_clicked = clicked;
                 run(self, window, cx);
+                self.menu_clicked = false;
             }
             _ => {}
         }
@@ -370,7 +376,7 @@ impl Workspace {
             }
             "enter" => {
                 if let Some(i) = m.selected {
-                    return self.run_menu_entry(depth, i, window, cx);
+                    return self.run_menu_entry(depth, i, false, window, cx);
                 }
             }
             _ => {}
@@ -494,7 +500,7 @@ impl Workspace {
                             cx.notify();
                         }))
                     })
-                    .on_click(cx.listener(move |this, _, window, cx| this.run_menu_entry(depth, i, window, cx)))
+                    .on_click(cx.listener(move |this, _, window, cx| this.run_menu_entry(depth, i, true, window, cx)))
                     // A long label gives way to its shortcut (cut with an ellipsis), so the
                     // shortcut never runs past the menu's edge.
                     .child(div().flex_1().min_w_0().overflow_hidden().one_line().child(label))

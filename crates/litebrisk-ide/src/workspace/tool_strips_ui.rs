@@ -179,7 +179,7 @@ impl Workspace {
                 if active {
                     this.hide_tool_window(ToolSide::of(t.action), window, cx);
                 } else {
-                    this.dispatch(t.action, window, cx);
+                    this.dispatch_clicked(t.action, window, cx);
                 }
             }))
             .on_mouse_down(

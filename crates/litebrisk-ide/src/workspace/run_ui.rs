@@ -96,7 +96,7 @@ impl Workspace {
         self.runs.panel.as_ref().is_some_and(|t| t.read(cx).focus_handle(cx).is_focused(window))
     }
 
-    fn ensure_run_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Entity<TerminalPanel> {
+    pub(super) fn ensure_run_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Entity<TerminalPanel> {
         if let Some(p) = &self.runs.panel {
             return p.clone();
         }
@@ -109,7 +109,7 @@ impl Workspace {
                     this.status = e;
                 }
             }
-            RunEvent::Finished { name, code, tests } => {
+            RunEvent::Finished { name, code, tests, failed } => {
                 if let Some(t) = tests {
                     this.take_test_results(&t.results, cx);
                 }
@@ -122,7 +122,10 @@ impl Workspace {
                 };
                 this.before_finished(name, *code, window, cx);
                 this.commit_checks_run_finished(name, *code, tests.as_ref().map(|t| (t.failed, t.summary.clone())), cx);
-                // A balloon for failed tests for failed tests when the Run window is hidden.
+                if let Some(f) = failed {
+                    this.help_failed_run(f, cx);
+                }
+                // A balloon for failed tests when the Run window is hidden.
                 if let Some(t) = tests.as_ref().filter(|t| t.failed && this.bottom != Some(BottomTool::Run)) {
                     this.show_toast(t.summary.clone(), true, cx);
                 }
@@ -139,7 +142,12 @@ impl Workspace {
                     Err(e) => this.show_toast(e, true, cx),
                 }
             }
-            RunEvent::RerunRequested => this.rerun_active(window, cx),
+            RunEvent::RerunRequested => {
+                this.rerun_active(window, cx);
+                this.action_clicked(Action::Rerun, cx);
+            }
+            RunEvent::StopClicked => this.action_clicked(Action::Stop, cx),
+            RunEvent::TracePasted(text) => this.open_stack_trace(text.clone(), window, cx),
             RunEvent::RunTests(cfg) => this.launch_context((**cfg).clone(), false, window, cx),
             RunEvent::OpenInTerminal(cmd) => this.open_in_terminal(cmd, window, cx),
             RunEvent::AutoTestToggled(on, name) => this.auto_test_toggled(*on, name, window, cx),
@@ -459,6 +467,7 @@ impl Workspace {
         if self.run_is_python(&cmd) {
             self.plots_for(&mut cmd, cx);
         }
+        self.run_help_started(&cfg.name);
         let panel = self.ensure_run_panel(window, cx);
         let (name, on_start) = (cfg.name.clone(), cfg.on_start);
         let res = panel.update(cx, |p, cx| {
