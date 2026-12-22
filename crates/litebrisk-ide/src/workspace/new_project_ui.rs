@@ -90,6 +90,12 @@ pub(super) struct NewProjectDialog {
     error: Option<String>,
 }
 
+impl NewProjectDialog {
+    pub(super) fn fields(&self) -> [Entity<Editor>; 2] {
+        [self.name.clone(), self.location.clone()]
+    }
+}
+
 fn field(text: &str, cx: &mut Context<Workspace>) -> Entity<Editor> {
     cx.new(|cx| {
         let mut e = Editor::scratch(text, cx);
@@ -420,7 +426,7 @@ impl Workspace {
         let Some(d) = &self.new_project else { return false };
         let k = &e.keystroke;
         let m = k.modifiers;
-        let fields = [d.name.clone(), d.location.clone()];
+        let fields = d.fields();
         let focused = fields.iter().position(|f| f.read(cx).focus_handle(cx).is_focused(window));
         let running = d.running.is_some();
         match k.key.as_str() {

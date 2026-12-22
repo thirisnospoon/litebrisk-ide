@@ -1,10 +1,12 @@
 //! HTTP Client for `.http` and `.rest` files: the requests in the file
 //! ([`parse`]), `{{variables}}` from the file and its environment files ([`vars`]), sending
 //! one ([`client`]), drawing its response ([`body`]) and keeping the last responses
-//! ([`history`]). Highlighting of the file is in [`highlight`].
+//! ([`history`]). Highlighting of the file is in [`highlight`], curl commands in [`curl`].
 
 pub mod body;
 pub mod client;
+pub mod curl;
+pub mod encode;
 pub mod generate;
 pub mod highlight;
 pub mod history;
@@ -33,8 +35,16 @@ pub fn prepare(file: &HttpFile, ix: usize, envs: &Envs, env: Option<&str>, dir: 
         headers.push((scope.substitute(k)?, scope.substitute(v)?));
     }
     let mut body = Vec::new();
-    for part in &r.body {
+    // The lines of a multipart body end with CRLF, and its files end before the next boundary.
+    let multipart = client::header(&headers, "content-type").is_some_and(|t| t.trim_start().to_ascii_lowercase().starts_with("multipart/"));
+    for (i, part) in r.body.iter().enumerate() {
         match part {
+            parse::BodyPart::Text(t) if multipart => {
+                if i > 0 && !t.starts_with('\n') {
+                    body.extend_from_slice(b"\r\n");
+                }
+                body.extend_from_slice(scope.substitute(t)?.replace('\n', "\r\n").as_bytes());
+            }
             parse::BodyPart::Text(t) => body.extend_from_slice(scope.substitute(t)?.as_bytes()),
             parse::BodyPart::File(p) => {
                 let p = scope.substitute(p)?;

@@ -125,6 +125,7 @@ actions! {
     Copy => "Copy", "Edit";
     Paste => "Paste", "Edit";
     PasteFromHistory => "Paste from History", "Edit";
+    PasteJsonAsClasses => "Paste JSON as Classes…", "Edit";
     CopyPath => "Copy Path/Reference", "Edit";
     SelectAll => "Select All", "Edit";
     DuplicateLine => "Duplicate Line or Selection", "Edit";
@@ -325,6 +326,7 @@ actions! {
     CompareFiles => "Compare Files", "Compare";
     CompareWithClipboard => "Compare with Clipboard", "Compare";
     RunAllHttpRequests => "Run All Requests in File", "HTTP Client";
+    CopyRequestAsCurl => "Copy Request as cURL", "HTTP Client";
 
     // Python tools
     RunCell => "Run Cell (# %%) in Python Console", "Tools";

@@ -1,13 +1,15 @@
 //! The project's Python environment: creating a venv and installing its requirements
-//! (`venv`), uv and Poetry (`manager`), the packages of an interpreter (`packages`) and the
-//! Terminal's activation of it (`terminal`). Calls that start a process block: run them in the
-//! background.
+//! (`venv`), uv and Poetry (`manager`), the packages of an interpreter (`packages`), newer
+//! versions of the dependencies (`versions`) and the Terminal's activation of the environment
+//! (`terminal`). Calls that start a process block: run them in the background.
 
 pub mod installed;
 pub mod manager;
 pub mod packages;
 pub mod terminal;
 pub mod venv;
+pub mod version;
+pub mod versions;
 
 use std::path::Path;
 use std::process::Command;

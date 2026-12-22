@@ -100,7 +100,7 @@ impl CloneDialog {
         }
     }
 
-    fn fields(&self) -> [&Entity<Editor>; 3] {
+    pub(super) fn fields(&self) -> [&Entity<Editor>; 3] {
         [&self.url, &self.dir, &self.filter]
     }
 }

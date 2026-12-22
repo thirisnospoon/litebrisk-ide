@@ -105,6 +105,10 @@ pub struct Settings {
     pub shortcut_hints: bool,
     /// Editor › Inlay Hints › Code Vision: "N usages" above Python definitions.
     pub code_vision_usages: bool,
+    /// Names of environment variables are completed from, and checked against, the `.env` files.
+    pub env_names: bool,
+    /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
+    pub package_versions: bool,
     /// Appearance › Language: an `i18n::LANGUAGES` code; empty follows the system's language.
     pub language: String,
     /// Tool window buttons on the window's edges, by name: their order (empty: the default
@@ -224,6 +228,8 @@ impl Default for Settings {
             celebrate_tests: true,
             shortcut_hints: true,
             code_vision_usages: true,
+            env_names: true,
+            package_versions: true,
             language: String::new(),
             tool_button_order: Vec::new(),
             hidden_tool_buttons: Vec::new(),
@@ -235,6 +241,8 @@ static INLAY_HINTS: AtomicBool = AtomicBool::new(true);
 static BIOME_EVERYWHERE: AtomicBool = AtomicBool::new(false);
 static SPELL_CHECK: AtomicBool = AtomicBool::new(true);
 static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
+static ENV_NAMES: AtomicBool = AtomicBool::new(true);
+static PACKAGE_VERSIONS: AtomicBool = AtomicBool::new(true);
 static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static FLOATING: AtomicBool = AtomicBool::new(false);
 static TAB_LIMIT: AtomicU32 = AtomicU32::new(DEFAULT_TAB_LIMIT);
@@ -375,6 +383,8 @@ fn read(p: &Path) -> Settings {
             s.celebrate_tests = flag("celebrate_tests").unwrap_or(s.celebrate_tests);
             s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
+            s.env_names = flag("env_names").unwrap_or(s.env_names);
+            s.package_versions = flag("package_versions").unwrap_or(s.package_versions);
             let names = |k: &str| -> Vec<String> {
                 v.get(k).and_then(|t| t.as_array()).map(|a| a.iter().filter_map(|n| n.as_str().map(str::to_string)).collect()).unwrap_or_default()
             };
@@ -416,6 +426,8 @@ pub fn apply(s: &Settings) {
     BIOME_EVERYWHERE.store(s.biome_everywhere, Ordering::Relaxed);
     SPELL_CHECK.store(s.spell_check, Ordering::Relaxed);
     CODE_VISION_USAGES.store(s.code_vision_usages, Ordering::Relaxed);
+    ENV_NAMES.store(s.env_names, Ordering::Relaxed);
+    PACKAGE_VERSIONS.store(s.package_versions, Ordering::Relaxed);
     CELEBRATE_TESTS.store(s.celebrate_tests, Ordering::Relaxed);
     FLOATING.store(s.floating, Ordering::Relaxed);
     TAB_LIMIT.store(s.tab_limit.clamp(1, 100), Ordering::Relaxed);
@@ -529,6 +541,8 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "celebrate_tests": s.celebrate_tests,
         "shortcut_hints": s.shortcut_hints,
         "code_vision_usages": s.code_vision_usages,
+        "env_names": s.env_names,
+        "package_versions": s.package_versions,
         "language": s.language,
         "tool_button_order": s.tool_button_order,
         "hidden_tool_buttons": s.hidden_tool_buttons,
@@ -702,6 +716,14 @@ pub fn code_vision_usages() -> bool {
     CODE_VISION_USAGES.load(Ordering::Relaxed)
 }
 
+pub fn env_names() -> bool {
+    ENV_NAMES.load(Ordering::Relaxed)
+}
+
+pub fn package_versions() -> bool {
+    PACKAGE_VERSIONS.load(Ordering::Relaxed)
+}
+
 pub fn inlay_hints() -> bool {
     INLAY_HINTS.load(Ordering::Relaxed)
 }
@@ -821,6 +843,8 @@ mod tests {
             celebrate_tests: false,
             shortcut_hints: false,
             code_vision_usages: false,
+            env_names: false,
+            package_versions: false,
             language: "zh-CN".into(),
             tool_button_order: vec!["commit".into(), "project".into()],
             hidden_tool_buttons: vec!["todo".into()],
@@ -886,6 +910,8 @@ mod tests {
             "celebrate_tests": true,
             "shortcut_hints": true,
             "code_vision_usages": true,
+            "env_names": true,
+            "package_versions": true,
             "language": "",
             "tool_button_order": [],
             "hidden_tool_buttons": [],

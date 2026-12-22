@@ -612,6 +612,14 @@ Stops on the line marked `# BREAK`, opens View as DataFrame, sorts, filters, for
 
 Opens Python Console and enters an expression, a multi-line function, a loop with `Shift+Enter`, an error, `input()`, and an infinite loop interrupted with `Ctrl+C`. Browses history, then restarts and stops the console. `=hold` leaves the window open.
 
+### `LITEBRISK_IDE_SMOKE_CODEHELP=1`
+
+Folder: empty. Creates a `.venv` and a local package index in `wheels/`; does not use the network. It replaces the clipboard's text.
+
+Checks: a curl command pasted into an `.http` file, its undo, and Copy Request as cURL; the warning, completion and `Ctrl+B` for names of environment variables; Paste JSON as Classes with one undo; newer versions after the dependencies in `requirements.txt` and `pyproject.toml`, a click and `Alt+Enter` that update them, and none in a file with an index of its own.
+
+`=hold` stops on the versions, `=hold-json` on the dialog, `=hold-env` on the completion. Exits with code 1 on a failed check.
+
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 
 Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.

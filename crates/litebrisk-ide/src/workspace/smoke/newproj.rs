@@ -6,7 +6,7 @@
 //! files made so far and offer Open Anyway. Exits with code 1 on a failed check.
 
 use crate::workspace::{PopupKind, Workspace};
-use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
+use gpui::{AsyncWindowContext, ClipboardItem, Context, KeyDownEvent, Keystroke, WeakEntity, Window};
 use keymap::Action;
 use scaffold::{Packages, Template};
 use std::path::Path;
@@ -52,6 +52,29 @@ impl Workspace {
                 failed |= !ok;
             };
             cx.background_executor().timer(Duration::from_millis(800)).await;
+
+            // Editing keys and Ctrl+V reach the dialog's field, not the file open behind it.
+            let typed = this.update_in(cx, |t, window, cx| {
+                let file = t.root.join("behind.py");
+                let _ = std::fs::write(&file, "x = 1\n");
+                t.open_file(&file, window, cx);
+                t.dispatch(Action::NewProject, window, cx);
+                let kept = cx.read_from_clipboard();
+                cx.write_to_clipboard(ClipboardItem::new_string("pasted".into()));
+                let mut names = Vec::new();
+                for k in ["ctrl-a", "backspace", "ctrl-v"] {
+                    let ev = KeyDownEvent { keystroke: Keystroke::parse(k).expect("keystroke"), is_held: false };
+                    t.on_key_down(&ev, window, cx);
+                    names.push(t.new_project.as_ref().map(|d| d.fields()[0].read(cx).text_string()).unwrap_or_default());
+                }
+                if let Some(c) = kept {
+                    cx.write_to_clipboard(c);
+                }
+                (names, t.active_editor().map(|e| e.read(cx).text_string()))
+            });
+            let (names, behind) = typed.unwrap_or_default();
+            check(names.get(1).is_some_and(String::is_empty) && names.get(2).is_some_and(|n| n == "pasted"), &format!("keys edit the name: {names:?}"));
+            check(behind.as_deref() == Some("x = 1\n"), &format!("the file behind is untouched: {behind:?}"));
 
             // Pure Python, pip + venv, Git.
             let ready = create(&this, cx, Template::Python, "hello app", &base).await;

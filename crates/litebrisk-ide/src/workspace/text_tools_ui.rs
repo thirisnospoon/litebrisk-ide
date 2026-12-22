@@ -23,6 +23,12 @@ pub(super) struct SeqDialog {
     _subs: Vec<Subscription>,
 }
 
+impl SeqDialog {
+    pub(super) fn fields(&self) -> [Entity<Editor>; 3] {
+        self.fields.clone()
+    }
+}
+
 const LABELS: [&str; 3] = [i18n::mark("Start"), i18n::mark("Step"), i18n::mark("Width")];
 
 fn field(text: &str, cx: &mut Context<Workspace>) -> Entity<Editor> {

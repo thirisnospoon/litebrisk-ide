@@ -5293,6 +5293,7 @@ dependencies = [
  "project",
  "run",
  "serde_json",
+ "syntax",
 ]
 
 [[package]]

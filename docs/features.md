@@ -160,6 +160,7 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 - Edit › Convert Selection…, also in `Alt+Enter` on a selection: Base64 encode and decode (standard or URL-safe, padding optional), URL encode and decode (`%XX`, `+` as a space), JSON pretty print (4 spaces, key order kept) and minify, escape and unescape a Python or JSON string, and Copy MD5 / Copy SHA-256 (hex, one line per selection, to the clipboard). Each runs on every selection and is one undo step; the result stays selected. If one selection cannot be converted (bad Base64, invalid JSON with its line and column), a short message says why and nothing changes.
 - `Ctrl+W` / `Ctrl+Shift+W` extend / shrink the selection along the syntax tree: word, expression, bracket contents, brackets, call, block, file.
 - `Ctrl+Shift+V` Paste from History: the last 30 copied or pasted fragments, with a filter.
+- Paste JSON as Classes… (Edit menu, right click in a Python file): the JSON on the clipboard as Pydantic models, dataclasses or TypedDicts. The dialog has the name of the first class, the kind (Pydantic is chosen when the project's interpreter has it) and a preview; `Enter` inserts the classes with their imports as one undo step. Objects in lists are merged into one class, with keys that some lack optional; keys that are no Python names get an alias, a comment or the call form of TypedDict; the code fits the project's Python (`X | None` or `Optional[X]`).
 - Undo / redo with typing grouped into steps, up to 1000 steps per file.
 - Brace matching at the caret. After the caret rests for 300 ms, other usages of the name under it are highlighted, with marks on the right edge. In Python this respects scopes and does not need ty.
 - Code folding: markers in the gutter for classes, functions, blocks, multi-line brackets and import groups (other languages fold by syntax or indentation). `Ctrl+-` / `Ctrl+=` collapse / expand, `Ctrl+Shift+-` / `Ctrl+Shift+=` collapse / expand all. Folds move with edits. When a Python file opens, the first import group is folded to its first line.
@@ -353,6 +354,21 @@ Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely 
 - In `requirements.txt` (and `requirements-*.txt`, `constraints.txt`), a requirement that the project interpreter does not have is underlined: "Package requirement 'x' is not satisfied". Litebrisk IDE reads the interpreter's `site-packages` folder for this; no Python is started.
 - `Alt+Enter` there offers Install requirement `'x'` and, when several are missing, Install all missing requirements.
 - Only missing packages are reported, not version mismatches. Interpreters whose `site-packages` folder Litebrisk IDE cannot find (conda, Linux system Pythons) are not checked.
+
+### Package versions
+
+- After a dependency in `requirements*.txt` and `pyproject.toml` (also Poetry's tables and dependency groups), dimmed text names a newer version ("2.32.5 available") and the installed one when it does not fit ("1.0 installed"). A click on it, or `Alt+Enter` → Update `'x'` to …, changes the version and keeps the way it is written: the operator, the count of numbers of `~=` and `^`, extras, markers and comments. `Alt+Enter` also updates the whole file at once.
+- Not offered: pre-releases, yanked versions, versions for a newer Python than the project's, and versions above a limit in the file (`<3`).
+- Versions come from the same index as the suggestions of the Python Packages window. It is asked for the package names once when the file is opened, for trusted projects only, and the answers are kept for 6 hours. Nothing is asked when the project or pip is set to another or an extra index, a package folder or an index with a password, or when uv works offline; packages installed from a folder or Git are not asked about either.
+- Settings → Editor → Appearance → Show newer package versions turns it off.
+- Not supported: `package.json`.
+
+### Environment variables
+
+- Inside `os.getenv("…")`, `os.environ["…"]`, `os.environ.get("…")`, python-decouple's `config("…")` and `process.env.…`, completion lists the names from the project's `.env` files and run configurations with the file each comes from. Values are never shown.
+- `Ctrl+B` or `Ctrl+Click` on a name goes to its line in the `.env` file; if several files have it, they are listed.
+- A name that no `.env` file has gets a weak warning. There is none when the project has no `.env` files, when the code gives a default or sets the variable, or for variables of the system (`PATH`, `HOME`).
+- Settings → Editor → Appearance → Check names against .env files turns all of it off.
 
 ### Spelling
 
@@ -601,6 +617,8 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Each request has ▶ in the gutter, which sends it at once; `Ctrl+Shift+F10` sends the request at the caret. Requests are separated by `###`. Run All Requests in the bar above the editor (also Find Action) sends them one after another.
 - Variables: `@name = value` lines in the file (for the requests below them), and environments from `http-client.env.json` and `http-client.private.env.json` next to the file, in PyCharm's format (a `$shared` environment applies to all). The environment is picked in the bar above the editor and kept per file in `<state>/http-client.json`. The menu also opens or creates the environment files. `{{$uuid}}`, `{{$timestamp}}`, `{{$isoTimestamp}}` and `{{$randomInt}}` are generated. A request with a variable that has no value is not sent, and the response row names the variable.
 - Bodies can be written inline or read from a file with `< ./body.json`. `# @no-redirect`, `# @timeout 5` and `# @connection-timeout 2` (seconds) work. Redirects are followed (up to 10), gzip and deflate are decoded.
+- Pasting a `curl …` command writes it as a request: method, URL, headers, body (`-d`, `--data-raw`, `--data-binary`, `--data-urlencode`, `--json`), `-u`, `-G` and `-F`. Quoting of bash and of the Windows command prompt is understood, as browsers copy it. Options that do not matter here (`--compressed`, `-s`) are left out; one that changes the request and has no counterpart is named in a comment. One Undo gives back the text as it was copied. Nothing runs and nothing is sent.
+- Copy Request as cURL (right click, Find Action) puts the request at the caret on the clipboard as a command for a POSIX shell, with its variables filled in, those of `http-client.private.env.json` too.
 - Requests are sent on a background thread. Each one gets a row under HTTP Client in Services with its status and time; the right side shows the status line, time, size and the request, a Body tab (JSON pretty-printed and highlighted, HTML, XML and text as they are) and a Headers tab with the response and request headers, plus Copy, Rerun and, while it waits, Cancel. `Delete` on the row cancels too.
 - The last 50 responses are saved in `<state>/http-responses` and listed again after a restart.
 - Endpoints: right-click a route → Generate HTTP Request appends a request for it to `requests.http` in the project root (path parameters become `{{variables}}`) and opens it there.

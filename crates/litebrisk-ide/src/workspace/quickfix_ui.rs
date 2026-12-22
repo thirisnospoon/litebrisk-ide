@@ -172,7 +172,7 @@ impl Workspace {
             .editors()
             .filter(|e| {
                 let e = e.read(cx);
-                e.path.as_deref().is_some_and(installed::is_requirements_file)
+                e.path.as_deref().is_some_and(run::env::versions::has_dependencies)
                     || e.diagnostics.iter().any(|d| matches!(d.code.as_str(), "unresolved-import" | "import-not-found"))
             })
             .cloned()

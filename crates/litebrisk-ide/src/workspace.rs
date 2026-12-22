@@ -28,6 +28,7 @@ mod git_rebase_ui;
 mod git_stash_ui;
 mod git_ui;
 mod js_ui;
+mod json_classes_ui;
 mod keymap_ui;
 mod packages_ui;
 mod pr_ui;
@@ -54,6 +55,7 @@ mod biome_ui;
 mod class_refactor_ui;
 mod code_vision_ui;
 mod coverage_ui;
+mod env_ui;
 mod fixtures_ui;
 mod generate_ui;
 mod git_patch_ui;
@@ -105,6 +107,7 @@ mod update_ui;
 mod vcs_model;
 mod venv_ui;
 mod vim_ui;
+mod versions_ui;
 mod zen_ui;
 
 use crate::diff_view::DiffView;
@@ -544,6 +547,9 @@ pub struct Workspace {
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
+    json_classes: Option<json_classes_ui::JsonDialog>,
+    /// The editors whose file's dependencies the package index was asked about.
+    versions_asked: std::collections::HashSet<gpui::EntityId>,
     tree: ProjectTree,
     tree_selected: Option<NodeId>,
     tree_scroll: UniformListScrollHandle,
@@ -871,6 +877,8 @@ impl Workspace {
             clone_dialog: None,
             new_project: None,
             seq: None,
+            json_classes: None,
+            versions_asked: Default::default(),
             tree,
             tree_selected: Some(0),
             tree_scroll: UniformListScrollHandle::new(),
@@ -1026,7 +1034,14 @@ impl Workspace {
         let console = self.pyc.as_ref().map(|p| p.input.clone());
         let packages = self.packages.as_ref().map(|p| p.fields()).into_iter().flatten();
         let pulls = self.pulls.fields(cx);
-        git_fields.chain(console).chain(packages).chain(pulls).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
+        let json = self.json_classes.as_ref().map(|d| d.fields()).into_iter().flatten();
+        // Without its fields here a dialog's Backspace does nothing and its Ctrl+V goes to the open file.
+        let sequence = self.seq.as_ref().map(|d| d.fields()).into_iter().flatten();
+        let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
+        let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
+        let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
+        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase);
+        git_fields.chain(console).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
     /// Save All before the window closes. False (stay open) when an editor still has edits
@@ -1094,6 +1109,7 @@ impl Workspace {
         self.pyproject_saved(&saved_paths, cx);
         self.web_files_saved(&saved_paths, cx);
         self.disk_files_saved(&saved_paths, cx);
+        self.env_files_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
         if !saved_paths.is_empty() {
             self.code_vision_saved(cx);
@@ -1522,6 +1538,7 @@ impl Workspace {
             return;
         }
         if self.sequence_key(e, window, cx)
+            || self.json_classes_key(e, window, cx)
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
@@ -1727,6 +1744,7 @@ impl Workspace {
             A::RecentFiles => self.open_popup(PopupKind::RecentFiles),
             A::GotoLine if self.active.is_some() => self.open_popup(PopupKind::GotoLine),
             A::InsertSequence => self.open_sequence(window, cx),
+            A::PasteJsonAsClasses => self.open_json_classes(window, cx),
             A::ConvertSelection => self.open_convert(window, cx),
             A::ToggleProjectWindow => self.toggle_left(LeftTool::Project, window, cx),
             A::ToggleCommitWindow => {
@@ -3828,6 +3846,7 @@ impl Render for Workspace {
             .children(self.render_update_balloon(cx).map(|e| fade_in("update-balloon-in", e, Enter::Toast)))
             .children(self.render_popup(cx).map(|e| fade_in("popup-in", e, Enter::Popup)))
             .children(self.render_sequence(window, cx).map(|e| fade_in("seq-in", e, Enter::Popup)))
+            .children(self.render_json_classes(window, cx).map(|e| fade_in("json-classes-in", e, Enter::Dialog)))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))

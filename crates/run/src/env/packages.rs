@@ -157,11 +157,11 @@ pub fn outdated(python: &Path, tool: &Tool) -> Result<std::collections::HashMap<
     run(python, tool, &["list", "--outdated", "--format=json"]).map(|s| parse_outdated(&s))
 }
 
-const PYPI: &str = "https://pypi.org/simple/";
+pub(super) const PYPI: &str = "https://pypi.org/simple/";
 
 /// PyPI's Simple index (every project name); `LITEBRISK_IDE_PYPI_INDEX` overrides it (a mirror, or a
 /// `file://` JSON for tests).
-fn index_url() -> String {
+pub(super) fn index_url() -> String {
     std::env::var("LITEBRISK_IDE_PYPI_INDEX").unwrap_or_else(|_| PYPI.into())
 }
 

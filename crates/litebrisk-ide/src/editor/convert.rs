@@ -65,12 +65,12 @@ impl Conversion {
     /// Convert one piece of text; `Err` is a short reason and nothing should change.
     pub fn apply(self, s: &str) -> Result<String, String> {
         match self {
-            Conversion::Base64Encode => Ok(base64_encode(s.as_bytes())),
+            Conversion::Base64Encode => Ok(http_client::encode::base64(s.as_bytes())),
             Conversion::Base64Decode => {
                 let bytes = base64_decode(s)?;
                 String::from_utf8(bytes).map_err(|_| tr("The decoded bytes are not UTF-8 text").into())
             }
-            Conversion::UrlEncode => Ok(url_encode(s)),
+            Conversion::UrlEncode => Ok(http_client::encode::percent(s)),
             Conversion::UrlDecode => url_decode(s),
             Conversion::JsonPretty => json(s, true),
             Conversion::JsonMinify => json(s, false),
@@ -100,23 +100,6 @@ fn hex(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for b in bytes {
         let _ = write!(out, "{b:02x}");
-    }
-    out
-}
-
-const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-
-pub fn base64_encode(data: &[u8]) -> String {
-    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
-    for c in data.chunks(3) {
-        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
-        for i in 0..4 {
-            if i <= c.len() {
-                out.push(B64[(n >> (18 - 6 * i) & 63) as usize] as char);
-            } else {
-                out.push('=');
-            }
-        }
     }
     out
 }
@@ -159,20 +142,6 @@ pub fn base64_decode(s: &str) -> Result<Vec<u8>, String> {
         }
     }
     Ok(out)
-}
-
-/// Percent-encoding of everything but the unreserved characters (RFC 3986), as
-/// `urllib.parse.quote(s, safe="")` does.
-pub fn url_encode(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for b in s.bytes() {
-        if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
-            out.push(b as char);
-        } else {
-            let _ = write!(out, "%{b:02X}");
-        }
-    }
-    out
 }
 
 /// `%XX` and `+` (a space, as in a query string).

@@ -41,6 +41,10 @@ pub(super) struct RebaseDialog {
 }
 
 impl RebaseDialog {
+    pub(super) fn message_field(&self) -> Entity<Editor> {
+        self.message.clone()
+    }
+
     /// The row a squash / fixup row melds into (the nearest kept row above it), or the row
     /// itself when it is kept; `None` for a dropped row or a meld with nothing above.
     fn head_of(&self, i: usize) -> Option<usize> {

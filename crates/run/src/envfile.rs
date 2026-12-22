@@ -8,6 +8,7 @@
 
 use crate::{resolve, RunConfig};
 use std::collections::HashMap;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 /// The configuration's `.env` paths, resolved against the project.
@@ -34,9 +35,25 @@ fn expand(v: &str, known: &HashMap<String, String>) -> String {
 /// The variables of a `.env` text, in order.
 pub fn parse(text: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = Vec::new();
+    for e in entries(text) {
+        out.retain(|(k, _)| *k != e.key);
+        out.push((e.key, e.value));
+    }
+    out
+}
+
+/// One `KEY=VALUE` of a `.env` text, a key given twice included.
+struct Entry {
+    key: String,
+    value: String,
+    line: usize,
+}
+
+fn entries(text: &str) -> Vec<Entry> {
+    let mut out: Vec<Entry> = Vec::new();
     let mut known: HashMap<String, String> = HashMap::new();
-    let mut lines = text.lines();
-    while let Some(raw) = lines.next() {
+    let mut lines = text.lines().enumerate();
+    while let Some((at, raw)) = lines.next() {
         let line = raw.trim_start_matches('\u{feff}').trim();
         if line.is_empty() || line.starts_with('#') {
             continue;
@@ -53,7 +70,7 @@ pub fn parse(text: &str) -> Vec<(String, String)> {
             let mut s = body.to_string();
             while !s.contains('\'') {
                 match lines.next() {
-                    Some(l) => {
+                    Some((_, l)) => {
                         s.push('\n');
                         s.push_str(l);
                     }
@@ -73,7 +90,7 @@ pub fn parse(text: &str) -> Vec<(String, String)> {
             };
             while !closed(&s) {
                 match lines.next() {
-                    Some(l) => {
+                    Some((_, l)) => {
                         s.push('\n');
                         s.push_str(l);
                     }
@@ -101,10 +118,73 @@ pub fn parse(text: &str) -> Vec<(String, String)> {
             expand(bare, &known)
         };
         known.insert(key.to_string(), value.clone());
-        out.retain(|(k, _)| k != key);
-        out.push((key.to_string(), value));
+        out.push(Entry { key: key.to_string(), value, line: at });
     }
     out
+}
+
+/// Where a variable is given a value. The value itself is left out: it may be a secret.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Defined {
+    pub name: String,
+    pub path: PathBuf,
+    pub line: usize,
+    /// The name's place in the line, in characters.
+    pub cols: Range<usize>,
+}
+
+/// `.env`, `.env.local`, `.envrc`, `dev.env`, `.flaskenv`.
+pub fn is_env_file(path: &Path) -> bool {
+    let name = path.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+    name.starts_with(".env") || name.ends_with(".env") || name == ".flaskenv"
+}
+
+/// Folders deeper than this in the project are not looked into for `.env` files.
+const MAX_DEPTH: usize = 3;
+const MAX_FOLDERS: usize = 1000;
+const MAX_FILE: u64 = 1 << 20;
+
+/// The `.env` files of the project, the ones Git ignores included, and the variables they and
+/// the files `extra` (of the run configurations) define. Reads the disk: for the background.
+pub fn project_vars(root: &Path, extra: Vec<PathBuf>) -> (Vec<PathBuf>, Vec<Defined>) {
+    let mut files: Vec<PathBuf> = Vec::new();
+    let mut folders = std::collections::VecDeque::from([(root.to_path_buf(), 0)]);
+    let mut seen = 0;
+    while let Some((dir, depth)) = folders.pop_front().filter(|_| seen < MAX_FOLDERS) {
+        seen += 1;
+        let Ok(list) = std::fs::read_dir(&dir) else { continue };
+        for e in list.flatten() {
+            let path = e.path();
+            // Links are not followed: they may lead out of the project or in circles.
+            match e.file_type() {
+                Ok(t) if t.is_file() && is_env_file(&path) => files.push(path),
+                Ok(t) if t.is_dir() && depth < MAX_DEPTH && !e.file_name().to_string_lossy().starts_with('.') && !project::is_excluded_dir(&path, root) => {
+                    folders.push_back((path, depth + 1))
+                }
+                _ => {}
+            }
+        }
+    }
+    files.extend(extra);
+    files.sort_by_key(|p| (p.components().count(), p.clone()));
+    files.dedup();
+    let mut vars = Vec::new();
+    for path in &files {
+        if std::fs::metadata(path).map_or(true, |m| m.len() > MAX_FILE) {
+            continue;
+        }
+        let Ok(text) = std::fs::read(path) else { continue };
+        let text = String::from_utf8_lossy(&text);
+        let lines: Vec<&str> = text.lines().collect();
+        for e in entries(&text) {
+            // The key is before the `=`, after an `export`.
+            let line = lines[e.line];
+            let end = line.find('=').map_or(0, |i| line[..i].trim_end().len());
+            let start = line[..end].chars().count().saturating_sub(e.key.chars().count());
+            vars.push(Defined { cols: start..start + e.key.chars().count(), name: e.key, path: path.clone(), line: e.line });
+        }
+    }
+    (files, vars)
 }
 
 /// All variables of the configuration's `.env` files (later files win). An error names a
@@ -136,6 +216,31 @@ mod tests {
         assert_eq!(v["E"], "1-def");
         assert_eq!(v["M"], "line1\nline2");
         assert_eq!(v.len(), 6);
+    }
+
+    #[test]
+    fn names_of_a_project() {
+        let dir = std::env::temp_dir().join(format!("litebrisk-envnames-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for d in ["app/deep/er/est", "node_modules", ".git"] {
+            std::fs::create_dir_all(dir.join(d)).unwrap();
+        }
+        for (f, t) in [
+            (".env", "# c\n export A = 1\nM='x\nN=2'\nB=2\nA=3\n"),
+            (".env.example", "C=\n"),
+            ("app/dev.env", "D=4\n"),
+            ("app/deep/er/est/.env", "TOO_DEEP=1\n"),
+            ("node_modules/.env", "X=1\n"),
+            ("prod.txt", "P=1\n"),
+            ("env.py", "E=1\n"),
+        ] {
+            std::fs::write(dir.join(f), t).unwrap();
+        }
+        let (files, vars) = project_vars(&dir, vec![dir.join("prod.txt"), dir.join(".env"), dir.join("missing")]);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(files.len(), 5);
+        let got: Vec<_> = vars.iter().map(|v| (v.name.as_str(), v.line, v.cols.clone())).collect();
+        assert_eq!(got, [("A", 1, 8..9), ("M", 2, 0..1), ("B", 4, 0..1), ("A", 5, 0..1), ("C", 0, 0..1), ("P", 0, 0..1), ("D", 0, 0..1)]);
     }
 
     #[test]

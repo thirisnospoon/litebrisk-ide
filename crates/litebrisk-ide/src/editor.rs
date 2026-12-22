@@ -33,6 +33,7 @@ mod big;
 mod column;
 mod complete_statement;
 pub mod convert;
+mod curl_paste;
 mod disk;
 pub(crate) mod doc_view;
 mod extract;
@@ -63,6 +64,7 @@ mod sticky;
 mod stripe;
 pub mod templates;
 pub mod type_hint;
+pub mod version_notes;
 mod whitespace;
 mod secrets;
 pub mod vim;
@@ -188,11 +190,11 @@ pub struct Editor {
     /// ruff and ty problems merged, sorted by position, for buffer version `diag_version`.
     pub diagnostics: Vec<Diagnostic>,
     /// Each checker's latest results (ruff, ty).
-    by_source: [Vec<Diagnostic>; 7],
+    by_source: [Vec<Diagnostic>; 8],
     /// The buffer version and text each checker's results were found in: their problem and
     /// fix positions are in it (a rope copy shares its storage). Checkers report at different
     /// times, so the shown problems can come from different versions.
-    source_base: [(u64, text::TextRope); 7],
+    source_base: [(u64, text::TextRope); 8],
     /// The version of the latest results.
     pub diag_version: u64,
     /// The buffer version last handed to ruff (the workspace schedules checks).
@@ -219,6 +221,7 @@ pub struct Editor {
     /// The selection shows a place that was gone to, like a search match: Vim mode puts the
     /// caret there instead of going to visual mode.
     selection_is_place: bool,
+    version_notes: version_notes::VersionNotes,
     /// Ctrl+F / Ctrl+R bar.
     find: Option<find::FindBar>,
     /// The last search, for F3 after the bar is closed and for reopening it.
@@ -317,6 +320,8 @@ pub enum DiagSource {
     Vue = 5,
     /// ESLint's language server (workspace/web_lsp_ui.rs).
     Eslint = 6,
+    /// Environment variables no `.env` file has (workspace/env_ui.rs).
+    Env = 7,
 }
 
 /// Events for the workspace.
@@ -595,6 +600,7 @@ impl Editor {
             vim: None,
             selection_is_place: false,
             inlays: Default::default(),
+            version_notes: Default::default(),
             find: None,
             last_find: find::FindOpts::default(),
             last_replace: String::new(),
@@ -709,6 +715,7 @@ impl Editor {
             vim: None,
             selection_is_place: false,
             inlays: Default::default(),
+            version_notes: Default::default(),
             find: None,
             last_find: find::FindOpts::default(),
             last_replace: String::new(),
@@ -931,7 +938,7 @@ impl Editor {
                 .and_then(|p| p.extension())
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "md" | "markdown" | "txt" | "rst"));
-        let req = self.path.as_deref().is_some_and(run::env::installed::is_requirements_file);
+        let req = self.path.as_deref().is_some_and(run::env::versions::has_dependencies);
         if !(self.is_python() || ts || prose || req) || self.lint_sent == v {
             return None;
         }
@@ -1503,7 +1510,7 @@ impl Editor {
                 if let Some(t) = cx.read_from_clipboard().and_then(|c| c.text()) {
                     let t = t.replace("\r\n", "\n");
                     remember_clip(&t);
-                    b.paste(&t);
+                    self.paste_with_curl(&t, |b| b.paste(&t));
                 }
             }
             A::ExtendSelection => {
@@ -1574,7 +1581,7 @@ impl Editor {
         if e.button == MouseButton::Left && self.sticky_click(e.position, cx) {
             return;
         }
-        if e.button == MouseButton::Left && self.vision_click(e.position, cx) {
+        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.version_click(e.position, cx)) {
             return;
         }
         if self.fold_click(e.position) {
@@ -3598,10 +3605,10 @@ mod map_edits_tests {
         };
         let del = Edit { start: Pos { line: 0, col: 0 }, end: Pos { line: 1, col: 0 }, content: String::new() };
         let fix = Fix { message: "Remove unused import".into(), safe: true, edits: vec![del] };
-        let mut by_source: [Vec<Diagnostic>; 7] = Default::default();
+        let mut by_source: [Vec<Diagnostic>; 8] = Default::default();
         by_source[0] = vec![diag("F401", Some(fix.clone()))];
         by_source[1] = vec![diag("unresolved-import", None)];
-        let mut bases: [(u64, text::TextRope); 7] = Default::default();
+        let mut bases: [(u64, text::TextRope); 8] = Default::default();
         bases[0] = ruff_base;
         bases[1] = ty_base;
         let (v, rope) = diag_base(&by_source, &bases, |d| d.fix.as_ref() == Some(&fix)).unwrap();

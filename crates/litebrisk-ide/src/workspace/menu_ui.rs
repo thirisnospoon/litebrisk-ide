@@ -256,6 +256,7 @@ impl Workspace {
             self.action_entry(tr("Cut"), Action::Cut, true, true),
             self.action_entry(tr("Copy"), Action::Copy, true, true),
             self.action_entry(tr("Paste"), Action::Paste, true, true),
+            self.action_entry(tr(Action::PasteJsonAsClasses.info().title), Action::PasteJsonAsClasses, python, true),
             self.action_entry(tr("Compare with Clipboard"), Action::CompareWithClipboard, true, true),
             Entry::Separator,
             self.action_entry(tr("Find…"), Action::Find, true, true),
@@ -277,6 +278,9 @@ impl Workspace {
             if self.debug.read(cx).paused_thread().is_some() {
                 v.push(self.action_entry(tr("Jump to Cursor (Set Next Statement)"), Action::SetNextStatement, true, true));
             }
+        }
+        if path.as_deref().is_some_and(http_client::is_http_path) {
+            v.push(self.action_entry(tr(Action::CopyRequestAsCurl.info().title), Action::CopyRequestAsCurl, true, true));
         }
         if let Some(p) = path {
             v.extend(self.git_menu_entries(&p, Some(&ed), cx));
