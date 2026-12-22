@@ -364,7 +364,7 @@ fn finish(root: &Path, cfg: &RunConfig, python: &Path, args: Vec<String>, cwd: P
     // conda environment's folders (Library\bin holds the DLLs its packages load).
     let kind = if Interpreter::venv_dir_of(python).is_some() {
         InterpKind::Venv
-    } else if platform::python::Layout::host().prefix_of(python).is_some_and(|p| p.join("conda-meta").is_dir()) {
+    } else if crate::env::conda::prefix(python).is_some() {
         InterpKind::Conda
     } else {
         InterpKind::System

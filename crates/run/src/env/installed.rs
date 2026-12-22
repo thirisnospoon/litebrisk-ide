@@ -7,11 +7,12 @@ use std::path::{Path, PathBuf};
 
 use super::packages::normalize;
 
-/// The interpreter's site-packages folders: a virtual environment's, or a Windows install's
-/// `Lib\site-packages`. Empty when they can't be told without starting Python.
+/// The interpreter's site-packages folders: a virtual or conda environment's, or a Windows
+/// install's `Lib\site-packages`. Empty when they can't be told without starting Python.
 pub fn site_packages(python: &Path) -> Vec<PathBuf> {
-    let base =
-        crate::Interpreter::venv_dir_of(python).or_else(|| python.parent().filter(|d| d.join("Lib").join("site-packages").is_dir()).map(Path::to_path_buf));
+    let base = crate::Interpreter::venv_dir_of(python)
+        .or_else(|| super::conda::prefix(python).map(Path::to_path_buf))
+        .or_else(|| python.parent().filter(|d| d.join("Lib").join("site-packages").is_dir()).map(Path::to_path_buf));
     let Some(base) = base else { return Vec::new() };
     let win = base.join("Lib").join("site-packages");
     if win.is_dir() {
@@ -33,6 +34,84 @@ impl Dist {
     pub fn is_direct(&self) -> bool {
         self.info.join("direct_url.json").is_file()
     }
+
+    /// The name as published, from the metadata's headers.
+    pub fn name(&self) -> Option<String> {
+        self.header("Name:").next()
+    }
+
+    /// What installed it ("pip", "uv", "conda"), if it says.
+    pub fn installer(&self) -> Option<String> {
+        std::fs::read_to_string(self.info.join("INSTALLER")).ok().map(|t| t.trim().to_lowercase()).filter(|t| !t.is_empty())
+    }
+
+    /// The normalized names of the distributions it needs, those of its extras included.
+    pub fn requires(&self) -> Vec<String> {
+        let end = |s: &str| s.find(|c: char| !(c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))).unwrap_or(s.len());
+        self.header("Requires-Dist:").map(|r| normalize(&r[..end(&r)])).collect()
+    }
+
+    /// The groups of `entry_points.txt` ("console_scripts", "pytest11").
+    pub fn entry_point_groups(&self) -> Vec<String> {
+        let text = std::fs::read_to_string(self.info.join("entry_points.txt")).unwrap_or_default();
+        text.lines().filter_map(|l| Some(l.trim().strip_prefix('[')?.strip_suffix(']')?.trim().to_string())).collect()
+    }
+
+    /// The names it is imported by: its outermost packages and modules, dotted for a part of
+    /// a namespace package (`google.cloud.storage`).
+    pub fn modules(&self) -> Vec<String> {
+        let files = std::fs::read_to_string(self.info.join("RECORD")).unwrap_or_default();
+        let found = modules_of(files.lines().map(|l| l.split(',').next().unwrap_or(l)));
+        if !found.is_empty() {
+            return found;
+        }
+        let top = std::fs::read_to_string(self.info.join("top_level.txt")).unwrap_or_default();
+        top.lines().map(str::trim).filter(|l| !l.is_empty()).map(|l| l.replace('/', ".")).collect()
+    }
+
+    /// The values of the metadata header `key`; the description after the headers is not read.
+    fn header(&self, key: &'static str) -> impl Iterator<Item = String> {
+        let file = std::fs::File::open(self.info.join("METADATA")).or_else(|_| std::fs::File::open(self.info.join("PKG-INFO")));
+        let lines = file.ok().map(|f| std::io::BufRead::lines(std::io::BufReader::new(f)));
+        lines
+            .into_iter()
+            .flatten()
+            .map_while(Result::ok)
+            .take_while(|l| !l.trim().is_empty())
+            .filter_map(move |l| l.strip_prefix(key).map(|v| v.trim().to_string()))
+    }
+}
+
+/// The outermost packages and top-level modules among the installed `files`.
+fn modules_of<'a>(files: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let mut packages: Vec<String> = Vec::new();
+    let mut modules: Vec<String> = Vec::new();
+    for f in files {
+        let f = f.trim_matches('"').replace('\\', "/");
+        let (dir, name) = f.rsplit_once('/').unwrap_or(("", &f));
+        let stem = name.split('.').next().unwrap_or(name);
+        let code = [".py", ".pyd", ".so"].iter().any(|e| name.ends_with(e));
+        if !code || dir.split('/').any(|p| p == ".." || p.contains(['.', '-'])) || stem.is_empty() || stem.contains('-') {
+            continue;
+        }
+        if stem == "__init__" && !dir.is_empty() {
+            packages.push(dir.replace('/', "."));
+        } else if dir.is_empty() {
+            modules.push(stem.to_string());
+        }
+    }
+    packages.sort();
+    // Sorted, a package comes before what is inside it.
+    let mut out: Vec<String> = Vec::new();
+    for p in packages {
+        if !out.iter().any(|o| p == *o || p.strip_prefix(o.as_str()).is_some_and(|r| r.starts_with('.'))) {
+            out.push(p);
+        }
+    }
+    modules.retain(|m| !out.contains(m));
+    out.extend(modules);
+    out.dedup();
+    out
 }
 
 /// The installed distributions by normalized name, or `None` when the site-packages folder
@@ -158,6 +237,17 @@ pub fn dist_for_module(module: &str) -> String {
     m.split('.').next().unwrap_or(m).replace('_', "-")
 }
 
+/// The modules an uninstalled distribution is most likely imported by.
+pub fn modules_for_dist(dist: &str) -> Vec<String> {
+    let name = normalize(dist);
+    let known: Vec<String> = DISTS.iter().filter(|(_, d)| normalize(d) == name).map(|(m, _)| m.to_string()).collect();
+    if known.is_empty() {
+        vec![name.replace('-', "_")]
+    } else {
+        known
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,6 +270,19 @@ mod tests {
         assert_eq!(dist_for_module("requests.adapters"), "requests");
         assert_eq!(dist_for_module("typing_extensions"), "typing-extensions");
         assert_eq!(dist_for_module("PILLOW"), "PILLOW");
+    }
+
+    #[test]
+    fn modules_of_a_distribution() {
+        let of = |files: &[&str]| modules_of(files.iter().copied());
+        assert_eq!(of(&["PIL/__init__.py", "PIL/Image.py", "PIL/sub/__init__.py", "pillow-1.dist-info/METADATA", "../../Scripts/x.py"]), ["PIL"]);
+        assert_eq!(of(&["six.py", "__pycache__/six.cpython-312.pyc"]), ["six"]);
+        assert_eq!(of(&["_yaml/__init__.py", "yaml/__init__.py", "yaml/_yaml.cp312-win_amd64.pyd"]), ["_yaml", "yaml"]);
+        assert_eq!(of(&["google/cloud/storage/__init__.py", "google/cloud/storage/blob/__init__.py"]), ["google.cloud.storage"]);
+        assert_eq!(of(&["fast.cpython-312-x86_64-linux-gnu.so"]), ["fast"]);
+        assert!(of(&["x.pth", "x-1.data/scripts/run.py"]).is_empty());
+        assert_eq!(modules_for_dist("Pillow"), ["PIL"]);
+        assert_eq!(modules_for_dist("typing-extensions"), ["typing_extensions"]);
     }
 
     #[test]

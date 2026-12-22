@@ -20,7 +20,7 @@ const HIDDEN: &[&str] =
     &[".git", ".hg", ".svn", "__pycache__", ".DS_Store", ".mypy_cache", ".ruff_cache", ".pytest_cache", ".litebrisk-ide", ".brisk", ".idea"];
 const HIDDEN_EXT: &[&str] = &["pyc", "pyo"];
 /// Shown but marked excluded and never indexed, wherever they are: names nothing else uses.
-const EXCLUDED: &[&str] = &[".venv", "node_modules", ".tox", ".next", ".nuxt"];
+const EXCLUDED: &[&str] = &[".venv", ".conda", "node_modules", ".tox", ".next", ".nuxt"];
 /// Excluded only where they are a Python environment (see [`is_python_env`]):
 /// `app/config/env/` of settings modules is source.
 const ENV_NAMES: &[&str] = &["venv", "env"];

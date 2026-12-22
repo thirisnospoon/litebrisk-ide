@@ -45,6 +45,12 @@ pub fn activation(python: &Path, kind: InterpKind) -> Activation {
         env.insert("PATH".into(), format!("{}{}{old}", dirs.join(sep()), sep()));
         env.insert("CONDA_PREFIX".into(), prefix.display().to_string());
         env.insert("CONDA_DEFAULT_ENV".into(), name.clone());
+        // One environment is active: `conda activate other` in the shell then leaves it first.
+        env.insert("CONDA_SHLVL".into(), "1".into());
+        // `conda init` in a shell's profile would put `base` before it.
+        env.insert("CONDA_AUTO_ACTIVATE_BASE".into(), "false".into());
+        env.insert("CONDA_AUTO_ACTIVATE".into(), "false".into());
+        env.extend(super::conda::variables(prefix));
         Some(name)
     } else {
         None

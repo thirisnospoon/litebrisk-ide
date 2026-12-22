@@ -35,7 +35,7 @@ impl Interpreter {
         match self.kind {
             InterpKind::System => v,
             InterpKind::Venv | InterpKind::Conda => {
-                let Some(dir) = Self::venv_dir_of(&self.path).or_else(|| self.path.parent().map(Path::to_path_buf)) else { return v };
+                let Some(dir) = Self::venv_dir_of(&self.path).or_else(|| Layout::host().prefix_of(&self.path).map(Path::to_path_buf)) else { return v };
                 let dir_name = dir.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                 if let Some(project) = poetry_env_project(&dir_name) {
                     return format!("{v} Poetry ({project})");
@@ -89,15 +89,15 @@ fn pyvenv_version(dir: &Path) -> String {
     found
 }
 
-/// Virtualenvs inside the project, in order of preference. No process is started.
+/// Virtualenvs and conda environments inside the project, in order of preference. No process
+/// is started.
 pub fn project_venvs(root: &Path) -> Vec<Interpreter> {
     let mut out = Vec::new();
-    for name in [".venv", "venv", "env", ".env"] {
+    for name in [".venv", "venv", "env", ".env", crate::env::conda::FOLDER] {
         let dir = root.join(name);
         if !dir.join("pyvenv.cfg").is_file() {
-            continue;
-        }
-        if let Some(path) = venv_python(&dir) {
+            out.extend(crate::env::conda::interpreter(&dir));
+        } else if let Some(path) = venv_python(&dir) {
             out.push(Interpreter { path, version: pyvenv_version(&dir), kind: InterpKind::Venv });
         }
     }
@@ -168,8 +168,8 @@ fn same_file(a: &Path, b: &Path) -> bool {
 }
 
 /// Every interpreter we can find: project venvs, `$VIRTUAL_ENV`, `$CONDA_PREFIX`, the Windows
-/// `py` launcher's list, then `python3`/`python` on `PATH`. Slow (starts processes): call it
-/// off the UI thread.
+/// `py` launcher's list, `python3`/`python` on `PATH`, then the user's conda environments.
+/// Slow (starts processes): call it off the UI thread.
 pub fn discover_all(root: &Path) -> Vec<Interpreter> {
     let mut out = project_venvs(root);
     let mut candidates: Vec<PathBuf> = Vec::new();
@@ -208,6 +208,11 @@ pub fn discover_all(root: &Path) -> Vec<Interpreter> {
         }
     }
     probe_all(&mut out, candidates, probe);
+    for i in crate::env::conda::environments() {
+        if !out.iter().any(|o| same_file(&o.path, &i.path)) {
+            out.push(i);
+        }
+    }
     out
 }
 

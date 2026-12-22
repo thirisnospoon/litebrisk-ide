@@ -1,9 +1,12 @@
 //! The project's Python environment: creating a venv and installing its requirements
-//! (`venv`), uv and Poetry (`manager`), the packages of an interpreter (`packages`), newer
-//! versions of the dependencies (`versions`) and the Terminal's activation of the environment
-//! (`terminal`). Calls that start a process block: run them in the background.
+//! (`venv`), uv and Poetry (`manager`), conda (`conda`), the packages of an interpreter
+//! (`packages`), newer versions of the dependencies (`versions`) and the Terminal's activation
+//! of the environment (`terminal`). Calls that start a process block: run them in the background.
 
+pub mod conda;
+pub mod declared;
 pub mod installed;
+pub mod logged;
 pub mod manager;
 pub mod packages;
 pub mod terminal;
