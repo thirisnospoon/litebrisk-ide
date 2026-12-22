@@ -35,19 +35,20 @@
 
 <sub>Median of three launches, details and method in [Performance and memory usage](#litebrisk-ide-and-pycharm-side-by-side).</sub>
 
-Litebrisk IDE is a free, open-source Python IDE. It keeps PyCharm's window layout, default
-keymap and action names, so your habits carry over, and it is written from scratch
-in Rust on [GPUI](https://www.gpui.rs/), the GPU-rendered UI framework behind the Zed
-editor. The IDE is a single 25 MB executable, opens a project in under half a second,
-and the IDE process itself uses about 70 MB of memory while idle (the language servers run as
-separate processes; [details](#performance-and-memory-usage)). Probably less than the
-browser tab you are reading this in.
+Litebrisk IDE is a free, open source, lightweight Python IDE for Windows and Linux. It keeps
+PyCharm's window layout, default keymap and action names, so your habits carry over, with
+code completion, a debugger, refactoring, pytest, a Git client and Jupyter notebooks built
+in. It is written from scratch in Rust on [GPUI](https://www.gpui.rs/), the GPU-rendered UI
+framework behind the Zed editor: no JVM, no Electron. The IDE is a single executable, opens a
+project in under a second, and its own process uses about 70 MB of memory while idle (the
+language servers run as separate processes; [details](#performance-and-memory-usage)).
+Probably less than the browser tab you are reading this in.
 
 Litebrisk IDE is an independent project, not affiliated with or endorsed by JetBrains
 ([details](#independence-and-trademarks)).
 
 > [!WARNING]
-> **Litebrisk IDE is in early development (version 0.7.x) and still raw.** Expect bugs, missing
+> **Litebrisk IDE is in early development (version 0.8.x) and still raw.** Expect bugs, missing
 > features and rough edges. The Linux build is new and less tested than the Windows one. Settings and file formats may
 > change between versions. The full list of gaps is in
 > [What it does not do (yet)](#what-it-does-not-do-yet).
@@ -84,7 +85,7 @@ habits, which nobody owns. It does not borrow JetBrains' code, icons, artwork or
 is built from public documentation and years of using IDEs, not by taking PyCharm apart.
 Its look is its own and keeps moving further from the original with every release.
 
-## Why Litebrisk IDE?
+## Why a lightweight Python IDE?
 
 Full IDEs are great at Python. They also bring a JVM or a browser engine, hundreds of
 megabytes of memory before you open a file, and background indexing you can hear from the
@@ -174,8 +175,8 @@ shows the median, the range is in brackets.
 - VS Code was not measured: it is not installed on this machine.
 
 We wanted a splash screen like PyCharm's: a nice logo, a progress bar, time to make tea.
-Sadly, Litebrisk IDE opens a project in under half a second, and the splash would not get its
-first frame on screen. We are not slowing the IDE down to show it.
+Sadly, the first frame of Litebrisk IDE is the project itself, and the splash would never get
+on screen. We are not slowing the IDE down to show it.
 
 ## Features
 
@@ -198,18 +199,28 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
     (`\n`, `\t` without regex), a live preview of each replacement, and saved Replace
     Sets that run several replacements as one.
 - Find and Replace with regex groups and Preserve case; matches on the scrollbar.
+- Vim mode (off by default): motions, text objects, registers, macros, visual block, `:s`
+  and the rest of what fingers remember.
+- Matching brackets colored by depth, the text of a problem at the end of its line, who last
+  changed the line with the caret, and colored `!`, `?` and TODO comments. Each has a switch.
+- Paste JSON as Pydantic models, dataclasses or TypedDicts. Copy Code as Picture, with hidden
+  secrets kept hidden. Copy a link to the selected lines on GitHub, GitLab or Bitbucket.
+- CSV and TSV files with a color for each column, or as a table with sorting and a filter,
+  also for files of a million rows.
 - A map-mode scrollbar as in Visual Studio: a miniature of the file with the error
   stripe on top, click or drag to scroll, a preview of the code on hover. It stays under
   a millisecond a frame on a file of a million lines.
 - Live templates and postfix completion, Local History, scratch files.
 - Markdown preview beside the editor (or instead of it), with highlighted code blocks,
-  tables, local images and links that open project files.
+  tables, local images, links that open project files, and Mermaid flowcharts, sequence and
+  state diagrams and pie charts drawn in place.
 - Compare any two files, or a file with the clipboard, in the side-by-side diff.
 - Pictures open in a tab of their own; PDF and office documents in their system app; an
   archive offers to extract itself next to the original.
 - Jupyter notebooks: code and Markdown cells with their outputs (text, errors, plots), run
   in a kernel of the project interpreter with Shift+Enter or Run All.
-- Distraction Free and Zen modes; export and import of settings as one zip.
+- 27 color themes, dark and light, from Dracula, Nord, Catppuccin and Solarized to our own
+  Neon Dusk; Distraction Free and Zen modes; export and import of settings as one zip.
 - Typing stays smooth in big files while language servers are busy: outline, reparse
   and folding of large files run in the background. Very long lines, such as those in a
   SQL dump, are drawn only where they are on screen, so scrolling stays smooth.
@@ -219,6 +230,10 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
   Find Usages, Quick Documentation, Parameter Info, inlay type hints, and a usages
   count above each function, class and method.
 - Inspections with Alt+Enter quick fixes, Optimize Imports, Reformat Code (also on save).
+- Names from `.env` files: completion, Go to Declaration, and a warning for one that no file
+  sets. Newer versions of dependencies next to them in `requirements.txt` and
+  `pyproject.toml`, updated with a click.
+- Completion and navigation in Django and Jinja2 templates.
 - Alt+Enter on an unresolved name imports it from the project or an installed package,
   into its isort group.
 
@@ -243,6 +258,10 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
 **Running and debugging**
 - Run configurations for scripts, modules, pytest, unittest, FastAPI, Flask and Django,
   compatible with PyCharm's `.idea/runConfigurations`; gutter run marks.
+- When a run fails, it helps: exit codes in words, an Install button for a missing module, and
+  the process that holds a busy port, with a button to stop it. Paste a stack trace from
+  anywhere and click through its files.
+- `# %%` cells in scripts, and breakpoints in notebook cells.
 - Python debugger (debugpy): breakpoints with conditions, exception breakpoints,
   stepping, Smart Step Into, Evaluate, Watches, inline values, Attach to Process,
   View as DataFrame.
@@ -258,8 +277,8 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
 **Testing**
 - Test tree with rerun of failed tests and test history, coverage, the cProfile profiler.
 - Auto-test: a test run starts again by itself when you save.
-- An HTTP client for `.http` files in PyCharm's format, with environments, and requests
-  generated from the Endpoints window.
+- An HTTP client for `.http` files in PyCharm's format, with environments, requests
+  generated from the Endpoints window, and curl commands turned into requests on paste.
 
 **Git and GitHub**
 - Commit with partial commits by change or by line, checks before commit (reformat,
@@ -284,6 +303,8 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
   it as one transaction or revert. Export as CSV, JSON or SQL INSERTs, copy as TSV.
 
 **Python environments and tools**
+- New Project from a template (Python, FastAPI, Django, Flask and more) with its environment,
+  packages, Git repository and run configuration ready.
 - Interpreter selection, venv, uv and Poetry projects, Python Packages window, Python
   Console, terminal, TODO, Problems, Endpoints for Django, FastAPI and Flask.
 
@@ -301,7 +322,7 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
 If you need plugins, Jupyter widgets and macOS today, PyCharm is right there, and we will
 not be offended. Much.
 
-## Litebrisk IDE, PyCharm and VS Code compared
+## Litebrisk IDE vs PyCharm vs VS Code
 
 A factual comparison of how the three are built and what they cover. For measured
 startup and memory see [the side-by-side numbers](#litebrisk-ide-and-pycharm-side-by-side).
@@ -314,12 +335,12 @@ startup and memory see [the side-by-side numbers](#litebrisk-ide-and-pycharm-sid
 | Debugger, refactoring, Git, test runners | Yes, basic to solid | Yes, extensive | Yes, through extensions |
 | Database, Docker, pull requests | Yes, basic | Yes (Professional) | Through extensions |
 | Plugins | No | Large marketplace | Large marketplace |
-| Remote development | SSH and Docker interpreters, dev containers | Yes | Yes |
+| Remote development | SSH, Docker and WSL interpreters, dev containers | Yes | Yes |
 | Platforms | Windows 10 (1803 or later) and 11 x64, Linux x64 | Windows, macOS, Linux | Windows, macOS, Linux |
 | License | GPL-3.0 | Proprietary; free core features, paid Pro | Code - OSS is MIT; Microsoft's builds are proprietary |
-| Maturity | Early (0.7.x) | Mature | Mature |
+| Maturity | Early (0.8.x) | Mature | Mature |
 
-## Download and installation
+## Download Litebrisk IDE for Windows and Linux
 
 **Requirements:** Windows 10 (version 1803 or later) or 11, 64-bit, or Linux x64 with X11 (Wayland is not tested yet) and Vulkan
 (Ubuntu 22.04 or newer, or a distribution of the same age). A Python interpreter on the machine
@@ -419,6 +440,11 @@ memory cap. Child processes live in one Windows Job Object (on Linux, in process
 | `index` | Persistent indexes: symbols of the project and of installed packages, trigrams for Find in Files |
 | `search` | Find / Replace in Files |
 | `web` | Django, FastAPI and Flask routes; CSS and Tailwind awareness |
+| `scaffold` | Project templates of the New Project wizard |
+| `themes` | Color themes as data, with contrast checks |
+| `vim` | The Vim engine, apart from the editor it drives |
+| `tabular` | CSV and TSV: rows, sorting, filtering |
+| `mermaid` | Mermaid diagrams: parsers and layout |
 | `terminal` | ConPTY plus `alacritty_terminal` for VT emulation |
 | `docker` | Docker Engine API client for Services and container interpreters |
 | `db` | Database access (SQLite, PostgreSQL, MySQL) |
@@ -443,9 +469,19 @@ everyday Python work, not a full replacement for PyCharm (see the next answers).
 
 **Is Litebrisk IDE lighter than PyCharm? How much RAM does it use?**
 The IDE process uses about 70 MB while idle. With a medium project open and both ty and
-TypeScript's server running, Litebrisk IDE and all its helpers together use about 300 MB. We
-have not published side-by-side measurements with other IDEs; see
-[Performance and memory usage](#performance-and-memory-usage).
+TypeScript's server running, Litebrisk IDE and all its helpers together use about 300 MB.
+On the same laptop and project PyCharm settled at about 2,000 MB; see
+[the side-by-side numbers](#litebrisk-ide-and-pycharm-side-by-side) for how that was measured.
+
+**PyCharm is slow or uses too much memory. Will Litebrisk IDE help?**
+If the startup, the indexing or the RAM usage is what bothers you, probably: those are what it
+is built around. If you rely on plugins or on the deeper framework support, check
+[what it does not do](#what-it-does-not-do-yet) first.
+
+**Is there a lightweight alternative to PyCharm Community Edition?**
+JetBrains no longer ships the Community Edition separately: there is one PyCharm now, with a
+free set of core features. Litebrisk IDE is another free option, open source and much
+lighter, and still much younger.
 
 **Is Litebrisk IDE written in Rust? Does it use Electron?**
 It is written in Rust on GPUI and draws its UI on the GPU. There is no Electron,
@@ -458,6 +494,17 @@ Evaluate, Watches and Attach to Process.
 **Does Litebrisk IDE support code completion and refactoring?**
 Yes. Completion and navigation come from ty; Rename, Extract, Inline, Generate and
 other refactorings are built in.
+
+**Does it work with Django, FastAPI, Flask and Jupyter notebooks?**
+Yes. Run configurations, routes and Endpoints for the three frameworks, templates for Django and
+Jinja2, and notebooks with plots and a debugger, but without widgets.
+
+**Does it support virtual environments, uv, WSL and Docker?**
+Yes: venv, uv and Poetry projects, and interpreters in WSL, in Docker containers and over SSH.
+
+**Does it have Vim keybindings and dark themes?**
+Both. Vim mode is a switch in Settings › Editor › Vim, and there are 27 themes, most of them
+dark.
 
 **Can Litebrisk IDE run on low-end computers?**
 It is meant to be a fast Python IDE that is light on memory and CPU, but it has only
@@ -478,62 +525,22 @@ worth a try today. Start with a side project, not the production hotfix at 2 a.m
 
 **What are the differences between Litebrisk IDE and VS Code?**
 VS Code is a general-purpose editor on Electron that gets Python support from
-extensions. Litebrisk IDE is a native, Python-only IDE with PyCharm's workflow built in, and
-far less mature.
+extensions. Litebrisk IDE is a native code editor and IDE made for Python projects first, with
+PyCharm's workflow built in, and far less mature.
 
 ## Roadmap
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
+- **New in 0.8.0:** Vim mode; 27 color themes and a first-run setup; rainbow brackets,
+  problems and blame at the end of the line; CSV files as tables; Mermaid diagrams; Copy Code
+  as Picture; JSON to Pydantic models and curl to requests; `.env` names and newer package
+  versions in the editor; help with failed runs; a New Project wizard; WSL interpreters;
+  debugging in notebook cells; tool window buttons you can move and hide.
 - **New in 0.7.14:** the license is now GPL-3.0 (see [License](#license)); Help › About;
   Ruff and ty problems stay current after a config change.
-- **New in 0.7.13:** drag files and folders in from Explorer to copy them into the
-  project; Ruff and ty apply config files that change on disk right away; hidden secrets
-  show an outline on hover and open with a click.
-- **New in 0.7.12:** Hide Secrets: API keys, tokens and passwords in the editor are drawn
-  blurred until the caret moves into them (Settings › Editor › Appearance › Secrets).
-- **New in 0.7.11:** Restart Now after an update works again; the update check runs every
-  three hours as a conditional request; main menu actions with nothing to act on are greyed out.
-- **New in 0.7.10:** the interface in ten languages: Simplified and Traditional Chinese,
-  Japanese, Korean, Russian, Ukrainian, German, French, Spanish and Brazilian Portuguese
-  (Settings › Appearance › Language; it follows the system by default). Corrections from
-  native speakers are welcome ([docs/translations.md](docs/translations.md)).
-- **New in 0.7.9:** class refactorings: Pull Members Up, Push Members Down, Extract
-  Superclass and Copy Class (F5 on a class); Shelve Changes and Unshelve for any set of
-  files, kept outside the repository; Create Patch and Apply Patch, to a file or the
-  clipboard.
-- **New in 0.7.8:** stability: refactorings checked against 10,000 real Python files
-  (CPython's library and popular packages, two million refactorings), which found and
-  fixed a dozen cases where Inline or Extract could break code or change what it does;
-  random editing sessions in the tests; panics on odd input fixed; UI freezes over 200 ms
-  are written to `stall.log`. The Islands look is now called Floating.
-- **New in 0.7.7:** fuller refactorings: Extract Method on blocks with early returns, Inline
-  Function for functions of several statements, and parameter renames in Change Signature
-  (`value as amount`).
-- **New in 0.7.6:** a Linux x64 build (`.tar.gz`, with `--install` for a menu entry and
-  "Open with"); FastAPI routes reached from requests: gutter icons on handlers, Ctrl+B from a
-  `.http` request or a test client call, Find Requests, and URLs in Search Everywhere.
-- **New in 0.7.5:** opening a folder or a file no longer writes into it; what Litebrisk
-  IDE remembers about a project is kept in its settings folder.
-- **New in 0.7.4:** Brisk is now Litebrisk IDE, with a new logo; Jupyter notebooks;
-  smooth scrolling through very long lines, such as those of a SQL dump.
-- **New in 0.7.3:** partial commit by line and checks before commit; interactive
-  rebase; Get from Version Control; Markdown preview; an HTTP client for `.http` files;
-  Compare Files and Compare with Clipboard; usages counts above definitions; Auto-test;
-  export and import of settings; Distraction Free and Zen modes; pictures, PDF, office
-  files and archives open from the Project tree; faster typing in Markdown files.
-- **New in 0.7.1:** a faster start: 0.19 s to the first frame instead of 0.28 s.
-- **New in 0.7.0:** Notepad++-style text tools (Edit › Lines, Insert Sequence, Convert
-  Selection, case changes, Extended mode and Replace Sets in Replace); a map-mode
-  scrollbar as in Visual Studio; the Database window pages, sorts, filters, edits rows
-  and exports; pull request comments, reviews and merge; a key reaches the screen in
-  about 8 ms; a memory leak in long sessions fixed.
-- **Earlier:** Docker, dev containers, JavaScript and TypeScript, uv and Poetry, Django,
-  FastAPI and Flask navigation, SSH interpreters, updates from inside the app and more, in
-  0.3 to 0.6; each version's notes are on the
+- **Earlier:** each version's notes are on the
   [releases page](https://github.com/thirisnospoon/litebrisk-ide/releases).
-- **Next:** a batch of small things PyCharm users have been asking for, such as clickable
-  paths in the Terminal and searching the Git log by what a commit changed.
 - **Planned:** a macOS build; a local PostgreSQL with one click; Docker containers
   without Docker Desktop or WSL ([design](docs/design/containers.md)).
 - **Idea:** LitebriskAPI, a FastAPI application generated from a visual model of entities
