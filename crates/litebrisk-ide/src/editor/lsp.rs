@@ -55,6 +55,21 @@ pub struct Insight {
     hover_word: Option<usize>,
     /// Word start of an incomplete list that closed because nothing matched any more.
     requery: Option<usize>,
+    /// Where the open list or documentation was last painted: in a notebook cell it is partly
+    /// outside the editor, and a click on it must not close it.
+    popup: std::rc::Rc<std::cell::Cell<Option<gpui::Bounds<Pixels>>>>,
+}
+
+impl Insight {
+    pub(super) fn popup_at(&self, at: Point<Pixels>) -> bool {
+        (self.completion.is_some() || self.doc.is_some()) && self.popup.get().is_some_and(|b| b.contains(&at))
+    }
+
+    /// Records the bounds of the popup it is a child of.
+    fn popup_probe(&self) -> impl IntoElement {
+        let cell = self.popup.clone();
+        gpui::canvas(move |b, _, _| cell.set(Some(b)), |_, _, _, _| {}).absolute().top_0().left_0().size_full()
+    }
 }
 
 fn is_ident(c: char) -> bool {
@@ -65,6 +80,8 @@ fn is_ident(c: char) -> bool {
 const PATH_PUNCT: &str = ".-@+~";
 /// In names of several parts: `polls/detail.html`, `polls:detail`.
 const NAME_PUNCT: &str = ".-@+~/:";
+/// In the keys of a dictionary, the columns of a table.
+const KEY_PUNCT: &str = " .-@+~/:%()#&,$";
 
 /// Matching: prefix (any case) first, then camel-hump / subsequence matches.
 fn matches(label: &str, prefix: &str) -> Option<u8> {
@@ -162,6 +179,35 @@ impl Editor {
     /// Whole names of several parts, typed in a string: `polls/detail.html`, `polls:detail`.
     pub fn show_name_completion(&mut self, items: Vec<CompletionItem>, start: usize, cx: &mut Context<Self>) -> bool {
         self.show_punct_completion(items, start, NAME_PUNCT, cx)
+    }
+
+    /// Keys typed in a string: `df["temp max`.
+    pub fn show_key_completion(&mut self, items: Vec<CompletionItem>, start: usize, cx: &mut Context<Self>) -> bool {
+        self.show_punct_completion(items, start, KEY_PUNCT, cx)
+    }
+
+    /// Items that came after the list was shown; the selected one stays selected. Without an
+    /// open list they open one if `open` says so.
+    pub fn add_completions(&mut self, items: Vec<CompletionItem>, start: usize, open: bool, cx: &mut Context<Self>) {
+        let Some(c) = self.insight.completion.as_mut().filter(|c| c.start == start) else {
+            if open && self.insight.completion.is_none() {
+                self.show_completion_list(items, start, false, cx);
+            }
+            return;
+        };
+        let known: std::collections::HashSet<&str> = c.items.iter().map(|i| i.label.as_str()).collect();
+        let new: Vec<_> = items.into_iter().filter(|i| !known.contains(i.label.as_str())).collect();
+        if new.is_empty() {
+            return;
+        }
+        let selected = c.shown.get(c.selected).copied().filter(|_| c.selected > 0);
+        c.items.extend(new);
+        self.refilter_completion();
+        if let Some(c) = self.insight.completion.as_mut() {
+            c.selected = selected.and_then(|s| c.shown.iter().position(|&i| i == s)).unwrap_or(0);
+            c.top = c.selected.saturating_sub(VISIBLE - 1);
+        }
+        cx.notify();
     }
 
     fn show_punct_completion(&mut self, items: Vec<CompletionItem>, start: usize, punct: &'static str, cx: &mut Context<Self>) -> bool {
@@ -401,6 +447,12 @@ impl Editor {
         cx.notify();
     }
 
+    /// A value in full, in the place of the documentation.
+    pub(super) fn show_value(&mut self, value: String, anchor: Anchor, cx: &mut Context<Self>) {
+        self.insight.doc = Some(DocPopup { blocks: vec![DocBlock::Code(value)], anchor, source: None, add_type: None });
+        cx.notify();
+    }
+
     /// Quick Documentation: where the symbol shown is defined.
     /// Offers "Add type hint" in the open Quick Documentation.
     pub fn set_doc_add_type(&mut self, at: usize, ty: String, cx: &mut Context<Self>) {
@@ -500,10 +552,23 @@ impl Editor {
         Some(point(l.text_x + l.char_w * col as f32, y))
     }
 
-    pub(super) fn render_insight(&self, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+    /// The popups. Those of a notebook cell, which is as high as its text, are drawn over the
+    /// cells around it, and above the line where the window ends below it.
+    pub(super) fn render_insight(&self, window: &gpui::Window, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+        let popups = self.insight_popups(window.viewport_size().height, cx);
+        if self.fit_height {
+            return popups.into_iter().map(|p| gpui::deferred(p).into_any_element()).collect();
+        }
+        popups
+    }
+
+    fn insight_popups(&self, window_h: Pixels, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
         let mut out = Vec::new();
         let Some(l) = self.layout.as_ref() else { return out };
         let origin = l.bounds.origin;
+        // For the line at `y`: how far from the editor's bottom a popup of this height begins
+        // when it goes above the line.
+        let above = |y: Pixels, h: f32| (self.fit_height && y + px(line_height() + 2. + h) > window_h && y > px(h)).then(|| l.bounds.bottom() - y + px(2.));
         // Popups stay inside the editor: near its right edge they move left (a Tailwind class
         // list at the end of a long line would be cut off otherwise).
         let width = l.bounds.size.width;
@@ -550,7 +615,7 @@ impl Editor {
                     gpui::div()
                         .absolute()
                         .left(rel.x.max(px(4.)) - px(12.))
-                        .top((rel.y - px(8. + rows * (line_height().max(17.)))).max(px(0.)))
+                        .top((rel.y - px(8. + rows * (line_height().max(17.)))).max(if self.fit_height { -p.y } else { px(0.) }))
                         .px(px(8.))
                         .py(px(3.))
                         .rounded(px(5.))
@@ -573,6 +638,8 @@ impl Editor {
             if let Some(p) = self.point_of(c.start) {
                 let mut rel = p - origin + point(px(-22.), px(line_height() + 2.));
                 rel.x = fit(rel.x, 440.);
+                let list_h = VISIBLE.min(c.shown.len()) as f32 * ROW_H + 6.;
+                let up = above(p.y, list_h);
                 let rows = c.shown.iter().enumerate().skip(c.top).take(VISIBLE).map(|(i, &ix)| {
                     let it = &c.items[ix];
                     let (badge, color) = kind_badge(it.kind);
@@ -615,20 +682,22 @@ impl Editor {
                 if let Some(doc) = doc {
                     let blocks = lsp::doc_blocks(doc);
                     // Beside the list when it fits, else on its left, else under it.
-                    let list_h = VISIBLE.min(c.shown.len()) as f32 * ROW_H + 6.;
-                    let (dx, dy) = if rel.x + px(444. + 380.) <= width {
-                        (rel.x + px(444.), rel.y)
+                    let (dx, past) = if rel.x + px(444. + 380.) <= width {
+                        (rel.x + px(444.), px(0.))
                     } else if rel.x >= px(384.) {
-                        (rel.x - px(384.), rel.y)
+                        (rel.x - px(384.), px(0.))
                     } else {
-                        (rel.x, rel.y + px(list_h))
+                        (rel.x, px(list_h))
                     };
                     out.push(
                         gpui::div()
                             .id("completion-doc")
                             .absolute()
                             .left(dx)
-                            .top(dy)
+                            .map(|d| match up {
+                                Some(b) => d.bottom(b + past),
+                                None => d.top(rel.y + past),
+                            })
                             .w(px(380.))
                             .max_h(px(VISIBLE.min(c.shown.len()).max(6) as f32 * ROW_H + 4.))
                             .overflow_hidden()
@@ -652,7 +721,10 @@ impl Editor {
                         .id("completion-list")
                         .absolute()
                         .left(rel.x.max(px(0.)))
-                        .top(rel.y)
+                        .map(|d| match up {
+                            Some(b) => d.bottom(b),
+                            None => d.top(rel.y),
+                        })
                         .w(px(440.))
                         .py(px(2.))
                         .rounded(px(5.))
@@ -663,6 +735,7 @@ impl Editor {
                         .text_size(px(13.))
                         .font_family(mono_font())
                         .cursor(gpui::CursorStyle::Arrow)
+                        .child(self.insight.popup_probe())
                         .children(rows)
                         .into_any_element(),
                 );
@@ -732,7 +805,10 @@ impl Editor {
                         .id("quick-doc")
                         .absolute()
                         .left(rel.x.max(px(4.)))
-                        .top(rel.y)
+                        .map(|d| match above(p.y, 360.) {
+                            Some(b) => d.bottom(b),
+                            None => d.top(rel.y),
+                        })
                         .max_w(px(620.))
                         .max_h(px(360.))
                         .overflow_y_scroll()
@@ -745,6 +821,7 @@ impl Editor {
                         .on_mouse_move(|_, _, cx| cx.stop_propagation())
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                         .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
+                        .child(self.insight.popup_probe())
                         .children(source)
                         .children(blocks)
                         .children(add_type)

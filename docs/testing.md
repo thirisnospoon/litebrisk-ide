@@ -632,6 +632,14 @@ Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.
 
 Runs a cell by clicking its ▶ (the console starts and the code waits for it), three cells in a row with `Ctrl+Enter`, and an indented line with `Alt+Shift+E`; checks the output, the line in a traceback, the focus and the caret. Then a shell in Terminal prints paths and `Ctrl+click` opens a file, and a file at a line. `=hold` stops after the cells.
 
+### `LITEBRISK_IDE_SMOKE_LIVE=1`
+
+Folder: empty. Needs Python and ty; `LITEBRISK_IDE_SMOKE_NB_PYTHON` (an interpreter with ipykernel) adds the kernel's part. Takes up to a minute.
+
+Values beside the code, in a file with CRLF, tabs and non-ASCII text and path: `Alt+Shift+R` on lines and a selection shows values, an error and printed text with the console window closed; a long value opens on a click; `Esc` removes the values and interrupts `time.sleep(60)`; an edit removes a value. Live results in a new scratch file: values in a loop, broken syntax, `input()`, a process that dies, an endless loop stopped by the time limit, a run after that, switching off, closing the tab; a project file asks first and does not run. Notebook cells: problems on the right lines and none for magics, completion of a class from another cell, Parameter Info, Quick Documentation, Go to Declaration; with the kernel its attributes, keys and a value beside a cell's line.
+
+`=value`, `=live` and `=cells` stay open there for `scripts/ui-shot.ps1`.
+
 ### `LITEBRISK_IDE_SMOKE_OSBAR=1`
 
 Folder: empty, in a folder of its own (it makes `shop-api`, `notes` and `website` next to it). Writes `test_pass.py`, `test_fail.py` and `long.py`; needs Python and debugpy. Takes about a minute and a half.

@@ -334,6 +334,8 @@ actions! {
     // Python tools
     RunCell => "Run Cell (# %%) in Python Console", "Tools";
     ExecuteSelection => "Execute Selection in Python Console", "Tools";
+    ShowLineValue => "Show Value Beside the Line", "Tools";
+    LiveResults => "Live Results: Run the Code as You Type", "Tools";
     TogglePythonConsole => "Python Console", "Tools";
     RerunPythonConsole => "Rerun Python Console", "Python Console";
     StopPythonConsole => "Stop Python Console", "Python Console";

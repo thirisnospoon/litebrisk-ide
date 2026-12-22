@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 /// Pause after the last keystroke before re-checking.
-const LINT_DELAY: Duration = Duration::from_millis(300);
+pub(super) const LINT_DELAY: Duration = Duration::from_millis(300);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum ProblemsTab {
@@ -47,6 +47,8 @@ pub(super) enum Intent {
     PickExpression(std::ops::Range<usize>, bool),
     /// Byte-range edits of the active editor's text (Inline), one undo step.
     Edits(Vec<(std::ops::Range<usize>, String)>),
+    /// Live results in a file that is not a scratch: the answer to the question.
+    LiveResults(bool),
     /// The Rename popup's Preview with this new name.
     RenamePreview(String),
     /// The Rename popup's "Search in comments and strings" (the name typed so far).
@@ -286,6 +288,7 @@ impl Workspace {
             ed.update(cx, |e, _| e.lint_sent = u64::MAX);
             self.schedule_lint(ed, Duration::ZERO, cx);
         }
+        self.check_notebooks(cx);
     }
 
     /// Watch a newly opened editor: check it now and again after each pause in typing.
@@ -306,6 +309,7 @@ impl Workspace {
             if ed.read(cx).lint_sent != v && checked {
                 this.schedule_lint(ed.clone(), LINT_DELAY, cx);
             }
+            this.live_edited(&ed, cx);
             this.structure_follow_caret(&ed, cx);
             this.track_place(&ed, cx);
         })
@@ -1135,6 +1139,11 @@ impl Workspace {
                 self.extract_action(a, window, cx);
             }
             Intent::Edits(edits) => ed.update(cx, |e, cx| e.apply_byte_edits(edits, cx)),
+            Intent::LiveResults(yes) => {
+                if yes {
+                    self.live_on(&ed, cx);
+                }
+            }
             Intent::RenamePreview(q) => self.rename_with(q, true, window, cx),
             Intent::RenameText(q) => self.toggle_rename_text(q),
             Intent::Lsp(title, mut edits) => {

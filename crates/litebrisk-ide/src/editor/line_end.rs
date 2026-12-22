@@ -1,5 +1,6 @@
-//! What stands after a line's code: the text of its most severe problem, and on the caret's
-//! line who changed it last ("Andrii, 3 days ago: Fix the login").
+//! What stands after a line's code: what the code gave (`results.rs`), the text of its most
+//! severe problem, and on the caret's line who changed it last ("Andrii, 3 days ago: Fix the
+//! login").
 //!
 //! Neither moves while the user types. Problems follow the text through the edits, and new
 //! ones are taken in once typing has paused; the blame is that of HEAD, looked up through the
@@ -129,13 +130,21 @@ pub(super) struct CaretBlame {
     pub(super) hover: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Kind {
+    /// `true`: a live one.
+    Result(bool),
+    Problem,
+    Blame,
+}
+
 /// A text as it was painted.
 #[cfg_attr(not(feature = "smoke"), allow(dead_code))]
 pub(super) struct Painted {
     line: usize,
     text: SharedString,
     bounds: Bounds<Pixels>,
-    blame: bool,
+    kind: Kind,
 }
 
 pub(super) type PaintedTexts = Rc<RefCell<Vec<Painted>>>;
@@ -298,7 +307,15 @@ impl Editor {
     }
 
     fn blame_at_point(&self, p: Point<Pixels>) -> bool {
-        self.caret_blame.author.as_ref().is_some_and(|a| a.commit.is_some()) && self.line_end_texts.borrow().iter().any(|t| t.blame && t.bounds.contains(&p))
+        self.caret_blame.author.as_ref().is_some_and(|a| a.commit.is_some()) && self.line_end_texts.borrow().iter().any(|t| t.kind == Kind::Blame && t.bounds.contains(&p))
+    }
+
+    /// The result under `p`: its line, and whether it is a live one.
+    pub(super) fn result_at_point(&self, p: Point<Pixels>) -> Option<(usize, bool)> {
+        self.line_end_texts.borrow().iter().find_map(|t| match t.kind {
+            Kind::Result(live) if t.bounds.contains(&p) => Some((t.line, live)),
+            _ => None,
+        })
     }
 
     /// The pointer moved; true over the author of the caret's line.
@@ -334,27 +351,32 @@ impl Editor {
             };
             let author = self.caret_blame.author.as_ref().filter(|_| on_caret);
             let mut x = end.x + char_w * GAP;
-            let mut add = |text: &SharedString, color: Hsla, underlined: bool, blame: bool, whole: bool| {
+            let mut add = |text: &SharedString, color: Hsla, underlined: bool, kind: Kind, whole: bool| {
                 let Some(label) = fit(text, color, underlined, right - x, whole, char_w, window) else { return };
                 let bounds = Bounds::new(point(x, end.y), size(label.width, px(line_height())));
                 x += label.width + char_w * GAP;
-                painted.push(Painted { line, text: label.text.clone(), bounds, blame });
+                painted.push(Painted { line, text: label.text.clone(), bounds, kind });
                 shaped.push((bounds.origin, label));
             };
+            let results = self.line_results(line);
+            for (live, kind, text) in &results {
+                let hover = self.results.hover == Some((line, *live));
+                add(text, if hover { Theme::accent() } else { kind.color() }, hover, Kind::Result(*live), false);
+            }
             if let Some((severity, text)) = &problem {
-                add(text, Theme::line_problem(*severity), false, false, false);
+                add(text, Theme::line_problem(*severity), false, Kind::Problem, false);
             }
             if let Some(author) = author {
                 let hover = self.caret_blame.hover;
-                // After a problem only when all of it fits.
-                add(&author.text, if hover { Theme::accent() } else { Theme::line_blame() }, hover, true, problem.is_some());
+                // After another text only when all of it fits.
+                add(&author.text, if hover { Theme::accent() } else { Theme::line_blame() }, hover, Kind::Blame, problem.is_some() || !results.is_empty());
             }
         }
         *self.line_end_texts.borrow_mut() = painted;
         shaped
     }
 
-    /// Smokes: the texts after `line` as painted last (problem, author), None when one leaves
+    /// Smokes: the texts after `line` as painted last (results, problem, author), None when one leaves
     /// the editor or starts on the code.
     #[cfg(feature = "smoke")]
     pub fn line_ends_for_smoke(&self, line: usize) -> Option<Vec<String>> {
@@ -367,10 +389,17 @@ impl Editor {
         (apart && inside).then(|| on_line.iter().map(|t| t.text.to_string()).collect())
     }
 
+    /// Smokes: a click on the result after `line`.
+    #[cfg(feature = "smoke")]
+    pub fn click_result_for_smoke(&mut self, line: usize, cx: &mut Context<Self>) -> bool {
+        let at = self.line_end_texts.borrow().iter().find(|t| t.line == line && matches!(t.kind, Kind::Result(_))).map(|t| t.bounds.center());
+        at.is_some_and(|p| self.result_hover(Some(p), cx) && self.result_click(p, cx))
+    }
+
     /// Smokes: a click on the author of the caret's line.
     #[cfg(feature = "smoke")]
     pub fn click_blame_for_smoke(&mut self, cx: &mut Context<Self>) -> bool {
-        let at = self.line_end_texts.borrow().iter().find(|t| t.blame).map(|t| t.bounds.center());
+        let at = self.line_end_texts.borrow().iter().find(|t| t.kind == Kind::Blame).map(|t| t.bounds.center());
         at.is_some_and(|p| self.blame_hover(Some(p), cx) && self.blame_click(p, cx))
     }
 }

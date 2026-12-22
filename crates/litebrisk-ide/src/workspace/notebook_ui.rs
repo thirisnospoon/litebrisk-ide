@@ -24,12 +24,13 @@ impl Workspace {
             Some(i) => self.active = Some(i),
             None => {
                 let v = cx.new(|cx| NotebookView::open(path.clone(), cx));
-                cx.subscribe_in(&v, window, |this, v, e: &NbEvent, _, cx| this.on_notebook_event(v.clone(), e, cx)).detach();
+                cx.subscribe_in(&v, window, |this, v, e: &NbEvent, window, cx| this.on_notebook_event(v.clone(), e, window, cx)).detach();
                 if let Some(err) = v.read(cx).load_error.clone() {
                     self.show_toast(format!("{}: {err}", v.read(cx).title), true, cx);
                 }
-                self.add_tab(Tab::Notebook(v));
+                self.add_tab(Tab::Notebook(v.clone()));
                 self.enforce_tab_limit(window, cx);
+                self.watch_notebook(&v, cx);
             }
         }
         if let Some(t) = self.active.and_then(|i| self.tabs.get(i)) {
@@ -40,7 +41,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn on_notebook_event(&mut self, nb: Entity<NotebookView>, e: &NbEvent, cx: &mut Context<Self>) {
+    fn on_notebook_event(&mut self, nb: Entity<NotebookView>, e: &NbEvent, window: &mut Window, cx: &mut Context<Self>) {
         match e {
             NbEvent::NeedKernel => self.start_notebook_kernel(nb, cx),
             NbEvent::Install(m) => {
@@ -57,6 +58,10 @@ impl Workspace {
             NbEvent::BreakpointsChanged(ed) => self.breakpoints_changed(ed.clone(), cx),
             NbEvent::EditBreakpoint(ed, line) => self.edit_breakpoint(ed.clone(), *line, cx),
             NbEvent::SetNextStatement(ed, line) => self.set_next_statement(ed.clone(), *line, cx),
+            NbEvent::Code(ed, e) => self.lsp_editor_event(ed.clone(), e, window, cx),
+            NbEvent::CodeChanged => self.notebook_edited(nb, cx),
+            NbEvent::Value(request, value) => self.kernel_value(&nb, *request, value.as_ref(), cx),
+            NbEvent::Names(generation, from, items) => self.kernel_names(&nb, *generation, *from, items, window, cx),
         }
         cx.notify();
     }

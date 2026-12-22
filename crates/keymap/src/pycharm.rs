@@ -209,6 +209,7 @@ pub fn pycharm_keymap() -> Keymap {
     // --- Python Console ---------------------------------------------------------
     k.bind("ctrl-enter", A::RunCell, ED);
     k.bind("alt-shift-e", A::ExecuteSelection, ED);
+    k.bind("alt-shift-r", A::ShowLineValue, ED);
 
     // --- Database --------------------------------------------------------------
     const DB: Option<KeyContext> = Some(KeyContext::DatabaseView);

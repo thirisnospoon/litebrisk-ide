@@ -63,11 +63,14 @@ mod goto_test_ui;
 mod hierarchy_ui;
 mod history_ui;
 mod install_offer_ui;
+mod line_value_ui;
+mod live_ui;
 mod local_refs;
 mod lsp_ui;
 mod main_menu;
 mod memory_ui;
 mod menu_ui;
+mod notebook_lsp_ui;
 mod notebook_ui;
 mod open_ui;
 mod picture_ui;
@@ -480,6 +483,8 @@ enum Target {
     PutLabel(String),
     /// Create a scratch file with this extension.
     NewScratch(&'static str),
+    /// Create a Python scratch file that runs as it is typed.
+    NewLiveScratch,
     /// A place in a file: line, column (Recent Locations, Go to Line:Column).
     Place(PathBuf, usize, usize),
     /// Set the edited breakpoint's condition (empty: none).
@@ -580,6 +585,12 @@ pub struct Workspace {
     debug: Entity<debug::DebugModel>,
     /// Created on first open of the Python Console.
     pyc: Option<console_ui::PyConsole>,
+    /// Counts the values asked for beside the code (workspace/line_value_ui.rs).
+    last_value: u64,
+    /// Editors whose code runs as it is typed (workspace/live_ui.rs).
+    live: live_ui::LiveRuns,
+    /// Notebooks' cells as the language server sees them (workspace/notebook_lsp_ui.rs).
+    cell_code: notebook_lsp_ui::CellCode,
     /// The "press the keys" box of Keymap.
     key_capture: Option<keymap_ui::KeyCapture>,
     /// The keymap generation the resolver was built from.
@@ -906,6 +917,9 @@ impl Workspace {
             docker: Default::default(),
             debug,
             pyc: None,
+            last_value: 0,
+            live: Default::default(),
+            cell_code: Default::default(),
             key_capture: None,
             keymap_gen: crate::keymap_store::generation(),
             ra_history: Vec::new(),
@@ -1812,6 +1826,8 @@ impl Workspace {
             A::TogglePythonConsole => self.toggle_python_console(window, cx),
             A::RunCell => self.run_cell(cx),
             A::ExecuteSelection => self.execute_selection(cx),
+            A::ShowLineValue => self.show_line_value(window, cx),
+            A::LiveResults => self.toggle_live(cx),
             A::TogglePythonPackages => self.toggle_python_packages(window, cx),
             A::SyncPythonEnvironment => match run::pyproj::detect(&self.root) {
                 Some(m) => self.sync_env(m, cx),
@@ -2454,6 +2470,7 @@ impl Workspace {
                         self.focus_editor(window, cx);
                     }
                     Some(Target::NewScratch(ext)) => self.create_scratch(ext, window, cx),
+                    Some(Target::NewLiveScratch) => self.create_live_scratch(window, cx),
                     Some(Target::Place(path, line, col)) => {
                         self.navigate_to(lsp_ui::NavPos { path, line, col }, window, cx);
                         self.focus_editor(window, cx);
@@ -3514,7 +3531,7 @@ impl Workspace {
             Target::Clip(_) => ("¶", Theme::text_muted()),
             Target::History(..) => ("◷", Theme::text_muted()),
             Target::PutLabel(_) => ("▮", Theme::bookmark()),
-            Target::NewScratch(_) => ("✎", Theme::text_muted()),
+            Target::NewScratch(_) | Target::NewLiveScratch => ("✎", Theme::text_muted()),
             Target::Place(..) => ("◷", Theme::text_muted()),
             Target::BpCondition(_) | Target::BpRemove => ("●", Theme::breakpoint()),
             Target::BpLog(_) => ("●", Theme::warning()),

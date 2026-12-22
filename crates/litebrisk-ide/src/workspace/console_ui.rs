@@ -2,6 +2,7 @@
 //! multi-line input (Enter runs a complete statement, Shift+Enter adds a line, ↑/↓ walk the
 //! history) and the namespace's variables on the right, refreshed after every command.
 
+use super::line_value_ui::ValueFor;
 use super::{BottomTool, Workspace};
 use crate::editor::Editor;
 use crate::theme::ui_px;
@@ -12,6 +13,7 @@ use i18n::{tr, trf};
 use keymap::Action;
 use run::console::{Console, Event, Var};
 use run::ssh;
+use run::value::Answer;
 use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -49,6 +51,8 @@ fn echo_lines(code: &str) -> Vec<(String, Kind)> {
 
 /// Lines of a project file to run in the console.
 pub(super) struct Snippet {
+    /// For the value of its last statement, shown beside the code instead of here.
+    pub value: Option<ValueFor>,
     pub code: String,
     /// Relative to the project, which is the console's folder.
     pub file: String,
@@ -74,6 +78,8 @@ pub struct PyConsole {
     sent: Option<Instant>,
     /// Code sent from the editor while the console starts or runs something else.
     queue: VecDeque<Snippet>,
+    /// What runs now is for a value shown in an editor.
+    value: Option<ValueFor>,
     /// The code Enter sent to `check`; the answer runs it or adds a line.
     checking: Option<String>,
     /// The prompt of a pending `input()` call.
@@ -127,6 +133,7 @@ impl PyConsole {
             busy: false,
             sent: None,
             queue: VecDeque::new(),
+            value: None,
             checking: None,
             waiting_input: None,
             history: Vec::new(),
@@ -254,6 +261,7 @@ impl Workspace {
         let python = self.console_python(cx);
         let remote = self.env.read(cx).ssh();
         let root = self.root.clone();
+        self.console_value_lost(cx);
         let Some(p) = self.pyc.as_mut() else { return };
         p.console = None;
         p.busy = true;
@@ -282,8 +290,8 @@ impl Workspace {
                         }
                         Err(e) => {
                             p.busy = false;
-                            p.queue.clear();
                             p.info(trf("Cannot start the console on the host: {error}", &[("error", &e.to_string())]));
+                            this.console_drop_queue(cx);
                         }
                     }
                     cx.notify();
@@ -380,14 +388,24 @@ impl Workspace {
                     p.print(&prompt, Kind::Out);
                     p.waiting_input = Some(prompt);
                 }
+                Event::Value(answer) => {
+                    match &answer {
+                        Answer::Value { full, printed: false, .. } => p.print(&format!("{full}\n"), Kind::Out),
+                        Answer::Error { full, .. } => p.print(&format!("{full}\n"), Kind::Err),
+                        _ => {}
+                    }
+                    if let Some(to) = p.value.take() {
+                        self.answer_value(to, Ok(answer), cx);
+                    }
+                }
                 Event::Done { vars, exit } => {
                     p.vars = vars;
                     p.busy = false;
                     p.waiting_input = None;
                     let sent = p.sent.take();
                     if exit {
-                        p.queue.clear();
                         p.info(tr("The console process has finished. Rerun to start a new one."));
+                        self.console_drop_queue(cx);
                     }
                     if let Some(t) = sent {
                         self.long_task_ended(t.elapsed());
@@ -401,8 +419,9 @@ impl Workspace {
                     p.console = None;
                     p.busy = false;
                     p.waiting_input = None;
-                    p.queue.clear();
-                    if let Some(t) = p.sent.take() {
+                    let sent = p.sent.take();
+                    self.console_drop_queue(cx);
+                    if let Some(t) = sent {
                         self.long_task_ended(t.elapsed());
                     }
                 }
@@ -414,6 +433,11 @@ impl Workspace {
     /// focus stays in the editor.
     pub(super) fn python_console_send(&mut self, snippet: Snippet, cx: &mut Context<Self>) {
         self.bottom = Some(BottomTool::PythonConsole);
+        self.python_console_queue(snippet, cx);
+    }
+
+    /// [`Self::python_console_send`] without opening the console.
+    pub(super) fn python_console_queue(&mut self, snippet: Snippet, cx: &mut Context<Self>) {
         let p = self.pyc.get_or_insert_with(|| PyConsole::new(cx));
         p.queue.push_back(snippet);
         if p.running() || p.busy {
@@ -421,18 +445,50 @@ impl Workspace {
         } else {
             self.start_python_console(cx);
             // Not started (no trust, no interpreter): the code must not run at a later start.
-            if let Some(p) = self.pyc.as_mut().filter(|p| !p.busy) {
-                p.queue.clear();
+            if self.pyc.as_ref().is_some_and(|p| !p.busy) {
+                self.console_drop_queue(cx);
             }
         }
         cx.notify();
+    }
+
+    /// Nothing that waits runs any more; the values asked for say so.
+    fn console_drop_queue(&mut self, cx: &mut Context<Self>) {
+        self.console_value_lost(cx);
+        let Some(p) = self.pyc.as_mut() else { return };
+        for to in std::mem::take(&mut p.queue).into_iter().filter_map(|s| s.value) {
+            self.answer_value(to, Err(tr("The Python Console does not run")), cx);
+        }
+    }
+
+    /// The process ended while it worked out a value.
+    fn console_value_lost(&mut self, cx: &mut Context<Self>) {
+        if let Some(to) = self.pyc.as_mut().and_then(|p| p.value.take()) {
+            self.answer_value(to, Err(tr("The Python Console stopped")), cx);
+        }
+    }
+
+    /// The values asked for in `ed` are not wanted any more: they leave the queue, and the one
+    /// being worked out is interrupted.
+    pub(super) fn python_console_drop_value(&mut self, ed: &Entity<Editor>, cx: &mut Context<Self>) {
+        let Some(p) = self.pyc.as_mut() else { return };
+        let dropped = |to: &ValueFor| to.editor.upgrade().is_none_or(|e| e == *ed && !e.read(cx).waits_for_result(to.request));
+        p.queue.retain(|s| !s.value.as_ref().is_some_and(dropped));
+        if p.value.as_ref().is_some_and(dropped) {
+            self.python_console_interrupt(cx);
+        }
     }
 
     /// Sends the next queued snippet once the console is free.
     fn python_console_next(&mut self, cx: &mut Context<Self>) {
         let Some(p) = self.pyc.as_mut().filter(|p| p.running() && !p.busy && p.checking.is_none()) else { return };
         if let Some(s) = p.queue.pop_front() {
-            self.python_console_start_code(&s.code, |c| c.run_from(&s.code, &s.file, s.line));
+            p.value = s.value;
+            if p.value.is_some() {
+                self.python_console_start_code(&s.code, |c| c.evaluate(&s.code, &s.file, s.line));
+            } else {
+                self.python_console_start_code(&s.code, |c| c.run_from(&s.code, &s.file, s.line));
+            }
             cx.notify();
         }
     }
@@ -575,15 +631,24 @@ impl Workspace {
             "up" if plain && !completion && line == 0 => return self.python_console_history(true, cx),
             "down" if plain && !completion && line == last_line => return self.python_console_history(false, cx),
             "escape" if plain && !completion => self.focus_editor(window, cx),
-            "c" if m.control && !m.alt && !m.shift && p.busy => self.python_console_interrupt(cx),
+            "c" if m.control && !m.alt && !m.shift && p.busy => self.python_console_stop(cx),
             _ => return false,
         }
         cx.notify();
         true
     }
 
-    /// Ctrl+C / Stop while a command runs: KeyboardInterrupt in it, the session and its
-    /// variables stay. If the command is still running 1.5 s later, the process is killed.
+    /// Ctrl+C / Stop while a command runs: it is interrupted, and what waits does not run.
+    fn python_console_stop(&mut self, cx: &mut Context<Self>) {
+        let waiting = self.pyc.as_mut().map(|p| std::mem::take(&mut p.queue)).unwrap_or_default();
+        for to in waiting.into_iter().filter_map(|s| s.value) {
+            self.answer_value(to, Err(tr("Stopped")), cx);
+        }
+        self.python_console_interrupt(cx);
+    }
+
+    /// KeyboardInterrupt in the running command; the session and its variables stay. If the
+    /// command is still running 1.5 s later, the process is killed.
     fn python_console_interrupt(&mut self, cx: &mut Context<Self>) {
         let Some(p) = self.pyc.as_mut() else { return };
         let Some(c) = p.console.as_mut() else { return };
@@ -591,7 +656,6 @@ impl Workspace {
             return;
         }
         p.sent = None;
-        p.queue.clear();
         let (gen, runs) = (p.generation, p.runs);
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(Duration::from_millis(1500)).await;
@@ -603,6 +667,7 @@ impl Workspace {
                 p.busy = false;
                 p.waiting_input = None;
                 p.info(tr("The command did not stop on KeyboardInterrupt; the console process was killed. Rerun to start a new one."));
+                this.console_drop_queue(cx);
                 cx.notify();
             });
         })
@@ -616,12 +681,12 @@ impl Workspace {
                     if let Some(mut c) = p.console.take() {
                         c.kill();
                     }
-                    p.queue.clear();
                     p.info(tr("Restarting the console…"));
                 }
+                self.console_drop_queue(cx);
                 self.start_python_console(cx);
             }
-            Action::StopPythonConsole if self.pyc.as_ref().is_some_and(|p| p.busy && p.running()) => self.python_console_interrupt(cx),
+            Action::StopPythonConsole if self.pyc.as_ref().is_some_and(|p| p.busy && p.running()) => self.python_console_stop(cx),
             Action::StopPythonConsole => {
                 if let Some(p) = self.pyc.as_mut() {
                     if let Some(mut c) = p.console.take() {
@@ -629,10 +694,10 @@ impl Workspace {
                         p.busy = false;
                         p.waiting_input = None;
                         p.checking = None;
-                        p.queue.clear();
                         p.info(tr("The console process was stopped."));
                     }
                 }
+                self.console_drop_queue(cx);
             }
             Action::ClearPythonConsole => {
                 if let Some(p) = self.pyc.as_mut() {

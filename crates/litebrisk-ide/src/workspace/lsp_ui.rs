@@ -505,6 +505,8 @@ impl Workspace {
         self.status = match &self.lsp.state {
             TyState::Missing => trf("{what} needs ty: install it in the project interpreter (pip install ty)", &[("what", what)]),
             TyState::Failed(e) => format!("{what}: {e}"),
+            // A magic or a shell command in a notebook.
+            TyState::Ready if self.lsp.ty().is_some() => trf("{what}: nothing here", &[("what", what)]),
             _ => trf("{what}: ty is starting…", &[("what", what)]),
         };
     }
@@ -646,6 +648,9 @@ impl Workspace {
                 if self.env_typed(&ed, c, cx) || self.web_typed(&ed, c, window, cx) {
                     return;
                 }
+                if matches!(c, '"' | '\'') && self.complete_key(&ed, cx) {
+                    return;
+                }
                 if !ed.read(cx).is_python() {
                     // A path in an import, src, href or url(): its folder's entries.
                     let web = ed.read(cx).path.as_deref().is_some_and(super::js_ui::is_web_file);
@@ -724,6 +729,8 @@ impl Workspace {
                 cx.notify();
             }
             E::ReplaceSetsMenu(at) => self.open_replace_sets_menu(ed, at, cx),
+            E::ResultDropped => self.value_dropped(&ed, cx),
+            E::Live(cmd) => self.live_cmd(&ed, cmd, cx),
             E::ShowProblems
             | E::ShowContextActions
             | E::ContextMenu(_)
@@ -741,23 +748,13 @@ impl Workspace {
         }
     }
 
-    fn pos_in(ed: &Entity<Editor>, at: Option<usize>, p: Pos, cx: &gpui::App) -> Pos {
-        match at {
-            Some(c) => {
-                let (line, col) = ed.read(cx).buffer.pos_to_line_col(c);
-                Pos { line, col }
-            }
-            None => p,
-        }
-    }
-
     /// Ctrl+B / Ctrl+Click; on the declaration itself it shows usages ("Go to
     /// Declaration or Usages"). Ctrl+Shift+B goes to the type's declaration.
     pub(super) fn goto_declaration(&mut self, ed: Entity<Editor>, at: Option<usize>, type_def: bool, window: &mut Window, cx: &mut Context<Self>) {
         if !type_def && self.fixture_goto(&ed, at, window, cx) {
             return;
         }
-        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else {
+        let Some((ty, path, p)) = self.code_at(&ed, at, cx) else {
             // No ty: a `def`, `class` or first assignment of the name in this file.
             let found = ed.read(cx).local_declaration(at.unwrap_or_else(|| ed.read(cx).buffer.primary().head));
             match (found, ed.read(cx).path.clone()) {
@@ -766,7 +763,6 @@ impl Workspace {
             }
             return;
         };
-        let p = Self::pos_in(&ed, at, p, cx);
         let fut = if type_def { futures::future::Either::Left(ty.type_definition(&path, p)) } else { futures::future::Either::Right(ty.definition(&path, p)) };
         cx.spawn_in(window, async move |this, cx| {
             let res = fut.await;
@@ -778,9 +774,9 @@ impl Workspace {
                     Ok(locs) => {
                         let l = &locs[0];
                         let on_itself = l.path == path && l.start.line == p.line && l.start.col <= p.col && p.col <= l.end.col;
-                        if on_itself && !type_def {
+                        if on_itself && !type_def && ed.read(cx).path.is_some() {
                             this.find_usages(ed, Some(p), window, cx);
-                        } else {
+                        } else if !this.goto_cell(&l.path, l.start, window, cx) {
                             this.navigate_to(NavPos { path: l.path.clone(), line: l.start.line, col: l.start.col }, window, cx);
                         }
                     }
@@ -798,13 +794,12 @@ impl Workspace {
         if self.css_doc(&ed, mouse, cx) || mouse.is_some() && !ed.read(cx).is_python() {
             return;
         }
-        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else {
+        let Some((ty, path, p)) = self.code_at(&ed, mouse.map(|m| m.0), cx) else {
             if mouse.is_none() {
                 self.no_ty(tr("Quick Documentation"));
             }
             return;
         };
-        let p = Self::pos_in(&ed, mouse.map(|m| m.0), p, cx);
         let fut = ty.hover(&path, p);
         let def = ty.definition(&path, p);
         let root = self.root.clone();
@@ -817,6 +812,8 @@ impl Workspace {
             });
             let _ = this.update(cx, |this, cx| match res {
                 Ok(Some(md)) => {
+                    // A notebook's code is no file to open.
+                    let source = source.filter(|(path, ..)| this.cell_text(path).is_none());
                     let anchor = match mouse {
                         Some((pos, at)) => crate::editor::Anchor::Mouse(pos, at),
                         None => crate::editor::Anchor::Caret,
@@ -854,7 +851,7 @@ impl Workspace {
     /// Ctrl+Shift+P Type Info: the type of the name at the caret in a small popup:
     /// a variable's type, `(a: int) -> str` for a function, `type[C]` for a class.
     fn type_info(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
-        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Type Info")) };
+        let Some((ty, path, p)) = self.code_at(&ed, None, cx) else { return self.no_ty(tr("Type Info")) };
         let fut = ty.hover(&path, p);
         let lang = if is_ts_path(&path) { "typescript" } else { "python" };
         cx.spawn(async move |this, cx| {
@@ -988,7 +985,7 @@ impl Workspace {
     fn quick_definition(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
         let root = self.root.clone();
         let place = move |path: &Path, line: usize| format!("{}:{}", path.strip_prefix(&root).unwrap_or(path).to_string_lossy().replace('\\', "/"), line + 1);
-        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else {
+        let Some((ty, path, p)) = self.code_at(&ed, None, cx) else {
             let (found, text, path) = {
                 let e = ed.read(cx);
                 (e.local_declaration(e.buffer.primary().head), e.text_string(), e.path.clone())
@@ -1008,9 +1005,14 @@ impl Workspace {
                         let l = &locs[0];
                         // The open editor's text when the file is open (it may be unsaved).
                         let open = this.editors().find(|e| e.read(cx).path.as_deref() == Some(l.path.as_path())).map(|e| e.read(cx).text_string());
-                        let text = open.or_else(|| std::fs::read_to_string(&l.path).ok()).unwrap_or_default();
+                        let cells = this.cell_text(&l.path);
+                        let in_cells = cells.is_some();
+                        let text = cells.or(open).or_else(|| std::fs::read_to_string(&l.path).ok()).unwrap_or_default();
                         match crate::editor::definition_source(&text, l.start.line) {
-                            Some((first, src)) => ed.update(cx, |e, cx| e.show_definition(&place(&l.path, first), &src, cx)),
+                            Some((first, src)) => {
+                                let title = if in_cells { tr("In this notebook").into() } else { place(&l.path, first) };
+                                ed.update(cx, |e, cx| e.show_definition(&title, &src, cx))
+                            }
                             None => this.status = tr("Cannot find definition").into(),
                         }
                     }
@@ -1025,7 +1027,7 @@ impl Workspace {
 
     /// Ctrl+P, and automatically after `(` and `,`.
     fn parameter_info(&mut self, ed: Entity<Editor>, explicit: bool, cx: &mut Context<Self>) {
-        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else {
+        let Some((ty, path, p)) = self.code_at(&ed, None, cx) else {
             // No ty: a `def` in this file or a builtin.
             let sig = ed.read(cx).local_signature();
             if sig.is_none() && explicit {
@@ -1075,10 +1077,12 @@ impl Workspace {
             ed.update(cx, |e, cx| e.show_completion_list(items, start, false, cx));
             return;
         }
-        let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else {
+        let Some((ty, path, p)) = self.code_at(&ed, None, cx) else {
             // No ty (yet): words of the file, keywords and builtins.
             self.nav.completion_gen += 1;
+            self.ask_kernel_names(&ed, cx);
             let shown = ed.update(cx, |e, cx| e.show_word_completion(cx));
+            self.cell_completions(&ed, &mut Vec::new(), cx);
             if explicit && !shown {
                 self.status = tr("No suggestions").into();
             }
@@ -1088,6 +1092,7 @@ impl Workspace {
         let asked_at = ed.read(cx).buffer.primary().head;
         self.nav.completion_gen += 1;
         let my = self.nav.completion_gen;
+        self.ask_kernel_names(&ed, cx);
         let fut = ty.completion_list(&path, p);
         // ty's first answers can take seconds while it indexes: show the words of the file
         // meanwhile; ty's list replaces them when it comes.
@@ -1112,6 +1117,10 @@ impl Workspace {
                 if this.nav.completion_gen != my {
                     return;
                 }
+                let res = res.map(|(mut items, incomplete)| {
+                    this.cell_completions(&ed, &mut items, cx);
+                    (items, incomplete)
+                });
                 match res {
                     // Postfix templates show even when ty has nothing for `expr.`.
                     Ok((items, incomplete)) if !items.is_empty() || !ed.read(cx).postfix_items(start).is_empty() => {

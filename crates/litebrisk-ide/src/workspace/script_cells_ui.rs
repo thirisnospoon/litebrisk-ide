@@ -10,7 +10,7 @@ use gpui::{Context, Entity};
 use i18n::tr;
 
 /// `code` without the indentation all its lines share, so a part of a block runs on its own.
-fn dedent(code: &str) -> String {
+pub(super) fn dedent(code: &str) -> String {
     let indent = |l: &str| l.len() - l.trim_start_matches([' ', '\t']).len();
     let Some(first) = code.lines().find(|l| !l.trim().is_empty()) else { return String::new() };
     let mut common = &first[..indent(first)];
@@ -70,7 +70,7 @@ impl Workspace {
             Some(p) => p.strip_prefix(&self.root).unwrap_or(p).to_string_lossy().replace('\\', "/"),
             None => "<console>".into(),
         };
-        self.python_console_send(Snippet { code: code.to_string(), file, line: line + skipped }, cx);
+        self.python_console_send(Snippet { code: code.to_string(), file, line: line + skipped, value: None }, cx);
     }
 }
 

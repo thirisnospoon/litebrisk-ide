@@ -65,6 +65,7 @@ pub use picture::{PictureCode, PictureLine};
 mod postfix;
 mod quick_def;
 pub mod replace_sets;
+mod results;
 mod rounded;
 mod scroll;
 mod squiggle;
@@ -85,6 +86,7 @@ pub use disk::write_atomic;
 pub use disk::{Conflict, DiskCheck};
 pub use lsp::Anchor;
 pub use quick_def::definition_source;
+pub use results::{LineResult, LiveCmd, LiveState, ResultKind};
 
 /// The default "Hard wrap at" column for Python.
 const RIGHT_MARGIN: usize = 120;
@@ -302,6 +304,8 @@ pub struct Editor {
     line_problems: line_end::Problems,
     caret_blame: line_end::CaretBlame,
     line_end_texts: line_end::PaintedTexts,
+    /// What the code gave, after its lines (editor/results.rs).
+    results: results::LineResults,
     _live: Live,
 }
 
@@ -394,6 +398,10 @@ pub enum EditorEvent {
     BlameWanted,
     /// A usage count was clicked (the caret is on the name): Find Usages.
     ShowUsagesAtCaret,
+    /// A result that was asked for is not wanted any more, and its code still runs.
+    ResultDropped,
+    /// A button of the live results strip.
+    Live(LiveCmd),
 }
 
 impl gpui::EventEmitter<EditorEvent> for Editor {}
@@ -601,6 +609,7 @@ impl Editor {
             line_problems: Default::default(),
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
+            results: Default::default(),
             coverage: None,
             vcs_version: u64::MAX,
             show_gutter: true,
@@ -722,6 +731,7 @@ impl Editor {
             line_problems: Default::default(),
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
+            results: Default::default(),
             coverage: None,
             vcs_version: u64::MAX,
             show_gutter: false,
@@ -1362,6 +1372,9 @@ impl Editor {
             cx.notify();
             return true;
         }
+        if action == A::EditorEscape && self.clear_asked_results(cx) {
+            return true;
+        }
         // Esc in the editor closes the search bar, after popups and before multi-carets.
         if action == A::EditorEscape && self.find.is_some() && self.buffer.selections.len() == 1 {
             self.close_find(window, cx);
@@ -1633,7 +1646,7 @@ impl Editor {
         if e.button == MouseButton::Left && self.sticky_click(e.position, cx) {
             return;
         }
-        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.version_click(e.position, cx) || self.blame_click(e.position, cx)) {
+        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.version_click(e.position, cx) || self.result_click(e.position, cx) || self.blame_click(e.position, cx)) {
             return;
         }
         if self.fold_click(e.position) {
@@ -1722,7 +1735,7 @@ impl Editor {
             return;
         }
         self.hover_web_link(Some(e.position), e.modifiers.control, cx);
-        if self.vision_hover(Some(e.position), cx) || self.blame_hover(Some(e.position), cx) {
+        if self.vision_hover(Some(e.position), cx) || self.result_hover(Some(e.position), cx) || self.blame_hover(Some(e.position), cx) {
             self.mouse_left_text(cx);
             return;
         }
@@ -1856,10 +1869,15 @@ impl Editor {
 }
 
 impl Editor {
-    /// The inspection widget in the editor's top-right corner.
+    /// The inspection widget in the editor's top-right corner. Not in a notebook cell: it would
+    /// cover the code of a line or two.
+    fn shows_widget(&self) -> bool {
+        self.is_python() && self.diag_version != u64::MAX && !self.fit_height
+    }
+
     /// How much of the first lines' right end the problem counts take.
     fn widget_width(&self) -> Pixels {
-        if !self.is_python() || self.diag_version == u64::MAX {
+        if !self.shows_widget() {
             return px(0.);
         }
         let (e, w) = self.problem_counts();
@@ -2056,9 +2074,10 @@ impl Focusable for Editor {
 }
 
 impl Render for Editor {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let bar = self.render_find_bar(cx);
         let banner = self.render_disk_banner(cx);
+        let live = self.render_live_strip(cx);
         let text_area = gpui::div()
             .id("editor-text")
             .flex_1()
@@ -2091,6 +2110,7 @@ impl Render for Editor {
                     }
                     this.hover_web_link(None, false, cx);
                     this.blame_hover(None, cx);
+                    this.result_hover(None, cx);
                     this.hover_scrollbar(None, cx);
                     this.sticky_hover(None, cx);
                     this.stripe_hover(None, cx);
@@ -2106,7 +2126,7 @@ impl Render for Editor {
                 diff_words: std::mem::take(&mut self.diff_words),
                 diff_blocks: std::mem::take(&mut self.diff_blocks),
             })
-            .when(self.is_python() && self.diag_version != u64::MAX, |d| d.child(self.render_widget(cx)))
+            .when(self.shows_widget(), |d| d.child(self.render_widget(cx)))
             .when_some(self.render_tooltip(cx), |d, t| d.child(t))
             .when_some(self.render_stripe_tip(), |d, t| d.child(t))
             .when_some(self.render_map_preview().filter(|_| self.stripe.hover.is_none()), |d, t| d.child(t))
@@ -2116,7 +2136,7 @@ impl Render for Editor {
             .when_some(self.render_annotation_tip(), |d, t| d.child(t))
             .when_some(self.render_vcs_popup(cx), |d, t| d.child(t))
             .children(self.render_vim_line())
-            .children(self.render_insight(cx));
+            .children(self.render_insight(window, cx));
         gpui::div()
             .id("editor")
             .key_context("Editor")
@@ -2127,12 +2147,16 @@ impl Render for Editor {
             // A one-line field takes its look (background, border) from the input around it.
             .when(!self.is_field, |d| d.bg(Theme::editor_bg()))
             // Completion, Quick Doc and Parameter Info close on a click anywhere outside the editor.
-            .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+            .on_mouse_down_out(cx.listener(|this, e: &gpui::MouseDownEvent, _, cx| {
+                if this.insight.popup_at(e.position) {
+                    return;
+                }
                 if this.close_insight() | this.caret_tip.take().is_some() {
                     cx.notify();
                 }
             }))
             .children(banner)
+            .children(live)
             .children(bar)
             .child(text_area)
     }
@@ -2388,6 +2412,7 @@ impl Element for EditorElement {
             }
             {
                 let _s = crate::stall::span("ed.update_line_ends");
+                ed.update_results(cx);
                 ed.update_line_problems(cx);
                 ed.update_caret_blame(cx);
             }
