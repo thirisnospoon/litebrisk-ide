@@ -375,6 +375,14 @@ fn text_objects() {
         ("f((a|b))", "vi(i(d", "f(|)"),
         ("a\n\nb|1\nb2\n\nc", "vipd", "a\n\n|\nc"),
         ("|a x b x c", "/x<CR>cgny<Esc>.", "a y b |y c"),
+        // Around the end and the start, with and without a line break at the end.
+        ("x\nb\n|x x\nc", "/x<CR>n", "|x\nb\nx x\nc"),
+        ("|x\nb\nc\nx", "?x<CR>", "x\nb\nc\n|x"),
+        ("|x\nb\nc\nx\n", "?x<CR>", "x\nb\nc\n|x\n"),
+        ("x\nb\n|c\nx x", "?x<CR>n", "x\nb\nc\nx |x"),
+        ("a\n|x\nb", "/x<CR>", "a\n|x\nb"),
+        ("a\n|x\nb", "?x<CR>", "a\n|x\nb"),
+        ("|a\n\nb", "/^$<CR>", "a\n|\nb"),
     ]);
 }
 

@@ -173,7 +173,7 @@ impl Workspace {
                 pause(3000).await;
                 let _ = this.update_in(cx, |_, window, _| {
                     let (size, scale) = (window.viewport_size(), window.scale_factor());
-                    for _ in 0..12 {
+                    for _ in 0..19 {
                         super::win_input::wheel(f32::from(size.width) / 2. * scale, f32::from(size.height) / 2. * scale, -120);
                     }
                 });

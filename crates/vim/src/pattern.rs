@@ -297,11 +297,13 @@ impl Pattern {
     }
 
     fn line<'t>(v: &View<'t>, line: usize) -> Cow<'t, str> {
-        let l = v.rope.line(line);
-        match l.as_str() {
-            Some(s) => Cow::Borrowed(s.strip_suffix('\n').unwrap_or(s)),
-            None => {
-                let mut s = l.to_string();
+        Self::without_break(v.rope.line(line).into())
+    }
+
+    fn without_break(line: Cow<str>) -> Cow<str> {
+        match line {
+            Cow::Borrowed(s) => Cow::Borrowed(s.strip_suffix('\n').unwrap_or(s)),
+            Cow::Owned(mut s) => {
                 if s.ends_with('\n') {
                     s.pop();
                 }
@@ -395,15 +397,25 @@ impl Pattern {
         if let Some(m) = pick(here, &past) {
             return Some((m, false));
         }
-        let in_time = |l: &usize| !l.is_multiple_of(256) || until.is_none_or(|t| Instant::now() < t);
-        let first = |lines: &mut dyn Iterator<Item = usize>| lines.take_while(in_time).find_map(|l| pick(l, &any));
-        if forward {
-            let after = first(&mut (here + 1..=last)).map(|m| (m, false));
-            after.or_else(|| first(&mut (0..=here)).map(|m| (m, true)))
-        } else {
-            let before = first(&mut (0..here).rev()).map(|m| (m, false));
-            before.or_else(|| first(&mut (here..=last).rev()).map(|m| (m, true)))
-        }
+        // Line after line from the rope's iterator: looking each one up by its number takes much
+        // longer than the pattern, and a search can go through the whole text.
+        let first = |lines: Range<usize>| {
+            let texts = if forward { v.rope.lines_at(lines.start) } else { v.rope.lines_at(lines.end).reversed() };
+            for (i, text) in texts.take(lines.len()).enumerate() {
+                if i.is_multiple_of(256) && until.is_some_and(|t| Instant::now() >= t) {
+                    return None;
+                }
+                if self.re.is_match(&Self::without_break(text.into())) {
+                    let l = if forward { lines.start + i } else { lines.end - 1 - i };
+                    if let Some(m) = pick(l, &any) {
+                        return Some(m);
+                    }
+                }
+            }
+            None
+        };
+        let (ahead, around) = if forward { (here + 1..last + 1, 0..here + 1) } else { (0..here, here..last + 1) };
+        first(ahead).map(|m| (m, false)).or_else(|| first(around).map(|m| (m, true)))
     }
 
     pub fn is_match(&self, v: &View, line: usize) -> bool {

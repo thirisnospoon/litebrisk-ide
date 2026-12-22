@@ -107,7 +107,7 @@ impl<'a> View<'a> {
     }
 
     pub fn is_empty_line(&self, line: usize) -> bool {
-        self.start(line) == self.eol(line)
+        self.rope.line(line).chars().next().is_none_or(|c| c == '\n')
     }
 
     pub fn is_blank(&self, line: usize) -> bool {
