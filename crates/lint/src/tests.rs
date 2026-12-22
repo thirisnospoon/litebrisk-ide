@@ -175,3 +175,13 @@ fn headline_is_the_first_line() {
     assert_eq!(d.headline(), "Cannot resolve imported module `x` (unresolved-import)");
     assert!(d.title().contains("searched"));
 }
+
+#[test]
+fn notebook_problems_name_their_cell() {
+    let json = r#"[
+      {"cell":4,"code":"F821","message":"Undefined name `y`","location":{"row":2,"column":5},"end_location":{"row":2,"column":6},"filename":"a.ipynb","fix":null,"noqa_row":2},
+      {"cell":2,"code":null,"message":"Expected an expression","location":{"row":1,"column":1},"end_location":{"row":1,"column":2},"filename":"a.ipynb","fix":null,"noqa_row":null},
+      {"cell":null,"code":"E902","message":"no cell","location":{"row":1,"column":1},"end_location":{"row":1,"column":1},"filename":"a.ipynb","fix":null,"noqa_row":null}]"#;
+    let v = parse_cells(json).unwrap();
+    assert_eq!(v.iter().map(|(c, d)| (*c, d.code.as_str(), d.start)).collect::<Vec<_>>(), [(3, "F821", Pos { line: 1, col: 4 }), (1, "invalid-syntax", Pos { line: 0, col: 0 })]);
+}

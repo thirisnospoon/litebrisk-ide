@@ -49,6 +49,19 @@ pub enum Event {
         missing: Option<String>,
         message: String,
     },
+    /// Names for [`Kernel::complete`]: each with its type, to replace `start..end` (characters
+    /// of the code sent).
+    Complete {
+        id: u64,
+        start: usize,
+        end: usize,
+        items: Vec<(String, String)>,
+    },
+    /// The answer to [`Kernel::evaluate`], as the helper's `evaluate` made it.
+    Value {
+        id: u64,
+        value: Value,
+    },
     Restarted,
     /// The kernel process ended on its own (a crash, `os._exit`, out of memory).
     Died,
@@ -134,6 +147,19 @@ impl Kernel {
         self.send(serde_json::json!({ "op": "debug", "id": id, "cells": cells }))
     }
 
+    /// Asks for the names the running kernel knows at `pos` (characters) of `code`; answered
+    /// with [`Event::Complete`], once the kernel is idle.
+    pub fn complete(&mut self, id: u64, code: &str, pos: usize) -> std::io::Result<()> {
+        self.send(serde_json::json!({ "op": "complete", "id": id, "code": code, "pos": pos }))
+    }
+
+    /// Runs `code` with the notebook's variables, without a cell and an output, for its value;
+    /// `helper` is the Python source of `evaluate(code, ns, name)`, whose answer comes back in
+    /// [`Event::Value`].
+    pub fn evaluate(&mut self, id: u64, code: &str, helper: &str) -> std::io::Result<()> {
+        self.send(serde_json::json!({ "op": "eval", "id": id, "code": code, "helper": helper }))
+    }
+
     pub fn interrupt(&mut self) -> std::io::Result<()> {
         self.send(serde_json::json!({ "op": "interrupt" }))
     }
@@ -195,6 +221,13 @@ pub fn parse_event(line: &str) -> Option<Event> {
                 .collect(),
         },
         "debug_fail" => Event::DebugFail { id: id()?, missing: v.get("module").and_then(Value::as_str).map(str::to_string), message: s("message") },
+        "complete" => {
+            let n = |k: &str| v.get(k).and_then(Value::as_u64).map(|n| n as usize);
+            let items = v.get("items").and_then(Value::as_array)?.iter();
+            let items = items.filter_map(|i| Some((i.get(0)?.as_str()?.to_string(), i.get(1)?.as_str()?.to_string()))).collect();
+            Event::Complete { id: id()?, start: n("start")?, end: n("end")?, items }
+        }
+        "value" => Event::Value { id: id()?, value: v.get("value")?.clone() },
         "restarted" => Event::Restarted,
         "died" => Event::Died,
         "fail" => Event::Fail(s("message")),
@@ -223,6 +256,11 @@ mod tests {
             parse_event(r#"{"ev": "debug_fail", "id": 7, "module": null, "message": "no"}"#),
             Some(Event::DebugFail { id: 7, missing: None, message: "no".into() })
         );
+        assert_eq!(
+            parse_event(r#"{"ev": "complete", "id": 5, "start": 3, "end": 4, "items": [["city", "instance"], ["x"], 1]}"#),
+            Some(Event::Complete { id: 5, start: 3, end: 4, items: vec![("city".into(), "instance".into())] })
+        );
+        assert_eq!(parse_event(r#"{"ev": "value", "id": 6, "value": {"kind": "none"}}"#), Some(Event::Value { id: 6, value: serde_json::json!({"kind": "none"}) }));
         assert_eq!(parse_event("stray print"), None);
         assert_eq!(parse_event(r#"{"ev": "done"}"#), None);
         assert_eq!(parse_event(r#"{"ev": "later"}"#), None);
