@@ -1,11 +1,14 @@
 //! Git log filters (text, author, branch, date, path) and the lists the filter popups offer.
 
 use crate::{parse_log, Commit, Repo, Result};
+use std::sync::atomic::AtomicBool;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct LogQuery {
     /// Part of the message (case-insensitive) or the start of a hash.
     pub text: String,
+    /// Look for `text` in the lines commits add or remove instead of in their messages.
+    pub in_changes: bool,
     pub author: Option<String>,
     /// Only commits reachable from this branch; `None`: all branches.
     pub branch: Option<String>,
@@ -18,6 +21,11 @@ pub struct LogQuery {
 impl LogQuery {
     pub fn is_empty(&self) -> bool {
         self.text.trim().is_empty() && self.author.is_none() && self.branch.is_none() && self.since_days.is_none() && self.path.is_none()
+    }
+
+    /// Whether git has to read the diff of every commit, which takes long in a big history.
+    pub fn reads_changes(&self) -> bool {
+        self.in_changes && !self.text.trim().is_empty()
     }
 
     /// The label of the Date filter: the name of the chosen [`DATES`] entry.
@@ -79,16 +87,36 @@ pub fn path_choices(active_file: Option<String>, current: Option<&str>, mut dirs
 
 use crate::LOG_FORMAT as FORMAT;
 
+/// `text` as an extended regular expression that matches it literally (`git log -G`).
+fn literal_regex(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        if matches!(c, '\\' | '^' | '$' | '.' | '|' | '?' | '*' | '+' | '(' | ')' | '[' | '{') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
+
 impl Repo {
     /// The Git log with filters; an empty query is the whole log (`Repo::log`).
     pub fn log_query(&self, limit: usize, q: &LogQuery) -> Result<Vec<Commit>> {
+        self.log_query_until(limit, q, &AtomicBool::new(false))
+    }
+
+    /// [`Repo::log_query`] that setting `cancel` stops: the result is then an error.
+    pub fn log_query_until(&self, limit: usize, q: &LogQuery, cancel: &AtomicBool) -> Result<Vec<Commit>> {
         if q.is_empty() {
             return self.log(limit);
         }
         let n = format!("-n{limit}");
         let mut args: Vec<String> = vec!["log".into(), "--date-order".into(), n, FORMAT.into(), "-i".into(), "--fixed-strings".into()];
         let text = q.text.trim();
-        if !text.is_empty() {
+        if q.reads_changes() {
+            // Changed lines, not the number of occurrences (`-S`): an edited line counts too.
+            args.extend(["--no-ext-diff".to_string(), "--no-textconv".to_string(), format!("-G{}", literal_regex(text))]);
+        } else if !text.is_empty() {
             args.push(format!("--grep={text}"));
         }
         if let Some(a) = &q.author {
@@ -110,7 +138,7 @@ impl Repo {
             if let Some(s) = &since {
                 a.insert(1, s);
             }
-            self.git(&a)
+            self.git_until(&a, cancel)
         };
         let mut res = run("--since-as-filter");
         if q.since_days.is_some() && res.as_ref().is_err_and(|e| e.0.contains("since-as-filter")) {
@@ -123,7 +151,7 @@ impl Repo {
         };
         // A hash typed in the text filter: that commit too.
         let lower = text.to_lowercase();
-        if text.len() >= 4 && text.chars().all(|c| c.is_ascii_hexdigit()) && !v.iter().any(|c| c.hash.starts_with(&lower)) {
+        if !q.in_changes && text.len() >= 4 && text.chars().all(|c| c.is_ascii_hexdigit()) && !v.iter().any(|c| c.hash.starts_with(&lower)) {
             let rev = format!("{lower}^{{commit}}");
             if let Ok(out) = self.git(&["log", "-1", FORMAT, &rev, "--"]) {
                 let hit: Vec<Commit> = parse_log(&out).into_iter().filter(|c| c.hash.starts_with(&lower)).collect();
@@ -157,6 +185,11 @@ mod tests {
         assert_eq!(q.date_label(), "All");
         assert_eq!(q.path_label(), "…path/to/some/module/file.py");
         assert_eq!(q.path_label().chars().count(), 28);
+    }
+
+    #[test]
+    fn regex_of_a_literal() {
+        assert_eq!(literal_regex(r"f(x)[0] = a.b * {c} \\d ж"), r"f\(x\)\[0] = a\.b \* \{c} \\\\d ж");
     }
 
     #[test]

@@ -35,9 +35,11 @@ pub use remote::Outgoing;
 pub use stash::StashEntry;
 
 use std::collections::HashMap;
-use std::io;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FileStatus {
@@ -285,6 +287,46 @@ impl Repo {
             return Err(GitError(err));
         }
         Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    }
+
+    /// [`Repo::git`] for a command that may take long: setting `cancel` kills it.
+    fn git_until(&self, args: &[&str], cancel: &AtomicBool) -> Result<String> {
+        self.allowed(args)?;
+        let mut child = git_cmd().arg("-C").arg(&self.root).args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+        platform::process::adopt(&child);
+        let (Some(mut stdout), Some(mut stderr)) = (child.stdout.take(), child.stderr.take()) else {
+            platform::process::kill_tree(&mut child);
+            return Err(GitError("cannot read git's output".into()));
+        };
+        let err = std::thread::spawn(move || {
+            let mut v = Vec::new();
+            let _ = stderr.read_to_end(&mut v);
+            v
+        });
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut v = Vec::new();
+            let read = stdout.read_to_end(&mut v).map(|_| v);
+            let _ = tx.send(read);
+        });
+        let out = loop {
+            if cancel.load(Ordering::Relaxed) {
+                platform::process::kill_tree(&mut child);
+                let _ = child.wait();
+                return Err(GitError("Cancelled".into()));
+            }
+            match rx.recv_timeout(Duration::from_millis(50)) {
+                Ok(read) => break read?,
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Err(GitError("cannot read git's output".into())),
+            }
+        };
+        let status = child.wait()?;
+        if !status.success() {
+            let err = err.join().unwrap_or_default();
+            return Err(GitError(String::from_utf8_lossy(&err).trim().to_string()));
+        }
+        Ok(String::from_utf8_lossy(&out).into_owned())
     }
 
     /// git with input on stdin and, if given, its own index file (`GIT_INDEX_FILE`).

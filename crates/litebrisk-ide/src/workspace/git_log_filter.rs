@@ -12,13 +12,29 @@ use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, Focusable, KeyDownEvent, Subscription, Window};
 use i18n::{tr, trf};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::Duration;
+
+/// A running search in the changed lines: git reads every commit's diff, so it runs apart
+/// from the status refresh and stops when dropped (another query, a closed project).
+struct ChangeSearch {
+    query: LogQuery,
+    cancel: Arc<AtomicBool>,
+}
+
+impl Drop for ChangeSearch {
+    fn drop(&mut self) {
+        self.cancel.store(true, Ordering::Relaxed);
+    }
+}
 
 pub struct LogFilter {
     pub field: Entity<Editor>,
     pub query: LogQuery,
     /// Typing restarts this: the log reloads 250 ms after the last key.
     generation: u64,
+    search: Option<ChangeSearch>,
     _sub: Subscription,
 }
 
@@ -31,14 +47,26 @@ impl LogFilter {
             e
         });
         let sub = cx.observe(&field, |this: &mut Workspace, _, cx| this.log_filter_edited(cx));
-        Self { field, query: LogQuery::default(), generation: 0, _sub: sub }
+        Self { field, query: LogQuery::default(), generation: 0, search: None, _sub: sub }
+    }
+
+    /// The commits' changes are being searched now.
+    pub fn searching(&self) -> bool {
+        self.search.is_some()
+    }
+
+    /// Stops a search for other filters than the current ones.
+    pub fn drop_stale_search(&mut self) {
+        if self.search.as_ref().is_some_and(|s| s.query != self.query) {
+            self.search = None;
+        }
     }
 }
 
 thread_local! {
-    /// Where the Branch, User, Date and Paths chips were painted (window pixels): smoke clicks
-    /// aim here.
-    pub static CHIP_BOUNDS: std::cell::RefCell<[Option<gpui::Bounds<gpui::Pixels>>; 4]> = const { std::cell::RefCell::new([None; 4]) };
+    /// Where the Branch, User, Date and Paths chips and the text field's button were painted
+    /// (window pixels): smoke clicks aim here.
+    pub static CHIP_BOUNDS: std::cell::RefCell<[Option<gpui::Bounds<gpui::Pixels>>; 5]> = const { std::cell::RefCell::new([None; 5]) };
 }
 
 /// A canvas filling its parent that records the parent's bounds in `CHIP_BOUNDS[i]`.
@@ -72,6 +100,59 @@ impl Workspace {
             });
         })
         .detach();
+    }
+
+    /// Text looks in messages, or in the lines commits change.
+    pub(super) fn toggle_log_changes(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(mut g) = self.git_mut(cx) else { return };
+        g.filter.query.in_changes = !g.filter.query.in_changes;
+        let (field, text) = (g.filter.field.clone(), !g.filter.query.text.is_empty());
+        drop(g);
+        window.focus(&field.read(cx).focus_handle(cx));
+        if text {
+            self.refresh_git_now(cx);
+        }
+        cx.notify();
+    }
+
+    /// Search the commits' changes for `query`; `fp` is the state of the refs it was asked
+    /// for. The list shows the result when it comes.
+    pub(super) fn search_log_changes(&mut self, query: LogQuery, fp: Option<u64>, cx: &mut Context<Self>) {
+        let Some(mut g) = self.git_mut(cx) else { return };
+        if g.filter.query != query || g.filter.search.is_some() {
+            return;
+        }
+        let cancel = Arc::new(AtomicBool::new(false));
+        g.filter.search = Some(ChangeSearch { query: query.clone(), cancel: cancel.clone() });
+        let repo = g.repo.clone();
+        drop(g);
+        let stop = cancel.clone();
+        let task = cx.background_executor().spawn(async move {
+            let log = repo.log_query_until(super::git_ui::LOG_LIMIT, &query, &stop)?;
+            let graph = git::layout(log.iter().map(|c| (c.hash.as_str(), c.parents.as_slice())));
+            git::Result::Ok((log, graph))
+        });
+        cx.spawn(async move |this, cx| {
+            let found = task.await;
+            let _ = this.update(cx, |this, cx| {
+                let Some(mut g) = this.git_mut(cx) else { return };
+                if !g.filter.search.as_ref().is_some_and(|s| Arc::ptr_eq(&s.cancel, &cancel)) {
+                    return;
+                }
+                g.filter.search = None;
+                drop(g);
+                let (log, graph) = match found {
+                    Ok(found) => found,
+                    Err(e) => {
+                        this.status = format!("git: {e}");
+                        Default::default()
+                    }
+                };
+                this.log_found(log, graph, fp, cx);
+            });
+        })
+        .detach();
+        cx.notify();
     }
 
     pub(super) fn set_log_branch(&mut self, branch: Option<String>, cx: &mut Context<Self>) {
@@ -263,7 +344,27 @@ impl Workspace {
             .min_w(px(110.))
             .pl(px(6.))
             .child(crate::icons::ui_icon("search", 14., Theme::text_dim()))
-            .child(crate::ui_kit::editor_slot(&g.filter.field, tr("Text or hash"), focused_hint, h - 2.));
+            .child(crate::ui_kit::editor_slot(&g.filter.field, if q.in_changes { tr("Text in changes") } else { tr("Text or hash") }, focused_hint, h - 2.))
+            .child(
+                div()
+                    .id("log-filter-changes")
+                    .flex_none()
+                    .size(ui_px(18.))
+                    .mr(px(2.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(3.))
+                    .cursor_pointer()
+                    .relative()
+                    .child(track(4))
+                    .when(q.in_changes, |d| d.bg(Theme::selection_row()))
+                    .when(!q.in_changes, |d| d.hover(|s| s.bg(Theme::hover_row())))
+                    .active(|s| s.bg(Theme::press()))
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Search in Changed Lines").into())).into())
+                    .child(crate::icons::ui_icon("diff", 13., if q.in_changes { Theme::text() } else { Theme::text_muted() }))
+                    .on_click(cx.listener(|this, _, w, cx| this.toggle_log_changes(w, cx))),
+            );
         // An unset filter is only its name ("Branch"); a set one shows its value.
         let chip = |id: &'static str, label: String, active: bool| {
             div()

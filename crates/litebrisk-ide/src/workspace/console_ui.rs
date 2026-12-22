@@ -12,6 +12,7 @@ use i18n::{tr, trf};
 use keymap::Action;
 use run::console::{Console, Event, Var};
 use run::ssh;
+use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -46,6 +47,15 @@ fn echo_lines(code: &str) -> Vec<(String, Kind)> {
     out
 }
 
+/// Lines of a project file to run in the console.
+pub(super) struct Snippet {
+    pub code: String,
+    /// Relative to the project, which is the console's folder.
+    pub file: String,
+    /// The first line, 0-based.
+    pub line: usize,
+}
+
 pub struct PyConsole {
     pub input: Entity<Editor>,
     pub focus: FocusHandle,
@@ -60,6 +70,8 @@ pub struct PyConsole {
     python: Option<PathBuf>,
     /// A command is running (Enter waits).
     pub busy: bool,
+    /// Code sent from the editor while the console starts or runs something else.
+    queue: VecDeque<Snippet>,
     /// The code Enter sent to `check`; the answer runs it or adds a line.
     checking: Option<String>,
     /// The prompt of a pending `input()` call.
@@ -111,6 +123,7 @@ impl PyConsole {
             version: String::new(),
             python: None,
             busy: false,
+            queue: VecDeque::new(),
             checking: None,
             waiting_input: None,
             history: Vec::new(),
@@ -265,6 +278,7 @@ impl Workspace {
                         }
                         Err(e) => {
                             p.busy = false;
+                            p.queue.clear();
                             p.info(trf("Cannot start the console on the host: {error}", &[("error", &e.to_string())]));
                         }
                     }
@@ -341,6 +355,7 @@ impl Workspace {
                     p.busy = false;
                     let exe = p.python.as_ref().map(|x| x.display().to_string()).unwrap_or_default();
                     p.info(format!("Python {v} ({exe})"));
+                    self.python_console_next(cx);
                 }
                 Event::Out(s) => p.print(&s, Kind::Out),
                 Event::Err(s) => p.print(&s, Kind::Err),
@@ -355,6 +370,7 @@ impl Workspace {
                         e.buffer.newline();
                         cx.notify();
                     });
+                    self.python_console_next(cx);
                 }
                 Event::Input(prompt) => {
                     p.print(&prompt, Kind::Out);
@@ -365,8 +381,10 @@ impl Workspace {
                     p.busy = false;
                     p.waiting_input = None;
                     if exit {
+                        p.queue.clear();
                         p.info(tr("The console process has finished. Rerun to start a new one."));
                     }
+                    self.python_console_next(cx);
                 }
                 Event::Exited(code) => {
                     if p.busy || p.version.is_empty() {
@@ -375,36 +393,70 @@ impl Workspace {
                     p.console = None;
                     p.busy = false;
                     p.waiting_input = None;
+                    p.queue.clear();
                 }
             }
         }
     }
 
+    /// Runs lines of a file in the Python Console, opening and starting it when needed; the
+    /// focus stays in the editor.
+    pub(super) fn python_console_send(&mut self, snippet: Snippet, cx: &mut Context<Self>) {
+        self.bottom = Some(BottomTool::PythonConsole);
+        let p = self.pyc.get_or_insert_with(|| PyConsole::new(cx));
+        p.queue.push_back(snippet);
+        if p.running() || p.busy {
+            self.python_console_next(cx);
+        } else {
+            self.start_python_console(cx);
+            // Not started (no trust, no interpreter): the code must not run at a later start.
+            if let Some(p) = self.pyc.as_mut().filter(|p| !p.busy) {
+                p.queue.clear();
+            }
+        }
+        cx.notify();
+    }
+
+    /// Sends the next queued snippet once the console is free.
+    fn python_console_next(&mut self, cx: &mut Context<Self>) {
+        let Some(p) = self.pyc.as_mut().filter(|p| p.running() && !p.busy && p.checking.is_none()) else { return };
+        if let Some(s) = p.queue.pop_front() {
+            self.python_console_start_code(&s.code, |c| c.run_from(&s.code, &s.file, s.line));
+            cx.notify();
+        }
+    }
+
     fn python_console_run(&mut self, code: String, cx: &mut Context<Self>) {
         let Some(p) = self.pyc.as_mut() else { return };
-        p.lines.extend(echo_lines(&code));
+        let input = p.input.clone();
+        input.update(cx, |e, cx| {
+            e.buffer.set_text("");
+            cx.notify();
+        });
+        self.python_console_start_code(&code, |c| c.run(&code));
+    }
+
+    /// Echoes `code`, keeps it in the history and starts it with `run`.
+    fn python_console_start_code(&mut self, code: &str, run: impl FnOnce(&mut Console) -> std::io::Result<()>) {
+        let Some(p) = self.pyc.as_mut() else { return };
+        p.lines.extend(echo_lines(code));
         p.runs += 1;
         p.cap_and_follow();
-        if p.history.last() != Some(&code) {
-            p.history.push(code.clone());
+        if p.history.last().map(String::as_str) != Some(code) {
+            p.history.push(code.to_string());
             if p.history.len() > MAX_HISTORY {
                 p.history.drain(..p.history.len() - MAX_HISTORY);
             }
         }
         p.hist_pos = None;
         p.draft.clear();
-        let input = p.input.clone();
-        input.update(cx, |e, cx| {
-            e.buffer.set_text("");
-            cx.notify();
-        });
         let Some(c) = p.console.as_mut() else {
             p.info(tr("The console is not running. Rerun to start it."));
             return;
         };
         p.busy = true;
         kick(&p.kick);
-        if let Err(e) = c.run(&code) {
+        if let Err(e) = run(c) {
             p.busy = false;
             p.info(trf("Cannot send the command: {error}", &[("error", &e.to_string())]));
         }
@@ -525,6 +577,7 @@ impl Workspace {
         if c.interrupt().is_err() {
             return;
         }
+        p.queue.clear();
         let (gen, runs) = (p.generation, p.runs);
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(Duration::from_millis(1500)).await;
@@ -549,6 +602,7 @@ impl Workspace {
                     if let Some(mut c) = p.console.take() {
                         c.kill();
                     }
+                    p.queue.clear();
                     p.info(tr("Restarting the console…"));
                 }
                 self.start_python_console(cx);
@@ -561,6 +615,7 @@ impl Workspace {
                         p.busy = false;
                         p.waiting_input = None;
                         p.checking = None;
+                        p.queue.clear();
                         p.info(tr("The console process was stopped."));
                     }
                 }

@@ -851,11 +851,17 @@ msgstr "运行文件中的所有请求"
 msgid "HTTP Client"
 msgstr "HTTP 客户端"
 
-msgid "Python Console"
-msgstr "Python 控制台"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "在 Python 控制台中运行单元格 (# %%)"
 
 msgid "Tools"
 msgstr "工具"
+
+msgid "Execute Selection in Python Console"
+msgstr "在 Python 控制台中执行所选内容"
+
+msgid "Python Console"
+msgstr "Python 控制台"
 
 msgid "Rerun Python Console"
 msgstr "重新运行 Python 控制台"
@@ -3764,8 +3770,14 @@ msgstr "{name}（当前）"
 msgid "All users"
 msgstr "所有用户"
 
+msgid "Text in changes"
+msgstr "更改中的文本"
+
 msgid "Text or hash"
 msgstr "文本或哈希"
+
+msgid "Search in Changed Lines"
+msgstr "在更改的行中搜索"
 
 msgid "Branch"
 msgstr "分支"
@@ -6268,6 +6280,9 @@ msgstr "无法创建临时文件：{error}"
 
 msgid "Created scratch file {name}"
 msgstr "已创建临时文件 {name}"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "此文件中没有单元格：用 # %% 行开始一个单元格"
 
 msgid "running"
 msgstr "运行中"

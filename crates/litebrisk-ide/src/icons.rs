@@ -155,6 +155,7 @@ icons![
     "check-check",
     "wand-sparkles",
     "eye",
+    "diff",
 ];
 
 /// The embedded icons as GPUI assets ("icons/<name>.svg").

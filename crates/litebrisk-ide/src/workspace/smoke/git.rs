@@ -653,6 +653,38 @@ impl Workspace {
         });
         pause(bg, 1200).await;
         let _ = this.update(cx, |this, cx| eprintln!("smoke-gitx: log filters cleared -> {} commits", subjects(this, cx).len()));
+        // Text in changes: the button in the field, then text of a changed line. It is in no
+        // message, so the same text finds nothing without the button.
+        let changed_text = this.update(cx, |this, _| this.root.clone()).ok().and_then(|r| std::fs::read_to_string(r.join("merge.py")).ok());
+        let changed_text = changed_text.and_then(|t| t.lines().map(str::trim).find(|l| l.len() > 4).map(str::to_string)).unwrap_or_default();
+        for on in [false, true] {
+            let _ = this.update_in(cx, |this, window, cx| {
+                this.clear_log_filters(window, cx);
+                if let Some(f) = this.git(cx).map(|g| g.filter.field.clone()) {
+                    window.focus(&gpui::Focusable::focus_handle(f.read(cx), cx));
+                }
+                if on {
+                    let scale = window.scale_factor();
+                    if let Some(c) = crate::workspace::git_log_filter::CHIP_BOUNDS.with(|c| c.borrow()[4]).map(|b| b.center()) {
+                        crate::workspace::smoke::win_input::click(f32::from(c.x) * scale, f32::from(c.y) * scale);
+                    }
+                }
+            });
+            pause(bg, 500).await;
+            let _ = this.update_in(cx, |this, window, cx| this.smoke_type(&changed_text, window, cx));
+            pause(bg, 1500).await;
+            let _ = this.update(cx, |this, cx| {
+                let g = this.git(cx).map(|g| (g.filter.query.in_changes, g.filter.searching())).unwrap_or_default();
+                let found = subjects(this, cx);
+                let ok = g == (on, false) && found.is_empty() != on;
+                eprintln!("smoke-gitx: {}log text {changed_text:?} in changes {g:?} -> {found:?}", if ok { "" } else { "FAIL " });
+            });
+        }
+        if hold("logchanges") {
+            return;
+        }
+        let _ = this.update_in(cx, |this, window, cx| this.clear_log_filters(window, cx));
+        pause(bg, 1200).await;
         // Date (clicks): the smoke's commits are dated 2024, so the last 30 days have none.
         Self::smoke_pick(this, cx, bg, 2, "Last 30 days").await;
         let _ = this.update(cx, |this, cx| eprintln!("smoke-gitx: log date last 30 days (clicks) -> {:?}", subjects(this, cx)));

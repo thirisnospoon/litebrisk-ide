@@ -851,11 +851,17 @@ msgstr "Выполнить все запросы в файле"
 msgid "HTTP Client"
 msgstr "HTTP-клиент"
 
-msgid "Python Console"
-msgstr "Консоль Python"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "Выполнить ячейку (# %%) в консоли Python"
 
 msgid "Tools"
 msgstr "Инструменты"
+
+msgid "Execute Selection in Python Console"
+msgstr "Выполнить выделенное в консоли Python"
+
+msgid "Python Console"
+msgstr "Консоль Python"
 
 msgid "Rerun Python Console"
 msgstr "Перезапустить консоль Python"
@@ -3764,8 +3770,14 @@ msgstr "{name} (текущая)"
 msgid "All users"
 msgstr "Все пользователи"
 
+msgid "Text in changes"
+msgstr "Текст в изменениях"
+
 msgid "Text or hash"
 msgstr "Текст или хеш"
+
+msgid "Search in Changed Lines"
+msgstr "Искать в изменённых строках"
 
 msgid "Branch"
 msgstr "Ветка"
@@ -6268,6 +6280,9 @@ msgstr "Не удалось создать временный файл: {error}"
 
 msgid "Created scratch file {name}"
 msgstr "Создан временный файл {name}"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "В этом файле нет ячеек: начните ячейку строкой # %%"
 
 msgid "running"
 msgstr "выполняется"

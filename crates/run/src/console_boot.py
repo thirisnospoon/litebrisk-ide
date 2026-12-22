@@ -1,5 +1,6 @@
 # Litebrisk IDE Python Console backend. Requests come as JSON lines on stdin:
-#   {"op": "run", "code": "..."}    run a statement block (the last expression is echoed)
+#   {"op": "run", "code": "..."}    run a statement block (the last expression is echoed);
+#                                   with "file" and "line" (0-based): lines of that file
 #   {"op": "check", "code": "..."}  is the code a complete statement?
 #   {"op": "input", "text": "..."}  a line for a pending input() call
 #   {"op": "interrupt"}             KeyboardInterrupt in the running code (the session stays)
@@ -141,9 +142,11 @@ def _variables():
     return out
 
 
-def _run(src):
+def _run(src, name="<console>", line=0):
+    # Empty lines in front give the code its line numbers in the file.
+    src = "\n" * line + src
     try:
-        tree = ast.parse(src, "<console>", "exec")
+        tree = ast.parse(src, name, "exec")
     except SyntaxError:
         traceback.print_exception(*sys.exc_info()[:2], None)
         return
@@ -152,9 +155,9 @@ def _run(src):
         last = ast.Interactive(body=[tree.body.pop()])
     try:
         if tree.body:
-            exec(compile(tree, "<console>", "exec"), ns)
+            exec(compile(tree, name, "exec"), ns)
         if last is not None:
-            exec(compile(last, "<console>", "single"), ns)
+            exec(compile(last, name, "single"), ns)
     except SystemExit:
         raise
     except BaseException:
@@ -186,7 +189,7 @@ def _main():
         elif op == "run":
             _busy.set()
             try:
-                _run(req.get("code", ""))
+                _run(req.get("code", ""), req.get("file", "<console>"), req.get("line", 0))
             except SystemExit:
                 _busy.clear()
                 _send("done", {"vars": _variables(), "exit": True})

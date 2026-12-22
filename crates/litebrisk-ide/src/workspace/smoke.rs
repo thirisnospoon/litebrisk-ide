@@ -56,6 +56,7 @@ mod squiggle;
 mod ssh;
 mod stripe;
 mod djtemplates;
+mod script_cells;
 mod tool_strips;
 mod test_runners;
 mod test_view;
@@ -224,6 +225,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_STRIPS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.tool_strips_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_CELLS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.script_cells_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_DJTEMPLATES").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.django_templates_smoke(window, cx));

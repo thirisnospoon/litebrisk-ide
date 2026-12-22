@@ -339,7 +339,7 @@ impl TerminalPanel {
             follower: None,
             stopped: false,
         };
-        self.tabs.push(super::Tab { id, session, title: String::new(), number: 0, shell: String::new(), run: Some(run) });
+        self.tabs.push(super::Tab { id, session, title: String::new(), number: 0, shell: String::new(), dir: self.root.clone(), run: Some(run) });
         self.active = self.tabs.len() - 1;
         self.trim_run_tabs();
         self.history_open = false;
@@ -710,7 +710,7 @@ impl TerminalPanel {
                 let mut pieces = Vec::new();
                 let mut at = 0;
                 for (k, l) in run::find_links(line).into_iter().enumerate() {
-                    let target = self.link_target(&l.path, l.line).or_else(|| {
+                    let target = self.link_target(&l.path).map(|p| (p, l.line)).or_else(|| {
                         let p = rootdir.as_ref()?.join(&l.path);
                         p.is_file().then_some((p, l.line))
                     });

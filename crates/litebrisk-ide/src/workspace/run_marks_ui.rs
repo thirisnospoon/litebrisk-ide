@@ -103,6 +103,10 @@ impl Workspace {
             self.http_run_at(&ed, line, cx);
             return;
         }
+        if mark.target == RunTarget::Cell {
+            self.run_cell_at(&ed, line, cx);
+            return;
+        }
         // A JS / TS test file runs with its package's Vitest or Jest.
         let js = run::jstest::is_test_file(&path).then(|| path.parent().and_then(run::jstest::detect)).flatten();
         let kind = js.map_or_else(|| self.default_test_kind(cx), |(r, _)| r.kind());
@@ -110,7 +114,7 @@ impl Workspace {
             RunTarget::Script => RunConfig::for_file(&self.root, &path),
             RunTarget::Test(scope) => RunConfig::for_tests_with(&self.root, &path, scope, kind),
             RunTarget::Npm(script) => RunConfig::for_npm(&self.root, &path, script),
-            RunTarget::Docker(_) | RunTarget::Http => return,
+            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell => return,
         };
         let can_debug = !cfg.kind.is_node() || cfg.kind.is_js_tests();
         let run_cfg = cfg.clone();

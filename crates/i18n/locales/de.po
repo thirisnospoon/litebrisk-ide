@@ -851,11 +851,17 @@ msgstr "Alle Anfragen in Datei ausführen"
 msgid "HTTP Client"
 msgstr "HTTP-Client"
 
-msgid "Python Console"
-msgstr "Python-Konsole"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "Zelle (# %%) in der Python-Konsole ausführen"
 
 msgid "Tools"
 msgstr "Werkzeuge"
+
+msgid "Execute Selection in Python Console"
+msgstr "Auswahl in der Python-Konsole ausführen"
+
+msgid "Python Console"
+msgstr "Python-Konsole"
 
 msgid "Rerun Python Console"
 msgstr "Python-Konsole neu starten"
@@ -3764,8 +3770,14 @@ msgstr "{name} (aktuell)"
 msgid "All users"
 msgstr "Alle Benutzer"
 
+msgid "Text in changes"
+msgstr "Text in Änderungen"
+
 msgid "Text or hash"
 msgstr "Text oder Hash"
+
+msgid "Search in Changed Lines"
+msgstr "In geänderten Zeilen suchen"
 
 msgid "Branch"
 msgstr "Branch"
@@ -6268,6 +6280,9 @@ msgstr "Eine Notizdatei kann nicht erstellt werden: {error}"
 
 msgid "Created scratch file {name}"
 msgstr "Notizdatei {name} erstellt"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "Keine Zellen in dieser Datei: Beginnen Sie eine mit einer Zeile # %%"
 
 msgid "running"
 msgstr "läuft"

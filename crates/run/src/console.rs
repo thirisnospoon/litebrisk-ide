@@ -85,6 +85,12 @@ impl Console {
         self.send(serde_json::json!({ "op": "run", "code": code }))
     }
 
+    /// Runs lines of `file` that start at its line `line` (0-based), so a traceback names
+    /// them; `file` is relative to the console's folder.
+    pub fn run_from(&mut self, code: &str, file: &str, line: usize) -> std::io::Result<()> {
+        self.send(serde_json::json!({ "op": "run", "code": code, "file": file, "line": line }))
+    }
+
     pub fn check(&mut self, code: &str) -> std::io::Result<()> {
         self.send(serde_json::json!({ "op": "check", "code": code }))
     }
@@ -311,6 +317,15 @@ mod tests {
         let evs = wait(&mut c, |e| matches!(e, Event::Done { .. }));
         assert!(text(&evs, true).contains("ZeroDivisionError"), "{evs:?}");
         assert!(!text(&evs, true).contains("_run"), "the console's own frame is hidden: {evs:?}");
+        // Lines of a file: the traceback names the file and the line there.
+        std::fs::write(dir.join("part.py"), "a = 1\n\nb = a / 0\n").unwrap();
+        c.run_from("b = a / 0", "part.py", 2).unwrap();
+        let evs = wait(&mut c, |e| matches!(e, Event::Done { .. }));
+        assert!(text(&evs, true).contains("NameError"), "{evs:?}");
+        assert!(text(&evs, true).contains("File \"part.py\", line 3"), "{evs:?}");
+        c.run_from("b = = 1", "part.py", 2).unwrap();
+        let evs = wait(&mut c, |e| matches!(e, Event::Done { .. }));
+        assert!(text(&evs, true).contains("File \"part.py\", line 3"), "{evs:?}");
         c.run("name = input('who? ')").unwrap();
         let evs = wait(&mut c, |e| matches!(e, Event::Input(_)));
         assert!(evs.contains(&Event::Input("who? ".into())));

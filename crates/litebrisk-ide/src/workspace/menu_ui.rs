@@ -267,6 +267,7 @@ impl Workspace {
         ];
         if python {
             v.push(self.action_entry(&trf("Run '{name}'", &[("name", &name)]), Action::RunContext, true, true));
+            v.push(self.action_entry(tr("Execute Selection in Python Console"), Action::ExecuteSelection, true, true));
             if self.debug.read(cx).paused_thread().is_some() {
                 v.push(self.action_entry(tr("Jump to Cursor (Set Next Statement)"), Action::SetNextStatement, true, true));
             }

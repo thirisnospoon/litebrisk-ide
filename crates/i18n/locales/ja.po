@@ -851,11 +851,17 @@ msgstr "ファイル内のすべてのリクエストを実行"
 msgid "HTTP Client"
 msgstr "HTTP クライアント"
 
-msgid "Python Console"
-msgstr "Python コンソール"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "セル (# %%) を Python コンソールで実行"
 
 msgid "Tools"
 msgstr "ツール"
+
+msgid "Execute Selection in Python Console"
+msgstr "選択範囲を Python コンソールで実行"
+
+msgid "Python Console"
+msgstr "Python コンソール"
 
 msgid "Rerun Python Console"
 msgstr "Python コンソールを再実行"
@@ -3764,8 +3770,14 @@ msgstr "{name} (現在)"
 msgid "All users"
 msgstr "すべてのユーザー"
 
+msgid "Text in changes"
+msgstr "変更内のテキスト"
+
 msgid "Text or hash"
 msgstr "テキストまたはハッシュ"
+
+msgid "Search in Changed Lines"
+msgstr "変更された行を検索"
 
 msgid "Branch"
 msgstr "ブランチ"
@@ -6268,6 +6280,9 @@ msgstr "スクラッチファイルを作成できません: {error}"
 
 msgid "Created scratch file {name}"
 msgstr "スクラッチファイル {name} を作成しました"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "このファイルにセルはありません。# %% の行でセルを始めてください"
 
 msgid "running"
 msgstr "実行中"

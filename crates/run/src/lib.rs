@@ -27,7 +27,7 @@ pub use config::{
     MAX_TEMPORARY, TEMPLATE_KINDS,
 };
 pub use interp::{discover_all, probe, project_venvs, venv_python, venv_version, InterpKind, Interpreter};
-pub use links::{find_links, find_urls, Link};
+pub use links::{find_links, find_urls, paths_at, Link};
 pub use pytest::{is_test_file, split_nodeid, TestFeed, TestStatus, TestTree, TreeView};
 
 use std::collections::HashMap;

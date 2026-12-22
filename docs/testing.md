@@ -587,6 +587,12 @@ Stops on the line marked `# BREAK`, opens View as DataFrame, sorts, filters, for
 
 Opens Python Console and enters an expression, a multi-line function, a loop with `Shift+Enter`, an error, `input()`, and an infinite loop interrupted with `Ctrl+C`. Browses history, then restarts and stops the console. `=hold` leaves the window open.
 
+### `LITEBRISK_IDE_SMOKE_CELLS=1`
+
+Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.
+
+Runs a cell by clicking its ▶ (the console starts and the code waits for it), three cells in a row with `Ctrl+Enter`, and an indented line with `Alt+Shift+E`; checks the output, the line in a traceback, the focus and the caret. Then a shell in Terminal prints paths and `Ctrl+click` opens a file, and a file at a line. `=hold` stops after the cells.
+
 ### `LITEBRISK_IDE_SMOKE_PYPROJ=uv` / `LITEBRISK_IDE_SMOKE_PYPROJ=poetry`
 
 Folder: empty. Needs uv or Poetry on `PATH`. Writes `pyproject.toml` and local wheels in `wheels/`, and keeps uv offline (`UV_NO_INDEX`, `UV_FIND_LINKS`) and Poetry's environments in a `<folder>-poetry-cache` folder next to it.
@@ -647,9 +653,9 @@ It prints a `smoke-commit: …` line per check, `smoke-commit: FAIL …` for a f
 
 Folder: empty only. Creates a repository in it and commits.
 
-Checks Annotate with Git Blame, Conflicts and Merge after a conflicting `git merge`, Stash / Unstash (a file's diff, Apply, and Drop with its confirmation: `Esc` cancels only the question, `Enter` drops), Show History for a file and a selection, Git log filters (including real clicks on the Branch and User filters), Compare with Branch, Show Diff with Working Tree, Rollback of one of two files, Push to a bare repository next to the folder (`<folder>-origin.git`), Fetch and Update Project from a second clone, Merge into Current, Cherry-Pick and Undo Commit with a draft in the Commit window (the draft stays; Undo Commit adds the commit's message after it), Delete and Force Delete of branches. Steps that finish in the background are waited for (up to 5 s each); a step that never finishes prints `FAIL timed out …`.
+Checks Annotate with Git Blame, Conflicts and Merge after a conflicting `git merge`, Stash / Unstash (a file's diff, Apply, and Drop with its confirmation: `Esc` cancels only the question, `Enter` drops), Show History for a file and a selection, Git log filters (including real clicks on the Branch and User filters and on the button that searches the changed lines), Compare with Branch, Show Diff with Working Tree, Rollback of one of two files, Push to a bare repository next to the folder (`<folder>-origin.git`), Fetch and Update Project from a second clone, Merge into Current, Cherry-Pick and Undo Commit with a draft in the Commit window (the draft stays; Undo Commit adds the commit's message after it), Delete and Force Delete of branches. Steps that finish in the background are waited for (up to 5 s each); a step that never finishes prints `FAIL timed out …`.
 
-`LITEBRISK_IDE_SMOKE_GITX_HOLD=annotate|merge|stash|history|log|logmenu|push` stops at that phase.
+`LITEBRISK_IDE_SMOKE_GITX_HOLD=annotate|merge|stash|history|log|logmenu|logchanges|push` stops at that phase.
 
 ### `LITEBRISK_IDE_SMOKE_REBASE=1`
 

@@ -205,6 +205,10 @@ pub fn pycharm_keymap() -> Keymap {
     k.bind("ctrl-d", A::ShowDiff, Some(KeyContext::CommitView));
     k.bind("ctrl-d", A::ShowDiff, Some(KeyContext::GitLog));
 
+    // --- Python Console ---------------------------------------------------------
+    k.bind("ctrl-enter", A::RunCell, ED);
+    k.bind("alt-shift-e", A::ExecuteSelection, ED);
+
     // --- Database --------------------------------------------------------------
     const DB: Option<KeyContext> = Some(KeyContext::DatabaseView);
     const SQL: Option<KeyContext> = Some(KeyContext::SqlConsole);

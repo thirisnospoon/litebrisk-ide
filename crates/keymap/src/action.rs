@@ -324,6 +324,8 @@ actions! {
     RunAllHttpRequests => "Run All Requests in File", "HTTP Client";
 
     // Python tools
+    RunCell => "Run Cell (# %%) in Python Console", "Tools";
+    ExecuteSelection => "Execute Selection in Python Console", "Tools";
     TogglePythonConsole => "Python Console", "Tools";
     RerunPythonConsole => "Rerun Python Console", "Python Console";
     StopPythonConsole => "Stop Python Console", "Python Console";

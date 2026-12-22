@@ -103,30 +103,7 @@ impl Workspace {
         let root = self.root.clone();
         let p = cx.new(|cx| TerminalPanel::new_run(root, cx));
         cx.subscribe_in(&p, window, |this: &mut Self, panel, ev: &RunEvent, window, cx| match ev {
-            RunEvent::Open(path, line) => this.open_at(&path.clone(), *line, window, cx),
-            RunEvent::OpenAt(path, line, col) => {
-                this.open_file(&path.clone(), window, cx);
-                if let Some(ed) = this.active_editor().cloned() {
-                    let (l, c) = (line.saturating_sub(1), col.saturating_sub(1));
-                    ed.update(cx, |e, cx| e.select_on_line(l, c..c, cx));
-                }
-            }
-            RunEvent::OpenUrl(url) => {
-                // The program's output chose this link (OSC 8 can name any target): only web
-                // and mail links are opened.
-                let Some(url) = crate::links::external_url(url) else {
-                    this.status = crate::links::refused(url);
-                    return;
-                };
-                // A server bound to all interfaces is reached through localhost.
-                let url = url.replacen("://0.0.0.0", "://127.0.0.1", 1);
-                this.status = trf("Opening {url}", &[("url", &url)]);
-                // Smokes record the address instead of opening a browser.
-                if !crate::smoke::active() {
-                    let _ = crate::links::open_url(cx, &url);
-                }
-                this.last_url = Some(url);
-            }
+            RunEvent::Open(..) | RunEvent::OpenAt(..) | RunEvent::OpenFile(_) | RunEvent::OpenUrl(_) => this.open_output_link(ev, window, cx),
             RunEvent::OpenReport(path) => {
                 if let Err(e) = crate::links::open_report(cx, path) {
                     this.status = e;
@@ -173,6 +150,39 @@ impl Workspace {
     }
 
     /// A clicked console link: open the file at the (1-based) line.
+    /// A link clicked in the output of the Run window or the Terminal.
+    pub(super) fn open_output_link(&mut self, ev: &RunEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match ev {
+            RunEvent::Open(path, line) => self.open_at(path, *line, window, cx),
+            RunEvent::OpenAt(path, line, col) => {
+                self.open_file(path, window, cx);
+                if let Some(ed) = self.active_editor().cloned() {
+                    let (l, c) = (line.saturating_sub(1), col.saturating_sub(1));
+                    ed.update(cx, |e, cx| e.select_on_line(l, c..c, cx));
+                }
+            }
+            RunEvent::OpenFile(path) => self.open_file(path, window, cx),
+            RunEvent::OpenUrl(url) => {
+                // The program's output chose this link (OSC 8 can name any target): only web
+                // and mail links are opened.
+                let Some(url) = crate::links::external_url(url) else {
+                    self.status = crate::links::refused(url);
+                    return;
+                };
+                // A server bound to all interfaces is reached through localhost.
+                let url = url.replacen("://0.0.0.0", "://127.0.0.1", 1);
+                self.status = trf("Opening {url}", &[("url", &url)]);
+                // Smokes record the address instead of opening a browser.
+                if !crate::smoke::active() {
+                    let _ = crate::links::open_url(cx, &url);
+                }
+                self.last_url = Some(url);
+            }
+            _ => {}
+        }
+        cx.notify();
+    }
+
     fn open_at(&mut self, path: &Path, line: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.open_file(path, window, cx);
         if let Some(ed) = self.active_editor().cloned() {

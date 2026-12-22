@@ -23,6 +23,8 @@ pub enum RunTarget {
     Docker(run::devcontainer::DockerMark),
     /// A request of an `.http` / `.rest` file (sent by the HTTP Client).
     Http,
+    /// A `# %%` cell of a script: runs in the Python Console.
+    Cell,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -47,6 +49,29 @@ fn is_main_guard(line: &str) -> bool {
         || compact.starts_with("if'__main__'==__name__:")
 }
 
+/// Whether `line` starts a cell of a script: `# %%`, `# %% Title`, or the `# In[3]:` that
+/// notebooks exported as scripts have.
+pub fn is_cell_mark(line: &str) -> bool {
+    let Some(rest) = line.strip_prefix('#').map(str::trim_start) else { return false };
+    if rest.starts_with("%%") {
+        return true;
+    }
+    let number = rest.strip_prefix("In[").and_then(|r| r.split_once(']')).map(|(n, _)| n.trim());
+    number.is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// The lines of the cell `line` is in; the lines before the first mark are a cell too. None
+/// in a file without marks.
+pub fn cell_lines(text: &str, line: usize) -> Option<std::ops::Range<usize>> {
+    let marks: Vec<usize> = text.lines().enumerate().filter(|(_, l)| is_cell_mark(l)).map(|(n, _)| n).collect();
+    if marks.is_empty() {
+        return None;
+    }
+    let next = marks.partition_point(|&m| m <= line);
+    let start = if next == 0 { 0 } else { marks[next - 1] };
+    Some(start..marks.get(next).copied().unwrap_or_else(|| text.lines().count()))
+}
+
 /// The run targets of a Python file's text.
 pub fn run_marks(text: &str, test_file: bool) -> Vec<RunMark> {
     let mut out = Vec::new();
@@ -56,6 +81,10 @@ pub fn run_marks(text: &str, test_file: bool) -> Vec<RunMark> {
     let mut class: Option<(String, bool)> = None;
     for (n, line) in text.lines().enumerate() {
         let t = line.trim_start();
+        // A Markdown cell (`# %% [markdown]`) has nothing to run.
+        if is_cell_mark(line) && !line.contains("[markdown]") {
+            out.push(RunMark { line: n, target: RunTarget::Cell });
+        }
         if t.is_empty() || t.starts_with('#') {
             continue;
         }
@@ -243,7 +272,7 @@ impl Editor {
     pub fn test_status(&self, target: &RunTarget) -> Option<TestStatus> {
         match target {
             RunTarget::Test(scope) => self.test_results.get(&scope_key(scope)).copied(),
-            RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http => None,
+            RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell => None,
         }
     }
 
@@ -294,6 +323,20 @@ impl Editor {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cells() {
+        for (l, yes) in [("# %%", true), ("#%% Load", true), ("# In[3]:", true), ("# In[ ]:", true), ("# In[x]", false), ("# 100%%", false), ("x = 1  # %%", false), ("    # %%", false)] {
+            assert_eq!(is_cell_mark(l), yes, "{l}");
+        }
+        let src = "import os\n\n# %% Load\nx = 1\n\n# %% [markdown]\n# Text\n# %%\nprint(x)\n";
+        assert_eq!(lines(&run_marks(src, false)), vec![(3, RunTarget::Cell), (8, RunTarget::Cell)]);
+        assert_eq!(cell_lines(src, 0), Some(0..2));
+        assert_eq!(cell_lines(src, 2), Some(2..5));
+        assert_eq!(cell_lines(src, 4), Some(2..5));
+        assert_eq!(cell_lines(src, 8), Some(7..9));
+        assert_eq!(cell_lines("x = 1\n", 0), None);
+    }
 
     fn lines(m: &[RunMark]) -> Vec<(usize, RunTarget)> {
         m.iter().map(|m| (m.line + 1, m.target.clone())).collect()

@@ -851,11 +851,17 @@ msgstr "파일의 모든 요청 실행"
 msgid "HTTP Client"
 msgstr "HTTP 클라이언트"
 
-msgid "Python Console"
-msgstr "Python 콘솔"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "Python 콘솔에서 셀(# %%) 실행"
 
 msgid "Tools"
 msgstr "도구"
+
+msgid "Execute Selection in Python Console"
+msgstr "Python 콘솔에서 선택 영역 실행"
+
+msgid "Python Console"
+msgstr "Python 콘솔"
 
 msgid "Rerun Python Console"
 msgstr "Python 콘솔 다시 시작"
@@ -3764,8 +3770,14 @@ msgstr "{name} (현재)"
 msgid "All users"
 msgstr "모든 사용자"
 
+msgid "Text in changes"
+msgstr "변경 내용의 텍스트"
+
 msgid "Text or hash"
 msgstr "텍스트 또는 해시"
+
+msgid "Search in Changed Lines"
+msgstr "변경된 줄에서 검색"
 
 msgid "Branch"
 msgstr "브랜치"
@@ -6268,6 +6280,9 @@ msgstr "스크래치 파일을 만들 수 없습니다: {error}"
 
 msgid "Created scratch file {name}"
 msgstr "스크래치 파일 {name}을(를) 만들었습니다"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "이 파일에 셀이 없습니다. # %% 줄로 셀을 시작하세요"
 
 msgid "running"
 msgstr "실행 중"

@@ -34,6 +34,30 @@ fn links() {
     assert!(find_links("time 12:30 ok").is_empty());
 }
 
+/// Any word may be a path; the place after it and what wraps it are told apart.
+#[test]
+fn paths_under_the_pointer() {
+    let at = |line: &str, needle: &str| {
+        let col = line[..line.find(needle).expect("the needle")].chars().count();
+        paths_at(line, col).into_iter().map(|l| (l.path, l.line, l.col)).collect::<Vec<_>>()
+    };
+    let p = |s: &str, l: usize, c: usize| (s.to_string(), l, c);
+    assert_eq!(at("	modified:   app/main.py", "main"), [p("app/main.py", 0, 0)]);
+    assert_eq!(at("  --> app/main.py:3:7", "main"), [p("app/main.py", 3, 7)]);
+    assert_eq!(at("src/x.ts(12,5): error TS1", "src"), [p("src/x.ts", 12, 5), p("src/x.ts", 0, 0)]);
+    assert_eq!(at("+++ b/app/main.py", "app"), [p("b/app/main.py", 0, 0), p("app/main.py", 0, 0)]);
+    assert_eq!(at("wrote \"my docs/a b.txt\".", "docs")[0], p("my docs/a b.txt", 0, 0));
+    assert_eq!(at("--out=build/x.whl", "build"), [p("--out=build/x.whl", 0, 0), p("build/x.whl", 0, 0)]);
+    assert_eq!(at(r"see C:\p\x.py:3.", "x.py"), [p(r"C:\p\x.py", 3, 0)]);
+    assert_eq!(at(r"in C:\p\x.py", "x.py"), [p(r"C:\p\x.py", 0, 0)]);
+    // The underlined part: characters, not bytes.
+    assert_eq!(paths_at("файл b/ж.py:2, да", 8), [
+        Link { cols: 5..13, path: "b/ж.py".into(), line: 2, col: 0 },
+        Link { cols: 7..13, path: "ж.py".into(), line: 2, col: 0 },
+    ]);
+    assert!(paths_at("a b", 1).is_empty() && paths_at("ab", 2).is_empty());
+}
+
 /// "Open in Terminal" lines quote everything and leave PATH to the terminal.
 #[test]
 fn shell_line_for_the_terminal() {

@@ -15,7 +15,7 @@ use std::time::Duration;
 
 /// Commits the Git log loads (git log, parsing and the graph run off the UI thread; the
 /// list draws only the rows on screen).
-const LOG_LIMIT: usize = 20_000;
+pub(super) const LOG_LIMIT: usize = 20_000;
 /// Logs shorter than this load fast enough without a commit-graph.
 const COMMIT_GRAPH_MIN: usize = 2_000;
 /// Git refreshes asked for within this time of each other run once.
@@ -167,6 +167,15 @@ impl Git {
             filter: super::git_log_filter::LogFilter::new(cx),
             graph_checked: false,
         }
+    }
+
+    /// Shows `log`; the selected commit stays selected when it is there.
+    fn set_log(&mut self, log: Vec<Commit>, graph: Vec<GraphRow>) {
+        let selected = self.log_selected.and_then(|i| self.log.get(i)).map(|c| c.hash.clone());
+        self.log_selected = selected.and_then(|h| log.iter().position(|c| c.hash == h));
+        self.graph = graph;
+        self.log = log;
+        self.log_loaded = true;
     }
 
     /// Rows of the commit window: tracked changes, then unversioned files.
@@ -495,6 +504,7 @@ impl Workspace {
         g.refresh_running = true;
         g.refresh_again = false;
         let repo = g.repo.clone();
+        g.filter.drop_stale_search();
         let query = g.filter.query.clone();
         let (old_stamp, old_refs_fp, old_log_fp) = (g.refs_stamp, g.refs_fp, g.log_fp);
         let confirm = !g.confirmed;
@@ -523,13 +533,16 @@ impl Workspace {
                 }
                 _ => None,
             };
-            let log = (want_log && (log_fp.is_none() || log_fp != old_log_fp)).then(|| {
+            let log_due = want_log && (log_fp.is_none() || log_fp != old_log_fp);
+            // A search in the changes may take long: it runs on its own after this.
+            let search = (log_due && query.reads_changes()).then_some(log_fp);
+            let log = (log_due && search.is_none()).then(|| {
                 let log = repo.log_query(LOG_LIMIT, &query).unwrap_or_default();
                 let graph = git::layout(log.iter().map(|c| (c.hash.as_str(), c.parents.as_slice())));
                 (log, graph)
             });
             let refs = refs.map(|r| (r.map(|r| r.branches).unwrap_or_default(), stamp, refs_fp));
-            Ok((st, refs, log.map(|l| (l, log_fp)), query))
+            Ok((st, refs, log.map(|l| (l, log_fp)), search, query))
         });
         cx.spawn(async move |this, cx| {
             let res = task.await;
@@ -538,7 +551,7 @@ impl Workspace {
                 if this.git(cx).is_none_or(|g| g.refresh_gen != gen) {
                     return;
                 }
-                let (st, refs, log, query) = match res {
+                let (st, refs, log, search, query) = match res {
                     Ok(r) => r,
                     // git disagrees with the `.git` found on disk (`GIT_DIR`, `safe.directory`,
                     // no git installed): its answer stands.
@@ -570,6 +583,9 @@ impl Workspace {
                     }
                 }
                 this.apply_git(st, refs.map(|r| r.0), log.map(|l| l.0), cx);
+                if let Some(fp) = search {
+                    this.search_log_changes(query, fp, cx);
+                }
                 if this.git(cx).is_some_and(|g| g.refresh_again) {
                     this.refresh_git(cx);
                 }
@@ -625,11 +641,7 @@ impl Workspace {
             g.branches = br;
         }
         if let Some((log, graph)) = log {
-            let sel_hash = g.log_selected.and_then(|i| g.log.get(i)).map(|c| c.hash.clone());
-            g.graph = graph;
-            g.log = log;
-            g.log_loaded = true;
-            g.log_selected = sel_hash.and_then(|h| g.log.iter().position(|c| c.hash == h));
+            g.set_log(log, graph);
         }
         drop(guard);
         self.maintain_commit_graph(cx);
@@ -651,6 +663,20 @@ impl Workspace {
             self.open_conflicts(cx);
         }
         if self.git(cx).is_some_and(|g| g.log_selected.is_none() && !g.log.is_empty()) {
+            self.select_log(0, cx);
+        }
+        cx.notify();
+    }
+
+    /// The result of a search in the commits' changes, for the refs' state `fp`.
+    pub(super) fn log_found(&mut self, log: Vec<Commit>, graph: Vec<GraphRow>, fp: Option<u64>, cx: &mut Context<Self>) {
+        let Some(mut g) = self.git_mut(cx) else { return };
+        g.log_fp = fp;
+        g.set_log(log, graph);
+        let select = g.log_selected.is_none() && !g.log.is_empty();
+        drop(g);
+        self.maintain_commit_graph(cx);
+        if select {
             self.select_log(0, cx);
         }
         cx.notify();
@@ -1837,6 +1863,7 @@ impl Workspace {
 
         // Commit list.
         let n = g.log.len();
+        let searching = g.filter.searching();
         let commits = uniform_list(
             "git-log",
             n,
@@ -2064,7 +2091,9 @@ impl Workspace {
             .flex()
             .flex_col()
             .when(n == 0, |d| {
-                d.child(div().p(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(if !g.log_loaded {
+                d.child(div().p(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(if g.filter.searching() {
+                    tr("Searching…")
+                } else if !g.log_loaded {
                     tr("Loading…")
                 } else if g.filter.query.is_empty() {
                     tr("No commits yet")
@@ -2176,7 +2205,7 @@ impl Workspace {
                             .one_line()
                             .text_color(Theme::text_dim())
                             .text_size(ui_px(12.))
-                            .child(trf("{n} commits", &[("n", &n.to_string())])),
+                            .child(if searching { tr("Searching…").to_string() } else { trf("{n} commits", &[("n", &n.to_string())]) }),
                     )
                     .child(
                         div()

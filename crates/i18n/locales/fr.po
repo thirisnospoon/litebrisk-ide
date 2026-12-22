@@ -851,11 +851,17 @@ msgstr "Exécuter toutes les requêtes du fichier"
 msgid "HTTP Client"
 msgstr "Client HTTP"
 
-msgid "Python Console"
-msgstr "Console Python"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "Exécuter la cellule (# %%) dans la console Python"
 
 msgid "Tools"
 msgstr "Outils"
+
+msgid "Execute Selection in Python Console"
+msgstr "Exécuter la sélection dans la console Python"
+
+msgid "Python Console"
+msgstr "Console Python"
 
 msgid "Rerun Python Console"
 msgstr "Relancer la console Python"
@@ -3764,8 +3770,14 @@ msgstr "{name} (actuelle)"
 msgid "All users"
 msgstr "Tous les utilisateurs"
 
+msgid "Text in changes"
+msgstr "Texte dans les modifications"
+
 msgid "Text or hash"
 msgstr "Texte ou hash"
+
+msgid "Search in Changed Lines"
+msgstr "Rechercher dans les lignes modifiées"
 
 msgid "Branch"
 msgstr "Branche"
@@ -6268,6 +6280,9 @@ msgstr "Impossible de créer un fichier brouillon : {error}"
 
 msgid "Created scratch file {name}"
 msgstr "Fichier brouillon {name} créé"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "Aucune cellule dans ce fichier : commencez-en une par une ligne # %%"
 
 msgid "running"
 msgstr "en cours"

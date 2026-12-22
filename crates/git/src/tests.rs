@@ -306,6 +306,13 @@ fn log_filters() {
     assert_eq!(subjects(&by_hash), vec!["Add parser"]);
     let authors = repo.authors().unwrap();
     assert!(authors.contains(&"Bob".to_string()) && authors.contains(&"Test".to_string()), "{authors:?}");
+    // The text of changed lines: literal, and not the message.
+    let changed = |t: &str| subjects(&LogQuery { text: t.into(), in_changes: true, ..Default::default() });
+    assert_eq!(changed("x = 1"), vec!["Fix PARSER bug", "Add parser"], "added in one, removed in the other");
+    assert_eq!(changed("X = 2"), vec!["Fix PARSER bug"]);
+    assert!(changed("x . 2").is_empty() && changed("x.*2").is_empty() && changed("parser").is_empty());
+    let stop = std::sync::atomic::AtomicBool::new(true);
+    assert!(repo.log_query_until(100, &LogQuery { text: "x".into(), in_changes: true, ..Default::default() }, &stop).is_err());
     // Paths and Date: an old commit of another file.
     fs::write(
         d.join("old.py"),

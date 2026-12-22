@@ -19,7 +19,11 @@ fn char_col(s: &str, byte: usize) -> usize {
     s[..byte].chars().count()
 }
 
-const EXTS: &[&str] = &[".py", ".pyi", ".pyw", ".js", ".ts", ".tsx", ".jsx", ".toml", ".cfg", ".txt", ".html", ".sql"];
+const EXTS: &[&str] = &[
+    ".py", ".pyi", ".pyw", ".pyx", ".ipynb", ".js", ".mjs", ".cjs", ".ts", ".mts", ".tsx", ".jsx", ".vue", ".svelte", ".css", ".scss", ".less", ".html", ".jinja",
+    ".j2", ".sql", ".toml", ".cfg", ".ini", ".json", ".yaml", ".yml", ".txt", ".md", ".rst", ".sh", ".ps1", ".rs", ".go", ".java", ".kt", ".c", ".h", ".cc", ".cpp",
+    ".hpp", ".cs", ".rb", ".php", ".lua",
+];
 
 fn digits(s: &str) -> (usize, usize) {
     let n = s.bytes().take_while(u8::is_ascii_digit).count();
@@ -78,6 +82,76 @@ pub fn find_links(line: &str) -> Vec<Link> {
         i += 1;
     }
     out
+}
+
+/// What the text around character `col` may name as a path, the likeliest reading first.
+/// Any word is a candidate (`git status`, `ls`), so the caller keeps the first that exists.
+/// `line` is 0 when the text gives none.
+pub fn paths_at(line: &str, col: usize) -> Vec<Link> {
+    let chars: Vec<char> = line.chars().collect();
+    if col >= chars.len() {
+        return Vec::new();
+    }
+    let mut out: Vec<Link> = Vec::new();
+    // Quoted: the whole string, spaces included.
+    for q in ['"', '\'', '`'] {
+        let before = chars[..col].iter().filter(|&&c| c == q).count();
+        if before % 2 == 1 {
+            let start = chars[..col].iter().rposition(|&c| c == q).map_or(0, |i| i + 1);
+            if let Some(end) = chars[col..].iter().position(|&c| c == q) {
+                push_path(&chars, start..col + end, &mut out);
+            }
+        }
+    }
+    // The word, then the word cut at punctuation that wraps or joins paths.
+    let hard = |c: char| c.is_whitespace() || matches!(c, '"' | '\'' | '`');
+    let soft = |c: char| hard(c) || matches!(c, '(' | ')' | '[' | ']' | '{' | '}' | '<' | '>' | ',' | ';' | '=' | '|');
+    for cut in [&hard as &dyn Fn(char) -> bool, &soft] {
+        if cut(chars[col]) {
+            continue;
+        }
+        let start = chars[..col].iter().rposition(|&c| cut(c)).map_or(0, |i| i + 1);
+        let end = chars[col..].iter().position(|&c| cut(c)).map_or(chars.len(), |i| col + i);
+        push_path(&chars, start..end, &mut out);
+    }
+    out
+}
+
+/// Adds `cols` of the line as a path: with its `:12:5`, `(12,5)` or `(12)` taken as the
+/// place, and without the `a/` or `b/` of a diff.
+fn push_path(chars: &[char], mut cols: Range<usize>, out: &mut Vec<Link>) {
+    while cols.end > cols.start && matches!(chars[cols.end - 1], '.' | ',' | ';' | ':' | '!' | '?') {
+        cols.end -= 1;
+    }
+    let text: String = chars[cols.clone()].iter().collect();
+    let mut add = |path: &str, skipped: usize, line: usize, col: usize| {
+        let link = Link { cols: cols.start + skipped..cols.end, path: path.to_string(), line, col };
+        if !path.is_empty() && !out.contains(&link) {
+            out.push(link);
+        }
+    };
+    let (path, line, col) = split_place(&text);
+    add(path, 0, line, col);
+    if let Some(rest) = path.strip_prefix("a/").or_else(|| path.strip_prefix("b/")) {
+        add(rest, 2, line, col);
+    }
+}
+
+/// `app.py:12:5`, `app.py:12`, `app.ts(12,5)`, `app.ts(12)`: the path, the line and the
+/// column (0: none).
+fn split_place(text: &str) -> (&str, usize, usize) {
+    let number = |s: &str| (!s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())).then(|| s.parse::<usize>().ok()).flatten();
+    if let Some((path, place)) = text.strip_suffix(')').and_then(|t| t.rsplit_once('(')) {
+        let (l, c) = place.split_once(',').unwrap_or((place, "0"));
+        if let (Some(l), Some(c)) = (number(l.trim()), number(c.trim())) {
+            return (path, l, c);
+        }
+    }
+    let Some((head, last)) = text.rsplit_once(':').and_then(|(h, l)| Some((h, number(l)?))) else { return (text, 0, 0) };
+    match head.rsplit_once(':').and_then(|(h, l)| Some((h, number(l)?))) {
+        Some((path, line)) => (path, line, last),
+        None => (head, last, 0),
+    }
 }
 
 /// `http://` and `https://` links in a line: character columns and the URL (trailing

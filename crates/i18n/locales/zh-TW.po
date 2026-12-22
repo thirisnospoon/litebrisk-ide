@@ -851,11 +851,17 @@ msgstr "執行檔案中的所有要求"
 msgid "HTTP Client"
 msgstr "HTTP 用戶端"
 
-msgid "Python Console"
-msgstr "Python 主控台"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "在 Python 主控台中執行儲存格 (# %%)"
 
 msgid "Tools"
 msgstr "工具"
+
+msgid "Execute Selection in Python Console"
+msgstr "在 Python 主控台中執行選取範圍"
+
+msgid "Python Console"
+msgstr "Python 主控台"
 
 msgid "Rerun Python Console"
 msgstr "重新執行 Python 主控台"
@@ -3764,8 +3770,14 @@ msgstr "{name} (目前)"
 msgid "All users"
 msgstr "所有使用者"
 
+msgid "Text in changes"
+msgstr "變更中的文字"
+
 msgid "Text or hash"
 msgstr "文字或雜湊"
+
+msgid "Search in Changed Lines"
+msgstr "在變更的行中搜尋"
 
 msgid "Branch"
 msgstr "分支"
@@ -6268,6 +6280,9 @@ msgstr "無法建立草稿檔案:{error}"
 
 msgid "Created scratch file {name}"
 msgstr "已建立草稿檔案 {name}"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "此檔案中沒有儲存格：以 # %% 行開始一個儲存格"
 
 msgid "running"
 msgstr "執行中"

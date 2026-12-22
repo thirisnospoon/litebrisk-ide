@@ -851,11 +851,17 @@ msgstr "Ejecutar todas las solicitudes del archivo"
 msgid "HTTP Client"
 msgstr "Cliente HTTP"
 
-msgid "Python Console"
-msgstr "Consola de Python"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "Ejecutar celda (# %%) en la consola de Python"
 
 msgid "Tools"
 msgstr "Herramientas"
+
+msgid "Execute Selection in Python Console"
+msgstr "Ejecutar selección en la consola de Python"
+
+msgid "Python Console"
+msgstr "Consola de Python"
 
 msgid "Rerun Python Console"
 msgstr "Reiniciar consola de Python"
@@ -3764,8 +3770,14 @@ msgstr "{name} (actual)"
 msgid "All users"
 msgstr "Todos los usuarios"
 
+msgid "Text in changes"
+msgstr "Texto en los cambios"
+
 msgid "Text or hash"
 msgstr "Texto o hash"
+
+msgid "Search in Changed Lines"
+msgstr "Buscar en las líneas modificadas"
 
 msgid "Branch"
 msgstr "Rama"
@@ -6268,6 +6280,9 @@ msgstr "No se puede crear un archivo temporal: {error}"
 
 msgid "Created scratch file {name}"
 msgstr "Archivo temporal {name} creado"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "No hay celdas en este archivo: empiece una con una línea # %%"
 
 msgid "running"
 msgstr "en ejecución"

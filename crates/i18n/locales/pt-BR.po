@@ -851,11 +851,17 @@ msgstr "Executar Todas as Requisições no Arquivo"
 msgid "HTTP Client"
 msgstr "Cliente HTTP"
 
-msgid "Python Console"
-msgstr "Console Python"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "Executar célula (# %%) no console Python"
 
 msgid "Tools"
 msgstr "Ferramentas"
+
+msgid "Execute Selection in Python Console"
+msgstr "Executar seleção no console Python"
+
+msgid "Python Console"
+msgstr "Console Python"
 
 msgid "Rerun Python Console"
 msgstr "Reiniciar Console Python"
@@ -3764,8 +3770,14 @@ msgstr "{name} (atual)"
 msgid "All users"
 msgstr "Todos os usuários"
 
+msgid "Text in changes"
+msgstr "Texto nas alterações"
+
 msgid "Text or hash"
 msgstr "Texto ou hash"
+
+msgid "Search in Changed Lines"
+msgstr "Pesquisar nas linhas alteradas"
 
 msgid "Branch"
 msgstr "Branch"
@@ -6268,6 +6280,9 @@ msgstr "Não foi possível criar um arquivo de rascunho: {error}"
 
 msgid "Created scratch file {name}"
 msgstr "Arquivo de rascunho {name} criado"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "Não há células neste arquivo: comece uma com uma linha # %%"
 
 msgid "running"
 msgstr "em execução"

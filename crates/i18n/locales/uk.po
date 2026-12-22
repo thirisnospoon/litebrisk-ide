@@ -851,11 +851,17 @@ msgstr "Виконати всі запити у файлі"
 msgid "HTTP Client"
 msgstr "HTTP-клієнт"
 
-msgid "Python Console"
-msgstr "Консоль Python"
+msgid "Run Cell (# %%) in Python Console"
+msgstr "Виконати комірку (# %%) у консолі Python"
 
 msgid "Tools"
 msgstr "Інструменти"
+
+msgid "Execute Selection in Python Console"
+msgstr "Виконати виділене в консолі Python"
+
+msgid "Python Console"
+msgstr "Консоль Python"
 
 msgid "Rerun Python Console"
 msgstr "Перезапустити консоль Python"
@@ -3764,8 +3770,14 @@ msgstr "{name} (поточна)"
 msgid "All users"
 msgstr "Усі користувачі"
 
+msgid "Text in changes"
+msgstr "Текст у змінах"
+
 msgid "Text or hash"
 msgstr "Текст або хеш"
+
+msgid "Search in Changed Lines"
+msgstr "Шукати у змінених рядках"
 
 msgid "Branch"
 msgstr "Гілка"
@@ -6268,6 +6280,9 @@ msgstr "Не вдалося створити файл чернетки: {error}"
 
 msgid "Created scratch file {name}"
 msgstr "Створено файл чернетки {name}"
+
+msgid "No cells in this file: start one with a # %% line"
+msgstr "У цьому файлі немає комірок: почніть комірку рядком # %%"
 
 msgid "running"
 msgstr "виконується"

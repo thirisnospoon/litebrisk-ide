@@ -78,6 +78,7 @@ mod refactor_ui;
 mod run_anything_ui;
 mod run_config_ui;
 mod run_marks_ui;
+mod script_cells_ui;
 mod run_ui;
 mod scratch_ui;
 mod settings_transfer_ui;
@@ -1254,6 +1255,7 @@ impl Workspace {
                     }
                 })
                 .detach();
+                cx.subscribe_in(&t, window, |this: &mut Self, _, ev, window, cx| this.open_output_link(ev, window, cx)).detach();
                 self.terminal = Some(t.clone());
                 t
             }
@@ -1726,6 +1728,8 @@ impl Workspace {
                 }
             }
             A::TogglePythonConsole => self.toggle_python_console(window, cx),
+            A::RunCell => self.run_cell(cx),
+            A::ExecuteSelection => self.execute_selection(cx),
             A::TogglePythonPackages => self.toggle_python_packages(window, cx),
             A::SyncPythonEnvironment => match run::pyproj::detect(&self.root) {
                 Some(m) => self.sync_env(m, cx),

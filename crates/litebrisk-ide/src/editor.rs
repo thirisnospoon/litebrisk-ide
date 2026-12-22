@@ -1161,6 +1161,15 @@ impl Editor {
         cx.notify();
     }
 
+    /// The caret to the first character of `line`, scrolling only as far as needed.
+    pub fn move_to_line(&mut self, line: usize, cx: &mut Context<Self>) {
+        let line = line.min(self.buffer.len_lines().saturating_sub(1));
+        let ws = self.buffer.line(line).chars().take_while(|c| *c == ' ' || *c == '\t').count();
+        self.buffer.set_caret(self.buffer.line_col_to_pos(line, ws), false);
+        self.ensure_caret_visible();
+        cx.notify();
+    }
+
     /// Select `cols` (chars) on `line` and scroll it into view — navigating to a search result.
     pub fn select_on_line(&mut self, line: usize, cols: Range<usize>, cx: &mut Context<Self>) {
         let anchor = self.buffer.line_col_to_pos(line, cols.start);

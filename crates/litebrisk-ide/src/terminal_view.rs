@@ -35,8 +35,18 @@ struct Tab {
     number: usize,
     /// The shell's name for Terminal tabs ("PowerShell", "Git Bash").
     shell: String,
+    /// The folder the tab started in: paths its programs print are looked up there first.
+    dir: PathBuf,
     /// Set for Run window tabs.
     run: Option<RunTab>,
+}
+
+/// The link under the pointer while Ctrl is held: its cells in the snapshot and their text,
+/// so output that moved it away is not underlined.
+#[derive(PartialEq, Eq)]
+struct LinkHover {
+    cells: Vec<usize>,
+    text: String,
 }
 
 struct RunTab {
@@ -86,6 +96,8 @@ pub enum RunEvent {
     Open(PathBuf, usize),
     /// A `file.py:12:5` link: line and column (1-based).
     OpenAt(PathBuf, usize, usize),
+    /// A path without a line: the file, with the caret where it was.
+    OpenFile(PathBuf),
     /// An `http(s)://` link was clicked (a server's address).
     OpenUrl(String),
     /// An HTML report Litebrisk IDE wrote (exported test results): open it in the browser.
@@ -198,6 +210,7 @@ pub struct TerminalPanel {
     pub failed_first: bool,
     /// The Test History list is open.
     pub history_open: bool,
+    link_hover: Option<LinkHover>,
     bar: crate::scrollbar::BarState,
     /// The tab the console was last drawn with.
     drawn_tab: Option<u64>,
@@ -390,6 +403,7 @@ impl TerminalPanel {
             search: Default::default(),
             failed_first: false,
             history_open: false,
+            link_hover: None,
             bar: Default::default(),
             drawn_tab: None,
         }
@@ -466,6 +480,7 @@ sys.exit(r)";
             title: String::new(),
             number: 0,
             shell: String::new(),
+            dir: self.root.clone(),
             run: Some(RunTab {
                 name: name.clone(),
                 cfg,
@@ -662,29 +677,33 @@ sys.exit(r)";
         self.session().map(|s| s.text())
     }
 
-    /// Resolve a console link against the run's working directory.
-    fn link_target(&self, path: &str, line: usize) -> Option<(PathBuf, usize)> {
+    /// The file a printed path names: looked up in the run's working directory, or in the
+    /// folder the shell started in and the project.
+    fn link_target(&self, path: &str) -> Option<PathBuf> {
         // A network path printed by a program is not looked at: that alone connects to the
         // host with the user's credentials.
         if !crate::links::local_path(path) {
             return None;
         }
-        let run_cmd = self.tabs.get(self.active).and_then(|t| t.run.as_ref()).map(|r| &r.cmd);
+        let tab = self.tabs.get(self.active);
+        let run_cmd = tab.and_then(|t| t.run.as_ref()).map(|r| &r.cmd);
         // A path printed on an SSH host is the project's file.
         if let Some(p) = run_cmd.and_then(|c| run::ssh::to_local(&c.env, path)) {
-            return p.is_file().then_some((p, line));
+            return p.is_file().then_some(p);
         }
-        let cwd = run_cmd.map(|c| c.cwd.clone()).unwrap_or_else(|| self.root.clone());
-        let p = PathBuf::from(path);
-        let p = if p.is_absolute() { p } else { cwd.join(p) };
-        p.is_file().then_some((p, line))
+        // `join` keeps an absolute path as it is.
+        let dirs = match run_cmd {
+            Some(c) => vec![&c.cwd],
+            None => tab.map(|t| &t.dir).into_iter().chain([&self.root]).collect(),
+        };
+        dirs.into_iter().map(|d| d.join(path)).find(|p| p.is_file())
     }
 
     /// First link in the active tab that points to an existing file (smoke tests).
     #[cfg(feature = "smoke")]
     pub fn first_link(&self) -> Option<(PathBuf, usize)> {
         let text = self.active_text()?;
-        text.lines().flat_map(run::find_links).find_map(|l| self.link_target(&l.path, l.line))
+        text.lines().flat_map(run::find_links).find_map(|l| self.link_target(&l.path).map(|p| (p, l.line)))
     }
 
     /// First `http(s)://` link in the active tab (smoke tests).
@@ -701,27 +720,62 @@ sys.exit(r)";
         true
     }
 
-    /// The `http(s)://` link under a grid cell, if any.
-    fn url_at(&self, row: usize, col: usize) -> Option<String> {
-        let snap = self.session()?.snapshot();
-        if row >= snap.rows {
+    /// The link under a grid cell and its cells in the snapshot: an OSC 8 hyperlink, a
+    /// `file.py:12` place, a web address; with `any_path`, also a bare path of a file that
+    /// exists.
+    fn target_at(&self, row: usize, col: usize, any_path: bool) -> Option<(RunEvent, LinkHover)> {
+        let session = self.session()?;
+        let snap = session.snapshot();
+        if row >= snap.rows || col >= snap.cols {
             return None;
+        }
+        let hover = |cells: Vec<usize>| {
+            let text = cells.iter().map(|&i| snap.cells[i].c).collect();
+            LinkHover { cells, text }
+        };
+        if let Some(uri) = session.hyperlink_at(row, col) {
+            let same = |c: &usize| session.hyperlink_at(row, *c).as_deref() == Some(&uri);
+            let start = (0..col).rev().take_while(same).last().unwrap_or(col);
+            let end = (col..snap.cols).take_while(same).last().unwrap_or(col);
+            return Some((Self::hyperlink_event(&uri), hover((start..=end).map(|c| row * snap.cols + c).collect())));
         }
         let (text, idx, _) = line_text(&snap, row);
         let ch = idx.iter().position(|&i| i >= row * snap.cols + col)?;
-        run::find_urls(&text).into_iter().find(|(r, _)| r.contains(&ch)).map(|(_, u)| u)
+        let cells = |cols: std::ops::Range<usize>| hover(idx.get(cols).unwrap_or_default().to_vec());
+        let open = |l: &run::Link| {
+            let path = self.link_target(&l.path)?;
+            Some(match (l.line, l.col) {
+                (0, _) => RunEvent::OpenFile(path),
+                (line, 0) => RunEvent::Open(path, line),
+                (line, col) => RunEvent::OpenAt(path, line, col),
+            })
+        };
+        if let Some(l) = run::find_links(&text).into_iter().find(|l| l.cols.contains(&ch)) {
+            if let Some(ev) = open(&l) {
+                return Some((ev, cells(l.cols)));
+            }
+        }
+        if let Some((cols, url)) = run::find_urls(&text).into_iter().find(|(r, _)| r.contains(&ch)) {
+            return Some((RunEvent::OpenUrl(url), cells(cols)));
+        }
+        if !any_path {
+            return None;
+        }
+        run::paths_at(&text, ch).into_iter().find_map(|l| open(&l).map(|ev| (ev, cells(l.cols))))
     }
 
-    /// The link under a grid cell, if any.
-    fn link_at(&self, row: usize, col: usize) -> Option<(PathBuf, usize, usize)> {
-        let snap = self.session()?.snapshot();
-        if row >= snap.rows {
-            return None;
+    /// Ctrl over a link underlines it and shows the hand; anything else clears that.
+    fn hover_link(&mut self, at: Point<Pixels>, ctrl: bool, cx: &mut Context<Self>) {
+        let inside = self.grid.is_some_and(|g| g.bounds.contains(&at));
+        let hover = (ctrl && inside && !self.selecting)
+            .then(|| self.cell_at(at))
+            .flatten()
+            .and_then(|(row, col, _)| self.target_at(row, col, true))
+            .map(|(_, h)| h);
+        if hover != self.link_hover {
+            self.link_hover = hover;
+            cx.notify();
         }
-        let (text, idx, _) = line_text(&snap, row);
-        let ch = idx.iter().position(|&i| i >= row * snap.cols + col)?;
-        let l = run::find_links(&text).into_iter().find(|l| l.cols.contains(&ch))?;
-        self.link_target(&l.path, l.line).map(|(p, line)| (p, line, l.col))
     }
 
     /// What an OSC 8 hyperlink opens: a `file://` URI (with `#L12` or `:12` for a line) in
@@ -741,6 +795,28 @@ sys.exit(r)";
             }
         }
         RunEvent::OpenUrl(uri.to_string())
+    }
+
+    /// Moves the pointer onto the last `needle` on the screen with Ctrl held and clicks: the
+    /// text underlined before the click (smoke tests).
+    #[cfg(feature = "smoke")]
+    pub fn ctrl_click_text(&mut self, needle: &str, window: &mut Window, cx: &mut Context<Self>) -> Option<String> {
+        let snap = self.session()?.snapshot();
+        let g = self.grid?;
+        let (row, col) = (0..snap.rows).rev().find_map(|r| {
+            let (text, idx) = row_text(&snap.cells[r * snap.cols..(r + 1) * snap.cols]);
+            text.find(needle).map(|b| (r, idx[text[..b].chars().count()]))
+        })?;
+        let at = g.bounds.origin + point(g.cell_w * (col as f32 + 0.5), px((row as f32 + 0.5) * CELL_H));
+        self.hover_link(at, false, cx);
+        let plain = self.link_hover.is_some();
+        self.hover_link(at, true, cx);
+        let hovered = self.link_hover.as_ref().map(|h| h.text.clone()).filter(|_| !plain);
+        let modifiers = gpui::Modifiers::secondary_key();
+        self.on_mouse_down(&MouseDownEvent { button: MouseButton::Left, position: at, modifiers, click_count: 1, first_mouse: false }, window, cx);
+        // The button is up again: a press beside a link starts a selection.
+        self.selecting = false;
+        hovered
     }
 
     /// Foreground color of the first on-screen cell of `needle` (smoke tests).
@@ -788,11 +864,9 @@ sys.exit(r)";
                         cx.emit(Self::hyperlink_event(&u));
                         return true;
                     }
-                } else {
-                    if let Some((p, l, col)) = self.link_at(r, c) {
-                        cx.emit(if col > 0 { RunEvent::OpenAt(p, l, col) } else { RunEvent::Open(p, l) });
-                        return true;
-                    }
+                } else if let Some((ev @ (RunEvent::Open(..) | RunEvent::OpenAt(..)), _)) = self.target_at(r, c, false) {
+                    cx.emit(ev);
+                    return true;
                 }
             }
         }
@@ -839,9 +913,8 @@ sys.exit(r)";
         let tx = self.events.clone();
         let (cols, rows) = self.tabs.get(self.active).map(|t| t.session.size()).unwrap_or((120, 12));
         let mut opts = SpawnOptions::for_project(&self.root);
-        if let Some(d) = self.start_dir.take() {
-            opts.cwd = Some(d);
-        }
+        let dir = self.start_dir.take().unwrap_or_else(|| self.root.clone());
+        opts.cwd = Some(dir.clone());
         if let Some(a) = &self.activation {
             // The project interpreter decides, not whatever .venv sits in the root.
             opts.env.remove("PATH");
@@ -867,7 +940,7 @@ sys.exit(r)";
             Ok(session) => {
                 let label = command_label.or_else(|| shell.map(|s| s.label.to_string())).unwrap_or_else(|| "Local".into());
                 let number = (1..).find(|n| !self.tabs.iter().any(|t| t.number == *n && t.shell == label)).unwrap();
-                self.tabs.push(Tab { id, session, title: String::new(), number, shell: label, run: None });
+                self.tabs.push(Tab { id, session, title: String::new(), number, shell: label, dir, run: None });
                 self.active = self.tabs.len() - 1;
                 self.error = None;
             }
@@ -984,17 +1057,13 @@ sys.exit(r)";
         window.focus(&self.focus);
         self.search.focused = false;
         let Some((row, col, _)) = self.cell_at(e.position) else { return };
-        if self.run_mode && e.click_count == 1 {
-            if let Some(uri) = self.session().and_then(|s| s.hyperlink_at(row, col)) {
-                cx.emit(Self::hyperlink_event(&uri));
-                return;
-            }
-            if let Some((path, line, c)) = self.link_at(row, col) {
-                cx.emit(if c > 0 { RunEvent::OpenAt(path, line, c) } else { RunEvent::Open(path, line) });
-                return;
-            }
-            if let Some(url) = self.url_at(row, col) {
-                cx.emit(RunEvent::OpenUrl(url));
+        // Links of the Run console open on a click; Ctrl+click opens any path, in a shell too.
+        let ctrl = e.modifiers.secondary();
+        if (self.run_mode || ctrl) && e.click_count == 1 {
+            if let Some((ev, _)) = self.target_at(row, col, ctrl) {
+                self.link_hover = None;
+                cx.emit(ev);
+                cx.notify();
                 return;
             }
         }
@@ -1014,7 +1083,7 @@ sys.exit(r)";
 
     fn on_mouse_move(&mut self, e: &MouseMoveEvent, _: &mut Window, cx: &mut Context<Self>) {
         if !self.selecting || e.pressed_button != Some(MouseButton::Left) {
-            return;
+            return self.hover_link(e.position, e.modifiers.secondary(), cx);
         }
         if let (Some((row, col, right)), Some(s)) = (self.cell_at(e.position), self.session()) {
             s.update_selection(row, col, right);
@@ -1388,7 +1457,10 @@ impl Render for TerminalPanel {
                                                         .ml(px(8.))
                                                         .mr(px(crate::scrollbar::BAR))
                                                         .mb(px(4.))
-                                                        .cursor(gpui::CursorStyle::IBeam)
+                                                        .cursor(if self.link_hover.is_some() { gpui::CursorStyle::PointingHand } else { gpui::CursorStyle::IBeam })
+                                                        .on_modifiers_changed(
+                                                            cx.listener(|this, e: &gpui::ModifiersChangedEvent, window, cx| this.hover_link(window.mouse_position(), e.modifiers.secondary(), cx)),
+                                                        )
                                                         .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
                                                         .on_mouse_move(cx.listener(Self::on_mouse_move))
                                                         .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| this.selecting = false))
@@ -1482,7 +1554,16 @@ impl Element for TerminalElement {
                 marks = p.search.found.iter().enumerate().flat_map(|(i, f)| f.parts().map(move |(l, c)| (l, c, i == current))).collect();
             }
             let tab = p.tabs.get(p.active)?;
-            Some((tab.session.snapshot(), run_mode))
+            let mut snap = tab.session.snapshot();
+            if let Some(h) = &p.link_hover {
+                if h.cells.iter().map(|&i| snap.cells.get(i).map(|c| c.c)).eq(h.text.chars().map(Some)) {
+                    for &i in &h.cells {
+                        snap.cells[i].fg = LINK;
+                        snap.cells[i].underline = true;
+                    }
+                }
+            }
+            Some((snap, run_mode))
         });
         let Some((mut snap, run_mode)) = snap else { return Prepaint { rects: vec![], texts: vec![], cursor: None } };
         if run_mode {
