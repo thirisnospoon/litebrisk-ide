@@ -280,10 +280,10 @@ impl Workspace {
                     e.update(cx, |e, cx| e.replace_all_text(&made.replace("@port = 8090\n", ""), cx));
                 }
             });
-            let _ = this.update(cx, |t, cx| {
+            let _ = this.update_in(cx, |t, w, cx| {
                 let line = marks(t, cx).first().map(|m| m.0);
                 if let (Some(ed), Some(line)) = (t.active_editor().cloned(), line) {
-                    t.run_mark_menu(ed, line, point(px(200.), px(200.)), cx);
+                    t.run_mark_menu(ed, line, point(px(200.), px(200.)), w, cx);
                 }
             });
             let mock = until(&this, cx, |t, _, cx| match shown(t)? {

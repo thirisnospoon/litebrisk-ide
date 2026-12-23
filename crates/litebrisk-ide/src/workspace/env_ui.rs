@@ -255,6 +255,7 @@ impl Workspace {
     /// for the language server when no file defines it.
     pub(super) fn env_goto_defined(&mut self, ed: &Entity<Editor>, name: String, code: Option<(EnvUse, Option<usize>)>, window: &mut Window, cx: &mut Context<Self>) {
         let names = self.env_names(cx);
+        let ed = ed.clone();
         cx.spawn_in(window, async move |this, cx| {
             let names = names.await;
             let _ = this.update_in(cx, |this, window, cx| {
