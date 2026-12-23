@@ -82,9 +82,6 @@ fn verifying_ssl_modes_are_kept() {
     assert!(json.contains("\"ssl\":\"verify-full\""), "{json}");
     let old: DataSource = serde_json::from_str(&json.replace("verify-full", "require")).unwrap();
     assert_eq!(old.ssl, Ssl::Require);
-    for s in Ssl::ALL {
-        assert_eq!(s.next().prev(), s);
-    }
 }
 
 #[test]
@@ -93,7 +90,7 @@ fn sqlite_end_to_end() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut ds = DataSource::new(Driver::Sqlite);
     ds.file = "test.db".into();
-    let mut c = connect(&ds, "", &dir).unwrap();
+    let mut c = connect(&ds, "", &dir, None).unwrap();
     let script = "create table users(id integer primary key, name text not null, score real, avatar blob);
         insert into users(name, score, avatar) values ('ann', 1.5, x'CAFE'), ('bob', null, null), ('кот', 3, null);
         create view top as select name from users where score > 1;
@@ -119,7 +116,7 @@ fn sqlite_end_to_end() {
     assert!(t[0].columns[0].primary_key && !t[0].columns[1].nullable && t[0].columns[2].nullable);
     assert_eq!(select_all(Driver::Sqlite, "main", "users"), "SELECT * FROM \"users\"");
     assert!(is_ddl("/* x */ CREATE TABLE a(b int)") && !is_ddl("select 1"));
-    assert!(test_connection(&ds, "", &dir).unwrap().starts_with("SQLite 3."));
+    assert!(test_connection(&ds, "", &dir, None).unwrap().starts_with("SQLite 3."));
     drop(c);
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -129,7 +126,7 @@ fn sqlite_cancel() {
     let dir = std::env::temp_dir();
     let mut ds = DataSource::new(Driver::Sqlite);
     ds.file = dir.join(format!("litebrisk-cancel-{}.db", new_id())).to_string_lossy().into_owned();
-    let mut c = connect(&ds, "", &dir).unwrap();
+    let mut c = connect(&ds, "", &dir, None).unwrap();
     let cancel = c.canceller();
     let t = std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_millis(150));
@@ -316,10 +313,10 @@ fn run1(c: &mut dyn Connection, sql: &str) -> QueryOutput {
 fn postgres_live() {
     let Some((mut ds, pw)) = live("LITEBRISK_IDE_TEST_PG_URL") else { return eprintln!("LITEBRISK_IDE_TEST_PG_URL not set") };
     let root = std::env::temp_dir();
-    let v = test_connection(&ds, &pw, &root).unwrap();
+    let v = test_connection(&ds, &pw, &root, None).unwrap();
     assert!(v.starts_with("PostgreSQL "), "{v}");
-    assert!(test_connection(&ds, "wrong", &root).unwrap_err().contains("28P01"));
-    let mut c = connect(&ds, &pw, &root).unwrap();
+    assert!(test_connection(&ds, "wrong", &root, None).unwrap_err().contains("28P01"));
+    let mut c = connect(&ds, &pw, &root, None).unwrap();
     let c = c.as_mut();
     let _ = execute(c, "drop schema if exists litebrisk_t cascade", 10);
     let script = "create schema litebrisk_t;
@@ -373,9 +370,9 @@ fn postgres_live() {
     run1(c, "drop schema litebrisk_t cascade");
     // SSL modes against a server without TLS.
     ds.ssl = Ssl::Disable;
-    assert!(test_connection(&ds, &pw, &root).is_ok());
+    assert!(test_connection(&ds, &pw, &root, None).is_ok());
     ds.ssl = Ssl::Require;
-    assert!(test_connection(&ds, &pw, &root).is_err());
+    assert!(test_connection(&ds, &pw, &root, None).is_err());
 }
 
 #[test]
@@ -383,9 +380,9 @@ fn postgres_live() {
 fn mysql_live() {
     let Some((ds, pw)) = live("LITEBRISK_IDE_TEST_MYSQL_URL") else { return eprintln!("LITEBRISK_IDE_TEST_MYSQL_URL not set") };
     let root = std::env::temp_dir();
-    let v = test_connection(&ds, &pw, &root).unwrap();
+    let v = test_connection(&ds, &pw, &root, None).unwrap();
     assert!(v.starts_with("MySQL ") || v.starts_with("MariaDB "), "{v}");
-    let mut c = connect(&ds, &pw, &root).unwrap();
+    let mut c = connect(&ds, &pw, &root, None).unwrap();
     let c = c.as_mut();
     let script = "drop table if exists litebrisk_items;
         create table litebrisk_items(id int auto_increment primary key, name varchar(50) not null, at datetime, price decimal(10,2), data blob);
@@ -695,7 +692,7 @@ fn trigger_bodies_stay_whole() {
 #[ignore]
 fn postgres_live_tree_and_edits() {
     let Some((ds, pw)) = live("LITEBRISK_IDE_TEST_PG_URL") else { return eprintln!("LITEBRISK_IDE_TEST_PG_URL not set") };
-    let mut c = connect(&ds, &pw, &std::env::temp_dir()).unwrap();
+    let mut c = connect(&ds, &pw, &std::env::temp_dir(), None).unwrap();
     let c = c.as_mut();
     let _ = execute(c, "drop schema if exists litebrisk_e cascade", 10);
     let script = "create schema litebrisk_e;

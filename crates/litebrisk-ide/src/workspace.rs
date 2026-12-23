@@ -10,6 +10,12 @@ mod commit_checks_ui;
 mod console_ui;
 mod css_ui;
 mod db_diagram_ui;
+mod db_compare_ui;
+mod db_form_ui;
+mod db_history_ui;
+mod db_import_ui;
+mod db_plan_ui;
+mod db_sample_ui;
 mod db_ui;
 mod debug;
 mod disk_ui;
@@ -112,6 +118,7 @@ mod md_table_ui;
 mod memory_ui;
 mod memory_use_ui;
 mod menu_ui;
+mod migrations_ui;
 mod notebook_lsp_ui;
 mod notebook_ui;
 mod open_ui;
@@ -653,6 +660,11 @@ pub struct Workspace {
     file_job: file_job_ui::FileJob,
     deploy: deploy_ui::Deploy,
     sql_runs: sql_strings_ui::SqlRuns,
+    /// The dialog of a database tool while it is open.
+    form: Option<db_form_ui::Form>,
+    query_history: Option<db_history_ui::History>,
+    db_reports: db_plan_ui::DbReports,
+    migrations: migrations_ui::Migrations,
     diagrams: Vec<db_diagram_ui::DbDiagram>,
     project_map: Option<project_map_ui::ProjectMap>,
     remote_files: remote_files_ui::RemoteFiles,
@@ -1066,6 +1078,10 @@ impl Workspace {
             file_job: Default::default(),
             deploy: Default::default(),
             sql_runs: Default::default(),
+            form: None,
+            query_history: None,
+            db_reports: Default::default(),
+            migrations: Default::default(),
             diagrams: Vec::new(),
             project_map: None,
             remote_files: Default::default(),
@@ -1291,6 +1307,7 @@ impl Workspace {
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
         let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
+        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field()));
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1793,6 +1810,10 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
+        if self.form_key(e, window, cx) || self.query_history_key(e, window, cx) || self.db_report_key(e, window, cx) || self.migrations_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if self.project_setup_key(e, window, cx) {
             cx.stop_propagation();
             return;
@@ -2216,7 +2237,16 @@ impl Workspace {
             | A::GridSubmit
             | A::GridRevert
             | A::GridExport
+            | A::ExplainPlan
+            | A::ExplainAnalyze
+            | A::QueryHistory
+            | A::ImportDataFromFile
+            | A::CompareDatabases
+            | A::GenerateSampleData
             | A::ExecuteQuery => self.db_action(action, window, cx),
+            A::ShowMigrations => self.show_migrations(window, cx),
+            A::AlembicTask => self.migration_task(true, window, cx),
+            A::ManageTask => self.migration_task(false, window, cx),
             A::Stop if self.db.running(cx).is_some() => {
                 if let Some(c) = self.db.running(cx) {
                     c.cancel();
@@ -4382,6 +4412,8 @@ impl Render for Workspace {
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
             .children(self.render_sql_run(window, cx).map(|e| fade_in("sql-run-in", e, Enter::Dialog)))
             .children(self.render_flow_dialog(window, cx).map(|e| fade_in("git-flow-in", e, Enter::Dialog)))
+            .children(self.render_query_history(window, cx).map(|e| fade_in("query-history-in", e, Enter::Dialog)))
+            .children(self.render_form(window, cx).map(|e| fade_in("db-form-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_project_setup(cx).map(|e| fade_in("project-setup-in", e, Enter::Dialog)))
             .children(self.render_deploy_config(window, cx).map(|e| fade_in("deploy-config-in", e, Enter::Dialog)))

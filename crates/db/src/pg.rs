@@ -1,7 +1,7 @@
 //! PostgreSQL through the `postgres` crate. Statements go over the simple-query protocol, so
 //! every value arrives as text and any statement (DDL, DO blocks, COPY-less scripts) works.
 
-use crate::{Canceller, Connection, DataSource, Driver, QueryOutput, Ssl};
+use crate::{meta, Canceller, Connection, DataSource, Driver, QueryOutput, Row, Schema, Ssl, TableDetails};
 use postgres::types::{to_sql_checked, Format, IsNull, ToSql, Type};
 use postgres::{Client, SimpleQueryMessage};
 use postgres_native_tls::MakeTlsConnector;
@@ -9,7 +9,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-pub const INTROSPECT: &str = "\
+const INTROSPECT: &str = "\
 select c.table_schema, c.table_name, t.table_type, c.column_name,
        case when c.data_type = 'USER-DEFINED' then c.udt_name
             when c.data_type = 'ARRAY' then substr(c.udt_name, 2) || '[]'
@@ -27,10 +27,18 @@ where c.table_schema not in ('pg_catalog', 'information_schema') and c.table_sch
   and c.table_schema not like 'pg_temp%'
 order by 1, 2, c.ordinal_position";
 
-pub const SCHEMAS: &str = "\
+const SCHEMAS: &str = "\
 select schema_name from information_schema.schemata
 where schema_name not in ('pg_catalog', 'information_schema') and schema_name not like 'pg_toast%'
   and schema_name not like 'pg_temp%'";
+
+const KEYS: &str = "\
+SELECT n.nspname, c.relname, k.oid::text, a.attname, fn.nspname, fc.relname, fa.attname FROM pg_constraint k
+CROSS JOIN LATERAL unnest(k.conkey, k.confkey) WITH ORDINALITY AS u(col, ref, pos)
+JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+JOIN pg_class fc ON fc.oid = k.confrelid JOIN pg_namespace fn ON fn.oid = fc.relnamespace
+JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = u.col JOIN pg_attribute fa ON fa.attrelid = k.confrelid AND fa.attnum = u.ref
+WHERE k.contype = 'f' AND k.conparentid = 0 ORDER BY 1, 2, k.oid, u.pos";
 
 pub struct Pg {
     client: Client,
@@ -38,18 +46,7 @@ pub struct Pg {
 }
 
 fn tls(ssl: Ssl, root_cert: Option<&Path>) -> Result<MakeTlsConnector, String> {
-    // libpq semantics: "prefer" and "require" encrypt without checking the certificate;
-    // "verify-ca" checks it against the trusted roots, "verify-full" also the host name.
-    let mut b = native_tls::TlsConnector::builder();
-    b.danger_accept_invalid_certs(!ssl.verify_cert()).danger_accept_invalid_hostnames(!ssl.verify_host());
-    // With `sslrootcert`, as in libpq, only its CAs are trusted, not the system's.
-    if let Some(path) = root_cert.filter(|_| ssl.verify_cert()) {
-        for c in crate::root_certs(path)? {
-            b.add_root_certificate(c);
-        }
-        b.disable_built_in_roots(true);
-    }
-    Ok(MakeTlsConnector::new(b.build().map_err(|e| e.to_string())?))
+    crate::net::tls(ssl, root_cert).map(MakeTlsConnector::new)
 }
 
 fn ssl_mode(ssl: Ssl) -> postgres::config::SslMode {
@@ -235,6 +232,23 @@ impl Connection for Pg {
                 .unwrap_or_else(|| "PostgreSQL".into()),
             Err(e) => fmt_err(e),
         }
+    }
+
+    fn schemas(&mut self) -> Result<Vec<Schema>, String> {
+        let columns = self.run(INTROSPECT, usize::MAX)?.rows;
+        Ok(crate::schemas_from(&self.run(SCHEMAS, usize::MAX)?.rows, &columns))
+    }
+
+    fn details(&mut self, schema: &str, table: &str) -> Result<TableDetails, String> {
+        meta::pg_details(self, schema, table)
+    }
+
+    fn key_columns(&mut self) -> Result<Vec<Row>, String> {
+        Ok(self.run(KEYS, usize::MAX)?.rows)
+    }
+
+    fn ddl(&mut self, schema: &str, table: &str) -> Result<Vec<String>, String> {
+        meta::pg_ddl(self, schema, table)
     }
 }
 

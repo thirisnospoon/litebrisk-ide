@@ -81,6 +81,9 @@ mod script_cells;
 mod sql;
 mod configs;
 mod refine;
+mod db_drivers;
+mod db_tools;
+mod migrations;
 mod first_run;
 mod themes;
 mod codehelp;
@@ -336,6 +339,15 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_REMOTE").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.remote_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_DBDRIVERS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.db_drivers_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_DBTOOLS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.db_tools_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_MIGRATIONS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.migrations_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SQL").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.sql_smoke(window, cx));

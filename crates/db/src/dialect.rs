@@ -1,6 +1,6 @@
-//! Words of the three SQL dialects: what completion offers, and which names need quotes.
+//! Words of the SQL dialects: what completion offers, and which names need quotes.
 
-use crate::Driver;
+use crate::{Driver, Quote};
 
 /// Words that start a statement.
 const STATEMENTS: &str = "select insert update delete with create alter drop truncate begin commit rollback explain values savepoint analyze grant revoke";
@@ -59,43 +59,105 @@ precision procedure purge range rank read real recursive regexp release rename r
 starting straight_join system terminated trailing undo unlock unsigned usage use varchar varying while write xor zerofill";
 const SQLITE_RESERVED: &str = "add autoincrement commit deferrable escape glob if isnull nothing notnull transaction";
 
-fn by_dialect(driver: Option<Driver>, pg: &'static str, my: &'static str, sqlite: &'static str) -> &'static str {
+const MS_STATEMENTS: &str = "merge exec execute declare set use print if while go backup restore dbcc deny return";
+const MS_WORDS: &str = "apply|clustered|cross apply|fetch next|for json auto|for json path|for xml path|identity|include|merge|nolock|nonclustered|offset|option|output|outer apply|percent|pivot|\
+rows only|schema|sequence|top|unpivot|with (nolock)|with ties|within group";
+const MS_TYPES: &str = "binary bit datetime datetime2 datetimeoffset geography geometry hierarchyid image money nchar ntext nvarchar rowversion smalldatetime smallmoney sql_variant \
+sysname tinyint uniqueidentifier varbinary xml";
+const MS_FUNCTIONS: &str = "ascii charindex checksum choose convert count_big datalength dateadd datediff datefromparts datename datepart day db_id db_name eomonth error_message format \
+getdate getutcdate greatest hashbytes iif isdate isjson isnull json_modify json_query json_value least left len month newid newsequentialid object_id object_name openjson parse \
+patindex quotename rand replicate reverse right scope_identity space stdev stdevp str string_agg string_split stuff switchoffset sysdatetime sysdatetimeoffset sysutcdatetime \
+todatetimeoffset translate try_cast try_convert try_parse unicode var varp year";
+const MS_RESERVED: &str = "add authorization backup begin break browse bulk cascade checkpoint close clustered coalesce commit compute contains containstable continue convert cursor \
+database dbcc deallocate declare deny disk distributed double dump errlvl escape exec execute exit external fetch file fillfactor freetext freetexttable function goto holdlock \
+identity identity_insert identitycol if kill lineno load merge national nocheck nonclustered nullif of off offsets open opendatasource openquery openrowset openxml option percent \
+pivot plan precision print proc procedure public raiserror read readtext reconfigure replication restore restrict return revert revoke rollback rowcount rowguidcol rule save schema \
+securityaudit session_user setuser shutdown some statistics system_user tablesample textsize top tran transaction truncate try_convert tsequal unpivot updatetext use varying view \
+waitfor while writetext";
+
+const CH_STATEMENTS: &str = "show describe use optimize system kill rename exchange attach detach set check";
+const CH_WORDS: &str = "any join|array join|asof join|codec|engine|final|format|global in|ilike|interval|left array join|limit by|materialized|on cluster|order by|partition by|prewhere|\
+sample|settings|ttl|with cube|with rollup|with totals";
+const CH_TYPES: &str = "AggregateFunction Array Bool Date32 DateTime DateTime64 Decimal128 Decimal32 Decimal64 Enum16 Enum8 FixedString Float32 Float64 IPv4 IPv6 Int128 Int16 Int256 \
+Int32 Int64 Int8 JSON LowCardinality Map Nested Nullable SimpleAggregateFunction String Tuple UInt128 UInt16 UInt256 UInt32 UInt64 UInt8 UUID";
+const CH_FUNCTIONS: &str = "addDays addHours addMonths any anyLast argMax argMin arrayConcat arrayCount arrayDistinct arrayElement arrayExists arrayFilter arrayJoin arrayMap arraySort \
+arraySum avgIf cityHash64 concatWithSeparator corr countIf currentDatabase dateDiff dictGet domain empty extractAll formatDateTime formatReadableSize generateUUIDv4 groupArray \
+groupArrayDistinct groupBitAnd groupUniqArray has hasAll hasAny if ifNull indexOf isNull JSONExtract JSONExtractInt JSONExtractString JSONHas lowerUTF8 match maxIf median minIf \
+multiIf neighbor notEmpty now now64 numbers position quantile quantileExact quantiles rand replaceAll replaceOne replaceRegexpAll runningDifference splitByChar splitByString \
+stddevPop stddevSamp subtractDays sumIf sumMap toDate toDateTime toDateTime64 toDayOfWeek toDecimal64 toFloat64 toHour toInt32 toInt64 toIntervalDay toMonday toMonth \
+toStartOfDay toStartOfFiveMinutes toStartOfHour toStartOfInterval toStartOfMinute toStartOfMonth toStartOfWeek toString toTypeName toUInt32 toUInt64 toUnixTimestamp toYear \
+toYYYYMM toYYYYMMDD today topK tupleElement uniq uniqCombined uniqExact upperUTF8 varPop varSamp version yesterday";
+const CH_RESERVED: &str = "array asof final format global prewhere sample settings anti semi";
+
+const DUCK_STATEMENTS: &str = "copy attach detach describe summarize show pragma install load set reset export import use call checkpoint from pivot unpivot vacuum";
+const DUCK_WORDS: &str = "anti join|asof join|at time zone|by name|columns|conflict|distinct on|do nothing|do update set|exclude|filter|group by all|ilike|interval|lateral|list|macro|\
+nulls first|nulls last|on conflict|or replace|order by all|positional join|qualify|replace|returning|sample|semi join|sequence|similar to|struct|union by name|using sample";
+const DUCK_TYPES: &str = "bit blob enum hugeint interval json list map struct timestamptz tinyint ubigint uinteger union usmallint utinyint uuid";
+const DUCK_FUNCTIONS: &str = "age any_value approx_count_distinct approx_quantile arg_max arg_min array_agg bool_and bool_or contains concat_ws current_schema date_add date_diff \
+date_part date_trunc day dayname epoch epoch_ms extract first format generate_series getenv greatest hash hour ifnull isfinite json_extract json_extract_string last last_day \
+least left len list list_aggregate list_contains list_distinct list_filter list_sort list_transform list_value ln log lpad make_date map median mode month monthname now printf \
+quantile_cont quantile_disc random range read_csv read_json read_parquet regexp_extract regexp_full_match regexp_matches regexp_replace repeat reverse right rpad split_part \
+starts_with stddev stddev_pop stddev_samp string_agg string_split strftime strptime strpos struct_pack time_bucket to_days to_json to_timestamp today trunc typeof unnest uuid \
+var_pop var_samp variance week year";
+const DUCK_RESERVED: &str = "analyse analyze array asymmetric both deferrable do end fetch initially lambda lateral leading offset only pivot pivot_longer pivot_wider placing qualify \
+returning show some summarize symmetric trailing unpivot variadic";
+
+/// What a dialect adds to the words every one has.
+#[derive(Default)]
+struct Dialect {
+    statements: &'static str,
+    words: &'static str,
+    types: &'static str,
+    functions: &'static str,
+    reserved: &'static str,
+}
+
+fn dialect(driver: Option<Driver>) -> Dialect {
+    let new = |statements, words, types, functions, reserved| Dialect { statements, words, types, functions, reserved };
     match driver {
-        Some(Driver::Postgres) => pg,
-        Some(Driver::Mysql) => my,
-        Some(Driver::Sqlite) => sqlite,
-        // No data source: only what every dialect has.
-        None => "",
+        Some(Driver::Postgres) => new(PG_STATEMENTS, PG_WORDS, PG_TYPES, PG_FUNCTIONS, PG_RESERVED),
+        Some(Driver::Mysql) => new(MY_STATEMENTS, MY_WORDS, MY_TYPES, MY_FUNCTIONS, MY_RESERVED),
+        Some(Driver::Sqlite) => new(SQLITE_STATEMENTS, SQLITE_WORDS, SQLITE_TYPES, SQLITE_FUNCTIONS, SQLITE_RESERVED),
+        Some(Driver::SqlServer) => new(MS_STATEMENTS, MS_WORDS, MS_TYPES, MS_FUNCTIONS, MS_RESERVED),
+        Some(Driver::Clickhouse) => new(CH_STATEMENTS, CH_WORDS, CH_TYPES, CH_FUNCTIONS, CH_RESERVED),
+        Some(Driver::DuckDb) => new(DUCK_STATEMENTS, DUCK_WORDS, DUCK_TYPES, DUCK_FUNCTIONS, DUCK_RESERVED),
+        // No data source, or an unknown database behind ODBC: only what every dialect has.
+        Some(Driver::Odbc(_) | Driver::Redis | Driver::MongoDb) | None => Dialect::default(),
     }
 }
 
 pub fn statements(driver: Option<Driver>) -> impl Iterator<Item = &'static str> {
-    STATEMENTS.split_whitespace().chain(by_dialect(driver, PG_STATEMENTS, MY_STATEMENTS, SQLITE_STATEMENTS).split_whitespace())
+    STATEMENTS.split_whitespace().chain(dialect(driver).statements.split_whitespace())
 }
 
 pub fn words(driver: Option<Driver>) -> impl Iterator<Item = &'static str> {
-    COMMON.split('|').chain(by_dialect(driver, PG_WORDS, MY_WORDS, SQLITE_WORDS).split('|').filter(|w| !w.is_empty()))
+    COMMON.split('|').chain(dialect(driver).words.split('|').filter(|w| !w.is_empty()))
 }
 
 pub fn types(driver: Option<Driver>) -> impl Iterator<Item = &'static str> {
-    TYPES.split_whitespace().chain(by_dialect(driver, PG_TYPES, MY_TYPES, SQLITE_TYPES).split_whitespace())
+    TYPES.split_whitespace().chain(dialect(driver).types.split_whitespace())
 }
 
 pub fn functions(driver: Option<Driver>) -> impl Iterator<Item = &'static str> {
-    FUNCTIONS.split_whitespace().chain(by_dialect(driver, PG_FUNCTIONS, MY_FUNCTIONS, SQLITE_FUNCTIONS).split_whitespace())
+    FUNCTIONS.split_whitespace().chain(dialect(driver).functions.split_whitespace())
 }
 
 /// `word` (any case) has a meaning of its own in this dialect: it is not a bare name.
 pub fn is_reserved(driver: Option<Driver>, word: &str) -> bool {
-    RESERVED.split_whitespace().chain(by_dialect(driver, PG_RESERVED, MY_RESERVED, SQLITE_RESERVED).split_whitespace()).any(|w| w.eq_ignore_ascii_case(word))
+    RESERVED.split_whitespace().chain(dialect(driver).reserved.split_whitespace()).any(|w| w.eq_ignore_ascii_case(word))
 }
 
-/// `name` means itself when written without quotes. PostgreSQL folds bare names to lower case.
+/// `name` means itself when written without quotes. PostgreSQL folds bare names to lower case,
+/// the databases usually reached through ODBC (Oracle, DB2, Snowflake) to upper case.
 pub fn is_bare_name(driver: Option<Driver>, name: &str) -> bool {
-    let folds = matches!(driver, Some(Driver::Postgres));
+    let folds = match driver {
+        Some(Driver::Postgres) => name.chars().any(char::is_uppercase),
+        Some(Driver::Odbc(Quote::Double)) => name.chars().any(char::is_lowercase),
+        _ => false,
+    };
     let first = name.chars().next();
     first.is_some_and(|c| c == '_' || c.is_alphabetic())
         && name.chars().all(|c| c == '_' || c.is_alphanumeric())
-        && !(folds && name.chars().any(char::is_uppercase))
+        && !folds
         && !is_reserved(driver, name)
 }

@@ -158,6 +158,12 @@ pub struct Settings {
     pub sql_in_strings: bool,
     /// The icon that makes requests from it, at the version of an OpenAPI schema.
     pub openapi_mark: bool,
+    /// What is run in the query consoles is kept for Query History.
+    pub db_history: bool,
+    /// The buttons in the corner of a query console.
+    pub db_console_bar: bool,
+    /// The migrations of Alembic and Django in Services.
+    pub migrations: bool,
     /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
     pub package_versions: bool,
     /// Log files have the Log view: levels in color, filters, following.
@@ -449,6 +455,9 @@ impl Default for Settings {
             env_names: true,
             sql_in_strings: true,
             openapi_mark: true,
+            db_history: true,
+            db_console_bar: true,
+            migrations: true,
             package_versions: true,
             log_view: true,
             format_offer: true,
@@ -699,6 +708,9 @@ fn read(p: &Path) -> Settings {
             s.env_names = flag("env_names").unwrap_or(s.env_names);
             s.sql_in_strings = flag("sql_in_strings").unwrap_or(s.sql_in_strings);
             s.openapi_mark = flag("openapi_mark").unwrap_or(s.openapi_mark);
+            s.db_history = flag("db_history").unwrap_or(s.db_history);
+            s.db_console_bar = flag("db_console_bar").unwrap_or(s.db_console_bar);
+            s.migrations = flag("migrations").unwrap_or(s.migrations);
             s.package_versions = flag("package_versions").unwrap_or(s.package_versions);
             s.log_view = flag("log_view").unwrap_or(s.log_view);
             s.format_offer = flag("format_offer").unwrap_or(s.format_offer);
@@ -960,6 +972,9 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "env_names": s.env_names,
         "sql_in_strings": s.sql_in_strings,
         "openapi_mark": s.openapi_mark,
+        "db_history": s.db_history,
+        "db_console_bar": s.db_console_bar,
+        "migrations": s.migrations,
         "package_versions": s.package_versions,
         "log_view": s.log_view,
         "format_offer": s.format_offer,
@@ -1486,6 +1501,9 @@ mod tests {
             env_names: false,
             sql_in_strings: false,
             openapi_mark: false,
+            db_history: false,
+            db_console_bar: false,
+            migrations: false,
             package_versions: false,
             log_view: false,
             format_offer: false,
@@ -1606,6 +1624,9 @@ mod tests {
             "env_names": true,
             "sql_in_strings": true,
             "openapi_mark": true,
+            "db_history": true,
+            "db_console_bar": true,
+            "migrations": true,
             "package_versions": true,
             "log_view": true,
             "format_offer": true,

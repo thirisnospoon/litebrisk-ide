@@ -3,7 +3,7 @@
 //! not on this computer or its private network needs the user's word for that check and gets
 //! lower caps, and the addresses are looked up once, so the name cannot lead elsewhere later.
 
-use crate::client::{exchange, resolve, Cancel, Limits, Prepared, Url};
+use crate::client::{exchange, resolve, Cancel, Options, Prepared, Url, DEFAULTS};
 use std::collections::BTreeMap;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -125,7 +125,7 @@ impl Check {
             std::thread::spawn(move || {
                 while !cancel.is_cancelled() && next.fetch_add(1, Ordering::Relaxed) < plan.total {
                     let sent = Instant::now();
-                    let r = exchange(&target.url, &req, &cancel, &Limits { addrs: Some(&target.addrs), max_body: MAX_BODY });
+                    let r = exchange(&target.url, &req, &cancel, &Options { addrs: Some(&target.addrs), max_body: MAX_BODY, ..DEFAULTS });
                     if cancel.is_cancelled() {
                         break;
                     }

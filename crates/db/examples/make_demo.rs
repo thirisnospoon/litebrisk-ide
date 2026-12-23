@@ -12,7 +12,7 @@ fn main() {
     ds.id = "demo-shop-sqlite".into();
     ds.name = "shop.db".into();
     ds.file = "data/shop.db".into();
-    let mut c = connect(&ds, "", &root).unwrap();
+    let mut c = connect(&ds, "", &root, None).unwrap();
     let mut script = String::from(
         "create table customers(id integer primary key, name text not null, email text unique, created_at text default current_timestamp);
          create table orders(id integer primary key, customer_id integer not null references customers(id), total real not null, status text not null);

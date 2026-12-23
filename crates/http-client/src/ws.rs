@@ -4,7 +4,7 @@
 //!
 //! No extensions are offered, so messages are never compressed.
 
-use crate::client::{connect, header, read_line, Cancel, Conn, Prepared, Url, MAX_HEADER_LINES};
+use crate::client::{connect, header, read_line, Cancel, Conn, Prepared, Url, DEFAULTS, MAX_HEADER_LINES};
 use crate::encode::base64;
 use crate::vars::random_u64;
 use sha1::{Digest, Sha1};
@@ -137,7 +137,7 @@ type Headers = Vec<(String, String)>;
 /// The opening handshake; what the server sent right after it stays in the reader.
 fn handshake(req: &Prepared, cancel: &Cancel) -> Result<(BufReader<Conn>, Headers), String> {
     let url = http_url(&req.url)?;
-    let mut conn = connect(&url, req, cancel, None)?;
+    let mut conn = connect(&url, req, cancel, &DEFAULTS)?;
     let key = base64(&[random_u64().to_le_bytes(), random_u64().to_le_bytes()].concat());
     let own = ["connection", "upgrade", "sec-websocket-key", "sec-websocket-version", "sec-websocket-extensions", "content-type", "content-length"];
     let mut head = format!("GET {} HTTP/1.1\r\n", url.target);

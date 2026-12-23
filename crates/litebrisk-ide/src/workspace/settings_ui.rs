@@ -111,6 +111,9 @@ pub(super) enum SetCtl {
     TeamNews,
     EnvNames,
     SqlInStrings,
+    DbHistory,
+    DbConsoleBar,
+    Migrations,
     PackageVersions,
     LogView,
     FormatOffer,
@@ -172,8 +175,8 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky, BookmarkNotes]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Complexity, ComplexityLimit(-1), ComplexityLimit(1), EnvNames, SqlInStrings, OpenApiMark, PackageVersions, LogView, FormatOffer]);
-        v.extend([ColorSwatches, CronHints, DropDataCode, ConfigFiles, Brackets, CommentMarks]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Complexity, ComplexityLimit(-1), ComplexityLimit(1), EnvNames, SqlInStrings, OpenApiMark]);
+        v.extend([DbHistory, DbConsoleBar, Migrations, PackageVersions, LogView, FormatOffer, ColorSwatches, CronHints, DropDataCode, ConfigFiles, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
         v.extend([TestFailures, LineBlame, NotebookProblems, ProfileHints, DocCommands, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
@@ -472,6 +475,9 @@ impl Workspace {
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
             SetCtl::SqlInStrings => self.settings_edit(|s| s.sql_in_strings = !s.sql_in_strings, window),
             SetCtl::OpenApiMark => self.settings_edit(|s| s.openapi_mark = !s.openapi_mark, window),
+            SetCtl::DbHistory => self.settings_edit(|s| s.db_history = !s.db_history, window),
+            SetCtl::DbConsoleBar => self.settings_edit(|s| s.db_console_bar = !s.db_console_bar, window),
+            SetCtl::Migrations => self.settings_edit(|s| s.migrations = !s.migrations, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
             SetCtl::LogView => self.settings_edit(|s| s.log_view = !s.log_view, window),
             SetCtl::FormatOffer => self.settings_edit(|s| s.format_offer = !s.format_offer, window),
@@ -759,6 +765,15 @@ impl Workspace {
             SetCtl::EnvNames,
             cx,
         );
+        let database = div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .py(px(4.))
+            .child(checkbox("set-db-history", s.db_history, tr("Keep a history of queries"), tr("(on this computer, without passwords and hidden secrets)"), SetCtl::DbHistory, cx))
+            .child(checkbox("set-db-console-bar", s.db_console_bar, tr("Buttons in query consoles"), tr("(run, explain, history)"), SetCtl::DbConsoleBar, cx))
+            .child(checkbox("set-migrations", s.migrations, tr("Show migrations in Services"), tr("(Alembic and Django)"), SetCtl::Migrations, cx))
+            .into_any_element();
         let sql_strings = checkbox(
             "set-sql-strings",
             s.sql_in_strings,
@@ -1130,6 +1145,7 @@ impl Workspace {
                                 .child(row(tr("Environment"), env_names))
                                 .child(row(tr("SQL"), sql_strings))
                                 .child(row(tr("OpenAPI"), openapi))
+                                .child(row(tr("Database"), database))
                                 .child(row(tr("Dependencies"), versions))
                                 .child(row(tr("Data files"), files))
                                 .child(row(tr("Colors"), swatches))

@@ -287,7 +287,7 @@ impl Workspace {
         match active.and_then(|i| tabs.get(i)) {
             Some(Tab::Editor(e)) => match self.slider_over(e) {
                 Some(slider) => slider.into_any_element(),
-                None => self.log_frame(e, cx).unwrap_or_else(|| self.editor_frame(e)),
+                None => self.log_frame(e, cx).unwrap_or_else(|| self.with_console_bar(e, self.editor_frame(e), cx)),
             },
             Some(Tab::Diff(d)) => d.clone().into_any_element(),
             Some(Tab::Grid(g)) => g.clone().into_any_element(),

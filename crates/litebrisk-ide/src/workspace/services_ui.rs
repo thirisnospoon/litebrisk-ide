@@ -28,6 +28,8 @@ pub enum Item {
     Http(u64),
     /// Something the HTTP Client keeps running (see `net_ui.rs`).
     Tool(u64),
+    /// The migrations of a tool (see `migrations_ui.rs`).
+    Migrations(usize),
 }
 
 impl Item {
@@ -89,20 +91,22 @@ impl Workspace {
             return;
         }
         self.docker_services_opened(window, cx);
-        let has_results = self.db.results(cx).is_some();
+        self.migrations_look(cx);
+        let has_results = self.db_services_title(cx).is_some();
         let docker = self.docker.items();
         let valid = |s: &Option<Item>, runs: &[RunInfo]| match s {
             Some(Item::Run(id)) => runs.iter().any(|r| r.id == *id),
             Some(Item::Database) => has_results,
             Some(Item::Http(id)) => self.http.entries.iter().any(|e| e.id == *id),
             Some(Item::Tool(id)) => self.net.tool(*id).is_some(),
+            Some(Item::Migrations(i)) => *i < self.migrations.items.len(),
             Some(d) => docker.contains(d),
             None => false,
         };
         let runs = self.runs_list(cx);
         if !valid(&self.services.selected, &runs) {
             self.services.selected =
-                runs.iter().find(|r| r.active).map(|r| Item::Run(r.id)).or(self.db.results(cx).map(|_| Item::Database)).or(docker.first().copied());
+                runs.iter().find(|r| r.active).map(|r| Item::Run(r.id)).or(has_results.then_some(Item::Database)).or(docker.first().copied());
         }
         window.focus(&self.services.focus.clone());
         cx.notify();
@@ -151,10 +155,11 @@ impl Workspace {
             return false;
         }
         let mut items: Vec<Item> = self.runs_list(cx).iter().map(|r| Item::Run(r.id)).collect();
-        if self.db.results(cx).is_some() {
+        if self.db_services_title(cx).is_some() {
             items.push(Item::Database);
         }
         items.extend(self.net.ids().map(Item::Tool));
+        items.extend((0..self.migrations.items.len()).map(Item::Migrations));
         items.extend(self.http.ids().into_iter().map(Item::Http));
         items.extend(self.docker.items());
         let at = self.services.selected.and_then(|s| items.iter().position(|i| *i == s));
@@ -175,6 +180,10 @@ impl Workspace {
             },
             "enter" | "right" | "left" => match self.services.selected {
                 Some(it @ (Item::Images(_) | Item::DockerEngine(_))) => self.docker_toggle(it, cx),
+                Some(Item::Migrations(i)) if e.keystroke.key == "enter" => {
+                    window.focus(&self.migrations.items[i].focus_handle());
+                    self.migrations_read(i, cx);
+                }
                 _ => return false,
             },
             "escape" => self.focus_editor(window, cx),
@@ -262,7 +271,7 @@ impl Workspace {
                     ),
             );
         }
-        if let Some(title) = self.db.results(cx).map(|g| g.read(cx).title.clone()) {
+        if let Some(title) = self.db_services_title(cx) {
             let on = sel == Some(Item::Database);
             tree = tree.child(group(i18n::mark("Database"))).child(
                 div()
@@ -284,8 +293,12 @@ impl Workspace {
                         }),
                     )
                     .child(crate::icons::ui_icon("database", 12., Theme::accent()))
-                    .child(format!("{title} · {}", tr("console"))),
+                    .child(div().flex_1().min_w_0().one_line().child(title)),
             );
+        }
+        let migrations = self.migration_rows(sel, cx);
+        if !migrations.is_empty() {
+            tree = tree.child(group(i18n::mark("Migrations"))).children(migrations);
         }
         let http_rows = self.http_rows(sel, cx);
         let net_rows = self.net_rows(sel, cx);
@@ -310,6 +323,7 @@ impl Workspace {
             (Some(Item::Database), _) => self.render_db_results(cx),
             (Some(Item::Http(id)), _) => self.render_http_pane(id),
             (Some(Item::Tool(id)), _) => self.render_net_pane(id),
+            (Some(Item::Migrations(i)), _) => self.render_migrations(i, cx),
             (Some(d), _) if d.is_docker() => self.render_docker_pane(d, cx),
             _ => crate::ui_kit::empty_state("play", tr("Select a run to see its console. Runs appear here as you start them (Shift+F10, Ctrl+Shift+F10)."))
                 .into_any_element(),

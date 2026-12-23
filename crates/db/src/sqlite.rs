@@ -1,9 +1,13 @@
 //! SQLite through rusqlite with the bundled library (no system dependency).
 
-use crate::{Canceller, Connection, Driver, QueryOutput};
+use crate::{meta, quote_ident, Canceller, Column, Connection, Driver, QueryOutput, Row, Schema, Table, TableDetails, TableKind};
 use rusqlite::types::ValueRef;
 use std::path::Path;
 use std::sync::Arc;
+
+const KEYS: &str = "\
+SELECT 'main', m.name, f.id, f.\"from\", 'main', f.\"table\", f.\"to\" FROM sqlite_master m, pragma_foreign_key_list(m.name) f
+WHERE m.type = 'table' ORDER BY m.name, f.id, f.seq";
 
 pub struct Sqlite {
     conn: rusqlite::Connection,
@@ -92,5 +96,38 @@ impl Connection for Sqlite {
 
     fn server_version(&mut self) -> String {
         format!("SQLite {}", rusqlite::version())
+    }
+
+    fn schemas(&mut self) -> Result<Vec<Schema>, String> {
+        let list = self.run("SELECT name, type FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type, name", usize::MAX)?;
+        let mut tables = Vec::new();
+        for r in list.rows {
+            let name = r.first().cloned().flatten().unwrap_or_default();
+            let kind = if r.get(1).cloned().flatten().as_deref() == Some("view") { TableKind::View } else { TableKind::Table };
+            let info = self.run(&format!("PRAGMA table_info({})", quote_ident(Driver::Sqlite, &name)), usize::MAX)?;
+            // cid, name, type, notnull, dflt_value, pk
+            let columns = info
+                .rows
+                .iter()
+                .map(|c| {
+                    let g = |i: usize| c.get(i).cloned().flatten().unwrap_or_default();
+                    Column { name: g(1), type_name: g(2).to_lowercase(), nullable: g(3) == "0", primary_key: g(5) != "0" }
+                })
+                .collect();
+            tables.push(Table { name, kind, columns });
+        }
+        Ok(vec![Schema { name: "main".into(), tables }])
+    }
+
+    fn details(&mut self, _: &str, table: &str) -> Result<TableDetails, String> {
+        meta::sqlite_details(self, table)
+    }
+
+    fn key_columns(&mut self) -> Result<Vec<Row>, String> {
+        Ok(self.run(KEYS, usize::MAX)?.rows)
+    }
+
+    fn ddl(&mut self, _: &str, table: &str) -> Result<Vec<String>, String> {
+        meta::sqlite_ddl(self, table)
     }
 }

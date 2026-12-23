@@ -218,6 +218,9 @@ pub fn pycharm_keymap() -> Keymap {
     k.bind("ctrl-enter", A::ExecuteQuery, SQL);
     k.bind("ctrl-shift-f10", A::OpenQueryConsole, DB);
     k.bind("ctrl-shift-f10", A::OpenQueryConsole, SQL);
+    k.bind("ctrl-alt-e", A::QueryHistory, SQL);
+    k.bind("ctrl-alt-e", A::QueryHistory, DB);
+    k.bind("ctrl-d", A::CompareDatabases, DB);
     k.bind("alt-insert", A::NewDataSource, DB);
     k.bind("shift-enter", A::DataSourceProperties, DB);
     k.bind("ctrl-alt-shift-s", A::DataSourceProperties, DB);

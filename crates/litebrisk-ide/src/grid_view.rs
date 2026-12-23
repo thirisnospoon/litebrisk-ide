@@ -75,7 +75,8 @@ pub enum GridEvent {
     Export(ExportFormat, PathBuf),
     /// A click on a header of a file's column: sort by it.
     SortFile(usize),
-    /// Enter or a double click in a cell of a file: (shown row, column).
+    /// Enter or a double click in a cell of a file, or of a store whose values are shown apart:
+    /// (shown row, column).
     Open(usize, usize),
 }
 
@@ -312,6 +313,10 @@ impl GridView {
 
     /// A header click: ascending, descending, unsorted.
     pub fn sort_by(&mut self, col: usize, cx: &mut Context<Self>) {
+        // Redis gives its keys in no order.
+        if self.driver == Some(Driver::Redis) {
+            return;
+        }
         let Some(name) = self.output().and_then(|o| o.columns.get(col).cloned()) else { return };
         if let Some(t) = &mut self.table {
             t.cycle_sort(&name);
@@ -484,6 +489,17 @@ impl GridView {
         self.row_count()
     }
 
+    /// The rows or the error; None while it runs.
+    #[cfg(feature = "smoke")]
+    #[allow(clippy::type_complexity)]
+    pub fn result_for_smoke(&self) -> Option<Result<Vec<Vec<Option<String>>>, String>> {
+        match &self.state {
+            GridState::Done { out, .. } => Some(Ok(out.rows.clone())),
+            GridState::Failed(e) => Some(Err(e.clone())),
+            _ => None,
+        }
+    }
+
     /// Loaded rows plus added ones.
     fn row_count(&self) -> usize {
         if let Some(f) = &self.file {
@@ -608,7 +624,7 @@ impl GridView {
         let (mut r, mut c) = self.sel;
         let page = 15;
         match k.key.as_str() {
-            "enter" | "f2" if !m.control && !m.alt && self.file.is_some() => {
+            "enter" | "f2" if !m.control && !m.alt && self.opens_rows() => {
                 cx.emit(GridEvent::Open(r, c));
                 return true;
             }
@@ -685,6 +701,9 @@ impl GridView {
     /// Can rows be changed here? Only a table's own data (not a console's results), and only
     /// with a primary key to find the rows by.
     pub fn editable(&self) -> Result<(), String> {
+        if let Some(s) = self.driver.map(|d| d.spec()).filter(|s| !s.edit) {
+            return Err(trf("Read-only: rows of {database} are changed with statements in a console", &[("database", s.title)]));
+        }
         match &self.table {
             Some(t) if t.base.is_none() && self.driver.is_some() => {
                 if self.pk.is_empty() {
@@ -694,6 +713,19 @@ impl GridView {
                 }
             }
             _ => Err(tr("Read-only: query results. Open the table (F4 in the Database tree) to edit its data").into()),
+        }
+    }
+
+    /// Enter shows the row apart: a file's record, a key of Redis, a document of MongoDB.
+    fn opens_rows(&self) -> bool {
+        self.file.is_some() || (self.driver.is_some_and(|d| !d.spec().sql) && self.table.as_ref().is_some_and(|t| t.base.is_none()))
+    }
+
+    fn filter_name(&self) -> &'static str {
+        match self.driver {
+            Some(Driver::Redis) => "MATCH",
+            Some(Driver::MongoDb) => "find",
+            _ => "WHERE",
         }
     }
 
@@ -1000,7 +1032,7 @@ impl GridView {
                 .border_b_1()
                 .border_color(Theme::divider())
                 .font_family(ui_font())
-                .child(div().text_size(px(12.)).text_color(Theme::text_muted()).child("WHERE"))
+                .child(div().text_size(px(12.)).text_color(Theme::text_muted()).child(self.filter_name()))
                 // Enter applies the filter at once.
                 .capture_key_down(cx.listener(|this, e: &KeyDownEvent, _, cx| {
                     if e.keystroke.key == "enter" && !e.keystroke.modifiers.modified() {
@@ -1199,9 +1231,9 @@ impl GridView {
                                         }
                                         this.select(r, c, cx);
                                         if e.click_count() >= 2 {
-                                            match this.file {
-                                                Some(_) => cx.emit(GridEvent::Open(r, c)),
-                                                None => this.start_edit(r, c, window, cx),
+                                            match this.opens_rows() {
+                                                true => cx.emit(GridEvent::Open(r, c)),
+                                                false => this.start_edit(r, c, window, cx),
                                             }
                                         }
                                     }));

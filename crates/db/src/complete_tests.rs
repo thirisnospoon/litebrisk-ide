@@ -258,7 +258,7 @@ fn foreign_keys_of_sqlite() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut ds = DataSource::new(Driver::Sqlite);
     ds.file = dir.join("k.db").to_string_lossy().into_owned();
-    let mut conn = connect(&ds, "", &dir).unwrap();
+    let mut conn = connect(&ds, "", &dir, None).unwrap();
     let script = "create table \"Users\" (id integer primary key, a int, b int, unique (a, b));
         create table posts (id integer primary key, author int references users, x int, y int, foreign key (x, y) references \"Users\" (a, b));
         create table lost (id int references nowhere (id));";
