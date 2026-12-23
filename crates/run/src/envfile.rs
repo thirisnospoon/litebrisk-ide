@@ -133,6 +133,34 @@ pub struct Defined {
     pub cols: Range<usize>,
 }
 
+/// The variables a `.env` text defines and those its values take (`${X}`), which are no
+/// definitions: (name, line, columns in characters, defined here).
+pub fn names(text: &str) -> Vec<(String, usize, Range<usize>, bool)> {
+    let lines: Vec<&str> = text.lines().collect();
+    let mut out = Vec::new();
+    for e in entries(text) {
+        let cols = key_cols(lines[e.line], &e.key);
+        out.push((e.key, e.line, cols, true));
+    }
+    for (n, l) in lines.iter().enumerate().filter(|(_, l)| !l.trim_start().starts_with('#')) {
+        for (i, _) in l.match_indices("${") {
+            let name: String = l[i + 2..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+            if !name.is_empty() && l[i..].contains('}') {
+                let start = l[..i].chars().count() + 2;
+                out.push((name.clone(), n, start..start + name.len(), false));
+            }
+        }
+    }
+    out
+}
+
+/// Where the key of a line is: before the `=`, after an `export`.
+fn key_cols(line: &str, key: &str) -> Range<usize> {
+    let end = line.find('=').map_or(0, |i| line[..i].trim_end().len());
+    let start = line[..end].chars().count().saturating_sub(key.chars().count());
+    start..start + key.chars().count()
+}
+
 /// `.env`, `.env.local`, `.envrc`, `dev.env`, `.flaskenv`.
 pub fn is_env_file(path: &Path) -> bool {
     let name = path.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
@@ -177,11 +205,7 @@ pub fn project_vars(root: &Path, extra: Vec<PathBuf>) -> (Vec<PathBuf>, Vec<Defi
         let text = String::from_utf8_lossy(&text);
         let lines: Vec<&str> = text.lines().collect();
         for e in entries(&text) {
-            // The key is before the `=`, after an `export`.
-            let line = lines[e.line];
-            let end = line.find('=').map_or(0, |i| line[..i].trim_end().len());
-            let start = line[..end].chars().count().saturating_sub(e.key.chars().count());
-            vars.push(Defined { cols: start..start + e.key.chars().count(), name: e.key, path: path.clone(), line: e.line });
+            vars.push(Defined { cols: key_cols(lines[e.line], &e.key), name: e.key, path: path.clone(), line: e.line });
         }
     }
     (files, vars)
@@ -204,6 +228,13 @@ pub fn load(root: &Path, cfg: &RunConfig) -> Result<Vec<(String, String)>, Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_and_references() {
+        let t = "# ${NO}\r\nexport A=1\r\nB = \"ї ${A} ${C:-x} ${open\"\r\n";
+        let n: Vec<_> = names(t).into_iter().map(|(n, l, c, d)| (n, l, c.start, d)).collect();
+        assert_eq!(n, [("A".to_string(), 1, 7, true), ("B".into(), 2, 0, true), ("A".into(), 2, 9, false), ("C".into(), 2, 14, false)]);
+    }
 
     #[test]
     fn dotenv_syntax() {

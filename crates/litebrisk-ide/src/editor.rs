@@ -988,7 +988,8 @@ impl Editor {
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "md" | "markdown" | "txt" | "rst"));
         let req = self.path.as_deref().is_some_and(run::env::versions::has_dependencies);
-        if !(self.is_python() || ts || prose || req) || self.lint_sent == v {
+        let env = self.path.as_deref().is_some_and(crate::workspace::env_wanted);
+        if !(self.is_python() || ts || prose || req || env) || self.lint_sent == v {
             return None;
         }
         self.lint_sent = v;

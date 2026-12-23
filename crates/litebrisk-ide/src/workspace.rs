@@ -46,6 +46,7 @@ mod web_ui;
 mod companion_ui;
 mod compare_ui;
 mod http_ui;
+pub(crate) use env_usages_ui::env_wanted;
 pub(crate) use git_ui::{checkbox, fmt_time};
 pub(crate) use trust_ui::decide as decide_trust;
 mod about_ui;
@@ -59,6 +60,7 @@ mod class_refactor_ui;
 mod code_vision_ui;
 mod coverage_ui;
 mod env_ui;
+mod env_usages_ui;
 mod fixtures_ui;
 mod generate_ui;
 mod git_patch_ui;
@@ -802,6 +804,7 @@ impl Workspace {
             let n = list.files.len();
             let _ = this.update(cx, |this, cx| {
                 this.files = Some(Arc::new(list));
+                this.env_recheck_open(cx);
                 this.ensure_symbols(cx);
                 // The Endpoints stripe button shows only in a web project; the scan reads
                 // the Python files of this list.

@@ -391,6 +391,9 @@ Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely 
 
 - Inside `os.getenv("…")`, `os.environ["…"]`, `os.environ.get("…")`, python-decouple's `config("…")` and `process.env.…`, completion lists the names from the project's `.env` files and run configurations with the file each comes from. Values are never shown.
 - `Ctrl+B` or `Ctrl+Click` on a name goes to its line in the `.env` file; if several files have it, they are listed.
+- `Alt+F7` on a name, in code or in a `.env` file, lists every place that uses it: `os.environ`, `os.getenv`, python-decouple, django-environ and environs, the fields of pydantic settings classes (with `env_prefix` and aliases), `process.env`, `import.meta.env`, `${NAME}` in Compose files and in other `.env` files. `Ctrl+B` in a `.env` file goes to the only usage, or lists them. Values in the list are hidden while Hide Secrets is on.
+- `Shift+F6` renames the variable in all of these places; a field of a settings class is renamed with its own usages (this needs ty). Run configurations are not changed: a message names one that sets the variable.
+- A name in a `.env` file that nothing in the project reads is grey.
 - A name that no `.env` file has gets a weak warning. There is none when the project has no `.env` files, when the code gives a default or sets the variable, or for variables of the system (`PATH`, `HOME`).
 - Settings → Editor → Appearance → Check names against .env files turns all of it off.
 

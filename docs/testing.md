@@ -492,6 +492,12 @@ Folder: empty; a folder `fake-bin` with a pretended `cloudflared.cmd` is made be
 
 Checks the icon in a schema and none in other JSON, the requests made from a schema file and from the server's schema, a WebSocket session (messages of the file, one typed, one in full, close, connect again), the gutter menu of a request, two answers in the diff and no cookie in the saved ones, a mock route made of an answer and what its server says, a load check of 1500 requests, and a link through the pretended program. `=openapi`, `ws`, `menu`, `diff`, `mock`, `load-dialog`, `load`, `share`, `no-tunnel` or `link` stops there, for screenshots.
 
+### `LITEBRISK_IDE_SMOKE_ENVUSAGES=1`
+
+Folder: empty. Writes `.env`, `app.py`, `web.js` and `compose.yaml`.
+
+Checks that only the name nothing reads is grey in `.env`, that Find Usages lists the places in all four files with the value hidden, and that Rename changes them all. `=hold` stops with the list open.
+
 ### `LITEBRISK_IDE_SMOKE_CONSOLEFIND=1`
 
 Folder: empty. Writes `out.py`.

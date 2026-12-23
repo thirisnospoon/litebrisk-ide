@@ -438,6 +438,7 @@ impl Workspace {
                     this.ty_files_rescanned(&created, &deleted);
                 }
                 this.files = Some(Arc::new(list));
+                this.env_recheck_open(cx);
                 this.symbols.stale = true;
                 this.ensure_symbols(cx);
                 cx.notify();
