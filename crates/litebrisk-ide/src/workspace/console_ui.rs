@@ -254,7 +254,7 @@ impl Workspace {
     fn console_python(&self, cx: &gpui::App) -> PathBuf {
         match self.env.read(cx).ssh() {
             Some(s) => PathBuf::from(s.uri()),
-            None => self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| PathBuf::from("python")),
+            None => self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| platform::python::Layout::host().default_python()),
         }
     }
 

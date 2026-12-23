@@ -315,7 +315,7 @@ mod tests {
         let _ = std::fs::create_dir_all(&dir);
         // A project file shadowing a standard module must not break the console.
         std::fs::write(dir.join("types.py"), "raise SystemExit('shadowed')\n").unwrap();
-        let Ok(mut c) = Console::start(Path::new("python"), &dir) else { return };
+        let Ok(mut c) = Console::start(&platform::python::Layout::host().default_python(), &dir) else { return };
         wait(&mut c, |e| matches!(e, Event::Ready(_)));
         c.check("def f():").unwrap();
         assert!(wait(&mut c, |e| matches!(e, Event::Check(_))).contains(&Event::Check(false)));
@@ -373,7 +373,7 @@ mod tests {
     #[test]
     fn values() {
         use crate::value::Answer;
-        let Ok(mut c) = Console::start(Path::new("python"), &std::env::temp_dir()) else {
+        let Ok(mut c) = Console::start(&platform::python::Layout::host().default_python(), &std::env::temp_dir()) else {
             platform::skip_test("python", "values");
             return;
         };

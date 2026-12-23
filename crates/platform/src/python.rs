@@ -129,6 +129,11 @@ impl Layout {
             Layout::Unix => &["python3", "python"],
         }
     }
+
+    /// What to start while no interpreter is chosen: many Linux systems have no `python`.
+    pub fn default_python(self) -> PathBuf {
+        PathBuf::from(self.python_names()[0])
+    }
 }
 
 #[cfg(test)]

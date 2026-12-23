@@ -188,7 +188,7 @@ impl Workspace {
 
     /// Runs the editor's text as it is now, instead of a run that still goes on.
     fn live_start(&mut self, id: EntityId, cx: &mut Context<Self>) {
-        let python = self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| PathBuf::from("python"));
+        let python = self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| platform::python::Layout::host().default_python());
         let Some(l) = self.live.get_mut(&id) else { return };
         let Some(ed) = l.editor.upgrade() else { return };
         let Some(path) = ed.read(cx).path.clone() else { return };

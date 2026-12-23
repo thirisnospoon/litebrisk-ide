@@ -20,7 +20,7 @@ impl Run {
         // A file named like a standard module must not stop the process from starting.
         std::fs::write(dir.join("types.py"), "raise SystemExit('shadowed')\n").unwrap();
         let (tx, rx) = channel();
-        let Ok(live) = Live::start(Path::new("python"), &dir, move |e| drop(tx.send(e))) else {
+        let Ok(live) = Live::start(&platform::python::Layout::host().default_python(), &dir, move |e| drop(tx.send(e))) else {
             platform::skip_test("python", name);
             return None;
         };

@@ -14,7 +14,7 @@ fn python() -> Option<PathBuf> {
         platform::process::no_window(&mut c);
         c.output().is_ok_and(|o| o.status.success())
     };
-    std::env::var_os("LITEBRISK_IDE_TEST_IPYKERNEL").map(PathBuf::from).into_iter().chain([PathBuf::from("python")]).find(has)
+    std::env::var_os("LITEBRISK_IDE_TEST_IPYKERNEL").map(PathBuf::from).into_iter().chain([platform::python::Layout::host().default_python()]).find(has)
 }
 
 /// Collects events until `done` holds for them, or panics after `secs`.
@@ -163,7 +163,7 @@ fn says_when_ipykernel_is_missing() {
         platform::process::no_window(&mut c);
         c.output().is_ok_and(|o| o.status.success())
     };
-    let Some(py) = std::env::var_os("LITEBRISK_IDE_TEST_PYTHON_NO_IPYKERNEL").map(PathBuf::from).into_iter().chain([PathBuf::from("python")]).find(lacks)
+    let Some(py) = std::env::var_os("LITEBRISK_IDE_TEST_PYTHON_NO_IPYKERNEL").map(PathBuf::from).into_iter().chain([platform::python::Layout::host().default_python()]).find(lacks)
     else {
         platform::skip_test("python without ipykernel", "says_when_ipykernel_is_missing");
         return;

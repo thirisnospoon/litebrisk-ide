@@ -18,7 +18,7 @@ impl Workspace {
         if self.env.read(cx).ssh().is_some() {
             return Err(tr("This is done by a local interpreter; the project interpreter is on an SSH host.").into());
         }
-        let exe = self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| PathBuf::from("python"));
+        let exe = self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| platform::python::Layout::host().default_python());
         #[cfg(feature = "smoke")]
         let exe = std::env::var_os("LITEBRISK_IDE_SMOKE_PYTHON").map(PathBuf::from).unwrap_or(exe);
         let env = super::notebook_ui::kernel_env(&self.root, &exe);

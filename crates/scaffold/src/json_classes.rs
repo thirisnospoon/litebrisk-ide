@@ -575,11 +575,11 @@ mod tests {
         use std::io::Write;
         use std::process::{Command, Stdio};
         const CHECK: &str = "import sys\ncode = compile(sys.stdin.buffer.read().decode(), 'classes.py', 'exec')\ntry:\n    exec(code, {'__name__': 'classes'})\nexcept ModuleNotFoundError:\n    pass\n";
-        let works = Command::new("python").args(["-I", "-c", "print(1)"]).output().is_ok_and(|o| o.status.success());
+        let works = Command::new(platform::python::Layout::host().default_python()).args(["-I", "-c", "print(1)"]).output().is_ok_and(|o| o.status.success());
         if !works {
             return;
         }
-        let mut p = Command::new("python").args(["-I", "-c", CHECK]).stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut p = Command::new(platform::python::Layout::host().default_python()).args(["-I", "-c", CHECK]).stdin(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
         p.stdin.take().unwrap().write_all(code.as_bytes()).unwrap();
         let out = p.wait_with_output().unwrap();
         assert!(out.status.success(), "{code}\n{}", String::from_utf8_lossy(&out.stderr));

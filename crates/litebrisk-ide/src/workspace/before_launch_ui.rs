@@ -102,7 +102,7 @@ impl Workspace {
                 name
             }
             BeforeStep::Command(line) => {
-                let python = self.config_python(&cfg, cx).unwrap_or_else(|| PathBuf::from("python"));
+                let python = self.config_python(&cfg, cx).unwrap_or_else(|| platform::python::Layout::host().default_python());
                 let cmd = run::shell_command(&self.root, &cfg, &python, &line);
                 let tab = command_tab(&cfg);
                 let tab_cfg = RunConfig { name: tab.clone(), target: line, on_start: if quiet { run::OnStart::Nothing } else { Default::default() }, ..Default::default() };

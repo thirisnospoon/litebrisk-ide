@@ -75,7 +75,7 @@ impl Workspace {
             nb.update(cx, |v, cx| v.kernel_refused(tr("Notebooks run with a local interpreter; the project interpreter is on an SSH host.").into(), cx));
             return;
         }
-        let python = self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| PathBuf::from("python"));
+        let python = self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| platform::python::Layout::host().default_python());
         #[cfg(feature = "smoke")]
         let python = std::env::var_os("LITEBRISK_IDE_SMOKE_NB_PYTHON").map(PathBuf::from).unwrap_or(python);
         let env = kernel_env(&self.root, &python);
