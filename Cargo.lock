@@ -2592,6 +2592,7 @@ dependencies = [
  "flate2",
  "native-tls",
  "serde_json",
+ "sha1",
  "syntax",
 ]
 

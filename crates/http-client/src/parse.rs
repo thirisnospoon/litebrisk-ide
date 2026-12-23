@@ -22,10 +22,15 @@
 //! URL, headers up to the first empty line, and the body. In the body `< path` puts a file's
 //! contents; response handlers (`> {% … %}`, `> file.js`), `>> file` and `<> file` lines are
 //! skipped.
+//!
+//! `WEBSOCKET ws://…` opens a WebSocket. Its body is the messages to send, separated by `===`
+//! lines; `=== wait-for-server` sends the next one after a message from the server.
 
 use std::time::Duration;
 
 pub const METHODS: &[&str] = &["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", "TRACE", "CONNECT"];
+/// The "method" of a request that opens a WebSocket.
+pub const WEBSOCKET: &str = "WEBSOCKET";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FileVar {
@@ -39,6 +44,14 @@ pub enum BodyPart {
     Text(String),
     /// `< path`: the file's bytes, the path relative to the `.http` file.
     File(String),
+}
+
+/// A message a WebSocket request sends once it is connected.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Message {
+    /// Messages from the server to wait for first.
+    pub wait: usize,
+    pub body: Vec<BodyPart>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -56,6 +69,8 @@ pub struct Request {
     pub url: String,
     pub headers: Vec<(String, String)>,
     pub body: Vec<BodyPart>,
+    /// The messages of a WebSocket request (its `body` is empty).
+    pub messages: Vec<Message>,
     pub no_redirect: bool,
     pub timeout: Option<Duration>,
     pub connect_timeout: Option<Duration>,
@@ -68,6 +83,10 @@ pub struct HttpFile {
 }
 
 impl Request {
+    pub fn is_websocket(&self) -> bool {
+        self.method == WEBSOCKET
+    }
+
     /// "GET /items" or the name: the title of the response.
     pub fn title(&self) -> String {
         match &self.name {
@@ -113,7 +132,7 @@ pub fn request_line(t: &str) -> Option<(String, &str)> {
             _ => s,
         }
     }
-    if METHODS.contains(&first) {
+    if METHODS.contains(&first) || first == WEBSOCKET {
         return (!rest.is_empty()).then(|| (first.to_string(), url_of(rest)));
     }
     let lower = t.to_ascii_lowercase();
@@ -227,13 +246,38 @@ fn parse_section(lines: &[&str], start: usize, from: usize, end: usize, mut name
             req.headers.push((k.trim().to_string(), v.trim().to_string()));
         }
     }
-    // Body, without response handlers and response references.
+    if req.is_websocket() {
+        req.messages = messages(&lines[i.min(end)..end]);
+    } else {
+        req.body = body(&lines[i.min(end)..end]);
+    }
+    Some(req)
+}
+
+/// The messages of a WebSocket request: its body cut at the `===` lines.
+fn messages(lines: &[&str]) -> Vec<Message> {
+    let mut out = Vec::new();
+    let mut wait = 0;
+    for part in lines.split_inclusive(|l| l.starts_with("===")) {
+        let (last, before) = part.split_last().map_or((None, part), |(l, b)| if l.starts_with("===") { (Some(*l), b) } else { (None, part) });
+        // Empty lines around a message are not part of it.
+        let from = before.iter().position(|l| !l.trim().is_empty()).unwrap_or(before.len());
+        let body = body(&before[from..]);
+        if !body.is_empty() {
+            out.push(Message { wait: std::mem::take(&mut wait), body });
+        }
+        wait += usize::from(last.is_some_and(|l| l.contains("wait-for-server")));
+    }
+    out
+}
+
+/// A body, without response handlers and response references.
+pub(crate) fn body(lines: &[&str]) -> Vec<BodyPart> {
+    let mut parts = Vec::new();
     let mut text = String::new();
     let mut in_handler = false;
-    while i < end {
-        let l = lines[i];
+    for l in lines {
         let t = l.trim();
-        i += 1;
         if in_handler {
             in_handler = !t.contains("%}");
             continue;
@@ -247,9 +291,9 @@ fn parse_section(lines: &[&str], start: usize, from: usize, end: usize, mut name
         }
         if let Some(path) = t.strip_prefix("< ") {
             if !text.is_empty() {
-                req.body.push(BodyPart::Text(std::mem::take(&mut text)));
+                parts.push(BodyPart::Text(std::mem::take(&mut text)));
             }
-            req.body.push(BodyPart::File(path.trim().to_string()));
+            parts.push(BodyPart::File(path.trim().to_string()));
             continue;
         }
         text.push_str(l);
@@ -257,12 +301,12 @@ fn parse_section(lines: &[&str], start: usize, from: usize, end: usize, mut name
     }
     let trimmed = text.trim_end_matches(['\n', ' ', '\t']);
     if !trimmed.trim().is_empty() {
-        req.body.push(BodyPart::Text(trimmed.to_string()));
-    } else if let Some(BodyPart::Text(last)) = req.body.last_mut() {
+        parts.push(BodyPart::Text(trimmed.to_string()));
+    } else if let Some(BodyPart::Text(last)) = parts.last_mut() {
         let t = last.trim_end_matches(['\n', ' ', '\t']).to_string();
         *last = t;
     }
-    Some(req)
+    parts
 }
 
 /// `> handler.js`: a response handler in a file.
@@ -342,6 +386,19 @@ mod tests {
         assert_eq!(f.requests[0].title(), "GET /b");
         assert!(parse("hello world\n").requests.is_empty());
         assert!(parse("").requests.is_empty());
+    }
+
+    #[test]
+    fn websocket_messages() {
+        let f = parse("### Chat\nWEBSOCKET ws://{{host}}/chat\nX-Token: 1\n\n{\"a\": 1,\n \"b\": 2}\n=== // next\n\nsecond\n\n=== wait-for-server\n=== wait-for-server\n< ./blob.bin\n===\n### Next\nGET /x\n");
+        assert_eq!(f.requests.len(), 2);
+        let r = &f.requests[0];
+        assert!(r.is_websocket() && r.body.is_empty());
+        assert_eq!(r.headers, [("X-Token".to_string(), "1".to_string())]);
+        let m = |wait, body: BodyPart| Message { wait, body: vec![body] };
+        let text = |s: &str| BodyPart::Text(s.into());
+        assert_eq!(r.messages, [m(0, text("{\"a\": 1,\n \"b\": 2}")), m(0, text("second")), m(2, BodyPart::File("./blob.bin".into()))]);
+        assert!(parse("WEBSOCKET ws://h/\n").requests[0].messages.is_empty());
     }
 
     #[test]

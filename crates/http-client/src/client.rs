@@ -6,7 +6,7 @@
 //! Not supported: HTTP/2, proxies, cookies, client certificates.
 
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{Shutdown, TcpStream, ToSocketAddrs};
+use std::net::{Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -121,7 +121,7 @@ impl Url {
         Ok(Url { tls, host, port, target: encode_target(&target) })
     }
 
-    fn host_header(&self) -> String {
+    pub(crate) fn host_header(&self) -> String {
         let host = if self.host.contains(':') { format!("[{}]", self.host) } else { self.host.clone() };
         if self.port == if self.tls { 443 } else { 80 } {
             host
@@ -130,12 +130,12 @@ impl Url {
         }
     }
 
-    fn origin(&self) -> String {
+    pub(crate) fn origin(&self) -> String {
         format!("{}://{}", if self.tls { "https" } else { "http" }, self.host_header())
     }
 
     /// A `Location` header against this URL.
-    fn join(&self, location: &str) -> String {
+    pub(crate) fn join(&self, location: &str) -> String {
         if location.contains("://") {
             location.to_string()
         } else if let Some(rest) = location.strip_prefix("//") {
@@ -164,6 +164,15 @@ fn encode_target(t: &str) -> String {
     out
 }
 
+/// What one exchange may do; the load check sets both.
+pub(crate) struct Limits<'a> {
+    /// The addresses to connect to, instead of asking for those of the host again.
+    pub addrs: Option<&'a [SocketAddr]>,
+    pub max_body: usize,
+}
+
+const NO_LIMITS: Limits = Limits { addrs: None, max_body: MAX_BODY };
+
 enum Stream {
     Plain(TcpStream),
     Tls(Box<native_tls::TlsStream<TcpStream>>),
@@ -171,33 +180,41 @@ enum Stream {
 
 /// How often a read waiting for the server looks at Cancel. Shutting the socket down from
 /// another thread does not wake a blocked read on every system, so reads wait in short steps.
-const TICK: Duration = Duration::from_millis(100);
+pub(crate) const TICK: Duration = Duration::from_millis(100);
 
 /// The connection: reads wait at most `timeout` for data and stop soon after a cancel.
-struct Conn {
+pub(crate) struct Conn {
     io: Stream,
     cancel: Cancel,
     timeout: Duration,
+}
+
+impl Conn {
+    /// What has arrived within [`TICK`]; None when nothing has, `Some(0)` at the end.
+    pub(crate) fn poll(&mut self, buf: &mut [u8]) -> std::io::Result<Option<usize>> {
+        let r = match &mut self.io {
+            Stream::Plain(s) => s.read(buf),
+            Stream::Tls(s) => s.read(buf),
+        };
+        match r {
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => Ok(None),
+            r => r.map(Some),
+        }
+    }
 }
 
 impl Read for Conn {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
         let start = Instant::now();
         loop {
-            let r = match &mut self.io {
-                Stream::Plain(s) => s.read(buf),
-                Stream::Tls(s) => s.read(buf),
-            };
-            match r {
-                Err(e) if matches!(e.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {
-                    if self.cancel.is_cancelled() {
-                        return Err(std::io::Error::new(std::io::ErrorKind::ConnectionAborted, "Cancelled"));
-                    }
-                    if start.elapsed() >= self.timeout {
-                        return Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "timed out"));
-                    }
-                }
-                r => return r,
+            if let Some(n) = self.poll(buf)? {
+                return Ok(n);
+            }
+            if self.cancel.is_cancelled() {
+                return Err(std::io::Error::new(std::io::ErrorKind::ConnectionAborted, "Cancelled"));
+            }
+            if start.elapsed() >= self.timeout {
+                return Err(std::io::Error::new(std::io::ErrorKind::TimedOut, "timed out"));
             }
         }
     }
@@ -229,8 +246,16 @@ impl Write for Stream {
     }
 }
 
-fn connect(url: &Url, req: &Prepared, cancel: &Cancel) -> Result<Conn, String> {
-    let addrs: Vec<_> = (url.host.as_str(), url.port).to_socket_addrs().map_err(|e| format!("Cannot resolve {}: {e}", url.host))?.collect();
+/// The addresses of the server.
+pub(crate) fn resolve(url: &Url) -> Result<Vec<SocketAddr>, String> {
+    Ok((url.host.as_str(), url.port).to_socket_addrs().map_err(|e| format!("Cannot resolve {}: {e}", url.host))?.collect())
+}
+
+pub(crate) fn connect(url: &Url, req: &Prepared, cancel: &Cancel, addrs: Option<&[SocketAddr]>) -> Result<Conn, String> {
+    let addrs = match addrs {
+        Some(a) => a.to_vec(),
+        None => resolve(url)?,
+    };
     let mut last = format!("Cannot resolve {}", url.host);
     let mut tcp = None;
     for a in addrs {
@@ -273,7 +298,7 @@ fn connect(url: &Url, req: &Prepared, cancel: &Cancel) -> Result<Conn, String> {
     }
 }
 
-fn secs(d: Duration) -> String {
+pub(crate) fn secs(d: Duration) -> String {
     if d.subsec_millis() == 0 {
         format!("{} s", d.as_secs())
     } else {
@@ -302,7 +327,7 @@ pub fn send(req: &Prepared, cancel: &Cancel) -> Result<Response, String> {
     let mut redirects = Vec::new();
     loop {
         let url = Url::parse(&req.url)?;
-        let mut resp = exchange(&url, &req, cancel)?;
+        let mut resp = exchange(&url, &req, cancel, &NO_LIMITS)?;
         let to = resp.header("location").map(str::to_string);
         if req.follow_redirects && matches!(resp.status, 301 | 302 | 303 | 307 | 308) && redirects.len() < MAX_REDIRECTS {
             if let Some(loc) = to {
@@ -337,7 +362,7 @@ pub fn send(req: &Prepared, cancel: &Cancel) -> Result<Response, String> {
 /// A header that may carry a secret: `Authorization`, `Cookie`, `X-Api-Key`,
 /// `X-Auth-Token`, `Ocp-Apim-Subscription-Key` and the like. Services name their keys
 /// freely, so any name with one of these words counts.
-fn is_credential(name: &str) -> bool {
+pub fn is_credential(name: &str) -> bool {
     let n = name.to_ascii_lowercase();
     ["auth", "key", "token", "secret", "cookie", "password", "passwd", "session", "credential", "signature"].iter().any(|w| n.contains(w))
 }
@@ -364,10 +389,10 @@ fn same_place(from: &Url, to: Option<&Url>) -> bool {
 /// The longest status, header or chunk-size line read, and the most header lines in one
 /// response (interim ones included): a server cannot make the IDE buffer without end.
 const MAX_LINE: u64 = 64 * 1024;
-const MAX_HEADER_LINES: usize = 1000;
+pub(crate) const MAX_HEADER_LINES: usize = 1000;
 
 /// `read_line` that fails on a line longer than [`MAX_LINE`].
-fn read_line(r: &mut impl BufRead, line: &mut String) -> std::io::Result<usize> {
+pub(crate) fn read_line(r: &mut impl BufRead, line: &mut String) -> std::io::Result<usize> {
     let n = r.take(MAX_LINE + 1).read_line(line)?;
     if n as u64 > MAX_LINE {
         return Err(std::io::Error::new(std::io::ErrorKind::InvalidData, format!("a line longer than {} KB", MAX_LINE / 1024)));
@@ -375,8 +400,9 @@ fn read_line(r: &mut impl BufRead, line: &mut String) -> std::io::Result<usize> 
     Ok(n)
 }
 
-fn exchange(url: &Url, req: &Prepared, cancel: &Cancel) -> Result<Response, String> {
-    let mut stream = connect(url, req, cancel)?;
+pub(crate) fn exchange(url: &Url, req: &Prepared, cancel: &Cancel, limits: &Limits) -> Result<Response, String> {
+    let max_body = limits.max_body;
+    let mut stream = connect(url, req, cancel, limits.addrs)?;
     let mut head = format!("{} {} HTTP/1.1\r\n", req.method, url.target);
     let mut headers = Vec::new();
     if !has(&req.headers, "host") {
@@ -452,18 +478,18 @@ fn exchange(url: &Url, req: &Prepared, cancel: &Cancel) -> Result<Response, Stri
     let raw = if no_body {
         Vec::new()
     } else if header(&headers, "transfer-encoding").is_some_and(|v| v.to_ascii_lowercase().contains("chunked")) {
-        read_chunked(&mut r, &mut truncated).map_err(|e| io_err(e, req, cancel, "Reading the body"))?
+        read_chunked(&mut r, &mut truncated, max_body).map_err(|e| io_err(e, req, cancel, "Reading the body"))?
     } else if let Some(len) = header(&headers, "content-length").and_then(|v| v.trim().parse::<usize>().ok()) {
-        let take = len.min(MAX_BODY);
-        truncated = len > MAX_BODY;
+        let take = len.min(max_body);
+        truncated = len > max_body;
         let mut buf = vec![0; take];
         r.read_exact(&mut buf).map_err(|e| io_err(e, req, cancel, "Reading the body"))?;
         buf
     } else {
         let mut buf = Vec::new();
-        (&mut r).take(MAX_BODY as u64 + 1).read_to_end(&mut buf).map_err(|e| io_err(e, req, cancel, "Reading the body"))?;
-        if buf.len() > MAX_BODY {
-            buf.truncate(MAX_BODY);
+        (&mut r).take(max_body as u64 + 1).read_to_end(&mut buf).map_err(|e| io_err(e, req, cancel, "Reading the body"))?;
+        if buf.len() > max_body {
+            buf.truncate(max_body);
             truncated = true;
         }
         buf
@@ -483,7 +509,8 @@ fn decode(r: impl Read) -> Option<Vec<u8>> {
     r.take(MAX_BODY as u64).read_to_end(&mut out).ok().map(|_| out)
 }
 
-fn read_chunked(r: &mut impl BufRead, truncated: &mut bool) -> std::io::Result<Vec<u8>> {
+/// Stops at `max` bytes: the connection is closed after the response anyway.
+pub(crate) fn read_chunked(r: &mut impl BufRead, truncated: &mut bool, max: usize) -> std::io::Result<Vec<u8>> {
     let mut out = Vec::new();
     loop {
         let mut line = String::new();
@@ -501,13 +528,13 @@ fn read_chunked(r: &mut impl BufRead, truncated: &mut bool) -> std::io::Result<V
                 }
             }
         }
-        let keep = size.min(MAX_BODY.saturating_sub(out.len()));
+        let keep = size.min(max.saturating_sub(out.len()));
         let start = out.len();
         out.resize(start + keep, 0);
         r.read_exact(&mut out[start..])?;
         if keep < size {
             *truncated = true;
-            std::io::copy(&mut r.take((size - keep) as u64), &mut std::io::sink())?;
+            return Ok(out);
         }
         let mut crlf = String::new();
         read_line(&mut *r, &mut crlf)?;

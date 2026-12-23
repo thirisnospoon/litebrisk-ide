@@ -1,14 +1,24 @@
 //! The last responses, kept so they can be opened again after a restart: one JSON file per
 //! response and an `index.json` listing them (newest first) in a folder the caller picks
-//! (the project state folder's `http-responses`). Only the newest [`KEEP`] stay.
+//! (the project state folder's `http-responses`). Only the newest [`KEEP`] stay, fewer when
+//! one request has many ([`KEEP_EACH`]) or all are large ([`MAX_TOTAL`]).
+//!
+//! Secrets are not saved: the values of headers and URL parameters that may carry one are
+//! replaced by [`MASK`]. What a server puts into its answer's body is saved as it came.
 
+use crate::client::is_credential;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
-pub const KEEP: usize = 50;
+pub const KEEP: usize = 200;
+/// Of one request.
+pub const KEEP_EACH: usize = 20;
+/// Bytes of all saved responses together.
+const MAX_TOTAL: u64 = 64 << 20;
+pub const MASK: &str = "•••";
 const INDEX: &str = "index.json";
 /// A body longer than this is saved cut.
-const MAX_SAVED_BODY: usize = 4 * 1024 * 1024;
+pub const MAX_SAVED_BODY: usize = 4 * 1024 * 1024;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Saved {
@@ -52,6 +62,15 @@ fn from_pairs(v: Option<&Value>) -> Vec<(String, String)> {
 }
 
 impl Saved {
+    /// Is it an answer to the same request, wherever that has moved in its file?
+    pub fn same_request(&self, other: &Saved) -> bool {
+        (&self.file, &self.method, &self.title) == (&other.file, &other.method, &other.title)
+    }
+
+    fn without_secrets(&self) -> Saved {
+        Saved { url: masked_url(&self.url), headers: masked_headers(&self.headers), request_headers: masked_headers(&self.request_headers), ..self.clone() }
+    }
+
     fn meta(&self) -> Value {
         json!({
             "id": self.id, "file": self.file, "line": self.line, "title": self.title, "method": self.method, "url": self.url,
@@ -90,6 +109,47 @@ impl Saved {
     }
 }
 
+/// `Authorization: Bearer •••`: the value of a header that may be a secret, without it.
+pub fn masked_headers(h: &[(String, String)]) -> Vec<(String, String)> {
+    h.iter()
+        .map(|(k, v)| {
+            let scheme = v.split_once(' ').map(|(s, _)| s).filter(|s| ["basic", "bearer", "digest", "token"].iter().any(|x| s.eq_ignore_ascii_case(x)));
+            let v = match (is_credential(k), scheme) {
+                (true, Some(s)) => format!("{s} {MASK}"),
+                (true, None) => MASK.to_string(),
+                _ => v.clone(),
+            };
+            (k.clone(), v)
+        })
+        .collect()
+}
+
+/// A URL without its password and the parameters that may be secrets.
+pub fn masked_url(url: &str) -> String {
+    let (url, fragment) = url.split_once('#').map_or((url, None), |(u, f)| (u, Some(f)));
+    let (place, query) = url.split_once('?').map_or((url, None), |(p, q)| (p, Some(q)));
+    let mut out = place.to_string();
+    if let Some((scheme, rest)) = place.split_once("://") {
+        let (host, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+        if let Some((user, host)) = host.rsplit_once('@') {
+            out = format!("{scheme}://{}:{MASK}@{host}{path}", user.split(':').next().unwrap_or(""));
+        }
+    }
+    if let Some(q) = query {
+        let pairs = q.split('&').map(|p| match p.split_once('=') {
+            Some((k, _)) if is_credential(k) => format!("{k}={MASK}"),
+            _ => p.to_string(),
+        });
+        out.push('?');
+        out.push_str(&pairs.collect::<Vec<_>>().join("&"));
+    }
+    if let Some(f) = fragment {
+        out.push('#');
+        out.push_str(f);
+    }
+    out
+}
+
 /// The file is written whole or not at all: a temp file, flushed to disk before it is renamed
 /// over the old one (unflushed, a crash after the rename could leave an empty index).
 fn write_atomic(path: &Path, data: &[u8]) -> std::io::Result<()> {
@@ -126,22 +186,59 @@ pub fn load(dir: &Path, id: u64) -> Result<Saved, String> {
 /// `http-client.private.env.json` and the responses may hold tokens.
 const GITIGNORE: &str = "# Saved HTTP responses: they can hold secrets. Never commit them.\n*\n";
 
-/// Save a response and drop the oldest past [`KEEP`].
+/// Says that the folder has no secrets of versions that saved them.
+const MASKED: &str = "masked";
+
+/// Which of `list` (newest first) stay, given the size of each one's file.
+fn kept(list: &[Saved], size: impl Fn(&Saved) -> u64) -> Vec<bool> {
+    let mut total = 0;
+    let mut kept: Vec<bool> = Vec::with_capacity(list.len());
+    for (i, s) in list.iter().enumerate() {
+        let same = list[..i].iter().zip(&kept).filter(|(x, k)| **k && x.same_request(s)).count();
+        let stays = i < KEEP && same < KEEP_EACH && {
+            total += size(s);
+            // The newest stays whatever its size.
+            i == 0 || total <= MAX_TOTAL
+        };
+        kept.push(stays);
+    }
+    kept
+}
+
+fn write_entry(dir: &Path, s: &Saved) -> std::io::Result<()> {
+    write_atomic(&entry_path(dir, s.id), &serde_json::to_vec(&s.full()).map_err(std::io::Error::other)?)
+}
+
+/// Save a response without its secrets and drop what is over the limits.
 pub fn save(dir: &Path, s: &Saved) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     let ignore = dir.join(".gitignore");
     if std::fs::read_to_string(&ignore).ok().as_deref() != Some(GITIGNORE) {
         std::fs::write(&ignore, GITIGNORE)?;
     }
-    let full = serde_json::to_vec(&s.full()).map_err(std::io::Error::other)?;
-    write_atomic(&entry_path(dir, s.id), &full)?;
     let mut list = index(dir);
-    list.retain(|x| x.id != s.id);
-    list.insert(0, s.clone());
-    for old in list.iter().skip(KEEP) {
-        let _ = std::fs::remove_file(entry_path(dir, old.id));
+    if !dir.join(MASKED).exists() {
+        for old in &mut list {
+            old.url = masked_url(&old.url);
+            if let Ok(o) = load(dir, old.id) {
+                write_entry(dir, &o.without_secrets())?;
+            }
+        }
+        std::fs::write(dir.join(MASKED), "")?;
     }
-    list.truncate(KEEP);
+    let s = s.without_secrets();
+    write_entry(dir, &s)?;
+    list.retain(|x| x.id != s.id);
+    list.insert(0, s);
+    let stays = kept(&list, |s| std::fs::metadata(entry_path(dir, s.id)).map_or(0, |m| m.len()));
+    let mut stays = stays.iter();
+    list.retain(|old| {
+        let stays = stays.next() == Some(&true);
+        if !stays {
+            let _ = std::fs::remove_file(entry_path(dir, old.id));
+        }
+        stays
+    });
     let idx = Value::Array(list.iter().map(Saved::meta).collect());
     write_atomic(&dir.join(INDEX), serde_json::to_string_pretty(&idx).map_err(std::io::Error::other)?.as_bytes())
 }
@@ -149,6 +246,39 @@ pub fn save(dir: &Path, s: &Saved) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn secrets_are_masked() {
+        let h = |k: &str, v: &str| (k.to_string(), v.to_string());
+        let m = masked_headers(&[h("Authorization", "Bearer abc"), h("X-Api-Key", "a b"), h("Set-Cookie", "s=1"), h("Accept", "x y")]);
+        assert_eq!(m, [h("Authorization", "Bearer •••"), h("X-Api-Key", "•••"), h("Set-Cookie", "•••"), h("Accept", "x y")]);
+        assert_eq!(masked_url("http://me:pw@h:1/a@b?x=1&api_key=2&token=#f"), "http://me:•••@h:1/a@b?x=1&api_key=•••&token=•••#f");
+        assert_eq!(masked_url("http://h/a"), "http://h/a");
+        // A folder of a version that saved them is cleaned with the next answer.
+        let dir = std::env::temp_dir().join(format!("litebrisk-http-mask-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let old = Saved { id: 1, url: "http://h/?key=s3cret".into(), request_headers: vec![h("Authorization", "s3cret")], ..Default::default() };
+        write_entry(&dir, &old).unwrap();
+        std::fs::write(dir.join(INDEX), serde_json::to_string(&vec![old.meta()]).unwrap()).unwrap();
+        save(&dir, &Saved { id: 2, title: "b".into(), headers: vec![h("X-Token", "s3cret")], ..Default::default() }).unwrap();
+        assert_eq!(index(&dir).len(), 2);
+        for f in std::fs::read_dir(&dir).unwrap() {
+            assert!(!std::fs::read_to_string(f.unwrap().path()).unwrap().contains("s3cret"));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn limits_of_one_request_and_of_all() {
+        let s = |id, title: &str| Saved { id, title: title.into(), ..Default::default() };
+        let mut list: Vec<Saved> = (0..30).map(|i| s(i, "a")).collect();
+        list.push(s(99, "b"));
+        let k = kept(&list, |_| 1);
+        assert_eq!(k.iter().filter(|k| **k).count(), KEEP_EACH + 1);
+        assert!(k[30] && !k[29]);
+        assert_eq!(kept(&[s(1, "a"), s(2, "b"), s(3, "c")], |s| if s.id == 1 { MAX_TOTAL * 2 } else { 1 }), [true, false, false]);
+    }
 
     #[test]
     fn save_index_load_and_prune() {

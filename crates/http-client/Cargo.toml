@@ -12,3 +12,5 @@ serde_json = { version = "1", features = ["preserve_order"] }
 # through Local History.
 native-tls = "0.2"
 flate2 = "1"
+# Already in the binary through the MySQL driver: the answer of a WebSocket server is checked with it.
+sha1 = "0.10"
