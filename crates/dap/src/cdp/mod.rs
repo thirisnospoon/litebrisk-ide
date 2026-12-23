@@ -684,8 +684,9 @@ fn launch_node(l: node::Launch, root: PathBuf, dap: Dap, ctl: &Arc<Ctl>, pause_o
         while let Ok(Some((method, params))) = erx.recv() {
             ev.event(&method, &params);
         }
-        // The inspected process (Jest, or Vitest's worker) is done: the runner prints its
-        // summary and exits.
+        // The inspected process (Jest, or Vitest's worker) is done and waits for this end of the
+        // connection to close too: only then the runner prints its summary and exits.
+        ctl2.close_ws();
         let code = ctl2.wait_process(Duration::from_secs(30));
         if code.is_none() {
             ctl2.stop();
