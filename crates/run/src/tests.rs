@@ -586,6 +586,38 @@ fn pytest_tree_view_params_export_history() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// Repeated runs are grouped under their test, with the different failures counted.
+#[test]
+fn repeated_tests_in_the_tree() {
+    use pytest::{split_run, Repeat};
+    assert_eq!(split_run("a.py::t[run 12]"), ("a.py::t", Some(12)));
+    assert_eq!(split_run("a.py::t[1-2][run 3]"), ("a.py::t[1-2]", Some(3)));
+    assert_eq!(split_run("a.py::t[run x]"), ("a.py::t[run x]", None));
+    let fin = |id: &str, outcome: &str, message: &str| serde_json::json!({"event": "finish", "id": id, "outcome": outcome, "duration": 0.1, "message": message, "output": ""}).to_string();
+    let mut t = TestTree::new();
+    t.apply(r#"{"event":"session","rootdir":"/p"}"#);
+    t.apply(r#"{"event":"collected","tests":[{"id":"a.py::t[run 1]","file":"/p/a.py","line":7}]}"#);
+    t.apply(&fin("a.py::t[run 1]", "passed", ""));
+    let report = |n: usize| format!("    def t():\n>       assert x == {n}\nE       assert 0x7f{n} == {n}\n\na.py:8: AssertionError");
+    for i in 2..=8 {
+        let (o, m) = if i % 2 == 0 { ("failed", report(i)) } else { ("passed", String::new()) };
+        t.apply(&fin(&format!("a.py::t[run {i}]"), o, &m));
+    }
+    t.apply(&fin("a.py::t[run 9]", "error", "Traceback\nValueError: other"));
+    let group = t.nodes.iter().position(|n| n.id == "a.py::t").unwrap();
+    let r = t.repeats(group).unwrap();
+    assert_eq!((r.runs, r.failed), (9, 5));
+    assert_eq!(r.failures, [(4, "assert 0x7f2 == 2".to_string(), 2), (1, "ValueError: other".to_string(), 9)]);
+    assert!(t.details(group).starts_with("Failed in 5 of 9 runs (56%)"), "{}", t.details(group));
+    assert_eq!(t.nodes[t.nodes[group].children[4]].line, Some(7), "a run that was not listed is where the test is");
+    assert_eq!(t.failed_ids(), ["a.py::t"]);
+    assert_eq!(t.failed_targets().len(), 1);
+    assert_eq!(t.outcomes(), [("a.py::t".to_string(), 4, 5)]);
+    assert_eq!(t.repeats(0), None);
+    assert_eq!(Repeat { times: 5000, until_failure: true, seed: Some(3) }.env().iter().map(|e| e.1.as_str()).collect::<Vec<_>>(), ["1000", "1", "3"]);
+    assert!(Repeat::default().env().is_empty());
+}
+
 /// A real pytest session through the plugin: live tree, captured output, Rerun Failed.
 #[test]
 fn pytest_real_run() {
@@ -670,6 +702,18 @@ fn pytest_real_run() {
         .collect();
     assert_eq!(order[..2], ["test_calc.py::TestBad::test_wrong", "test_calc.py::test_param[2]"], "{}", String::from_utf8_lossy(&out.stdout));
     let _ = std::fs::remove_file(&events3);
+    // Until the first failure, in a random order: the failing run ends the session.
+    let mut cmd4 = build(&root, &RunConfig { working_directory: String::new(), ..cfg.clone() }, &py.path);
+    let events4 = pytest::attach(&mut cmd4).unwrap();
+    cmd4.env.extend(pytest::Repeat { times: 5, until_failure: true, seed: Some(11) }.env());
+    let out = cmd4.to_std().output().unwrap();
+    let mut feed4 = TestFeed::new(events4);
+    feed4.poll();
+    let c = feed4.tree.counts();
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert!(text.contains("random order, seed 11") && c.failed == 1, "{text}");
+    assert!(feed4.tree.failed_ids()[0].ends_with("test_wrong"), "{:?}", feed4.tree.failed_ids());
+    drop(feed4);
     drop(feed);
     drop(feed2);
     let _ = std::fs::remove_dir_all(&root);

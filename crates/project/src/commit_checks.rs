@@ -14,6 +14,8 @@ pub struct CommitChecks {
     pub run_tests: bool,
     /// The run configuration Run Tests starts; kept while Run Tests is off.
     pub test_config: Option<String>,
+    /// Run Tests runs the tests the committed changes can affect, not the configuration.
+    pub changed_tests: bool,
 }
 
 impl CommitChecks {
@@ -41,12 +43,17 @@ impl CommitChecks {
 
     /// Whether a commit has anything to do before it runs.
     pub fn any(&self) -> bool {
-        self.reformat || self.optimize_imports || self.analyze || self.tests().is_some()
+        self.reformat || self.optimize_imports || self.analyze || self.for_changes() || self.tests().is_some()
     }
 
     /// The configuration to run before committing, when Run Tests is on and one is chosen.
     pub fn tests(&self) -> Option<&str> {
-        self.test_config.as_deref().filter(|_| self.run_tests)
+        self.test_config.as_deref().filter(|_| self.run_tests && !self.changed_tests)
+    }
+
+    /// Whether to run the tests for the committed changes.
+    pub fn for_changes(&self) -> bool {
+        self.run_tests && self.changed_tests
     }
 }
 
@@ -68,6 +75,9 @@ mod tests {
         assert_eq!(CommitChecks::load(&d), c);
         let c = CommitChecks { run_tests: true, ..c };
         assert_eq!(c.tests(), Some("tests"));
+        let c = CommitChecks { changed_tests: true, ..c };
+        assert_eq!((c.tests(), c.for_changes()), (None, true));
+        assert!(CommitChecks { analyze: false, ..c }.any());
         // Unknown keys are ignored, missing ones are off.
         std::fs::write(CommitChecks::file(&d), r#"{"reformat": true, "later": 1}"#).unwrap();
         assert_eq!(CommitChecks::load(&d), CommitChecks { reformat: true, ..Default::default() });

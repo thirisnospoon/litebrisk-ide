@@ -3,11 +3,30 @@
 Loaded through PYTEST_PLUGINS, so the command line stays a plain `python -m pytest ...`.
 Only reporting hooks are used; collection and execution are pytest's own.
 """
+import copy
 import json
 import os
+import random
 
 _out = None
 _reports = {}
+_session = None
+
+
+def _number(name):
+    try:
+        return int(os.environ.get(name, ""))
+    except ValueError:
+        return None
+
+
+# "Run Repeatedly": how often every chosen test runs, and whether the first failure ends it.
+_repeat = _number("LITEBRISK_IDE_TESTS_REPEAT") or 1
+_until_failure = os.environ.get("LITEBRISK_IDE_TESTS_UNTIL_FAILURE") == "1"
+# "Random Order": the seed the order is made from.
+_seed = _number("LITEBRISK_IDE_TESTS_SEED")
+# Many repeated tests at once would fill the test tree.
+_MAX_ITEMS = 5000
 
 
 def _emit(**ev):
@@ -26,7 +45,26 @@ def _file_of(item):
     return str(p) if p is not None else ""
 
 
+def _coverage():
+    """The running coverage measurement, when the IDE asked for the lines of every test."""
+    if os.environ.get("LITEBRISK_IDE_TEST_CONTEXTS") != "1":
+        return None
+    try:
+        import coverage
+
+        return coverage.Coverage.current()
+    except Exception:
+        return None
+
+
+def pytest_report_header(config):
+    if _seed is not None:
+        return "random order, seed %d" % _seed
+
+
 def pytest_sessionstart(session):
+    global _session
+    _session = session
     root = getattr(session.config, "rootpath", None) or session.config.rootdir
     _emit(event="session", rootdir=str(root))
 
@@ -34,6 +72,9 @@ def pytest_sessionstart(session):
 def pytest_collection_finish(session):
     tests = []
     for item in session.items:
+        if _until_failure and getattr(item, "_litebrisk_run", 1) > 1:
+            # How many runs it takes is not known yet.
+            continue
         line = None
         try:
             if item.location[1] is not None:
@@ -44,7 +85,47 @@ def pytest_collection_finish(session):
     _emit(event="collected", tests=tests)
 
 
+def _again(item, run):
+    """The same test as another item: `test_x[run 2]`."""
+    new = copy.copy(item)
+    new._nodeid = "%s[run %d]" % (item.nodeid, run)
+    new._litebrisk_run = run
+    new._report_sections = []
+    new.user_properties = list(item.user_properties)
+    # A test method gets an object of its class of its own.
+    if new.__dict__.get("_instance") is not None:
+        del new.__dict__["_instance"]
+        new.__dict__.pop("_obj", None)
+    if hasattr(new, "_initrequest"):
+        new._initrequest()
+    return new
+
+
+def _shuffled(items, seed):
+    """Modules, the classes in them and the tests in those change places; what belongs
+    together stays together, so shared fixtures are not made again for every test."""
+    rng = random.Random(seed)
+    weights = {}
+
+    def key(item):
+        out, at = [], ""
+        for part in item.nodeid.split("::"):
+            at += "::" + part
+            if at not in weights:
+                weights[at] = rng.random()
+            out.append(weights[at])
+        return out
+
+    return sorted(items, key=key)
+
+
 def pytest_collection_modifyitems(session, config, items):
+    if _seed is not None:
+        items[:] = _shuffled(items, _seed)
+    if _repeat > 1 and items:
+        rounds = max(2, min(_repeat, _MAX_ITEMS // len(items)))
+        once = list(items)
+        items[:] = [_again(item, n) for n in range(1, rounds + 1) for item in once]
     # "Rerun Failed Tests First": the IDE lists the last run's failures in this file.
     path = os.environ.get("LITEBRISK_IDE_TESTS_FIRST")
     if not path:
@@ -65,6 +146,13 @@ def pytest_collectreport(report):
 def pytest_runtest_logstart(nodeid, location):
     _reports[nodeid] = []
     _emit(event="start", id=nodeid)
+    cov = _coverage()
+    if cov is not None:
+        try:
+            cov.switch_context(nodeid)
+        except Exception:
+            # Without contexts the coverage itself is still right.
+            pass
 
 
 def pytest_runtest_logreport(report):
@@ -98,6 +186,8 @@ def pytest_runtest_logfinish(nodeid, location):
     if reps:
         output = "".join("----- %s -----\n%s\n" % (name, text) for name, text in reps[-1].sections if text)
     _emit(event="finish", id=nodeid, outcome=outcome, duration=duration, message="\n".join(m for m in message if m), output=output)
+    if _until_failure and outcome in ("failed", "error") and _session is not None:
+        _session.shouldfail = "a repeated test failed"
 
 
 def pytest_sessionfinish(session, exitstatus):
