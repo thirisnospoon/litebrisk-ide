@@ -64,7 +64,15 @@ mod tests {
             other => assert!(other == Some(Holder::Unknown) && !cfg!(any(windows, target_os = "linux")), "{other:?}"),
         }
         drop(l);
-        assert_eq!(holder(port), None);
+        // On Unix a process that another test starts right now holds the socket until its exec.
+        let free = (0..100).any(|_| {
+            let none = holder(port).is_none();
+            if !none {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            none
+        });
+        assert!(free, "{:?}", holder(port));
     }
 
     #[test]

@@ -60,10 +60,11 @@ impl Workspace {
                 return;
             }
             // Break the test and save: a run starts by itself about a second later.
+            // The text gets longer: Python takes its cached code for a file of the same second and size.
             let _ = this.update_in(cx, |t, window, cx| {
                 if let Some(e) = t.active_editor().cloned() {
                     e.update(cx, |e, cx| {
-                        let text = e.text_string().replace("(1, 1)", "(1, 2)");
+                        let text = e.text_string().replace("(1, 1)", "(1, 22)");
                         e.replace_all_text(&text, cx);
                     });
                 }
@@ -80,7 +81,7 @@ impl Workspace {
                 t.toggle_auto_test_for_smoke(window, cx);
                 if let Some(e) = t.active_editor().cloned() {
                     e.update(cx, |e, cx| {
-                        let text = e.text_string().replace("(1, 2)", "(2, 2)");
+                        let text = e.text_string().replace("(1, 22)", "(2, 2)");
                         e.replace_all_text(&text, cx);
                     });
                 }
