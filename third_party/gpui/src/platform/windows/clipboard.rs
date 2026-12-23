@@ -111,11 +111,26 @@ where
     }
 }
 
+/// litebrisk: only one program at a time can have the clipboard open, and those that watch it (clipboard
+/// history, remote desktops) open it right after every copy. They are done in a moment: without
+/// waiting for them a paste that follows a copy finds nothing.
+fn open_clipboard() -> windows::core::Result<()> {
+    const TRIES: usize = 20;
+    const PAUSE: std::time::Duration = std::time::Duration::from_millis(5);
+    for _ in 1..TRIES {
+        if unsafe { OpenClipboard(None) }.is_ok() {
+            return Ok(());
+        }
+        std::thread::sleep(PAUSE);
+    }
+    unsafe { OpenClipboard(None) }
+}
+
 fn with_clipboard<F, T>(f: F) -> Option<T>
 where
     F: FnOnce() -> T,
 {
-    match unsafe { OpenClipboard(None) } {
+    match open_clipboard() {
         Ok(()) => {
             let result = f();
             if let Err(e) = unsafe { CloseClipboard() } {

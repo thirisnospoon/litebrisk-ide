@@ -84,3 +84,8 @@ the IDE can draw text into a picture (Copy Code as Picture) without a window. Ma
 Window handles on X11: asking an X11 window for its raw handle panicked with "not
 implemented". `HasWindowHandle for X11Window` in `src/platform/linux/x11/window.rs` gives the
 window's id, and the display handle is an error. Marked `litebrisk:`.
+
+Clipboard on Windows: `OpenClipboard` was tried once, so a paste right after a copy found
+nothing while another program (clipboard history, a remote desktop) was reading the copy.
+`open_clipboard` in `src/platform/windows/clipboard.rs` tries again for up to 0.1 s. Marked
+`litebrisk:`.
