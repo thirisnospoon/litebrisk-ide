@@ -19,7 +19,7 @@ LIMIT=${LIMIT:-240}
 mkdir -p "$OUT"
 [ -x "$EXE" ] || { echo "build the smoke exe first: $EXE is missing" >&2; exit 2; }
 if [ $# -eq 0 ]; then
-    set -- $(grep -o '^### `LITEBRISK_IDE_SMOKE_[A-Z0-9_]*=1`' "$ROOT/docs/testing.md" | sed 's/^### `LITEBRISK_IDE_SMOKE_//;s/`$//')
+    set -- $(grep -o '^### `LITEBRISK_IDE_SMOKE_[A-Z0-9_]*=1' "$ROOT/docs/testing.md" | sed 's/^### `LITEBRISK_IDE_SMOKE_//')
 fi
 fails=0
 for spec in "$@"; do
