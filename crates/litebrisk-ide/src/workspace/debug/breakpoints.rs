@@ -142,6 +142,7 @@ impl Workspace {
         for (p, _) in self.debug_breakpoints(cx) {
             self.send_breakpoints_to(model, &p, cx);
         }
+        model.update(cx, |d, cx| d.send_value_stops(cx));
     }
 
     /// Marks this file's breakpoints that some debugger verified.
@@ -238,6 +239,7 @@ impl Workspace {
         for (p, bps) in self.all_breakpoints(cx) {
             v.extend(bps.into_iter().map(|(l, b)| BpRow::Line(p.clone(), l, b)));
         }
+        v.extend(self.value_rows(cx));
         v
     }
 
@@ -359,6 +361,7 @@ impl Workspace {
                 self.bp_update_class(*i, |c| c.enabled = on, cx);
             }
             BpRow::Line(p, l, b) => self.bp_set_enabled(p, *l, !b.enabled, cx),
+            BpRow::Value(d, v) => d.update(cx, |d, cx| d.set_value_stop(v.id, !v.enabled, cx)),
         }
     }
 
@@ -437,6 +440,7 @@ impl Workspace {
             "delete" => match row {
                 Some(BpRow::Line(p, l, _)) => self.bp_remove(&p, l, cx),
                 Some(BpRow::Class(i, _)) => self.bp_remove_class(i, cx),
+                Some(BpRow::Value(d, v)) => d.update(cx, |d, cx| d.remove_value_stop(v.id, cx)),
                 _ => {}
             },
             "backspace" if matches!(row, Some(BpRow::Class(..))) => {
@@ -505,9 +509,13 @@ impl Workspace {
         let group = |label: &'static str| div().px(px(8.)).pt(px(6.)).pb(px(2.)).text_size(ui_px(11.)).text_color(Theme::text_dim()).child(tr(label));
         let mut list: Vec<gpui::AnyElement> = vec![group(i18n::mark("PYTHON EXCEPTION BREAKPOINTS")).into_any_element()];
         let first_line = rows.iter().position(|r| matches!(r, BpRow::Line(..)));
+        let first_value = rows.iter().position(|r| matches!(r, BpRow::Value(..)));
         for (i, r) in rows.iter().enumerate() {
             if Some(i) == first_line {
                 list.push(group(i18n::mark("PYTHON LINE BREAKPOINTS")).into_any_element());
+            }
+            if Some(i) == first_value {
+                list.push(group(i18n::mark("STOP WHEN A VALUE CHANGES")).into_any_element());
             }
             let (on, label, detail) = match r {
                 BpRow::Raised => (self.debugs.breakpoints.read(cx).exc_raised, tr("On raised exceptions").to_string(), tr("even when handled").to_string()),
@@ -529,6 +537,7 @@ impl Workspace {
                     d.extend(b.log.as_ref().map(|m| trf("log \"{message}\"", &[("message", m)])));
                     (b.enabled, format!("{rel}:{}", l + 1), d.join(" · "))
                 }
+                BpRow::Value(d, v) => (v.enabled, v.name.clone(), v.function.clone().unwrap_or_else(|| d.read(cx).name.clone())),
             };
             let row = r.clone();
             let row2 = r.clone();
@@ -708,10 +717,18 @@ impl Workspace {
                 .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(tr("On uncaught exceptions")))
                 .child(div().text_color(Theme::text_muted()).child(tr("Stop where an exception nothing handles is raised (debugpy filter \"uncaught\").")))
                 .into_any_element(),
+            Some(BpRow::Value(_, v)) => div()
+                .flex()
+                .flex_col()
+                .gap(px(8.))
+                .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(v.name.clone()))
+                .child(div().text_color(Theme::text_muted()).child(v.cost()))
+                .child(div().text_color(Theme::text_muted()).child(v.until()))
+                .into_any_element(),
             None => div().into_any_element(),
         };
         let is_line = matches!(cur, Some(BpRow::Line(..)));
-        let removable = is_line || matches!(cur, Some(BpRow::Class(..)));
+        let removable = is_line || matches!(cur, Some(BpRow::Class(..) | BpRow::Value(..)));
         let (cur_rm, cur_go) = (cur.clone(), cur.clone());
         Some(
             div()
@@ -775,6 +792,7 @@ impl Workspace {
                                 .child(button("bp-remove", i18n::mark("Remove"), false, removable).on_click(cx.listener(move |this, _, _, cx| match cur_rm.clone() {
                                     Some(BpRow::Line(p, l, _)) => this.bp_remove(&p, l, cx),
                                     Some(BpRow::Class(i, _)) => this.bp_remove_class(i, cx),
+                                    Some(BpRow::Value(d, v)) => d.update(cx, |d, cx| d.remove_value_stop(v.id, cx)),
                                     _ => {}
                                 })))
                                 .child(button("bp-goto", i18n::mark("Go to"), false, is_line).on_click(cx.listener(move |this, _, w, cx| {

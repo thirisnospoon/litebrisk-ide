@@ -686,6 +686,12 @@ Folder: empty. Needs a Python; the JavaScript part opens a page in Chrome or Edg
 
 Debugs a Compound of two programs with one shared breakpoint: the second stop does not take the window from the first, a step moves only its own program, the waiting one comes to the front, a page's JavaScript is debugged beside them, all stop at once. Then a script and a unittest fail and are run again until their exception, past a breakpoint, and a failure that does not come back is told. A profile shows its times at the `def` lines until an edit. The memory list shows a running program and stops it. Exits with code 1 on a failed check. `=debug`, `=repeat`, `=profile` and `=memory` stop there and leave the window open.
 
+### `LITEBRISK_IDE_SMOKE_CHANGES=1|stop|window`
+
+Folder: empty. Needs Python 3.12 or newer as the interpreter that is found first.
+
+Debugs a script to a breakpoint and watches a local number, a list, a dict's item and an attribute (Stop When Value Changes); a property is refused with the reason. Each stop names both values and the line that changed them, the Breakpoints window lists the four, and an unticked and a removed one do not stop. Exits with code 1 on a failure. `=stop` stays at the first stop, `=window` at the Breakpoints window.
+
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 
 Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.

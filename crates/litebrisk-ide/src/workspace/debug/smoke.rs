@@ -344,6 +344,7 @@ impl Workspace {
                         BpRow::Uncaught => format!("uncaught={}", t.debugs.breakpoints.read(cx).exc_uncaught),
                         BpRow::Class(_, c) => format!("class {}", c.name),
                         BpRow::Line(p, l, b) => format!("{}:{} enabled={}", p.file_name().unwrap_or_default().to_string_lossy(), l + 1, b.enabled),
+                        BpRow::Value(_, v) => format!("value {}", v.name),
                     })
                     .collect();
                 eprintln!("smoke-debug: view breakpoints open={} rows {rows:?}", t.debugs.breakpoints.read(cx).dialog.is_some());
