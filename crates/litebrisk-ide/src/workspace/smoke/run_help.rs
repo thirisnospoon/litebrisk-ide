@@ -200,15 +200,22 @@ impl Workspace {
             for _ in 0..5 {
                 click(x, y);
                 pause(600).await;
-                said.push(this.update(cx, |t, _| t.status.clone()).unwrap_or_default());
+                said.push(this.update(cx, |t, _| t.shortcut_balloon()).ok().flatten());
             }
             let shortcut = this.update(cx, |t, _| t.resolver.keymap().shortcut_label(Action::ToggleStructureWindow)).ok().flatten().unwrap_or_default();
-            let hint = format!("Structure: {shortcut}");
-            let hints: Vec<bool> = said.iter().map(|s| s.contains(&hint)).collect();
+            let hints: Vec<bool> = said.iter().map(|s| s.as_ref() == Some(&(Action::ToggleStructureWindow, shortcut.clone()))).collect();
             check(!shortcut.is_empty() && hints == [false, false, false, false, true], &format!("the third click names the shortcut: {said:?}"));
             pause(500).await;
             let state = std::fs::read_to_string(platform::dirs::config_dir().join("shortcut-hints.json")).unwrap_or_default();
             check(state.contains("ToggleStructureWindow"), "it is remembered");
+            if hold == "balloon" {
+                return;
+            }
+            let gone = this.update_in(cx, |t, window, cx| {
+                t.smoke_press("escape", window, cx);
+                t.shortcut_balloon().is_none()
+            });
+            check(gone.unwrap_or(false), "a key takes the balloon away");
 
             eprintln!("smoke-runhelp: {}", if failed { "FAILED" } else { "OK" });
             if failed {

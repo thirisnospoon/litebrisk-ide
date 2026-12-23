@@ -361,6 +361,10 @@ impl Workspace {
         true
     }
 
+    pub(super) fn setup_offered(&self) -> bool {
+        self.project_setup.offer.is_some()
+    }
+
     pub(super) fn render_setup_offer(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let plan = self.project_setup.offer.as_ref()?;
         // One balloon at a time in this corner.

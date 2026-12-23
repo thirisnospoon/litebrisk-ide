@@ -713,6 +713,7 @@ pub struct Workspace {
     /// What can be done about the last run that failed.
     run_help: run_help_ui::RunHelp,
     shortcut_hints: shortcut_hints_ui::Hints,
+    trainer: shortcut_hints_ui::Trainer,
     startup: startup_ui::Startup,
     /// The menu item being run was clicked, not chosen with Enter.
     menu_clicked: bool,
@@ -1014,6 +1015,7 @@ impl Workspace {
             transfer: None,
             run_help: Default::default(),
             shortcut_hints: Default::default(),
+            trainer: Default::default(),
             startup: Default::default(),
             menu_clicked: false,
             started: Instant::now(),
@@ -1465,6 +1467,7 @@ impl Workspace {
         crate::paint_now::request(window);
         self.sync_keymap();
         self.note_key(&e.keystroke, window, cx);
+        self.shortcut_hint_typing();
         self.count_action(cx);
         if self.key_capture.is_some() {
             self.key_capture_key(e, window, cx);
@@ -3989,6 +3992,7 @@ impl Render for Workspace {
             .children(self.render_about(cx).map(|e| fade_in("about-in", e, Enter::Dialog)))
             .children(self.render_support_balloon(cx).map(|e| fade_in("support-balloon-in", e, Enter::Toast)))
             .children(self.render_startup(cx).map(|e| fade_in("startup-in", e, Enter::Toast)))
+            .children(self.render_shortcut_balloon(cx).map(|e| fade_in("shortcut-balloon-in", e, Enter::Toast)))
             .children(self.render_folder_picker(cx).map(|e| fade_in("folder-picker-in", e, Enter::Dialog)))
             .children(self.render_key_capture())
             .children(self.render_bp_dialog(cx).map(|e| fade_in("bp-dialog-in", e, Enter::Dialog)))

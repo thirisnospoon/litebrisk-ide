@@ -602,7 +602,7 @@ impl Workspace {
             "set-shortcut-hints",
             s.shortcut_hints,
             tr("Show the shortcut of what you click often"),
-            tr("(once per action, in the status bar)"),
+            tr("(a small balloon after the third click, at most one a day)"),
             SetCtl::ShortcutHints,
             cx,
         );
