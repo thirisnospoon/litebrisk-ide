@@ -318,6 +318,24 @@ impl Workspace {
         self.ensure_ty(cx);
     }
 
+    /// Restart in the memory list: the files are checked again, which starts the server.
+    pub(super) fn restart_server(&mut self, key: &str, cx: &mut Context<Self>) {
+        if key == TY {
+            return self.restart_ty(cx);
+        }
+        self.lsp.servers.reset(key);
+        self.lsp.servers.remove(key);
+        if key == TS {
+            self.lsp.ts.synced.clear();
+            self.lsp.ts.state = TyState::Unknown;
+        } else if key == BIOME {
+            self.lsp.biome.state = TyState::Unknown;
+        } else {
+            self.lsp.web.forget(key);
+        }
+        self.relint_all(cx);
+    }
+
     /// Tell the file's server (ty, or TypeScript for JS / TS) about its current text when it
     /// changed since it last saw it.
     pub(super) fn ty_sync(&mut self, path: &Path, version: u64, text: &str) -> Option<Arc<Ty>> {
@@ -744,7 +762,8 @@ impl Workspace {
             | E::UsagesWanted
             | E::Vim
             | E::BlameWanted
-            | E::ShowUsagesAtCaret => {}
+            | E::ShowUsagesAtCaret
+            | E::TableMenu(..) => {}
         }
     }
 

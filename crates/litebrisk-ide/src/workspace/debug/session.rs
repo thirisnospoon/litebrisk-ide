@@ -12,6 +12,7 @@ impl Workspace {
         match action {
             A::ToggleBreakpoint => self.toggle_breakpoint_here(window, cx),
             A::ViewBreakpoints => self.open_bp_dialog(cx),
+            A::StopAllDebugSessions => self.stop_all_debug(cx),
             A::MuteBreakpoints => self.toggle_mute_breakpoints(cx),
             A::SmartStepInto => self.smart_step_into(cx),
             A::AttachToProcess => self.debug.update(cx, |d, cx| d.list_processes(cx)),
@@ -56,9 +57,7 @@ impl Workspace {
                     if let Some(s) = self.debug.as_mut(cx).session.as_mut() {
                         s.force = true;
                     }
-                    for (p, _) in self.debug_breakpoints(cx) {
-                        self.send_breakpoints(&p, cx);
-                    }
+                    self.send_all_breakpoints(&self.debug.clone(), cx);
                 }
                 if matches!(action, A::RunToCursor | A::ForceRunToCursor) {
                     let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return true };
@@ -67,14 +66,15 @@ impl Workspace {
                     if let Some(s) = self.debug.as_mut(cx).session.as_mut() {
                         s.temp = Some((path.clone(), line));
                     }
-                    self.send_breakpoints(&path, cx);
+                    self.send_breakpoints_to(&self.debug.clone(), &path, cx);
                 }
-                self.debug.update(cx, |d, cx| {
-                    d.request(command, json!({"threadId": thread}), cx);
-                    d.set_running(cx);
-                });
+                self.debug.update(cx, |d, cx| d.go_on(command, json!({"threadId": thread}), cx));
             }
-            A::Stop if self.debug.read(cx).is_live() => self.debug.update(cx, |d, cx| d.stop(cx)),
+            A::Stop if self.any_debug_live(cx) => {
+                if let Some(d) = self.debug_to_stop(cx).cloned() {
+                    d.update(cx, |d, cx| d.stop(cx));
+                }
+            }
             A::PauseProgram => {
                 if self.debug.read(cx).state() != Some(State::Running) {
                     self.status = tr("Pause: the program is not running").into();
@@ -108,7 +108,10 @@ impl Workspace {
                 }
             }
             A::RerunDebug => match (self.debug.read(cx).last.clone(), self.debug.read(cx).last_attach.clone()) {
-                (Some(cfg), _) => self.start_debug(cfg, window, cx),
+                (Some(cfg), _) => {
+                    let repeat = self.debug.read(cx).last_repeat.clone();
+                    self.start_debug_as(cfg, DebugHow { tab: Some(self.debug.downgrade()), repeat, ..Default::default() }, window, cx);
+                }
                 (None, Some((pid, label))) => self.reattach(pid, label, cx),
                 (None, None) => self.status = tr("Rerun: nothing has been debugged yet").into(),
             },
@@ -141,36 +144,30 @@ impl Workspace {
 
     /// Debug a configuration (also pytest ones: a file, a folder or `file::test`).
     pub(in crate::workspace) fn start_debug(&mut self, cfg: RunConfig, window: &mut Window, cx: &mut Context<Self>) {
+        self.start_debug_as(cfg, DebugHow::default(), window, cx);
+    }
+
+    pub(in crate::workspace) fn start_debug_as(&mut self, cfg: RunConfig, how: DebugHow, window: &mut Window, cx: &mut Context<Self>) {
         if !self.require_trust(cx) {
             return;
         }
         if cfg.kind == run::RunKind::Compound {
-            // One debug session at a time: debug the members one by one.
-            self.show_toast(trf("'{name}' is a Compound: run it, or debug its configurations one at a time", &[("name", &cfg.name)]), true, cx);
-            return;
+            return self.debug_compound(&cfg, window, cx);
         }
         if cfg.kind == run::RunKind::JsDebug {
-            return self.start_browser_debug(cfg, window, cx);
+            return self.start_browser_debug(cfg, how, window, cx);
         }
         if cfg.kind.is_js_tests() {
-            return self.start_node_debug(cfg, window, cx);
+            return self.start_node_debug(cfg, how, window, cx);
         }
         let remote = self.ssh_for(&cfg, cx);
         if remote.is_none() && self.remote_blocks(&cfg, tr("Debugging"), cx) {
             return;
         }
-        if self.before_launch(&cfg, crate::workspace::before_launch_ui::Then::Debug, window, cx) {
+        if self.before_launch(&cfg, crate::workspace::before_launch_ui::Then::Debug(how.clone()), window, cx) {
             return;
         }
         self.save_all(cx);
-        if self.debug.read(cx).is_live() {
-            self.debug.update(cx, |d, cx| d.stop(cx));
-        }
-        {
-            let mut d = self.debug.as_mut(cx);
-            d.last = Some(cfg.clone());
-            d.last_attach = None;
-        }
         let python = match (&remote, &cfg.interpreter) {
             (Some(r), _) => Some(PathBuf::from(&r.python)),
             (None, Some(p)) => Some(run::resolve(&self.root, p)),
@@ -199,52 +196,58 @@ impl Workspace {
             launch.env = run::ssh::remote_env(&self.root, r, &cmd.env);
         }
         let name = cfg.name.clone();
-        self.bottom = Some(BottomTool::Debug);
+        let session = self.debug_tab_for(&cfg, &how, window, cx);
         self.status = trf("Debugging '{name}'", &[("name", &name)]);
         let intro = match &remote {
             Some(r) => trf("{command} (on {host})", &[("command", &cmd.display()), ("host", &run::ssh::place(&r.host))]),
             None => cmd.display(),
         };
-        self.debug.update(cx, |d, cx| {
+        session.update(cx, |d, cx| {
             d.cwd = if remote.is_some() { self.root.clone() } else { launch.cwd.clone() };
-            d.start(Adapter::Python(python), remote, name, intro, ("launch", dap::launch_args(&launch)), Some(Then::Debug(cfg)), cx);
+            let then = Then::Debug(vec![(cfg, how)]);
+            d.start(Adapter::Python(python), remote, name, intro, ("launch", dap::launch_args(&launch)), Some(then), cx);
         });
         cx.notify();
     }
 
+    /// The tab a configuration is debugged in, which remembers it for Rerun.
+    fn debug_tab_for(&mut self, cfg: &RunConfig, how: &DebugHow, window: &mut Window, cx: &mut Context<Self>) -> Entity<DebugModel> {
+        let same = |d: &DebugModel| d.last.as_ref().is_some_and(|l| l.name == cfg.name) && !(cfg.allow_multiple && d.is_live());
+        let session = self.debug_tab(how, same, window, cx);
+        let mut d = session.as_mut(cx);
+        d.last = Some(cfg.clone());
+        d.last_attach = None;
+        d.last_repeat = how.repeat.clone();
+        d.hunted = how.repeat.clone();
+        drop(d);
+        session
+    }
+
     /// A JavaScript Debug configuration: the page in Chrome or Edge, debugged through the
     /// DevTools protocol (dap::cdp) in the same Debug window.
-    fn start_browser_debug(&mut self, cfg: RunConfig, window: &mut Window, cx: &mut Context<Self>) {
-        if self.before_launch(&cfg, crate::workspace::before_launch_ui::Then::Debug, window, cx) {
+    fn start_browser_debug(&mut self, cfg: RunConfig, how: DebugHow, window: &mut Window, cx: &mut Context<Self>) {
+        if self.before_launch(&cfg, crate::workspace::before_launch_ui::Then::Debug(how.clone()), window, cx) {
             return;
         }
         self.save_all(cx);
-        if self.debug.read(cx).is_live() {
-            self.debug.update(cx, |d, cx| d.stop(cx));
-        }
-        {
-            let mut d = self.debug.as_mut(cx);
-            d.last = Some(cfg.clone());
-            d.last_attach = None;
-        }
         let url = cfg.target.trim().to_string();
         let browser = cfg.interpreter.clone().unwrap_or_default();
         let args = dap::cdp::launch_args(&url, &browser, &self.root);
         let name = cfg.name.clone();
-        self.bottom = Some(BottomTool::Debug);
+        let session = self.debug_tab_for(&cfg, &how, window, cx);
         self.status = trf("Debugging '{name}' in the browser", &[("name", &name)]);
         let root = self.root.clone();
-        self.debug.update(cx, |d, cx| {
+        session.update(cx, |d, cx| {
             d.cwd = root;
-            d.start(Adapter::Browser, None, name, trf("Opening {url}", &[("url", &url)]), ("launch", args), Some(Then::Debug(cfg)), cx);
+            d.start(Adapter::Browser, None, name, trf("Opening {url}", &[("url", &url)]), ("launch", args), None, cx);
         });
         cx.notify();
     }
 
     /// Debug Vitest / Jest tests: Node.js under the inspector, through the same in-process
     /// adapter as browser debugging.
-    fn start_node_debug(&mut self, cfg: RunConfig, window: &mut Window, cx: &mut Context<Self>) {
-        if self.before_launch(&cfg, crate::workspace::before_launch_ui::Then::Debug, window, cx) {
+    fn start_node_debug(&mut self, cfg: RunConfig, how: DebugHow, window: &mut Window, cx: &mut Context<Self>) {
+        if self.before_launch(&cfg, crate::workspace::before_launch_ui::Then::Debug(how.clone()), window, cx) {
             return;
         }
         if !self.env_files_ok(&cfg, cx) {
@@ -259,22 +262,14 @@ impl Workspace {
                 return;
             }
         };
-        if self.debug.read(cx).is_live() {
-            self.debug.update(cx, |d, cx| d.stop(cx));
-        }
-        {
-            let mut d = self.debug.as_mut(cx);
-            d.last = Some(cfg.clone());
-            d.last_attach = None;
-        }
         let args = dap::cdp::node_launch_args(&cmd.program, &cmd.args, &cmd.cwd, &cmd.env, port, &self.root);
         let name = cfg.name.clone();
         let runner = if cfg.kind == run::RunKind::Jest { "Jest" } else { "Vitest" };
-        self.bottom = Some(BottomTool::Debug);
+        let session = self.debug_tab_for(&cfg, &how, window, cx);
         self.status = trf("Debugging '{name}' with {runner}", &[("name", &name), ("runner", runner)]);
-        self.debug.update(cx, |d, cx| {
+        session.update(cx, |d, cx| {
             d.cwd = cmd.cwd.clone();
-            d.start(Adapter::Browser, None, name, trf("Starting {runner}", &[("runner", runner)]), ("launch", args), Some(Then::Debug(cfg)), cx);
+            d.start(Adapter::Browser, None, name, trf("Starting {runner}", &[("runner", runner)]), ("launch", args), None, cx);
         });
         cx.notify();
     }
@@ -319,9 +314,10 @@ impl Workspace {
         self.debug.update(cx, |d, cx| d.set_next_statement(path, line, cx));
     }
 
-    /// Ctrl+F2 while a debug session is live: does it stop the debugger rather than a run?
+    /// Ctrl+F2: does it stop a debug session rather than a run?
     /// The focused window decides (Debug or Run), else the one started last.
     pub(in crate::workspace) fn stop_targets_debug(&self, window: &Window, cx: &gpui::App) -> bool {
+        let Some(debug) = self.debug_to_stop(cx) else { return false };
         let Some(panel) = self.runs.panel.as_ref().filter(|p| p.read(cx).is_running()) else { return true };
         if self.debug.read(cx).focus.contains_focused(window, cx) {
             return true;
@@ -329,7 +325,7 @@ impl Workspace {
         if gpui::Focusable::focus_handle(panel.read(cx), cx).contains_focused(window, cx) {
             return false;
         }
-        match (self.debug.read(cx).started, panel.read(cx).last_started_running()) {
+        match (debug.read(cx).started, panel.read(cx).last_started_running()) {
             (Some(d), Some(r)) => d >= r,
             _ => true,
         }
@@ -341,28 +337,27 @@ impl Workspace {
     }
 
     /// debugpy's adapter (with the project interpreter) injects itself into `pid`.
-    pub(super) fn attach_to_process(&mut self, pid: u32, label: String, cx: &mut Context<Self>) {
+    pub(super) fn attach_to_process(&mut self, pid: u32, label: String, window: &mut Window, cx: &mut Context<Self>) {
         // The adapter runs with the project's interpreter.
         if !self.require_trust(cx) {
             return;
-        }
-        if self.debug.read(cx).is_live() {
-            self.debug.update(cx, |d, cx| d.stop(cx));
         }
         let Some(python) = self.interpreter(cx).map(|i| i.path) else {
             self.show_toast(tr("No Python interpreter configured: create a .venv or install Python").into(), true, cx);
             return;
         };
+        let session = self.debug_tab(&DebugHow::default(), |d| d.last_attach.as_ref().is_some_and(|(p, _)| *p == pid), window, cx);
         {
-            let mut d = self.debug.as_mut(cx);
+            let mut d = session.as_mut(cx);
             d.last = None;
+            d.last_repeat = None;
+            d.hunted = None;
             d.last_attach = Some((pid, label.clone()));
         }
-        self.bottom = Some(BottomTool::Debug);
         self.status = trf("Attaching to process {pid}", &[("pid", &pid.to_string())]);
         let intro = trf("Attaching to {process}", &[("process", &label)]);
         let req = ("attach", dap::attach_args(pid, true));
-        self.debug.update(cx, |d, cx| d.start(Adapter::Python(python), None, format!("pid {pid}"), intro, req, Some(Then::Attach(pid, label)), cx));
+        session.update(cx, |d, cx| d.start(Adapter::Python(python), None, format!("pid {pid}"), intro, req, Some(Then::Attach(pid, label)), cx));
         cx.notify();
     }
 
@@ -399,7 +394,15 @@ impl DebugModel {
         .detach();
     }
 
-    pub(super) fn set_running(&mut self, cx: &mut Context<Self>) {
+    /// A step or Resume the user asked for.
+    pub(super) fn go_on(&mut self, command: &'static str, args: Value, cx: &mut Context<Self>) {
+        self.request(command, args, cx);
+        self.set_running(cx);
+        self.commanded = Some((std::time::Instant::now(), command != "continue"));
+        cx.emit(DebugEvent::Resumed);
+    }
+
+    fn set_running(&mut self, cx: &mut Context<Self>) {
         if let Some(s) = self.session.as_mut() {
             if s.state != State::Ended {
                 s.state = State::Running;
@@ -408,6 +411,7 @@ impl DebugModel {
         self.frames.clear();
         self.threads.clear();
         self.threads_open = false;
+        self.waiting = None;
         self.idle_watches();
         self.exception = None;
         self.clear_marks(cx);
@@ -460,6 +464,7 @@ impl DebugModel {
             self.cell = None;
             self.cell_names.clear();
         }
+        self.name = name.clone();
         self.exception = None;
         self.console.clear();
         self.console_changed(false);
@@ -632,6 +637,10 @@ impl DebugModel {
         self.idle_watches();
         self.edit = None;
         self.exception = None;
+        self.waiting = None;
+        self.commanded = None;
+        self.verified.clear();
+        self.hunted = None;
         self.clear_marks(cx);
         cx.emit(DebugEvent::StaleDataViews(tr("The debug session ended").into()));
         cx.emit(DebugEvent::Ended);
@@ -640,7 +649,7 @@ impl DebugModel {
     /// After `DebugEvent::Initialized` and the breakpoints: the exception breakpoints, then
     /// the program runs.
     pub(super) fn configure(&mut self, cx: &mut Context<Self>) {
-        self.request("setExceptionBreakpoints", self.exception_args(), cx);
+        self.send_exception_breakpoints(cx);
         self.request("configurationDone", json!({}), cx);
         if let Some(s) = self.session.as_mut() {
             s.state = State::Running;
@@ -666,6 +675,7 @@ impl DebugModel {
                     Some(c) => self.exit_text(c),
                     None => tr("Debugger disconnected").into(),
                 });
+                self.not_repeated(code, cx);
                 self.program_ended(cx);
                 self.end_session(cx);
             }
@@ -687,26 +697,12 @@ impl DebugModel {
             }
             "stopped" => {
                 let thread = body.get("threadId").and_then(Value::as_i64).unwrap_or(1);
-                let (temp, forced) = self.session.as_mut().map_or((None, false), |s| {
-                    s.state = State::Paused(thread);
-                    (s.temp.take(), std::mem::take(&mut s.force))
-                });
-                if forced {
-                    cx.emit(DebugEvent::RestoreBreakpoints);
+                let exception = (body.get("reason").and_then(Value::as_str) == Some("exception"))
+                    .then(|| body.get("text").or_else(|| body.get("description")).and_then(Value::as_str).unwrap_or("exception").to_string());
+                match self.hunted.clone() {
+                    Some(repeat) if exception.is_some() => self.check_failure(thread, exception, repeat, cx),
+                    _ => self.stopped(thread, exception, cx),
                 }
-                // Run to Cursor reached (or another breakpoint): the temporary one goes.
-                if let Some((p, _)) = temp {
-                    cx.emit(DebugEvent::SendBreakpoints(p));
-                }
-                if body.get("reason").and_then(Value::as_str) == Some("exception") {
-                    let d = body.get("text").or_else(|| body.get("description")).and_then(Value::as_str).unwrap_or("exception");
-                    self.exception = Some(d.to_string());
-                    self.exception_info(thread, cx);
-                }
-                self.tab = DebugTab::Debugger;
-                cx.emit(DebugEvent::ShowWindow);
-                self.load_frames(thread, cx);
-                self.load_threads(cx);
             }
             "continued" => self.set_running(cx),
             "exited" => {
@@ -721,14 +717,40 @@ impl DebugModel {
                         Some(c) => format!("\n{}", self.exit_text(c)),
                         None => format!("\n{}", tr("Process finished")),
                     });
+                    self.not_repeated(code, cx);
                     self.program_ended(cx);
+                    // After Stop the adapter is told already, and may be gone.
+                    self.request("disconnect", json!({}), cx);
                 }
                 self.end_session(cx);
-                self.request("disconnect", json!({}), cx);
             }
             _ => {}
         }
         cx.notify();
+    }
+
+    /// The program stopped on `thread` (on an `exception`): show where.
+    pub(super) fn stopped(&mut self, thread: i64, exception: Option<String>, cx: &mut Context<Self>) {
+        self.commanded = None;
+        let (temp, forced) = self.session.as_mut().map_or((None, false), |s| {
+            s.state = State::Paused(thread);
+            (s.temp.take(), std::mem::take(&mut s.force))
+        });
+        if forced {
+            cx.emit(DebugEvent::RestoreBreakpoints);
+        }
+        // Run to Cursor reached (or another breakpoint): the temporary one goes.
+        if let Some((p, _)) = temp {
+            cx.emit(DebugEvent::SendBreakpoints(p));
+        }
+        if exception.is_some() {
+            self.exception = exception;
+            self.exception_info(thread, cx);
+        }
+        self.tab = DebugTab::Debugger;
+        cx.emit(DebugEvent::Stopped);
+        self.load_frames(thread, cx);
+        self.load_threads(cx);
     }
 
     fn program_ended(&self, cx: &mut Context<Self>) {
@@ -747,7 +769,7 @@ impl DebugModel {
                 let (head, stack) = match res {
                     Ok(Ok(v)) => {
                         let id = v.get("exceptionId").and_then(Value::as_str).unwrap_or("");
-                        let ty = v.pointer("/details/typeName").and_then(Value::as_str).unwrap_or(id);
+                        let ty = exception_name(v.pointer("/details/typeName").and_then(Value::as_str).unwrap_or(id)).0;
                         let msg = v.pointer("/details/message").or_else(|| v.get("description")).and_then(Value::as_str).unwrap_or("");
                         let head = if msg.is_empty() { ty.to_string() } else { format!("{ty}: {msg}") };
                         (head, v.pointer("/details/stackTrace").and_then(Value::as_str).unwrap_or("").to_string())
@@ -797,12 +819,10 @@ impl DebugModel {
                 match targets.len() {
                     // Nothing to choose (or no support): a plain Step Into.
                     0 => {
-                        this.request("stepIn", json!({"threadId": thread}), cx);
-                        this.set_running(cx);
+                        this.go_on("stepIn", json!({"threadId": thread}), cx);
                     }
                     1 => {
-                        this.request("stepIn", json!({"threadId": thread, "targetId": targets[0].0}), cx);
-                        this.set_running(cx);
+                        this.go_on("stepIn", json!({"threadId": thread, "targetId": targets[0].0}), cx);
                     }
                     _ => this.chooser = Some(Chooser { kind: ChooserKind::StepInto(thread), targets, sel: 0 }),
                 }
@@ -819,8 +839,7 @@ impl DebugModel {
             match st.kind {
                 ChooserKind::StepInto(thread) => {
                     if self.paused_thread() == Some(thread) {
-                        self.request("stepIn", json!({"threadId": thread, "targetId": id}), cx);
-                        self.set_running(cx);
+                        self.go_on("stepIn", json!({"threadId": thread, "targetId": id}), cx);
                     }
                 }
                 ChooserKind::Attach => cx.emit(DebugEvent::Attach(*id as u32, label.clone())),

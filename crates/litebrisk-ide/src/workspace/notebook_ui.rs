@@ -52,7 +52,7 @@ impl Workspace {
                 self.status = msg.clone();
                 self.show_toast(msg.clone(), *error, cx);
             }
-            NbEvent::DebugReady(uid, port) => self.attach_to_cell(nb, *uid, *port, cx),
+            NbEvent::DebugReady(uid, port) => self.attach_to_cell(nb, *uid, *port, window, cx),
             NbEvent::RunEnded(took) => self.long_task_ended(*took),
             NbEvent::DebugDone(uid) => self.cell_debugged(&nb, *uid, cx),
             NbEvent::BreakpointsChanged(ed) => self.breakpoints_changed(ed.clone(), cx),
@@ -136,7 +136,7 @@ impl Workspace {
 
 /// The kernel's environment: the interpreter activated as in the Terminal, and the project
 /// root and its source roots on `PYTHONPATH`, as for runs.
-fn kernel_env(root: &Path, python: &Path) -> HashMap<String, String> {
+pub(super) fn kernel_env(root: &Path, python: &Path) -> HashMap<String, String> {
     let kind = if Interpreter::venv_dir_of(python).is_some() {
         InterpKind::Venv
     } else if platform::python::Layout::host().prefix_of(python).is_some_and(|p| p.join("conda-meta").is_dir()) {

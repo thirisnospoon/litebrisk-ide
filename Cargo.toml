@@ -12,6 +12,9 @@ members = [
     "crates/index",
     "crates/db",
     "crates/history",
+    "crates/compare",
+    "crates/deploy",
+    "crates/forge",
     "crates/run",
     "crates/settings",
     "crates/themes",
@@ -29,6 +32,8 @@ members = [
     "crates/mermaid",
     "crates/http-client",
     "crates/notebook",
+    "crates/office",
+    "crates/translations",
     "crates/update",
     "crates/scaffold",
     "crates/litebrisk-ide",
@@ -65,6 +70,9 @@ git = { path = "crates/git" }
 search = { path = "crates/search" }
 db = { path = "crates/db" }
 history = { path = "crates/history" }
+compare = { path = "crates/compare" }
+deploy = { path = "crates/deploy" }
+forge = { path = "crates/forge" }
 run = { path = "crates/run" }
 settings = { path = "crates/settings" }
 themes = { path = "crates/themes" }
@@ -80,6 +88,8 @@ update = { path = "crates/update" }
 scaffold = { path = "crates/scaffold" }
 index = { path = "crates/index" }
 markdown = { path = "crates/markdown" }
+office = { path = "crates/office" }
+translations = { path = "crates/translations" }
 tabular = { path = "crates/tabular" }
 mermaid = { path = "crates/mermaid" }
 http-client = { path = "crates/http-client" }
@@ -186,6 +196,12 @@ opt-level = "s"
 opt-level = "s"
 [profile.release.package.http-client]
 opt-level = "s"
+[profile.release.package.compare]
+opt-level = "s"
+[profile.release.package.deploy]
+opt-level = "s"
+[profile.release.package.forge]
+opt-level = "s"
 [profile.release.package.run]
 opt-level = "s"
 [profile.release.package.vim]
@@ -201,6 +217,10 @@ opt-level = "s"
 [profile.release.package.keymap]
 opt-level = "s"
 [profile.release.package.settings]
+opt-level = "s"
+[profile.release.package.office]
+opt-level = "s"
+[profile.release.package.translations]
 opt-level = "s"
 [profile.release.package.docker]
 opt-level = "s"

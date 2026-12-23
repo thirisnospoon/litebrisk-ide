@@ -10,6 +10,7 @@ use gpui::{
 use i18n::{tr, trf};
 use keymap::Action;
 use lint::{Diagnostic, Fix, Severity};
+use markdown::table::Step;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use syntax::{Lang, SyntaxTree};
@@ -20,6 +21,7 @@ mod bookmarks;
 pub mod breakpoints;
 mod centered;
 pub mod coverage;
+pub mod profile_hints;
 mod long_line;
 pub mod run_marks;
 mod scope;
@@ -56,6 +58,7 @@ mod local_sig;
 mod lsp;
 mod map;
 mod marks;
+mod md_table;
 pub(crate) mod memory;
 mod middle_click;
 mod middle_scroll;
@@ -154,6 +157,8 @@ pub struct Editor {
     whitespace: whitespace::Whitespace,
     /// Hide Secrets: found keys and passwords, reveals and their wipes (editor/secrets.rs).
     secrets: secrets::Secrets,
+    /// The Markdown table with the caret (editor/md_table.rs).
+    md_table: md_table::State,
     /// (buffer version, longest line in chars): the horizontal scroll range.
     max_line: (u64, usize),
     big: big::BigFile,
@@ -200,6 +205,7 @@ pub struct Editor {
     pub revision: Option<(String, String)>,
     /// Run with Coverage marks.
     coverage: Option<coverage::CoverageMarks>,
+    profile_hints: Option<profile_hints::ProfileHints>,
     vcs_version: u64,
     /// False for small text fields (commit message): no line numbers.
     pub show_gutter: bool,
@@ -406,6 +412,8 @@ pub enum EditorEvent {
     ResultDropped,
     /// A button of the live results strip.
     Live(LiveCmd),
+    /// A handle of a Markdown table was clicked at this window position: its menu.
+    TableMenu(md_table::Handle, Point<Pixels>),
 }
 
 impl gpui::EventEmitter<EditorEvent> for Editor {}
@@ -418,6 +426,8 @@ fn severity_color(s: Severity) -> gpui::Hsla {
         Severity::Typo => Theme::typo(),
     }
 }
+
+pub use md_table::Handle as TableHandle;
 
 /// The text runs of a line with `f` applied to the byte range `range`.
 fn map_runs(runs: Vec<TextRun>, range: Range<usize>, f: impl Fn(TextRun) -> TextRun) -> Vec<TextRun> {
@@ -582,6 +592,7 @@ impl Editor {
             map: Default::default(),
             whitespace: Default::default(),
             secrets: Default::default(),
+            md_table: Default::default(),
             max_line: (u64::MAX, 0),
             big: Default::default(),
             occ: Default::default(),
@@ -616,6 +627,7 @@ impl Editor {
             results: Default::default(),
             live_switch: false,
             coverage: None,
+            profile_hints: None,
             vcs_version: u64::MAX,
             show_gutter: true,
             diagnostics: Vec::new(),
@@ -706,6 +718,7 @@ impl Editor {
             map: Default::default(),
             whitespace: Default::default(),
             secrets: Default::default(),
+            md_table: Default::default(),
             max_line: (u64::MAX, 0),
             big: Default::default(),
             occ: Default::default(),
@@ -740,6 +753,7 @@ impl Editor {
             results: Default::default(),
             live_switch: false,
             coverage: None,
+            profile_hints: None,
             vcs_version: u64::MAX,
             show_gutter: false,
             diagnostics: Vec::new(),
@@ -877,6 +891,29 @@ impl Editor {
             self.motion.glide = None;
             cx.notify();
         }
+    }
+
+    /// What colors the code, for a page of HTML.
+    pub fn code_lang(&self) -> Option<crate::markdown_view::CodeLang> {
+        use crate::markdown_view::CodeLang;
+        match &self.syntax {
+            Some(s) => Some(CodeLang::Tree(s.lang())),
+            None => self.path.as_deref().and_then(CodeLang::of_path),
+        }
+    }
+
+    /// The text to print or export and the number of its first line: the lines of a selection
+    /// that takes more than one, or all.
+    pub fn lines_to_print(&self) -> (usize, String) {
+        let b = &self.buffer;
+        let r = b.primary().range();
+        let (first, last) = (b.pos_to_line_col(r.start).0, b.pos_to_line_col(r.end));
+        // A selection down to the start of a line does not take that line.
+        let last = if last.1 == 0 && last.0 > first { last.0 - 1 } else { last.0 };
+        if first == last {
+            return (1, b.text());
+        }
+        (first + 1, b.rope().slice(b.line_start(first)..b.line_end(last)).to_string())
     }
 
     pub fn is_sql(&self) -> bool {
@@ -1324,6 +1361,15 @@ impl Editor {
 
     /// Execute an editor action. Returns false if this action isn't an editor action.
     pub fn perform(&mut self, action: Action, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let done = self.perform_action(action, window, cx);
+        if matches!(action, Action::Undo | Action::Redo) {
+            self.table_unchanged();
+        }
+        self.track_table();
+        done
+    }
+
+    fn perform_action(&mut self, action: Action, window: &mut Window, cx: &mut Context<Self>) -> bool {
         use Action as A;
         if !self.is_field {
             match action {
@@ -1413,6 +1459,10 @@ impl Editor {
             A::EditorTab if !self.is_field && self.template_next(true, cx) => return true,
             A::EditorUnindent if !self.is_field && self.template_next(false, cx) => return true,
             A::EditorEscape if self.end_template() => return true,
+            // The cells of a Markdown table (editor/md_table.rs).
+            A::EditorTab if !self.completion_open() && self.table_key(Step::Next, cx) => return true,
+            A::EditorUnindent if self.table_key(Step::Previous, cx) => return true,
+            A::EditorNewline if self.table_key(Step::Down, cx) => return true,
             A::EditorNewline | A::StartNewLine | A::StartNewLineBefore if !self.is_field => {
                 // Enter finishes a template being filled in; the key still does its job.
                 self.end_template();
@@ -1583,6 +1633,9 @@ impl Editor {
                 if let Some(t) = cx.read_from_clipboard().and_then(|c| c.text()) {
                     let t = t.replace("\r\n", "\n");
                     remember_clip(&t);
+                    if self.table_paste(&t, cx) {
+                        return true;
+                    }
                     self.paste_with_curl(&t, |b| b.paste(&t));
                 }
             }
@@ -1711,6 +1764,7 @@ impl Editor {
             self.buffer.set_caret(pos, e.modifiers.shift);
             self.selecting = true;
         }
+        self.track_table();
         cx.notify();
     }
 
@@ -2134,6 +2188,7 @@ impl Render for Editor {
                 diff_words: std::mem::take(&mut self.diff_words),
                 diff_blocks: std::mem::take(&mut self.diff_blocks),
             })
+            .children(self.render_table_handles(self.focus.is_focused(window), cx))
             .when(self.shows_widget(), |d| d.child(self.render_widget(cx)))
             .when(self.shows_live_switch(), |d| d.child(self.render_live_switch(cx)))
             .when_some(self.render_tooltip(cx), |d, t| d.child(t))
@@ -2245,6 +2300,7 @@ impl EntityInputHandler for Editor {
             }
         }
         self.count_written(typing, text);
+        self.track_table();
         self.ensure_caret_visible();
         cx.notify();
     }

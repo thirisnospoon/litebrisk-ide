@@ -39,6 +39,17 @@ impl TerminalPanel {
             .collect()
     }
 
+    /// The running runs: tab, name and process id.
+    pub fn running_pids(&self) -> Vec<(u64, String, u32)> {
+        let running = self.tabs.iter().filter(|t| t.run.as_ref().is_some_and(|r| r.running));
+        running.filter_map(|t| Some((t.id, t.label(), t.session.pid()?))).collect()
+    }
+
+    /// The shells of the Terminal's tabs; a tab whose shell has ended is closed.
+    pub fn shell_pids(&self) -> Vec<(String, u32)> {
+        self.tabs.iter().filter(|t| t.run.is_none()).filter_map(|t| Some((t.label(), t.session.pid()?))).collect()
+    }
+
     /// Show a tab (Services selects it to show its console).
     pub fn select_run(&mut self, id: u64) -> bool {
         match self.tabs.iter().position(|t| t.id == id) {

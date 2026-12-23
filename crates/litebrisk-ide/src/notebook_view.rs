@@ -595,6 +595,10 @@ impl NotebookView {
         }
     }
 
+    pub fn kernel_pid(&self) -> Option<u32> {
+        self.kernel.as_ref().map(Kernel::pid)
+    }
+
     pub fn restart(&mut self, cx: &mut Context<Self>) {
         self.running_since = None;
         let Some(k) = self.kernel.as_mut() else { return };

@@ -238,6 +238,7 @@ actions! {
     ResetIdeZoom => "Reset IDE Zoom", "View";
     QuickSwitchTheme => "Switch Theme...", "View";
     ThemeFromPicture => "Theme from Picture...", "Appearance";
+    MemoryUse => "Memory Use", "View";
     ToggleDistractionFreeMode => "Toggle Distraction Free Mode", "Appearance";
     ToggleZenMode => "Toggle Zen Mode", "Appearance";
     TogglePresentationMode => "Toggle Presentation Mode", "Appearance";
@@ -248,8 +249,17 @@ actions! {
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
     ToggleVimMode => "Vim Mode", "Active Editor";
     ToggleCsvTable => "CSV as Table", "Active Editor";
+    ToggleTranslationsTable => "Translations as Table", "Active Editor";
+    ToggleTemplatePreview => "Template Preview", "Active Editor";
+    MarkdownTableActions => "Markdown Table Actions…", "Active Editor";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
+    Print => "Print…", "File";
+    ExportToHtml => "Export to HTML…", "File";
+    ExportToPdf => "Export to PDF…", "File";
+    ExportNotebookToHtml => "Export Notebook to HTML…", "File";
+    ExportNotebookToMarkdown => "Export Notebook to Markdown…", "File";
+    ExportNotebookToPython => "Export Notebook to Python File…", "File";
     OpenSelected => "Open / Jump to Source", "File";
 
     // Run / Debug
@@ -259,6 +269,7 @@ actions! {
     DebugContext => "Debug Context Configuration", "Run";
     Stop => "Stop", "Run";
     Rerun => "Rerun", "Run";
+    RepeatFailure => "Run Again and Stop at the Failure", "Run";
     RunAnything => "Run Anything", "Run";
     AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
@@ -283,6 +294,7 @@ actions! {
     ShowLineValue => "Show Value Beside the Line", "Run";
     PauseProgram => "Pause Program", "Run";
     RerunDebug => "Rerun Debug Session", "Run";
+    StopAllDebugSessions => "Stop All Debug Sessions", "Run";
     AddToWatches => "Add to Watches", "Run";
 
     // VCS
@@ -333,9 +345,20 @@ actions! {
 
     // Compare and HTTP Client
     CompareFiles => "Compare Files", "Compare";
+    CompareFolders => "Compare Directories…", "Compare";
     CompareWithClipboard => "Compare with Clipboard", "Compare";
     RunAllHttpRequests => "Run All Requests in File", "HTTP Client";
     CopyRequestAsCurl => "Copy Request as cURL", "HTTP Client";
+
+    // Deployment
+    UploadToServer => "Upload to…", "Deployment";
+    DownloadFromServer => "Download from…", "Deployment";
+    CompareWithServer => "Compare with Deployed Version", "Deployment";
+    SyncWithServer => "Sync with Deployed to…", "Deployment";
+    UploadChangedFiles => "Upload Changed Files", "Deployment";
+    DownloadChangedFiles => "Download Files Changed on Server", "Deployment";
+    AutomaticUpload => "Automatic Upload", "Deployment";
+    DeploymentConfiguration => "Deployment: Configuration…", "Deployment";
 
     // Python tools
     RunCell => "Run Cell (# %%) in Python Console", "Tools";

@@ -1,8 +1,8 @@
 //! What stands after a line's code, one text a line: its most severe problem, else what the
-//! code gave (`results.rs`), else on the caret's line who changed it last ("Andrii, 3 days
-//! ago: Fix the login").
+//! code gave (`results.rs`), else the time of a function after Profile, else on the caret's
+//! line who changed it last ("Andrii, 3 days ago: Fix the login").
 //!
-//! Neither moves while the user types. Problems follow the text through the edits, and new
+//! None of them moves while the user types. Problems follow the text through the edits, and new
 //! ones are taken in once typing has paused; the blame is that of HEAD, looked up through the
 //! change marks, and only after the caret has rested.
 
@@ -137,6 +137,8 @@ enum Kind {
     /// `true`: a live one.
     Result(bool),
     Problem,
+    /// How long a function took, after Profile.
+    Time,
     Blame,
 }
 
@@ -332,6 +334,11 @@ impl Editor {
         })
     }
 
+    /// The line whose time after Profile is under `p`.
+    pub(super) fn time_at_point(&self, p: Point<Pixels>) -> Option<usize> {
+        self.line_end_texts.borrow().iter().find(|t| t.kind == Kind::Time && t.bounds.contains(&p)).map(|t| t.line)
+    }
+
     /// The pointer moved; true over the author of the caret's line.
     pub(super) fn blame_hover(&mut self, p: Option<Point<Pixels>>, cx: &mut Context<Self>) -> bool {
         let hover = p.is_some_and(|p| self.blame_at_point(p));
@@ -357,12 +364,14 @@ impl Editor {
         let caret_line = self.caret_line_col().0;
         let (mut painted, mut shaped) = (Vec::new(), Vec::new());
         for Place { line, end, right } in places {
-            // One text a line, the most important one: a problem, a value, the author.
+            // One text a line, the most important one: a problem, a value, a time, the author.
             let result = self.line_result(line);
             let (text, color, hover, kind) = if let Some((severity, text)) = self.shown_problem(line, result.is_some()) {
                 (text, Theme::line_problem(severity), false, Kind::Problem)
             } else if let Some((live, kind, text)) = result {
                 (text, kind.color(), self.results.hover == Some((line, live)), Kind::Result(live))
+            } else if let Some(time) = self.profile_hint(line).filter(|_| self.inline_value(line).is_none()) {
+                (time.clone(), Theme::line_blame(), false, Kind::Time)
             } else if let Some(author) = self.caret_blame.author.as_ref().filter(|_| line == caret_line) {
                 (author.text.clone(), Theme::line_blame(), self.caret_blame.hover, Kind::Blame)
             } else {

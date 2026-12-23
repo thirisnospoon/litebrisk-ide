@@ -36,6 +36,7 @@ impl TerminalPanel {
             auto_test: false,
             follower: None,
             stopped: false,
+            raised: None,
             trace: None,
         };
         (Tab { id, session, title: String::new(), number: 0, shell: String::new(), dir: self.root.clone(), run: None }, run)

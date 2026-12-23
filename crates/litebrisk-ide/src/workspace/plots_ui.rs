@@ -50,7 +50,7 @@ impl Workspace {
     }
 
     fn something_runs(&self, cx: &gpui::App) -> bool {
-        self.runs.panel.as_ref().is_some_and(|p| p.read(cx).any_running()) || self.debug.read(cx).is_live()
+        self.runs.panel.as_ref().is_some_and(|p| p.read(cx).any_running()) || self.any_debug_live(cx)
     }
 
     /// Reads the folder once a second while something runs, and once more after.

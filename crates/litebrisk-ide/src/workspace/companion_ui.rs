@@ -1,17 +1,20 @@
 //! Views that wrap a file's editor in its tab: the Markdown preview (`markdown_view.rs`), the
-//! table of a CSV file (`csv_view.rs`) and the HTTP Client bar (`http_view.rs`). They are made
-//! when a `.md`, `.csv`, `.tsv`, `.http` or `.rest` file is opened, so nothing of
-//! them exists for other files. They hold the editor weakly: the tab owns it, and a closed
+//! table of a CSV file (`csv_view.rs`), the HTTP Client bar (`http_view.rs`), the table of
+//! translations (`translations_ui.rs`) and the preview of a template (`template_ui.rs`). They
+//! are made when such a file is opened, so nothing of them exists for other files. They hold the editor weakly: the tab owns it, and a closed
 //! tab's wrapper is dropped on the next open.
 //!
 //! Each file's view mode is kept in the project's state folder (`markdown-preview.json`,
 //! `csv-view.json`); the last choice is the default for files opened later.
 
+use super::translations_ui::Written;
 use super::Workspace;
 use crate::csv_view::{self, CsvEvent, CsvView};
 use crate::editor::Editor;
 use crate::http_view::{HttpFrame, HttpFrameEvent};
 use crate::markdown_view::{MarkdownView, MdEvent, Mode};
+use crate::template_view::TemplateView;
+use crate::translations_view::TranslationsView;
 use gpui::prelude::*;
 use gpui::{AnyElement, App, Context, Entity, EntityId, Window};
 use serde_json::{json, Value};
@@ -22,24 +25,30 @@ pub enum Companion {
     Markdown(Entity<MarkdownView>),
     Http(Entity<HttpFrame>),
     Csv(Entity<CsvView>),
+    Translations(Entity<TranslationsView>),
+    Template(Entity<TemplateView>),
 }
 
 #[derive(Default)]
 pub struct Companions {
-    map: HashMap<EntityId, Companion>,
+    pub(super) map: HashMap<EntityId, Companion>,
     md: Option<ViewPrefs>,
     csv: Option<ViewPrefs>,
+    pub(super) translations: Option<ViewPrefs>,
+    pub(super) templates: Option<ViewPrefs>,
+    /// What tables of translations wrote, by file, for their Undo.
+    pub(super) written: Vec<(PathBuf, Written)>,
 }
 
 /// The view modes chosen for files, by their keys.
-struct ViewPrefs {
+pub(super) struct ViewPrefs {
     path: PathBuf,
     default: Option<String>,
     files: BTreeMap<String, String>,
 }
 
 impl ViewPrefs {
-    fn load(path: PathBuf) -> Self {
+    pub(super) fn load(path: PathBuf) -> Self {
         let v: Value = std::fs::read_to_string(&path).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
         let files = v
             .get("files")
@@ -50,11 +59,11 @@ impl ViewPrefs {
     }
 
     /// The mode of a file: chosen for it, or the last one chosen for any.
-    fn mode<M>(&self, file: &str, from_key: fn(&str) -> Option<M>) -> Option<M> {
+    pub(super) fn mode<M>(&self, file: &str, from_key: fn(&str) -> Option<M>) -> Option<M> {
         self.files.get(file).or(self.default.as_ref()).and_then(|k| from_key(k))
     }
 
-    fn choose(&mut self, file: &str, mode: &str) -> std::io::Result<()> {
+    pub(super) fn choose(&mut self, file: &str, mode: &str) -> std::io::Result<()> {
         self.default = Some(mode.to_string());
         self.files.insert(file.to_string(), mode.to_string());
         let v = json!({ "default": self.default, "files": self.files });
@@ -77,6 +86,8 @@ impl Workspace {
             Companion::Markdown(v) => v.read(cx).editor().is_some(),
             Companion::Http(f) => f.read(cx).editor().is_some(),
             Companion::Csv(v) => v.read(cx).editor().is_some(),
+            Companion::Translations(v) => v.read(cx).editor().is_some(),
+            Companion::Template(v) => v.read(cx).editor().is_some(),
         });
         let Some(path) = ed.read(cx).path.clone() else { return };
         if is_markdown_path(&path) {
@@ -137,6 +148,8 @@ impl Workspace {
             .detach();
             self.http_frame_opened(&frame, &path, cx);
             self.companions.map.insert(ed.entity_id(), Companion::Http(frame));
+        } else if !self.attach_template(ed, &path, window, cx) {
+            self.offer_translations(ed, &path, window, cx);
         }
     }
 
@@ -146,6 +159,8 @@ impl Workspace {
             Some(Companion::Markdown(v)) => v.clone().into_any_element(),
             Some(Companion::Http(f)) => f.clone().into_any_element(),
             Some(Companion::Csv(v)) => v.clone().into_any_element(),
+            Some(Companion::Translations(v)) => v.clone().into_any_element(),
+            Some(Companion::Template(v)) => v.clone().into_any_element(),
             None => e.clone().into_any_element(),
         }
     }
@@ -166,6 +181,9 @@ impl Workspace {
 
     /// The active tab's file when it is shown as a table.
     pub(super) fn active_table(&self, cx: &App) -> Option<Entity<CsvView>> {
+        if let Some(super::Tab::Document(v)) = self.active.and_then(|i| self.tabs.get(i)) {
+            return v.read(cx).table().cloned();
+        }
         self.csv_view(self.active_editor()?).filter(|v| v.read(cx).mode() == csv_view::Mode::Table)
     }
 

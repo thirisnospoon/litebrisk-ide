@@ -38,6 +38,7 @@ impl Workspace {
     pub(super) fn main_menu_entries(&self, cx: &App) -> Vec<Entry> {
         use Action as A;
         let a = |label: &str, act: Action| self.action_entry(label, act, true, false);
+        let on = |label: &str, act: Action| self.action_entry(label, act, self.action_enabled(act, cx), false);
         let file = vec![
             a(tr("New Project…"), A::NewProject),
             a(tr("New…"), A::NewElement),
@@ -65,6 +66,17 @@ impl Workspace {
                 label: tr("Local History").into(),
                 entries: vec![a(tr("Show History"), A::ShowLocalHistory), a(tr("Show Time Line"), A::ShowTimeLine), a(tr("Put Label…"), A::PutLabel)],
             },
+            Entry::Separator,
+            Entry::Submenu { label: tr("Export").into(), entries: vec![on(tr("To HTML…"), A::ExportToHtml), on(tr("To PDF…"), A::ExportToPdf)] },
+            Entry::Submenu {
+                label: tr("Export Notebook To").into(),
+                entries: vec![
+                    on(tr("HTML…"), A::ExportNotebookToHtml),
+                    on(tr("Markdown…"), A::ExportNotebookToMarkdown),
+                    on(tr("Python File…"), A::ExportNotebookToPython),
+                ],
+            },
+            on(tr("Print…"), A::Print),
             Entry::Separator,
             Entry::Item {
                 label: tr("Exit").into(),
@@ -121,8 +133,13 @@ impl Workspace {
             sub(tr("Code"), group(&["Code"], true)),
             sub(tr("Refactor"), group(&["Refactor"], true)),
             sub(tr("Run"), group(&["Run"], false)),
-            sub(tr("Git"), group(&["Git"], false)),
-            sub(tr("Tools"), group(&["Tools", "Python Console", "Python Packages", "Python Environment", "Database"], false)),
+            sub(tr("Git"), self.git_menu(group(&["Git"], false))),
+            sub(tr("Tools"), {
+                let mut v = group(&["Tools"], false);
+                v.extend([Entry::Separator, self.deploy_menu(false), Entry::Separator]);
+                v.extend(group(&["Python Console", "Python Packages", "Python Environment", "Database"], false));
+                v
+            }),
             sub(tr("Window"), {
                 let mut v = vec![sub(tr("Layouts"), self.layout_entries()), Entry::Separator];
                 v.extend(group(&["Window"], false));

@@ -174,6 +174,10 @@ impl Workspace {
                 Some(super::Tab::Notebook(_)) => true,
                 _ => self.active_editor().is_some_and(|e| e.read(cx).is_python()),
             },
+            A::MarkdownTableActions => self.active_editor().is_some_and(|e| e.read(cx).table_cell().is_some()),
+            A::ToggleTranslationsTable => self.active_translations().is_some(),
+            A::ToggleTemplatePreview => self.active_template().is_some(),
+            A::Print | A::ExportToHtml | A::ExportToPdf | A::ExportNotebookToHtml | A::ExportNotebookToMarkdown | A::ExportNotebookToPython => self.export_enabled(a, cx),
             _ => true,
         }
     }
@@ -291,6 +295,9 @@ impl Workspace {
         }
         if let Some(p) = path {
             v.extend(self.git_menu_entries(&p, Some(&ed), cx));
+            if self.deploy_config().is_some() {
+                v.push(self.deploy_menu(true));
+            }
             v.push(self.path_entries(p));
             v.push(Entry::Item {
                 label: trf("Show in {file_manager}", &[("file_manager", platform::fs::FILE_MANAGER)]),

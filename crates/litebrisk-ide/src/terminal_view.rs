@@ -17,6 +17,7 @@ mod console_find;
 mod console_prefs;
 mod dashboard;
 mod exit_line;
+pub mod repeat_failure;
 mod scroll_bar;
 mod tests_view;
 mod trace_tab;
@@ -75,6 +76,8 @@ struct RunTab {
     stopped: bool,
     /// A test run on an SSH host: the connection bringing its events here.
     follower: Option<run::ssh::EventsFollower>,
+    /// The exception a Python run ended with, to run it again and stop there.
+    raised: Option<run::failure::Raised>,
     /// A stack trace being analyzed: the only paths that are links.
     trace: Option<std::rc::Rc<TracePaths>>,
 }
@@ -84,6 +87,15 @@ impl Tab {
     ///
     /// A run on another machine is interrupted first, as Ctrl+C would (see
     /// [`terminal::Session::interrupt_then_kill`]); Stop again kills it at once.
+    /// The tab's name: the configuration's, or the shell's.
+    fn label(&self) -> String {
+        match &self.run {
+            Some(r) => r.name.clone(),
+            None if self.number == 1 => self.shell.clone(),
+            None => format!("{} ({})", self.shell, self.number),
+        }
+    }
+
     fn stop_run(&mut self) {
         let Some(r) = self.run.as_mut() else {
             self.session.kill();
@@ -137,6 +149,10 @@ pub enum RunEvent {
     OpenInTerminal(run::Command),
     /// "Rerun Failed Tests": then [`TerminalPanel::rerun_failed`].
     RerunFailedRequested,
+    /// Run Again and Stop Here: debug this run, or this test, until it fails.
+    RepeatFailure(Box<repeat_failure::FailureToRepeat>),
+    /// Right click on a node of the test tree.
+    TestMenu(Box<repeat_failure::TestMenu>),
     /// ▶ on a node of the test tree: run it as a temporary configuration of its own.
     RunTests(Box<run::RunConfig>),
 }
@@ -373,6 +389,10 @@ impl TerminalPanel {
                                             let output = t.session.last_lines(run::failure::TAIL);
                                             Box::new(FailedRun { tab: id, cfg: r.cfg.clone(), cmd: r.cmd.clone(), output })
                                         });
+                                        r.raised = failed.as_ref().and_then(|f| repeat_failure::raised_by_run(&f.cfg, &f.cmd, &f.output));
+                                        if r.raised.is_some() && r.tests.is_none() && settings::repeat_failure() {
+                                            t.session.inject(repeat_failure::console_link().as_bytes());
+                                        }
                                         // The exit line and how long it ran; the tab's icon shows how it ended.
                                         let elapsed = r.started.elapsed();
                                         let end = exit_line::exit_line(r.code, run::exit::Codes::of(&r.cmd), r.cfg.kind, elapsed);
@@ -549,6 +569,7 @@ sys.exit(r)";
                 pinned: false,
                 auto_test: false,
                 stopped: false,
+                raised: None,
                 follower,
                 trace: None,
             }),
@@ -799,7 +820,8 @@ sys.exit(r)";
             let same = |c: &usize| session.hyperlink_at(row, *c).as_deref() == Some(&uri);
             let start = (0..col).rev().take_while(same).last().unwrap_or(col);
             let end = (col..snap.cols).take_while(same).last().unwrap_or(col);
-            return Some((Self::hyperlink_event(&uri), hover((start..=end).map(|c| row * snap.cols + c).collect())));
+            let event = self.repeat_link(&uri).unwrap_or_else(|| Some(Self::hyperlink_event(&uri)))?;
+            return Some((event, hover((start..=end).map(|c| row * snap.cols + c).collect())));
         }
         let (text, idx, _) = line_text(&snap, row);
         let ch = idx.iter().position(|&i| i >= row * snap.cols + col)?;
@@ -1198,11 +1220,7 @@ sys.exit(r)";
             .child(crate::ui_kit::tool_title(if self.run_mode { tr("Run") } else { tr("Terminal") }))
             .children(self.tabs.iter().enumerate().map(|(i, t)| {
                 let active = i == self.active;
-                let name = match &t.run {
-                    Some(r) => r.name.clone(),
-                    None if t.number == 1 => t.shell.clone(),
-                    None => format!("{} ({})", t.shell, t.number),
-                };
+                let name = t.label();
                 let state = t.run.as_ref().filter(|r| r.trace.is_none()).map(|r| match (r.running, r.code) {
                     (true, _) => ("play", Theme::run_icon()),
                     (false, Some(0)) => ("circle-check", Theme::run_passed()),

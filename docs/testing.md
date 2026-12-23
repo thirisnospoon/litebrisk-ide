@@ -322,7 +322,7 @@ Enters a configuration with Environment `B=explicit` and `.env` in Paths to .env
 
 Folder: empty. Writes `server.py`, `client.py` and their configurations.
 
-Creates a Compound `Both` in the dialog, checks that an unknown name is rejected, runs it (two Run tabs) and checks the message when debugging it.
+Creates a Compound `Both` in the dialog, checks that an unknown name is rejected, runs it (two Run tabs) and debugs it (two debug sessions).
 
 ### `LITEBRISK_IDE_SMOKE_BEFORE=1`
 
@@ -471,6 +471,12 @@ Checks the name of the column at the caret; the table of `prices.csv` (rows, hea
 Folder: empty. Writes a 40×20 `pic.png` and a `pack.zip` of two files.
 
 Checks: the picture opens in an image tab (no editor tab) that reads its size as 40 × 20; opening the archive adds no tab and offers Extract to “pack”, Open in System App and Cancel; Extract makes `pack/` with both files and the Project tree shows it; a second Extract would go to `pack (2)`. `=image` or `=archive` stays open on that step for `scripts/ui-shot.ps1`. PDF and office files are not opened here (that would start their system app); `file_open` unit tests cover which kind a file is.
+
+### `LITEBRISK_IDE_SMOKE_DOCS=1`
+
+Folder: empty. Writes a workbook, a Word file, slides, a Markdown table, a notebook, a set of translations and a template. `LITEBRISK_IDE_SMOKE_PYTHON` names an interpreter with Jinja2 and without pyarrow, polars and fastparquet.
+
+Checks: the workbook opens as a table and its second sheet too, a broken one says why; the Word file and the slides open as text; the Parquet file names the packages it needs. `Tab` in a Markdown table lines it up (with CJK and emoji), the handles are there, `Enter` adds rows, a paste fills cells and is one step to undo. HTML and PDF (with a Chromium browser on the machine) of a Python file, HTML, Markdown and Python of a notebook without its script. The table of translations sees a missing text and a lost placeholder, writes a new text into a closed file in its place with its line ends, takes it back, and edits an open file in its editor. A template renders with made data, lists what other data lacks, shows the line of an error, and one that does not end is stopped after 15 seconds. `=sheet`, `=word`, `=slides`, `=table`, `=translations` and `=template` stay open on that step for `scripts/ui-shot.ps1`.
 
 ### `LITEBRISK_IDE_SMOKE_NOTEBOOK=1`
 
@@ -673,6 +679,12 @@ Folder: empty. Creates a `.venv` and a local package index in `wheels/`; does no
 Checks: a curl command pasted into an `.http` file, its undo, and Copy Request as cURL; the warning, completion and `Ctrl+B` for names of environment variables; Paste JSON as Classes with one undo; newer versions after the dependencies in `requirements.txt` and `pyproject.toml`, a click and `Alt+Enter` that update them, and none in a file with an index of its own.
 
 `=hold` stops on the versions, `=hold-json` on the dialog, `=hold-env` on the completion. Exits with code 1 on a failed check.
+
+### `LITEBRISK_IDE_SMOKE_DEBUGMANY=1`
+
+Folder: empty. Needs a Python; the JavaScript part opens a page in Chrome or Edge, when there is one.
+
+Debugs a Compound of two programs with one shared breakpoint: the second stop does not take the window from the first, a step moves only its own program, the waiting one comes to the front, a page's JavaScript is debugged beside them, all stop at once. Then a script and a unittest fail and are run again until their exception, past a breakpoint, and a failure that does not come back is told. A profile shows its times at the `def` lines until an edit. The memory list shows a running program and stops it. Exits with code 1 on a failed check. `=debug`, `=repeat`, `=profile` and `=memory` stop there and leave the window open.
 
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 
@@ -888,6 +900,12 @@ With the settings in an empty temporary folder and an empty project: Theme from 
 ### `LITEBRISK_IDE_SMOKE_ZEN=1|df|zen`
 
 Folder: empty. Opens a file with the Project and Problems windows open, enters Distraction Free Mode, then Zen Mode, then leaves it, checking each time what is hidden and that the text is centered (equal space on both sides of the right-margin-wide text). After leaving, the layout and the text position are as before. Exits with code 1 on a failure. `=df` / `=zen` stay in that mode, for screenshots. The smoke does not make the window full screen.
+
+### `LITEBRISK_IDE_SMOKE_REMOTE=1`
+
+Folder: empty. No host is contacted, but the deployment part needs a stand-in for `ssh`: build `cargo build -p deploy --example fake_ssh`, copy it as `ssh.exe` into a folder that is first in `PATH`, and set `FAKE_SSH_SERVER` to an SFTP server program (Git for Windows has `usr\lib\ssh\sftp-server.exe`) (with `usr\bin` in `PATH`) and `FAKE_SSH_HOME` to an empty folder, which is the server's home.
+
+Compares two folders, copies to the right (nothing is written before the answer) and undoes it. Then the deployment: ssh's own error for a refused host, the first upload with its list, a file changed on both sides, the comparison and diff with the server, deleting one named file (Enter alone does not), a download and an upload on save. Then GitLab from a small server at 127.0.0.1 (`forge::fake`): a refused token, the list and details of a merge request, and an approval; the token must not be in the settings folder as text. The clipboard's text is put back. Exits with code 1 on a failure. `=folders`, `ask`, `config`, `upload`, `server`, `delete`, `login`, `gitlab` or `files` stops there, for screenshots.
 
 ### `LITEBRISK_IDE_SMOKE_TOUCHES=1|hold`
 

@@ -10,6 +10,9 @@ mod sys;
 pub const FILE_MANAGER: &str = if cfg!(windows) { "Explorer" } else { "Files" };
 pub const TRASH: &str = if cfg!(windows) { "Recycle Bin" } else { "Trash" };
 
+/// Whether the system finds `Readme.md` by the name `README.md`.
+pub const IGNORES_CASE: bool = cfg!(windows);
+
 /// Move a file or folder to the system's trash (the Recycle Bin on Windows) so the delete can
 /// be undone there; deletes it where there is none.
 pub fn to_trash(p: &Path) -> std::io::Result<()> {
@@ -130,13 +133,23 @@ fn strip_verbatim_str(s: &str) -> Option<String> {
         (out, &rest[2..])
     };
     // Every component must mean the same once Win32 path parsing applies to it.
+    tail.split('\\').filter(|c| !c.is_empty()).all(is_plain_name).then_some(out)
+}
+
+/// Whether Win32 takes the name as it is written: no device, nothing it would cut off.
+fn is_plain_name(c: &str) -> bool {
     const RESERVED: &[&str] = &["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"];
-    let plain = tail.split('\\').filter(|c| !c.is_empty()).all(|c| {
-        let stem = c.split('.').next().unwrap_or(c).trim_end().to_ascii_uppercase();
-        let numbered = (stem.starts_with("COM") || stem.starts_with("LPT")) && stem.len() == 4 && stem.as_bytes()[3].is_ascii_digit();
-        c != "." && c != ".." && !c.ends_with(['.', ' ']) && !c.contains('/') && !RESERVED.contains(&stem.as_str()) && !numbered
-    });
-    plain.then_some(out)
+    let stem = c.split('.').next().unwrap_or(c).trim_end().to_ascii_uppercase();
+    let numbered = (stem.starts_with("COM") || stem.starts_with("LPT")) && stem.len() == 4 && stem.as_bytes()[3].is_ascii_digit();
+    c != "." && c != ".." && !c.ends_with(['.', ' ']) && !c.contains('/') && !RESERVED.contains(&stem.as_str()) && !numbered
+}
+
+/// Whether a file or folder can have this name here. For names that come from elsewhere (a
+/// server): one that is none could name another folder, a drive, a stream or a device.
+pub fn is_valid_name(name: &str) -> bool {
+    let safe = !name.is_empty() && name != "." && name != ".." && !name.contains(['/', '\0']);
+    let windows = || is_plain_name(name) && !name.chars().any(|c| c.is_control() || matches!(c, '<' | '>' | ':' | '"' | '\\' | '|' | '?' | '*'));
+    safe && (!cfg!(windows) || windows())
 }
 
 /// Put the finished file `tmp` in place of `target`, in one step, so a reader sees either the
@@ -155,27 +168,63 @@ pub fn replace_atomic(tmp: &Path, target: &Path) -> std::io::Result<()> {
     std::fs::rename(tmp, target)
 }
 
+/// Writes `path` (new or not) through a temp file beside it that `write` fills: the file is
+/// whole or as it was, whatever stops the write. As in [`write_atomic`] a link's target is
+/// replaced, not the link, and a read-only file is refused.
+pub fn replace_with(path: &Path, write: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>) -> std::io::Result<()> {
+    let path = &writable_target(path)?;
+    let tmp = temp_beside(path);
+    let mut f = std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp)?;
+    let written = write(&mut f).and_then(|()| f.sync_all());
+    drop(f);
+    let done = written.and_then(|()| {
+        // Another program may hold the file open for a moment (see `write_atomic`).
+        let mut last = Ok(());
+        for wait in [0, 20, 80] {
+            std::thread::sleep(std::time::Duration::from_millis(wait));
+            last = replace_atomic(&tmp, path);
+            if last.is_ok() {
+                break;
+            }
+        }
+        last
+    });
+    if done.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    done
+}
+
+/// Where writing `path` ends up: the target of a link. An error for a read-only file.
+fn writable_target(path: &Path) -> std::io::Result<PathBuf> {
+    let path = match std::fs::symlink_metadata(path) {
+        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(path)?,
+        _ => path.to_path_buf(),
+    };
+    if std::fs::metadata(&path).is_ok_and(|m| m.permissions().readonly()) {
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, format!("{name} is read-only")));
+    }
+    Ok(path)
+}
+
+/// A name for the temp file that takes `path`'s place, in the same folder.
+fn temp_beside(path: &Path) -> PathBuf {
+    let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    dir.join(format!(".{name}.{}-{n}.litebrisk-tmp", std::process::id()))
+}
+
 /// Replace `path`'s contents without a window where a crash or full disk leaves it truncated:
 /// write a temp file next to it, flush it to disk, then swap it in. On Windows `ReplaceFileW`
 /// keeps the original's ACLs, attributes and creation time; elsewhere the permissions are
 /// copied. A read-only file fails with a clear error, as a plain write would.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
-    // Through a symlink: replace the target, not the link.
-    let path = match std::fs::symlink_metadata(path) {
-        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(path)?,
-        _ => path.to_path_buf(),
-    };
-    let meta = std::fs::metadata(&path).ok();
-    if meta.as_ref().is_some_and(|m| m.permissions().readonly()) {
-        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, format!("{name} is read-only")));
-    }
-    let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
-    let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    static SEQ: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
-    let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let tmp = dir.join(format!(".{name}.{}-{n}.litebrisk-tmp", std::process::id()));
+    let path = writable_target(path)?;
+    let tmp = temp_beside(&path);
     let mut f = match std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp) {
         Ok(f) => f,
         // A folder where only the file itself is writable: write in place rather than not at all.
@@ -214,6 +263,34 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_from_elsewhere() {
+        for ok in ["a.py", ".env", "файл 1", "it's", "-rf", "com.py"] {
+            assert!(is_valid_name(ok), "{ok}");
+        }
+        for bad in ["", ".", "..", "a/b", "../x", "a\0"] {
+            assert!(!is_valid_name(bad), "{bad:?}");
+        }
+        for bad in ["C:x", "a\\b", "x:stream", "NUL", "com1.txt", "dot.", "space ", "a\nb", "what?"] {
+            assert_eq!(is_valid_name(bad), cfg!(not(windows)), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn replaced_whole_or_not_at_all() {
+        let d = std::env::temp_dir().join(format!("litebrisk-replace-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let f = d.join("a.txt");
+        std::fs::write(&f, "before").unwrap();
+        let failed = replace_with(&f, |out| std::io::Write::write_all(out, b"ha").and_then(|()| Err(std::io::Error::other("stop"))));
+        assert!(failed.is_err() && std::fs::read_to_string(&f).unwrap() == "before");
+        replace_with(&f, |out| std::io::Write::write_all(out, b"after")).unwrap();
+        replace_with(&d.join("new.txt"), |out| std::io::Write::write_all(out, b"1")).unwrap();
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), "after");
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 2, "no temp file stays");
+        std::fs::remove_dir_all(&d).unwrap();
+    }
 
     #[test]
     fn remote_and_device_paths() {

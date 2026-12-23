@@ -297,6 +297,7 @@ impl Workspace {
     pub(super) fn watch_editor(&mut self, ed: &Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
         self.push_test_results(ed, cx);
         self.push_coverage(ed, cx);
+        self.push_profile_hints(ed, cx);
         self.push_route_lines(ed, cx);
         self.offer_live(ed, cx);
         cx.observe(ed, |this: &mut Self, ed, cx| {
@@ -329,6 +330,7 @@ impl Workspace {
             EditorEvent::BreakpointsChanged => this.breakpoints_changed(ed.clone(), cx),
             EditorEvent::EditBreakpoint(line) => this.edit_breakpoint(ed.clone(), *line, cx),
             EditorEvent::SetNextStatement(line) => this.set_next_statement(ed.clone(), *line, cx),
+            EditorEvent::TableMenu(handle, at) => this.open_table_menu(ed.clone(), *handle, *at, cx),
             EditorEvent::GutterMenu(at) => this.open_gutter_menu(ed.clone(), *at, cx),
             EditorEvent::RunMark(line, at) => this.run_mark_menu(ed.clone(), *line, *at, cx),
             EditorEvent::ShowCommit(hash) => this.show_annotation_commit(ed.clone(), hash.clone(), window, cx),

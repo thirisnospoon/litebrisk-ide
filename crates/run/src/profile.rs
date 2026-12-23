@@ -2,6 +2,7 @@
 //! a small pstats dump gives a row per function (calls, own time, total time).
 
 use crate::{split_args, Command, RunConfig};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -59,6 +60,64 @@ pub fn sort(rows: &mut [Row], by: SortBy, desc: bool, root: &Path) {
             o
         }
     });
+}
+
+/// What a function took, to show at its definition.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Hint {
+    pub func: String,
+    /// 1-based, as Python counts it: the first decorator's line, or the `def`.
+    pub line: usize,
+    /// "1.2 s · 38%": with what it called, and the share of the whole run.
+    pub text: String,
+    /// What the function took itself: "340 ms".
+    pub own: String,
+    pub calls: u64,
+}
+
+/// Functions with less than this share of the run get no hint.
+const HINT_SHARE: f64 = 0.01;
+
+/// The functions worth a hint, by file. Lambdas, comprehensions and module bodies have no
+/// definition to show it at.
+pub fn hints(rows: &[Row], total: f64) -> HashMap<String, Vec<Hint>> {
+    let mut out: HashMap<String, Vec<Hint>> = HashMap::new();
+    for r in rows {
+        let share = if total > 0. { (r.total / total).min(1.) } else { 0. };
+        if share < HINT_SHARE || r.file == "~" || r.func.starts_with('<') {
+            continue;
+        }
+        let text = format!("{} · {:.0}%", short_time(r.total), share * 100.);
+        out.entry(r.file.clone()).or_default().push(Hint { func: r.func.clone(), line: r.line, text, own: short_time(r.own), calls: r.calls });
+    }
+    out
+}
+
+/// "12 s", "1.2 s", "340 ms", "0.4 ms".
+fn short_time(seconds: f64) -> String {
+    let ms = seconds * 1000.;
+    // From 999.5 on, whole milliseconds would read "1000 ms".
+    if ms >= 9950. {
+        format!("{seconds:.0} s")
+    } else if ms >= 999.5 {
+        format!("{seconds:.1} s")
+    } else if ms >= 9.95 {
+        format!("{ms:.0} ms")
+    } else {
+        format!("{ms:.1} ms")
+    }
+}
+
+/// The 0-based line of the `def` of `hint` in the text it was measured on: its own line, or
+/// one below its decorators. None when the text there is another.
+pub fn def_line(hint: &Hint, lines: usize, line: impl Fn(usize) -> String) -> Option<usize> {
+    let first = hint.line.checked_sub(1)?;
+    (first..lines.min(first + 50)).find(|&l| {
+        let text = line(l);
+        let text = text.trim_start();
+        let def = text.strip_prefix("async").map_or(text, str::trim_start).strip_prefix("def ");
+        def.and_then(|t| t.trim_start().strip_prefix(hint.func.as_str())).is_some_and(|t| t.trim_start().starts_with(['(', '[']))
+    })
 }
 
 pub fn stats_file(root: &Path) -> PathBuf {
@@ -150,6 +209,40 @@ mod tests {
         sort(&mut rows, SortBy::Name, false, root);
         assert_eq!(rows[0].func, "<built-in method builtins.len>");
         assert!(rows[0].source().is_none());
+    }
+
+    #[test]
+    fn hints_for_the_functions_that_count() {
+        let row = |file: &str, line, func: &str, total| Row { file: file.into(), line, func: func.into(), calls: 1, primitive: 1, own: 0., total };
+        let rows = [
+            row("a.py", 3, "slow", 1.234),
+            row("a.py", 1, "<module>", 3.2),
+            row("a.py", 9, "<lambda>", 1.),
+            row("a.py", 20, "quick", 0.001),
+            row("b.py", 7, "fib", 3.3),
+            row("~", 0, "<built-in method time.sleep>", 3.),
+        ];
+        let h = hints(&rows, 3.25);
+        assert_eq!(h.len(), 2);
+        assert_eq!(h["a.py"], [Hint { func: "slow".into(), line: 3, text: "1.2 s · 38%".into(), own: "0.0 ms".into(), calls: 1 }]);
+        // Never above the whole.
+        assert_eq!(h["b.py"][0].text, "3.3 s · 100%");
+        assert!(hints(&rows, 0.).is_empty());
+        let times: Vec<String> = [0.0004, 0.0123, 0.9996, 9.96, 75.4].into_iter().map(short_time).collect();
+        assert_eq!(times, ["0.4 ms", "12 ms", "1.0 s", "10 s", "75 s"]);
+    }
+
+    #[test]
+    fn a_hint_stands_at_its_def() {
+        let src: Vec<&str> = "@cache\n@route(\n    '/x',\n)\nasync  def load(x):\n    pass\ndef load_all():\n    pass\ndef gen[T](x: T): ...".lines().collect();
+        let at = |func: &str, line| def_line(&Hint { func: func.into(), line, text: String::new(), own: String::new(), calls: 1 }, src.len(), |l| src[l].to_string());
+        assert_eq!(at("load", 1), Some(4));
+        assert_eq!(at("load_all", 7), Some(6));
+        assert_eq!(at("gen", 9), Some(8));
+        // The file is another one by now, or shorter.
+        assert_eq!(at("load", 6), None);
+        assert_eq!(at("load", 90), None);
+        assert_eq!(at("load", 0), None);
     }
 
     #[test]

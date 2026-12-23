@@ -1,6 +1,7 @@
 //! Before launch: other configurations and a shell command run first, one
 //! after another, each in its own Run tab; a non-zero exit (or Stop) cancels the launch.
 
+use super::debug::DebugHow;
 use super::Workspace;
 use gpui::{Context, Window};
 use i18n::trf;
@@ -14,7 +15,7 @@ use std::path::PathBuf;
 #[derive(Clone, Debug)]
 pub enum Then {
     Run,
-    Debug,
+    Debug(DebugHow),
     Coverage(PathBuf),
     Profile,
     /// Rerun: the tab's own command (coverage / profile wrapping included).
@@ -35,6 +36,10 @@ pub fn command_tab(cfg: &RunConfig) -> String {
     format!("Before launch: {}", cfg.name)
 }
 
+fn has_steps(cfg: &RunConfig) -> bool {
+    !cfg.before_run.trim().is_empty() || !cfg.before_command.trim().is_empty()
+}
+
 impl Workspace {
     /// Start `cfg`'s Before launch steps; `true` means the launch waits for them (or was
     /// refused) and the caller must not start it now.
@@ -43,7 +48,7 @@ impl Workspace {
             self.before_passed = None;
             return false;
         }
-        if cfg.before_run.trim().is_empty() && cfg.before_command.trim().is_empty() {
+        if !has_steps(cfg) {
             return false;
         }
         if let Some(c) = &self.before {
@@ -55,6 +60,7 @@ impl Workspace {
             Ok(s) => s,
             Err(e) => {
                 self.show_toast(e, true, cx);
+                self.before_next_member(window, cx);
                 return true;
             }
         };
@@ -74,15 +80,10 @@ impl Workspace {
             // Every step passed: launch.
             let Some(Chain { cfg, then, .. }) = self.before.take() else { return };
             self.before_passed = Some(cfg.name.clone());
-            match then {
-                Then::Run => self.run_config(cfg, window, cx),
-                Then::Debug => self.start_debug(cfg, window, cx),
-                Then::Coverage(python) => self.start_coverage_run(cfg, python, window, cx),
-                Then::Profile => self.profile_config(cfg, window, cx),
-                Then::Rerun(cmd, tab) => self.run_command_in(cfg, cmd, Some(tab), window, cx),
-            }
+            self.launch(cfg, then, window, cx);
             // A launch refused before it got to `before_launch` must not skip the next one.
             self.before_passed = None;
+            self.before_next_member(window, cx);
             return;
         };
         let cfg = chain.cfg.clone();
@@ -109,6 +110,7 @@ impl Workspace {
         if !started {
             self.before = None;
             self.status = trf("Before launch: '{tab}' did not start, '{name}' was not started", &[("tab", &tab), ("name", &cfg.name)]);
+            self.before_next_member(window, cx);
             return;
         }
         if let Some(c) = self.before.as_mut() {
@@ -141,6 +143,42 @@ impl Workspace {
         };
         self.show_toast(msg.clone(), true, cx);
         self.status = msg;
+        if code.is_none() {
+            // Stopped by the user: the rest of the Compound is not wanted either.
+            self.before_members.clear();
+        }
+        self.before_next_member(window, cx);
+    }
+
+    fn launch(&mut self, cfg: RunConfig, then: Then, window: &mut Window, cx: &mut Context<Self>) {
+        match then {
+            Then::Run => self.run_config(cfg, window, cx),
+            Then::Debug(how) => self.start_debug_as(cfg, how, window, cx),
+            Then::Coverage(python) => self.start_coverage_run(cfg, python, window, cx),
+            Then::Profile => self.profile_config(cfg, window, cx),
+            Then::Rerun(cmd, tab) => self.run_command_in(cfg, cmd, Some(tab), window, cx),
+        }
+    }
+
+    /// Starts the configurations of a Compound: all at once, but those with Before launch
+    /// steps one after another, as only one's steps run at a time.
+    pub(super) fn launch_members(&mut self, members: Vec<(RunConfig, Then)>, window: &mut Window, cx: &mut Context<Self>) {
+        for (cfg, then) in members {
+            if !has_steps(&cfg) {
+                self.launch(cfg, then, window, cx);
+            } else if !self.before_members.iter().any(|(c, _)| c.name == cfg.name) {
+                self.before_members.push_back((cfg, then));
+            }
+        }
+        self.before_next_member(window, cx);
+    }
+
+    fn before_next_member(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.before.is_none() {
+            if let Some((cfg, then)) = self.before_members.pop_front() {
+                self.launch(cfg, then, window, cx);
+            }
+        }
     }
 
     // --- Smoke --------------------------------------------------------------------------

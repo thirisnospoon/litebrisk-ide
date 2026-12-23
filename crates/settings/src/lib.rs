@@ -80,6 +80,16 @@ pub struct Settings {
     pub csv_colors: bool,
     /// Mermaid blocks of a Markdown preview drawn as diagrams, not as their source.
     pub mermaid_diagrams: bool,
+    /// Office documents, spreadsheets and Parquet files open in a read-only view of a tab, not
+    /// in the system's app.
+    pub documents_in_tabs: bool,
+    /// Tab and Enter move between the cells of a Markdown table, its columns are lined up and
+    /// have handles.
+    pub markdown_tables: bool,
+    /// Translation files can be shown as a table with a column for each language.
+    pub translations_table: bool,
+    /// Django and Jinja templates can be shown rendered with sample data.
+    pub template_preview: bool,
     /// What Copy Code as Picture adds to the code: the file's name, the line numbers and a
     /// small "Litebrisk IDE".
     pub picture_title: bool,
@@ -118,6 +128,12 @@ pub struct Settings {
     pub welcome_back: bool,
     /// Tools › Projects: offer to clone the repository whose link is on the clipboard.
     pub clipboard_links: bool,
+    /// Tools › Run: offer to run a failed program or test again and stop where it failed.
+    pub repeat_failure: bool,
+    /// The time of each function after its `def`, from the last profile.
+    pub profile_hints: bool,
+    /// How much memory the IDE and what it started use, in the status bar.
+    pub memory_figure: bool,
     /// Appearance › Animations: a green wave over the summary of a test run that passed.
     pub celebrate_tests: bool,
     /// Appearance › Shortcuts: name the shortcut of an action that is often clicked.
@@ -304,6 +320,10 @@ impl Default for Settings {
             hide_secrets: true,
             csv_colors: true,
             mermaid_diagrams: true,
+            documents_in_tabs: true,
+            markdown_tables: true,
+            translations_table: true,
+            template_preview: true,
             picture_title: true,
             picture_numbers: true,
             picture_signature: true,
@@ -319,6 +339,9 @@ impl Default for Settings {
             project_setup: true,
             welcome_back: true,
             clipboard_links: true,
+            repeat_failure: true,
+            profile_hints: true,
+            memory_figure: false,
             celebrate_tests: true,
             shortcut_hints: true,
             code_vision_usages: true,
@@ -351,6 +374,9 @@ static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
 static LINE_PROBLEMS: AtomicU32 = AtomicU32::new(LineProblems::All as u32);
 static LINE_BLAME: AtomicBool = AtomicBool::new(true);
 static NOTEBOOK_PROBLEMS: AtomicBool = AtomicBool::new(true);
+static REPEAT_FAILURE: AtomicBool = AtomicBool::new(true);
+static PROFILE_HINTS: AtomicBool = AtomicBool::new(true);
+static MEMORY_FIGURE: AtomicBool = AtomicBool::new(false);
 static FLOATING: AtomicBool = AtomicBool::new(false);
 static TAB_LIMIT: AtomicU32 = AtomicU32::new(DEFAULT_TAB_LIMIT);
 static DB_PAGE_SIZE: AtomicU32 = AtomicU32::new(DEFAULT_DB_PAGE_SIZE);
@@ -379,6 +405,7 @@ static SHOW_WHITESPACES: AtomicBool = AtomicBool::new(false);
 static HIDE_SECRETS: AtomicBool = AtomicBool::new(true);
 static CSV_COLORS: AtomicBool = AtomicBool::new(true);
 static MERMAID_DIAGRAMS: AtomicBool = AtomicBool::new(true);
+static MARKDOWN_TABLES: AtomicBool = AtomicBool::new(true);
 /// 0: a plain bar; otherwise the map's width in px.
 static SCROLLBAR_MAP: AtomicU32 = AtomicU32::new(0);
 static ANIMATIONS: AtomicBool = AtomicBool::new(true);
@@ -490,6 +517,10 @@ fn read(p: &Path) -> Settings {
             s.hide_secrets = flag("hide_secrets").unwrap_or(s.hide_secrets);
             s.csv_colors = flag("csv_colors").unwrap_or(s.csv_colors);
             s.mermaid_diagrams = flag("mermaid_diagrams").unwrap_or(s.mermaid_diagrams);
+            s.documents_in_tabs = flag("documents_in_tabs").unwrap_or(s.documents_in_tabs);
+            s.markdown_tables = flag("markdown_tables").unwrap_or(s.markdown_tables);
+            s.translations_table = flag("translations_table").unwrap_or(s.translations_table);
+            s.template_preview = flag("template_preview").unwrap_or(s.template_preview);
             s.picture_title = flag("picture_title").unwrap_or(s.picture_title);
             s.picture_numbers = flag("picture_numbers").unwrap_or(s.picture_numbers);
             s.picture_signature = flag("picture_signature").unwrap_or(s.picture_signature);
@@ -503,6 +534,9 @@ fn read(p: &Path) -> Settings {
             s.project_setup = flag("project_setup").unwrap_or(s.project_setup);
             s.welcome_back = flag("welcome_back").unwrap_or(s.welcome_back);
             s.clipboard_links = flag("clipboard_links").unwrap_or(s.clipboard_links);
+            s.repeat_failure = flag("repeat_failure").unwrap_or(s.repeat_failure);
+            s.profile_hints = flag("profile_hints").unwrap_or(s.profile_hints);
+            s.memory_figure = flag("memory_figure").unwrap_or(s.memory_figure);
             s.celebrate_tests = flag("celebrate_tests").unwrap_or(s.celebrate_tests);
             s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
@@ -572,6 +606,9 @@ pub fn apply(s: &Settings) {
     LINE_PROBLEMS.store(s.line_problems as u32, Ordering::Relaxed);
     LINE_BLAME.store(s.line_blame, Ordering::Relaxed);
     NOTEBOOK_PROBLEMS.store(s.notebook_problems, Ordering::Relaxed);
+    REPEAT_FAILURE.store(s.repeat_failure, Ordering::Relaxed);
+    PROFILE_HINTS.store(s.profile_hints, Ordering::Relaxed);
+    MEMORY_FIGURE.store(s.memory_figure, Ordering::Relaxed);
     FLOATING.store(s.floating, Ordering::Relaxed);
     TAB_LIMIT.store(s.tab_limit.clamp(1, 100), Ordering::Relaxed);
     DB_PAGE_SIZE.store(s.db_page_size.clamp(MIN_DB_PAGE_SIZE, MAX_DB_PAGE_SIZE), Ordering::Relaxed);
@@ -591,6 +628,7 @@ pub fn apply(s: &Settings) {
     HIDE_SECRETS.store(s.hide_secrets, Ordering::Relaxed);
     CSV_COLORS.store(s.csv_colors, Ordering::Relaxed);
     MERMAID_DIAGRAMS.store(s.mermaid_diagrams, Ordering::Relaxed);
+    MARKDOWN_TABLES.store(s.markdown_tables, Ordering::Relaxed);
     SCROLLBAR_MAP.store(if s.scrollbar_map { s.scrollbar_map_width.px() } else { 0 }, Ordering::Relaxed);
     ANIMATIONS.store(s.animations, Ordering::Relaxed);
     // An editor zoom (Alt+Shift+. / Ctrl+wheel) lasts until the font size setting itself
@@ -683,6 +721,10 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "hide_secrets": s.hide_secrets,
         "csv_colors": s.csv_colors,
         "mermaid_diagrams": s.mermaid_diagrams,
+        "documents_in_tabs": s.documents_in_tabs,
+        "markdown_tables": s.markdown_tables,
+        "translations_table": s.translations_table,
+        "template_preview": s.template_preview,
         "picture_title": s.picture_title,
         "picture_numbers": s.picture_numbers,
         "picture_signature": s.picture_signature,
@@ -698,6 +740,9 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "project_setup": s.project_setup,
         "welcome_back": s.welcome_back,
         "clipboard_links": s.clipboard_links,
+        "repeat_failure": s.repeat_failure,
+        "profile_hints": s.profile_hints,
+        "memory_figure": s.memory_figure,
         "celebrate_tests": s.celebrate_tests,
         "shortcut_hints": s.shortcut_hints,
         "code_vision_usages": s.code_vision_usages,
@@ -841,6 +886,10 @@ pub fn mermaid_diagrams() -> bool {
     MERMAID_DIAGRAMS.load(Ordering::Relaxed)
 }
 
+pub fn markdown_tables() -> bool {
+    MARKDOWN_TABLES.load(Ordering::Relaxed)
+}
+
 /// The editor's vertical scrollbar: None for a plain bar, or the map's width in px.
 pub fn scrollbar_map() -> Option<f32> {
     let w = SCROLLBAR_MAP.load(Ordering::Relaxed);
@@ -923,6 +972,21 @@ pub fn notebook_problems() -> bool {
 /// Who changed the caret's line last, after the code.
 pub fn line_blame() -> bool {
     LINE_BLAME.load(Ordering::Relaxed)
+}
+
+/// Offer to run a failed program or test again and stop where it failed.
+pub fn repeat_failure() -> bool {
+    REPEAT_FAILURE.load(Ordering::Relaxed)
+}
+
+/// The time of each function after its `def`, from the last profile.
+pub fn profile_hints() -> bool {
+    PROFILE_HINTS.load(Ordering::Relaxed)
+}
+
+/// How much memory the IDE and what it started use, in the status bar.
+pub fn memory_figure() -> bool {
+    MEMORY_FIGURE.load(Ordering::Relaxed)
 }
 
 pub fn inlay_hints() -> bool {
@@ -1054,6 +1118,10 @@ mod tests {
             hide_secrets: false,
             csv_colors: false,
             mermaid_diagrams: false,
+            documents_in_tabs: false,
+            markdown_tables: false,
+            translations_table: false,
+            template_preview: false,
             picture_title: false,
             picture_numbers: false,
             picture_signature: false,
@@ -1074,6 +1142,9 @@ mod tests {
             project_setup: false,
             welcome_back: false,
             clipboard_links: false,
+            repeat_failure: false,
+            profile_hints: false,
+            memory_figure: true,
             celebrate_tests: false,
             shortcut_hints: false,
             code_vision_usages: false,
@@ -1143,6 +1214,10 @@ mod tests {
             "hide_secrets": true,
             "csv_colors": true,
             "mermaid_diagrams": true,
+            "documents_in_tabs": true,
+            "markdown_tables": true,
+            "translations_table": true,
+            "template_preview": true,
             "picture_title": true,
             "picture_numbers": true,
             "picture_signature": true,
@@ -1158,6 +1233,9 @@ mod tests {
             "project_setup": true,
             "welcome_back": true,
             "clipboard_links": true,
+            "repeat_failure": true,
+            "profile_hints": true,
+            "memory_figure": false,
             "celebrate_tests": true,
             "shortcut_hints": true,
             "code_vision_usages": true,

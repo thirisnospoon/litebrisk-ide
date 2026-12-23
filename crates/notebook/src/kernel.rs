@@ -184,6 +184,11 @@ impl Kernel {
         self.exited
     }
 
+    /// The bridge's process; the kernel is its child.
+    pub fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
     /// Stops the bridge and the kernel with everything the cells started.
     pub fn kill(&mut self) {
         let _ = self.send(serde_json::json!({ "op": "shutdown" }));

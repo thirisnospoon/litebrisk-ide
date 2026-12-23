@@ -3,8 +3,11 @@ name = "markdown"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Markdown preview: the text parsed into blocks and styled runs for drawing"
+description = "Markdown: the text parsed into blocks and styled runs for drawing, tables edited, HTML read and written"
 
 [dependencies]
+tabular.workspace = true
 # CommonMark with GitHub's tables, task lists and strikethrough; no HTML writer.
 pulldown-cmark = { version = "0.13", default-features = false }
+# Already in the binary through the terminal: the columns of a table line up on screen.
+unicode-width = "0.2"

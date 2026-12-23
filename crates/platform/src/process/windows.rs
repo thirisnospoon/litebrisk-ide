@@ -263,6 +263,34 @@ pub fn processes() -> Vec<super::ProcessInfo> {
     out
 }
 
+/// The job knows its processes, so a stranger whose parent's pid is in use again is left out.
+pub fn started_here(all: &[super::ProcessInfo]) -> Vec<super::ProcessInfo> {
+    let Some(&job) = JOB.get().filter(|h| **h != 0) else { return Vec::new() };
+    let pids = job_pids(job as HANDLE);
+    all.iter().filter(|p| pids.contains(&p.pid)).cloned().collect()
+}
+
+fn job_pids(job: HANDLE) -> std::collections::HashSet<u32> {
+    use windows_sys::Win32::System::JobObjects::JobObjectBasicProcessIdList;
+    // JOBOBJECT_BASIC_PROCESS_ID_LIST: two u32 counts, then the ids, each the size of a pointer.
+    let header = 8 / std::mem::size_of::<usize>();
+    let mut room = 256;
+    loop {
+        let mut buf = vec![0usize; header + room];
+        let bytes = std::mem::size_of_val(buf.as_slice()) as u32;
+        // SAFETY: the buffer is as long as said and aligned for the struct it receives.
+        let ok = unsafe { QueryInformationJobObject(job, JobObjectBasicProcessIdList, buf.as_mut_ptr() as *mut c_void, bytes, std::ptr::null_mut()) };
+        // SAFETY: the two counts are the first eight bytes of the buffer.
+        let (assigned, listed) = unsafe { (*(buf.as_ptr() as *const u32) as usize, *(buf.as_ptr() as *const u32).add(1) as usize) };
+        if ok == 0 && assigned > room {
+            // Too many for the buffer; a few more may start until the next try.
+            room = assigned + 64;
+            continue;
+        }
+        return buf[header..].iter().take(listed).map(|&p| p as u32).collect();
+    }
+}
+
 pub fn memory_of(pid: u32) -> Option<(u64, u64)> {
     use windows_sys::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS, PROCESS_MEMORY_COUNTERS_EX};
     unsafe {

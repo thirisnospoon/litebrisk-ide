@@ -1,5 +1,5 @@
 //! GitHub pull requests through the GitHub CLI (`gh`), as the Pull Requests tool window shows
-//! them. Litebrisk IDE keeps no token of its own: `gh` signs in (`gh auth login`) and picks the
+//! them. Its types are the window's model for GitLab's merge requests too (crate `forge`). Litebrisk IDE keeps no token of its own: `gh` signs in (`gh auth login`) and picks the
 //! repository from the folder's remotes, as it does in a terminal.
 //!
 //! Reading: the list (`gh pr list --json`), one pull request with its description, files,
@@ -13,6 +13,44 @@ use i18n::{tr, trf};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
+
+/// The service a request is on. The window is one for both: they differ in words and signs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Service {
+    GitHub,
+    GitLab,
+}
+
+impl Service {
+    pub fn name(self) -> &'static str {
+        match self {
+            Service::GitHub => "GitHub",
+            Service::GitLab => "GitLab",
+        }
+    }
+
+    /// The text for this service: "pull request" there, "merge request" here.
+    pub fn pick<T>(self, github: T, gitlab: T) -> T {
+        match self {
+            Service::GitHub => github,
+            Service::GitLab => gitlab,
+        }
+    }
+
+    /// The sign before a request's number.
+    pub fn sign(self) -> char {
+        self.pick('#', '!')
+    }
+
+    /// [`trf`] for a text that writes a request's number as `#{name}`, with this service's sign.
+    pub fn trf(self, english: &str, args: &[(&str, &str)]) -> String {
+        match self {
+            Service::GitHub => trf(english, args),
+            // A text that is translated already stays as it is in `trf`.
+            Service::GitLab => trf(&tr(english).replace("#{", "!{"), args),
+        }
+    }
+}
 
 /// Which pull requests the list shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -159,9 +197,25 @@ pub struct PrDetail {
     pub mergeable: String,
     /// `CLEAN`, `BLOCKED`, `BEHIND`, `DIRTY`, `DRAFT`, `UNSTABLE`, `HAS_HOOKS`, `UNKNOWN`.
     pub merge_state: String,
+    /// Why it is `BLOCKED`, where the service says so (GitLab does).
+    pub merge_note: String,
 }
 
 impl PrDetail {
+    /// Fills the changed files from the diff, for a service that does not count their lines.
+    pub fn count_changes(&mut self, diff: &[(String, String)]) {
+        self.files = diff
+            .iter()
+            .map(|(path, text)| {
+                let rows = diff_rows(text, &[]);
+                let count = |sign: char| rows.iter().filter(|r| matches!(r, DiffRow::Line { kind, .. } if *kind == sign)).count() as u64;
+                PrFile { path: path.clone(), additions: count('+'), deletions: count('-'), change: String::new() }
+            })
+            .collect();
+        self.additions = self.files.iter().map(|f| f.additions).sum();
+        self.deletions = self.files.iter().map(|f| f.deletions).sum();
+    }
+
     /// Checks passed / failed / still running.
     pub fn check_counts(&self) -> (usize, usize, usize) {
         let n = |s| self.checks.iter().filter(|c| c.state == s).count();
@@ -263,6 +317,7 @@ pub fn parse_view(text: &str) -> Result<PrDetail, String> {
         head_oid: s(&v, "headRefOid"),
         mergeable: s(&v, "mergeable"),
         merge_state: s(&v, "mergeStateStatus"),
+        merge_note: String::new(),
     })
 }
 
@@ -542,9 +597,9 @@ fn parse_iso(iso: &str) -> Option<u64> {
 
 // --- Merge state --------------------------------------------------------------------------
 
-/// What stands in the way of merging, as GitHub's merge box says it: (text, whether it stops
-/// the merge). Empty when the pull request can be merged as it is.
-pub fn merge_blockers(d: &PrDetail) -> Vec<(String, bool)> {
+/// What stands in the way of merging, as the service's merge box says it: (text, whether it
+/// stops the merge). Empty when the pull request can be merged as it is.
+pub fn merge_blockers(d: &PrDetail, service: Service) -> Vec<(String, bool)> {
     let p = &d.summary;
     let mut out = Vec::new();
     match p.state {
@@ -553,7 +608,8 @@ pub fn merge_blockers(d: &PrDetail) -> Vec<(String, bool)> {
         PrState::Open => {}
     }
     if p.draft || d.merge_state == "DRAFT" {
-        out.push((tr("Draft: mark it ready for review on GitHub first").into(), true));
+        let text = service.pick(tr("Draft: mark it ready for review on GitHub first"), tr("Draft: mark it as ready on GitLab first"));
+        out.push((text.into(), true));
     }
     if d.mergeable == "CONFLICTING" || d.merge_state == "DIRTY" {
         out.push((trf("Conflicts with {base}: resolve them first", &[("base", &p.base)]), true));
@@ -574,10 +630,10 @@ pub fn merge_blockers(d: &PrDetail) -> Vec<(String, bool)> {
         out.push((trf("Behind {base}: update the branch first", &[("base", &p.base)]), false));
     }
     if d.merge_state == "BLOCKED" {
-        out.push(("Blocked by the branch's protection rules".into(), true));
+        out.push((if d.merge_note.is_empty() { "Blocked by the branch's protection rules".into() } else { d.merge_note.clone() }, true));
     }
     if d.mergeable == "UNKNOWN" && d.merge_state != "DIRTY" {
-        out.push(("GitHub is still checking whether it can be merged".into(), false));
+        out.push((trf("{service} is still checking whether it can be merged", &[("service", service.name())]), false));
     }
     out
 }
@@ -591,9 +647,10 @@ pub enum MergeMethod {
 }
 
 impl MergeMethod {
-    pub fn label(self) -> &'static str {
+    pub fn label(self, service: Service) -> &'static str {
         match self {
-            MergeMethod::Merge => i18n::mark("Merge commit"),
+            // A GitLab project decides itself whether that makes a merge commit.
+            MergeMethod::Merge => service.pick(i18n::mark("Merge commit"), i18n::mark("Merge")),
             MergeMethod::Squash => i18n::mark("Squash and merge"),
             MergeMethod::Rebase => i18n::mark("Rebase and merge"),
         }
@@ -701,7 +758,7 @@ impl LineNote {
     }
 }
 
-/// Something sent to GitHub. Each one is shown to the user (see [`Write::question`]) before it goes.
+/// Something sent to the service. Each one is shown to the user (see [`Write::question`]) before it goes.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Write {
     /// A comment in the conversation.
@@ -722,6 +779,7 @@ pub enum Write {
         body: String,
     },
     Resolve {
+        number: u64,
         thread: String,
         resolve: bool,
     },
@@ -735,6 +793,8 @@ pub enum Write {
     },
     Merge {
         number: u64,
+        /// The head commit that was looked at (GitLab refuses to merge a newer one).
+        commit: String,
         method: MergeMethod,
         delete_branch: bool,
     },
@@ -770,7 +830,7 @@ impl Write {
                 post(&format!("{}/comments", pulls(number)), b)
             }
             Write::Reply { number, to, body } => post(&format!("{}/comments/{to}/replies", pulls(number)), serde_json::json!({ "body": body })),
-            Write::Resolve { thread, resolve } => {
+            Write::Resolve { thread, resolve, .. } => {
                 call(&["api", "graphql", "-f", &format!("query={}", if *resolve { RESOLVE } else { UNRESOLVE }), "-f", &format!("id={thread}")], None)
             }
             Write::Review { number, commit, event, body, notes } => {
@@ -780,7 +840,7 @@ impl Write {
                 }
                 post(&format!("{}/reviews", pulls(number)), b)
             }
-            Write::Merge { number, method, delete_branch } => {
+            Write::Merge { number, method, delete_branch, .. } => {
                 let n = number.to_string();
                 let mut a = vec!["pr", "merge", n.as_str(), method.flag()];
                 if *delete_branch {
@@ -792,14 +852,14 @@ impl Write {
     }
 
     /// The confirmation asked before it is sent.
-    pub fn question(&self) -> String {
+    pub fn question(&self, service: Service) -> String {
         match self {
-            Write::Comment { number, .. } => trf("Post this comment on #{number}?", &[("number", &number.to_string())]),
-            Write::LineComment { number, note, .. } => trf(
+            Write::Comment { number, .. } => service.trf("Post this comment on #{number}?", &[("number", &number.to_string())]),
+            Write::LineComment { number, note, .. } => service.trf(
                 "Post this comment on {path}:{line} in #{number}?",
                 &[("path", &note.path), ("line", &note.line.to_string()), ("number", &number.to_string())],
             ),
-            Write::Reply { number, .. } => trf("Post this reply in #{number}?", &[("number", &number.to_string())]),
+            Write::Reply { number, .. } => service.trf("Post this reply in #{number}?", &[("number", &number.to_string())]),
             Write::Resolve { resolve: true, .. } => tr("Resolve this thread?").into(),
             Write::Resolve { resolve: false, .. } => tr("Unresolve this thread?").into(),
             Write::Review { number, event, notes, .. } => {
@@ -814,27 +874,27 @@ impl Write {
                     (ReviewEvent::Comment, 1) => i18n::mark("Submit a review of #{number} with 1 line comment?"),
                     (ReviewEvent::Comment, _) => i18n::mark("Submit a review of #{number} with {n} line comments?"),
                 };
-                trf(text, &[("number", &number.to_string()), ("n", &notes.len().to_string())])
+                service.trf(text, &[("number", &number.to_string()), ("n", &notes.len().to_string())])
             }
-            Write::Merge { number, method, delete_branch } => {
+            Write::Merge { number, method, delete_branch, .. } => {
                 let text = if *delete_branch { i18n::mark("{method} #{number} and delete its branch?") } else { i18n::mark("{method} #{number}?") };
-                trf(text, &[("method", tr(method.label())), ("number", &number.to_string())])
+                service.trf(text, &[("method", tr(method.label(service))), ("number", &number.to_string())])
             }
         }
     }
 
     /// What the status says once it went through.
-    pub fn done(&self) -> String {
+    pub fn done(&self, service: Service) -> String {
         match self {
-            Write::Comment { number, .. } => trf("Commented on #{number}", &[("number", &number.to_string())]),
+            Write::Comment { number, .. } => service.trf("Commented on #{number}", &[("number", &number.to_string())]),
             Write::LineComment { note, .. } => trf("Commented on {path}:{line}", &[("path", &note.path), ("line", &note.line.to_string())]),
             Write::Reply { .. } => tr("Replied").into(),
             Write::Resolve { resolve: true, .. } => tr("Thread resolved").into(),
             Write::Resolve { resolve: false, .. } => tr("Thread unresolved").into(),
             Write::Review { number, event, .. } => {
-                trf("{event} #{number}: review submitted", &[("event", tr(event.label())), ("number", &number.to_string())])
+                service.trf("{event} #{number}: review submitted", &[("event", tr(event.label())), ("number", &number.to_string())])
             }
-            Write::Merge { number, .. } => trf("Merged #{number}", &[("number", &number.to_string())]),
+            Write::Merge { number, .. } => service.trf("Merged #{number}", &[("number", &number.to_string())]),
         }
     }
 }
@@ -1260,12 +1320,12 @@ mod tests {
         let mut d = parse_view(VIEW).unwrap();
         d.mergeable = "MERGEABLE".into();
         d.merge_state = "BLOCKED".into();
-        let texts = |d: &PrDetail| merge_blockers(d).into_iter().map(|(t, hard)| format!("{t}{}", if hard { " !" } else { "" })).collect::<Vec<_>>();
+        let texts = |d: &PrDetail| merge_blockers(d, Service::GitHub).into_iter().map(|(t, hard)| format!("{t}{}", if hard { " !" } else { "" })).collect::<Vec<_>>();
         assert_eq!(texts(&d), ["1 check failing", "2 checks still running", "Changes requested", "Blocked by the branch's protection rules !"]);
         d.checks.clear();
         d.summary.review = "APPROVED".into();
         d.merge_state = "CLEAN".into();
-        assert!(merge_blockers(&d).is_empty());
+        assert!(merge_blockers(&d, Service::GitHub).is_empty());
         d.mergeable = "CONFLICTING".into();
         d.merge_state = "DIRTY".into();
         assert_eq!(texts(&d), ["Conflicts with main: resolve them first !"]);
@@ -1320,10 +1380,10 @@ mod tests {
         let r = Write::Reply { number: 7, to: 12, body: "Because".into() };
         assert_eq!(args(&r), "api --method POST repos/{owner}/{repo}/pulls/7/comments/12/replies --input -");
         assert_eq!(input(&r), serde_json::json!({"body":"Because"}));
-        let res = Write::Resolve { thread: "PRRT_a".into(), resolve: true };
+        let res = Write::Resolve { number: 7, thread: "PRRT_a".into(), resolve: true };
         assert!(args(&res).starts_with("api graphql -f query=mutation($id:ID!){resolveReviewThread("));
         assert!(args(&res).ends_with(" -f id=PRRT_a"));
-        assert!(args(&Write::Resolve { thread: "PRRT_a".into(), resolve: false }).contains("unresolveReviewThread"));
+        assert!(args(&Write::Resolve { number: 7, thread: "PRRT_a".into(), resolve: false }).contains("unresolveReviewThread"));
         let old = LineNote { left: true, line: 3, ..note };
         let rv = Write::Review { number: 7, commit: "abc".into(), event: ReviewEvent::RequestChanges, body: "Needs a test".into(), notes: vec![old] };
         assert_eq!(args(&rv), "api --method POST repos/{owner}/{repo}/pulls/7/reviews --input -");
@@ -1331,15 +1391,16 @@ mod tests {
             input(&rv),
             serde_json::json!({"commit_id":"abc","event":"REQUEST_CHANGES","body":"Needs a test","comments":[{"path":"src/a.rs","line":3,"side":"LEFT","body":"Why?"}]})
         );
-        assert_eq!(rv.question(), "Request changes on #7 with 1 line comment?");
+        assert_eq!(rv.question(Service::GitHub), "Request changes on #7 with 1 line comment?");
+        assert_eq!(rv.question(Service::GitLab), "Request changes on !7 with 1 line comment?");
         let approve = Write::Review { number: 7, commit: "abc".into(), event: ReviewEvent::Approve, body: " ".into(), notes: vec![] };
         assert!(input(&approve).get("body").is_none(), "no empty summary");
-        assert_eq!(approve.question(), "Approve #7?");
-        let m = Write::Merge { number: 7, method: MergeMethod::Squash, delete_branch: true };
+        assert_eq!(approve.question(Service::GitHub), "Approve #7?");
+        let m = Write::Merge { number: 7, commit: "abc".into(), method: MergeMethod::Squash, delete_branch: true };
         assert_eq!(args(&m), "pr merge 7 --squash --delete-branch");
         assert!(m.call().input.is_none());
-        assert_eq!(m.question(), "Squash and merge #7 and delete its branch?");
-        assert_eq!(args(&Write::Merge { number: 7, method: MergeMethod::Rebase, delete_branch: false }), "pr merge 7 --rebase");
+        assert_eq!(m.question(Service::GitHub), "Squash and merge #7 and delete its branch?");
+        assert_eq!(args(&Write::Merge { number: 7, commit: String::new(), method: MergeMethod::Rebase, delete_branch: false }), "pr merge 7 --rebase");
     }
 
     #[test]
@@ -1400,9 +1461,9 @@ mod tests {
         let id = json(&out).unwrap()["id"].as_u64().expect("the new comment's id");
         gh.write(&Write::Reply { number, to: id, body: say("reply") }).unwrap();
         let thread = gh.thread_states(number).unwrap().remove(&id).expect("its thread");
-        gh.write(&Write::Resolve { thread: thread.id.clone(), resolve: true }).unwrap();
+        gh.write(&Write::Resolve { number, thread: thread.id.clone(), resolve: true }).unwrap();
         assert!(gh.thread_states(number).unwrap()[&id].resolved);
-        gh.write(&Write::Resolve { thread: thread.id, resolve: false }).unwrap();
+        gh.write(&Write::Resolve { number, thread: thread.id, resolve: false }).unwrap();
         assert!(!gh.thread_states(number).unwrap()[&id].resolved);
         let notes = vec![LineNote { body: say("review line comment"), ..note }];
         gh.write(&Write::Review { number, commit: d.head_oid, event: ReviewEvent::Comment, body: say("review"), notes }).unwrap();

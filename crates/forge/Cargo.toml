@@ -1,0 +1,17 @@
+[package]
+name = "forge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pull requests of GitHub (through gh) and merge requests of GitLab (through its REST API) behind one set of calls"
+
+[dependencies]
+git.workspace = true
+http-client.workspace = true
+i18n.workspace = true
+platform.workspace = true
+serde_json = "1"
+
+[features]
+# A server at 127.0.0.1 is spoken to without TLS: for the smoke test's local fake.
+local-server = []

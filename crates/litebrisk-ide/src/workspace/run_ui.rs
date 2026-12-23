@@ -2,7 +2,9 @@
 //! tool window (Alt+4) and Shift+F10 / Ctrl+Shift+F10 / Ctrl+F5 / Ctrl+F2.
 
 use super::before_launch_ui;
+use super::menu_ui::{Entry, MenuFn};
 use super::{BottomTool, PopupItem, PopupKind, Target, Workspace};
+use crate::terminal_view::repeat_failure::{FailureToRepeat, TestMenu};
 use crate::terminal_view::{RunEvent, TerminalPanel};
 use gpui::prelude::*;
 use gpui::{Context, Entity, Focusable, Window};
@@ -10,6 +12,7 @@ use i18n::{tr, trf};
 use keymap::Action;
 use run::{Interpreter, RunConfig, RunFile, RunKind};
 use std::path::Path;
+use std::rc::Rc;
 #[cfg(feature = "smoke")]
 use std::path::PathBuf;
 
@@ -158,6 +161,8 @@ impl Workspace {
             RunEvent::StopClicked => this.action_clicked(Action::Stop, cx),
             RunEvent::TracePasted(text) => this.open_stack_trace(text.clone(), window, cx),
             RunEvent::RunTests(cfg) => this.launch_context((**cfg).clone(), false, window, cx),
+            RunEvent::TestMenu(m) => this.test_menu(m, cx),
+            RunEvent::RepeatFailure(f) => this.repeat_failure((**f).clone(), window, cx),
             RunEvent::OpenInTerminal(cmd) => this.open_in_terminal(cmd, window, cx),
             RunEvent::AutoTestToggled(on, name) => this.auto_test_toggled(*on, name, window, cx),
         })
@@ -352,15 +357,59 @@ impl Workspace {
         if !self.require_trust(cx) {
             return;
         }
-        self.reload_runs(cx);
-        let name = self.runs.file.use_for_file(ctx);
-        self.save_runs(cx);
-        let Some(cfg) = self.runs.file.get(&name).cloned() else { return };
+        let Some(cfg) = self.config_of_context(ctx, cx) else { return };
         if debug {
             self.start_debug(cfg, window, cx);
         } else {
             self.run_config(cfg, window, cx);
         }
+    }
+
+    fn config_of_context(&mut self, ctx: RunConfig, cx: &mut Context<Self>) -> Option<RunConfig> {
+        self.reload_runs(cx);
+        let name = self.runs.file.use_for_file(ctx);
+        self.save_runs(cx);
+        self.runs.file.get(&name).cloned()
+    }
+
+    /// Right click on a test: run it, repeat its failure under the debugger, go to its code.
+    fn test_menu(&mut self, m: &TestMenu, cx: &mut Context<Self>) {
+        let mut entries = Vec::new();
+        let mut add = |label: String, enabled: bool, run: MenuFn| entries.push(Entry::Item { label, shortcut: String::new(), enabled, run });
+        let (cfg, failure, source) = (m.run.clone(), m.failure.clone(), m.source.clone());
+        add(
+            trf("Run '{name}'", &[("name", &m.name)]),
+            cfg.is_some(),
+            Rc::new(move |this, window, cx| {
+                if let Some(cfg) = cfg.clone() {
+                    this.launch_context(cfg, false, window, cx);
+                }
+            }),
+        );
+        if let Some(failure) = failure {
+            add(tr("Run Again and Stop Here").into(), true, Rc::new(move |this, window, cx| this.repeat_failure(failure.clone(), window, cx)));
+        }
+        add(
+            tr("Jump to Source").into(),
+            source.is_some(),
+            Rc::new(move |this, window, cx| {
+                if let Some((path, line)) = &source {
+                    this.open_console_link(path, *line, window, cx);
+                }
+            }),
+        );
+        self.open_menu(m.at, entries, cx);
+    }
+
+    /// Run Again and Stop Here: debug what failed until the exception is raised.
+    fn repeat_failure(&mut self, failure: FailureToRepeat, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.require_trust(cx) {
+            return;
+        }
+        let cfg = if failure.test { self.config_of_context(failure.cfg, cx) } else { Some(failure.cfg) };
+        let Some(cfg) = cfg else { return };
+        let repeat = Some(super::debug::Repeat { exception: Some(failure.exception.class) });
+        self.start_debug_as(cfg, super::debug::DebugHow { repeat, ..Default::default() }, window, cx);
     }
 
     /// Without "Allow multiple instances", running a configuration that is still running asks
@@ -432,21 +481,9 @@ impl Workspace {
 
     /// A Compound: every member starts in its own Run tab.
     fn run_compound(&mut self, cfg: &RunConfig, window: &mut Window, cx: &mut Context<Self>) {
-        let members = match self.runs.file.compound_members(cfg) {
-            Ok(m) if m.is_empty() => {
-                self.show_toast(trf("'{name}' has no configurations to run", &[("name", &cfg.name)]), true, cx);
-                return;
-            }
-            Ok(m) => m,
-            Err(e) => {
-                self.show_toast(e, true, cx);
-                return;
-            }
-        };
+        let Some(members) = self.compound_to_start(cfg, cx) else { return };
         let n = members.len();
-        for m in members {
-            self.run_config(m, window, cx);
-        }
+        self.launch_members(members.into_iter().map(|m| (m, before_launch_ui::Then::Run)).collect(), window, cx);
         self.status = trf("Running '{name}': {n} configurations", &[("name", &cfg.name), ("n", &n.to_string())]);
     }
 
@@ -532,6 +569,10 @@ impl Workspace {
                 self.launch_context(ctx, false, window, cx);
             }
             A::Rerun => self.rerun_active(window, cx),
+            A::RepeatFailure => match self.runs.panel.as_ref().and_then(|p| p.read(cx).failure_to_repeat()) {
+                Some(failure) => self.repeat_failure(failure, window, cx),
+                None => self.status = tr("The selected run or test did not end with a Python exception").into(),
+            },
             A::Stop => {
                 let stopped = self.runs.panel.as_ref().is_some_and(|p| {
                     p.update(cx, |p, cx| {

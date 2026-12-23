@@ -10,6 +10,7 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 - On Windows the toolbar is also the title bar: its empty space drags the window (double click maximizes) and it ends with the minimize, maximize and close buttons.
 - Popups, menus and toasts fade in and rise the last few pixels (120 to 200 ms); modal dialogs also dim the window behind them. A tool window slides the last 14 px in from its edge while the editor takes its new size at once. Nothing waits for an animation: keys go to the new window from the first frame. Settings → Appearance → Animations turns them off.
 - Status bar messages fade out after about 6 s. A click on the message area opens Recent Messages, the last messages with how long ago they came. The language is not repeated when it is just "Python".
+- Memory: Find Action → Memory Use lists what uses the memory: Litebrisk IDE, language servers, running programs, debug sessions, consoles and notebook kernels, terminals, and other helpers such as git, each with the processes it started. Programs and debug sessions can be stopped there, language servers, the Python Console and kernels restarted (`↑/↓`, `Enter`). The figures are working sets, so memory shared between processes counts in each; for a program on a server or in a container it is the local connection. The list is measured only while it is open. Settings → Appearance → Memory use puts the total into the status bar (off by default); a click on it opens the list, and it is measured only some seconds after the window was drawn.
 - The project root in Project shows its folder next to the name, shortened (`~\…\work`); the full path is in the tooltip.
 - Tool windows resize by dragging their edge. In Floating the gap between a tool window and the editor is the splitter, in Classic it is a line. The width of the left and right tool windows and the height of each bottom one are saved per project.
 - All tool window headers have the same height, with the title on the left and 24 px buttons on the right.
@@ -208,9 +209,19 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - Files open in their own encoding (UTF-8, UTF-8 with BOM, UTF-16 with BOM, the system ANSI code page such as windows-1251) and are saved in it. If a character does not fit the encoding, the file is saved as UTF-8 with a notification. The encoding is shown in the status bar.
 - Binary files and files over 20 MB are not opened as text.
 - Pictures (PNG, JPEG, GIF, WebP, BMP, ICO, TIFF) open in an image tab: fitted to the tab and never enlarged, a click shows 100% and back, and a line under the picture gives its size in pixels, the format and the file size. SVG opens as text.
-- PDF, Word, Excel, PowerPoint and OpenDocument files, signed containers (`.asice`), audio and video open in the app the system has for them.
+- Office documents, spreadsheets and Parquet files open in a read-only tab (see Documents, spreadsheets and Parquet). PDF, the old binary formats (`.doc`, `.xls`, `.ppt`, `.xlsb`), signed containers (`.asice`), audio and video open in the app the system has for them.
 - An archive (`.zip`, `.whl`, `.jar`, `.tar`, `.tar.gz`, `.tgz`, `.tar.bz2`, `.tar.xz`, `.7z`, `.rar`) offers Extract to a new folder next to it (`name`, or `name (2)` when that is taken), Open in System App, or Cancel. Extraction runs in the background, then the Project tree shows the folder. Zip files are read by Litebrisk IDE itself; the others by the system's `tar` (on Windows 10 and later, its built-in bsdtar). Entries that would land outside the folder are refused.
 - Changes made on disk (terminal, Git, scripts) are picked up about every 1.5 s. An open file without edits is reloaded (`Ctrl+Z` undoes the reload). With unsaved edits, a banner offers Reload from Disk or Keep Mine, and autosave does not overwrite the file. A file deleted on disk closes its tab, or shows a Save Again banner if it has edits. New and deleted files appear in expanded folders of the Project tree.
+
+### Documents, spreadsheets and Parquet
+
+- Excel (`.xlsx`, `.xlsm`) and OpenDocument (`.ods`) spreadsheets open as a table: the sheets are in the bar over it, the rest works as in the table of a CSV file (sort, filter, header, column widths, `Ctrl+C`). Cells show the values stored in the file; dates and percentages are written as such, formulas are not computed again. A sheet is read in the background up to its first 100,000 rows; Load More reads the rest.
+- Word (`.docx`, `.docm`), OpenDocument text (`.odt`) and RTF open as text with headings, lists, tables, links and pictures, in the look of the Markdown preview. PowerPoint (`.pptx`, `.pptm`) and OpenDocument presentations (`.odp`) show the text, tables and pictures of each slide and the speaker's notes. Page layout, fonts, colors, headers, footers and charts are not shown.
+- Parquet is read by the project's Python, with pyarrow, polars or pandas, whichever it has; the tab says so when it has none. The project must be trusted, and the interpreter must be a local one.
+- Open in System App is in the bar of every such tab. The file is never changed, and is read again when it changes on disk.
+- Files are taken as untrusted: macros are not run, nothing is loaded from the network, XML entities are refused, and what an archive unpacks to is limited. A file with a password, a broken one, and one that is too large say so.
+- Settings › Documents turns this off: the files open in the system's app.
+- Limitations: PDF is not shown. Its text cannot be read reliably without a large library.
 
 ### Tabs and splits
 
@@ -242,6 +253,15 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - Mermaid: a ` ```mermaid ` block is drawn as a diagram, in the colors of the theme; a diagram wider than the preview is scaled down. Flowcharts (`graph`, `flowchart`: all four directions, the usual node shapes, edge styles and labels, nested subgraphs), sequence diagrams (participants and actors, all arrows, activations, notes, `loop` / `alt` / `opt` / `par` / `critical` / `break` / `rect` blocks, autonumbering), state diagrams (nested states, choices, forks, notes) and pie charts. Styles, classes, themes, links and click actions in the source are ignored. Any other kind of diagram, a line that is not understood, and a diagram over 500 nodes, 1,000 edges or 64 KB stays source code, with one line under it that says why. Settings › Editor › Appearance, "Draw Mermaid diagrams", turns the drawing off. Notebooks show the source.
 - Limitations: scrolling is synced one way (editor to preview). Table columns share the width equally. No math or front matter, and no remote images.
 
+### Tables in Markdown files
+
+- In a table of a `.md` file `Tab` and `Shift+Tab` go to the next and the previous cell and select its text, `Enter` goes to the cell below. After the last cell a row is added; `Enter` in an empty last row takes the row away and leaves the table.
+- The columns are lined up on each of these moves and when the caret leaves a table that was changed. Chinese, Japanese and Korean characters and emoji count as two columns wide. A `|` in a cell is written as `\|`.
+- The table with the caret has handles: over each column and beside the caret's row. A click on one opens a menu to insert, move and delete the row or column and to set the column's alignment. Without the mouse: Markdown Table Actions in Find Action or View › Active Editor.
+- Rows copied from a spreadsheet (separated by tabs) or as CSV and pasted on an empty line become a table; pasted in a table, they fill its cells from the caret's on, and rows and columns are added as needed.
+- Each of these is one step to undo. Nothing outside a table changes, and tables in code blocks are left alone.
+- Settings › Markdown turns all of it off.
+
 ### CSV and TSV files
 
 - In the text of a `.csv`, `.tsv`, `.tab` or `.psv` file each column has a color of its own (six, taken from the theme's syntax colors, in turn), and the status bar names the column at the caret: "Column 3: price". Settings › Editor › Appearance, "Color the columns", turns the colors off.
@@ -265,14 +285,52 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - A failing cell stops the cells queued after it, as in Jupyter. `input()` is not supported.
 - Saved with the other files, in Jupyter's own format (sorted keys, one-space indent, text as lists of lines): a notebook Jupyter wrote and Litebrisk IDE did not change is written back byte for byte. Metadata, attachments and fields Litebrisk IDE does not know are kept. A file that is not a notebook shows why and is never written.
 - Restricted mode: cells do not run until the project is trusted. A remote (SSH) interpreter is not used for notebooks.
+- File › Export Notebook To writes a copy: HTML (one file with the outputs and pictures in it, light or dark as the reader's system), Markdown (its pictures in `<name>_files/`) or a Python file with `# %%` cells (magics and Markdown as comments; for Python notebooks). It needs no nbconvert. HTML outputs lose their scripts, forms, styles and remote content; an output that only scripts can show has a line that says so. Values that Hide Secrets hides are masked in HTML and Markdown.
 - Limitations: no widgets, interactive plots, breakpoints kept after the notebook is closed, debugging of `%%` magic cells, or reloading a notebook changed on disk while it is open.
+
+### Translation files
+
+- A file of a set of translations has two views, switched in the tab's top-right corner or with the action "Translations as Table": Text and Table of All Languages. The table has a row for each key and a column for each language.
+- Formats: gettext (`.po`, with contexts, plural forms and fuzzy marks), JSON, ARB, YAML (Rails style too), Java `.properties`, and JavaScript or TypeScript modules that export one object. Languages are found by the file's name (`en.json`, `app_pt_BR.arb`, `messages_de.properties`) or its folder (`locale/uk/LC_MESSAGES/django.po`).
+- Marked: a missing or empty text, a fuzzy one, placeholders (`{name}`, `%(count)d`, `%s`, `${x}`) that differ from the source's, a translation whose source text has changed since the last commit, and texts changed since the last commit. "Only to look at" leaves the rows with something to do; the filter looks in keys and texts.
+- `Enter`, `F2` or a double click edits the chosen text in the pane under the table, next to the source text; `Enter` writes it, `Shift+Enter` starts a new line, `Tab` writes it and goes to the next language, `Esc` drops it. Only that value changes in the file: order, comments, quotes, indents and line ends stay. A missing key goes in where the source language has it.
+- A value of an open file is changed in its editor, other files are written at once. `Ctrl+Z` in the table takes back the last value. If the file has changed meanwhile, nothing is written and the table is read again.
+- Settings › Translations turns it off.
+- Limitations: files must be in UTF-8. YAML with anchors in the edited place, tags or several documents, and modules with computed values can be seen or edited only in part; what cannot be written safely is refused with a message.
+
+### Template preview
+
+- A Django or Jinja template (`.j2`, `.jinja`, `.jinja2`, HTML in a `templates` folder or with `{% %}` tags) has three views in the tab's top-right corner: Text, Editor and Preview, Preview Only; also the action "Template Preview".
+- The template is rendered with sample data, a small JSON under the preview. It is made from the names in the template (Make from Template makes it again) and can be edited; it is kept in the project's state folder, not in the project. What the data lacks is listed.
+- Rendering is done by the project's Python with its own Django or Jinja2, in a separate process with 15 seconds of time, half a second after typing stops. It runs only in a trusted project and with a local interpreter. Django templates use the project's settings, so its own tags and filters work; if the settings cannot be loaded, the preview says so and goes on without them. With Jinja2 the filters and tests that only the application defines pass values through unchanged and are listed.
+- An error shows its line; a click goes there, also in a template that is included or extended.
+- The preview shows headings, text, lists, tables and links. Styles, scripts, pictures and layout are not drawn. Open in Browser shows the page as the browser sees it, without the site's static files.
+- Settings › Templates turns it off.
+
+### Print and export
+
+- File › Export › To HTML… and To PDF… write the file with its syntax colors, line numbers and name, always in light colors. A selection of several lines goes alone. A Markdown file in Preview Only and a notebook are exported as they are read, not as their source.
+- File › Print… opens the page in the browser with its print dialog: Litebrisk IDE does not print by itself. The name of the file is repeated on every page, and pages are numbered.
+- PDF is written by Chrome, Edge or another Chromium browser, run without a window and with an empty profile. If there is none, the page opens in the default browser, where Save as PDF is in the print dialog.
+- Pictures of a document are put into the page when they are files of the project; remote ones are left out. Values that Hide Secrets hides are masked.
 
 ### Compare files
 
 - Select two files in the Project view (`Ctrl+click` or `Shift+click`) and press `Ctrl+D`, or use Compare Files in the right-click menu: the side-by-side diff opens, the first file on the left (read-only) and the second on the right, editable and saved like any open file.
 - With one file selected, `Ctrl+D` (Compare With…) asks for the other file with a file search.
 - Compare with Clipboard (editor right-click menu, Find Action): the clipboard text against the selection, or against the whole file when nothing is selected (then the right side is editable).
-- Limitations: binary files and files over 20 MB are not compared. No folder comparison yet.
+- Limitations: binary files and files over 20 MB are not shown in the diff.
+
+### Compare folders
+
+- Select two folders in the Project view and press `Ctrl+D` (or Compare Directories in the right-click menu). With one folder selected, Compare With… asks for the other one with the folder dialog; Compare Directories… (Find Action) asks for both, which can be anywhere on the disk.
+- A tab lists every file with its size and date on both sides: only left (←), only right (→), different (≠), and equal ones (=, hidden at first). The four buttons with the counts show and hide them, and Filter files searches the paths. `Enter` or a double click opens the diff, or the file when it is on one side only.
+- The comparison runs in the background, with a count and Cancel (`Esc`). Files of the same size and time are taken as equal, of the same size and another time are compared by content. `F5` compares again.
+- Ignore line endings: files that differ only in LF and CRLF are equal, and say so. `.git` and caches are never compared; `.venv`, `node_modules` and the project's excluded folders are left out until Show excluded is on.
+- Links to folders are not followed: a link is compared by where it leads. Empty folders are listed; files that cannot be read are counted above the list.
+- Copy to Left (`Ctrl+←`) and Copy to Right (`Ctrl+→`) copy the selected files (`Shift`, `Ctrl+click`, `Ctrl+A`). A window first lists what is new, what is overwritten and what of that cannot be brought back. Each file is written beside the old one and then replaces it, with its time kept.
+- Undo Copy (`Ctrl+Z` in the list) brings the last copy back: new files go to the Recycle Bin and overwritten texts come back from Local History, unless they changed since. Local History keeps text up to 2 MB, so an overwritten picture or larger file is lost; the window says which.
+- Limitations: there is no three-way comparison, no copying of links and empty folders, and no deleting from the list.
 
 ## Navigation and search
 
@@ -583,7 +641,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Run/Debug Configurations dialog (Run → Edit Configurations…, the toolbar widget, `Alt+Shift+F10`, Find Action). The list is on the left: `+` or `Alt+Insert` opens Add New Configuration with templates, plus copy, remove and reorder buttons. The form is on the right, with the resulting command line below it. Environment is entered as `KEY=VALUE;KEY2=VALUE2`.
 - Dialog keys: `Tab` / `↑↓` move between fields, `Alt+↑↓` between configurations, `Alt+Shift+↑↓` reorder, `Alt+Insert` add, `Ctrl+D` copy, `Alt+Delete` remove, `Enter` OK (saves `<state>/run.json`), `Esc` cancel. An empty or duplicate name or an empty script cannot be saved.
 - `.env` files (Paths to .env files, separated by `;`, relative to the project, `$PROJECT_DIR$/…` or absolute; imported from PyCharm's `ENV_FILES`). Parsed like python-dotenv: `#` comments, `export`, single-quoted (literal) and double-quoted (`\n`, `\"`) values, multi-line values, `${VAR}` and `${VAR:-default}`. Applied for run and debug. The Environment field overrides them, and a later file overrides an earlier one. If a file is missing, the run does not start and the message names the file.
-- Compound: a list of other configurations separated by `;`. Run starts them all at once, each in its own Run tab. Nested compounds expand, repeats and cycles are skipped, an unknown name cannot be saved. Imported from PyCharm (`CompoundRunConfigurationType`).
+- Compound: a list of other configurations separated by `;`. Run starts them all at once, each in its own Run tab; Debug starts a debug session for each (see [Debug](#debug)), npm and Node.js members run beside them without the debugger. Nested compounds expand, repeats and cycles are skipped, an unknown name cannot be saved. Imported from PyCharm (`CompoundRunConfigurationType`).
 - Before launch (fields Before launch, run and Before launch, command): other configurations run first, one after another, each in its own tab, then a shell command (`cmd /C` on Windows) in the configuration's working directory and environment, so `pip` is the one from its venv. A non-zero exit code or Stop cancels the launch with a message. Applies to Run, Debug, Run with Coverage, Profile and Rerun. A Compound, the configuration itself or an unknown name cannot be saved. Imported from PyCharm's `RunConfigurationTask`.
 - Configuration templates (Edit Configuration Templates, the gear above the list or the link below it): Python and pytest templates with interpreter options, working directory, environment, `.env` files, interpreter, When started, Multiple instances, and for Python also Python Console and Terminal. New configurations from `+` and temporary ones from `Ctrl+Shift+F10` start from the template of their kind (their own environment variables win). Existing configurations are not changed. Stored in `<state>/run.json` under `templates` (non-empty ones only). Imported from `default="true"` configurations in `workspace.xml`.
 - When started: Show Run window (the default; the caret stays in the editor), Focus Run window, Show in Services, Don't show. Imported from `activateToolWindowBeforeRun` / `focusToolWindowBeforeRun`.
@@ -688,6 +746,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - The Coverage tool window lists project files with the percentage of covered lines and a bar, with the total on top. `Enter` or double click opens the file at the first uncovered line. Rerun and clear buttons.
 - In the editor, executed lines get a green bar in the gutter and missed lines a red one. Marks in a file disappear once it is edited.
 - Profile (Run → Profile, Find Action): runs under cProfile (`<state>/profile.pstats`), then opens the Profiler tool window with a table of functions: Name (`function (file:line)`, builtins in grey), Call Count (`total/primitive` for recursion), Own Time and Time in milliseconds. Click a header to sort, click again to reverse (default is Own Time, descending). Double click or `Enter` opens the function in the editor.
+- After Profile the time of a function stands at its `def`, in grey: `1.2 s · 38%`, with everything it called, and its share of the whole run; hover it for the calls and the function's own time. Functions under 1% get none. It shows in every file of the run, also one opened later, until the file changes or ✕ in the Profiler window clears the profile. A problem or a debugger's value on the line takes its place. Settings → Editor → Appearance → Profiler turns it off.
 
 ### Plots
 
@@ -713,12 +772,16 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - `F2` or double click on a variable is Set Value. `Ctrl+C` is Copy Value (the full value, not the truncated repr). Arrow keys move through the tree, `→` / `←` expand and collapse.
 - Variable context menu: View as DataFrame / View as Array, Set Value…, Copy Value, Copy as Expression (e.g. `df['a'][0]`, from debugpy), View Value (the full value in an editor tab, for long strings), Add to Watches / Remove Watch.
 - View as DataFrame / View as Array, for pandas DataFrame and Series and numpy arrays: the table opens in a tab. Column headers show the dtype on hover. Click a header to sort ascending, descending or not at all. Filter takes a pandas expression (`price > 2 and city == 'Kyiv'`, evaluated like `df.eval`) or, for arrays, an expression in `x` (`x[:, 0] > 3`). Format takes e.g. `%.3f` for floats. `Ctrl+C` copies the selected row. Rows load in pages of 200 through debugpy's evaluate, so a million-row frame opens in about 0.1 s and sorts in about 0.3 s. Open tables reload at every stop and are marked stale after Resume and at the end of the session. Arrays with more than two dimensions are shown as 2-D.
+- Several programs at once: a second configuration (or attached process, or notebook cell) starts its own session while the first one runs. With two or more, tabs above the Debug window switch between them; each has its own frames, variables, watches and console, and Python, JavaScript and browser sessions can be mixed. Breakpoints apply to all of them, stepping, Resume and Stop to the session shown. The same configuration started again restarts its own session, unless it allows multiple instances.
+- When a program stops while another session is shown, its tab comes to the front, unless the program shown is paused or was stepped or resumed within the last second: then its tab is highlighted and the status bar says so, and it comes to the front once the shown program runs on or ends. Stop All (above the tabs) and Stop All Debug Sessions (Find Action) end them all; closing a tab stops its program.
+- Debugging a Compound starts a session for every configuration in it.
+- Run Again and Stop Here: when a Python run ends with an exception, a link under the traceback debugs the same configuration until the exception is raised. For a failed test (pytest and unittest) the link is under its report and in its context menu in the test tree, and only that test runs. The program stops where the exception was raised, with frames and variables, also for exceptions declared in the script itself. Your breakpoints do not stop it on the way and are not changed. If the failure does not happen again, the console and a notification say so. Also in Find Action (Run Again and Stop at the Failure); Settings → Tools → Run turns the links off. An exception the program catches itself, or raises in another process, is not seen.
 - On an uncaught exception the debugger stops, the Debugger tab shows a red Exception header with the type and message, and the traceback is printed in Console.
 - `Alt+F8` Evaluate Expression: the Console tab has a `>>>` prompt. `↑/↓` browse history, which persists between sessions. `Tab` completes from debugpy in the selected frame (one match is inserted, several open a list that narrows as you type). The expression is prefilled from the selection or the word at the caret. Console also shows program output, with clickable `File "x.py", line N` and `x.py:N` links as in Run.
 
 ### Breakpoints
 
-- `Ctrl+F8` or a click on a line number toggles a breakpoint. Right click on a breakpoint sets a condition (`i == 3`), or turns what was typed into a log message (Log instead of stopping); conditional breakpoints are drawn with a hole.
+- `Ctrl+F8` or a click on a line number toggles a breakpoint, in Python files and, for pages and JavaScript tests, in JavaScript, TypeScript, Vue and Svelte files. Right click on a breakpoint sets a condition (`i == 3`), or turns what was typed into a log message (Log instead of stopping); conditional breakpoints are drawn with a hole.
 - Logpoints: a breakpoint with a log message prints it to the Debug console and does not stop, `{expr}` replaced by its value (`i={i}`). It is drawn amber.
 - Hit count: `5` stops on the 5th hit only, `>= 5` from the 5th on, `% 5` on every 5th.
 - `Ctrl+Shift+F8` (or the breakpoint button on the Debug toolbar) opens Breakpoints: all breakpoints with an enabled checkbox (a disabled one stays as a grey ring and does not stop), the condition, hit count and log message editable in place (`Tab` moves between them), `Delete` to remove, `Enter` or double click to go to the line.
@@ -726,7 +789,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - + Exception (or `Insert`) adds a breakpoint on an exception class: a builtin like `ValueError` or a full importable name like `mypkg.errors.MyError` (subclasses included), with On raise (even if caught) and On termination (uncaught).
 - Mute Breakpoints (Debug toolbar) silences all breakpoints, including exception breakpoints: they turn grey and are not sent to debugpy. Click again to restore.
 - Breakpoints move with edits and persist between sessions. A hollow circle means the debugger cannot stop on that line.
-- Limitations: debugpy cannot find an exception class declared in the script being run. Compound configurations cannot be debugged; the message suggests debugging the configurations one by one.
+- Limitations: debugpy cannot find an exception class declared in the script being run, so a breakpoint on such a class does not work (Run Again and Stop Here does).
 
 ### Debugging in the browser
 
@@ -828,7 +891,7 @@ A line has one text after its end: a problem goes before a value, a value before
 - VCS Operations popup: `` Alt+` ``. Items are grouped and numbered; `1`–`9` run an item at once.
 - Compare with Branch… (VCS Operations, or Git: Compare with Branch… in a file's context menu): the file in the chosen branch against the local version, including unsaved edits. Compare with Local in Show History compares the selected commit with the local version.
 - Annotate with Git Blame (VCS Operations or right click on the gutter): author and date for each line, shaded lighter for older changes. The tooltip shows hash, author and message, and a click opens that commit's diff. Unsaved lines have no annotation. The column is recomputed after save, commit and checkout.
-- Copy GitHub Link (Git menu, VCS Operations, or the editor's context menu): a link to the selected lines, or the caret's, at the current commit. Works with GitHub (also Enterprise hosts with "github" in their name), GitLab (also self-hosted with "gitlab" in its name) and bitbucket.org, for HTTPS and SSH remotes. Of several remotes it takes one that has the commit, then the branch's own, then `origin`. A user name, password or token in the remote's URL is left out. If the commit is not pushed or the file differs from it, the link is copied and the status bar says so.
+- Copy GitHub Link (Git menu, VCS Operations, or the editor's context menu): a link to the selected lines, or the caret's, at the current commit. Works with GitHub (also Enterprise hosts with "github" in their name), GitLab (also self-hosted with "gitlab" in its name, or once connected in the Merge Requests window) and bitbucket.org, for HTTPS and SSH remotes. Of several remotes it takes one that has the commit, then the branch's own, then `origin`. A user name, password or token in the remote's URL is left out. If the commit is not pushed or the file differs from it, the link is copied and the status bar says so.
 - Conflicts opens by itself when a merge, pull or rebase stops on conflicts (or via Resolve Conflicts in VCS Operations): Accept Yours, Accept Theirs and Merge…. Merge… is a three-pane dialog (yours, result, theirs) with non-conflicting changes already merged. `»` and `«` take a side (again to append the other side), `×` keeps the base, `↑/↓` and `F7` move between changes, `Alt+→` / `Alt+←`, `Ctrl+Enter` Apply (writes the file and runs `git add`).
 - Interactively Rebase from Here… (right click on a commit in the Git log): the commits from that one to `HEAD`, oldest at the top. Each gets an action: Pick, Reword, Edit, Squash, Fixup or Drop (the toolbar buttons, or `P`, `R`, `E`, `S`, `F`, `D` / `Delete`). `Alt+↑/↓` or ↑ Up / ↓ Down reorder them. Reword, and a commit with Squash rows under it, show a message editor below the list (`Tab` goes there and back): Squash starts with the messages combined, Fixup keeps the first one. Start Rebasing (`Ctrl+Enter`) runs `git rebase -i` with the prepared list; git needs no editor. A range that contains merge commits is refused. Pushed commits are marked and the dialog warns that the branch will need a force push. With uncommitted changes the button reads Stash and Rebase: they are stashed before and put back after (`--autostash`).
 - While a rebase is stopped (conflicts, an Edit, a failed step) the branch widget reads "Rebasing main 2/5", and VCS Operations starts with Continue Rebase, Skip Commit and Abort Rebase (also in the Git menu). Conflicts opens by itself; after the last file is resolved, the notification says to continue. An Edit stop leaves the repository mid-rebase: amend the commit (Amend in the Commit window), then Continue Rebase. New messages are applied by `exec git commit --amend` lines in the rebase's todo list, so `git rebase --continue` in a terminal works too.
@@ -845,7 +908,7 @@ A line has one text after its end: a problem goes before a value, a value before
 
 - Pull Requests tool window. Open it from Git › View Pull Requests, View › Tool Windows, or the stripe button (shown when a remote is on github.com). It works through the GitHub CLI (`gh`), so `gh auth login` is the only sign-in and Litebrisk IDE stores no token. Without `gh`, the window says how to install it. `LITEBRISK_IDE_GH` points to another `gh`.
 - The list on the left shows Open, Merged, Closed or All (the 100 most recently updated). Each row has the number, title, author and last update. `↑/↓` move through it, `Esc` returns to the editor, and ↻ reads it again.
-- On the right is the selected pull request. Its header has the state, the review decision and the branches. Checkout puts its branch in the working tree (`gh pr checkout`), and ↗ opens it on GitHub. It has three tabs:
+- On the right is the selected pull request. Its header has the state, the review decision and the branches. Checkout puts its branch in the working tree (`gh pr checkout`), the copy button copies its link, and ↗ opens it on GitHub. It has three tabs:
   - Overview: the description, then the conversation (comments and reviews with their verdicts) in time order, then the review comment threads with their file and line.
   - Files: changed files with `+`/`−` counts. The selected file's diff has review comments under the lines they are on; outdated ones come at the end.
   - Checks: failed first, then running, passed and skipped. A click opens the check's page.
@@ -856,6 +919,30 @@ A line has one text after its end: a problem goes before a value, a value before
   - Click a review comment (in the diff, or a thread in Overview) to reply in its thread, or to resolve or unresolve it. Resolved threads are marked in Overview.
   - Review: Comment, Approve or Request changes, with a summary. Submit sends the pending line comments with it; Discard pending drops them. Pending comments live only in this window until they are sent.
   - Merge: the header shows the merge state ("Ready to merge", conflicts, failing checks, a required review, behind the base, blocked by protection rules), and the bar lists all of it. The bar offers only the methods the repository allows (merge commit, squash, rebase), plus Delete branch, which follows the repository's setting. Conflicts, a draft and protection rules disable Merge.
+
+### GitLab merge requests
+
+- The same window for a project on GitLab: gitlab.com, a server with "gitlab" in its name, or any other server after Connect to GitLab… in the window (it is remembered). A project that also has a remote on github.com shows GitHub.
+- It uses GitLab's REST API with an access token; no `glab` is needed. The window asks for the token once for each server: Create a Token on GitLab opens the right page with the `api` scope chosen, Use Token from Clipboard (`Ctrl+V`) checks and saves it. It is never shown, is kept as database passwords are, outside the project, and is sent only to its server over HTTPS. The button with the power sign forgets it.
+- On GitLab the window and its stripe button are called Merge Requests, and Git › GitLab has Create Merge Request… and View Merge Requests.
+- List, description, discussion, changes with the threads under their lines, new merge requests, comments, replies, resolving, Checkout, Copy Link and the link to the site work as for GitHub. Checks shows the jobs of the last pipeline. A merge request from a fork is checked out as the branch `mr-<number>`.
+- Approve and Merge are for the commit that is on the screen: when a newer one was pushed, GitLab refuses and the window says to refresh. The header says what blocks merging (approvals, the pipeline, open threads, a rebase). Merge offers what the project allows, merging and squashing; whether it makes a merge commit is the project's setting.
+- Line comments of a review are sent one after another. If one fails, those already sent are not sent again.
+- Limitations: servers in a folder of a site (`example.com/gitlab`), servers without HTTPS or behind a proxy are not supported. A new merge request goes to the project itself, not from a fork to its original. Request changes is not offered.
+
+## Deployment
+
+- The project's folder on a server, over SFTP. Settings → Build, Execution, Deployment → Deployment, or Tools → Deployment → Configuration…: the host (a name from `~/.ssh/config` or `user@host:port`), the folder there (absolute, or in the home folder), what is never transferred, and Check Connection. It is kept with the project's settings outside the project, so it is not committed.
+- The system's `ssh` makes the connection with your keys or its agent, as for SSH interpreters. Litebrisk IDE asks for no password and stores none; the server needs only SFTP, no shell.
+- Tools → Deployment, and the same submenu in the right-click menus of the Project view and the editor once a server is set up. Upload to… and Download from… take the selected files and folders, or the open file. Upload Changed Files takes what Git shows as changed and what changed since its last upload. Download Files Changed on Server takes the known files that changed there.
+- What is overwritten: before the first transfer a window lists every file. Later it opens only when something would be lost: a file that did not come from here, or one that changed at the other side since the last transfer. Files with the same content are not transferred.
+- Each file is written under a temporary name and then renamed, so a broken connection leaves the old file or the new one, never a half. Permissions of a replaced file are kept. Cancel stops after what was transferred; Continue in Background hides the window, and the status bar shows the progress. Local History keeps the text files that a download overwrites.
+- Nothing is deleted on the server by an upload, also not files that were deleted here (the window says how many). Delete on Server… in the comparison deletes the selected files after a window with their names.
+- Compare with Deployed Version: a file in the diff. Sync with Deployed to…: the selected folder, or the whole project, in the folder comparison, with the server on the left, Upload, Download and Delete on Server….
+- Automatic Upload of saved files (off by default; a switch in the submenu and on the settings page): in the background, for files that are new there or as the last transfer left them. Any other file is left alone with a message. A file saved by closing the window may not get there; Upload Changed Files catches up.
+- Never transferred or compared: `.git`, caches, excluded folders (`.venv`, `node_modules`) and the configuration's own list (at first `.env`, `venv` and the settings of editors).
+- Restricted mode: nothing connects until the project is trusted.
+- Limitations: one server per project; links are not transferred; no FTP or FTPS; hosts that need a typed password are not supported.
 
 ## Database
 

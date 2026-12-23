@@ -278,6 +278,29 @@ pub fn checkbox(id: impl Into<gpui::ElementId>, on: bool, focused: bool, label: 
         )
 }
 
+/// The switch of a tab's views in the top right corner of the editor; its buttons are
+/// [`view_button`]s.
+pub fn view_buttons() -> Div {
+    div().flex().flex_shrink_0().gap(px(2.)).p(px(2.)).rounded(px(6.)).bg(Theme::panel()).border_1().border_color(Theme::divider())
+}
+
+pub fn view_button(id: impl Into<gpui::ElementId>, icon: &'static str, tip: &'static str, on: bool) -> Stateful<Div> {
+    div()
+        .id(id)
+        .size(ui_px(22.))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(4.))
+        .cursor_pointer()
+        .when(on, |d| d.bg(Theme::selection_row()))
+        .when(!on, |d| d.hover(|s| s.bg(Theme::hover_row())))
+        .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tip.into())).into())
+        .child(crate::icons::ui_icon(icon, 14., if on { Theme::text() } else { Theme::text_muted() }))
+        // The press is not one in the editor under the button.
+        .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+}
+
 /// A square icon button of the same height as the inputs.
 pub fn icon_button(id: &'static str, icon: &'static str, enabled: bool) -> Stateful<Div> {
     div()

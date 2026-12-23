@@ -18,7 +18,9 @@ impl Workspace {
                 true
             }
             OpenKind::System => {
-                self.open_in_system_app(path, cx);
+                if !self.open_document(path, window, cx) {
+                    self.open_in_system_app(path, cx);
+                }
                 true
             }
             OpenKind::Archive => {

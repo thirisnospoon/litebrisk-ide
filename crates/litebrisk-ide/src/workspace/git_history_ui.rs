@@ -134,7 +134,7 @@ impl Workspace {
         let caret = e.caret_line_col().0 + 1;
         let lines = Self::selected_lines(&ed, cx).unwrap_or((caret, caret));
         let text = ed.read(cx).buffer.rope().clone();
-        let task = cx.background_executor().spawn(async move { repo.permalink(&rel, rev.as_deref(), &text.to_string(), lines) });
+        let task = cx.background_executor().spawn(async move { repo.permalink(&rel, rev.as_deref(), &text.to_string(), lines, &forge::gitlab_hosts()) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |this, cx| {
