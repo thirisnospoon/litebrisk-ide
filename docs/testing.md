@@ -322,7 +322,7 @@ Enters a configuration with Environment `B=explicit` and `.env` in Paths to .env
 
 Folder: empty. Writes `server.py`, `client.py` and their configurations.
 
-Creates a Compound `Both` in the dialog, checks that an unknown name is rejected, runs it (two Run tabs) and checks the message when debugging it.
+Creates a Compound `Both` in the dialog, checks that an unknown name is rejected, runs it (two Run tabs) and debugs it (two debug sessions).
 
 ### `LITEBRISK_IDE_SMOKE_BEFORE=1`
 

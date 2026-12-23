@@ -578,7 +578,9 @@ pub struct Workspace {
     compare: compare_ui::Compare,
     docker: docker_ui::Docker,
     debug: Entity<debug::DebugModel>,
+    /// The debug session in front; `debugs` has them all.
     /// Created on first open of the Python Console.
+    debugs: debug::Sessions,
     pyc: Option<console_ui::PyConsole>,
     /// The "press the keys" box of Keymap.
     key_capture: Option<keymap_ui::KeyCapture>,
@@ -609,6 +611,8 @@ pub struct Workspace {
     /// Before launch steps in progress.
     before: Option<before_launch_ui::Chain>,
     /// The configuration whose Before launch just passed (its launch skips the check once).
+    /// Members of a Compound whose Before launch steps wait for their turn.
+    before_members: std::collections::VecDeque<(run::RunConfig, before_launch_ui::Then)>,
     before_passed: Option<String>,
     /// The last `http(s)://` link opened from the Run console.
     last_url: Option<String>,
@@ -836,7 +840,7 @@ impl Workspace {
 
         window.focus(&tree_focus);
         let saved_bookmarks = bookmarks_ui::load(&root);
-        let debug = debug::create(&root, window, cx);
+        let (debug, debugs) = debug::create(&root, window, cx);
         budget_probe::mark("bookmarks_debug");
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_disk_poll(window, cx));
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_recovery(window, cx));
@@ -907,6 +911,7 @@ impl Workspace {
             debug,
             pyc: None,
             key_capture: None,
+            debugs,
             keymap_gen: crate::keymap_store::generation(),
             ra_history: Vec::new(),
             coverage: coverage_ui::Coverage::new(cx),
@@ -922,6 +927,7 @@ impl Workspace {
             before: None,
             before_passed: None,
             last_url: None,
+            before_members: Default::default(),
             test_marks: Default::default(),
             packages: None,
             todo: todo_ui::Todo::new(cx),
@@ -1469,7 +1475,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.debug.read(cx).bp_dialog.is_some() {
+        if self.debugs.breakpoints.read(cx).dialog.is_some() {
             self.bp_dialog_key(e, window, cx);
             cx.stop_propagation();
             return;
@@ -1664,6 +1670,7 @@ impl Workspace {
         ];
         let Some(term) = term else { return };
         let k = &e.keystroke;
+            A::RepeatFailure,
         let plain_esc = k.key == "escape" && !k.modifiers.shift && !k.modifiers.control && !k.modifiers.alt;
         if plain_esc && !term.read(cx).alt_screen() && !term.read(cx).search_open() {
             self.focus_editor(window, cx);
@@ -1788,7 +1795,7 @@ impl Workspace {
             A::ToggleBookmarksWindow => self.toggle_left(LeftTool::Bookmarks, window, cx),
             A::RunAnything => self.open_run_anything(cx),
             A::ToggleTerminalWindow => self.toggle_bottom(BottomTool::Terminal, window, cx),
-            A::ToggleRunWindow | A::Run | A::RunContext | A::Rerun | A::SelectRunConfiguration | A::EditRunConfigurations => {
+            A::ToggleRunWindow | A::Run | A::RunContext | A::Rerun | A::RepeatFailure | A::SelectRunConfiguration | A::EditRunConfigurations => {
                 self.run_action(action, window, cx)
             }
             A::AnalyzeStackTrace => self.analyze_stack_trace(window, cx),
@@ -1857,7 +1864,7 @@ impl Workspace {
                 }
                 self.status = tr("Cancelling the running statement…").into();
             }
-            A::Stop if self.debug.read(cx).is_live() && self.stop_targets_debug(window, cx) => {
+            A::Stop if self.stop_targets_debug(window, cx) => {
                 self.debug_action(action, window, cx);
             }
             A::Stop => self.run_action(action, window, cx),
@@ -1905,6 +1912,7 @@ impl Workspace {
                 self.debug_action(action, window, cx);
             }
             A::ToggleBookmark | A::ToggleBookmarkWithMnemonic | A::ShowBookmarks | A::FileStructurePopup => {
+            | A::StopAllDebugSessions
                 self.bookmark_action(action, window, cx);
             }
             A::CloseOtherTabs
@@ -3770,7 +3778,7 @@ impl Render for Workspace {
             (BottomTool::Git, _) => self.render_git_log(cx),
             (BottomTool::Find, _) => self.render_find_window(cx),
             (BottomTool::Problems, _) => self.render_problems(cx),
-            (BottomTool::Debug, _) => self.debug.clone().into_any_element(),
+            (BottomTool::Debug, _) => self.render_debug(cx),
             (BottomTool::Services, _) => self.render_services(cx),
             (BottomTool::PythonConsole, _) => self.render_python_console(window, cx),
             (BottomTool::Packages, _) => self.render_python_packages(window, cx),

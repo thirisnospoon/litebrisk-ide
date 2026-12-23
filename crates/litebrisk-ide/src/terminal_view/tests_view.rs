@@ -269,7 +269,7 @@ impl TerminalPanel {
         self.tabs.get(self.active)?.run.as_ref()?.tests.as_ref()
     }
 
-    fn tests_mut(&mut self) -> Option<&mut TestsView> {
+    pub(super) fn tests_mut(&mut self) -> Option<&mut TestsView> {
         self.tabs.get_mut(self.active)?.run.as_mut()?.tests.as_mut()
     }
 
@@ -306,6 +306,16 @@ impl TerminalPanel {
         let f = t.tree();
         let n = f.tree.nodes.get(t.selected)?;
         Some((n.name.clone(), node_location(&f.tree, t.selected)))
+    }
+
+    /// Selects the first test called `name` in the active tab.
+    #[cfg(feature = "smoke")]
+    pub fn select_test(&mut self, name: &str) {
+        let Some(t) = self.tests_mut() else { return };
+        let i = t.tree().tree.nodes.iter().position(|n| n.is_test && n.name == name);
+        if let Some(i) = i {
+            t.select(i);
+        }
     }
 
     /// Show Passed / Show Ignored / Sort by Duration on the active tab's tree.
@@ -645,6 +655,14 @@ impl TerminalPanel {
                                                         this.run_node(i, cx);
                                                     })),
                                             )
+                                            .on_mouse_down(
+                                                gpui::MouseButton::Right,
+                                                cx.listener(move |this, e: &gpui::MouseDownEvent, window, cx| {
+                                                    cx.stop_propagation();
+                                                    window.focus(&this.focus);
+                                                    this.test_menu(i, e.position, cx);
+                                                }),
+                                            )
                                             .on_click(cx.listener(move |this, e: &gpui::ClickEvent, window, cx| {
                                                 window.focus(&this.focus);
                                                 let open = e.click_count() >= 2;
@@ -767,5 +785,6 @@ impl TerminalPanel {
             .font(font(mono_font()))
             .text_size(px(super::FONT_SIZE))
             .children(lines)
+            .children(self.render_repeat_link(t, cx))
     }
 }

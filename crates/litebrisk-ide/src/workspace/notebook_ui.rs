@@ -24,7 +24,7 @@ impl Workspace {
             Some(i) => self.active = Some(i),
             None => {
                 let v = cx.new(|cx| NotebookView::open(path.clone(), cx));
-                cx.subscribe_in(&v, window, |this, v, e: &NbEvent, _, cx| this.on_notebook_event(v.clone(), e, cx)).detach();
+                cx.subscribe_in(&v, window, |this, v, e: &NbEvent, window, cx| this.on_notebook_event(v.clone(), e, window, cx)).detach();
                 if let Some(err) = v.read(cx).load_error.clone() {
                     self.show_toast(format!("{}: {err}", v.read(cx).title), true, cx);
                 }
@@ -40,7 +40,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn on_notebook_event(&mut self, nb: Entity<NotebookView>, e: &NbEvent, cx: &mut Context<Self>) {
+    fn on_notebook_event(&mut self, nb: Entity<NotebookView>, e: &NbEvent, window: &mut Window, cx: &mut Context<Self>) {
         match e {
             NbEvent::NeedKernel => self.start_notebook_kernel(nb, cx),
             NbEvent::Install(m) => {
@@ -51,7 +51,7 @@ impl Workspace {
                 self.status = msg.clone();
                 self.show_toast(msg.clone(), *error, cx);
             }
-            NbEvent::DebugReady(uid, port) => self.attach_to_cell(nb, *uid, *port, cx),
+            NbEvent::DebugReady(uid, port) => self.attach_to_cell(nb, *uid, *port, window, cx),
             NbEvent::RunEnded(took) => self.long_task_ended(*took),
             NbEvent::DebugDone(uid) => self.cell_debugged(&nb, *uid, cx),
             NbEvent::BreakpointsChanged(ed) => self.breakpoints_changed(ed.clone(), cx),

@@ -256,6 +256,7 @@ actions! {
     Stop => "Stop", "Run";
     Rerun => "Rerun", "Run";
     RunAnything => "Run Anything", "Run";
+    RepeatFailure => "Run Again and Stop at the Failure", "Run";
     AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
     Profile => "Profile", "Run";
@@ -279,6 +280,7 @@ actions! {
     PauseProgram => "Pause Program", "Run";
     RerunDebug => "Rerun Debug Session", "Run";
     AddToWatches => "Add to Watches", "Run";
+    StopAllDebugSessions => "Stop All Debug Sessions", "Run";
 
     // VCS
     Commit => "Commit", "Git";

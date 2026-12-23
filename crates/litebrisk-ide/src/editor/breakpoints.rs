@@ -395,8 +395,10 @@ impl Editor {
         self.breakpoint_list().iter().any(|(b, _)| *b == line).then_some(line)
     }
 
-    /// Breakpoints make sense in Python files.
+    /// Files the debuggers know: Python, and what a page or a JavaScript test runs.
     pub fn can_debug(&self) -> bool {
-        self.is_python()
+        let script = || self.syntax.as_ref().is_some_and(|s| s.lang().is_js());
+        let component = || self.path.as_ref().and_then(|p| p.extension()).is_some_and(|e| e == "vue" || e == "svelte");
+        self.read_error.is_none() && (self.is_python() || script() || component())
     }
 }

@@ -108,6 +108,12 @@ pub struct Settings {
     pub python_plots: bool,
     /// Tools › Run: offer to install a missing module or to free a port when a run fails.
     pub run_help: bool,
+    /// Tools › Run: offer to run a failed program or test again and stop where it failed.
+    pub repeat_failure: bool,
+    /// The time of each function after its `def`, from the last profile.
+    pub profile_hints: bool,
+    /// How much memory the IDE and what it started use, in the status bar.
+    pub memory_figure: bool,
     /// Appearance › Animations: a green wave over the summary of a test run that passed.
     pub celebrate_tests: bool,
     /// Appearance › Shortcuts: name the shortcut of an action that is often clicked.
@@ -272,6 +278,9 @@ impl Default for Settings {
             spell_check: true,
             python_plots: true,
             run_help: true,
+            repeat_failure: true,
+            profile_hints: true,
+            memory_figure: false,
             celebrate_tests: true,
             shortcut_hints: true,
             code_vision_usages: true,
@@ -299,6 +308,9 @@ static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
 static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
 static LINE_PROBLEMS: AtomicU32 = AtomicU32::new(LineProblems::All as u32);
 static LINE_BLAME: AtomicBool = AtomicBool::new(true);
+static REPEAT_FAILURE: AtomicBool = AtomicBool::new(true);
+static PROFILE_HINTS: AtomicBool = AtomicBool::new(true);
+static MEMORY_FIGURE: AtomicBool = AtomicBool::new(false);
 static FLOATING: AtomicBool = AtomicBool::new(false);
 static TAB_LIMIT: AtomicU32 = AtomicU32::new(DEFAULT_TAB_LIMIT);
 static DB_PAGE_SIZE: AtomicU32 = AtomicU32::new(DEFAULT_DB_PAGE_SIZE);
@@ -442,6 +454,9 @@ fn read(p: &Path) -> Settings {
             s.spell_check = flag("spell_check").unwrap_or(s.spell_check);
             s.python_plots = flag("python_plots").unwrap_or(s.python_plots);
             s.run_help = flag("run_help").unwrap_or(s.run_help);
+            s.repeat_failure = flag("repeat_failure").unwrap_or(s.repeat_failure);
+            s.profile_hints = flag("profile_hints").unwrap_or(s.profile_hints);
+            s.memory_figure = flag("memory_figure").unwrap_or(s.memory_figure);
             s.celebrate_tests = flag("celebrate_tests").unwrap_or(s.celebrate_tests);
             s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
@@ -501,6 +516,9 @@ pub fn apply(s: &Settings) {
     COMMENT_MARKS.store(s.comment_marks, Ordering::Relaxed);
     LINE_PROBLEMS.store(s.line_problems as u32, Ordering::Relaxed);
     LINE_BLAME.store(s.line_blame, Ordering::Relaxed);
+    REPEAT_FAILURE.store(s.repeat_failure, Ordering::Relaxed);
+    PROFILE_HINTS.store(s.profile_hints, Ordering::Relaxed);
+    MEMORY_FIGURE.store(s.memory_figure, Ordering::Relaxed);
     FLOATING.store(s.floating, Ordering::Relaxed);
     TAB_LIMIT.store(s.tab_limit.clamp(1, 100), Ordering::Relaxed);
     DB_PAGE_SIZE.store(s.db_page_size.clamp(MIN_DB_PAGE_SIZE, MAX_DB_PAGE_SIZE), Ordering::Relaxed);
@@ -617,6 +635,9 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "spell_check": s.spell_check,
         "python_plots": s.python_plots,
         "run_help": s.run_help,
+        "repeat_failure": s.repeat_failure,
+        "profile_hints": s.profile_hints,
+        "memory_figure": s.memory_figure,
         "celebrate_tests": s.celebrate_tests,
         "shortcut_hints": s.shortcut_hints,
         "code_vision_usages": s.code_vision_usages,
@@ -835,6 +856,21 @@ pub fn line_blame() -> bool {
     LINE_BLAME.load(Ordering::Relaxed)
 }
 
+/// Offer to run a failed program or test again and stop where it failed.
+pub fn repeat_failure() -> bool {
+    REPEAT_FAILURE.load(Ordering::Relaxed)
+}
+
+/// The time of each function after its `def`, from the last profile.
+pub fn profile_hints() -> bool {
+    PROFILE_HINTS.load(Ordering::Relaxed)
+}
+
+/// How much memory the IDE and what it started use, in the status bar.
+pub fn memory_figure() -> bool {
+    MEMORY_FIGURE.load(Ordering::Relaxed)
+}
+
 pub fn inlay_hints() -> bool {
     INLAY_HINTS.load(Ordering::Relaxed)
 }
@@ -956,6 +992,9 @@ mod tests {
             spell_check: false,
             python_plots: false,
             run_help: false,
+            repeat_failure: false,
+            profile_hints: false,
+            memory_figure: true,
             celebrate_tests: false,
             shortcut_hints: false,
             code_vision_usages: false,
@@ -1032,6 +1071,9 @@ mod tests {
             "spell_check": true,
             "python_plots": true,
             "run_help": true,
+            "repeat_failure": true,
+            "profile_hints": true,
+            "memory_figure": false,
             "celebrate_tests": true,
             "shortcut_hints": true,
             "code_vision_usages": true,
