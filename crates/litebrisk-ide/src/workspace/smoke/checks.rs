@@ -52,20 +52,6 @@ async fn gone(s: &mut Smoke, ed: &Entity<crate::editor::Editor>, code: &str, wha
     s.check(ok, what, got);
 }
 
-/// Alt+Enter at the caret; runs the choice that begins with `label`. ty is asked for its
-/// actions first, so the list comes later.
-async fn pick(s: &mut Smoke, label: &str, cx: &mut AsyncWindowContext) -> bool {
-    let _ = s.this.update_in(cx, |t, window, cx| {
-        t.popup = None;
-        t.problems.intents.clear();
-        t.show_intentions(window, cx);
-    });
-    let listed = s.until(cx, |t, _| t.problems.intents.iter().any(|i| i.label.starts_with(label))).await;
-    let labels = s.this.update(cx, |t, _| t.problems.intents.iter().map(|i| i.label.clone()).collect::<Vec<_>>()).unwrap_or_default();
-    s.check(listed, &format!("Alt+Enter has '{label}'"), labels);
-    listed && s.choose(label, cx)
-}
-
 async fn run(s: &mut Smoke, root: &Path, cx: &mut AsyncWindowContext) {
     let file = root.join("крамниця 1.py");
     let Some(ed) = s.open(&file, SHOP, cx) else { return s.check(false, "a file", ()) };
@@ -81,12 +67,12 @@ async fn run(s: &mut Smoke, root: &Path, cx: &mut AsyncWindowContext) {
     s.check(weak >= 2 && counts, "weak warnings are neither errors nor warnings", (weak, counts));
 
     s.caret(&ed, "ordered = names.so", cx);
-    if pick(s, "Put the call on a line", cx).await {
+    if s.choose("Put the call on a line", cx).await {
         s.text_has(&ed, "names.sort()\nordered = names\n", "the call gets a line of its own", cx).await;
     }
     gone(s, &ed, "none-result", "and the finding goes", cx).await;
     s.caret(&ed, "def op", cx);
-    if pick(s, "Fix all 'no-self-parameter'", cx).await {
+    if s.choose("Fix all 'no-self-parameter'", cx).await {
         let t = Smoke::text(&ed, cx);
         s.check(t.contains("open(self)") && t.contains("close(self)"), "all in the file are fixed", &t);
         s.press("ctrl-z", cx);
@@ -96,25 +82,25 @@ async fn run(s: &mut Smoke, root: &Path, cx: &mut AsyncWindowContext) {
     }
     s.caret(&ed, "len(it", cx);
     has(s, &ed, &["F821"], "an unknown name", cx).await;
-    if pick(s, "Replace with 'self.items'", cx).await {
+    if s.choose("Replace with 'self.items'", cx).await {
         s.text_has(&ed, "len(self.items)", "gets its object", cx).await;
     }
 
     has(s, &ed, &["unhashable-item"], "the text is checked again", cx).await;
     s.caret(&ed, "{[1", cx);
-    if pick(s, "Suppress 'unhashable-item' for line", cx).await {
+    if s.choose("Suppress 'unhashable-item' for line", cx).await {
         s.text_has(&ed, "# litebrisk: ignore[unhashable-item]", "a comment silences one line", cx).await;
     }
     gone(s, &ed, "unhashable-item", "and the finding goes", cx).await;
     has(s, &ed, &["A002"], "the others stay", cx).await;
     s.caret(&ed, "count(self, i", cx);
-    if pick(s, "Suppress 'A002' for file", cx).await {
+    if s.choose("Suppress 'A002' for file", cx).await {
         s.text_has(&ed, "# ruff: noqa: A002\n", "another the file", cx).await;
     }
     gone(s, &ed, "A002", "and the finding goes", cx).await;
     has(s, &ed, &["misplaced-regex-flag"], "a finding to switch off", cx).await;
     s.caret(&ed, "\"Ab\", re", cx);
-    pick(s, "Disable inspection 'misplaced-regex-flag'", cx).await;
+    s.choose("Disable inspection 'misplaced-regex-flag'", cx).await;
     gone(s, &ed, "misplaced-regex-flag", "a disabled inspection finds nothing", cx).await;
 
     // The list in Settings.
