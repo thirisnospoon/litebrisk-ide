@@ -20,6 +20,8 @@ mod files_ui;
 mod import_ui;
 mod find_ui;
 mod folder_picker_ui;
+mod net_dialog_ui;
+mod net_ui;
 mod new_project_ui;
 mod git_annotate_ui;
 mod git_bisect_ui;
@@ -71,6 +73,7 @@ mod file_job_ui;
 mod folder_compare_ui;
 mod http_ui;
 pub(crate) use companion_ui::is_markdown_path;
+pub(crate) use env_usages_ui::env_wanted;
 pub(crate) use git_ui::{checkbox, fmt_time};
 pub(crate) use trust_ui::decide as decide_trust;
 mod about_ui;
@@ -91,6 +94,7 @@ pub(crate) mod config_ui;
 mod docstring_ui;
 mod enum_ui;
 mod vulns_ui;
+mod env_usages_ui;
 mod fixtures_ui;
 mod generate_ui;
 mod git_patch_ui;
@@ -692,6 +696,7 @@ pub struct Workspace {
     #[cfg(feature = "smoke")]
     ruff_at_once: bool,
     http: http_ui::Http,
+    net: net_ui::Net,
     compare: compare_ui::Compare,
     docker: docker_ui::Docker,
     /// The debug session in front; `debugs` has them all.
@@ -927,6 +932,7 @@ impl Workspace {
             let n = list.files.len();
             let _ = this.update(cx, |this, cx| {
                 this.files = Some(Arc::new(list));
+                this.env_recheck_open(cx);
                 this.ensure_symbols(cx);
                 // The Endpoints stripe button shows only in a web project; the scan reads
                 // the Python files of this list.
@@ -1084,6 +1090,7 @@ impl Workspace {
             #[cfg(feature = "smoke")]
             ruff_at_once: false,
             http: Default::default(),
+            net: Default::default(),
             compare: Default::default(),
             docker: Default::default(),
             debug,
@@ -1259,7 +1266,7 @@ impl Workspace {
             _ => None,
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
-        let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums);
+        let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1341,6 +1348,7 @@ impl Workspace {
         self.disk_files_saved(&saved_paths, cx);
         self.env_files_saved(&saved_paths, cx);
         self.tours_saved(&saved_paths, cx);
+        self.mock_files_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
         self.deploy_files_saved(&saved_paths, cx);
         if !saved_paths.is_empty() {
@@ -1681,6 +1689,11 @@ impl Workspace {
                 }
             }
         }
+        // Before Services: a dialog without fields has its focus.
+        if self.popup.is_none() && self.menu.is_none() && self.net_dialog_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if self.bottom == Some(BottomTool::Services) && self.services_key(e, window, cx) {
             cx.stop_propagation();
             return;
@@ -1833,6 +1846,7 @@ impl Workspace {
             || self.regex_key(e, window, cx)
             || self.debug_code_key(e, window, cx)
             || self.enum_key(e, window, cx)
+            || self.net_key(e, window, cx)
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
@@ -2024,6 +2038,7 @@ impl Workspace {
         if self.compare_action(action, window, cx)
             || self.deploy_action(action, window, cx)
             || self.http_action(action, cx)
+            || self.net_action(action, window, cx)
             || self.translations_action(action, window, cx)
         {
             cx.notify();
@@ -4308,6 +4323,7 @@ impl Render for Workspace {
             .children(self.render_regex(window, cx).map(|e| fade_in("regex-in", e, Enter::Dialog)))
             .children(self.render_debug_code(cx).map(|e| fade_in("debug-code-in", e, Enter::Dialog)))
             .children(self.render_enum_dialog(window, cx).map(|e| fade_in("enum-in", e, Enter::Dialog)))
+            .children(self.render_net_dialog(window, cx).map(|e| fade_in("net-dialog-in", e, Enter::Dialog)))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))

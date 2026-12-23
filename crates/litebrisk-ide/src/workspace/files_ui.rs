@@ -442,6 +442,7 @@ impl Workspace {
                 }
                 this.files = Some(Arc::new(list));
                 this.tours_changed(cx);
+                this.env_recheck_open(cx);
                 this.symbols.stale = true;
                 this.ensure_symbols(cx);
                 cx.notify();

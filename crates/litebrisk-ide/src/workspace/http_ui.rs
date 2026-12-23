@@ -24,12 +24,15 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+/// Rows in Services; older answers are in the menu of a request.
+const ROWS: usize = 50;
+
 /// A response in Services: one sent in this session, or one saved by an earlier one (its
 /// view is made when it is first selected).
 pub struct Entry {
     pub id: u64,
     /// Index data; for a request in flight only the title and the file.
-    meta: Saved,
+    pub(super) meta: Saved,
     pub view: Option<Entity<HttpResponseView>>,
     cancel: Option<Cancel>,
 }
@@ -52,22 +55,27 @@ pub fn history_dir(root: &Path) -> PathBuf {
     project::state_file(root, "http-responses")
 }
 
-fn now_ms() -> u64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
+/// An `.http` file of requests, not of a mock server's routes.
+pub fn is_request_file(p: &Path) -> bool {
+    http_client::is_http_path(p) && !http_client::mock::is_mock_path(p)
 }
 
 impl Http {
     fn new_id(&mut self) -> u64 {
-        self.last_id = now_ms().max(self.last_id + 1);
+        self.last_id = http_client::vars::now_ms().max(self.last_id + 1);
         self.last_id
     }
 
     pub fn ids(&self) -> Vec<u64> {
-        self.entries.iter().map(|e| e.id).collect()
+        self.entries.iter().take(ROWS).map(|e| e.id).collect()
     }
 
     pub fn view(&self, id: u64) -> Option<Entity<HttpResponseView>> {
         self.entries.iter().find(|e| e.id == id).and_then(|e| e.view.clone())
+    }
+
+    pub(super) fn meta(&self, id: u64) -> Option<&Saved> {
+        self.entries.iter().find(|e| e.id == id).map(|e| &e.meta)
     }
 
     pub fn running(&self, cx: &gpui::App) -> usize {
@@ -88,11 +96,16 @@ impl Workspace {
         })
     }
 
+    /// The environment picked for an `.http` file.
+    pub(super) fn http_env_of(&mut self, path: &Path) -> Option<String> {
+        let rel = self.rel(path);
+        self.http_envs().get(&rel).cloned()
+    }
+
     /// An `.http` file was opened: its environment as last picked, and the environments of
     /// the files next to it (read in the background).
     pub(super) fn http_frame_opened(&mut self, frame: &Entity<HttpFrame>, path: &Path, cx: &mut Context<Self>) {
-        let rel = self.rel(path);
-        let env = self.http_envs().get(&rel).cloned();
+        let env = self.http_env_of(path);
         frame.update(cx, |f, _| f.env = env);
         self.http_reload_envs(frame, path, cx);
         self.http_load_history(cx);
@@ -216,6 +229,9 @@ impl Workspace {
             (e.path.clone(), e.text_string())
         };
         let Some(path) = path else { return };
+        if http_client::mock::is_mock_path(&path) {
+            return self.mock_start_or_stop(path, cx);
+        }
         let file = http_client::parse(&text);
         match file.request_at(line) {
             Some(ix) => self.http_send(path, file, vec![ix], cx),
@@ -234,7 +250,12 @@ impl Workspace {
             self.status = tr("No requests in this file").into();
             return;
         }
-        let all = (0..file.requests.len()).collect();
+        // A WebSocket stays open: each is started on its own.
+        let all: Vec<usize> = (0..file.requests.len()).filter(|&i| !file.requests[i].is_websocket()).collect();
+        if all.is_empty() {
+            self.status = tr("This file has only WebSocket requests: connect them from the gutter").into();
+            return;
+        }
         self.http_send(path, file, all, cx);
     }
 
@@ -253,7 +274,7 @@ impl Workspace {
     pub(super) fn http_action(&mut self, action: keymap::Action, cx: &mut Context<Self>) -> bool {
         match action {
             keymap::Action::RunAllHttpRequests => {
-                match self.active_editor().cloned().filter(|e| e.read(cx).path.as_deref().is_some_and(http_client::is_http_path)) {
+                match self.active_editor().cloned().filter(|e| e.read(cx).path.as_deref().is_some_and(is_request_file)) {
                     Some(ed) => self.http_run_all(&ed, cx),
                     None => self.status = tr("Open an .http file to run its requests").into(),
                 }
@@ -271,7 +292,7 @@ impl Workspace {
     /// Copy Request as cURL: the request at the caret as a command for bash, its variables
     /// filled in from the environment picked for the file.
     fn http_copy_as_curl(&mut self, cx: &mut Context<Self>) {
-        let ed = self.active_editor().map(|e| e.read(cx)).filter(|e| e.path.as_deref().is_some_and(http_client::is_http_path));
+        let ed = self.active_editor().map(|e| e.read(cx)).filter(|e| e.path.as_deref().is_some_and(is_request_file));
         let Some((path, text, line)) = ed.and_then(|e| Some((e.path.clone()?, e.text_string(), e.caret_line_col().0))) else {
             self.status = tr("Open an .http file to copy its requests").into();
             return;
@@ -281,8 +302,7 @@ impl Workspace {
             self.status = tr("No request here").into();
             return;
         };
-        let rel = self.rel(&path);
-        let env = self.http_envs().get(&rel).cloned();
+        let env = self.http_env_of(&path);
         let dir = path.parent().map(Path::to_path_buf).unwrap_or_default();
         let task = cx.background_executor().spawn(async move { http_client::curl::command(&file, ix, &Envs::load(&dir), env.as_deref(), &dir) });
         cx.spawn(async move |this, cx| {
@@ -296,6 +316,12 @@ impl Workspace {
             });
         })
         .detach();
+    }
+
+    pub(super) fn http_send_again(&mut self, id: u64, cx: &mut Context<Self>) {
+        if let Some((file, line)) = self.http.meta(id).map(|m| (self.root.join(&m.file), m.line)) {
+            self.http_rerun(&file, line, cx);
+        }
     }
 
     /// Rerun from a response: the request at that line of the file, as it is now.
@@ -314,8 +340,13 @@ impl Workspace {
 
     /// Send requests `ixs` of `file` one after another; each gets its row in Services.
     fn http_send(&mut self, path: PathBuf, file: HttpFile, ixs: Vec<usize>, cx: &mut Context<Self>) {
+        if let [ix] = ixs[..] {
+            if file.requests[ix].is_websocket() {
+                return self.ws_open(&path, file, ix, cx);
+            }
+        }
         let rel = self.rel(&path);
-        let env = self.http_envs().get(&rel).cloned();
+        let env = self.http_env_of(&path);
         let dir = path.parent().map(Path::to_path_buf).unwrap_or_else(|| self.root.clone());
         let store = history_dir(&self.root);
         self.http_load_history(cx);
@@ -429,6 +460,7 @@ impl Workspace {
             ResponseEvent::Cancel(id) => self.http_cancel(*id),
             ResponseEvent::Status(s) => self.status = s.clone(),
             ResponseEvent::Rerun(path, line) => self.http_rerun(path, *line, cx),
+            ResponseEvent::Menu(id, at) => self.answer_menu(*id, *at, cx),
         }
         cx.notify();
     }
@@ -465,7 +497,7 @@ impl Workspace {
     /// Services › HTTP Client: a row per response.
     pub(super) fn http_rows(&self, sel: Option<Item>, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
         let mut rows = Vec::new();
-        for e in self.http.entries.iter().take(history::KEEP) {
+        for e in self.http.entries.iter().take(ROWS) {
             let id = e.id;
             let on = sel == Some(Item::Http(id));
             let view = e.view.as_ref().map(|v| v.read(cx));
@@ -502,6 +534,7 @@ impl Workspace {
                             w.focus(&this.services.focus.clone());
                         }),
                     )
+                    .on_mouse_down(gpui::MouseButton::Right, cx.listener(move |this, e: &gpui::MouseDownEvent, _, cx| this.answer_menu(id, e.position, cx)))
                     .child(div().w(px(14.)).flex().items_center().child(crate::icons::glyph(glyph, 12., color)))
                     .child(div().flex_shrink_0().max_w(px(150.)).overflow_hidden().one_line().child(title))
                     .child(div().flex_1().min_w_0().overflow_hidden().one_line().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(detail))
@@ -526,43 +559,61 @@ impl Workspace {
             _ => "http://127.0.0.1:8000",
         };
         let text = http_client::generate::request_text(method, base, route);
-        let path = self.root.join("requests.http");
-        // The open file gets the text in its editor (unsaved edits stay); else the disk.
-        let open = self.editors().find(|e| e.read(cx).path.as_deref() == Some(path.as_path())).cloned();
-        if let Some(ed) = open {
-            self.open_file(&path, window, cx);
-            ed.update(cx, |e, cx| {
-                let cur = e.text_string();
-                let sep = if cur.is_empty() || cur.ends_with("\n\n") {
-                    ""
-                } else if cur.ends_with('\n') {
-                    "\n"
-                } else {
-                    "\n\n"
-                };
-                let line = e.buffer.len_lines().saturating_sub(1) + sep.matches('\n').count();
-                e.replace_all_text(&format!("{cur}{sep}{text}"), cx);
-                e.go_to_line(line, cx);
-            });
+        if !self.http_append("requests.http", "", &text, window, cx) {
             return;
-        }
-        let cur = std::fs::read_to_string(&path).unwrap_or_default();
-        let sep = if cur.is_empty() || cur.ends_with("\n\n") {
-            ""
-        } else if cur.ends_with('\n') {
-            "\n"
-        } else {
-            "\n\n"
-        };
-        let line = cur.lines().count() + sep.matches('\n').count();
-        if let Err(e) = platform::fs::write_atomic(&path, format!("{cur}{sep}{text}").as_bytes()) {
-            return self.show_toast(trf("Cannot write {file}: {error}", &[("file", "requests.http"), ("error", &e.to_string())]), true, cx);
-        }
-        self.open_file(&path, window, cx);
-        if let Some(ed) = self.active_editor().cloned() {
-            ed.update(cx, |e, cx| e.go_to_line(line, cx));
         }
         let request = format!("{} {route}", if method.is_empty() { "GET" } else { method });
         self.status = trf("Added {request} to {file}", &[("request", &request), ("file", "requests.http")]);
+    }
+
+    /// Put `text` at the end of a file of the project (`head` first when it is new) and open
+    /// it there. False when it could not be written, which the user is told.
+    pub(super) fn http_append(&mut self, name: &str, head: &str, text: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let path = self.root.join(name);
+        // The open file gets the text in its editor (unsaved edits stay); else the disk.
+        let open = self.editors().find(|e| e.read(cx).path.as_deref() == Some(path.as_path())).cloned();
+        let cur = match &open {
+            Some(ed) => ed.read(cx).text_string(),
+            None => match std::fs::read_to_string(&path) {
+                Ok(t) => t,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+                // Not text we can add to: it must not be replaced.
+                Err(e) => {
+                    self.show_toast(trf("Cannot read {file}: {error}", &[("file", name), ("error", &e.to_string())]), true, cx);
+                    return false;
+                }
+            },
+        };
+        let start = if cur.trim().is_empty() { head } else { gap(&cur) };
+        let line = cur.matches('\n').count() + start.matches('\n').count();
+        let whole = format!("{cur}{start}{text}");
+        match open {
+            Some(ed) => {
+                self.open_file(&path, window, cx);
+                ed.update(cx, |e, cx| e.replace_all_text(&whole, cx));
+            }
+            None => {
+                if let Err(e) = platform::fs::write_atomic(&path, whole.as_bytes()) {
+                    self.show_toast(trf("Cannot write {file}: {error}", &[("file", name), ("error", &e.to_string())]), true, cx);
+                    return false;
+                }
+                self.open_file(&path, window, cx);
+            }
+        }
+        if let Some(ed) = self.active_editor().cloned() {
+            ed.update(cx, |e, cx| e.go_to_line(line, cx));
+        }
+        true
+    }
+}
+
+/// What makes a blank line between `cur` and the text after it.
+fn gap(cur: &str) -> &'static str {
+    if cur.is_empty() || cur.ends_with("\n\n") {
+        ""
+    } else if cur.ends_with('\n') {
+        "\n"
+    } else {
+        "\n\n"
     }
 }

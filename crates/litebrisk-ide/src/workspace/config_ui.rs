@@ -811,7 +811,7 @@ impl Workspace {
                         this.navigate_to(NavPos { path: asked.path.clone(), line: p.line, col: p.col }, window, cx);
                     }
                     Some(Goal::File(path, line)) => this.navigate_to(NavPos { path, line, col: 0 }, window, cx),
-                    Some(Goal::Variable(name)) => this.env_name_goto(name, false, ed, at, window, cx),
+                    Some(Goal::Variable(name)) => this.env_goto_defined(&ed, name, None, window, cx),
                     Some(Goal::Uses(name, uses)) => {
                         let places = uses.iter().map(place).map(|(a, b)| (asked.path.clone(), a.line, a.col..b.col)).collect();
                         this.show_usages(trf("Usages of '{name}'", &[("name", &name)]), places, window, cx);

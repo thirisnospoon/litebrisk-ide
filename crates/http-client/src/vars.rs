@@ -117,6 +117,11 @@ impl Scope<'_> {
         }
     }
 
+    /// [`Self::substitute`] that leaves names it does not know as they are.
+    pub fn substitute_known(&self, text: &str) -> String {
+        self.expand(text, 0, &mut Vec::new())
+    }
+
     fn expand(&self, text: &str, depth: usize, missing: &mut Vec<String>) -> String {
         let mut out = String::with_capacity(text.len());
         let mut rest = text;
@@ -144,7 +149,7 @@ impl Scope<'_> {
 }
 
 /// A random number from the clock and a counter: good enough for test data, needs no crate.
-fn random_u64() -> u64 {
+pub(crate) fn random_u64() -> u64 {
     use std::sync::atomic::{AtomicU64, Ordering};
     static N: AtomicU64 = AtomicU64::new(0x9e37_79b9_7f4a_7c15);
     let t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos() as u64);
@@ -184,7 +189,7 @@ pub fn iso_time(ms: u64) -> String {
     format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}.{:03}Z", s / 3600, s / 60 % 60, s % 60, ms % 1000)
 }
 
-fn now_ms() -> u64 {
+pub fn now_ms() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
 

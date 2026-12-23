@@ -24,6 +24,7 @@ pub mod project_files;
 pub mod pyproj;
 pub mod pytest;
 pub mod regex_try;
+pub mod qr;
 pub mod run_anything;
 pub mod server;
 pub mod share;
@@ -33,6 +34,7 @@ pub mod test_error;
 pub mod trace;
 pub mod value;
 pub mod traceback;
+pub mod tunnel;
 pub mod web;
 pub mod wsl;
 

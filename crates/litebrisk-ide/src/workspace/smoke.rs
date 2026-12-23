@@ -21,6 +21,7 @@ mod fastapi;
 mod docs;
 mod fileopen;
 mod flood;
+mod env_usages;
 mod git;
 mod gitflow;
 mod gutter;
@@ -41,6 +42,7 @@ mod motion;
 mod mouse;
 mod multi;
 mod node;
+mod net;
 mod notebook;
 mod notes;
 mod open;
@@ -413,6 +415,12 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_HTTPCLIENT").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.httpclient_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_NET").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.net_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_ENVUSAGES").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.env_usages_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SERVICES").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.services_smoke(window, cx));

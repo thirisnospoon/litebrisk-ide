@@ -26,6 +26,8 @@ pub enum Item {
     Image(usize, u64),
     /// An HTTP Client response (see `http_ui.rs`).
     Http(u64),
+    /// Something the HTTP Client keeps running (see `net_ui.rs`).
+    Tool(u64),
 }
 
 impl Item {
@@ -93,6 +95,7 @@ impl Workspace {
             Some(Item::Run(id)) => runs.iter().any(|r| r.id == *id),
             Some(Item::Database) => has_results,
             Some(Item::Http(id)) => self.http.entries.iter().any(|e| e.id == *id),
+            Some(Item::Tool(id)) => self.net.tool(*id).is_some(),
             Some(d) => docker.contains(d),
             None => false,
         };
@@ -151,6 +154,7 @@ impl Workspace {
         if self.db.results(cx).is_some() {
             items.push(Item::Database);
         }
+        items.extend(self.net.ids().map(Item::Tool));
         items.extend(self.http.ids().into_iter().map(Item::Http));
         items.extend(self.docker.items());
         let at = self.services.selected.and_then(|s| items.iter().position(|i| *i == s));
@@ -166,6 +170,7 @@ impl Workspace {
             "delete" => match self.services.selected {
                 Some(Item::Run(id)) => self.services_stop(id, cx),
                 Some(Item::Http(id)) => self.http_cancel(id),
+                Some(Item::Tool(id)) => self.net_stop(id, cx),
                 _ => {}
             },
             "enter" | "right" | "left" => match self.services.selected {
@@ -283,8 +288,9 @@ impl Workspace {
             );
         }
         let http_rows = self.http_rows(sel, cx);
-        if !http_rows.is_empty() {
-            tree = tree.child(group(i18n::mark("HTTP Client"))).children(http_rows);
+        let net_rows = self.net_rows(sel, cx);
+        if !http_rows.is_empty() || !net_rows.is_empty() {
+            tree = tree.child(group(i18n::mark("HTTP Client"))).children(net_rows).children(http_rows);
         }
         let docker_rows = self.docker_rows(sel, cx);
         tree = tree
@@ -303,12 +309,13 @@ impl Workspace {
             (Some(Item::Run(_)), Some(p)) => div().flex_1().min_w_0().h_full().child(p.clone()).into_any_element(),
             (Some(Item::Database), _) => self.render_db_results(cx),
             (Some(Item::Http(id)), _) => self.render_http_pane(id),
+            (Some(Item::Tool(id)), _) => self.render_net_pane(id),
             (Some(d), _) if d.is_docker() => self.render_docker_pane(d, cx),
             _ => crate::ui_kit::empty_state("play", tr("Select a run to see its console. Runs appear here as you start them (Shift+F10, Ctrl+Shift+F10)."))
                 .into_any_element(),
         };
         // The shared tool window header: the title, then how many runs are live.
-        let running = runs.iter().filter(|r| r.running).count() + self.http.running(cx);
+        let running = runs.iter().filter(|r| r.running).count() + self.http.running(cx) + self.net.running(cx);
         let header = crate::ui_kit::tool_header()
             .when(!crate::theme::floating(), |d| d.border_b_1().border_color(Theme::divider()))
             .child(crate::ui_kit::tool_title(tr("Services")))

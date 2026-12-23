@@ -21,7 +21,7 @@ impl Workspace {
         let label = if shown { tr("Close Annotations") } else { tr("Annotate with Git Blame") };
         let shortcut = self.resolver.keymap().shortcut_label(keymap::Action::Annotate).unwrap_or_default();
         let hash = ed.read(cx).annotation_at(pos).and_then(|l| ed.read(cx).annotation_hash(l));
-        let mut entries = Vec::new();
+        let mut entries = ed.read(cx).line_at_y(pos.y).map(|line| self.request_menu(&ed, line, cx)).unwrap_or_default();
         if let Some(h) = hash {
             let (e1, h1) = (ed.clone(), h.clone());
             entries.push(Entry::Item {

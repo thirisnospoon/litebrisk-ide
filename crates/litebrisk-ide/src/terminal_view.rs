@@ -128,6 +128,8 @@ pub enum RunEvent {
     OpenFile(PathBuf),
     /// An `http(s)://` link was clicked (a server's address).
     OpenUrl(String),
+    /// A right click on an address in the output of a run (its tab), at this position.
+    AddressMenu(String, u64, Point<Pixels>),
     /// An HTML report Litebrisk IDE wrote (exported test results): open it in the browser.
     OpenReport(PathBuf),
     Finished {
@@ -793,8 +795,7 @@ sys.exit(r)";
         }
     }
 
-    /// Text of the active tab (smoke tests).
-    #[cfg(feature = "smoke")]
+    /// Text of the active tab.
     pub fn active_text(&self) -> Option<String> {
         self.session().map(|s| s.text())
     }
@@ -1212,6 +1213,14 @@ sys.exit(r)";
         }
         self.selecting = true;
         cx.notify();
+    }
+
+    /// The Run window: the menu of the address under the mouse.
+    pub(crate) fn address_menu(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) -> bool {
+        let target = self.cell_at(at).filter(|_| self.run_mode).and_then(|(row, col, _)| self.target_at(row, col, false));
+        let (Some((RunEvent::OpenUrl(url), _)), Some(tab)) = (target, self.tabs.get(self.active).map(|t| t.id)) else { return false };
+        cx.emit(RunEvent::AddressMenu(url, tab, at));
+        true
     }
 
     fn on_mouse_move(&mut self, e: &MouseMoveEvent, _: &mut Window, cx: &mut Context<Self>) {

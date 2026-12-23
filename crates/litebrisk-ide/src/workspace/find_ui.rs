@@ -510,6 +510,13 @@ impl Workspace {
         self.find.results.matches.iter().map(|m| format!("{}:{}", files.map(|f| f.files[m.file].clone()).unwrap_or_default(), m.line + 1)).collect()
     }
 
+    /// The files and texts of the Find window's results, for smokes.
+    #[cfg(feature = "smoke")]
+    pub(super) fn smoke_find_texts(&self) -> Vec<(String, String)> {
+        let files = self.find.files.as_ref();
+        self.find.results.matches.iter().map(|m| (files.map(|f| f.files[m.file].clone()).unwrap_or_default(), m.text.clone())).collect()
+    }
+
     pub(super) fn show_usages(
         &mut self,
         title: String,
@@ -532,6 +539,7 @@ impl Workspace {
                 cache = Some((path.clone(), text.lines().map(|l| l.replace('\t', "    ")).collect()));
             }
             let text = cache.as_ref().and_then(|c| c.1.get(line).cloned()).unwrap_or_default();
+            let text = if settings::hide_secrets() { crate::editor::masked(&text, Some(&path), false) } else { text };
             let byte = |c: usize| text.char_indices().nth(c).map(|(b, _)| b).unwrap_or(text.len());
             // The definition itself (`def add`, `class A`) is not a usage.
             let before: String = text.chars().take(cols.start).collect();

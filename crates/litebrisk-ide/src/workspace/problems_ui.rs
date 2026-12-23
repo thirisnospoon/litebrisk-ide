@@ -402,6 +402,7 @@ impl Workspace {
                         || this.biome_wanted(p)
                         || this.web_lsp_wanted(p)
                         || super::spell_ui::spell_wanted(p)
+                        || super::env_usages_ui::env_wanted(p)
                         || run::env::versions::has_dependencies(p)
                         || super::config_ui::is_config_file(p)
                 });

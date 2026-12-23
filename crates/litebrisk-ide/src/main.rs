@@ -40,6 +40,7 @@ mod log_stderr;
 mod markdown_view;
 mod merge_view;
 mod mermaid_view;
+mod net_view;
 mod notebook_view;
 mod my_day;
 mod paint_now;

@@ -116,6 +116,17 @@ impl Workspace {
             self.workflow_mark_menu(&path, at, cx);
             return;
         }
+        if mark.target == RunTarget::Mock {
+            self.mock_mark(path, line, at, cx);
+            return;
+        }
+        if mark.target == RunTarget::Schema {
+            let from = self.rel(&path);
+            let label = trf("Make Requests from {file}…", &[("file", &from)]);
+            let run = Rc::new(move |this: &mut Workspace, w: &mut Window, cx: &mut Context<Workspace>| this.open_openapi(Some(from.clone()), w, cx));
+            self.open_menu(at, vec![Entry::Item { label, shortcut: String::new(), enabled: true, run }], cx);
+            return;
+        }
         if mark.target == RunTarget::Cell {
             self.run_cell_at(&ed, line, cx);
             return;
@@ -127,7 +138,8 @@ impl Workspace {
             RunTarget::Script => RunConfig::for_file(&self.root, &path),
             RunTarget::Test(scope) => RunConfig::for_tests_with(&self.root, &path, scope, kind),
             RunTarget::Npm(script) => RunConfig::for_npm(&self.root, &path, script),
-            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Hook(_) | RunTarget::Cell | RunTarget::Shell(_) | RunTarget::Workflow => return,
+            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Mock | RunTarget::Schema => return,
+            RunTarget::Hook(_) | RunTarget::Cell | RunTarget::Shell(_) | RunTarget::Workflow => return,
         };
         let can_debug = !cfg.kind.is_node() || cfg.kind.is_js_tests();
         let run_cfg = cfg.clone();

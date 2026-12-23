@@ -479,6 +479,8 @@ pub(super) struct Nav {
     pub rename: Option<(PathBuf, Pos, String)>,
     /// Shift+F6 on a module name: its file (or package folder), renamed along with the usages.
     pub rename_module: Option<PathBuf>,
+    /// Shift+F6 on an environment variable (env_usages_ui).
+    pub rename_env: bool,
     /// Rename also changes the name in comments and strings (a checkbox, remembered).
     pub rename_text: bool,
     /// A rename waiting in the Find window's Refactoring Preview: edits, old and new name.
@@ -617,7 +619,13 @@ impl Workspace {
         // Templates, URL names and static files of a web project, also in templates.
         if action == A::GotoDeclaration {
             if let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) {
-                if self.env_goto(&ed, None, window, cx) || self.css_goto(&ed, None, window, cx) || self.js_goto(&ed, None, window, cx) || self.web_goto(&ed, None, window, cx) || self.config_goto(&ed, None, window, cx) {
+                if self.env_goto(&ed, None, window, cx)
+                    || self.env_file_goto(&ed, None, window, cx)
+                    || self.css_goto(&ed, None, window, cx)
+                    || self.js_goto(&ed, None, window, cx)
+                    || self.web_goto(&ed, None, window, cx)
+                    || self.config_goto(&ed, None, window, cx)
+                {
                     return true;
                 }
             }
@@ -639,8 +647,19 @@ impl Workspace {
         // Classes, ids and variables of web files (css_ui).
         if matches!(action, A::FindUsages | A::ShowUsages | A::QuickDocumentation) {
             if let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) {
-                let done = if action == A::QuickDocumentation { self.css_doc(&ed, None, cx) || self.config_doc(&ed, None, cx) } else { self.css_find_usages(&ed, None, window, cx) };
+                let done = if action == A::QuickDocumentation {
+                    self.css_doc(&ed, None, cx) || self.config_doc(&ed, None, cx)
+                } else {
+                    self.env_find_usages(&ed, None, window, cx) || self.css_find_usages(&ed, None, window, cx)
+                };
                 if done {
+                    return true;
+                }
+            }
+        }
+        if action == A::Rename {
+            if let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) {
+                if self.env_start_rename(&ed, cx) {
                     return true;
                 }
             }
@@ -743,6 +762,7 @@ impl Workspace {
             E::HoverDoc(pos, at) => self.quick_doc(ed, Some((pos, at)), cx),
             E::CtrlClick(pos)
                 if self.env_goto(&ed, Some(pos), window, cx)
+                    || self.env_file_goto(&ed, Some(pos), window, cx)
                     || self.css_goto(&ed, Some(pos), window, cx)
                     || self.js_goto(&ed, Some(pos), window, cx)
                     || self.web_goto(&ed, Some(pos), window, cx)
@@ -1302,7 +1322,11 @@ impl Workspace {
             return items;
         }
         if valid && q != old {
-            let detail = if self.nav.rename_text { tr("in all files, comments and strings") } else { tr("in all files") };
+            let detail = if self.nav.rename_env {
+                tr("in the .env files and the code")
+            } else if self.nav.rename_text {
+                tr("in all files, comments and strings")
+            } else { tr("in all files") };
             items.push(item(trf("Rename '{old}' to '{new}'", &[("old", old), ("new", q)]), detail.into(), "Enter", Target::Rename(q.to_string())));
             items.push(item(
                 tr("Preview…").into(),
@@ -1310,6 +1334,9 @@ impl Workspace {
                 "",
                 Target::Intention(Box::new(Intent::RenamePreview(q.to_string()))),
             ));
+        }
+        if self.nav.rename_env {
+            return items;
         }
         let mark = if self.nav.rename_text { "☑" } else { "☐" };
         items.push(item(format!("{mark} {}", tr("Search in comments and strings")), String::new(), "", Target::Intention(Box::new(Intent::RenameText(q.to_string())))));
@@ -1335,6 +1362,9 @@ impl Workspace {
     pub(super) fn rename_with(&mut self, new_name: String, preview: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.focus_editor(window, cx);
         let Some((path, p, old)) = self.nav.rename.take() else { return };
+        if std::mem::take(&mut self.nav.rename_env) {
+            return self.env_rename(old, new_name, preview, window, cx);
+        }
         if let Some(m) = self.nav.rename_module.take() {
             let target = if m.is_dir() {
                 m.with_file_name(&new_name)
@@ -1362,17 +1392,8 @@ impl Workspace {
                         }
                         if files.is_empty() {
                             this.status = tr("Nothing to rename").into();
-                        } else if preview {
-                            let usages = files
-                                .iter()
-                                .flat_map(|(f, es)| {
-                                    es.iter().filter(|e| e.start.line == e.end.line).map(move |e| (f.clone(), e.start.line, e.start.col..e.end.col))
-                                })
-                                .collect();
-                            this.show_usages(trf("Refactoring Preview: rename '{old}' to '{new}'", &[("old", &old), ("new", &new_name)]), usages, window, cx);
-                            this.nav.pending = Some((files, old, new_name));
                         } else {
-                            this.do_rename(files, &old, &new_name, cx);
+                            this.finish_rename(files, old, new_name, preview, window, cx);
                         }
                     }
                     Err(e) => this.status = format!("ty: {e}"),
@@ -1414,6 +1435,38 @@ impl Workspace {
             Some(e) => Some(e.read(cx).text_string()),
             None => std::fs::read_to_string(f).ok(),
         }
+    }
+
+    /// The edits of a rename are known: make them, or show them in the Find window first.
+    pub(super) fn finish_rename(&mut self, files: Vec<lsp::FileEdits>, old: String, new: String, preview: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if !preview {
+            return self.do_rename(files, &old, &new, cx);
+        }
+        let usages = files
+            .iter()
+            .flat_map(|(f, es)| es.iter().filter(|e| e.start.line == e.end.line).map(move |e| (f.clone(), e.start.line, e.start.col..e.end.col)))
+            .collect();
+        self.show_usages(trf("Refactoring Preview: rename '{old}' to '{new}'", &[("old", &old), ("new", &new)]), usages, window, cx);
+        self.nav.pending = Some((files, old, new));
+    }
+
+    /// The edits that rename the symbol at `p` of a Python file, open or not; None without ty.
+    pub(super) fn rename_at(&mut self, path: &Path, p: Pos, new: &str, cx: &Context<Self>) -> Option<impl std::future::Future<Output = Result<Vec<lsp::FileEdits>, String>>> {
+        let open = self.editors().find(|e| e.read(cx).path.as_deref() == Some(path)).map(|e| (e.read(cx).buffer.version(), e.read(cx).text_string()));
+        let ty = match &open {
+            Some((version, text)) => self.ty_sync(path, *version, text)?,
+            None => {
+                let ty = self.server_for(path)?;
+                ty.did_open(path, 0, &std::fs::read_to_string(path).ok()?);
+                ty
+            }
+        };
+        let answer = ty.rename(path, p, new);
+        // The question is on its way before the file is closed again.
+        if open.is_none() {
+            ty.did_close(path);
+        }
+        Some(answer)
     }
 
     fn do_rename(&mut self, files: Vec<lsp::FileEdits>, old: &str, new: &str, cx: &mut Context<Self>) {

@@ -296,7 +296,9 @@ impl Workspace {
                 v.push(self.action_entry(tr("Jump to Cursor (Set Next Statement)"), Action::SetNextStatement, true, true));
             }
         }
-        if path.as_deref().is_some_and(http_client::is_http_path) {
+        if path.as_deref().is_some_and(super::http_ui::is_request_file) {
+            v.push(self.action_entry(tr(Action::CheckUnderLoad.info().title), Action::CheckUnderLoad, true, true));
+            v.push(self.action_entry(tr(Action::RequestAnswers.info().title), Action::RequestAnswers, true, true));
             v.push(self.action_entry(tr(Action::CopyRequestAsCurl.info().title), Action::CopyRequestAsCurl, true, true));
         }
         if let Some(p) = path {

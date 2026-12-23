@@ -154,6 +154,8 @@ pub struct Settings {
     pub env_names: bool,
     /// Queries in Python strings are colored and completed as SQL.
     pub sql_in_strings: bool,
+    /// The icon that makes requests from it, at the version of an OpenAPI schema.
+    pub openapi_mark: bool,
     /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
     pub package_versions: bool,
     /// Log files have the Log view: levels in color, filters, following.
@@ -443,6 +445,7 @@ impl Default for Settings {
             complexity_limit: DEFAULT_COMPLEXITY_LIMIT,
             env_names: true,
             sql_in_strings: true,
+            openapi_mark: true,
             package_versions: true,
             log_view: true,
             format_offer: true,
@@ -488,6 +491,7 @@ static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
 static COMPLEXITY: AtomicU32 = AtomicU32::new(0);
 static ENV_NAMES: AtomicBool = AtomicBool::new(true);
 static SQL_IN_STRINGS: AtomicBool = AtomicBool::new(true);
+static OPENAPI_MARK: AtomicBool = AtomicBool::new(true);
 static PACKAGE_VERSIONS: AtomicBool = AtomicBool::new(true);
 static LOG_VIEW: AtomicBool = AtomicBool::new(true);
 static FORMAT_OFFER: AtomicBool = AtomicBool::new(true);
@@ -690,6 +694,7 @@ fn read(p: &Path) -> Settings {
             }
             s.env_names = flag("env_names").unwrap_or(s.env_names);
             s.sql_in_strings = flag("sql_in_strings").unwrap_or(s.sql_in_strings);
+            s.openapi_mark = flag("openapi_mark").unwrap_or(s.openapi_mark);
             s.package_versions = flag("package_versions").unwrap_or(s.package_versions);
             s.log_view = flag("log_view").unwrap_or(s.log_view);
             s.format_offer = flag("format_offer").unwrap_or(s.format_offer);
@@ -775,6 +780,7 @@ pub fn apply(s: &Settings) {
     COMPLEXITY.store(if s.complexity_hints { s.complexity_limit } else { 0 }, Ordering::Relaxed);
     ENV_NAMES.store(s.env_names, Ordering::Relaxed);
     SQL_IN_STRINGS.store(s.sql_in_strings, Ordering::Relaxed);
+    OPENAPI_MARK.store(s.openapi_mark, Ordering::Relaxed);
     PACKAGE_VERSIONS.store(s.package_versions, Ordering::Relaxed);
     LOG_VIEW.store(s.log_view, Ordering::Relaxed);
     FORMAT_OFFER.store(s.format_offer, Ordering::Relaxed);
@@ -948,6 +954,7 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "complexity_limit": s.complexity_limit,
         "env_names": s.env_names,
         "sql_in_strings": s.sql_in_strings,
+        "openapi_mark": s.openapi_mark,
         "package_versions": s.package_versions,
         "log_view": s.log_view,
         "format_offer": s.format_offer,
@@ -1185,6 +1192,10 @@ pub fn format_offer() -> bool {
 }
 pub fn sql_in_strings() -> bool {
     SQL_IN_STRINGS.load(Ordering::Relaxed)
+}
+
+pub fn openapi_mark() -> bool {
+    OPENAPI_MARK.load(Ordering::Relaxed)
 }
 
 pub fn package_versions() -> bool {
@@ -1468,6 +1479,7 @@ mod tests {
             complexity_limit: 9,
             env_names: false,
             sql_in_strings: false,
+            openapi_mark: false,
             package_versions: false,
             log_view: false,
             format_offer: false,
@@ -1586,6 +1598,7 @@ mod tests {
             "complexity_limit": 15,
             "env_names": true,
             "sql_in_strings": true,
+            "openapi_mark": true,
             "package_versions": true,
             "log_view": true,
             "format_offer": true,

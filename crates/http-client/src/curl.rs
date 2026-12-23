@@ -885,6 +885,9 @@ fn body_text(parts: &[BodyPart]) -> String {
 /// are named by their full path (relative to `dir` in the file).
 pub fn command(file: &HttpFile, ix: usize, envs: &Envs, env: Option<&str>, dir: &Path) -> Result<String, String> {
     let r = file.requests.get(ix).ok_or("No such request")?;
+    if r.is_websocket() {
+        return Err("A WebSocket request cannot be written as a curl command".into());
+    }
     let scope = Scope { file: &file.vars, before_line: r.line, envs, env };
     let data = match r.body.as_slice() {
         [] => None,

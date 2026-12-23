@@ -10,6 +10,7 @@ use super::Editor;
 use gpui::{px, Pixels, Point};
 use run::TestStatus;
 use std::collections::HashMap;
+use std::path::Path;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RunTarget {
@@ -25,6 +26,10 @@ pub enum RunTarget {
     Http,
     /// A hook of `.pre-commit-config.yaml`, or all of them.
     Hook(run::hooks::ConfigMark),
+    /// A route of a `.mock.http` file (served by its mock server).
+    Mock,
+    /// The version of an OpenAPI schema (requests are made from it).
+    Schema,
     /// A `# %%` cell of a script: runs in the Python Console.
     Cell,
     /// A command in a code block of a Markdown file, or all of a block's on its fence.
@@ -135,11 +140,14 @@ pub fn run_marks(text: &str, test_file: bool) -> Vec<RunMark> {
 
 /// The marks of the file `name`: `package.json` scripts, Compose services, a Dockerfile's
 /// build, a JS test file's blocks (`js`), else Python's.
-fn marks_for(text: &str, test_file: bool, name: &str, js: bool) -> Vec<RunMark> {
+fn marks_for(text: &str, test_file: bool, name: &str, js: bool, workflow: bool) -> Vec<RunMark> {
     if js {
         return run::jstest::blocks(text).into_iter().map(|b| RunMark { line: b.line, target: RunTarget::Test(b.scope) }).collect();
     }
-    if http_client::is_http_path(std::path::Path::new(name)) {
+    if http_client::mock::is_mock_path(Path::new(name)) {
+        return http_client::mock::parse_file(text).routes.into_iter().map(|r| RunMark { line: r.line, target: RunTarget::Mock }).collect();
+    }
+    if http_client::is_http_path(Path::new(name)) {
         return http_client::parse(text).requests.into_iter().map(|r| RunMark { line: r.line, target: RunTarget::Http }).collect();
     }
     if is_docker_name(name) {
@@ -151,8 +159,8 @@ fn marks_for(text: &str, test_file: bool, name: &str, js: bool) -> Vec<RunMark> 
     if name == run::hooks::CONFIG {
         return run::hooks::config_marks(text).into_iter().map(|(line, m)| RunMark { line, target: RunTarget::Hook(m) }).collect();
     }
-    if name.ends_with(".yml") || name.ends_with(".yaml") {
-        // Only a workflow has the slot. Before `name:` is typed there is nothing to mark.
+    if workflow {
+        // Before `name:` is typed there is nothing to mark.
         if text.trim().is_empty() {
             return Vec::new();
         }
@@ -160,6 +168,8 @@ fn marks_for(text: &str, test_file: bool, name: &str, js: bool) -> Vec<RunMark> 
     }
     if name == "package.json" {
         run::node::scripts(text).into_iter().map(|s| RunMark { line: s.line, target: RunTarget::Npm(s.name) }).collect()
+    } else if may_be_schema(Path::new(name)) {
+        http_client::openapi::schema_line(text).map(|line| RunMark { line, target: RunTarget::Schema }).into_iter().collect()
     } else {
         run_marks(text, test_file)
     }
@@ -187,6 +197,13 @@ fn is_docker_name(name: &str) -> bool {
     run::devcontainer::is_compose_file(name) || run::devcontainer::is_dockerfile(name)
 }
 
+/// JSON and YAML files that can hold an OpenAPI schema.
+pub fn may_be_schema(p: &Path) -> bool {
+    let name = p.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+    let ext = p.extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
+    matches!(ext.as_str(), "json" | "yaml" | "yml") && name != "package.json" && name != "package-lock.json" && !is_docker_name(name)
+}
+
 /// The node key of a test result: `TestA::test_b` (parametrize ids dropped).
 pub fn scope_key(scope: &[String]) -> String {
     scope.join("::")
@@ -195,7 +212,7 @@ pub fn scope_key(scope: &[String]) -> String {
 impl Editor {
     /// The column of the run icons and color swatches.
     pub fn run_slot(&self) -> Pixels {
-        if self.gutter_shown() && !self.is_field && self.path.is_some() && (self.can_run() || self.can_have_colors()) {
+        if self.gutter_shown() && !self.is_field && self.path.is_some() && (self.can_run() || self.can_have_colors() || self.is_schema()) {
             px(SLOT)
         } else {
             px(0.)
@@ -219,6 +236,21 @@ impl Editor {
             || self.is_js_test()
             || (settings::actions() && self.is_workflow())
     }
+    /// Is there something to look for marks in?
+    fn marks_wanted(&self) -> bool {
+        (self.can_run() && self.run_slot() != px(0.)) || self.schema_wanted()
+    }
+
+    /// Could it be an OpenAPI schema? Its marks tell.
+    fn schema_wanted(&self) -> bool {
+        settings::openapi_mark() && self.gutter_shown() && !self.is_field && self.path.as_deref().is_some_and(may_be_schema)
+    }
+
+    /// An OpenAPI schema: only then a JSON or YAML file has the column of icons.
+    fn is_schema(&self) -> bool {
+        matches!(self.run_cache.1.first(), Some(RunMark { target: RunTarget::Schema, .. })) && self.schema_wanted()
+    }
+
     /// A JS / TS test file of a package with Vitest or Jest.
     pub fn is_js_test(&self) -> bool {
         self.path.as_deref().filter(|p| run::jstest::is_test_file(p)).and_then(|p| p.parent()).is_some_and(|d| run::jstest::detect_cached(d).is_some())
@@ -239,7 +271,7 @@ impl Editor {
 
     /// The marks of the current text (cached by buffer version).
     pub fn run_marks(&mut self) -> Vec<RunMark> {
-        if self.run_slot() == px(0.) || !self.can_run() {
+        if !self.marks_wanted() {
             return Vec::new();
         }
         let v = self.buffer.version();
@@ -247,7 +279,7 @@ impl Editor {
             let test = self.path.as_deref().is_some_and(run::is_test_file);
             self.text();
             let js = self.is_js_test();
-            self.run_cache = (v, marks_for(&self.text_cache.1, test, &self.file_name(), js));
+            self.run_cache = (v, marks_for(&self.text_cache.1, test, &self.file_name(), js, self.is_workflow()));
         }
         self.run_cache.1.clone()
     }
@@ -256,7 +288,7 @@ impl Editor {
     /// once typing pauses; meanwhile the old marks stay (a click still recomputes them).
     pub(super) fn refresh_run_marks(&mut self, cx: &mut gpui::Context<Self>) {
         let v = self.buffer.version();
-        if self.run_slot() == px(0.) || !self.can_run() || self.run_cache.0 == v {
+        if self.run_cache.0 == v || !self.marks_wanted() {
             return;
         }
         // A long file: computed in the background, the first time too (opening a 30k-line
@@ -282,9 +314,9 @@ impl Editor {
                     }
                     let test = e.path.as_deref().is_some_and(run::is_test_file);
                     let name = e.file_name();
-                    let js = e.is_js_test();
+                    let (js, workflow) = (e.is_js_test(), e.is_workflow());
                     let text = e.text().to_string();
-                    Some(cx.background_executor().spawn(async move { marks_for(&text, test, &name, js) }))
+                    Some(cx.background_executor().spawn(async move { marks_for(&text, test, &name, js, workflow) }))
                 })
                 .ok()
                 .flatten();
@@ -322,7 +354,8 @@ impl Editor {
         match target {
             RunTarget::Test(scope) => self.test_results.get(&scope_key(scope)).copied(),
             RunTarget::Workflow => self.test_results.get(WORKFLOW).copied(),
-            RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http | RunTarget::Hook(_) | RunTarget::Cell | RunTarget::Shell(_) => None,
+            RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http | RunTarget::Mock | RunTarget::Schema => None,
+            RunTarget::Hook(_) | RunTarget::Cell | RunTarget::Shell(_) => None,
         }
     }
 
@@ -337,6 +370,24 @@ impl Editor {
         let y = l.bounds.top() + px(self.row_of(line) as f32 * lh - self.scroll_y + lh / 2.);
         let x = l.text_left - px(31.) - self.run_slot() / 2.;
         Some((f32::from(x), f32::from(y)))
+    }
+
+    /// What the icon of `line` runs.
+    pub fn run_target(&self, line: usize) -> Option<&RunTarget> {
+        self.run_marks_now().iter().find(|m| m.line == line).map(|m| &m.target)
+    }
+
+    /// The line at a height in the window.
+    pub fn line_at_y(&self, y: Pixels) -> Option<usize> {
+        let y = f32::from(y - self.layout.as_ref()?.bounds.top()) + self.scroll_y;
+        Some(self.line_of_row((y / super::line_height()).floor().max(0.0) as usize))
+    }
+
+    /// Where a menu about `line` opens: below it, at the edge of the text.
+    pub fn gutter_point(&self, line: usize) -> Option<Point<Pixels>> {
+        let l = self.layout.as_ref()?;
+        let y = (self.row_of(line) + 1) as f32 * super::line_height() - self.scroll_y;
+        Some(gpui::point(l.text_left, l.bounds.top() + px(y.clamp(0.0, f32::from(l.bounds.size.height)))))
     }
 
     /// A click on a run icon: its line.
