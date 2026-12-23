@@ -83,6 +83,26 @@ impl PathMap {
     }
 }
 
+/// What a session without an adapter process of its own holds: the program an in-process
+/// adapter runs, or a connection.
+pub trait Started: Send + Sync {
+    fn stop(&self);
+    fn pid(&self) -> Option<u32>;
+}
+
+struct Connection(std::net::TcpStream);
+
+impl Started for Connection {
+    fn stop(&self) {
+        // An error means that it is closed already.
+        let _ = self.0.shutdown(std::net::Shutdown::Both);
+    }
+
+    fn pid(&self) -> Option<u32> {
+        None
+    }
+}
+
 pub struct Client {
     map: Option<PathMap>,
     stdin: Mutex<Box<dyn Write + Send>>,
@@ -90,8 +110,8 @@ pub struct Client {
     next: AtomicI64,
     /// The adapter's process (None for one running in this process, see [`cdp`]).
     child: Mutex<Option<Child>>,
-    /// Stops an in-process adapter and what it started.
-    stopper: Mutex<Option<Box<dyn FnMut() + Send>>>,
+    /// What else ends with the session.
+    started: Option<Arc<dyn Started>>,
     alive: Arc<AtomicBool>,
 }
 
@@ -131,10 +151,7 @@ impl Client {
         let sock = std::net::TcpStream::connect_timeout(&addr, std::time::Duration::from_secs(5))?;
         sock.set_nodelay(true)?;
         let (reader, closer) = (sock.try_clone()?, sock.try_clone()?);
-        let stop = move || {
-            let _ = closer.shutdown(std::net::Shutdown::Both);
-        };
-        Ok(Self::over(Box::new(sock), reader, None, Some(Box::new(stop)), None))
+        Ok(Self::over(Box::new(sock), reader, None, Some(Arc::new(Connection(closer))), None))
     }
 
     /// A client for an adapter that runs in this process (a thread speaking DAP over two
@@ -142,19 +159,19 @@ impl Client {
     /// events; `stop` is called by [`Client::kill`].
     pub fn in_process(
         adapter: impl FnOnce(BufReader<std::io::PipeReader>, std::io::PipeWriter) + Send + 'static,
-        stop: impl FnMut() + Send + 'static,
+        started: Arc<dyn Started>,
     ) -> std::io::Result<(Arc<Client>, mpsc::UnboundedReceiver<Event>)> {
         let (req_r, req_w) = std::io::pipe()?;
         let (resp_r, resp_w) = std::io::pipe()?;
         std::thread::spawn(move || adapter(BufReader::new(req_r), resp_w));
-        Ok(Self::over(Box::new(req_w), resp_r, None, Some(Box::new(stop)), None))
+        Ok(Self::over(Box::new(req_w), resp_r, None, Some(started), None))
     }
 
     fn over(
         stdin: Box<dyn Write + Send>,
         stdout: impl std::io::Read + Send + 'static,
         child: Option<Child>,
-        stopper: Option<Box<dyn FnMut() + Send>>,
+        started: Option<Arc<dyn Started>>,
         map: Option<PathMap>,
     ) -> (Arc<Client>, mpsc::UnboundedReceiver<Event>) {
         let client = Arc::new(Client {
@@ -163,7 +180,7 @@ impl Client {
             pending: Arc::default(),
             next: AtomicI64::new(1),
             child: Mutex::new(child),
-            stopper: Mutex::new(stopper),
+            started,
             alive: Arc::new(AtomicBool::new(true)),
         });
         let (tx, rx) = mpsc::unbounded();
@@ -258,9 +275,16 @@ impl Client {
         if let Some(child) = self.child.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
             platform::process::kill_tree(child);
         }
-        if let Some(stop) = self.stopper.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
-            stop();
+        if let Some(s) = &self.started {
+            s.stop();
         }
+    }
+
+    /// The process on this machine that the session runs in: the adapter, or the program an
+    /// in-process one started. None when neither is known (a kernel's own debugger).
+    pub fn pid(&self) -> Option<u32> {
+        let child = self.child.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(Child::id);
+        child.or_else(|| self.started.as_ref()?.pid())
     }
 }
 

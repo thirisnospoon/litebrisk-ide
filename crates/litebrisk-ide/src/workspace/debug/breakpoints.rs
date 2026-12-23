@@ -19,7 +19,7 @@ impl Workspace {
                 out.push((p, list));
             }
         }
-        for b in &self.debug.read(cx).stored {
+        for b in &self.debugs.breakpoints.read(cx).stored {
             if open.contains(&b.path) {
                 continue;
             }
@@ -48,12 +48,12 @@ impl Workspace {
     /// A file was opened: its stored breakpoints move into the editor.
     pub(in crate::workspace) fn adopt_breakpoints(&mut self, ed: &Entity<Editor>, cx: &mut Context<Self>) {
         let Some(p) = ed.read(cx).path.clone() else { return };
-        let mine: Vec<(usize, Breakpoint)> = self.debug.read(cx).stored.iter().filter(|b| b.path == p).map(|b| (b.line, b.breakpoint())).collect();
+        let mine: Vec<(usize, Breakpoint)> = self.debugs.breakpoints.read(cx).stored.iter().filter(|b| b.path == p).map(|b| (b.line, b.breakpoint())).collect();
         if mine.is_empty() {
             return;
         }
-        self.debug.as_mut(cx).stored.retain(|b| b.path != p);
-        let muted = self.debug.read(cx).muted;
+        self.debugs.breakpoints.as_mut(cx).stored.retain(|b| b.path != p);
+        let muted = self.debugs.breakpoints.read(cx).muted;
         ed.update(cx, |e, cx| {
             e.set_breakpoints(&mine);
             e.set_breakpoints_muted(muted);
@@ -63,19 +63,17 @@ impl Workspace {
 
     /// Mute Breakpoints: grey them in every editor and take them all out of a running session.
     pub(in crate::workspace) fn toggle_mute_breakpoints(&mut self, cx: &mut Context<Self>) {
-        self.debug.as_mut(cx).muted = !self.debug.read(cx).muted;
-        let muted = self.debug.read(cx).muted;
+        self.debugs.breakpoints.as_mut(cx).muted = !self.debugs.breakpoints.read(cx).muted;
+        let muted = self.debugs.breakpoints.read(cx).muted;
         for ed in self.debug_editors(cx) {
             ed.update(cx, |e, cx| {
                 e.set_breakpoints_muted(muted);
                 cx.notify();
             });
         }
-        for (p, _) in self.debug_breakpoints(cx) {
-            self.send_breakpoints(&p, cx);
-        }
-        if self.debug.read(cx).session.as_ref().is_some_and(|s| s.state != State::Ended) {
-            self.debug.update(cx, |d, cx| d.request("setExceptionBreakpoints", d.exception_args(), cx));
+        for d in self.debugs.list.clone() {
+            self.send_all_breakpoints(&d, cx);
+            d.update(cx, |d, cx| d.send_exception_breakpoints(cx));
         }
         self.status = if muted { tr("Breakpoints muted").into() } else { tr("Breakpoints unmuted").into() };
         cx.notify();
@@ -85,11 +83,11 @@ impl Workspace {
     pub(in crate::workspace) fn stash_breakpoints(&mut self, ed: &Entity<Editor>, cx: &mut Context<Self>) {
         let Some(p) = ed.read(cx).path.clone() else { return };
         let list = ed.read(cx).breakpoint_list();
-        self.debug.as_mut(cx).stored.retain(|b| b.path != p);
-        self.debug.as_mut(cx).stored.extend(list.into_iter().map(|(line, b)| StoredBp { path: p.clone(), line, bp: b }));
+        self.debugs.breakpoints.as_mut(cx).stored.retain(|b| b.path != p);
+        self.debugs.breakpoints.as_mut(cx).stored.extend(list.into_iter().map(|(line, b)| StoredBp { path: p.clone(), line, bp: b }));
     }
 
-    /// A breakpoint changed in an editor: save, and tell a running debugger.
+    /// A breakpoint changed in an editor: save, and tell the running debuggers.
     pub(in crate::workspace) fn breakpoints_changed(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
         self.persist_breakpoints(cx);
         if let Some(p) = self.debug_path(&ed, cx) {
@@ -97,9 +95,10 @@ impl Workspace {
         }
     }
 
-    pub(super) fn source_breakpoints(&self, path: &Path, cx: &gpui::App) -> Vec<SourceBreakpoint> {
-        let d = self.debug.read(cx);
-        let off = d.muted || d.session.as_ref().is_some_and(|s| s.force);
+    /// The breakpoints of `path` as the debugger of `model` should have them now.
+    pub(super) fn source_breakpoints(&self, model: &Entity<DebugModel>, path: &Path, cx: &gpui::App) -> Vec<SourceBreakpoint> {
+        let d = model.read(cx);
+        let off = self.debugs.breakpoints.read(cx).muted || d.hunted.is_some() || d.session.as_ref().is_some_and(|s| s.force);
         let mut v: Vec<SourceBreakpoint> = self
             .debug_breakpoints(cx)
             .into_iter()
@@ -123,20 +122,54 @@ impl Workspace {
         v
     }
 
-    /// setBreakpoints for one file; the reply marks verified breakpoints in its editor.
+    /// The breakpoints of one file go to every debugger that runs.
     pub(super) fn send_breakpoints(&mut self, path: &Path, cx: &mut Context<Self>) {
-        if !self.debug.read(cx).session.as_ref().is_some_and(|s| s.state != State::Ended) {
+        for d in self.debugs.list.clone() {
+            self.send_breakpoints_to(&d, path, cx);
+        }
+    }
+
+    /// setBreakpoints for one file; the reply marks verified breakpoints in its editor.
+    pub(super) fn send_breakpoints_to(&mut self, model: &Entity<DebugModel>, path: &Path, cx: &mut Context<Self>) {
+        if model.read(cx).state().is_none_or(|s| s == State::Ended) {
             return;
         }
-        let bps = self.source_breakpoints(path, cx);
-        self.debug.update(cx, |d, cx| d.set_breakpoints(path, &bps, cx));
+        let bps = self.source_breakpoints(model, path, cx);
+        model.update(cx, |d, cx| d.set_breakpoints(path, &bps, cx));
+    }
+
+    pub(super) fn send_all_breakpoints(&mut self, model: &Entity<DebugModel>, cx: &mut Context<Self>) {
+        for (p, _) in self.debug_breakpoints(cx) {
+            self.send_breakpoints_to(model, &p, cx);
+        }
+    }
+
+    /// Marks this file's breakpoints that some debugger verified.
+    pub(super) fn show_verified(&mut self, path: &Path, cx: &mut Context<Self>) {
+        let Some(ed) = self.debug_editor(path, cx) else { return };
+        let verified = merge_verified(self.debugs.list.iter().filter_map(|d| d.read(cx).verified.get(path)));
+        ed.update(cx, |e, cx| {
+            match verified {
+                Some(v) => e.set_breakpoints_verified(&v),
+                None => e.clear_breakpoints_verified(),
+            }
+            cx.notify();
+        });
+    }
+
+    pub(super) fn show_all_verified(&mut self, cx: &mut Context<Self>) {
+        for ed in self.debug_editors(cx) {
+            if let Some(p) = self.debug_path(&ed, cx) {
+                self.show_verified(&p, cx);
+            }
+        }
     }
 
     /// Ctrl+F8 at the caret.
     pub(super) fn toggle_breakpoint_here(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return };
         if !ed.read(cx).can_debug() {
-            self.status = tr("Breakpoints are for Python files").into();
+            self.status = tr("Breakpoints are for Python, JavaScript and TypeScript files").into();
             return;
         }
         let line = ed.read(cx).caret_line_col().0;
@@ -201,7 +234,7 @@ impl Workspace {
 
     pub(in crate::workspace) fn bp_rows(&self, cx: &gpui::App) -> Vec<BpRow> {
         let mut v = vec![BpRow::Raised, BpRow::Uncaught];
-        v.extend(self.debug.read(cx).exc_classes.iter().cloned().enumerate().map(|(i, c)| BpRow::Class(i, c)));
+        v.extend(self.debugs.breakpoints.read(cx).exc_classes.iter().cloned().enumerate().map(|(i, c)| BpRow::Class(i, c)));
         for (p, bps) in self.all_breakpoints(cx) {
             v.extend(bps.into_iter().map(|(l, b)| BpRow::Line(p.clone(), l, b)));
         }
@@ -211,7 +244,7 @@ impl Workspace {
     pub(in crate::workspace) fn open_bp_dialog(&mut self, cx: &mut Context<Self>) {
         // The first line breakpoint is selected.
         let sel = self.bp_rows(cx).iter().position(|r| matches!(r, BpRow::Line(..))).unwrap_or(0);
-        self.debug.as_mut(cx).bp_dialog = Some(BpDialog { sel, editing: false, field: BpField::Condition });
+        self.debugs.breakpoints.as_mut(cx).dialog = Some(BpDialog { sel, editing: false, field: BpField::Condition });
         cx.notify();
     }
 
@@ -230,7 +263,7 @@ impl Workspace {
         match self.bp_editor(path, cx) {
             Some(ed) => ed.update(cx, |e, cx| e.set_breakpoint_enabled(line, on, cx)),
             None => {
-                if let Some(b) = self.debug.as_mut(cx).stored.iter_mut().find(|b| b.path == path && b.line == line) {
+                if let Some(b) = self.debugs.breakpoints.as_mut(cx).stored.iter_mut().find(|b| b.path == path && b.line == line) {
                     b.bp.enabled = on;
                 }
                 self.stored_bp_changed(path, cx);
@@ -243,7 +276,7 @@ impl Workspace {
         match self.bp_editor(path, cx) {
             Some(ed) => ed.update(cx, |e, cx| e.update_breakpoint(line, |b| field.set(b, text), cx)),
             None => {
-                if let Some(b) = self.debug.as_mut(cx).stored.iter_mut().find(|b| b.path == path && b.line == line) {
+                if let Some(b) = self.debugs.breakpoints.as_mut(cx).stored.iter_mut().find(|b| b.path == path && b.line == line) {
                     field.set(&mut b.bp, text);
                 }
                 self.stored_bp_changed(path, cx);
@@ -259,7 +292,7 @@ impl Workspace {
                 }
             }
             None => {
-                self.debug.as_mut(cx).stored.retain(|b| !(b.path == path && b.line == line));
+                self.debugs.breakpoints.as_mut(cx).stored.retain(|b| !(b.path == path && b.line == line));
                 self.stored_bp_changed(path, cx);
             }
         }
@@ -267,31 +300,31 @@ impl Workspace {
 
     /// The Python Exception Breakpoint checkboxes.
     pub(in crate::workspace) fn set_exception_breakpoints(&mut self, raised: bool, uncaught: bool, cx: &mut Context<Self>) {
-        self.debug.as_mut(cx).exc_raised = raised;
-        self.debug.as_mut(cx).exc_uncaught = uncaught;
-        save_exc(&self.root, raised, uncaught, &self.debug.read(cx).exc_classes);
-        if self.debug.read(cx).session.as_ref().is_some_and(|s| s.state != State::Ended) {
-            self.debug.update(cx, |d, cx| d.request("setExceptionBreakpoints", d.exception_args(), cx));
+        self.debugs.breakpoints.as_mut(cx).exc_raised = raised;
+        self.debugs.breakpoints.as_mut(cx).exc_uncaught = uncaught;
+        save_exc(&self.root, raised, uncaught, &self.debugs.breakpoints.read(cx).exc_classes);
+        for d in self.debugs.list.clone() {
+            d.update(cx, |d, cx| d.send_exception_breakpoints(cx));
         }
         cx.notify();
     }
 
     /// A class exception breakpoint changed: save and tell a running debugger.
     pub(in crate::workspace) fn bp_update_class(&mut self, i: usize, f: impl FnOnce(&mut ExcClass), cx: &mut Context<Self>) {
-        if let Some(c) = self.debug.as_mut(cx).exc_classes.get_mut(i) {
+        if let Some(c) = self.debugs.breakpoints.as_mut(cx).exc_classes.get_mut(i) {
             f(c);
         }
-        let (r, u) = (self.debug.read(cx).exc_raised, self.debug.read(cx).exc_uncaught);
+        let (r, u) = (self.debugs.breakpoints.read(cx).exc_raised, self.debugs.breakpoints.read(cx).exc_uncaught);
         self.set_exception_breakpoints(r, u, cx);
     }
 
     /// "+ Exception": a new class row, its name field ready for typing.
     pub(in crate::workspace) fn bp_add_class(&mut self, cx: &mut Context<Self>) {
         self.bp_drop_empty_classes(cx);
-        self.debug.as_mut(cx).exc_classes.push(ExcClass::default());
-        let i = self.debug.read(cx).exc_classes.len() - 1;
+        self.debugs.breakpoints.as_mut(cx).exc_classes.push(ExcClass::default());
+        let i = self.debugs.breakpoints.read(cx).exc_classes.len() - 1;
         let sel = self.bp_rows(cx).iter().position(|r| matches!(r, BpRow::Class(j, _) if *j == i)).unwrap_or(0);
-        if let Some(d) = self.debug.as_mut(cx).bp_dialog.as_mut() {
+        if let Some(d) = self.debugs.breakpoints.as_mut(cx).dialog.as_mut() {
             d.sel = sel;
             d.editing = true;
         }
@@ -299,25 +332,25 @@ impl Workspace {
     }
 
     pub(in crate::workspace) fn bp_remove_class(&mut self, i: usize, cx: &mut Context<Self>) {
-        if i < self.debug.read(cx).exc_classes.len() {
-            self.debug.as_mut(cx).exc_classes.remove(i);
+        if i < self.debugs.breakpoints.read(cx).exc_classes.len() {
+            self.debugs.breakpoints.as_mut(cx).exc_classes.remove(i);
         }
-        let (r, u) = (self.debug.read(cx).exc_raised, self.debug.read(cx).exc_uncaught);
+        let (r, u) = (self.debugs.breakpoints.read(cx).exc_raised, self.debugs.breakpoints.read(cx).exc_uncaught);
         self.set_exception_breakpoints(r, u, cx);
     }
 
     /// A class row left without a name goes away.
     pub(super) fn bp_drop_empty_classes(&mut self, cx: &mut Context<Self>) {
-        if self.debug.read(cx).exc_classes.iter().any(|c| c.name.trim().is_empty()) {
-            self.debug.as_mut(cx).exc_classes.retain(|c| !c.name.trim().is_empty());
-            let (r, u) = (self.debug.read(cx).exc_raised, self.debug.read(cx).exc_uncaught);
+        if self.debugs.breakpoints.read(cx).exc_classes.iter().any(|c| c.name.trim().is_empty()) {
+            self.debugs.breakpoints.as_mut(cx).exc_classes.retain(|c| !c.name.trim().is_empty());
+            let (r, u) = (self.debugs.breakpoints.read(cx).exc_raised, self.debugs.breakpoints.read(cx).exc_uncaught);
             self.set_exception_breakpoints(r, u, cx);
         }
     }
 
     /// Space / a click on the checkbox.
     pub(super) fn bp_toggle_row(&mut self, row: &BpRow, cx: &mut Context<Self>) {
-        let (r, u) = (self.debug.read(cx).exc_raised, self.debug.read(cx).exc_uncaught);
+        let (r, u) = (self.debugs.breakpoints.read(cx).exc_raised, self.debugs.breakpoints.read(cx).exc_uncaught);
         match row {
             BpRow::Raised => self.set_exception_breakpoints(!r, u, cx),
             BpRow::Uncaught => self.set_exception_breakpoints(r, !u, cx),
@@ -332,7 +365,7 @@ impl Workspace {
     /// Enter / a double click: the breakpoint's line in the editor.
     pub(super) fn bp_go_to(&mut self, row: &BpRow, window: &mut Window, cx: &mut Context<Self>) {
         let BpRow::Line(p, l, _) = row else { return };
-        self.debug.as_mut(cx).bp_dialog = None;
+        self.debugs.breakpoints.as_mut(cx).dialog = None;
         self.open_file(p, window, cx);
         if let Some(ed) = self.active_editor().cloned() {
             ed.update(cx, |e, cx| e.go_to_line(*l, cx));
@@ -343,14 +376,14 @@ impl Workspace {
 
     /// Changes the open Breakpoints dialog's selection or editing state.
     pub(super) fn bp_dialog_set(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut BpDialog)) {
-        if let Some(d) = self.debug.as_mut(cx).bp_dialog.as_mut() {
+        if let Some(d) = self.debugs.breakpoints.as_mut(cx).dialog.as_mut() {
             f(d);
         }
     }
 
     pub(in crate::workspace) fn bp_dialog_key(&mut self, e: &gpui::KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let rows = self.bp_rows(cx);
-        let Some((sel, editing)) = self.debug.as_mut(cx).bp_dialog.as_mut().map(|d| {
+        let Some((sel, editing)) = self.debugs.breakpoints.as_mut(cx).dialog.as_mut().map(|d| {
             d.sel = d.sel.min(rows.len().saturating_sub(1));
             (d.sel, d.editing)
         }) else {
@@ -360,20 +393,20 @@ impl Workspace {
         let k = &e.keystroke;
         if k.modifiers.control || k.modifiers.alt || k.modifiers.platform {
             if k.key == "f8" && k.modifiers.control && k.modifiers.shift {
-                self.debug.as_mut(cx).bp_dialog = None;
+                self.debugs.breakpoints.as_mut(cx).dialog = None;
             }
             cx.notify();
             return;
         }
         let was_editing = editing;
-        let field = self.debug.read(cx).bp_dialog.as_ref().map_or(BpField::Condition, |d| d.field);
+        let field = self.debugs.breakpoints.read(cx).dialog.as_ref().map_or(BpField::Condition, |d| d.field);
         match k.key.as_str() {
             "tab" if matches!(row, Some(BpRow::Line(..))) => self.bp_dialog_set(cx, |d| {
                 d.field = field.next(k.modifiers.shift);
                 d.editing = true;
             }),
             "escape" | "enter" if editing => self.bp_dialog_set(cx, |d| d.editing = false),
-            "escape" => self.debug.as_mut(cx).bp_dialog = None,
+            "escape" => self.debugs.breakpoints.as_mut(cx).dialog = None,
             "up" => self.bp_dialog_set(cx, |d| {
                 d.editing = false;
                 d.sel = sel.saturating_sub(1);
@@ -446,15 +479,15 @@ impl Workspace {
             }
         }
         // Leaving a class name field: an empty one is dropped.
-        if was_editing && !self.debug.read(cx).bp_dialog.as_ref().is_some_and(|d| d.editing) {
+        if was_editing && !self.debugs.breakpoints.read(cx).dialog.as_ref().is_some_and(|d| d.editing) {
             self.bp_drop_empty_classes(cx);
         }
         cx.notify();
     }
 
     pub(in crate::workspace) fn render_bp_dialog(&mut self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        let sel = self.debug.read(cx).bp_dialog.as_ref()?.sel;
-        let editing = self.debug.read(cx).bp_dialog.as_ref().is_some_and(|d| d.editing);
+        let sel = self.debugs.breakpoints.read(cx).dialog.as_ref()?.sel;
+        let editing = self.debugs.breakpoints.read(cx).dialog.as_ref().is_some_and(|d| d.editing);
         let rows = self.bp_rows(cx);
         let sel = sel.min(rows.len().saturating_sub(1));
         let check = |on: bool| {
@@ -477,8 +510,8 @@ impl Workspace {
                 list.push(group(i18n::mark("PYTHON LINE BREAKPOINTS")).into_any_element());
             }
             let (on, label, detail) = match r {
-                BpRow::Raised => (self.debug.read(cx).exc_raised, tr("On raised exceptions").to_string(), tr("even when handled").to_string()),
-                BpRow::Uncaught => (self.debug.read(cx).exc_uncaught, tr("On uncaught exceptions").to_string(), String::new()),
+                BpRow::Raised => (self.debugs.breakpoints.read(cx).exc_raised, tr("On raised exceptions").to_string(), tr("even when handled").to_string()),
+                BpRow::Uncaught => (self.debugs.breakpoints.read(cx).exc_uncaught, tr("On uncaught exceptions").to_string(), String::new()),
                 BpRow::Class(_, c) => (
                     c.enabled,
                     if c.name.is_empty() { tr("<class name>").to_string() } else { c.name.clone() },
@@ -518,7 +551,7 @@ impl Workspace {
                     .child(div().text_color(if on { Theme::text() } else { Theme::text_muted() }).whitespace_nowrap().child(label))
                     .child(div().text_color(Theme::text_dim()).whitespace_nowrap().overflow_hidden().child(detail))
                     .on_click(cx.listener(move |this, ev: &gpui::ClickEvent, w, cx| {
-                        if let Some(d) = this.debug.as_mut(cx).bp_dialog.as_mut() {
+                        if let Some(d) = this.debugs.breakpoints.as_mut(cx).dialog.as_mut() {
                             d.sel = i;
                             d.editing = false;
                         }
@@ -548,7 +581,7 @@ impl Workspace {
         let cur = rows.get(sel).cloned();
         let details: gpui::AnyElement = match &cur {
             Some(BpRow::Line(p, l, b)) => {
-                let field = self.debug.read(cx).bp_dialog.as_ref().map_or(BpField::Condition, |d| d.field);
+                let field = self.debugs.breakpoints.read(cx).dialog.as_ref().map_or(BpField::Condition, |d| d.field);
                 let (p2, l2) = (p.clone(), *l);
                 let text_field = |f: BpField, id: &'static str, label: &'static str, hint: &'static str| {
                     let on = editing && field == f;
@@ -574,7 +607,7 @@ impl Workspace {
                                 .when(on, |x| x.child(div().w(px(1.5)).h(ui_px(15.)).bg(Theme::caret())))
                                 .when(on, |x| x.relative().child(crate::ui_kit::focus_ring(crate::ui_kit::RADIUS, 0.)))
                                 .on_click(cx.listener(move |this, _, _, cx| {
-                                    if let Some(d) = this.debug.as_mut(cx).bp_dialog.as_mut() {
+                                    if let Some(d) = this.debugs.breakpoints.as_mut(cx).dialog.as_mut() {
                                         d.editing = true;
                                         d.field = f;
                                     }
@@ -645,7 +678,7 @@ impl Workspace {
                             .when(editing, |x| x.child(div().w(px(1.5)).h(ui_px(15.)).bg(Theme::caret())))
                             .when(editing, |x| x.relative().child(crate::ui_kit::focus_ring(crate::ui_kit::RADIUS, 0.)))
                             .on_click(cx.listener(|this, _, _, cx| {
-                                if let Some(d) = this.debug.as_mut(cx).bp_dialog.as_mut() {
+                                if let Some(d) = this.debugs.breakpoints.as_mut(cx).dialog.as_mut() {
                                     d.editing = true;
                                 }
                                 cx.notify();
@@ -750,7 +783,7 @@ impl Workspace {
                                     }
                                 })))
                                 .child(button("bp-done", i18n::mark("Done"), true, true).on_click(cx.listener(|this, _, _, cx| {
-                                    this.debug.as_mut(cx).bp_dialog = None;
+                                    this.debugs.breakpoints.as_mut(cx).dialog = None;
                                     this.bp_drop_empty_classes(cx);
                                     cx.notify();
                                 }))),
@@ -761,18 +794,58 @@ impl Workspace {
     }
 }
 
+/// What several debuggers say of the same breakpoints: one that found the line is enough
+/// (a Python debugger does not know a page's scripts). None: no debugger knows the file.
+fn merge_verified<'a>(lists: impl Iterator<Item = &'a Vec<Option<usize>>>) -> Option<Vec<Option<usize>>> {
+    lists.cloned().reduce(|mut a, b| {
+        a.resize(a.len().max(b.len()), None);
+        for (a, b) in a.iter_mut().zip(b) {
+            *a = a.or(b);
+        }
+        a
+    })
+}
+
 impl DebugModel {
     /// setBreakpoints for one file; the reply says which are verified (`DebugEvent::Verified`).
     pub(super) fn set_breakpoints(&mut self, path: &Path, bps: &[SourceBreakpoint], cx: &mut Context<Self>) {
         let Some(s) = self.session.as_ref().filter(|s| s.state != State::Ended) else { return };
         let rx = s.client.request("setBreakpoints", dap::set_breakpoints_args(path, bps));
         let path = path.to_path_buf();
+        // The last reply was about other breakpoints.
+        self.verified.remove(&path);
         cx.spawn(async move |this, cx| {
             let Ok(Ok(v)) = rx.await else { return };
             // Replies list the temporary breakpoint last; editors only know the user's.
             let verified = dap::parse_breakpoints(&v);
-            let _ = this.update(cx, |_, cx| cx.emit(DebugEvent::Verified(path, verified)));
+            let _ = this.update(cx, |this, cx| {
+                if this.state().is_some_and(|s| s != State::Ended) {
+                    this.verified.insert(path.clone(), verified);
+                    cx.emit(DebugEvent::Verified(path));
+                }
+            });
         })
         .detach();
+    }
+
+    /// The exception breakpoints of now, to a debugger that runs.
+    pub(super) fn send_exception_breakpoints(&mut self, cx: &mut Context<Self>) {
+        if self.state().is_some_and(|s| s != State::Ended) {
+            let args = if self.hunted.is_some() { failure_args() } else { self.breakpoints.read(cx).exception_args() };
+            self.request("setExceptionBreakpoints", args, cx);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::merge_verified;
+
+    #[test]
+    fn one_debugger_verifies_for_all() {
+        let (python, page) = (vec![Some(3), None, Some(9)], vec![None, None]);
+        assert_eq!(merge_verified([&page, &python].into_iter()), Some(vec![Some(3), None, Some(9)]));
+        assert_eq!(merge_verified([&python].into_iter()), Some(python.clone()));
+        assert_eq!(merge_verified(std::iter::empty()), None);
     }
 }

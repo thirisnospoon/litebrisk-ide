@@ -52,7 +52,7 @@ impl Workspace {
                 self.status = msg.clone();
                 self.show_toast(msg.clone(), *error, cx);
             }
-            NbEvent::DebugReady(uid, port) => self.attach_to_cell(nb, *uid, *port, cx),
+            NbEvent::DebugReady(uid, port) => self.attach_to_cell(nb, *uid, *port, window, cx),
             NbEvent::RunEnded(took) => self.long_task_ended(*took),
             NbEvent::DebugDone(uid) => self.cell_debugged(&nb, *uid, cx),
             NbEvent::BreakpointsChanged(ed) => self.breakpoints_changed(ed.clone(), cx),

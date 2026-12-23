@@ -1,5 +1,5 @@
 //! Why a run failed, read from the end of its output, for the failures the IDE can help with:
-//! a module that is not installed and a port that is taken.
+//! a module that is not installed and a port that is taken. Also which exception ended it.
 
 use crate::{Command, RunConfig};
 
@@ -27,6 +27,67 @@ pub fn find(output: &str, cfg: &RunConfig, cmd: &Command) -> Option<Failure> {
     }
     let last = if cfg.kind.is_tests() { lines.len() } else { LAST };
     lines.iter().rev().take(last).find_map(|l| missing_module(l)).map(Failure::MissingModule)
+}
+
+/// The exception a run or a test ended with, as its output shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Raised {
+    /// The class, with its module unless it is a builtin: `ValueError`, `shop.errors.OutOfStock`.
+    pub class: String,
+    /// The first line of its text; may be empty.
+    pub message: String,
+}
+
+/// The exception of the last traceback in `output`: Python's own, that of an exception group,
+/// or a pytest report, where the end of an error stands behind `E` and its place is the line
+/// `test_x.py:7: ValueError`. Ctrl+C is not a failure.
+pub fn raised(output: &str) -> Option<Raised> {
+    let lines: Vec<&str> = output.lines().map(ungrouped).collect();
+    let last = |l: &&str| l.starts_with("Traceback (most recent call last)") || l.starts_with("Exception Group Traceback (most recent call last)");
+    let raised = match lines.iter().rposition(last) {
+        // The frames and their source lines are indented.
+        Some(at) => lines[at + 1..].iter().find(|l| !l.is_empty() && !l.starts_with([' ', '\t'])).and_then(|l| exception_line(l)),
+        None => {
+            let (at, class) = lines.iter().enumerate().rev().find_map(|(i, l)| Some((i, place_line(l)?)))?;
+            let mut said = lines[..at].iter().rev().filter_map(|l| l.strip_prefix("E ")).filter_map(|l| exception_line(l.trim()));
+            // `assert a == b` is shown without the name of its exception.
+            let same = |r: &Raised| r.class.rsplit('.').next() == class.rsplit('.').next();
+            Some(said.find(same).unwrap_or(Raised { class, message: String::new() }))
+        }
+    };
+    raised.filter(|r| r.class != "KeyboardInterrupt")
+}
+
+/// A line of an exception group without the bars that draw the group.
+fn ungrouped(line: &str) -> &str {
+    let bare = line.trim_start_matches([' ', '|', '+']);
+    match line[..line.len() - bare.len()].rfind(['|', '+']) {
+        Some(bar) => line[bar + 1..].strip_prefix(' ').unwrap_or(&line[bar + 1..]),
+        None => line,
+    }
+    .trim_end()
+}
+
+/// `ValueError: boom`, `shop.errors.OutOfStock`.
+fn exception_line(line: &str) -> Option<Raised> {
+    let (class, message) = line.split_once(": ").unwrap_or((line.trim_end_matches(':'), ""));
+    is_class(class).then(|| Raised { class: class.into(), message: message.trim().into() })
+}
+
+/// The exception's class in pytest's `tests\test_x.py:7: ValueError`.
+fn place_line(line: &str) -> Option<String> {
+    let (place, class) = line.rsplit_once(": ")?;
+    let (file, number) = place.rsplit_once(':')?;
+    (file.ends_with(".py") && !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit()) && is_class(class)).then(|| class.to_string())
+}
+
+fn is_class(s: &str) -> bool {
+    s.split('.').all(|part| {
+        let mut chars = part.chars();
+        chars.next().is_some_and(|c| c == '_' || c.is_alphabetic()) && chars.all(|c| c == '_' || c.is_alphanumeric())
+            // A function's local class: `make.<locals>.Broken`.
+            || part == "<locals>"
+    })
 }
 
 fn missing_module(line: &str) -> Option<String> {
@@ -152,6 +213,37 @@ mod tests {
     }
 
     const TRACE: &str = "Traceback (most recent call last):\n  File \"C:\\p\\app.py\", line 1, in <module>\n    import yaml\n";
+
+    #[test]
+    fn exceptions_of_scripts() {
+        let raised = |s: &str| super::raised(s).map(|r| (r.class, r.message));
+        let some = |c: &str, m: &str| Some((c.to_string(), m.to_string()));
+        assert_eq!(raised(&format!("out\n{TRACE}ValueError: bad: 'x'\n")), some("ValueError", "bad: 'x'"));
+        assert_eq!(raised(&format!("{TRACE}shop.errors.OutOfStock\r\n")), some("shop.errors.OutOfStock", ""));
+        assert_eq!(raised(&format!("{TRACE}__main__.make.<locals>.Помилка: ні\nmore text\n")), some("__main__.make.<locals>.Помилка", "ні"));
+        // The one that came last.
+        let chained = format!("{TRACE}KeyError: 'a'\n\nThe above exception was the direct cause of the following exception:\n\n{TRACE}RuntimeError: b\n");
+        assert_eq!(raised(&chained), some("RuntimeError", "b"));
+        let group = "  + Exception Group Traceback (most recent call last):\n  |   File \"a.py\", line 9, in <module>\n  |     f()\n  | ExceptionGroup: two (2 sub-exceptions)\n  +-+---------------- 1 ----------------\n    | ValueError: 1\n    +---------------- 2 ----------------\n    | TypeError: 2\n    +------------------------------------\n";
+        assert_eq!(raised(group), some("ExceptionGroup", "two (2 sub-exceptions)"));
+        // No exception, Ctrl+C, an unfinished traceback, a word that only looks like it.
+        for s in ["", "error: no such file\n", &format!("{TRACE}KeyboardInterrupt\n"), TRACE, "Note: this is fine\n", &format!("{TRACE}not a class: x\n")] {
+            assert_eq!(raised(s), None, "{s}");
+        }
+    }
+
+    #[test]
+    fn exceptions_of_tests() {
+        let raised = |s: &str| super::raised(s).map(|r| (r.class, r.message));
+        let some = |c: &str, m: &str| Some((c.to_string(), m.to_string()));
+        let assertion = "    def test_a():\n>       assert f() == 2\nE       assert 1 == 2\nE        +  where 1 = f()\n\ntests\\test_a.py:4: AssertionError\n";
+        assert_eq!(raised(assertion), some("AssertionError", ""));
+        let error = ">       int('zz')\nE       ValueError: invalid literal for int() with base 10: 'zz'\n\ntest_a.py:9: ValueError\n";
+        assert_eq!(raised(error), some("ValueError", "invalid literal for int() with base 10: 'zz'"));
+        assert_eq!(raised("test_a.py:9: in helper\n"), None);
+        let unittest = "Traceback (most recent call last):\n  File \"t.py\", line 5, in test_b\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n";
+        assert_eq!(raised(unittest), some("AssertionError", "1 != 2"));
+    }
 
     #[test]
     fn missing_modules() {

@@ -322,7 +322,7 @@ Enters a configuration with Environment `B=explicit` and `.env` in Paths to .env
 
 Folder: empty. Writes `server.py`, `client.py` and their configurations.
 
-Creates a Compound `Both` in the dialog, checks that an unknown name is rejected, runs it (two Run tabs) and checks the message when debugging it.
+Creates a Compound `Both` in the dialog, checks that an unknown name is rejected, runs it (two Run tabs) and debugs it (two debug sessions).
 
 ### `LITEBRISK_IDE_SMOKE_BEFORE=1`
 
@@ -661,6 +661,12 @@ Folder: empty. Creates a `.venv` and a local package index in `wheels/`; does no
 Checks: a curl command pasted into an `.http` file, its undo, and Copy Request as cURL; the warning, completion and `Ctrl+B` for names of environment variables; Paste JSON as Classes with one undo; newer versions after the dependencies in `requirements.txt` and `pyproject.toml`, a click and `Alt+Enter` that update them, and none in a file with an index of its own.
 
 `=hold` stops on the versions, `=hold-json` on the dialog, `=hold-env` on the completion. Exits with code 1 on a failed check.
+
+### `LITEBRISK_IDE_SMOKE_DEBUGMANY=1`
+
+Folder: empty. Needs a Python; the JavaScript part opens a page in Chrome or Edge, when there is one.
+
+Debugs a Compound of two programs with one shared breakpoint: the second stop does not take the window from the first, a step moves only its own program, the waiting one comes to the front, a page's JavaScript is debugged beside them, all stop at once. Then a script and a unittest fail and are run again until their exception, past a breakpoint, and a failure that does not come back is told. A profile shows its times at the `def` lines until an edit. The memory list shows a running program and stops it. Exits with code 1 on a failed check. `=debug`, `=repeat`, `=profile` and `=memory` stop there and leave the window open.
 
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 

@@ -11,8 +11,7 @@ use crate::theme::ui_px;
 use crate::theme::{mono_font, Theme};
 use dap::attach::{process_lines, process_target};
 use dap::console::{common_prefix, completion_start, order_completions};
-use dap::exceptions::exception_args;
-use dap::exceptions::ExcClass;
+use dap::exceptions::{exception_args, exception_name, failure_args, ExcClass};
 use dap::source::{hover_expression, inline_values, statement_text, targets_on_statement};
 use dap::values::{decode_hex_repr, full_value_expression, python_order, return_label};
 use dap::{Client, Event, Frame, Launch, SourceBreakpoint, Variable};
@@ -24,6 +23,7 @@ use gpui::{
 use keymap::Action;
 use run::RunConfig;
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -32,11 +32,16 @@ mod cells;
 #[cfg(feature = "smoke")]
 mod browser_smoke;
 mod console;
+mod repeat;
 mod session;
+mod sessions;
 #[cfg(feature = "smoke")]
 mod smoke;
 mod variables;
 mod window;
+
+pub(super) use sessions::create;
+pub use sessions::{DebugHow, Repeat, Sessions};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StoredBp {
@@ -103,7 +108,7 @@ impl BpField {
 pub enum BpRow {
     Raised,
     Uncaught,
-    /// An exception breakpoint for one class (index into `exc_classes`).
+    /// An exception breakpoint for one class (index into `Breakpoints::exc_classes`).
     Class(usize, ExcClass),
     Line(PathBuf, usize, Breakpoint),
 }
@@ -213,15 +218,17 @@ pub struct DebuggedCell {
 pub enum DebugEvent {
     Status(String),
     Toast(String, bool),
-    /// Show the Debug window in the bottom panel.
-    ShowWindow,
+    /// The program stopped: the Debug window shows it, unless another session is in use.
+    Stopped,
+    /// The user let the program go on.
+    Resumed,
     /// A frame was selected: open its file at the line and mark it as the execution point.
     ShowFrame(PathBuf, usize),
     /// The values of the stop's frame next to the lines of this file, up to the stop line.
     InlineValues(PathBuf, usize, Vec<Variable>),
     /// Execution marks and inline values go (from these files and wherever one is shown).
     ClearMarks(Vec<PathBuf>),
-    /// The session ended: no breakpoint is verified any more.
+    /// The session ended.
     Ended,
     /// The debugged program ended by itself, this long after its start.
     ProgramEnded(std::time::Duration),
@@ -235,8 +242,8 @@ pub enum DebugEvent {
     SendBreakpoints(PathBuf),
     /// A forced step stopped: every file's breakpoints go back to the debugger.
     RestoreBreakpoints,
-    /// The reply to setBreakpoints for this file: which lines are verified.
-    Verified(PathBuf, Vec<Option<usize>>),
+    /// This file's breakpoints are verified, or no longer (see `DebugModel::verified`).
+    Verified(PathBuf),
     /// Open tables evaluate again in this frame / show that their rows are old.
     RefreshDataViews(Arc<Client>, Option<i64>),
     StaleDataViews(String),
@@ -260,23 +267,25 @@ pub enum DebugEvent {
 
 impl EventEmitter<DebugEvent> for DebugModel {}
 
-/// The model, created with the workspace (the gutter reads its stored breakpoints at the
-/// first file open), with its events going to `Workspace::on_debug_event`.
-pub(super) fn create(root: &Path, window: &mut Window, cx: &mut Context<Workspace>) -> Entity<DebugModel> {
-    let debug = cx.new(|cx| DebugModel::new(root, cx));
-    cx.subscribe_in(&debug, window, |this, _, ev, window, cx| this.on_debug_event(ev, window, cx)).detach();
-    // The workspace draws the chooser and the Breakpoints dialog from the model's state.
+/// A session's model, with its events going to `Workspace::on_debug_event`.
+fn create_model(root: &Path, breakpoints: &Entity<Breakpoints>, window: &Window, cx: &mut Context<Workspace>) -> Entity<DebugModel> {
+    let debug = cx.new(|cx| DebugModel::new(root, breakpoints.clone(), cx));
+    cx.subscribe_in(&debug, window, |this, source, ev, window, cx| this.on_debug_event(source, ev, window, cx)).detach();
+    // The workspace draws the session tabs and the chooser from the model's state.
     cx.observe(&debug, |_, _, cx| cx.notify()).detach();
     debug
 }
 
 impl Workspace {
-    /// What the debugger asks of the workspace.
-    fn on_debug_event(&mut self, ev: &DebugEvent, window: &mut Window, cx: &mut Context<Self>) {
+    /// What the session of `source` asks of the workspace.
+    fn on_debug_event(&mut self, source: &Entity<DebugModel>, ev: &DebugEvent, window: &mut Window, cx: &mut Context<Self>) {
         match ev {
+            // The editors show the session in front only.
+            DebugEvent::ShowFrame(..) | DebugEvent::InlineValues(..) | DebugEvent::ClearMarks(_) if *source != self.debug => {}
             DebugEvent::Status(s) => self.status = s.clone(),
             DebugEvent::Toast(t, error) => self.show_toast(t.clone(), *error, cx),
-            DebugEvent::ShowWindow => self.bottom = Some(BottomTool::Debug),
+            DebugEvent::Stopped => self.debug_stopped(source, window, cx),
+            DebugEvent::Resumed => self.debug_resumed(window, cx),
             DebugEvent::ShowFrame(p, line) => {
                 let focus_back = self.debug.read(cx).focus.is_focused(window);
                 if let Some((nb, ed)) = self.cell_of(p, cx) {
@@ -315,31 +324,15 @@ impl Workspace {
                     });
                 }
             }
-            DebugEvent::ClearMarks(marked) => {
-                for e in self.debug_editors(cx) {
-                    if e.read(cx).path.as_ref().is_some_and(|p| marked.contains(p)) || e.read(cx).exec_line.is_some() {
-                        e.update(cx, |e, cx| {
-                            e.exec_line = None;
-                            e.clear_inline_values();
-                            cx.notify();
-                        });
-                    }
-                }
-            }
+            DebugEvent::ClearMarks(marked) => self.clear_debug_marks(marked, cx),
             DebugEvent::Ended => {
-                for e in self.debug_editors(cx) {
-                    e.update(cx, |e, cx| {
-                        e.clear_breakpoints_verified();
-                        cx.notify();
-                    });
-                }
+                self.show_all_verified(cx);
+                self.show_waiting_session(window, cx);
             }
             DebugEvent::ProgramEnded(took) => self.long_task_ended(*took),
             DebugEvent::Initialized => {
-                for (p, _) in self.debug_breakpoints(cx) {
-                    self.send_breakpoints(&p, cx);
-                }
-                self.debug.update(cx, |d, cx| d.configure(cx));
+                self.send_all_breakpoints(source, cx);
+                source.update(cx, |d, cx| d.configure(cx));
             }
             DebugEvent::CellAttached(c) => {
                 let _ = c.notebook.update(cx, |v, cx| v.run_debugged(c.uid, cx));
@@ -347,31 +340,20 @@ impl Workspace {
             DebugEvent::CellStopped(c) => {
                 let _ = c.notebook.update(cx, |v, cx| v.stop_debugged(c.uid, cx));
             }
-            DebugEvent::SendBreakpoints(p) => self.send_breakpoints(p, cx),
-            DebugEvent::RestoreBreakpoints => {
-                for (p, _) in self.debug_breakpoints(cx) {
-                    self.send_breakpoints(&p, cx);
-                }
-            }
-            DebugEvent::Verified(p, verified) => {
-                if let Some(ed) = self.debug_editor(p, cx) {
-                    ed.update(cx, |e, cx| {
-                        e.set_breakpoints_verified(verified);
-                        cx.notify();
-                    });
-                }
-            }
+            DebugEvent::SendBreakpoints(p) => self.send_breakpoints_to(source, p, cx),
+            DebugEvent::RestoreBreakpoints => self.send_all_breakpoints(source, cx),
+            DebugEvent::Verified(p) => self.show_verified(p, cx),
             DebugEvent::RefreshDataViews(client, frame) => {
-                for v in self.data_views() {
+                for v in self.data_views(source, cx) {
                     v.update(cx, |v, cx| v.refresh(client.clone(), *frame, cx));
                 }
             }
             DebugEvent::StaleDataViews(why) => {
-                for v in self.data_views() {
+                for v in self.data_views(source, cx) {
                     v.update(cx, |v, cx| v.set_stale(why, cx));
                 }
             }
-            DebugEvent::ViewData(expr, client, frame) => self.show_data_view(expr.clone(), client.clone(), *frame, window, cx),
+            DebugEvent::ViewData(expr, client, frame) => self.show_data_view(source, expr.clone(), client.clone(), *frame, window, cx),
             DebugEvent::OpenText(title, text) => {
                 let ed = cx.new(|cx| {
                     let mut e = Editor::scratch(text, cx);
@@ -383,11 +365,10 @@ impl Workspace {
             DebugEvent::OpenAt(p, line) => self.open_console_link(p, *line, window, cx),
             DebugEvent::QuickDoc(ed, pos, at) => self.quick_doc(ed.clone(), Some((*pos, *at)), cx),
             DebugEvent::VarMenu(i, pos) => self.var_menu(*i, *pos, cx),
-            DebugEvent::Attach(pid, label) => self.attach_to_process(*pid, label.clone(), cx),
+            DebugEvent::Attach(pid, label) => self.attach_to_process(*pid, label.clone(), window, cx),
             DebugEvent::OfferDebugpy(msg, python, then) => {
                 self.status = msg.clone();
-                self.install_offer =
-                    Some(crate::workspace::install_offer_ui::InstallOffer { package: "debugpy", python: python.clone(), then: (**then).clone() });
+                self.offer_debugpy(python.clone(), (**then).clone());
             }
             DebugEvent::Dispatch(action) => self.dispatch_clicked(*action, window, cx),
         }
@@ -395,11 +376,46 @@ impl Workspace {
     }
 }
 
+/// The breakpoints outside the editors, one set for every debug session of the window.
+pub struct Breakpoints {
+    /// Those of files that are not open.
+    pub stored: Vec<StoredBp>,
+    /// Python Exception Breakpoint: stop on raised (even handled) / uncaught exceptions.
+    pub exc_raised: bool,
+    pub exc_uncaught: bool,
+    pub exc_classes: Vec<ExcClass>,
+    /// Mute Breakpoints: none are sent (exception breakpoints neither); for this window only.
+    pub muted: bool,
+    /// View Breakpoints, while it is open.
+    pub dialog: Option<BpDialog>,
+}
+
+impl Breakpoints {
+    fn new(root: &Path) -> Self {
+        let (exc_raised, exc_uncaught) = load_exc(root);
+        Self { stored: load(root), exc_raised, exc_uncaught, exc_classes: load_exc_classes(root), muted: false, dialog: None }
+    }
+
+    /// setExceptionBreakpoints arguments for the current settings.
+    fn exception_args(&self) -> Value {
+        exception_args(self.muted, self.exc_raised, self.exc_uncaught, &self.exc_classes)
+    }
+}
+
+/// One debug session and its tab in the Debug window: the program's frames, variables,
+/// watches and console. The tab stays after the program ended, until another session takes it.
 pub struct DebugModel {
     root: PathBuf,
+    breakpoints: Entity<Breakpoints>,
     pub session: Option<Session>,
-    /// Breakpoints of files that are not open.
-    pub stored: Vec<StoredBp>,
+    /// What the tab is called: the configuration, the process or the notebook.
+    pub name: String,
+    /// It stopped at this time while another session was in use, and was not looked at since.
+    waiting: Option<std::time::Instant>,
+    /// The user's last step (true) or Resume, until the next stop.
+    commanded: Option<(std::time::Instant, bool)>,
+    /// The debugger's replies to setBreakpoints, by file.
+    verified: HashMap<PathBuf, Vec<Option<usize>>>,
     pub console: Vec<(String, Line)>,
     pub input: String,
     history: Vec<String>,
@@ -409,7 +425,7 @@ pub struct DebugModel {
     pub frames: Vec<Frame>,
     pub frame: usize,
     pub vars: Vec<VarRow>,
-    /// Watch expressions (persisted per project).
+    /// This session's watch expressions; it starts with those saved for the project.
     pub watches: Vec<String>,
     /// The selected row of the variables tree.
     pub sel: Option<usize>,
@@ -438,19 +454,16 @@ pub struct DebugModel {
     marked: Vec<PathBuf>,
     /// The configuration of the last session (Rerun).
     pub last: Option<RunConfig>,
+    /// Rerun repeats a failure again (the last session was started to).
+    last_repeat: Option<Repeat>,
+    /// The failure the program is run for, until it stops there.
+    hunted: Option<Repeat>,
     /// The adapter is being started; no session yet.
     pub pending: bool,
     /// Bumped by every start and stop: a start that finishes late is dropped.
     gen: u64,
     /// When the last session was started or attached (Ctrl+F2 stops the newer of it and a run).
     started: Option<std::time::Instant>,
-    /// Python Exception Breakpoint: stop on raised (even handled) / uncaught exceptions.
-    pub exc_raised: bool,
-    pub exc_uncaught: bool,
-    pub exc_classes: Vec<ExcClass>,
-    pub bp_dialog: Option<BpDialog>,
-    /// Mute Breakpoints: none are sent (exception breakpoints neither); for this window only.
-    pub muted: bool,
     /// The program's threads at a stop: (id, name). The chooser shows when there are several.
     pub threads: Vec<(i64, String)>,
     pub threads_open: bool,
@@ -479,11 +492,15 @@ pub struct Chooser {
 }
 
 impl DebugModel {
-    pub fn new(root: &Path, cx: &mut gpui::App) -> Self {
+    fn new(root: &Path, breakpoints: Entity<Breakpoints>, cx: &mut gpui::App) -> Self {
         Self {
             root: root.to_path_buf(),
+            breakpoints,
             session: None,
-            stored: load(root),
+            name: String::new(),
+            waiting: None,
+            commanded: None,
+            verified: HashMap::new(),
             console: Vec::new(),
             input: String::new(),
             history: load_history(),
@@ -509,14 +526,11 @@ impl DebugModel {
             vars_bar: Default::default(),
             marked: Vec::new(),
             last: None,
+            last_repeat: None,
+            hunted: None,
             pending: false,
             gen: 0,
             started: None,
-            exc_raised: load_exc(root).0,
-            exc_uncaught: load_exc(root).1,
-            exc_classes: load_exc_classes(root),
-            bp_dialog: None,
-            muted: false,
             threads: Vec::new(),
             threads_open: false,
             chooser: None,
@@ -526,9 +540,10 @@ impl DebugModel {
         }
     }
 
-    /// setExceptionBreakpoints arguments for the current settings.
-    pub fn exception_args(&self) -> Value {
-        exception_args(self.muted, self.exc_raised, self.exc_uncaught, &self.exc_classes)
+    /// The process the session runs in: the adapter with the program below it, or the browser
+    /// or Node.js itself. None for a cell, which runs in its notebook's kernel.
+    pub fn pid(&self) -> Option<u32> {
+        self.session.as_ref()?.client.pid()
     }
 
     /// A session is starting, running or paused (Stop applies).
@@ -769,8 +784,26 @@ fn load_watches(root: &Path) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn save_watches(root: &Path, list: &[String]) {
+/// Saves a change of one session's watches. The other sessions have lists of their own: only
+/// what changed goes into the saved one.
+fn save_watch_change(root: &Path, from: Option<&str>, to: Option<&str>) {
+    let mut list = load_watches(root);
+    change_watch(&mut list, from, to);
     store_project_entry(&watches_path(), root.to_string_lossy().to_lowercase(), (!list.is_empty()).then(|| json!(list)));
+}
+
+/// `from` becomes `to` where it stands; without `from`, or when it is not there, `to` goes last.
+fn change_watch(list: &mut Vec<String>, from: Option<&str>, to: Option<&str>) {
+    let known = to.is_some_and(|t| list.iter().any(|w| w == t));
+    let to = to.filter(|_| !known).map(str::to_string);
+    match (from.and_then(|f| list.iter().position(|w| w == f)), to) {
+        (Some(i), Some(t)) => list[i] = t,
+        (Some(i), None) => {
+            list.remove(i);
+        }
+        (None, Some(t)) => list.push(t),
+        (None, None) => {}
+    }
 }
 
 /// `python [opts] (-m module | script) args` → what debugpy launches.
@@ -846,7 +879,6 @@ fn append_output(console: &mut Vec<(String, Line)>, cr: &mut bool, text: &str, k
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashMap;
 
     fn output(chunks: &[&str]) -> Vec<String> {
         let (mut console, mut cr) = (Vec::new(), false);
@@ -878,6 +910,20 @@ mod tests {
         assert_eq!(read(), json!({"c:/a": [4]}));
         assert_eq!(std::fs::read(dir.join("breakpoints.json.bak")).unwrap(), b"{\"c:/d\": \xff\xfe");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn saved_watches_take_one_session_s_changes() {
+        let mut saved = vec!["a".to_string(), "other session's".into(), "b".into()];
+        change_watch(&mut saved, None, Some("c"));
+        change_watch(&mut saved, Some("a"), Some("a.x"));
+        change_watch(&mut saved, Some("b"), None);
+        assert_eq!(saved, ["a.x", "other session's", "c"]);
+        // Known already, gone already, edited into one that is there.
+        change_watch(&mut saved, None, Some("c"));
+        change_watch(&mut saved, Some("gone"), None);
+        change_watch(&mut saved, Some("c"), Some("a.x"));
+        assert_eq!(saved, ["a.x", "other session's"]);
     }
 
     #[test]

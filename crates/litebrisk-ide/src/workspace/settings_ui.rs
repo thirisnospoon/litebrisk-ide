@@ -59,6 +59,8 @@ pub(super) enum SetCtl {
     LineProblems(u8),
     LineBlame,
     NotebookProblems,
+    ProfileHints,
+    MemoryFigure,
     Animations,
     Celebrate,
     ShortcutHints,
@@ -85,6 +87,7 @@ pub(super) enum SetCtl {
     ProjectSetup,
     WelcomeBack,
     ClipboardLinks,
+    RepeatFailure,
     EnvNames,
     PackageVersions,
     TabRows(bool),
@@ -112,7 +115,7 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            [Language, Themes, ThemeFromPicture, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors].to_vec();
+            [Language, Themes, ThemeFromPicture, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors, MemoryFigure].to_vec();
         if platform::taskbar::SUPPORTED {
             v.extend([TaskbarFlash, TaskbarProgress, TaskbarRecent]);
         }
@@ -126,14 +129,14 @@ impl SettingsDialog {
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
-        v.extend([LineBlame, NotebookProblems, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([LineBlame, NotebookProblems, ProfileHints, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
         if settings::vim_mode() {
             v.extend((0..3).map(VimEscape));
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -379,6 +382,9 @@ impl Workspace {
             SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
             SetCtl::WelcomeBack => self.settings_edit(|s| s.welcome_back = !s.welcome_back, window),
             SetCtl::ClipboardLinks => self.settings_edit(|s| s.clipboard_links = !s.clipboard_links, window),
+            SetCtl::RepeatFailure => self.settings_edit(|s| s.repeat_failure = !s.repeat_failure, window),
+            SetCtl::ProfileHints => self.settings_edit(|s| s.profile_hints = !s.profile_hints, window),
+            SetCtl::MemoryFigure => self.settings_edit(|s| s.memory_figure = !s.memory_figure, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
             SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
             SetCtl::TaskbarProgress => self.settings_edit(|s| s.taskbar_progress = !s.taskbar_progress, window),
@@ -646,6 +652,30 @@ impl Workspace {
             SetCtl::ClipboardLinks,
             cx,
         );
+        let repeat_failure = checkbox(
+            "set-repeat-failure",
+            s.repeat_failure,
+            tr("Offer to run again and stop at the failure"),
+            tr("(after an exception in a Python run or test)"),
+            SetCtl::RepeatFailure,
+            cx,
+        );
+        let profile_hints = checkbox(
+            "set-profile-hints",
+            s.profile_hints,
+            tr("Show the time of functions after Profile"),
+            tr("(at their definitions, until the code changes)"),
+            SetCtl::ProfileHints,
+            cx,
+        );
+        let memory = checkbox(
+            "set-memory-figure",
+            s.memory_figure,
+            tr("Show memory use in the status bar"),
+            tr("(of Litebrisk IDE and what it started; a click lists them)"),
+            SetCtl::MemoryFigure,
+            cx,
+        );
         let colors = checkbox("set-colors", s.project_colors, tr("A color for every project"), tr("(on its badge in the title bar)"), SetCtl::ProjectColors, cx);
         let taskbar = platform::taskbar::SUPPORTED.then(|| {
             div()
@@ -802,6 +832,7 @@ impl Workspace {
                                 .child(row(tr("Animations"), animations))
                                 .child(row("", celebrate))
                                 .child(row(tr("Project colors"), colors))
+                                .child(row(tr("Memory use"), memory))
                                 .when_some(taskbar, |d, t| d.child(row(tr("Taskbar button"), t)))
                                 .child(row(tr("Shortcuts"), hints))
                                 .child(row(tr("Pressed shortcuts"), shown))
@@ -828,6 +859,7 @@ impl Workspace {
                                 .child(row(tr("Inline problems"), line_problems))
                                 .child(row(tr("Git blame"), line_blame))
                                 .child(row(tr("Notebooks"), notebook_problems))
+                                .child(row(tr("Profiler"), profile_hints))
                                 .child(row(tr("Whitespaces"), whitespace))
                                 .child(row(tr("Secrets"), secrets))
                                 .child(row(tr("CSV files"), csv))
@@ -870,6 +902,7 @@ impl Workspace {
                                 .child(row("", plots))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))
                                 .child(row("", run_help))
+                                .child(row("", repeat_failure))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PROJECTS")))
                                 .child(row("", setup))
                                 .child(row("", welcome_back))

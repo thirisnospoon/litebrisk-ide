@@ -110,11 +110,22 @@ impl Ctl {
     }
 }
 
+impl crate::Started for Ctl {
+    fn stop(&self) {
+        Ctl::stop(self);
+    }
+
+    fn pid(&self) -> Option<u32> {
+        let node = self.process.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(Child::id);
+        node.or_else(|| self.browser.lock().unwrap_or_else(|e| e.into_inner()).as_ref().map(|b| b.0.id()))
+    }
+}
+
 /// Starts the adapter; the Debug window then sends `initialize` and `launch` as to debugpy.
 pub fn start() -> std::io::Result<(Arc<Client>, futures::channel::mpsc::UnboundedReceiver<Event>)> {
     let ctl = Arc::new(Ctl::default());
     let c2 = ctl.clone();
-    Client::in_process(move |reqs, out| serve(reqs, out, ctl), move || c2.stop())
+    Client::in_process(move |reqs, out| serve(reqs, out, ctl), c2)
 }
 
 /// Messages to the Debug window.

@@ -213,13 +213,13 @@ impl Editor {
         text_byte(&self.hints_on(line, text), text.len(), shown)
     }
 
-    /// Mouse move: the full text of a shortened hint under `p` becomes a tooltip. True when
-    /// the tooltip changed.
+    /// Mouse move: the full text of a shortened hint under `p`, or what is known of a time
+    /// after a `def`, becomes a tooltip. True when the tooltip changed.
     pub(super) fn hover_inlay(&mut self, p: Point<Pixels>) -> bool {
         let hint = self.hint_under(p);
         let on_note = hint.as_ref().is_some_and(|(line, h)| self.version_notes.on_line(*line, &self.buffer.line(*line)).iter().any(|(b, _)| *b == h.byte));
         let hand = std::mem::replace(&mut self.version_notes.hover, on_note) != on_note;
-        let tip = hint.and_then(|(_, h)| Some((p, h.full?)));
+        let tip = hint.and_then(|(_, h)| h.full).or_else(|| self.profile_details_at(p)).map(|text| (p, text));
         let changed = tip.as_ref().map(|t| &t.1) != self.inlays.tip.as_ref().map(|t| &t.1);
         self.inlays.tip = tip;
         changed || hand

@@ -114,6 +114,8 @@ pub fn viewable(type_name: &str) -> Option<&'static str> {
 pub struct DataView {
     pub title: String,
     pub expr: String,
+    /// The debug session (`DebugModel`) whose program holds the value.
+    pub session: gpui::EntityId,
     client: Arc<Client>,
     frame: Option<i64>,
     /// Bumped on every stop: the program caches sort/filter results per stop.
@@ -148,7 +150,7 @@ fn field(cx: &mut Context<DataView>) -> Entity<Editor> {
 }
 
 impl DataView {
-    pub fn new(expr: String, client: Arc<Client>, frame: Option<i64>, cx: &mut Context<Self>) -> Self {
+    pub fn new(expr: String, session: gpui::EntityId, client: Arc<Client>, frame: Option<i64>, cx: &mut Context<Self>) -> Self {
         let filter = field(cx);
         let format = field(cx);
         for f in [&filter, &format] {
@@ -157,6 +159,7 @@ impl DataView {
         let mut v = Self {
             title: expr.clone(),
             expr,
+            session,
             client,
             frame,
             stop: 1,

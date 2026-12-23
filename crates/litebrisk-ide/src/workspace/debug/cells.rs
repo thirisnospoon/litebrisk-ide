@@ -37,20 +37,20 @@ impl Workspace {
     }
 
     /// The kernel of `nb` waits for a debugger on `port`: attach, then the cell runs.
-    pub(in crate::workspace) fn attach_to_cell(&mut self, nb: Entity<NotebookView>, uid: u64, port: u16, cx: &mut Context<Self>) {
-        if self.debug.read(cx).is_live() {
-            self.debug.update(cx, |d, cx| d.stop(cx));
-        }
+    pub(in crate::workspace) fn attach_to_cell(&mut self, nb: Entity<NotebookView>, uid: u64, port: u16, window: &mut Window, cx: &mut Context<Self>) {
+        let same = |d: &DebugModel| d.cell.as_ref().is_some_and(|c| c.notebook.entity_id() == nb.entity_id());
+        let session = self.debug_tab(&DebugHow::default(), same, window, cx);
         let (names, title, dir) = {
             let v = nb.read(cx);
             let names: Vec<(PathBuf, String)> = v.debugged_cells().map(|(p, n, _)| (p.clone(), trf("Cell {n}", &[("n", &n.to_string())]))).collect();
             (names, v.title.clone(), v.path.parent().map(Path::to_path_buf))
         };
-        self.bottom = Some(BottomTool::Debug);
         self.status = trf("Debugging '{name}'", &[("name", &title)]);
-        self.debug.update(cx, |d, cx| {
+        session.update(cx, |d, cx| {
             d.last = None;
             d.last_attach = None;
+            d.last_repeat = None;
+            d.hunted = None;
             d.cell = Some(DebuggedCell { notebook: nb.downgrade(), uid });
             d.cell_names = names;
             d.cwd = dir.unwrap_or_else(|| d.root.clone());
@@ -62,11 +62,10 @@ impl Workspace {
 
     /// A debugged cell is over.
     pub(in crate::workspace) fn cell_debugged(&mut self, nb: &Entity<NotebookView>, uid: u64, cx: &mut Context<Self>) {
-        let d = self.debug.read(cx);
-        let mine = d.cell.as_ref().is_some_and(|c| c.uid == uid && c.notebook.entity_id() == nb.entity_id());
-        if mine && d.is_live() {
+        let mine = |d: &DebugModel| d.is_live() && d.cell.as_ref().is_some_and(|c| c.uid == uid && c.notebook.entity_id() == nb.entity_id());
+        if let Some(session) = self.debugs.list.iter().find(|d| mine(d.read(cx))).cloned() {
             self.status = tr("The cell finished").into();
-            self.debug.update(cx, |d, cx| d.cell_finished(cx));
+            session.update(cx, |d, cx| d.cell_finished(cx));
         }
     }
 }

@@ -74,6 +74,7 @@ mod lsp_ui;
 mod main_menu;
 mod md_table_ui;
 mod memory_ui;
+mod memory_use_ui;
 mod menu_ui;
 mod notebook_lsp_ui;
 mod notebook_ui;
@@ -604,7 +605,9 @@ pub struct Workspace {
     http: http_ui::Http,
     compare: compare_ui::Compare,
     docker: docker_ui::Docker,
+    /// The debug session in front; `debugs` has them all.
     debug: Entity<debug::DebugModel>,
+    debugs: debug::Sessions,
     /// Created on first open of the Python Console.
     pyc: Option<console_ui::PyConsole>,
     /// Counts the values asked for beside the code (workspace/line_value_ui.rs).
@@ -641,6 +644,8 @@ pub struct Workspace {
     prof_pending: Option<profile_ui::Pending>,
     /// Before launch steps in progress.
     before: Option<before_launch_ui::Chain>,
+    /// Members of a Compound whose Before launch steps wait for their turn.
+    before_members: std::collections::VecDeque<(run::RunConfig, before_launch_ui::Then)>,
     /// The configuration whose Before launch just passed (its launch skips the check once).
     before_passed: Option<String>,
     /// The last `http(s)://` link opened from the Run console.
@@ -685,6 +690,7 @@ pub struct Workspace {
     popup: Option<Popup>,
     /// Created on first Alt+F12 — no shell process until the user asks for one.
     terminal: Option<Entity<TerminalPanel>>,
+    memory: memory_use_ui::MemoryUse,
     resolver: KeyResolver,
     focus: FocusHandle,
     tree_focus: FocusHandle,
@@ -875,7 +881,7 @@ impl Workspace {
 
         window.focus(&tree_focus);
         let saved_bookmarks = bookmarks_ui::load(&root);
-        let debug = debug::create(&root, window, cx);
+        let (debug, debugs) = debug::create(&root, window, cx);
         budget_probe::mark("bookmarks_debug");
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_disk_poll(window, cx));
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_recovery(window, cx));
@@ -951,6 +957,7 @@ impl Workspace {
             compare: Default::default(),
             docker: Default::default(),
             debug,
+            debugs,
             pyc: None,
             last_value: 0,
             live: Default::default(),
@@ -969,6 +976,7 @@ impl Workspace {
             profile: profile_ui::Profiler::new(cx),
             prof_pending: None,
             before: None,
+            before_members: Default::default(),
             before_passed: None,
             last_url: None,
             test_marks: Default::default(),
@@ -992,6 +1000,7 @@ impl Workspace {
             bottom: None,
             popup: None,
             terminal: None,
+            memory: Default::default(),
             resolver: KeyResolver::new(crate::keymap_store::effective()),
             focus,
             tree_focus,
@@ -1517,6 +1526,11 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
+        if self.memory_list_open() {
+            self.memory_list_key(e, window, cx);
+            cx.stop_propagation();
+            return;
+        }
         if self.db.dialog_open(cx) {
             self.db_dialog_key(e, window, cx);
             cx.stop_propagation();
@@ -1537,7 +1551,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.debug.read(cx).bp_dialog.is_some() {
+        if self.debugs.breakpoints.read(cx).dialog.is_some() {
             self.bp_dialog_key(e, window, cx);
             cx.stop_propagation();
             return;
@@ -1736,6 +1750,7 @@ impl Workspace {
             A::ToggleDatabaseWindow,
             A::TogglePlotsWindow,
             A::Rerun,
+            A::RepeatFailure,
             A::SelectRunConfiguration,
             A::TogglePythonConsole,
             A::TogglePythonPackages,
@@ -1868,7 +1883,7 @@ impl Workspace {
             A::ToggleBookmarksWindow => self.toggle_left(LeftTool::Bookmarks, window, cx),
             A::RunAnything => self.open_run_anything(cx),
             A::ToggleTerminalWindow => self.toggle_bottom(BottomTool::Terminal, window, cx),
-            A::ToggleRunWindow | A::Run | A::RunContext | A::Rerun | A::SelectRunConfiguration | A::EditRunConfigurations => {
+            A::ToggleRunWindow | A::Run | A::RunContext | A::Rerun | A::RepeatFailure | A::SelectRunConfiguration | A::EditRunConfigurations => {
                 self.run_action(action, window, cx)
             }
             A::AnalyzeStackTrace => self.analyze_stack_trace(window, cx),
@@ -1941,7 +1956,7 @@ impl Workspace {
                 }
                 self.status = tr("Cancelling the running statement…").into();
             }
-            A::Stop if self.debug.read(cx).is_live() && self.stop_targets_debug(window, cx) => {
+            A::Stop if self.stop_targets_debug(window, cx) => {
                 self.debug_action(action, window, cx);
             }
             A::Stop => self.run_action(action, window, cx),
@@ -1988,6 +2003,7 @@ impl Workspace {
             | A::EvaluateExpression
             | A::PauseProgram
             | A::RerunDebug
+            | A::StopAllDebugSessions
             | A::AddToWatches
             | A::MuteBreakpoints
             | A::SmartStepInto
@@ -2095,6 +2111,7 @@ impl Workspace {
             }
             // Enter / F4 in the Project view are bound to this action, so the resolver takes
             // them before `tree_key` sees the key.
+            A::MemoryUse => self.toggle_memory_list(window, cx),
             A::OpenSelected if self.tree_focus.is_focused(window) => {
                 self.tree_key("enter", window, cx);
             }
@@ -3347,6 +3364,19 @@ impl Workspace {
                         cx.notify();
                     })),
             )
+            .children(self.memory_figure(cx).map(|m| {
+                div()
+                    .id("sb-memory")
+                    .px(px(8.))
+                    .rounded(px(4.))
+                    .hover(|s| s.bg(Theme::hover_row()))
+                    .cursor_pointer()
+                    .child(m)
+                    .when(!self.memory_list_open(), |d| {
+                        d.tooltip(|_, cx| cx.new(|_| Tip(tr("Memory used by Litebrisk IDE and what it started").into())).into())
+                    })
+                    .on_click(cx.listener(|this, _, window, cx| this.toggle_memory_list(window, cx)))
+            }))
             .into_any_element()
     }
 
@@ -3888,7 +3918,7 @@ impl Render for Workspace {
             (BottomTool::Git, _) => self.render_git_log(cx),
             (BottomTool::Find, _) => self.render_find_window(cx),
             (BottomTool::Problems, _) => self.render_problems(cx),
-            (BottomTool::Debug, _) => self.debug.clone().into_any_element(),
+            (BottomTool::Debug, _) => self.render_debug(cx),
             (BottomTool::Services, _) => self.render_services(cx),
             (BottomTool::PythonConsole, _) => self.render_python_console(window, cx),
             (BottomTool::Packages, _) => self.render_python_packages(window, cx),
@@ -4006,6 +4036,7 @@ impl Render for Workspace {
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_project_setup(cx).map(|e| fade_in("project-setup-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
+            .children(self.render_memory_list(cx).map(|e| fade_in("memory-list-in", e, Enter::Popup)))
             .children(self.render_first_run(cx).map(|e| fade_in("first-run-in", e, Enter::Dialog)))
             .children(self.render_look(window, cx))
             .children(self.render_menu(viewport, cx).map(|e| fade_in("menu-in", e, Enter::Menu)))

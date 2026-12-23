@@ -126,6 +126,10 @@ impl Console {
         v
     }
 
+    pub fn pid(&self) -> u32 {
+        self.child.id()
+    }
+
     /// Also stops what the code started (`subprocess`, multiprocessing workers).
     pub fn kill(&mut self) {
         platform::process::kill_tree(&mut self.child);
