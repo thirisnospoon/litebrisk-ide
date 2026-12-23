@@ -170,6 +170,10 @@ impl Workspace {
             | A::GridExport => self.db_action_enabled(a, cx),
             A::ToggleCsvTable => self.active_editor().is_some_and(|e| e.read(cx).is_table()),
             A::CopyCodeAsPicture => self.picture_editor(cx).is_some(),
+            A::MarkdownTableActions => self.active_editor().is_some_and(|e| e.read(cx).table_cell().is_some()),
+            A::ToggleTranslationsTable => self.active_translations().is_some(),
+            A::ToggleTemplatePreview => self.active_template().is_some(),
+            A::Print | A::ExportToHtml | A::ExportToPdf | A::ExportNotebookToHtml | A::ExportNotebookToMarkdown | A::ExportNotebookToPython => self.export_enabled(a, cx),
             _ => true,
         }
     }

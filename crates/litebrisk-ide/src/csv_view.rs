@@ -2,7 +2,8 @@
 //! database grid (`grid_view.rs`) over rows read from the text as they come into view; the
 //! index of the rows, the sort and the filter are made on a background thread. It is for
 //! viewing: Enter or a double click in a cell goes to its place in the text. A file that is too
-//! large for the editor has only the table, which reads it from the disk.
+//! large for the editor has only the table, which reads it from the disk. The sheets of a
+//! spreadsheet (`document_view.rs`) are shown by the same view, from rows given to it.
 
 use crate::editor::{disk, Editor};
 use crate::grid_view::{fit_width, FileRows, GridEvent, GridView};
@@ -48,8 +49,16 @@ const MAX_FILE_BYTES: u64 = 1024 * 1024 * 1024;
 /// Rows read for the widths and the kinds of the columns.
 const SAMPLE: usize = 300;
 
+/// Where the rows come from.
+enum Source {
+    /// The text of an editor, which is the other mode of the view.
+    Editor(WeakEntity<Editor>),
+    /// Tab-separated rows read from a file that is no text, and a number that changes with them.
+    Rows(u64, Arc<str>),
+}
+
 pub struct CsvView {
-    editor: WeakEntity<Editor>,
+    source: Source,
     mode: Mode,
     grid: Entity<GridView>,
     filter: Entity<Editor>,
@@ -62,7 +71,7 @@ pub struct CsvView {
     work: Option<Task<()>>,
     /// Why there is no table.
     error: Option<String>,
-    _subs: [gpui::Subscription; 3],
+    _subs: Vec<gpui::Subscription>,
 }
 
 impl gpui::EventEmitter<CsvEvent> for CsvView {}
@@ -125,6 +134,38 @@ fn unread_file(ed: &Editor) -> Option<PathBuf> {
 impl CsvView {
     pub fn new(editor: &Entity<Editor>, mode: Mode, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let mode = if unread_file(editor.read(cx)).is_some() { Mode::Table } else { mode };
+        let follow = cx.observe(editor, |this: &mut Self, ed, cx| this.editor_changed(&ed, cx));
+        let mut v = Self::build(Source::Editor(editor.downgrade()), mode, window, cx);
+        v._subs.push(follow);
+        if mode == Mode::Table {
+            v.refresh(false, cx);
+        }
+        v
+    }
+
+    /// A table without an editor: [`Self::set_rows`] gives it what to show.
+    pub fn for_rows(window: &mut Window, cx: &mut Context<Self>) -> Self {
+        Self::build(Source::Rows(0, "".into()), Mode::Table, window, cx)
+    }
+
+    /// Shows other rows, tab-separated; the sort, the filter and the header are kept when they
+    /// are more rows of the `same` sheet.
+    pub fn set_rows(&mut self, text: Arc<str>, header: Option<bool>, same: bool, cx: &mut Context<Self>) {
+        let Source::Rows(version, old) = &mut self.source else { return };
+        (*version, *old) = (*version + 1, text);
+        if !same {
+            self.header = header;
+            self.arrange = Arrange::default();
+            self.filter.update(cx, |f, cx| {
+                f.buffer.set_text("");
+                cx.notify();
+            });
+        }
+        self.table = None;
+        self.refresh(false, cx);
+    }
+
+    fn build(source: Source, mode: Mode, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let grid = cx.new(|cx| GridView::new("", cx));
         let filter = cx.new(|cx| {
             let mut e = Editor::scratch("", cx);
@@ -132,8 +173,7 @@ impl CsvView {
             e.is_field = true;
             e
         });
-        let subs = [
-            cx.observe(editor, |this: &mut Self, ed, cx| this.editor_changed(&ed, cx)),
+        let subs = vec![
             cx.observe(&filter, |this: &mut Self, _, cx| this.filter_changed(true, cx)),
             cx.subscribe_in(&grid, window, |this: &mut Self, _, ev: &GridEvent, window, cx| match ev {
                 GridEvent::SortFile(c) => this.sort_by(*c, cx),
@@ -141,8 +181,8 @@ impl CsvView {
                 _ => {}
             }),
         ];
-        let mut v = CsvView {
-            editor: editor.downgrade(),
+        CsvView {
+            source,
             mode,
             grid,
             filter,
@@ -152,15 +192,14 @@ impl CsvView {
             work: None,
             error: None,
             _subs: subs,
-        };
-        if mode == Mode::Table {
-            v.refresh(false, cx);
         }
-        v
     }
 
     pub fn editor(&self) -> Option<Entity<Editor>> {
-        self.editor.upgrade()
+        match &self.source {
+            Source::Editor(e) => e.upgrade(),
+            Source::Rows(..) => None,
+        }
     }
 
     pub fn mode(&self) -> Mode {
@@ -196,7 +235,7 @@ impl CsvView {
 
     /// The keys go to what is shown.
     pub fn focus(&self, window: &mut Window, cx: &gpui::App) {
-        match (self.mode, self.editor.upgrade()) {
+        match (self.mode, self.editor()) {
             (Mode::Table, _) => window.focus(&self.grid.read(cx).focus_handle(cx)),
             (Mode::Text, Some(ed)) => window.focus(&ed.read(cx).focus_handle(cx)),
             (Mode::Text, None) => {}
@@ -262,17 +301,20 @@ impl CsvView {
     /// Reads the text again if it changed, and arranges its rows, in the background.
     fn refresh(&mut self, wait: bool, cx: &mut Context<Self>) {
         let (header, arrange) = (self.header, self.arrange.clone());
-        let editor = self.editor.clone();
         self.work = Some(cx.spawn(async move |this, cx| {
             if wait {
                 cx.background_executor().timer(DEBOUNCE).await;
             }
-            let Ok(Some((version, text, file, known))) = this.update(cx, |v, cx| {
-                let ed = editor.upgrade()?;
+            let Ok(Some((version, text, file, known, delimiter))) = this.update(cx, |v, cx| {
+                let known = |version: u64| v.table.as_ref().filter(|t| t.0 == version).map(|t| t.1.clone());
+                if let Source::Rows(version, text) = &v.source {
+                    return Some((*version, text.clone(), None, known(*version), Some(b'\t')));
+                }
+                let ed = v.editor()?;
                 let version = ed.read(cx).buffer.version();
-                let known = v.table.as_ref().filter(|t| t.0 == version).map(|t| t.1.clone());
+                let known = known(version);
                 let file = unread_file(ed.read(cx));
-                Some((version, ed.update(cx, |e, _| e.text_snapshot()), file, known))
+                Some((version, ed.update(cx, |e, _| e.text_snapshot()), file, known, None))
             }) else {
                 return;
             };
@@ -288,7 +330,7 @@ impl CsvView {
                                 Some((text, ..)) => text.into(),
                                 None => text,
                             };
-                            let delimiter = tabular::detect_delimiter(&text);
+                            let delimiter = delimiter.unwrap_or_else(|| tabular::detect_delimiter(&text));
                             Arc::new(Table::parse(text, delimiter).map_err(|_| tr("The file is too large for a table").to_string())?)
                         }
                     };
@@ -318,7 +360,7 @@ impl CsvView {
 
     /// Goes to a cell in the text.
     fn open_cell(&mut self, row: usize, column: usize, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(ed) = self.editor.upgrade() else { return };
+        let Some(ed) = self.editor() else { return };
         if unread_file(ed.read(cx)).is_some() {
             cx.emit(CsvEvent::Status(tr("The file is too large for the editor: it has only the table").into()));
             return;
@@ -377,6 +419,14 @@ impl CsvView {
         let Some(f) = grid.file() else { return tr("Reading the table…").into() };
         let all = f.table.len().saturating_sub(f.header as usize);
         let (shown, all, columns) = (thousands(f.len()), thousands(all), thousands(f.names.len()));
+        if matches!(self.source, Source::Rows(..)) {
+            let args = [("shown", shown.as_str()), ("rows", all.as_str()), ("columns", columns.as_str())];
+            return if self.arrange.filter.is_empty() {
+                trf("{rows} rows, {columns} columns", &args)
+            } else {
+                trf("{shown} of {rows} rows, {columns} columns", &args)
+            };
+        }
         let separator = match f.table.delimiter() {
             b';' => tr("semicolons"),
             b'\t' => tr("tabs"),
@@ -430,12 +480,12 @@ impl CsvView {
                     .on_click(cx.listener(|this, _, _, cx| this.toggle_header(cx))),
             )
             .child(div().flex_1().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().text_color(Theme::text_muted()).child(self.summary(cx)))
-            .child(self.mode_buttons(cx))
+            .when(matches!(self.source, Source::Editor(_)), |d| d.child(self.mode_buttons(cx)))
     }
 }
 
 /// `1234567` as `1,234,567`.
-fn thousands(n: usize) -> String {
+pub fn thousands(n: usize) -> String {
     let digits = n.to_string();
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {
@@ -449,9 +499,8 @@ fn thousands(n: usize) -> String {
 
 impl Render for CsvView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let Some(ed) = self.editor.upgrade() else { return div().into_any_element() };
         match self.mode {
-            Mode::Text => div().relative().size_full().child(ed).child(self.mode_buttons(cx).absolute().top(px(6.)).right(px(18.))).into_any_element(),
+            Mode::Text => div().relative().size_full().children(self.editor()).child(self.mode_buttons(cx).absolute().top(px(6.)).right(px(18.))).into_any_element(),
             Mode::Table => div()
                 .size_full()
                 .flex()

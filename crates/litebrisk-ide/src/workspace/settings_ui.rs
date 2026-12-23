@@ -69,6 +69,10 @@ pub(super) enum SetCtl {
     Secrets,
     CsvColors,
     Mermaid,
+    DocumentTabs,
+    MdTables,
+    TranslationsTable,
+    TemplatePreview,
     Spell,
     Plots,
     RunHelp,
@@ -114,7 +118,7 @@ impl SettingsDialog {
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
-        v.extend([LineBlame, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([LineBlame, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
         if settings::vim_mode() {
             v.extend((0..3).map(VimEscape));
@@ -309,6 +313,10 @@ impl Workspace {
             SetCtl::Secrets => self.settings_edit(|s| s.hide_secrets = !s.hide_secrets, window),
             SetCtl::CsvColors => self.settings_edit(|s| s.csv_colors = !s.csv_colors, window),
             SetCtl::Mermaid => self.settings_edit(|s| s.mermaid_diagrams = !s.mermaid_diagrams, window),
+            SetCtl::DocumentTabs => self.settings_edit(|s| s.documents_in_tabs = !s.documents_in_tabs, window),
+            SetCtl::MdTables => self.settings_edit(|s| s.markdown_tables = !s.markdown_tables, window),
+            SetCtl::TranslationsTable => self.settings_edit(|s| s.translations_table = !s.translations_table, window),
+            SetCtl::TemplatePreview => self.settings_edit(|s| s.template_preview = !s.template_preview, window),
             SetCtl::Spell => self.settings_edit(|s| s.spell_check = !s.spell_check, window),
             SetCtl::Inlay => self.settings_edit(|s| s.inlay_hints = !s.inlay_hints, window),
             SetCtl::CodeVision => self.settings_edit(|s| s.code_vision_usages = !s.code_vision_usages, window),
@@ -597,6 +605,10 @@ impl Workspace {
         let secrets = checkbox("set-secrets", s.hide_secrets, tr("Hide secrets"), tr("(API keys, tokens and passwords are blurred until the caret moves into them)"), SetCtl::Secrets, cx);
         let csv = checkbox("set-csv", s.csv_colors, tr("Color the columns"), tr("(each column of a CSV or TSV file in its own color)"), SetCtl::CsvColors, cx);
         let mermaid = checkbox("set-mermaid", s.mermaid_diagrams, tr("Draw Mermaid diagrams"), tr("(in the Markdown preview; off: their source)"), SetCtl::Mermaid, cx);
+        let documents = checkbox("set-documents", s.documents_in_tabs, tr("Open documents in a tab"), tr("(Excel, Word, PowerPoint, OpenDocument, RTF, Parquet)"), SetCtl::DocumentTabs, cx);
+        let md_tables = checkbox("set-md-tables", s.markdown_tables, tr("Help with tables"), tr("(Tab and Enter move between cells, columns are lined up and have handles)"), SetCtl::MdTables, cx);
+        let templates = checkbox("set-templates", s.template_preview, tr("Offer a preview"), tr("(Django and Jinja templates with sample data; for trusted projects)"), SetCtl::TemplatePreview, cx);
+        let translations = checkbox("set-translations", s.translations_table, tr("Offer a table of all languages"), tr("(gettext, JSON, YAML, ARB, .properties)"), SetCtl::TranslationsTable, cx);
         let spell = checkbox("set-spell", s.spell_check, tr("Check spelling"), tr("(comments and strings, with the system's dictionaries)"), SetCtl::Spell, cx);
         let sticky = checkbox("set-sticky", s.sticky_lines, tr("Show sticky lines"), tr("(enclosing class and def headers stay on top)"), SetCtl::Sticky, cx);
         let editing = d.mask_edit;
@@ -747,7 +759,11 @@ impl Workspace {
                                 .child(row(tr("Whitespaces"), whitespace))
                                 .child(row(tr("Secrets"), secrets))
                                 .child(row(tr("CSV files"), csv))
+                                .child(row(tr("Documents"), documents))
                                 .child(row(tr("Diagrams"), mermaid))
+                                .child(row(tr("Markdown"), md_tables))
+                                .child(row(tr("Templates"), templates))
+                                .child(row(tr("Translations"), translations))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › NATURAL LANGUAGES")))
                                 .child(row(tr("Spelling"), spell))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › EDITOR TABS")))
