@@ -59,7 +59,7 @@ of `src/`.
 | `db` | 1,777 | 14 | | PostgreSQL, MySQL / MariaDB and SQLite: connections, schema, queries. |
 | `history` | 465 | 3 | platform, git | Local History: revisions of a file at every save and before risky edits (gzip, in the settings folder), folder history, labels, pruning. |
 | `tabular` | 586 | 14 | | CSV and TSV text: finding the delimiter, an index of the rows, fields read by position, sort and filter, and which column each piece of the text is in. |
-| `mermaid` | 2,969 | 14 | | Mermaid diagrams: parsers (flowcharts, sequence and state diagrams, pie charts) and the layout into shapes that the app paints. |
+| `mermaid` | 2,969 | 14 | | Mermaid diagrams: parsers (flowcharts, sequence and state diagrams, pie charts) and the layout into shapes that the app paints; also the boxes of the database and project diagrams (`boxes.rs`) and the SVG export. |
 | `web` | 1,087 | 7 | project | Django / FastAPI / Flask routes and template references. |
 | `vm` | 198 | 3 | | The Windows Hypervisor Platform check for the planned container VM (`docs/design/containers.md`). |
 | `update` | 1,174 | 21 | platform | Updates from GitHub Releases: the latest release and its notes, version order, the zip download, the ed25519-signed update manifest that every in-place update must pass (`manifest`, and the `update-sign` example that makes keys and signs releases), the install lock, the file swap of a portable install and its rollback. HTTP through the system `curl`, unpacking through `tar`, so no HTTP or TLS code is added to the exe. |

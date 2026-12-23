@@ -7,6 +7,7 @@ mod clone_ui;
 mod commit_checks_ui;
 mod console_ui;
 mod css_ui;
+mod db_diagram_ui;
 mod db_ui;
 mod debug;
 mod disk_ui;
@@ -330,6 +331,8 @@ pub enum Tab {
     Image(Entity<crate::image_view::ImageView>),
     /// A Jupyter notebook.
     Notebook(Entity<crate::notebook_view::NotebookView>),
+    /// A database diagram.
+    Graph(Entity<crate::graph_view::GraphView>),
 }
 
 impl Tab {
@@ -342,6 +345,7 @@ impl Tab {
             Tab::Merge(m) => m.entity_id(),
             Tab::Image(v) => v.entity_id(),
             Tab::Notebook(v) => v.entity_id(),
+            Tab::Graph(v) => v.entity_id(),
         }
     }
 
@@ -357,6 +361,7 @@ impl Tab {
             Tab::Data(v) => v.read(cx).focus_handle(cx),
             Tab::Image(v) => v.read(cx).focus_handle(cx),
             Tab::Notebook(v) => v.read(cx).tab_focus(cx),
+            Tab::Graph(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -548,6 +553,7 @@ pub struct Workspace {
     /// File › Get from Version Control… while open.
     clone_dialog: Option<clone_ui::CloneDialog>,
     sql_runs: sql_strings_ui::SqlRuns,
+    diagrams: Vec<db_diagram_ui::DbDiagram>,
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
@@ -882,6 +888,7 @@ impl Workspace {
             rebase_dialog: None,
             clone_dialog: None,
             sql_runs: Default::default(),
+            diagrams: Vec::new(),
             new_project: None,
             seq: None,
             json_classes: None,
@@ -1026,6 +1033,7 @@ impl Workspace {
             Some(Tab::Diff(d)) => d.read(cx).live_editor(),
             Some(Tab::Merge(m)) => Some(m.read(cx).editor()),
             Some(Tab::Notebook(v)) => v.read(cx).focused_editor(window, cx),
+            Some(Tab::Graph(v)) => Some(v.read(cx).search_field().clone()),
             _ => None,
         };
         {
@@ -1187,6 +1195,13 @@ impl Workspace {
         self.focus_editor(window, cx);
         window.set_window_title(&format!("{} – {} - Litebrisk IDE", self.project_name(), path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
         cx.notify();
+    }
+
+    fn active_graph(&self) -> Option<&Entity<crate::graph_view::GraphView>> {
+        match self.active.and_then(|i| self.tabs.get(i)) {
+            Some(Tab::Graph(v)) => Some(v),
+            _ => None,
+        }
     }
 
     fn add_tab(&mut self, tab: Tab) {
@@ -1559,6 +1574,7 @@ impl Workspace {
             || self.pr_key(e, window, cx)
             || self.endpoints_key(e, window, cx)
             || self.active_table(cx).is_some_and(|v| v.update(cx, |v, cx| v.filter_key(&e.keystroke, window, cx)))
+            || self.active_graph().cloned().is_some_and(|v| v.update(cx, |v, cx| v.key(&e.keystroke, window, cx)))
         {
             cx.stop_propagation();
             return;
@@ -1848,6 +1864,7 @@ impl Workspace {
             | A::RefreshDatabase
             | A::Disconnect
             | A::JumpToDdl
+            | A::ShowDatabaseDiagram
             | A::GridAddRow
             | A::GridDeleteRows
             | A::GridSetNull
@@ -1873,6 +1890,11 @@ impl Workspace {
             A::Find if self.active_table(cx).is_some() => {
                 if let Some(v) = self.active_table(cx) {
                     window.focus(&v.read(cx).filter_field().read(cx).focus_handle(cx));
+                }
+            }
+            A::Find if self.active_graph().is_some() => {
+                if let Some(v) = self.active_graph() {
+                    window.focus(&v.read(cx).search_field().read(cx).focus_handle(cx));
                 }
             }
             A::ToggleCsvTable => self.toggle_csv_table(window, cx),
@@ -2953,6 +2975,7 @@ impl Workspace {
                     Tab::Grid(g) => (g.read(cx).title.clone(), "▦", Theme::hues().blue, None, false),
                     Tab::Data(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
+                    Tab::Graph(v) => (v.read(cx).title.clone(), "⊟", Theme::hues().blue, None, false),
                     Tab::Image(v) => {
                         let title = v.read(cx).title.clone();
                         let (icon, color) = file_icon(&title, false);

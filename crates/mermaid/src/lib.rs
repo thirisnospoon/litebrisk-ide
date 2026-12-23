@@ -8,7 +8,11 @@
 //!
 //! The source is untrusted: its size, the number of nodes and edges and the nesting are
 //! limited, nothing recurses on the input, and the layout works on a bounded number of items.
+//!
+//! The IDE's own pictures (a database's tables, a project's imports) come as [`BoxGraph`]s and
+//! share the layout and the shapes; [`svg()`] writes any diagram to a file.
 
+mod boxes;
 mod flow;
 mod graph;
 mod layout;
@@ -17,9 +21,12 @@ mod scene;
 mod sequence;
 mod shapes;
 mod state;
+mod svg;
 mod text;
 
+pub use boxes::{boxes, BoxEdge, BoxGraph, BoxNode, BoxPicture, BoxRow, Mark, EDGE_WIDTH};
 pub use scene::{Align, Diagram, Ink, Point, Rect, Segment, Shape, Stroke};
+pub use svg::svg;
 
 /// Longer sources are not drawn.
 const MAX_SOURCE: usize = 64 * 1024;

@@ -325,6 +325,9 @@ actions! {
     GridRevert => "Revert Changes", "Database";
     GridExport => "Export Data…", "Database";
 
+    // From the context menus of the trees
+    ShowDatabaseDiagram => "Database: Show Diagram…", "Diagrams";
+
     // Compare and HTTP Client
     CompareFiles => "Compare Files", "Compare";
     CompareWithClipboard => "Compare with Clipboard", "Compare";

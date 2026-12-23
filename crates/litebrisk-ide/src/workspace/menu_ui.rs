@@ -162,6 +162,7 @@ impl Workspace {
             | A::RefreshDatabase
             | A::Disconnect
             | A::JumpToDdl
+            | A::ShowDatabaseDiagram
             | A::GridAddRow
             | A::GridDeleteRows
             | A::GridSetNull

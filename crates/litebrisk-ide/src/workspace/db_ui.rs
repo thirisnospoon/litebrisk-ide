@@ -7,6 +7,7 @@
 //! [`DbModel`] owns all of it and draws the tool window. `Workspace` holds it in [`Db`],
 //! creates it on first use, and turns its [`DbEvent`]s into tabs, toasts, status and focus.
 
+use super::menu_ui::Entry;
 use super::*;
 use crate::grid_view::{ExportFormat, GridEvent, GridState, GridView};
 use crate::theme::ui_px;
@@ -33,7 +34,7 @@ impl Live {
     }
 }
 
-/// The foreign keys of a whole data source: read the first time completion needs
+/// The foreign keys of a whole data source: read the first time completion or a diagram needs
 /// them.
 #[derive(Clone)]
 pub(super) enum Keys {
@@ -41,6 +42,15 @@ pub(super) enum Keys {
     Loading,
     Ready(Arc<Vec<ForeignKey>>),
     Failed(String),
+}
+
+/// What a diagram is drawn of: a data source, one schema of it, or a table with its neighbours.
+pub(super) struct Diagrammed {
+    pub source: String,
+    pub name: String,
+    pub schema: Option<String>,
+    /// As the diagram names it.
+    pub table: Option<String>,
 }
 
 /// What completion knows about a data source.
@@ -200,6 +210,8 @@ pub enum DbEvent {
     FocusEditor,
     /// A header button of the tool window.
     Dispatch(Action),
+    /// A right click on a row, which is selected now.
+    Menu(gpui::Point<gpui::Pixels>),
     /// A console statement failed at this line and column (0-based) of this file.
     ErrorAt(PathBuf, usize, usize),
 }
@@ -413,6 +425,54 @@ impl DbModel {
         if !self.states.contains_key(&ds.id) && self.password_for(ds).is_some() {
             self.connect(di, After::Nothing, cx);
         }
+    }
+
+    /// What a diagram asked for now is of: the selected row of the tree.
+    pub(super) fn diagrammed(&self) -> Option<Diagrammed> {
+        let di = self.selected_source()?;
+        let live = self.live(di);
+        let name = |si: usize| live.and_then(|l| l.schemas.get(si)).map(|s| s.name.clone());
+        let (schema, table) = match self.rows.get(self.selected).map(|r| &r.kind) {
+            Some(RowKind::Schema(_, si)) => (name(*si), None),
+            Some(RowKind::Table(_, si, ti) | RowKind::Column(_, si, ti, _)) => {
+                // Of the whole data source: a neighbour may be in another schema.
+                (None, live.and_then(|l| l.schemas.get(*si)).and_then(|s| Some(super::db_diagram_ui::table_id(&s.name, &s.tables.get(*ti)?.name))))
+            }
+            _ => (None, None),
+        };
+        Some(Diagrammed { source: self.sources[di].id.clone(), name: self.source_name(di), schema, table })
+    }
+
+    pub(super) fn connect_source(&mut self, id: &str, cx: &mut Context<Self>) {
+        if let Some(di) = self.sources.iter().position(|s| s.id == id) {
+            self.connect(di, After::Nothing, cx);
+        }
+    }
+
+    /// The tables and foreign keys of a data source, or why there are none.
+    pub(super) fn tables_and_keys(&mut self, id: &str, cx: &mut Context<Self>) -> Result<(Arc<Vec<Schema>>, Keys), String> {
+        let di = self.sources.iter().position(|s| s.id == id).ok_or(tr("The data source was deleted"))?;
+        match self.states.get(id) {
+            Some(ConnState::Connecting(_)) => Ok((Arc::default(), Keys::Loading)),
+            Some(ConnState::Failed(e)) => Err(first_line(e)),
+            None => Err(tr("Not connected. Connect in the Database tool window.").into()),
+            Some(ConnState::Live(l)) => Ok((l.schemas.clone(), self.foreign_keys(di, cx))),
+        }
+    }
+
+    /// Selects a table in the tree, opening what is above it. False when it is not there.
+    pub(super) fn reveal_table(&mut self, id: &str, schema: &str, table: &str, cx: &mut Context<Self>) -> bool {
+        let above = [format!("ds:{id}"), format!("ds:{id}/s:{schema}")];
+        if above.iter().any(|k| !self.expanded.contains(k)) {
+            self.expanded.extend(above);
+            self.rebuild();
+        }
+        let key = format!("ds:{id}/s:{schema}/t:{table}");
+        let Some(ix) = self.rows.iter().position(|r| r.key == key) else { return false };
+        self.selected = ix;
+        self.scroll.scroll_to_item(ix, gpui::ScrollStrategy::Center);
+        cx.notify();
+        true
     }
 
     pub(super) fn source_name(&self, di: usize) -> String {
@@ -1430,6 +1490,16 @@ impl DbModel {
     pub(super) fn connected_for_smoke(&self) -> bool {
         self.states.values().any(|s| matches!(s, ConnState::Live(_)))
     }
+
+    /// The key of the selected row (`ds:…/s:…/t:…`).
+    pub(super) fn selected_for_smoke(&self) -> Option<String> {
+        self.rows.get(self.selected).map(|r| r.key.clone())
+    }
+
+    pub(super) fn select_source_for_smoke(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.selected = self.rows.iter().position(|r| r.key == format!("ds:{id}")).unwrap_or(0);
+        cx.notify();
+    }
 }
 
 impl Render for DbModel {
@@ -1516,6 +1586,15 @@ impl Render for DbModel {
                                     }
                                     cx.notify();
                                 }))
+                                .on_mouse_down(
+                                    gpui::MouseButton::Right,
+                                    cx.listener(move |this, e: &gpui::MouseDownEvent, window, cx| {
+                                        window.focus(&this.focus);
+                                        this.selected = ix;
+                                        cx.emit(DbEvent::Menu(e.position));
+                                        cx.notify();
+                                    }),
+                                )
                                 .child(chevron)
                                 .child(if is_source {
                                     div()
@@ -1770,7 +1849,11 @@ impl Workspace {
         let (model, note) = DbModel::new(self.root.clone(), self.db.focus.clone());
         let m = cx.new(|_| model);
         // The dialog and the Services results are drawn by the workspace.
-        cx.observe(&m, |_, _, cx| cx.notify()).detach();
+        cx.observe(&m, |t, _, cx| {
+            t.refresh_diagrams(cx);
+            cx.notify();
+        })
+        .detach();
         cx.subscribe_in(&m, window, Self::on_db_event).detach();
         self.db.model = Some(m.clone());
         if let Some(note) = note {
@@ -1793,6 +1876,10 @@ impl Workspace {
                     let f = g.read(cx).focus_handle(cx);
                     window.focus(&f);
                 }
+            }
+            DbEvent::Menu(pos) => {
+                let entries = self.db_menu(cx);
+                self.open_menu(*pos, entries, cx);
             }
             DbEvent::ShowResults => {
                 self.bottom = Some(BottomTool::Services);
@@ -1875,6 +1962,7 @@ impl Workspace {
             }),
             A::ExecuteQuery => self.execute_console(window, cx),
             A::JumpToDdl => m.update(cx, |m, cx| m.jump_to_ddl(cx)),
+            A::ShowDatabaseDiagram => self.show_db_diagram(window, cx),
             A::GridAddRow | A::GridDeleteRows | A::GridSetNull | A::GridSubmit | A::GridRevert | A::GridExport => {
                 if let Some(g) = self.focused_grid(window, cx).or_else(|| match self.active.and_then(|i| self.tabs.get(i)) {
                     Some(Tab::Grid(g)) => Some(g.clone()),
@@ -1888,6 +1976,25 @@ impl Workspace {
         cx.notify();
     }
 
+    /// The context menu of the selected row of the Database tree.
+    fn db_menu(&self, cx: &App) -> Vec<Entry> {
+        use Action as A;
+        let entry = |label: &str, a: Action| self.action_entry(label, a, self.db_action_enabled(a, cx), false);
+        let mut v = vec![entry(tr("New Data Source"), A::NewDataSource), entry(tr("Jump to Query Console"), A::OpenQueryConsole)];
+        if self.db_action_enabled(A::JumpToDdl, cx) {
+            v.extend([entry(tr("Edit Data"), A::EditTableData), entry(tr("Jump to DDL"), A::JumpToDdl)]);
+        }
+        v.extend([
+            Entry::Separator,
+            Entry::Submenu { label: tr("Diagrams").into(), entries: vec![entry(tr("Show Diagram…"), A::ShowDatabaseDiagram)] },
+            Entry::Separator,
+            entry(tr("Refresh"), A::RefreshDatabase),
+            entry(tr("Disconnect"), A::Disconnect),
+            entry(tr("Properties"), A::DataSourceProperties),
+        ]);
+        v
+    }
+
     /// Whether a Database action has something to act on now, for the main menu: grid
     /// actions need a data tab, the tree actions a selected data source.
     pub(super) fn db_action_enabled(&self, action: Action, cx: &App) -> bool {
@@ -1899,7 +2006,7 @@ impl Workspace {
         match action {
             A::GridAddRow | A::GridDeleteRows | A::GridSetNull | A::GridSubmit | A::GridRevert | A::GridExport => grid,
             A::RefreshDatabase => grid || source.is_some(),
-            A::DataSourceProperties | A::EditTableData => source.is_some(),
+            A::DataSourceProperties | A::EditTableData | A::ShowDatabaseDiagram => source.is_some(),
             A::Disconnect => model.zip(source).is_some_and(|(m, d)| m.sources.get(d).is_some_and(|s| m.states.contains_key(&s.id))),
             A::JumpToDdl => table,
             A::ExecuteQuery => {
