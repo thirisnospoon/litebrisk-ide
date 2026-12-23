@@ -69,6 +69,8 @@ pub(super) enum Intent {
     MoveTo(String),
     /// A class refactoring with the popup's text and, for Pull Members Up, the base's index.
     ClassRefactor(super::class_refactor_ui::ClassOp, String, usize),
+    /// Run the query of the Python string at the caret.
+    RunSql,
     /// Create Patch to this file (in the project); empty: to the clipboard.
     SavePatch(String),
     /// Apply Patch from this file, or the clipboard.
@@ -832,6 +834,7 @@ impl Workspace {
         let at = front.iter().position(|i| i.label.starts_with(create_fn)).unwrap_or(front.len());
         front.splice(at..at, created);
         front.splice(0..0, typos);
+        front.splice(0..0, self.sql_items(&ed, cx));
         let hint = hint.and_then(|h| self.ty_at_caret(&ed, cx).map(|(ty, path, _)| (h, ty, path)));
         if probs.is_empty() && front.is_empty() && back.is_empty() && hint.is_none() {
             self.status = tr("No context actions available here").into();
@@ -1111,6 +1114,7 @@ impl Workspace {
         self.focus_editor(window, cx);
         let Some(ed) = self.active_editor().cloned() else { return };
         match intent {
+            Intent::RunSql => self.run_sql_string(&ed, window, cx),
             Intent::Convert(c) => self.run_conversion(c, ed.clone(), cx),
             Intent::Fix(d) => {
                 if let Some(f) = &d.fix {

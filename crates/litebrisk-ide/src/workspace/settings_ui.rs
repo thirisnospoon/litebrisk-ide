@@ -73,6 +73,7 @@ pub(super) enum SetCtl {
     Plots,
     RunHelp,
     EnvNames,
+    SqlInStrings,
     PackageVersions,
     TabRows(bool),
     TabLimit(i8),
@@ -109,7 +110,7 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, SqlInStrings, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
         v.extend([LineBlame, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
@@ -317,6 +318,7 @@ impl Workspace {
             SetCtl::Celebrate => self.settings_edit(|s| s.celebrate_tests = !s.celebrate_tests, window),
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
+            SetCtl::SqlInStrings => self.settings_edit(|s| s.sql_in_strings = !s.sql_in_strings, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
@@ -524,6 +526,14 @@ impl Workspace {
             SetCtl::EnvNames,
             cx,
         );
+        let sql_strings = checkbox(
+            "set-sql-strings",
+            s.sql_in_strings,
+            tr("Treat queries in Python strings as SQL"),
+            tr("(colors, completion and Run Query in Alt+Enter)"),
+            SetCtl::SqlInStrings,
+            cx,
+        );
         let versions = checkbox(
             "set-package-versions",
             s.package_versions,
@@ -709,6 +719,7 @@ impl Workspace {
                                 .child(row(tr("Inlay hints"), inlay))
                                 .child(row(tr("Code Vision"), vision))
                                 .child(row(tr("Environment"), env_names))
+                                .child(row(tr("SQL"), sql_strings))
                                 .child(row(tr("Dependencies"), versions))
                                 .child(row(tr("Brackets"), brackets))
                                 .child(row(tr("Comments"), comment_marks))

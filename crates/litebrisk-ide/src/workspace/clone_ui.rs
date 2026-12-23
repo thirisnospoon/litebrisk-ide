@@ -56,7 +56,7 @@ pub(super) struct CloneDialog {
     error: Option<String>,
 }
 
-fn field(text: &str, cx: &mut Context<Workspace>) -> Entity<Editor> {
+pub(super) fn field(text: &str, cx: &mut Context<Workspace>) -> Entity<Editor> {
     cx.new(|cx| {
         let mut e = Editor::scratch(text, cx);
         e.buffer.auto_pairs = false;

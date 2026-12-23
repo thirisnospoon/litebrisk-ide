@@ -10,7 +10,7 @@
 use super::*;
 use crate::grid_view::{ExportFormat, GridEvent, GridState, GridView};
 use crate::theme::ui_px;
-use db::{Canceller, Connection, DataSource, Driver, KeyKind, Schema, Ssl, TableDetails, TableKind, TableView};
+use db::{Canceller, Connection, DataSource, Driver, ForeignKey, KeyKind, Schema, Ssl, TableDetails, TableKind, TableView};
 use gpui::{EventEmitter, WeakEntity};
 use i18n::{mark, tr, trf};
 use std::collections::{HashMap, HashSet};
@@ -21,8 +21,34 @@ type Conn = Arc<Mutex<Box<dyn Connection>>>;
 pub struct Live {
     conn: Conn,
     cancel: Canceller,
-    pub schemas: Vec<Schema>,
+    pub schemas: Arc<Vec<Schema>>,
+    keys: Keys,
     pub version: String,
+}
+
+impl Live {
+    fn set_schemas(&mut self, schemas: Vec<Schema>) {
+        self.schemas = Arc::new(schemas);
+        self.keys = Keys::Unread;
+    }
+}
+
+/// The foreign keys of a whole data source: read the first time completion needs
+/// them.
+#[derive(Clone)]
+pub(super) enum Keys {
+    Unread,
+    Loading,
+    Ready(Arc<Vec<ForeignKey>>),
+    Failed(String),
+}
+
+/// What completion knows about a data source.
+#[derive(Clone, Default)]
+pub(super) struct SqlCatalog {
+    pub driver: Option<Driver>,
+    pub schemas: Arc<Vec<Schema>>,
+    pub keys: Arc<Vec<ForeignKey>>,
 }
 
 pub enum ConnState {
@@ -341,6 +367,58 @@ impl DbModel {
         }
     }
 
+    /// The tables and foreign keys of data source `di` that are known now, without waiting.
+    /// The keys start loading if nothing asked for them yet.
+    pub(super) fn catalog(&mut self, di: usize, cx: &mut Context<Self>) -> SqlCatalog {
+        let driver = self.driver(di);
+        let keys = match self.foreign_keys(di, cx) {
+            Keys::Ready(k) => k,
+            _ => Arc::default(),
+        };
+        let schemas = self.live(di).map(|l| l.schemas.clone()).unwrap_or_default();
+        SqlCatalog { driver, schemas, keys }
+    }
+
+    /// The foreign keys of a connected data source; the first call reads them in the background.
+    pub(super) fn foreign_keys(&mut self, di: usize, cx: &mut Context<Self>) -> Keys {
+        let Some(id) = self.sources.get(di).map(|s| s.id.clone()) else { return Keys::Unread };
+        let Some(ConnState::Live(live)) = self.states.get_mut(&id) else { return Keys::Unread };
+        if !matches!(live.keys, Keys::Unread) {
+            return live.keys.clone();
+        }
+        live.keys = Keys::Loading;
+        let (conn, schemas) = (live.conn.clone(), live.schemas.clone());
+        let for_task = schemas.clone();
+        let task = cx.background_executor().spawn(async move {
+            let mut c = conn.lock().unwrap_or_else(|p| p.into_inner());
+            db::foreign_keys(c.as_mut(), &for_task)
+        });
+        cx.spawn(async move |this, cx| {
+            let keys = task.await;
+            let _ = this.update(cx, |this, cx| {
+                // Of the tables that were refreshed meanwhile: the next call reads them again.
+                if let Some(ConnState::Live(l)) = this.states.get_mut(&id).filter(|s| matches!(s, ConnState::Live(l) if Arc::ptr_eq(&l.schemas, &schemas))) {
+                    l.keys = keys.map_or_else(Keys::Failed, |k| Keys::Ready(Arc::new(k)));
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+        Keys::Loading
+    }
+
+    /// Connect for completion: only what was never tried, and without asking for a password.
+    pub(super) fn connect_quietly(&mut self, di: usize, cx: &mut Context<Self>) {
+        let Some(ds) = self.sources.get(di) else { return };
+        if !self.states.contains_key(&ds.id) && self.password_for(ds).is_some() {
+            self.connect(di, After::Nothing, cx);
+        }
+    }
+
+    pub(super) fn source_name(&self, di: usize) -> String {
+        self.sources.get(di).map(DataSource::display_name).unwrap_or_default()
+    }
+
     /// Data source of a SQL file: consoles live in `<config>/consoles/<id>/`; other .sql files
     /// use the last data source used (rather than asking to attach one).
     pub fn source_for_file(&self, path: &Path) -> Option<usize> {
@@ -454,7 +532,7 @@ impl DbModel {
                         }
                         let n: usize = schemas.iter().map(|s| s.tables.len()).sum();
                         this.status(trf("Connected: {version}, {n} tables", &[("version", &version), ("n", &n.to_string())]), cx);
-                        this.states.insert(id.clone(), ConnState::Live(Live { conn: Arc::new(Mutex::new(c)), cancel, schemas, version }));
+                        this.states.insert(id.clone(), ConnState::Live(Live { conn: Arc::new(Mutex::new(c)), cancel, schemas: Arc::new(schemas), keys: Keys::Unread, version }));
                         this.rebuild();
                         if let Some(di) = this.sources.iter().position(|s| s.id == id) {
                             for a in afters {
@@ -510,7 +588,7 @@ impl DbModel {
                 this.running = None;
                 if let Some(s) = schemas {
                     if let Some(ConnState::Live(l)) = this.states.get_mut(&id) {
-                        l.schemas = s;
+                        l.set_schemas(s);
                     }
                     this.forget_details(&id);
                     this.rebuild();
@@ -635,7 +713,7 @@ impl DbModel {
                 match r {
                     Ok(s) => {
                         if let Some(ConnState::Live(l)) = this.states.get_mut(&id) {
-                            l.schemas = s;
+                            l.set_schemas(s);
                         }
                         this.forget_details(&id);
                         this.status(trf("Database refreshed in {ms} ms", &[("ms", &t0.elapsed().as_millis().to_string())]), cx);
@@ -1347,6 +1425,13 @@ struct RowLine {
 }
 
 /// The Database tool window.
+#[cfg(feature = "smoke")]
+impl DbModel {
+    pub(super) fn connected_for_smoke(&self) -> bool {
+        self.states.values().any(|s| matches!(s, ConnState::Live(_)))
+    }
+}
+
 impl Render for DbModel {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let n = self.rows.len();
@@ -1673,6 +1758,11 @@ impl DbModel {
 
 impl Workspace {
     /// The database model, created (and the project's data sources read) on first use.
+    /// The model, when something has used the database already.
+    pub(super) fn db_if_open(&self) -> Option<Entity<DbModel>> {
+        self.db.model.clone()
+    }
+
     pub(super) fn db_model(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Entity<DbModel> {
         if let Some(m) = &self.db.model {
             return m.clone();

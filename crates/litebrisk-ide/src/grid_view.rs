@@ -479,6 +479,11 @@ impl GridView {
 
     // --- Cells, selection, clipboard -------------------------------------------------------
 
+    #[cfg(feature = "smoke")]
+    pub fn rows_for_smoke(&self) -> usize {
+        self.row_count()
+    }
+
     /// Loaded rows plus added ones.
     fn row_count(&self) -> usize {
         if let Some(f) = &self.file {

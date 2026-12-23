@@ -601,7 +601,7 @@ impl Workspace {
         }
         if matches!(action, A::CodeCompletion | A::SmartCompletion) {
             if let Some(ed) = self.focused_editor(window, cx) {
-                if self.env_completion(&ed, true, cx) || self.web_completion(&ed, true, window, cx) || self.js_path_completion(&ed, cx) || self.css_name_completion(&ed, cx) || self.css_completion(&ed, cx) {
+                if self.sql_completion(&ed, true, window, cx) || self.env_completion(&ed, true, cx) || self.web_completion(&ed, true, window, cx) || self.js_path_completion(&ed, cx) || self.css_name_completion(&ed, cx) || self.css_completion(&ed, cx) {
                     return true;
                 }
             }
@@ -643,7 +643,7 @@ impl Workspace {
         use crate::editor::EditorEvent as E;
         match *ev {
             E::Typed(c) => {
-                if self.env_typed(&ed, c, cx) || self.web_typed(&ed, c, window, cx) {
+                if self.sql_typed(&ed, c, window, cx) || self.env_typed(&ed, c, cx) || self.web_typed(&ed, c, window, cx) {
                     return;
                 }
                 if !ed.read(cx).is_python() {

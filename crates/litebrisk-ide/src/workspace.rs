@@ -94,6 +94,8 @@ mod shortcut_hints_ui;
 #[cfg(feature = "smoke")]
 mod smoke;
 mod spell_ui;
+mod sql_complete_ui;
+mod sql_strings_ui;
 mod splitter_ui;
 mod status_ui;
 mod tabs_ui;
@@ -545,6 +547,7 @@ pub struct Workspace {
     rebase_dialog: Option<git_rebase_ui::RebaseDialog>,
     /// File › Get from Version Control… while open.
     clone_dialog: Option<clone_ui::CloneDialog>,
+    sql_runs: sql_strings_ui::SqlRuns,
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
@@ -878,6 +881,7 @@ impl Workspace {
             folder_picker: None,
             rebase_dialog: None,
             clone_dialog: None,
+            sql_runs: Default::default(),
             new_project: None,
             seq: None,
             json_classes: None,
@@ -1045,7 +1049,7 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
-        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase);
+        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.sql_runs.fields());
         git_fields.chain(console).chain(table).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1483,7 +1487,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) || self.new_project_key(e, window, cx) {
+        if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) || self.new_project_key(e, window, cx) || self.sql_run_key(e, window, cx) {
             cx.stop_propagation();
             return;
         }
@@ -3883,6 +3887,7 @@ impl Render for Workspace {
             .children(self.render_git_dialog(cx).map(|e| fade_in("git-dialog-in", e, Enter::Dialog)))
             .children(self.render_rebase_dialog(cx).map(|e| fade_in("rebase-dialog-in", e, Enter::Dialog)))
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
+            .children(self.render_sql_run(window, cx).map(|e| fade_in("sql-run-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
             .children(self.render_first_run(cx).map(|e| fade_in("first-run-in", e, Enter::Dialog)))

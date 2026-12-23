@@ -726,6 +726,12 @@ Folder: `examples/demo_project` with a fresh `data/shop.db` (`cargo run -p db --
 
 After the `LITEBRISK_IDE_SMOKE_DB` steps: the keys, foreign keys, indexes and triggers of `orders` in the tree; Jump to DDL; the data tab's three pages (500, 500, 200 rows), a sort by `total` descending and a WHERE filter; an edit of a cell, a new row and a deleted row, the SQL preview and the submit, then a failing submit that changes nothing; and an error in the second statement of the console, with its line and column and the caret on it. Prints `smoke-db: ok …` or `smoke-db: FAIL …` per check. `=tree` and `=grid` stop after the tree or the grid, for screenshots.
 
+### `LITEBRISK_IDE_SMOKE_SQL=1`
+
+Folder: empty. Makes `data/shop.db` with its data source, `query.sql` and `load.py`.
+
+Checks completion in the SQL file without a connection (typing must not connect), the condition of a JOIN from a foreign key and the columns of an alias; columns inside a Python string; that Run Query in Console is offered in a query and not in "Select a file"; a read that runs at once; and an UPDATE with two parameters that runs, with its values, only after Run was pressed in the dialog. Exits with code 1 on a failed check. `=hold` stops at the dialog.
+
 ### Live servers
 
 `cargo test -p db -- --ignored` runs `postgres_live`, `postgres_live_tree_and_edits` and `mysql_live` against the servers in `LITEBRISK_IDE_TEST_PG_URL` and `LITEBRISK_IDE_TEST_MYSQL_URL` (they skip when unset). They create and drop their own schema or tables. For PostgreSQL in a container on dev-server, reached through an SSH tunnel (Git Bash):

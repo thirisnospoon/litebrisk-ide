@@ -253,6 +253,23 @@ impl SqlSync {
     }
 }
 
+/// The length of the parameter at `i`: `%s`, `%(name)s`, `:name`, `?`, `$1`.
+fn param_len(b: &[u8], i: usize) -> Option<usize> {
+    let word = |from: usize| b.get(from..).map_or(0, |r| r.iter().take_while(|c| c.is_ascii_alphanumeric() || **c == b'_').count());
+    match b[i] {
+        b'?' => Some(1),
+        b'$' if b.get(i + 1).is_some_and(u8::is_ascii_digit) => Some(1 + word(i + 1)),
+        // Not the type of `a::text`.
+        b':' if (i == 0 || b[i - 1] != b':') && b.get(i + 1).is_some_and(|c| c.is_ascii_alphabetic() || *c == b'_') => Some(1 + word(i + 1)),
+        b'%' if b.get(i + 1) == Some(&b's') && word(i + 1) == 1 => Some(2),
+        b'%' if b.get(i + 1) == Some(&b'(') => {
+            let n = word(i + 2);
+            (n > 0 && b.get(i + 2 + n..i + 4 + n) == Some(&b")s"[..])).then_some(n + 4)
+        }
+        _ => None,
+    }
+}
+
 /// Lexes `text` from `from` (a token start) and returns the spans intersecting `bytes`;
 /// `token` hears each token start.
 fn lex(text: &str, from: usize, bytes: Range<usize>, mut token: impl FnMut(usize)) -> Vec<Span> {
@@ -312,6 +329,9 @@ fn lex(text: &str, from: usize, bytes: Range<usize>, mut token: impl FnMut(usize
             } else {
                 i += 1;
             }
+        } else if let Some(n) = param_len(b, i) {
+            i += n;
+            push(start..i, Highlight::Constant, &mut out);
         } else if c.is_ascii_digit() {
             while i < b.len() && (b[i].is_ascii_alphanumeric() || b[i] == b'.') {
                 i += 1;
@@ -367,6 +387,13 @@ mod tests {
             let r = at..at + 4000;
             assert_eq!(sync.highlight(&t, r.clone()), highlight_sql(&t, r), "after the edit, at {at}");
         }
+    }
+
+    #[test]
+    fn parameters() {
+        let t = "a = %s, %(b)s, :c, ?, $1, d::text, 5 % size, e %(1";
+        let got: Vec<&str> = highlight_sql(t, 0..t.len()).iter().filter(|s| s.kind == Highlight::Constant).map(|s| &t[s.range.clone()]).collect();
+        assert_eq!(got, ["%s", "%(b)s", ":c", "?", "$1"]);
     }
 
     #[test]
