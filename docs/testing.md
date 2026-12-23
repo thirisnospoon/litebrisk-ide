@@ -626,6 +626,14 @@ Checks: a curl command pasted into an `.http` file, its undo, and Copy Request a
 
 `=hold` stops on the versions, `=hold-json` on the dialog, `=hold-env` on the completion. Exits with code 1 on a failed check.
 
+### `LITEBRISK_IDE_SMOKE_CODETOOLS=1`
+
+Folder: empty. Creates a `.venv`, a Git repository and some small files; needs Python and Git.
+
+Checks: swatches in the gutter by color literals and none by `#123` or a CSS id, the color picker opened with a click and one undo; a cron expression in words; the regular expression panel with matches, groups, a pattern stopped by the time limit and the changed pattern put back with quotes that fit; Create New Test… for a function, a method and an `async def`, and again for one that is there; a CSV file dropped into the code; debugging code found in the Commit window and removed; duplicates in the Problems window and their diff.
+
+`=hold-color`, `=hold-cron`, `=hold-regex`, `=hold-drop`, `=hold-debug` and `=hold-dup` stop at that place. Exits with code 1 on a failed check.
+
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 
 Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.

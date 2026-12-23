@@ -62,6 +62,7 @@ mod script_cells;
 mod first_run;
 mod themes;
 mod codehelp;
+mod codetools;
 mod file_view;
 mod tool_strips;
 mod test_runners;
@@ -237,6 +238,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_STRIPS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.tool_strips_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_CODETOOLS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.codetools_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CODEHELP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.codehelp_smoke(window, cx));
