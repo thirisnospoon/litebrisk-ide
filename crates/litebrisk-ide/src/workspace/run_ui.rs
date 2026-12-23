@@ -154,6 +154,7 @@ impl Workspace {
                 this.rerun_active(window, cx);
                 this.action_clicked(Action::Rerun, cx);
             }
+            RunEvent::Menu(at) => this.open_run_more_menu(*at, cx),
             RunEvent::StopClicked => this.action_clicked(Action::Stop, cx),
             RunEvent::TracePasted(text) => this.open_stack_trace(text.clone(), window, cx),
             RunEvent::RunTests(cfg) => this.launch_context((**cfg).clone(), false, window, cx),
@@ -477,6 +478,7 @@ impl Workspace {
     pub(super) fn run_command_now(&mut self, cfg: RunConfig, mut cmd: run::Command, tab: Option<u64>, window: &mut Window, cx: &mut Context<Self>) {
         if self.run_is_python(&cmd) {
             self.plots_for(&mut cmd, cx);
+            self.threads_for(&mut cmd);
         }
         self.run_help_started(&cfg.name);
         let panel = self.ensure_run_panel(window, cx);

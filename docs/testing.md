@@ -530,11 +530,29 @@ Folder: empty. Needs WSL with Python 3 in the default distribution, and starts i
 
 Checks that the interpreter list offers the distribution, picks its first Python, then runs a script in the project itself (its folder, the command line shown, the first traceback link), a unittest file (the tree's counts), profiles the script (nothing may be left in the project) and runs a server that must answer on `localhost:18765` here, and stops that server, which ignores Ctrl+C: its process must be gone. Exits with 1 on a failed check. `pip` instead makes a `.venv` in the project there (this needs `python3-venv` in the distribution; without it, put a `.venv` with pip there first), installs pytest and coverage from PyPI in Python Packages, runs pytest and Run with Coverage (the local `calc.py` in the report and its gutter), and uninstalls coverage. `LITEBRISK_IDE_SMOKE_SSH=wsl:Ubuntu` checks debugging there, and `LITEBRISK_IDE_SSH_TEST_HOST=wsl:Ubuntu` runs the remote-host tests of the `run` and `dap` crates against it.
 
-### `LITEBRISK_IDE_SMOKE_RUNHELP=1|module|port|trace`
+### `LITEBRISK_IDE_SMOKE_RUNHELP=1|module|port|trace|balloon`
 
 Folder: empty, with `LITEBRISK_IDE_CONFIG_DIR` set to a temporary folder. Needs a Python on this machine; it makes a venv and local wheels and never reaches the network.
 
-Runs real processes and checks what follows: the words after an exit code (a crash, a program's own code, a stopped run), the offer to install a missing module (not for a module of the project), the installation and the rerun, the process that holds a port (a second Python started here), its confirmation, its end and the rerun, the mark of a passed test run, Analyze Stack Trace with paths of another machine, and the shortcut hint after three real clicks on a tool window button. It uses the clipboard and puts its text back. Exits with 1 on a failed check. `module`, `port` and `trace` stop at that step and leave the window open.
+Runs real processes and checks what follows: the words after an exit code (a crash, a program's own code, a stopped run), the offer to install a missing module (not for a module of the project), the installation and the rerun, the process that holds a port (a second Python started here), its confirmation, its end and the rerun, the mark of a passed test run, Analyze Stack Trace with paths of another machine, and the balloon with the shortcut after three real clicks on a tool window button. It uses the clipboard and puts its text back. Exits with 1 on a failed check. `module`, `port` and `trace` stop at that step and leave the window open.
+
+### `LITEBRISK_IDE_SMOKE_LAYOUTS=1|menu|name`
+
+Folder: empty, with `LITEBRISK_IDE_CONFIG_DIR` set to a temporary folder: it writes `tool-layouts.json`.
+
+Saves a layout, closes and resizes its windows and brings them back with `Shift+F12`; restores one that names windows this project does not have, and one from Distraction Free Mode; the default layout, renaming, deleting, and a broken file, which must stay as it is. Exits with 1 on a failed check. `name` stops at the question for the name, `menu` at the Layouts menu.
+
+### `LITEBRISK_IDE_SMOKE_STARTUP=1|ask|line|settings`
+
+Folder: empty. Needs a Python on the machine.
+
+Startup tasks that came with the project's files must ask first, then start (one of them after its Before launch step) without opening a window, and name a configuration that does not exist; after a restart of the IDE only the one that still ran goes on; nothing starts in a restricted project, and once trusted all start without a question; Stop ends them. Exits with 1 on a failed check. `ask` stops at the question, `line` at the line that says what was started, `settings` in the settings dialog.
+
+### `LITEBRISK_IDE_SMOKE_STACKS=1|hold|menu`
+
+Folder: empty. Needs a Python on the machine, and checks each version it finds.
+
+Runs a program with a thread stuck in a lock and checks Show Threads: the line it is stuck at, the second look, the link to the code, and what is said once the program was stopped. Exits with 1 on a failed check. `hold` stops at the Threads tab of the first Python, `menu` at the `⋮` menu.
 
 ### `LITEBRISK_IDE_SMOKE_FASTAPI=1|hold`
 

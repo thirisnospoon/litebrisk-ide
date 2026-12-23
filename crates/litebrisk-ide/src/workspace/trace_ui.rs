@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 /// The files `text` names: those on this machine as they are, the rest as files of the
 /// project by the end of their paths.
-fn resolve(text: &str, root: &Path, files: &[String]) -> TracePaths {
+pub(super) fn resolve(text: &str, root: &Path, files: &[String]) -> TracePaths {
     let mut found = TracePaths::new();
     let mut elsewhere = Vec::new();
     for path in run::trace::paths(text) {

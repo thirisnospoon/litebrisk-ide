@@ -81,6 +81,7 @@ pub(super) enum SetCtl {
     Spell,
     Plots,
     RunHelp,
+    ThreadStacks,
     ProjectSetup,
     WelcomeBack,
     ClipboardLinks,
@@ -135,7 +136,9 @@ impl SettingsDialog {
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, ThreadStacks]);
+        v.extend((0..self.startup.names.len()).map(StartupRemove));
+        v.extend([StartupAdd, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -375,6 +378,7 @@ impl Workspace {
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
+            SetCtl::ThreadStacks => self.settings_edit(|s| s.thread_stacks = !s.thread_stacks, window),
             SetCtl::StartupRemove(i) => {
                 if let Some(d) = self.settings_dialog.as_mut().filter(|d| i < d.startup.names.len()) {
                     d.startup.names.remove(i);
@@ -631,6 +635,14 @@ impl Workspace {
             SetCtl::RunHelp,
             cx,
         );
+        let threads = checkbox(
+            "set-thread-stacks",
+            s.thread_stacks,
+            tr("Let running Python programs show their threads"),
+            tr("(a small hook waits in the programs started here)"),
+            SetCtl::ThreadStacks,
+            cx,
+        );
         let startup = {
             let at = d.startup_at.clone();
             let add = div()
@@ -881,6 +893,7 @@ impl Workspace {
                                 .child(row("", plots))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))
                                 .child(row("", run_help))
+                                .child(row("", threads))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › STARTUP TASKS")))
                                 .child(row(tr("On open, run"), startup))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PROJECTS")))

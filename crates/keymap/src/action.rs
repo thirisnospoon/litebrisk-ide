@@ -373,6 +373,7 @@ actions! {
     ToggleProfilerWindow => "Profiler", "Tool Windows";
     TogglePullRequestsWindow => "Pull Requests", "Tool Windows";
     HideAllToolWindows => "Hide All Tool Windows", "Tool Windows";
+    ShowThreads => "Show Threads of the Running Program", "Run Window";
     RestoreCurrentLayout => "Restore Current Layout", "Layouts";
     SaveLayoutAsNew => "Save Current Layout as New…", "Layouts";
     HideActiveToolWindow => "Hide Active Tool Window", "Tool Windows";

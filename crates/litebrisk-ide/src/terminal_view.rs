@@ -129,6 +129,8 @@ pub enum RunEvent {
     RerunRequested,
     /// The Stop button, after it stopped the run.
     StopClicked,
+    /// The ⋮ button was clicked there.
+    Menu(gpui::Point<gpui::Pixels>),
     /// A stack trace was pasted into a Stack Trace tab.
     TracePasted(String),
     /// "Open in Terminal": run this command in the project terminal.
@@ -1416,6 +1418,12 @@ impl TerminalPanel {
                         }
                         cx.notify();
                     })),
+            )
+            // Above the rest: a low window cuts the end of the toolbar off.
+            .child(
+                button("run-more", "more", Theme::text_muted())
+                    .tooltip(tip(tr("More").into()))
+                    .on_click(cx.listener(|_, e: &gpui::ClickEvent, _, cx| cx.emit(RunEvent::Menu(e.position())))),
             )
             .child(div().w(px(18.)).h(px(1.)).my(px(3.)).bg(Theme::divider()))
             .child(

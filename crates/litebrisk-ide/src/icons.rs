@@ -23,6 +23,7 @@ icons![
     "tw-database",
     "tw-evaluate",
     "tw-git",
+    "tw-more",
     "tw-pulls",
     "tw-mute-breakpoints",
     "tw-packages",

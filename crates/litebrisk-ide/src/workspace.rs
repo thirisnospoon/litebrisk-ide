@@ -97,6 +97,7 @@ mod scratch_ui;
 mod settings_transfer_ui;
 mod settings_ui;
 mod layouts_ui;
+mod stacks_ui;
 mod startup_ui;
 mod shortcut_hints_ui;
 #[cfg(feature = "smoke")]
@@ -715,6 +716,7 @@ pub struct Workspace {
     shortcut_hints: shortcut_hints_ui::Hints,
     trainer: shortcut_hints_ui::Trainer,
     startup: startup_ui::Startup,
+    stacks: stacks_ui::Stacks,
     /// The menu item being run was clicked, not chosen with Enter.
     menu_clicked: bool,
     project_colors: project_color_ui::ProjectColors,
@@ -1017,6 +1019,7 @@ impl Workspace {
             shortcut_hints: Default::default(),
             trainer: Default::default(),
             startup: Default::default(),
+            stacks: Default::default(),
             menu_clicked: false,
             started: Instant::now(),
         }
@@ -1961,6 +1964,7 @@ impl Workspace {
             A::ShowLocalHistory => self.show_local_history(cx),
             A::ShowTimeLine => self.open_history_slider(window, cx),
             A::PutLabel => self.start_put_label(),
+            A::ShowThreads => self.show_threads(window, cx),
             A::SaveLayoutAsNew => self.ask_layout_name(),
             A::RestoreCurrentLayout => self.restore_current_layout(window, cx),
             A::NewScratchFile => self.start_new_scratch(cx),

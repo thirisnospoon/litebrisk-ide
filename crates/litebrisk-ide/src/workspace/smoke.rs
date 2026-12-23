@@ -58,6 +58,7 @@ mod soak;
 mod space;
 mod squiggle;
 mod ssh;
+mod stacks;
 mod startup;
 mod stripe;
 mod djtemplates;
@@ -258,6 +259,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_STARTUP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.startup_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_STACKS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.stacks_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_REQCHECK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.requirements_smoke(window, cx));
