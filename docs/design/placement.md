@@ -154,6 +154,12 @@ Code as Picture, the order of the tool window buttons.
 | Code tours | Project tree and View › Tool Windows, only with `.tours` | none |
 | Private notes | bookmarks with a description, Bookmarks window | same |
 | Template with data | view switch of the tab | none |
+| JSON, XML, YAML and TOML as a tree or a table | view switch of the tab; View › Active Editor; an icon at an HTTP answer | none |
+| Path of a value | breadcrumbs; Go to Line takes a path; Edit › Copy Path of the Value | similar (Copy Path) |
+| JSON, YAML, TOML into each other | Edit menu next to Convert Selection; `Alt+Enter` | none |
+| Compare tables | View › Compare Tables…, Project context menu | similar |
+| Steps of a chain of a DataFrame | `Alt+Enter`; Run › Debugging Actions | none |
+| Production and read-only databases | Data Source dialog; the frame of the tab | read-only in the dialog, colours |
 | Dockerfile, compose, JSON and YAML schemas | completion and problems; schema name in the status bar for such files | same |
 | Tables, documents, binary files | view switch of the tab | similar |
 | Translation files | view switch of the tab | same idea |
