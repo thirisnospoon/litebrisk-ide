@@ -8,6 +8,8 @@ pub mod cdp;
 pub mod changes;
 pub mod console;
 pub mod exceptions;
+pub mod inject;
+pub mod snapshot;
 pub mod source;
 pub mod values;
 

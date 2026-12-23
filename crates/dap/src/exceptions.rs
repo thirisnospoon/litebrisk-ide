@@ -1,5 +1,6 @@
 //! Exception breakpoints: the class list and the setExceptionBreakpoints arguments.
 
+use crate::values::decode_hex_repr;
 use serde_json::{json, Value};
 
 /// A Python exception breakpoint for a class: `ValueError`, `mypkg.MyError`.
@@ -10,13 +11,15 @@ pub struct ExcClass {
     pub raised: bool,
     /// Stop when nothing handles it.
     pub uncaught: bool,
+    /// Raised in a library: no stop there (one that nothing handles still stops).
+    pub ignore_libraries: bool,
     pub enabled: bool,
 }
 
 /// A new row: stops where raised and when uncaught.
 impl Default for ExcClass {
     fn default() -> Self {
-        Self { name: String::new(), raised: true, uncaught: true, enabled: true }
+        Self { name: String::new(), raised: true, uncaught: true, ignore_libraries: false, enabled: true }
     }
 }
 
@@ -39,17 +42,44 @@ pub fn exception_args(muted: bool, raised: bool, uncaught: bool, classes: &[ExcC
     }
     let all = json!({"names": ["Python Exceptions"]});
     let mut opts = Vec::new();
-    // Raised covers uncaught: the raise happens first.
-    if raised {
-        opts.push(json!({"path": [all], "breakMode": "always"}));
-    } else if uncaught {
-        opts.push(json!({"path": [all], "breakMode": "unhandled"}));
-    }
+    let mut add = |path: Value, raised: bool, uncaught: bool| {
+        for mode in [raised.then_some("always"), uncaught.then_some("unhandled")].into_iter().flatten() {
+            opts.push(json!({"path": path, "breakMode": mode}));
+        }
+    };
+    add(json!([all]), raised, uncaught);
     for c in classes {
-        let mode = if c.raised { "always" } else { "unhandled" };
-        opts.push(json!({"path": [all, {"names": [c.name.trim()]}], "breakMode": mode}));
+        add(json!([all, {"names": [c.name.trim()]}]), c.raised, c.uncaught);
     }
     json!({"filters": filters, "exceptionOptions": opts})
+}
+
+/// Where the exception that stopped the program was raised.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Raised {
+    /// The file of the innermost frame of its traceback, which debugpy does not report when it
+    /// is in a library.
+    pub file: String,
+    /// The names of its class and of the classes above it.
+    pub classes: Vec<String>,
+}
+
+/// For the frame that is stopped on an exception; the reply is for [`raised`].
+pub const RAISED: &str = "(lambda e, j: (lambda t: ([t.append(t[-1].tb_next) for _ in iter(lambda: t[-1].tb_next, None)], \
+    j.dumps([t[-1].tb_frame.f_code.co_filename, [c.__name__ for c in e[0].__mro__]]).encode().hex())[1])([e[2]]))\
+    (__exception__, __import__('json'))";
+
+pub fn raised(reply: &str) -> Option<Raised> {
+    let (file, classes) = serde_json::from_str(&decode_hex_repr(reply)?).ok()?;
+    Some(Raised { file, classes })
+}
+
+/// Whether to stop on an exception a library raised. `all`: "On raised exceptions" is on, and
+/// whether it ignores libraries.
+pub fn stops_in_libraries(all: Option<bool>, classes: &[ExcClass], raised: &Raised) -> bool {
+    // A class can be named by another module than its own.
+    let named = |c: &ExcClass| raised.classes.iter().any(|r| c.name.trim().rsplit('.').next() == Some(r));
+    all == Some(false) || classes.iter().any(|c| c.enabled && c.raised && !c.ignore_libraries && named(c))
 }
 
 /// setExceptionBreakpoints arguments that find where a run or a test fails: what nothing
@@ -98,17 +128,32 @@ mod tests {
 
     #[test]
     fn exception_breakpoint_args() {
-        let c = |n: &str, raised: bool| ExcClass { name: n.into(), raised, uncaught: true, enabled: true };
+        let c = |n: &str, raised: bool| ExcClass { name: n.into(), raised, ..Default::default() };
         assert_eq!(exception_args(false, false, true, &[]), json!({"filters": ["uncaught"]}));
         assert_eq!(exception_args(true, true, true, &[c("ValueError", true)]), json!({"filters": []}));
         let v = exception_args(false, false, true, &[c("ValueError", true), c("KeyError", false), c("", true)]);
         let opts = v["exceptionOptions"].as_array().unwrap();
-        assert_eq!(opts.len(), 3);
+        assert_eq!(opts.len(), 4);
         assert_eq!(opts[0], json!({"path": [{"names": ["Python Exceptions"]}], "breakMode": "unhandled"}));
         assert_eq!(opts[1], json!({"path": [{"names": ["Python Exceptions"]}, {"names": ["ValueError"]}], "breakMode": "always"}));
-        assert_eq!(opts[2]["breakMode"], "unhandled");
+        assert_eq!((&opts[2]["breakMode"], &opts[2]["path"][1]["names"][0]), (&json!("unhandled"), &json!("ValueError")));
+        assert_eq!((&opts[3]["breakMode"], &opts[3]["path"][1]["names"][0]), (&json!("unhandled"), &json!("KeyError")));
         // Nothing for all exceptions: only the classes.
         let v = exception_args(false, false, false, &[ExcClass { enabled: false, ..c("A", true) }, c("B", true)]);
-        assert_eq!(v["exceptionOptions"].as_array().unwrap().len(), 1);
+        assert_eq!(v["exceptionOptions"].as_array().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn libraries_are_ignored_where_asked() {
+        let hex: String = br#"["C:\\lib\\json.py", ["JSONDecodeError", "ValueError", "Exception"]]"#.iter().map(|b| format!("{b:02x}")).collect();
+        let r = raised(&format!("'{hex}'")).unwrap();
+        assert_eq!(r.file, "C:\\lib\\json.py");
+        assert_eq!(raised("NameError: __exception__"), None);
+        let c = |n: &str, ignore_libraries: bool| ExcClass { name: n.into(), ignore_libraries, ..Default::default() };
+        assert!(stops_in_libraries(Some(false), &[], &r));
+        assert!(!stops_in_libraries(Some(true), &[], &r));
+        assert!(!stops_in_libraries(Some(true), &[c("ValueError", true), c("KeyError", false)], &r));
+        assert!(stops_in_libraries(Some(true), &[c("json.JSONDecodeError", false)], &r));
+        assert!(!stops_in_libraries(None, &[ExcClass { enabled: false, ..c("ValueError", false) }], &r));
     }
 }
