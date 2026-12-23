@@ -130,7 +130,7 @@ impl Repo {
     }
 
     /// The files that changed since `before` was read, sorted.
-    pub fn changed_since(&self, before: &Contents) -> Result<Vec<String>> {
+    pub fn written_since(&self, before: &Contents) -> Result<Vec<String>> {
         let now = self.contents()?;
         let mut v: Vec<String> = now.iter().filter(|(p, h)| before.get(*p) != Some(h)).map(|(p, _)| p.clone()).collect();
         v.sort();

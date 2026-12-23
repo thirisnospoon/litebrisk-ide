@@ -133,7 +133,7 @@ fn a_failed_hook_is_told_from_other_errors() {
         r => panic!("{r:?}"),
     }
     assert_eq!(head(&d), was);
-    assert_eq!(repo.changed_since(&before).unwrap(), ["a.py", "gen.txt"]);
+    assert_eq!(repo.written_since(&before).unwrap(), ["a.py", "gen.txt"]);
     // A partial commit runs them too, and says the same.
     let partial = [("a.py".to_string(), std::collections::HashSet::new())];
     assert!(matches!(repo.commit_partial_run("two", &[], &partial, false, &run), Err(CommitError::Hook(_))));

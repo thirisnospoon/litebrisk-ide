@@ -124,7 +124,7 @@ impl Workspace {
                 on.store(run_hooks && !r.commit_hooks().is_empty(), Ordering::Relaxed);
                 let before = if on.load(Ordering::Relaxed) { r.contents().ok() } else { None };
                 let res = commit(r, &req, &CommitRun { hooks: run_hooks, cancel: &cancel });
-                let changed = before.and_then(|b| r.changed_since(&b).ok()).unwrap_or_default();
+                let changed = before.and_then(|b| r.written_since(&b).ok()).unwrap_or_default();
                 match res {
                     Ok(mut done) => {
                         if !changed.is_empty() {
