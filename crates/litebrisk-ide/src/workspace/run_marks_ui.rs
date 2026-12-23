@@ -104,6 +104,10 @@ impl Workspace {
             self.http_run_at(&ed, line, cx);
             return;
         }
+        if mark.target == RunTarget::Workflow {
+            self.workflow_mark_menu(&path, at, cx);
+            return;
+        }
         if mark.target == RunTarget::Cell {
             self.run_cell_at(&ed, line, cx);
             return;
@@ -115,7 +119,7 @@ impl Workspace {
             RunTarget::Script => RunConfig::for_file(&self.root, &path),
             RunTarget::Test(scope) => RunConfig::for_tests_with(&self.root, &path, scope, kind),
             RunTarget::Npm(script) => RunConfig::for_npm(&self.root, &path, script),
-            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell => return,
+            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell | RunTarget::Workflow => return,
         };
         let can_debug = !cfg.kind.is_node() || cfg.kind.is_js_tests();
         let run_cfg = cfg.clone();
@@ -191,6 +195,7 @@ impl Workspace {
 
     pub(super) fn push_test_results(&self, ed: &Entity<Editor>, cx: &mut Context<Self>) {
         let Some(path) = ed.read(cx).path.clone() else { return };
+        self.push_workflow_mark(ed, &path, cx);
         if let Some(m) = self.test_marks.get(&norm(&path)) {
             let m = m.clone();
             ed.update(cx, |e, cx| {

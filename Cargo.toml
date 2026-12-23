@@ -12,6 +12,7 @@ members = [
     "crates/index",
     "crates/db",
     "crates/history",
+    "crates/hub",
     "crates/run",
     "crates/settings",
     "crates/themes",
@@ -67,6 +68,7 @@ git = { path = "crates/git" }
 search = { path = "crates/search" }
 db = { path = "crates/db" }
 history = { path = "crates/history" }
+hub = { path = "crates/hub" }
 run = { path = "crates/run" }
 settings = { path = "crates/settings" }
 themes = { path = "crates/themes" }

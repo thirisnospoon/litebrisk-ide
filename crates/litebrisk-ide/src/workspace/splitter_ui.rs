@@ -114,7 +114,7 @@ impl Workspace {
     }
 
     /// The height of bottom tool window `b`: its own default until dragged, at most 40% of
-    /// a short window (a third of the frame), and never more than leaves the
+    /// a short window (a third of the frame; half of it for Pull Requests), and never more than leaves the
     /// editor its share, so a size dragged on a big monitor does not bury the editor on a
     /// laptop. The saved size is kept for when the window is large again.
     pub(super) fn bottom_height(&mut self, b: BottomTool) -> f32 {
@@ -124,11 +124,14 @@ impl Workspace {
             BottomTool::Git => 320.,
             BottomTool::Services => 280.,
             BottomTool::Debug | BottomTool::PythonConsole => 300.,
+            BottomTool::PullRequests => 340.,
             _ => 240.,
         };
+        // Runs and issues are read there, not only listed.
+        let share = if b == BottomTool::PullRequests { 0.5 } else { 0.4 };
         let h = match self.splits.bottom.get(b.title()) {
             Some(&h) => h,
-            None if vh > 0. => default.min((vh * 0.4).round()),
+            None if vh > 0. => default.min((vh * share).round()),
             None => default,
         };
         if vh > 0. {

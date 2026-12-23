@@ -48,7 +48,7 @@ impl Workspace {
     }
 
     /// The editor's selected lines (1-based), when the selection spans text.
-    fn selected_lines(ed: &Entity<Editor>, cx: &Context<Self>) -> Option<(usize, usize)> {
+    pub(super) fn selected_lines(ed: &Entity<Editor>, cx: &Context<Self>) -> Option<(usize, usize)> {
         let b = &ed.read(cx).buffer;
         let r = b.primary().range();
         if r.is_empty() {
@@ -97,6 +97,9 @@ impl Workspace {
         if editor.is_some() {
             v.push(self.action_entry(tr("Git: Annotate with Git Blame"), keymap::Action::Annotate, true, true));
             v.push(self.action_entry(tr("Git: Copy GitHub Link"), keymap::Action::CopyGitHubLink, true, true));
+            if self.pulls.github && settings::issues() {
+                v.push(self.action_entry(tr("Create Issue…"), keymap::Action::CreateIssue, true, true));
+            }
         }
         v
     }

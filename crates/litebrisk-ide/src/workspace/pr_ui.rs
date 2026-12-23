@@ -7,6 +7,7 @@
 
 mod write;
 
+use super::hub::{tabs_for, HubTab};
 use super::{BottomTool, Workspace};
 use crate::editor::Editor;
 use crate::theme::{mono_font, ui_px, Theme};
@@ -84,6 +85,8 @@ pub enum PrEvent {
     FocusEditor,
     /// The action needs a trusted project (restricted mode): the workspace asks.
     NeedTrust,
+    /// Another tab of the window.
+    Tab(HubTab),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -116,6 +119,8 @@ struct CreateForm {
 
 pub struct PrModel {
     root: PathBuf,
+    /// Issues and Actions stand beside it.
+    github: bool,
     gh: Option<Gh>,
     focus: FocusHandle,
     filter: PrFilter,
@@ -176,8 +181,9 @@ fn review_label(r: &str) -> Option<(&'static str, gpui::Hsla)> {
 }
 
 impl PrModel {
-    fn new(root: PathBuf, focus: FocusHandle) -> Self {
+    fn new(root: PathBuf, github: bool, focus: FocusHandle) -> Self {
         Self {
+            github,
             gh: Gh::find(&root),
             root,
             focus,
@@ -532,7 +538,7 @@ impl PrModel {
         ui_kit::tool_header()
             .border_b_1()
             .border_color(Theme::divider())
-            .child(ui_kit::tool_title(tr("Pull Requests")))
+            .child(tabs_for(HubTab::Pulls, self.github, cx, |_, tab, cx| cx.emit(PrEvent::Tab(tab))))
             .children(PrFilter::ALL.map(|f| pill(f, cx)))
             .child(
                 ui_kit::header_action("pr-refresh")
@@ -1150,7 +1156,7 @@ impl Workspace {
         if let Some(m) = &self.pulls.model {
             return m.clone();
         }
-        let m = cx.new(|_| PrModel::new(self.root.clone(), self.pulls.focus.clone()));
+        let m = cx.new(|_| PrModel::new(self.root.clone(), self.pulls.github, self.pulls.focus.clone()));
         cx.subscribe_in(&m, window, |this, _, ev, window, cx| this.on_pr_event(ev, window, cx)).detach();
         self.pulls.model = Some(m.clone());
         m
@@ -1161,6 +1167,7 @@ impl Workspace {
             PrEvent::Toast(m, err) => self.show_toast(m.clone(), *err, cx),
             PrEvent::GitChanged => self.refresh_git_now(cx),
             PrEvent::FocusEditor => self.focus_editor(window, cx),
+            PrEvent::Tab(tab) => self.show_hub(*tab, window, cx),
             PrEvent::NeedTrust => {
                 self.require_trust(cx);
             }
@@ -1170,6 +1177,9 @@ impl Workspace {
 
     /// The tool window button and View › Tool Windows › Pull Requests.
     pub(super) fn toggle_pull_requests(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.reopen_hub_tab(window, cx) {
+            return;
+        }
         let m = self.pr_model(window, cx);
         self.toggle_bottom(BottomTool::PullRequests, window, cx);
         if self.bottom == Some(BottomTool::PullRequests) {
@@ -1181,11 +1191,15 @@ impl Workspace {
 
     /// Git › View Pull Requests: opens the window (never closes it).
     pub(super) fn view_pull_requests(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.hub.tab = HubTab::Pulls;
         if self.bottom != Some(BottomTool::PullRequests) {
-            self.toggle_pull_requests(window, cx);
-        } else {
-            window.focus(&self.pulls.focus);
+            return self.toggle_pull_requests(window, cx);
         }
+        if self.pulls.model.is_none() {
+            self.pr_model(window, cx).update(cx, |m, cx| m.refresh(cx));
+        }
+        window.focus(&self.pulls.focus);
+        cx.notify();
     }
 
     /// Git › Create Pull Request…: the window with the New Pull Request form.

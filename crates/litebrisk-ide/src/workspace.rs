@@ -34,6 +34,7 @@ mod json_classes_ui;
 mod keymap_ui;
 mod packages_ui;
 mod pr_ui;
+mod hub;
 mod services_ui;
 mod ssh_ui;
 mod text_index_ui;
@@ -283,6 +284,8 @@ enum PopupKind {
     Bookmarks,
     /// Ctrl+F11: pick a digit or letter.
     BookmarkMnemonic,
+    /// Tools › Tasks & Contexts › Open Task….
+    Tasks,
     /// Ctrl+Shift+V.
     PasteHistory,
     /// Show Local History.
@@ -494,6 +497,7 @@ enum Target {
     Url(&'static str),
     /// A bookmark: file and line.
     Bookmark(PathBuf, usize),
+    Task(hub::tasks::TaskPick),
     /// Ctrl+F11: set a bookmark with this mnemonic.
     Mnemonic(char),
     /// Paste from History: entry index.
@@ -652,6 +656,7 @@ pub struct Workspace {
     /// Created on first open of the TODO window; then kept current on save.
     todo: todo_ui::Todo,
     pulls: pr_ui::Pulls,
+    hub: hub::Hub,
     /// Routes and templates of a Django / FastAPI / Flask project (built on first use).
     web: web_ui::WebState,
     /// Created on first open of the Endpoints window.
@@ -1011,6 +1016,7 @@ impl Workspace {
             auto_test: Default::default(),
             zen: None,
             look: Default::default(),
+            hub: Default::default(),
             transfer: None,
             run_help: Default::default(),
             shortcut_hints: Default::default(),
@@ -1098,7 +1104,7 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
-        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields());
+        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(self.hub_fields(cx));
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1628,7 +1634,7 @@ impl Workspace {
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
-            || self.pr_key(e, window, cx)
+            || self.hub_key(e, window, cx)
             || self.endpoints_key(e, window, cx)
             || self.active_table(cx).is_some_and(|v| v.update(cx, |v, cx| v.filter_key(&e.keystroke, window, cx)))
             || self.translations_key(e, window, cx)
@@ -1908,6 +1914,10 @@ impl Workspace {
             A::ToggleTodoWindow => self.toggle_todo_window(window, cx),
             A::TogglePullRequestsWindow => self.toggle_pull_requests(window, cx),
             A::ViewPullRequests => self.view_pull_requests(window, cx),
+            A::ViewActions => self.show_hub(hub::HubTab::Actions, window, cx),
+            A::ViewIssues => self.show_hub(hub::HubTab::Issues, window, cx),
+            A::OpenTask => self.open_tasks(cx),
+            A::CreateIssue => self.issue_from_code(window, cx),
             A::CreatePullRequest => self.create_pull_request(window, cx),
             A::ToggleEndpointsWindow => self.toggle_endpoints_window(window, cx),
             A::GotoRelated => self.goto_related(window, cx),
@@ -2310,7 +2320,7 @@ impl Workspace {
             PopupKind::FileName | PopupKind::FileDelete => self.file_op_items(&q),
             PopupKind::Import => self.import_items(),
             PopupKind::Support => Self::support_items(),
-            PopupKind::FileStructure | PopupKind::Bookmarks | PopupKind::LocalHistory => self.structure_items(&q),
+            PopupKind::FileStructure | PopupKind::Bookmarks | PopupKind::LocalHistory | PopupKind::Tasks => self.structure_items(&q),
             PopupKind::BookmarkMnemonic => self.mnemonic_items(&q),
             PopupKind::PasteHistory => clip_items(&q),
             PopupKind::BreakpointCondition => self.condition_items(&q),
@@ -2546,6 +2556,7 @@ impl Workspace {
                         let _ = crate::links::open_url(cx, url);
                     }
                     Some(Target::Bookmark(path, line)) => self.open_symbol(path, line, 0, window, cx),
+                    Some(Target::Task(t)) => self.pick_task(t, window, cx),
                     Some(Target::Mnemonic(c)) => self.pick_mnemonic(c, window, cx),
                     Some(Target::History(path, at)) => self.history_diff(path, at, window, cx),
                     Some(Target::PutLabel(name)) => {
@@ -3397,6 +3408,7 @@ impl Workspace {
             PopupKind::CompareWith => (tr("Compare With"), tr("Type a file name")),
             PopupKind::FolderCrumb => (self.crumb_dir.1.as_str(), tr("Type to filter · → opens a folder · ← goes up")),
             PopupKind::Bookmarks => (tr("Bookmarks"), tr("Type to filter")),
+            PopupKind::Tasks => (tr("Open Task"), tr("Type to filter")),
             PopupKind::BookmarkMnemonic => (tr("Add Bookmark with Mnemonic"), tr("Type a digit or letter, then Enter")),
             PopupKind::PasteHistory => (tr("Paste from History"), tr("Type to filter")),
             PopupKind::LocalHistory => (tr("Local History"), tr("Enter: show diff · Ctrl+Enter: revert or restore")),
@@ -3628,6 +3640,8 @@ impl Workspace {
             Target::FileDo(_) | Target::Import(_) => ("✓", Theme::file_added()),
             Target::Url(_) => ("↗", Theme::accent()),
             Target::Bookmark(..) | Target::Mnemonic(_) => ("▮", Theme::bookmark()),
+            Target::Task(hub::tasks::TaskPick::Open(_)) => ("ft:git-branch", Theme::text_muted()),
+            Target::Task(_) => ("+", Theme::text_muted()),
             Target::Clip(_) => ("¶", Theme::text_muted()),
             Target::History(..) => ("◷", Theme::text_muted()),
             Target::PutLabel(_) => ("▮", Theme::bookmark()),
@@ -3893,7 +3907,7 @@ impl Render for Workspace {
             (BottomTool::PythonConsole, _) => self.render_python_console(window, cx),
             (BottomTool::Packages, _) => self.render_python_packages(window, cx),
             (BottomTool::Todo, _) => self.render_todo(),
-            (BottomTool::PullRequests, _) => self.render_pull_requests(),
+            (BottomTool::PullRequests, _) => self.render_hub_window(),
             (BottomTool::Endpoints, _) => self.render_endpoints(),
             (BottomTool::Coverage, _) => self.render_coverage(),
             (BottomTool::Profiler, _) => self.render_profiler(),

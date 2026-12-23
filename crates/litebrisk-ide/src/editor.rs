@@ -17,12 +17,13 @@ use syntax::{Lang, SyntaxTree};
 use text::{Buffer, Movement, Selection};
 
 pub mod annotate;
-mod bookmarks;
+pub mod bookmarks;
 pub mod breakpoints;
 mod centered;
 pub mod coverage;
 mod long_line;
 pub mod run_marks;
+pub mod run_notes;
 mod scope;
 mod select;
 mod structure;
@@ -308,6 +309,7 @@ pub struct Editor {
     /// The texts after the code: problems and the author of the caret's line, and where they
     /// were painted (editor/line_end.rs).
     line_problems: line_end::Problems,
+    run_notes: run_notes::RunNotes,
     caret_blame: line_end::CaretBlame,
     line_end_texts: line_end::PaintedTexts,
     /// What the code gave, after its lines (editor/results.rs).
@@ -620,6 +622,7 @@ impl Editor {
             selection_info: Default::default(),
             web_link: None,
             line_problems: Default::default(),
+            run_notes: Default::default(),
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
@@ -745,6 +748,7 @@ impl Editor {
             selection_info: Default::default(),
             web_link: None,
             line_problems: Default::default(),
+            run_notes: Default::default(),
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
@@ -2487,6 +2491,7 @@ impl Element for EditorElement {
                 let _s = crate::stall::span("ed.update_line_ends");
                 ed.update_results(cx);
                 ed.update_line_problems(cx);
+                ed.update_run_notes();
                 ed.update_caret_blame(cx);
             }
             {

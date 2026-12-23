@@ -96,7 +96,8 @@ impl Workspace {
         if let Some(mut g) = self.git_mut(cx) {
             g.dialog = None;
         }
-        self.git_op(tr("Push"), move |r| r.push_outgoing(&o), |_, _| {}, cx);
+        let head = self.git(cx).and_then(|g| g.status.head.clone());
+        self.git_op(tr("Push"), move |r| r.push_outgoing(&o), move |this, cx| this.follow_push(head, cx), cx);
     }
 
     fn push_file_diff(&mut self, fi: usize, window: &mut Window, cx: &mut Context<Self>) {

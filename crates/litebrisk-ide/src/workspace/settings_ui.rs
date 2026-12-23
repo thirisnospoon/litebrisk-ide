@@ -24,7 +24,7 @@ pub struct SettingsDialog {
     /// an index into `controls()`; it wears the focus ring.
     kb: Option<usize>,
     /// Typing goes to the "Soft-wrap these files" field.
-    pub mask_edit: bool,
+    pub text_edit: Option<SetCtl>,
     /// The bottom left of the Language button, where its menu opens.
     lang_at: std::rc::Rc<std::cell::Cell<gpui::Point<gpui::Pixels>>>,
     theme_scroll: gpui::ScrollHandle,
@@ -67,6 +67,9 @@ pub(super) enum SetCtl {
     /// An index into `settings::ShownShortcuts::ALL`.
     ShownShortcuts(u8),
     MyDay,
+    Actions,
+    Issues,
+    IssueBranch,
     TaskbarFlash,
     TaskbarProgress,
     TaskbarRecent,
@@ -107,6 +110,13 @@ pub(super) enum SetCtl {
     Ok,
 }
 
+impl SetCtl {
+    /// A text field.
+    fn is_text(self) -> bool {
+        matches!(self, SetCtl::WrapFiles | SetCtl::IssueBranch)
+    }
+}
+
 impl SettingsDialog {
     /// Every control, in the order Tab visits them (top to bottom, left to right).
     fn controls(&self) -> Vec<SetCtl> {
@@ -133,7 +143,7 @@ impl SettingsDialog {
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Actions, Issues, IssueBranch, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -175,7 +185,7 @@ impl Workspace {
         let fonts = font_choices(&s.editor_font, window);
         let theme_scroll = gpui::ScrollHandle::new();
         super::theme_ui::grid_reveal(&s.theme, &theme_scroll);
-        self.settings_dialog = Some(SettingsDialog { orig: s.clone(), draft: s, fonts, kb: None, mask_edit: false, lang_at: Default::default(), theme_scroll, theme_bar: Default::default() });
+        self.settings_dialog = Some(SettingsDialog { orig: s.clone(), draft: s, fonts, kb: None, text_edit: None, lang_at: Default::default(), theme_scroll, theme_bar: Default::default() });
     }
 
     /// Change the draft and show it at once.
@@ -190,7 +200,7 @@ impl Workspace {
         self.settings_edit(|s| s.theme = id.into(), window);
         if let Some(d) = self.settings_dialog.as_mut() {
             d.kb = d.controls().iter().position(|c| *c == SetCtl::Themes);
-            d.mask_edit = false;
+            d.text_edit = None;
         }
     }
 
@@ -265,11 +275,11 @@ impl Workspace {
                 let cancel = self.settings_dialog.as_ref().is_some_and(|d| d.focused() == Some(SetCtl::Cancel));
                 self.settings_close(!cancel, window, cx)
             }
-            // The masks field: a plain one-line text box.
-            "backspace" if self.settings_dialog.as_ref().is_some_and(|d| d.mask_edit) => {
-                self.settings_edit(
-                    |s| {
-                        s.soft_wrap_files.pop();
+            // The text fields: plain one-line ones.
+            "backspace" if self.settings_dialog.as_ref().is_some_and(|d| d.text_edit.is_some()) => {
+                self.settings_type(
+                    |t| {
+                        t.pop();
                     },
                     window,
                 );
@@ -284,19 +294,19 @@ impl Workspace {
                         (Some(i), false) => (i + 1) % n,
                         (Some(i), true) => (i + n - 1) % n,
                     });
-                    d.mask_edit = d.focused() == Some(SetCtl::WrapFiles);
+                    d.text_edit = d.focused().filter(|c| c.is_text());
                     if d.focused() == Some(SetCtl::ThemeFromPicture) {
                         super::theme_ui::grid_reveal_last(&d.theme_scroll);
                     }
                 }
             }
-            _ if self.settings_dialog.as_ref().is_some_and(|d| d.mask_edit)
+            _ if self.settings_dialog.as_ref().is_some_and(|d| d.text_edit.is_some())
                 && !k.modifiers.control
                 && !k.modifiers.alt
                 && crate::keys::typed_text(k).is_some() =>
             {
                 let t = crate::keys::typed_text(k).unwrap_or_default().to_string();
-                self.settings_edit(|s| s.soft_wrap_files.push_str(&t), window);
+                self.settings_type(|s| s.push_str(&t), window);
             }
             key @ ("up" | "down" | "left" | "right" | "home" | "end") => {
                 let Some(d) = self.settings_dialog.as_ref().filter(|d| d.focused() == Some(SetCtl::Themes)) else { return };
@@ -315,14 +325,23 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Changes the text field that is typed in.
+    fn settings_type(&mut self, f: impl FnOnce(&mut String), window: &mut Window) {
+        match self.settings_dialog.as_ref().and_then(|d| d.text_edit) {
+            Some(SetCtl::IssueBranch) => self.settings_edit(|s| f(&mut s.issue_branch), window),
+            Some(_) => self.settings_edit(|s| f(&mut s.soft_wrap_files), window),
+            None => {}
+        }
+    }
+
     /// Press control `c` (a click, or Space when it has the focus).
     fn settings_press(&mut self, c: SetCtl, window: &mut Window, cx: &mut Context<Self>) {
-        // Typing goes to the masks field while it is the one pressed.
+        // Typing goes to a text field while it is the one pressed.
         if let Some(d) = self.settings_dialog.as_mut() {
-            d.mask_edit = c == SetCtl::WrapFiles;
+            d.text_edit = Some(c).filter(|c| c.is_text());
         }
         match c {
-            SetCtl::WrapFiles | SetCtl::Themes => {}
+            SetCtl::WrapFiles | SetCtl::IssueBranch | SetCtl::Themes => {}
             SetCtl::WrapIndent => self.settings_edit(|s| s.soft_wrap_indent = !s.soft_wrap_indent, window),
             SetCtl::WrapExtra(d) => self.settings_edit(|s| s.soft_wrap_extra_indent = (s.soft_wrap_extra_indent as i32 + d as i32).clamp(0, 16) as u32, window),
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
@@ -334,6 +353,8 @@ impl Workspace {
                 window,
             ),
             SetCtl::ShownShortcuts(i) => self.settings_edit(|s| s.shown_shortcuts = settings::ShownShortcuts::ALL[i as usize % 3], window),
+            SetCtl::Actions => self.settings_edit(|s| s.actions = !s.actions, window),
+            SetCtl::Issues => self.settings_edit(|s| s.issues = !s.issues, window),
             SetCtl::MyDay => self.settings_edit(|s| s.my_day = !s.my_day, window),
             SetCtl::Style(floating) => self.settings_edit(|s| s.floating = floating, window),
             SetCtl::UiSize(d) => self.settings_edit(|s| s.ui_font_size += d as f32, window),
@@ -679,25 +700,31 @@ impl Workspace {
         let translations = checkbox("set-translations", s.translations_table, tr("Offer a table of all languages"), tr("(gettext, JSON, YAML, ARB, .properties)"), SetCtl::TranslationsTable, cx);
         let spell = checkbox("set-spell", s.spell_check, tr("Check spelling"), tr("(comments and strings, with the system's dictionaries)"), SetCtl::Spell, cx);
         let sticky = checkbox("set-sticky", s.sticky_lines, tr("Show sticky lines"), tr("(enclosing class and def headers stay on top)"), SetCtl::Sticky, cx);
-        let editing = d.mask_edit;
-        let masks = div()
-            .id("set-wrap-files")
-            .relative()
-            .flex_1()
-            .h(ui_px(26.))
-            .px(px(8.))
-            .flex()
-            .items_center()
-            .rounded(px(4.))
-            .border_1()
-            .border_color(if editing { Theme::accent() } else { Theme::divider() })
-            .bg(Theme::editor_bg())
-            .cursor_text()
-            .child(s.soft_wrap_files.clone())
-            .when(editing, |x| x.child(div().w(px(1.5)).h(ui_px(15.)).bg(Theme::caret())))
-            .when(focus == Some(SetCtl::WrapFiles) && !editing, |x| x.child(crate::ui_kit::focus_ring(4., 0.)))
-            .on_click(Self::settings_click(SetCtl::WrapFiles, cx))
-            .into_any_element();
+        let text_box = |id: &'static str, text: &str, c: SetCtl, cx: &mut Context<Self>| {
+            let editing = d.text_edit == Some(c);
+            div()
+                .id(id)
+                .relative()
+                .flex_1()
+                .h(ui_px(26.))
+                .px(px(8.))
+                .flex()
+                .items_center()
+                .rounded(px(4.))
+                .border_1()
+                .border_color(if editing { Theme::accent() } else { Theme::divider() })
+                .bg(Theme::editor_bg())
+                .cursor_text()
+                .child(text.to_string())
+                .when(editing, |x| x.child(div().w(px(1.5)).h(ui_px(15.)).bg(Theme::caret())))
+                .when(focus == Some(c) && !editing, |x| x.child(crate::ui_kit::focus_ring(4., 0.)))
+                .on_click(Self::settings_click(c, cx))
+                .into_any_element()
+        };
+        let masks = text_box("set-wrap-files", &s.soft_wrap_files, SetCtl::WrapFiles, cx);
+        let actions = checkbox("set-actions", s.actions, tr("Show Actions"), tr("(runs of workflows: a tab beside Pull Requests, marks at commits)"), SetCtl::Actions, cx);
+        let issues = checkbox("set-issues", s.issues, tr("Show Issues"), tr("(a tab beside Pull Requests, Tasks & Contexts)"), SetCtl::Issues, cx);
+        let issue_branch = text_box("set-issue-branch", &s.issue_branch, SetCtl::IssueBranch, cx);
         let wrap_indent = checkbox("set-wrap-indent", s.soft_wrap_indent, tr("Use original line's indent for wrapped parts"), tr(""), SetCtl::WrapIndent, cx);
         let wrap_extra = stepper("set-wrap-extra", format!("+{}", s.soft_wrap_extra_indent), SetCtl::WrapExtra, cx);
         let vim = checkbox("set-vim", s.vim_mode, tr("Vim mode"), tr("(the keys of Vim in code editors)"), SetCtl::Vim, cx);
@@ -874,6 +901,10 @@ impl Workspace {
                                 .child(row("", setup))
                                 .child(row("", welcome_back))
                                 .child(row("", links))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › GITHUB")))
+                                .child(row("", actions))
+                                .child(row("", issues))
+                                .child(row(tr("Branch of an issue"), issue_branch))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › ACTIONS ON SAVE")))
                                 .child(row("", reformat))
                                 .child(row("", imports)),

@@ -134,7 +134,12 @@ impl Workspace {
             sub(tr("Refactor"), group(&["Refactor"], true)),
             sub(tr("Run"), group(&["Run"], false)),
             sub(tr("Git"), group(&["Git"], false)),
-            sub(tr("Tools"), group(&["Tools", "Python Console", "Python Packages", "Python Environment", "Database"], false)),
+            sub(tr("Tools"), {
+                let mut v = group(&["Tools", "Python Console", "Python Packages", "Python Environment", "Database"], false);
+                v.push(Entry::Separator);
+                v.push(sub(tr("Tasks & Contexts"), group(&["Tasks & Contexts"], false)));
+                v
+            }),
             sub(tr("Window"), group(&["Window"], false)),
             sub(tr("Help"), group(&["Help"], false)),
         ]

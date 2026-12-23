@@ -318,6 +318,7 @@ actions! {
     ShowTimeLine => "Local History: Show Time Line", "Local History";
     PutLabel => "Local History: Put Label…", "Local History";
     ViewPullRequests => "View Pull Requests", "Git";
+    ViewActions => "View GitHub Actions", "Git";
     CreatePullRequest => "Create Pull Request…", "Git";
     ContinueRebase => "Continue Rebase", "Git";
     AbortRebase => "Abort Rebase", "Git";
@@ -325,6 +326,9 @@ actions! {
     NewScratchFile => "Scratch File", "File";
 
     // Database
+    OpenTask => "Open Task…", "Tasks & Contexts";
+    CreateIssue => "Create Issue…", "Tasks & Contexts";
+    ViewIssues => "View Issues", "Tasks & Contexts";
     ExecuteQuery => "Execute", "Database";
     NewDataSource => "New Data Source", "Database";
     DataSourceProperties => "Data Source Properties", "Database";

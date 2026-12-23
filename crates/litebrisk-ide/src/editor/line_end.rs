@@ -1,6 +1,7 @@
-//! What stands after a line's code, one text a line: its most severe problem, else what the
-//! code gave (`results.rs`), else on the caret's line who changed it last ("Andrii, 3 days
-//! ago: Fix the login").
+//! What stands after a line's code, one text a line: its most severe problem, else what a run
+//! of the project's pipeline said about it (`run_notes.rs`), else what the code gave
+//! (`results.rs`), else the description of its bookmark, else on the caret's line who changed
+//! it last ("Andrii, 3 days ago: Fix the login").
 //!
 //! Neither moves while the user types. Problems follow the text through the edits, and new
 //! ones are taken in once typing has paused; the blame is that of HEAD, looked up through the
@@ -137,6 +138,7 @@ enum Kind {
     /// `true`: a live one.
     Result(bool),
     Problem,
+    Note,
     Blame,
 }
 
@@ -361,8 +363,12 @@ impl Editor {
             let result = self.line_result(line);
             let (text, color, hover, kind) = if let Some((severity, text)) = self.shown_problem(line, result.is_some()) {
                 (text, Theme::line_problem(severity), false, Kind::Problem)
+            } else if let Some((color, text)) = self.run_note(line) {
+                (text, color, false, Kind::Note)
             } else if let Some((live, kind, text)) = result {
                 (text, kind.color(), self.results.hover == Some((line, live)), Kind::Result(live))
+            } else if let Some(text) = self.bookmark_note(line) {
+                (text, Theme::line_blame(), false, Kind::Note)
             } else if let Some(author) = self.caret_blame.author.as_ref().filter(|_| line == caret_line) {
                 (author.text.clone(), Theme::line_blame(), self.caret_blame.hover, Kind::Blame)
             } else {

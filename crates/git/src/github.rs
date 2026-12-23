@@ -12,7 +12,7 @@
 use i18n::{tr, trf};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Command, Output, Stdio};
 
 /// Which pull requests the list shows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -527,7 +527,7 @@ pub fn ago_short(iso: &str, now: u64) -> String {
 }
 
 /// `2026-12-02T11:06:02Z` to seconds since the Unix epoch (UTC only, as GitHub writes it).
-fn parse_iso(iso: &str) -> Option<u64> {
+pub fn parse_iso(iso: &str) -> Option<u64> {
     let num = |r: std::ops::Range<usize>| iso.get(r)?.parse::<i64>().ok();
     let (y, mo, d, h, mi, se) = (num(0..4)?, num(5..7)?, num(8..10)?, num(11..13)?, num(14..16)?, num(17..19)?);
     // Days from civil (Howard Hinnant's algorithm).
@@ -981,19 +981,35 @@ impl Gh {
         Err(if err.is_empty() { format!("gh {} failed", args.first().unwrap_or(&"")) } else { err })
     }
 
-    /// Runs `c`, its input written to gh's standard input; gh's output, or [`error_text`].
-    pub fn run_call(&self, c: &Call) -> Result<String, String> {
+    /// Runs gh with `input` on its standard input; what it printed and how it ended, for calls
+    /// that read more than the text (`gh api --include`: the status and the headers).
+    pub fn output(&self, args: &[String], input: Option<&str>) -> std::io::Result<Output> {
         use std::io::Write as _;
-        let mut cmd = self.cmd(&c.args);
+        let mut cmd = self.cmd(args);
         cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
-        if c.input.is_some() {
+        if input.is_some() {
             cmd.stdin(Stdio::piped());
         }
-        let mut child = cmd.spawn().map_err(|e| format!("cannot run gh: {e}"))?;
-        if let (Some(input), Some(mut stdin)) = (&c.input, child.stdin.take()) {
-            stdin.write_all(input.as_bytes()).map_err(|e| format!("cannot write to gh: {e}"))?;
+        let mut child = cmd.spawn()?;
+        if let (Some(input), Some(mut stdin)) = (input, child.stdin.take()) {
+            stdin.write_all(input.as_bytes())?;
         }
-        let out = child.wait_with_output().map_err(|e| format!("cannot run gh: {e}"))?;
+        child.wait_with_output()
+    }
+
+    /// Runs gh with its output going to `file` (a download); gh's error text on a failure.
+    pub fn output_to(&self, args: &[String], file: std::fs::File) -> Result<(), String> {
+        let out = self.cmd(args).stdout(file).stderr(Stdio::piped()).spawn().and_then(|c| c.wait_with_output()).map_err(|e| format!("cannot run gh: {e}"))?;
+        if out.status.success() {
+            Ok(())
+        } else {
+            Err(error_text("", &String::from_utf8_lossy(&out.stderr)))
+        }
+    }
+
+    /// Runs `c`, its input written to gh's standard input; gh's output, or [`error_text`].
+    pub fn run_call(&self, c: &Call) -> Result<String, String> {
+        let out = self.output(&c.args, c.input.as_deref()).map_err(|e| format!("cannot run gh: {e}"))?;
         let (stdout, stderr) = (String::from_utf8_lossy(&out.stdout).into_owned(), String::from_utf8_lossy(&out.stderr).into_owned());
         if out.status.success() {
             Ok(stdout)

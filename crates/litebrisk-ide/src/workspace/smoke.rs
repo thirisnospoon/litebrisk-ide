@@ -22,6 +22,7 @@ mod flood;
 mod git;
 mod gutter;
 mod hang;
+mod hub;
 mod httpclient;
 mod ide_settings;
 mod intel;
@@ -110,6 +111,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SETTINGSZIP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.settings_zip_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_HUB").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.hub_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_LOOK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.look_smoke(window, cx));
