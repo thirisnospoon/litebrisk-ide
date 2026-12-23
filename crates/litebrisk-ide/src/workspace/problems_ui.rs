@@ -1057,6 +1057,12 @@ impl Workspace {
             cx.notify();
         }
         let bg = cx.background_executor().clone();
+        // The list belongs to this place: it must not open over what the user went on to.
+        let asked = (ed.read(cx).buffer.version(), ed.read(cx).buffer.primary());
+        let still_there = move |window: &Window, cx: &gpui::App| {
+            let e = ed.read(cx);
+            (e.buffer.version(), e.buffer.primary()) == asked && e.focus_handle(cx).is_focused(window)
+        };
         cx.spawn_in(window, async move |this, cx| {
             use futures::FutureExt;
             let mut back = back;
@@ -1075,9 +1081,11 @@ impl Workspace {
                 }
             }
             let Some((ty, path, start, end)) = request else {
-                let _ = this.update(cx, |this, cx| {
-                    this.open_intentions(&probs, Vec::new(), front, back);
-                    cx.notify();
+                let _ = this.update_in(cx, |this, window, cx| {
+                    if still_there(window, cx) {
+                        this.open_intentions(&probs, Vec::new(), front, back);
+                        cx.notify();
+                    }
                 });
                 return;
             };
@@ -1104,9 +1112,13 @@ impl Workspace {
                     _ => Vec::new(),
                 };
             }
-            let _ = this.update(cx, |this, cx| {
-                this.open_intentions(&probs, actions, front, back);
-                cx.notify();
+            let _ = this.update_in(cx, |this, window, cx| {
+                if still_there(window, cx) {
+                    this.open_intentions(&probs, actions, front, back);
+                    cx.notify();
+                } else if unresolved {
+                    this.status.clear();
+                }
             });
         })
         .detach();

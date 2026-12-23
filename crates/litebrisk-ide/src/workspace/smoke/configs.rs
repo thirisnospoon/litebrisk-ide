@@ -170,7 +170,7 @@ async fn schema(s: &mut Smoke, root: &Path, port: u16, asked: &Arc<Mutex<Vec<Str
     let Some(ed) = s.open(&root.join("жук 1.json"), &text, cx) else { return s.check(false, "a file with a schema", ()) };
     let ok = s.until(cx, |_, cx| ed.read(cx).schema_name.as_deref().is_some_and(|n| n.contains("not loaded"))).await;
     s.check(ok && asked.lock().is_ok_and(|a| a.is_empty()), "nothing is loaded before the user agrees", asked);
-    if !s.choose("Load schemas from 127.0.0.1", cx) {
+    if !s.choose("Load schemas from 127.0.0.1", cx).await {
         return;
     }
     has_problems(s, &["Should be one of: red, green"], "then the schema checks the file", cx).await;
@@ -208,7 +208,7 @@ async fn vulns(s: &mut Smoke, root: &Path, asked: &Arc<Mutex<Vec<String>>>, hold
     }
     let _ = s.this.update_in(cx, |t, window, cx| t.focus_editor(window, cx));
     s.caret(&ed, "\nlitebrisk", cx);
-    if s.choose("Update 'litebrisk-smoke-old' to 1.4.2", cx) {
+    if s.choose("Update 'litebrisk-smoke-old' to 1.4.2", cx).await {
         s.text_has(&ed, "litebrisk-smoke-old==1.4.2", "the update changes the file", cx).await;
         let ok = s.until(cx, |t, _| t.status.starts_with("Failed:")).await;
         let got = s.this.update(cx, |t, _| t.status.clone()).unwrap_or_default();

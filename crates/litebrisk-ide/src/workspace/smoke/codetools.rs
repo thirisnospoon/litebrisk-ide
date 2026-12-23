@@ -146,9 +146,13 @@ impl Workspace {
             open(cx, "rx.py");
             let _ = this.update_in(cx, |t, window, cx| {
                 caret_at(t, "month", cx);
+                t.problems.intents.clear();
                 t.dispatch(Action::ShowIntentionActions, window, cx);
-                let first = t.problems.intents.first().map(|i| i.label.clone());
-                check(first.as_deref() == Some("Check RegExp"), &format!("Alt+Enter offers the panel: {first:?}"));
+            });
+            // With ty the list opens once it has told the type.
+            let offered = wait(&this, cx, |t, _| t.problems.intents.iter().any(|i| i.label == "Check RegExp")).await;
+            check(offered, "Alt+Enter offers the panel");
+            let _ = this.update_in(cx, |t, window, cx| {
                 t.smoke_press("escape", window, cx);
                 t.dispatch(Action::CheckRegex, window, cx);
             });

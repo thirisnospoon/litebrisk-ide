@@ -69,10 +69,15 @@ impl Smoke {
     }
 
     /// Alt+Enter at the caret; runs the choice that begins with `label`.
-    pub fn choose(&mut self, label: &str, cx: &mut AsyncWindowContext) -> bool {
-        let done = self.this.update_in(cx, |t, window, cx| {
+    pub async fn choose(&mut self, label: &str, cx: &mut AsyncWindowContext) -> bool {
+        let _ = self.this.update_in(cx, |t, window, cx| {
             t.popup = None;
+            t.problems.intents.clear();
             t.show_intentions(window, cx);
+        });
+        // With ty the list opens once it has told the type.
+        self.until(cx, |t, _| !t.problems.intents.is_empty()).await;
+        let done = self.this.update_in(cx, |t, window, cx| {
             let labels: Vec<String> = t.problems.intents.iter().map(|i| i.label.clone()).collect();
             let Some(item) = t.problems.intents.iter().find(|i| i.label.starts_with(label)).cloned() else { return Err(labels) };
             t.popup = None;
@@ -133,13 +138,13 @@ async fn docstrings(s: &mut Smoke, root: &Path, cx: &mut AsyncWindowContext) {
     let t = Smoke::text(&ed, cx);
     s.check(!t.contains("Raises:"), "one undo step takes it back", &t);
     s.caret(&ed, "def ol", cx);
-    if s.choose("Update documentation string", cx) {
+    if s.choose("Update documentation string", cx).await {
         s.text_has(&ed, "        b", "Update adds the new parameter", cx).await;
         let t = Smoke::text(&ed, cx);
         s.check(t.contains("a: written by hand") && t.contains("Привіт 🐞."), "and keeps what people wrote", &t);
     }
     s.caret(&ed, "    if a", cx);
-    if s.choose("Merge nested", cx) {
+    if s.choose("Merge nested", cx).await {
         s.text_has(&ed, "if a and b:", "nested conditions are merged", cx).await;
         let t = Smoke::text(&ed, cx);
         s.check(t.contains("# both"), "with their comment", &t);
@@ -156,7 +161,7 @@ async fn enums(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowConte
     let _ = s.this.update(cx, |t, cx| t.reindex_files(cx));
     s.until(cx, |t, _| t.files.as_ref().is_some_and(|f| f.files.iter().any(|f| f.ends_with("user 1.py")))).await;
     s.caret(&ed, "STATUS_N", cx);
-    if !s.choose("Convert to Enum", cx) {
+    if !s.choose("Convert to Enum", cx).await {
         return;
     }
     s.until(cx, |t, cx| t.enum_dialog_for_smoke(cx).is_some()).await;
@@ -169,7 +174,7 @@ async fn enums(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowConte
     let t = Smoke::text(&ed, cx);
     s.check(t == CONSTS, "Esc changes nothing", &t);
     s.caret(&ed, "STATUS_N", cx);
-    s.choose("Convert to Enum", cx);
+    s.choose("Convert to Enum", cx).await;
     s.until(cx, |t, cx| t.enum_dialog_for_smoke(cx).is_some()).await;
     // The first use off: its constant stays.
     s.press("tab space enter", cx);
