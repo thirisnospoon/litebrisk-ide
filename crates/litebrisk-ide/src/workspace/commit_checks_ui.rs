@@ -434,7 +434,7 @@ impl Workspace {
                 Ok(Some(cfg)) => this.checks_run(gen, cfg, window, cx),
                 Ok(None) => this.checks_commit(gen, cx),
                 Err(text) => {
-                    this.checks_stage(gen, Stage::Ask { text, review: None, after_tests: true }, cx);
+                    this.checks_stage(gen, Stage::Ask { text, review: None, next: Next::Commit }, cx);
                 }
             }
         };
@@ -443,7 +443,7 @@ impl Workspace {
 
     fn checks_run(&mut self, gen: u64, cfg: run::RunConfig, window: &mut Window, cx: &mut Context<Self>) {
         let name = cfg.name.clone();
-        let ask = |text: String| Stage::Ask { text, review: None, after_tests: true };
+        let ask = |text: String| Stage::Ask { text, review: None, next: Next::Commit };
         if self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_named(&name)) {
             self.checks_stage(gen, ask(trf("Run tests: '{name}' is already running", &[("name", &name)])), cx);
             return;
