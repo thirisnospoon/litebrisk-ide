@@ -802,6 +802,24 @@ Folder: empty. Makes `data/shop.db` with its data source, `query.sql` and `load.
 
 Checks completion in the SQL file without a connection (typing must not connect), the condition of a JOIN from a foreign key and the columns of an alias; columns inside a Python string; that Run Query in Console is offered in a query and not in "Select a file"; a read that runs at once; and an UPDATE with two parameters that runs, with its values, only after Run was pressed in the dialog. Exits with code 1 on a failed check. `=hold` stops at the dialog.
 
+### `LITEBRISK_IDE_SMOKE_DBDRIVERS=1`
+
+Folder: empty, trusted. Makes data sources for ClickHouse, Redis and MongoDB on small servers inside the process (`db::fakes`, 127.0.0.1) and for DuckDB with a `duckdb` module over sqlite3, and one of an unknown kind.
+
+Checks that nothing connects by itself; rows, NULL, the tree and an error of ClickHouse, with no password in the address; keys and values of Redis, that a change asks first, that `Esc` and `Enter` alone change nothing, and a wrong password; a MongoDB find over two batches; that DuckDB is not read in a project that is not trusted, then DuckDB through the project's Python; that the SQL Server dialog says when Microsoft's driver is missing; and that saving keeps the unknown data source. Exits with code 1 on a failed check. `=hold` stops with everything connected, `=dialog` at a new SQL Server data source, `=odbc` at an ODBC one.
+
+### `LITEBRISK_IDE_SMOKE_DBTOOLS=1`
+
+Folder: empty. Makes two SQLite databases and a CSV file.
+
+Checks the steps of a query plan; the history with its error and rows, and `Enter` in it; a CSV file (quotes, CRLF, Cyrillic, an emoji) into a new and into an existing table; sample rows that respect a foreign key; the comparison of the two structures, whose script goes into the console and does not run, and of the rows of a table. Exits with code 1 on a failed check. `=plan`, `=history`, `=import`, `=sample`, `=compare` and `=differences` stop there, for screenshots.
+
+### `LITEBRISK_IDE_SMOKE_MIGRATIONS=1`
+
+Folder: empty, trusted. Needs a Python with alembic and SQLAlchemy, given in `LITEBRISK_IDE_SMOKE_PYTHON`. Makes an Alembic project with two heads, and a `manage.py` that answers as Django does.
+
+Checks that nothing is read in a project that is not trusted; the list, the SQL shown before a migration, that `Enter` alone cancels, applying up to one and rolling back; then the list and the SQL of Django. Exits with code 1 on a failed check. `=list` and `=sql` stop there.
+
 ### `LITEBRISK_IDE_SMOKE_GRAPHS=1`
 
 Folder: empty. Makes two SQLite databases (5 and 200 tables) and a small Python project with an import cycle.
