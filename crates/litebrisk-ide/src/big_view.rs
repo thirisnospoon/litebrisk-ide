@@ -5,6 +5,7 @@
 
 mod find;
 mod input;
+mod lines;
 mod log_bar;
 mod paint;
 pub(crate) mod secrets;
@@ -910,6 +911,16 @@ impl BigView {
     }
     pub fn smoke_selection(&self) -> std::ops::Range<usize> {
         self.selection().range()
+    }
+    pub fn smoke_select(&mut self, anchor: usize, head: usize, cx: &mut Context<Self>) {
+        self.select(Selection { anchor, head });
+        cx.notify();
+    }
+    /// The Cancel of the line above the text.
+    pub fn smoke_cancel(&self) {
+        if let Some(b) = &self.busy {
+            b.job.cancel();
+        }
     }
     /// Rows drawn by the last frame.
     pub fn smoke_rows(&self) -> usize {

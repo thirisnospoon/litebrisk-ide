@@ -1,6 +1,7 @@
 //! Keys, the mouse, input methods and the clipboard: one caret or selection.
 
 use super::{BigEvent, BigView, Mode, COPY_LIMIT};
+use crate::editor::lines::line_op;
 use crate::editor::{line_height, remember_clip};
 use bigfile::doc::Selection;
 use bigfile::{Doc, Source};
@@ -91,7 +92,10 @@ impl BigView {
             | A::DuplicateLine
             | A::DeleteLine
             | A::StartNewLine => self.edit(action, cx),
-            _ => return false,
+            _ => match line_op(action) {
+                Some(op) => self.run_lines(action, op, cx),
+                None => return false,
+            },
         }
         cx.notify();
         true
@@ -135,7 +139,7 @@ impl BigView {
     }
 
     /// Whether the text can be changed now; says why not.
-    fn may_edit(&mut self, cx: &mut Context<Self>) -> bool {
+    pub(super) fn may_edit(&mut self, cx: &mut Context<Self>) -> bool {
         if self.editable() {
             return true;
         }

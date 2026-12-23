@@ -339,7 +339,10 @@ impl Workspace {
             self.toggle_log_view(window, cx);
             return true;
         }
-        if !self.big_focused(window, cx) {
+        // The lines of the file are meant in its search field too, where Keep / Delete Lines
+        // Matching Find gets its query.
+        let lines = crate::editor::lines::line_op(action).is_some() && self.active_big().is_some_and(|v| v.read(cx).focused_field(window, cx).is_some());
+        if !lines && !self.big_focused(window, cx) {
             return false;
         }
         if let Some(v) = self.active_hex() {
