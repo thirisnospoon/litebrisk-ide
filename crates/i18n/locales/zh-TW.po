@@ -113,6 +113,33 @@ msgstr "以助記符號切換書籤"
 msgid "Show Bookmarks"
 msgstr "顯示書籤"
 
+msgid "Edit Bookmark Description…"
+msgstr ""
+
+msgid "Restore Removed Bookmark"
+msgstr ""
+
+msgid "Export Bookmarks to Markdown…"
+msgstr ""
+
+msgid "New Code Tour…"
+msgstr ""
+
+msgid "Code Tours"
+msgstr ""
+
+msgid "Add Code Tour Step…"
+msgstr ""
+
+msgid "Next Step of Code Tour"
+msgstr ""
+
+msgid "Previous Step of Code Tour"
+msgstr ""
+
+msgid "End Code Tour"
+msgstr ""
+
 msgid "Find"
 msgstr "尋找"
 
@@ -170,6 +197,12 @@ msgstr "以區塊註解註解"
 msgid "Reformat Code"
 msgstr "重新格式化程式碼"
 
+msgid "Minify JSON"
+msgstr ""
+
+msgid "Sort JSON Keys"
+msgstr ""
+
 msgid "Optimize Imports"
 msgstr "最佳化匯入"
 
@@ -178,6 +211,39 @@ msgstr "程式碼清理"
 
 msgid "Inspect Code..."
 msgstr "檢查程式碼..."
+
+msgid "Unused Code…"
+msgstr ""
+
+msgid "Code Quality"
+msgstr ""
+
+msgid "Typed Code…"
+msgstr ""
+
+msgid "Complexity…"
+msgstr ""
+
+msgid "Upgrade to a Newer Python…"
+msgstr ""
+
+msgid "Slow Imports"
+msgstr ""
+
+msgid "Compare Speed…"
+msgstr ""
+
+msgid "Run Test Repeatedly…"
+msgstr ""
+
+msgid "Locate Duplicates…"
+msgstr ""
+
+msgid "Analyze Code"
+msgstr ""
+
+msgid "Vulnerable Dependencies"
+msgstr ""
 
 msgid "Unwrap/Remove..."
 msgstr "解除包覆/移除..."
@@ -193,6 +259,15 @@ msgstr "全部展開"
 
 msgid "Collapse All"
 msgstr "全部摺疊"
+
+msgid "Check RegExp"
+msgstr ""
+
+msgid "Code in Context"
+msgstr ""
+
+msgid "Create New Test…"
+msgstr "建立新測試…"
 
 msgid "Refactor This"
 msgstr "重構此項目"
@@ -575,6 +650,9 @@ msgstr "支持 Litebrisk IDE"
 msgid "First-Run Setup..."
 msgstr "初次執行設定..."
 
+msgid "My Productivity"
+msgstr ""
+
 msgid "About Litebrisk IDE"
 msgstr "關於 Litebrisk IDE"
 
@@ -599,14 +677,26 @@ msgstr "重設 IDE 縮放"
 msgid "Switch Theme..."
 msgstr "切換佈景主題..."
 
-msgid "Toggle Distraction Free Mode"
-msgstr "切換無干擾模式"
+msgid "Theme from Picture..."
+msgstr ""
 
 msgid "Appearance"
 msgstr "外觀"
 
+msgid "Memory Use"
+msgstr ""
+
+msgid "Toggle Distraction Free Mode"
+msgstr "切換無干擾模式"
+
 msgid "Toggle Zen Mode"
 msgstr "切換禪模式"
+
+msgid "Toggle Presentation Mode"
+msgstr ""
+
+msgid "Show Pressed Shortcuts"
+msgstr ""
 
 msgid "Export Settings..."
 msgstr "匯出設定..."
@@ -629,17 +719,62 @@ msgstr "Vim 模式"
 msgid "CSV as Table"
 msgstr "以表格顯示 CSV"
 
+msgid "Translations as Table"
+msgstr ""
+
+msgid "Template Preview"
+msgstr ""
+
+msgid "Markdown Table Actions…"
+msgstr ""
+
+msgid "Log View"
+msgstr ""
+
+msgid "Show Failed Tests in the Code"
+msgstr ""
+
+msgid "Show Run Marks in Markdown Files"
+msgstr ""
+
+msgid "Explain Errors in Plain Words"
+msgstr ""
+
+msgid "Run"
+msgstr "執行"
+
+msgid "Offer to Open Servers in the Browser"
+msgstr ""
+
+msgid "Sound When a Long Run Ends"
+msgstr ""
+
 msgid "Project Structure"
 msgstr "專案結構"
 
 msgid "Reload All from Disk"
 msgstr "從磁碟重新載入全部"
 
+msgid "Print…"
+msgstr ""
+
+msgid "Export to HTML…"
+msgstr ""
+
+msgid "Export to PDF…"
+msgstr ""
+
+msgid "Export Notebook to HTML…"
+msgstr ""
+
+msgid "Export Notebook to Markdown…"
+msgstr ""
+
+msgid "Export Notebook to Python File…"
+msgstr ""
+
 msgid "Open / Jump to Source"
 msgstr "開啟/跳至原始碼"
-
-msgid "Run"
-msgstr "執行"
 
 msgid "Debug"
 msgstr "偵錯"
@@ -656,11 +791,23 @@ msgstr "停止"
 msgid "Rerun"
 msgstr "重新執行"
 
+msgid "Run Again and Stop at the Failure"
+msgstr ""
+
 msgid "Run Anything"
 msgstr "執行任何項目"
 
+msgid "Run Tests for Changes…"
+msgstr ""
+
 msgid "Analyze Stack Trace…"
 msgstr "分析堆疊追蹤…"
+
+msgid "Share Error…"
+msgstr ""
+
+msgid "Open in Browser"
+msgstr "在瀏覽器中開啟"
 
 msgid "Run with Coverage"
 msgstr "以涵蓋率執行"
@@ -719,11 +866,17 @@ msgstr "強制執行至游標處"
 msgid "Evaluate Expression"
 msgstr "評估運算式"
 
+msgid "Show Value Beside the Line"
+msgstr ""
+
 msgid "Pause Program"
 msgstr "暫停程式"
 
 msgid "Rerun Debug Session"
 msgstr "重新執行偵錯工作階段"
+
+msgid "Stop All Debug Sessions"
+msgstr ""
 
 msgid "Add to Watches"
 msgstr "加入監看"
@@ -785,17 +938,44 @@ msgstr "顯示歷程記錄"
 msgid "Compare with Branch…"
 msgstr "與分支比較…"
 
+msgid "Undo Git Action…"
+msgstr ""
+
+msgid "Worktrees…"
+msgstr ""
+
+msgid "Find the Commit That Broke It…"
+msgstr ""
+
+msgid "Commits by Others Since My Last Work"
+msgstr ""
+
+msgid "Install Git Hooks (pre-commit)"
+msgstr ""
+
+msgid "Run Git Hooks on All Files"
+msgstr ""
+
 msgid "Fetch"
 msgstr "提取"
 
 msgid "Show Local History"
 msgstr "顯示本機歷程記錄"
 
+msgid "Local History"
+msgstr "本機歷程記錄"
+
+msgid "Local History: Show Time Line"
+msgstr ""
+
 msgid "Local History: Put Label…"
 msgstr "本機歷程記錄:加上標籤…"
 
 msgid "View Pull Requests"
 msgstr "檢視提取要求"
+
+msgid "View GitHub Actions"
+msgstr ""
 
 msgid "Create Pull Request…"
 msgstr "建立提取要求…"
@@ -811,6 +991,18 @@ msgstr "略過提交"
 
 msgid "Scratch File"
 msgstr "草稿檔案"
+
+msgid "Open Task…"
+msgstr ""
+
+msgid "Tasks & Contexts"
+msgstr ""
+
+msgid "Create Issue…"
+msgstr ""
+
+msgid "View Issues"
+msgstr ""
 
 msgid "Execute"
 msgstr "執行"
@@ -857,11 +1049,53 @@ msgstr "還原變更"
 msgid "Export Data…"
 msgstr "匯出資料…"
 
+msgid "Explain Plan"
+msgstr ""
+
+msgid "Explain Analyze…"
+msgstr ""
+
+msgid "Query History…"
+msgstr ""
+
+msgid "Import Data from File…"
+msgstr ""
+
+msgid "Compare Databases…"
+msgstr ""
+
+msgid "Generate Sample Data…"
+msgstr ""
+
+msgid "Show Migrations"
+msgstr ""
+
+msgid "Tools"
+msgstr "工具"
+
+msgid "Run Alembic Task…"
+msgstr ""
+
+msgid "Run manage.py Task…"
+msgstr ""
+
+msgid "Database: Show Diagram…"
+msgstr ""
+
+msgid "Diagrams"
+msgstr "圖表"
+
+msgid "Project: Show Diagram…"
+msgstr ""
+
 msgid "Compare Files"
 msgstr "比較檔案"
 
 msgid "Compare"
 msgstr "比較"
+
+msgid "Compare Directories…"
+msgstr ""
 
 msgid "Compare with Clipboard"
 msgstr "與剪貼簿比較"
@@ -875,14 +1109,65 @@ msgstr "HTTP 用戶端"
 msgid "Copy Request as cURL"
 msgstr "將要求複製為 cURL"
 
+msgid "Requests from OpenAPI Schema…"
+msgstr ""
+
+msgid "Answers History"
+msgstr ""
+
+msgid "Compare with Previous Answer"
+msgstr ""
+
+msgid "Create Mock from This Answer"
+msgstr ""
+
+msgid "Start or Stop Mock Server"
+msgstr ""
+
+msgid "Check under Load…"
+msgstr ""
+
+msgid "Show Site by a Link…"
+msgstr ""
+
+msgid "Browse Remote Host"
+msgstr ""
+
+msgid "Deployment"
+msgstr ""
+
+msgid "Upload to…"
+msgstr ""
+
+msgid "Download from…"
+msgstr ""
+
+msgid "Compare with Deployed Version"
+msgstr ""
+
+msgid "Sync with Deployed to…"
+msgstr ""
+
+msgid "Upload Changed Files"
+msgstr ""
+
+msgid "Download Files Changed on Server"
+msgstr ""
+
+msgid "Automatic Upload"
+msgstr ""
+
+msgid "Deployment: Configuration…"
+msgstr ""
+
 msgid "Run Cell (# %%) in Python Console"
 msgstr "在 Python 主控台中執行儲存格 (# %%)"
 
-msgid "Tools"
-msgstr "工具"
-
 msgid "Execute Selection in Python Console"
 msgstr "在 Python 主控台中執行選取範圍"
+
+msgid "Live Results: Run the Code as You Type"
+msgstr ""
 
 msgid "Python Console"
 msgstr "Python 主控台"
@@ -899,11 +1184,14 @@ msgstr "清除 Python 主控台"
 msgid "Python Packages"
 msgstr "Python 套件"
 
-msgid "Sync Python Environment (uv / Poetry)"
-msgstr "同步 Python 環境 (uv / Poetry)"
+msgid "Set Up Project…"
+msgstr ""
 
 msgid "Python Environment"
 msgstr "Python 環境"
+
+msgid "Sync Python Environment (uv / Poetry)"
+msgstr "同步 Python 環境 (uv / Poetry)"
 
 msgid "Reload Python Packages"
 msgstr "重新載入 Python 套件"
@@ -913,6 +1201,9 @@ msgstr "安裝套件…"
 
 msgid "Uninstall Package"
 msgstr "解除安裝套件"
+
+msgid "Find Unneeded and Missing Requirements"
+msgstr ""
 
 msgid "Tool Windows"
 msgstr "工具視窗"
@@ -956,11 +1247,287 @@ msgstr "提取要求"
 msgid "Hide All Tool Windows"
 msgstr "隱藏所有工具視窗"
 
+msgid "Show Threads of the Running Program"
+msgstr ""
+
+msgid "Run Window"
+msgstr ""
+
+msgid "Restore Current Layout"
+msgstr ""
+
+msgid "Layouts"
+msgstr ""
+
+msgid "Save Current Layout as New…"
+msgstr ""
+
 msgid "Hide Active Tool Window"
 msgstr "隱藏使用中的工具視窗"
 
 msgid "Focus Editor"
 msgstr "聚焦編輯器"
+
+msgid "Cancelled"
+msgstr "已取消"
+
+msgid "There is a folder of this name"
+msgstr ""
+
+msgid "It changed since it was copied"
+msgstr ""
+
+msgid "It was not text that Local History keeps"
+msgstr ""
+
+msgid "Its revision is gone from Local History"
+msgstr ""
+
+msgid "This is not a name for a file or folder"
+msgstr ""
+
+msgid "{name} is there already"
+msgstr ""
+
+msgid "A folder in it cannot be read: nothing was deleted"
+msgstr ""
+
+msgid "Its name is not UTF-8"
+msgstr ""
+
+msgid "Cannot be read"
+msgstr ""
+
+msgid "There is a folder of this name on the server"
+msgstr ""
+
+msgid "The file is not on the server"
+msgstr ""
+
+msgid "Only files can be downloaded"
+msgstr ""
+
+msgid "A file cannot have this name here"
+msgstr ""
+
+msgid "Another file on the server differs from it only in upper and lower case"
+msgstr ""
+
+msgid "A link in a folder is not followed"
+msgstr ""
+
+msgid "Only files can be opened"
+msgstr ""
+
+msgid "Enter the server's host"
+msgstr ""
+
+msgid "{host} is not a host for SSH"
+msgstr ""
+
+msgid "Enter the folder on the server"
+msgstr ""
+
+msgid "The folder on the server cannot have \"..\" in its path"
+msgstr ""
+
+msgid "{file} is not on the server"
+msgstr ""
+
+msgid "{file} is too large to open from the server: download it"
+msgstr ""
+
+msgid "Cannot start {program}: {error}"
+msgstr "無法啟動 {program}:{error}"
+
+msgid "Cannot talk to ssh"
+msgstr ""
+
+msgid "{file} is too large to compare"
+msgstr "{file} 太大,無法比較"
+
+msgid "Cannot read {file}: {err}"
+msgstr "無法讀取 {file}:{err}"
+
+msgid "{folder} on the server is a file"
+msgstr ""
+
+msgid "Connect once with ssh in the Terminal to check and accept the server's key"
+msgstr ""
+
+msgid "Litebrisk IDE never asks for a password: set up a key for this host, or add it to the SSH agent"
+msgstr ""
+
+msgid "No such file or folder on the server"
+msgstr ""
+
+msgid "The connection was closed"
+msgstr ""
+
+msgid "The server sent a damaged answer"
+msgstr ""
+
+msgid "The server sent an answer to another question"
+msgstr ""
+
+msgid "Permission denied on the server"
+msgstr ""
+
+msgid "The server refused (it gives no reason: a full disk, a folder in the way, or no rights)"
+msgstr ""
+
+msgid "The server printed text where SFTP should start: check that its login scripts print nothing for non-interactive logins"
+msgstr ""
+
+msgid "The server speaks an SFTP version that is too old"
+msgstr ""
+
+msgid "The server's path is not UTF-8"
+msgstr ""
+
+msgid "The file is gone"
+msgstr ""
+
+msgid "The file changed while it was uploaded: upload it again"
+msgstr ""
+
+msgid "The server did not keep the whole file (is its disk full?)"
+msgstr ""
+
+msgid "{error}. The previous file is on the server as {path}"
+msgstr ""
+
+msgid "The file here changed meanwhile: look at the list again"
+msgstr ""
+
+msgid "The file changed while it was downloaded: download it again"
+msgstr ""
+
+msgid "The file on the server changed meanwhile: look at the list again"
+msgstr ""
+
+msgid "The clipboard has no access token: copy it on GitLab's page first"
+msgstr ""
+
+msgid "Cannot reach {host}: {error}"
+msgstr "無法連線至 {host}:{error}"
+
+msgid "GitLab's answer is too large"
+msgstr ""
+
+msgid "{host} sends the request elsewhere: the remote's address is not the server's own"
+msgstr ""
+
+msgid "{host} does not accept the access token (it may have expired): sign in again"
+msgstr ""
+
+msgid "The access token may not do this: it needs the \"api\" scope"
+msgstr ""
+
+msgid "GitLab does not let you do this. {reason}"
+msgstr ""
+
+msgid "Not found on GitLab: the project or the merge request does not exist, or your token cannot see it"
+msgstr ""
+
+msgid "GitLab asks to slow down: try again in a minute"
+msgstr ""
+
+msgid "GitLab answered with the error {n}"
+msgstr ""
+
+msgid "{host} does not answer as a GitLab server"
+msgstr ""
+
+msgid "The pipeline must succeed first"
+msgstr ""
+
+msgid "The pipeline must finish first"
+msgstr ""
+
+msgid "It needs more approvals"
+msgstr ""
+
+msgid "A reviewer requested changes"
+msgstr ""
+
+msgid "All threads must be resolved first"
+msgstr ""
+
+msgid "The branch must be rebased first"
+msgstr ""
+
+msgid "Another merge request must be merged first"
+msgstr ""
+
+msgid "GitLab does not allow it: {reason}"
+msgstr ""
+
+msgid "Pipeline #{id}"
+msgstr ""
+
+msgid "{path}:{line} is not in the diff any more: refresh"
+msgstr ""
+
+msgid "Cannot save the token: {error}"
+msgstr ""
+
+msgid "Restricted mode: trust the project to check out merge requests"
+msgstr ""
+
+msgid "The project is not a Git repository"
+msgstr "此專案不是 Git 儲存庫"
+
+msgid "No branch is checked out (detached HEAD)"
+msgstr "未簽出任何分支 (HEAD 已分離)"
+
+msgid "The thread is gone: refresh"
+msgstr ""
+
+msgid "GitLab has no \"Request changes\" here: send a comment instead"
+msgstr ""
+
+msgid "GitLab has no diff for this merge request yet"
+msgstr ""
+
+msgid "New commits were pushed since the merge request was loaded: refresh, then comment"
+msgstr ""
+
+msgid "GitLab cannot merge it now: {error}"
+msgstr ""
+
+msgid "New commits were pushed since the merge request was loaded: refresh and look at them first"
+msgstr ""
+
+msgid "A search is in progress already"
+msgstr ""
+
+msgid "A merge or rebase is in progress: finish it first"
+msgstr ""
+
+msgid "There is no commit “{commit}”"
+msgstr ""
+
+msgid "Choose two different commits"
+msgstr ""
+
+msgid "The good commit is newer than the bad one: swap them"
+msgstr ""
+
+msgid "The good commit is not in the history of the bad one"
+msgstr ""
+
+msgid "There are uncommitted changes: commit or stash them first"
+msgstr ""
+
+msgid "git did not start the search"
+msgstr ""
+
+msgid "The search is over"
+msgstr ""
+
+msgid "The test does not pass on the good commit either, so it cannot tell which commit broke it"
+msgstr ""
 
 msgid "Open"
 msgstr "開啟"
@@ -976,6 +1543,9 @@ msgstr "全部"
 
 msgid "Draft: mark it ready for review on GitHub first"
 msgstr "草稿:請先在 GitHub 上標示為可供審查"
+
+msgid "Draft: mark it as ready on GitLab first"
+msgstr ""
 
 msgid "Conflicts with {base}: resolve them first"
 msgstr "與 {base} 有衝突:請先解決"
@@ -1001,8 +1571,14 @@ msgstr "需要審查"
 msgid "Behind {base}: update the branch first"
 msgstr "落後於 {base}:請先更新分支"
 
+msgid "{service} is still checking whether it can be merged"
+msgstr ""
+
 msgid "Merge commit"
 msgstr "合併提交"
+
+msgid "Merge"
+msgstr "合併"
 
 msgid "Squash and merge"
 msgstr "壓縮並合併"
@@ -1088,6 +1664,9 @@ msgstr "{event} #{number}:已提交審查"
 msgid "Merged #{number}"
 msgstr "已合併 #{number}"
 
+msgid "{branch} is checked out, but it has commits of its own, so it was not updated: {error}"
+msgstr ""
+
 msgid "Soft"
 msgstr "軟性"
 
@@ -1142,6 +1721,204 @@ msgstr "修正"
 msgid "Drop"
 msgstr "捨棄"
 
+msgid "Commit “{subject}”"
+msgstr ""
+
+msgid "Amended commit “{subject}”"
+msgstr ""
+
+msgid "Merged {branch}"
+msgstr ""
+
+msgid "Pulled from the remote"
+msgstr ""
+
+msgid "Rebased the branch"
+msgstr ""
+
+msgid "Reset the branch to “{subject}”"
+msgstr ""
+
+msgid "Cherry-picked “{subject}”"
+msgstr ""
+
+msgid "Reverted a commit: “{subject}”"
+msgstr ""
+
+msgid "Switched from {from} to {to}"
+msgstr ""
+
+msgid "Deleted branch {branch}"
+msgstr ""
+
+msgid "The commit goes away, its changes become local changes again"
+msgstr ""
+
+msgid "The commit is again as it was before; what was added to it becomes local changes"
+msgstr ""
+
+msgid "Switches back to {branch}"
+msgstr ""
+
+msgid "Creates branch {branch} again at {commit}"
+msgstr ""
+
+msgid "The branch goes back to {commit}; local changes stay"
+msgstr ""
+
+msgid "The newer action on it is undone too"
+msgstr ""
+
+msgid "The {n} newer actions on it are undone too"
+msgstr ""
+
+msgid "The first commit of the repository can't be undone"
+msgstr ""
+
+msgid "Switched back to {branch}"
+msgstr ""
+
+msgid "Branch {branch} is back"
+msgstr ""
+
+msgid "Finish or abort the {operation} first"
+msgstr ""
+
+msgid "Finish or stop what is in progress first (a rebase or a search for a commit)"
+msgstr ""
+
+msgid "Something else happened in the repository since: open the list again"
+msgstr ""
+
+msgid "The commit is undone: its changes are local changes again"
+msgstr ""
+
+msgid "The branch is back at {commit}"
+msgstr ""
+
+msgid "Local changes are in the way in {files}. Commit or stash them, then undo again"
+msgstr ""
+
+msgid "A worktree of this repository is recorded on a network drive: worktrees are not listed"
+msgstr ""
+
+msgid "The folder is not empty"
+msgstr ""
+
+msgid "Invalid branch name"
+msgstr "分支名稱無效"
+
+msgid "Git cannot read this worktree"
+msgstr ""
+
+msgid "GitHub's limit of calls is used up. The window goes on by itself when there are new ones."
+msgstr ""
+
+msgid "The answer from GitHub cannot be read: {error}"
+msgstr ""
+
+msgid "Create this issue?"
+msgstr ""
+
+msgid "Close #{number} as completed?"
+msgstr ""
+
+msgid "Close #{number} as not planned?"
+msgstr ""
+
+msgid "Reopen #{number}?"
+msgstr ""
+
+msgid "Assign #{number} to {user}?"
+msgstr ""
+
+msgid "Take {user} off #{number}?"
+msgstr ""
+
+msgid "Created “{title}”"
+msgstr ""
+
+msgid "Closed #{number}"
+msgstr ""
+
+msgid "Reopened #{number}"
+msgstr ""
+
+msgid "Assigned #{number} to {user}"
+msgstr ""
+
+msgid "Took {user} off #{number}"
+msgstr ""
+
+msgid "Queued"
+msgstr "已排入佇列"
+
+msgid "Waiting"
+msgstr ""
+
+msgid "Running"
+msgstr ""
+
+msgid "Passed"
+msgstr ""
+
+msgid "Failed"
+msgstr "失敗"
+
+msgid "Timed out"
+msgstr ""
+
+msgid "Skipped"
+msgstr ""
+
+msgid "Neutral"
+msgstr ""
+
+msgid "Needs an action"
+msgstr ""
+
+msgid "Run all jobs of #{number} again?"
+msgstr ""
+
+msgid "Run all jobs of #{number} again with debug logging?"
+msgstr ""
+
+msgid "Run the failed jobs of #{number} again?"
+msgstr ""
+
+msgid "Run the failed jobs of #{number} again with debug logging?"
+msgstr ""
+
+msgid "Run the job “{name}” again, and the ones that need it?"
+msgstr ""
+
+msgid "Run the job “{name}” again with debug logging, and the ones that need it?"
+msgstr ""
+
+msgid "Cancel run #{number}?"
+msgstr ""
+
+msgid "Run “{name}” on {branch}?"
+msgstr ""
+
+msgid "#{number} runs again"
+msgstr ""
+
+msgid "“{name}” runs again"
+msgstr ""
+
+msgid "Asked to cancel #{number}"
+msgstr ""
+
+msgid "Started “{name}” on {branch}"
+msgstr ""
+
+msgid "Needs a value"
+msgstr ""
+
+msgid "Not a number"
+msgstr ""
+
 msgid "just now"
 msgstr "剛剛"
 
@@ -1175,6 +1952,288 @@ msgstr "1 年前"
 msgid "{n} years ago"
 msgstr "{n} 年前"
 
+msgid "This view is read-only"
+msgstr ""
+
+msgid "Replacing"
+msgstr ""
+
+msgid "Replace All cancelled; the file was not changed"
+msgstr ""
+
+msgid "0 results"
+msgstr "0 個結果"
+
+msgid "Replaced {n} occurrences"
+msgstr ""
+
+msgid "Searching…"
+msgstr "搜尋中…"
+
+msgid "{n} results"
+msgstr "{n} 個結果"
+
+msgid "Replace All"
+msgstr "全部取代"
+
+msgid "The file is still loading"
+msgstr ""
+
+msgid "Wait for the running operation, or cancel it"
+msgstr ""
+
+msgid "Not copied: {size} is selected, up to {limit} can be copied"
+msgstr ""
+
+msgid "{n} lines, {percent}%"
+msgstr ""
+
+msgid "the first {n} lines"
+msgstr ""
+
+msgid "{n} lines"
+msgstr "{n} 行"
+
+msgid "Reading… {percent}%"
+msgstr ""
+
+msgid "{n} lines, {size}"
+msgstr ""
+
+msgid "Show new lines as they are written"
+msgstr ""
+
+msgid "Paused"
+msgstr ""
+
+msgid "Follow"
+msgstr ""
+
+msgid "Filter lines"
+msgstr ""
+
+msgid "Saving"
+msgstr ""
+
+msgid "{file}: {reason}. Saved in UTF-8 instead."
+msgstr ""
+
+msgid "Cannot save {file}: {err}"
+msgstr "無法儲存 {file}:{err}"
+
+msgid "Formatting"
+msgstr ""
+
+msgid "No changes: the file is already formatted"
+msgstr ""
+
+msgid "Reformatted the file"
+msgstr "已重新格式化檔案"
+
+msgid "Formatting cancelled; the file was not changed"
+msgstr ""
+
+msgid "Not formatted: line {line}, column {column}: {error}"
+msgstr ""
+
+msgid "Only JSON is formatted in files over {limit}"
+msgstr ""
+
+msgid "Not formatted: {error}"
+msgstr ""
+
+msgid "Save the file first: the Log view reads it from the disk"
+msgstr ""
+
+msgid "Cannot read the file: {error}"
+msgstr ""
+
+msgid "Loading {size}…"
+msgstr ""
+
+msgid "{size}, read-only: some bytes are not text in {encoding}"
+msgstr ""
+
+msgid "Large file ({size}): code insight, folding, several carets, change marks, autosave and Local History are off"
+msgstr ""
+
+msgid "Very large file ({size}): read-only, read from the disk as you scroll"
+msgstr ""
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "The file changed on disk while you have unsaved edits"
+msgstr ""
+
+msgid "Reload and lose my edits"
+msgstr ""
+
+msgid "Overwrite with mine"
+msgstr ""
+
+msgid "Save Again"
+msgstr "重新儲存"
+
+msgid "This JSON is on one line"
+msgstr ""
+
+msgid "Format"
+msgstr "格式"
+
+msgid "Dismiss"
+msgstr "關閉"
+
+msgid "Table"
+msgstr "表格"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Log"
+msgstr "記錄"
+
+msgid "Looks like a key, token or password"
+msgstr ""
+
+msgid "A private key"
+msgstr ""
+
+msgid "An .env file: it usually holds passwords and keys"
+msgstr ""
+
+msgid "A conflict marker of a merge"
+msgstr ""
+
+msgid "A big file: {size} MB"
+msgstr ""
+
+msgid "Sunday"
+msgstr ""
+
+msgid "Monday"
+msgstr ""
+
+msgid "Tuesday"
+msgstr ""
+
+msgid "Wednesday"
+msgstr ""
+
+msgid "Thursday"
+msgstr ""
+
+msgid "Friday"
+msgstr ""
+
+msgid "Saturday"
+msgstr ""
+
+msgid "January"
+msgstr ""
+
+msgid "February"
+msgstr ""
+
+msgid "March"
+msgstr ""
+
+msgid "April"
+msgstr ""
+
+msgid "May"
+msgstr ""
+
+msgid "June"
+msgstr ""
+
+msgid "July"
+msgstr ""
+
+msgid "August"
+msgstr ""
+
+msgid "September"
+msgstr ""
+
+msgid "October"
+msgstr ""
+
+msgid "November"
+msgstr ""
+
+msgid "December"
+msgstr ""
+
+msgid "every hour"
+msgstr ""
+
+msgid "every hour at minute {minute}"
+msgstr ""
+
+msgid "every {n} hours"
+msgstr ""
+
+msgid "every {n} hours at minute {minute}"
+msgstr ""
+
+msgid "every hour from {from} to {to}"
+msgstr ""
+
+msgid "at {times}"
+msgstr ""
+
+msgid "every minute"
+msgstr ""
+
+msgid "every {n} minutes"
+msgstr ""
+
+msgid "at minutes {minutes}"
+msgstr ""
+
+msgid "from {from} to {to}"
+msgstr ""
+
+msgid "in the hours {hours}"
+msgstr ""
+
+msgid "on day {day} of the month"
+msgstr ""
+
+msgid "on days {from} to {to} of the month"
+msgstr ""
+
+msgid "on days {days} of the month"
+msgstr ""
+
+msgid "{from} to {to}"
+msgstr ""
+
+msgid "on {days}"
+msgstr ""
+
+msgid "{days} or {weekdays}"
+msgstr ""
+
+msgid "in {months}"
+msgstr ""
+
+msgid "every day"
+msgstr ""
+
+msgid "{schedule} (UTC)"
+msgstr ""
+
+msgid "Never runs: there is no such day"
+msgstr ""
+
+msgid "Next run: {time} UTC, {local} here"
+msgstr ""
+
+msgid "Next run: {time}"
+msgstr ""
+
 msgid "Column {n}"
 msgstr "第 {n} 欄"
 
@@ -1184,14 +2243,14 @@ msgstr "檔案過大，無法以表格顯示"
 msgid "The file is too large for the editor: it has only the table"
 msgstr "檔案過大，無法在編輯器中開啟，只能檢視表格"
 
-msgid "Text"
-msgstr "文字"
-
-msgid "Table"
-msgstr "表格"
-
 msgid "Reading the table…"
 msgstr "正在讀取表格…"
+
+msgid "{rows} rows, {columns} columns"
+msgstr ""
+
+msgid "{shown} of {rows} rows, {columns} columns"
+msgstr ""
 
 msgid "semicolons"
 msgstr "分號"
@@ -1238,9 +2297,6 @@ msgstr "載入中…"
 msgid "Filter"
 msgstr "篩選"
 
-msgid "Format"
-msgstr "格式"
-
 msgid "{dtype} · click to sort"
 msgstr "{dtype} · 按一下以排序"
 
@@ -1273,6 +2329,51 @@ msgstr "{n} 處差異"
 
 msgid "{n} differences"
 msgstr "{n} 處差異"
+
+msgid "This file is protected with a password, or it is an old format under a new name. Open it in the system's app."
+msgstr ""
+
+msgid "This file is too large to show here. Open it in the system's app."
+msgstr ""
+
+msgid "This file cannot be read: {error}"
+msgstr ""
+
+msgid "Python did not read the file in {n} seconds"
+msgstr ""
+
+msgid "The project's Python has none of the packages that read Parquet: pyarrow, polars, or pandas with fastparquet. Install one of them and try again."
+msgstr ""
+
+msgid "Slide {n}"
+msgstr ""
+
+msgid "Slide {n} (hidden)"
+msgstr ""
+
+msgid "Notes:"
+msgstr ""
+
+msgid "The first {shown} of {rows} rows"
+msgstr ""
+
+msgid "The first {shown} rows"
+msgstr ""
+
+msgid "Load More"
+msgstr ""
+
+msgid "Reading…"
+msgstr ""
+
+msgid "Open in System App"
+msgstr "以系統應用程式開啟"
+
+msgid "There is no text in this document"
+msgstr ""
+
+msgid "Try Again"
+msgstr "再試一次"
 
 msgid "Click to show the diff of this commit"
 msgstr "按一下以顯示此提交的差異"
@@ -1376,9 +2477,6 @@ msgstr "{n} 個插入點"
 msgid "1 line"
 msgstr "1 行"
 
-msgid "{n} lines"
-msgstr "{n} 行"
-
 msgid "1 character"
 msgstr "1 個字元"
 
@@ -1421,9 +2519,6 @@ msgstr "保留我的版本"
 msgid "The file was deleted on disk. Your text is still here."
 msgstr "檔案已在磁碟上刪除。您的文字仍保留在此。"
 
-msgid "Save Again"
-msgstr "重新儲存"
-
 msgid "Discard"
 msgstr "捨棄"
 
@@ -1460,12 +2555,6 @@ msgstr "已擷取函式「{name}」({details}):輸入以重新命名"
 msgid "Inline works in Python files"
 msgstr "「內嵌」適用於 Python 檔案"
 
-msgid "0 results"
-msgstr "0 個結果"
-
-msgid "{n} results"
-msgstr "{n} 個結果"
-
 msgid "In selection"
 msgstr "在選取範圍內"
 
@@ -1486,9 +2575,6 @@ msgstr "{sets} ▾"
 
 msgid "Sets"
 msgstr "集合"
-
-msgid "Replace All"
-msgstr "全部取代"
 
 msgid "You, not committed yet"
 msgstr "您,尚未提交"
@@ -1544,6 +2630,9 @@ msgstr "<無參數>"
 msgid "Add type hint"
 msgstr "新增型別提示"
 
+msgid "Last profile: calls: {n}, own time: {own}"
+msgstr ""
+
 msgid "step {n}: {error}"
 msgstr "步驟 {n}:{error}"
 
@@ -1552,6 +2641,30 @@ msgstr "執行取代集合時文字已變更:未執行任何動作"
 
 msgid "Replace set '{name}': {error}"
 msgstr "取代集合「{name}」:{error}"
+
+msgid "Running line {line}…"
+msgstr ""
+
+msgid "Running…"
+msgstr ""
+
+msgid "Ran in {ms} ms"
+msgstr ""
+
+msgid "Syntax error in line {line}"
+msgstr ""
+
+msgid "Live results: this code really runs as you type"
+msgstr ""
+
+msgid "Run Again"
+msgstr ""
+
+msgid "Live results: run this file as you type and show what its lines give"
+msgstr ""
+
+msgid "Live"
+msgstr ""
 
 msgid "Added lines"
 msgstr "新增的行"
@@ -1597,6 +2710,30 @@ msgstr "屬性"
 
 msgid "super() call"
 msgstr "super() 呼叫"
+
+msgid "expected {expected}, got {actual}"
+msgstr ""
+
+msgid "{call} is {value}"
+msgstr ""
+
+msgid "not true: {condition}"
+msgstr ""
+
+msgid "the assertion failed"
+msgstr ""
+
+msgid "{reason} (and {n} more)"
+msgstr ""
+
+msgid "Rerun Test"
+msgstr ""
+
+msgid "{n} tests failed here"
+msgstr ""
+
+msgid "and {n} more in the Run window"
+msgstr ""
 
 msgid "Previous Change"
 msgstr "上一個變更"
@@ -1661,11 +2798,149 @@ msgstr "{n} KB"
 msgid "{n} bytes"
 msgstr "{n} 位元組"
 
+msgid "The comparison was cancelled"
+msgstr ""
+
+msgid "Comparing… files: {n}"
+msgstr ""
+
+msgid "Could not be read: {n}, the first is {first}"
+msgstr ""
+
+msgid "Only on Server"
+msgstr ""
+
+msgid "Only Here"
+msgstr ""
+
+msgid "Only Left"
+msgstr ""
+
+msgid "Only Right"
+msgstr ""
+
+msgid "Different"
+msgstr ""
+
+msgid "Equal"
+msgstr ""
+
+msgid "Filter files"
+msgstr ""
+
+msgid "Ignore line endings"
+msgstr ""
+
+msgid "Show excluded"
+msgstr ""
+
+msgid "← Upload"
+msgstr ""
+
+msgid "← Copy to Left"
+msgstr ""
+
+msgid "Download →"
+msgstr ""
+
+msgid "Copy to Right →"
+msgstr ""
+
+msgid "Delete on Server…"
+msgstr ""
+
+msgid "Undo Copy"
+msgstr ""
+
+msgid "Refresh"
+msgstr "重新整理"
+
+msgid "empty folder"
+msgstr ""
+
+msgid "only line endings differ"
+msgstr ""
+
+msgid "Comparing…"
+msgstr ""
+
+msgid "Nothing was compared"
+msgstr ""
+
+msgid "Both folders are empty"
+msgstr ""
+
+msgid "The folders are the same"
+msgstr ""
+
+msgid "No file matches the filters"
+msgstr ""
+
+msgid "Too much to draw at once: choose less in the list on the left"
+msgstr ""
+
+msgid "Picture saved to {file}"
+msgstr "圖片已儲存至 {file}"
+
+msgid "Cannot save the picture: {error}"
+msgstr "無法儲存圖片：{error}"
+
+msgid "Choose what is shown"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "All columns"
+msgstr ""
+
+msgid "Keys"
+msgstr ""
+
+msgid "Names"
+msgstr ""
+
+msgid "Neighbours only"
+msgstr ""
+
+msgid "Only the selected item and what it is linked with"
+msgstr ""
+
+msgid "Zoom out (-)"
+msgstr ""
+
+msgid "Fit the whole picture (0)"
+msgstr ""
+
+msgid "Zoom in (+)"
+msgstr ""
+
+msgid "Save as PNG…"
+msgstr "另存為 PNG…"
+
+msgid "Save as SVG…"
+msgstr ""
+
+msgid "{n} of {all}"
+msgstr ""
+
+msgid "None"
+msgstr "無"
+
+msgid "{n} not shown"
+msgstr ""
+
+msgid "Nothing is chosen in the list on the left"
+msgstr ""
+
 msgid "Cannot save the page size: {error}"
 msgstr "無法儲存頁面大小:{error}"
 
 msgid "Copied {n} rows as TSV"
 msgstr "已將 {n} 列複製為 TSV"
+
+msgid "Read-only: rows of {database} are changed with statements in a console"
+msgstr ""
 
 msgid "Read-only: {table} has no primary key"
 msgstr "唯讀:{table} 沒有主索引鍵"
@@ -1709,8 +2984,62 @@ msgstr "{n} 個陳述式將在同一筆交易中執行"
 msgid "Submit (Ctrl+Enter)"
 msgstr "提交 (Ctrl+Enter)"
 
-msgid "Cancel"
-msgstr "取消"
+msgid "Not copied: up to {limit} can be copied"
+msgstr ""
+
+msgid "No such address"
+msgstr ""
+
+msgid "Not found"
+msgstr ""
+
+msgid "{from}–{to}, {n} bytes"
+msgstr ""
+
+msgid "Binary file, {size}, read-only"
+msgstr ""
+
+msgid "Find: 50 4b, text, or @address"
+msgstr ""
+
+msgid "This version is too large to show, or missing from the repository"
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
+msgid "The file as it is"
+msgstr ""
+
+msgid "Local History: {what}"
+msgstr ""
+
+msgid "then {path}"
+msgstr ""
+
+msgid "No changes"
+msgstr "沒有變更"
+
+msgid "The oldest version"
+msgstr ""
+
+msgid "Restore This Version"
+msgstr ""
+
+msgid "Puts this text into the file (Ctrl+Enter); Ctrl+Z takes it back"
+msgstr ""
+
+msgid "Older (Left)"
+msgstr ""
+
+msgid "Newer (Right)"
+msgstr ""
+
+msgid "The commits are not shown: {error}"
+msgstr ""
+
+msgid "This output is interactive: it can be seen only in the notebook"
+msgstr ""
 
 msgid "No environment files"
 msgstr "沒有環境檔案"
@@ -1739,9 +3068,6 @@ msgstr "要求:{request}"
 msgid "Sending… {seconds} s"
 msgstr "傳送中… {seconds} 秒"
 
-msgid "Failed"
-msgstr "失敗"
-
 msgid "Body"
 msgstr "本文"
 
@@ -1753,6 +3079,9 @@ msgstr "複製回應本文"
 
 msgid "Copied the response body"
 msgstr "已複製回應本文"
+
+msgid "Compare with earlier answers, make a mock"
+msgstr ""
 
 msgid "Cancel the request"
 msgstr "取消要求"
@@ -1874,6 +3203,144 @@ msgstr "顯示原始碼：圖表過大，無法繪製"
 msgid "Shown as source: the diagram is empty"
 msgstr "顯示原始碼：圖表為空"
 
+msgid "{time} s: {n} answers, {failed} failed, median {median}, longest {longest}"
+msgstr ""
+
+msgid "median time"
+msgstr ""
+
+msgid "longest time"
+msgstr ""
+
+msgid "failed requests"
+msgstr ""
+
+msgid "Stopped at {done}"
+msgstr ""
+
+msgid "{done}, {n} failed"
+msgstr ""
+
+msgid "Check again"
+msgstr ""
+
+msgid "Stop the check"
+msgstr ""
+
+msgid "Per second"
+msgstr ""
+
+msgid "The file has no routes"
+msgstr ""
+
+msgid "{title} (request)"
+msgstr ""
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Mock server of {file}"
+msgstr ""
+
+msgid "Copy the address"
+msgstr ""
+
+msgid "Copied {url}"
+msgstr "已複製 {url}"
+
+msgid "Open the file"
+msgstr ""
+
+msgid "Stop the server"
+msgstr ""
+
+msgid "Start the server again"
+msgstr ""
+
+msgid "Line {n}: {problem}"
+msgstr ""
+
+msgid "No requests to {url} yet"
+msgstr ""
+
+msgid "Not running"
+msgstr ""
+
+msgid "{program} ended"
+msgstr ""
+
+msgid "Link to {site}"
+msgstr ""
+
+msgid "Open to the internet"
+msgstr ""
+
+msgid "Starting…"
+msgstr ""
+
+msgid "Close the link"
+msgstr ""
+
+msgid "Open a link again"
+msgstr ""
+
+msgid "Anyone with the address can use the site until you stop the link or the run"
+msgstr ""
+
+msgid "The server shows the port to others only when its sshd allows it (GatewayPorts)"
+msgstr ""
+
+msgid "{program} is opening the link"
+msgstr ""
+
+msgid "The link is closed"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "The server pinged"
+msgstr ""
+
+msgid "The server answered the ping in {time}"
+msgstr ""
+
+msgid "Closed {code} {reason}"
+msgstr ""
+
+msgid "{title} (message)"
+msgstr ""
+
+msgid "Connecting…"
+msgstr "正在連線…"
+
+msgid "Closing…"
+msgstr ""
+
+msgid "Broken off"
+msgstr ""
+
+msgid "Ping the server"
+msgstr ""
+
+msgid "Clear the messages"
+msgstr ""
+
+msgid "Close the connection"
+msgstr ""
+
+msgid "Connect again"
+msgstr ""
+
+msgid "Message to send"
+msgstr ""
+
+msgid "Not connected"
+msgstr ""
+
+msgid "Send"
+msgstr "傳送"
+
 msgid "Cannot save {file}: {error}"
 msgstr "無法儲存 {file}:{error}"
 
@@ -1882,9 +3349,6 @@ msgstr "無法連線至核心:{error}"
 
 msgid "The kernel is busy: debug the cell when the others are done"
 msgstr "核心忙碌中：請等其他儲存格完成後再偵錯"
-
-msgid "Cannot start {program}: {error}"
-msgstr "無法啟動 {program}:{error}"
 
 msgid "Cannot debug the cell: {error}"
 msgstr "無法偵錯儲存格：{error}"
@@ -1958,9 +3422,6 @@ msgstr "… 另外 {n} 行"
 msgid "HTML output"
 msgstr "HTML 輸出"
 
-msgid "Open in Browser"
-msgstr "在瀏覽器中開啟"
-
 msgid "Cannot write {file}: {error}"
 msgstr "無法寫入 {file}:{error}"
 
@@ -1985,6 +3446,18 @@ msgstr "偵錯儲存格 (Alt+Shift+Enter)"
 msgid "Cannot show {file}: {error}"
 msgstr "無法顯示 {file}:{error}"
 
+msgid "Cannot read the picture: {error}"
+msgstr ""
+
+msgid "This is not a picture Litebrisk IDE can read (PNG, JPEG, GIF, WebP, BMP, ICO or TIFF)"
+msgstr ""
+
+msgid "The picture is too large ({w} × {h} pixels)"
+msgstr ""
+
+msgid "The picture is empty: every pixel is transparent"
+msgstr ""
+
 msgid "Blue"
 msgstr "藍色"
 
@@ -2008,6 +3481,150 @@ msgstr "粉紅色"
 
 msgid "Purple"
 msgstr "紫色"
+
+msgid "A bytes pattern can hold only ASCII characters"
+msgstr ""
+
+msgid "{host} (files)"
+msgstr ""
+
+msgid "Connecting to {host}…"
+msgstr "正在連線至 {host}…"
+
+msgid "Reading {folder}…"
+msgstr ""
+
+msgid "Enter a full path, such as /srv/app"
+msgstr ""
+
+msgid "Looking for {text} in {folder}…"
+msgstr ""
+
+msgid "Permissions are three or four digits from 0 to 7, such as 644"
+msgstr ""
+
+msgid "Changing files on the server…"
+msgstr ""
+
+msgid "The first {n} found in {folder}: look for a longer name"
+msgstr ""
+
+msgid "Found in {folder}: {n}"
+msgstr ""
+
+msgid "Folders that could not be read: {n}"
+msgstr ""
+
+msgid "Folder above (Backspace)"
+msgstr ""
+
+msgid "Folder on the server"
+msgstr ""
+
+msgid "Find by name in the selected folder"
+msgstr ""
+
+msgid "Refresh (F5)"
+msgstr "重新整理 (F5)"
+
+msgid "Cancel (Esc)"
+msgstr ""
+
+msgid "New file in {folder}"
+msgstr ""
+
+msgid "New folder in {folder}"
+msgstr ""
+
+msgid "Rename {name} to"
+msgstr ""
+
+msgid "Permissions of {name}, such as 644"
+msgstr ""
+
+msgid "Permissions of the selected files ({n}), such as 644"
+msgstr ""
+
+msgid "OK"
+msgstr "確定"
+
+msgid "Asking the server…"
+msgstr ""
+
+msgid "Nothing has this name"
+msgstr ""
+
+msgid "The folder is empty"
+msgstr ""
+
+msgid "Not a schema: {error}"
+msgstr ""
+
+msgid "Not a schema"
+msgstr ""
+
+msgid "The schema is too big"
+msgstr ""
+
+msgid "Schemas are loaded over https only"
+msgstr ""
+
+msgid "It moved to {host}, which was not agreed to"
+msgstr ""
+
+msgid "Too many redirects"
+msgstr ""
+
+msgid "Sample data: {error}"
+msgstr ""
+
+msgid "Sample data: an object is needed, { \"name\": value }"
+msgstr ""
+
+msgid "The template was not rendered in {n} seconds"
+msgstr ""
+
+msgid "The project's Python has no {package}: install it to see the preview"
+msgstr ""
+
+msgid "The filter {name} is the application's: its values are shown unchanged"
+msgstr ""
+
+msgid "The test {name} is the application's: it is taken as false"
+msgstr ""
+
+msgid "Some addresses are not known here: # is in their place"
+msgstr ""
+
+msgid "Django could not load the project, so its own tags are not known: {error}"
+msgstr ""
+
+msgid "Line {line}"
+msgstr ""
+
+msgid "Rendering…"
+msgstr ""
+
+msgid "The template gives no text with this data"
+msgstr ""
+
+msgid "Not in the sample data: {names}"
+msgstr ""
+
+msgid "Only the start of the page is drawn"
+msgstr ""
+
+msgid "Styles, scripts, pictures and layout are not drawn here; the browser shows them, except the site's own static files."
+msgstr ""
+
+msgid "Sample Data"
+msgstr ""
+
+msgid "Sample data (JSON)"
+msgstr ""
+
+msgid "Make from Template"
+msgstr ""
 
 msgid "No matches"
 msgstr "沒有相符項"
@@ -2111,6 +3728,12 @@ msgstr "傳給 pytest 的選項錯誤,或路徑不存在。"
 msgid "No tests were found."
 msgstr "找不到任何測試。"
 
+msgid "Run Again and Stop Here"
+msgstr ""
+
+msgid "Unreliable: failed in {failed} of {n} runs on the same code"
+msgstr ""
+
 msgid "No test results in this tab"
 msgstr "此索引標籤中沒有測試結果"
 
@@ -2144,6 +3767,9 @@ msgstr "測試歷程記錄"
 msgid "Export Test Results (HTML)"
 msgstr "匯出測試結果 (HTML)"
 
+msgid "More"
+msgstr ""
+
 msgid "Run this node (Ctrl+Shift+F10)"
 msgstr "執行此節點 (Ctrl+Shift+F10)"
 
@@ -2174,6 +3800,9 @@ msgstr "重新執行失敗的測試"
 msgid "Toggle Auto-test: saving a file runs the tests again"
 msgstr "切換自動測試:儲存檔案時會重新執行測試"
 
+msgid "API Docs"
+msgstr ""
+
 msgid "Copy command line"
 msgstr "複製命令列"
 
@@ -2191,6 +3820,78 @@ msgstr "全部清除"
 
 msgid "Nothing is running. Run a file with Ctrl+Shift+F10, the selected configuration with Shift+F10."
 msgstr "目前沒有執行中的項目。按 Ctrl+Shift+F10 執行檔案,按 Shift+F10 執行所選組態。"
+
+msgid "The file is too large for the table"
+msgstr ""
+
+msgid "The file is not in UTF-8: open it as text to see it"
+msgstr ""
+
+msgid "Line {line}: {error}"
+msgstr ""
+
+msgid "The file has another value now: the table was read again"
+msgstr ""
+
+msgid "There is no place for this key in the file"
+msgstr ""
+
+msgid "This value cannot be written to the file from here: change it in the text"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Key"
+msgstr ""
+
+msgid "source"
+msgstr ""
+
+msgid "cannot be read"
+msgstr ""
+
+msgid "missing"
+msgstr ""
+
+msgid "Reading the files…"
+msgstr ""
+
+msgid "{shown} of {rows} keys, {problems} to look at"
+msgstr ""
+
+msgid "Filter keys and texts"
+msgstr ""
+
+msgid "Only to look at"
+msgstr ""
+
+msgid "Table of All Languages"
+msgstr ""
+
+msgid "Not translated"
+msgstr ""
+
+msgid "Marked as fuzzy: to be checked"
+msgstr ""
+
+msgid "The source text has changed since the last commit"
+msgstr ""
+
+msgid "Lacks {names}"
+msgstr ""
+
+msgid "Not in the source: {names}"
+msgstr ""
+
+msgid "Enter: write, Shift+Enter: new line, Esc: cancel"
+msgstr ""
+
+msgid "Enter: edit"
+msgstr ""
+
+msgid "Show in the Text"
+msgstr ""
 
 msgid "Version {version}"
 msgstr "版本 {version}"
@@ -2237,6 +3938,33 @@ msgstr "啟動前:「{tab}」已結束,結束代碼 {code},因此未啟動「{na
 msgid "Before launch: '{tab}' was stopped, '{name}' was not started"
 msgstr "啟動前:「{tab}」已停止,因此未啟動「{name}」"
 
+msgid "Saved {n} file(s)"
+msgstr "已儲存 {n} 個檔案"
+
+msgid "Cannot save the preview mode: {error}"
+msgstr "無法儲存預覽模式:{error}"
+
+msgid "Saving the large files first"
+msgstr ""
+
+msgid "Reformat Code: no formatter for .{ext} files"
+msgstr "重新格式化程式碼:沒有適用於 .{ext} 檔案的格式化工具"
+
+msgid "No context actions available here"
+msgstr "此處沒有可用的內容動作"
+
+msgid "{action} is not available in this view"
+msgstr ""
+
+msgid "{action} works in a JSON file"
+msgstr ""
+
+msgid "Open a log file to see it in the Log view"
+msgstr ""
+
+msgid "This JSON is on one line. Reformat Code{keys} makes it readable."
+msgstr ""
+
 msgid "Biome exited"
 msgstr "Biome 已結束"
 
@@ -2248,9 +3976,6 @@ msgstr "Biome:{err}"
 
 msgid "Biome: fix all safe problems in file"
 msgstr "Biome:修正檔案中所有安全的問題"
-
-msgid "No context actions available here"
-msgstr "此處沒有可用的內容動作"
 
 msgid "Biome is not installed"
 msgstr "未安裝 Biome"
@@ -2291,17 +4016,86 @@ msgstr "暫時不要"
 msgid "Download"
 msgstr "下載"
 
+msgid "Bookmark removed from line {line}"
+msgstr "已移除第 {line} 行的書籤"
+
 msgid "Bookmark {mnemonic} set on line {line}"
 msgstr "已在第 {line} 行設定書籤 {mnemonic}"
 
 msgid "Bookmark set on line {line}"
 msgstr "已在第 {line} 行設定書籤"
 
-msgid "Bookmark removed from line {line}"
-msgstr "已移除第 {line} 行的書籤"
+msgid "not found any more"
+msgstr ""
+
+msgid "{file} is not there: it is on another branch, or deleted"
+msgstr ""
+
+msgid "Bookmark removed with its description. Navigate › Restore Removed Bookmark brings it back"
+msgstr ""
+
+msgid "No bookmark was removed"
+msgstr ""
+
+msgid "Open the file and put the caret on the line first"
+msgstr ""
+
+msgid "Bookmarks of {project}"
+msgstr ""
+
+msgid "Not Found Any More"
+msgstr ""
+
+msgid "There are no bookmarks"
+msgstr ""
+
+msgid "Saved {file}"
+msgstr ""
+
+msgid "Was at {place}"
+msgstr ""
+
+msgid "What is there to know about this line"
+msgstr ""
+
+msgid "No description"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Edit Description"
+msgstr ""
+
+msgid "Put at the Caret"
+msgstr ""
+
+msgid "Search (Ctrl+F)"
+msgstr ""
+
+msgid "Export to Markdown…"
+msgstr ""
+
+msgid "Nothing found"
+msgstr "找不到任何項目"
 
 msgid "No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."
 msgstr "沒有書籤。按 F11 會在插入點所在行設定書籤,按 Ctrl+F11 並輸入字母或數字可設定助記書籤。"
+
+msgid "Not found any more: {n}"
+msgstr ""
+
+msgid "a/б.py"
+msgstr ""
+
+msgid "c.py"
+msgstr ""
+
+msgid "app/views.py"
+msgstr ""
+
+msgid "The tabs of the branch were not saved: {error}"
+msgstr ""
 
 msgid "{action}: put the caret in a class"
 msgstr "{action}:請將插入點放在類別內"
@@ -2408,6 +4202,12 @@ msgstr "檢查:{warnings}"
 msgid "could not write: {files}"
 msgstr "無法寫入:{files}"
 
+msgid "In the clipboard: {link}"
+msgstr ""
+
+msgid "Clone…"
+msgstr ""
+
 msgid "Install the GitHub CLI (gh) and run gh auth login to list your GitHub repositories here"
 msgstr "請安裝 GitHub CLI (gh) 並執行 gh auth login,即可在此列出您的 GitHub 儲存庫"
 
@@ -2453,6 +4253,9 @@ msgstr "正在複製:{phase} {n}%"
 msgid "Cloning: {phase}…"
 msgstr "正在複製:{phase}…"
 
+msgid "The link had a user name or token in it: it was left out, Git signs in with your saved credentials"
+msgstr ""
+
 msgid "Get from Version Control"
 msgstr "從版本控制取得"
 
@@ -2461,6 +4264,9 @@ msgstr "Enter 複製 · Tab 下一個欄位 · ↑↓ 儲存庫 · Esc 取消"
 
 msgid "Clone"
 msgstr "複製"
+
+msgid "The code has changed: the color was not replaced"
+msgstr ""
 
 msgid "{n} warning"
 msgstr "{n} 個警告"
@@ -2486,6 +4292,15 @@ msgstr "{n} 個檔案"
 msgid "{n} files"
 msgstr "{n} 個檔案"
 
+msgid "{file}: {problem}"
+msgstr ""
+
+msgid "{n} things in {file} that should not be committed"
+msgstr ""
+
+msgid "{n} things in {k} files that should not be committed"
+msgstr ""
+
 msgid "Cannot save the commit options: {e}"
 msgstr "無法儲存提交選項:{e}"
 
@@ -2494,6 +4309,12 @@ msgstr "找不到 ruff:已略過重新格式化程式碼與最佳化匯入 (pip 
 
 msgid "Before commit: reformatting…"
 msgstr "提交前:正在重新格式化…"
+
+msgid "The commit could not be checked for keys and passwords: {e}"
+msgstr ""
+
+msgid "Cannot save what is allowed: {e}"
+msgstr ""
 
 msgid "ruff not found: Analyze code was skipped (pip install ruff)"
 msgstr "找不到 ruff:已略過分析程式碼 (pip install ruff)"
@@ -2531,8 +4352,14 @@ msgstr "已取消提交"
 msgid "reformatting"
 msgstr "重新格式化"
 
+msgid "looking for keys and passwords"
+msgstr ""
+
 msgid "analyzing code"
 msgstr "分析程式碼"
+
+msgid "choosing tests"
+msgstr ""
 
 msgid "running '{name}'"
 msgstr "執行「{name}」"
@@ -2543,6 +4370,9 @@ msgstr "等待回應"
 msgid "Commit Options: Before Commit checks"
 msgstr "提交選項:提交前檢查"
 
+msgid "Tests for the changes"
+msgstr ""
+
 msgid "Choose configuration"
 msgstr "選擇組態"
 
@@ -2551,6 +4381,27 @@ msgstr "執行測試:"
 
 msgid "No run configurations: add one in Run › Edit Configurations…"
 msgstr "沒有執行組態:請在「執行 › 編輯組態…」中新增"
+
+msgid "Stop on keys, conflict markers"
+msgstr ""
+
+msgid "and files over"
+msgstr ""
+
+msgid "{n} allowed"
+msgstr ""
+
+msgid "Forget"
+msgstr ""
+
+msgid "Run Git hooks"
+msgstr ""
+
+msgid "The pre-commit hooks are not installed"
+msgstr ""
+
+msgid "Install"
+msgstr "安裝"
 
 msgid "BEFORE COMMIT"
 msgstr "提交前"
@@ -2564,26 +4415,74 @@ msgstr "最佳化匯入"
 msgid "Analyze code"
 msgstr "分析程式碼"
 
-msgid "Before commit: {what}"
-msgstr "提交前:{what}"
+msgid "Point out debugging code"
+msgstr ""
 
-msgid "Review"
-msgstr "審查"
+msgid "Commit Without Hooks"
+msgstr ""
 
 msgid "Commit Anyway"
 msgstr "仍要提交"
 
-msgid "Cannot save the preview mode: {error}"
-msgstr "無法儲存預覽模式:{error}"
+msgid "Before commit: {what}"
+msgstr "提交前:{what}"
+
+msgid "Commit Again"
+msgstr ""
+
+msgid "Review"
+msgstr "審查"
+
+msgid "Allow for Good"
+msgstr ""
 
 msgid "Open a CSV or TSV file to see it as a table"
 msgstr "開啟 CSV 或 TSV 檔案以表格形式檢視"
 
-msgid "Cannot read {file}: {err}"
-msgstr "無法讀取 {file}:{err}"
+msgid "No difference: what there is may be only noise"
+msgstr ""
 
-msgid "{file} is too large to compare"
-msgstr "{file} 太大,無法比較"
+msgid "{name} is {times} times as fast (between {low} and {high})"
+msgstr ""
+
+msgid "{time}, half of {n} rounds between {low} and {high}"
+msgstr ""
+
+msgid "up to {size} of memory"
+msgstr ""
+
+msgid "Compare the speed…"
+msgstr ""
+
+msgid "Compare Speed works with a local interpreter only"
+msgstr ""
+
+msgid "No Python interpreter configured: create a .venv or install Python"
+msgstr "未設定 Python 直譯器:請建立 .venv 或安裝 Python"
+
+msgid "Write both variants first"
+msgstr ""
+
+msgid "Measuring both in turns…"
+msgstr ""
+
+msgid "Names a variant needs go to the setup code, which is not measured"
+msgstr ""
+
+msgid "Compare Speed"
+msgstr ""
+
+msgid "Setup code"
+msgstr ""
+
+msgid "Variant A"
+msgstr ""
+
+msgid "Variant B"
+msgstr ""
+
+msgid "Ctrl+Enter compare · Ctrl+Tab next field · Esc close"
+msgstr ""
 
 msgid "{file} is a binary file"
 msgstr "{file} 是二進位檔案"
@@ -2591,8 +4490,8 @@ msgstr "{file} 是二進位檔案"
 msgid "Select one or two files to compare"
 msgstr "請選取一或兩個檔案進行比較"
 
-msgid "Select two files to compare"
-msgstr "請選取兩個檔案進行比較"
+msgid "Select two files or two folders to compare"
+msgstr ""
 
 msgid "Compare {file} with…"
 msgstr "將 {file} 與…比較"
@@ -2615,8 +4514,92 @@ msgstr "剪貼簿 ↔ {file} 的選取範圍"
 msgid "Selection of {file}"
 msgstr "{file} 的選取範圍"
 
+msgid "Compare Directories"
+msgstr ""
+
 msgid "Compare With…"
 msgstr "比較對象…"
+
+msgid "'{key}' is outdated"
+msgstr ""
+
+msgid "'{key}' is outdated: {why}"
+msgstr ""
+
+msgid "With single quotes this is not a list for Docker, and a shell gets it as it stands: use double quotes"
+msgstr ""
+
+msgid "No shell runs this form, so the variable is not replaced"
+msgstr ""
+
+msgid "The next instruction starts in the old folder again: use WORKDIR"
+msgstr ""
+
+msgid "Docker does not see files outside the build context"
+msgstr ""
+
+msgid "'{name}' is not in the build context"
+msgstr ""
+
+msgid "'{name}' is not in '{section}' of this file"
+msgstr ""
+
+msgid "There is no '{name}' here"
+msgstr ""
+
+msgid "{types}, needed"
+msgstr ""
+
+msgid "stage"
+msgstr ""
+
+msgid "Outdated"
+msgstr ""
+
+msgid "Values:"
+msgstr ""
+
+msgid "Default:"
+msgstr ""
+
+msgid "'{name}' is not used in this file"
+msgstr ""
+
+msgid "Cannot load the schema {url}: {error}"
+msgstr ""
+
+msgid "{schema}: loading…"
+msgstr ""
+
+msgid "{schema}: not loaded"
+msgstr ""
+
+msgid "Load schemas from {host}"
+msgstr ""
+
+msgid "the site is asked for the file the schema is in, nothing else is sent"
+msgstr ""
+
+msgid "Do not load schemas from {host}"
+msgstr ""
+
+msgid "Schemas are loaded in trusted projects only"
+msgstr ""
+
+msgid "Cannot save settings: {err}"
+msgstr "無法儲存設定:{err}"
+
+msgid "No suggestions"
+msgstr "沒有建議"
+
+msgid "No documentation found"
+msgstr "找不到文件"
+
+msgid "Usages of '{name}'"
+msgstr "「{name}」的用法"
+
+msgid "Cannot find declaration to go to"
+msgstr "找不到可前往的宣告"
 
 msgid "The project interpreter is now {interpreter}. Rerun the console to use it."
 msgstr "專案直譯器現在是 {interpreter}。請重新執行主控台以使用它。"
@@ -2629,6 +4612,12 @@ msgstr "無法在主機上啟動主控台:{error}"
 
 msgid "The console process has finished. Rerun to start a new one."
 msgstr "主控台處理程序已結束。請重新執行以啟動新的處理程序。"
+
+msgid "The Python Console does not run"
+msgstr ""
+
+msgid "The Python Console stopped"
+msgstr ""
 
 msgid "The console is not running. Rerun to start it."
 msgstr "主控台未在執行。請重新執行以啟動它。"
@@ -2663,6 +4652,9 @@ msgstr "重新執行 (重新啟動主控台)"
 msgid "Stop the console"
 msgstr "停止主控台"
 
+msgid "Compare the speed of the last two inputs"
+msgstr ""
+
 msgid "Type a line for input() and press Enter"
 msgstr "輸入 input() 的內容並按 Enter"
 
@@ -2680,12 +4672,6 @@ msgstr "「{name}」是複合組態:請逐一以涵蓋率執行其組態"
 
 msgid "coverage is not installed for {python} on {host}: run `{python} -m pip install coverage` there"
 msgstr "{host} 上的 {python} 未安裝 coverage:請在該處執行 `{python} -m pip install coverage`"
-
-msgid "Cannot reach {host}: {error}"
-msgstr "無法連線至 {host}:{error}"
-
-msgid "No Python interpreter configured: create a .venv or install Python"
-msgstr "未設定 Python 直譯器:請建立 .venv 或安裝 Python"
 
 msgid "Running '{name}' with coverage"
 msgstr "正在以涵蓋率執行「{name}」"
@@ -2735,11 +4721,338 @@ msgstr "「{name}」的宣告"
 msgid "No usages of '{name}' found"
 msgstr "找不到「{name}」的用法"
 
-msgid "Usages of '{name}'"
-msgstr "「{name}」的用法"
-
 msgid "{n} usage(s) of '{name}'"
 msgstr "「{name}」有 {n} 個用法"
+
+msgid "table"
+msgstr ""
+
+msgid "view"
+msgstr ""
+
+msgid "column"
+msgstr ""
+
+msgid "type of"
+msgstr ""
+
+msgid "empty values in"
+msgstr ""
+
+msgid "key"
+msgstr ""
+
+msgid "index"
+msgstr ""
+
+msgid "to add: {what}"
+msgstr ""
+
+msgid "only here: {what}"
+msgstr ""
+
+msgid "to add"
+msgstr ""
+
+msgid "only here"
+msgstr ""
+
+msgid "differs"
+msgstr ""
+
+msgid "and {n} more, all in the script"
+msgstr ""
+
+msgid "The structure is the same"
+msgstr ""
+
+msgid "{n} differences, {picked} for the script"
+msgstr ""
+
+msgid "All {n} rows are the same"
+msgstr ""
+
+msgid "{n} rows differ, {same} are the same"
+msgstr ""
+
+msgid "There is no schema {schema}"
+msgstr ""
+
+msgid "Make like"
+msgstr ""
+
+msgid "What to change"
+msgstr ""
+
+msgid "Schema"
+msgstr ""
+
+msgid "The structure of all tables"
+msgstr ""
+
+msgid "Compare Databases"
+msgstr ""
+
+msgid "Finds what differs and writes a script that makes the second like the first. The script goes into a console; nothing is changed by itself."
+msgstr ""
+
+msgid "(not connected)"
+msgstr ""
+
+msgid "The rows of {table}"
+msgstr ""
+
+msgid "Both data sources have to be connected first"
+msgstr ""
+
+msgid "These are the same schema of the same data source"
+msgstr ""
+
+msgid "Reading both databases…"
+msgstr ""
+
+msgid "Only one of the databases has a table {table}"
+msgstr ""
+
+msgid "Nothing is chosen for the script"
+msgstr ""
+
+msgid "The data source was deleted"
+msgstr ""
+
+msgid "The script is in the console: look through it before you run it"
+msgstr ""
+
+msgid "Write Script into Console"
+msgstr ""
+
+msgid "{name} (view)"
+msgstr ""
+
+msgid "Tables: {n}, relations: {m}"
+msgstr ""
+
+msgid "The foreign keys could not be read: {error}"
+msgstr ""
+
+msgid "refers to"
+msgstr ""
+
+msgid "referred to by"
+msgstr ""
+
+msgid "There are no tables here"
+msgstr ""
+
+msgid "No data sources. Add one in the Database tool window (Alt+Insert)."
+msgstr "沒有資料來源。請在「資料庫」工具視窗中新增 (Alt+Insert)。"
+
+msgid "Diagram: {name}"
+msgstr ""
+
+msgid "Cancelling…"
+msgstr ""
+
+msgid "{what} {percent}%"
+msgstr ""
+
+msgid "This statement was too long to keep, or a secret in it was hidden: insert it and complete it first"
+msgstr ""
+
+msgid "Cannot delete the query history: {e}"
+msgstr ""
+
+msgid "failed"
+msgstr "失敗"
+
+msgid "{n} rows"
+msgstr ""
+
+msgid "Nothing has run in the consoles of this data source yet"
+msgstr ""
+
+msgid "Clear: press again"
+msgstr ""
+
+msgid "Clear History"
+msgstr ""
+
+msgid "Query History: {source}"
+msgstr ""
+
+msgid "Search in statements and errors"
+msgstr ""
+
+msgid "Enter: insert · Ctrl+Enter: run again · Ctrl+Delete: clear"
+msgstr ""
+
+msgid "Insert into Console"
+msgstr ""
+
+msgid "Enter the name of the table"
+msgstr ""
+
+msgid "There is a table {table} already: choose it, or another name"
+msgstr ""
+
+msgid "Choose at least one column"
+msgstr ""
+
+msgid "(leave out)"
+msgstr ""
+
+msgid "(default)"
+msgstr ""
+
+msgid "Import"
+msgstr "匯入"
+
+msgid "(new table)"
+msgstr ""
+
+msgid "Into"
+msgstr ""
+
+msgid "Name of the new table"
+msgstr ""
+
+msgid "Separator"
+msgstr ""
+
+msgid "Encoding"
+msgstr ""
+
+msgid "The first line has the names of the columns"
+msgstr ""
+
+msgid "Rows that do not fit"
+msgstr ""
+
+msgid "Stop, and import nothing"
+msgstr ""
+
+msgid "Leave them out, and list them"
+msgstr ""
+
+msgid "Import into {source}"
+msgstr ""
+
+msgid "{database} has no transactions: when an import ends half-way, the rows inserted until then stay."
+msgstr ""
+
+msgid "Not connected. Connect in the Database tool window."
+msgstr ""
+
+msgid "Importing…"
+msgstr ""
+
+msgid "{n} rows imported into {table}"
+msgstr ""
+
+msgid "{n} rows imported into {table}, {skipped} left out:"
+msgstr ""
+
+msgid "line {line}: {why}"
+msgstr ""
+
+msgid "Import Data from File"
+msgstr ""
+
+msgid "Reads the whole table {table}, about {n} rows. An index on the columns of the condition could avoid it."
+msgstr ""
+
+msgid "Reads the whole table {table}. The plan does not say how many rows it has."
+msgstr ""
+
+msgid "Expected {expected} rows and got {actual}. The statistics of the table may be out of date, and the plan chosen by them a bad one."
+msgstr ""
+
+msgid "Read {removed} rows only to drop them, and kept {kept}."
+msgstr ""
+
+msgid "Did not fit in memory and was written to disk."
+msgstr ""
+
+msgid "Rows are sorted apart: no index gives them in this order."
+msgstr ""
+
+msgid "The server suggests an index on {table} ({columns}); it expects {percent}% less cost with it."
+msgstr ""
+
+msgid "{percent}% of the whole"
+msgstr ""
+
+msgid "{database} does not give such a plan"
+msgstr ""
+
+msgid "Explain Analyze in {source}"
+msgstr ""
+
+msgid "Run and Explain"
+msgstr ""
+
+msgid "Explain Analyze really runs the statement, and this one can change data."
+msgstr ""
+
+msgid "Explain Analyze · {source}"
+msgstr ""
+
+msgid "Explain Plan · {source}"
+msgstr ""
+
+msgid "console"
+msgstr "主控台"
+
+msgid "Output"
+msgstr "輸出"
+
+msgid "Plan"
+msgstr ""
+
+msgid "Comparison"
+msgstr ""
+
+msgid "Cost"
+msgstr ""
+
+msgid "Rows"
+msgstr ""
+
+msgid "Asking for the plan…"
+msgstr ""
+
+msgid "Real rows"
+msgstr ""
+
+msgid "Time, ms"
+msgstr ""
+
+msgid "As text"
+msgstr ""
+
+msgid "Seed"
+msgstr ""
+
+msgid "Sample Data for {table}"
+msgstr ""
+
+msgid "Insert"
+msgstr "插入"
+
+msgid "{database} has no transactions: when this ends half-way, the rows inserted until then stay."
+msgstr ""
+
+msgid "The database fills these itself: {columns}"
+msgstr ""
+
+msgid "Enter a number of rows from 1 to {n}"
+msgstr ""
+
+msgid "Inserting…"
+msgstr ""
+
+msgid "{n} rows inserted into {table}"
+msgstr ""
 
 msgid "Name:"
 msgstr "名稱:"
@@ -2771,14 +5084,23 @@ msgstr "SSL 模式:"
 msgid "File:"
 msgstr "檔案:"
 
+msgid "Sign in:"
+msgstr ""
+
+msgid "User defined in:"
+msgstr ""
+
+msgid "Installed:"
+msgstr ""
+
+msgid "Connection:"
+msgstr ""
+
 msgid "Imported {n} data source(s) from .idea/dataSources.xml"
 msgstr "已從 .idea/dataSources.xml 匯入 {n} 個資料來源"
 
 msgid "Found data source {name} in {file} ({var})"
 msgstr "在 {file} 中找到資料來源 {name} ({var})"
-
-msgid "Connecting…"
-msgstr "正在連線…"
 
 msgid "No schemas"
 msgstr "沒有結構描述"
@@ -2855,9 +5177,6 @@ msgstr "此陳述式會變更資料:換頁時不會重新執行"
 msgid "Not connected: refresh the results (Ctrl+F5) first"
 msgstr "未連線:請先重新整理結果 (Ctrl+F5)"
 
-msgid "Output"
-msgstr "輸出"
-
 msgid "Cannot create console: {e}"
 msgstr "無法建立主控台:{e}"
 
@@ -2867,8 +5186,20 @@ msgstr "已移除資料來源 {name}"
 msgid "Press Delete again to remove data source '{name}'"
 msgstr "再按一次 Delete 以移除資料來源「{name}」"
 
+msgid "Read by the duckdb package of the project's interpreter; when it has none, connecting offers to install it."
+msgstr ""
+
+msgid "Microsoft's ODBC driver is not installed. It is needed: \"ODBC Driver 18 for SQL Server\"."
+msgstr ""
+
+msgid "No ODBC drivers are installed. Install the one of your database first."
+msgstr ""
+
 msgid "Specify the database file"
 msgstr "請指定資料庫檔案"
+
+msgid "Specify the connection string"
+msgstr ""
 
 msgid "Specify the host"
 msgstr "請指定主機"
@@ -2876,14 +5207,14 @@ msgstr "請指定主機"
 msgid "Cannot save password: {e}"
 msgstr "無法儲存密碼:{e}"
 
+msgid "Addresses with mongodb+srv need a kind of DNS lookup that is not supported. Enter the host and port of one of the servers."
+msgstr ""
+
 msgid "Filled from the pasted URL"
 msgstr "已從貼上的 URL 填入"
 
 msgid "connecting…"
 msgstr "連線中…"
-
-msgid "failed"
-msgstr "失敗"
 
 msgid "No data sources"
 msgstr "沒有資料來源"
@@ -2891,8 +5222,20 @@ msgstr "沒有資料來源"
 msgid "+ New Data Source  (Alt+Insert)"
 msgstr "+ 新增資料來源  (Alt+Insert)"
 
-msgid "PostgreSQL, MySQL / MariaDB, SQLite. Paste a connection URL into Host to fill the form."
-msgstr "PostgreSQL、MySQL / MariaDB、SQLite。將連線 URL 貼到「主機」即可填入表單。"
+msgid "PostgreSQL, MySQL / MariaDB, SQLite, SQL Server, ClickHouse, DuckDB, Redis, MongoDB, and others through ODBC. Paste a connection URL into Host to fill the form."
+msgstr ""
+
+msgid "User and password"
+msgstr ""
+
+msgid "As the Windows user"
+msgstr ""
+
+msgid "no drivers, no data sources"
+msgstr ""
+
+msgid "{n} drivers and data sources: ←→ puts one below"
+msgstr ""
 
 msgid "Forever"
 msgstr "永久"
@@ -2903,11 +5246,20 @@ msgstr "永不"
 msgid "localhost, or paste a URL"
 msgstr "localhost,或貼上 URL"
 
+msgid "path/to/data.duckdb (relative to the project)"
+msgstr ""
+
 msgid "path/to/db.sqlite3 (relative to the project)"
 msgstr "path/to/db.sqlite3 (相對於專案)"
 
+msgid "DSN=name, or Driver={name};Server=…;Database=…;UID=…"
+msgstr ""
+
 msgid "<saved>"
 msgstr "<已儲存>"
+
+msgid "Where to get it"
+msgstr ""
 
 msgid "Testing connection…"
 msgstr "正在測試連線…"
@@ -2918,17 +5270,26 @@ msgstr "✓ 成功:{version}"
 msgid "Test Connection  Alt+T"
 msgstr "測試連線  Alt+T"
 
-msgid "OK"
-msgstr "確定"
-
 msgid "Tab / ↑↓ fields · ←→ or Space switch options · Enter OK · Esc Cancel"
 msgstr "Tab / ↑↓ 欄位 · ←→ 或空白鍵切換選項 · Enter 確定 · Esc 取消"
 
-msgid "No data sources. Add one in the Database tool window (Alt+Insert)."
-msgstr "沒有資料來源。請在「資料庫」工具視窗中新增 (Alt+Insert)。"
+msgid "Import/Export"
+msgstr ""
+
+msgid "Show Diagram…"
+msgstr ""
+
+msgid "Properties"
+msgstr ""
 
 msgid "No data source for this file. Add one in the Database tool window (Alt+Insert)."
 msgstr "此檔案沒有資料來源。請在「資料庫」工具視窗中新增 (Alt+Insert)。"
+
+msgid "Run in {source}"
+msgstr ""
+
+msgid "This command can change or delete data, and it cannot be taken back."
+msgstr ""
 
 msgid "{title} · console"
 msgstr "{title} · 主控台"
@@ -2960,8 +5321,8 @@ msgstr "中斷點已靜音"
 msgid "Breakpoints unmuted"
 msgstr "中斷點已取消靜音"
 
-msgid "Breakpoints are for Python files"
-msgstr "中斷點僅適用於 Python 檔案"
+msgid "Breakpoints are for Python, JavaScript and TypeScript files"
+msgstr ""
 
 msgid "Stop always (no condition)"
 msgstr "一律停止 (無條件)"
@@ -2983,6 +5344,9 @@ msgstr "PYTHON 例外中斷點"
 
 msgid "PYTHON LINE BREAKPOINTS"
 msgstr "PYTHON 行中斷點"
+
+msgid "STOP WHEN A VALUE CHANGES"
+msgstr ""
 
 msgid "On raised exceptions"
 msgstr "發生例外時"
@@ -3095,6 +5459,12 @@ msgstr "監看"
 msgid "error"
 msgstr "錯誤"
 
+msgid "The failure did not happen again"
+msgstr ""
+
+msgid "It failed again, but the debugger did not see the exception: it may be raised in another process or in native code"
+msgstr ""
+
 msgid "Nothing to debug: open a Python file or select a configuration"
 msgstr "沒有可偵錯的項目:請開啟 Python 檔案或選取組態"
 
@@ -3112,9 +5482,6 @@ msgstr "重新執行:尚未偵錯任何項目"
 
 msgid "Evaluate: the debugger is not paused"
 msgstr "評估:偵錯工具未暫停"
-
-msgid "'{name}' is a Compound: run it, or debug its configurations one at a time"
-msgstr "「{name}」是複合組態:請執行它,或逐一偵錯其組態"
 
 msgid "Debugging"
 msgstr "偵錯中"
@@ -3173,9 +5540,6 @@ msgstr "無法{command}:{error}"
 msgid "Detached: the process keeps running"
 msgstr "已中斷附加:處理程序持續執行"
 
-msgid "Stopped"
-msgstr "已停止"
-
 msgid "Debugger disconnected"
 msgstr "偵錯工具已中斷連線"
 
@@ -3221,6 +5585,84 @@ msgstr "無法將 debugpy 放到 {host}:{error}"
 msgid "cannot start ssh: {error}"
 msgstr "無法啟動 ssh:{error}"
 
+msgid "'{name}' is paused: its tab in the Debug window shows where"
+msgstr ""
+
+msgid "Nothing to stop"
+msgstr "沒有可停止的項目"
+
+msgid "Stopped all debug sessions"
+msgstr ""
+
+msgid "'{name}' has no configurations to run"
+msgstr "「{name}」沒有可執行的組態"
+
+msgid "Debugging '{name}': {n} configurations"
+msgstr ""
+
+msgid "Debugging '{name}': {n} configurations, {m} more (npm, Node.js) run without the debugger"
+msgstr ""
+
+msgid "No session"
+msgstr ""
+
+msgid "Stop All"
+msgstr ""
+
+msgid "Close Finished"
+msgstr ""
+
+msgid "Checked before each line of {function} only: the rest of the program runs at its own speed."
+msgstr ""
+
+msgid "Checked before each line of your code, about a microsecond each time: a loop of short lines runs 30 to 50 times slower (much more if a long list is watched), code that waits or works in libraries hardly at all."
+msgstr ""
+
+msgid "It is watched until this call of {function} returns."
+msgstr ""
+
+msgid "It is watched until the program ends."
+msgstr ""
+
+msgid "it needs Python 3.12 or newer, and this program runs on {version}"
+msgstr ""
+
+msgid "it is computed each time it is read (a property)"
+msgstr ""
+
+msgid "only items of a list, a dict or a deque can be watched"
+msgstr ""
+
+msgid "only a variable, an attribute or an item can be watched"
+msgstr ""
+
+msgid "it is not a variable of this function or its module"
+msgstr ""
+
+msgid "other tools in the program, such as a profiler, take all places for it"
+msgstr ""
+
+msgid "Cannot stop when {name} changes: {reason}"
+msgstr ""
+
+msgid "The program stops when {name} changes."
+msgstr ""
+
+msgid "{function} returned: {name} is no longer watched"
+msgstr ""
+
+msgid "{name}: {old} → {new}, changed in {file}, line {line}"
+msgstr ""
+
+msgid "{name}: {old} → {new}, changed in {file}, line {line}, in the thread {thread}"
+msgstr ""
+
+msgid "Value changed"
+msgstr ""
+
+msgid "Show the Line"
+msgstr ""
+
 msgid "Set Value…"
 msgstr "設定值…"
 
@@ -3235,6 +5677,9 @@ msgstr "檢視值"
 
 msgid "Remove Watch"
 msgstr "移除監看"
+
+msgid "Stop When Value Changes"
+msgstr ""
 
 msgid "Thread {id}"
 msgstr "執行緒 {id}"
@@ -3350,6 +5795,231 @@ msgstr "偵錯工具"
 msgid "Console"
 msgstr "主控台"
 
+msgid "print(), breakpoint() and the like in the lines this commit adds"
+msgstr ""
+
+msgid "Debugging code: {n}"
+msgstr ""
+
+msgid "Review…"
+msgstr ""
+
+msgid "Leave them in"
+msgstr ""
+
+msgid "Debugging code is no longer pointed out in this project. The Commit Options bring it back."
+msgstr ""
+
+msgid "{file} has changed meanwhile"
+msgstr ""
+
+msgid "Debugging statements removed: {n}"
+msgstr ""
+
+msgid "Not removed everywhere: {files}"
+msgstr ""
+
+msgid "line {n}"
+msgstr ""
+
+msgid "Debugging Code in This Commit"
+msgstr ""
+
+msgid "A block left without statements gets a 'pass' (or stays as empty braces)."
+msgstr ""
+
+msgid "Don't Check in This Project"
+msgstr ""
+
+msgid "Remove Selected"
+msgstr ""
+
+msgid "Cannot save the configuration: {error}"
+msgstr ""
+
+msgid "The project is deployed to {place}"
+msgstr ""
+
+msgid "The deployment configuration was removed; the files on the server stay"
+msgstr ""
+
+msgid "Cannot remove the configuration: {error}"
+msgstr ""
+
+msgid "Connected. {folder} does not exist yet: the first upload creates it."
+msgstr ""
+
+msgid "Connected. The project's folder is {folder}."
+msgstr ""
+
+msgid "Build, Execution, Deployment › Deployment"
+msgstr ""
+
+msgid "A name from ~/.ssh/config or user@host:port. ssh signs in with your keys or its agent; passwords are not asked for."
+msgstr ""
+
+msgid "Folder there:"
+msgstr ""
+
+msgid "Never transfer:"
+msgstr ""
+
+msgid "Files and folders separated by commas; * stands for anything. .git, caches and excluded folders are always left out."
+msgstr ""
+
+msgid "Automatic upload of saved files"
+msgstr ""
+
+msgid "a file that changed on the server is not overwritten"
+msgstr ""
+
+msgid "Check Connection"
+msgstr ""
+
+msgid "Excluded in the deployment configuration"
+msgstr ""
+
+msgid "Cannot save what is known about the server: {error}"
+msgstr ""
+
+msgid "New"
+msgstr ""
+
+msgid "Overwrites the file as you last transferred it"
+msgstr ""
+
+msgid "The same already"
+msgstr ""
+
+msgid "Overwrites a file on the server that did not come from here"
+msgstr ""
+
+msgid "Overwrites your file, which differs"
+msgstr ""
+
+msgid "Overwrites changes made on the server since the last transfer"
+msgstr ""
+
+msgid "Overwrites your changes made since the last transfer"
+msgstr ""
+
+msgid "The deployment configuration changed: compare with the server again"
+msgstr ""
+
+msgid "Select files or folders of the project first"
+msgstr ""
+
+msgid "Select one file or folder to compare with the server"
+msgstr ""
+
+msgid "Saved files are uploaded"
+msgstr ""
+
+msgid "Saved files are no longer uploaded"
+msgstr ""
+
+msgid "Comparing with {host}"
+msgstr ""
+
+msgid "Nothing to transfer: both sides are the same"
+msgstr ""
+
+msgid "Nothing was transferred"
+msgstr ""
+
+msgid "Files to upload to {place}: {n} ({size})."
+msgstr ""
+
+msgid "Files to download from {place}: {n} ({size})."
+msgstr ""
+
+msgid "The folder does not exist there yet and is created."
+msgstr ""
+
+msgid "Deleted here, but they stay on the server: {n}."
+msgstr ""
+
+msgid "Skipped: {reason}"
+msgstr ""
+
+msgid "Upload to {place}"
+msgstr ""
+
+msgid "Download from {place}"
+msgstr ""
+
+msgid "Files on the server that were not seen here and are overwritten for good: {n}."
+msgstr ""
+
+msgid "Your files that are overwritten: {n}. Local History keeps the text ones."
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Uploading to {host}"
+msgstr ""
+
+msgid "Downloading from {host}"
+msgstr ""
+
+msgid "Uploaded: {n} of {total} ({size})"
+msgstr ""
+
+msgid "Downloaded: {n} of {total} ({size})"
+msgstr ""
+
+msgid "{folder} ↔ server"
+msgstr ""
+
+msgid "You have this file here"
+msgstr ""
+
+msgid "Only on the server"
+msgstr ""
+
+msgid "Delete on Server"
+msgstr ""
+
+msgid "Files to delete from {place}: {n}."
+msgstr ""
+
+msgid "They cannot be brought back from here."
+msgstr ""
+
+msgid "Deleting on {host}"
+msgstr ""
+
+msgid "Deleted on the server: {n} of {total}"
+msgstr ""
+
+msgid "Reading {file} from {host}…"
+msgstr ""
+
+msgid "{file} ↔ server"
+msgstr ""
+
+msgid "Not here"
+msgstr ""
+
+msgid "Not uploaded on save: {error}"
+msgstr ""
+
+msgid "Compare with Deployed Version on {place}"
+msgstr ""
+
+msgid "Sync with Deployed to {place}…"
+msgstr ""
+
+msgid "Configuration…"
+msgstr ""
+
+msgid "{file} on the server did not come from here or changed there. Tools › Deployment › Upload shows what it would overwrite."
+msgstr ""
+
+msgid "Saved files uploaded to {place}: {n}"
+msgstr ""
+
 msgid "Reloading from disk…"
 msgstr "正在從磁碟重新載入…"
 
@@ -3358,6 +6028,33 @@ msgstr "已從磁碟重新載入所有檔案"
 
 msgid "{file} was deleted on disk; its tab was closed"
 msgstr "{file} 已在磁碟上刪除;其索引標籤已關閉"
+
+msgid "This is for PowerShell, which the Terminal does not have here"
+msgstr ""
+
+msgid "This is for the Windows Command Prompt"
+msgstr ""
+
+msgid "This is for bash, which is not installed here (Git for Windows has it)"
+msgstr ""
+
+msgid "Commands run only from Markdown files of this project"
+msgstr ""
+
+msgid "Typed the command in the Terminal: press Enter there to run it"
+msgstr ""
+
+msgid "Running the command in the Terminal"
+msgstr ""
+
+msgid "Runs in the Terminal: {shell}"
+msgstr ""
+
+msgid "Type it in the Terminal without running it"
+msgstr ""
+
+msgid "Run in Terminal"
+msgstr ""
 
 msgid "A terminal in a container needs the docker command (install the Docker CLI)"
 msgstr "容器中的終端機需要 docker 命令 (請安裝 Docker CLI)"
@@ -3491,6 +6188,108 @@ msgstr "正在讀取記錄…"
 msgid "The container has written nothing yet"
 msgstr "容器尚未寫入任何內容"
 
+msgid "Remove '{name}' from documentation string"
+msgstr ""
+
+msgid "Insert documentation string stub"
+msgstr ""
+
+msgid "Update documentation string"
+msgstr ""
+
+msgid "'{name}' is documented, but it is not a parameter"
+msgstr ""
+
+msgid "Parameter '{name}' is not documented"
+msgstr ""
+
+msgid "Restricted mode: this is done by the project's Python. Trust the project, then try again."
+msgstr ""
+
+msgid "This is done by a local interpreter; the project interpreter is on an SSH host."
+msgstr ""
+
+msgid "To read '{name}', install one of: {packages}"
+msgstr ""
+
+msgid "standard library"
+msgstr ""
+
+msgid "Copy '{name}' to the project and insert code that reads it"
+msgstr ""
+
+msgid "Insert code that reads '{name}'"
+msgstr ""
+
+msgid "Insert code that reads '{name}' where it is"
+msgstr ""
+
+msgid "Copying…"
+msgstr "正在複製…"
+
+msgid "Inserted code that reads {file}"
+msgstr ""
+
+msgid "Lines: {lines} · places: {places}"
+msgstr ""
+
+msgid "Looking for repeated code… Files read: {n}"
+msgstr ""
+
+msgid "Groups: {n} · files: {files}"
+msgstr ""
+
+msgid "only the first of them: the project is too large"
+msgstr ""
+
+msgid "No repeated code in the Python, JavaScript and TypeScript files (pieces under {n} lines are not counted)"
+msgstr ""
+
+msgid "Look again"
+msgstr ""
+
+msgid "The file is no longer there: look for duplicates again"
+msgstr ""
+
+msgid "Line {line}: the variable itself goes to {call}. Check that an Enum may arrive there"
+msgstr ""
+
+msgid "Values that leave the program, as in {call}, are written with .value"
+msgstr ""
+
+msgid "Convert to Enum..."
+msgstr ""
+
+msgid "Not a valid class name"
+msgstr "不是有效的類別名稱"
+
+msgid "'{name}' is already in this file"
+msgstr "此檔案中已有「{name}」"
+
+msgid "{file} changed meanwhile: nothing was converted"
+msgstr ""
+
+msgid "Created {name}: {n} changes in {files} files"
+msgstr ""
+
+msgid "Could not write: {files}"
+msgstr "無法寫入:{files}"
+
+msgid "Usages to replace: {n} of {all}"
+msgstr ""
+
+msgid "Enter convert · Tab usages · Space on or off · Esc cancel"
+msgstr ""
+
+msgid "Convert to Enum"
+msgstr ""
+
+msgid "Class name"
+msgstr "類別名稱"
+
+msgid "Convert"
+msgstr ""
+
 msgid "'{name}' is not in the project's .env files"
 msgstr "專案的 .env 檔案中沒有「{name}」"
 
@@ -3499,6 +6298,66 @@ msgstr "「{name}」設定於執行組態「{config}」中"
 
 msgid "The project has no .env files"
 msgstr "專案中沒有 .env 檔案"
+
+msgid "Nothing in the project reads '{name}'"
+msgstr ""
+
+msgid "The name of an environment variable has letters, digits and _ only"
+msgstr ""
+
+msgid "Rename: '{name}' is already in a .env file"
+msgstr ""
+
+msgid "Rename: the settings class in {file} does not read a variable of that name"
+msgstr ""
+
+msgid "Rename: a settings class reads the variable, and its field is renamed by ty, which is not running"
+msgstr ""
+
+msgid "Nothing to rename"
+msgstr "沒有可重新命名的項目"
+
+msgid "The run configuration '{config}' sets '{name}' too: rename it there"
+msgstr ""
+
+msgid "{browser} did not finish in {n} seconds"
+msgstr ""
+
+msgid "{browser} made no PDF"
+msgstr ""
+
+msgid "Only a Python notebook can be exported to a Python file"
+msgstr ""
+
+msgid "Open a notebook to export it"
+msgstr ""
+
+msgid "Open a text file or a notebook to print or export it"
+msgstr ""
+
+msgid "The page is open in your browser, with its print dialog"
+msgstr ""
+
+msgid "Cannot print: {error}"
+msgstr ""
+
+msgid "Exporting {file}…"
+msgstr ""
+
+msgid "Exported to {file}"
+msgstr ""
+
+msgid "No Chrome, Edge or other Chromium browser was found to write the PDF. The page is open in your browser: choose Save as PDF in its print dialog."
+msgstr ""
+
+msgid "Cannot export {file}: {error}"
+msgstr ""
+
+msgid "Failed: {n}"
+msgstr ""
+
+msgid "Continue in Background"
+msgstr ""
 
 msgid "New File"
 msgstr "新增檔案"
@@ -3638,6 +6497,9 @@ msgstr "{folder} 已從搜尋、檔案索引與 ty 中排除"
 msgid "{folder} is no longer marked"
 msgstr "{folder} 已不再被標記"
 
+msgid "Start Tour"
+msgstr ""
+
 msgid "Find in Directory…"
 msgstr "在目錄中尋找…"
 
@@ -3659,8 +6521,8 @@ msgstr "移動…"
 msgid "Delete…"
 msgstr "刪除…"
 
-msgid "Local History"
-msgstr "本機歷程記錄"
+msgid "Show Time Line"
+msgstr ""
 
 msgid "Put Label…"
 msgstr "加上標籤…"
@@ -3715,9 +6577,6 @@ msgstr "正在取消「全部取代」…"
 
 msgid "Replacing in files {done} / {total}"
 msgstr "正在取代檔案中的內容 {done} / {total}"
-
-msgid "Searching…"
-msgstr "搜尋中…"
 
 msgid "{matches} in {files}"
 msgstr "{files}中 {matches}"
@@ -3809,9 +6668,6 @@ msgstr "在編輯器中使用 Vim 按鍵"
 msgid "Check for updates automatically"
 msgstr "自動檢查更新"
 
-msgid "Cannot save settings: {err}"
-msgstr "無法儲存設定:{err}"
-
 msgid "Classic"
 msgstr "傳統"
 
@@ -3857,6 +6713,39 @@ msgstr "fixture「{name}」的用法"
 msgid "{n} usage(s) of fixture '{name}'"
 msgstr "fixture「{name}」有 {n} 個用法"
 
+msgid "This is the same folder: choose another one to compare with"
+msgstr ""
+
+msgid "Preparing to copy"
+msgstr ""
+
+msgid "Overwrites the file there"
+msgstr ""
+
+msgid "Overwrites the file there for good"
+msgstr ""
+
+msgid "Copy to the Other Folder"
+msgstr ""
+
+msgid "Files to copy to {folder}: {n}, of them overwritten there: {over}."
+msgstr ""
+
+msgid "Cannot be brought back afterwards: {n}. Local History keeps only text of up to 2 MB."
+msgstr ""
+
+msgid "Copying"
+msgstr ""
+
+msgid "Files copied: {n}"
+msgstr ""
+
+msgid "Undoing the copy"
+msgstr ""
+
+msgid "Files as they were before the copy: {n}"
+msgstr ""
+
 msgid "Home"
 msgstr "首頁"
 
@@ -3881,6 +6770,12 @@ msgstr "最近"
 msgid "Select Folder"
 msgstr "選擇資料夾"
 
+msgid "Compare This Folder"
+msgstr ""
+
+msgid "Compare With This Folder"
+msgstr ""
+
 msgid "No folder {path}"
 msgstr "沒有資料夾 {path}"
 
@@ -3890,8 +6785,23 @@ msgstr "開啟資料夾或專案"
 msgid "Directory to Clone Into"
 msgstr "要複製到的目錄"
 
+msgid "Folder for the New Worktree"
+msgstr ""
+
 msgid "Location of the New Project"
 msgstr "新專案的位置"
+
+msgid "First Folder to Compare"
+msgstr ""
+
+msgid "Second Folder to Compare"
+msgstr ""
+
+msgid "Folder to Upload"
+msgstr ""
+
+msgid "Folder to Download Into"
+msgstr ""
 
 msgid "Cannot read this folder: {e}"
 msgstr "無法讀取此資料夾:{e}"
@@ -3910,9 +6820,6 @@ msgstr "選取"
 
 msgid "Up (Backspace)"
 msgstr "上一層 (Backspace)"
-
-msgid "Refresh (F5)"
-msgstr "重新整理 (F5)"
 
 msgid "Folder path"
 msgstr "資料夾路徑"
@@ -3986,20 +6893,140 @@ msgstr "{path} 不在 {rev} 中"
 msgid "Annotate Previous Revision: {e}"
 msgstr "註解前一個修訂版本:{e}"
 
-msgid "Checkout {branch}"
-msgstr "簽出 {branch}"
+msgid "The command was not found: {command}"
+msgstr ""
 
-msgid "Merge '{branch}' into '{current}'"
-msgstr "將「{branch}」合併至「{current}」"
+msgid "{n} commits left, about {k} more to test"
+msgstr ""
+
+msgid "Found: “{subject}” broke it"
+msgstr ""
+
+msgid "Back on {branch}"
+msgstr ""
+
+msgid "Your changes did not go back in cleanly: they are kept in the stash (Unstash Changes)"
+msgstr ""
+
+msgid "What was changed during the search is in the stash (Unstash Changes)"
+msgstr ""
+
+msgid "“{subject}” is the broken one. Now right-click an older commit where it still worked"
+msgstr ""
+
+msgid "Enter a commit where it worked and one where it is broken"
+msgstr ""
+
+msgid "Enter the command that tells whether it works"
+msgstr ""
+
+msgid "Paused: go on by hand or with a command, or stop the search"
+msgstr ""
+
+msgid "Find the Broken Commit"
+msgstr ""
+
+msgid "The commit changes no files"
+msgstr ""
+
+msgid "Starting the search…"
+msgstr ""
+
+msgid "Testing “{subject}”"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Does it work in “{subject}”?"
+msgstr ""
+
+msgid "bisect-good"
+msgstr ""
+
+msgid "Good"
+msgstr ""
+
+msgid "bisect-bad"
+msgstr ""
+
+msgid "Bad"
+msgstr ""
+
+msgid "bisect-skip"
+msgstr ""
+
+msgid "Run a Command…"
+msgstr ""
+
+msgid "Stop and Go Back"
+msgstr ""
+
+msgid "“{subject}” broke it"
+msgstr ""
+
+msgid "One of these {n} commits broke it (the ones between were skipped)"
+msgstr ""
 
 msgid "Show in Log"
 msgstr "在記錄中顯示"
 
+msgid "The changes stashed before a search are not back yet"
+msgstr ""
+
+msgid "Put Them Back"
+msgstr ""
+
+msgid "It worked in:"
+msgstr ""
+
+msgid "A commit, tag or branch"
+msgstr ""
+
+msgid "It is broken in:"
+msgstr ""
+
+msgid "Test it:"
+msgstr ""
+
+msgid "By hand"
+msgstr ""
+
+msgid "With a command"
+msgstr ""
+
+msgid "The command runs in each commit that is checked out: 0 means it works, 125 that this commit can't be tested, anything else that it is broken."
+msgstr ""
+
+msgid "Each commit to test is checked out here. Try it, then press Good, Bad or Skip in the Git window."
+msgstr ""
+
+msgid "Find the Commit That Broke It"
+msgstr ""
+
+msgid "Command:"
+msgstr ""
+
+msgid "Uncommitted changes ({n}) will be stashed first and put back at the end."
+msgstr ""
+
+msgid "Stash and Start"
+msgstr ""
+
+msgid "Checkout {branch}"
+msgstr "簽出 {branch}"
+
+msgid "Open the Worktree in {path}"
+msgstr ""
+
+msgid "Merge '{branch}' into '{current}'"
+msgstr "將「{branch}」合併至「{current}」"
+
+msgid "New Worktree from '{branch}'…"
+msgstr ""
+
 msgid "Delete {branch}"
 msgstr "刪除 {branch}"
-
-msgid "Merge"
-msgstr "合併"
 
 msgid "Delete Branch"
 msgstr "刪除分支"
@@ -4064,9 +7091,6 @@ msgstr "複製 GitHub 連結:請先開啟檔案"
 msgid "Copy GitHub Link: the file is not under Git"
 msgstr "複製 GitHub 連結:此檔案不在 Git 管理中"
 
-msgid "Copied {url}"
-msgstr "已複製 {url}"
-
 msgid "Link copied. The file has changes that are not in the commit it shows"
 msgstr "已複製連結。此檔案有些變更不在連結顯示的提交中"
 
@@ -4118,6 +7142,51 @@ msgstr "↑↓ 選取 · Enter、Ctrl+D 或按兩下:完整差異 · Esc 關閉"
 msgid "Compare with Local"
 msgstr "與本機比較"
 
+msgid "{files} and {n} more"
+msgstr ""
+
+msgid "it changed files"
+msgstr ""
+
+msgid "Changed by the Git hooks"
+msgstr ""
+
+msgid "Stopped by a Git hook: {hooks}"
+msgstr ""
+
+msgid "The hooks changed {files}: Commit Again adds that"
+msgstr ""
+
+msgid "The hooks also changed {files}: that is not committed"
+msgstr ""
+
+msgid "the {hook} hook stopped it"
+msgstr ""
+
+msgid "Commit and Push"
+msgstr "提交並推送"
+
+msgid "Before commit: running the Git hooks"
+msgstr ""
+
+msgid "Run All Hooks on All Files"
+msgstr ""
+
+msgid "Run '{hook}' on All Files"
+msgstr ""
+
+msgid "This project has no {file}"
+msgstr ""
+
+msgid "pre-commit was not found: choose a Python interpreter, then install it"
+msgstr ""
+
+msgid "{n} file committed: {subject} ({commit})"
+msgstr "已提交 {n} 個檔案:{subject} ({commit})"
+
+msgid "{n} files committed: {subject} ({commit})"
+msgstr "已提交 {n} 個檔案:{subject} ({commit})"
+
 msgid "All branches"
 msgstr "所有分支"
 
@@ -4126,6 +7195,9 @@ msgstr "{name} (目前)"
 
 msgid "All users"
 msgstr "所有使用者"
+
+msgid "By others since my last work"
+msgstr ""
 
 msgid "Text in changes"
 msgstr "變更中的文字"
@@ -4147,6 +7219,9 @@ msgstr "使用者"
 
 msgid "User: {user}"
 msgstr "使用者:{user}"
+
+msgid "New from others"
+msgstr ""
 
 msgid "Date: {date}"
 msgstr "日期:{date}"
@@ -4177,6 +7252,12 @@ msgstr "復原提交"
 
 msgid "Interactively Rebase from Here…"
 msgstr "從此處開始互動式重定基底…"
+
+msgid "It Is Broken Here"
+msgstr ""
+
+msgid "It Worked Here: Find What Broke It…"
+msgstr ""
 
 msgid "Copied revision number {rev}"
 msgstr "已複製修訂版本編號 {rev}"
@@ -4478,6 +7559,9 @@ msgstr "{n} 小時前"
 msgid "Rebasing {branch}{step}"
 msgstr "正在重定基底 {branch}{step}"
 
+msgid "Finding the broken commit"
+msgstr ""
+
 msgid "{commit} (detached)"
 msgstr "{commit} (已分離)"
 
@@ -4550,15 +7634,6 @@ msgstr "提交訊息為空"
 msgid "{file} could not be saved, so nothing was committed"
 msgstr "無法儲存 {file},因此未提交任何內容"
 
-msgid "Commit and Push"
-msgstr "提交並推送"
-
-msgid "{n} file committed: {subject} ({commit})"
-msgstr "已提交 {n} 個檔案:{subject} ({commit})"
-
-msgid "{n} files committed: {subject} ({commit})"
-msgstr "已提交 {n} 個檔案:{subject} ({commit})"
-
 msgid "Cannot read the last commit message: {error}"
 msgstr "無法讀取上次的提交訊息:{error}"
 
@@ -4577,8 +7652,8 @@ msgstr "遠端"
 msgid "tracks {upstream}"
 msgstr "追蹤 {upstream}"
 
-msgid "Invalid branch name"
-msgstr "分支名稱無效"
+msgid "in {folder}"
+msgstr ""
 
 msgid "Create branch “{name}” and check it out"
 msgstr "建立分支「{name}」並簽出"
@@ -4598,17 +7673,11 @@ msgstr "此專案未啟用版本控制。"
 msgid "Create Git Repository…"
 msgstr "建立 Git 儲存庫…"
 
-msgid "No changes"
-msgstr "沒有變更"
-
 msgid "Changes"
 msgstr "變更"
 
 msgid "Unversioned Files"
 msgstr "未版本控制的檔案"
-
-msgid "Refresh"
-msgstr "重新整理"
 
 msgid "Rollback  Ctrl+Alt+Z"
 msgstr "回復  Ctrl+Alt+Z"
@@ -4652,9 +7721,6 @@ msgstr "已變更 {n} 個檔案"
 msgid "{n} files changed"
 msgstr "已變更 {n} 個檔案"
 
-msgid "Log"
-msgstr "記錄"
-
 msgid "{n} commits"
 msgstr "{n} 個提交"
 
@@ -4676,6 +7742,156 @@ msgstr "目前分支 {name}{also}"
 msgid "Branch {name}{also}"
 msgstr "分支 {name}{also}"
 
+msgid "Undo Git Action"
+msgstr ""
+
+msgid "One of its commits is on the remote already."
+msgstr ""
+
+msgid "{n} of its commits are on the remote already."
+msgstr ""
+
+msgid "Only your local branch changes: they stay there, and the next Update Project brings them back. To take back a pushed commit for everyone, use Revert Commit in the log."
+msgstr ""
+
+msgid "Undo Locally"
+msgstr ""
+
+msgid "Nothing was done in this repository yet"
+msgstr ""
+
+msgid "The first commit: it can't be undone"
+msgstr ""
+
+msgid "The last actions on this branch, the newest first. Uncommitted changes stay, and nothing is pushed."
+msgstr ""
+
+msgid "↑↓ select · Enter undo · Esc close"
+msgstr ""
+
+msgid "1 changed file"
+msgstr ""
+
+msgid "{n} changed files"
+msgstr ""
+
+msgid "1 new file"
+msgstr ""
+
+msgid "{n} new files"
+msgstr ""
+
+msgid "1 commit that no branch has"
+msgstr ""
+
+msgid "{n} commits that no branch has"
+msgstr ""
+
+msgid "Cannot list the worktrees: {error}"
+msgstr ""
+
+msgid "Enter the name of a branch"
+msgstr ""
+
+msgid "Enter the full path of the folder"
+msgstr ""
+
+msgid "New Worktree"
+msgstr ""
+
+msgid "Created the worktree {path}"
+msgstr ""
+
+msgid "Cannot check the worktree for uncommitted work: {error}"
+msgstr ""
+
+msgid "The worktree has changed meanwhile: look at it again"
+msgstr ""
+
+msgid "Removed the worktree {path}"
+msgstr ""
+
+msgid "Remove Worktree"
+msgstr ""
+
+msgid "Forgot the worktrees whose folders are gone"
+msgstr ""
+
+msgid "Prune"
+msgstr ""
+
+msgid "Worktrees"
+msgstr ""
+
+msgid "Remove the folder {path}?"
+msgstr ""
+
+msgid "The branch {branch} stays."
+msgstr ""
+
+msgid "This will be lost: {what}"
+msgstr ""
+
+msgid "Remove Anyway"
+msgstr ""
+
+msgid "bare repository"
+msgstr ""
+
+msgid "its folder is gone"
+msgstr ""
+
+msgid "this window"
+msgstr ""
+
+msgid "locked"
+msgstr ""
+
+msgid "locked: {reason}"
+msgstr ""
+
+msgid "main"
+msgstr ""
+
+msgid "Remove…"
+msgstr ""
+
+msgid "A new branch, or one that exists already"
+msgstr ""
+
+msgid "This branch is checked out in {path}"
+msgstr ""
+
+msgid "Checks out the existing branch"
+msgstr ""
+
+msgid "A new branch from {branch}"
+msgstr ""
+
+msgid "Branch:"
+msgstr ""
+
+msgid "feature/name"
+msgstr ""
+
+msgid "Folder:"
+msgstr ""
+
+msgid "Folder of the new worktree"
+msgstr ""
+
+msgid "A worktree is another folder of this repository with its own branch: work on two branches at once without stashing."
+msgstr ""
+
+msgid "Forget Missing"
+msgstr ""
+
+msgid "Create"
+msgstr "建立"
+
+msgid "New Worktree…"
+msgstr ""
+
 msgid "Go to Test works in Python files"
 msgstr "「前往測試」適用於 Python 檔案"
 
@@ -4685,17 +7901,35 @@ msgstr "找不到 {file} 的來源檔案"
 msgid "Choose Subject for Test"
 msgstr "選擇測試的對象"
 
+msgid "Put the caret in the function or class to test"
+msgstr ""
+
 msgid "Choose Test"
 msgstr "選擇測試"
 
-msgid "Create New Test…"
-msgstr "建立新測試…"
+msgid "Create New Test works in Python files"
+msgstr ""
+
+msgid "Save the file first: its test imports it"
+msgstr ""
+
+msgid "This file is a test already"
+msgstr ""
 
 msgid "Cannot create {file}: {e}"
 msgstr "無法建立 {file}:{e}"
 
 msgid "Created {file}"
 msgstr "已建立 {file}"
+
+msgid "The test file could not be read"
+msgstr ""
+
+msgid "This test is there already"
+msgstr ""
+
+msgid "Added a test to {file}"
+msgstr ""
 
 msgid "Go to Implementation"
 msgstr "前往實作"
@@ -4744,6 +7978,18 @@ msgstr "無"
 
 msgid "Local History: open a file first"
 msgstr "本機歷程記錄:請先開啟檔案"
+
+msgid "Local History: this is not a file on disk"
+msgstr ""
+
+msgid "{file} has no earlier versions: they are kept on every save and in Git"
+msgstr ""
+
+msgid "The file is read-only: nothing was restored"
+msgstr ""
+
+msgid "Restored the version of {when} (Ctrl+Z undoes)"
+msgstr ""
 
 msgid "Local History: no revisions of {file} yet (they are kept on save)"
 msgstr "本機歷程記錄:{file} 尚無修訂版本 (儲存時才會保留)"
@@ -4805,6 +8051,9 @@ msgstr "此處沒有要求"
 msgid "No requests in this file"
 msgstr "此檔案中沒有要求"
 
+msgid "This file has only WebSocket requests: connect them from the gutter"
+msgstr ""
+
 msgid "Open an .http file to run its requests"
 msgstr "請開啟 .http 檔案以執行其要求"
 
@@ -4835,6 +8084,336 @@ msgstr "選取回應"
 msgid "Added {request} to {file}"
 msgstr "已將 {request} 新增至 {file}"
 
+msgid "All workflows"
+msgstr ""
+
+msgid "Any status"
+msgstr ""
+
+msgid "No workflows"
+msgstr ""
+
+msgid "{n} calls to GitHub left this hour"
+msgstr ""
+
+msgid "Mine"
+msgstr ""
+
+msgid "Only the runs you started"
+msgstr ""
+
+msgid "Run a workflow…"
+msgstr ""
+
+msgid "No runs match the filter"
+msgstr ""
+
+msgid "No runs yet"
+msgstr ""
+
+msgid "Show All Runs"
+msgstr ""
+
+msgid "Show Older Runs"
+msgstr ""
+
+msgid "{workflow} on {branch}: {state} ({time})"
+msgstr ""
+
+msgid "Enter a title"
+msgstr "請輸入標題"
+
+msgid "Sending…"
+msgstr "傳送中…"
+
+msgid "Creates the branch and remembers the open files, so that Open Task brings them back. Nothing is sent"
+msgstr ""
+
+msgid "Comment (Markdown)"
+msgstr ""
+
+msgid "Post…"
+msgstr ""
+
+msgid "Ctrl+Enter"
+msgstr ""
+
+msgid "No labels"
+msgstr ""
+
+msgid "New Issue"
+msgstr ""
+
+msgid "{key} asks before it is sent"
+msgstr ""
+
+msgid "Create…"
+msgstr ""
+
+msgid "Title"
+msgstr "標題"
+
+msgid "Description (Markdown)"
+msgstr ""
+
+msgid "Labels"
+msgstr ""
+
+msgid "Closed as not planned"
+msgstr ""
+
+msgid "Any label"
+msgstr ""
+
+msgid "Search, then Enter"
+msgstr ""
+
+msgid "Only the issues assigned to you"
+msgstr ""
+
+msgid "New issue"
+msgstr ""
+
+msgid "No open issues"
+msgstr ""
+
+msgid "No issues match the filter"
+msgstr ""
+
+msgid "Close as Completed…"
+msgstr ""
+
+msgid "Close as Not Planned…"
+msgstr ""
+
+msgid "Nobody can be assigned"
+msgstr ""
+
+msgid "Open on GitHub"
+msgstr "在 GitHub 上開啟"
+
+msgid "Start Work…"
+msgstr ""
+
+msgid "Assign"
+msgstr ""
+
+msgid "Reopen"
+msgstr ""
+
+msgid "opened {ago}"
+msgstr ""
+
+msgid "assigned to {names}"
+msgstr ""
+
+msgid "Select a job to see its log"
+msgstr ""
+
+msgid "Search the log"
+msgstr ""
+
+msgid "Close the search"
+msgstr ""
+
+msgid "Next error (F2)"
+msgstr ""
+
+msgid "Search the log (Ctrl+F)"
+msgstr ""
+
+msgid "Show times"
+msgstr ""
+
+msgid "Expand all"
+msgstr ""
+
+msgid "Collapse all"
+msgstr ""
+
+msgid "Loading the log…"
+msgstr ""
+
+msgid "GitHub gives the log of a job when it has ended. The steps in Jobs are live."
+msgstr ""
+
+msgid "Last Run: {state}, #{n}, {ago}"
+msgstr ""
+
+msgid "Show Runs"
+msgstr ""
+
+msgid "Run Workflow…"
+msgstr ""
+
+msgid "GitHub does not know this workflow yet: push its file first"
+msgstr ""
+
+msgid "All {n} workflows of the push have ended"
+msgstr ""
+
+msgid "Failed: {names}"
+msgstr ""
+
+msgid "Saved {path}"
+msgstr ""
+
+msgid "Cannot download the artifact: {error}"
+msgstr ""
+
+msgid "All Jobs"
+msgstr ""
+
+msgid "All Jobs with Debug Logging"
+msgstr ""
+
+msgid "Failed Jobs"
+msgstr ""
+
+msgid "Failed Jobs with Debug Logging"
+msgstr ""
+
+msgid "Job “{name}” with Debug Logging"
+msgstr ""
+
+msgid "Job “{name}”"
+msgstr ""
+
+msgid "Select a run"
+msgstr ""
+
+msgid "Cancel Run"
+msgstr ""
+
+msgid "attempt {n}"
+msgstr ""
+
+msgid "Jobs"
+msgstr ""
+
+msgid "Annotations"
+msgstr ""
+
+msgid "Artifacts"
+msgstr ""
+
+msgid "Trend"
+msgstr ""
+
+msgid "The run has no jobs yet"
+msgstr ""
+
+msgid "{name}: {time}, the slowest"
+msgstr ""
+
+msgid "Select a job to see its steps"
+msgstr ""
+
+msgid "The job has not started"
+msgstr ""
+
+msgid "No annotations"
+msgstr ""
+
+msgid "The run has no artifacts"
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "Downloading…"
+msgstr ""
+
+msgid "Download…"
+msgstr ""
+
+msgid "No finished runs yet"
+msgstr ""
+
+msgid "+{n}%"
+msgstr ""
+
+msgid "Steady"
+msgstr ""
+
+msgid "{before} before, {now} now"
+msgstr ""
+
+msgid "Too few runs to compare"
+msgstr ""
+
+msgid "Usual time"
+msgstr ""
+
+msgid "failed: {n} of {all} runs"
+msgstr ""
+
+msgid "{workflow}, the last {n} finished runs"
+msgstr ""
+
+msgid "tallest: {time}"
+msgstr ""
+
+msgid "This workflow cannot be run by hand: its file has no workflow_dispatch"
+msgstr ""
+
+msgid "Cannot read the workflow on this branch: {error}"
+msgstr ""
+
+msgid "Name the branch to run on"
+msgstr ""
+
+msgid "Reading the workflow…"
+msgstr ""
+
+msgid "Run {workflow}"
+msgstr ""
+
+msgid "Run…"
+msgstr ""
+
+msgid "Branch or tag"
+msgstr ""
+
+msgid "Cannot keep the task: {error}"
+msgstr ""
+
+msgid "Start Work"
+msgstr ""
+
+msgid "Working on {branch}"
+msgstr ""
+
+msgid "Open Task"
+msgstr ""
+
+msgid "the branch {branch} is gone"
+msgstr ""
+
+msgid "Task opened"
+msgstr ""
+
+msgid "Issues are switched off in Settings"
+msgstr ""
+
+msgid "Issues come from GitHub, and the project has no remote there"
+msgstr ""
+
+msgid "Work without a task"
+msgstr ""
+
+msgid "Show All Issues"
+msgstr ""
+
+msgid "Issues"
+msgstr ""
+
+msgid "Actions"
+msgstr "動作"
+
+msgid "{file} is not in the project"
+msgstr ""
+
 msgid "Cannot copy '{name}' into itself"
 msgstr "無法將 '{name}' 複製到其自身中"
 
@@ -4853,9 +8432,6 @@ msgstr "略過已存在的，複製其餘 ({count})"
 msgid "Replace existing ({count})"
 msgstr "取代已存在的 ({count})"
 
-msgid "Copying…"
-msgstr "正在複製…"
-
 msgid "Copied {count} to {place}"
 msgstr "已將 {count} 個複製到 {place}"
 
@@ -4871,8 +8447,14 @@ msgstr "{env} 中未安裝 {package}。要安裝並偵錯「{config}」嗎?"
 msgid "{package} is not installed in {env}. Install it and attach to {process}?"
 msgstr "{env} 中未安裝 {package}。要安裝並附加至 {process} 嗎?"
 
+msgid "{package} is not installed in {env}. Install it and connect to {source}?"
+msgstr ""
+
 msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
 msgstr "程式碼分析已關閉：{env} 中未安裝 ty。要安裝它以取得型別、導覽和快速修正嗎？"
+
+msgid "{package} is not installed in {env}. Install it to run the project's hooks?"
+msgstr ""
 
 msgid "Installing {package}…"
 msgstr "正在安裝 {package}…"
@@ -4904,23 +8486,11 @@ msgstr "剪貼簿中沒有有效的 JSON:{error}"
 msgid "The JSON has no object to make a class from"
 msgstr "JSON 中沒有可用來產生類別的物件"
 
-msgid "Not a valid class name"
-msgstr "不是有效的類別名稱"
-
-msgid "'{name}' is already in this file"
-msgstr "此檔案中已有「{name}」"
-
 msgid "Enter insert · ↑↓ kind of class · Esc cancel"
 msgstr "Enter 插入 · ↑↓ 類別種類 · Esc 取消"
 
 msgid "Paste JSON as Classes"
 msgstr "將 JSON 貼上為類別"
-
-msgid "Class name"
-msgstr "類別名稱"
-
-msgid "Insert"
-msgstr "插入"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "無法讀取您的 keymap.json:目前使用預設值"
@@ -4997,6 +8567,87 @@ msgstr "已被 {actions} 使用;按 Enter 會從它們身上取走。"
 msgid "Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."
 msgstr "最多兩個按鍵 (Ctrl+K, Ctrl+C)。按 Enter 套用,按 Esc 取消,按第三個按鍵會重新開始。"
 
+msgid "Default Layout"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Save Current Layout Here"
+msgstr ""
+
+msgid "Layout '{name}' deleted"
+msgstr ""
+
+msgid "Rename '{old}' to '{name}'"
+msgstr ""
+
+msgid "Save the layout as '{name}'"
+msgstr ""
+
+msgid "replaces the layout of this name"
+msgstr ""
+
+msgid "Layout '{old}' is now '{name}'"
+msgstr ""
+
+msgid "The layouts were not saved: {error}"
+msgstr ""
+
+msgid "Layout '{name}' saved"
+msgstr ""
+
+msgid "Cannot read the layouts: {error}"
+msgstr ""
+
+msgid "Layout: {name}"
+msgstr ""
+
+msgid "Done, no value"
+msgstr ""
+
+msgid "No value on this line"
+msgstr ""
+
+msgid "Values are shown in Python code"
+msgstr ""
+
+msgid "runs it in the notebook's kernel"
+msgstr ""
+
+msgid "runs it in the Python Console"
+msgstr ""
+
+msgid "The kernel is not running: run a cell first"
+msgstr ""
+
+msgid "Stopped here"
+msgstr ""
+
+msgid "Live results work in Python files; File > New > Scratch File makes one for them"
+msgstr ""
+
+msgid "Run this file as I type"
+msgstr ""
+
+msgid "all of its code, after each pause"
+msgstr ""
+
+msgid "Not a scratch file: run its code as you type?"
+msgstr ""
+
+msgid "Live results need a local interpreter; the project interpreter is on an SSH host"
+msgstr ""
+
+msgid "Stopped after {n} seconds"
+msgstr ""
+
+msgid "Stopped at {n} GB of memory"
+msgstr ""
+
+msgid "Python ended while the code ran"
+msgstr ""
+
 msgid "Usages of '{name}' (file only, without ty)"
 msgstr "「{name}」的用法 (僅限此檔案,未使用 ty)"
 
@@ -5030,6 +8681,9 @@ msgstr "{what}:TypeScript 正在啟動…"
 msgid "{what} needs ty: install it in the project interpreter (pip install ty)"
 msgstr "{what}需要 ty:請在專案直譯器中安裝它 (pip install ty)"
 
+msgid "{what}: nothing here"
+msgstr ""
+
 msgid "{what}: ty is starting…"
 msgstr "{what}:ty 正在啟動…"
 
@@ -5047,12 +8701,6 @@ msgstr "前往宣告"
 
 msgid "Cannot find type declaration to go to"
 msgstr "找不到可前往的型別宣告"
-
-msgid "Cannot find declaration to go to"
-msgstr "找不到可前往的宣告"
-
-msgid "No documentation found"
-msgstr "找不到文件"
 
 msgid "Quick Documentation: ty: {error}"
 msgstr "快速文件:ty:{error}"
@@ -5102,6 +8750,9 @@ msgstr "僅內嵌此處呼叫並保留函式"
 msgid "Inline Function"
 msgstr "內嵌函式"
 
+msgid "In this notebook"
+msgstr ""
+
 msgid "Cannot find definition"
 msgstr "找不到定義"
 
@@ -5111,9 +8762,6 @@ msgstr "此處沒有參數資訊 (未使用 ty 時,只認得此檔案的函式�
 msgid "No parameter info here"
 msgstr "此處沒有參數資訊"
 
-msgid "No suggestions"
-msgstr "沒有建議"
-
 msgid "The file changed; try again"
 msgstr "檔案已變更;請再試一次"
 
@@ -5122,6 +8770,9 @@ msgstr "無法重新命名此項目"
 
 msgid "Rename module '{old}' and its usages to '{new}'"
 msgstr "將模組「{old}」及其用法重新命名為「{new}」"
+
+msgid "in the .env files and the code"
+msgstr ""
 
 msgid "in all files, comments and strings"
 msgstr "於所有檔案、註解與字串中"
@@ -5143,9 +8794,6 @@ msgstr "在註解與字串中搜尋"
 
 msgid "Rename: {path} already exists"
 msgstr "重新命名:{path} 已存在"
-
-msgid "Nothing to rename"
-msgstr "沒有可重新命名的項目"
 
 msgid "Refactoring Preview: rename '{old}' to '{new}'"
 msgstr "重構預覽:將「{old}」重新命名為「{new}」"
@@ -5201,11 +8849,119 @@ msgstr "匯出設定…"
 msgid "Import Settings…"
 msgstr "匯入設定…"
 
+msgid "Export"
+msgstr ""
+
+msgid "To HTML…"
+msgstr ""
+
+msgid "To PDF…"
+msgstr ""
+
+msgid "Export Notebook To"
+msgstr ""
+
+msgid "HTML…"
+msgstr ""
+
+msgid "Markdown…"
+msgstr ""
+
+msgid "Python File…"
+msgstr ""
+
 msgid "Exit"
 msgstr "結束"
 
 msgid "Tool Window Buttons"
 msgstr "工具視窗按鈕"
+
+msgid "Insert Row Above"
+msgstr ""
+
+msgid "Insert Row Below"
+msgstr ""
+
+msgid "Move Row Up"
+msgstr ""
+
+msgid "Move Row Down"
+msgstr ""
+
+msgid "Delete Row"
+msgstr ""
+
+msgid "Insert Column Left"
+msgstr ""
+
+msgid "Insert Column Right"
+msgstr ""
+
+msgid "Move Column Left"
+msgstr ""
+
+msgid "Move Column Right"
+msgstr ""
+
+msgid "Default Alignment"
+msgstr ""
+
+msgid "Align Left"
+msgstr ""
+
+msgid "Align Center"
+msgstr ""
+
+msgid "Align Right"
+msgstr ""
+
+msgid "Delete Column"
+msgstr ""
+
+msgid "Put the caret in a table of a Markdown file"
+msgstr ""
+
+msgid "Language servers"
+msgstr ""
+
+msgid "Programs"
+msgstr ""
+
+msgid "Debug sessions"
+msgstr ""
+
+msgid "Consoles and kernels"
+msgstr ""
+
+msgid "Terminals"
+msgstr ""
+
+msgid "Start the server again: it reads the project from scratch"
+msgstr ""
+
+msgid "Stop the program"
+msgstr ""
+
+msgid "Start again: its variables are lost"
+msgstr ""
+
+msgid "Threads"
+msgstr ""
+
+msgid "What the program is doing now"
+msgstr ""
+
+msgid "Other helpers"
+msgstr ""
+
+msgid "{size} in all"
+msgstr ""
+
+msgid "Measuring…"
+msgstr ""
+
+msgid "Memory"
+msgstr ""
 
 msgid "Run '{name}' (1 step)"
 msgstr "執行「{name}」(1 個步驟)"
@@ -5252,6 +9008,366 @@ msgstr "已複製 {path}"
 msgid "No file to copy the path of"
 msgstr "沒有可複製路徑的檔案"
 
+msgid "{tool} migrations"
+msgstr ""
+
+msgid "Several heads: {names}. They have to be merged."
+msgstr ""
+
+msgid "What is applied is not known: {e}"
+msgstr ""
+
+msgid "{n} not applied"
+msgstr ""
+
+msgid "applied"
+msgstr ""
+
+msgid "Roll Back to Here…"
+msgstr ""
+
+msgid "not applied"
+msgstr ""
+
+msgid "Apply up to Here…"
+msgstr ""
+
+msgid "head"
+msgstr ""
+
+msgid "after {names}"
+msgstr ""
+
+msgid "No alembic.ini and no manage.py in this project"
+msgstr ""
+
+msgid "It took too long to list the migrations"
+msgstr ""
+
+msgid "There is nothing to do: the database is there already"
+msgstr ""
+
+msgid "all"
+msgstr ""
+
+msgid "Roll back to {name}"
+msgstr ""
+
+msgid "Apply up to {name}"
+msgstr ""
+
+msgid "Roll Back"
+msgstr ""
+
+msgid "{n} migrations. The command runs in the Run window:"
+msgstr ""
+
+msgid "Rolling back can delete columns and tables with what is in them."
+msgstr ""
+
+msgid "Asking for the SQL…"
+msgstr ""
+
+msgid "It took too long"
+msgstr ""
+
+msgid "\n… and {n} more migrations"
+msgstr ""
+
+msgid "-- No SQL: this is done in Python"
+msgstr ""
+
+msgid "-- The SQL cannot be shown: {e}"
+msgstr ""
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "what it changes"
+msgstr ""
+
+msgid "(all with changes)"
+msgstr ""
+
+msgid "App"
+msgstr ""
+
+msgid "Fill it with the differences between the models and the database"
+msgstr ""
+
+msgid "Enter a name"
+msgstr "請輸入名稱"
+
+msgid "Choose the app of an empty migration"
+msgstr ""
+
+msgid "New migration"
+msgstr ""
+
+msgid "New Migration"
+msgstr ""
+
+msgid "No alembic.ini in this project"
+msgstr ""
+
+msgid "No manage.py in this project"
+msgstr ""
+
+msgid "history --verbose"
+msgstr ""
+
+msgid "check --deploy"
+msgstr ""
+
+msgid "Command"
+msgstr ""
+
+msgid "Enter a command"
+msgstr ""
+
+msgid "Run Alembic Task"
+msgstr ""
+
+msgid "Run manage.py Task"
+msgstr ""
+
+msgid "Press Enter or Read to list the migrations. This runs the project's code and asks its database."
+msgstr ""
+
+msgid "Reading the migrations…"
+msgstr ""
+
+msgid "There are no migrations yet"
+msgstr ""
+
+msgid "Read"
+msgstr ""
+
+msgid "Apply All…"
+msgstr ""
+
+msgid "Enter: open · Ctrl+Enter: apply or roll back · Insert: new · Ctrl+F5: read again"
+msgstr ""
+
+msgid "Lines written"
+msgstr ""
+
+msgid "Tests passed"
+msgstr ""
+
+msgid "Commits"
+msgstr ""
+
+msgid "Time in the editor"
+msgstr ""
+
+msgid "{h} h {m} min"
+msgstr ""
+
+msgid "{m} min"
+msgstr ""
+
+msgid "Mon"
+msgstr ""
+
+msgid "Tue"
+msgstr ""
+
+msgid "Wed"
+msgstr ""
+
+msgid "Thu"
+msgstr ""
+
+msgid "Fri"
+msgstr ""
+
+msgid "Sat"
+msgstr ""
+
+msgid "Sun"
+msgstr ""
+
+msgid "Cannot read what was counted: {error}"
+msgstr ""
+
+msgid "Counted and kept only on this computer. A line counts when you type on it, a paste does not; pauses are not time in the editor."
+msgstr ""
+
+msgid "Count"
+msgstr ""
+
+msgid "(off: nothing is counted)"
+msgstr ""
+
+msgid "Clear Everything?"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "{what}, last 4 weeks"
+msgstr ""
+
+msgid "Total: {n}"
+msgstr ""
+
+msgid "The schema has no operations"
+msgstr ""
+
+msgid "Added {n} requests to {file}"
+msgstr ""
+
+msgid "Reading the schema…"
+msgstr ""
+
+msgid "OpenAPI 2.0, 3.0 or 3.1, JSON or YAML: a file of the project, or your running server"
+msgstr ""
+
+msgid "The file must be an .http file inside the project"
+msgstr ""
+
+msgid "{title}: {n} of {all} chosen"
+msgstr ""
+
+msgid "Requests from OpenAPI Schema"
+msgstr ""
+
+msgid "openapi.yaml or http://127.0.0.1:8000"
+msgstr ""
+
+msgid "Filter by path, method or tag"
+msgstr ""
+
+msgid "Choose All"
+msgstr ""
+
+msgid "Choose None"
+msgstr ""
+
+msgid "Add to"
+msgstr ""
+
+msgid "Add Requests"
+msgstr ""
+
+msgid "1 to {max}"
+msgstr ""
+
+msgid "Check under Load"
+msgstr ""
+
+msgid "Requests in all"
+msgstr ""
+
+msgid "At the same time"
+msgstr ""
+
+msgid "{host} is not on this computer or its private network"
+msgstr ""
+
+msgid "This server is mine, or its owner agreed to the check"
+msgstr ""
+
+msgid "Every request is really sent: a POST adds its data each time"
+msgstr ""
+
+msgid "Show {site} by a Link"
+msgstr ""
+
+msgid "A link needs a tunnel program, and none was found on this computer: cloudflared, ngrok or ssh. Install one of them and try again."
+msgstr ""
+
+msgid "The site becomes reachable from the internet: everyone with the address can use it, with your data and without a password if it has none."
+msgstr ""
+
+msgid "Through"
+msgstr ""
+
+msgid "Server"
+msgstr ""
+
+msgid "user@host"
+msgstr ""
+
+msgid "Port on it"
+msgstr ""
+
+msgid "The traffic goes through Cloudflare. The link ends when you stop it or the run."
+msgstr ""
+
+msgid "The traffic goes through ngrok, with your ngrok account. The link ends when you stop it or the run."
+msgstr ""
+
+msgid "The traffic goes through your server. The link ends when you stop it or the run."
+msgstr ""
+
+msgid "Open the Link"
+msgstr ""
+
+msgid "Remove from the list"
+msgstr ""
+
+msgid "Open a {ext} file to start its mock server"
+msgstr ""
+
+msgid "Put the caret on a request of an .http file"
+msgstr ""
+
+msgid "Run your server first: its address in the Run window is what the link leads to"
+msgstr ""
+
+msgid "Send the request at the caret first, or select an answer in Services"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "Send Request"
+msgstr ""
+
+msgid "Compare with"
+msgstr ""
+
+msgid "Send Again"
+msgstr ""
+
+msgid "There is no earlier answer to this request"
+msgstr ""
+
+msgid "The body is the same as at {time}"
+msgstr ""
+
+msgid "The answers are too long to compare"
+msgstr ""
+
+msgid "{request}: answers"
+msgstr ""
+
+msgid "Added a route to {file}"
+msgstr ""
+
+msgid "Mock server stopped"
+msgstr ""
+
+msgid "Show in Services"
+msgstr "在服務中顯示"
+
+msgid "Stop Mock Server"
+msgstr ""
+
+msgid "Copy {url}"
+msgstr ""
+
+msgid "A WebSocket cannot be checked under load"
+msgstr ""
+
+msgid "Copy Address"
+msgstr ""
+
+msgid "Only a site of this computer can be shown by a link"
+msgstr ""
+
 msgid "Python {version} (uv downloads it)"
 msgstr "Python {version}（由 uv 下載）"
 
@@ -5275,9 +9391,6 @@ msgstr "找不到 Python"
 
 msgid "pip + venv"
 msgstr "pip + venv"
-
-msgid "None"
-msgstr "無"
 
 msgid "Git repository"
 msgstr "Git 儲存庫"
@@ -5336,9 +9449,6 @@ msgstr "將建立 {path}"
 msgid "New Project"
 msgstr "新增專案"
 
-msgid "Create"
-msgstr "建立"
-
 msgid "Open Anyway"
 msgstr "仍要開啟"
 
@@ -5359,9 +9469,6 @@ msgstr "解壓縮至「{folder}」"
 
 msgid "a new folder next to the archive ({size})"
 msgstr "封存檔旁的新資料夾 ({size})"
-
-msgid "Open in System App"
-msgstr "以系統應用程式開啟"
 
 msgid "Extracting {file}…"
 msgstr "正在解壓縮 {file}…"
@@ -5414,9 +9521,6 @@ msgstr "失敗:{error}"
 msgid "Type a package name to install."
 msgstr "請輸入要安裝的套件名稱。"
 
-msgid "Queued"
-msgstr "已排入佇列"
-
 msgid "Upgrade"
 msgstr "升級"
 
@@ -5435,11 +9539,14 @@ msgstr "重新載入清單"
 msgid "Package name"
 msgstr "套件名稱"
 
-msgid "Install"
-msgstr "安裝"
-
 msgid "Uninstall"
 msgstr "解除安裝"
+
+msgid "Check Requirements"
+msgstr ""
+
+msgid "Find requirements that are not imported, and imports that are not in the requirements"
+msgstr ""
 
 msgid "Uninstall {package} {version} from this interpreter?"
 msgstr "要從此直譯器解除安裝 {package} {version} 嗎?"
@@ -5465,6 +9572,54 @@ msgstr "正在檢查更新…"
 msgid "Package ({n})"
 msgstr "套件 ({n})"
 
+msgid "My theme"
+msgstr ""
+
+msgid "Choose"
+msgstr ""
+
+msgid "Give the theme a name"
+msgstr ""
+
+msgid "Cannot save the theme: {error}"
+msgstr ""
+
+msgid "Theme: {name}"
+msgstr "佈景主題:{name}"
+
+msgid "Cannot delete the theme: {error}"
+msgstr ""
+
+msgid "Reading the picture…"
+msgstr ""
+
+msgid "Drop a picture here: a wallpaper, a logo, a photo"
+msgstr ""
+
+msgid "Choose Picture…"
+msgstr ""
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Light"
+msgstr "淺色"
+
+msgid "Kind"
+msgstr ""
+
+msgid "Accent"
+msgstr ""
+
+msgid "Delete This Theme?"
+msgstr ""
+
+msgid "Theme from Picture"
+msgstr ""
+
+msgid "Save and Use"
+msgstr ""
+
 msgid "Open a file to make a picture of its code"
 msgstr "開啟檔案以產生其程式碼圖片"
 
@@ -5473,12 +9628,6 @@ msgstr "沒有可產生圖片的程式碼"
 
 msgid "Picture of the code copied to the clipboard"
 msgstr "程式碼圖片已複製到剪貼簿"
-
-msgid "Picture saved to {file}"
-msgstr "圖片已儲存至 {file}"
-
-msgid "Cannot save the picture: {error}"
-msgstr "無法儲存圖片：{error}"
 
 msgid "Cannot save the settings: {error}"
 msgstr "無法儲存設定：{error}"
@@ -5504,9 +9653,6 @@ msgstr "行號"
 msgid "Signature"
 msgstr "署名"
 
-msgid "Save as PNG…"
-msgstr "另存為 PNG…"
-
 msgid "No edit locations"
 msgstr "沒有編輯位置"
 
@@ -5531,11 +9677,44 @@ msgstr "第 {i} 張,共 {n} 張"
 msgid "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."
 msgstr "matplotlib 的圖表會顯示在此:請執行或偵錯呼叫 plt.show() 的指令碼。可在「設定 → 工具 → Python 圖表」中關閉。"
 
+msgid "Signed in to {host} as {name}"
+msgstr ""
+
+msgid "Sign out of {host}: forget its access token"
+msgstr ""
+
+msgid "Is {host} a GitLab server?"
+msgstr ""
+
+msgid "Connect to GitLab…"
+msgstr ""
+
+msgid "Sign in to {host} to see the merge requests of {project}"
+msgstr ""
+
+msgid "Create an access token with the \"api\" scope on GitLab, copy it, then press Ctrl+V here or the button."
+msgstr ""
+
+msgid "Create a Token on GitLab"
+msgstr ""
+
+msgid "Signing in…"
+msgstr ""
+
+msgid "Use Token from Clipboard"
+msgstr ""
+
+msgid "The token is kept with your database passwords, outside the project, and is sent only to {host} over HTTPS."
+msgstr ""
+
 msgid "Write something first"
 msgstr "請先輸入內容"
 
 msgid "The pull request is still loading"
 msgstr "提取要求仍在載入"
+
+msgid "The merge request is still loading"
+msgstr ""
 
 msgid "Added to the review: {n} pending comment (Review › Submit sends them)"
 msgstr "已加入審查:{n} 則待處理留言 (「審查 › 提交」會傳送它們)"
@@ -5543,17 +9722,17 @@ msgstr "已加入審查:{n} 則待處理留言 (「審查 › 提交」會傳送
 msgid "Added to the review: {n} pending comments (Review › Submit sends them)"
 msgstr "已加入審查:{n} 則待處理留言 (「審查 › 提交」會傳送它們)"
 
-msgid "GitHub: {e}"
-msgstr "GitHub:{e}"
+msgid "Merge the pull request (gh pr merge)"
+msgstr "合併提取要求 (gh pr merge)"
+
+msgid "Merge the merge request"
+msgstr ""
 
 msgid "Comment on the conversation"
 msgstr "在對話中留言"
 
 msgid "Approve, request changes or comment; sends the pending line comments"
 msgstr "核准、要求變更或留言;並傳送待處理的行留言"
-
-msgid "Merge the pull request (gh pr merge)"
-msgstr "合併提取要求 (gh pr merge)"
 
 msgid "Ready to merge"
 msgstr "可供合併"
@@ -5584,12 +9763,6 @@ msgstr "審查 #{number} · {n} 則待處理留言"
 
 msgid "Merge #{n}"
 msgstr "合併 #{n}"
-
-msgid "Send"
-msgstr "傳送"
-
-msgid "Sending…"
-msgstr "傳送中…"
 
 msgid "Ctrl+Enter: single comment · Esc: cancel"
 msgstr "Ctrl+Enter:單一留言 · Esc:取消"
@@ -5639,14 +9812,11 @@ msgstr "正在簽出 #{n}…"
 msgid "Checked out pull request #{n}"
 msgstr "已簽出提取要求 #{n}"
 
+msgid "Checked out merge request #{n}"
+msgstr ""
+
 msgid "Cannot check out #{n}: {e}"
 msgstr "無法簽出 #{n}:{e}"
-
-msgid "The project is not a Git repository"
-msgstr "此專案不是 Git 儲存庫"
-
-msgid "No branch is checked out (detached HEAD)"
-msgstr "未簽出任何分支 (HEAD 已分離)"
 
 msgid "You are on {base}, the base branch: create a branch for the changes first"
 msgstr "您目前在基底分支 {base}:請先為變更建立分支"
@@ -5654,11 +9824,11 @@ msgstr "您目前在基底分支 {base}:請先為變更建立分支"
 msgid "{branch} is not on GitHub yet: push it first (Git › Push)"
 msgstr "{branch} 尚未在 GitHub 上:請先推送 (Git › 推送)"
 
+msgid "{branch} is not on GitLab yet: push it first (Git › Push)"
+msgstr ""
+
 msgid "{n} commit(s) of {branch} are not pushed yet: push them first (Git › Push)"
 msgstr "{branch} 有 {n} 個提交尚未推送:請先推送 (Git › 推送)"
-
-msgid "Enter a title"
-msgstr "請輸入標題"
 
 msgid "Created {url}"
 msgstr "已建立 {url}"
@@ -5669,8 +9839,20 @@ msgstr "{n} 個提取要求"
 msgid "{n} pull requests"
 msgstr "{n} 個提取要求"
 
+msgid "{n} merge request"
+msgstr ""
+
+msgid "{n} merge requests"
+msgstr ""
+
 msgid "New pull request from the current branch"
 msgstr "從目前分支建立新的提取要求"
+
+msgid "New merge request from the current branch"
+msgstr ""
+
+msgid "Merge Requests"
+msgstr ""
 
 msgid "Draft · "
 msgstr "草稿 · "
@@ -5678,23 +9860,44 @@ msgstr "草稿 · "
 msgid "No open pull requests"
 msgstr "沒有開啟中的提取要求"
 
+msgid "No open merge requests"
+msgstr ""
+
 msgid "No merged pull requests"
 msgstr "沒有已合併的提取要求"
+
+msgid "No merged merge requests"
+msgstr ""
 
 msgid "No closed pull requests"
 msgstr "沒有已關閉的提取要求"
 
+msgid "No closed merge requests"
+msgstr ""
+
 msgid "No all pull requests"
 msgstr "沒有提取要求"
+
+msgid "No merge requests"
+msgstr ""
 
 msgid "Select a pull request"
 msgstr "請選取提取要求"
 
+msgid "Select a merge request"
+msgstr ""
+
 msgid "Check out the pull request's branch (gh pr checkout)"
 msgstr "簽出提取要求的分支 (gh pr checkout)"
 
-msgid "Open on GitHub"
-msgstr "在 GitHub 上開啟"
+msgid "Check out the merge request's branch"
+msgstr ""
+
+msgid "Copy Link"
+msgstr ""
+
+msgid "Open on GitLab"
+msgstr ""
 
 msgid "{author} wants to merge {head} into {base}"
 msgstr "{author} 想要將 {head} 合併至 {base}"
@@ -5753,17 +9956,23 @@ msgstr "沒有檢查"
 msgid "New Pull Request"
 msgstr "新增提取要求"
 
+msgid "New Merge Request"
+msgstr ""
+
 msgid "from {branch} · Ctrl+Enter creates, Esc cancels"
 msgstr "來自 {branch} · Ctrl+Enter 建立,Esc 取消"
 
 msgid "Creating…"
 msgstr "建立中…"
 
-msgid "Title"
-msgstr "標題"
-
 msgid "Default branch"
 msgstr "預設分支"
+
+msgid "View Merge Requests"
+msgstr ""
+
+msgid "Create Merge Request…"
+msgstr ""
 
 msgid "Import '{name}'"
 msgstr "匯入「{name}」"
@@ -5786,6 +9995,9 @@ msgstr "專案:{scope}"
 msgid "Checking…"
 msgstr "檢查中…"
 
+msgid "Duplicates"
+msgstr ""
+
 msgid "Checking the project…"
 msgstr "正在檢查專案…"
 
@@ -5800,6 +10012,9 @@ msgstr "1 個問題"
 
 msgid "{n} problems"
 msgstr "{n} 個問題"
+
+msgid "Upgrade the project to a newer Python…"
+msgstr ""
 
 msgid "Create function '{name}'"
 msgstr "建立函式「{name}」"
@@ -5824,9 +10039,6 @@ msgstr "Ruff:修正檔案中所有可自動修正的問題"
 
 msgid "Suppress '{code}' for line"
 msgstr "為此行抑制「{code}」"
-
-msgid "Could not write: {files}"
-msgstr "無法寫入:{files}"
 
 msgid "No problems in this file"
 msgstr "此檔案中沒有問題"
@@ -5855,14 +10067,14 @@ msgstr "已最佳化 {total} 個檔案中 {n} 個的匯入"
 msgid "Optimize Imports and Code Cleanup work on Python files (ruff)"
 msgstr "最佳化匯入與程式碼清理適用於 Python 檔案 (ruff)"
 
+msgid "Reformatting…"
+msgstr "正在重新格式化…"
+
+msgid "Reformat Code: the file changed meanwhile; run it again"
+msgstr "重新格式化程式碼:檔案在期間已變更;請再執行一次"
+
 msgid "Reformatted the selected lines"
 msgstr "已重新格式化選取的行"
-
-msgid "Reformatted the file"
-msgstr "已重新格式化檔案"
-
-msgid "Optimized imports"
-msgstr "已最佳化匯入"
 
 msgid "ruff returned nothing; the file was not changed"
 msgstr "ruff 未傳回任何內容;檔案未變更"
@@ -5876,17 +10088,14 @@ msgstr "程式碼清理:沒有需要修正的項目"
 msgid "No changes: the code is already formatted"
 msgstr "沒有變更:程式碼已格式化"
 
-msgid "Reformat Code: no formatter for .{ext} files"
-msgstr "重新格式化程式碼:沒有適用於 .{ext} 檔案的格式化工具"
+msgid "line {line}, column {column}: {error}"
+msgstr ""
+
+msgid "cancelled"
+msgstr ""
 
 msgid "Reformat Code for JavaScript and TypeScript needs Prettier in the project or TypeScript's language server, which is not running yet"
 msgstr "重新格式化 JavaScript 與 TypeScript 程式碼需要專案中的 Prettier,或 TypeScript 的語言伺服器 (目前尚未執行)"
-
-msgid "Reformatting…"
-msgstr "正在重新格式化…"
-
-msgid "Reformat Code: the file changed meanwhile; run it again"
-msgstr "重新格式化程式碼:檔案在期間已變更;請再執行一次"
 
 msgid "Reformat Code{by}: nothing came back; the file was not changed"
 msgstr "重新格式化程式碼{by}:沒有傳回內容;檔案未變更"
@@ -5927,17 +10136,20 @@ msgstr "「{name}」的分析:{e}"
 msgid "{func} has no Python source"
 msgstr "{func} 沒有 Python 原始碼"
 
+msgid "Functions"
+msgstr ""
+
 msgid "No profile yet: Run › Profile"
 msgstr "尚無分析資料:請使用「執行 › 分析」"
 
 msgid "Profile again"
 msgstr "再次分析"
 
+msgid "Hide the profile (the times in the editor and this table)"
+msgstr ""
+
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "「{name}」:{n} 個函式,共 {ms} 毫秒 (時間單位為毫秒)"
-
-msgid "Name"
-msgstr "名稱"
 
 msgid "Call Count"
 msgstr "呼叫次數"
@@ -5956,6 +10168,81 @@ msgstr "重設顏色"
 
 msgid "Cannot save the project color: {error}"
 msgstr "無法儲存專案顏色:{error}"
+
+msgid "Files: {n}, imports: {m}"
+msgstr ""
+
+msgid "Import cycles: {n}"
+msgstr ""
+
+msgid "imports"
+msgstr ""
+
+msgid "imported by"
+msgstr ""
+
+msgid "There are no Python, JavaScript or TypeScript files here"
+msgstr ""
+
+msgid "Folders"
+msgstr ""
+
+msgid "An environment is being created already: wait for it to finish"
+msgstr ""
+
+msgid "The environment is ready"
+msgstr ""
+
+msgid "The environment was made, but not every step worked"
+msgstr ""
+
+msgid "Setting up the project did not finish: Tools › Set Up Project… shows why"
+msgstr ""
+
+msgid "Not offered again for this project: Tools › Set Up Project… does it any time"
+msgstr ""
+
+msgid "Cannot remember the answer: {error}"
+msgstr ""
+
+msgid "This project has no Python environment yet"
+msgstr ""
+
+msgid "Set Up"
+msgstr ""
+
+msgid "Details…"
+msgstr ""
+
+msgid "Not now"
+msgstr "暫時不要"
+
+msgid "Never for this project"
+msgstr ""
+
+msgid "Looking at the project…"
+msgstr ""
+
+msgid "Nothing to set up: no requirements or project files were found"
+msgstr ""
+
+msgid "Working… Hide leaves it running"
+msgstr ""
+
+msgid "Not every step worked. Try Again does only what is not done yet"
+msgstr ""
+
+msgid "Nothing has been changed yet"
+msgstr ""
+
+msgid "Set Up Project"
+msgstr ""
+
+msgid "Hide"
+msgstr "隱藏"
+
+msgid "Skipped: it needs the environment"
+msgstr ""
 
 msgid "Indexing packages…"
 msgstr "正在為套件建立索引…"
@@ -6020,17 +10307,203 @@ msgstr "安裝需求套件失敗:{error}"
 msgid "Installing… (progress in the status bar)"
 msgstr "安裝中… (進度顯示於狀態列)"
 
-msgid "Not now"
-msgstr "暫時不要"
-
-msgid "Creating virtual environment…"
-msgstr "正在建立虛擬環境…"
+msgid "Setting up the environment…"
+msgstr ""
 
 msgid "Installing requirements…"
 msgstr "正在安裝需求套件…"
 
 msgid "Detecting interpreters…"
 msgstr "正在偵測直譯器…"
+
+msgid "{n} function"
+msgstr ""
+
+msgid "{n} functions"
+msgstr ""
+
+msgid "{functions}, {over} with a cognitive complexity over {limit}"
+msgstr ""
+
+msgid "{what}, {n} deep"
+msgstr ""
+
+msgid "Cognitive"
+msgstr ""
+
+msgid "Cyclomatic"
+msgstr ""
+
+msgid "'{name}' is hard to follow: cognitive complexity {n}. Most of it: {lines}"
+msgstr ""
+
+msgid "complexity {n}"
+msgstr ""
+
+msgid "Sort by"
+msgstr ""
+
+msgid "the same as {n} days ago"
+msgstr ""
+
+msgid "{change}% in {n} days"
+msgstr ""
+
+msgid "{percent}% typed: {typed} of {total} functions, tests left out"
+msgstr ""
+
+msgid "typed"
+msgstr ""
+
+msgid "used once"
+msgstr ""
+
+msgid "used {n} times"
+msgstr ""
+
+msgid "Infer and Add Annotations"
+msgstr ""
+
+msgid "Looking at how '{name}' is used…"
+msgstr ""
+
+msgid "Nothing tells the types of '{name}'"
+msgstr ""
+
+msgid "The file changed meanwhile; try again"
+msgstr ""
+
+msgid "Annotations added to '{name}': check them"
+msgstr ""
+
+msgid "{n} definition can probably go"
+msgstr ""
+
+msgid "{n} definitions can probably go"
+msgstr ""
+
+msgid "function"
+msgstr ""
+
+msgid "method"
+msgstr ""
+
+msgid "class"
+msgstr ""
+
+msgid "variable"
+msgstr ""
+
+msgid "file"
+msgstr ""
+
+msgid "Safe Delete…"
+msgstr ""
+
+msgid "This Is Used"
+msgstr ""
+
+msgid "{n} definition is marked as used"
+msgstr ""
+
+msgid "{n} definitions are marked as used"
+msgstr ""
+
+msgid "Forget the Marks"
+msgstr ""
+
+msgid "'{name}' is not in {file} any more"
+msgstr ""
+
+msgid "Deleted variable '{name}': no usages"
+msgstr ""
+
+msgid "'{name}': working its value out may do something, so delete the line by hand"
+msgstr ""
+
+msgid "Cannot save the mark: {error}"
+msgstr ""
+
+msgid "Newer ways to write the same"
+msgstr ""
+
+msgid "Rewrites that may change what the code does"
+msgstr ""
+
+msgid "To rewrite by hand"
+msgstr ""
+
+msgid "{n} file will change"
+msgstr ""
+
+msgid "{n} files will change"
+msgstr ""
+
+msgid "the project allows Python 3.{n}"
+msgstr ""
+
+msgid "Modules Python 3.{n} does not have"
+msgstr ""
+
+msgid "Names Python 3.{n} does not have"
+msgstr ""
+
+msgid "Deprecated: they work, but will go"
+msgstr ""
+
+msgid "in a try or an if: may be ready for it"
+msgstr ""
+
+msgid "{n} place"
+msgstr ""
+
+msgid "{n} places"
+msgstr ""
+
+msgid "Files that will change"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Raise requires-python"
+msgstr ""
+
+msgid "Cannot open {file}"
+msgstr ""
+
+msgid "For Python 3.{n}"
+msgstr ""
+
+msgid "requires-python was not found"
+msgstr ""
+
+msgid "Rewritten for Python 3.{version}: {files}"
+msgstr ""
+
+msgid "{n} file changed meanwhile and was left alone"
+msgstr ""
+
+msgid "{n} files changed meanwhile and were left alone"
+msgstr ""
+
+msgid "Not changed: {files}"
+msgstr ""
+
+msgid "Unused Code"
+msgstr ""
+
+msgid "Typed Code"
+msgstr ""
+
+msgid "Complexity"
+msgstr ""
+
+msgid "Newer Python"
+msgstr ""
+
+msgid "Reading the project…"
+msgstr ""
 
 msgid "Package requirement '{spec}' is not satisfied"
 msgstr "套件需求「{spec}」未滿足"
@@ -6223,6 +10696,201 @@ msgstr "已引入欄位「{name}」"
 
 msgid "Introduced parameter '{name}' (type to rename)"
 msgstr "已引入參數「{name}」(輸入以重新命名)"
+
+msgid "Matching…"
+msgstr ""
+
+msgid "Not a valid pattern: {error} (character {n})"
+msgstr ""
+
+msgid "Not a valid pattern: {error}"
+msgstr ""
+
+msgid "Stopped after {n} seconds: on this text the pattern tries too many ways to match"
+msgstr ""
+
+msgid "Python did not run: {error}"
+msgstr ""
+
+msgid "The first {n} matches"
+msgstr ""
+
+msgid "Matches: {n}"
+msgstr ""
+
+msgid "Put the caret in the pattern of re.compile(), re.search() or another call of re"
+msgstr ""
+
+msgid "The pattern cannot be read: {error}"
+msgstr ""
+
+msgid "Restricted mode: trust this project to match with its Python"
+msgstr ""
+
+msgid "Matching needs a Python interpreter: choose one in the status bar"
+msgstr ""
+
+msgid "The sample is too long"
+msgstr ""
+
+msgid "The code has changed: the pattern was not replaced"
+msgstr ""
+
+msgid "The pattern is written in parts: a changed one becomes one string"
+msgstr ""
+
+msgid "Ctrl+Enter replace · Tab next field · Esc close"
+msgstr ""
+
+msgid "Change these flags in the code"
+msgstr ""
+
+msgid "Sample text"
+msgstr ""
+
+msgid "Replace in Code"
+msgstr ""
+
+msgid "Match {n}"
+msgstr ""
+
+msgid "Group {n}"
+msgstr ""
+
+msgid "empty"
+msgstr ""
+
+msgid "took no part"
+msgstr ""
+
+msgid "New Folder…"
+msgstr ""
+
+msgid "Upload Files Here…"
+msgstr ""
+
+msgid "Upload Folder Here…"
+msgstr ""
+
+msgid "Download to…"
+msgstr ""
+
+msgid "Permissions…"
+msgstr ""
+
+msgid "{file} has changes that are not on the server: save it to send them"
+msgstr ""
+
+msgid "{file}: saving sends it to the server"
+msgstr ""
+
+msgid "Saving to {place}…"
+msgstr ""
+
+msgid "Saved to {place}"
+msgstr ""
+
+msgid "Not saved to the server: {error}"
+msgstr ""
+
+msgid "{place} was not saved to the server; your text is kept here and goes with the next save. {error}"
+msgstr ""
+
+msgid "{place} changed on the server since you opened it, and was not overwritten. Save it again to decide."
+msgstr ""
+
+msgid "The File on the Server Changed"
+msgstr ""
+
+msgid "{place} is no longer as you opened it. Nothing was written there."
+msgstr ""
+
+msgid "Overwriting it loses the changes that were made there."
+msgstr ""
+
+msgid "Changed or deleted on the server"
+msgstr ""
+
+msgid "Overwrite"
+msgstr ""
+
+msgid "This system has no file dialog: use Upload Folder Here…"
+msgstr ""
+
+msgid "Overwrite Files on the Server"
+msgstr ""
+
+msgid "Overwrite Files Here"
+msgstr ""
+
+msgid "Files to copy to {place}: {n}. Already there and overwritten: {over}."
+msgstr ""
+
+msgid "with files and folders in it: {n}"
+msgstr ""
+
+msgid "A folder in it cannot be read"
+msgstr ""
+
+msgid "To delete on {place}: {n}."
+msgstr ""
+
+msgid "Imported, but not in the requirements"
+msgstr ""
+
+msgid "No import found: probably not needed"
+msgstr ""
+
+msgid "Not imported, but may be used another way"
+msgstr ""
+
+msgid "Cannot read {path}: {error}"
+msgstr ""
+
+msgid "{file} has no place for this change: edit it by hand"
+msgstr ""
+
+msgid "Changed {file}"
+msgstr ""
+
+msgid "Reading the project's imports…"
+msgstr ""
+
+msgid "No requirements.txt or pyproject.toml to check"
+msgstr ""
+
+msgid "Every requirement is imported, and every import is in the requirements"
+msgstr ""
+
+msgid "Checked against the imports: {files}"
+msgstr ""
+
+msgid "The environment's packages cannot be read here: import names are partly a guess"
+msgstr ""
+
+msgid "Check Again"
+msgstr ""
+
+msgid "Back to Packages"
+msgstr ""
+
+msgid "Remove All"
+msgstr ""
+
+msgid "Add All"
+msgstr ""
+
+msgid "{place} and {n} more files"
+msgstr ""
+
+msgid "import {module} in {place} · {version} is installed · goes to {file}"
+msgstr ""
+
+msgid "import {module} in {place} · not installed · goes to {file}"
+msgstr ""
+
+msgid "Add"
+msgstr ""
 
 msgid "run configuration"
 msgstr "執行組態"
@@ -6647,14 +11315,17 @@ msgstr "「{name}」無法啟動:連接埠 {port} 正由系統或其他使用者
 msgid "'{name}' could not start: port {port} was in use. It is free now."
 msgstr "「{name}」未能啟動:連接埠 {port} 先前被占用,現在已可使用。"
 
-msgid "Dismiss"
-msgstr "關閉"
+msgid "Make Requests from {file}…"
+msgstr ""
 
 msgid "Debug '{name}'"
 msgstr "偵錯「{name}」"
 
 msgid "Run {test}"
 msgstr "執行 {test}"
+
+msgid "No running program has printed the address of a server"
+msgstr ""
 
 msgid "Current File"
 msgstr "目前檔案"
@@ -6680,6 +11351,9 @@ msgstr "{interpreter} 中未安裝 pytest:請在終端機中執行 `pip install 
 msgid "{package} is not installed in {interpreter}: run `pip install {package}` in the Terminal"
 msgstr "{interpreter} 中未安裝 {package}:請在終端機中執行 `pip install {package}`"
 
+msgid "Jump to Source"
+msgstr "跳至原始碼"
+
 msgid "Stop and Rerun '{name}'"
 msgstr "停止並重新執行「{name}」"
 
@@ -6688,9 +11362,6 @@ msgstr "它仍在執行;請在其組態中允許多個執行個體,以同時執�
 
 msgid "Opened the run's command line in the Terminal"
 msgstr "已在終端機中開啟此次執行的命令列"
-
-msgid "'{name}' has no configurations to run"
-msgstr "「{name}」沒有可執行的組態"
 
 msgid "Running '{name}': {n} configurations"
 msgstr "正在執行「{name}」:{n} 個組態"
@@ -6704,8 +11375,8 @@ msgstr "沒有可執行的項目:請開啟 Python 檔案或選取組態"
 msgid "Run: open a Python file first"
 msgstr "執行:請先開啟 Python 檔案"
 
-msgid "Nothing to stop"
-msgstr "沒有可停止的項目"
+msgid "The selected run or test did not end with a Python exception"
+msgstr ""
 
 msgid "runs the file in the editor"
 msgstr "執行編輯器中的檔案"
@@ -6785,8 +11456,8 @@ msgstr "已終止"
 msgid "Nothing has run yet"
 msgstr "尚未執行任何項目"
 
-msgid "console"
-msgstr "主控台"
+msgid "Migrations"
+msgstr ""
 
 msgid "Docker"
 msgstr "Docker"
@@ -6805,9 +11476,6 @@ msgstr "{n} 個執行中"
 
 msgid "There are no settings to export yet: every setting is at its default"
 msgstr "尚無可匯出的設定:所有設定皆為預設值"
-
-msgid "Import"
-msgstr "匯入"
 
 msgid "Cannot import settings: {e}"
 msgstr "無法匯入設定:{e}"
@@ -6857,6 +11525,24 @@ msgstr "匯出…"
 msgid "Later"
 msgstr "稍後"
 
+msgid "{setting}: on"
+msgstr ""
+
+msgid "{setting}: off"
+msgstr ""
+
+msgid "Theme from Picture…"
+msgstr ""
+
+msgid "Off"
+msgstr "關閉"
+
+msgid "In Presentation Mode"
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
 msgid "Bar"
 msgstr "列"
 
@@ -6890,6 +11576,12 @@ msgstr "顯示用法"
 msgid "(“N usages” above Python definitions)"
 msgstr "(Python 定義上方的「N 個用法」)"
 
+msgid "Mark complex functions"
+msgstr ""
+
+msgid "(with a cognitive complexity over)"
+msgstr ""
+
 msgid "Color brackets by nesting depth"
 msgstr "依巢狀層級為括號上色"
 
@@ -6905,8 +11597,23 @@ msgstr "顯示插入點所在行的作者"
 msgid "(who changed it last, when and why, from Git)"
 msgstr "(取自 Git:最後由誰、何時、為何修改)"
 
-msgid "Off"
-msgstr "關閉"
+msgid "Check the code of cells"
+msgstr ""
+
+msgid "(problems from ty and Ruff, as in Python files)"
+msgstr ""
+
+msgid "Show why a test failed"
+msgstr ""
+
+msgid "(after the line it failed on)"
+msgstr ""
+
+msgid "Show run marks on shell commands"
+msgstr ""
+
+msgid "(in the code blocks of a README; nothing runs before you click)"
+msgstr ""
 
 msgid "Caret line only"
 msgstr "僅插入點所在行"
@@ -6932,6 +11639,12 @@ msgstr "為快顯視窗、對話方塊與工具視窗加上動畫"
 msgid "(off: they appear at once)"
 msgstr "(關閉:立即顯示)"
 
+msgid "Mark unreliable tests"
+msgstr ""
+
+msgid "(passed and failed on the same code lately)"
+msgstr ""
+
 msgid "Green wave when all tests pass"
 msgstr "測試全部通過時顯示綠色波浪"
 
@@ -6941,14 +11654,50 @@ msgstr "(在測試摘要上播放一次)"
 msgid "Show the shortcut of what you click often"
 msgstr "顯示常點選動作的快速鍵"
 
-msgid "(once per action, in the status bar)"
-msgstr "(每個動作提示一次,顯示於狀態列)"
+msgid "(a small balloon after the third click, at most one a day)"
+msgstr ""
+
+msgid "Count lines, tests, commits and time"
+msgstr ""
+
+msgid "(for Help › My Productivity; kept only on this computer)"
+msgstr ""
 
 msgid "Check names against .env files"
 msgstr "對照 .env 檔案檢查名稱"
 
-msgid "(completion, Go to Declaration and a warning)"
-msgstr "(自動完成、前往宣告與警告)"
+msgid "(completion, Go to Declaration, a warning; grey for names in a .env file that nothing reads)"
+msgstr ""
+
+msgid "Keep a history of queries"
+msgstr ""
+
+msgid "(on this computer, without passwords and hidden secrets)"
+msgstr ""
+
+msgid "Buttons in query consoles"
+msgstr ""
+
+msgid "(run, explain, history)"
+msgstr ""
+
+msgid "Show migrations in Services"
+msgstr ""
+
+msgid "(Alembic and Django)"
+msgstr ""
+
+msgid "Treat queries in Python strings as SQL"
+msgstr ""
+
+msgid "(colors, completion and Run Query in Alt+Enter)"
+msgstr ""
+
+msgid "Show an icon that makes requests in OpenAPI schemas"
+msgstr ""
+
+msgid "(in the gutter of JSON and YAML files)"
+msgstr ""
 
 msgid "Show newer package versions"
 msgstr "顯示套件的新版本"
@@ -6956,11 +11705,146 @@ msgstr "顯示套件的新版本"
 msgid "(asks the package index about them)"
 msgstr "(向套件索引查詢)"
 
+msgid "Log view for log files"
+msgstr ""
+
+msgid "(levels in color, filters, following new lines)"
+msgstr ""
+
+msgid "Offer to format JSON that is on one line"
+msgstr ""
+
+msgid "Show a swatch by color literals"
+msgstr ""
+
+msgid "(a click opens the color picker)"
+msgstr ""
+
+msgid "Say cron expressions in words"
+msgstr ""
+
+msgid "(with the next run when the mouse is over it)"
+msgstr ""
+
+msgid "Offer code that reads a dropped data file"
+msgstr ""
+
+msgid "(CSV, JSON, Excel, SQLite and others, in Python files)"
+msgstr ""
+
+msgid "Point out debugging code in a commit"
+msgstr ""
+
+msgid "(print(), breakpoint(), console.log() in the added lines)"
+msgstr ""
+
+msgid "Check configuration files"
+msgstr ""
+
+msgid "(Dockerfile, compose, GitHub workflows, pyproject.toml, package.json, files with a $schema)"
+msgstr ""
+
+msgid "The project's"
+msgstr ""
+
+msgid "Plain"
+msgstr ""
+
+msgid "Mark parameters that do not match"
+msgstr ""
+
+msgid "(documented ones that are gone, and ones left out)"
+msgstr ""
+
+msgid "Look for known vulnerabilities"
+msgstr ""
+
+msgid "(sends the names and versions of the project's packages to osv.dev)"
+msgstr ""
+
 msgid "Offer help when a run fails"
 msgstr "執行失敗時提供協助"
 
 msgid "(install a missing module, free a port that is in use)"
 msgstr "(安裝缺少的模組、釋放使用中的連接埠)"
+
+msgid "Let running Python programs show their threads"
+msgstr ""
+
+msgid "(a small hook waits in the programs started here)"
+msgstr ""
+
+msgid "Offer to set up a project without an environment"
+msgstr ""
+
+msgid "(environment, dependencies, run configurations)"
+msgstr ""
+
+msgid "Show what I was doing after a break"
+msgstr ""
+
+msgid "(in the empty editor area)"
+msgstr ""
+
+msgid "Offer to clone a repository whose link was copied"
+msgstr ""
+
+msgid "(reads the clipboard when no file is open)"
+msgstr ""
+
+msgid "Offer to run again and stop at the failure"
+msgstr ""
+
+msgid "(after an exception in a Python run or test)"
+msgstr ""
+
+msgid "Show the time of functions after Profile"
+msgstr ""
+
+msgid "(at their definitions, until the code changes)"
+msgstr ""
+
+msgid "Show memory use in the status bar"
+msgstr ""
+
+msgid "(of Litebrisk IDE and what it started; a click lists them)"
+msgstr ""
+
+msgid "Explain errors in plain words"
+msgstr ""
+
+msgid "(the likely cause of a traceback; built-in rules, nothing is sent)"
+msgstr ""
+
+msgid "Offer to open a server in the browser"
+msgstr ""
+
+msgid "(when a run prints its address)"
+msgstr ""
+
+msgid "Play a sound when a long run ends"
+msgstr ""
+
+msgid "(while another window is active; another sound for a failure)"
+msgstr ""
+
+msgid "Each branch has its own open tabs"
+msgstr ""
+
+msgid "(they come back with the branch, at the same places)"
+msgstr ""
+
+msgid "Offer to undo a Git action"
+msgstr ""
+
+msgid "(a link in the notification after it)"
+msgstr ""
+
+msgid "Show what others committed since my last work"
+msgstr ""
+
+msgid "(from what was fetched already)"
+msgstr ""
 
 msgid "A color for every project"
 msgstr "為每個專案指定顏色"
@@ -7028,6 +11912,30 @@ msgstr "繪製 Mermaid 圖表"
 msgid "(in the Markdown preview; off: their source)"
 msgstr "（在 Markdown 預覽中；關閉時顯示原始碼）"
 
+msgid "Open documents in a tab"
+msgstr ""
+
+msgid "(Excel, Word, PowerPoint, OpenDocument, RTF, Parquet)"
+msgstr ""
+
+msgid "Help with tables"
+msgstr ""
+
+msgid "(Tab and Enter move between cells, columns are lined up and have handles)"
+msgstr ""
+
+msgid "Offer a preview"
+msgstr ""
+
+msgid "(Django and Jinja templates with sample data; for trusted projects)"
+msgstr ""
+
+msgid "Offer a table of all languages"
+msgstr ""
+
+msgid "(gettext, JSON, YAML, ARB, .properties)"
+msgstr ""
+
 msgid "Check spelling"
 msgstr "檢查拼字"
 
@@ -7039,6 +11947,30 @@ msgstr "顯示固定行"
 
 msgid "(enclosing class and def headers stay on top)"
 msgstr "(外層的 class 與 def 標頭會固定在頂端)"
+
+msgid "Show the description after the line"
+msgstr ""
+
+msgid "(its first line; the rest is in the Bookmarks window)"
+msgstr ""
+
+msgid "Show code tours"
+msgstr ""
+
+msgid "(walks through the code in .tours, a step per place)"
+msgstr ""
+
+msgid "Show Actions"
+msgstr ""
+
+msgid "(runs of workflows: a tab beside Pull Requests, marks at commits)"
+msgstr ""
+
+msgid "Show Issues"
+msgstr ""
+
+msgid "(a tab beside Pull Requests, Tasks & Contexts)"
+msgstr ""
 
 msgid "Use original line's indent for wrapped parts"
 msgstr "換行的部分沿用原行的縮排"
@@ -7073,6 +12005,12 @@ msgstr "行註解從第一欄開始"
 msgid "Add a space at line comment start"
 msgstr "在行註解開頭加上空格"
 
+msgid "Not set up for this project"
+msgstr ""
+
+msgid "Configure…"
+msgstr ""
+
 msgid "APPEARANCE"
 msgstr "外觀"
 
@@ -7082,8 +12020,14 @@ msgstr "佈景主題"
 msgid "Animations"
 msgstr "動畫"
 
+msgid "Test tree"
+msgstr ""
+
 msgid "Project colors"
 msgstr "專案顏色"
+
+msgid "Memory use"
+msgstr ""
 
 msgid "Taskbar button"
 msgstr "工作列按鈕"
@@ -7091,8 +12035,20 @@ msgstr "工作列按鈕"
 msgid "Shortcuts"
 msgstr "快速鍵"
 
+msgid "Pressed shortcuts"
+msgstr ""
+
+msgid "Presentation size"
+msgstr ""
+
 msgid "Updates"
 msgstr "更新"
+
+msgid "APPEARANCE & BEHAVIOR › NOTIFICATIONS"
+msgstr ""
+
+msgid "Sound"
+msgstr ""
 
 msgid "EDITOR › GENERAL"
 msgstr "編輯器 › 一般"
@@ -7127,8 +12083,29 @@ msgstr "Code Vision"
 msgid "Environment"
 msgstr "環境"
 
+msgid "SQL"
+msgstr ""
+
+msgid "OpenAPI"
+msgstr ""
+
 msgid "Dependencies"
 msgstr "相依套件"
+
+msgid "Data files"
+msgstr ""
+
+msgid "Colors"
+msgstr ""
+
+msgid "Schedules"
+msgstr ""
+
+msgid "Dropped files"
+msgstr ""
+
+msgid "Configuration"
+msgstr ""
 
 msgid "Brackets"
 msgstr "括號"
@@ -7139,8 +12116,17 @@ msgstr "註解"
 msgid "Inline problems"
 msgstr "行內問題"
 
+msgid "Failed tests"
+msgstr ""
+
 msgid "Git blame"
 msgstr "Git Blame"
+
+msgid "Notebooks"
+msgstr ""
+
+msgid "Markdown files"
+msgstr ""
 
 msgid "Whitespaces"
 msgstr "空白字元"
@@ -7151,8 +12137,11 @@ msgstr "金鑰"
 msgid "CSV files"
 msgstr "CSV 檔案"
 
-msgid "Diagrams"
-msgstr "圖表"
+msgid "Templates"
+msgstr "範本"
+
+msgid "Translations"
+msgstr ""
 
 msgid "EDITOR › NATURAL LANGUAGES"
 msgstr "編輯器 › 自然語言"
@@ -7184,14 +12173,47 @@ msgstr "編輯器 › 程式碼樣式 › PYTHON › 程式碼產生"
 msgid "Comment code"
 msgstr "註解程式碼"
 
+msgid "BUILD, EXECUTION, DEPLOYMENT › DEPLOYMENT"
+msgstr ""
+
 msgid "LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME"
 msgstr "語言與架構 › JAVASCRIPT › BIOME"
+
+msgid "TOOLS › PYTHON INTEGRATED TOOLS"
+msgstr ""
+
+msgid "Docstrings"
+msgstr ""
+
+msgid "Packages"
+msgstr ""
 
 msgid "TOOLS › PYTHON PLOTS"
 msgstr "工具 › PYTHON 圖表"
 
 msgid "TOOLS › RUN"
 msgstr "工具 › 執行"
+
+msgid "TOOLS › STARTUP TASKS"
+msgstr ""
+
+msgid "On open, run"
+msgstr ""
+
+msgid "TOOLS › PROJECTS"
+msgstr ""
+
+msgid "VERSION CONTROL"
+msgstr ""
+
+msgid "TOOLS › GITHUB"
+msgstr ""
+
+msgid "Branch of an issue"
+msgstr ""
+
+msgid "Code tours"
+msgstr ""
 
 msgid "TOOLS › ACTIONS ON SAVE"
 msgstr "工具 › 儲存時動作"
@@ -7201,6 +12223,90 @@ msgstr "Alt+Shift+. / Alt+Shift+, 或 Ctrl+滾輪:縮放所有編輯器"
 
 msgid "System ({language})"
 msgstr "跟隨系統（{language}）"
+
+msgid "The Run window shows no error to share"
+msgstr ""
+
+msgid "Copied the error to the clipboard"
+msgstr ""
+
+msgid "Share Error"
+msgstr ""
+
+msgid "Look it through before you share it: only secrets that are recognized are hidden"
+msgstr ""
+
+msgid "{action} has a shortcut"
+msgstr ""
+
+msgid "Turn Off Hints"
+msgstr ""
+
+msgid "Don't Show Again"
+msgstr ""
+
+msgid "Got It"
+msgstr ""
+
+msgid "Pressed shortcuts are not shown"
+msgstr ""
+
+msgid "Pressed shortcuts are shown in Presentation Mode"
+msgstr ""
+
+msgid "Pressed shortcuts are shown"
+msgstr ""
+
+msgid "Stopped after {n} seconds: does it start a server or wait for something when it is imported?"
+msgstr ""
+
+msgid "Python stopped without an answer"
+msgstr ""
+
+msgid "Import Lazily"
+msgstr ""
+
+msgid "Worth a look"
+msgstr ""
+
+msgid "Modules of this project"
+msgstr ""
+
+msgid "All imports"
+msgstr ""
+
+msgid "'{name}': {all} of imports  ·  project {project}, packages {packages}, standard library {standard}"
+msgstr ""
+
+msgid "Slow Imports works with a local interpreter only"
+msgstr ""
+
+msgid "Open a Python file or select a Python configuration, with an interpreter for the project"
+msgstr ""
+
+msgid "It imports nothing"
+msgstr ""
+
+msgid "'{name}' is not imported by a file of the project"
+msgstr ""
+
+msgid "The file changed since: measure the imports again"
+msgstr ""
+
+msgid "'{name}' is now imported where it is used"
+msgstr ""
+
+msgid "Measure again"
+msgstr ""
+
+msgid "own, with its imports"
+msgstr ""
+
+msgid "Click ↻ to measure the imports of the selected configuration or the open file"
+msgstr ""
+
+msgid "Importing '{name}'…"
+msgstr ""
 
 msgid "Typo: In word '{word}'"
 msgstr "拼字錯誤:單字「{word}」中"
@@ -7216,6 +12322,21 @@ msgstr "無法儲存字典:{error}"
 
 msgid "'{word}' saved to the dictionary"
 msgstr "已將「{word}」儲存到字典"
+
+msgid "Run Query in Console"
+msgstr ""
+
+msgid "put into the query as it is"
+msgstr ""
+
+msgid "text, number or null"
+msgstr ""
+
+msgid "Run Query in {source}"
+msgstr ""
+
+msgid "This query can change data. Run it?"
+msgstr ""
 
 msgid "Starting in {place}…"
 msgstr "正在 {place} 中啟動…"
@@ -7274,9 +12395,6 @@ msgstr "請使用含有 Python 的映像 (python:3.12-slim 或專案自己的映
 msgid "install python3 there"
 msgstr "請在該處安裝 python3"
 
-msgid "Connecting to {host}…"
-msgstr "正在連線至 {host}…"
-
 msgid "{host}: {n} Python interpreter(s)"
 msgstr "{host}:{n} 個 Python 直譯器"
 
@@ -7288,6 +12406,69 @@ msgstr "執行使用 {python}，直接在專案資料夾中進行（在那裡為
 
 msgid "Runs use {python} on {host}. The project is uploaded to {dir} before each run."
 msgstr "執行時使用 {host} 上的 {python}。每次執行前,專案都會上傳到 {dir}。"
+
+msgid "Look Again"
+msgstr ""
+
+msgid "Show Threads"
+msgstr ""
+
+msgid "Copy All"
+msgstr ""
+
+msgid "Show Threads: no program is running in this tab of the Run window"
+msgstr ""
+
+msgid "Show Threads: only for Python programs that run on this computer"
+msgstr ""
+
+msgid "Looking at the threads of '{name}'…"
+msgstr ""
+
+msgid "The program has ended."
+msgstr ""
+
+msgid "The program does not answer: it is inside native code (a C extension, a long call of a library) that holds Python's lock, so no Python code of it can run, not even to say where it is. Python 3.14 and later can be read from outside also then."
+msgstr ""
+
+msgid "This program does not have the hook that says what its threads do: it was started before the hook was switched on, or it runs Python with -I, -E or -S. Run it again from here. Python {version} cannot be read from outside; 3.14 and later can."
+msgstr ""
+
+msgid "Python {version} cannot be read from outside (3.14 and later can). Switch on Settings › Tools › Run › Let running Python programs show their threads, and run the program again."
+msgstr ""
+
+msgid "The program's threads could not be read."
+msgstr ""
+
+msgid "The answer was not saved: {error}"
+msgstr ""
+
+msgid "no such configuration"
+msgstr ""
+
+msgid "Start these when the project opens?"
+msgstr ""
+
+msgid "The list came with the project's files. Start runs them now and every time."
+msgstr ""
+
+msgid "Started with the project: {names}"
+msgstr ""
+
+msgid "Not started: {names}"
+msgstr ""
+
+msgid "The startup tasks were not saved: {error}"
+msgstr ""
+
+msgid "{name} (shared)"
+msgstr ""
+
+msgid "{name} (no such configuration)"
+msgstr ""
+
+msgid "No other configurations"
+msgstr ""
 
 msgid "{n} min ago"
 msgstr "{n} 分鐘前"
@@ -7303,6 +12484,9 @@ msgstr "正在為符號建立索引…"
 
 msgid "No background tasks"
 msgstr "沒有背景工作"
+
+msgid "Memory used by Litebrisk IDE and what it started"
+msgstr ""
 
 msgid "helps other developers find it"
 msgstr "幫助其他開發者發現它"
@@ -7343,6 +12527,18 @@ msgstr "取消釘選索引標籤"
 msgid "hidden"
 msgstr "已隱藏"
 
+msgid "Cannot save the sample data: {error}"
+msgstr ""
+
+msgid "Restricted mode: the preview is made by the project's Python. Trust the project to see it."
+msgstr ""
+
+msgid "The page is open in your browser"
+msgstr ""
+
+msgid "Open a Django or Jinja template to see it with sample data"
+msgstr ""
+
 msgid "{title}: Litebrisk IDE has Python templates only"
 msgstr "{title}:Litebrisk IDE 只有 Python 範本"
 
@@ -7351,6 +12547,78 @@ msgstr "此處沒有可解除包覆或移除的項目"
 
 msgid "Choose the statement to unwrap/remove"
 msgstr "選擇要解除包覆/移除的陳述式"
+
+msgid "{n} more"
+msgstr ""
+
+msgid "since {branch}"
+msgstr ""
+
+msgid "not committed yet"
+msgstr ""
+
+msgid "{n} changed file"
+msgstr ""
+
+msgid "Run the only test"
+msgstr ""
+
+msgid "Run all {n} tests"
+msgstr ""
+
+msgid "not sure: {why}"
+msgstr ""
+
+msgid "Run {n} of {total} tests"
+msgstr ""
+
+msgid "nothing has changed"
+msgstr ""
+
+msgid "no test uses what changed"
+msgstr ""
+
+msgid "All changes since {branch}"
+msgstr ""
+
+msgid "Only what is not committed yet"
+msgstr ""
+
+msgid "Run Tests for Changes needs a Git repository: nothing else knows what changed"
+msgstr ""
+
+msgid "Looking for the tests your changes can affect…"
+msgstr ""
+
+msgid "The project has no tests"
+msgstr ""
+
+msgid "Tests for the Changes"
+msgstr ""
+
+msgid "Tests for Changes"
+msgstr ""
+
+msgid "until it fails"
+msgstr ""
+
+msgid "{n} Times"
+msgstr ""
+
+msgid "Run Repeatedly"
+msgstr ""
+
+msgid "Until It Fails"
+msgstr ""
+
+msgid "Run in Random Order"
+msgstr ""
+
+msgid "Put the caret on a pytest or unittest test to run it repeatedly"
+msgstr ""
+
+msgid "Cannot save the outcomes of the tests: {error}"
+msgstr ""
 
 msgid "Step"
 msgstr "步進值"
@@ -7403,23 +12671,17 @@ msgstr "已複製{what}:{value}…"
 msgid "{action}: done"
 msgstr "{action}:完成"
 
-msgid "Dark"
-msgstr "深色"
+msgid "Your themes"
+msgstr ""
 
-msgid "Light"
-msgstr "淺色"
-
-msgid "Theme: {name}"
-msgstr "佈景主題:{name}"
+msgid "Change or delete this theme"
+msgstr ""
 
 msgid "Switch Theme"
 msgstr "切換佈景主題"
 
 msgid "Type to search"
 msgstr "輸入以搜尋"
-
-msgid "Nothing found"
-msgstr "找不到任何項目"
 
 msgid "Scanning…"
 msgstr "掃描中…"
@@ -7442,6 +12704,99 @@ msgstr "還原預設值"
 msgid "Cannot save settings: {error}"
 msgstr "無法儲存設定：{error}"
 
+msgid "Next"
+msgstr ""
+
+msgid "Next Tour"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+msgid "Edit the Step"
+msgstr ""
+
+msgid "Add a Step at the Caret"
+msgstr ""
+
+msgid "End the Tour (Esc)"
+msgstr ""
+
+msgid "Put It at the Caret"
+msgstr ""
+
+msgid "The step has commands. They are not run:"
+msgstr ""
+
+msgid "{i} of {n}  ·  {tour}"
+msgstr ""
+
+msgid "Name of the tour"
+msgstr ""
+
+msgid "Title of the step (optional)"
+msgstr ""
+
+msgid "What is there to see (Markdown)"
+msgstr ""
+
+msgid "Delete Step"
+msgstr ""
+
+msgid "{file} is not a tour: {error}"
+msgstr ""
+
+msgid "{tour} has no steps yet: Add Code Tour Step puts one at the caret"
+msgstr ""
+
+msgid "The step is about {address}, outside the project"
+msgstr ""
+
+msgid "Its line is not found any more: this is where it was"
+msgstr ""
+
+msgid "Commands in a tour are not run: {command}"
+msgstr ""
+
+msgid "Open a file of the project and put the caret where the tour begins"
+msgstr ""
+
+msgid "Open a file of the project and put the caret on a line"
+msgstr ""
+
+msgid "{file} was changed meanwhile: start the tour again to change it"
+msgstr ""
+
+msgid "Enter a name of the tour"
+msgstr ""
+
+msgid "Write what there is to see at this line"
+msgstr ""
+
+msgid "Go to Step"
+msgstr ""
+
+msgid "Edit Step"
+msgstr ""
+
+msgid "Move Step Up"
+msgstr ""
+
+msgid "Move Step Down"
+msgstr ""
+
+msgid "Open the Tour's File"
+msgstr ""
+
+msgid "not a tour"
+msgstr ""
+
+msgid "New Code Tour at the Caret…"
+msgstr ""
+
+msgid "No tours in .tours. A new one begins at the caret, with a text for the line."
+msgstr ""
+
 msgid "The stack trace names no file of this project"
 msgstr "堆疊追蹤中未提及此專案的任何檔案"
 
@@ -7450,6 +12805,15 @@ msgstr "為堆疊追蹤找到的檔案數:{n}"
 
 msgid "There is no stack trace in the clipboard. Copy one, then press Ctrl+V here."
 msgstr "剪貼簿中沒有堆疊追蹤。請先複製一段,然後在此按 Ctrl+V。"
+
+msgid "Nothing to undo in the table"
+msgstr ""
+
+msgid "The file has changed since: undo it in the text"
+msgstr ""
+
+msgid "Open a translation file (gettext, JSON, YAML, ARB, .properties) to see all languages as a table"
+msgstr ""
 
 msgid "Restricted mode: trust this project to run its code"
 msgstr "受限模式:請信任此專案以執行其程式碼"
@@ -7519,9 +12883,6 @@ msgstr "略過此版本"
 
 msgid "What's New"
 msgstr "新功能"
-
-msgid "Try Again"
-msgstr "再試一次"
 
 msgid "Update and Restart"
 msgstr "更新並重新啟動"
@@ -7625,9 +12986,6 @@ msgstr "沒有可復原的項目"
 msgid "Line numbers are always shown in the editor"
 msgstr "編輯器一律顯示行號"
 
-msgid "Cannot save {file}: {err}"
-msgstr "無法儲存 {file}:{err}"
-
 msgid "Vim mode is on"
 msgstr "Vim 模式已開啟"
 
@@ -7654,6 +13012,84 @@ msgstr "已停止:指令執行時間過長"
 
 msgid "Line {line} of {lines}"
 msgstr "第 {line} 行,共 {lines} 行"
+
+msgid "{site}: the answer is too long"
+msgstr ""
+
+msgid "critical"
+msgstr ""
+
+msgid "high"
+msgstr ""
+
+msgid "moderate"
+msgstr ""
+
+msgid "low"
+msgstr ""
+
+msgid "{package} {version} has a known vulnerability: {id}"
+msgstr ""
+
+msgid "{package} {version} has {n} known vulnerabilities, among them {id}"
+msgstr ""
+
+msgid "Fixed in {version}"
+msgstr ""
+
+msgid "There is no fixed version yet"
+msgstr ""
+
+msgid "without known vulnerabilities"
+msgstr ""
+
+msgid "Read about {id}"
+msgstr ""
+
+msgid "'{name}' is not in the project's files: another package needs it"
+msgstr ""
+
+msgid "{file} has hashes and was not changed: compile it again"
+msgstr ""
+
+msgid "Go to its declaration"
+msgstr ""
+
+msgid "Checked: {n}"
+msgstr ""
+
+msgid "data of {when}"
+msgstr ""
+
+msgid "private, not sent: {n}"
+msgstr ""
+
+msgid "Compares the project's packages with the public database of known vulnerabilities at {site}. The names and versions of the packages are sent there, and nothing else: no code, no file names. Packages from folders, Git or another package index are left out."
+msgstr ""
+
+msgid "Turn On"
+msgstr ""
+
+msgid "The packages of a project that is not trusted are not checked"
+msgstr ""
+
+msgid "Checking the packages…"
+msgstr ""
+
+msgid "Older data is shown. {error}"
+msgstr ""
+
+msgid "Cannot check the packages. {error}"
+msgstr ""
+
+msgid "The project has no packages to check"
+msgstr ""
+
+msgid "No known vulnerabilities"
+msgstr ""
+
+msgid "Update to {version}"
+msgstr ""
 
 msgid "Find Requests"
 msgstr "尋找要求"
@@ -7712,9 +13148,6 @@ msgstr "此處沒有使用範本"
 msgid "No views or templates use {file}"
 msgstr "沒有檢視或範本使用 {file}"
 
-msgid "Templates"
-msgstr "範本"
-
 msgid "Related to {file}"
 msgstr "與 {file} 相關"
 
@@ -7727,14 +13160,71 @@ msgstr "{n} 個端點"
 msgid "No Django, FastAPI or Flask routes found in the project"
 msgstr "專案中找不到 Django、FastAPI 或 Flask 的路由"
 
-msgid "Jump to Source"
-msgstr "跳至原始碼"
+msgid "Not shown again: Settings › Tools › Projects brings it back"
+msgstr ""
+
+msgid "A {operation} is not finished"
+msgstr ""
+
+msgid "open the Commit window"
+msgstr ""
+
+msgid "1 uncommitted change"
+msgstr ""
+
+msgid "{n} uncommitted changes"
+msgstr ""
+
+msgid "on {branch}"
+msgstr ""
+
+msgid "1 test failed in the last run"
+msgstr ""
+
+msgid "{n} tests failed in the last run"
+msgstr ""
+
+msgid "By others since then"
+msgstr ""
+
+msgid "{author} · one of your files"
+msgstr ""
+
+msgid "{author} · {n} of your files"
+msgstr ""
+
+msgid "All {n} commits"
+msgstr ""
+
+msgid "in the Git log"
+msgstr ""
+
+msgid "last fetched {when}"
+msgstr ""
+
+msgid "Fetch to see what is new"
+msgstr ""
+
+msgid "Edited last"
+msgstr ""
+
+msgid "TODO in lines not committed yet"
+msgstr ""
+
+msgid "Where you left off"
+msgstr ""
+
+msgid "Don't show this again"
+msgstr ""
 
 msgid "Distraction Free Mode"
 msgstr "無干擾模式"
 
 msgid "Zen Mode"
 msgstr "禪模式"
+
+msgid "Presentation Mode"
+msgstr ""
 
 msgid "Left {mode}"
 msgstr "已離開{mode}"
@@ -7754,6 +13244,12 @@ msgstr "進入禪模式"
 msgid "Exit Zen Mode"
 msgstr "離開禪模式"
 
+msgid "Enter Presentation Mode"
+msgstr ""
+
+msgid "Exit Presentation Mode"
+msgstr ""
+
 msgid "Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file."
 msgstr "按 Shift+F9 偵錯所選組態,按 Ctrl+Shift+F9 偵錯目前檔案。"
 
@@ -7768,9 +13264,6 @@ msgstr "類別"
 
 msgid "Symbols"
 msgstr "符號"
-
-msgid "Actions"
-msgstr "動作"
 
 msgid "Imported {n} run configuration(s) from .idea"
 msgstr "已從 .idea 匯入 {n} 個執行組態"
@@ -7787,8 +13280,8 @@ msgstr "無法儲存 {file}"
 msgid "Replace All in Files is still running: wait for it, or cancel it in the status bar, then close"
 msgstr "「在檔案中全部取代」仍在執行:請等待完成,或在狀態列中取消,然後再關閉"
 
-msgid "Saved {n} file(s)"
-msgstr "已儲存 {n} 個檔案"
+msgid "Files are still being copied: wait for it, or cancel it, then close"
+msgstr ""
 
 msgid "Large file ({n} lines): inlay hints are off; fold markers and completion words update lazily"
 msgstr "大型檔案 ({n} 行):內嵌提示已關閉;摺疊標記與自動完成字詞會延遲更新"
@@ -7819,9 +13312,6 @@ msgstr "前往第 {column} 欄"
 
 msgid "Go to line {line}"
 msgstr "前往第 {line} 行"
-
-msgid "Hide"
-msgstr "隱藏"
 
 msgid "Show Hidden Tabs"
 msgstr "顯示隱藏的索引標籤"
@@ -7973,6 +13463,9 @@ msgstr "加上標籤"
 msgid "Label name"
 msgstr "標籤名稱"
 
+msgid "Layout name"
+msgstr ""
+
 msgid "New Scratch File"
 msgstr "新增草稿檔案"
 
@@ -7991,6 +13484,9 @@ msgstr "中斷點條件"
 msgid "Python expression, e.g. i == 3"
 msgstr "Python 運算式,例如 i == 3"
 
+msgid "Dropped File"
+msgstr ""
+
 msgid "Copy into Project"
 msgstr "複製到專案"
 
@@ -8000,17 +13496,359 @@ msgstr "按 Tab 切換"
 msgid "Type a name: a prefix, or word starts like gcw for get_current_window"
 msgstr "輸入名稱:前綴,或字首縮寫,例如 gcw 代表 get_current_window"
 
+msgid "the test itself changed"
+msgstr ""
+
+msgid "uses {name}"
+msgstr ""
+
+msgid "uses {name}, which depends on {change}"
+msgstr ""
+
+msgid "{file} changed"
+msgstr ""
+
+msgid "{file} has a syntax error"
+msgstr ""
+
+msgid "{file} changed, and no code names it"
+msgstr ""
+
+msgid "{file} imports modules by names made at run time"
+msgstr ""
+
+msgid "nothing imports {file}, but {other} imports modules by names made at run time"
+msgstr ""
+
+msgid "ran the changed code in the last run with coverage"
+msgstr ""
+
+msgid "a condition"
+msgstr ""
+
+msgid "another condition"
+msgstr ""
+
+msgid "an else"
+msgstr ""
+
+msgid "a loop"
+msgstr ""
+
+msgid "an exception handler"
+msgstr ""
+
+msgid "a match"
+msgstr ""
+
+msgid "a case"
+msgstr ""
+
+msgid "a conditional expression"
+msgstr ""
+
+msgid "a loop in a comprehension"
+msgstr ""
+
+msgid "a condition in a comprehension"
+msgstr ""
+
+msgid "a combined condition"
+msgstr ""
+
+msgid "not used in the file"
+msgstr ""
+
+msgid "only functions use it: it can be imported there"
+msgstr ""
+
+msgid "Stopped after {n} seconds: the code takes too long"
+msgstr ""
+
+msgid "Nothing uses it"
+msgstr ""
+
+msgid "Only unused code uses it"
+msgstr ""
+
+msgid "Only tests use it"
+msgstr ""
+
+msgid "May be used from outside the project"
+msgstr ""
+
+msgid "{base} may call it"
+msgstr ""
+
+msgid "{base} may know of it"
+msgstr ""
+
+msgid "public in a library"
+msgstr ""
+
+msgid "`{name}` was removed in Python {version}"
+msgstr ""
+
+msgid "`{name}` was removed in Python {version}: use `{new}`"
+msgstr ""
+
+msgid "`{name}` is deprecated since Python {version}: use `{new}`"
+msgstr ""
+
 msgid "Show Run window"
 msgstr "顯示執行視窗"
 
 msgid "Focus Run window"
 msgstr "聚焦執行視窗"
 
-msgid "Show in Services"
-msgstr "在服務中顯示"
-
 msgid "Don't show"
 msgstr "不要顯示"
+
+msgid "{package} is needed by {packages}: uninstall them first"
+msgstr ""
+
+msgid "`{path}` is a folder, and the program opens it as a file."
+msgstr ""
+
+msgid "The indentation of this file mixes tabs and spaces. Use only one of them."
+msgstr ""
+
+msgid "`{call}()` returned None here."
+msgstr ""
+
+msgid "`{name}` is None on this line."
+msgstr ""
+
+msgid "`{name}` is None: it is what `{call}()` returned on line {line}."
+msgstr ""
+
+msgid "`{name}()` (line {line}) has no `return` with a value, so it always gives None."
+msgstr ""
+
+msgid "`{name}()` (line {line}) can end without a `return`, and then it gives None."
+msgstr ""
+
+msgid "`{call}()` gives None when nothing matches."
+msgstr ""
+
+msgid "`random.shuffle()` changes the list itself and returns nothing."
+msgstr ""
+
+msgid "Methods such as `{method}()` change the object itself and return nothing."
+msgstr ""
+
+msgid "An `async` function was called without `await`: this is a coroutine, not its result."
+msgstr ""
+
+msgid "`{call}()` is asynchronous and gives a coroutine until it is awaited: `await {call}()`."
+msgstr ""
+
+msgid "Python imports your file `{file}` instead of its own module `{module}`. Rename the file."
+msgstr ""
+
+msgid "These files import one another: {files}. `{module}` has not reached the line that defines `{name}` yet."
+msgstr ""
+
+msgid "Move what both need to a third file, or import it inside the function that uses it."
+msgstr ""
+
+msgid "`await` works only with asynchronous calls, and this one gave `{type}`: the function is not `async`."
+msgstr ""
+
+msgid "`{method}()` was called on the class `{class}` itself. Create an object first: `{class}().{method}()`."
+msgstr ""
+
+msgid "`{method}()` was called on the class itself, without an object. Create an object first."
+msgstr ""
+
+msgid "`{function}()` has no parameter named `{name}`."
+msgstr ""
+
+msgid "The method `{method}()` (line {line}) has no `self`. Python passes the object as the first argument: `def {method}(self, …)`."
+msgstr ""
+
+msgid "`{operator}` got a text and a number. Turn the text into a number with `int()` or `float()`, or the number into text with `str()`."
+msgstr ""
+
+msgid "JSON has no way to write a `{type}`. Turn it into text, a number, a list or a dictionary first."
+msgstr ""
+
+msgid "A `{type}` can change, so it cannot be a dictionary key or an element of a set. A `tuple` can."
+msgstr ""
+
+msgid "`{name}` is a module, and a module cannot be called. Call something in it."
+msgstr ""
+
+msgid "`{name}` is a `{type}` here, not a function, so it cannot be called."
+msgstr ""
+
+msgid "The environment variable `{name}` is not set for this run."
+msgstr ""
+
+msgid "`{name}` has no key `{key}`. `{name}.get({key})` gives None for a missing key instead."
+msgstr ""
+
+msgid "What `{name}()` returned has no key `{key}`."
+msgstr ""
+
+msgid "`pop()` was called on a list that is empty."
+msgstr ""
+
+msgid "The program was started with fewer than {n} parameters. Add them to the run configuration."
+msgstr ""
+
+msgid "`{name}` is empty, so it has no first element."
+msgstr ""
+
+msgid "`{name}[{index}]` is element number {needed}, and `{name}` has fewer."
+msgstr ""
+
+msgid "Counting starts at 0, so the last element of `{name}` is `{name}[-1]`, one before `len({name})`."
+msgstr ""
+
+msgid "`{index}` is past the end of `{name}` here. Counting starts at 0."
+msgstr ""
+
+msgid "`{name}` is a single file, not a package, so nothing can be imported from inside it."
+msgstr ""
+
+msgid "`{module}` is no longer a part of Python: newer versions come without it."
+msgstr ""
+
+msgid "`{module}` is in the project, but not in a folder Python looks in. Mark its folder as a source root, or start the program from there."
+msgstr ""
+
+msgid "`{module}` is not installed for the Python that ran this."
+msgstr ""
+
+msgid "`{module}` is not installed for the Python that ran this. Its package is called `{package}`."
+msgstr ""
+
+msgid "Line {line} gives `{name}` a value inside this function, which makes it a local variable here, separate from the one of the module. Write `global {name}` to change that one."
+msgstr ""
+
+msgid "`{name}` gets its value on line {line}, and this line ran without that one."
+msgstr ""
+
+msgid "`{name}` is a module of Python that is not imported here: `import {name}`."
+msgstr ""
+
+msgid "Python writes `{name}` as `{python}`."
+msgstr ""
+
+msgid "The loop goes over a dictionary, and keys were added or removed meanwhile. Go over a copy: `for key in list(…)`."
+msgstr ""
+
+msgid "The loop goes over a set, and elements were added or removed meanwhile. Go over a copy: `for item in list(…)`."
+msgstr ""
+
+msgid "The loop goes over a deque that was changed meanwhile. Go over a copy: `for item in list(…)`."
+msgstr ""
+
+msgid "An event loop is running here already. Write `await` instead of `asyncio.run()`."
+msgstr ""
+
+msgid "This needs a running event loop: call it from an `async` function started with `asyncio.run()`."
+msgstr ""
+
+msgid "`{function}()` calls itself again and again and never stops. It needs a case in which it returns without that call."
+msgstr ""
+
+msgid "`{call}()` returned 0, and nothing can be divided by it."
+msgstr ""
+
+msgid "`{name}` is 0 here, and nothing can be divided by it."
+msgstr ""
+
+msgid "`int()` got an empty text."
+msgstr ""
+
+msgid "`int()` takes only whole numbers, and {text} is not one. Use `float()`."
+msgstr ""
+
+msgid "`int()` got {text}, which is not a number."
+msgstr ""
+
+msgid "`float()` got {text}: Python writes decimals with a point, not with a comma."
+msgstr ""
+
+msgid "`float()` got {text}, which is not a number."
+msgstr ""
+
+msgid "There are {expected} names on the left for only {got} values."
+msgstr ""
+
+msgid "There are only {expected} names on the left, and more values than that."
+msgstr ""
+
+msgid "The data is not text in the encoding `{codec}` it is read with."
+msgstr ""
+
+msgid "No encoding is given on this line, so Python takes the system's. Most files are `encoding=\"utf-8\"`."
+msgstr ""
+
+msgid "The encoding `{codec}` has no character “{character}”."
+msgstr ""
+
+msgid "The encoding `{codec}` does not have some of these characters."
+msgstr ""
+
+msgid "The output uses that encoding. Set the environment variable `PYTHONUTF8=1` for the run."
+msgstr ""
+
+msgid "Write the file with `encoding=\"utf-8\"`."
+msgstr ""
+
+msgid "This is not JSON: it is empty, or begins with something else, such as an HTML page."
+msgstr ""
+
+msgid "In JSON, names stand in double quotes, and there is no comma after the last one. See {place}."
+msgstr ""
+
+msgid "The JSON ends, and more text follows at {place}. Files with one JSON value on each line are read line by line."
+msgstr ""
+
+msgid "The text begins with a byte order mark. Read it with `encoding=\"utf-8-sig\"`."
+msgstr ""
+
+msgid "The JSON is broken at {place}."
+msgstr ""
+
+msgid "There is no `{path}` in the folder the program runs in (`{folder}`)."
+msgstr ""
+
+msgid "The project has it in another place: `{file}`."
+msgstr ""
+
+msgid "Another program has `{path}` open."
+msgstr ""
+
+msgid "The system does not let this program use `{path}`: the rights are missing, or another program holds it."
+msgstr ""
+
+msgid "No program accepts connections at that address. Is the server started?"
+msgstr ""
+
+msgid "No program accepts connections at `{host}:{port}`, the usual port of {server}. Is it started?"
+msgstr ""
+
+msgid "No program accepts connections at `{host}:{port}`. Is the server started?"
+msgstr ""
+
+msgid "The name of the server was not found: it is misspelled, or there is no network."
+msgstr ""
+
+msgid "`{name}` has no key `{key}`."
+msgstr ""
+
+msgid "Passed in all {n} runs"
+msgstr ""
+
+msgid "Failed in {failed} of {n} runs ({share}%)"
+msgstr ""
+
+msgid "{times} × {what} (first in run {run})"
+msgstr ""
 
 msgid "pytest with the project interpreter"
 msgstr "使用專案直譯器的 pytest"
@@ -8026,6 +13864,45 @@ msgstr "使用專案直譯器的指令碼"
 
 msgid "a shell command, project venv activated"
 msgstr "shell 命令,已啟用專案 venv"
+
+msgid "What '{name}' is doing. The innermost call comes first."
+msgstr ""
+
+msgid "The program ended a moment later."
+msgstr ""
+
+msgid "Process {pid}"
+msgstr ""
+
+msgid "no Python code"
+msgstr ""
+
+msgid "… {n} more calls …"
+msgstr ""
+
+msgid "… and {n} more tasks"
+msgstr ""
+
+msgid "Task"
+msgstr ""
+
+msgid "Task '{name}'"
+msgstr ""
+
+msgid "Main thread"
+msgstr ""
+
+msgid "Thread '{name}'"
+msgstr ""
+
+msgid "at the same line a second later"
+msgstr ""
+
+msgid "it moves"
+msgstr ""
+
+msgid "it ended a second later"
+msgstr ""
 
 msgid "Pure Python"
 msgstr "純 Python"
@@ -8066,9 +13943,6 @@ msgstr "附核心的 Jupyter 筆記本"
 msgid "A folder and, if you want, an environment"
 msgstr "一個資料夾，並可選擇建立環境"
 
-msgid "Enter a name"
-msgstr "請輸入名稱"
-
 msgid "A folder name cannot contain < > : \" / \\ | ? * or end with a dot or a space"
 msgstr "資料夾名稱不能包含 < > : \" / \\ | ? *，也不能以句點或空格結尾"
 
@@ -8077,6 +13951,78 @@ msgstr "請輸入位置的完整路徑"
 
 msgid "This folder already exists"
 msgstr "此資料夾已存在"
+
+msgid "types for the type checker"
+msgstr ""
+
+msgid "named in {file}"
+msgstr ""
+
+msgid "a plugin: another tool loads it"
+msgstr ""
+
+msgid "a tool: run as a command, not imported"
+msgstr ""
+
+msgid "{package} uses it"
+msgstr ""
+
+msgid "often loaded by another package"
+msgstr ""
+
+msgid "not installed: the name it is imported by is a guess"
+msgstr ""
+
+msgid "Create the environment and install the dependencies: {command}"
+msgstr ""
+
+msgid "{tool} is not installed: pip installs the dependencies, without the exact versions of {lock}"
+msgstr ""
+
+msgid "environment.yml needs conda, mamba or micromamba, which was not found: it is not used"
+msgstr ""
+
+msgid "Add run configurations: {names}"
+msgstr ""
+
+msgid "the newest Python"
+msgstr ""
+
+msgid "New {dir} with {python} ({tool})"
+msgstr ""
+
+msgid "Create a conda environment in {dir} from {file}"
+msgstr ""
+
+msgid "Create {dir} with Python {version}"
+msgstr ""
+
+msgid "Create {dir} with uv, which downloads Python if it has to"
+msgstr ""
+
+msgid "No Python was found: install it from python.org"
+msgstr ""
+
+msgid "None of the installed Pythons is a version the project allows"
+msgstr ""
+
+msgid "Install the packages of {files}"
+msgstr ""
+
+msgid "Pipenv is not installed: pip installs the packages of the Pipfile, without the exact versions of its lock file"
+msgstr ""
+
+msgid "Not installed, they come from Git or a folder: {packages}"
+msgstr ""
+
+msgid "Install the project and its dependencies: {command}"
+msgstr ""
+
+msgid "Tests"
+msgstr ""
+
+msgid "The new environment has no Python"
+msgstr "新環境中沒有 Python"
 
 msgid "Create the folder"
 msgstr "建立資料夾"
@@ -8113,12 +14059,6 @@ msgstr "pip + venv 需要選擇已安裝的 Python"
 
 msgid "uv is not installed"
 msgstr "未安裝 uv"
-
-msgid "The new environment has no Python"
-msgstr "新環境中沒有 Python"
-
-msgid "Cancelled"
-msgstr "已取消"
 
 msgid "The environment for uv has no Python"
 msgstr "uv 的環境中沒有 Python"
