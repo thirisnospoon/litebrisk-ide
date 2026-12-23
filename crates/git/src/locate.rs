@@ -34,7 +34,7 @@ fn gitdir_line(dot: &Path) -> Option<String> {
 
 /// Whether `written`, a path read from a file of the working tree at `top`, is a network or
 /// device path while the working tree itself is local.
-fn remote_from_local(top: &Path, written: &str) -> bool {
+pub(crate) fn remote_from_local(top: &Path, written: &str) -> bool {
     platform::fs::remote_or_device(written) && !platform::fs::is_remote_path(top)
 }
 
@@ -106,6 +106,26 @@ impl Repo {
     /// `safe.directory` and the like.
     pub fn find(path: &Path) -> Option<Repo> {
         path.ancestors().find_map(|top| Some(Repo { git_dir: Some(git_dir_of(top)?), root: top.to_path_buf() }))
+    }
+
+    /// The folder with the refs, hooks and objects: the same one for every worktree.
+    pub(crate) fn common_dir(&self) -> Option<PathBuf> {
+        self.git_dir.as_deref().map(common_dir)
+    }
+
+    /// The git folder of this working tree, where its HEAD and a stopped operation are.
+    pub(crate) fn own_git_dir(&self) -> Option<&Path> {
+        self.git_dir.as_deref()
+    }
+
+    /// The branch HEAD is on, read without starting git; the short hash on a detached HEAD.
+    pub fn head_name(&self) -> Option<String> {
+        let head = std::fs::read_to_string(self.git_dir.as_ref()?.join("HEAD")).ok()?;
+        let head = head.trim();
+        Some(match head.strip_prefix("ref: ") {
+            Some(r) => r.strip_prefix("refs/heads/").unwrap_or(r).to_string(),
+            None => head.get(..8)?.to_string(),
+        })
     }
 
     /// The same working tree as `other` (git spells the root with '/' and the long name).

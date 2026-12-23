@@ -1,12 +1,12 @@
 use super::*;
 use std::fs;
 
-fn sh(dir: &Path, args: &[&str]) {
+pub(crate) fn sh(dir: &Path, args: &[&str]) {
     let out = git_cmd().arg("-C").arg(dir).args(args).output().unwrap();
     assert!(out.status.success(), "git {args:?}: {}", String::from_utf8_lossy(&out.stderr));
 }
 
-fn temp_repo(name: &str) -> (PathBuf, Repo) {
+pub(crate) fn temp_repo(name: &str) -> (PathBuf, Repo) {
     let d = std::env::temp_dir().join(format!("litebrisk-git-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&d);
     fs::create_dir_all(&d).unwrap();

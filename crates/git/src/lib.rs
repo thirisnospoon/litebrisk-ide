@@ -3,6 +3,8 @@
 //! Using the CLI keeps us in sync with whatever git the user has (credentials helpers, hooks,
 //! LFS, config) — the usual approach for an IDE.
 
+mod added;
+mod bisect;
 mod blame;
 mod branch_ops;
 mod clone;
@@ -10,11 +12,13 @@ pub mod commit_graph;
 mod diff;
 pub mod github;
 mod graph;
+mod hooks;
 mod link;
 mod locate;
 mod log_ops;
 pub mod log_query;
 mod merge;
+mod news;
 mod partial;
 mod permalink;
 mod rebase;
@@ -22,26 +26,34 @@ mod remote;
 mod restrict;
 mod shelf;
 mod stash;
+mod undo;
+mod worktree;
 
+pub use added::AddedLines;
+pub use bisect::{Bisect, BisectEnd, BisectResult, Verdict};
 pub use blame::{parse_blame, BlameLine};
 pub use clone::{clone_error, clone_repo, clone_target_problem, parse_progress, repo_name, CloneProgress};
 pub use commit_graph::{CommitGraph, GraphCommit};
 pub use diff::{align, foldable, inline_diff, line_changes, line_ops, unified, AlignedRow, LineChange, LineChangeKind, RowKind, UnifiedRow};
 pub use graph::{layout, GraphRow, Segment};
+pub use hooks::{CommitError, CommitRun, Contents, HookFailure};
 pub use link::{repo_link, RepoLink};
 pub use log_ops::ResetMode;
 pub use log_query::LogQuery;
 pub use permalink::{base_line, LinkError, Permalink};
 pub use merge::{lines_of, merge3, resolve_simple, Chunk, ConflictVersions};
+pub use news::{News, NewsCommit};
 pub use partial::{compose, hunk_key, hunk_state, hunks, is_binary, line_excluded, line_key, set_hunk, toggle_line, valid_keys};
 pub use rebase::{combined_message, rebase_todo, RebaseAction, RebaseCommit, RebaseOutcome, RebaseRange, RebaseState, RebaseStep};
 pub use remote::Outgoing;
 pub use stash::StashEntry;
+pub use undo::{ActionKind, GitAction, UndoCheck};
+pub use worktree::{local_name, worktree_folder, Worktree, WorktreeBranch, WorktreeWork};
 
 use std::collections::HashMap;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
+use std::process::{Child, Command, Output, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
@@ -193,6 +205,39 @@ fn git_cmd() -> Command {
     c
 }
 
+/// Waits for `child` (its output piped) to end; setting `cancel` kills it and what it started.
+fn output_until(mut child: Child, cancel: &AtomicBool) -> Result<Output> {
+    let (Some(mut stdout), Some(mut stderr)) = (child.stdout.take(), child.stderr.take()) else {
+        platform::process::kill_tree(&mut child);
+        return Err(GitError("cannot read git's output".into()));
+    };
+    let err = std::thread::spawn(move || {
+        let mut v = Vec::new();
+        let _ = stderr.read_to_end(&mut v);
+        v
+    });
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let mut v = Vec::new();
+        let read = stdout.read_to_end(&mut v).map(|_| v);
+        let _ = tx.send(read);
+    });
+    let stdout = loop {
+        if cancel.load(Ordering::Relaxed) {
+            platform::process::kill_tree(&mut child);
+            let _ = child.wait();
+            return Err(GitError("Cancelled".into()));
+        }
+        match rx.recv_timeout(Duration::from_millis(50)) {
+            Ok(read) => break read?,
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Err(GitError("cannot read git's output".into())),
+        }
+    };
+    let status = child.wait()?;
+    Ok(Output { status, stdout, stderr: err.join().unwrap_or_default() })
+}
+
 /// `abs` relative to `root` with '/' separators, comparing ASCII case-insensitively.
 fn rel_to(root: &Path, abs: &Path) -> Option<String> {
     let abs = abs.to_string_lossy().replace('\\', "/");
@@ -296,41 +341,13 @@ impl Repo {
     /// [`Repo::git`] for a command that may take long: setting `cancel` kills it.
     fn git_until(&self, args: &[&str], cancel: &AtomicBool) -> Result<String> {
         self.allowed(args)?;
-        let mut child = git_cmd().arg("-C").arg(&self.root).args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+        let child = git_cmd().arg("-C").arg(&self.root).args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
         platform::process::adopt(&child);
-        let (Some(mut stdout), Some(mut stderr)) = (child.stdout.take(), child.stderr.take()) else {
-            platform::process::kill_tree(&mut child);
-            return Err(GitError("cannot read git's output".into()));
-        };
-        let err = std::thread::spawn(move || {
-            let mut v = Vec::new();
-            let _ = stderr.read_to_end(&mut v);
-            v
-        });
-        let (tx, rx) = std::sync::mpsc::channel();
-        std::thread::spawn(move || {
-            let mut v = Vec::new();
-            let read = stdout.read_to_end(&mut v).map(|_| v);
-            let _ = tx.send(read);
-        });
-        let out = loop {
-            if cancel.load(Ordering::Relaxed) {
-                platform::process::kill_tree(&mut child);
-                let _ = child.wait();
-                return Err(GitError("Cancelled".into()));
-            }
-            match rx.recv_timeout(Duration::from_millis(50)) {
-                Ok(read) => break read?,
-                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => {}
-                Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => return Err(GitError("cannot read git's output".into())),
-            }
-        };
-        let status = child.wait()?;
-        if !status.success() {
-            let err = err.join().unwrap_or_default();
-            return Err(GitError(String::from_utf8_lossy(&err).trim().to_string()));
+        let out = output_until(child, cancel)?;
+        if !out.status.success() {
+            return Err(GitError(String::from_utf8_lossy(&out.stderr).trim().to_string()));
         }
-        Ok(String::from_utf8_lossy(&out).into_owned())
+        Ok(String::from_utf8_lossy(&out.stdout).into_owned())
     }
 
     /// git with input on stdin and, if given, its own index file (`GIT_INDEX_FILE`).
@@ -496,11 +513,23 @@ impl Repo {
 
     /// Commit exactly `files` (other staged changes stay out).
     pub fn commit(&self, message: &str, files: &[String], amend: bool, untracked: &[String]) -> Result<String> {
+        Ok(self.commit_run(message, files, amend, untracked, &CommitRun { hooks: true, cancel: &AtomicBool::new(false) })?)
+    }
+
+    /// [`Repo::commit`] that tells a failed hook from other errors and can be cancelled.
+    pub fn commit_run(
+        &self,
+        message: &str,
+        files: &[String],
+        amend: bool,
+        untracked: &[String],
+        how: &CommitRun,
+    ) -> std::result::Result<String, CommitError> {
         if message.trim().is_empty() && !amend {
-            return Err(GitError("Commit message is empty".into()));
+            return Err(GitError("Commit message is empty".into()).into());
         }
         if files.is_empty() && !amend {
-            return Err(GitError("No files selected".into()));
+            return Err(GitError("No files selected".into()).into());
         }
         if !untracked.is_empty() {
             self.git_paths(&["add"], untracked.iter().map(String::as_str), None)?;
@@ -509,8 +538,8 @@ impl Repo {
         // them and commit the index (the operation's own changes are staged already).
         if !files.is_empty() && !amend && self.pending_operation().is_some() {
             self.git_paths(&["add", "-A"], files.iter().map(String::as_str), None)?;
-            self.git(&["commit", "-m", message])?;
-            return self.git(&["rev-parse", "--short", "HEAD"]).map(|s| s.trim().to_string());
+            self.run_commit(&["commit", "-m", message], &[], None, how)?;
+            return Ok(self.short_head()?);
         }
         let mut args = vec!["commit", "-m", message];
         if amend {
@@ -524,11 +553,11 @@ impl Repo {
                 args.push("--only");
             }
         }
-        if files.is_empty() {
-            self.git(&args)?;
-        } else {
-            self.git_paths(&args, files.iter().map(String::as_str), None)?;
-        }
+        self.run_commit(&args, files, None, how)?;
+        Ok(self.short_head()?)
+    }
+
+    fn short_head(&self) -> Result<String> {
         self.git(&["rev-parse", "--short", "HEAD"]).map(|s| s.trim().to_string())
     }
 
@@ -647,5 +676,7 @@ fn parse_status(out: &str) -> Status {
     st
 }
 
+#[cfg(test)]
+mod flow_tests;
 #[cfg(test)]
 mod tests;
