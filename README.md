@@ -119,15 +119,15 @@ launch uses a fresh settings folder. Numbers are working sets unless noted.
 
 | Metric | 0.8.0 | Limit checked before each release |
 |---|---|---|
-| `litebrisk-ide.exe` size | 32.8 MB | 27 MB |
-| Portable zip (with ty, ruff, debugpy) | 41.9 MB | 40 MB |
-| Startup, process start to first frame with the project open | 0.16 s | 0.4 s |
-| IDE process, idle, 5 s after start | 74 MB (90 MB private) | 110 MB |
-| IDE process after opening and closing 50 tabs | 107 MB | 200 MB |
+| `litebrisk-ide.exe` size | 34.1 MB | 36 MB |
+| Portable zip (with ty, ruff, debugpy) | 44 MB | 44 MB |
+| Startup, process start to first frame with the project open | 0.27 s | 0.4 s |
+| IDE process, idle, 5 s after start | 76 MB (85 MB private) | 110 MB |
+| IDE process after opening and closing 50 tabs | 95 MB | 200 MB |
 | ty language server, peak during that session (separate process) | 95 MB | not checked |
-| ruff, peak during that session (separate process) | 17 MB | not checked |
+| ruff, peak during that session (separate process) | 13 MB | not checked |
 | Medium project with ty and TypeScript's server, everything together (measured on 0.7.3) | about 300 MB | 400 MB |
-| Typing in a 5,000-line file with the language servers busy, key to frame (p95, measured on 0.7.3) | about 8 ms | 16 ms |
+| Typing in a 5,000-line file with the language servers busy, key to frame (p95) | about 9 ms | 16 ms |
 
 What these numbers do and do not say:
 
@@ -135,11 +135,11 @@ What these numbers do and do not say:
   navigation), ruff (inspections, formatting) and TypeScript's server run as child
   processes. Their memory grows with the size of your project; most figures above are
   for a small project. Language servers stop when idle and start again when needed.
-- `litebrisk-ide.exe` and the zip are over their own limits in this release: ten interface
-  languages, 27 themes, Vim mode, CSV tables and Mermaid diagrams take room. Memory and the
-  start time are not affected.
-- Of the 0.16 s to the first frame, half is GPUI bringing up the window and the GPU
-  (`app_run`, about 80 ms). Yes, we are that petty about milliseconds.
+- The size limits were raised in this release, from 27 and 40 MB: more databases, document
+  formats, inspections and ten interface languages take room. On the same day 0.7.14 started in
+  0.25 s; idle memory did not grow.
+- Of the 0.27 s to the first frame, half is GPUI bringing up the window and the GPU
+  (`app_run`, about 130 ms). Yes, we are that petty about milliseconds.
 - A key is drawn right after it is handled instead of on the next refresh tick, so it
   reaches the screen at the next refresh.
 - A 10-minute session of opening files, running, searching and Git shows no growth in

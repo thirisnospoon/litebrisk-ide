@@ -60,7 +60,7 @@ alacritty_terminal = { path = "third_party/alacritty_terminal" }
 gpui = { path = "third_party/gpui" }
 
 [workspace.package]
-version = "0.7.14"
+version = "0.8.0"
 edition = "2021"
 license = "GPL-3.0-only"
 
@@ -243,4 +243,26 @@ opt-level = "s"
 [profile.release.package.dap]
 opt-level = "s"
 [profile.release.package.resvg]
+opt-level = "s"
+[profile.release.package.git]
+opt-level = "s"
+[profile.release.package.web]
+opt-level = "s"
+[profile.release.package.lsp]
+opt-level = "s"
+[profile.release.package.hub]
+opt-level = "s"
+[profile.release.package.tours]
+opt-level = "s"
+[profile.release.package.history]
+opt-level = "s"
+[profile.release.package.setup]
+opt-level = "s"
+[profile.release.package.platform]
+opt-level = "s"
+[profile.release.package.lint]
+opt-level = "s"
+# The windows and dialogs: far more code than all the rest. What runs for every key and frame (the
+# text, its syntax, search, GPUI) is in crates of its own, which stay optimized for speed.
+[profile.release.package.litebrisk-ide]
 opt-level = "s"

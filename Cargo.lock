@@ -434,7 +434,7 @@ checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
 name = "bigfile"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "format",
  "memchr",
@@ -904,7 +904,7 @@ dependencies = [
 
 [[package]]
 name = "compare"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "history",
  "i18n",
@@ -941,7 +941,7 @@ dependencies = [
 
 [[package]]
 name = "configs"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "regex",
  "serde_json",
@@ -1287,7 +1287,7 @@ checksum = "f27ae1dd37df86211c42e150270f82743308803d90a6f6e6651cd730d5e1732f"
 
 [[package]]
 name = "dap"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "futures",
  "platform",
@@ -1303,7 +1303,7 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
 name = "db"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "base64 0.22.1",
  "bytes",
@@ -1328,7 +1328,7 @@ checksum = "ac6b926516df9c60bfa16e107b21086399f8285a44ca9711344b9e553c5146e2"
 
 [[package]]
 name = "deploy"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "compare",
  "i18n",
@@ -1476,7 +1476,7 @@ dependencies = [
 
 [[package]]
 name = "docker"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "platform",
  "run",
@@ -1885,7 +1885,7 @@ checksum = "aa9a19cbb55df58761df49b23516a86d432839add4af60fc256da840f66ed35b"
 
 [[package]]
 name = "forge"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "git",
  "http-client",
@@ -1905,7 +1905,7 @@ dependencies = [
 
 [[package]]
 name = "format"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "memchr",
 ]
@@ -2118,7 +2118,7 @@ dependencies = [
 
 [[package]]
 name = "git"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "i18n",
  "platform",
@@ -2571,7 +2571,7 @@ dependencies = [
 
 [[package]]
 name = "history"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "flate2",
  "git",
@@ -2649,7 +2649,7 @@ dependencies = [
 
 [[package]]
 name = "http-client"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "flate2",
  "native-tls",
@@ -2666,7 +2666,7 @@ checksum = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"
 
 [[package]]
 name = "hub"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "git",
  "i18n",
@@ -2742,7 +2742,7 @@ dependencies = [
 
 [[package]]
 name = "i18n"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "flate2",
 ]
@@ -2904,7 +2904,7 @@ checksum = "edcd27d72f2f071c64249075f42e205ff93c9a4c5f6c6da53e79ed9f9832c285"
 
 [[package]]
 name = "index"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "futures",
  "lint",
@@ -3053,7 +3053,7 @@ dependencies = [
 
 [[package]]
 name = "keymap"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "platform",
  "roxmltree",
@@ -3159,7 +3159,7 @@ dependencies = [
 
 [[package]]
 name = "lint"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "i18n",
  "platform",
@@ -3182,7 +3182,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 
 [[package]]
 name = "litebrisk-ide"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "bigfile",
  "compare",
@@ -3278,7 +3278,7 @@ checksum = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"
 
 [[package]]
 name = "lsp"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "futures",
  "lint",
@@ -3356,7 +3356,7 @@ dependencies = [
 
 [[package]]
 name = "markdown"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "pulldown-cmark",
  "tabular",
@@ -3409,7 +3409,7 @@ dependencies = [
 
 [[package]]
 name = "mermaid"
-version = "0.7.14"
+version = "0.8.0"
 
 [[package]]
 name = "metal"
@@ -3670,7 +3670,7 @@ dependencies = [
 
 [[package]]
 name = "notebook"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "base64 0.22.1",
  "markdown",
@@ -3944,7 +3944,7 @@ dependencies = [
 
 [[package]]
 name = "office"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "encoding_rs",
  "flate2",
@@ -4219,7 +4219,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "platform"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "libc",
  "serde_json",
@@ -4433,7 +4433,7 @@ dependencies = [
 
 [[package]]
 name = "project"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "ignore",
  "nucleo-matcher",
@@ -4471,7 +4471,7 @@ checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
 name = "quality"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "i18n",
  "index",
@@ -4848,7 +4848,7 @@ checksum = "6c20b6793b5c2fa6553b250154b78d6d0db37e72700ae35fad9387a46f487c97"
 
 [[package]]
 name = "run"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "flate2",
  "i18n",
@@ -5089,7 +5089,7 @@ checksum = "ece8e78b2f38ec51c51f5d475df0a7187ba5111b2a28bdc761ee05b075d40a71"
 
 [[package]]
 name = "scaffold"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "git",
  "i18n",
@@ -5178,7 +5178,7 @@ checksum = "1c107b6f4780854c8b126e228ea8869f4d7b71260f962fefb57b996b8959ba6b"
 
 [[package]]
 name = "search"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "globset",
  "memchr",
@@ -5342,7 +5342,7 @@ dependencies = [
 
 [[package]]
 name = "settings"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "flate2",
  "i18n",
@@ -5354,7 +5354,7 @@ dependencies = [
 
 [[package]]
 name = "setup"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "embed-resource",
  "gpui",
@@ -5856,7 +5856,7 @@ dependencies = [
 
 [[package]]
 name = "syntax"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "memchr",
  "streaming-iterator",
@@ -5919,7 +5919,7 @@ dependencies = [
 
 [[package]]
 name = "tabular"
-version = "0.7.14"
+version = "0.8.0"
 
 [[package]]
 name = "taffy"
@@ -5986,7 +5986,7 @@ dependencies = [
 
 [[package]]
 name = "terminal"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "alacritty_terminal",
  "platform",
@@ -5996,7 +5996,7 @@ dependencies = [
 
 [[package]]
 name = "text"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "encoding_rs",
  "ropey",
@@ -6005,7 +6005,7 @@ dependencies = [
 
 [[package]]
 name = "themes"
-version = "0.7.14"
+version = "0.8.0"
 
 [[package]]
 name = "thiserror"
@@ -6292,7 +6292,7 @@ checksum = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"
 
 [[package]]
 name = "tours"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "regex",
  "serde_json",
@@ -6358,7 +6358,7 @@ dependencies = [
 
 [[package]]
 name = "translations"
-version = "0.7.14"
+version = "0.8.0"
 
 [[package]]
 name = "tree-sitter"
@@ -6636,7 +6636,7 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 
 [[package]]
 name = "update"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "platform",
  "ring",
@@ -6768,7 +6768,7 @@ checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
 
 [[package]]
 name = "vim"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "regex",
  "text",
@@ -6776,7 +6776,7 @@ dependencies = [
 
 [[package]]
 name = "vm"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "windows-sys 0.59.0",
 ]
@@ -7039,7 +7039,7 @@ dependencies = [
 
 [[package]]
 name = "web"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "aho-corasick",
  "project",
@@ -7729,7 +7729,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "0.7.14"
+version = "0.8.0"
 dependencies = [
  "i18n",
  "platform",

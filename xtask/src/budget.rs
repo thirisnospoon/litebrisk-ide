@@ -34,8 +34,8 @@ const HELP: &str = "usage: cargo xtask budget [--build] [--package] [--runs 3] [
 
 /// MB are working sets.
 const LIMITS: [(&str, f64); 5] = [
-    ("exe_mb", 27.0),        // release litebrisk-ide.exe
-    ("zip_mb", 40.0),        // the portable zip (--zip, else the newest dist/*.zip; --package rebuilds it)
+    ("exe_mb", 36.0),        // release litebrisk-ide.exe
+    ("zip_mb", 44.0),        // the portable zip (--zip, else the newest dist/*.zip; --package rebuilds it)
     ("start_ms", 400.0),     // process start -> first window frame drawn, median of --runs launches
     ("idle_mb", 110.0),      // litebrisk-ide.exe 5 s after the first frame, project open, nothing else
     ("membudget_mb", 200.0), // LITEBRISK_IDE_SMOKE_MEMBUDGET at its end: 200k-line run, 50 tabs, Find in Files

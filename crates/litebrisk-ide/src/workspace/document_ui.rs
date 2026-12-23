@@ -6,7 +6,7 @@ use crate::document_view::{self, DocumentEvent, DocumentView};
 use crate::helper_python::Python;
 use gpui::{AppContext as _, Context, Entity, Window};
 use i18n::tr;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 impl Workspace {
     /// The interpreter that helps a view (local ones only), or why it cannot be asked. Its
@@ -20,7 +20,7 @@ impl Workspace {
         }
         let exe = self.interpreter(cx).map(|i| i.path).unwrap_or_else(|| platform::python::Layout::host().default_python());
         #[cfg(feature = "smoke")]
-        let exe = std::env::var_os("LITEBRISK_IDE_SMOKE_PYTHON").map(PathBuf::from).unwrap_or(exe);
+        let exe = std::env::var_os("LITEBRISK_IDE_SMOKE_PYTHON").map(std::path::PathBuf::from).unwrap_or(exe);
         let env = super::notebook_ui::kernel_env(&self.root, &exe);
         Ok(Python { exe, env, cwd: cwd.to_path_buf() })
     }

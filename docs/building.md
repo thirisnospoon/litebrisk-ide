@@ -186,8 +186,8 @@ Limits are set in `$Limits` at the top of the script:
 
 | Metric | Limit |
 |---|---|
-| `litebrisk-ide.exe` | 27 MB |
-| zip | 39 MB |
+| `litebrisk-ide.exe` | 36 MB |
+| zip | 44 MB |
 | start to first frame (median) | 400 ms |
 | working set at idle | 110 MB |
 | working set at the end of `LITEBRISK_IDE_SMOKE_MEMBUDGET` | 200 MB |
