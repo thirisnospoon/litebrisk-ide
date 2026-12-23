@@ -3,6 +3,7 @@
 //! Using the CLI keeps us in sync with whatever git the user has (credentials helpers, hooks,
 //! LFS, config) — the usual approach for an IDE.
 
+mod base;
 mod blame;
 mod branch_ops;
 mod clone;

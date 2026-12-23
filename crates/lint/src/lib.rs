@@ -374,6 +374,27 @@ pub fn fix_all(ruff: &Path, root: &Path, file: &Path, text: &str, only: Option<&
     run(c, Some(text))
 }
 
+/// What ruff would rewrite when the project needs at least Python 3.`minor`, whatever its
+/// own configuration selects: the `UP` rules.
+pub fn check_upgrade(ruff: &Path, root: &Path, minor: u32) -> Result<Vec<Diagnostic>, String> {
+    let mut c = command(ruff, root);
+    c.args(["check", "--output-format=json", "--exit-zero", "--select", "UP", "--target-version"]).arg(format!("py3{minor}")).arg(root);
+    Ok(parse(&run(c, None)?)?.into_iter().filter(|d| d.code.starts_with("UP")).collect())
+}
+
+/// Applies the `codes` of [`check_upgrade`] to a file's text. `may_change`: also fixes that
+/// ruff calls unsafe.
+pub fn fix_upgrade(ruff: &Path, root: &Path, file: &Path, text: &str, minor: u32, codes: &[&str], may_change: bool) -> Result<String, String> {
+    let mut c = command(ruff, root);
+    c.args(["check", "--fix", "--exit-zero", "--quiet", "--force-exclude", "--select", &codes.join(",")]);
+    c.arg("--target-version").arg(format!("py3{minor}"));
+    if may_change {
+        c.arg("--unsafe-fixes");
+    }
+    c.arg("--stdin-filename").arg(file).arg("-");
+    run(c, Some(text))
+}
+
 /// Reformat Code: `ruff format` on the text, or only on `lines` (first and last, 0-based)
 /// when there is a selection. Returns the formatted text.
 pub fn format_text(ruff: &Path, root: &Path, file: &Path, text: &str, lines: Option<(usize, usize)>) -> Result<String, String> {
