@@ -23,6 +23,7 @@ pub mod pytest;
 pub mod run_anything;
 pub mod ssh;
 pub mod ssh_libs;
+pub mod startup;
 pub mod trace;
 pub mod value;
 pub mod web;

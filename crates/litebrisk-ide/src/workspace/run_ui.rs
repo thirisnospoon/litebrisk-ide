@@ -132,6 +132,7 @@ impl Workspace {
                 if let Some(f) = failed {
                     this.help_failed_run(f, cx);
                 }
+                this.startup_next(window, cx);
                 // A balloon for failed tests when the Run window is hidden.
                 if let Some(t) = tests.as_ref().filter(|t| t.failed && this.bottom != Some(BottomTool::Run)) {
                     this.show_toast(t.summary.clone(), true, cx);

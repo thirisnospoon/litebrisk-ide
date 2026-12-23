@@ -63,6 +63,11 @@ impl Workspace {
         true
     }
 
+    /// Gives up a launch of one of `names` that still waits; the tab of the step that runs.
+    pub(super) fn before_cancel(&mut self, names: &[String]) -> Option<String> {
+        self.before.take_if(|c| names.contains(&c.cfg.name))?.waiting
+    }
+
     fn before_next(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(chain) = self.before.as_mut() else { return };
         let Some(step) = chain.steps.pop_front() else {

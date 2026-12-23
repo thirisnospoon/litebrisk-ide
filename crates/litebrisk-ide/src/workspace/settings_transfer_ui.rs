@@ -157,6 +157,7 @@ impl Workspace {
         if !self.save_all_for_quit(cx) {
             return;
         }
+        self.startup_before_restart(cx);
         match std::env::current_exe().and_then(|exe| std::process::Command::new(exe).arg(&self.root).spawn()) {
             Ok(_) => cx.quit(),
             Err(e) => self.show_toast(trf("Cannot start Litebrisk IDE again: {e}. Start it yourself.", &[("e", &e.to_string())]), true, cx),

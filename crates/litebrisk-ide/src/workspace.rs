@@ -97,6 +97,7 @@ mod scratch_ui;
 mod settings_transfer_ui;
 mod settings_ui;
 mod layouts_ui;
+mod startup_ui;
 mod shortcut_hints_ui;
 #[cfg(feature = "smoke")]
 mod smoke;
@@ -712,6 +713,7 @@ pub struct Workspace {
     /// What can be done about the last run that failed.
     run_help: run_help_ui::RunHelp,
     shortcut_hints: shortcut_hints_ui::Hints,
+    startup: startup_ui::Startup,
     /// The menu item being run was clicked, not chosen with Enter.
     menu_clicked: bool,
     project_colors: project_color_ui::ProjectColors,
@@ -883,6 +885,7 @@ impl Workspace {
         cx.defer_in(window, |this: &mut Self, window, cx| {
             this.support_on_start(cx);
             this.load_shortcut_hints(cx);
+            this.startup_tasks(window, cx);
             this.welcome_back_on_start(cx);
             if window.is_window_active() {
                 this.check_clipboard_link(cx);
@@ -1011,6 +1014,7 @@ impl Workspace {
             transfer: None,
             run_help: Default::default(),
             shortcut_hints: Default::default(),
+            startup: Default::default(),
             menu_clicked: false,
             started: Instant::now(),
         }
@@ -3984,6 +3988,7 @@ impl Render for Workspace {
             .children(self.render_picture(window, cx).map(|e| fade_in("picture-in", e, Enter::Dialog)))
             .children(self.render_about(cx).map(|e| fade_in("about-in", e, Enter::Dialog)))
             .children(self.render_support_balloon(cx).map(|e| fade_in("support-balloon-in", e, Enter::Toast)))
+            .children(self.render_startup(cx).map(|e| fade_in("startup-in", e, Enter::Toast)))
             .children(self.render_folder_picker(cx).map(|e| fade_in("folder-picker-in", e, Enter::Dialog)))
             .children(self.render_key_capture())
             .children(self.render_bp_dialog(cx).map(|e| fade_in("bp-dialog-in", e, Enter::Dialog)))

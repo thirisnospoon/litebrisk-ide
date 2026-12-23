@@ -93,7 +93,10 @@ impl Workspace {
                     div()
                         .flex()
                         .gap(px(8.))
-                        .child(button("trust-yes", tr("Trust Project"), true).on_click(cx.listener(|this, _, _, cx| this.trust_project(cx))))
+                        .child(button("trust-yes", tr("Trust Project"), true).on_click(cx.listener(|this, _, window, cx| {
+                            this.trust_project(cx);
+                            this.startup_tasks(window, cx);
+                        })))
                         .child(button("trust-no", tr("Stay Restricted"), false).on_click(cx.listener(|this, _, _, cx| {
                             this.trust_balloon = false;
                             cx.notify();

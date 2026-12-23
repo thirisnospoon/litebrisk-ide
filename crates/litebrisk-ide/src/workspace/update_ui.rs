@@ -417,6 +417,7 @@ impl Workspace {
         }
         // The name the package ships (the running exe has been renamed aside by now).
         let exe = dir.join(format!("litebrisk-ide{}", std::env::consts::EXE_SUFFIX));
+        self.startup_before_restart(cx);
         match std::process::Command::new(&exe).arg(&self.root).current_dir(&dir).spawn() {
             Ok(_) => cx.quit(),
             Err(e) => self.show_toast(
