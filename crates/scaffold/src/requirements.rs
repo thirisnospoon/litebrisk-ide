@@ -83,14 +83,14 @@ fn plugin(name: &str) -> bool {
 }
 
 /// Builds of one package under several names import the same.
-fn family(name: &str) -> String {
+pub(crate) fn family(name: &str) -> String {
     let n = normalize(name);
     let base = ["-headless", "-binary", "-gpu", "-cpu", "-contrib-python", "-c"].iter().find_map(|s| n.strip_suffix(s)).map(str::to_string);
     base.map(|b| if b == "opencv" { "opencv-python".into() } else { b }).unwrap_or(n)
 }
 
 /// `import a.b` uses what is imported as `a`, `a.b` or `a.b.c`.
-fn covers(module: &str, import: &str) -> bool {
+pub(crate) fn covers(module: &str, import: &str) -> bool {
     let inside = |outer: &str, inner: &str| inner == outer || inner.strip_prefix(outer).is_some_and(|r| r.starts_with('.'));
     inside(module, import) || inside(import, module)
 }
@@ -129,7 +129,7 @@ pub fn check(root: &Path, files: &[String], python: Option<&Path>, is_stdlib: fn
 }
 
 /// The project's own name: `mypkg[dev]` in its extras is no other package.
-fn own_name(root: &Path) -> Option<String> {
+pub(crate) fn own_name(root: &Path) -> Option<String> {
     let text = std::fs::read_to_string(root.join("pyproject.toml")).ok()?;
     let at = text.lines().skip_while(|l| l.trim() != "[project]").skip(1).take_while(|l| !l.trim_start().starts_with('['));
     at.filter_map(|l| l.split_once('=')).find(|(k, _)| k.trim() == "name").map(|(_, v)| normalize(v.trim().trim_matches(['"', '\''])))
@@ -219,23 +219,68 @@ fn missing(
         let (f, line) = places[0];
         found.entry(key).or_insert_with(|| Missing { name, version, module: top.to_string(), at: (files[f].clone(), line), files: 0, target: PathBuf::new() });
     }
-    let named = |f: &PathBuf, words: &[&str]| f.file_name().is_some_and(|n| words.iter().any(|w| n.to_string_lossy().to_lowercase().contains(w)));
-    let dev = declaring.iter().find(|f| named(f, &["dev", "test"]));
-    // The file that has the most packages is the one the project works with.
-    let count = |f: &PathBuf| entries.iter().filter(|(e, _)| e == f).count();
-    let main = declaring.iter().filter(|f| Some(*f) != dev).max_by_key(|f| (count(f), !named(f, &["pyproject"]))).or(dev);
+    let (main, dev) = sole_target(declaring, entries);
     let mut out: Vec<Missing> = found
         .into_iter()
         .filter_map(|(key, mut m)| {
             let files_of = &in_files[&key];
             m.files = files_of.len();
             let tests_only = files_of.iter().all(|i| is_test_path(&files[*i]));
-            m.target = dev.filter(|_| tests_only).or(main)?.clone();
+            m.target = dev.as_ref().filter(|_| tests_only).or(main.as_ref())?.clone();
             Some(m)
         })
         .collect();
     out.sort_by_key(|m| normalize(&m.name));
     out
+}
+
+/// The file a package of the program goes in, and the one for tests, if there is one.
+pub(crate) fn sole_target(declaring: &[PathBuf], entries: &[(PathBuf, Declared)]) -> (Option<PathBuf>, Option<PathBuf>) {
+    let named = |f: &PathBuf, words: &[&str]| f.file_name().is_some_and(|n| words.iter().any(|w| n.to_string_lossy().to_lowercase().contains(w)));
+    let dev = declaring.iter().find(|f| named(f, &["dev", "test"]));
+    // The file that has the most packages is the one the project works with.
+    let count = |f: &PathBuf| entries.iter().filter(|(e, _)| e == f).count();
+    let main = declaring.iter().filter(|f| Some(*f) != dev).max_by_key(|f| (count(f), !named(f, &["pyproject"]))).or(dev);
+    (main.cloned(), dev.cloned())
+}
+
+/// The modules `text` cannot do without, dotted as in [`Usage`], with the place of each name.
+pub(crate) fn uses(tree: &syntax::Tree, text: &str) -> Vec<(String, std::ops::Range<usize>)> {
+    let mut out = Vec::new();
+    let mut cursor = tree.walk();
+    loop {
+        let n = cursor.node();
+        let import = matches!(n.kind(), "import_statement" | "import_from_statement");
+        if import && !n.has_error() && !optional(n, text) {
+            out.extend(imported(n, text).into_iter().map(|(m, at)| (m, at.byte_range())));
+        }
+        if !import && cursor.goto_first_child() {
+            continue;
+        }
+        while !cursor.goto_next_sibling() {
+            if !cursor.goto_parent() {
+                return out;
+            }
+        }
+    }
+}
+
+/// The modules an import statement names, each with the node of its name. `from google.cloud
+/// import storage`: the name may be a package.
+fn imported<'t>(n: syntax::Node<'t>, text: &str) -> Vec<(String, syntax::Node<'t>)> {
+    let src = |n: syntax::Node| text.get(n.byte_range()).unwrap_or("").split_whitespace().collect::<String>();
+    let mut c = n.walk();
+    let names = n.children_by_field_name("name", &mut c).map(|x| if x.kind() == "aliased_import" { x.child_by_field_name("name").unwrap_or(x) } else { x });
+    if n.kind() == "import_statement" {
+        return names.map(|x| (src(x), x)).filter(|(m, _)| !m.is_empty()).collect();
+    }
+    let Some(at) = n.child_by_field_name("module_name").filter(|m| m.kind() != "relative_import") else { return Vec::new() };
+    let module = src(at);
+    let names: Vec<String> = names.map(src).collect();
+    if names.is_empty() || !module.contains('.') && module != "google" {
+        return vec![(module, at)];
+    }
+    names.into_iter().map(|name| (format!("{module}.{name}"), at)).collect()
 }
 
 /// Files of settings and commands where a package can be named.
@@ -360,32 +405,10 @@ impl Usage {
             let src = |n: syntax::Node| text.get(n.byte_range()).unwrap_or("").to_string();
             let line = n.start_position().row;
             let descend = match n.kind() {
-                "import_statement" => {
+                "import_statement" | "import_from_statement" => {
                     let required = !optional(n, text);
-                    let mut c = n.walk();
-                    for name in n.children_by_field_name("name", &mut c) {
-                        let name = if name.kind() == "aliased_import" { name.child_by_field_name("name").unwrap_or(name) } else { name };
-                        self.import(&src(name), file, line, required);
-                    }
-                    false
-                }
-                "import_from_statement" => {
-                    let required = !optional(n, text);
-                    if let Some(module) = n.child_by_field_name("module_name").filter(|m| m.kind() != "relative_import") {
-                        let module = src(module);
-                        // `from google.cloud import storage`: the name may be a package.
-                        let mut c = n.walk();
-                        let names: Vec<String> = n
-                            .children_by_field_name("name", &mut c)
-                            .map(|x| src(if x.kind() == "aliased_import" { x.child_by_field_name("name").unwrap_or(x) } else { x }))
-                            .collect();
-                        if names.is_empty() || !module.contains('.') && module != "google" {
-                            self.import(&module, file, line, required);
-                        } else {
-                            for name in names {
-                                self.import(&format!("{module}.{name}"), file, line, required);
-                            }
-                        }
+                    for (module, _) in imported(n, text) {
+                        self.import(&module, file, line, required);
                     }
                     false
                 }

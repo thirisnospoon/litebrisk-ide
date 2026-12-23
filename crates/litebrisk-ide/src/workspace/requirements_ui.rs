@@ -146,7 +146,7 @@ impl Workspace {
         self.edit_requirements(&u.file, find, cx)
     }
 
-    fn add_requirement(&mut self, m: &Missing, cx: &mut Context<Self>) -> bool {
+    pub(super) fn add_requirement(&mut self, m: &Missing, cx: &mut Context<Self>) -> bool {
         let change = |text: &str| declared::add(&m.target, text, &m.name, m.version.as_deref()).map(|(at, new)| (at..at, new));
         if !self.edit_requirements(&m.target, change, cx) {
             return false;

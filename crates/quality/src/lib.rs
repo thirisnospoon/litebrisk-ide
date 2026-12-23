@@ -8,6 +8,7 @@ pub mod contexts;
 pub mod exec;
 pub mod facts;
 pub mod imports;
+pub mod inspections;
 pub mod project;
 pub mod speed;
 pub mod typed;

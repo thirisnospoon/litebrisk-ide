@@ -739,8 +739,9 @@ pub fn language_id(path: &Path) -> &'static str {
 
 /// ty's settings for the folders marked in the project: extra import roots (source and test
 /// roots) and excluded folders, relative to the project root.
-pub fn ty_settings(extra_paths: &[std::path::PathBuf], exclude: &[String]) -> Value {
-    if extra_paths.is_empty() && exclude.is_empty() {
+/// `warn`: rules ty leaves off, reported as warnings.
+pub fn ty_settings(extra_paths: &[std::path::PathBuf], exclude: &[String], warn: &[&str]) -> Value {
+    if extra_paths.is_empty() && exclude.is_empty() && warn.is_empty() {
         return Value::Null;
     }
     let mut conf = serde_json::Map::new();
@@ -749,6 +750,9 @@ pub fn ty_settings(extra_paths: &[std::path::PathBuf], exclude: &[String]) -> Va
     }
     if !exclude.is_empty() {
         conf.insert("src".into(), json!({"exclude": exclude.iter().map(|d| format!("{d}/")).collect::<Vec<_>>()}));
+    }
+    if !warn.is_empty() {
+        conf.insert("rules".into(), warn.iter().map(|r| (r.to_string(), json!("warn"))).collect::<serde_json::Map<_, _>>().into());
     }
     json!({"configuration": conf})
 }

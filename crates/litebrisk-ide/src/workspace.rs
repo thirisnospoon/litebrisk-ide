@@ -99,6 +99,7 @@ mod env_ui;
 mod export_ui;
 pub(crate) mod config_ui;
 mod docstring_ui;
+mod inspections_ui;
 mod enum_ui;
 mod vulns_ui;
 mod env_usages_ui;
@@ -692,6 +693,7 @@ pub struct Workspace {
     configs: config_ui::Configs,
     vulns: vulns_ui::Vulns,
     enum_dialog: Option<enum_ui::EnumDialog>,
+    inspections: inspections_ui::Inspections,
     tree: ProjectTree,
     tree_selected: Option<NodeId>,
     tree_scroll: UniformListScrollHandle,
@@ -1102,6 +1104,7 @@ impl Workspace {
             configs: Default::default(),
             vulns: Default::default(),
             enum_dialog: None,
+            inspections: Default::default(),
             tree,
             tree_selected: Some(0),
             tree_scroll: UniformListScrollHandle::new(),
@@ -1307,7 +1310,7 @@ impl Workspace {
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
         let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
-        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field()));
+        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field())).chain(self.inspections_field());
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1802,7 +1805,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.file_job_key(e, window, cx) || self.deploy_config_key(e, window, cx) || self.flow_key(e, window, cx) {
+        if self.file_job_key(e, window, cx) || self.deploy_config_key(e, window, cx) || self.inspections_key(e, window, cx) || self.flow_key(e, window, cx) {
             cx.stop_propagation();
             return;
         }
@@ -2202,6 +2205,7 @@ impl Workspace {
             A::SetUpProject => self.open_project_setup(window, cx),
             A::CheckRequirements => self.open_requirements_check(window, cx),
             A::LocateDuplicates => self.locate_duplicates(window, cx),
+            A::Inspections => self.open_inspections(window, cx),
             A::ToggleTodoWindow => self.toggle_todo_window(window, cx),
             A::TogglePullRequestsWindow => self.toggle_pull_requests(window, cx),
             A::ViewPullRequests => self.view_pull_requests(window, cx),
@@ -4417,6 +4421,7 @@ impl Render for Workspace {
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_project_setup(cx).map(|e| fade_in("project-setup-in", e, Enter::Dialog)))
             .children(self.render_deploy_config(window, cx).map(|e| fade_in("deploy-config-in", e, Enter::Dialog)))
+            .children(self.render_inspections(window, cx).map(|e| fade_in("inspections-in", e, Enter::Dialog)))
             .children(self.render_file_job(window, cx).map(|e| fade_in("file-job-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
             .children(self.render_memory_list(cx).map(|e| fade_in("memory-list-in", e, Enter::Popup)))

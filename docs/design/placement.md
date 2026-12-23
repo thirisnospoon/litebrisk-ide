@@ -121,6 +121,7 @@ calm with 200 features as it was with 20.
 | Answers' history, mock server, load | gutter menu of the request in `.http`; Services | history is the same |
 | Show the site by a link | context menu of the address in the Run window | none |
 | Usages of an environment variable | `Alt+F7`, `Ctrl+B` in `.env` | same |
+| Inspections, their levels | Settings › Editor › Inspections; `Alt+Enter` on a finding | same |
 | Complexity | inspection, off by default; hint above the function | inspection is the same |
 | Simplify nested conditions, values to Enum | `Alt+Enter` | first is the same |
 | Tabs per branch | automatic; Settings › Version Control | same |

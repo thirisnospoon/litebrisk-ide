@@ -145,6 +145,7 @@ pub(super) enum SetCtl {
     StartupAdd,
     Biome,
     Deployment,
+    Inspections,
     Reformat,
     Imports,
     Cancel,
@@ -184,13 +185,19 @@ impl SettingsDialog {
             v.extend((0..3).map(VimEscape));
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
-        v.extend([CommentCol, CommentSpace, Deployment, Biome]);
+        v.extend([Inspections, CommentCol, CommentSpace, Deployment, Biome]);
         v.extend((0..settings::DocstringFormat::ALL.len() as u8).map(DocstringFormat));
         v.extend([DocstringParams, VulnerablePackages, Plots, RunHelp, ExplainErrors, ServerLinks, RepeatFailure, ThreadStacks]);
         v.extend((0..self.startup.names.len()).map(StartupRemove));
         v.extend([StartupAdd, ProjectSetup, WelcomeBack, ClipboardLinks]);
         v.extend([BranchTabs, UndoLink, TeamNews, DebugCodeNotice, Actions, Issues, IssueBranch, CodeTours, Reformat, Imports, Cancel, Ok]);
         v
+    }
+
+    /// The levels were saved by their own dialog: neither OK nor Cancel takes them back.
+    pub(super) fn keep_inspections(&mut self, levels: &std::collections::BTreeMap<String, settings::InspectionLevel>) {
+        self.draft.inspections = levels.clone();
+        self.orig.inspections = levels.clone();
     }
 
     fn focused(&self) -> Option<SetCtl> {
@@ -419,6 +426,7 @@ impl Workspace {
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
             SetCtl::CommentSpace => self.settings_edit(|s| s.line_comment_space = !s.line_comment_space, window),
             SetCtl::Deployment => self.open_deploy_config(window, cx),
+            SetCtl::Inspections => self.open_inspections(window, cx),
             SetCtl::Language => self.language_menu(cx),
             SetCtl::ThemeFromPicture => return self.open_picture_theme(None, window, cx),
             SetCtl::PresentationSize(d) => self.settings_edit(
@@ -1071,6 +1079,13 @@ impl Workspace {
             .child(div().min_w_0().one_line().child(self.deploy_config().map_or(tr("Not set up for this project").into(), |c| c.place())))
             .child(chip(("set-deployment", 0), false, tr("Configure…").into(), SetCtl::Deployment).on_click(Self::settings_click(SetCtl::Deployment, cx)))
             .into_any_element();
+        let inspections = div()
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .child(div().min_w_0().one_line().child(self.inspections_summary()))
+            .child(chip(("set-inspections", 0), false, tr("Configure…").into(), SetCtl::Inspections).on_click(Self::settings_click(SetCtl::Inspections, cx)))
+            .into_any_element();
         Some(
             div()
                 .absolute()
@@ -1179,6 +1194,8 @@ impl Workspace {
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › VIM")))
                                 .child(row("", vim))
                                 .children(vim_options)
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › INSPECTIONS")))
+                                .child(row(tr("Python"), inspections))
                                 .child(
                                     div()
                                         .text_size(ui_px(11.))

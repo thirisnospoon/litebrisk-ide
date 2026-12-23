@@ -16,8 +16,11 @@ mod enums;
 pub mod fixtures;
 mod generate;
 pub mod html;
+pub mod inspections;
+mod expressions;
 mod intentions;
 mod js_scope;
+mod names;
 mod refactor;
 pub mod read_data;
 pub mod regex_call;
@@ -36,6 +39,7 @@ pub use generate::{
     class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
 };
 pub use intentions::{create_class, create_function, hint_target, import_edit, intentions_at, HintTarget, Intention, Returned};
+pub use names::{add_self, create_method, name_arguments, similar_names};
 pub use refactor::{constant_row, expressions_at, extract_method, inline_at, text_occurrences, Inline, MethodPlan};
 pub use scope::{name_refs_of, occurrences_of, NameRefs};
 pub use sql::{highlight_sql, SqlSync};

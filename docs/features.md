@@ -485,6 +485,20 @@ Code → Inspect Code… (and Find Action) has a tab for each. A tab is worked o
 - Postfix completion after `expr.`: `if`, `not`, `for`, `print`, `return`, `par`. For example `x > 1.if` → `if x > 1:`, `items.for` → `for item in items:`, `f(x).par` → `(f(x))`. Works without ty.
 - `Alt+Enter` on an unknown name offers Import (`Import 'collections.defaultdict'`, best module first) and Qualify (`Qualify as 'pkg.util.add'`) from ty, next to ruff's fixes. The import is merged into an existing `from … import` or added as a new line in its group (standard library, installed packages, the project, relative imports, as Optimize Imports sorts them), in one undo step. The first import search in a large environment can take a couple of seconds ("Looking for imports…" in the status bar).
 
+### Python inspections
+
+- Weak warnings are a level below warnings: a quiet underline and mark in the scrollbar. They are not counted as warnings, are never written at the end of a line and never stop a commit. The Problems window counts them apart, and a click on that count hides them.
+- Litebrisk IDE's own inspections find what ruff and ty do not report. They read the file in the background after an edit, start nothing and also run in a project that is not trusted. A file over 20,000 lines is not checked, nor are `.pyi` stubs, generated files and installed packages. When something they cannot see could make the code right (a base class that is not found, an unknown decorator), they say nothing.
+  - Classes: a method without parameters; `__init__` that does not call the base class's one, which sets attributes; an attribute that `__init__` does not set; abstract methods left open.
+  - Values: the result of `sort()`, `append()` and the like is used; a list, set or dictionary as a dictionary key or in a set; `re.I` given to a compiled pattern as a position; an inner loop that overwrites the variable of the outer one.
+  - Exceptions: an `except` that never runs because one above it catches the exception.
+  - Tests: a pytest fixture used without being a parameter; names and values of `parametrize` that do not fit; fewer parameters than `patch` passes.
+  - Requirements: an installed package that is imported but not listed in `pyproject.toml` or the requirements files. Only when nothing else (`setup.py`, `Pipfile`, `environment.yml`) lists packages.
+  - `Alt+Enter` has a fix for most of them, and Fix all for the file.
+- Additional rules of ruff (comparisons with `None` and `True`, shadowed built-in names, naming, missing `return`, statements without effect and others) and ty (names that may not be defined yet, division by zero) run in projects that have no configuration for that tool: no `ruff.toml` or `[tool.ruff]`, no `ty.toml` or `[tool.ty]`, in the folder, above it or for the user. In other projects the configuration alone decides. Only rules the found ruff knows are asked for. Naming rules leave out tests and methods of classes with a base class, which may have to keep the name. The rule about private members used from outside (`SLF001`) is in the list, switched off. The editor, Inspect Code and Analyze code before a commit use the same set.
+- `Alt+Enter` on a finding ends with Suppress for line, Suppress for file and Disable inspection. The comments are `# noqa: CODE` and `# ruff: noqa: CODE` for ruff, `# ty: ignore[rule]` for ty, `# litebrisk: ignore[name]` and `# litebrisk: ignore-file[name]` for the own inspections, which also respect `# noqa`.
+- Settings → Editor → Inspections (also Inspections… in Find Action) lists all of them, with a search field, a checkbox and a level (Weak, Warning, Error) for each. Any other ruff rule can be switched off by typing its code. Only differences from the defaults are kept.
+
 ### Intentions (`Alt+Enter`)
 
 Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely syntactic ones are available. Each is one undo step.
@@ -493,12 +507,16 @@ Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely 
 - Create function `'name'` on a call to an unknown name: `def name(arg, …): pass` before the current top-level statement, with PEP 8 blank lines. For a capitalized name, Create class `'Name'` comes first: a class whose `__init__` takes the arguments and stores them.
 - Create parameter `'x'` for an unknown name inside a function: `x=None` is added to its parameters (before `*args` and keyword-only ones), so existing calls keep working.
 - Create attribute `'x'` for an unknown `self.x` in a method: `self.x = None` at the end of `__init__`, which is written if the class has none.
+- Create method `'name'` for a call of an unknown `self.name(…)`: after the method the call is in, with parameters named after the arguments, `async` when the call is awaited.
+- Replace with `'…'` for an unknown name: with `self.` or `cls.` before it when the class has such a member, or a known name that differs in one or two letters (`true` → `True`, `null` → `None`).
 - Install package `'name'` on an import ty cannot resolve. The package name is the import's, or the known distribution for common ones (`cv2` → `opencv-python`, `PIL` → `Pillow`, `yaml` → `PyYAML` and others). It goes through the Python Packages queue (into `pyproject.toml` for a uv or Poetry project), and ty sees the package as soon as it is installed.
 - Add type hint for variable `'x'` (the type from ty's inlay hint).
 - Specify return type using annotation: the type from ty, or, when ty cannot infer it, the union of the types of the `return` statements (`X | None`).
 - Convert to f-string literal for `'…'.format(…)` and `'…' % (…)`. Not offered when an argument cannot go inside the braces before Python 3.12.
 - Invert 'if' condition for an `if` with an `else` (`==` ↔ `!=`, `in` ↔ `not in`, `not x` → `x`, `a < b` → `not a < b`, which also holds for NaN).
 - Split into 2 'if' statements for `if a and b`.
+- Flip a comparison (`a < b` → `b > a`). Apply De Morgan's laws in a condition or after `not`. Use single or double quotes for a string that contains neither.
+- Name the arguments of the call (`area(2, 3)` → `area(width=2, height=3)`), for functions, classes and methods of the same file.
 - Simplifying nested conditions, on an `if`, `elif` or `else` line: Merge nested 'if's; Replace 'else: if' with 'elif'; Remove redundant 'else' after a branch that always leaves (`return`, `raise`, `continue`, `break`); Invert 'if' and exit early, for an `if` at the end of a function or a loop's body. Comments are kept, and the code does exactly the same: nothing is offered where it would not, such as an assignment expression whose name is used elsewhere.
 - Convert to Enum…, on a `Literal[...]`, on one of a group of constants with a common beginning (`STATUS_NEW`, `STATUS_DONE`), or on a comparison or `match` of one variable with several values (two texts, three numbers). A window shows the class and every place that would use it, in other files of the project too; `Space` switches a place off, and a constant that is still needed stays as `STATUS_NEW = Status.NEW`. The class is a `StrEnum` from Python 3.11 on, before that `class Status(str, Enum)` that prints as its value; numbers make an `IntEnum`. Values that go straight into `json.dumps`, `cursor.execute` and the like get `.value`, and the window warns when the variable itself goes there. One undo step per file.
 
