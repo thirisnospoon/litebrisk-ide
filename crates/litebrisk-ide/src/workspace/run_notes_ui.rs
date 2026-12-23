@@ -6,7 +6,6 @@ use super::Workspace;
 use crate::terminal_view::ErrorSource;
 use gpui::{Context, Pixels, Point};
 use i18n::tr;
-use keymap::Action;
 use run::traceback::Traceback;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -42,15 +41,15 @@ impl Workspace {
     /// A right click in the Run console.
     pub(super) fn open_console_menu(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
         let Some(panel) = self.runs.panel.clone() else { return };
-        let error = panel.read(cx).error_source(None).is_some();
-        let share = self.action_entry(tr("Share Error…"), Action::ShareError, error, false);
         let copy = Entry::Item {
             label: tr("Copy").into(),
             shortcut: String::new(),
             enabled: panel.read(cx).has_selection(),
             run: Rc::new(move |_, _, cx| panel.update(cx, |p, cx| p.copy_selection(cx))),
         };
-        self.open_menu(at, vec![copy, Entry::Separator, share], cx);
+        let mut entries = vec![copy, self.copy_all_entry(cx), Entry::Separator];
+        entries.extend(self.error_entries(cx));
+        self.open_menu(at, entries, cx);
     }
 
     /// Open in Browser: the address the program of the active Run tab printed.

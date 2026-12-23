@@ -185,6 +185,13 @@ impl Workspace {
             }
             let _ = std::fs::write(root.join("requirements.txt"), "litebriskdemo==1.0  # pinned\nlitebrisktwo >= 1.0 ; python_version > '3'\nlitebriskdemo\nlitebriskdemo==3.0\n");
             open(cx, "requirements.txt");
+            pause(1500).await;
+            let _ = this.update_in(cx, |t, _, cx| {
+                let ed = t.active_editor().cloned().expect("requirements.txt is open");
+                let offered: Vec<String> = t.version_items(&ed, cx).into_iter().map(|i| i.label).collect();
+                check(notes(ed.read(cx)).iter().all(|n| n.is_empty()) && offered == ["Show newer versions of dependencies"], "the index is not asked before that is wanted");
+                t.show_versions(cx);
+            });
             let found = wait(&this, cx, |e| notes(e).iter().any(|n| n.contains("2.0 available"))).await;
             let got = this.update(cx, |t, cx| t.active_editor().map(|e| notes(e.read(cx)))).ok().flatten().unwrap_or_default();
             check(found && got[..4] == ["2.0 available", "1.4.2 available", "", "1.0 installed"], &format!("notes after the requirements: {got:?}"));

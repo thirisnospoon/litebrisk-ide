@@ -38,15 +38,12 @@ impl Workspace {
         Some(self.stacks.tabs.get(&id).map_or((id, false), |run| (*run, true)))
     }
 
-    /// The `⋮` menu of the Run window.
-    pub(super) fn open_run_more_menu(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
-        let of = self.threads_of(cx);
-        let running = of.is_some_and(|(id, _)| self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_process(id).is_some()));
-        let look = if of.is_some_and(|o| o.1) { tr("Look Again") } else { tr("Show Threads") };
-        let copy = Entry::Item {
+    /// Copy All: the text of the active Run tab.
+    pub(super) fn copy_all_entry(&self, cx: &gpui::App) -> Entry {
+        Entry::Item {
             label: tr("Copy All").into(),
             shortcut: String::new(),
-            enabled: of.is_some(),
+            enabled: self.threads_of(cx).is_some(),
             run: Rc::new(|this, _, cx| {
                 let text = this.runs.panel.as_ref().and_then(|p| {
                     let p = p.read(cx);
@@ -56,15 +53,25 @@ impl Workspace {
                     cx.write_to_clipboard(ClipboardItem::new_string(t.trim_end().to_string()));
                 }
             }),
-        };
+        }
+    }
+
+    /// What can be done about an error the program printed.
+    pub(super) fn error_entries(&self, cx: &gpui::App) -> Vec<Entry> {
         let error = self.runs.panel.as_ref().is_some_and(|p| p.read(cx).error_source(None).is_some());
-        let entries = vec![
+        vec![
             self.action_entry(tr("Share Error…"), keymap::Action::ShareError, error, false),
             self.action_entry(tr("Analyze Stack Trace…"), keymap::Action::AnalyzeStackTrace, true, false),
-            Entry::Separator,
-            self.action_entry(look, keymap::Action::ShowThreads, running && !self.stacks.looking, false),
-            copy,
-        ];
+        ]
+    }
+
+    /// The `⋮` menu of the Run window.
+    pub(super) fn open_run_more_menu(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
+        let of = self.threads_of(cx);
+        let running = of.is_some_and(|(id, _)| self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_process(id).is_some()));
+        let look = if of.is_some_and(|o| o.1) { tr("Look Again") } else { tr("Show Threads") };
+        let mut entries = self.error_entries(cx);
+        entries.extend([Entry::Separator, self.action_entry(look, keymap::Action::ShowThreads, running && !self.stacks.looking, false), self.copy_all_entry(cx)]);
         self.open_menu(at, entries, cx);
     }
 

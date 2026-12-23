@@ -226,6 +226,11 @@ impl Workspace {
         }
     }
 
+    /// The help has something to ask; an installation shows its progress in the status bar.
+    pub(super) fn run_help_offered(&self) -> bool {
+        self.run_help.offer.as_ref().is_some_and(|o| !matches!(o.step, Step::Installing { .. }))
+    }
+
     /// `lift`: how far above its usual place the balloon stands.
     pub(super) fn render_run_help(&self, lift: f32, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let Offer { cfg, step, .. } = self.run_help.offer.as_ref()?;

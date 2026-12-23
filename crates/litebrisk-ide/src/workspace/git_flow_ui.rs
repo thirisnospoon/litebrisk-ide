@@ -118,13 +118,18 @@ impl Workspace {
         true
     }
 
+    /// The project configures hooks of pre-commit.
+    pub(super) fn has_git_hooks(&self, cx: &gpui::App) -> bool {
+        self.git(cx).is_some_and(|g| g.repo.abs(run::hooks::CONFIG).is_file())
+    }
+
     /// The rows these features add to VCS Operations.
     pub(super) fn flow_popup_actions(&self, cx: &gpui::App) -> Vec<Action> {
         let mut v = vec![Action::UndoGitAction, Action::Worktrees, Action::FindBrokenCommit];
         if settings::current().team_news {
             v.push(Action::OthersCommits);
         }
-        if self.git(cx).is_some_and(|g| g.repo.abs(run::hooks::CONFIG).is_file()) {
+        if self.has_git_hooks(cx) {
             v.extend([Action::InstallGitHooks, Action::RunGitHooks]);
         }
         v

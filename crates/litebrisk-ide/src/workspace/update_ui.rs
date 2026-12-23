@@ -68,7 +68,7 @@ impl Update {
         self.dialog
     }
 
-    fn busy(&self) -> bool {
+    pub(super) fn busy(&self) -> bool {
         matches!(self.phase, Phase::Checking | Phase::Downloading | Phase::Installing)
     }
 }

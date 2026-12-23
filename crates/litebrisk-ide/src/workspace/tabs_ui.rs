@@ -13,10 +13,9 @@ use crate::theme::ui_px;
 use crate::theme::{mono_font, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, MouseButton, Pixels, Point, Window};
-use i18n::{tr, trf};
+use i18n::tr;
 use keymap::Action;
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 
 #[derive(Default)]
 pub struct Pane {
@@ -273,12 +272,7 @@ impl Workspace {
         if let Some(p) = self.tabs.get(i).and_then(|t| Self::tab_path(t, cx)) {
             v.push(Entry::Separator);
             v.push(self.path_entries(p.clone()));
-            v.push(Entry::Item {
-                label: trf("Show in {file_manager}", &[("file_manager", platform::fs::FILE_MANAGER)]),
-                shortcut: String::new(),
-                enabled: true,
-                run: Rc::new(move |_, _, cx| cx.reveal_path(&p)),
-            });
+            v.push(self.open_in_entry(&p));
         }
         self.open_menu(pos, v, cx);
     }

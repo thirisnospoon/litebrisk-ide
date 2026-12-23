@@ -84,6 +84,7 @@ mod support_ui;
 mod auto_test_ui;
 mod branch_tabs_ui;
 mod before_launch_ui;
+mod balloons;
 mod big_ui;
 mod biome_ui;
 mod class_refactor_ui;
@@ -744,6 +745,8 @@ pub struct Workspace {
     picture: Option<picture_ui::PictureDialog>,
     /// The one-time balloon asking for a star (`support_ui`).
     support_balloon: bool,
+    /// Which of the balloons is up (`balloons`).
+    balloons: balloons::Balloons,
     /// The last profile (Run › Profile).
     profile: profile_ui::Profiler,
     /// A profiled run whose stats come when its tab finishes.
@@ -1129,6 +1132,7 @@ impl Workspace {
             about: false,
             picture: None,
             support_balloon: false,
+            balloons: Default::default(),
             profile: profile_ui::Profiler::new(cx),
             prof_pending: None,
             before: None,
@@ -4343,14 +4347,7 @@ impl Render for Workspace {
             .when(!self.zen_bars_hidden(), |d| d.child(self.render_status(cx)))
             .children(self.render_tour_card().map(|e| fade_in("tour-in", e, Enter::Toast)))
             .children(self.render_toast(cx).map(|e| fade_in("toast-in", e, Enter::Toast)))
-            .children(self.render_venv_offer(cx).map(|e| fade_in("venv-offer-in", e, Enter::Toast)))
-            .children(self.render_install_offer(cx).map(|e| fade_in("install-offer-in", e, Enter::Toast)))
-            .children(self.render_setup_offer(cx).map(|e| fade_in("setup-offer-in", e, Enter::Toast)))
-            .children(self.render_run_help(help_lift, cx).map(|e| fade_in("run-help-in", e, Enter::Toast)))
-            .children(self.render_trust_balloon(cx).map(|e| fade_in("trust-balloon-in", e, Enter::Toast)))
-            .children(self.render_ts_offer(cx).map(|e| fade_in("ts-offer-in", e, Enter::Toast)))
-            .children(self.render_biome_offer(cx).map(|e| fade_in("biome-offer-in", e, Enter::Toast)))
-            .children(self.render_update_balloon(cx).map(|e| fade_in("update-balloon-in", e, Enter::Toast)))
+            .children(self.render_balloon(help_lift, cx))
             .children(self.render_popup(cx).map(|e| fade_in("popup-in", e, Enter::Popup)))
             .children(self.render_sequence(window, cx).map(|e| fade_in("seq-in", e, Enter::Popup)))
             .children(self.render_json_classes(window, cx).map(|e| fade_in("json-classes-in", e, Enter::Dialog)))
@@ -4369,9 +4366,6 @@ impl Render for Workspace {
             .children(self.render_update_dialog(cx).map(|e| fade_in("update-dialog-in", e, Enter::Dialog)))
             .children(self.render_picture(window, cx).map(|e| fade_in("picture-in", e, Enter::Dialog)))
             .children(self.render_about(cx).map(|e| fade_in("about-in", e, Enter::Dialog)))
-            .children(self.render_support_balloon(cx).map(|e| fade_in("support-balloon-in", e, Enter::Toast)))
-            .children(self.render_startup(cx).map(|e| fade_in("startup-in", e, Enter::Toast)))
-            .children(self.render_shortcut_balloon(cx).map(|e| fade_in("shortcut-balloon-in", e, Enter::Toast)))
             .children(self.render_folder_picker(cx).map(|e| fade_in("folder-picker-in", e, Enter::Dialog)))
             .children(self.render_key_capture())
             .children(self.render_bp_dialog(cx).map(|e| fade_in("bp-dialog-in", e, Enter::Dialog)))

@@ -65,6 +65,8 @@ pub(super) enum Intent {
     ExtractVariable(bool),
     /// A language server quick fix (ty: import a name, qualify it): title and edits.
     Lsp(String, Vec<lsp::FileEdits>),
+    /// Notes about newer versions of dependencies, from now on.
+    ShowVersions,
     /// Biome's safe fixes for the whole file.
     BiomeFixAll,
     /// Go to Test's Create New Test…: for the function or class at the caret.
@@ -1271,6 +1273,7 @@ impl Workspace {
             Intent::Suppress(d) => ed.update(cx, |e, cx| e.suppress(&d, cx)),
             Intent::Template(key) => ed.update(cx, |e, cx| e.insert_template(key, cx)),
             Intent::Surround(i) => ed.update(cx, |e, cx| e.surround_with(i, cx)),
+            Intent::ShowVersions => self.show_versions(cx),
             Intent::Unwrap(u) => ed.update(cx, |e, cx| e.apply_unwrap(&u, cx)),
             Intent::Member(code) => ed.update(cx, |e, cx| e.insert_member(&code, cx)),
             Intent::Overrides(implement) => self.override_methods(implement, window, cx),

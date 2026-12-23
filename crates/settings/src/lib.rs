@@ -158,7 +158,8 @@ pub struct Settings {
     pub sql_in_strings: bool,
     /// The icon that makes requests from it, at the version of an OpenAPI schema.
     pub openapi_mark: bool,
-    /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
+    /// Newer versions after the dependencies in requirements files and `pyproject.toml`. Off:
+    /// it asks the package index about them.
     pub package_versions: bool,
     /// Log files have the Log view: levels in color, filters, following.
     pub log_view: bool,
@@ -449,7 +450,7 @@ impl Default for Settings {
             env_names: true,
             sql_in_strings: true,
             openapi_mark: true,
-            package_versions: true,
+            package_versions: false,
             log_view: true,
             format_offer: true,
             color_swatches: true,
@@ -1606,7 +1607,7 @@ mod tests {
             "env_names": true,
             "sql_in_strings": true,
             "openapi_mark": true,
-            "package_versions": true,
+            "package_versions": false,
             "log_view": true,
             "format_offer": true,
             "color_swatches": true,

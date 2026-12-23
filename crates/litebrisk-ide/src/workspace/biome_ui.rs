@@ -291,7 +291,7 @@ impl Workspace {
     }
 
     pub(super) fn render_biome_offer(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        if !self.lsp.biome.offer || self.lsp.ts.offer {
+        if !self.lsp.biome.offer {
             return None;
         }
         let button = |id: &'static str, text: &'static str, primary: bool| {

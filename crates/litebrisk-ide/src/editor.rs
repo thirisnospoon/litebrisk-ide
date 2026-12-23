@@ -1077,6 +1077,11 @@ impl Editor {
         self.syntax.as_ref().map(|s| s.outline(text)).unwrap_or_default()
     }
 
+    /// Go to Declaration and Find Usages have something to go by: code, or the names of a `.env`.
+    pub fn has_declarations(&self) -> bool {
+        self.read_error.is_none() && (self.syntax.is_some() || self.path.as_deref().is_some_and(run::envfile::is_env_file))
+    }
+
     pub fn is_python(&self) -> bool {
         self.read_error.is_none() && matches!(self.syntax.as_ref().map(|s| s.lang()), Some(Lang::Python))
     }

@@ -1,8 +1,10 @@
 //! Newer versions of the dependencies in requirements files and `pyproject.toml`
 //! (run::env::versions): notes after them in the editor, and Alt+Enter to take them.
 //!
-//! The package index is asked in the background when such a file is opened, and only for a
-//! trusted project; while the file is edited, what is known already is used.
+//! Asking the package index tells it what the project uses, so it is off until asked for: in
+//! Settings, or with Alt+Enter in such a file. Then the index is asked in the background when a
+//! file is opened, and only for a trusted project; while the file is edited, what is known
+//! already is used.
 
 use super::problems_ui::Intent;
 use super::{PopupItem, Target, Workspace};
@@ -59,8 +61,24 @@ impl Workspace {
         .detach();
     }
 
-    /// Alt+Enter: the update on the caret's line, and all of the file's at once.
+    pub(super) fn show_versions(&mut self, cx: &mut Context<Self>) {
+        let mut s = settings::current();
+        s.package_versions = true;
+        settings::apply(&s);
+        if let Err(e) = settings::save(&s) {
+            self.status = trf("Cannot save settings: {err}", &[("err", &e.to_string())]);
+        }
+        self.relint_all(cx);
+    }
+
+    /// Alt+Enter: turns the notes on when they are off; the update on the caret's line, and all of the file's at once.
     pub(super) fn version_items(&self, ed: &Entity<Editor>, cx: &gpui::App) -> Vec<PopupItem> {
+        if !settings::package_versions() {
+            let deps = ed.read(cx).path.as_deref().is_some_and(versions::has_dependencies) && !platform::trust::restricted();
+            let label = tr("Show newer versions of dependencies").into();
+            let detail = tr("asks the package index").into();
+            return deps.then(|| PopupItem { label, detail, hint: String::new(), target: Target::Intention(Box::new(Intent::ShowVersions)) }).into_iter().collect();
+        }
         let (here, all) = ed.read(cx).version_updates();
         let item = |label: String, notes: Vec<VersionNote>| {
             let edits = notes.into_iter().filter_map(|n| n.edit).collect();

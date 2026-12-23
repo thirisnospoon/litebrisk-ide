@@ -127,11 +127,6 @@ impl Workspace {
         self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_named(name)) || self.debug.read(cx).is_live()
     }
 
-    /// One balloon at a time in this corner.
-    fn startup_waits(&self, cx: &gpui::App) -> bool {
-        self.trust_balloon || self.install_offer.is_some() || self.env.read(cx).offer.is_some() || self.setup_offered() || self.toast.is_some()
-    }
-
     /// Shows the line for a while; behind another balloon it waits until that is gone.
     fn startup_said(&mut self, cx: &mut Context<Self>) {
         if std::mem::replace(&mut self.startup.line, true) {
@@ -215,9 +210,6 @@ impl Workspace {
     }
 
     pub(super) fn render_startup(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        if !self.startup.busy() || self.startup_waits(cx) {
-            return None;
-        }
         let card = |id: &'static str| {
             div()
                 .id(id)

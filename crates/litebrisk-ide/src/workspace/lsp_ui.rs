@@ -120,7 +120,9 @@ impl Workspace {
             let msg = tr("Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter");
             self.status = msg.into();
             // A local interpreter can get it with one click; otherwise say how.
+            let declined = project::state_file(&self.root, super::install_offer_ui::TY_DECLINED).exists();
             match self.interpreter(cx).filter(|_| self.env.read(cx).ssh().is_none()) {
+                _ if declined => {}
                 Some(i) if self.install_offer.is_none() => {
                     self.install_offer = Some(super::install_offer_ui::InstallOffer { package: "ty", python: i.path, then: super::install_offer_ui::Then::Ty });
                     cx.notify();
