@@ -1,16 +1,18 @@
 //! Draws the diagrams of the `mermaid` crate in the Markdown preview: the shapes with colors
-//! of the theme, scaled down when the preview is narrower than the diagram.
+//! of the theme, scaled down when the preview is narrower than the diagram. `graph_view` paints
+//! its pictures with the same shapes and colors.
 
 use crate::theme::{ui_font, ui_scale, Theme};
 use gpui::prelude::*;
 use gpui::{
     font, px, quad, AnyElement, App, AvailableSpace, Bounds, ElementId, Font, FontWeight, GlobalElementId, Hsla, InspectorElementId, LayoutId, PathBuilder, Pixels,
-    Point, SharedString, TextRun, TextSystem, Window,
+    Point, ShapedLine, SharedString, TextRun, TextSystem, Window,
 };
 use i18n::{tr, trf};
-use mermaid::{Align, Diagram, Error, Ink, Segment, Shape, Stroke};
+use mermaid::{Align, BoxGraph, BoxPicture, Diagram, Error, Ink, Segment, Shape, Stroke};
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::rc::Rc;
 use std::sync::Arc;
 
 /// A diagram ready to draw, or why its source is shown instead.
@@ -37,7 +39,15 @@ impl Layouter {
     }
 
     pub fn layout(&self, source: &str) -> Outcome {
-        mermaid::render(source, &|text, size, bold| text.chars().map(|c| self.char_width(c, bold)).sum::<f32>() * size).map(Arc::new)
+        mermaid::render(source, &|text, size, bold| self.width(text, size, bold)).map(Arc::new)
+    }
+
+    pub fn boxes(&self, g: &BoxGraph) -> Result<BoxPicture, Error> {
+        mermaid::boxes(g, &|text, size, bold| self.width(text, size, bold))
+    }
+
+    fn width(&self, text: &str, size: f32, bold: bool) -> f32 {
+        text.chars().map(|c| self.char_width(c, bold)).sum::<f32>() * size
     }
 
     fn char_width(&self, c: char, bold: bool) -> f32 {
@@ -68,7 +78,7 @@ fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     a.blend(b.opacity(t))
 }
 
-fn color(ink: Ink) -> Hsla {
+pub fn color(ink: Ink) -> Hsla {
     let paper = Theme::editor_bg();
     match ink {
         Ink::Text => Theme::text(),
@@ -81,6 +91,8 @@ fn color(ink: Ink) -> Hsla {
         Ink::Paper => paper,
         Ink::NoteFill => mix(paper, Theme::warning(), 0.16),
         Ink::NoteStroke => mix(paper, Theme::warning(), 0.5),
+        Ink::Alert => mix(paper, Theme::error(), 0.8),
+        Ink::AlertFill => mix(paper, Theme::error(), 0.14),
         Ink::Series(i) => Theme::graph_lane(i),
     }
 }
@@ -135,7 +147,7 @@ impl Element for DiagramElement {
     ) {
         let scale = f32::from(bounds.size.width) / self.0.width;
         let mask = window.content_mask().bounds;
-        let place = Place { origin: bounds.origin, scale };
+        let place = Place { origin: bounds.origin, scale, fade: 1., texts: None };
         // Only what is in view: a diagram may be much higher than the preview.
         let view = (f32::from(mask.top() - bounds.top()) / scale - 40., f32::from(mask.bottom() - bounds.top()) / scale + 40.);
         for s in &self.0.shapes {
@@ -159,18 +171,51 @@ fn extent(s: &Shape) -> (f32, f32) {
     }
 }
 
-/// Where the diagram is on the screen.
-struct Place {
-    origin: Point<Pixels>,
-    scale: f32,
+/// Sizes glyphs are drawn at, in steps: a zoom has few of them to rasterize.
+const GLYPH_STEP: f32 = 0.5;
+
+/// Texts of a picture that is zoomed: shaped once at the size of its layout, then only their
+/// glyphs are placed. Shaping hundreds of names again at each zoom would drop frames.
+#[derive(Default)]
+pub struct Texts(RefCell<HashMap<(bool, u32), ShapedTexts>>);
+
+type ShapedTexts = HashMap<String, Rc<ShapedLine>>;
+
+impl Texts {
+    fn shaped(&self, text: &str, size: f32, bold: bool, window: &Window) -> Rc<ShapedLine> {
+        let mut all = self.0.borrow_mut();
+        let lines = all.entry((bold, size.to_bits())).or_default();
+        if let Some(line) = lines.get(text) {
+            return line.clone();
+        }
+        let line = Rc::new(shape_text(text, px(size), bold, gpui::black(), window));
+        lines.insert(text.to_string(), line.clone());
+        line
+    }
 }
 
-impl Place {
-    fn at(&self, p: mermaid::Point) -> Point<Pixels> {
+fn shape_text(text: &str, size: Pixels, bold: bool, color: Hsla, window: &Window) -> ShapedLine {
+    let run = TextRun { len: text.len(), font: text_font(bold), color, background_color: None, underline: None, strikethrough: None };
+    window.text_system().shape_line(SharedString::from(text.to_string()), size, &[run], None)
+}
+
+/// Where a diagram is on the screen.
+pub struct Place<'a> {
+    pub origin: Point<Pixels>,
+    pub scale: f32,
+    /// Less than 1 lets a shape step back into the paper.
+    pub fade: f32,
+    /// With them texts are painted into the layer of the caller.
+    pub texts: Option<&'a Texts>,
+}
+
+impl Place<'_> {
+    pub fn at(&self, p: mermaid::Point) -> Point<Pixels> {
         self.origin + gpui::point(px(p.x * self.scale), px(p.y * self.scale))
     }
 
-    fn paint(&self, shape: &Shape, window: &mut Window, cx: &mut App) {
+    pub fn paint(&self, shape: &Shape, window: &mut Window, cx: &mut App) {
+        let color = |ink: Ink| if self.fade < 1. { mix(Theme::editor_bg(), color(ink), self.fade) } else { color(ink) };
         match shape {
             Shape::Rect { rect, radius, fill, stroke } => {
                 let bounds = Bounds::new(self.at(mermaid::Point { x: rect.x, y: rect.y }), gpui::size(px(rect.w * self.scale), px(rect.h * self.scale)));
@@ -191,14 +236,31 @@ impl Place {
                 }
             }
             Shape::Text { at, align, text, size, bold, ink } => {
-                let size = px(size * self.scale);
-                let run = TextRun { len: text.len(), font: text_font(*bold), color: color(*ink), background_color: None, underline: None, strikethrough: None };
-                let line = window.text_system().shape_line(SharedString::from(text.clone()), size, &[run], None);
-                let height = size * 1.4;
                 let at = self.at(*at);
+                if let Some(texts) = self.texts {
+                    return self.glyphs(&texts.shaped(text, *size, *bold, window), at, *align, color(*ink), window);
+                }
+                let size = px(size * self.scale);
+                let line = shape_text(text, size, *bold, color(*ink), window);
+                let height = size * 1.4;
                 let left = if *align == Align::Center { at.x - line.width / 2. } else { at.x };
                 // Nothing to do about a glyph that cannot be drawn.
                 let _ = line.paint(gpui::point(left, at.y - height / 2.), height, window, cx);
+            }
+        }
+    }
+
+    /// A line shaped at the size of the layout, `at` its middle.
+    fn glyphs(&self, line: &ShapedLine, at: Point<Pixels>, align: Align, color: Hsla, window: &mut Window) {
+        let scale = self.scale;
+        let size = px((f32::from(line.font_size) * scale / GLYPH_STEP).round().max(1.) * GLYPH_STEP);
+        let left = if align == Align::Center { at.x - line.width * scale / 2. } else { at.x };
+        let baseline = at.y + (line.ascent - line.descent) * scale / 2.;
+        for run in &line.runs {
+            for g in &run.glyphs {
+                let origin = gpui::point(left + g.position.x * scale, baseline + g.position.y * scale);
+                // Nothing to do about a glyph that cannot be drawn.
+                let _ = if g.is_emoji { window.paint_emoji(origin, run.font_id, g.id, size) } else { window.paint_glyph(origin, run.font_id, g.id, size, color) };
             }
         }
     }

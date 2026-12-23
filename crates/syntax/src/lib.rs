@@ -7,6 +7,7 @@ pub mod css;
 pub mod env_names;
 mod decor;
 pub mod failing;
+mod embedded_sql;
 pub mod fixtures;
 mod generate;
 pub mod html;
@@ -19,6 +20,7 @@ mod sql;
 mod structure;
 mod template_tags;
 pub use decor::{CommentMark, Decorations};
+pub use embedded_sql::{sql_at, sql_strings, Hole, SqlString, SQL_HOLE};
 pub use generate::{
     class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
 };
@@ -309,6 +311,8 @@ pub struct SyntaxTree {
     generation: u64,
     /// A frame that only blinks the caret does not run the query again.
     hl_cache: RangeCache<Vec<Span>>,
+    /// The same with the SQL in Python strings (`highlights_sql`).
+    sql_cache: RangeCache<Vec<Span>>,
     decor_cache: RangeCache<Decorations>,
 }
 
@@ -388,7 +392,7 @@ impl SyntaxTree {
             }
         };
         drop(cache);
-        Self { lang, parser, query, names, preview: None, tree: None, parsed: String::new(), stale: false, generation: 0, hl_cache: Default::default(), decor_cache: Default::default() }
+        Self { lang, parser, query, names, preview: None, tree: None, parsed: String::new(), stale: false, generation: 0, hl_cache: Default::default(), sql_cache: Default::default(), decor_cache: Default::default() }
     }
 
     pub fn lang(&self) -> Lang {
@@ -520,6 +524,7 @@ impl SyntaxTree {
         self.stale = false;
         self.generation += 1;
         self.hl_cache.clear();
+        self.sql_cache.clear();
         self.decor_cache.clear();
         self.parser.reset();
         freed
@@ -535,13 +540,25 @@ impl SyntaxTree {
     pub fn retained_bytes(&self) -> usize {
         let text = self.parsed.capacity();
         let tree = if self.tree.is_some() || self.preview.is_some() { self.parsed.len() * 3 } else { 0 };
-        let hl: usize = self.hl_cache.0.borrow().1.iter().map(|(_, s)| s.capacity() * std::mem::size_of::<Span>()).sum();
+        let spans = |c: &RangeCache<Vec<Span>>| c.0.borrow().1.iter().map(|(_, s)| s.capacity() * std::mem::size_of::<Span>()).sum::<usize>();
+        let hl = spans(&self.hl_cache) + spans(&self.sql_cache);
         text + tree + hl
     }
 
     /// Spans intersecting `bytes`, non-overlapping and sorted. Innermost capture wins.
     pub fn highlights(&self, text: &str, bytes: Range<usize>) -> Vec<Span> {
         self.hl_cache.get(self.generation, bytes, text.len(), |bytes| self.highlights_uncached(text, bytes))
+    }
+
+    /// [`SyntaxTree::highlights`] with the queries in Python strings colored as SQL.
+    pub fn highlights_sql(&self, text: &str, bytes: Range<usize>) -> Vec<Span> {
+        match &self.tree {
+            Some(tree) if self.lang == Lang::Python => self.sql_cache.get(self.generation, bytes, text.len(), |bytes| {
+                let base = self.highlights(text, bytes.clone());
+                embedded_sql::overlay(tree, text, bytes, base)
+            }),
+            _ => self.highlights(text, bytes),
+        }
     }
 
     fn highlights_uncached(&self, text: &str, bytes: Range<usize>) -> Vec<Span> {

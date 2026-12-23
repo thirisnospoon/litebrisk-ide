@@ -19,6 +19,7 @@
 //! built again, as on the first open.
 
 pub mod env;
+pub mod import_graph;
 pub mod imports;
 mod store;
 mod symbols;

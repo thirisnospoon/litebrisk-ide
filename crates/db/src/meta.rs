@@ -1,7 +1,7 @@
 //! What the tree loads when a table is expanded (keys, foreign keys, indexes), the queries
 //! behind a table's data tab (sort, WHERE filter, pages), and error positions.
 
-use crate::{quote_ident, select_all, Connection, Driver, QueryOutput};
+use crate::{quote_ident, select_all, Connection, Driver, ForeignKey, QueryOutput, Schema};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum KeyKind {
@@ -70,6 +70,65 @@ pub fn table_details(conn: &mut dyn Connection, schema: &str, table: &str) -> Re
         Driver::Postgres => pg_details(conn, schema, table),
         Driver::Mysql => my_details(conn, schema, table),
     }
+}
+
+/// Every foreign key of the database in one query, a row per column; `schemas` are what
+/// [`crate::introspect`] gave. Keys to tables that are not in it (no rights) are left out.
+pub fn foreign_keys(conn: &mut dyn Connection, schemas: &[Schema]) -> Result<Vec<ForeignKey>, String> {
+    // schema, table, key, column, target schema, target table, target column
+    let sql = match conn.driver() {
+        Driver::Sqlite => {
+            "SELECT 'main', m.name, f.id, f.\"from\", 'main', f.\"table\", f.\"to\" FROM sqlite_master m, pragma_foreign_key_list(m.name) f \
+             WHERE m.type = 'table' ORDER BY m.name, f.id, f.seq"
+        }
+        Driver::Postgres => {
+            "SELECT n.nspname, c.relname, k.oid::text, a.attname, fn.nspname, fc.relname, fa.attname FROM pg_constraint k \
+             CROSS JOIN LATERAL unnest(k.conkey, k.confkey) WITH ORDINALITY AS u(col, ref, pos) \
+             JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace \
+             JOIN pg_class fc ON fc.oid = k.confrelid JOIN pg_namespace fn ON fn.oid = fc.relnamespace \
+             JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = u.col JOIN pg_attribute fa ON fa.attrelid = k.confrelid AND fa.attnum = u.ref \
+             WHERE k.contype = 'f' AND k.conparentid = 0 ORDER BY 1, 2, k.oid, u.pos"
+        }
+        Driver::Mysql => {
+            "SELECT TABLE_SCHEMA, TABLE_NAME, CONSTRAINT_NAME, COLUMN_NAME, REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME \
+             FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_NAME IS NOT NULL ORDER BY 1, 2, 3, ORDINAL_POSITION"
+        }
+    };
+    let rows = conn.run(sql, usize::MAX)?.rows;
+    // SQLite keeps the target as it was typed: the catalog has the real name.
+    let find = |schema: &str, table: &str| {
+        let s = schemas.iter().find(|s| s.name == schema)?;
+        s.tables.iter().find(|t| t.name == table).or_else(|| s.tables.iter().find(|t| t.name.eq_ignore_ascii_case(table)))
+    };
+    let mut out: Vec<ForeignKey> = Vec::new();
+    let mut last = None;
+    for r in &rows {
+        let id = (cell(r, 0), cell(r, 1), cell(r, 2));
+        if last.as_ref() != Some(&id) {
+            out.push(ForeignKey {
+                schema: cell(r, 0),
+                table: cell(r, 1),
+                columns: Vec::new(),
+                ref_schema: cell(r, 4),
+                ref_table: find(&cell(r, 4), &cell(r, 5)).map_or_else(|| cell(r, 5), |t| t.name.clone()),
+                ref_columns: Vec::new(),
+            });
+            last = Some(id);
+        }
+        if let Some(k) = out.last_mut() {
+            k.columns.push(cell(r, 3));
+            // `REFERENCES t` without columns points at t's primary key.
+            k.ref_columns.extend(r.get(6).cloned().flatten());
+        }
+    }
+    out.retain_mut(|k| {
+        let (Some(_), Some(target)) = (find(&k.schema, &k.table), find(&k.ref_schema, &k.ref_table)) else { return false };
+        if k.ref_columns.is_empty() {
+            k.ref_columns = target.columns.iter().filter(|c| c.primary_key).map(|c| c.name.clone()).collect();
+        }
+        true
+    });
+    Ok(out)
 }
 
 fn sqlite_details(conn: &mut dyn Connection, table: &str) -> Result<TableDetails, String> {

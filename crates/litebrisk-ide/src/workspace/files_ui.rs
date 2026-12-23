@@ -675,6 +675,7 @@ impl Workspace {
                 },
             ],
         });
+        v.extend(self.diagram_entries(&path));
         v.push(self.path_entries(path.clone()));
         // Open in ▸ Explorer / Terminal (Open In).
         let dir = if is_dir { path.clone() } else { path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| self.root.clone()) };

@@ -9,7 +9,7 @@
 //! nothing foreign lies in them.
 
 use crate::graph::{End, Graph};
-use crate::{Error, MAX_EDGES};
+use crate::Error;
 use std::cmp::Ordering;
 
 /// Space between ranks, and between neighbours in one.
@@ -42,6 +42,8 @@ pub struct Sizes {
     /// edges go down or up) or of the "across" one.
     pub titles: Vec<Size>,
     pub title_along: bool,
+    /// A rank that would be wider than this is laid out as several; infinite for never.
+    pub wrap: f32,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -110,7 +112,11 @@ struct Link {
 pub fn place(g: &Graph, sizes: &Sizes) -> Result<Layout, Error> {
     let mut links = links(g, sizes);
     turn_cycles(g.nodes.len(), &mut links);
-    let ranks = ranks(g.nodes.len(), &links);
+    let mut ranks = ranks(g.nodes.len(), &links);
+    if sizes.wrap.is_finite() {
+        shorter(g.nodes.len(), &mut links, &mut ranks);
+        wrap_ranks(g, sizes, &mut ranks);
+    }
     let mut l = Placer::new(g, sizes, links, &ranks)?;
     l.order();
     l.across()?;
@@ -164,6 +170,57 @@ fn links(g: &Graph, sizes: &Sizes) -> Vec<Link> {
         out.push(Link { edge: i, from, to, turned: false, length: e.length.clamp(least, MAX_LENGTH), items: Vec::new() });
     }
     out
+}
+
+/// Many links in cycles make one long chain of ranks, a picture hundreds of times wider than a
+/// name in it. Then the direction is given up: every link leads towards the most linked node of
+/// its part, so that the ranks are few.
+fn shorter(nodes: usize, links: &mut [Link], ranks: &mut Vec<usize>) {
+    let depth = |ranks: &[usize]| ranks.iter().max().map_or(0, |m| m + 1);
+    if (depth(ranks) as f32) < 1.5 * (nodes as f32).sqrt() {
+        return;
+    }
+    let mut near = vec![Vec::new(); nodes];
+    for l in links.iter() {
+        near[l.from].push(l.to);
+        near[l.to].push(l.from);
+    }
+    let mut hubs: Vec<usize> = (0..nodes).collect();
+    hubs.sort_by_key(|&n| std::cmp::Reverse(near[n].len()));
+    // The order of a walk around each hub, the near ones first.
+    let mut place = vec![usize::MAX; nodes];
+    let mut walk = Vec::with_capacity(nodes);
+    for hub in hubs {
+        if place[hub] != usize::MAX {
+            continue;
+        }
+        let mut next = walk.len();
+        place[hub] = next;
+        walk.push(hub);
+        while next < walk.len() {
+            for &n in &near[walk[next]] {
+                if place[n] == usize::MAX {
+                    place[n] = walk.len();
+                    walk.push(n);
+                }
+            }
+            next += 1;
+        }
+    }
+    let away = |l: &Link| place[l.from] < place[l.to];
+    let turn = |links: &mut [Link], which: &[bool]| {
+        for (l, _) in links.iter_mut().zip(which).filter(|(_, &w)| w) {
+            (l.from, l.to, l.turned) = (l.to, l.from, !l.turned);
+        }
+    };
+    let which: Vec<bool> = links.iter().map(away).collect();
+    turn(links, &which);
+    let few = self::ranks(nodes, links);
+    if depth(&few) * 3 < depth(ranks) * 2 {
+        *ranks = few;
+    } else {
+        turn(links, &which);
+    }
 }
 
 /// The links that leave each node.
@@ -248,6 +305,24 @@ fn ranks(nodes: usize, links: &[Link]) -> Vec<usize> {
     let first = rank.iter().copied().min().unwrap_or(0);
     rank.iter_mut().for_each(|r| *r -= first);
     rank
+}
+
+/// Splits the ranks that are too wide. No edge joins nodes of one rank, so every edge still goes
+/// from a lower rank to a higher one. Nodes of one group stay next to each other.
+fn wrap_ranks(g: &Graph, sizes: &Sizes, ranks: &mut [usize]) {
+    let mut order: Vec<usize> = (0..ranks.len()).collect();
+    order.sort_by_key(|&n| (ranks[n], g.nodes[n].group, n));
+    let (mut rank, mut old, mut width) = (0, None, 0.);
+    for n in order {
+        let w = sizes.nodes[n].across + GAP;
+        if old.is_some_and(|o| o != ranks[n]) || (width > 0. && width + w > sizes.wrap) {
+            rank += 1;
+            width = 0.;
+        }
+        old = Some(ranks[n]);
+        width += w;
+        ranks[n] = rank;
+    }
 }
 
 struct Placer<'a> {
@@ -715,7 +790,7 @@ impl<'a> Placer<'a> {
             let band = bands[self.items[i].rank];
             (self.center[i] - first, (band.from + band.to) / 2.)
         };
-        let mut routes = vec![Route::default(); self.sizes.labels.len().min(MAX_EDGES)];
+        let mut routes = vec![Route::default(); self.sizes.labels.len()];
         for l in &self.links {
             let mut points = Vec::with_capacity(l.items.len() * 2 + 4);
             let (a, b) = (middle(l.from), middle(l.to));

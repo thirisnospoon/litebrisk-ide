@@ -210,7 +210,7 @@ impl Editor {
         cx.notify();
     }
 
-    fn show_punct_completion(&mut self, items: Vec<CompletionItem>, start: usize, punct: &'static str, cx: &mut Context<Self>) -> bool {
+    pub(super) fn show_punct_completion(&mut self, items: Vec<CompletionItem>, start: usize, punct: &'static str, cx: &mut Context<Self>) -> bool {
         self.insight.requery = None;
         self.insight.completion = Some(Completion { items, shown: Vec::new(), selected: 0, top: 0, start, incomplete: false, punct });
         self.refilter_completion();

@@ -72,6 +72,8 @@ pub mod replace_sets;
 mod results;
 mod rounded;
 mod scroll;
+mod sql;
+pub use sql::SqlAt;
 mod squiggle;
 mod sticky;
 mod stripe;
@@ -988,7 +990,10 @@ impl Editor {
         match &self.syntax {
             Some(s) => {
                 let _s = crate::stall::span("editor.highlights");
-                s.highlights(text, range)
+                match settings::sql_in_strings() {
+                    true => s.highlights_sql(text, range),
+                    false => s.highlights(text, range),
+                }
             }
             None if self.is_table() => match settings::csv_colors() {
                 true => self.columns.borrow_mut().highlight(text, range),

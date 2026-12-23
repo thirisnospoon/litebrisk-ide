@@ -146,6 +146,8 @@ pub struct Settings {
     pub complexity_limit: u32,
     /// Names of environment variables are completed from, and checked against, the `.env` files.
     pub env_names: bool,
+    /// Queries in Python strings are colored and completed as SQL.
+    pub sql_in_strings: bool,
     /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
     pub package_versions: bool,
     /// Log files have the Log view: levels in color, filters, following.
@@ -366,6 +368,7 @@ impl Default for Settings {
             complexity_hints: false,
             complexity_limit: DEFAULT_COMPLEXITY_LIMIT,
             env_names: true,
+            sql_in_strings: true,
             package_versions: true,
             log_view: true,
             format_offer: true,
@@ -396,6 +399,7 @@ static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
 /// The limit, 0 when the hints are off.
 static COMPLEXITY: AtomicU32 = AtomicU32::new(0);
 static ENV_NAMES: AtomicBool = AtomicBool::new(true);
+static SQL_IN_STRINGS: AtomicBool = AtomicBool::new(true);
 static PACKAGE_VERSIONS: AtomicBool = AtomicBool::new(true);
 static LOG_VIEW: AtomicBool = AtomicBool::new(true);
 static FORMAT_OFFER: AtomicBool = AtomicBool::new(true);
@@ -582,6 +586,7 @@ fn read(p: &Path) -> Settings {
                 s.complexity_limit = n.clamp(1, 200) as u32;
             }
             s.env_names = flag("env_names").unwrap_or(s.env_names);
+            s.sql_in_strings = flag("sql_in_strings").unwrap_or(s.sql_in_strings);
             s.package_versions = flag("package_versions").unwrap_or(s.package_versions);
             s.log_view = flag("log_view").unwrap_or(s.log_view);
             s.format_offer = flag("format_offer").unwrap_or(s.format_offer);
@@ -648,6 +653,7 @@ pub fn apply(s: &Settings) {
     CODE_VISION_USAGES.store(s.code_vision_usages, Ordering::Relaxed);
     COMPLEXITY.store(if s.complexity_hints { s.complexity_limit } else { 0 }, Ordering::Relaxed);
     ENV_NAMES.store(s.env_names, Ordering::Relaxed);
+    SQL_IN_STRINGS.store(s.sql_in_strings, Ordering::Relaxed);
     PACKAGE_VERSIONS.store(s.package_versions, Ordering::Relaxed);
     LOG_VIEW.store(s.log_view, Ordering::Relaxed);
     FORMAT_OFFER.store(s.format_offer, Ordering::Relaxed);
@@ -805,6 +811,7 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "complexity_hints": s.complexity_hints,
         "complexity_limit": s.complexity_limit,
         "env_names": s.env_names,
+        "sql_in_strings": s.sql_in_strings,
         "package_versions": s.package_versions,
         "log_view": s.log_view,
         "format_offer": s.format_offer,
@@ -1026,6 +1033,10 @@ pub fn log_view() -> bool {
 pub fn format_offer() -> bool {
     FORMAT_OFFER.load(Ordering::Relaxed)
 }
+pub fn sql_in_strings() -> bool {
+    SQL_IN_STRINGS.load(Ordering::Relaxed)
+}
+
 pub fn package_versions() -> bool {
     PACKAGE_VERSIONS.load(Ordering::Relaxed)
 }
@@ -1252,6 +1263,7 @@ mod tests {
             complexity_hints: true,
             complexity_limit: 9,
             env_names: false,
+            sql_in_strings: false,
             package_versions: false,
             log_view: false,
             format_offer: false,
@@ -1352,6 +1364,7 @@ mod tests {
             "complexity_hints": false,
             "complexity_limit": 15,
             "env_names": true,
+            "sql_in_strings": true,
             "package_versions": true,
             "log_view": true,
             "format_offer": true,

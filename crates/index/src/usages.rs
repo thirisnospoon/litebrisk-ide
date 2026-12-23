@@ -136,7 +136,7 @@ fn is_string_prefix(w: &str) -> bool {
 
 /// The index after the string literal that starts with the quote at `i` (single or triple
 /// quoted; backslash escapes skipped). An unclosed one-line string ends at the line's end.
-fn skip_string(b: &[u8], i: usize) -> usize {
+pub(crate) fn skip_string(b: &[u8], i: usize) -> usize {
     let q = b[i];
     let triple = b.len() >= i + 3 && b[i + 1] == q && b[i + 2] == q;
     let mut j = if triple { i + 3 } else { i + 1 };

@@ -56,6 +56,9 @@ pub enum Ink {
     Paper,
     NoteFill,
     NoteStroke,
+    /// What is wrong: import cycles.
+    Alert,
+    AlertFill,
     /// One of a series of distinct colors (the slices of a pie).
     Series(usize),
 }
@@ -137,10 +140,10 @@ impl Diagram {
     }
 
     /// A solid arrow head whose tip is `tip`, pointing along (`dx`, `dy`), a unit vector.
-    pub(crate) fn arrow(&mut self, tip: Point, dx: f32, dy: f32) {
+    pub(crate) fn arrow(&mut self, tip: Point, dx: f32, dy: f32, ink: Ink) {
         let base = pt(tip.x - dx * ARROW, tip.y - dy * ARROW);
         let side = ARROW * 0.48;
-        self.polygon(&[tip, pt(base.x - dy * side, base.y + dx * side), pt(base.x + dy * side, base.y - dx * side)], Some(Ink::Line), None);
+        self.polygon(&[tip, pt(base.x - dy * side, base.y + dx * side), pt(base.x + dy * side, base.y - dx * side)], Some(ink), None);
     }
 
     /// The diagram's title above it; everything moves down.

@@ -2,7 +2,7 @@ Where the icons in this folder come from:
 
 - Litebrisk IDE's own, drawn for this project and covered by Litebrisk IDE's license (GPL-3.0, see LICENSE and NOTICE):
   tw-* (tool window and Run / Debug toolbar icons), ft-* (file types and folders),
-  island-* (panel corners), dot, play-solid, stop-solid, table.
+  island-* (panel corners), dot, diagram, play-solid, stop-solid, table.
   ft-py-a / ft-py-b and ft-nb-a / ft-nb-b are simplified drawings of the Python and Jupyter
   logos, used only to mark files of those types. "Python" and the Python logos are trademarks
   of the Python Software Foundation; "Jupyter" is a trademark of LF Charities. Litebrisk IDE is not

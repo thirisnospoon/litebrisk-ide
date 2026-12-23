@@ -62,6 +62,7 @@ pub fn draw(g: &Graph) -> Result<Diagram, Error> {
         labels: g.edges.iter().map(|e| e.label.as_ref().map(|l| turn((l.w + 10., l.h + 4.)))).collect(),
         titles,
         title_along: !horizontal,
+        wrap: f32::INFINITY,
     };
     let l = place(g, &sizes)?;
     let mut p = Painter { g, boxes, l, d: Diagram::default() };
@@ -74,6 +75,65 @@ pub fn draw(g: &Graph) -> Result<Diagram, Error> {
     p.titles();
     p.nodes();
     Ok(p.d)
+}
+
+/// A layout's route as a fine polyline: straight where the way keeps its place across, curves
+/// between.
+pub(crate) fn polyline(way: &[(f32, f32)]) -> Vec<(f32, f32)> {
+    let mut out = Vec::new();
+    for w in way.windows(2) {
+        let (a, b) = (w[0], w[1]);
+        if (a.0 - b.0).abs() < 0.5 {
+            out.extend([a, b]);
+            continue;
+        }
+        // Leaves and arrives along the edges' direction.
+        let middle = (a.1 + b.1) / 2.;
+        out.extend((0..=CURVE_STEPS).map(|k| {
+            let t = k as f32 / CURVE_STEPS as f32;
+            let s = 1. - t;
+            let mix = |p: f32, q: f32, r: f32, u: f32| s * s * s * p + 3. * s * s * t * q + 3. * s * t * t * r + t * t * t * u;
+            (mix(a.0, a.0, b.0, b.0), mix(a.1, middle, middle, b.1))
+        }));
+    }
+    out
+}
+
+/// Draws the tip at the end of `points` and shortens the line to where the tip starts.
+pub(crate) fn tip_at(d: &mut Diagram, points: &mut Vec<Point>, tip: Tip, ink: Ink) {
+    let Some(&end) = points.last() else { return };
+    if tip == Tip::None {
+        return;
+    }
+    let length = if tip == Tip::Circle { 8. } else { ARROW };
+    let Some(i) = points.iter().rposition(|p| (p.x - end.x).hypot(p.y - end.y) >= length) else { return };
+    // The point at that distance from the end, on the piece that crosses it.
+    let (a, b) = (points[i], points[i + 1]);
+    let (da, db) = ((a.x - end.x).hypot(a.y - end.y), (b.x - end.x).hypot(b.y - end.y));
+    let t = if da > db { (da - length) / (da - db) } else { 0. };
+    let base = pt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+    let (dx, dy) = ((end.x - base.x) / length, (end.y - base.y) / length);
+    match tip {
+        Tip::Arrow => {
+            points.truncate(i + 1);
+            // A little into the head, so no gap shows.
+            points.push(pt(base.x + dx, base.y + dy));
+            d.arrow(end, dx, dy, ink);
+        }
+        Tip::Circle => {
+            points.truncate(i + 1);
+            points.push(base);
+            d.circle(pt(end.x - dx * 4., end.y - dy * 4.), 4., Some(Ink::Paper), Stroke::new(ink, 1.4));
+        }
+        Tip::Cross => {
+            let c = pt(end.x - dx * 6., end.y - dy * 6.);
+            for s in [1., -1.] {
+                let (x, y) = ((dx + s * dy) * 3.6, (dy - s * dx) * 3.6);
+                d.line(pt(c.x - x, c.y - y), pt(c.x + x, c.y + y), Stroke::new(ink, 1.6));
+            }
+        }
+        Tip::None => {}
+    }
 }
 
 struct Painter<'a> {
@@ -148,24 +208,7 @@ impl Painter<'_> {
     /// The edge as a fine polyline, cut where it meets the shapes at its ends.
     fn route_points(&self, i: usize) -> Vec<Point> {
         let e = &self.g.edges[i];
-        let way = &self.l.routes[i].points;
-        let mut out = Vec::new();
-        for w in way.windows(2) {
-            let (a, b) = (w[0], w[1]);
-            if (a.0 - b.0).abs() < 0.5 {
-                out.extend([a, b]);
-                continue;
-            }
-            // Leaves and arrives along the edges' direction.
-            let middle = (a.1 + b.1) / 2.;
-            out.extend((0..=CURVE_STEPS).map(|k| {
-                let t = k as f32 / CURVE_STEPS as f32;
-                let s = 1. - t;
-                let mix = |p: f32, q: f32, r: f32, u: f32| s * s * s * p + 3. * s * s * t * q + 3. * s * t * t * r + t * t * t * u;
-                (mix(a.0, a.0, b.0, b.0), mix(a.1, middle, middle, b.1))
-            }));
-        }
-        let mut points: Vec<Point> = out.into_iter().map(|p| self.xy(p)).collect();
+        let mut points: Vec<Point> = polyline(&self.l.routes[i].points).into_iter().map(|p| self.xy(p)).collect();
         points.dedup_by(|a, b| (a.x - b.x).abs() + (a.y - b.y).abs() < 0.01);
         if let End::Group(g) = e.to {
             leave(&mut points, self.group_rect(g));
@@ -228,51 +271,14 @@ impl Painter<'_> {
     }
 
     fn edge(&mut self, mut points: Vec<Point>, line: Line, tail: Tip, head: Tip) {
-        self.tip(&mut points, head);
+        tip_at(&mut self.d, &mut points, head, Ink::Line);
         points.reverse();
-        self.tip(&mut points, tail);
+        tip_at(&mut self.d, &mut points, tail, Ink::Line);
         points.reverse();
         let Some((first, rest)) = points.split_first() else { return };
         let path = std::iter::once(Segment::Move(*first)).chain(rest.iter().map(|p| Segment::Line(*p))).collect();
         let stroke = Stroke { ink: Ink::Line, width: if line == Line::Thick { 3. } else { 1.4 }, dashed: line == Line::Dotted };
         self.d.path(path, None, Some(stroke));
-    }
-
-    /// Draws the tip at the end of `points` and shortens the line to where the tip starts.
-    fn tip(&mut self, points: &mut Vec<Point>, tip: Tip) {
-        let Some(&end) = points.last() else { return };
-        if tip == Tip::None {
-            return;
-        }
-        let length = if tip == Tip::Circle { 8. } else { ARROW };
-        let Some(i) = points.iter().rposition(|p| (p.x - end.x).hypot(p.y - end.y) >= length) else { return };
-        // The point at that distance from the end, on the piece that crosses it.
-        let (a, b) = (points[i], points[i + 1]);
-        let (da, db) = ((a.x - end.x).hypot(a.y - end.y), (b.x - end.x).hypot(b.y - end.y));
-        let t = if da > db { (da - length) / (da - db) } else { 0. };
-        let base = pt(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
-        let (dx, dy) = ((end.x - base.x) / length, (end.y - base.y) / length);
-        match tip {
-            Tip::Arrow => {
-                points.truncate(i + 1);
-                // A little into the head, so no gap shows.
-                points.push(pt(base.x + dx, base.y + dy));
-                self.d.arrow(end, dx, dy);
-            }
-            Tip::Circle => {
-                points.truncate(i + 1);
-                points.push(base);
-                self.d.circle(pt(end.x - dx * 4., end.y - dy * 4.), 4., Some(Ink::Paper), Stroke::new(Ink::Line, 1.4));
-            }
-            Tip::Cross => {
-                let c = pt(end.x - dx * 6., end.y - dy * 6.);
-                for s in [1., -1.] {
-                    let (x, y) = ((dx + s * dy) * 3.6, (dy - s * dx) * 3.6);
-                    self.d.line(pt(c.x - x, c.y - y), pt(c.x + x, c.y + y), Stroke::new(Ink::Line, 1.6));
-                }
-            }
-            Tip::None => {}
-        }
     }
 
     fn nodes(&mut self) {

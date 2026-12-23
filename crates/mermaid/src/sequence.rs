@@ -502,7 +502,7 @@ fn tip(d: &mut Diagram, at: Point, s: f32, head: Head) {
     let stroke = Stroke::new(Ink::Line, 1.5);
     match head {
         Head::None => {}
-        Head::Filled => d.arrow(at, s, 0.),
+        Head::Filled => d.arrow(at, s, 0., Ink::Line),
         Head::Open => {
             let path = vec![Segment::Move(pt(at.x - 8. * s, at.y - 5.)), Segment::Line(at), Segment::Line(pt(at.x - 8. * s, at.y + 5.))];
             d.path(path, None, stroke);

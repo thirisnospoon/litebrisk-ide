@@ -299,6 +299,7 @@ impl Workspace {
             Some(Tab::Folders(v)) => v.clone().into_any_element(),
             Some(Tab::Big(v)) => v.clone().into_any_element(),
             Some(Tab::Hex(v)) => v.clone().into_any_element(),
+            Some(Tab::Graph(v)) => v.clone().into_any_element(),
             None => self.render_welcome(cx).into_any_element(),
         }
     }
@@ -443,6 +444,7 @@ impl Workspace {
                 Tab::Merge(m) => (m.read(cx).title.clone(), Some(m.read(cx).path.clone())),
                 Tab::Data(v) => (v.read(cx).title.clone(), None),
                 Tab::Folders(v) => (v.read(cx).title.clone(), None),
+                Tab::Graph(v) => (v.read(cx).title.clone(), None),
                 Tab::Image(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Document(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Notebook(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
@@ -664,6 +666,7 @@ fn same_tab(a: &Tab, b: &Tab) -> bool {
         (Tab::Folders(x), Tab::Folders(y)) => x == y,
         (Tab::Big(x), Tab::Big(y)) => x == y,
         (Tab::Hex(x), Tab::Hex(y)) => x == y,
+        (Tab::Graph(x), Tab::Graph(y)) => x == y,
         _ => false,
     }
 }

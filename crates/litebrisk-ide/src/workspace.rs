@@ -8,6 +8,7 @@ mod clone_ui;
 mod commit_checks_ui;
 mod console_ui;
 mod css_ui;
+mod db_diagram_ui;
 mod db_ui;
 mod debug;
 mod disk_ui;
@@ -97,6 +98,7 @@ mod problems_ui;
 mod profile_ui;
 mod project_color_ui;
 mod project_setup_ui;
+mod project_map_ui;
 pub(crate) mod project_ui;
 mod python_env;
 mod requirements_ui;
@@ -117,6 +119,8 @@ mod shortcut_hints_ui;
 #[cfg(feature = "smoke")]
 mod smoke;
 mod spell_ui;
+mod sql_complete_ui;
+mod sql_strings_ui;
 mod splitter_ui;
 mod status_ui;
 mod tabs_ui;
@@ -369,6 +373,8 @@ pub enum Tab {
     Big(Entity<crate::big_view::BigView>),
     /// A binary file.
     Hex(Entity<crate::hex_view::HexView>),
+    /// A database diagram or the project diagram.
+    Graph(Entity<crate::graph_view::GraphView>),
 }
 
 impl Tab {
@@ -385,6 +391,7 @@ impl Tab {
             Tab::Folders(v) => v.entity_id(),
             Tab::Big(v) => v.entity_id(),
             Tab::Hex(v) => v.entity_id(),
+            Tab::Graph(v) => v.entity_id(),
         }
     }
 
@@ -404,6 +411,7 @@ impl Tab {
             Tab::Folders(v) => v.read(cx).focus_handle(cx),
             Tab::Big(v) => v.read(cx).focus_handle(cx),
             Tab::Hex(v) => v.read(cx).focus_handle(cx),
+            Tab::Graph(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -601,6 +609,9 @@ pub struct Workspace {
     welcome_back: welcome_back_ui::WelcomeBack,
     file_job: file_job_ui::FileJob,
     deploy: deploy_ui::Deploy,
+    sql_runs: sql_strings_ui::SqlRuns,
+    diagrams: Vec<db_diagram_ui::DbDiagram>,
+    project_map: Option<project_map_ui::ProjectMap>,
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
@@ -981,6 +992,9 @@ impl Workspace {
             welcome_back: Default::default(),
             file_job: Default::default(),
             deploy: Default::default(),
+            sql_runs: Default::default(),
+            diagrams: Vec::new(),
+            project_map: None,
             new_project: None,
             seq: None,
             json_classes: None,
@@ -1145,6 +1159,7 @@ impl Workspace {
             Some(Tab::Diff(d)) => d.read(cx).live_editor(),
             Some(Tab::Merge(m)) => Some(m.read(cx).editor()),
             Some(Tab::Notebook(v)) => v.read(cx).focused_editor(window, cx),
+            Some(Tab::Graph(v)) => Some(v.read(cx).search_field().clone()),
             _ => None,
         };
         {
@@ -1177,7 +1192,7 @@ impl Workspace {
             Some(Tab::Folders(v)) => Some(v.read(cx).filter_field().clone()),
             _ => None,
         };
-        let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders);
+        let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields());
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1328,6 +1343,13 @@ impl Workspace {
         self.focus_editor(window, cx);
         window.set_window_title(&format!("{} – {} - Litebrisk IDE", self.project_name(), path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
         cx.notify();
+    }
+
+    fn active_graph(&self) -> Option<&Entity<crate::graph_view::GraphView>> {
+        match self.active.and_then(|i| self.tabs.get(i)) {
+            Some(Tab::Graph(v)) => Some(v),
+            _ => None,
+        }
     }
 
     fn add_tab(&mut self, tab: Tab) {
@@ -1657,7 +1679,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) || self.new_project_key(e, window, cx) {
+        if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) || self.new_project_key(e, window, cx) || self.sql_run_key(e, window, cx) {
             cx.stop_propagation();
             return;
         }
@@ -1743,6 +1765,7 @@ impl Workspace {
             || self.endpoints_key(e, window, cx)
             || self.active_table(cx).is_some_and(|v| v.update(cx, |v, cx| v.filter_key(&e.keystroke, window, cx)))
             || self.translations_key(e, window, cx)
+            || self.active_graph().cloned().is_some_and(|v| v.update(cx, |v, cx| v.key(&e.keystroke, window, cx)))
         {
             cx.stop_propagation();
             return;
@@ -2025,6 +2048,7 @@ impl Workspace {
             A::ShowLineValue => self.show_line_value(window, cx),
             A::LiveResults => self.toggle_live(cx),
             A::TogglePythonPackages => self.toggle_python_packages(window, cx),
+            A::ShowProjectDiagram => self.show_project_diagram(window, cx),
             A::SyncPythonEnvironment => match run::pyproj::detect(&self.root) {
                 Some(m) => self.sync_env(m, cx),
                 None => {
@@ -2058,6 +2082,7 @@ impl Workspace {
             | A::RefreshDatabase
             | A::Disconnect
             | A::JumpToDdl
+            | A::ShowDatabaseDiagram
             | A::GridAddRow
             | A::GridDeleteRows
             | A::GridSetNull
@@ -2083,6 +2108,11 @@ impl Workspace {
             A::Find if self.active_table(cx).is_some() => {
                 if let Some(v) = self.active_table(cx) {
                     window.focus(&v.read(cx).filter_field().read(cx).focus_handle(cx));
+                }
+            }
+            A::Find if self.active_graph().is_some() => {
+                if let Some(v) = self.active_graph() {
+                    window.focus(&v.read(cx).search_field().read(cx).focus_handle(cx));
                 }
             }
             A::ToggleCsvTable => self.toggle_csv_table(window, cx),
@@ -3195,6 +3225,7 @@ impl Workspace {
                     Tab::Data(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
                     Tab::Folders(v) => (v.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
+                    Tab::Graph(v) => (v.read(cx).title.clone(), "⊟", Theme::hues().blue, None, false),
                     Tab::Image(_) | Tab::Document(_) => {
                         let title = match t {
                             Tab::Image(v) => v.read(cx).title.clone(),
@@ -4180,6 +4211,7 @@ impl Render for Workspace {
             .children(self.render_git_dialog(cx).map(|e| fade_in("git-dialog-in", e, Enter::Dialog)))
             .children(self.render_rebase_dialog(cx).map(|e| fade_in("rebase-dialog-in", e, Enter::Dialog)))
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
+            .children(self.render_sql_run(window, cx).map(|e| fade_in("sql-run-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_project_setup(cx).map(|e| fade_in("project-setup-in", e, Enter::Dialog)))
             .children(self.render_deploy_config(window, cx).map(|e| fade_in("deploy-config-in", e, Enter::Dialog)))
