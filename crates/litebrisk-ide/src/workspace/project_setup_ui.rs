@@ -9,7 +9,7 @@ use crate::theme::{mono_font, ui_px, Theme};
 use crate::ui_kit;
 use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
-use gpui::{div, px, uniform_list, Context, FocusHandle, KeyDownEvent, ScrollStrategy, SharedString, UniformListScrollHandle, Window};
+use gpui::{div, px, uniform_list, Context, FocusHandle, KeyDownEvent, ScrollStrategy, SharedString, Task, UniformListScrollHandle, Window};
 use i18n::{tr, trf};
 use run::env::logged::Log;
 use run::InterpKind;
@@ -29,6 +29,7 @@ pub(super) struct ProjectSetup {
     /// Asked for since the project opened: the machine is looked at again after every new
     /// environment, the offer comes once.
     checked: bool,
+    look: Option<Task<()>>,
     offer: Option<Plan>,
     dialog: Option<Dialog>,
     /// The dialog is on screen; hidden, its steps go on.
@@ -147,7 +148,8 @@ impl Workspace {
             }
             Some(setup::plan(&root, &Found::look(&all), None, &runs)).filter(Plan::worth_offering)
         });
-        cx.spawn(async move |this, cx| {
+        // Held, so that a newer look or "Never" ends this one: its answer would be out of date.
+        self.project_setup.look = Some(cx.spawn(async move |this, cx| {
             let Some(plan) = task.await else { return };
             let _ = this.update(cx, |this, cx| {
                 // Not when an environment was chosen or is being made meanwhile.
@@ -157,8 +159,7 @@ impl Workspace {
                     cx.notify();
                 }
             });
-        })
-        .detach();
+        }));
     }
 
     /// Set Up Project…: the steps for this project as it is now, or the ones running.
@@ -327,6 +328,7 @@ impl Workspace {
     }
 
     fn decline_project_setup(&mut self, cx: &mut Context<Self>) {
+        self.project_setup.look = None;
         self.project_setup.offer = None;
         let saved = project::create_state_dir(&self.root).and_then(|_| std::fs::write(project::state_file(&self.root, DECLINED), ""));
         self.status = match saved {
@@ -564,6 +566,7 @@ impl Workspace {
 
     pub(super) fn project_setup_look_again(&mut self, cx: &mut Context<Self>) {
         self.project_setup.checked = false;
+        self.project_setup.look = None;
         self.check_project_setup(cx);
     }
 
