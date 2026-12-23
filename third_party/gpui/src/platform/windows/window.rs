@@ -851,6 +851,11 @@ impl PlatformWindow for WindowsWindow {
         self.0.state.borrow_mut().renderer.draw(scene).log_err();
     }
 
+    // litebrisk
+    fn picture(&self, scene: &Scene) -> Result<image::RgbImage> {
+        self.0.state.borrow_mut().renderer.picture(scene)
+    }
+
     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {
         self.0.state.borrow().renderer.sprite_atlas()
     }

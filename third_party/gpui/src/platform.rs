@@ -501,6 +501,10 @@ pub(crate) trait PlatformWindow: HasWindowHandle + HasDisplayHandle {
     fn on_close(&self, callback: Box<dyn FnOnce()>);
     fn on_appearance_changed(&self, callback: Box<dyn FnMut()>);
     fn draw(&self, scene: &Scene);
+    // litebrisk: the scene as pixels, without showing it.
+    fn picture(&self, _scene: &Scene) -> Result<image::RgbImage> {
+        Err(anyhow::anyhow!("not supported on this system"))
+    }
     fn completed_frame(&self) {}
     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas>;
 

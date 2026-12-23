@@ -127,6 +127,7 @@ impl ShapedLine {
         cx: &mut App,
     ) -> Result<()> {
         paint_line(
+            &self.text,
             origin,
             &self.layout,
             line_height,
@@ -199,6 +200,7 @@ impl WrappedLine {
         };
 
         paint_line(
+            &self.text,
             origin,
             &self.layout.unwrapped_layout,
             line_height,
@@ -244,7 +246,35 @@ impl WrappedLine {
     }
 }
 
+/// litebrisk: a text as it was painted, for [`Window::picture`].
+pub struct PaintedText {
+    /// The text of the line.
+    pub text: SharedString,
+    /// The byte of the text each glyph stands for, and the glyph's place in the window.
+    pub glyphs: Vec<(usize, Bounds<Pixels>)>,
+    /// What was not clipped away.
+    pub clip: Bounds<Pixels>,
+}
+
+impl PaintedText {
+    fn new(text: &SharedString, layout: &LineLayout, at: Vec<Point<Pixels>>, line_height: Pixels, clip: Bounds<Pixels>) -> Self {
+        let shaped: Vec<_> = layout.runs.iter().flat_map(|r| &r.glyphs).map(|g| (g.index, g.position.x)).collect();
+        // A piece of a long line counts its bytes from the start of the whole line.
+        let past = shaped.iter().any(|g| g.0 >= text.len());
+        let first = if past { shaped.iter().map(|g| g.0).min().unwrap_or(0) } else { 0 };
+        let ends = shaped.iter().skip(1).map(|g| g.1).chain([layout.width]);
+        let glyphs = shaped
+            .iter()
+            .zip(ends)
+            .zip(at)
+            .map(|((g, end), at)| (g.0 - first, Bounds::new(at, size((end - g.1).max(px(0.)), line_height))))
+            .collect();
+        Self { text: text.clone(), glyphs, clip }
+    }
+}
+
 fn paint_line(
+    text: &SharedString,
     origin: Point<Pixels>,
     layout: &LineLayout,
     line_height: Pixels,
@@ -263,6 +293,7 @@ fn paint_line(
         ),
     );
     window.paint_layer(line_bounds, |window| {
+        let mut painted = window.painted_texts.is_some().then(Vec::new);
         let padding_top = (line_height - layout.ascent - layout.descent) / 2.;
         let baseline_offset = point(px(0.), padding_top + layout.ascent);
         let mut decoration_runs = decoration_runs.iter();
@@ -335,6 +366,9 @@ fn paint_line(
                     glyph_origin.y += line_height;
                 }
                 prev_glyph_position = glyph.position;
+                if let Some(painted) = &mut painted {
+                    painted.push(glyph_origin);
+                }
 
                 let mut finished_underline: Option<(Point<Pixels>, UnderlineStyle)> = None;
                 let mut finished_strikethrough: Option<(Point<Pixels>, StrikethroughStyle)> = None;
@@ -477,6 +511,12 @@ fn paint_line(
             );
         }
 
+        if let Some(at) = painted {
+            let clip = window.content_mask().bounds;
+            if let Some(texts) = &mut window.painted_texts {
+                texts.push(PaintedText::new(text, layout, at, line_height, clip));
+            }
+        }
         Ok(())
     })
 }

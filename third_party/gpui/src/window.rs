@@ -862,6 +862,8 @@ pub struct Window {
     active: Rc<Cell<bool>>,
     hovered: Rc<Cell<bool>>,
     pub(crate) needs_present: Rc<Cell<bool>>,
+    /// litebrisk: the texts being painted, while [`Window::picture`] draws.
+    pub(crate) painted_texts: Option<Vec<crate::PaintedText>>,
     pub(crate) last_input_timestamp: Rc<Cell<Instant>>,
     pub(crate) refreshing: bool,
     pub(crate) activation_observers: SubscriberSet<(), AnyObserver>,
@@ -1245,6 +1247,7 @@ impl Window {
             active,
             hovered,
             needs_present,
+            painted_texts: None,
             last_input_timestamp,
             refreshing: false,
             activation_observers: SubscriberSet::new(),
@@ -2006,6 +2009,16 @@ impl Window {
             self.mark_view_dirty(entity);
         }
         self.invalidator.replace_views(views);
+    }
+
+    /// litebrisk: this window as it is now, drawn anew into pixels that are read back, not
+    /// taken from the screen; and the texts painted in it. Not while the window's view updates.
+    pub fn picture(&mut self, cx: &mut App) -> Result<(image::RgbImage, Vec<crate::PaintedText>)> {
+        self.refresh();
+        self.painted_texts = Some(Vec::new());
+        self.draw(cx).clear();
+        let texts = self.painted_texts.take().unwrap_or_default();
+        Ok((self.platform_window.picture(&self.rendered_frame.scene)?, texts))
     }
 
     #[profiling::function]

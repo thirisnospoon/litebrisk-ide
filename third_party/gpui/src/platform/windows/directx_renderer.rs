@@ -284,6 +284,58 @@ impl DirectXRenderer {
     }
 
     pub(crate) fn draw(&mut self, scene: &Scene) -> Result<()> {
+        self.render(scene)?;
+        self.present()
+    }
+
+    /// litebrisk: the scene as pixels. It is drawn where the next frame will be, which is
+    /// cleared before that frame, and never shown.
+    pub(crate) fn picture(&mut self, scene: &Scene) -> Result<image::RgbImage> {
+        self.render(scene)?;
+        let (width, height) = (self.resources.width, self.resources.height);
+        let desc = D3D11_TEXTURE2D_DESC {
+            Width: width,
+            Height: height,
+            MipLevels: 1,
+            ArraySize: 1,
+            Format: RENDER_TARGET_FORMAT,
+            SampleDesc: DXGI_SAMPLE_DESC {
+                Count: 1,
+                Quality: 0,
+            },
+            Usage: D3D11_USAGE_STAGING,
+            BindFlags: 0,
+            CPUAccessFlags: D3D11_CPU_ACCESS_READ.0 as u32,
+            MiscFlags: 0,
+        };
+        let context = &self.devices.device_context;
+        let mut copy = None;
+        let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
+        unsafe {
+            self.devices
+                .device
+                .CreateTexture2D(&desc, None, Some(&mut copy))?;
+        }
+        let copy = copy.context("No texture to copy the frame to")?;
+        let mut out = image::RgbImage::new(width, height);
+        unsafe {
+            context.CopyResource(&copy, &*self.resources.render_target);
+            context.Map(&copy, 0, D3D11_MAP_READ, 0, Some(&mut mapped))?;
+            for (y, row) in out.chunks_exact_mut(width as usize * 3).enumerate() {
+                let from = std::slice::from_raw_parts(
+                    (mapped.pData as *const u8).add(y * mapped.RowPitch as usize),
+                    width as usize * 4,
+                );
+                for (to, bgra) in row.chunks_exact_mut(3).zip(from.chunks_exact(4)) {
+                    to.copy_from_slice(&[bgra[2], bgra[1], bgra[0]]);
+                }
+            }
+            context.Unmap(&copy, 0);
+        }
+        Ok(out)
+    }
+
+    fn render(&mut self, scene: &Scene) -> Result<()> {
         self.pre_draw()?;
         for batch in scene.batches() {
             match batch {
@@ -312,7 +364,7 @@ impl DirectXRenderer {
                     scene.polychrome_sprites.len(),
                     scene.surfaces.len(),))?;
         }
-        self.present()
+        Ok(())
     }
 
     pub(crate) fn resize(&mut self, new_size: Size<DevicePixels>) -> Result<()> {
