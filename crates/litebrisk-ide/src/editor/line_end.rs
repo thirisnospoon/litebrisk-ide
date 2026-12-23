@@ -1,7 +1,8 @@
-//! What stands after a line's code: the text of its most severe problem, and on the caret's
-//! line who changed it last ("Andrii, 3 days ago: Fix the login").
+//! What stands after a line's code: the text of its most severe problem, else the time of
+//! a function after Profile, and on the caret's line who changed it last ("Andrii, 3 days ago:
+//! Fix the login").
 //!
-//! Neither moves while the user types. Problems follow the text through the edits, and new
+//! None of them moves while the user types. Problems follow the text through the edits, and new
 //! ones are taken in once typing has paused; the blame is that of HEAD, looked up through the
 //! change marks, and only after the caret has rested.
 
@@ -135,7 +136,14 @@ pub(super) struct Painted {
     line: usize,
     text: SharedString,
     bounds: Bounds<Pixels>,
-    blame: bool,
+    kind: Kind,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Kind {
+    Problem,
+    Time,
+    Blame,
 }
 
 pub(super) type PaintedTexts = Rc<RefCell<Vec<Painted>>>;
@@ -298,7 +306,13 @@ impl Editor {
     }
 
     fn blame_at_point(&self, p: Point<Pixels>) -> bool {
-        self.caret_blame.author.as_ref().is_some_and(|a| a.commit.is_some()) && self.line_end_texts.borrow().iter().any(|t| t.blame && t.bounds.contains(&p))
+        let shown = || self.line_end_texts.borrow().iter().any(|t| t.kind == Kind::Blame && t.bounds.contains(&p));
+        self.caret_blame.author.as_ref().is_some_and(|a| a.commit.is_some()) && shown()
+    }
+
+    /// The line whose time after Profile is under `p`.
+    pub(super) fn time_at_point(&self, p: Point<Pixels>) -> Option<usize> {
+        self.line_end_texts.borrow().iter().find(|t| t.kind == Kind::Time && t.bounds.contains(&p)).map(|t| t.line)
     }
 
     /// The pointer moved; true over the author of the caret's line.
@@ -332,22 +346,28 @@ impl Editor {
                 LineProblems::Caret if !on_caret => None,
                 _ => self.line_problem(line),
             };
-            let author = self.caret_blame.author.as_ref().filter(|_| on_caret);
+            // One quiet text at a time: a time gives way to a problem and to the debugger's values,
+            // the author to a time.
+            let time = self.profile_hint(line).filter(|_| problem.is_none() && self.inline_value(line).is_none());
+            let author = self.caret_blame.author.as_ref().filter(|_| on_caret && time.is_none());
             let mut x = end.x + char_w * GAP;
-            let mut add = |text: &SharedString, color: Hsla, underlined: bool, blame: bool, whole: bool| {
+            let mut add = |text: &SharedString, color: Hsla, underlined: bool, kind: Kind, whole: bool| {
                 let Some(label) = fit(text, color, underlined, right - x, whole, char_w, window) else { return };
                 let bounds = Bounds::new(point(x, end.y), size(label.width, px(line_height())));
                 x += label.width + char_w * GAP;
-                painted.push(Painted { line, text: label.text.clone(), bounds, blame });
+                painted.push(Painted { line, text: label.text.clone(), bounds, kind });
                 shaped.push((bounds.origin, label));
             };
             if let Some((severity, text)) = &problem {
-                add(text, Theme::line_problem(*severity), false, false, false);
+                add(text, Theme::line_problem(*severity), false, Kind::Problem, false);
+            }
+            if let Some(time) = time {
+                add(time, Theme::line_blame(), false, Kind::Time, true);
             }
             if let Some(author) = author {
                 let hover = self.caret_blame.hover;
                 // After a problem only when all of it fits.
-                add(&author.text, if hover { Theme::accent() } else { Theme::line_blame() }, hover, true, problem.is_some());
+                add(&author.text, if hover { Theme::accent() } else { Theme::line_blame() }, hover, Kind::Blame, problem.is_some());
             }
         }
         *self.line_end_texts.borrow_mut() = painted;
@@ -370,7 +390,7 @@ impl Editor {
     /// Smokes: a click on the author of the caret's line.
     #[cfg(feature = "smoke")]
     pub fn click_blame_for_smoke(&mut self, cx: &mut Context<Self>) -> bool {
-        let at = self.line_end_texts.borrow().iter().find(|t| t.blame).map(|t| t.bounds.center());
+        let at = self.line_end_texts.borrow().iter().find(|t| t.kind == Kind::Blame).map(|t| t.bounds.center());
         at.is_some_and(|p| self.blame_hover(Some(p), cx) && self.blame_click(p, cx))
     }
 }

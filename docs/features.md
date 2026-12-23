@@ -659,6 +659,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - In the editor, executed lines get a green bar in the gutter and missed lines a red one. Marks in a file disappear once it is edited.
 - Profile (Run → Profile, Find Action): runs under cProfile (`<state>/profile.pstats`), then opens the Profiler tool window with a table of functions: Name (`function (file:line)`, builtins in grey), Call Count (`total/primitive` for recursion), Own Time and Time in milliseconds. Click a header to sort, click again to reverse (default is Own Time, descending). Double click or `Enter` opens the function in the editor.
 
+- After Profile the time of a function stands at its `def`, in grey: `1.2 s · 38%`, with everything it called, and its share of the whole run; hover it for the calls and the function's own time. Functions under 1% get none. It shows in every file of the run, also one opened later, until the file changes or ✕ in the Profiler window clears the profile. A problem or a debugger's value on the line takes its place. Settings → Editor → Appearance → Profiler turns it off.
 ### Plots
 
 - `plt.show()` in a script you run or debug puts its matplotlib figures into the Plots tool window (right side, under Database) instead of opening windows. The window opens on the newest plot; the others are thumbnails below it.

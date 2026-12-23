@@ -292,6 +292,7 @@ impl Workspace {
     pub(super) fn watch_editor(&mut self, ed: &Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
         self.push_test_results(ed, cx);
         self.push_coverage(ed, cx);
+        self.push_profile_hints(ed, cx);
         self.push_route_lines(ed, cx);
         cx.observe(ed, |this: &mut Self, ed, cx| {
             let v = ed.read(cx).buffer.version();

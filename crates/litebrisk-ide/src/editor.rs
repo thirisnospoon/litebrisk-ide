@@ -20,6 +20,7 @@ mod bookmarks;
 pub mod breakpoints;
 mod centered;
 pub mod coverage;
+pub mod profile_hints;
 mod long_line;
 pub mod run_marks;
 mod scope;
@@ -198,6 +199,7 @@ pub struct Editor {
     pub revision: Option<(String, String)>,
     /// Run with Coverage marks.
     coverage: Option<coverage::CoverageMarks>,
+    profile_hints: Option<profile_hints::ProfileHints>,
     vcs_version: u64,
     /// False for small text fields (commit message): no line numbers.
     pub show_gutter: bool,
@@ -602,6 +604,7 @@ impl Editor {
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             coverage: None,
+            profile_hints: None,
             vcs_version: u64::MAX,
             show_gutter: true,
             diagnostics: Vec::new(),
@@ -723,6 +726,7 @@ impl Editor {
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             coverage: None,
+            profile_hints: None,
             vcs_version: u64::MAX,
             show_gutter: false,
             diagnostics: Vec::new(),
