@@ -88,7 +88,7 @@ pub fn merge_results(marks: &mut TestMarks, root: &Path, results: &[(Option<Path
 
 impl Workspace {
     /// A click on the run icon of `line`: Run '…' / Debug '…'.
-    pub(super) fn run_mark_menu(&mut self, ed: Entity<Editor>, line: usize, at: Point<Pixels>, cx: &mut Context<Self>) {
+    pub(super) fn run_mark_menu(&mut self, ed: Entity<Editor>, line: usize, at: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
         if ed.read(cx).is_route_line(line) {
             self.route_mark_menu(ed, line, at, cx);
             return;
@@ -97,6 +97,10 @@ impl Workspace {
         let (Some(path), Some(mark)) = (path, mark) else { return };
         if let RunTarget::Docker(m) = &mark.target {
             self.docker_mark_menu(path, m.clone(), at, cx);
+            return;
+        }
+        if let RunTarget::Shell(block) = mark.target {
+            self.open_doc_commands(&path, *block, at, window, cx);
             return;
         }
         // An HTTP request is sent at once.
@@ -115,7 +119,7 @@ impl Workspace {
             RunTarget::Script => RunConfig::for_file(&self.root, &path),
             RunTarget::Test(scope) => RunConfig::for_tests_with(&self.root, &path, scope, kind),
             RunTarget::Npm(script) => RunConfig::for_npm(&self.root, &path, script),
-            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell => return,
+            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell | RunTarget::Shell(_) => return,
         };
         let can_debug = !cfg.kind.is_node() || cfg.kind.is_js_tests();
         let run_cfg = cfg.clone();

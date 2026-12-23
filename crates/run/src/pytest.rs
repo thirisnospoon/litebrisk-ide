@@ -166,6 +166,8 @@ pub struct TestNode {
     pub message: String,
     /// Captured stdout / stderr / log sections.
     pub output: String,
+    /// The exception of a failed test and where it was raised (pytest and unittest).
+    pub error: Option<Box<crate::test_error::TestError>>,
 }
 
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
@@ -225,7 +227,15 @@ enum Event {
     Collected { tests: Vec<Item> },
     Collecterror { id: String, message: String },
     Start { id: String },
-    Finish { id: String, outcome: String, duration: f64, message: String, output: String },
+    Finish {
+        id: String,
+        outcome: String,
+        duration: f64,
+        message: String,
+        output: String,
+        #[serde(default)]
+        error: Option<Box<crate::test_error::TestError>>,
+    },
     Done { exitstatus: i32 },
 }
 
@@ -244,6 +254,7 @@ impl TestTree {
             line: None,
             message: String::new(),
             output: String::new(),
+            error: None,
         };
         TestTree { nodes: vec![root], index: HashMap::new(), rootdir: None, done: None, collected: false, revision: 0 }
     }
@@ -294,6 +305,7 @@ impl TestTree {
             line: None,
             message: String::new(),
             output: String::new(),
+            error: None,
         });
         self.nodes[parent].children.push(i);
         self.index.insert(id.to_string(), i);
@@ -343,7 +355,7 @@ impl TestTree {
                 self.nodes[i].is_test = true;
                 self.nodes[i].status = TestStatus::Running;
             }
-            Event::Finish { id, outcome, duration, message, output } => {
+            Event::Finish { id, outcome, duration, message, output, error } => {
                 let i = self.ensure(&id);
                 let n = &mut self.nodes[i];
                 n.is_test = true;
@@ -356,6 +368,10 @@ impl TestTree {
                 n.duration = duration;
                 n.message = message;
                 n.output = output;
+                // pytest-xdist reports a test twice: its worker, which has the exception, and
+                // then the main process, which does not.
+                let failed = matches!(n.status, TestStatus::Failed | TestStatus::Error);
+                n.error = if failed { error.or_else(|| n.error.take()) } else { None };
             }
             Event::Done { exitstatus } => self.done = Some(exitstatus),
         }

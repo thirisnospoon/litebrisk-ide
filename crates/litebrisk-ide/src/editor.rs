@@ -53,6 +53,7 @@ mod guides;
 mod html_edit;
 mod inlay;
 mod line_end;
+pub mod test_failures;
 mod lines;
 mod local_sig;
 mod lsp;
@@ -316,6 +317,8 @@ pub struct Editor {
     results: results::LineResults,
     /// The tab's corner has the switch of live results.
     pub live_switch: bool,
+    /// Why tests failed, on the lines that failed (editor/test_failures.rs).
+    test_failures: test_failures::Failures,
     _live: Live,
 }
 
@@ -404,6 +407,8 @@ pub enum EditorEvent {
     ReplaceSetsMenu(Point<Pixels>),
     /// Code Vision needs usage counts: see [`Editor::vision_request`].
     UsagesWanted,
+    /// Rerun Test on a failure shown in the code: the test's node id.
+    RerunTest(String),
     /// The author of the caret's line is needed: see [`Editor::set_line_blame`].
     BlameWanted,
     /// A usage count was clicked (the caret is on the name): Find Usages.
@@ -626,6 +631,7 @@ impl Editor {
             line_end_texts: Default::default(),
             results: Default::default(),
             live_switch: false,
+            test_failures: Default::default(),
             coverage: None,
             profile_hints: None,
             vcs_version: u64::MAX,
@@ -752,6 +758,7 @@ impl Editor {
             line_end_texts: Default::default(),
             results: Default::default(),
             live_switch: false,
+            test_failures: Default::default(),
             coverage: None,
             profile_hints: None,
             vcs_version: u64::MAX,
@@ -1797,7 +1804,11 @@ impl Editor {
             return;
         }
         self.hover_web_link(Some(e.position), e.modifiers.control, cx);
-        if self.vision_hover(Some(e.position), cx) || self.result_hover(Some(e.position), cx) || self.blame_hover(Some(e.position), cx) {
+        if self.failure_hover(Some(e.position), cx)
+            || self.vision_hover(Some(e.position), cx)
+            || self.result_hover(Some(e.position), cx)
+            || self.blame_hover(Some(e.position), cx)
+        {
             self.mouse_left_text(cx);
             return;
         }
@@ -2173,6 +2184,7 @@ impl Render for Editor {
                     this.hover_web_link(None, false, cx);
                     this.blame_hover(None, cx);
                     this.result_hover(None, cx);
+                    this.failure_hover(None, cx);
                     this.hover_scrollbar(None, cx);
                     this.sticky_hover(None, cx);
                     this.stripe_hover(None, cx);
@@ -2193,6 +2205,7 @@ impl Render for Editor {
             .when(self.shows_live_switch(), |d| d.child(self.render_live_switch(cx)))
             .when_some(self.render_tooltip(cx), |d, t| d.child(t))
             .when_some(self.render_stripe_tip(), |d, t| d.child(t))
+            .when_some(self.render_failure_tip(cx), |d, t| d.child(t))
             .when_some(self.render_map_preview().filter(|_| self.stripe.hover.is_none()), |d, t| d.child(t))
             .when_some(self.render_breakpoint_tip(), |d, t| d.child(t))
             .when_some(self.render_inlay_tip(), |d, t| d.child(t))
@@ -2492,6 +2505,7 @@ impl Element for EditorElement {
                 ed.update_results(cx);
                 ed.update_line_problems(cx);
                 ed.update_caret_blame(cx);
+                ed.update_test_failures();
             }
             {
                 let _s = crate::stall::span("ed.refresh_line_extent");

@@ -25,6 +25,8 @@ pub enum RunTarget {
     Http,
     /// A `# %%` cell of a script: runs in the Python Console.
     Cell,
+    /// A command in a code block of a Markdown file, or all of a block's on its fence.
+    Shell(Box<markdown::shell::ShellBlock>),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -136,11 +138,32 @@ fn marks_for(text: &str, test_file: bool, name: &str, js: bool) -> Vec<RunMark> 
     if is_docker_name(name) {
         return run::devcontainer::docker_marks(name, text).into_iter().map(|(line, m)| RunMark { line, target: RunTarget::Docker(m) }).collect();
     }
+    if is_markdown_name(name) {
+        return shell_marks(text);
+    }
     if name == "package.json" {
         run::node::scripts(text).into_iter().map(|s| RunMark { line: s.line, target: RunTarget::Npm(s.name) }).collect()
     } else {
         run_marks(text, test_file)
     }
+}
+
+fn is_markdown_name(name: &str) -> bool {
+    crate::workspace::is_markdown_path(std::path::Path::new(name))
+}
+
+/// One mark for each command and, where a block has several, one for all on its fence.
+fn shell_marks(text: &str) -> Vec<RunMark> {
+    let mut out = Vec::new();
+    for block in markdown::shell::blocks(text) {
+        let one = |c: &markdown::shell::ShellCommand| markdown::shell::ShellBlock { line: block.line, commands: vec![c.clone()] };
+        let commands: Vec<RunMark> = block.commands.iter().map(|c| RunMark { line: c.line, target: RunTarget::Shell(Box::new(one(c))) }).collect();
+        if commands.len() > 1 {
+            out.push(RunMark { line: block.line, target: RunTarget::Shell(Box::new(block)) });
+        }
+        out.extend(commands);
+    }
+    out
 }
 
 fn is_docker_name(name: &str) -> bool {
@@ -160,6 +183,7 @@ impl Editor {
             && (self.is_python()
                 || self.is_stylesheet()
                 || matches!(self.file_name().as_str(), n if n == "package.json" || is_docker_name(n) || http_client::is_http_path(std::path::Path::new(n)))
+                || (settings::doc_commands() && is_markdown_name(&self.file_name()))
                 || self.is_js_test())
         {
             px(SLOT)
@@ -257,6 +281,9 @@ impl Editor {
     /// The marks as last computed (paint must not mutate); a long file keeps showing the
     /// previous ones until the recompute lands.
     pub(super) fn run_marks_now(&self) -> &[RunMark] {
+        if self.run_slot() == px(0.) {
+            return &[];
+        }
         if self.run_cache.0 == self.buffer.version() || (self.run_cache.0 != u64::MAX && self.buffer.len_lines() >= super::big::LAZY_FOLD_LINES) {
             &self.run_cache.1
         } else {
@@ -272,7 +299,7 @@ impl Editor {
     pub fn test_status(&self, target: &RunTarget) -> Option<TestStatus> {
         match target {
             RunTarget::Test(scope) => self.test_results.get(&scope_key(scope)).copied(),
-            RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell => None,
+            RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell | RunTarget::Shell(_) => None,
         }
     }
 

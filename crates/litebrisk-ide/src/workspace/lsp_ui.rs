@@ -764,6 +764,7 @@ impl Workspace {
             | E::SetNextStatement(_)
             | E::UsagesWanted
             | E::Vim
+            | E::RerunTest(_)
             | E::BlameWanted
             | E::ShowUsagesAtCaret
             | E::TableMenu(..) => {}

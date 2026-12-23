@@ -11,6 +11,7 @@ mod css_ui;
 mod db_ui;
 mod debug;
 mod disk_ui;
+mod doc_commands_ui;
 mod docker_ui;
 mod document_ui;
 mod files_ui;
@@ -48,9 +49,9 @@ mod deploy_ui;
 mod file_job_ui;
 mod folder_compare_ui;
 mod http_ui;
+pub(crate) use companion_ui::is_markdown_path;
 pub(crate) use git_ui::{checkbox, fmt_time};
 pub(crate) use trust_ui::decide as decide_trust;
-pub(crate) use companion_ui::is_markdown_path;
 mod about_ui;
 pub(crate) mod first_run_ui;
 mod theme_ui;
@@ -101,6 +102,7 @@ mod run_config_ui;
 mod run_help_ui;
 mod run_marks_ui;
 mod script_cells_ui;
+mod run_notes_ui;
 mod run_ui;
 mod scratch_ui;
 mod settings_transfer_ui;
@@ -114,6 +116,8 @@ mod status_ui;
 mod tabs_ui;
 mod taskbar_ui;
 mod template_ui;
+mod share_error_ui;
+mod test_failures_ui;
 mod templates_ui;
 mod terminal_env_ui;
 mod tool_strips_ui;
@@ -595,6 +599,11 @@ pub struct Workspace {
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
     json_classes: Option<json_classes_ui::JsonDialog>,
+    /// Run › Share Error… while open.
+    share_dialog: Option<share_error_ui::ShareDialog>,
+    /// The commands of a Markdown file whose ▶ was clicked, and the Terminal tab that ran the last one.
+    doc_card: Option<doc_commands_ui::DocCard>,
+    doc_tab: Option<u64>,
     /// The editors whose file's dependencies the package index was asked about.
     versions_asked: std::collections::HashSet<gpui::EntityId>,
     tree: ProjectTree,
@@ -674,6 +683,7 @@ pub struct Workspace {
     last_url: Option<String>,
     /// pytest results per file for the run icons in the gutter.
     test_marks: run_marks_ui::TestMarks,
+    test_failures: test_failures_ui::TestFailures,
     /// Created on first open of Python Packages.
     packages: Option<packages_ui::Packages>,
     /// Created on first open of the TODO window; then kept current on save.
@@ -966,6 +976,9 @@ impl Workspace {
             new_project: None,
             seq: None,
             json_classes: None,
+            share_dialog: None,
+            doc_card: None,
+            doc_tab: None,
             versions_asked: Default::default(),
             tree,
             tree_selected: Some(0),
@@ -1016,6 +1029,7 @@ impl Workspace {
             before_passed: None,
             last_url: None,
             test_marks: Default::default(),
+            test_failures: Default::default(),
             packages: None,
             todo: todo_ui::Todo::new(cx),
             pulls,
@@ -1146,12 +1160,13 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
+        let share = self.share_dialog.as_ref().map(|d| d.message.clone());
         let deploy = self.deploy.dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let folders = match self.active.and_then(|i| self.tabs.get(i)) {
             Some(Tab::Folders(v)) => Some(v.read(cx).filter_field().clone()),
             _ => None,
         };
-        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders);
+        let dialogs = json.chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders);
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1678,6 +1693,10 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
+        if self.share_error_key(e, window, cx) || (!keys::convert(&e.keystroke).is_modifier_only() && self.doc_commands_key(e, window, cx)) {
+            cx.stop_propagation();
+            return;
+        }
         if self.popup.is_none() && self.debug_key(e, window, cx) {
             cx.stop_propagation();
             return;
@@ -1960,6 +1979,8 @@ impl Workspace {
             A::ToggleRunWindow | A::Run | A::RunContext | A::Rerun | A::RepeatFailure | A::SelectRunConfiguration | A::EditRunConfigurations => {
                 self.run_action(action, window, cx)
             }
+            A::ShareError => self.share_error(window, cx),
+            A::OpenRunServer => self.open_run_server(cx),
             A::AnalyzeStackTrace => self.analyze_stack_trace(window, cx),
             A::ToggleDebugWindow => self.toggle_bottom(BottomTool::Debug, window, cx),
             A::ToggleProblemsWindow => self.toggle_problems(window, cx),
@@ -2206,6 +2227,11 @@ impl Workspace {
                 self.status = trf("{action} — coming soon", &[("action", tr(action.info().title))]);
             }
             A::ToggleVimMode => self.toggle_vim_mode(window),
+            A::ToggleTestFailures => self.toggle_setting(action, |s| &mut s.test_failures, window),
+            A::ToggleDocCommands => self.toggle_setting(action, |s| &mut s.doc_commands, window),
+            A::ToggleExplainErrors => self.toggle_setting(action, |s| &mut s.explain_errors, window),
+            A::ToggleServerLinks => self.toggle_setting(action, |s| &mut s.server_links, window),
+            A::ToggleSoundWhenDone => self.toggle_setting(action, |s| &mut s.sound_when_done, window),
             A::Undo if self.undo_refactor(window, cx) => {}
             _ => {
                 let target = self.focused_editor(window, cx).or_else(|| {
@@ -4115,6 +4141,8 @@ impl Render for Workspace {
             .children(self.render_popup(cx).map(|e| fade_in("popup-in", e, Enter::Popup)))
             .children(self.render_sequence(window, cx).map(|e| fade_in("seq-in", e, Enter::Popup)))
             .children(self.render_json_classes(window, cx).map(|e| fade_in("json-classes-in", e, Enter::Dialog)))
+            .children(self.render_share_error(cx).map(|e| fade_in("share-error-in", e, Enter::Dialog)))
+            .children(self.render_doc_commands(window.viewport_size(), cx))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))

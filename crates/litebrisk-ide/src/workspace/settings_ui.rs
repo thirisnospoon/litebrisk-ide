@@ -89,6 +89,11 @@ pub(super) enum SetCtl {
     WelcomeBack,
     ClipboardLinks,
     RepeatFailure,
+    ExplainErrors,
+    ServerLinks,
+    SoundWhenDone,
+    TestFailures,
+    DocCommands,
     EnvNames,
     PackageVersions,
     LogView,
@@ -125,7 +130,7 @@ impl SettingsDialog {
         }
         v.push(ShortcutHints);
         v.extend((0..3).map(ShownShortcuts));
-        v.extend([PresentationSize(-1), PresentationSize(1), MyDay, Updates, Smooth, Scrollbar(false), Scrollbar(true)]);
+        v.extend([PresentationSize(-1), PresentationSize(1), MyDay, Updates, SoundWhenDone, Smooth, Scrollbar(false), Scrollbar(true)]);
         if settings::current().scrollbar_map {
             v.extend((0..3).map(MapWidth));
         }
@@ -133,14 +138,14 @@ impl SettingsDialog {
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, LogView, FormatOffer, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
-        v.extend([LineBlame, NotebookProblems, ProfileHints, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([TestFailures, LineBlame, NotebookProblems, ProfileHints, DocCommands, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
         if settings::vim_mode() {
             v.extend((0..3).map(VimEscape));
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace, Deployment]);
-        v.extend([Biome, Plots, RunHelp, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, ExplainErrors, ServerLinks, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -191,6 +196,16 @@ impl Workspace {
         f(&mut d.draft);
         self.show_settings(&mut d.draft, window);
         self.settings_dialog = Some(d);
+    }
+
+    /// The action of a switch of this dialog: turns it over and says which way.
+    pub(super) fn toggle_setting(&mut self, action: Action, flag: fn(&mut Settings) -> &mut bool, window: &mut Window) {
+        let mut s = settings::current();
+        let on = flag(&mut s);
+        *on = !*on;
+        let name = tr(action.info().title);
+        self.status = if *on { trf("{setting}: on", &[("setting", name)]) } else { trf("{setting}: off", &[("setting", name)]) };
+        self.keep_settings(&s, window);
     }
 
     fn settings_theme(&mut self, id: &'static str, window: &mut Window, _: &mut Context<Self>) {
@@ -393,6 +408,11 @@ impl Workspace {
             SetCtl::ProfileHints => self.settings_edit(|s| s.profile_hints = !s.profile_hints, window),
             SetCtl::MemoryFigure => self.settings_edit(|s| s.memory_figure = !s.memory_figure, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
+            SetCtl::ExplainErrors => self.settings_edit(|s| s.explain_errors = !s.explain_errors, window),
+            SetCtl::ServerLinks => self.settings_edit(|s| s.server_links = !s.server_links, window),
+            SetCtl::SoundWhenDone => self.settings_edit(|s| s.sound_when_done = !s.sound_when_done, window),
+            SetCtl::TestFailures => self.settings_edit(|s| s.test_failures = !s.test_failures, window),
+            SetCtl::DocCommands => self.settings_edit(|s| s.doc_commands = !s.doc_commands, window),
             SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
             SetCtl::TaskbarProgress => self.settings_edit(|s| s.taskbar_progress = !s.taskbar_progress, window),
             SetCtl::TaskbarRecent => self.settings_edit(|s| s.taskbar_recent = !s.taskbar_recent, window),
@@ -580,6 +600,16 @@ impl Workspace {
             checkbox("set-line-blame", s.line_blame, tr("Show the author of the caret line"), tr("(who changed it last, when and why, from Git)"), SetCtl::LineBlame, cx);
         let notebook_problems =
             checkbox("set-notebook-problems", s.notebook_problems, tr("Check the code of cells"), tr("(problems from ty and Ruff, as in Python files)"), SetCtl::NotebookProblems, cx);
+        let test_failures =
+            checkbox("set-test-failures", s.test_failures, tr("Show why a test failed"), tr("(after the line it failed on)"), SetCtl::TestFailures, cx);
+        let doc_commands = checkbox(
+            "set-doc-commands",
+            s.doc_commands,
+            tr("Show run marks on shell commands"),
+            tr("(in the code blocks of a README; nothing runs before you click)"),
+            SetCtl::DocCommands,
+            cx,
+        );
         let line_problems = settings::LineProblems::ALL
             .iter()
             .enumerate()
@@ -689,6 +719,24 @@ impl Workspace {
             tr("Show memory use in the status bar"),
             tr("(of Litebrisk IDE and what it started; a click lists them)"),
             SetCtl::MemoryFigure,
+            cx,
+        );
+        let explain_errors = checkbox(
+            "set-explain-errors",
+            s.explain_errors,
+            tr("Explain errors in plain words"),
+            tr("(the likely cause of a traceback; built-in rules, nothing is sent)"),
+            SetCtl::ExplainErrors,
+            cx,
+        );
+        let server_links =
+            checkbox("set-server-links", s.server_links, tr("Offer to open a server in the browser"), tr("(when a run prints its address)"), SetCtl::ServerLinks, cx);
+        let sound = checkbox(
+            "set-sound",
+            s.sound_when_done,
+            tr("Play a sound when a long run ends"),
+            tr("(while another window is active; another sound for a failure)"),
+            SetCtl::SoundWhenDone,
             cx,
         );
         let colors = checkbox("set-colors", s.project_colors, tr("A color for every project"), tr("(on its badge in the title bar)"), SetCtl::ProjectColors, cx);
@@ -861,6 +909,8 @@ impl Workspace {
                                 .child(row(tr("Presentation size"), presentation_size))
                                 .child(row(tr("My Productivity"), my_day))
                                 .child(row(tr("Updates"), updates))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("APPEARANCE & BEHAVIOR › NOTIFICATIONS")))
+                                .child(row(tr("Sound"), sound))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL")))
                                 .child(row(tr("Scrolling"), smooth))
                                 .child(row(tr("Scrollbar"), scrollbar))
@@ -880,9 +930,11 @@ impl Workspace {
                                 .child(row(tr("Brackets"), brackets))
                                 .child(row(tr("Comments"), comment_marks))
                                 .child(row(tr("Inline problems"), line_problems))
+                                .child(row(tr("Failed tests"), test_failures))
                                 .child(row(tr("Git blame"), line_blame))
                                 .child(row(tr("Notebooks"), notebook_problems))
                                 .child(row(tr("Profiler"), profile_hints))
+                                .child(row(tr("Markdown files"), doc_commands))
                                 .child(row(tr("Whitespaces"), whitespace))
                                 .child(row(tr("Secrets"), secrets))
                                 .child(row(tr("CSV files"), csv))
@@ -934,6 +986,8 @@ impl Workspace {
                                 .child(row("", plots))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))
                                 .child(row("", run_help))
+                                .child(row("", explain_errors))
+                                .child(row("", server_links))
                                 .child(row("", repeat_failure))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PROJECTS")))
                                 .child(row("", setup))

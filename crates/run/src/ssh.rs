@@ -604,6 +604,13 @@ pub fn server_port(kind: RunKind, args: &[String]) -> Option<u16> {
     }
 }
 
+/// Whether `port`, opened by the run `cmd`, is reached at this machine's own address: always
+/// for a local run, else when it is forwarded here (see [`wrap`]).
+pub fn forwards(cmd: &Command, port: u16) -> bool {
+    let Some(host) = cmd.env.get(HOST_ENV) else { return true };
+    wsl::distro_of(host).is_some() || cmd.args.windows(2).any(|w| w[0] == "-L" && w[1].starts_with(&format!("{port}:")))
+}
+
 /// Turns a local run command into one that runs on the host: `ssh -tt host 'cd … && exec env
 /// … python …'`. Paths inside the project become the host's; the configuration's variables
 /// go along (not the local PATH or venv); a web server's port is forwarded to localhost.

@@ -133,7 +133,7 @@ impl Workspace {
                 check(got.len() == 1 && got[0].0.starts_with(text) && got[0].1 == Theme::comment_mark(mark), format!("comment {got:?}"));
             }
 
-            // Typing on the line changes neither text until it rests.
+            // Typing on the line leaves the text alone until it rests.
             let before = ed.read_with(cx, |e, _| e.line_ends_for_smoke(missing)).ok().flatten();
             let mut changed = Vec::new();
             for c in "  # x".chars() {

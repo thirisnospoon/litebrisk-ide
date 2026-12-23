@@ -61,7 +61,7 @@ impl Workspace {
                 };
                 let panel = this.ensure_run_panel(window, cx);
                 panel.update(cx, |p, cx| {
-                    p.open_trace(text.trim_end(), paths);
+                    p.open_trace(text.trim_end(), paths, cx);
                     cx.notify();
                 });
                 this.bottom = Some(BottomTool::Run);

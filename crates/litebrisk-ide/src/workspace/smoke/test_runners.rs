@@ -70,7 +70,7 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 this.open_file(&this.root.join("test_p.py"), window, cx);
                 if let Some(ed) = this.active_editor().cloned() {
-                    this.run_mark_menu(ed, 4, gpui::point(gpui::px(100.), gpui::px(100.)), cx);
+                    this.run_mark_menu(ed, 4, gpui::point(gpui::px(100.), gpui::px(100.)), window, cx);
                 }
                 eprintln!("smoke-testrunners: gutter menu {:?}", this.menu_labels());
                 this.menu = None;

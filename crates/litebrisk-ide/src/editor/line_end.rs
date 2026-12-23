@@ -1,6 +1,7 @@
-//! What stands after a line's code, one text a line: its most severe problem, else what the
-//! code gave (`results.rs`), else the time of a function after Profile, else on the caret's
-//! line who changed it last ("Andrii, 3 days ago: Fix the login").
+//! What stands after a line's code, one text a line: its most severe problem, else why a test
+//! failed there (`test_failures.rs`), else what the code gave (`results.rs`), else the time of
+//! a function after Profile, else on the caret's line who changed it last ("Andrii, 3 days
+//! ago: Fix the login").
 //!
 //! None of them moves while the user types. Problems follow the text through the edits, and new
 //! ones are taken in once typing has paused; the blame is that of HEAD, looked up through the
@@ -133,7 +134,9 @@ pub(super) struct CaretBlame {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Kind {
+pub(super) enum Kind {
+    /// Why a test failed here (editor/test_failures.rs).
+    Failure,
     /// `true`: a live one.
     Result(bool),
     Problem,
@@ -145,10 +148,10 @@ enum Kind {
 /// A text as it was painted.
 #[cfg_attr(not(feature = "smoke"), allow(dead_code))]
 pub(super) struct Painted {
-    line: usize,
+    pub(super) line: usize,
     text: SharedString,
-    bounds: Bounds<Pixels>,
-    kind: Kind,
+    pub(super) bounds: Bounds<Pixels>,
+    pub(super) kind: Kind,
 }
 
 pub(super) type PaintedTexts = Rc<RefCell<Vec<Painted>>>;
@@ -364,10 +367,13 @@ impl Editor {
         let caret_line = self.caret_line_col().0;
         let (mut painted, mut shaped) = (Vec::new(), Vec::new());
         for Place { line, end, right } in places {
-            // One text a line, the most important one: a problem, a value, a time, the author.
+            // One text a line, the most important one: a problem, a failed
+            // test, a value, a time, the author.
             let result = self.line_result(line);
             let (text, color, hover, kind) = if let Some((severity, text)) = self.shown_problem(line, result.is_some()) {
                 (text, Theme::line_problem(severity), false, Kind::Problem)
+            } else if let Some(text) = self.failure_text(line) {
+                (text, Theme::line_problem(Severity::Error), false, Kind::Failure)
             } else if let Some((live, kind, text)) = result {
                 (text, kind.color(), self.results.hover == Some((line, live)), Kind::Result(live))
             } else if let Some(time) = self.profile_hint(line).filter(|_| self.inline_value(line).is_none()) {

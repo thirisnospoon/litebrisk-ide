@@ -7,6 +7,7 @@ use super::Workspace;
 use crate::taskbar::{worth_flashing, TestCount, TestRuns};
 use gpui::{Context, Window};
 use i18n::tr;
+use platform::sound::Sound;
 use platform::taskbar::{self, Progress, WindowId};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::sync::Mutex;
@@ -32,6 +33,8 @@ pub(super) struct Taskbar {
     #[cfg(feature = "smoke")]
     pub flashes: usize,
     #[cfg(feature = "smoke")]
+    pub sounds: Vec<Sound>,
+    #[cfg(feature = "smoke")]
     pub drawn: Vec<Progress>,
 }
 
@@ -50,6 +53,8 @@ impl Taskbar {
             ends: 0,
             #[cfg(feature = "smoke")]
             flashes: 0,
+            #[cfg(feature = "smoke")]
+            sounds: Vec::new(),
             #[cfg(feature = "smoke")]
             drawn: Vec::new(),
         }
@@ -80,6 +85,27 @@ impl Workspace {
                 self.taskbar.flashes += 1;
             }
         }
+    }
+
+    /// The sound for a run that took `took`, when the user is in another window meanwhile.
+    pub(super) fn sound_when_done(&mut self, took: Duration, failed: bool, cx: &mut Context<Self>) {
+        if !worth_flashing(settings::current().sound_when_done, self.window_active, took) {
+            return;
+        }
+        let sound = if failed { Sound::Failed } else { Sound::Done };
+        #[cfg(feature = "smoke")]
+        self.taskbar.sounds.push(sound);
+        // Smokes run on a machine somebody works at.
+        if crate::smoke::active() {
+            return;
+        }
+        cx.background_executor()
+            .spawn(async move {
+                if let Err(e) = platform::sound::play(sound) {
+                    eprintln!("no sound for the finished run: {e}");
+                }
+            })
+            .detach();
     }
 
     /// The test runs going on, by their tab.

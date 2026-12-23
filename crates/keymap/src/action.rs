@@ -255,6 +255,11 @@ actions! {
     ToggleTemplatePreview => "Template Preview", "Active Editor";
     MarkdownTableActions => "Markdown Table Actions…", "Active Editor";
     ToggleLogView => "Log View", "Active Editor";
+    ToggleTestFailures => "Show Failed Tests in the Code", "Active Editor";
+    ToggleDocCommands => "Show Run Marks in Markdown Files", "Active Editor";
+    ToggleExplainErrors => "Explain Errors in Plain Words", "Run";
+    ToggleServerLinks => "Offer to Open Servers in the Browser", "Run";
+    ToggleSoundWhenDone => "Sound When a Long Run Ends", "Run";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
     Print => "Print…", "File";
@@ -275,6 +280,8 @@ actions! {
     RepeatFailure => "Run Again and Stop at the Failure", "Run";
     RunAnything => "Run Anything", "Run";
     AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
+    ShareError => "Share Error…", "Run";
+    OpenRunServer => "Open in Browser", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
     Profile => "Profile", "Run";
     SelectRunConfiguration => "Run...", "Run";

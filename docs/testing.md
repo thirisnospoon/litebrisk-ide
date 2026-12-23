@@ -550,6 +550,12 @@ Folder: empty, with `LITEBRISK_IDE_CONFIG_DIR` set to a temporary folder. Needs 
 
 Runs real processes and checks what follows: the words after an exit code (a crash, a program's own code, a stopped run), the offer to install a missing module (not for a module of the project), the installation and the rerun, the process that holds a port (a second Python started here), its confirmation, its end and the rerun, the mark of a passed test run, Analyze Stack Trace with paths of another machine, and the shortcut hint after three real clicks on a tool window button. It uses the clipboard and puts its text back. Exits with 1 on a failed check. `module`, `port` and `trace` stop at that step and leave the window open.
 
+### `LITEBRISK_IDE_SMOKE_RUNERRORS=1|test|error|share|server|docs`
+
+Folder: empty, with `LITEBRISK_IDE_CONFIG_DIR` set to a temporary folder. Needs a Python on this machine; no packages and no network.
+
+Runs a failing unittest and checks the reason after its assert, the message under the pointer and that an edit of the line removes it; runs a script that uses a None and checks the explanation's names and lines; Share Error (the code, the versions, no secret and no user name, nothing on the clipboard before Copy; the clipboard's text is put back); the address of a local server, that it does not open by itself and goes with the server; when the sound would play (none is played); and the commands of a README: the marks, the trust, the card, a run in the Terminal and a whole block (in Git Bash on Windows, skipped without it). Exits with 1 on a failed check. The other values stop at that step and leave the window open.
+
 ### `LITEBRISK_IDE_SMOKE_FASTAPI=1|hold`
 
 Empty folder. Writes a FastAPI app with a router, `requests.http` and a test, then checks the endpoint icons next to the handlers, `Ctrl+B` from a GET and a POST request line of the `.http` file and from `client.get(...)` in the test, Find Requests of a route, and Search Everywhere by a concrete path and by method and path. Exits with 1 on a failed check. `hold` leaves the window open at the end.
@@ -901,4 +907,4 @@ Compares two folders, copies to the right (nothing is written before the answer)
 
 Folder: empty. Needs git and ruff. Makes the folder a Git repository with one commit of `touches.py` and a GitHub remote whose URL holds a password.
 
-Checks the author after the caret's line, and a problem instead of it (inside the editor, apart from the code, and unchanged while the line is typed on), "You, not committed yet" on a changed line, the bracket colours of a line by depth and none in a string, the three kinds of marked comments, Caret line only and the other switches, the selection and its sum in the status bar, a web link under `Ctrl` and `Ctrl+Click` on it (the address is recorded, no browser opens), Copy GitHub Link (no password in it, the status names what is missing) and a click on the author. The clipboard is put back. Exits with code 1 on a failure. `=hold` leaves the window open with all of it on screen, for screenshots.
+Checks the problem or the author after the caret's line (one text, the problem first, inside the editor, apart from the code and unchanged while the line is typed on), "You, not committed yet" on a changed line, the bracket colours of a line by depth and none in a string, the three kinds of marked comments, Caret line only and the other switches, the selection and its sum in the status bar, a web link under `Ctrl` and `Ctrl+Click` on it (the address is recorded, no browser opens), Copy GitHub Link (no password in it, the status names what is missing) and a click on the author. The clipboard is put back. Exits with code 1 on a failure. `=hold` leaves the window open with all of it on screen, for screenshots.

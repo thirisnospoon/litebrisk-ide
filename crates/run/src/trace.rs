@@ -66,7 +66,7 @@ fn name(path: &str) -> &str {
 
 /// Installed packages and the standard library: a file of the project with the same name
 /// (`config.py`) is another file.
-fn is_library(path: &str) -> bool {
+pub(crate) fn is_library(path: &str) -> bool {
     let mut parts = path.split('/').peekable();
     while let Some(p) = parts.next() {
         let lower = p.to_ascii_lowercase();

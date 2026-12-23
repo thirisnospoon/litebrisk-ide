@@ -7,6 +7,8 @@
 pub mod html;
 pub mod table;
 
+pub mod shell;
+
 use pulldown_cmark::{Alignment, CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 use std::ops::Range;
 
