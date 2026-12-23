@@ -13,6 +13,7 @@ pub mod terminal;
 pub mod venv;
 pub mod version;
 pub mod versions;
+pub mod vulns;
 
 use std::path::Path;
 use std::process::Command;
