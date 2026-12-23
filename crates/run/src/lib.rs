@@ -19,10 +19,12 @@ pub mod profile;
 pub mod project_files;
 pub mod pyproj;
 pub mod pytest;
+pub mod qr;
 pub mod run_anything;
 pub mod ssh;
 pub mod ssh_libs;
 pub mod trace;
+pub mod tunnel;
 pub mod web;
 pub mod wsl;
 
