@@ -148,7 +148,10 @@ impl Repo {
             args.push("--force");
         }
         args.extend(["--end-of-options", dir.as_ref()]);
-        self.git(&args).map(drop)
+        // The mark of a copy of a pull request goes with its folder.
+        let copy = self.review_copies().into_iter().find(|c| platform::fs::same_path(&c.path, path));
+        self.git(&args)?;
+        copy.map_or(Ok(()), |c| self.review_copy_forget(&c))
     }
 
     /// Forgets the worktrees whose folders are gone (locked ones stay).

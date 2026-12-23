@@ -62,7 +62,12 @@ impl Repo {
     /// index is looked up right before dropping.
     pub fn stash_drop(&self, hash: &str) -> Result<String> {
         let e = self.stash_by_hash(hash)?;
-        self.git(&["stash", "drop", &e.name])
+        let out = self.git(&["stash", "drop", &e.name])?;
+        // Undo is a convenience: the stash is dropped whether or not this could be written.
+        if let Err(e) = self.remember_dropped(&e) {
+            eprintln!("git: the dropped stash was not written down: {e}");
+        }
+        Ok(out)
     }
 
     /// `stash@{N}` shifts when stashes are made or dropped; the stash commit does not.

@@ -1,20 +1,21 @@
 //! Undo of what was done with Git: the last actions on the current branch from its reflog, the
-//! last switches between branches, and the branches deleted from the IDE (git forgets the reflog
-//! of a deleted branch, so those are written down when they are deleted).
+//! last switches between branches, and the branches and stashes deleted from the IDE (git forgets
+//! where they were, so those are written down when they are deleted).
 //!
 //! Undoing moves the current branch back to where it was before the action. Uncommitted changes
 //! are never overwritten: `reset --soft` and a mixed reset leave the files alone, `reset --keep`
 //! refuses if a file it has to change has local changes. Nothing is pushed.
 
-use crate::{GitError, Repo, Result};
+use crate::{GitError, Repo, Result, StashEntry};
 use i18n::{tr, trf};
 use std::path::PathBuf;
 
 /// How many actions the list offers.
 const SHOWN: usize = 40;
-/// How many deleted branches are remembered.
+/// How many deleted branches, and dropped stashes, are remembered.
 const DELETED: usize = 30;
 const DELETED_FILE: &str = "litebrisk-deleted-branches";
+const DROPPED_FILE: &str = "litebrisk-dropped-stashes";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ActionKind {
@@ -29,6 +30,10 @@ pub enum ActionKind {
     Revert,
     Switch { from: String, to: String },
     DeleteBranch { name: String, upstream: Option<String> },
+    /// The stash's own message.
+    DropStash { message: String },
+    /// Local changes, or a commit, divided into several commits.
+    Split { commits: usize, of_commit: bool },
     /// Something else that moved the branch, in git's words.
     Other(String),
 }
@@ -74,6 +79,9 @@ impl GitAction {
             ActionKind::Revert => trf("Reverted a commit: “{subject}”", &subject),
             ActionKind::Switch { from, to } => trf("Switched from {from} to {to}", &[("from", from), ("to", to)]),
             ActionKind::DeleteBranch { name, .. } => trf("Deleted branch {branch}", &[("branch", name)]),
+            ActionKind::DropStash { message } => trf("Dropped stash “{subject}”", &[("subject", message)]),
+            ActionKind::Split { commits, of_commit: false } => trf("Split the changes into {n} commits", &[("n", &commits.to_string())]),
+            ActionKind::Split { commits, of_commit: true } => trf("Split a commit into {n}", &[("n", &commits.to_string())]),
             ActionKind::Other(what) => what.clone(),
         }
     }
@@ -85,10 +93,13 @@ impl GitAction {
         let mut text = match &self.kind {
             ActionKind::Commit => tr("The commit goes away, its changes become local changes again").to_string(),
             ActionKind::Amend => tr("The commit is again as it was before; what was added to it becomes local changes").to_string(),
+            ActionKind::Split { of_commit: false, .. } => tr("The commits go away, their changes become local changes again").to_string(),
+            ActionKind::Split { of_commit: true, .. } => tr("The commit is whole again").to_string(),
             ActionKind::Switch { from, .. } => return Some(trf("Switches back to {branch}", &[("branch", from)])),
             ActionKind::DeleteBranch { name, .. } => {
                 return Some(trf("Creates branch {branch} again at {commit}", &[("branch", name), ("commit", short(old))]));
             }
+            ActionKind::DropStash { .. } => return Some(tr("Puts the stash back").into()),
             _ => trf("The branch goes back to {commit}; local changes stay", &to),
         };
         if self.newer > 0 {
@@ -104,12 +115,13 @@ impl GitAction {
     }
 
     fn moves_branch(&self) -> bool {
-        !matches!(self.kind, ActionKind::Switch { .. } | ActionKind::DeleteBranch { .. })
+        !matches!(self.kind, ActionKind::Switch { .. } | ActionKind::DeleteBranch { .. } | ActionKind::DropStash { .. })
     }
 
-    /// Whether only the commit is taken back and its changes stay as local ones.
+    /// Whether only commits are taken back and their changes stay as local ones (a commit that
+    /// was split ends in the same files, so there are none).
     fn keeps_changes(&self) -> bool {
-        self.newer == 0 && matches!(self.kind, ActionKind::Commit | ActionKind::Amend)
+        self.newer == 0 && matches!(self.kind, ActionKind::Commit | ActionKind::Amend | ActionKind::Split { .. })
     }
 }
 
@@ -128,12 +140,27 @@ fn kind_of(message: &str) -> Option<ActionKind> {
         "cherry-pick" => ActionKind::CherryPick,
         "revert" => ActionKind::Revert,
         "branch" if rest.starts_with("Created from") => return None,
+        // The steps of a split, which the last of its messages stands for.
+        "split" if rest.starts_with("joining") || rest.starts_with("stopped") => return None,
+        "split" => ActionKind::Split { commits: number(rest)?, of_commit: rest.starts_with("a commit") },
         "checkout" => {
             let (from, to) = rest.strip_prefix("moving from ")?.rsplit_once(" to ")?;
             ActionKind::Switch { from: from.to_string(), to: to.to_string() }
         }
         _ => ActionKind::Other(message.to_string()),
     })
+}
+
+/// The number in the reflog message of a split.
+fn number(words: &str) -> Option<usize> {
+    words.split_whitespace().find_map(|w| w.parse().ok())
+}
+
+/// How many entries before a "split: joining 3" or "split: stopped after 3" are commits that the
+/// branch does not have any more, or has in a split that is one action.
+fn steps_of_split(message: &str) -> usize {
+    let rest = message.strip_prefix("split: ").unwrap_or_default();
+    if rest.starts_with("joining") || rest.starts_with("stopped") { number(rest).unwrap_or(0) } else { 0 }
 }
 
 struct Entry {
@@ -167,7 +194,13 @@ impl Repo {
         let branch = self.git(&["symbolic-ref", "-q", "HEAD"]).ok().map(|b| b.trim().to_string());
         let own = self.reflog(branch.as_deref().unwrap_or("HEAD"), SHOWN + 1);
         let mut all = Vec::new();
+        let mut hidden = 0;
         for (i, e) in own.iter().enumerate().take(SHOWN) {
+            if hidden > 0 {
+                hidden -= 1;
+                continue;
+            }
+            hidden = steps_of_split(&e.message);
             let Some(kind) = kind_of(&e.message) else { continue };
             if matches!(kind, ActionKind::Switch { .. }) {
                 continue;
@@ -192,6 +225,7 @@ impl Repo {
             break;
         }
         all.extend(self.deleted_branches());
+        all.extend(self.dropped_stashes());
         // Stable: actions of the same second keep their order.
         all.sort_by_key(|a| std::cmp::Reverse(a.time));
         all.truncate(SHOWN);
@@ -229,8 +263,13 @@ impl Repo {
                     // The remote branch may be gone by now: the branch itself is back.
                     let _ = self.git(&["branch", &format!("--set-upstream-to={u}"), "--end-of-options", name]);
                 }
-                self.forget_deleted(name)?;
+                self.forget_deleted(DELETED_FILE, |l| l.split('\t').nth(2) == Some(name))?;
                 return Ok(trf("Branch {branch} is back", &[("branch", name)]));
+            }
+            ActionKind::DropStash { message } => {
+                self.git(&["stash", "store", "-q", "-m", message, old])?;
+                self.forget_deleted(DROPPED_FILE, |l| l.split('\t').nth(1) == Some(old))?;
+                return Ok(trf("Stash “{subject}” is back", &[("subject", message)]));
             }
             _ => {}
         }
@@ -248,6 +287,11 @@ impl Repo {
         }
         if a.keeps_changes() {
             self.git(&["reset", "-q", "--soft", old])?;
+            match a.kind {
+                ActionKind::Split { of_commit: true, .. } => return Ok(tr("The commit is whole again").into()),
+                ActionKind::Split { .. } => return Ok(tr("The commits are undone: their changes are local changes again").into()),
+                _ => {}
+            }
             return Ok(tr("The commit is undone: its changes are local changes again").into());
         }
         let done = || trf("The branch is back at {commit}", &[("commit", short(old))]);
@@ -268,26 +312,45 @@ impl Repo {
         Ok(done())
     }
 
-    fn deleted_file(&self) -> Option<PathBuf> {
-        Some(self.common_dir()?.join(DELETED_FILE))
+    fn deleted_file(&self, name: &str) -> Option<PathBuf> {
+        Some(self.common_dir()?.join(name))
     }
 
     /// Remembers a branch that was just deleted, for [`Repo::undo`].
     pub(crate) fn remember_deleted(&self, name: &str, hash: &str, upstream: Option<&str>) -> Result<()> {
-        let Some(file) = self.deleted_file() else { return Ok(()) };
+        self.remember(DELETED_FILE, &format!("{hash}\t{name}\t{}", upstream.unwrap_or("")))
+    }
+
+    /// Remembers a stash that was just dropped, for [`Repo::undo`].
+    pub(crate) fn remember_dropped(&self, stash: &StashEntry) -> Result<()> {
+        // One line per stash, whatever its message holds.
+        let message = stash.message.replace(['\t', '\n', '\r'], " ");
+        self.remember(DROPPED_FILE, &format!("{}\t{message}", stash.hash))
+    }
+
+    fn remember(&self, file: &str, what: &str) -> Result<()> {
+        let Some(file) = self.deleted_file(file) else { return Ok(()) };
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
-        let mut lines = vec![format!("{now}\t{hash}\t{name}\t{}", upstream.unwrap_or(""))];
+        let mut lines = vec![format!("{now}\t{what}")];
         lines.extend(std::fs::read_to_string(&file).unwrap_or_default().lines().take(DELETED - 1).map(str::to_string));
         platform::fs::write_atomic(&file, (lines.join("\n") + "\n").as_bytes())?;
         Ok(())
     }
 
-    fn forget_deleted(&self, name: &str) -> Result<()> {
-        let Some(file) = self.deleted_file() else { return Ok(()) };
+    fn forget_deleted(&self, file: &str, is: impl Fn(&str) -> bool) -> Result<()> {
+        let Some(file) = self.deleted_file(file) else { return Ok(()) };
         let text = std::fs::read_to_string(&file)?;
         let mut found = false;
         // The newest of that name: an older branch of the same name can still come back.
-        let left: String = text.lines().filter(|l| found || !std::mem::replace(&mut found, l.split('\t').nth(2) == Some(name))).map(|l| format!("{l}\n")).collect();
+        let left: String = text
+            .lines()
+            .filter(|l| {
+                let gone = !found && is(l);
+                found |= gone;
+                !gone
+            })
+            .map(|l| format!("{l}\n"))
+            .collect();
         platform::fs::write_atomic(&file, left.as_bytes())?;
         Ok(())
     }
@@ -295,7 +358,7 @@ impl Repo {
     /// The deleted branches that can come back: there is no branch of that name again, and git
     /// has not cleaned up their commits.
     fn deleted_branches(&self) -> Vec<GitAction> {
-        let Some(text) = self.deleted_file().and_then(|f| std::fs::read_to_string(f).ok()) else { return Vec::new() };
+        let Some(text) = self.deleted_file(DELETED_FILE).and_then(|f| std::fs::read_to_string(f).ok()) else { return Vec::new() };
         let mut all: Vec<GitAction> = text
             .lines()
             .filter_map(|l| {
@@ -313,6 +376,20 @@ impl Repo {
         let mut names = std::collections::HashSet::new();
         all.retain(|a| matches!(&a.kind, ActionKind::DeleteBranch { name, .. } if names.insert(name.clone())));
         all
+    }
+
+    /// The dropped stashes that can come back: git has not cleaned them up.
+    fn dropped_stashes(&self) -> Vec<GitAction> {
+        let Some(text) = self.deleted_file(DROPPED_FILE).and_then(|f| std::fs::read_to_string(f).ok()) else { return Vec::new() };
+        text.lines()
+            .filter_map(|l| {
+                let mut f = l.splitn(3, '\t');
+                let (time, hash, message) = (f.next()?, f.next()?, f.next()?);
+                self.git(&["rev-parse", "-q", "--verify", "--end-of-options", &format!("{hash}^{{commit}}")]).ok()?;
+                let kind = ActionKind::DropStash { message: message.into() };
+                Some(GitAction { kind, time: time.parse().ok()?, subject: message.into(), old: Some(hash.into()), new: hash.into(), newer: 0 })
+            })
+            .collect()
     }
 }
 
@@ -333,6 +410,10 @@ mod tests {
         assert_eq!(k("reset: moving to HEAD~1"), Some(ActionKind::Reset));
         assert_eq!(k("checkout: moving from a to b"), Some(ActionKind::Switch { from: "a".into(), to: "b".into() }));
         assert_eq!(k("branch: Created from HEAD"), None);
+        assert_eq!(k("split: into 3 commits"), Some(ActionKind::Split { commits: 3, of_commit: false }));
+        assert_eq!(k("split: a commit into 2 commits"), Some(ActionKind::Split { commits: 2, of_commit: true }));
+        assert_eq!((k("split: joining 3"), k("split: stopped after 1")), (None, None));
+        assert_eq!((steps_of_split("split: joining 3"), steps_of_split("split: into 3 commits"), steps_of_split("commit: x 3")), (3, 0, 0));
         assert_eq!(k("am: patch"), Some(ActionKind::Other("am: patch".into())));
         assert_eq!(k(""), None);
     }
