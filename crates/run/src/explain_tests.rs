@@ -174,8 +174,8 @@ fn encodings_and_json() {
     assert!(print.contains("`cp1252` has no character “✓”") && print.contains("PYTHONUTF8=1"), "{print}");
     let json = |m: &str| said_in("/usr/lib/python3.12/json/decoder.py", "json.loads(x)  # here", &format!("json.decoder.JSONDecodeError: {m}"));
     assert!(json("Expecting value: line 1 column 1 (char 0)").contains("HTML"));
-    assert!(json("Expecting value: line 3 column 5 (char 40)").contains("broken at line 3 column 5."));
-    assert!(json("Extra data: line 2 column 1 (char 20)").contains("line 2 column 1"));
+    assert!(json("Expecting value: line 3 column 5 (char 40)").contains("broken (line 3, column 5)."));
+    assert!(json("Extra data: line 2 column 1 (char 20)").contains("(line 2, column 1)"));
 }
 
 #[test]
