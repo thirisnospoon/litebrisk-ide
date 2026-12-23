@@ -47,6 +47,7 @@ mod compare_ui;
 mod deploy_ui;
 mod file_job_ui;
 mod folder_compare_ui;
+mod remote_files_ui;
 mod http_ui;
 pub(crate) use git_ui::{checkbox, fmt_time};
 pub(crate) use trust_ui::decide as decide_trust;
@@ -359,6 +360,8 @@ pub enum Tab {
     Notebook(Entity<crate::notebook_view::NotebookView>),
     /// Two folders compared.
     Folders(Entity<crate::folder_view::FolderView>),
+    /// Browse Remote Host: the files of the project's server.
+    Remote(Entity<crate::remote_view::RemoteView>),
 }
 
 impl Tab {
@@ -373,6 +376,7 @@ impl Tab {
             Tab::Document(v) => v.entity_id(),
             Tab::Notebook(v) => v.entity_id(),
             Tab::Folders(v) => v.entity_id(),
+            Tab::Remote(v) => v.entity_id(),
         }
     }
 
@@ -390,6 +394,7 @@ impl Tab {
             Tab::Document(v) => v.read(cx).tab_focus(cx),
             Tab::Notebook(v) => v.read(cx).tab_focus(cx),
             Tab::Folders(v) => v.read(cx).focus_handle(cx),
+            Tab::Remote(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -588,6 +593,7 @@ pub struct Workspace {
     welcome_back: welcome_back_ui::WelcomeBack,
     file_job: file_job_ui::FileJob,
     deploy: deploy_ui::Deploy,
+    remote_files: remote_files_ui::RemoteFiles,
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
@@ -953,6 +959,7 @@ impl Workspace {
             welcome_back: Default::default(),
             file_job: Default::default(),
             deploy: Default::default(),
+            remote_files: Default::default(),
             new_project: None,
             seq: None,
             json_classes: None,
@@ -1136,8 +1143,9 @@ impl Workspace {
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
         let deploy = self.deploy.dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let folders = match self.active.and_then(|i| self.tabs.get(i)) {
-            Some(Tab::Folders(v)) => Some(v.read(cx).filter_field().clone()),
-            _ => None,
+            Some(Tab::Folders(v)) => vec![v.read(cx).filter_field().clone()],
+            Some(Tab::Remote(v)) => v.read(cx).fields().map(Entity::clone).to_vec(),
+            _ => Vec::new(),
         };
         let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders);
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
@@ -1218,6 +1226,7 @@ impl Workspace {
         self.env_files_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
         self.deploy_files_saved(&saved_paths, cx);
+        self.remote_files_saved(&saved_paths, cx);
         if !saved_paths.is_empty() {
             self.code_vision_saved(cx);
         }
@@ -3121,6 +3130,7 @@ impl Workspace {
                     Tab::Grid(g) => (g.read(cx).title.clone(), "▦", Theme::hues().blue, None, false),
                     Tab::Data(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
                     Tab::Folders(v) => (v.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
+                    Tab::Remote(v) => (v.read(cx).title.clone(), "▤", Theme::hues().blue, None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
                     Tab::Image(_) | Tab::Document(_) => {
                         let title = match t {

@@ -351,6 +351,7 @@ actions! {
     CopyRequestAsCurl => "Copy Request as cURL", "HTTP Client";
 
     // Deployment
+    BrowseRemoteHost => "Browse Remote Host", "Deployment";
     UploadToServer => "Upload to…", "Deployment";
     DownloadFromServer => "Download from…", "Deployment";
     CompareWithServer => "Compare with Deployed Version", "Deployment";

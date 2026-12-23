@@ -18,6 +18,7 @@ mod document_view;
 mod editor;
 mod file_open;
 mod folder_view;
+mod remote_view;
 mod grid_view;
 mod history_view;
 mod helper_python;

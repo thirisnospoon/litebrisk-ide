@@ -191,6 +191,11 @@ impl Workspace {
     pub(super) fn deploy_action(&mut self, action: Action, window: &mut Window, cx: &mut Context<Self>) -> bool {
         match action {
             Action::DeploymentConfiguration => self.open_deploy_config(window, cx),
+            Action::BrowseRemoteHost => {
+                if let Some(cfg) = self.deploy_ready(window, cx) {
+                    self.browse_remote(cfg, window, cx);
+                }
+            }
             Action::UploadToServer | Action::DownloadFromServer => {
                 let d = if action == Action::UploadToServer { Direction::Upload } else { Direction::Download };
                 let chosen = self.deploy_chosen(window, cx);
@@ -559,6 +564,7 @@ impl Workspace {
             plain(Action::DownloadChangedFiles),
             Entry::Separator,
             item(&automatic, Action::AutomaticUpload),
+            plain(Action::BrowseRemoteHost),
             item(tr("Configuration…"), Action::DeploymentConfiguration),
         ];
         Entry::Submenu { label: tr("Deployment").into(), entries }

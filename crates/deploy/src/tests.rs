@@ -144,6 +144,8 @@ fn serve(files: Files, ways: Ways, mut r: PipeReader, mut w: PipeWriter) {
                 }
             }
             11 => match m.get(&path) {
+                // A folder without any rights cannot be read.
+                Some(n) if n.mode == 0o040000 => reply = status(3),
                 Some(n) if n.mode & 0o170000 == 0o040000 => {
                     next += 1;
                     handles.insert(next, (path, false));
@@ -216,7 +218,24 @@ fn serve(files: Files, ways: Ways, mut r: PipeReader, mut w: PipeWriter) {
                 n.mtime = u32::from_be_bytes(b[b.len() - 4..].try_into().unwrap());
                 reply = status(0);
             }
-            13 => reply = status(if m.remove(&path).is_some() { 0 } else { 2 }),
+            9 => match m.get_mut(&path) {
+                Some(n) => {
+                    n.mode = n.mode & 0o170000 | u32::from_be_bytes(b[b.len() - 4..].try_into().unwrap());
+                    reply = status(0);
+                }
+                None => reply = status(2),
+            },
+            13 => match m.get(&path).map(|n| n.mode & 0o170000 == 0o040000) {
+                Some(false) => {
+                    m.remove(&path);
+                    reply = status(0);
+                }
+                dir => reply = status(if dir.is_some() { 4 } else { 2 }),
+            },
+            15 => {
+                let full = m.keys().any(|p| p.strip_prefix(&path).is_some_and(|p| p.starts_with('/')));
+                reply = status(if full || m.remove(&path).is_none() { 4 } else { 0 });
+            }
             14 => {
                 m.insert(path, node(DIR, b""));
                 reply = status(0);
@@ -599,4 +618,195 @@ fn the_real_sftp_server() {
     assert_eq!(p.read("b.py"), "22");
     drop(s);
     child.wait().unwrap();
+}
+
+// --- Browse Remote Host -------------------------------------------------------------------
+
+use crate::browse::{self, Moved};
+use crate::copies::{self, Copy, Sent};
+
+const TREE: &[(&str, u32, &str)] = &[
+    ("/www", DIR, ""),
+    ("/www/Beta.txt", FILE, "b"),
+    ("/www/alpha.txt", FILE, "aaa"),
+    ("/www/логи", DIR, ""),
+    ("/www/логи/app log.txt", FILE, "1\n2\n"),
+    ("/www/логи/deep", DIR, ""),
+    ("/www/логи/deep/APP.ini", FILE, "x"),
+    ("/www/bad%2Fname", FILE, ""),
+    ("/www/current", LINK, "/www/логи"),
+    ("/www/gone", LINK, "/nowhere"),
+];
+
+fn names(s: &mut Server, dir: &str) -> Vec<String> {
+    s.entries(dir).unwrap().into_iter().map(|e| if e.is_dir { format!("{}/", e.name) } else { e.name }).collect()
+}
+
+#[test]
+fn a_folder_is_listed_with_its_links() {
+    let mut s = connect(&host(TREE));
+    // The name with a slash cannot be asked for again.
+    assert_eq!(names(&mut s, "/www"), ["current/", "логи/", "alpha.txt", "Beta.txt", "gone"]);
+    let list = s.entries("/www").unwrap();
+    assert_eq!((list[0].kind, list[0].to.as_deref()), (Kind::Link, Some("/www/логи")));
+    assert_eq!((list[2].size, list[2].mode, list[2].mtime), (3, Some(0o644), 1_700_000_000));
+    assert!(s.entries("/nothing").is_err());
+    assert_eq!(names(&mut s, "/www/логи"), ["deep/", "app log.txt"], "the connection goes on after an error");
+    assert!(s.is_connected());
+}
+
+#[test]
+fn files_are_found_by_a_part_of_the_name() {
+    let files = host(TREE);
+    files.lock().unwrap().insert("/www/closed".into(), node(0o040000, b""));
+    let mut s = connect(&files);
+    let p = Progress::default();
+    let found = s.find("/www", "aPP", 100, &p).unwrap();
+    let paths: Vec<&str> = found.files.iter().map(|f| f.0.as_str()).collect();
+    assert_eq!((paths, found.more, found.unreadable), (vec!["/www/логи/app log.txt", "/www/логи/deep/APP.ini"], false, 1));
+    let few = s.find("/www", "", 2, &p).unwrap();
+    assert_eq!((few.files.len(), few.more), (2, true));
+    assert!(s.find("/www/closed", "a", 9, &p).is_err());
+    p.cancel();
+    assert!(s.find("/www", "a", 9, &p).is_err());
+}
+
+#[test]
+fn creating_and_renaming_replace_nothing() {
+    for ways in [Ways::default(), Ways { old_rename: true, ..Ways::default() }] {
+        let files = host(TREE);
+        let mut s = connect_with(&files, "/www", ways);
+        s.create("/www/нова тека", true).unwrap();
+        s.create("/www/нова тека/empty.py", false).unwrap();
+        assert_eq!(text(&files, "/www/нова тека/empty.py").as_deref(), Some(""));
+        assert!(s.create("/www/alpha.txt", false).is_err() && s.create("/www/gone", true).is_err());
+        assert!(s.rename("/www/Beta.txt", "/www/alpha.txt").is_err());
+        assert_eq!(text(&files, "/www/alpha.txt").as_deref(), Some("aaa"));
+        s.rename("/www/Beta.txt", "/www/beta 2.txt").unwrap();
+        assert_eq!(text(&files, "/www/beta 2.txt").as_deref(), Some("b"));
+        s.set_mode("/www/alpha.txt", 0o4750).unwrap();
+        assert_eq!(files.lock().unwrap()["/www/alpha.txt"].mode, 0o104750);
+        assert!(s.set_mode("/www/nothing", 0o600).is_err());
+    }
+}
+
+#[test]
+fn deleting_takes_the_link_and_not_its_target() {
+    let files = host(TREE);
+    let mut s = connect(&files);
+    let p = Progress::default();
+    let paths = ["/www/current", "/www/alpha.txt"].map(String::from);
+    assert_eq!(s.count(&["/www/логи".into(), "/www/current".into()], &p).unwrap(), [Some(3), Some(0)]);
+    let out = s.delete_all(&paths, &p);
+    assert_eq!((out.done, out.failed.len()), (2, 0));
+    assert!(text(&files, "/www/логи/deep/APP.ini").is_some());
+    let out = s.delete_all(&["/www/логи".into(), "/www/nothing".into()], &p);
+    assert_eq!((out.done, out.failed.len()), (1, 1));
+    assert!(!files.lock().unwrap().keys().any(|k| k.starts_with("/www/логи")));
+    // Something in it cannot be seen: all of it stays.
+    let files = host(&[("/a", DIR, ""), ("/a/x", FILE, "x"), ("/a/closed", 0o040000, "")]);
+    let mut s = connect(&files);
+    assert_eq!(s.count(&["/a".into()], &p).unwrap(), [None]);
+    assert_eq!(s.delete_all(&["/a".into()], &p).done, 0);
+    assert!(text(&files, "/a/x").is_some());
+}
+
+#[test]
+fn copying_both_ways_says_what_it_replaces() {
+    let files = host(TREE);
+    let mut s = connect(&files);
+    let p = Progress::default();
+    let here = Project::new("moves");
+    here.write("up/alpha.txt", "new");
+    here.write("up/sub/ж.txt", "ж");
+    here.write("логи", "a file, there it is a folder");
+    let (moves, blocked) = s.plan_send(&[here.root.join("up"), here.root.join("логи")], "/www", &p).unwrap();
+    assert_eq!(moves.iter().map(|m| (m.remote.as_str(), m.over.is_some())).collect::<Vec<_>>(), [("/www/up/alpha.txt", false), ("/www/up/sub/ж.txt", false)]);
+    assert_eq!(blocked.len(), 1);
+    assert_eq!(s.copy(Direction::Upload, &moves, &p).done, 2);
+    assert_eq!(text(&files, "/www/up/sub/ж.txt").as_deref(), Some("ж"));
+    let (again, _) = s.plan_send(&[here.root.join("up/alpha.txt")], "/www", &p).unwrap();
+    assert!(again[0].over.is_some());
+    // Someone writes there between the question and the answer.
+    files.lock().unwrap().insert("/www/alpha.txt".into(), node(FILE, b"theirs, longer"));
+    let out = s.copy(Direction::Upload, &again, &p);
+    assert_eq!((out.done, out.failed.len()), (0, 1));
+    assert_eq!(text(&files, "/www/alpha.txt").as_deref(), Some("theirs, longer"));
+
+    let into = here.root.join("down");
+    let (moves, blocked) = s.plan_fetch(&["/www/логи".into(), "/www/gone".into(), "/www/Beta.txt".into()], &into, &p).unwrap();
+    assert_eq!((moves.len(), blocked.len()), (3, 1));
+    assert_eq!(s.copy(Direction::Download, &moves, &p).done, 3);
+    assert_eq!((here.read("down/логи/deep/APP.ini"), here.read("down/Beta.txt")), ("x".into(), "b".into()));
+    let (again, _) = s.plan_fetch(&["/www/Beta.txt".into()], &into, &p).unwrap();
+    assert!(again[0].over.is_some());
+    // A name that would lead out of the folder never becomes a file here.
+    let hostile = host(&[("/h", DIR, ""), ("/h/..%2F..%2Fevil", FILE, "e"), ("/h/ok", FILE, "o")]);
+    let (moves, _) = connect(&hostile).plan_fetch(&["/h".into()], &into, &p).unwrap();
+    assert_eq!(moves.iter().map(|m: &Moved| m.local.clone()).collect::<Vec<_>>(), [into.join("h/ok")]);
+}
+
+#[test]
+fn an_opened_file_is_saved_back_unless_it_changed_there() {
+    let files = host(TREE);
+    let mut s = connect(&files);
+    let p = Progress::default();
+    let here = Project::new("copies");
+    let there = "/www/логи/app log.txt";
+    let open = |s: &mut Server| copies::open(s, &here.root, "me@host", there, 1 << 20, &p);
+    let mut c = open(&mut s).unwrap();
+    assert_eq!((std::fs::read_to_string(&c.file).unwrap().as_str(), c.is_unsent()), ("1\n2\n", false));
+    assert_eq!(c.send(&mut s, false, &p), Ok(Sent::Nothing));
+    std::fs::write(&c.file, "1\n2\n3\n").unwrap();
+    // The next session knows it by its place alone.
+    let mut again = Copy::of(&here.root, &c.file).unwrap();
+    assert_eq!(again.place(), format!("me@host:{there}"));
+    assert_eq!(again.send(&mut s, false, &p), Ok(Sent::Done));
+    assert_eq!(text(&files, there).as_deref(), Some("1\n2\n3\n"));
+    assert_eq!(files.lock().unwrap()[there].mode, FILE);
+    // Changed there.
+    files.lock().unwrap().insert(there.into(), node(FILE, b"theirs"));
+    std::fs::write(&again.file, "mine\n").unwrap();
+    assert_eq!(again.send(&mut s, false, &p), Ok(Sent::Changed));
+    assert_eq!(text(&files, there).as_deref(), Some("theirs"));
+    // What was not sent is not lost by opening it again, nor by cleaning up.
+    assert_eq!(std::fs::read_to_string(open(&mut s).unwrap().file).unwrap(), "mine\n");
+    copies::clean(&here.root, &[]);
+    assert!(again.file.is_file());
+    assert_eq!(again.send(&mut s, true, &p), Ok(Sent::Done));
+    assert_eq!(text(&files, there).as_deref(), Some("mine\n"));
+    // Deleted there: also a change.
+    files.lock().unwrap().remove(there);
+    std::fs::write(&again.file, "mine 2\n").unwrap();
+    assert_eq!(again.send(&mut s, false, &p), Ok(Sent::Changed));
+    assert_eq!(again.send(&mut s, true, &p), Ok(Sent::Done));
+    copies::clean(&here.root, std::slice::from_ref(&again.file));
+    assert!(again.file.is_file());
+    copies::clean(&here.root, &[]);
+    assert!(!again.file.exists() && Copy::of(&here.root, &here.root.join("up")).is_none());
+    assert!(copies::open(&mut s, &here.root, "h", there, 3, &p).is_err(), "too large");
+    assert!(copies::open(&mut s, &here.root, "h", "/www", 1 << 20, &p).is_err(), "a folder");
+}
+
+#[test]
+fn a_broken_connection_leaves_the_old_file() {
+    let files = host(TREE);
+    let mut s = connect_with(&files, "/www", Ways { break_at_write: Some(1), ..Ways::default() });
+    let p = Progress::default();
+    let here = Project::new("breaks");
+    let mut c = copies::open(&mut s, &here.root, "h", "/www/alpha.txt", 1 << 20, &p).unwrap();
+    std::fs::write(&c.file, "longer text").unwrap();
+    assert!(c.send(&mut s, false, &p).is_err());
+    assert!(c.is_unsent());
+    assert_eq!(text(&files, "/www/alpha.txt").as_deref(), Some("aaa"));
+}
+
+#[test]
+fn names_and_permissions() {
+    assert_eq!([0o755, 0o644, 0, 0o4755, 0o1777, 0o2640].map(browse::mode_text), ["rwxr-xr-x", "rw-r--r--", "---------", "rwsr-xr-x", "rwxrwxrwt", "rw-r-S---"]);
+    assert_eq!(["755", " 0644 ", "4755", "9", "75", "888", "", "07555"].map(browse::parse_mode), [Some(0o755), Some(0o644), Some(0o4755), None, None, None, None, None]);
+    assert!(["", ".", "..", "a/b", "a\0"].iter().all(|n| browse::check_name(n).is_err()));
+    assert!(["a b", "-rf", "файл", "...", "a\\b"].iter().all(|n| browse::check_name(n).is_ok()));
+    assert_eq!([browse::split("/a/b"), browse::split("/a"), browse::split("x")], [("/a", "b"), ("/", "a"), ("", "x")]);
+    assert_eq!(browse::child("/", "a"), "/a");
 }

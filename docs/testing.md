@@ -913,6 +913,12 @@ Folder: empty. No host is contacted, but the deployment part needs a stand-in fo
 
 Compares two folders, copies to the right (nothing is written before the answer) and undoes it. Then the deployment: ssh's own error for a refused host, the first upload with its list, a file changed on both sides, the comparison and diff with the server, deleting one named file (Enter alone does not), a download and an upload on save. Then GitLab from a small server at 127.0.0.1 (`forge::fake`): a refused token, the list and details of a merge request, and an approval; the token must not be in the settings folder as text. The clipboard's text is put back. Exits with code 1 on a failure. `=folders`, `ask`, `config`, `upload`, `server`, `delete`, `login`, `gitlab` or `files` stops there, for screenshots.
 
+### `LITEBRISK_IDE_SMOKE_BROWSE=1`
+
+Folder: empty. No host is contacted; it needs the same stand-in for `ssh` as `LITEBRISK_IDE_SMOKE_REMOTE`, with an empty `FAKE_SSH_HOME`.
+
+Browse Remote Host: a server that refuses, the tree, a file opened, saved back (its line ends kept), and one that changed there meanwhile, which asks first; a new folder and file, a name that is taken, renaming, permissions, search, uploading and downloading a folder, overwriting and deleting with their questions. Exits with code 1 on a failure. `=refused`, `tree`, `menu`, `changed`, `rename`, `find` or `delete` stops there, for screenshots.
+
 ### `LITEBRISK_IDE_SMOKE_TOUCHES=1|hold`
 
 Folder: empty. Needs git and ruff. Makes the folder a Git repository with one commit of `touches.py` and a GitHub remote whose URL holds a password.

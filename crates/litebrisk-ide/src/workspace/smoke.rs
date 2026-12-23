@@ -13,6 +13,7 @@ mod commit;
 mod complete;
 mod console_find;
 mod dataview;
+mod browse;
 mod changes;
 mod debug_many;
 mod edit;
@@ -293,6 +294,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_LIVE").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.live_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_BROWSE").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.browse_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_REMOTE").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.remote_smoke(window, cx));

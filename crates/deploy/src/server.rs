@@ -128,6 +128,11 @@ impl Server {
         self.missing
     }
 
+    /// False once `ssh` has ended: the connection is of no more use.
+    pub fn is_connected(&self) -> bool {
+        self.ssh.as_ref().is_none_or(|s| matches!(lock(&s.child).try_wait(), Ok(None)))
+    }
+
     pub(crate) fn path(&self, rel: &str) -> String {
         join(&self.folder, rel)
     }
