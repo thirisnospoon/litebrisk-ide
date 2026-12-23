@@ -193,7 +193,10 @@ impl Workspace {
                 return;
             }
 
-            // Real clicks on the Structure button: shown, hidden, shown, hidden, shown.
+            // Real clicks on the Structure button: shown, hidden, shown, hidden, shown. No hint
+            // comes over a toast or right after a key.
+            check(wait(&this, cx, |t, _| t.toast.is_none()).await, "the toast goes");
+            pause(3500).await;
             let ui = crate::theme::ui_scale();
             let (x, y) = (20. * scale, (40. * ui + 6. + 2. * (30. * ui + 4.) + 15. * ui) * scale);
             let mut said = Vec::new();
@@ -209,7 +212,7 @@ impl Workspace {
             check(!shortcut.is_empty() && hints == [false, false, false, false, true], &format!("the third click names the shortcut: {said:?}"));
             pause(500).await;
             let state = std::fs::read_to_string(platform::dirs::config_dir().join("shortcut-hints.json")).unwrap_or_default();
-            check(state.contains("ToggleStructureWindow"), "it is remembered");
+            check(state.contains("\"last\":") && !state.contains("\"last\":0"), &format!("the day is remembered: {state}"));
             if hold == "balloon" {
                 return;
             }
