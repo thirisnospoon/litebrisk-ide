@@ -6,6 +6,7 @@ pub mod classes;
 pub mod css;
 pub mod env_names;
 mod decor;
+mod docstring;
 pub mod fixtures;
 mod generate;
 pub mod html;
@@ -19,6 +20,7 @@ mod sql;
 mod structure;
 mod template_tags;
 pub use decor::{CommentMark, Decorations};
+pub use docstring::{doc_edits, doc_problems, doc_target, remove_unknown_param, style_counts, DocEdits, DocProblem, DocStyle, DocTarget};
 pub use generate::{
     class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
 };
