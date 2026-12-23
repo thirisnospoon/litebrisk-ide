@@ -1019,6 +1019,8 @@ impl Workspace {
         });
         budget_probe::mark("git");
         cx.defer_in(window, |this: &mut Self, _, cx| this.start_git(cx));
+        // The Tools menu has their submenu in a project that has them.
+        cx.defer_in(window, |this: &mut Self, _, cx| this.migrations_look(cx));
 
         window.focus(&tree_focus);
         let saved_bookmarks = bookmarks_ui::load(&root);
