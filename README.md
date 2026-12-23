@@ -37,8 +37,8 @@
 
 Litebrisk IDE is a free, open source, lightweight Python IDE for Windows and Linux. It keeps
 PyCharm's window layout, default keymap and action names, so your habits carry over, with
-code completion, a debugger, refactoring, pytest, a Git client and Jupyter notebooks built
-in. It is written from scratch in Rust on [GPUI](https://www.gpui.rs/), the GPU-rendered UI
+code completion, a debugger, refactoring, pytest, a Git client, databases and Jupyter
+notebooks built in. It is written from scratch in Rust on [GPUI](https://www.gpui.rs/), the GPU-rendered UI
 framework behind the Zed editor: no JVM, no Electron. The IDE is a single executable, opens a
 project in under a second, and its own process uses about 70 MB of memory while idle (the
 language servers run as separate processes; [details](#performance-and-memory-usage)).
@@ -188,126 +188,121 @@ The full list, including the places where Litebrisk IDE deliberately differs fro
 
 **Editing**
 - Multiple carets and column selection, Extend Selection (Ctrl+W), smart Enter and
-  paste, Join Lines, folding, sticky lines, soft wraps, spell check.
-- Notepad++-style text tools, made fast:
-  - Edit › Lines: sort (also as numbers, by length, ignoring case), remove duplicate or
-    empty lines, trim, reverse, shuffle, keep or delete the lines matching Find. A
-    million lines in a few hundred milliseconds, one undo step.
-  - Insert Sequence across carets (start, step, zero padding, decimal or hex, previewed
-    live) and Convert Selection (Base64, URL, JSON pretty and minify, Python and JSON
-    string escapes, MD5 and SHA-256).
-  - Replace with `\U` / `\L` / `\u` case changes and named groups, an Extended mode
-    (`\n`, `\t` without regex), a live preview of each replacement, and saved Replace
-    Sets that run several replacements as one.
-- Find and Replace with regex groups and Preserve case; matches on the scrollbar.
+  paste, Join Lines, folding, sticky lines, soft wraps, spell check, live templates and
+  postfix completion, scratch files, and Local History with a slider through time.
+- Find and Replace with regex groups, `\U` / `\L` case changes, a live preview of each
+  replacement and saved Replace Sets. Edit › Lines sorts, removes duplicates, trims, reverses
+  and shuffles; Insert Sequence numbers the carets.
 - Vim mode (off by default): motions, text objects, registers, macros, visual block, `:s`
   and the rest of what fingers remember.
-- Matching brackets colored by depth, the text of a problem at the end of its line, who last
-  changed the line with the caret, and colored `!`, `?` and TODO comments. Each has a switch.
-- Paste JSON as Pydantic models, dataclasses or TypedDicts. Copy Code as Picture, with hidden
-  secrets kept hidden. Copy a link to the selected lines on GitHub, GitLab or Bitbucket.
-- CSV and TSV files with a color for each column, or as a table with sorting and a filter,
-  also for files of a million rows.
-- A map-mode scrollbar as in Visual Studio: a miniature of the file with the error
-  stripe on top, click or drag to scroll, a preview of the code on hover. It stays under
-  a millisecond a frame on a file of a million lines.
-- Live templates and postfix completion, Local History, scratch files.
-- Markdown preview beside the editor (or instead of it), with highlighted code blocks,
-  tables, local images, links that open project files, and Mermaid flowcharts, sequence and
-  state diagrams and pie charts drawn in place.
-- Compare any two files, or a file with the clipboard, in the side-by-side diff.
-- Pictures open in a tab of their own; PDF and office documents in their system app; an
-  archive offers to extract itself next to the original.
-- Jupyter notebooks: code and Markdown cells with their outputs (text, errors, plots), run
-  in a kernel of the project interpreter with Shift+Enter or Run All.
-- 27 color themes, dark and light, from Dracula, Nord, Catppuccin and Solarized to our own
-  Neon Dusk; Distraction Free and Zen modes; export and import of settings as one zip.
-- Typing stays smooth in big files while language servers are busy: outline, reparse
-  and folding of large files run in the background. Very long lines, such as those in a
-  SQL dump, are drawn only where they are on screen, so scrolling stays smooth.
+- Brackets colored by depth, the text of a problem at the end of its line, who last
+  changed the line with the caret, a color swatch by color literals, cron schedules said in
+  words. Each has a switch.
+- Paste JSON as Pydantic models, dataclasses or TypedDicts. Copy Code as Picture. Check a
+  regular expression with the project's own Python.
+- 27 color themes, dark and light, and one made from any picture you like; Distraction Free,
+  Zen and Presentation modes; tool window buttons you can move, hide and bring back.
+
+**Files of every kind, also huge ones**
+- Files of hundreds of megabytes open at once and can be edited and searched. From 1 GB on
+  they are read from the disk as you scroll.
+- One key formats a whole file, a JSON of hundreds of megabytes included, in the background
+  and as one undo step.
+- CSV as a table with sorting and a filter; Excel, Word, PowerPoint and OpenDocument files;
+  Parquet; logs with levels and live follow; a hex view for the rest.
+- Markdown preview with tables, highlighted code and Mermaid diagrams drawn in place. Tables
+  in Markdown are edited with Tab, like in a spreadsheet.
+- Jupyter notebooks: run and debug cells, plots, export to HTML, Markdown or Python.
 
 **Code insight** (through [ty](https://github.com/astral-sh/ty) and [ruff](https://github.com/astral-sh/ruff))
-- Completion with auto-import, Go to Declaration (Ctrl+B), Go to Type Declaration,
-  Find Usages, Quick Documentation, Parameter Info, inlay type hints, and a usages
-  count above each function, class and method.
+- Completion with auto-import, Go to Declaration, Find Usages, Quick Documentation,
+  Parameter Info, inlay type hints, and a usages count above each function and class.
 - Inspections with Alt+Enter quick fixes, Optimize Imports, Reformat Code (also on save).
-- Names from `.env` files: completion, Go to Declaration, and a warning for one that no file
-  sets. Newer versions of dependencies next to them in `requirements.txt` and
-  `pyproject.toml`, updated with a click.
-- Completion and navigation in Django and Jinja2 templates.
-- Alt+Enter on an unresolved name imports it from the project or an installed package,
-  into its isort group.
-
-**JavaScript, TypeScript and the web**
-- JS and TS through TypeScript's own language server: completion, navigation, Find
-  Usages, Rename, problems as you type. Biome and ESLint for linting, Volar for Vue,
-  when the project has them.
-- CSS classes, ids and variables across markup and styles, Tailwind class completion
-  and hover.
-- Vitest and Jest in the test tree; npm scripts in the gutter; debugging of pages in
-  Chrome or Edge and of Node through the DevTools protocol, with source maps.
+- The whole project at a glance: unused code, functions without types, complex functions,
+  duplicates, and what has to change for a newer Python.
+- Dockerfiles, Compose files, GitHub workflows, `pyproject.toml` and any JSON or YAML with a
+  schema: completion, documentation and problems.
+- Names from `.env` files: completion, navigation, Find Usages and Rename. Newer versions
+  of dependencies next to them and, when you turn it on, known vulnerabilities.
+- JavaScript, TypeScript and Vue through their own language servers, CSS classes across
+  markup and styles, Tailwind, Django and Jinja2 templates.
 
 **Navigation and refactoring**
 - Search Everywhere (double Shift) from an index saved on disk, so it answers as the
-  project opens, including the classes and functions of installed packages. Go to
-  File / Class / Symbol, File Structure, Recent Files and Locations, bookmarks.
+  project opens. Go to File / Class / Symbol, File Structure, bookmarks, code tours.
 - Find in Files narrowed by a trigram index, so large projects search fast.
-- Rename (in place, or project-wide with a preview), Extract Variable / Constant /
-  Method, Inline, Pull Members Up / Push Members Down, Extract Superclass, Copy Class, Generate (`__init__`, `__repr__`, `__eq__`, properties),
-  Override / Implement Methods, Move Statement, Surround With.
+- Rename, Extract Variable / Constant / Method / Superclass, Inline, Pull Members Up, Push
+  Members Down, Change Signature, Safe Delete and more.
+- Diagrams of the project's imports (cycles in red) and of a database's tables.
 
 **Running and debugging**
 - Run configurations for scripts, modules, pytest, unittest, FastAPI, Flask and Django,
-  compatible with PyCharm's `.idea/runConfigurations`; gutter run marks.
-- When a run fails, it helps: exit codes in words, an Install button for a missing module, and
-  the process that holds a busy port, with a button to stop it. Paste a stack trace from
-  anywhere and click through its files.
-- `# %%` cells in scripts, and breakpoints in notebook cells.
-- Python debugger (debugpy): breakpoints with conditions, exception breakpoints,
-  stepping, Smart Step Into, Evaluate, Watches, inline values, Attach to Process,
-  View as DataFrame.
-
-**Remote and containers**
-- SSH, Docker and WSL interpreters: runs, tests, debugging, coverage, the Python Console
-  and Packages happen on the host, in the container or in Linux on this machine (WSL runs
-  the project in place, with nothing to upload).
-- Dev containers (`devcontainer.json`, also Compose-based) with Features, forwarded
-  ports and lifecycle commands. Docker in Services: containers, images, logs, Compose,
-  local engines and engines over SSH, without Docker Desktop's CLI.
+  compatible with PyCharm's `.idea/runConfigurations`; startup tasks.
+- An error in plain words under its traceback: "`data` is None: it is what `load()` returned
+  on line 8." The rules are built in, nothing is sent anywhere.
+- When a run fails, it helps: an Install button for a missing module, the process that holds a
+  busy port, Run Again and Stop Here, and Share Error with secrets hidden.
+- Python debugger (debugpy), several programs at once: conditions, exception breakpoints,
+  Smart Step Into, inline and return values, View as DataFrame, Stop When Value Changes.
+- Show Threads tells what a hung program is doing, without stopping it.
+- Live results: what each line gave, beside it, while you type.
+- Compare Speed measures two pieces of code against each other; Slow Imports shows where the
+  start of a program goes; cProfile puts the times at the functions.
 
 **Testing**
-- Test tree with rerun of failed tests and test history, coverage, the cProfile profiler.
-- Auto-test: a test run starts again by itself when you save.
-- An HTTP client for `.http` files in PyCharm's format, with environments, requests
-  generated from the Endpoints window, and curl commands turned into requests on paste.
+- Test tree with rerun of failed tests, history, coverage and auto-test on save.
+- Run Tests for Changes picks the tests your uncommitted changes can affect and says why;
+  Run Repeatedly finds the ones that fail at times.
+- Vitest and Jest in the same tree, with a debugger.
 
-**Git and GitHub**
-- Commit with partial commits by change or by line, checks before commit (reformat,
-  optimize imports, ruff, tests), diff, three-way merge, annotate (blame), log with
-  graph and filters, interactive rebase, branches, stash, shelf and patches, push and pull, cherry-pick,
-  reset, revert, and clone (Get from Version Control, with your GitHub repositories).
-  Git runs through your own `git`, so credentials, hooks and LFS work as usual. The log
-  stays fast on repositories with hundreds of thousands of commits.
-- Pull Requests window through the GitHub CLI: list, conversation, files with review
-  comments, checks, checkout, and new pull requests. Comment, review a diff line by line
-  (single comments or a pending review), reply, resolve threads, approve or request
-  changes, and merge (merge, squash or rebase) with the conflicts, failing checks and
-  missing reviews shown first. Every write asks before it is sent.
+**Git, GitHub and GitLab**
+- Partial commits by change or line, checks before commit (also `pre-commit` hooks and
+  forgotten secrets), three-way merge, blame, a log with graph, interactive rebase, stash, shelf.
+- Undo Git Action, in plain words, for commits, merges, rebases and resets. Worktrees. A
+  friendly `git bisect` that finds the commit that broke it. Tabs that come back with their
+  branch.
+- Pull requests and GitLab merge requests: conversation, review line by line, checks, merge.
+- GitHub Actions: the graph of jobs, steps with their times, logs that open at the first
+  error, trends, re-run. Issues, with a branch made for the one you start.
 
-**Database**
-- Database window for PostgreSQL, MySQL / MariaDB and SQLite: data sources (imported
-  from PyCharm's `.idea`, or found as `DATABASE_URL` in `.env`), a schema tree with keys,
-  foreign keys, indexes and triggers, Jump to DDL, and an SQL console that puts the caret
-  on an error.
-- Results and Edit Data page through any number of rows, sort by a column header and
-  filter with a WHERE field. Edit cells, add and delete rows, check the SQL, then submit
-  it as one transaction or revert. Export as CSV, JSON or SQL INSERTs, copy as TSV.
+**Databases**
+- PostgreSQL, MySQL / MariaDB, SQLite, ClickHouse, Redis and MongoDB with drivers of its own;
+  SQL Server and anything else with an ODBC driver; DuckDB through your Python.
+- Schema tree, SQL console with completion (also for SQL in Python strings), a data editor that
+  shows its SQL before it runs, query history, CSV import, sample data.
+- Explain Plan with the expensive steps marked, a comparison of two databases that writes the
+  script, and Alembic and Django migrations.
 
-**Python environments and tools**
-- New Project from a template (Python, FastAPI, Django, Flask and more) with its environment,
-  packages, Git repository and run configuration ready.
-- Interpreter selection, venv, uv and Poetry projects, Python Packages window, Python
-  Console, terminal, TODO, Problems, Endpoints for Django, FastAPI and Flask.
+**Web and servers**
+- An HTTP client for `.http` files in PyCharm's format: environments, saved answers,
+  WebSocket, requests from an OpenAPI schema, mock servers, a check under load.
+- Endpoints of Django, FastAPI and Flask; debugging of pages in Chrome or Edge.
+- Deployment over SFTP: upload, automatic upload, compare, and a browser of the server's files.
+
+**Environments, remote and containers**
+- New Project from a template with its environment, packages, Git repository and run
+  configuration ready; Set Up Project does the same for one you cloned.
+- venv, uv, Poetry and Conda, and a Python Packages window for all of them.
+- SSH, Docker and WSL interpreters: runs, tests, debugging and the console happen there.
+- Dev containers, and Docker in Services without Docker Desktop's CLI.
+
+### Free here, paid there
+
+The free part of PyCharm is good, and you may not need more. These are things JetBrains keeps
+for PyCharm Pro and Litebrisk IDE has for free, without an account or a subscription:
+
+| | PyCharm, free | PyCharm Pro | Litebrisk IDE |
+|---|---|---|---|
+| Databases and SQL | No | Yes | Yes |
+| Interpreters over SSH, in WSL and in Docker | No | Yes | Yes |
+| Django, FastAPI and Flask: templates, routes, Endpoints | No | Yes | Yes |
+| JavaScript debugger and test runners | No | Yes | Yes |
+| Vue | No | Yes | Yes, through Volar |
+| Plots window, tables of data | No | Yes | Yes |
+
+<sub>By JetBrains' [comparison of editions](https://www.jetbrains.com/pycharm/editions/),
+checked in December 2026. "Yes" does not mean "equally deep": PyCharm Pro is a mature product
+and goes further in most of these rows. If they are your daily work, it earns its price.</sub>
 
 ### What it does not do (yet)
 
@@ -334,7 +329,7 @@ startup and memory see [the side-by-side numbers](#litebrisk-ide-and-pycharm-sid
 | Python support | Built in; JS, TS and Vue through their own servers | Built in | Through extensions (Python, Pylance, debugger) |
 | Keymap | PyCharm's default keymap | PyCharm | Its own; keymap extensions exist |
 | Debugger, refactoring, Git, test runners | Yes, basic to solid | Yes, extensive | Yes, through extensions |
-| Database, Docker, pull requests | Yes, basic | Yes (Professional) | Through extensions |
+| Databases, Docker, pull requests | Yes | Databases in Pro only | Through extensions |
 | Plugins | No | Large marketplace | Large marketplace |
 | Remote development | SSH, Docker and WSL interpreters, dev containers | Yes | Yes |
 | Platforms | Windows 10 (1803 or later) and 11 x64, Linux x64 | Windows, macOS, Linux | Windows, macOS, Linux |
@@ -500,8 +495,17 @@ other refactorings are built in.
 Yes. Run configurations, routes and Endpoints for the three frameworks, templates for Django and
 Jinja2, and notebooks with plots and a debugger, but without widgets.
 
-**Does it support virtual environments, uv, WSL and Docker?**
-Yes: venv, uv and Poetry projects, and interpreters in WSL, in Docker containers and over SSH.
+**Does it support virtual environments, uv, Conda, WSL and Docker?**
+Yes: venv, uv, Poetry and Conda, and interpreters in WSL, in Docker containers and over SSH.
+
+**Is there a free alternative to PyCharm Pro's database tools?**
+Litebrisk IDE has them built in and free: PostgreSQL, MySQL, SQLite, ClickHouse, Redis,
+MongoDB, SQL Server and others, with a console, a data editor, query plans and diagrams. See
+[what is free here and paid there](#free-here-paid-there).
+
+**Can it open very large files?**
+Yes. Files of hundreds of megabytes can be edited, searched and formatted; from 1 GB on they
+are read-only and read from the disk as you scroll.
 
 **Does it have Vim keybindings and dark themes?**
 Both. Vim mode is a switch in Settings › Editor › Vim, and there are 27 themes, most of them
@@ -533,11 +537,11 @@ PyCharm's workflow built in, and far less mature.
 
 - **Released:** everything in [docs/features.md](docs/features.md) that is in the
   latest release.
-- **New in 0.8.0:** Vim mode; 27 color themes and a first-run setup; rainbow brackets,
-  problems and blame at the end of the line; CSV files as tables; Mermaid diagrams; Copy Code
-  as Picture; JSON to Pydantic models and curl to requests; `.env` names and newer package
-  versions in the editor; help with failed runs; a New Project wizard; WSL interpreters;
-  debugging in notebook cells; tool window buttons you can move and hide.
+- **New in 0.8.0:** well over a hundred features. Errors in
+  plain words, live results beside the code, files of hundreds of megabytes, Vim mode, 27
+  themes, GitHub Actions and Issues, GitLab, Undo Git Action, six more kinds of databases,
+  deployment over SFTP, WSL and Conda interpreters, inspections of the whole project. The
+  [release notes](https://github.com/thirisnospoon/litebrisk-ide/releases) say what to try first.
 - **New in 0.7.14:** the license is now GPL-3.0 (see [License](#license)); Help › About;
   Ruff and ty problems stay current after a config change.
 - **Earlier:** each version's notes are on the
