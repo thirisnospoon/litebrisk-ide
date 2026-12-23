@@ -31,7 +31,7 @@ impl IssuesModel {
     pub fn open_new(&mut self, title: String, body: String, window: &mut Window, cx: &mut Context<Self>) {
         // A draft is not thrown away for an empty form.
         if self.form.is_none() || !(title.is_empty() && body.is_empty()) {
-            self.form = Some(IssueForm { title: field(&title, cx), body: cx.new(|cx| Editor::scratch(&body, cx)), labels: Vec::new() });
+            self.form = Some(IssueForm { title: field(&title, cx), body: cx.new(|cx| Editor::text_area(&body, cx)), labels: Vec::new() });
         }
         if let Some(f) = &self.form {
             window.focus(&f.title.read(cx).focus_handle(cx));
@@ -64,7 +64,7 @@ impl IssuesModel {
     }
 
     pub(super) fn open_comment(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let e = self.comment.get_or_insert_with(|| cx.new(|cx| Editor::scratch("", cx))).clone();
+        let e = self.comment.get_or_insert_with(|| cx.new(|cx| Editor::text_area("", cx))).clone();
         window.focus(&e.read(cx).focus_handle(cx));
         self.start = None;
         cx.notify();
@@ -81,7 +81,7 @@ impl IssuesModel {
 
     pub(super) fn open_start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(i) = self.issue() else { return };
-        let name = branch_name(&settings::issue_branch(), i.number, &i.title, self.me.as_deref().unwrap_or_default());
+        let name = branch_name(&settings::current().issue_branch, i.number, &i.title, self.me.as_deref().unwrap_or_default());
         let branch = field(&name, cx);
         window.focus(&branch.read(cx).focus_handle(cx));
         self.start = Some(StartBar { branch });
@@ -227,7 +227,7 @@ impl IssuesModel {
                 .gap(px(8.))
                 .border_t_1()
                 .border_color(Theme::divider())
-                .child(ui_kit::editor_field(e, tr("Comment (Markdown)"), is_focused(e, window, cx), false, 78., cx).flex_1())
+                .child(ui_kit::text_area(e, tr("Comment (Markdown)"), is_focused(e, window, cx), cx).flex_1().h(ui_px(78.)))
                 .child(
                     div()
                         .flex_none()
@@ -295,14 +295,7 @@ impl IssuesModel {
             .child(ui_kit::editor_field(&f.title, tr("Title"), is_focused(&f.title, window, cx), false, CONTROL_H, cx))
             .child(
                 // The body takes the height that is left.
-                div()
-                    .flex_1()
-                    .min_h(ui_px(60.))
-                    .rounded(px(5.))
-                    .border_1()
-                    .border_color(if is_focused(&f.body, window, cx) { Theme::focus_ring() } else { Theme::divider() })
-                    .overflow_hidden()
-                    .child(f.body.clone()),
+                ui_kit::text_area(&f.body, tr("Description (Markdown)"), is_focused(&f.body, window, cx), cx).flex_1().min_h(ui_px(60.)),
             )
             .child(
                 div()

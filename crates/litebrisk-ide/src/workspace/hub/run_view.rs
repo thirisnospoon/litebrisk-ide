@@ -17,8 +17,11 @@ use i18n::{mark, tr, trf};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-const CARD: Metrics = Metrics { card_w: 176., card_h: 46., row_h: 24., gap_x: 38., gap_y: 10. };
-const STEPS_W: f32 = 300.;
+const CARD: Metrics = Metrics { card_w: 176., min_w: 96., open_w: 224., card_h: 46., row_h: 24., gap_x: 38., gap_y: 10. };
+const STEPS_W: f32 = 320.;
+/// A narrower run has its steps under the graph, not beside it.
+const BESIDE_W: f32 = 720.;
+const PAD: f32 = 12.;
 const TREND_H: f32 = 96.;
 /// Runs the trend's chart has room for.
 const TREND_BARS: usize = 60;
@@ -341,7 +344,7 @@ impl ActionsModel {
         if r.attempt > 1 {
             meta.push(trf("attempt {n}", &[("n", &r.attempt.to_string())]));
         }
-        meta.push(ago(&r.created, now));
+        let when = ago(&r.created, now);
         let tabs = div()
             .flex_none()
             .h(ui_px(28.))
@@ -368,7 +371,7 @@ impl ActionsModel {
                     .justify_end()
                     .text_size(ui_px(11.5))
                     .text_color(Theme::text_dim())
-                    .child(div().min_w_0().one_line().child(meta.join(" · "))),
+                    .child(div().id("run-meta").min_w_0().one_line().child(meta.join(" · ")).tooltip(tip(when))),
             );
         let body = match (&s.error, self.tab) {
             (Some(e), RunTab::Jobs | RunTab::Log) if s.jobs.is_none() => note(e.clone()),
@@ -378,7 +381,21 @@ impl ActionsModel {
             (_, RunTab::Artifacts) => self.render_artifacts(cx),
             (_, RunTab::Trend) => self.render_trend(cx),
         };
-        div().flex_1().min_w_0().h_full().flex().flex_col().child(header).child(tabs).child(div().flex_1().min_h_0().flex().flex_col().child(body)).into_any_element()
+        let width = self.detail_width.clone();
+        let probe = canvas(
+            move |b, window, _| {
+                let w = f32::from(b.size.width);
+                if (width.get() - w).abs() > 1. {
+                    width.set(w);
+                    window.refresh();
+                }
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .size_full();
+        let body = div().flex_1().min_h_0().relative().flex().flex_col().child(probe).child(body);
+        div().flex_1().min_w_0().h_full().flex().flex_col().child(header).child(tabs).child(body).into_any_element()
     }
 
     fn render_jobs(&self, now: u64, cx: &mut Context<Self>) -> AnyElement {
@@ -387,19 +404,28 @@ impl ActionsModel {
         if s.nodes.is_empty() {
             return note(tr("The run has no jobs yet").into());
         }
+        let width = self.detail_width.get();
+        let beside = width >= BESIDE_W * ui_scale();
+        let room = if beside { width - STEPS_W * ui_scale() } else { width } - 2. * PAD;
+        let (graph, steps) = (self.render_graph(s, jobs, room, now, cx), self.render_steps(s, now, cx));
+        let area = div().id("run-graph").flex_1().min_w_0().min_h_0().overflow_scroll().track_scroll(&self.detail_scroll);
+        if !beside {
+            return area.flex().flex_col().child(graph).child(steps.border_t_1()).into_any_element();
+        }
         div()
             .flex_1()
             .min_h_0()
             .flex()
-            .child(self.render_graph(s, jobs, now, cx))
-            .child(self.render_steps(s, now, cx))
+            .child(area.h_full().child(graph))
+            .child(div().id("run-steps").flex_none().w(ui_px(STEPS_W)).h_full().overflow_y_scroll().border_l_1().border_color(Theme::divider()).child(steps))
             .into_any_element()
     }
 
-    fn render_graph(&self, s: &Shown, jobs: &[Job], now: u64, cx: &mut Context<Self>) -> AnyElement {
+    /// `room`: the width the graph should not go over, as far as its cards allow.
+    fn render_graph(&self, s: &Shown, jobs: &[Job], room: f32, now: u64, cx: &mut Context<Self>) -> gpui::Div {
         let k = ui_scale();
-        let m = Metrics { card_w: CARD.card_w * k, card_h: CARD.card_h * k, row_h: CARD.row_h * k, gap_x: CARD.gap_x, gap_y: CARD.gap_y };
-        let places = graph::layout(&s.nodes, &s.open, &m);
+        let m = Metrics { card_w: CARD.card_w * k, min_w: CARD.min_w * k, open_w: CARD.open_w * k, card_h: CARD.card_h * k, row_h: CARD.row_h * k, gap_x: CARD.gap_x, gap_y: CARD.gap_y };
+        let places = graph::layout(&s.nodes, &s.open, &m, room);
         let spans: Vec<Option<(u64, u64)>> = s.nodes.iter().map(|n| n.span(jobs, now)).collect();
         let axis = axis_of(spans.iter().flatten().copied());
         // The job that took longest; with one job there is nothing to compare.
@@ -438,15 +464,7 @@ impl ActionsModel {
             self.render_card(s, jobs, i, n, places[i], &m, bar, chosen == Some(i), now, cx)
         });
         let cards: Vec<AnyElement> = cards.collect();
-        div()
-            .id("run-graph")
-            .flex_1()
-            .min_w_0()
-            .h_full()
-            .overflow_scroll()
-            .track_scroll(&self.detail_scroll)
-            .child(div().p(px(12.)).child(div().relative().w(px(w)).h(px(h)).child(lines).children(cards)))
-            .into_any_element()
+        div().flex_none().p(px(PAD)).child(div().relative().w(px(w)).h(px(h)).child(lines).children(cards))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -503,6 +521,7 @@ impl ActionsModel {
                 .items_center()
                 .gap(px(6.))
                 .cursor_pointer()
+                .tooltip(tip(j.name.clone()))
                 .text_size(ui_px(12.))
                 .when(on, |d| d.bg(Theme::selection_row()))
                 .when(!on, |d| d.hover(|s| s.bg(Theme::hover_row())))
@@ -534,10 +553,10 @@ impl ActionsModel {
     }
 
     /// The steps of the chosen job, each with its share of the job's time.
-    fn render_steps(&self, s: &Shown, now: u64, cx: &mut Context<Self>) -> AnyElement {
-        let col = div().id("run-steps").flex_none().w(ui_px(STEPS_W)).max_w(gpui::relative(0.46)).h_full().overflow_y_scroll().border_l_1().border_color(Theme::divider());
+    fn render_steps(&self, s: &Shown, now: u64, cx: &mut Context<Self>) -> gpui::Div {
+        let col = div().flex_none().pb(px(6.)).border_color(Theme::divider());
         let Some(j) = s.job() else {
-            return col.p(px(12.)).text_size(ui_px(12.5)).text_color(Theme::text_dim()).child(tr("Select a job to see its steps")).into_any_element();
+            return col.p(px(12.)).text_size(ui_px(12.5)).text_color(Theme::text_dim()).child(tr("Select a job to see its steps"));
         };
         let spans: Vec<Option<(u64, u64)>> = j.steps.iter().map(|s| s.span(now)).collect();
         let axis = axis_of(spans.iter().flatten().copied());
@@ -566,7 +585,7 @@ impl ActionsModel {
                 .hover(|s| s.bg(Theme::hover_row()))
                 .child(state_icon(("run-step-icon", i), st.state, 13.))
                 .child(div().flex_1().min_w_0().one_line().text_size(ui_px(12.)).text_color(if quiet { Theme::text_dim() } else { Theme::text() }).child(st.name.clone()))
-                .child(bar.render(4.).flex_none().w(ui_px(70.)))
+                .child(bar.render(4.).flex_none().w(gpui::relative(0.25)))
                 .child(
                     div()
                         .flex_none()
@@ -583,7 +602,6 @@ impl ActionsModel {
         col.child(head)
             .children(rows)
             .when(empty, |d| d.child(div().px(px(12.)).text_size(ui_px(12.)).text_color(Theme::text_dim()).child(tr("The job has not started"))))
-            .into_any_element()
     }
 
     fn render_annotations(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -595,7 +613,7 @@ impl ActionsModel {
         if all.is_empty() {
             return note(tr("No annotations").into());
         }
-        all.sort_by(|a, b| b.1.level.rank().cmp(&a.1.level.rank()));
+        all.sort_by_key(|a| std::cmp::Reverse(a.1.level.rank()));
         let rows = all.into_iter().enumerate().map(|(i, (job, a))| {
             let (icon, color) = match a.level {
                 Level::Error => ("circle-x", Theme::error()),
@@ -723,6 +741,8 @@ impl ActionsModel {
                 if t.failure_rate().is_some_and(|r| r >= 20) { Theme::error() } else { Theme::text() },
                 trf("failed: {n} of {all} runs", &[("n", &t.failed.to_string()), ("all", &t.counted.to_string())]),
             ));
+        // Whole pixels: a bar stands on the line, with no gap of a half one.
+        let chart_h = (TREND_H * ui_scale()).round();
         let points = &t.points[t.points.len().saturating_sub(TREND_BARS)..];
         let top = points.iter().map(|p| p.seconds).max().unwrap_or(1).max(1) as f32;
         let current = s.run.id;
@@ -742,7 +762,7 @@ impl ActionsModel {
                 .child(
                     div()
                         .w_full()
-                        .h(gpui::relative((p.seconds as f32 / top).max(0.02)))
+                        .h(px(((chart_h - 1.) * p.seconds as f32 / top).round().max(2.)))
                         .rounded_t(px(2.))
                         .bg(if on { color } else { color.opacity(0.55) }),
                 )
@@ -752,7 +772,7 @@ impl ActionsModel {
         let mid = t.now.map(|n| n as f32 / top).filter(|r| *r <= 1.);
         let chart = div()
             .relative()
-            .h(ui_px(TREND_H))
+            .h(px(chart_h))
             .flex()
             .items_end()
             .gap(px(2.))

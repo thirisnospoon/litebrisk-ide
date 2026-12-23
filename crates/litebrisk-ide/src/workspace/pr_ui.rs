@@ -1234,7 +1234,7 @@ impl Workspace {
     pub(super) fn git_menu(&self, mut entries: Vec<Entry>) -> Vec<Entry> {
         if self.pulls.service == Some(Service::GitLab) {
             let own = [Action::CreatePullRequest, Action::ViewPullRequests];
-            let titles = own.map(|a| tr(a.info().title));
+            let titles = [Action::CreatePullRequest, Action::ViewPullRequests, Action::ViewActions].map(|a| tr(a.info().title));
             entries.retain(|e| !matches!(e, Entry::Item { label, .. } if titles.contains(&label.as_str())));
             let own = own.map(|a| self.action_entry(tr(self.action_title(a)), a, true, false));
             entries.extend([Entry::Separator, Entry::Submenu { label: "GitLab".into(), entries: own.into() }]);

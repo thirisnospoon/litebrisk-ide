@@ -262,7 +262,7 @@ impl Workspace {
             check(again, format!("the task's files come back with it: {:?}", this.update(cx, |t, cx| open(t, cx))));
 
             let sent = calls().lines().filter(|l| l.contains("--method")).count();
-            check(sent == 2, format!("sent: the two that were confirmed, not {sent}"));
+            check(sent == 2, format!("only the two confirmed requests were sent: {sent}"));
             std::process::exit(i32::from(failed.get()));
         })
         .detach();

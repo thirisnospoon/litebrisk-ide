@@ -143,7 +143,10 @@ fn marks_for(text: &str, test_file: bool, name: &str, js: bool) -> Vec<RunMark> 
     }
     if name.ends_with(".yml") || name.ends_with(".yaml") {
         // Only a workflow has the slot. Before `name:` is typed there is nothing to mark.
-        return Some(RunMark { line: hub::workflow::Definition::parse(text).line, target: RunTarget::Workflow }).filter(|_| !text.trim().is_empty()).into_iter().collect();
+        if text.trim().is_empty() {
+            return Vec::new();
+        }
+        return vec![RunMark { line: hub::workflow::Definition::parse(text).line, target: RunTarget::Workflow }];
     }
     if name == "package.json" {
         run::node::scripts(text).into_iter().map(|s| RunMark { line: s.line, target: RunTarget::Npm(s.name) }).collect()

@@ -194,8 +194,10 @@ impl ActionsModel {
         let label = |name: String, needed: bool| {
             div()
                 .flex_none()
-                .w(ui_px(150.))
+                .w(ui_px(130.))
+                .min_h(ui_px(CONTROL_H))
                 .flex()
+                .items_center()
                 .gap(px(3.))
                 .text_size(ui_px(12.5))
                 .text_color(Theme::text_muted())
@@ -203,9 +205,9 @@ impl ActionsModel {
                 .when(needed, |d| d.child(div().text_color(Theme::error()).child("*")))
         };
         let row = |l: gpui::Div, control: AnyElement, about: &str| {
-            div().flex().items_center().gap(px(10.)).child(l).child(control).child(
-                div().flex_1().min_w_0().one_line().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(about.to_string()),
-            )
+            let about = Some(about.trim()).filter(|a| !a.is_empty()).map(|a| div().max_w(ui_px(420.)).text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(a.to_string()));
+            let control = div().flex_1().min_w_0().flex().flex_col().gap(px(3.)).child(control).children(about);
+            div().flex().items_start().gap(px(10.)).child(l).child(control)
         };
         let text_field = |e: &Entity<Editor>| ui_kit::editor_field(e, "", focused(e), false, CONTROL_H, cx).w(ui_px(240.)).into_any_element();
         let inputs: Vec<AnyElement> = match &f.inputs {
@@ -218,7 +220,9 @@ impl ActionsModel {
                     let control = match value {
                         Value::Text(e) => text_field(e),
                         Value::Bool(on) => div()
-                            .w(ui_px(240.))
+                            .h(ui_px(CONTROL_H))
+                            .flex()
+                            .items_center()
                             .child(ui_kit::checkbox(("form-bool", i), *on, false, "", "").on_click(cx.listener(move |t, _, _, cx| {
                                 if let Some(Ok(v)) = t.form.as_mut().and_then(|f| f.inputs.as_mut()) {
                                     if let Some((_, Value::Bool(b))) = v.get_mut(i) {

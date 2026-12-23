@@ -145,12 +145,13 @@ impl LogView {
     /// The rows for what is open.
     fn layout(&mut self) {
         let Some(log) = self.log() else { return };
-        self.rows = Rc::new(rows(log, self.steps.len(), &self.open_steps, &self.open_groups));
+        let rows = rows(log, self.steps.len(), &self.open_steps, &self.open_groups);
         let width = |r: &Row| match r {
             Row::Line(n) => log.line(*n).len(),
             Row::Step(_) => 0,
         };
-        self.widest = (0..self.rows.len()).max_by_key(|i| width(&self.rows[*i])).unwrap_or(0);
+        self.widest = (0..rows.len()).max_by_key(|i| width(&rows[*i])).unwrap_or(0);
+        self.rows = Rc::new(rows);
     }
 
     /// Opens what hides the line and brings it to the middle.
@@ -281,8 +282,8 @@ fn draw_line(log: &Log, n: usize, root: &Path) -> Drawn {
     if text.len() < 1000 {
         let bytes: Vec<usize> = text.char_indices().map(|c| c.0).chain([text.len()]).collect();
         let range = |cols: &Range<usize>| Some(*bytes.get(cols.start)?..*bytes.get(cols.end)?);
-        links.extend(run::links::find_urls(&text).into_iter().filter_map(|(c, u)| Some((range(&c)?, Link::Web(u)))));
-        for l in run::links::find_links(&text) {
+        links.extend(run::find_urls(&text).into_iter().filter_map(|(c, u)| Some((range(&c)?, Link::Web(u)))));
+        for l in run::find_links(&text) {
             let (Some(r), Some(path)) = (range(&l.cols), repo_path(&l.path)) else { continue };
             let free = links.iter().all(|(o, _)| o.end <= r.start || r.end <= o.start);
             if free && root.join(&path).is_file() {
@@ -463,7 +464,7 @@ impl ActionsModel {
         let Some(job) = s.job() else { return note(tr("Select a job to see its log").into()) };
         let view = s.logs.get(&job.id);
         let errors = view.map_or(0, |v| v.errors.len());
-        let icon = |id: &'static str, icon: &'static str, text: &'static str| {
+        let tool = |id: &'static str, icon: &'static str, text: &'static str| {
             ui_kit::header_action(id).child(crate::icons::ui_icon(icon, 14., Theme::text_muted())).tooltip(tip(text))
         };
         let search = self.log_search.as_ref().map(|f| {
@@ -479,7 +480,7 @@ impl ActionsModel {
                 .gap(px(5.))
                 .child(ui_kit::editor_field(&f.field, tr("Search the log"), focused, false, ui_kit::COMPACT_H - 2., cx).w(ui_px(170.)))
                 .child(div().flex_none().text_color(Theme::text_dim()).child(count))
-                .child(icon("log-search-close", "x", tr("Close the search")).on_click(cx.listener(|t, _, w, cx| t.close_log_search(w, cx))))
+                .child(tool("log-search-close", "x", tr("Close the search")).on_click(cx.listener(|t, _, w, cx| t.close_log_search(w, cx))))
         });
         let bar = div()
             .flex_none()
@@ -530,14 +531,14 @@ impl ActionsModel {
             .child(div().flex_1())
             .children(search)
             .when(self.log_search.is_none(), |d| {
-                d.child(icon("log-search", "search", tr("Search the log (Ctrl+F)")).on_click(cx.listener(|t, _, w, cx| t.open_log_search(w, cx))))
+                d.child(tool("log-search", "search", tr("Search the log (Ctrl+F)")).on_click(cx.listener(|t, _, w, cx| t.open_log_search(w, cx))))
             })
-            .child(icon("log-times", "timer", tr("Show times")).when(self.log_times, |d| d.bg(Theme::selection_row())).on_click(cx.listener(|t, _, _, cx| {
+            .child(tool("log-times", "timer", tr("Show times")).when(self.log_times, |d| d.bg(Theme::selection_row())).on_click(cx.listener(|t, _, _, cx| {
                 t.log_times = !t.log_times;
                 cx.notify();
             })))
-            .child(icon("log-open", "unfold-vertical", tr("Expand all")).on_click(cx.listener(|t, _, _, cx| t.with_log(cx, |v| v.set_all_open(true)))))
-            .child(icon("log-close", "fold-vertical", tr("Collapse all")).on_click(cx.listener(|t, _, _, cx| t.with_log(cx, |v| v.set_all_open(false)))));
+            .child(tool("log-open", "unfold-vertical", tr("Expand all")).on_click(cx.listener(|t, _, _, cx| t.with_log(cx, |v| v.set_all_open(true)))))
+            .child(tool("log-close", "fold-vertical", tr("Collapse all")).on_click(cx.listener(|t, _, _, cx| t.with_log(cx, |v| v.set_all_open(false)))));
         let body = match view.map(|v| &v.text) {
             None | Some(Text::Loading) => note(tr("Loading the log…").into()),
             Some(Text::NotYet) => note(tr("GitHub gives the log of a job when it has ended. The steps in Jobs are live.").into()),

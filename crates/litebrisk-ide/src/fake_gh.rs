@@ -141,7 +141,7 @@ impl Hub {
         };
         let started = if i == 0 { self.begin.saturating_sub(95) } else { self.begin - i * 7300 - 400 };
         let ended = if i == 0 { self.begin + LIVE } else { started + took };
-        let sha = if i < 2 { self.head.clone() } else { format!("{:040x}", 0x9e37_79b9_u64.wrapping_mul(i + 3)) };
+        let sha = if i < 2 { self.head.clone() } else { format!("{:040x}", 0x9e37_79b9_7f4a_7c15_f39c_c060_5ced_c834_u128.wrapping_mul(u128::from(i) + 3)).chars().rev().collect::<String>() };
         json!({
             "id": 9000 - i, "run_number": 482 - i, "run_attempt": if rerun { 2 } else { 1 }, "workflow_id": workflow, "name": name,
             "path": format!(".github/workflows/{path}"), "display_title": titles[(i % 6) as usize],
@@ -212,8 +212,13 @@ impl Hub {
         let Some(j) = jobs["jobs"].as_array().into_iter().flatten().find(|j| j["id"] == job).cloned() else { return String::new() };
         let mut out = String::from("\u{feff}");
         for s in j["steps"].as_array().into_iter().flatten() {
-            let at = s["started_at"].as_str().unwrap_or_default().trim_end_matches('Z').to_string();
-            let mut say = |t: &str| out.push_str(&format!("{at}.1234567Z {t}\r\n"));
+            let time = |k: &str| git::github::parse_iso(s[k].as_str().unwrap_or_default()).unwrap_or(0);
+            let (mut ms, took) = (time("started_at") * 1000 + 12, time("completed_at").saturating_sub(time("started_at")));
+            let mut say = |t: &str| {
+                out.push_str(&format!("{}.{:03}4567Z {t}\r\n", iso(ms / 1000).trim_end_matches('Z'), ms % 1000));
+                // The longest step here says less than thirty lines.
+                ms += took * 1000 / 30;
+            };
             let failed = s["conclusion"] == "failure";
             match s["name"].as_str().unwrap_or_default() {
                 "Set up job" => {
@@ -222,6 +227,13 @@ impl Hub {
                     say("Ubuntu 24.04.1 LTS");
                     say("##[endgroup]");
                     say("Prepare workflow directory");
+                }
+                "Run actions/checkout@v4" => {
+                    say("##[group]Run actions/checkout@v4");
+                    say("with:");
+                    say("  fetch-depth: 1");
+                    say("##[endgroup]");
+                    say("Syncing repository: example/shop");
                 }
                 "Set up Python" => {
                     say("##[group]Run actions/setup-python@v5");
@@ -264,7 +276,7 @@ impl Hub {
                         say("\u{1b}[32m============================= \u{1b}[1m214 passed\u{1b}[0m\u{1b}[32m in 58.41s =============================\u{1b}[0m");
                     }
                 }
-                name => say(name),
+                _ => say("Cleaning up orphan processes"),
             }
         }
         out
@@ -344,7 +356,8 @@ impl Hub {
         let all = self.issues();
         let flag = |k: &str| args.iter().position(|a| a == k).and_then(|i| args.get(i + 1)).cloned().or_else(|| args.iter().find_map(|a| a.strip_prefix(&format!("{k}=")).map(str::to_string)));
         if args.get(1).is_some_and(|a| a == "view") {
-            let Some(i) = all.into_iter().find(|i| args.get(2).is_some_and(|n| i["number"].to_string() == *n)) else {
+            let number = args.get(2).and_then(|n| n.parse().ok());
+            let Some(i) = all.into_iter().find(|i| number.is_some() && i["number"].as_u64() == number) else {
                 eprintln!("GraphQL: Could not resolve to an issue");
                 return 1;
             };

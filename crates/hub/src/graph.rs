@@ -132,6 +132,10 @@ pub struct Place {
 
 pub struct Metrics {
     pub card_w: f32,
+    /// The least a card gets where there is no room for `card_w`.
+    pub min_w: f32,
+    /// A column with an opened node: the names of its jobs are longer.
+    pub open_w: f32,
     pub card_h: f32,
     /// A job in an opened node.
     pub row_h: f32,
@@ -139,12 +143,33 @@ pub struct Metrics {
     pub gap_y: f32,
 }
 
+/// The width of each column and the gap between them, not wider in all than `room` as far as
+/// `min_w` allows. Opened columns get what the others can spare.
+fn column_widths(opened: &[bool], m: &Metrics, room: f32) -> (Vec<f32>, f32) {
+    let all = opened.len() as f32;
+    let open = opened.iter().filter(|o| **o).count() as f32;
+    let gaps = (all - 1.).max(0.);
+    let of = |closed: f32, wide: f32| opened.iter().map(|o| if *o { wide } else { closed }).collect();
+    if m.open_w * open + m.card_w * (all - open) + m.gap_x * gaps <= room {
+        return (of(m.card_w, m.open_w), m.gap_x);
+    }
+    let gap = (m.gap_x * 0.7).floor();
+    let space = room - gap * gaps;
+    let wide = if open > 0. { ((space - m.min_w * (all - open)) / open).clamp(m.min_w, m.open_w).floor() } else { 0. };
+    let closed = if all > open { ((space - wide * open) / (all - open)).clamp(m.min_w, m.card_w).floor() } else { 0. };
+    (of(closed, wide), gap)
+}
+
 /// Where each node stands. In a column the nodes come in the order of what they need, so
-/// the lines cross little. `open`: the ids of opened nodes.
-pub fn layout(nodes: &[Node], open: &HashSet<String>, m: &Metrics) -> Vec<Place> {
+/// the lines cross little. `open`: the ids of opened nodes; `room`: the width there is.
+pub fn layout(nodes: &[Node], open: &HashSet<String>, m: &Metrics, room: f32) -> Vec<Place> {
     let mut places = vec![Place { x: 0., y: 0., w: m.card_w, h: m.card_h }; nodes.len()];
+    let is_open = |n: &Node| n.folds() && open.contains(&n.id);
     let last = nodes.iter().map(|n| n.column).max().unwrap_or(0);
-    for c in 0..=last {
+    let opened: Vec<bool> = (0..=last).map(|c| nodes.iter().any(|n| n.column == c && is_open(n))).collect();
+    let (widths, gap) = column_widths(&opened, m, room);
+    let mut x = 0.;
+    for (c, w) in widths.into_iter().enumerate() {
         let mut here: Vec<(f32, usize)> = nodes
             .iter()
             .enumerate()
@@ -158,10 +183,11 @@ pub fn layout(nodes: &[Node], open: &HashSet<String>, m: &Metrics) -> Vec<Place>
         let mut y = 0.;
         for (_, i) in here {
             let n = &nodes[i];
-            let h = m.card_h + if n.folds() && open.contains(&n.id) { m.row_h * n.jobs.len() as f32 } else { 0. };
-            places[i] = Place { x: c as f32 * (m.card_w + m.gap_x), y, w: m.card_w, h };
+            let h = m.card_h + if is_open(n) { m.row_h * n.jobs.len() as f32 } else { 0. };
+            places[i] = Place { x, y, w, h };
             y += h + m.gap_y;
         }
+        x += w + gap;
     }
     places
 }
@@ -227,16 +253,26 @@ mod tests {
         assert_eq!(g.len(), 3);
         assert!(g.iter().all(|n| n.column < 3));
         assert!(build(&[], &[], false).is_empty());
-        assert!(layout(&[], &HashSet::new(), &Metrics { card_w: 1., card_h: 1., row_h: 1., gap_x: 1., gap_y: 1. }).is_empty());
+        assert!(layout(&[], &HashSet::new(), &Metrics { card_w: 1., min_w: 1., open_w: 1., card_h: 1., row_h: 1., gap_x: 1., gap_y: 1. }, 0.).is_empty());
     }
 
     #[test]
     fn places() {
         let g = build(&[def("a", &[], true), def("b", &[], false), def("c", &["b"], false), def("d", &["a"], false)], &[job("a (1)", State::Success), job("a (2)", State::Success)], true);
-        let m = Metrics { card_w: 100., card_h: 40., row_h: 20., gap_x: 30., gap_y: 10. };
-        let p = layout(&g, &HashSet::from(["a".to_string()]), &m);
+        let m = Metrics { card_w: 100., min_w: 60., open_w: 150., card_h: 40., row_h: 20., gap_x: 30., gap_y: 10. };
+        let open = HashSet::from(["a".to_string()]);
+        let p = layout(&g, &open, &m, 1000.);
         assert_eq!((p[0].h, p[1].y), (80., 90.));
         // d needs a, which stands above b: so d stands above c.
-        assert_eq!((p[3].x, p[3].y, p[2].y), (130., 0., 50.));
+        assert_eq!((p[3].x, p[3].y, p[2].y), (180., 0., 50.));
+        // Less room: the opened column keeps the most of it, and nothing goes below the least.
+        let widths = |open: &HashSet<String>, room: f32| {
+            let p = layout(&g, open, &m, room);
+            (p[0].w, p[3].x, p[3].w)
+        };
+        assert_eq!(widths(&open, 231.), (150., 171., 60.));
+        assert_eq!(widths(&open, 200.), (119., 140., 60.));
+        assert_eq!(widths(&HashSet::new(), 201.), (90., 111., 90.));
+        assert_eq!(widths(&HashSet::new(), 10.), (60., 81., 60.));
     }
 }

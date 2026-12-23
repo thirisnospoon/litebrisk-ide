@@ -210,7 +210,6 @@ impl Workspace {
                     .cursor_pointer()
                     .child(crate::icons::ui_icon("git-branch", 13., Theme::text_muted()))
                     .child(super::fit_text(cx, &b, 12., 220.))
-                    .children(self.branch_mark(cx))
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.dispatch_clicked(keymap::Action::Branches, window, cx);
                         cx.notify();

@@ -312,7 +312,7 @@ impl Workspace {
             return;
         }
         let t = self.tasks();
-        let row = |label: String, detail: String, hint: &str, pick: TaskPick| PopupItem { label, detail, hint: hint.into(), target: Target::Task(pick) };
+        let row = |label: String, detail: String, hint: &str, pick: TaskPick| PopupItem { label, detail, hint: hint.into(), target: Target::WorkTask(pick) };
         let mut items: Vec<PopupItem> = Vec::new();
         for t2 in &t.list {
             let hint = if t.active == Some(t2.number) { tr("open") } else { "" };
@@ -389,7 +389,7 @@ impl Workspace {
         let at = if lines.0 == lines.1 { format!("{rel}:{}", lines.0) } else { format!("{rel}:{}-{}", lines.0, lines.1) };
         let lang = rel.rsplit_once('.').map_or("", |r| r.1).to_string();
         let (title, code) = if secret { Default::default() } else { (title, code) };
-        let task = cx.background_executor().spawn(async move { repo.permalink(&rel, None, &text.to_string(), lines) });
+        let task = cx.background_executor().spawn(async move { repo.permalink(&rel, None, &text.to_string(), lines, &[]) });
         cx.spawn_in(window, async move |this, cx| {
             // A link to a commit that is not on GitHub opens nothing: the place in words, then.
             let link = task.await.ok().filter(|l| l.pushed);

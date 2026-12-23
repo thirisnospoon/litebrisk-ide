@@ -291,11 +291,18 @@ fn flow(chars: &mut Chars, depth: usize) -> Yaml {
             chars.next();
             let mut out = Vec::new();
             while flow_more(chars, '}') {
-                let key = match scalar(flow_text(chars, true).trim()) {
+                let text = flow_text(chars, true);
+                let named = chars.next_if_eq(&':').is_some();
+                // As below: a bracket that closes nothing has to be passed.
+                if text.is_empty() && !named {
+                    chars.next();
+                    continue;
+                }
+                let key = match scalar(text.trim()) {
                     Yaml::Text(t) => t,
                     _ => String::new(),
                 };
-                let value = if chars.next_if_eq(&':').is_some() { flow(chars, depth + 1) } else { Yaml::Null };
+                let value = if named { flow(chars, depth + 1) } else { Yaml::Null };
                 out.push(Entry { key, line: 0, value });
             }
             Yaml::Map(out)
@@ -375,7 +382,7 @@ mod tests {
 
     #[test]
     fn broken_input_ends() {
-        for s in ["", "---", "\u{feff}a: 1", "a: [1, {b: ", "- - - x", "}{][", "a: ]\nb: 1", "\t\tx\n y: 'q", "a:\n    b: 1\n  c: 2\n d", "[}", "{]: }", "ключ: 'значение'", "- |", "a: {x: ]}"] {
+        for s in ["", "---", "\u{feff}a: 1", "a: [1, {b: ", "- - - x", "}{][", "a: ]\nb: 1", "\t\tx\n y: 'q", "a:\n    b: 1\n  c: 2\n d", "[}", "{]: }", "ключ: 'значение'", "- |", "a: {x: ]}", "{]", "{a: 1]", "[{]}]"] {
             Yaml::parse(s);
         }
         assert_eq!(Yaml::parse("a:\n    b: 1\n  c: 2\nd: 3").get("d").and_then(Yaml::text), Some("3"));

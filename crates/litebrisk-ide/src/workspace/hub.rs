@@ -242,6 +242,10 @@ impl Workspace {
     /// Opens a place a run named. The file may have changed since that commit: the line is
     /// looked for in the working copy, and a line that is gone is shown in the commit's file.
     fn open_run_code(&mut self, rel: String, sha: String, at: (usize, usize), notes: Vec<Annotation>, window: &mut Window, cx: &mut Context<Self>) {
+        // The path was written by a job: it stays inside the project.
+        if !std::path::Path::new(&rel).components().all(|c| matches!(c, std::path::Component::Normal(_) | std::path::Component::CurDir)) {
+            return self.show_toast(i18n::trf("{file} is not in the project", &[("file", &rel)]), true, cx);
+        }
         self.save_all(cx);
         let repo = self.git(cx).map(|g| g.repo.clone());
         let path = repo.as_ref().map_or_else(|| self.root.join(&rel), |r| r.abs(&rel));

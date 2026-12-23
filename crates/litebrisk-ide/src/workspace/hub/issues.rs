@@ -6,7 +6,7 @@ use super::issue_form::{IssueForm, StartBar};
 use super::run_view::note;
 use super::{actions, field, is_focused, tabs, HubEvent, HubTab, MenuItem};
 use crate::editor::Editor;
-use crate::markdown_view::{OnLink, Prepared};
+use crate::markdown_view::{OnLink, Parsed, Prepared};
 use crate::theme::{ui_px, Theme};
 use crate::ui_kit::{self, OneLine};
 use actions::{now, tip};
@@ -26,7 +26,7 @@ use std::sync::Arc;
 const ROW_H: f32 = 42.;
 
 #[derive(Clone, Debug)]
-pub(super) enum IssueCmd {
+pub(in crate::workspace) enum IssueCmd {
     State(IssueState),
     Label(Option<String>),
     Ask(IssueWrite),
@@ -205,7 +205,7 @@ impl IssuesModel {
         let (gen, root) = (self.shown_gen, self.root.clone());
         let task = cx.background_executor().spawn(async move {
             let d = service.issue(number)?;
-            let texts = std::iter::once(&d.body).chain(d.comments.iter().map(|c| &c.body)).map(|t| Prepared::new(t, &root)).collect::<Vec<_>>();
+            let texts = std::iter::once(&d.body).chain(d.comments.iter().map(|c| &c.body)).map(|t| Parsed::new(t, &root)).collect::<Vec<_>>();
             Ok::<_, hub::Failure>((d, texts))
         });
         cx.spawn(async move |this, cx| {
@@ -214,7 +214,7 @@ impl IssuesModel {
                 let Some(s) = t.shown.as_mut().filter(|_| t.shown_gen == gen) else { return };
                 match res {
                     Ok((d, texts)) => {
-                        (s.detail, s.texts, s.error) = (Some(d), texts, None);
+                        (s.detail, s.texts, s.error) = (Some(d), texts.into_iter().map(Parsed::prepared).collect(), None);
                     }
                     Err(e) => s.error = Some(e.text),
                 }
@@ -506,6 +506,19 @@ impl IssuesModel {
                     .tooltip(tip(i.title.clone()))
                     .child(i.title.clone()),
             )
+            .child(
+                ui_kit::header_action("issue-web")
+                    .child(crate::icons::ui_icon("external-link", 14., Theme::text_muted()))
+                    .tooltip(tip(tr("Open on GitHub")))
+                    .on_click(move |_, _, cx| {
+                        let _ = crate::links::open_url(cx, &url);
+                    }),
+            );
+        // Below the title: beside it they would leave a small window three words of it.
+        let actions = div()
+            .flex()
+            .flex_wrap()
+            .gap(px(6.))
             .when(i.open, |d| {
                 d.child(ui_kit::button("issue-start", tr("Start Work…"), true, true).h(ui_px(24.)).on_click(cx.listener(|t, _, w, cx| t.open_start(w, cx))))
             })
@@ -518,15 +531,7 @@ impl IssuesModel {
                     t.confirm = Some(IssueWrite::Reopen { number });
                     cx.notify();
                 }))
-            })
-            .child(
-                ui_kit::header_action("issue-web")
-                    .child(crate::icons::ui_icon("external-link", 14., Theme::text_muted()))
-                    .tooltip(tip(tr("Open on GitHub")))
-                    .on_click(move |_, _, cx| {
-                        let _ = crate::links::open_url(cx, &url);
-                    }),
-            );
+            });
         let mut about = vec![format!("#{number}"), i.author.clone()];
         if let Some(d) = &s.detail {
             about.push(trf("opened {ago}", &[("ago", &ago(&d.created, now()))]));
@@ -551,16 +556,16 @@ impl IssuesModel {
             .h_full()
             .flex()
             .flex_col()
-            .child(div().flex_none().px(px(12.)).py(px(8.)).flex().flex_col().gap(px(5.)).border_b_1().border_color(Theme::divider()).child(title).child(facts))
-            .child(self.render_texts(s))
+            .child(div().flex_none().px(px(12.)).py(px(8.)).flex().flex_col().gap(px(5.)).border_b_1().border_color(Theme::divider()).child(title).child(actions))
+            .child(self.render_texts(s, facts))
             .children(self.render_start(window, cx))
             .children(self.render_comment(window, cx))
             .into_any_element()
     }
 
-    fn render_texts(&self, s: &Shown) -> AnyElement {
+    fn render_texts(&self, s: &Shown, facts: gpui::Div) -> AnyElement {
         let Some(d) = &s.detail else {
-            return div().flex_1().child(note(s.error.clone().unwrap_or_else(|| tr("Loading…").into()))).into_any_element();
+            return div().flex_1().px(px(12.)).py(px(8.)).child(facts).child(note(s.error.clone().unwrap_or_else(|| tr("Loading…").into()))).into_any_element();
         };
         let on_link: OnLink = Rc::new(|url, cx| {
             let _ = crate::links::open_url(cx, url);
@@ -600,6 +605,7 @@ impl IssuesModel {
                     .flex()
                     .flex_col()
                     .gap(px(12.))
+                    .child(facts)
                     .when(!d.pulls.is_empty(), |v| v.child(div().flex().flex_col().gap(px(3.)).children(d.pulls.iter().enumerate().map(|(i, p)| pull_row(i, p)))))
                     .child(match body {
                         Some(b) => b.render(on_link.clone()),

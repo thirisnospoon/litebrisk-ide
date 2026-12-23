@@ -84,6 +84,17 @@ pub fn editor_field(e: &Entity<Editor>, placeholder: &'static str, focused: bool
     input_frame(focused, bad, h).child(editor_slot(e, placeholder, empty && !focused, h - 2.)).when(focused, |d| d.child(focus_ring(RADIUS, 0.)))
 }
 
+/// A field of several lines; the caller gives it its height.
+pub fn text_area(e: &Entity<Editor>, placeholder: &'static str, focused: bool, cx: &gpui::App) -> Div {
+    let hint = (e.read(cx).buffer.len_chars() == 0 && !focused).then(|| {
+        div().absolute().top(px(4.)).left(px(8.)).font_family(ui_font()).text_size(ui_px(FIELD_TEXT)).text_color(Theme::text_dim()).child(placeholder)
+    });
+    input_frame(focused, false, 0.)
+        .h_auto()
+        .child(div().absolute().inset_0().py(px(3.)).overflow_hidden().child(e.clone()).children(hint))
+        .when(focused, |d| d.child(focus_ring(RADIUS, 0.)))
+}
+
 /// The keyboard focus ring: 2 px in the focus color, following the radius `r` of an element
 /// with a 1 px border. `out` is how far its outer edge sits outside the element: 0 for fields
 /// and outlined controls (the ring takes the place of their border), 3 for ones filled with

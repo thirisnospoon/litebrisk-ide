@@ -196,7 +196,7 @@ impl Workspace {
     }
 
     /// The mark of a commit, for a row of the Git log or beside the branch.
-    pub(in crate::workspace) fn commit_mark(&self, id: impl Into<gpui::ElementId>, sha: &str, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(in crate::workspace) fn commit_mark(&self, id: impl Into<gpui::ElementId>, sha: &str, cx: &Context<Self>) -> Option<AnyElement> {
         let m = self.hub.marks.commits.get(sha).filter(|_| settings::actions())?;
         let run = m.run;
         let icon = match m.state {
@@ -223,10 +223,10 @@ impl Workspace {
         )
     }
 
-    /// The mark of HEAD, for the branch widget.
+    /// The mark of HEAD, beside the branch widget.
     pub(in crate::workspace) fn branch_mark(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let head = self.git(cx)?.status.head.clone()?;
-        self.commit_mark("sb-branch-run", &head, cx)
+        self.commit_mark("tb-branch-run", &head, cx)
     }
 
     /// A push made here went through: say once how its runs ended.
@@ -279,7 +279,8 @@ impl Workspace {
 fn push_result(runs: &[Run]) -> (String, bool) {
     let failed: Vec<&Run> = runs.iter().filter(|r| r.state.failed()).collect();
     match (failed.as_slice(), runs) {
-        ([one], _) | ([], [one]) => (run_summary(one), one.state.failed()),
+        ([one], _) => (run_summary(one), true),
+        ([], [one]) => (run_summary(one), false),
         ([], _) => (trf("All {n} workflows of the push have ended", &[("n", &runs.len().to_string())]), false),
         (many, _) => (trf(mark("Failed: {names}"), &[("names", &many.iter().map(|r| r.workflow_name.as_str()).collect::<Vec<_>>().join(", "))]), true),
     }

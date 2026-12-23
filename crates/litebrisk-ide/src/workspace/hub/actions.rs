@@ -20,8 +20,10 @@ use hub::trends::Trend;
 use hub::workflow::JobDef;
 use hub::{Failure, Fresh, Service};
 use i18n::{mark, tr, trf};
+use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::Arc;
 
 const ROW_H: f32 = 42.;
@@ -30,13 +32,12 @@ const TREND_PAGES: usize = 2;
 
 /// What a menu or button of the tab does.
 #[derive(Clone, Debug)]
-pub(super) enum Cmd {
+pub(in crate::workspace) enum Cmd {
     Workflow(Option<u64>),
     Branch(Option<String>),
     Status(Option<StatusFilter>),
     Ask(Act),
     OpenForm(u64),
-    OpenWeb(String),
     Job(u64),
     /// A value for an input of the form.
     Choose(String, String),
@@ -100,6 +101,8 @@ pub(super) struct ActionsModel {
     pub shown: Option<Shown>,
     pub tab: RunTab,
     pub detail_scroll: ScrollHandle,
+    /// The width of the run on the right at the last paint.
+    pub(super) detail_width: Rc<Cell<f32>>,
     generation: u64,
     /// Of `shown`: an answer for another run is dropped.
     pub shown_gen: u64,
@@ -180,6 +183,7 @@ impl ActionsModel {
             shown: None,
             tab: RunTab::Jobs,
             detail_scroll: ScrollHandle::new(),
+            detail_width: Rc::new(Cell::new(1000.)),
             generation: 0,
             shown_gen: 0,
             painted: false,
@@ -394,9 +398,6 @@ impl ActionsModel {
             }
             Cmd::Choose(input, value) => self.set_choice(&input, value, cx),
             Cmd::OpenForm(w) => self.open_form(w, window, cx),
-            Cmd::OpenWeb(url) => {
-                let _ = crate::links::open_url(cx, &url);
-            }
         }
     }
 
