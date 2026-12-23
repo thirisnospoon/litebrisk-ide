@@ -971,6 +971,14 @@ Opens Git › View Pull Requests and waits for the list and the first pull reque
 
 The live test `cargo test -p git -- --ignored live_writes` does send. It writes only to the repository named by `LITEBRISK_IDE_PR_TEST_REPO` (`owner/name`, a scratch one), on its pull request `LITEBRISK_IDE_PR_TEST_PR`: a comment, a line comment and a reply, resolve and unresolve, and a review. It never merges. Without `LITEBRISK_IDE_PR_TEST_REPO` it sends nothing.
 
+### `LITEBRISK_IDE_SMOKE_DATA=1|tree|split|table|diff|xml|compare|chain|ask|production|big`
+
+Folder: empty; its name may have a space. A Python interpreter is needed for the steps of a chain, which run on a stand-in for pandas that the smoke writes; without one that part says it was not checked.
+
+Writes a JSON file with comments, repeated keys, big numbers and a list of 60 objects, and opens its tree: goes to a path, edits a value, renames a key and deletes an item, checking each time that only those bytes of the text changed and that one Undo restores it, then shows the list as a table and compares with a YAML file. JSON Pointer, Python expression and Copy Path of the Value at the caret; an XPath and an attribute in an XML file. Empty, cut, very deep and one-value files, and a file changed on the disk. JSON into TOML into YAML. Two CSV files compared by key and by value, and one that is gone. A chain with live values: its sizes, a function that is not called unasked, a file that is not written. A production database: a change asks first with the number of rows, `Esc` changes nothing, a read-only connection refuses. Exits with code 1 on a failed check.
+
+`=tree`, `split`, `table`, `diff`, `xml`, `compare`, `chain`, `ask` and `production` stop at that point, for screenshots. `=big` opens the file named by `LITEBRISK_IDE_SMOKE_DATA_FILE` as a tree, prints how long that took and fails when moving in it holds the screen for 300 ms (`LITEBRISK_IDE_SMOKE_DATA_HOLD=1` leaves it open).
+
 ### `LITEBRISK_IDE_SMOKE_SEQCONV=1|hold`
 
 Writes `tools.txt` with three lines in the project and puts three carets in it. Insert Sequence: the default 1, 2, 3, then the live preview with start 8 and width 2, hex FE with step 10, a bad step (the preview is taken back and the Step field is flagged), `Esc`, `Enter`, and one undo that removes it all. Then Base64, URL, Python escape and an invalid JSON minify on two selections, Copy MD5 of both, the Alt+Enter list on a selection and a bad Base64 decode that changes nothing. Prints `ok` or `FAIL` for each. `=hold` leaves the Insert Sequence popup open, for screenshots.

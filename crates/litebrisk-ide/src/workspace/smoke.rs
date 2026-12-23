@@ -13,6 +13,7 @@ mod bigfile;
 mod commit;
 mod complete;
 mod console_find;
+mod data;
 mod dataview;
 mod browse;
 mod changes;
@@ -195,6 +196,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CSS").is_some() {
         cx.defer_in(window, move |this: &mut Workspace, window, cx| this.css_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_DATA").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.data_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SEQCONV").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.texttools_smoke(window, cx));
