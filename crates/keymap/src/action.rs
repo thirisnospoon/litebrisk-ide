@@ -327,6 +327,7 @@ actions! {
 
     // From the context menus of the trees
     ShowDatabaseDiagram => "Database: Show Diagram…", "Diagrams";
+    ShowProjectDiagram => "Project: Show Diagram…", "Diagrams";
 
     // Compare and HTTP Client
     CompareFiles => "Compare Files", "Compare";

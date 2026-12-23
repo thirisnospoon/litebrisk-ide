@@ -275,6 +275,12 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - `Ctrl+Alt+←/→` Back / Forward. `Ctrl+Shift+E` Recent Locations (press again for changed locations only). `Ctrl+Shift+Backspace` Last Edit Location.
 - Bookmarks: `F11` toggles a bookmark, `Ctrl+F11` adds one with a mnemonic (digit or letter), `Ctrl+<digit>` jumps to it, `Shift+F11` and the Bookmarks tool window (`Alt+2`) list them. Bookmarks move with edits and persist between sessions.
 
+### Project diagram
+
+- Diagrams › Show Diagram… in the context menu of the Project tree (`Ctrl+Alt+Shift+U`) draws which files and folders import which (Python, JavaScript and TypeScript), as a picture in a tab: of the selected folder, or of the selected file and its neighbours. Folders of up to 60 code files start with the files, framed by folder; bigger ones with their folders. Folders / Files in the toolbar changes it, a click on a folder goes into it, Up goes back, a click on a file opens it. Moving, zooming, the search, the list and the export work as in the [database diagram](#database).
+- Import cycles are red. Imports only for types (`if TYPE_CHECKING:`, `import type`) are dashed and close no cycle.
+- The imports are read in the background when the diagram is opened, and again with Refresh. Libraries are not drawn. Imports made by a call (`importlib`, `__import__`) are not seen.
+
 ### Find in Files
 
 - `Ctrl+Shift+F` Find in Files and `Ctrl+Shift+R` Replace in Files.
@@ -834,7 +840,7 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Export (⤓ in the grid's header): all rows of the result, not just the page, as CSV (with a header row), JSON (an array of objects; values are text or null) or SQL INSERTs into the table (`result` for a console's query). Copy page as TSV copies the loaded rows with a header row.
 - The context menu of the tree (right click) has the actions of the selected row: Query Console, Edit Data, Jump to DDL, Diagrams, Refresh, Disconnect, Properties.
 - Diagrams › Show Diagram… (`Ctrl+Alt+Shift+U`, or the context menu of the tree): the tables as a picture in a tab, with columns, primary (●) and foreign (○) keys and a line for each relation. Of a data source or of a schema, whichever is selected in the tree; of a table it shows the table and its neighbours. Tables of several schemas stand in frames. Up to 30 tables come with all columns, up to 100 with the keys, more with the names; the toolbar changes it. A click goes to the table in the tree, a double click opens its data. The diagram follows a refresh of the tree.
-- In the diagram: drag moves, the wheel zooms, `0` fits the picture, `+` / `-` and the arrows work too. The mouse on an item brings out its links and names them at the bottom. `Ctrl+F` searches and `Enter` goes from match to match. The list on the left chooses what is drawn (of more than 300 items, the 300 with the most links at first); Neighbours only leaves the selected item (a click, or `Ctrl` with a click to select only) and what it is linked with. PNG and SVG save the whole picture as it is shown.
+- In this diagram and in the [project diagram](#project-diagram): drag moves, the wheel zooms, `0` fits the picture, `+` / `-` and the arrows work too. The mouse on an item brings out its links and names them at the bottom. `Ctrl+F` searches and `Enter` goes from match to match. The list on the left chooses what is drawn (of more than 300 items, the 300 with the most links at first); Neighbours only leaves the selected item (a click, or `Ctrl` with a click to select only) and what it is linked with. PNG and SVG save the whole picture as it is shown.
 - No JDBC and no JVM. Changing a page, sort or filter drops unsubmitted edits without asking. Editing needs a primary key (editing by all columns or by SQLite's rowid is not supported yet). Export always writes text values (no typed JSON numbers) and has no settings for quoting or separators.
 
 ## Terminal

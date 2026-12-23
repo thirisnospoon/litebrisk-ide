@@ -226,6 +226,7 @@ pub fn pycharm_keymap() -> Keymap {
     k.bind("ctrl-f2", A::Disconnect, DB);
     k.bind("ctrl-b", A::JumpToDdl, DB);
     k.bind("ctrl-alt-shift-u", A::ShowDatabaseDiagram, DB);
+    k.bind("ctrl-alt-shift-u", A::ShowProjectDiagram, PV);
     k.bind("alt-insert", A::GridAddRow, GRID);
     k.bind("ctrl-y", A::GridDeleteRows, GRID);
     k.bind("ctrl-alt-n", A::GridSetNull, GRID);

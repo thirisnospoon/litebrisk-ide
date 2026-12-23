@@ -732,6 +732,12 @@ Folder: empty. Makes `data/shop.db` with its data source, `query.sql` and `load.
 
 Checks completion in the SQL file without a connection (typing must not connect), the condition of a JOIN from a foreign key and the columns of an alias; columns inside a Python string; that Run Query in Console is offered in a query and not in "Select a file"; a read that runs at once; and an UPDATE with two parameters that runs, with its values, only after Run was pressed in the dialog. Exits with code 1 on a failed check. `=hold` stops at the dialog.
 
+### `LITEBRISK_IDE_SMOKE_GRAPHS=1`
+
+Folder: empty. Makes two SQLite databases (5 and 200 tables) and a small Python project with an import cycle.
+
+Checks the database diagram: its relations, the mouse on a table, a click, the wheel and a drag (real mouse messages), the neighbours, the SVG and PNG export, the search, and how long 200 tables take to lay out and to paint; then the project diagram: its files and links, the marked cycle, and a click that opens a file. Exits with code 1 on a failed check. `=hold` stops at the small diagram, `=big` at the 200 tables, `=map` at the project diagram, for screenshots.
+
 ### Live servers
 
 `cargo test -p db -- --ignored` runs `postgres_live`, `postgres_live_tree_and_edits` and `mysql_live` against the servers in `LITEBRISK_IDE_TEST_PG_URL` and `LITEBRISK_IDE_TEST_MYSQL_URL` (they skip when unset). They create and drop their own schema or tables. For PostgreSQL in a container on dev-server, reached through an SSH tunnel (Git Bash):

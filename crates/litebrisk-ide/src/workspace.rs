@@ -77,6 +77,7 @@ mod plots_ui;
 mod problems_ui;
 mod profile_ui;
 mod project_color_ui;
+mod project_map_ui;
 pub(crate) mod project_ui;
 mod python_env;
 mod quickfix_ui;
@@ -331,7 +332,7 @@ pub enum Tab {
     Image(Entity<crate::image_view::ImageView>),
     /// A Jupyter notebook.
     Notebook(Entity<crate::notebook_view::NotebookView>),
-    /// A database diagram.
+    /// A database diagram or the project diagram.
     Graph(Entity<crate::graph_view::GraphView>),
 }
 
@@ -554,6 +555,7 @@ pub struct Workspace {
     clone_dialog: Option<clone_ui::CloneDialog>,
     sql_runs: sql_strings_ui::SqlRuns,
     diagrams: Vec<db_diagram_ui::DbDiagram>,
+    project_map: Option<project_map_ui::ProjectMap>,
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
@@ -889,6 +891,7 @@ impl Workspace {
             clone_dialog: None,
             sql_runs: Default::default(),
             diagrams: Vec::new(),
+            project_map: None,
             new_project: None,
             seq: None,
             json_classes: None,
@@ -1833,6 +1836,7 @@ impl Workspace {
             A::RunCell => self.run_cell(cx),
             A::ExecuteSelection => self.execute_selection(cx),
             A::TogglePythonPackages => self.toggle_python_packages(window, cx),
+            A::ShowProjectDiagram => self.show_project_diagram(window, cx),
             A::SyncPythonEnvironment => match run::pyproj::detect(&self.root) {
                 Some(m) => self.sync_env(m, cx),
                 None => {
