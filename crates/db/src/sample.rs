@@ -413,6 +413,8 @@ pub fn fill(c: &mut dyn Connection, rules: &Rules, seed: u64, count: usize, canc
         Ok(()) if spec.transactions => c.transaction(Tx::Commit),
         r => r,
     };
+    // The statement a cancel stops fails with the words of its database.
+    let r = r.map_err(|e| if cancel.load(Ordering::Relaxed) { "Cancelled".into() } else { e });
     match r {
         Ok(()) => Ok(done),
         Err(e) if spec.transactions => {

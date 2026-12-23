@@ -996,7 +996,7 @@ impl DbModel {
         cx.subscribe(&g, |this: &mut Self, g, ev: &GridEvent, cx| match ev {
             GridEvent::Cancel => {
                 if let Some(c) = &this.running {
-                    c.cancel();
+                    c.start(|| ());
                 }
             }
             GridEvent::Reload => {

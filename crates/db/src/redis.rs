@@ -476,7 +476,7 @@ impl Connection for Redis {
 
     fn canceller(&self) -> Canceller {
         let c = self.cancel.clone();
-        Canceller(Arc::new(move || c.store(true, Ordering::Relaxed)))
+        Canceller::new(move || c.store(true, Ordering::Relaxed))
     }
 
     fn server_version(&mut self) -> String {

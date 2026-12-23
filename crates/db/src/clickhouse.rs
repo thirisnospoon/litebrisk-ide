@@ -226,7 +226,7 @@ impl Connection for ClickHouse {
 
     fn canceller(&self) -> Canceller {
         let link = self.link.clone();
-        Canceller(Arc::new(move || link.cancel()))
+        Canceller::new(move || link.cancel())
     }
 
     fn server_version(&mut self) -> String {

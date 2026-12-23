@@ -1,13 +1,12 @@
 //! PostgreSQL through the `postgres` crate. Statements go over the simple-query protocol, so
 //! every value arrives as text and any statement (DDL, DO blocks, COPY-less scripts) works.
 
-use crate::{meta, Canceller, Connection, DataSource, Driver, QueryOutput, Row, Schema, Ssl, TableDetails};
+use crate::{meta, Canceller, Connection, DataSource, Driver, Gate, QueryOutput, Row, Schema, Ssl, TableDetails};
 use postgres::types::{to_sql_checked, Format, IsNull, ToSql, Type};
 use postgres::{Client, SimpleQueryMessage};
 use postgres_native_tls::MakeTlsConnector;
 use std::path::Path;
-use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// From the catalog: `information_schema` has no sizes (`numeric(10,2)`) of arrays and numbers
 /// in one place, no materialized views, and is slow with thousands of tables. What the user has
@@ -45,6 +44,7 @@ WHERE k.contype = 'f' AND k.conparentid = 0 ORDER BY 1, 2, k.oid, u.pos";
 pub struct Pg {
     client: Client,
     tls: MakeTlsConnector,
+    gate: Gate,
 }
 
 fn tls(ssl: Ssl, root_cert: Option<&Path>) -> Result<MakeTlsConnector, String> {
@@ -76,7 +76,7 @@ pub fn connect(ds: &DataSource, password: &str, root_cert: Option<&Path>) -> Res
     cfg.ssl_mode(ssl_mode(ds.ssl));
     let tls = tls(ds.ssl, root_cert)?;
     let client = cfg.connect(tls.clone()).map_err(fmt_err)?;
-    Ok(Pg { client, tls })
+    Ok(Pg { client, tls, gate: Gate::default() })
 }
 
 fn fmt_err(e: postgres::Error) -> String {
@@ -183,6 +183,7 @@ impl Connection for Pg {
         } else {
             (sql, 0)
         };
+        self.gate.pass();
         let msgs = self.client.simple_query(q).map_err(|e| fmt_err_at(e, shift))?;
         let mut out = QueryOutput::default();
         for m in msgs {
@@ -212,15 +213,20 @@ impl Connection for Pg {
     fn execute_params(&mut self, sql: &str, params: &[Option<String>]) -> Result<u64, String> {
         let params: Vec<TextParam> = params.iter().map(|v| TextParam(v.as_deref())).collect();
         let refs: Vec<&(dyn ToSql + Sync)> = params.iter().map(|p| p as _).collect();
+        self.gate.pass();
         self.client.execute(sql, &refs).map_err(fmt_err)
     }
 
     fn canceller(&self) -> Canceller {
         let token = self.client.cancel_token();
         let tls = self.tls.clone();
-        Canceller(Arc::new(move || {
+        self.gate.canceller(move || {
+            let sent = Instant::now();
             let _ = token.cancel_query(tls.clone());
-        }))
+            // The server does not say when it is done. An idle one ignores the cancel, so the
+            // connection is kept idle for a while, longer when the server is far away.
+            sent.elapsed().max(Duration::from_millis(200))
+        })
     }
 
     fn server_version(&mut self) -> String {

@@ -73,6 +73,70 @@ pub fn http(answer: impl Fn(&Seen) -> Answer + Send + Sync + 'static) -> (u16, A
     (port, seen)
 }
 
+/// A PostgreSQL where each statement takes `takes` and answers nothing. A cancel gets to it
+/// `late` after it was sent and, as in the real one, stops whatever runs then, ROLLBACK too.
+#[cfg(test)]
+pub fn postgres(takes: Duration, late: Duration) -> u16 {
+    #[derive(Default)]
+    struct Now {
+        busy: bool,
+        cancelled: bool,
+    }
+    fn message(kind: u8, body: &[u8]) -> Vec<u8> {
+        [&[kind][..], &(body.len() as u32 + 4).to_be_bytes(), body].concat()
+    }
+    fn body(s: &mut TcpStream) -> std::io::Result<Vec<u8>> {
+        let mut len = [0; 4];
+        s.read_exact(&mut len)?;
+        let mut body = vec![0; u32::from_be_bytes(len) as usize - 4];
+        s.read_exact(&mut body)?;
+        Ok(body)
+    }
+    let now: Arc<Mutex<Now>> = Arc::default();
+    listen(move |mut s| {
+        let Ok(hello) = body(&mut s) else { return };
+        if hello.starts_with(&80877102u32.to_be_bytes()) {
+            std::thread::sleep(late);
+            let mut n = now.lock().unwrap();
+            n.cancelled = n.busy;
+            return;
+        }
+        let ready = |tx: u8| message(b'Z', &[tx]);
+        let mut tx = b'I';
+        let _ = s.write_all(&[message(b'R', &[0; 4]), message(b'K', &[0, 0, 0, 1, 0, 0, 0, 2]), ready(tx)].concat());
+        let mut kind = [0];
+        while s.read_exact(&mut kind).is_ok() && kind[0] == b'Q' {
+            let Ok(sql) = body(&mut s) else { return };
+            let word = String::from_utf8_lossy(&sql).split([' ', '\0']).next().unwrap_or_default().to_string();
+            let error = if tx == b'E' && word != "ROLLBACK" {
+                Some(("25P02", "current transaction is aborted"))
+            } else {
+                *now.lock().unwrap() = Now { busy: true, cancelled: false };
+                std::thread::sleep(takes);
+                let cancelled = std::mem::take(&mut *now.lock().unwrap()).cancelled;
+                cancelled.then_some(("57014", "canceling statement due to user request"))
+            };
+            let answer = match error {
+                Some((code, text)) => {
+                    tx = if tx == b'I' { b'I' } else { b'E' };
+                    message(b'E', format!("SERROR\0C{code}\0M{text}\0\0").as_bytes())
+                }
+                None => {
+                    tx = match word.as_str() {
+                        "BEGIN" => b'T',
+                        "COMMIT" | "ROLLBACK" => b'I',
+                        _ => tx,
+                    };
+                    message(b'C', format!("{word}\0").as_bytes())
+                }
+            };
+            if s.write_all(&[answer, ready(tx)].concat()).is_err() {
+                return;
+            }
+        }
+    })
+}
+
 /// A Redis with 1200 `key:N` strings and a hash `user:1` in database 0, one key in 1.
 pub fn redis(user: &'static str, password: &'static str) -> u16 {
     let mut keys: BTreeMap<String, String> = (0..1200).map(|i| (format!("key:{i}"), format!("value {i}"))).collect();

@@ -155,7 +155,7 @@ impl Workspace {
             });
             pause(cx, 700).await;
             let begun = Instant::now();
-            let stopped = this.update(cx, |t, cx| t.db.running(cx).map(|c| c.cancel())).ok().flatten().is_some();
+            let stopped = this.update(cx, |t, cx| t.db.running(cx).map(|c| c.start(|| ()))).ok().flatten().is_some();
             check(stopped && wait(&this, cx, |t, cx| t.console_result(cx).is_some()).await, "a statement that runs is stopped");
             let r = this.update(cx, |t, cx| t.console_result(cx)).ok().flatten();
             check(r.as_ref().is_some_and(|r| r.as_ref().is_err_and(|e| e.contains("57014"))) && begun.elapsed() < Duration::from_secs(4), &format!("at once: {r:?}, {:.1?}", begun.elapsed()));

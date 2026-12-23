@@ -2249,7 +2249,7 @@ impl Workspace {
             A::ManageTask => self.migration_task(false, window, cx),
             A::Stop if self.db.running(cx).is_some() => {
                 if let Some(c) = self.db.running(cx) {
-                    c.cancel();
+                    c.start(|| ());
                 }
                 self.status = tr("Cancelling the running statement…").into();
             }

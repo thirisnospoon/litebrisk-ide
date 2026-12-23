@@ -3,7 +3,6 @@
 use crate::{meta, quote_ident, Canceller, Column, Connection, Driver, QueryOutput, Row, Schema, Table, TableDetails, TableKind};
 use rusqlite::types::ValueRef;
 use std::path::Path;
-use std::sync::Arc;
 
 const KEYS: &str = "\
 SELECT 'main', m.name, f.id, f.\"from\", 'main', f.\"table\", f.\"to\" FROM sqlite_master m, pragma_foreign_key_list(m.name) f
@@ -91,7 +90,7 @@ impl Connection for Sqlite {
 
     fn canceller(&self) -> Canceller {
         let h = self.conn.get_interrupt_handle();
-        Canceller(Arc::new(move || h.interrupt()))
+        Canceller::new(move || h.interrupt())
     }
 
     fn server_version(&mut self) -> String {

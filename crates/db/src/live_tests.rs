@@ -5,6 +5,7 @@
 use crate::sync::{self, Shape, Side};
 use crate::*;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 fn server(var: &str, driver: Driver) -> Option<(DataSource, String)> {
@@ -145,6 +146,23 @@ fn postgres_import_and_sample() {
     let e = import::run(c, &path, &format, &target, &cancel, &mut |_, n| cancel.store(n > 50_000, Ordering::Relaxed)).unwrap_err();
     assert_eq!(e, "Cancelled");
     assert_eq!(one(c, "select to_regclass('shop.\"great import\"')"), "NULL");
+    // The way a user cancels it, at any moment: the server's statement is stopped too, and what
+    // is run next does not get the cancel that came late.
+    for ms in (0..24).map(|i| i * 13) {
+        target.skip_bad = ms % 2 == 1;
+        let stop = Arc::new(AtomicBool::new(false));
+        let (canceller, flag) = (c.canceller(), stop.clone());
+        let t = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(ms));
+            canceller.start(move || flag.store(true, Ordering::Relaxed));
+        });
+        let e = import::run(c, &path, &format, &target, &stop, &mut |_, _| ()).unwrap_err();
+        assert_eq!(e, "Cancelled", "after {ms} ms");
+        assert_eq!(one(c, "select to_regclass('shop.\"great import\"')"), "NULL", "after {ms} ms");
+        introspect(c).unwrap_or_else(|e| panic!("after {ms} ms: {e}"));
+        t.join().unwrap();
+    }
+    target.skip_bad = false;
     cancel.store(false, Ordering::Relaxed);
     let t = Instant::now();
     let r = import::run(c, &path, &format, &target, &cancel, &mut |_, _| ()).unwrap();

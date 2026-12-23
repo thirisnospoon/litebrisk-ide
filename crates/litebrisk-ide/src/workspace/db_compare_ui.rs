@@ -301,12 +301,8 @@ impl Workspace {
             None => format!("{} · {} → {} · {}", a.1, a.4.schema, b.1, b.4.schema),
             Some(t) => format!("{t}: {} → {}", a.1, b.1),
         };
-        let (first, second) = (a.3.clone(), b.3.clone());
-        // Either side may be the one that is busy.
-        let both = db::Canceller::new(move || {
-            first.cancel();
-            second.cancel();
-        });
+        // Either side may be the one that is busy; two schemas of one source share a connection.
+        let both = if a.0 == b.0 { a.3.clone() } else { a.3.clone().and(b.3.clone()) };
         let work = Work::new(tr("Reading both databases…").into(), 200, Some(both));
         let (stop, done, flag): (_, _, Arc<AtomicBool>) = (work.cancel.clone(), work.done.clone(), work.cancel.clone());
         self.form_work(work, cx);
@@ -347,6 +343,8 @@ impl Workspace {
                     return;
                 }
                 match r {
+                    // The statement a cancel stops fails with the words of its database.
+                    Err(_) if flag.load(Ordering::Relaxed) => this.form_error(tr("Cancelled").into(), cx),
                     Err(e) => this.form_error(e, cx),
                     Ok(found) => {
                         this.close_form(window, cx);

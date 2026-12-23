@@ -1,10 +1,9 @@
 //! MySQL / MariaDB through the `mysql` crate (pure Rust protocol, native TLS).
 
-use crate::{meta, Canceller, Connection, DataSource, Driver, QueryOutput, Row, Schema, Ssl, TableDetails};
+use crate::{meta, Canceller, Connection, DataSource, Driver, Gate, QueryOutput, Row, Schema, Ssl, TableDetails};
 use mysql::prelude::Queryable;
 use mysql::{Conn, Opts, OptsBuilder, SslOpts, Value};
 use std::path::PathBuf;
-use std::sync::Arc;
 use std::time::Duration;
 
 const INTROSPECT: &str = "\
@@ -26,6 +25,7 @@ FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_NAME IS NOT NULL
 pub struct My {
     conn: Conn,
     opts: Opts,
+    gate: Gate,
 }
 
 /// `ssl`: None for a plain connection, else the mode whose checks the TLS connection makes
@@ -72,11 +72,11 @@ pub fn connect(ds: &DataSource, password: &str, root_cert: Option<PathBuf>) -> R
     }
     let first = opts(ds, password, (ds.ssl != Ssl::Disable).then_some(ds.ssl), root_cert.as_ref());
     match Conn::new(first.clone()) {
-        Ok(conn) => Ok(My { conn, opts: first }),
+        Ok(conn) => Ok(My { conn, opts: first, gate: Gate::default() }),
         Err(e) if plain_fallback(ds.ssl, &e) => {
             // Server without TLS: fall back to plain, like `prefer` in libpq.
             let plain = opts(ds, password, None, None);
-            Conn::new(plain.clone()).map(|conn| My { conn, opts: plain }).map_err(fmt_err)
+            Conn::new(plain.clone()).map(|conn| My { conn, opts: plain, gate: Gate::default() }).map_err(fmt_err)
         }
         Err(e) => Err(fmt_err(e)),
     }
@@ -160,6 +160,7 @@ impl Connection for My {
             }
             None => sql,
         };
+        self.gate.pass();
         let mut res = self.conn.query_iter(q).map_err(fmt_err)?;
         // A statement may return several sets (CALL); show the first one that has columns.
         while let Some(set) = res.iter() {
@@ -188,6 +189,7 @@ impl Connection for My {
 
     fn execute_params(&mut self, sql: &str, params: &[Option<String>]) -> Result<u64, String> {
         let values: Vec<Value> = params.iter().map(|v| v.as_ref().map_or(Value::NULL, |s| Value::Bytes(s.clone().into_bytes()))).collect();
+        self.gate.pass();
         self.conn.exec_drop(sql, mysql::Params::Positional(values)).map_err(fmt_err)?;
         Ok(self.conn.affected_rows())
     }
@@ -195,11 +197,13 @@ impl Connection for My {
     fn canceller(&self) -> Canceller {
         let id = self.conn.connection_id();
         let opts = self.opts.clone();
-        Canceller(Arc::new(move || {
+        self.gate.canceller(move || {
             if let Ok(mut c) = Conn::new(opts.clone()) {
                 let _ = c.query_drop(format!("KILL QUERY {id}"));
             }
-        }))
+            // The server answers when it is done.
+            Duration::ZERO
+        })
     }
 
     fn server_version(&mut self) -> String {
