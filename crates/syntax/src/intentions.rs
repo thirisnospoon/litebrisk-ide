@@ -83,6 +83,8 @@ pub fn intentions_at(tree: &Tree, text: &str, byte: usize) -> Vec<Intention> {
         out.extend(split_if(i, text));
     }
     out.extend(crate::simplify::simplifications(n, text, byte));
+    out.extend(crate::expressions::rewrites(n, text, byte));
+    out.extend(crate::names::name_arguments(tree, text, byte).map(|edits| Intention { label: "Name the arguments of the call".into(), edits }));
     out
 }
 
@@ -387,6 +389,19 @@ fn for_call(tree: &Tree, text: &str, byte: usize) -> Option<(String, Vec<String>
     let id = if n.kind() == "identifier" { n } else { return None };
     let call = id.parent().filter(|c| c.kind() == "call" && c.child_by_field_name("function") == Some(id))?;
     let name = src(id, text).to_string();
+    let params = call_params(call, text)?;
+    let top = top_statement(call)?;
+    // Decorators and comments right above stay with their statement.
+    let top = top.parent().filter(|p| p.kind() == "decorated_definition").unwrap_or(top);
+    let at = line_start(text, top.start_byte());
+    // Two blank lines around it, as PEP 8 puts them.
+    let blank = text[..at].split('\n').rev().skip(1).take_while(|l| l.trim().is_empty()).count();
+    let gap = if at == 0 { "" } else { &"\n\n"[blank.min(2)..] };
+    Some((name, params, at, gap))
+}
+
+/// Parameters named after the arguments of `call`.
+pub(crate) fn call_params(call: Node, text: &str) -> Option<Vec<String>> {
     let args = call.child_by_field_name("arguments")?;
     let mut params: Vec<String> = Vec::new();
     let mut c = args.walk();
@@ -407,14 +422,7 @@ fn for_call(tree: &Tree, text: &str, byte: usize) -> Option<(String, Vec<String>
         }
         params.push(q);
     }
-    let top = top_statement(call)?;
-    // Decorators and comments right above stay with their statement.
-    let top = top.parent().filter(|p| p.kind() == "decorated_definition").unwrap_or(top);
-    let at = line_start(text, top.start_byte());
-    // Two blank lines around it, as PEP 8 puts them.
-    let blank = text[..at].split('\n').rev().skip(1).take_while(|l| l.trim().is_empty()).count();
-    let gap = if at == 0 { "" } else { &"\n\n"[blank.min(2)..] };
-    Some((name, params, at, gap))
+    Some(params)
 }
 
 /// Where `line` (an import statement) goes: after the imports at the top of the module (or
