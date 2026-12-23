@@ -154,7 +154,9 @@ impl Workspace {
             });
             pause(300).await;
             let _ = this.update_in(cx, |t, window, cx| {
-                t.smoke_type("from 2026-12 to\n2027-01", window, cx);
+                t.smoke_type("from 2026-12 to", window, cx);
+                t.smoke_press("enter", window, cx);
+                t.smoke_type("2027-01", window, cx);
             });
             let found = |n: usize| move |t: &Workspace, _: &gpui::App| matches!(t.regex.as_ref().map(|p| &p.answer), Some(Answer::Given(Ok(m))) if m.matches.len() == n);
             check(wait(&this, cx, found(2)).await, "two matches in the sample");
@@ -253,6 +255,8 @@ impl Workspace {
                 cx.notify();
             });
             check(wait(&this, cx, |t, cx| t.git(cx).is_some_and(|g| g.debug_code.count_for_smoke() == 2)).await, "the Commit window counts two statements");
+            // Until the open editor has read the file again, its older text is left alone.
+            check(wait(&this, cx, |t, cx| text(t, cx).contains("breakpoint()")).await, "the editor has the new text");
             if hold == "hold-debug" {
                 let _ = this.update_in(cx, |t, window, cx| t.open_debug_code(window, cx));
                 return;
