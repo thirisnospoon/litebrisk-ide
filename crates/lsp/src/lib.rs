@@ -97,6 +97,14 @@ fn answer_server(method: &str, params: &Value, config: &Mutex<Value>) -> Value {
     }
 }
 
+/// The threads a new server may use; 0 leaves it to the server.
+static THREADS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Limits the threads of the servers started from now on (0: no limit).
+pub fn limit_threads(n: usize) {
+    THREADS.store(n, Ordering::Relaxed);
+}
+
 impl Client {
     /// What the server gets when it asks for its configuration.
     pub fn set_config(&self, v: Value) {
@@ -108,6 +116,11 @@ impl Client {
         c.args(args).current_dir(cwd).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         for (k, v) in env {
             c.env(k, v);
+        }
+        let threads = THREADS.load(Ordering::Relaxed);
+        if threads > 0 {
+            // ty reads the first; ty, ruff and others of its library the second.
+            c.env("TY_MAX_PARALLELISM", threads.to_string()).env("RAYON_NUM_THREADS", threads.to_string());
         }
         platform::process::no_window(&mut c);
         let mut child = c.spawn()?;
