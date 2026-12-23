@@ -81,7 +81,7 @@ msgid "File Structure"
 msgstr "ファイル構造"
 
 msgid "Select In…"
-msgstr ""
+msgstr "表示場所を選択…"
 
 msgid "Quick Definition"
 msgstr "定義をクイック表示"
@@ -180,13 +180,13 @@ msgid "Surround With"
 msgstr "囲む"
 
 msgid "Generate…"
-msgstr ""
+msgstr "生成…"
 
 msgid "Override Methods…"
-msgstr ""
+msgstr "メソッドをオーバーライド…"
 
 msgid "Implement Methods…"
-msgstr ""
+msgstr "メソッドを実装…"
 
 msgid "Comment with Line Comment"
 msgstr "行コメントでコメント化"
@@ -243,7 +243,7 @@ msgid "Analyze Code"
 msgstr "コードを解析"
 
 msgid "Inspections…"
-msgstr ""
+msgstr "インスペクション…"
 
 msgid "Settings"
 msgstr "設定"
@@ -252,7 +252,7 @@ msgid "Vulnerable Dependencies"
 msgstr "脆弱な依存関係"
 
 msgid "Unwrap/Remove…"
-msgstr ""
+msgstr "ラップ解除/削除…"
 
 msgid "Expand"
 msgstr "展開"
@@ -651,7 +651,7 @@ msgid "Support Litebrisk IDE"
 msgstr "Litebrisk IDE を応援"
 
 msgid "First-Run Setup…"
-msgstr ""
+msgstr "初回セットアップ…"
 
 msgid "My Productivity"
 msgstr "自分の生産性"
@@ -678,7 +678,7 @@ msgid "Reset IDE Zoom"
 msgstr "IDE の拡大率をリセット"
 
 msgid "Switch Theme…"
-msgstr ""
+msgstr "テーマを切り替え…"
 
 msgid "Theme from Picture…"
 msgstr "画像からテーマを作成…"
@@ -843,7 +843,7 @@ msgid "Smart Step Into"
 msgstr "スマートステップイン"
 
 msgid "Attach to Process…"
-msgstr ""
+msgstr "プロセスにアタッチ…"
 
 msgid "Step Out"
 msgstr "ステップアウト"
@@ -1923,130 +1923,130 @@ msgid "Not a number"
 msgstr "数値ではありません"
 
 msgid "Comparison with None by '=='"
-msgstr ""
+msgstr "'==' による None との比較"
 
 msgid "Comparison with True or False by '=='"
-msgstr ""
+msgstr "'==' による True または False との比較"
 
 msgid "'not x in y' instead of 'x not in y'"
-msgstr ""
+msgstr "'x not in y' と書くべき 'not x in y'"
 
 msgid "'not x is y' instead of 'x is not y'"
-msgstr ""
+msgstr "'x is not y' と書くべき 'not x is y'"
 
 msgid "Types compared by '=='"
-msgstr ""
+msgstr "'==' による型の比較"
 
 msgid "Lambda assigned to a name"
-msgstr ""
+msgstr "名前に代入されたラムダ"
 
 msgid "Name that looks like a digit"
-msgstr ""
+msgstr "数字と紛らわしい名前"
 
 msgid "Several imports on one line"
-msgstr ""
+msgstr "1 行に複数のインポート"
 
 msgid "Import below other code"
-msgstr ""
+msgstr "他のコードより後にあるインポート"
 
 msgid "Needless semicolon"
-msgstr ""
+msgstr "不要なセミコロン"
 
 msgid "Tabs mixed with spaces in the indentation"
-msgstr ""
+msgstr "インデントでのタブとスペースの混在"
 
 msgid "Variable hides a built-in name"
-msgstr ""
+msgstr "組み込みの名前を隠す変数"
 
 msgid "Parameter hides a built-in name"
-msgstr ""
+msgstr "組み込みの名前を隠すパラメーター"
 
 msgid "Import hides a built-in name"
-msgstr ""
+msgstr "組み込みの名前を隠すインポート"
 
 msgid "Class name not in CapWords"
-msgstr ""
+msgstr "CapWords 形式でないクラス名"
 
 msgid "Function name not in lower case"
-msgstr ""
+msgstr "小文字でない関数名"
 
 msgid "Parameter name not in lower case"
-msgstr ""
+msgstr "小文字でないパラメーター名"
 
 msgid "First parameter of a class method is not 'cls'"
-msgstr ""
+msgstr "クラスメソッドの最初のパラメーターが 'cls' でない"
 
 msgid "First parameter of a method is not 'self'"
-msgstr ""
+msgstr "メソッドの最初のパラメーターが 'self' でない"
 
 msgid "Comparison without effect"
-msgstr ""
+msgstr "効果のない比較"
 
 msgid "Expression without effect"
-msgstr ""
+msgstr "効果のない式"
 
 msgid "Count or flags given to 're' by position"
-msgstr ""
+msgstr "'re' への count や flags の位置引数での指定"
 
 msgid "Bare 'return' in a function that returns a value"
-msgstr ""
+msgstr "値を返す関数内の値なしの 'return'"
 
 msgid "Function returns a value on some paths only"
-msgstr ""
+msgstr "一部の経路でしか値を返さない関数"
 
 msgid "Private member used from outside"
-msgstr ""
+msgstr "外部からのプライベートメンバーの使用"
 
 msgid "Every exception caught"
-msgstr ""
+msgstr "すべての例外の捕捉"
 
 msgid "Name that may not be defined yet"
-msgstr ""
+msgstr "まだ定義されていない可能性のある名前"
 
 msgid "Division by zero"
-msgstr ""
+msgstr "ゼロ除算"
 
 msgid "Cast to a type the value cannot have"
-msgstr ""
+msgstr "値が取り得ない型へのキャスト"
 
 msgid "Class leaves abstract methods open"
-msgstr ""
+msgstr "抽象メソッドが未実装のクラス"
 
 msgid "Attribute first set outside '__init__'"
-msgstr ""
+msgstr "'__init__' の外で初めて設定される属性"
 
 msgid "'except' that an earlier one makes unreachable"
-msgstr ""
+msgstr "前の 'except' のために到達しない 'except'"
 
 msgid "Pytest fixture used without being a parameter"
-msgstr ""
+msgstr "パラメーターにせずに使われた pytest フィクスチャ"
 
 msgid "Inner loop overwrites the variable of the outer one"
-msgstr ""
+msgstr "外側のループの変数を上書きする内側のループ"
 
 msgid "'__init__' of the base class is not called"
-msgstr ""
+msgstr "基底クラスの '__init__' の呼び出し漏れ"
 
 msgid "Regular expression flag given as a position"
-msgstr ""
+msgstr "位置として渡された正規表現フラグ"
 
 msgid "Fewer parameters than patched objects"
-msgstr ""
+msgstr "パッチしたオブジェクトより少ないパラメーター"
 
 msgid "Method without parameters"
-msgstr ""
+msgstr "パラメーターのないメソッド"
 
 msgid "Result of a method that returns nothing is used"
-msgstr ""
+msgstr "何も返さないメソッドの結果の使用"
 
 msgid "Names or values of 'parametrize' that do not fit"
-msgstr ""
+msgstr "'parametrize' の名前と値の不一致"
 
 msgid "Imported package missing in the requirements"
-msgstr ""
+msgstr "要件にないインポート済みパッケージ"
 
 msgid "Unhashable value in a set or as a dictionary key"
-msgstr ""
+msgstr "集合の要素や辞書のキーにあるハッシュ化できない値"
 
 msgid "just now"
 msgstr "たった今"
@@ -6387,7 +6387,7 @@ msgid "Values that leave the program, as in {call}, are written with .value"
 msgstr "{call} のようにプログラムの外へ出る値には .value を付けます"
 
 msgid "Convert to Enum…"
-msgstr ""
+msgstr "Enum に変換…"
 
 msgid "Not a valid class name"
 msgstr "有効なクラス名ではありません"
@@ -6579,13 +6579,13 @@ msgid "{action}: not for the project root"
 msgstr "{action}: プロジェクトルートには使用できません"
 
 msgid "File…"
-msgstr ""
+msgstr "ファイル…"
 
 msgid "Directory…"
-msgstr ""
+msgstr "ディレクトリ…"
 
 msgid "Python Package…"
-msgstr ""
+msgstr "Python パッケージ…"
 
 msgid "Python File…"
 msgstr "Python ファイル…"
@@ -7173,7 +7173,7 @@ msgid "Show Diff with Working Tree"
 msgstr "作業ツリーとの差分を表示"
 
 msgid "Show History for Selection (lines {from}–{to})"
-msgstr ""
+msgstr "選択範囲の履歴を表示 ({from}–{to} 行目)"
 
 msgid "Open a file to see its history"
 msgstr "履歴を表示するファイルを開いてください"
@@ -8532,118 +8532,118 @@ msgid "Copy failed: {error}"
 msgstr "コピーに失敗しました: {error}"
 
 msgid "Weak"
-msgstr ""
+msgstr "弱"
 
 msgid "Warning"
-msgstr ""
+msgstr "警告"
 
 msgid "Error"
-msgstr ""
+msgstr "エラー"
 
 msgid "Default levels"
-msgstr ""
+msgstr "デフォルトのレベル"
 
 msgid "1 changed"
-msgstr ""
+msgstr "1 件変更"
 
 msgid "{n} changed"
-msgstr ""
+msgstr "{n} 件変更"
 
 msgid "Search by name or code"
-msgstr ""
+msgstr "名前またはコードで検索"
 
 msgid "The rules of ruff and ty in this list run in projects that have no configuration for that tool; in others the project says which ones run."
-msgstr ""
+msgstr "この一覧にある ruff と ty のルールは、そのツールの設定がないプロジェクトで実行されます。設定があるプロジェクトでは、実行するルールはプロジェクト側で決まります。"
 
 msgid "Weak warnings do not count as warnings and never stop a commit."
-msgstr ""
+msgstr "弱い警告は警告の件数に含まれず、コミットを止めることもありません。"
 
 msgid "Editor › Inspections"
-msgstr ""
+msgstr "エディター › インスペクション"
 
 msgid "Restore Defaults"
 msgstr "デフォルトに戻す"
 
 msgid "Package '{package}' is imported but not listed in {file}"
-msgstr ""
+msgstr "パッケージ '{package}' はインポートされていますが、{file} に記載されていません"
 
 msgid "The method takes no parameter: '{name}' is missing"
-msgstr ""
+msgstr "このメソッドにはパラメーターがありません: '{name}' が必要です"
 
 msgid "'{call}' changes the object and returns None"
-msgstr ""
+msgstr "'{call}' はオブジェクトを変更し、None を返します"
 
 msgid "'{base}.__init__' is not called, so '{attribute}' is never set"
-msgstr ""
+msgstr "'{base}.__init__' が呼び出されないため、'{attribute}' は設定されません"
 
 msgid "'{attribute}' does not exist until '{method}' is called: '__init__' does not set it"
-msgstr ""
+msgstr "'{attribute}' は '{method}' が呼び出されるまで存在しません: '__init__' で設定されていません"
 
 msgid "The class cannot be created: {methods} still abstract"
-msgstr ""
+msgstr "このクラスはインスタンス化できません: {methods} が抽象メソッドのままです"
 
 msgid "Never runs: 'except {earlier}' above already catches {handled}"
-msgstr ""
+msgstr "実行されません: {handled} は上の 'except {earlier}' で捕捉済みです"
 
 msgid "A {type} cannot be hashed: this raises TypeError"
-msgstr ""
+msgstr "{type} はハッシュ化できません: TypeError が発生します"
 
 msgid "The inner loop overwrites '{name}', which the outer loop reads afterwards"
-msgstr ""
+msgstr "内側のループが '{name}' を上書きし、外側のループがその後で読み取っています"
 
 msgid "'{flag}' is taken for a position in the text: flags belong in re.compile()"
-msgstr ""
+msgstr "'{flag}' はテキスト内の位置として扱われます: フラグは re.compile() に指定してください"
 
 msgid "'{name}' is the fixture's function here: only a parameter gets its value"
-msgstr ""
+msgstr "ここでの '{name}' はフィクスチャの関数そのものです: 値を受け取れるのはパラメーターだけです"
 
 msgid "The test has no parameter '{name}'"
-msgstr ""
+msgstr "テストにパラメーター '{name}' がありません"
 
 msgid "{values} values for {names} names"
-msgstr ""
+msgstr "名前 {names} 個に対して値が {values} 個あります"
 
 msgid "The patches pass {patches} mocks, but the function takes {parameters}"
-msgstr ""
+msgstr "パッチは {patches} 個のモックを渡しますが、関数が受け取るのは {parameters} 個です"
 
 msgid "Add parameter '{name}'"
-msgstr ""
+msgstr "パラメーター '{name}' を追加"
 
 msgid "Put the call on a line of its own"
-msgstr ""
+msgstr "呼び出しを独立した行にする"
 
 msgid "Call '__init__' of the base class"
-msgstr ""
+msgstr "基底クラスの '__init__' を呼び出す"
 
 msgid "Set '{name}' to None in '__init__'"
-msgstr ""
+msgstr "'__init__' で '{name}' を None に設定"
 
 msgid "Move above the broader 'except'"
-msgstr ""
+msgstr "より広い 'except' の上へ移動"
 
 msgid "Convert to a tuple"
-msgstr ""
+msgstr "タプルに変換"
 
 msgid "Convert to a frozenset"
-msgstr ""
+msgstr "frozenset に変換"
 
 msgid "Add '{package}' to {file}"
-msgstr ""
+msgstr "'{package}' を {file} に追加"
 
 msgid "Suppress '{code}' for line"
 msgstr "行の '{code}' を抑制"
 
 msgid "Suppress '{code}' for file"
-msgstr ""
+msgstr "ファイルの '{code}' を抑制"
 
 msgid "Disable inspection '{code}'"
-msgstr ""
+msgstr "インスペクション '{code}' を無効にする"
 
 msgid "in all projects"
-msgstr ""
+msgstr "すべてのプロジェクト"
 
 msgid "'{name}' is off: Settings › Editor › Inspections turns it on again"
-msgstr ""
+msgstr "'{name}' をオフにしました: 設定 › エディター › インスペクション で再びオンにできます"
 
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{env} に {package} がインストールされていません。インストールして '{config}' をカバレッジ付きで実行しますか?"
@@ -8667,7 +8667,7 @@ msgid "Never for this project"
 msgstr "このプロジェクトでは行わない"
 
 msgid "Not offered again for this project: Python Packages installs ty any time"
-msgstr ""
+msgstr "このプロジェクトでは今後提案しません: ty は Python パッケージ からいつでもインストールできます"
 
 msgid "Cannot remember the answer: {error}"
 msgstr "回答を保存できません: {error}"
@@ -8709,10 +8709,10 @@ msgid "Paste JSON as Classes"
 msgstr "JSON をクラスとして貼り付け"
 
 msgid "The defaults"
-msgstr ""
+msgstr "デフォルト"
 
 msgid "{n} changed action(s)"
-msgstr ""
+msgstr "{n} 個のアクションを変更"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "keymap.json を読み取れませんでした: デフォルトを使用します"
@@ -9039,7 +9039,7 @@ msgid "The code changed where the import goes; it was not added"
 msgstr "インポートを入れる場所のコードが変更されたため、追加されませんでした"
 
 msgid "Extract/Introduce"
-msgstr ""
+msgstr "抽出/導入"
 
 msgid "Manage IDE Settings"
 msgstr "IDE 設定の管理"
@@ -9066,43 +9066,43 @@ msgid "Markdown…"
 msgstr "Markdown…"
 
 msgid "Copy / Paste Special"
-msgstr ""
+msgstr "特殊コピー/貼り付け"
 
 msgid "Carets and Occurrences"
-msgstr ""
+msgstr "キャレットと出現箇所"
 
 msgid "In This File"
-msgstr ""
+msgstr "このファイル内"
 
 msgid "Code Completion"
-msgstr ""
+msgstr "コード補完"
 
 msgid "Folding"
-msgstr ""
+msgstr "折りたたみ"
 
 msgid "Debugging Actions"
-msgstr ""
+msgstr "デバッグ操作"
 
 msgid "Current File"
 msgstr "現在のファイル"
 
 msgid "Uncommitted Changes"
-msgstr ""
+msgstr "未コミットの変更"
 
 msgid "Patch"
-msgstr ""
+msgstr "パッチ"
 
 msgid "Git Hooks"
-msgstr ""
+msgstr "Git フック"
 
 msgid "Migrations"
 msgstr "マイグレーション"
 
 msgid "Active Tool Window"
-msgstr ""
+msgstr "アクティブなツールウィンドウ"
 
 msgid "Editor Tabs"
-msgstr ""
+msgstr "エディタータブ"
 
 msgid "No recent projects"
 msgstr "最近のプロジェクトはありません"
@@ -9228,7 +9228,7 @@ msgid "Edit Replace Sets…"
 msgstr "置換セットを編集…"
 
 msgid "Go To"
-msgstr ""
+msgstr "移動"
 
 msgid "Run '{name}'"
 msgstr "'{name}' を実行"
@@ -10218,7 +10218,7 @@ msgid "Create Merge Request…"
 msgstr "マージリクエストを作成…"
 
 msgid "Copy GitLab Link"
-msgstr ""
+msgstr "GitLab リンクをコピー"
 
 msgid "Import '{name}'"
 msgstr "'{name}' をインポート"
@@ -10233,10 +10233,10 @@ msgid "{n} problems"
 msgstr "問題 {n} 件"
 
 msgid "1 weak warning"
-msgstr ""
+msgstr "弱い警告 1 件"
 
 msgid "{n} weak warnings"
-msgstr ""
+msgstr "弱い警告 {n} 件"
 
 msgid "ruff not found: install it in the project interpreter (pip install ruff)"
 msgstr "ruff が見つかりません: プロジェクトインタープリターにインストールしてください (pip install ruff)"
@@ -10254,10 +10254,10 @@ msgid "Checking…"
 msgstr "チェック中…"
 
 msgid "Hide weak warnings"
-msgstr ""
+msgstr "弱い警告を非表示"
 
 msgid "Show weak warnings"
-msgstr ""
+msgstr "弱い警告を表示"
 
 msgid "Duplicates"
 msgstr "重複"
@@ -10290,7 +10290,7 @@ msgid "unsafe fix"
 msgstr "安全でない修正"
 
 msgid "Fix all '{code}' problems in file"
-msgstr ""
+msgstr "ファイル内のすべての '{code}' の問題を修正"
 
 msgid "Ruff: fix all '{code}' problems in file"
 msgstr "Ruff: ファイル内の '{code}' の問題をすべて修正"
@@ -10767,10 +10767,10 @@ msgid "Install package '{package}'"
 msgstr "パッケージ '{package}' をインストール"
 
 msgid "Call '{name}'"
-msgstr ""
+msgstr "'{name}' を呼び出す"
 
 msgid "Replace with '{name}'"
-msgstr ""
+msgstr "'{name}' に置換"
 
 msgid "Create class '{name}'"
 msgstr "クラス '{name}' を作成"
@@ -10782,7 +10782,7 @@ msgid "in '{function}'"
 msgstr "'{function}' 内"
 
 msgid "Create method '{name}'"
-msgstr ""
+msgstr "メソッド '{name}' を作成"
 
 msgid "Create attribute '{name}'"
 msgstr "属性 '{name}' を作成"
@@ -11778,7 +11778,7 @@ msgid "Later"
 msgstr "後で"
 
 msgid "Appearance & Behavior"
-msgstr ""
+msgstr "外観と動作"
 
 msgid "Theme"
 msgstr "テーマ"
@@ -11820,7 +11820,7 @@ msgid "(right-click the button)"
 msgstr "(ボタンを右クリック)"
 
 msgid "Presentation"
-msgstr ""
+msgstr "プレゼンテーション"
 
 msgid "Pressed shortcuts"
 msgstr "押したショートカット"
@@ -11838,7 +11838,7 @@ msgid "Presentation size"
 msgstr "プレゼンテーションのサイズ"
 
 msgid "Notifications"
-msgstr ""
+msgstr "通知"
 
 msgid "Play a sound when a long run ends"
 msgstr "長い実行の終了時に音を鳴らす"
@@ -11853,7 +11853,7 @@ msgid "(a small balloon after the third click, at most one a day)"
 msgstr "(3 回目のクリック後に小さなバルーンで表示、1 日 1 回まで)"
 
 msgid "System Settings"
-msgstr ""
+msgstr "システム設定"
 
 msgid "(every three hours, on GitHub)"
 msgstr "（3 時間ごと、GitHub で）"
@@ -11889,13 +11889,13 @@ msgid "Shortcuts"
 msgstr "ショートカット"
 
 msgid "Change Shortcuts…"
-msgstr ""
+msgstr "ショートカットを変更…"
 
 msgid "Editor"
-msgstr ""
+msgstr "エディター"
 
 msgid "General"
-msgstr ""
+msgstr "一般"
 
 msgid "Scrolling"
 msgstr "スクロール"
@@ -11919,7 +11919,7 @@ msgid "Map"
 msgstr "マップ"
 
 msgid "Map width"
-msgstr ""
+msgstr "マップの幅"
 
 msgid "Narrow"
 msgstr "狭い"
@@ -11940,7 +11940,7 @@ msgid "(the caret slides to its new place)"
 msgstr "(キャレットが新しい位置へ滑らかに移動します)"
 
 msgid "Soft wraps"
-msgstr ""
+msgstr "ソフトラップ"
 
 msgid "Soft-wrap files"
 msgstr "ファイルをソフトラップ"
@@ -11949,7 +11949,7 @@ msgid "Use original line's indent for wrapped parts"
 msgstr "折り返した部分に元の行のインデントを使用"
 
 msgid "Additional shift"
-msgstr ""
+msgstr "追加のインデント"
 
 msgid "Show whitespaces"
 msgstr "空白文字を表示"
@@ -11979,7 +11979,7 @@ msgid "(API keys, tokens and passwords are blurred until the caret moves into th
 msgstr "（API キー、トークン、パスワードはキャレットが入るまでぼかして表示）"
 
 msgid "After the line"
-msgstr ""
+msgstr "行の後ろ"
 
 msgid "Inline problems"
 msgstr "行内の問題表示"
@@ -12003,7 +12003,7 @@ msgid "(who changed it last, when and why, from Git)"
 msgstr "(最後に変更した人、日時、理由を Git から取得)"
 
 msgid "Show the description of a bookmark"
-msgstr ""
+msgstr "ブックマークの説明を表示"
 
 msgid "(its first line; the rest is in the Bookmarks window)"
 msgstr "(説明の先頭行。残りはブックマークウィンドウに表示)"
@@ -12027,7 +12027,7 @@ msgid "Tab limit"
 msgstr "タブの上限"
 
 msgid "Code Editing"
-msgstr ""
+msgstr "コード編集"
 
 msgid "Treat queries in Python strings as SQL"
 msgstr "Python 文字列内のクエリを SQL として扱う"
@@ -12054,19 +12054,19 @@ msgid "Line spacing"
 msgstr "行間"
 
 msgid "Color Scheme"
-msgstr ""
+msgstr "配色"
 
 msgid "Editor colors"
-msgstr ""
+msgstr "エディターの色"
 
 msgid "They come with the theme"
-msgstr ""
+msgstr "テーマに含まれます"
 
 msgid "Choose Theme"
-msgstr ""
+msgstr "テーマを選択"
 
 msgid "Code Style"
-msgstr ""
+msgstr "コードスタイル"
 
 msgid "Comment code"
 msgstr "コードをコメント化"
@@ -12078,7 +12078,7 @@ msgid "Add a space at line comment start"
 msgstr "行コメントの先頭にスペースを追加"
 
 msgid "Inspections"
-msgstr ""
+msgstr "インスペクション"
 
 msgid "Configure…"
 msgstr "構成…"
@@ -12096,13 +12096,13 @@ msgid "(Dockerfile, compose, GitHub workflows, pyproject.toml, package.json, fil
 msgstr "(Dockerfile、compose、GitHub ワークフロー、pyproject.toml、package.json、$schema のあるファイル)"
 
 msgid "Mark parameters that do not match the docstring"
-msgstr ""
+msgstr "docstring と一致しないパラメーターをマーク"
 
 msgid "(documented ones that are gone, and ones left out)"
 msgstr "(記載があるのに存在しないもの、記載が漏れているもの)"
 
 msgid "Check the code of notebook cells"
-msgstr ""
+msgstr "ノートブックのセルのコードをチェック"
 
 msgid "(problems from ty and Ruff, as in Python files)"
 msgstr "(Python ファイルと同様に ty と Ruff の問題を表示)"
@@ -12114,7 +12114,7 @@ msgid "(sends the names and versions of the project's packages to osv.dev)"
 msgstr "(プロジェクトのパッケージの名前とバージョンを osv.dev に送信します)"
 
 msgid "File Types"
-msgstr ""
+msgstr "ファイルタイプ"
 
 msgid "Data files"
 msgstr "データファイル"
@@ -12171,7 +12171,7 @@ msgid "(in the code blocks of a README; nothing runs before you click)"
 msgstr "(README のコードブロック内。クリックするまで何も実行しません)"
 
 msgid "Inlay Hints"
-msgstr ""
+msgstr "インレイヒント"
 
 msgid "Show inlay hints"
 msgstr "インレイヒントを表示"
@@ -12201,10 +12201,10 @@ msgid "Mark complex functions"
 msgstr "複雑な関数をマーク"
 
 msgid "Cognitive complexity over"
-msgstr ""
+msgstr "対象とする認知的複雑度 (超過)"
 
 msgid "Natural Languages"
-msgstr ""
+msgstr "自然言語"
 
 msgid "Check spelling"
 msgstr "スペルチェック"
@@ -12279,16 +12279,16 @@ msgid "Python Interpreter"
 msgstr "Python インタープリター"
 
 msgid "Interpreter"
-msgstr ""
+msgstr "インタープリター"
 
 msgid "Change…"
-msgstr ""
+msgstr "変更…"
 
 msgid "Build, Execution, Deployment"
-msgstr ""
+msgstr "ビルド、実行、デプロイ"
 
 msgid "Run and Tests"
-msgstr ""
+msgstr "実行とテスト"
 
 msgid "Offer help when a run fails"
 msgstr "実行が失敗したら対処を提案"
@@ -12339,7 +12339,7 @@ msgid "Not set up for this project"
 msgstr "このプロジェクトでは未設定"
 
 msgid "Languages & Frameworks"
-msgstr ""
+msgstr "言語とフレームワーク"
 
 msgid "Use Biome without biome.json"
 msgstr "biome.json なしで Biome を使用"
@@ -12348,7 +12348,7 @@ msgid "(its recommended rules for JS, TS, CSS, JSON)"
 msgstr "(JS、TS、CSS、JSON の推奨ルール)"
 
 msgid "Template Languages"
-msgstr ""
+msgstr "テンプレート言語"
 
 msgid "Offer a preview"
 msgstr "プレビューを提案"
@@ -12357,7 +12357,7 @@ msgid "(Django and Jinja templates with sample data; for trusted projects)"
 msgstr "(サンプルデータを使った Django と Jinja のテンプレート。信頼済みのプロジェクトのみ)"
 
 msgid "Actions on Save"
-msgstr ""
+msgstr "保存時のアクション"
 
 msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
 msgstr "(Python は ruff、それ以外は Biome、Prettier、または Litebrisk IDE)"
@@ -12366,7 +12366,7 @@ msgid "(ruff: unused, sorted)"
 msgstr "(ruff: 未使用、並べ替え)"
 
 msgid "Python Integrated Tools"
-msgstr ""
+msgstr "Python 統合ツール"
 
 msgid "Docstrings"
 msgstr "docstring"
@@ -12396,7 +12396,7 @@ msgid "(Alembic and Django)"
 msgstr "(Alembic と Django)"
 
 msgid "Python Plots"
-msgstr ""
+msgstr "Python プロット"
 
 msgid "Show plots in tool window"
 msgstr "ツールウィンドウにプロットを表示"
@@ -12405,16 +12405,16 @@ msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(実行とデバッグセッションの matplotlib の図)"
 
 msgid "Startup Tasks"
-msgstr ""
+msgstr "スタートアップタスク"
 
 msgid "On open, run"
 msgstr "開いたときに実行"
 
 msgid "the project folder"
-msgstr ""
+msgstr "プロジェクトフォルダー"
 
 msgid "To mark a folder, right-click it in the Project window and choose Mark Directory as."
-msgstr ""
+msgstr "フォルダーを指定するには、プロジェクトウィンドウで右クリックして「ディレクトリを次として指定」を選択してください。"
 
 msgid "{setting}: on"
 msgstr "{setting}: オン"
@@ -12423,13 +12423,13 @@ msgid "{setting}: off"
 msgstr "{setting}: オフ"
 
 msgid "Project: {name}"
-msgstr ""
+msgstr "プロジェクト: {name}"
 
 msgid "Search settings"
-msgstr ""
+msgstr "設定を検索"
 
 msgid "No settings found"
-msgstr ""
+msgstr "設定が見つかりません"
 
 msgid "System ({language})"
 msgstr "システム ({language})"
@@ -12678,7 +12678,7 @@ msgid "{name} (no such configuration)"
 msgstr "{name} (該当する構成なし)"
 
 msgid "No run configurations yet"
-msgstr ""
+msgstr "実行構成はまだありません"
 
 msgid "{n} min ago"
 msgstr "{n} 分前"
@@ -13179,10 +13179,10 @@ msgid "Update '{name}' to {version}"
 msgstr "'{name}' を {version} に更新"
 
 msgid "Show newer versions of dependencies"
-msgstr ""
+msgstr "依存関係の新しいバージョンを表示"
 
 msgid "asks the package index"
-msgstr ""
+msgstr "パッケージインデックスに問い合わせます"
 
 msgid "Package versions"
 msgstr "パッケージのバージョン"
@@ -13377,7 +13377,7 @@ msgid "No Django, FastAPI or Flask routes found in the project"
 msgstr "プロジェクトに Django、FastAPI、Flask のルートが見つかりません"
 
 msgid "Not shown again: Settings › Appearance & Behavior › System Settings brings it back"
-msgstr ""
+msgstr "今後表示しません: 設定 › 外観と動作 › システム設定 で元に戻せます"
 
 msgid "A {operation} is not finished"
 msgstr "{operation} が完了していません"
@@ -13518,7 +13518,7 @@ msgid "{action}{shortcut} — not implemented yet"
 msgstr "{action}{shortcut} — まだ実装されていません"
 
 msgid "Settings › {page}"
-msgstr ""
+msgstr "設定 › {page}"
 
 msgid "Go to line {line}, column {column}"
 msgstr "{line} 行 {column} 列へ移動"

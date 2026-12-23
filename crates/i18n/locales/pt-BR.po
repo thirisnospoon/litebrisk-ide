@@ -81,7 +81,7 @@ msgid "File Structure"
 msgstr "Estrutura do Arquivo"
 
 msgid "Select In…"
-msgstr ""
+msgstr "Selecionar em…"
 
 msgid "Quick Definition"
 msgstr "Definição Rápida"
@@ -180,13 +180,13 @@ msgid "Surround With"
 msgstr "Envolver com"
 
 msgid "Generate…"
-msgstr ""
+msgstr "Gerar…"
 
 msgid "Override Methods…"
-msgstr ""
+msgstr "Sobrescrever Métodos…"
 
 msgid "Implement Methods…"
-msgstr ""
+msgstr "Implementar Métodos…"
 
 msgid "Comment with Line Comment"
 msgstr "Comentar com Comentário de Linha"
@@ -243,7 +243,7 @@ msgid "Analyze Code"
 msgstr "Analisar Código"
 
 msgid "Inspections…"
-msgstr ""
+msgstr "Inspeções…"
 
 msgid "Settings"
 msgstr "Configurações"
@@ -252,7 +252,7 @@ msgid "Vulnerable Dependencies"
 msgstr "Dependências Vulneráveis"
 
 msgid "Unwrap/Remove…"
-msgstr ""
+msgstr "Desembrulhar/Remover…"
 
 msgid "Expand"
 msgstr "Expandir"
@@ -651,7 +651,7 @@ msgid "Support Litebrisk IDE"
 msgstr "Apoiar o Litebrisk IDE"
 
 msgid "First-Run Setup…"
-msgstr ""
+msgstr "Configuração Inicial…"
 
 msgid "My Productivity"
 msgstr "Minha Produtividade"
@@ -678,7 +678,7 @@ msgid "Reset IDE Zoom"
 msgstr "Redefinir Zoom da IDE"
 
 msgid "Switch Theme…"
-msgstr ""
+msgstr "Alternar Tema…"
 
 msgid "Theme from Picture…"
 msgstr "Tema a Partir de Imagem…"
@@ -843,7 +843,7 @@ msgid "Smart Step Into"
 msgstr "Entrada Inteligente"
 
 msgid "Attach to Process…"
-msgstr ""
+msgstr "Anexar ao Processo…"
 
 msgid "Step Out"
 msgstr "Sair da Função"
@@ -1923,130 +1923,130 @@ msgid "Not a number"
 msgstr "Não é um número"
 
 msgid "Comparison with None by '=='"
-msgstr ""
+msgstr "Comparação com None usando '=='"
 
 msgid "Comparison with True or False by '=='"
-msgstr ""
+msgstr "Comparação com True ou False usando '=='"
 
 msgid "'not x in y' instead of 'x not in y'"
-msgstr ""
+msgstr "'not x in y' em vez de 'x not in y'"
 
 msgid "'not x is y' instead of 'x is not y'"
-msgstr ""
+msgstr "'not x is y' em vez de 'x is not y'"
 
 msgid "Types compared by '=='"
-msgstr ""
+msgstr "Tipos comparados com '=='"
 
 msgid "Lambda assigned to a name"
-msgstr ""
+msgstr "Lambda atribuída a um nome"
 
 msgid "Name that looks like a digit"
-msgstr ""
+msgstr "Nome que parece um dígito"
 
 msgid "Several imports on one line"
-msgstr ""
+msgstr "Várias importações em uma linha"
 
 msgid "Import below other code"
-msgstr ""
+msgstr "Importação abaixo de outro código"
 
 msgid "Needless semicolon"
-msgstr ""
+msgstr "Ponto e vírgula desnecessário"
 
 msgid "Tabs mixed with spaces in the indentation"
-msgstr ""
+msgstr "Tabulações e espaços misturados no recuo"
 
 msgid "Variable hides a built-in name"
-msgstr ""
+msgstr "Variável oculta um nome embutido"
 
 msgid "Parameter hides a built-in name"
-msgstr ""
+msgstr "Parâmetro oculta um nome embutido"
 
 msgid "Import hides a built-in name"
-msgstr ""
+msgstr "Importação oculta um nome embutido"
 
 msgid "Class name not in CapWords"
-msgstr ""
+msgstr "Nome de classe fora do padrão CapWords"
 
 msgid "Function name not in lower case"
-msgstr ""
+msgstr "Nome de função não está em minúsculas"
 
 msgid "Parameter name not in lower case"
-msgstr ""
+msgstr "Nome de parâmetro não está em minúsculas"
 
 msgid "First parameter of a class method is not 'cls'"
-msgstr ""
+msgstr "Primeiro parâmetro de um método de classe não é 'cls'"
 
 msgid "First parameter of a method is not 'self'"
-msgstr ""
+msgstr "Primeiro parâmetro de um método não é 'self'"
 
 msgid "Comparison without effect"
-msgstr ""
+msgstr "Comparação sem efeito"
 
 msgid "Expression without effect"
-msgstr ""
+msgstr "Expressão sem efeito"
 
 msgid "Count or flags given to 're' by position"
-msgstr ""
+msgstr "Contagem ou flags passadas a 're' por posição"
 
 msgid "Bare 'return' in a function that returns a value"
-msgstr ""
+msgstr "'return' sem valor em uma função que retorna um valor"
 
 msgid "Function returns a value on some paths only"
-msgstr ""
+msgstr "Função só retorna um valor em alguns caminhos"
 
 msgid "Private member used from outside"
-msgstr ""
+msgstr "Membro privado usado de fora"
 
 msgid "Every exception caught"
-msgstr ""
+msgstr "Captura de todas as exceções"
 
 msgid "Name that may not be defined yet"
-msgstr ""
+msgstr "Nome que talvez ainda não esteja definido"
 
 msgid "Division by zero"
-msgstr ""
+msgstr "Divisão por zero"
 
 msgid "Cast to a type the value cannot have"
-msgstr ""
+msgstr "Cast para um tipo que o valor não pode ter"
 
 msgid "Class leaves abstract methods open"
-msgstr ""
+msgstr "Classe deixa métodos abstratos sem implementação"
 
 msgid "Attribute first set outside '__init__'"
-msgstr ""
+msgstr "Atributo definido pela primeira vez fora de '__init__'"
 
 msgid "'except' that an earlier one makes unreachable"
-msgstr ""
+msgstr "'except' inalcançável por causa de um anterior"
 
 msgid "Pytest fixture used without being a parameter"
-msgstr ""
+msgstr "Fixture do pytest usada sem ser um parâmetro"
 
 msgid "Inner loop overwrites the variable of the outer one"
-msgstr ""
+msgstr "Laço interno sobrescreve a variável do externo"
 
 msgid "'__init__' of the base class is not called"
-msgstr ""
+msgstr "'__init__' da classe base não é chamado"
 
 msgid "Regular expression flag given as a position"
-msgstr ""
+msgstr "Flag de expressão regular passada como posição"
 
 msgid "Fewer parameters than patched objects"
-msgstr ""
+msgstr "Menos parâmetros do que objetos com patch"
 
 msgid "Method without parameters"
-msgstr ""
+msgstr "Método sem parâmetros"
 
 msgid "Result of a method that returns nothing is used"
-msgstr ""
+msgstr "Uso do resultado de um método que não retorna nada"
 
 msgid "Names or values of 'parametrize' that do not fit"
-msgstr ""
+msgstr "Nomes ou valores de 'parametrize' que não correspondem"
 
 msgid "Imported package missing in the requirements"
-msgstr ""
+msgstr "Pacote importado ausente nos requisitos"
 
 msgid "Unhashable value in a set or as a dictionary key"
-msgstr ""
+msgstr "Valor não hasheável em um conjunto ou como chave de dicionário"
 
 msgid "just now"
 msgstr "agora mesmo"
@@ -6387,7 +6387,7 @@ msgid "Values that leave the program, as in {call}, are written with .value"
 msgstr "Valores que saem do programa, como em {call}, são escritos com .value"
 
 msgid "Convert to Enum…"
-msgstr ""
+msgstr "Converter em Enum…"
 
 msgid "Not a valid class name"
 msgstr "Nome de classe inválido"
@@ -6579,13 +6579,13 @@ msgid "{action}: not for the project root"
 msgstr "{action}: não disponível para a raiz do projeto"
 
 msgid "File…"
-msgstr ""
+msgstr "Arquivo…"
 
 msgid "Directory…"
-msgstr ""
+msgstr "Diretório…"
 
 msgid "Python Package…"
-msgstr ""
+msgstr "Pacote Python…"
 
 msgid "Python File…"
 msgstr "Arquivo Python…"
@@ -7173,7 +7173,7 @@ msgid "Show Diff with Working Tree"
 msgstr "Mostrar Diferenças com a Árvore de Trabalho"
 
 msgid "Show History for Selection (lines {from}–{to})"
-msgstr ""
+msgstr "Mostrar Histórico da Seleção (linhas {from}–{to})"
 
 msgid "Open a file to see its history"
 msgstr "Abra um arquivo para ver seu histórico"
@@ -8532,118 +8532,118 @@ msgid "Copy failed: {error}"
 msgstr "Falha ao copiar: {error}"
 
 msgid "Weak"
-msgstr ""
+msgstr "Fraco"
 
 msgid "Warning"
-msgstr ""
+msgstr "Aviso"
 
 msgid "Error"
-msgstr ""
+msgstr "Erro"
 
 msgid "Default levels"
-msgstr ""
+msgstr "Níveis padrão"
 
 msgid "1 changed"
-msgstr ""
+msgstr "1 alterada"
 
 msgid "{n} changed"
-msgstr ""
+msgstr "{n} alteradas"
 
 msgid "Search by name or code"
-msgstr ""
+msgstr "Pesquisar por nome ou código"
 
 msgid "The rules of ruff and ty in this list run in projects that have no configuration for that tool; in others the project says which ones run."
-msgstr ""
+msgstr "As regras do ruff e do ty desta lista são executadas em projetos sem configuração para essa ferramenta; nos demais, o projeto define quais são executadas."
 
 msgid "Weak warnings do not count as warnings and never stop a commit."
-msgstr ""
+msgstr "Avisos fracos não contam como avisos e nunca impedem um commit."
 
 msgid "Editor › Inspections"
-msgstr ""
+msgstr "Editor › Inspeções"
 
 msgid "Restore Defaults"
 msgstr "Restaurar padrões"
 
 msgid "Package '{package}' is imported but not listed in {file}"
-msgstr ""
+msgstr "O pacote '{package}' é importado, mas não está listado em {file}"
 
 msgid "The method takes no parameter: '{name}' is missing"
-msgstr ""
+msgstr "O método não recebe nenhum parâmetro: falta '{name}'"
 
 msgid "'{call}' changes the object and returns None"
-msgstr ""
+msgstr "'{call}' altera o objeto e retorna None"
 
 msgid "'{base}.__init__' is not called, so '{attribute}' is never set"
-msgstr ""
+msgstr "'{base}.__init__' não é chamado, então '{attribute}' nunca é definido"
 
 msgid "'{attribute}' does not exist until '{method}' is called: '__init__' does not set it"
-msgstr ""
+msgstr "'{attribute}' não existe até que '{method}' seja chamado: '__init__' não o define"
 
 msgid "The class cannot be created: {methods} still abstract"
-msgstr ""
+msgstr "Não é possível criar um objeto da classe: ainda abstrato(s): {methods}"
 
 msgid "Never runs: 'except {earlier}' above already catches {handled}"
-msgstr ""
+msgstr "Nunca é executado: 'except {earlier}' acima já captura {handled}"
 
 msgid "A {type} cannot be hashed: this raises TypeError"
-msgstr ""
+msgstr "Não é possível calcular o hash de {type}: isso lança TypeError"
 
 msgid "The inner loop overwrites '{name}', which the outer loop reads afterwards"
-msgstr ""
+msgstr "O laço interno sobrescreve '{name}', que o laço externo lê depois"
 
 msgid "'{flag}' is taken for a position in the text: flags belong in re.compile()"
-msgstr ""
+msgstr "'{flag}' é interpretado como uma posição no texto: o lugar das flags é em re.compile()"
 
 msgid "'{name}' is the fixture's function here: only a parameter gets its value"
-msgstr ""
+msgstr "Aqui '{name}' é a função da fixture: somente um parâmetro recebe o valor dela"
 
 msgid "The test has no parameter '{name}'"
-msgstr ""
+msgstr "O teste não tem o parâmetro '{name}'"
 
 msgid "{values} values for {names} names"
-msgstr ""
+msgstr "{values} valores para {names} nomes"
 
 msgid "The patches pass {patches} mocks, but the function takes {parameters}"
-msgstr ""
+msgstr "Os patches passam {patches} mocks, mas a função recebe {parameters}"
 
 msgid "Add parameter '{name}'"
-msgstr ""
+msgstr "Adicionar parâmetro '{name}'"
 
 msgid "Put the call on a line of its own"
-msgstr ""
+msgstr "Colocar a chamada em uma linha própria"
 
 msgid "Call '__init__' of the base class"
-msgstr ""
+msgstr "Chamar '__init__' da classe base"
 
 msgid "Set '{name}' to None in '__init__'"
-msgstr ""
+msgstr "Definir '{name}' como None em '__init__'"
 
 msgid "Move above the broader 'except'"
-msgstr ""
+msgstr "Mover para cima do 'except' mais amplo"
 
 msgid "Convert to a tuple"
-msgstr ""
+msgstr "Converter em tuple"
 
 msgid "Convert to a frozenset"
-msgstr ""
+msgstr "Converter em frozenset"
 
 msgid "Add '{package}' to {file}"
-msgstr ""
+msgstr "Adicionar '{package}' a {file}"
 
 msgid "Suppress '{code}' for line"
 msgstr "Suprimir '{code}' na linha"
 
 msgid "Suppress '{code}' for file"
-msgstr ""
+msgstr "Suprimir '{code}' no arquivo"
 
 msgid "Disable inspection '{code}'"
-msgstr ""
+msgstr "Desativar a inspeção '{code}'"
 
 msgid "in all projects"
-msgstr ""
+msgstr "em todos os projetos"
 
 msgid "'{name}' is off: Settings › Editor › Inspections turns it on again"
-msgstr ""
+msgstr "'{name}' está desativada: Configurações › Editor › Inspeções a ativa novamente"
 
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{package} não está instalado em {env}. Instalá-lo e executar '{config}' com cobertura?"
@@ -8667,7 +8667,7 @@ msgid "Never for this project"
 msgstr "Nunca para este projeto"
 
 msgid "Not offered again for this project: Python Packages installs ty any time"
-msgstr ""
+msgstr "Não será oferecido novamente para este projeto: Pacotes Python instala o ty a qualquer momento"
 
 msgid "Cannot remember the answer: {error}"
 msgstr "Não foi possível lembrar a resposta: {error}"
@@ -8709,10 +8709,10 @@ msgid "Paste JSON as Classes"
 msgstr "Colar JSON como Classes"
 
 msgid "The defaults"
-msgstr ""
+msgstr "Atalhos padrão"
 
 msgid "{n} changed action(s)"
-msgstr ""
+msgstr "{n} ação(ões) alterada(s)"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "Não foi possível ler o seu keymap.json: os padrões estão em uso"
@@ -9039,7 +9039,7 @@ msgid "The code changed where the import goes; it was not added"
 msgstr "O código mudou onde a importação entra; ela não foi adicionada"
 
 msgid "Extract/Introduce"
-msgstr ""
+msgstr "Extrair/Introduzir"
 
 msgid "Manage IDE Settings"
 msgstr "Gerenciar Configurações da IDE"
@@ -9066,43 +9066,43 @@ msgid "Markdown…"
 msgstr "Markdown…"
 
 msgid "Copy / Paste Special"
-msgstr ""
+msgstr "Copiar / Colar Especial"
 
 msgid "Carets and Occurrences"
-msgstr ""
+msgstr "Cursores e Ocorrências"
 
 msgid "In This File"
-msgstr ""
+msgstr "Neste Arquivo"
 
 msgid "Code Completion"
-msgstr ""
+msgstr "Preenchimento de Código"
 
 msgid "Folding"
-msgstr ""
+msgstr "Dobramento"
 
 msgid "Debugging Actions"
-msgstr ""
+msgstr "Ações de Depuração"
 
 msgid "Current File"
 msgstr "Arquivo Atual"
 
 msgid "Uncommitted Changes"
-msgstr ""
+msgstr "Alterações sem Commit"
 
 msgid "Patch"
-msgstr ""
+msgstr "Patch"
 
 msgid "Git Hooks"
-msgstr ""
+msgstr "Hooks do Git"
 
 msgid "Migrations"
 msgstr "Migrações"
 
 msgid "Active Tool Window"
-msgstr ""
+msgstr "Janela de Ferramentas Ativa"
 
 msgid "Editor Tabs"
-msgstr ""
+msgstr "Abas do Editor"
 
 msgid "No recent projects"
 msgstr "Nenhum projeto recente"
@@ -9228,7 +9228,7 @@ msgid "Edit Replace Sets…"
 msgstr "Editar Conjuntos de Substituição…"
 
 msgid "Go To"
-msgstr ""
+msgstr "Ir para"
 
 msgid "Run '{name}'"
 msgstr "Executar '{name}'"
@@ -10218,7 +10218,7 @@ msgid "Create Merge Request…"
 msgstr "Criar Merge Request…"
 
 msgid "Copy GitLab Link"
-msgstr ""
+msgstr "Copiar Link do GitLab"
 
 msgid "Import '{name}'"
 msgstr "Importar '{name}'"
@@ -10233,10 +10233,10 @@ msgid "{n} problems"
 msgstr "{n} problemas"
 
 msgid "1 weak warning"
-msgstr ""
+msgstr "1 aviso fraco"
 
 msgid "{n} weak warnings"
-msgstr ""
+msgstr "{n} avisos fracos"
 
 msgid "ruff not found: install it in the project interpreter (pip install ruff)"
 msgstr "ruff não encontrado: instale-o no interpretador do projeto (pip install ruff)"
@@ -10254,10 +10254,10 @@ msgid "Checking…"
 msgstr "Verificando…"
 
 msgid "Hide weak warnings"
-msgstr ""
+msgstr "Ocultar avisos fracos"
 
 msgid "Show weak warnings"
-msgstr ""
+msgstr "Mostrar avisos fracos"
 
 msgid "Duplicates"
 msgstr "Duplicatas"
@@ -10290,7 +10290,7 @@ msgid "unsafe fix"
 msgstr "correção não segura"
 
 msgid "Fix all '{code}' problems in file"
-msgstr ""
+msgstr "Corrigir todos os problemas '{code}' no arquivo"
 
 msgid "Ruff: fix all '{code}' problems in file"
 msgstr "Ruff: corrigir todos os problemas '{code}' no arquivo"
@@ -10767,10 +10767,10 @@ msgid "Install package '{package}'"
 msgstr "Instalar o pacote '{package}'"
 
 msgid "Call '{name}'"
-msgstr ""
+msgstr "Chamar '{name}'"
 
 msgid "Replace with '{name}'"
-msgstr ""
+msgstr "Substituir por '{name}'"
 
 msgid "Create class '{name}'"
 msgstr "Criar classe '{name}'"
@@ -10782,7 +10782,7 @@ msgid "in '{function}'"
 msgstr "em '{function}'"
 
 msgid "Create method '{name}'"
-msgstr ""
+msgstr "Criar método '{name}'"
 
 msgid "Create attribute '{name}'"
 msgstr "Criar atributo '{name}'"
@@ -11778,7 +11778,7 @@ msgid "Later"
 msgstr "Mais tarde"
 
 msgid "Appearance & Behavior"
-msgstr ""
+msgstr "Aparência e Comportamento"
 
 msgid "Theme"
 msgstr "Tema"
@@ -11820,7 +11820,7 @@ msgid "(right-click the button)"
 msgstr "(clique com o botão direito no botão)"
 
 msgid "Presentation"
-msgstr ""
+msgstr "Apresentação"
 
 msgid "Pressed shortcuts"
 msgstr "Atalhos pressionados"
@@ -11838,7 +11838,7 @@ msgid "Presentation size"
 msgstr "Tamanho da apresentação"
 
 msgid "Notifications"
-msgstr ""
+msgstr "Notificações"
 
 msgid "Play a sound when a long run ends"
 msgstr "Tocar um som ao terminar uma execução longa"
@@ -11853,7 +11853,7 @@ msgid "(a small balloon after the third click, at most one a day)"
 msgstr "(um pequeno balão após o terceiro clique, no máximo um por dia)"
 
 msgid "System Settings"
-msgstr ""
+msgstr "Configurações do Sistema"
 
 msgid "(every three hours, on GitHub)"
 msgstr "(a cada três horas, no GitHub)"
@@ -11889,13 +11889,13 @@ msgid "Shortcuts"
 msgstr "Atalhos"
 
 msgid "Change Shortcuts…"
-msgstr ""
+msgstr "Alterar Atalhos…"
 
 msgid "Editor"
-msgstr ""
+msgstr "Editor"
 
 msgid "General"
-msgstr ""
+msgstr "Geral"
 
 msgid "Scrolling"
 msgstr "Rolagem"
@@ -11919,7 +11919,7 @@ msgid "Map"
 msgstr "Mapa"
 
 msgid "Map width"
-msgstr ""
+msgstr "Largura do mapa"
 
 msgid "Narrow"
 msgstr "Estreita"
@@ -11940,7 +11940,7 @@ msgid "(the caret slides to its new place)"
 msgstr "(o cursor desliza até o novo local)"
 
 msgid "Soft wraps"
-msgstr ""
+msgstr "Quebra de linha automática"
 
 msgid "Soft-wrap files"
 msgstr "Quebrar linhas dos arquivos"
@@ -11949,7 +11949,7 @@ msgid "Use original line's indent for wrapped parts"
 msgstr "Usar o recuo da linha original nas partes quebradas"
 
 msgid "Additional shift"
-msgstr ""
+msgstr "Recuo adicional"
 
 msgid "Show whitespaces"
 msgstr "Mostrar espaços em branco"
@@ -11979,7 +11979,7 @@ msgid "(API keys, tokens and passwords are blurred until the caret moves into th
 msgstr "(chaves de API, tokens e senhas ficam desfocados até o cursor entrar neles)"
 
 msgid "After the line"
-msgstr ""
+msgstr "Depois da linha"
 
 msgid "Inline problems"
 msgstr "Problemas na linha"
@@ -12003,7 +12003,7 @@ msgid "(who changed it last, when and why, from Git)"
 msgstr "(quem a alterou por último, quando e por quê, segundo o Git)"
 
 msgid "Show the description of a bookmark"
-msgstr ""
+msgstr "Mostrar a descrição de um favorito"
 
 msgid "(its first line; the rest is in the Bookmarks window)"
 msgstr "(a primeira linha dela; o resto está na janela Favoritos)"
@@ -12027,7 +12027,7 @@ msgid "Tab limit"
 msgstr "Limite de abas"
 
 msgid "Code Editing"
-msgstr ""
+msgstr "Edição de Código"
 
 msgid "Treat queries in Python strings as SQL"
 msgstr "Tratar consultas em strings Python como SQL"
@@ -12054,19 +12054,19 @@ msgid "Line spacing"
 msgstr "Espaçamento entre linhas"
 
 msgid "Color Scheme"
-msgstr ""
+msgstr "Esquema de Cores"
 
 msgid "Editor colors"
-msgstr ""
+msgstr "Cores do editor"
 
 msgid "They come with the theme"
-msgstr ""
+msgstr "Vêm com o tema"
 
 msgid "Choose Theme"
-msgstr ""
+msgstr "Escolher Tema"
 
 msgid "Code Style"
-msgstr ""
+msgstr "Estilo de Código"
 
 msgid "Comment code"
 msgstr "Comentar código"
@@ -12078,7 +12078,7 @@ msgid "Add a space at line comment start"
 msgstr "Adicionar um espaço no início do comentário de linha"
 
 msgid "Inspections"
-msgstr ""
+msgstr "Inspeções"
 
 msgid "Configure…"
 msgstr "Configurar…"
@@ -12096,13 +12096,13 @@ msgid "(Dockerfile, compose, GitHub workflows, pyproject.toml, package.json, fil
 msgstr "(Dockerfile, compose, workflows do GitHub, pyproject.toml, package.json, arquivos com $schema)"
 
 msgid "Mark parameters that do not match the docstring"
-msgstr ""
+msgstr "Marcar parâmetros que não correspondem à docstring"
 
 msgid "(documented ones that are gone, and ones left out)"
 msgstr "(os documentados que não existem mais e os que faltam)"
 
 msgid "Check the code of notebook cells"
-msgstr ""
+msgstr "Verificar o código das células de notebooks"
 
 msgid "(problems from ty and Ruff, as in Python files)"
 msgstr "(problemas do ty e do Ruff, como em arquivos Python)"
@@ -12114,7 +12114,7 @@ msgid "(sends the names and versions of the project's packages to osv.dev)"
 msgstr "(envia os nomes e as versões dos pacotes do projeto para osv.dev)"
 
 msgid "File Types"
-msgstr ""
+msgstr "Tipos de Arquivo"
 
 msgid "Data files"
 msgstr "Arquivos de dados"
@@ -12171,7 +12171,7 @@ msgid "(in the code blocks of a README; nothing runs before you click)"
 msgstr "(nos blocos de código de um README; nada é executado antes de você clicar)"
 
 msgid "Inlay Hints"
-msgstr ""
+msgstr "Dicas Embutidas"
 
 msgid "Show inlay hints"
 msgstr "Mostrar dicas embutidas"
@@ -12201,10 +12201,10 @@ msgid "Mark complex functions"
 msgstr "Marcar funções complexas"
 
 msgid "Cognitive complexity over"
-msgstr ""
+msgstr "Complexidade cognitiva acima de"
 
 msgid "Natural Languages"
-msgstr ""
+msgstr "Linguagens Naturais"
 
 msgid "Check spelling"
 msgstr "Verificar ortografia"
@@ -12279,16 +12279,16 @@ msgid "Python Interpreter"
 msgstr "Interpretador Python"
 
 msgid "Interpreter"
-msgstr ""
+msgstr "Interpretador"
 
 msgid "Change…"
-msgstr ""
+msgstr "Alterar…"
 
 msgid "Build, Execution, Deployment"
-msgstr ""
+msgstr "Build, Execução, Implantação"
 
 msgid "Run and Tests"
-msgstr ""
+msgstr "Execução e Testes"
 
 msgid "Offer help when a run fails"
 msgstr "Oferecer ajuda quando uma execução falhar"
@@ -12339,7 +12339,7 @@ msgid "Not set up for this project"
 msgstr "Não configurada para este projeto"
 
 msgid "Languages & Frameworks"
-msgstr ""
+msgstr "Linguagens e Frameworks"
 
 msgid "Use Biome without biome.json"
 msgstr "Usar o Biome sem biome.json"
@@ -12348,7 +12348,7 @@ msgid "(its recommended rules for JS, TS, CSS, JSON)"
 msgstr "(suas regras recomendadas para JS, TS, CSS, JSON)"
 
 msgid "Template Languages"
-msgstr ""
+msgstr "Linguagens de Template"
 
 msgid "Offer a preview"
 msgstr "Oferecer uma pré-visualização"
@@ -12357,7 +12357,7 @@ msgid "(Django and Jinja templates with sample data; for trusted projects)"
 msgstr "(templates Django e Jinja com dados de exemplo; em projetos confiáveis)"
 
 msgid "Actions on Save"
-msgstr ""
+msgstr "Ações ao Salvar"
 
 msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
 msgstr "(ruff para Python; Biome, Prettier ou Litebrisk IDE para o restante)"
@@ -12366,7 +12366,7 @@ msgid "(ruff: unused, sorted)"
 msgstr "(ruff: não usadas, ordenadas)"
 
 msgid "Python Integrated Tools"
-msgstr ""
+msgstr "Ferramentas Integradas do Python"
 
 msgid "Docstrings"
 msgstr "Docstrings"
@@ -12396,7 +12396,7 @@ msgid "(Alembic and Django)"
 msgstr "(Alembic e Django)"
 
 msgid "Python Plots"
-msgstr ""
+msgstr "Gráficos Python"
 
 msgid "Show plots in tool window"
 msgstr "Mostrar gráficos na janela de ferramentas"
@@ -12405,16 +12405,16 @@ msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(figuras do matplotlib de execuções e sessões de depuração)"
 
 msgid "Startup Tasks"
-msgstr ""
+msgstr "Tarefas de Inicialização"
 
 msgid "On open, run"
 msgstr "Ao abrir, executar"
 
 msgid "the project folder"
-msgstr ""
+msgstr "a pasta do projeto"
 
 msgid "To mark a folder, right-click it in the Project window and choose Mark Directory as."
-msgstr ""
+msgstr "Para marcar uma pasta, clique nela com o botão direito na janela Projeto e escolha Marcar Diretório como."
 
 msgid "{setting}: on"
 msgstr "{setting}: ativado"
@@ -12423,13 +12423,13 @@ msgid "{setting}: off"
 msgstr "{setting}: desativado"
 
 msgid "Project: {name}"
-msgstr ""
+msgstr "Projeto: {name}"
 
 msgid "Search settings"
-msgstr ""
+msgstr "Pesquisar configurações"
 
 msgid "No settings found"
-msgstr ""
+msgstr "Nenhuma configuração encontrada"
 
 msgid "System ({language})"
 msgstr "Sistema ({language})"
@@ -12678,7 +12678,7 @@ msgid "{name} (no such configuration)"
 msgstr "{name} (essa configuração não existe)"
 
 msgid "No run configurations yet"
-msgstr ""
+msgstr "Nenhuma configuração de execução ainda"
 
 msgid "{n} min ago"
 msgstr "há {n} min"
@@ -13179,10 +13179,10 @@ msgid "Update '{name}' to {version}"
 msgstr "Atualizar '{name}' para {version}"
 
 msgid "Show newer versions of dependencies"
-msgstr ""
+msgstr "Mostrar versões mais recentes das dependências"
 
 msgid "asks the package index"
-msgstr ""
+msgstr "consulta o índice de pacotes"
 
 msgid "Package versions"
 msgstr "Versões de pacotes"
@@ -13377,7 +13377,7 @@ msgid "No Django, FastAPI or Flask routes found in the project"
 msgstr "Nenhuma rota Django, FastAPI ou Flask encontrada no projeto"
 
 msgid "Not shown again: Settings › Appearance & Behavior › System Settings brings it back"
-msgstr ""
+msgstr "Não será mostrado novamente: Configurações › Aparência e Comportamento › Configurações do Sistema traz de volta"
 
 msgid "A {operation} is not finished"
 msgstr "Há uma operação não terminada: {operation}"
@@ -13518,7 +13518,7 @@ msgid "{action}{shortcut} — not implemented yet"
 msgstr "{action}{shortcut} — ainda não implementado"
 
 msgid "Settings › {page}"
-msgstr ""
+msgstr "Configurações › {page}"
 
 msgid "Go to line {line}, column {column}"
 msgstr "Ir para a linha {line}, coluna {column}"

@@ -81,7 +81,7 @@ msgid "File Structure"
 msgstr "파일 구조"
 
 msgid "Select In…"
-msgstr ""
+msgstr "표시할 위치 선택…"
 
 msgid "Quick Definition"
 msgstr "빠른 정의"
@@ -180,13 +180,13 @@ msgid "Surround With"
 msgstr "감싸기"
 
 msgid "Generate…"
-msgstr ""
+msgstr "생성…"
 
 msgid "Override Methods…"
-msgstr ""
+msgstr "메서드 재정의…"
 
 msgid "Implement Methods…"
-msgstr ""
+msgstr "메서드 구현…"
 
 msgid "Comment with Line Comment"
 msgstr "줄 주석으로 주석 처리"
@@ -243,7 +243,7 @@ msgid "Analyze Code"
 msgstr "코드 분석"
 
 msgid "Inspections…"
-msgstr ""
+msgstr "검사…"
 
 msgid "Settings"
 msgstr "설정"
@@ -252,7 +252,7 @@ msgid "Vulnerable Dependencies"
 msgstr "취약한 종속성"
 
 msgid "Unwrap/Remove…"
-msgstr ""
+msgstr "감싸기 해제/제거…"
 
 msgid "Expand"
 msgstr "펼치기"
@@ -651,7 +651,7 @@ msgid "Support Litebrisk IDE"
 msgstr "Litebrisk IDE 후원"
 
 msgid "First-Run Setup…"
-msgstr ""
+msgstr "초기 설정…"
 
 msgid "My Productivity"
 msgstr "내 생산성"
@@ -678,7 +678,7 @@ msgid "Reset IDE Zoom"
 msgstr "IDE 확대/축소 재설정"
 
 msgid "Switch Theme…"
-msgstr ""
+msgstr "테마 전환…"
 
 msgid "Theme from Picture…"
 msgstr "이미지로 테마 만들기…"
@@ -843,7 +843,7 @@ msgid "Smart Step Into"
 msgstr "스마트 단계 진입"
 
 msgid "Attach to Process…"
-msgstr ""
+msgstr "프로세스에 연결…"
 
 msgid "Step Out"
 msgstr "단계 나가기"
@@ -1923,130 +1923,130 @@ msgid "Not a number"
 msgstr "숫자가 아닙니다"
 
 msgid "Comparison with None by '=='"
-msgstr ""
+msgstr "'=='로 None과 비교"
 
 msgid "Comparison with True or False by '=='"
-msgstr ""
+msgstr "'=='로 True 또는 False와 비교"
 
 msgid "'not x in y' instead of 'x not in y'"
-msgstr ""
+msgstr "'x not in y' 대신 쓴 'not x in y'"
 
 msgid "'not x is y' instead of 'x is not y'"
-msgstr ""
+msgstr "'x is not y' 대신 쓴 'not x is y'"
 
 msgid "Types compared by '=='"
-msgstr ""
+msgstr "'=='로 타입 비교"
 
 msgid "Lambda assigned to a name"
-msgstr ""
+msgstr "이름에 할당된 람다"
 
 msgid "Name that looks like a digit"
-msgstr ""
+msgstr "숫자처럼 보이는 이름"
 
 msgid "Several imports on one line"
-msgstr ""
+msgstr "한 줄에 여러 임포트"
 
 msgid "Import below other code"
-msgstr ""
+msgstr "다른 코드 아래에 있는 임포트"
 
 msgid "Needless semicolon"
-msgstr ""
+msgstr "불필요한 세미콜론"
 
 msgid "Tabs mixed with spaces in the indentation"
-msgstr ""
+msgstr "들여쓰기에 섞인 탭과 공백"
 
 msgid "Variable hides a built-in name"
-msgstr ""
+msgstr "내장 이름을 가리는 변수"
 
 msgid "Parameter hides a built-in name"
-msgstr ""
+msgstr "내장 이름을 가리는 매개변수"
 
 msgid "Import hides a built-in name"
-msgstr ""
+msgstr "내장 이름을 가리는 임포트"
 
 msgid "Class name not in CapWords"
-msgstr ""
+msgstr "CapWords 형식이 아닌 클래스 이름"
 
 msgid "Function name not in lower case"
-msgstr ""
+msgstr "소문자가 아닌 함수 이름"
 
 msgid "Parameter name not in lower case"
-msgstr ""
+msgstr "소문자가 아닌 매개변수 이름"
 
 msgid "First parameter of a class method is not 'cls'"
-msgstr ""
+msgstr "클래스 메서드의 첫 매개변수가 'cls'가 아님"
 
 msgid "First parameter of a method is not 'self'"
-msgstr ""
+msgstr "메서드의 첫 매개변수가 'self'가 아님"
 
 msgid "Comparison without effect"
-msgstr ""
+msgstr "효과 없는 비교"
 
 msgid "Expression without effect"
-msgstr ""
+msgstr "효과 없는 식"
 
 msgid "Count or flags given to 're' by position"
-msgstr ""
+msgstr "'re'에 위치 인수로 전달한 count 또는 flags"
 
 msgid "Bare 'return' in a function that returns a value"
-msgstr ""
+msgstr "값을 반환하는 함수의 값 없는 'return'"
 
 msgid "Function returns a value on some paths only"
-msgstr ""
+msgstr "일부 경로에서만 값을 반환하는 함수"
 
 msgid "Private member used from outside"
-msgstr ""
+msgstr "외부에서 사용한 비공개 멤버"
 
 msgid "Every exception caught"
-msgstr ""
+msgstr "모든 예외 포착"
 
 msgid "Name that may not be defined yet"
-msgstr ""
+msgstr "아직 정의되지 않았을 수 있는 이름"
 
 msgid "Division by zero"
-msgstr ""
+msgstr "0으로 나누기"
 
 msgid "Cast to a type the value cannot have"
-msgstr ""
+msgstr "값이 가질 수 없는 타입으로 캐스트"
 
 msgid "Class leaves abstract methods open"
-msgstr ""
+msgstr "추상 메서드를 구현하지 않은 클래스"
 
 msgid "Attribute first set outside '__init__'"
-msgstr ""
+msgstr "'__init__' 밖에서 처음 설정된 속성"
 
 msgid "'except' that an earlier one makes unreachable"
-msgstr ""
+msgstr "앞선 'except' 때문에 도달할 수 없는 'except'"
 
 msgid "Pytest fixture used without being a parameter"
-msgstr ""
+msgstr "매개변수로 받지 않고 사용한 pytest 픽스처"
 
 msgid "Inner loop overwrites the variable of the outer one"
-msgstr ""
+msgstr "바깥 루프의 변수를 덮어쓰는 안쪽 루프"
 
 msgid "'__init__' of the base class is not called"
-msgstr ""
+msgstr "기반 클래스의 '__init__' 호출 누락"
 
 msgid "Regular expression flag given as a position"
-msgstr ""
+msgstr "위치로 전달된 정규식 플래그"
 
 msgid "Fewer parameters than patched objects"
-msgstr ""
+msgstr "패치한 객체보다 적은 매개변수"
 
 msgid "Method without parameters"
-msgstr ""
+msgstr "매개변수 없는 메서드"
 
 msgid "Result of a method that returns nothing is used"
-msgstr ""
+msgstr "아무것도 반환하지 않는 메서드의 결과 사용"
 
 msgid "Names or values of 'parametrize' that do not fit"
-msgstr ""
+msgstr "서로 맞지 않는 'parametrize'의 이름 또는 값"
 
 msgid "Imported package missing in the requirements"
-msgstr ""
+msgstr "요구 사항에 없는 임포트된 패키지"
 
 msgid "Unhashable value in a set or as a dictionary key"
-msgstr ""
+msgstr "집합 또는 딕셔너리 키에 있는 해시할 수 없는 값"
 
 msgid "just now"
 msgstr "방금"
@@ -6387,7 +6387,7 @@ msgid "Values that leave the program, as in {call}, are written with .value"
 msgstr "{call}처럼 프로그램 밖으로 나가는 값에는 .value를 붙입니다"
 
 msgid "Convert to Enum…"
-msgstr ""
+msgstr "Enum으로 변환…"
 
 msgid "Not a valid class name"
 msgstr "올바른 클래스 이름이 아닙니다"
@@ -6579,13 +6579,13 @@ msgid "{action}: not for the project root"
 msgstr "{action}: 프로젝트 루트에는 사용할 수 없습니다"
 
 msgid "File…"
-msgstr ""
+msgstr "파일…"
 
 msgid "Directory…"
-msgstr ""
+msgstr "디렉터리…"
 
 msgid "Python Package…"
-msgstr ""
+msgstr "Python 패키지…"
 
 msgid "Python File…"
 msgstr "Python 파일…"
@@ -7173,7 +7173,7 @@ msgid "Show Diff with Working Tree"
 msgstr "작업 트리와의 차이 보기"
 
 msgid "Show History for Selection (lines {from}–{to})"
-msgstr ""
+msgstr "선택 영역 기록 보기 ({from}–{to}번째 줄)"
 
 msgid "Open a file to see its history"
 msgstr "기록을 보려면 파일을 여세요"
@@ -8532,118 +8532,118 @@ msgid "Copy failed: {error}"
 msgstr "복사 실패: {error}"
 
 msgid "Weak"
-msgstr ""
+msgstr "약함"
 
 msgid "Warning"
-msgstr ""
+msgstr "경고"
 
 msgid "Error"
-msgstr ""
+msgstr "오류"
 
 msgid "Default levels"
-msgstr ""
+msgstr "기본 수준"
 
 msgid "1 changed"
-msgstr ""
+msgstr "1개 변경됨"
 
 msgid "{n} changed"
-msgstr ""
+msgstr "{n}개 변경됨"
 
 msgid "Search by name or code"
-msgstr ""
+msgstr "이름 또는 코드로 검색"
 
 msgid "The rules of ruff and ty in this list run in projects that have no configuration for that tool; in others the project says which ones run."
-msgstr ""
+msgstr "이 목록의 ruff 및 ty 규칙은 해당 도구의 구성이 없는 프로젝트에서 실행됩니다. 구성이 있는 프로젝트에서는 실행할 규칙을 프로젝트가 정합니다."
 
 msgid "Weak warnings do not count as warnings and never stop a commit."
-msgstr ""
+msgstr "약한 경고는 경고로 세지 않으며 커밋을 막지 않습니다."
 
 msgid "Editor › Inspections"
-msgstr ""
+msgstr "편집기 › 검사"
 
 msgid "Restore Defaults"
 msgstr "기본값 복원"
 
 msgid "Package '{package}' is imported but not listed in {file}"
-msgstr ""
+msgstr "패키지 '{package}'을(를) 임포트하지만 {file}에 없습니다"
 
 msgid "The method takes no parameter: '{name}' is missing"
-msgstr ""
+msgstr "메서드에 매개변수가 없습니다: '{name}'이(가) 빠졌습니다"
 
 msgid "'{call}' changes the object and returns None"
-msgstr ""
+msgstr "'{call}'은(는) 객체를 변경하고 None을 반환합니다"
 
 msgid "'{base}.__init__' is not called, so '{attribute}' is never set"
-msgstr ""
+msgstr "'{base}.__init__'을 호출하지 않아 '{attribute}'이(가) 설정되지 않습니다"
 
 msgid "'{attribute}' does not exist until '{method}' is called: '__init__' does not set it"
-msgstr ""
+msgstr "'{method}'을(를) 호출하기 전에는 '{attribute}'이(가) 없습니다: '__init__'에서 설정하지 않습니다"
 
 msgid "The class cannot be created: {methods} still abstract"
-msgstr ""
+msgstr "클래스의 인스턴스를 만들 수 없습니다: {methods}이(가) 아직 추상 메서드입니다"
 
 msgid "Never runs: 'except {earlier}' above already catches {handled}"
-msgstr ""
+msgstr "실행되지 않습니다: 위의 'except {earlier}'에서 이미 {handled}을(를) 포착합니다"
 
 msgid "A {type} cannot be hashed: this raises TypeError"
-msgstr ""
+msgstr "{type}은(는) 해시할 수 없습니다: TypeError가 발생합니다"
 
 msgid "The inner loop overwrites '{name}', which the outer loop reads afterwards"
-msgstr ""
+msgstr "안쪽 루프가 '{name}'을(를) 덮어쓰고, 바깥 루프가 그 뒤에 이 값을 읽습니다"
 
 msgid "'{flag}' is taken for a position in the text: flags belong in re.compile()"
-msgstr ""
+msgstr "'{flag}'이(가) 텍스트의 위치로 해석됩니다: 플래그는 re.compile()에 지정하세요"
 
 msgid "'{name}' is the fixture's function here: only a parameter gets its value"
-msgstr ""
+msgstr "여기서 '{name}'은(는) 픽스처 함수 자체입니다: 매개변수로 받아야 값을 얻습니다"
 
 msgid "The test has no parameter '{name}'"
-msgstr ""
+msgstr "테스트에 매개변수 '{name}'이(가) 없습니다"
 
 msgid "{values} values for {names} names"
-msgstr ""
+msgstr "이름은 {names}개인데 값은 {values}개입니다"
 
 msgid "The patches pass {patches} mocks, but the function takes {parameters}"
-msgstr ""
+msgstr "패치는 목 {patches}개를 전달하지만 함수는 {parameters}개를 받습니다"
 
 msgid "Add parameter '{name}'"
-msgstr ""
+msgstr "매개변수 '{name}' 추가"
 
 msgid "Put the call on a line of its own"
-msgstr ""
+msgstr "호출을 별도의 줄로 분리"
 
 msgid "Call '__init__' of the base class"
-msgstr ""
+msgstr "기반 클래스의 '__init__' 호출"
 
 msgid "Set '{name}' to None in '__init__'"
-msgstr ""
+msgstr "'__init__'에서 '{name}'을(를) None으로 설정"
 
 msgid "Move above the broader 'except'"
-msgstr ""
+msgstr "더 넓은 'except' 위로 이동"
 
 msgid "Convert to a tuple"
-msgstr ""
+msgstr "튜플로 변환"
 
 msgid "Convert to a frozenset"
-msgstr ""
+msgstr "frozenset으로 변환"
 
 msgid "Add '{package}' to {file}"
-msgstr ""
+msgstr "{file}에 '{package}' 추가"
 
 msgid "Suppress '{code}' for line"
 msgstr "줄에서 '{code}' 억제"
 
 msgid "Suppress '{code}' for file"
-msgstr ""
+msgstr "파일에서 '{code}' 억제"
 
 msgid "Disable inspection '{code}'"
-msgstr ""
+msgstr "검사 '{code}' 끄기"
 
 msgid "in all projects"
-msgstr ""
+msgstr "모든 프로젝트에서"
 
 msgid "'{name}' is off: Settings › Editor › Inspections turns it on again"
-msgstr ""
+msgstr "'{name}'이(가) 꺼졌습니다: 설정 › 편집기 › 검사에서 다시 켤 수 있습니다"
 
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{package}이(가) {env}에 설치되어 있지 않습니다. 설치한 뒤 '{config}'을(를) 커버리지와 함께 실행할까요?"
@@ -8667,7 +8667,7 @@ msgid "Never for this project"
 msgstr "이 프로젝트에서는 안 함"
 
 msgid "Not offered again for this project: Python Packages installs ty any time"
-msgstr ""
+msgstr "이 프로젝트에는 다시 제안하지 않습니다: Python 패키지에서 언제든지 ty를 설치할 수 있습니다"
 
 msgid "Cannot remember the answer: {error}"
 msgstr "답변을 저장할 수 없습니다: {error}"
@@ -8709,10 +8709,10 @@ msgid "Paste JSON as Classes"
 msgstr "JSON을 클래스로 붙여넣기"
 
 msgid "The defaults"
-msgstr ""
+msgstr "기본값"
 
 msgid "{n} changed action(s)"
-msgstr ""
+msgstr "변경된 동작 {n}개"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "keymap.json을 읽을 수 없어 기본값을 사용합니다"
@@ -9039,7 +9039,7 @@ msgid "The code changed where the import goes; it was not added"
 msgstr "임포트가 들어갈 위치의 코드가 변경되어 추가하지 않았습니다"
 
 msgid "Extract/Introduce"
-msgstr ""
+msgstr "추출/도입"
 
 msgid "Manage IDE Settings"
 msgstr "IDE 설정 관리"
@@ -9066,43 +9066,43 @@ msgid "Markdown…"
 msgstr "Markdown…"
 
 msgid "Copy / Paste Special"
-msgstr ""
+msgstr "특수 복사/붙여넣기"
 
 msgid "Carets and Occurrences"
-msgstr ""
+msgstr "캐럿 및 일치 항목"
 
 msgid "In This File"
-msgstr ""
+msgstr "이 파일에서"
 
 msgid "Code Completion"
-msgstr ""
+msgstr "코드 자동 완성"
 
 msgid "Folding"
-msgstr ""
+msgstr "코드 접기"
 
 msgid "Debugging Actions"
-msgstr ""
+msgstr "디버깅 동작"
 
 msgid "Current File"
 msgstr "현재 파일"
 
 msgid "Uncommitted Changes"
-msgstr ""
+msgstr "커밋하지 않은 변경 사항"
 
 msgid "Patch"
-msgstr ""
+msgstr "패치"
 
 msgid "Git Hooks"
-msgstr ""
+msgstr "Git 훅"
 
 msgid "Migrations"
 msgstr "마이그레이션"
 
 msgid "Active Tool Window"
-msgstr ""
+msgstr "활성 도구 창"
 
 msgid "Editor Tabs"
-msgstr ""
+msgstr "편집기 탭"
 
 msgid "No recent projects"
 msgstr "최근 프로젝트 없음"
@@ -9228,7 +9228,7 @@ msgid "Edit Replace Sets…"
 msgstr "바꾸기 세트 편집…"
 
 msgid "Go To"
-msgstr ""
+msgstr "이동"
 
 msgid "Run '{name}'"
 msgstr "'{name}' 실행"
@@ -10218,7 +10218,7 @@ msgid "Create Merge Request…"
 msgstr "머지 리퀘스트 만들기…"
 
 msgid "Copy GitLab Link"
-msgstr ""
+msgstr "GitLab 링크 복사"
 
 msgid "Import '{name}'"
 msgstr "'{name}' 임포트"
@@ -10233,10 +10233,10 @@ msgid "{n} problems"
 msgstr "문제 {n}개"
 
 msgid "1 weak warning"
-msgstr ""
+msgstr "약한 경고 1개"
 
 msgid "{n} weak warnings"
-msgstr ""
+msgstr "약한 경고 {n}개"
 
 msgid "ruff not found: install it in the project interpreter (pip install ruff)"
 msgstr "ruff를 찾을 수 없습니다: 프로젝트 인터프리터에 설치하세요 (pip install ruff)"
@@ -10254,10 +10254,10 @@ msgid "Checking…"
 msgstr "검사 중…"
 
 msgid "Hide weak warnings"
-msgstr ""
+msgstr "약한 경고 숨기기"
 
 msgid "Show weak warnings"
-msgstr ""
+msgstr "약한 경고 표시"
 
 msgid "Duplicates"
 msgstr "중복 코드"
@@ -10290,7 +10290,7 @@ msgid "unsafe fix"
 msgstr "안전하지 않은 수정"
 
 msgid "Fix all '{code}' problems in file"
-msgstr ""
+msgstr "파일의 모든 '{code}' 문제 수정"
 
 msgid "Ruff: fix all '{code}' problems in file"
 msgstr "Ruff: 파일의 모든 '{code}' 문제 수정"
@@ -10767,10 +10767,10 @@ msgid "Install package '{package}'"
 msgstr "패키지 '{package}' 설치"
 
 msgid "Call '{name}'"
-msgstr ""
+msgstr "'{name}' 호출"
 
 msgid "Replace with '{name}'"
-msgstr ""
+msgstr "'{name}'(으)로 바꾸기"
 
 msgid "Create class '{name}'"
 msgstr "클래스 '{name}' 만들기"
@@ -10782,7 +10782,7 @@ msgid "in '{function}'"
 msgstr "'{function}'에"
 
 msgid "Create method '{name}'"
-msgstr ""
+msgstr "메서드 '{name}' 만들기"
 
 msgid "Create attribute '{name}'"
 msgstr "속성 '{name}' 만들기"
@@ -11778,7 +11778,7 @@ msgid "Later"
 msgstr "나중에"
 
 msgid "Appearance & Behavior"
-msgstr ""
+msgstr "모양 및 동작"
 
 msgid "Theme"
 msgstr "테마"
@@ -11820,7 +11820,7 @@ msgid "(right-click the button)"
 msgstr "(버튼을 마우스 오른쪽 버튼으로 클릭)"
 
 msgid "Presentation"
-msgstr ""
+msgstr "프레젠테이션"
 
 msgid "Pressed shortcuts"
 msgstr "누른 단축키"
@@ -11838,7 +11838,7 @@ msgid "Presentation size"
 msgstr "프레젠테이션 크기"
 
 msgid "Notifications"
-msgstr ""
+msgstr "알림"
 
 msgid "Play a sound when a long run ends"
 msgstr "긴 실행이 끝나면 소리로 알림"
@@ -11853,7 +11853,7 @@ msgid "(a small balloon after the third click, at most one a day)"
 msgstr "(세 번째 클릭 후 작은 풍선 알림, 하루 최대 한 번)"
 
 msgid "System Settings"
-msgstr ""
+msgstr "시스템 설정"
 
 msgid "(every three hours, on GitHub)"
 msgstr "(3시간마다, GitHub에서)"
@@ -11889,13 +11889,13 @@ msgid "Shortcuts"
 msgstr "단축키"
 
 msgid "Change Shortcuts…"
-msgstr ""
+msgstr "단축키 변경…"
 
 msgid "Editor"
-msgstr ""
+msgstr "편집기"
 
 msgid "General"
-msgstr ""
+msgstr "일반"
 
 msgid "Scrolling"
 msgstr "스크롤"
@@ -11919,7 +11919,7 @@ msgid "Map"
 msgstr "맵"
 
 msgid "Map width"
-msgstr ""
+msgstr "미니맵 너비"
 
 msgid "Narrow"
 msgstr "좁게"
@@ -11940,7 +11940,7 @@ msgid "(the caret slides to its new place)"
 msgstr "(캐럿이 새 위치로 미끄러지듯 이동)"
 
 msgid "Soft wraps"
-msgstr ""
+msgstr "자동 줄 바꿈"
 
 msgid "Soft-wrap files"
 msgstr "파일 자동 줄 바꿈"
@@ -11949,7 +11949,7 @@ msgid "Use original line's indent for wrapped parts"
 msgstr "줄 바꿈된 부분에 원래 줄의 들여쓰기 사용"
 
 msgid "Additional shift"
-msgstr ""
+msgstr "추가 들여쓰기"
 
 msgid "Show whitespaces"
 msgstr "공백 표시"
@@ -11979,7 +11979,7 @@ msgid "(API keys, tokens and passwords are blurred until the caret moves into th
 msgstr "(API 키, 토큰, 비밀번호는 캐럿이 들어갈 때까지 흐리게 표시)"
 
 msgid "After the line"
-msgstr ""
+msgstr "줄 뒤"
 
 msgid "Inline problems"
 msgstr "인라인 문제"
@@ -12003,7 +12003,7 @@ msgid "(who changed it last, when and why, from Git)"
 msgstr "(Git 기준: 마지막으로 누가, 언제, 왜 변경했는지)"
 
 msgid "Show the description of a bookmark"
-msgstr ""
+msgstr "북마크 설명 표시"
 
 msgid "(its first line; the rest is in the Bookmarks window)"
 msgstr "(설명의 첫 줄. 나머지는 북마크 창에 표시)"
@@ -12027,7 +12027,7 @@ msgid "Tab limit"
 msgstr "탭 제한"
 
 msgid "Code Editing"
-msgstr ""
+msgstr "코드 편집"
 
 msgid "Treat queries in Python strings as SQL"
 msgstr "Python 문자열의 쿼리를 SQL로 처리"
@@ -12054,19 +12054,19 @@ msgid "Line spacing"
 msgstr "줄 간격"
 
 msgid "Color Scheme"
-msgstr ""
+msgstr "색상 구성표"
 
 msgid "Editor colors"
-msgstr ""
+msgstr "편집기 색상"
 
 msgid "They come with the theme"
-msgstr ""
+msgstr "테마에 포함됨"
 
 msgid "Choose Theme"
-msgstr ""
+msgstr "테마 선택"
 
 msgid "Code Style"
-msgstr ""
+msgstr "코드 스타일"
 
 msgid "Comment code"
 msgstr "코드 주석 처리"
@@ -12078,7 +12078,7 @@ msgid "Add a space at line comment start"
 msgstr "줄 주석 시작 부분에 공백 추가"
 
 msgid "Inspections"
-msgstr ""
+msgstr "검사"
 
 msgid "Configure…"
 msgstr "구성…"
@@ -12096,13 +12096,13 @@ msgid "(Dockerfile, compose, GitHub workflows, pyproject.toml, package.json, fil
 msgstr "(Dockerfile, compose, GitHub 워크플로, pyproject.toml, package.json, $schema가 있는 파일)"
 
 msgid "Mark parameters that do not match the docstring"
-msgstr ""
+msgstr "docstring과 일치하지 않는 매개변수 표시"
 
 msgid "(documented ones that are gone, and ones left out)"
 msgstr "(설명은 있지만 없어진 매개변수와 설명이 빠진 매개변수)"
 
 msgid "Check the code of notebook cells"
-msgstr ""
+msgstr "노트북 셀의 코드 검사"
 
 msgid "(problems from ty and Ruff, as in Python files)"
 msgstr "(Python 파일처럼 ty와 Ruff의 문제 표시)"
@@ -12114,7 +12114,7 @@ msgid "(sends the names and versions of the project's packages to osv.dev)"
 msgstr "(프로젝트 패키지의 이름과 버전을 osv.dev로 보냄)"
 
 msgid "File Types"
-msgstr ""
+msgstr "파일 형식"
 
 msgid "Data files"
 msgstr "데이터 파일"
@@ -12171,7 +12171,7 @@ msgid "(in the code blocks of a README; nothing runs before you click)"
 msgstr "(README의 코드 블록에서. 클릭하기 전에는 아무것도 실행하지 않음)"
 
 msgid "Inlay Hints"
-msgstr ""
+msgstr "인레이 힌트"
 
 msgid "Show inlay hints"
 msgstr "인레이 힌트 표시"
@@ -12201,10 +12201,10 @@ msgid "Mark complex functions"
 msgstr "복잡한 함수 표시"
 
 msgid "Cognitive complexity over"
-msgstr ""
+msgstr "인지 복잡도 초과 기준"
 
 msgid "Natural Languages"
-msgstr ""
+msgstr "자연어"
 
 msgid "Check spelling"
 msgstr "맞춤법 검사"
@@ -12279,16 +12279,16 @@ msgid "Python Interpreter"
 msgstr "Python 인터프리터"
 
 msgid "Interpreter"
-msgstr ""
+msgstr "인터프리터"
 
 msgid "Change…"
-msgstr ""
+msgstr "변경…"
 
 msgid "Build, Execution, Deployment"
-msgstr ""
+msgstr "빌드, 실행, 배포"
 
 msgid "Run and Tests"
-msgstr ""
+msgstr "실행 및 테스트"
 
 msgid "Offer help when a run fails"
 msgstr "실행에 실패하면 해결 방법 제안"
@@ -12339,7 +12339,7 @@ msgid "Not set up for this project"
 msgstr "이 프로젝트에는 설정되지 않음"
 
 msgid "Languages & Frameworks"
-msgstr ""
+msgstr "언어 및 프레임워크"
 
 msgid "Use Biome without biome.json"
 msgstr "biome.json 없이 Biome 사용"
@@ -12348,7 +12348,7 @@ msgid "(its recommended rules for JS, TS, CSS, JSON)"
 msgstr "(JS, TS, CSS, JSON용 권장 규칙)"
 
 msgid "Template Languages"
-msgstr ""
+msgstr "템플릿 언어"
 
 msgid "Offer a preview"
 msgstr "미리 보기 제안"
@@ -12357,7 +12357,7 @@ msgid "(Django and Jinja templates with sample data; for trusted projects)"
 msgstr "(샘플 데이터를 사용한 Django 및 Jinja 템플릿. 신뢰하는 프로젝트만)"
 
 msgid "Actions on Save"
-msgstr ""
+msgstr "저장 시 동작"
 
 msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
 msgstr "(Python은 ruff, 나머지는 Biome, Prettier 또는 Litebrisk IDE)"
@@ -12366,7 +12366,7 @@ msgid "(ruff: unused, sorted)"
 msgstr "(ruff: 미사용, 정렬)"
 
 msgid "Python Integrated Tools"
-msgstr ""
+msgstr "Python 통합 도구"
 
 msgid "Docstrings"
 msgstr "docstring"
@@ -12396,7 +12396,7 @@ msgid "(Alembic and Django)"
 msgstr "(Alembic 및 Django)"
 
 msgid "Python Plots"
-msgstr ""
+msgstr "Python 플롯"
 
 msgid "Show plots in tool window"
 msgstr "도구 창에 플롯 표시"
@@ -12405,16 +12405,16 @@ msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(실행 및 디버그 세션의 matplotlib 그림)"
 
 msgid "Startup Tasks"
-msgstr ""
+msgstr "시작 작업"
 
 msgid "On open, run"
 msgstr "열 때 실행"
 
 msgid "the project folder"
-msgstr ""
+msgstr "프로젝트 폴더"
 
 msgid "To mark a folder, right-click it in the Project window and choose Mark Directory as."
-msgstr ""
+msgstr "폴더를 표시하려면 프로젝트 창에서 폴더를 마우스 오른쪽 버튼으로 클릭하고 “디렉터리 표시”를 선택하세요."
 
 msgid "{setting}: on"
 msgstr "{setting}: 켜짐"
@@ -12423,13 +12423,13 @@ msgid "{setting}: off"
 msgstr "{setting}: 꺼짐"
 
 msgid "Project: {name}"
-msgstr ""
+msgstr "프로젝트: {name}"
 
 msgid "Search settings"
-msgstr ""
+msgstr "설정 검색"
 
 msgid "No settings found"
-msgstr ""
+msgstr "설정을 찾을 수 없습니다"
 
 msgid "System ({language})"
 msgstr "시스템 ({language})"
@@ -12678,7 +12678,7 @@ msgid "{name} (no such configuration)"
 msgstr "{name} (해당 구성 없음)"
 
 msgid "No run configurations yet"
-msgstr ""
+msgstr "아직 실행 구성이 없습니다"
 
 msgid "{n} min ago"
 msgstr "{n}분 전"
@@ -13179,10 +13179,10 @@ msgid "Update '{name}' to {version}"
 msgstr "'{name}'을(를) {version}(으)로 업데이트"
 
 msgid "Show newer versions of dependencies"
-msgstr ""
+msgstr "종속성의 새 버전 표시"
 
 msgid "asks the package index"
-msgstr ""
+msgstr "패키지 인덱스에 조회합니다"
 
 msgid "Package versions"
 msgstr "패키지 버전"
@@ -13377,7 +13377,7 @@ msgid "No Django, FastAPI or Flask routes found in the project"
 msgstr "프로젝트에서 Django, FastAPI, Flask 라우트를 찾을 수 없습니다"
 
 msgid "Not shown again: Settings › Appearance & Behavior › System Settings brings it back"
-msgstr ""
+msgstr "다시 표시하지 않습니다: 설정 › 모양 및 동작 › 시스템 설정에서 다시 켤 수 있습니다"
 
 msgid "A {operation} is not finished"
 msgstr "{operation}이(가) 완료되지 않았습니다"
@@ -13518,7 +13518,7 @@ msgid "{action}{shortcut} — not implemented yet"
 msgstr "{action}{shortcut} — 아직 구현되지 않았습니다"
 
 msgid "Settings › {page}"
-msgstr ""
+msgstr "설정 › {page}"
 
 msgid "Go to line {line}, column {column}"
 msgstr "{line}번째 줄, {column}번째 열로 이동"

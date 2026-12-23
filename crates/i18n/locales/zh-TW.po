@@ -81,7 +81,7 @@ msgid "File Structure"
 msgstr "檔案結構"
 
 msgid "Select In…"
-msgstr ""
+msgstr "選取位置…"
 
 msgid "Quick Definition"
 msgstr "快速定義"
@@ -180,13 +180,13 @@ msgid "Surround With"
 msgstr "環繞於"
 
 msgid "Generate…"
-msgstr ""
+msgstr "產生…"
 
 msgid "Override Methods…"
-msgstr ""
+msgstr "覆寫方法…"
 
 msgid "Implement Methods…"
-msgstr ""
+msgstr "實作方法…"
 
 msgid "Comment with Line Comment"
 msgstr "以行註解註解"
@@ -243,7 +243,7 @@ msgid "Analyze Code"
 msgstr "分析程式碼"
 
 msgid "Inspections…"
-msgstr ""
+msgstr "檢查…"
 
 msgid "Settings"
 msgstr "設定"
@@ -252,7 +252,7 @@ msgid "Vulnerable Dependencies"
 msgstr "有弱點的相依套件"
 
 msgid "Unwrap/Remove…"
-msgstr ""
+msgstr "解除包覆/移除…"
 
 msgid "Expand"
 msgstr "展開"
@@ -651,7 +651,7 @@ msgid "Support Litebrisk IDE"
 msgstr "支持 Litebrisk IDE"
 
 msgid "First-Run Setup…"
-msgstr ""
+msgstr "首次執行設定…"
 
 msgid "My Productivity"
 msgstr "我的生產力"
@@ -678,7 +678,7 @@ msgid "Reset IDE Zoom"
 msgstr "重設 IDE 縮放"
 
 msgid "Switch Theme…"
-msgstr ""
+msgstr "切換佈景主題…"
 
 msgid "Theme from Picture…"
 msgstr "從圖片產生佈景主題…"
@@ -843,7 +843,7 @@ msgid "Smart Step Into"
 msgstr "智慧逐步執行"
 
 msgid "Attach to Process…"
-msgstr ""
+msgstr "附加至處理程序…"
 
 msgid "Step Out"
 msgstr "跳出"
@@ -1923,130 +1923,130 @@ msgid "Not a number"
 msgstr "不是數字"
 
 msgid "Comparison with None by '=='"
-msgstr ""
+msgstr "以「==」與 None 比較"
 
 msgid "Comparison with True or False by '=='"
-msgstr ""
+msgstr "以「==」與 True 或 False 比較"
 
 msgid "'not x in y' instead of 'x not in y'"
-msgstr ""
+msgstr "應寫為「x not in y」的「not x in y」"
 
 msgid "'not x is y' instead of 'x is not y'"
-msgstr ""
+msgstr "應寫為「x is not y」的「not x is y」"
 
 msgid "Types compared by '=='"
-msgstr ""
+msgstr "以「==」比較型別"
 
 msgid "Lambda assigned to a name"
-msgstr ""
+msgstr "將 lambda 指派給名稱"
 
 msgid "Name that looks like a digit"
-msgstr ""
+msgstr "看似數字的名稱"
 
 msgid "Several imports on one line"
-msgstr ""
+msgstr "一行中有多個匯入"
 
 msgid "Import below other code"
-msgstr ""
+msgstr "匯入位於其他程式碼之後"
 
 msgid "Needless semicolon"
-msgstr ""
+msgstr "多餘的分號"
 
 msgid "Tabs mixed with spaces in the indentation"
-msgstr ""
+msgstr "縮排混用定位字元與空格"
 
 msgid "Variable hides a built-in name"
-msgstr ""
+msgstr "變數遮蔽內建名稱"
 
 msgid "Parameter hides a built-in name"
-msgstr ""
+msgstr "參數遮蔽內建名稱"
 
 msgid "Import hides a built-in name"
-msgstr ""
+msgstr "匯入遮蔽內建名稱"
 
 msgid "Class name not in CapWords"
-msgstr ""
+msgstr "類別名稱未採用 CapWords 形式"
 
 msgid "Function name not in lower case"
-msgstr ""
+msgstr "函式名稱不是小寫"
 
 msgid "Parameter name not in lower case"
-msgstr ""
+msgstr "參數名稱不是小寫"
 
 msgid "First parameter of a class method is not 'cls'"
-msgstr ""
+msgstr "類別方法的第一個參數不是「cls」"
 
 msgid "First parameter of a method is not 'self'"
-msgstr ""
+msgstr "方法的第一個參數不是「self」"
 
 msgid "Comparison without effect"
-msgstr ""
+msgstr "沒有作用的比較"
 
 msgid "Expression without effect"
-msgstr ""
+msgstr "沒有作用的運算式"
 
 msgid "Count or flags given to 're' by position"
-msgstr ""
+msgstr "依位置將 count 或 flags 傳給「re」"
 
 msgid "Bare 'return' in a function that returns a value"
-msgstr ""
+msgstr "有傳回值的函式中使用不帶值的「return」"
 
 msgid "Function returns a value on some paths only"
-msgstr ""
+msgstr "函式僅在部分路徑傳回值"
 
 msgid "Private member used from outside"
-msgstr ""
+msgstr "從外部使用私有成員"
 
 msgid "Every exception caught"
-msgstr ""
+msgstr "攔截所有例外"
 
 msgid "Name that may not be defined yet"
-msgstr ""
+msgstr "可能尚未定義的名稱"
 
 msgid "Division by zero"
-msgstr ""
+msgstr "除以零"
 
 msgid "Cast to a type the value cannot have"
-msgstr ""
+msgstr "轉換為值不可能具有的型別"
 
 msgid "Class leaves abstract methods open"
-msgstr ""
+msgstr "類別未實作抽象方法"
 
 msgid "Attribute first set outside '__init__'"
-msgstr ""
+msgstr "屬性首次在「__init__」之外設定"
 
 msgid "'except' that an earlier one makes unreachable"
-msgstr ""
+msgstr "因前面的「except」而無法到達的「except」"
 
 msgid "Pytest fixture used without being a parameter"
-msgstr ""
+msgstr "未作為參數使用的 pytest fixture"
 
 msgid "Inner loop overwrites the variable of the outer one"
-msgstr ""
+msgstr "內層迴圈覆寫外層迴圈的變數"
 
 msgid "'__init__' of the base class is not called"
-msgstr ""
+msgstr "未呼叫基底類別的「__init__」"
 
 msgid "Regular expression flag given as a position"
-msgstr ""
+msgstr "規則運算式旗標被當成位置傳入"
 
 msgid "Fewer parameters than patched objects"
-msgstr ""
+msgstr "參數少於被修補的物件"
 
 msgid "Method without parameters"
-msgstr ""
+msgstr "沒有參數的方法"
 
 msgid "Result of a method that returns nothing is used"
-msgstr ""
+msgstr "使用無傳回值方法的結果"
 
 msgid "Names or values of 'parametrize' that do not fit"
-msgstr ""
+msgstr "「parametrize」的名稱或值不相符"
 
 msgid "Imported package missing in the requirements"
-msgstr ""
+msgstr "需求套件中缺少已匯入的套件"
 
 msgid "Unhashable value in a set or as a dictionary key"
-msgstr ""
+msgstr "集合元素或字典鍵無法雜湊"
 
 msgid "just now"
 msgstr "剛剛"
@@ -6387,7 +6387,7 @@ msgid "Values that leave the program, as in {call}, are written with .value"
 msgstr "傳出程式的值（例如 {call} 中的）會寫成帶有 .value 的形式"
 
 msgid "Convert to Enum…"
-msgstr ""
+msgstr "轉換為 Enum…"
 
 msgid "Not a valid class name"
 msgstr "不是有效的類別名稱"
@@ -6579,13 +6579,13 @@ msgid "{action}: not for the project root"
 msgstr "{action}:不適用於專案根目錄"
 
 msgid "File…"
-msgstr ""
+msgstr "檔案…"
 
 msgid "Directory…"
-msgstr ""
+msgstr "目錄…"
 
 msgid "Python Package…"
-msgstr ""
+msgstr "Python 套件…"
 
 msgid "Python File…"
 msgstr "Python 檔案…"
@@ -7173,7 +7173,7 @@ msgid "Show Diff with Working Tree"
 msgstr "顯示與工作樹的差異"
 
 msgid "Show History for Selection (lines {from}–{to})"
-msgstr ""
+msgstr "顯示選取範圍的歷程記錄（第 {from}–{to} 行）"
 
 msgid "Open a file to see its history"
 msgstr "請開啟檔案以檢視其歷程記錄"
@@ -8532,118 +8532,118 @@ msgid "Copy failed: {error}"
 msgstr "複製失敗：{error}"
 
 msgid "Weak"
-msgstr ""
+msgstr "弱"
 
 msgid "Warning"
-msgstr ""
+msgstr "警告"
 
 msgid "Error"
-msgstr ""
+msgstr "錯誤"
 
 msgid "Default levels"
-msgstr ""
+msgstr "預設層級"
 
 msgid "1 changed"
-msgstr ""
+msgstr "已變更 1 項"
 
 msgid "{n} changed"
-msgstr ""
+msgstr "已變更 {n} 項"
 
 msgid "Search by name or code"
-msgstr ""
+msgstr "依名稱或代碼搜尋"
 
 msgid "The rules of ruff and ty in this list run in projects that have no configuration for that tool; in others the project says which ones run."
-msgstr ""
+msgstr "此清單中的 ruff 與 ty 規則會在沒有該工具組態的專案中執行；在其他專案中，由專案決定執行哪些規則。"
 
 msgid "Weak warnings do not count as warnings and never stop a commit."
-msgstr ""
+msgstr "弱警告不計入警告，也絕不會阻止提交。"
 
 msgid "Editor › Inspections"
-msgstr ""
+msgstr "編輯器 › 檢查"
 
 msgid "Restore Defaults"
 msgstr "還原預設值"
 
 msgid "Package '{package}' is imported but not listed in {file}"
-msgstr ""
+msgstr "已匯入套件「{package}」，但 {file} 中未列出"
 
 msgid "The method takes no parameter: '{name}' is missing"
-msgstr ""
+msgstr "此方法沒有參數：缺少「{name}」"
 
 msgid "'{call}' changes the object and returns None"
-msgstr ""
+msgstr "「{call}」會變更物件並傳回 None"
 
 msgid "'{base}.__init__' is not called, so '{attribute}' is never set"
-msgstr ""
+msgstr "未呼叫「{base}.__init__」，因此「{attribute}」始終不會被設定"
 
 msgid "'{attribute}' does not exist until '{method}' is called: '__init__' does not set it"
-msgstr ""
+msgstr "呼叫「{method}」之前「{attribute}」不存在：「__init__」中沒有設定它"
 
 msgid "The class cannot be created: {methods} still abstract"
-msgstr ""
+msgstr "無法建立此類別的執行個體：{methods} 仍是抽象方法"
 
 msgid "Never runs: 'except {earlier}' above already catches {handled}"
-msgstr ""
+msgstr "永遠不會執行：上方的「except {earlier}」已攔截 {handled}"
 
 msgid "A {type} cannot be hashed: this raises TypeError"
-msgstr ""
+msgstr "{type} 無法雜湊：這會引發 TypeError"
 
 msgid "The inner loop overwrites '{name}', which the outer loop reads afterwards"
-msgstr ""
+msgstr "內層迴圈覆寫了「{name}」，而外層迴圈之後還會讀取它"
 
 msgid "'{flag}' is taken for a position in the text: flags belong in re.compile()"
-msgstr ""
+msgstr "「{flag}」會被當成文字中的位置：旗標應放在 re.compile() 中"
 
 msgid "'{name}' is the fixture's function here: only a parameter gets its value"
-msgstr ""
+msgstr "此處的「{name}」是 fixture 函式本身：只有參數才能取得它的值"
 
 msgid "The test has no parameter '{name}'"
-msgstr ""
+msgstr "測試沒有參數「{name}」"
 
 msgid "{values} values for {names} names"
-msgstr ""
+msgstr "{names} 個名稱對應 {values} 個值"
 
 msgid "The patches pass {patches} mocks, but the function takes {parameters}"
-msgstr ""
+msgstr "修補會傳入 {patches} 個模擬物件，但函式接受 {parameters} 個"
 
 msgid "Add parameter '{name}'"
-msgstr ""
+msgstr "新增參數「{name}」"
 
 msgid "Put the call on a line of its own"
-msgstr ""
+msgstr "將呼叫獨立成一行"
 
 msgid "Call '__init__' of the base class"
-msgstr ""
+msgstr "呼叫基底類別的「__init__」"
 
 msgid "Set '{name}' to None in '__init__'"
-msgstr ""
+msgstr "在「__init__」中將「{name}」設為 None"
 
 msgid "Move above the broader 'except'"
-msgstr ""
+msgstr "移至範圍較廣的「except」之前"
 
 msgid "Convert to a tuple"
-msgstr ""
+msgstr "轉換為 tuple"
 
 msgid "Convert to a frozenset"
-msgstr ""
+msgstr "轉換為 frozenset"
 
 msgid "Add '{package}' to {file}"
-msgstr ""
+msgstr "將「{package}」新增至 {file}"
 
 msgid "Suppress '{code}' for line"
 msgstr "為此行抑制「{code}」"
 
 msgid "Suppress '{code}' for file"
-msgstr ""
+msgstr "為此檔案抑制「{code}」"
 
 msgid "Disable inspection '{code}'"
-msgstr ""
+msgstr "停用檢查「{code}」"
 
 msgid "in all projects"
-msgstr ""
+msgstr "在所有專案中"
 
 msgid "'{name}' is off: Settings › Editor › Inspections turns it on again"
-msgstr ""
+msgstr "「{name}」已關閉：可在「設定 › 編輯器 › 檢查」中重新啟用"
 
 msgid "{package} is not installed in {env}. Install it and run '{config}' with coverage?"
 msgstr "{env} 中未安裝 {package}。要安裝並以涵蓋率執行「{config}」嗎?"
@@ -8667,7 +8667,7 @@ msgid "Never for this project"
 msgstr "此專案不再詢問"
 
 msgid "Not offered again for this project: Python Packages installs ty any time"
-msgstr ""
+msgstr "不再為此專案提議：可隨時在「Python 套件」中安裝 ty"
 
 msgid "Cannot remember the answer: {error}"
 msgstr "無法記住此回答：{error}"
@@ -8709,10 +8709,10 @@ msgid "Paste JSON as Classes"
 msgstr "將 JSON 貼上為類別"
 
 msgid "The defaults"
-msgstr ""
+msgstr "預設值"
 
 msgid "{n} changed action(s)"
-msgstr ""
+msgstr "已變更 {n} 個動作"
 
 msgid "Your keymap.json could not be read: the defaults are in use"
 msgstr "無法讀取您的 keymap.json:目前使用預設值"
@@ -9039,7 +9039,7 @@ msgid "The code changed where the import goes; it was not added"
 msgstr "匯入位置的程式碼已變更;未新增匯入"
 
 msgid "Extract/Introduce"
-msgstr ""
+msgstr "擷取/引入"
 
 msgid "Manage IDE Settings"
 msgstr "管理 IDE 設定"
@@ -9066,43 +9066,43 @@ msgid "Markdown…"
 msgstr "Markdown…"
 
 msgid "Copy / Paste Special"
-msgstr ""
+msgstr "特殊複製/貼上"
 
 msgid "Carets and Occurrences"
-msgstr ""
+msgstr "插入點與相符項"
 
 msgid "In This File"
-msgstr ""
+msgstr "在此檔案中"
 
 msgid "Code Completion"
-msgstr ""
+msgstr "程式碼完成"
 
 msgid "Folding"
-msgstr ""
+msgstr "摺疊"
 
 msgid "Debugging Actions"
-msgstr ""
+msgstr "偵錯動作"
 
 msgid "Current File"
 msgstr "目前檔案"
 
 msgid "Uncommitted Changes"
-msgstr ""
+msgstr "未提交的變更"
 
 msgid "Patch"
-msgstr ""
+msgstr "修補檔"
 
 msgid "Git Hooks"
-msgstr ""
+msgstr "Git 掛鉤"
 
 msgid "Migrations"
 msgstr "遷移"
 
 msgid "Active Tool Window"
-msgstr ""
+msgstr "使用中的工具視窗"
 
 msgid "Editor Tabs"
-msgstr ""
+msgstr "編輯器索引標籤"
 
 msgid "No recent projects"
 msgstr "沒有最近的專案"
@@ -9228,7 +9228,7 @@ msgid "Edit Replace Sets…"
 msgstr "編輯取代集合…"
 
 msgid "Go To"
-msgstr ""
+msgstr "前往"
 
 msgid "Run '{name}'"
 msgstr "執行「{name}」"
@@ -10218,7 +10218,7 @@ msgid "Create Merge Request…"
 msgstr "建立合併請求…"
 
 msgid "Copy GitLab Link"
-msgstr ""
+msgstr "複製 GitLab 連結"
 
 msgid "Import '{name}'"
 msgstr "匯入「{name}」"
@@ -10233,10 +10233,10 @@ msgid "{n} problems"
 msgstr "{n} 個問題"
 
 msgid "1 weak warning"
-msgstr ""
+msgstr "1 個弱警告"
 
 msgid "{n} weak warnings"
-msgstr ""
+msgstr "{n} 個弱警告"
 
 msgid "ruff not found: install it in the project interpreter (pip install ruff)"
 msgstr "找不到 ruff:請在專案直譯器中安裝 (pip install ruff)"
@@ -10254,10 +10254,10 @@ msgid "Checking…"
 msgstr "檢查中…"
 
 msgid "Hide weak warnings"
-msgstr ""
+msgstr "隱藏弱警告"
 
 msgid "Show weak warnings"
-msgstr ""
+msgstr "顯示弱警告"
 
 msgid "Duplicates"
 msgstr "重複程式碼"
@@ -10290,7 +10290,7 @@ msgid "unsafe fix"
 msgstr "不安全的修正"
 
 msgid "Fix all '{code}' problems in file"
-msgstr ""
+msgstr "修正檔案中的所有「{code}」問題"
 
 msgid "Ruff: fix all '{code}' problems in file"
 msgstr "Ruff:修正檔案中所有「{code}」問題"
@@ -10767,10 +10767,10 @@ msgid "Install package '{package}'"
 msgstr "安裝套件「{package}」"
 
 msgid "Call '{name}'"
-msgstr ""
+msgstr "呼叫「{name}」"
 
 msgid "Replace with '{name}'"
-msgstr ""
+msgstr "取代為「{name}」"
 
 msgid "Create class '{name}'"
 msgstr "建立類別「{name}」"
@@ -10782,7 +10782,7 @@ msgid "in '{function}'"
 msgstr "於「{function}」中"
 
 msgid "Create method '{name}'"
-msgstr ""
+msgstr "建立方法「{name}」"
 
 msgid "Create attribute '{name}'"
 msgstr "建立屬性「{name}」"
@@ -11778,7 +11778,7 @@ msgid "Later"
 msgstr "稍後"
 
 msgid "Appearance & Behavior"
-msgstr ""
+msgstr "外觀與行為"
 
 msgid "Theme"
 msgstr "佈景主題"
@@ -11820,7 +11820,7 @@ msgid "(right-click the button)"
 msgstr "(在按鈕上按右鍵)"
 
 msgid "Presentation"
-msgstr ""
+msgstr "簡報"
 
 msgid "Pressed shortcuts"
 msgstr "按下的快速鍵"
@@ -11838,7 +11838,7 @@ msgid "Presentation size"
 msgstr "簡報字型大小"
 
 msgid "Notifications"
-msgstr ""
+msgstr "通知"
 
 msgid "Play a sound when a long run ends"
 msgstr "長時間執行結束時播放音效"
@@ -11853,7 +11853,7 @@ msgid "(a small balloon after the third click, at most one a day)"
 msgstr "（第三次按一下後顯示小型提示，每天最多一次）"
 
 msgid "System Settings"
-msgstr ""
+msgstr "系統設定"
 
 msgid "(every three hours, on GitHub)"
 msgstr "（每三小時一次，透過 GitHub）"
@@ -11889,13 +11889,13 @@ msgid "Shortcuts"
 msgstr "快速鍵"
 
 msgid "Change Shortcuts…"
-msgstr ""
+msgstr "變更快速鍵…"
 
 msgid "Editor"
-msgstr ""
+msgstr "編輯器"
 
 msgid "General"
-msgstr ""
+msgstr "一般"
 
 msgid "Scrolling"
 msgstr "捲動"
@@ -11919,7 +11919,7 @@ msgid "Map"
 msgstr "地圖"
 
 msgid "Map width"
-msgstr ""
+msgstr "縮圖寬度"
 
 msgid "Narrow"
 msgstr "窄"
@@ -11940,7 +11940,7 @@ msgid "(the caret slides to its new place)"
 msgstr "(插入點會滑動到新位置)"
 
 msgid "Soft wraps"
-msgstr ""
+msgstr "自動換行"
 
 msgid "Soft-wrap files"
 msgstr "自動換行的檔案"
@@ -11949,7 +11949,7 @@ msgid "Use original line's indent for wrapped parts"
 msgstr "換行的部分沿用原行的縮排"
 
 msgid "Additional shift"
-msgstr ""
+msgstr "額外縮排"
 
 msgid "Show whitespaces"
 msgstr "顯示空白字元"
@@ -11979,7 +11979,7 @@ msgid "(API keys, tokens and passwords are blurred until the caret moves into th
 msgstr "（API 金鑰、權杖和密碼會模糊顯示，直到游標移入）"
 
 msgid "After the line"
-msgstr ""
+msgstr "行尾之後"
 
 msgid "Inline problems"
 msgstr "行內問題"
@@ -12003,7 +12003,7 @@ msgid "(who changed it last, when and why, from Git)"
 msgstr "(取自 Git:最後由誰、何時、為何修改)"
 
 msgid "Show the description of a bookmark"
-msgstr ""
+msgstr "顯示書籤的描述"
 
 msgid "(its first line; the rest is in the Bookmarks window)"
 msgstr "（僅第一行；其餘內容在書籤視窗中）"
@@ -12027,7 +12027,7 @@ msgid "Tab limit"
 msgstr "索引標籤上限"
 
 msgid "Code Editing"
-msgstr ""
+msgstr "程式碼編輯"
 
 msgid "Treat queries in Python strings as SQL"
 msgstr "將 Python 字串中的查詢視為 SQL"
@@ -12054,19 +12054,19 @@ msgid "Line spacing"
 msgstr "行距"
 
 msgid "Color Scheme"
-msgstr ""
+msgstr "色彩配置"
 
 msgid "Editor colors"
-msgstr ""
+msgstr "編輯器顏色"
 
 msgid "They come with the theme"
-msgstr ""
+msgstr "隨佈景主題提供"
 
 msgid "Choose Theme"
-msgstr ""
+msgstr "選擇佈景主題"
 
 msgid "Code Style"
-msgstr ""
+msgstr "程式碼樣式"
 
 msgid "Comment code"
 msgstr "註解程式碼"
@@ -12078,7 +12078,7 @@ msgid "Add a space at line comment start"
 msgstr "在行註解開頭加上空格"
 
 msgid "Inspections"
-msgstr ""
+msgstr "檢查"
 
 msgid "Configure…"
 msgstr "設定組態…"
@@ -12096,13 +12096,13 @@ msgid "(Dockerfile, compose, GitHub workflows, pyproject.toml, package.json, fil
 msgstr "（Dockerfile、compose、GitHub 工作流程、pyproject.toml、package.json、含 $schema 的檔案）"
 
 msgid "Mark parameters that do not match the docstring"
-msgstr ""
+msgstr "標記與 docstring 不符的參數"
 
 msgid "(documented ones that are gone, and ones left out)"
 msgstr "（文件中有但已不存在的，以及文件中遺漏的）"
 
 msgid "Check the code of notebook cells"
-msgstr ""
+msgstr "檢查筆記本儲存格中的程式碼"
 
 msgid "(problems from ty and Ruff, as in Python files)"
 msgstr "（ty 與 Ruff 回報的問題，與 Python 檔案相同）"
@@ -12114,7 +12114,7 @@ msgid "(sends the names and versions of the project's packages to osv.dev)"
 msgstr "（將專案套件的名稱與版本傳送至 osv.dev）"
 
 msgid "File Types"
-msgstr ""
+msgstr "檔案類型"
 
 msgid "Data files"
 msgstr "資料檔案"
@@ -12171,7 +12171,7 @@ msgid "(in the code blocks of a README; nothing runs before you click)"
 msgstr "（在 README 的程式碼區塊中；按下之前不會執行任何項目）"
 
 msgid "Inlay Hints"
-msgstr ""
+msgstr "內嵌提示"
 
 msgid "Show inlay hints"
 msgstr "顯示內嵌提示"
@@ -12201,10 +12201,10 @@ msgid "Mark complex functions"
 msgstr "標記複雜的函式"
 
 msgid "Cognitive complexity over"
-msgstr ""
+msgstr "認知複雜度超過"
 
 msgid "Natural Languages"
-msgstr ""
+msgstr "自然語言"
 
 msgid "Check spelling"
 msgstr "檢查拼字"
@@ -12279,16 +12279,16 @@ msgid "Python Interpreter"
 msgstr "Python 直譯器"
 
 msgid "Interpreter"
-msgstr ""
+msgstr "直譯器"
 
 msgid "Change…"
-msgstr ""
+msgstr "變更…"
 
 msgid "Build, Execution, Deployment"
-msgstr ""
+msgstr "建置、執行、部署"
 
 msgid "Run and Tests"
-msgstr ""
+msgstr "執行與測試"
 
 msgid "Offer help when a run fails"
 msgstr "執行失敗時提供協助"
@@ -12339,7 +12339,7 @@ msgid "Not set up for this project"
 msgstr "尚未為此專案設定"
 
 msgid "Languages & Frameworks"
-msgstr ""
+msgstr "語言與框架"
 
 msgid "Use Biome without biome.json"
 msgstr "在沒有 biome.json 時使用 Biome"
@@ -12348,7 +12348,7 @@ msgid "(its recommended rules for JS, TS, CSS, JSON)"
 msgstr "(使用其針對 JS、TS、CSS、JSON 的建議規則)"
 
 msgid "Template Languages"
-msgstr ""
+msgstr "範本語言"
 
 msgid "Offer a preview"
 msgstr "提供預覽"
@@ -12357,7 +12357,7 @@ msgid "(Django and Jinja templates with sample data; for trusted projects)"
 msgstr "（使用範例資料的 Django 與 Jinja 範本；僅限受信任的專案）"
 
 msgid "Actions on Save"
-msgstr ""
+msgstr "儲存時的動作"
 
 msgid "(ruff for Python; Biome, Prettier or Litebrisk IDE for the rest)"
 msgstr "(Python 使用 ruff;其餘使用 Biome、Prettier 或 Litebrisk IDE)"
@@ -12366,7 +12366,7 @@ msgid "(ruff: unused, sorted)"
 msgstr "(ruff:未使用、已排序)"
 
 msgid "Python Integrated Tools"
-msgstr ""
+msgstr "Python 整合工具"
 
 msgid "Docstrings"
 msgstr "Docstring"
@@ -12396,7 +12396,7 @@ msgid "(Alembic and Django)"
 msgstr "（Alembic 與 Django）"
 
 msgid "Python Plots"
-msgstr ""
+msgstr "Python 圖表"
 
 msgid "Show plots in tool window"
 msgstr "在工具視窗中顯示圖表"
@@ -12405,16 +12405,16 @@ msgid "(matplotlib figures of runs and debug sessions)"
 msgstr "(執行與偵錯工作階段產生的 matplotlib 圖形)"
 
 msgid "Startup Tasks"
-msgstr ""
+msgstr "啟動工作"
 
 msgid "On open, run"
 msgstr "開啟時執行"
 
 msgid "the project folder"
-msgstr ""
+msgstr "專案資料夾"
 
 msgid "To mark a folder, right-click it in the Project window and choose Mark Directory as."
-msgstr ""
+msgstr "若要標記資料夾，請在「專案」視窗中對它按右鍵，然後選擇「將目錄標記為」。"
 
 msgid "{setting}: on"
 msgstr "{setting}：開"
@@ -12423,13 +12423,13 @@ msgid "{setting}: off"
 msgstr "{setting}：關"
 
 msgid "Project: {name}"
-msgstr ""
+msgstr "專案：{name}"
 
 msgid "Search settings"
-msgstr ""
+msgstr "搜尋設定"
 
 msgid "No settings found"
-msgstr ""
+msgstr "找不到設定"
 
 msgid "System ({language})"
 msgstr "跟隨系統（{language}）"
@@ -12678,7 +12678,7 @@ msgid "{name} (no such configuration)"
 msgstr "{name}（沒有此組態）"
 
 msgid "No run configurations yet"
-msgstr ""
+msgstr "尚無執行組態"
 
 msgid "{n} min ago"
 msgstr "{n} 分鐘前"
@@ -13179,10 +13179,10 @@ msgid "Update '{name}' to {version}"
 msgstr "將「{name}」更新至 {version}"
 
 msgid "Show newer versions of dependencies"
-msgstr ""
+msgstr "顯示相依套件的新版本"
 
 msgid "asks the package index"
-msgstr ""
+msgstr "向套件索引查詢"
 
 msgid "Package versions"
 msgstr "套件版本"
@@ -13377,7 +13377,7 @@ msgid "No Django, FastAPI or Flask routes found in the project"
 msgstr "專案中找不到 Django、FastAPI 或 Flask 的路由"
 
 msgid "Not shown again: Settings › Appearance & Behavior › System Settings brings it back"
-msgstr ""
+msgstr "不再顯示：可在「設定 › 外觀與行為 › 系統設定」中恢復"
 
 msgid "A {operation} is not finished"
 msgstr "有未完成的 {operation}"
@@ -13518,7 +13518,7 @@ msgid "{action}{shortcut} — not implemented yet"
 msgstr "{action}{shortcut} — 尚未實作"
 
 msgid "Settings › {page}"
-msgstr ""
+msgstr "設定 › {page}"
 
 msgid "Go to line {line}, column {column}"
 msgstr "前往第 {line} 行、第 {column} 欄"
