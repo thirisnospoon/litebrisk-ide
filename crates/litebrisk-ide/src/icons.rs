@@ -14,8 +14,10 @@ macro_rules! icons {
 }
 
 icons![
+    "tw-api-docs",
     "tw-bookmarks",
     "tw-breakpoints",
+    "tw-browser",
     "tw-clear",
     "tw-commit",
     "tw-copy",
@@ -24,6 +26,7 @@ icons![
     "tw-evaluate",
     "tw-git",
     "tw-pulls",
+    "tw-more",
     "tw-mute-breakpoints",
     "tw-packages",
     "tw-pause",

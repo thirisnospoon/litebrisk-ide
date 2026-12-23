@@ -55,6 +55,8 @@ pub struct TestsOutcome {
     pub count: TestCount,
     /// Every test that ran: (file, node id, status), for the editor's run icons.
     pub results: Vec<(Option<PathBuf>, String, TestStatus)>,
+    /// The failed ones with what failed them, for the lines of the code.
+    pub failures: Vec<super::TestFailure>,
 }
 
 pub(super) fn test_count(tree: &TestTree) -> TestCount {
@@ -207,7 +209,7 @@ impl TestsView {
         if let Some(i) = first {
             self.select(i);
         }
-        TestsOutcome { summary, failed, count, results }
+        TestsOutcome { summary, failed, count, results, failures: Vec::new() }
     }
 
     /// Select a node, expanding its parents and scrolling it into view.
@@ -354,32 +356,6 @@ impl TerminalPanel {
         self.trim_run_tabs();
         self.history_open = false;
         Ok(())
-    }
-
-    /// The temporary configuration that runs node `i` of the active tab's tree on its own
-    /// (a test, one parameter set, a class, a module).
-    pub fn node_config(&self, i: usize) -> Option<run::RunConfig> {
-        let r = self.tabs.get(self.active)?.run.as_ref()?;
-        let t = r.tests.as_ref()?;
-        let f = t.tree();
-        let n = f.tree.nodes.get(i)?;
-        if i == 0 {
-            return Some(r.cfg.clone());
-        }
-        let parts = run::split_nodeid(&n.id);
-        let mut file = n.file.clone().or_else(|| f.tree.rootdir.as_ref().map(|d| d.join(parts[0])))?;
-        if !file.is_absolute() {
-            file = r.cmd.cwd.join(file);
-        }
-        // A parameter group's id is `file::test_x`; a parameter set's `file::test_x[2]`.
-        let scope: Vec<String> = parts[1..].iter().map(|s| s.to_string()).collect();
-        let mut cfg = run::RunConfig::for_tests_with(&self.root, &file, &scope, r.cfg.kind);
-        cfg.working_directory = run::relativize(&self.root, &r.cmd.cwd);
-        cfg.interpreter = r.cfg.interpreter.clone();
-        cfg.env = r.cfg.env.clone();
-        cfg.env_files = r.cfg.env_files.clone();
-        cfg.interpreter_options = r.cfg.interpreter_options.clone();
-        Some(cfg)
     }
 
     /// ▶ on a tree node (and Ctrl+Shift+F10 in the tree): run just that node.

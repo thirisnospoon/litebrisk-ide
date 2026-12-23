@@ -110,13 +110,16 @@ impl Workspace {
                 }
             }
             RunEvent::TestsRunning(now) => this.tests_running(now, cx),
+            RunEvent::TestResultsCleared(name) => this.clear_test_failures(name, cx),
             RunEvent::Finished { name, code, tests, failed, tab, stopped, took } => {
                 if !stopped && !this.before_goes_on(name, *code) {
                     this.long_task_ended(*took);
+                    this.sound_when_done(*took, *code != Some(0) || tests.as_ref().is_some_and(|t| t.failed), cx);
                 }
                 if let Some(t) = tests {
                     this.tests_ended(*tab, (!stopped).then_some(t.count), cx);
                     this.take_test_results(&t.results, cx);
+                    this.take_test_failures(name, *stopped, t, cx);
                 }
                 this.coverage_finished(name, window, cx);
                 this.profile_finished(name, window, cx);
@@ -153,6 +156,8 @@ impl Workspace {
             }
             RunEvent::StopClicked => this.action_clicked(Action::Stop, cx),
             RunEvent::TracePasted(text) => this.open_stack_trace(text.clone(), window, cx),
+            RunEvent::ErrorSeen(tab) => this.explain_run_error(*tab, cx),
+            RunEvent::Menu(at, more) => this.open_console_menu(*at, *more, cx),
             RunEvent::RunTests(cfg) => this.launch_context((**cfg).clone(), false, window, cx),
             RunEvent::OpenInTerminal(cmd) => this.open_in_terminal(cmd, window, cx),
             RunEvent::AutoTestToggled(on, name) => this.auto_test_toggled(*on, name, window, cx),

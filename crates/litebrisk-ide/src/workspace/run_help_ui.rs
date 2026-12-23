@@ -35,8 +35,8 @@ pub(super) struct Offer {
 /// window names them.
 #[derive(Clone)]
 pub(super) struct RunPython {
-    path: PathBuf,
-    remote: Option<SshInterpreter>,
+    pub(super) path: PathBuf,
+    pub(super) remote: Option<SshInterpreter>,
 }
 
 pub(super) enum Step {
@@ -97,7 +97,7 @@ impl Workspace {
     }
 
     /// The Python that ran `cmd`; `None` for Node, a shell and tools that choose their own.
-    fn run_python(&self, cfg: &RunConfig, cmd: &run::Command, cx: &gpui::App) -> Option<RunPython> {
+    pub(super) fn run_python(&self, cfg: &RunConfig, cmd: &run::Command, cx: &gpui::App) -> Option<RunPython> {
         if run::ssh::is_remote(cmd) {
             let remote = self.ssh_for(cfg, cx)?;
             return Some(RunPython { path: remote.uri().into(), remote: Some(remote) });

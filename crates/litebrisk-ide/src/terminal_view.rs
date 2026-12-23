@@ -16,13 +16,20 @@ use terminal::{encode_key, KeyMods, SelectKind, Session, Snapshot, SpawnOptions,
 mod console_find;
 mod console_prefs;
 mod dashboard;
+mod docs_tab;
 mod exit_line;
+mod run_notes;
 mod scroll_bar;
+mod test_failures;
 mod tests_view;
 mod trace_tab;
 pub use dashboard::RunInfo;
 pub(crate) use exit_line::{finished, words};
 use crate::taskbar::TestCount;
+pub use run_notes::ErrorSource;
+#[cfg(feature = "smoke")]
+pub use run_notes::NotesForSmoke;
+pub use test_failures::TestFailure;
 pub use tests_view::TestsOutcome;
 pub use trace_tab::TracePaths;
 
@@ -77,6 +84,8 @@ struct RunTab {
     follower: Option<run::ssh::EventsFollower>,
     /// A stack trace being analyzed: the only paths that are links.
     trace: Option<std::rc::Rc<TracePaths>>,
+    /// What its output says: the server's address, the last error in plain words.
+    notes: run_notes::Notes,
 }
 
 impl Tab {
@@ -121,6 +130,8 @@ pub enum RunEvent {
         stopped: bool,
         took: std::time::Duration,
     },
+    /// Clear All on a test run of this configuration, or its tab was closed.
+    TestResultsCleared(String),
     /// The test runs going on, by their tab, when one of them moved on.
     TestsRunning(Vec<(u64, TestCount)>),
     /// Toggle Auto-test was clicked: (on now, the tab's name).
@@ -137,6 +148,10 @@ pub enum RunEvent {
     RerunFailedRequested,
     /// ▶ on a node of the test tree: run it as a temporary configuration of its own.
     RunTests(Box<run::RunConfig>),
+    /// This tab shows another error: the workspace looks for its cause ([`TerminalPanel::error_source`]).
+    ErrorSeen(u64),
+    /// A right click in the console, or its `⋮` button (`true`): show that menu here.
+    Menu(Point<Pixels>, bool),
 }
 
 /// A run that ended with an error, for finding out why.
@@ -244,6 +259,8 @@ pub struct TerminalPanel {
     /// The Test History list is open.
     pub history_open: bool,
     link_hover: Option<LinkHover>,
+    /// Empty rows under the last line on screen: the note about an error moves up over them.
+    blank_rows: usize,
     bar: crate::scrollbar::BarState,
     /// The tab the console was last drawn with.
     drawn_tab: Option<u64>,
@@ -346,8 +363,17 @@ impl TerminalPanel {
                     // changes the tab bar or Services, and a tab not drawn yet is drawn now.
                     let visible = this.tabs.get(this.active).map(|t| t.id);
                     let mut redraw = visible != this.drawn_tab;
+                    // The tabs that printed something, and whether they ended.
+                    let mut printed: Vec<(u64, bool)> = Vec::new();
                     for (id, ev) in batch {
                         redraw |= Some(id) == visible || !matches!(ev, TermEvent::Wakeup | TermEvent::Bell);
+                        if this.run_mode && matches!(ev, TermEvent::Wakeup | TermEvent::Exit) {
+                            let ended = matches!(ev, TermEvent::Exit);
+                            match printed.iter_mut().find(|p| p.0 == id) {
+                                Some(p) => p.1 |= ended,
+                                None => printed.push((id, ended)),
+                            }
+                        }
                         match ev {
                             TermEvent::Title(t) => {
                                 if let Some(tab) = this.tabs.iter_mut().find(|t| t.id == id) {
@@ -382,7 +408,10 @@ impl TerminalPanel {
                                             }
                                         }
                                         let ok = r.code == Some(0);
-                                        let tests = r.tests.as_mut().map(|t| t.finish(ok));
+                                        let mut tests = r.tests.as_mut().map(|t| t.finish(ok));
+                                        if let Some(t) = tests.as_mut() {
+                                            t.failures = test_failures::failures(&this.root, r);
+                                        }
                                         if let Some(t) = r.tests.as_ref() {
                                             TerminalPanel::save_test_history(&this.root, &r.name, t);
                                         }
@@ -398,6 +427,9 @@ impl TerminalPanel {
                             }
                             TermEvent::Wakeup | TermEvent::Bell => {}
                         }
+                    }
+                    for (id, ended) in printed {
+                        this.look_at_output(id, ended, cx);
                     }
                     this.report_running_tests(cx);
                     if redraw {
@@ -438,6 +470,7 @@ impl TerminalPanel {
             failed_first: false,
             history_open: false,
             link_hover: None,
+            blank_rows: 0,
             bar: Default::default(),
             drawn_tab: None,
             reported_tests: Vec::new(),
@@ -549,6 +582,7 @@ sys.exit(r)";
                 stopped: false,
                 follower,
                 trace: None,
+                notes: Default::default(),
             }),
         };
         let reuse = into
@@ -590,6 +624,7 @@ sys.exit(r)";
 
     /// Clear All: empty the active console (screen and scrollback).
     pub fn clear(&mut self) {
+        self.clear_error_note();
         if let Some(s) = self.session() {
             s.clear_selection();
             // 2J moves the screen into the scrollback, 3J then drops the scrollback.
@@ -1024,6 +1059,7 @@ sys.exit(r)";
         }
     }
 
+    #[cfg(feature = "smoke")]
     pub fn close_active(&mut self) {
         if let Some(t) = self.tabs.get(self.active) {
             let id = t.id;
@@ -1059,7 +1095,9 @@ sys.exit(r)";
                 return true;
             }
             (true, false, false, "f4") => {
-                self.close_active();
+                if let Some(id) = self.tabs.get(self.active).map(|t| t.id) {
+                    self.close_tab_clicked(id, cx);
+                }
                 cx.notify();
                 return true;
             }
@@ -1231,7 +1269,7 @@ sys.exit(r)";
                         MouseButton::Middle,
                         cx.listener(move |this, _, _, cx| {
                             cx.stop_propagation();
-                            this.close_tab_id(id);
+                            this.close_tab_clicked(id, cx);
                             cx.notify();
                         }),
                     )
@@ -1241,7 +1279,7 @@ sys.exit(r)";
                     .child(div().id(("term-close", t.id as usize)).group("close-x").child(crate::icons::close_x("close-x", 12.)).on_click(cx.listener(
                         move |this, _, _, cx| {
                             cx.stop_propagation();
-                            this.close_tab_id(id);
+                            this.close_tab_clicked(id, cx);
                             cx.notify();
                         },
                     )))
@@ -1417,6 +1455,14 @@ impl TerminalPanel {
                         cx.notify();
                     })),
             )
+            .when_some(self.server(), |d, s| {
+                let open = |url: String| cx.listener(move |_, _: &gpui::ClickEvent, _, cx| cx.emit(RunEvent::OpenUrl(url.clone())));
+                d.child(button("run-open-browser", "browser", Theme::accent()).tooltip(tip(tr("Open in Browser").into())).on_click(open(s.url.clone()))).when(s.docs, |d| {
+                    d.child(button("run-api-docs", "api-docs", Theme::accent()).tooltip(tip(tr("API Docs").into())).on_click(open(run::server::api_docs(&s.url))))
+                })
+            })
+            // Above the rest: a low window cuts the end of the toolbar off.
+            .child(button("run-more", "more", Theme::text_muted()).on_click(cx.listener(|_, e: &gpui::ClickEvent, _, cx| cx.emit(RunEvent::Menu(e.position(), true)))))
             .child(div().w(px(18.)).h(px(1.)).my(px(3.)).bg(Theme::divider()))
             .child(
                 button("run-copy-cmd", "copy", Theme::text_muted())
@@ -1444,6 +1490,7 @@ impl TerminalPanel {
             })))
             .child(button("run-clear", "clear", Theme::text_muted()).tooltip(tip(tr("Clear All").into())).on_click(cx.listener(|this, _, _, cx| {
                 this.clear();
+                this.test_results_cleared(this.active, cx);
                 cx.notify();
             })))
     }
@@ -1460,6 +1507,7 @@ impl Render for TerminalPanel {
         PANEL_RENDERS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         if self.run_mode {
             self.sync_console_prefs();
+            self.sync_test_note(cx);
         }
         div()
             .id("terminal")
@@ -1494,7 +1542,10 @@ impl Render for TerminalPanel {
                         .flex()
                         .when(self.run_mode, |d| d.child(self.render_run_toolbar(cx)))
                         .when_some(self.tests(), |d, t| d.child(self.render_tests_tree(t, cx)))
-                        .when_some(self.tests().filter(|t| t.shows_details()), |d, t| d.child(self.render_test_details(t, cx)))
+                        .when_some(self.tests().filter(|t| t.shows_details()), |d, t| {
+                            let details = div().flex_1().min_w_0().h_full().flex().flex_col();
+                            d.child(details.on_mouse_down(MouseButton::Right, cx.listener(Self::console_menu)).child(self.render_test_details(t, cx)).children(self.render_note(false, cx)))
+                        })
                         .when(!self.tests().is_some_and(|t| t.shows_details()), |d| {
                             d.child(
                                 div()
@@ -1528,6 +1579,7 @@ impl Render for TerminalPanel {
                                                             cx.listener(|this, e: &gpui::ModifiersChangedEvent, window, cx| this.hover_link(window.mouse_position(), e.modifiers.secondary(), cx)),
                                                         )
                                                         .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
+                                                        .when(self.run_mode, |d| d.on_mouse_down(MouseButton::Right, cx.listener(Self::console_menu)))
                                                         .on_mouse_move(cx.listener(Self::on_mouse_move))
                                                         .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| this.selecting = false))
                                                         .on_scroll_wheel(cx.listener(Self::on_scroll))
@@ -1535,7 +1587,8 @@ impl Render for TerminalPanel {
                                                 )
                                                 .child(self.scrollbar(cx)),
                                         )
-                                    }),
+                                    })
+                                    .children(self.render_note(!(self.search.open && self.search.filter), cx)),
                             )
                         }),
                 )
@@ -1603,7 +1656,7 @@ impl Element for TerminalElement {
         let mut h_off = 0;
 
         let mut marks: Vec<(i32, std::ops::Range<usize>, bool)> = Vec::new();
-        let snap: Option<(Snapshot, bool, Option<std::rc::Rc<TracePaths>>)> = self.panel.update(cx, |p, _| {
+        let snap: Option<(Snapshot, bool, Option<std::rc::Rc<TracePaths>>)> = self.panel.update(cx, |p, cx| {
             p.grid = Some(GridGeom { bounds, cell_w });
             let run_mode = p.run_mode;
             let nowrap = run_mode && !p.soft_wrap;
@@ -1621,6 +1674,9 @@ impl Element for TerminalElement {
             }
             let tab = p.tabs.get(p.active)?;
             let mut snap = tab.session.snapshot();
+            if run_mode {
+                p.set_blank_rows(&snap, cx);
+            }
             let link = link_color();
             if let Some(h) = &p.link_hover {
                 if h.cells.iter().map(|&i| snap.cells.get(i).map(|c| c.c)).eq(h.text.chars().map(Some)) {

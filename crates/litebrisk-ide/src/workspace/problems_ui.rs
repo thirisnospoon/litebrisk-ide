@@ -291,6 +291,7 @@ impl Workspace {
     /// Watch a newly opened editor: check it now and again after each pause in typing.
     pub(super) fn watch_editor(&mut self, ed: &Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
         self.push_test_results(ed, cx);
+        self.push_test_failures(ed, cx);
         self.push_coverage(ed, cx);
         self.push_route_lines(ed, cx);
         cx.observe(ed, |this: &mut Self, ed, cx| {
@@ -323,7 +324,7 @@ impl Workspace {
             EditorEvent::EditBreakpoint(line) => this.edit_breakpoint(ed.clone(), *line, cx),
             EditorEvent::SetNextStatement(line) => this.set_next_statement(ed.clone(), *line, cx),
             EditorEvent::GutterMenu(at) => this.open_gutter_menu(ed.clone(), *at, cx),
-            EditorEvent::RunMark(line, at) => this.run_mark_menu(ed.clone(), *line, *at, cx),
+            EditorEvent::RunMark(line, at) => this.run_mark_menu(ed.clone(), *line, *at, window, cx),
             EditorEvent::ShowCommit(hash) => this.show_annotation_commit(ed.clone(), hash.clone(), window, cx),
             EditorEvent::ShowVcsDiff => {
                 if let Some(c) = this.editor_file_change(ed, cx) {
@@ -332,6 +333,7 @@ impl Workspace {
             }
             EditorEvent::Vim => this.vim_events(window, cx),
             EditorEvent::UsagesWanted => this.code_vision_wanted(ed.clone(), cx),
+            EditorEvent::RerunTest(id) => this.rerun_failed_test(id, window, cx),
             EditorEvent::BlameWanted => this.line_blame_wanted(ed.clone(), cx),
             EditorEvent::ShowUsagesAtCaret => this.dispatch(keymap::Action::FindUsages, window, cx),
             ev => this.lsp_editor_event(ed.clone(), ev, window, cx),

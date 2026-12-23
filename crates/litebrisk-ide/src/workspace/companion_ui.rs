@@ -69,6 +69,11 @@ pub fn is_markdown_path(p: &Path) -> bool {
     p.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("md") || e.eq_ignore_ascii_case("markdown"))
 }
 
+/// The file `view` shows (its editor may have been renamed since it was opened).
+fn view_path(view: &Entity<MarkdownView>, cx: &gpui::App) -> Option<PathBuf> {
+    view.read(cx).editor()?.read(cx).path.clone()
+}
+
 impl Workspace {
     /// A newly opened editor: wrap it when it is a Markdown or HTTP file.
     pub(super) fn attach_companion(&mut self, ed: &Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
@@ -84,7 +89,7 @@ impl Workspace {
             let prefs = self.companions.md.get_or_insert_with(|| ViewPrefs::load(project::state_file(&self.root, "markdown-preview.json")));
             let mode = prefs.mode(&rel, Mode::from_key).unwrap_or(Mode::Split);
             let view = cx.new(|cx| MarkdownView::new(ed, mode, cx));
-            cx.subscribe_in(&view, window, move |this: &mut Self, _, ev: &MdEvent, window, cx| match ev {
+            cx.subscribe_in(&view, window, move |this: &mut Self, view, ev: &MdEvent, window, cx| match ev {
                 MdEvent::ModeChanged(m) => {
                     if let Some(Err(e)) = this.companions.md.as_mut().map(|p| p.choose(&rel, m.key())) {
                         this.status = i18n::trf("Cannot save the preview mode: {error}", &[("error", &e.to_string())]);
@@ -97,6 +102,11 @@ impl Workspace {
                             v.scroll_to_anchor(a);
                             cx.notify();
                         });
+                    }
+                }
+                MdEvent::RunCommands(block, at) => {
+                    if let Some(path) = view_path(view, cx) {
+                        this.open_doc_commands(&path, (**block).clone(), *at, window, cx);
                     }
                 }
                 MdEvent::Status(s) => {

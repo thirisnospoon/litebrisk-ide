@@ -1,5 +1,6 @@
-//! What stands after a line's code: the text of its most severe problem, and on the caret's
-//! line who changed it last ("Andrii, 3 days ago: Fix the login").
+//! What stands after a line's code, one text at most: its most severe problem, else why a test
+//! failed there (editor/test_failures.rs), else on the caret's line who changed it last
+//! ("Andrii, 3 days ago: Fix the login").
 //!
 //! Neither moves while the user types. Problems follow the text through the edits, and new
 //! ones are taken in once typing has paused; the blame is that of HEAD, looked up through the
@@ -20,7 +21,7 @@ use std::time::{Duration, Instant};
 const TYPING_REST: Duration = Duration::from_millis(700);
 /// How long the caret rests on a line before its author shows.
 const CARET_REST: Duration = Duration::from_millis(400);
-/// Between the code and the text after it, and between two texts, in columns.
+/// Between the code and the text after it, in columns.
 const GAP: f32 = 3.;
 /// A text with less room than this many columns is not shown.
 const MIN_COLS: f32 = 10.;
@@ -132,10 +133,18 @@ pub(super) struct CaretBlame {
 /// A text as it was painted.
 #[cfg_attr(not(feature = "smoke"), allow(dead_code))]
 pub(super) struct Painted {
-    line: usize,
+    pub(super) line: usize,
     text: SharedString,
-    bounds: Bounds<Pixels>,
-    blame: bool,
+    pub(super) bounds: Bounds<Pixels>,
+    pub(super) kind: Kind,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Kind {
+    /// Why a test failed here (editor/test_failures.rs).
+    Failure,
+    Problem,
+    Blame,
 }
 
 pub(super) type PaintedTexts = Rc<RefCell<Vec<Painted>>>;
@@ -298,7 +307,7 @@ impl Editor {
     }
 
     fn blame_at_point(&self, p: Point<Pixels>) -> bool {
-        self.caret_blame.author.as_ref().is_some_and(|a| a.commit.is_some()) && self.line_end_texts.borrow().iter().any(|t| t.blame && t.bounds.contains(&p))
+        self.caret_blame.author.as_ref().is_some_and(|a| a.commit.is_some()) && self.line_end_texts.borrow().iter().any(|t| t.kind == Kind::Blame && t.bounds.contains(&p))
     }
 
     /// The pointer moved; true over the author of the caret's line.
@@ -332,29 +341,25 @@ impl Editor {
                 LineProblems::Caret if !on_caret => None,
                 _ => self.line_problem(line),
             };
-            let author = self.caret_blame.author.as_ref().filter(|_| on_caret);
-            let mut x = end.x + char_w * GAP;
-            let mut add = |text: &SharedString, color: Hsla, underlined: bool, blame: bool, whole: bool| {
-                let Some(label) = fit(text, color, underlined, right - x, whole, char_w, window) else { return };
-                let bounds = Bounds::new(point(x, end.y), size(label.width, px(line_height())));
-                x += label.width + char_w * GAP;
-                painted.push(Painted { line, text: label.text.clone(), bounds, blame });
-                shaped.push((bounds.origin, label));
-            };
-            if let Some((severity, text)) = &problem {
-                add(text, Theme::line_problem(*severity), false, false, false);
-            }
-            if let Some(author) = author {
+            let failure = || self.failure_text(line).map(|text| (text, Theme::line_problem(Severity::Error), false, Kind::Failure));
+            let author = || {
+                let author = self.caret_blame.author.as_ref().filter(|_| on_caret)?;
                 let hover = self.caret_blame.hover;
-                // After a problem only when all of it fits.
-                add(&author.text, if hover { Theme::accent() } else { Theme::line_blame() }, hover, true, problem.is_some());
-            }
+                Some((author.text.clone(), if hover { Theme::accent() } else { Theme::line_blame() }, hover, Kind::Blame))
+            };
+            let problem = problem.map(|(severity, text)| (text, Theme::line_problem(severity), false, Kind::Problem));
+            let Some((text, color, underlined, kind)) = problem.or_else(failure).or_else(author) else { continue };
+            let x = end.x + char_w * GAP;
+            let Some(label) = fit(&text, color, underlined, right - x, char_w, window) else { continue };
+            let bounds = Bounds::new(point(x, end.y), size(label.width, px(line_height())));
+            painted.push(Painted { line, text: label.text.clone(), bounds, kind });
+            shaped.push((bounds.origin, label));
         }
         *self.line_end_texts.borrow_mut() = painted;
         shaped
     }
 
-    /// Smokes: the texts after `line` as painted last (problem, author), None when one leaves
+    /// Smokes: the texts after `line` as painted last, None when one leaves
     /// the editor or starts on the code.
     #[cfg(feature = "smoke")]
     pub fn line_ends_for_smoke(&self, line: usize) -> Option<Vec<String>> {
@@ -370,14 +375,13 @@ impl Editor {
     /// Smokes: a click on the author of the caret's line.
     #[cfg(feature = "smoke")]
     pub fn click_blame_for_smoke(&mut self, cx: &mut Context<Self>) -> bool {
-        let at = self.line_end_texts.borrow().iter().find(|t| t.blame).map(|t| t.bounds.center());
+        let at = self.line_end_texts.borrow().iter().find(|t| t.kind == Kind::Blame).map(|t| t.bounds.center());
         at.is_some_and(|p| self.blame_hover(Some(p), cx) && self.blame_click(p, cx))
     }
 }
 
-/// `text` shaped to at most `room`, cut with an ellipsis; None when there is too little room
-/// (for all of it, with `whole`).
-fn fit(text: &SharedString, color: Hsla, underlined: bool, room: Pixels, whole: bool, char_w: Pixels, window: &Window) -> Option<ShapedLine> {
+/// `text` shaped to at most `room`, cut with an ellipsis; None when there is too little room.
+fn fit(text: &SharedString, color: Hsla, underlined: bool, room: Pixels, char_w: Pixels, window: &Window) -> Option<ShapedLine> {
     if text.is_empty() || room < char_w * MIN_COLS {
         return None;
     }
@@ -389,9 +393,6 @@ fn fit(text: &SharedString, color: Hsla, underlined: bool, room: Pixels, whole: 
     let all = shape(text.to_string());
     if all.width <= room {
         return Some(all);
-    }
-    if whole {
-        return None;
     }
     let cut = all.closest_index_for_x(room - shape("\u{2026}".into()).width - px(2.));
     Some(shape(format!("{}\u{2026}", text[..cut].trim_end())))

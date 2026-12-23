@@ -244,6 +244,11 @@ actions! {
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
     ToggleVimMode => "Vim Mode", "Active Editor";
     ToggleCsvTable => "CSV as Table", "Active Editor";
+    ToggleTestFailures => "Show Failed Tests in the Code", "Active Editor";
+    ToggleDocCommands => "Show Run Marks in Markdown Files", "Active Editor";
+    ToggleExplainErrors => "Explain Errors in Plain Words", "Run";
+    ToggleServerLinks => "Offer to Open Servers in the Browser", "Run";
+    ToggleSoundWhenDone => "Sound When a Long Run Ends", "Run";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
     OpenSelected => "Open / Jump to Source", "File";
@@ -257,6 +262,8 @@ actions! {
     Rerun => "Rerun", "Run";
     RunAnything => "Run Anything", "Run";
     AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
+    ShareError => "Share Error…", "Run";
+    OpenRunServer => "Open in Browser", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
     Profile => "Profile", "Run";
     SelectRunConfiguration => "Run...", "Run";

@@ -7,7 +7,7 @@ use crate::theme::ui_px;
 use crate::theme::Theme;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Window};
-use i18n::tr;
+use i18n::{tr, trf};
 use keymap::Action;
 use settings::{self as settings, Settings};
 
@@ -72,6 +72,11 @@ pub(super) enum SetCtl {
     Spell,
     Plots,
     RunHelp,
+    ExplainErrors,
+    ServerLinks,
+    SoundWhenDone,
+    TestFailures,
+    DocCommands,
     EnvNames,
     PackageVersions,
     TabRows(bool),
@@ -103,7 +108,7 @@ impl SettingsDialog {
         if platform::taskbar::SUPPORTED {
             v.extend([TaskbarFlash, TaskbarProgress, TaskbarRecent]);
         }
-        v.extend([ShortcutHints, Updates, Smooth, Scrollbar(false), Scrollbar(true)]);
+        v.extend([ShortcutHints, Updates, SoundWhenDone, Smooth, Scrollbar(false), Scrollbar(true)]);
         if settings::current().scrollbar_map {
             v.extend((0..3).map(MapWidth));
         }
@@ -111,14 +116,14 @@ impl SettingsDialog {
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
-        v.extend([LineBlame, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([TestFailures, LineBlame, DocCommands, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
         if settings::vim_mode() {
             v.extend((0..3).map(VimEscape));
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, ExplainErrors, ServerLinks, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -169,6 +174,16 @@ impl Workspace {
         f(&mut d.draft);
         self.show_settings(&mut d.draft, window);
         self.settings_dialog = Some(d);
+    }
+
+    /// The action of a switch of this dialog: turns it over and says which way.
+    pub(super) fn toggle_setting(&mut self, action: Action, flag: fn(&mut Settings) -> &mut bool, window: &mut Window) {
+        let mut s = settings::current();
+        let on = flag(&mut s);
+        *on = !*on;
+        let name = tr(action.info().title);
+        self.status = if *on { trf("{setting}: on", &[("setting", name)]) } else { trf("{setting}: off", &[("setting", name)]) };
+        self.keep_settings(&s, window);
     }
 
     fn settings_theme(&mut self, id: &'static str, window: &mut Window, _: &mut Context<Self>) {
@@ -320,6 +335,11 @@ impl Workspace {
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
+            SetCtl::ExplainErrors => self.settings_edit(|s| s.explain_errors = !s.explain_errors, window),
+            SetCtl::ServerLinks => self.settings_edit(|s| s.server_links = !s.server_links, window),
+            SetCtl::SoundWhenDone => self.settings_edit(|s| s.sound_when_done = !s.sound_when_done, window),
+            SetCtl::TestFailures => self.settings_edit(|s| s.test_failures = !s.test_failures, window),
+            SetCtl::DocCommands => self.settings_edit(|s| s.doc_commands = !s.doc_commands, window),
             SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
             SetCtl::TaskbarProgress => self.settings_edit(|s| s.taskbar_progress = !s.taskbar_progress, window),
             SetCtl::TaskbarRecent => self.settings_edit(|s| s.taskbar_recent = !s.taskbar_recent, window),
@@ -486,6 +506,16 @@ impl Workspace {
             checkbox("set-comment-marks", s.comment_marks, tr("Color marked comments"), tr("(that begin with !, ?, TODO or FIXME)"), SetCtl::CommentMarks, cx);
         let line_blame =
             checkbox("set-line-blame", s.line_blame, tr("Show the author of the caret line"), tr("(who changed it last, when and why, from Git)"), SetCtl::LineBlame, cx);
+        let test_failures =
+            checkbox("set-test-failures", s.test_failures, tr("Show why a test failed"), tr("(after the line it failed on)"), SetCtl::TestFailures, cx);
+        let doc_commands = checkbox(
+            "set-doc-commands",
+            s.doc_commands,
+            tr("Show run marks on shell commands"),
+            tr("(in the code blocks of a README; nothing runs before you click)"),
+            SetCtl::DocCommands,
+            cx,
+        );
         let line_problems = settings::LineProblems::ALL
             .iter()
             .enumerate()
@@ -538,6 +568,24 @@ impl Workspace {
             tr("Offer help when a run fails"),
             tr("(install a missing module, free a port that is in use)"),
             SetCtl::RunHelp,
+            cx,
+        );
+        let explain_errors = checkbox(
+            "set-explain-errors",
+            s.explain_errors,
+            tr("Explain errors in plain words"),
+            tr("(the likely cause of a traceback; built-in rules, nothing is sent)"),
+            SetCtl::ExplainErrors,
+            cx,
+        );
+        let server_links =
+            checkbox("set-server-links", s.server_links, tr("Offer to open a server in the browser"), tr("(when a run prints its address)"), SetCtl::ServerLinks, cx);
+        let sound = checkbox(
+            "set-sound",
+            s.sound_when_done,
+            tr("Play a sound when a long run ends"),
+            tr("(while another window is active; another sound for a failure)"),
+            SetCtl::SoundWhenDone,
             cx,
         );
         let colors = checkbox("set-colors", s.project_colors, tr("A color for every project"), tr("(on its badge in the title bar)"), SetCtl::ProjectColors, cx);
@@ -695,6 +743,8 @@ impl Workspace {
                                 .when_some(taskbar, |d, t| d.child(row(tr("Taskbar button"), t)))
                                 .child(row(tr("Shortcuts"), hints))
                                 .child(row(tr("Updates"), updates))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("APPEARANCE & BEHAVIOR › NOTIFICATIONS")))
+                                .child(row(tr("Sound"), sound))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › GENERAL")))
                                 .child(row(tr("Scrolling"), smooth))
                                 .child(row(tr("Scrollbar"), scrollbar))
@@ -713,7 +763,9 @@ impl Workspace {
                                 .child(row(tr("Brackets"), brackets))
                                 .child(row(tr("Comments"), comment_marks))
                                 .child(row(tr("Inline problems"), line_problems))
+                                .child(row(tr("Failed tests"), test_failures))
                                 .child(row(tr("Git blame"), line_blame))
+                                .child(row(tr("Markdown files"), doc_commands))
                                 .child(row(tr("Whitespaces"), whitespace))
                                 .child(row(tr("Secrets"), secrets))
                                 .child(row(tr("CSV files"), csv))
@@ -752,6 +804,8 @@ impl Workspace {
                                 .child(row("", plots))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))
                                 .child(row("", run_help))
+                                .child(row("", explain_errors))
+                                .child(row("", server_links))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › ACTIONS ON SAVE")))
                                 .child(row("", reformat))
                                 .child(row("", imports)),

@@ -126,6 +126,16 @@ pub struct Settings {
     pub line_problems: LineProblems,
     /// Who changed the caret's line last, after the code.
     pub line_blame: bool,
+    /// Why a test failed, after the line of code it failed on.
+    pub test_failures: bool,
+    /// Tools › Run: the likely cause of a traceback in plain words, under it.
+    pub explain_errors: bool,
+    /// Tools › Run: "Open in Browser" when a run prints the address of a local server.
+    pub server_links: bool,
+    /// A short sound when a long run ends while another window is active.
+    pub sound_when_done: bool,
+    /// Run marks on the shell commands of Markdown files.
+    pub doc_commands: bool,
     /// Appearance › Language: an `i18n::LANGUAGES` code; empty follows the system's language.
     pub language: String,
     /// Tool window buttons on the window's edges, by name: their order (empty: the default
@@ -281,6 +291,11 @@ impl Default for Settings {
             comment_marks: true,
             line_problems: LineProblems::All,
             line_blame: true,
+            test_failures: true,
+            explain_errors: true,
+            server_links: true,
+            sound_when_done: false,
+            doc_commands: true,
             language: String::new(),
             tool_button_order: Vec::new(),
             hidden_tool_buttons: Vec::new(),
@@ -297,6 +312,10 @@ static PACKAGE_VERSIONS: AtomicBool = AtomicBool::new(true);
 static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
 static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
+static TEST_FAILURES: AtomicBool = AtomicBool::new(true);
+static EXPLAIN_ERRORS: AtomicBool = AtomicBool::new(true);
+static SERVER_LINKS: AtomicBool = AtomicBool::new(true);
+static DOC_COMMANDS: AtomicBool = AtomicBool::new(true);
 static LINE_PROBLEMS: AtomicU32 = AtomicU32::new(LineProblems::All as u32);
 static LINE_BLAME: AtomicBool = AtomicBool::new(true);
 static FLOATING: AtomicBool = AtomicBool::new(false);
@@ -450,6 +469,11 @@ fn read(p: &Path) -> Settings {
             s.rainbow_brackets = flag("rainbow_brackets").unwrap_or(s.rainbow_brackets);
             s.comment_marks = flag("comment_marks").unwrap_or(s.comment_marks);
             s.line_blame = flag("line_blame").unwrap_or(s.line_blame);
+            s.test_failures = flag("test_failures").unwrap_or(s.test_failures);
+            s.explain_errors = flag("explain_errors").unwrap_or(s.explain_errors);
+            s.server_links = flag("server_links").unwrap_or(s.server_links);
+            s.sound_when_done = flag("sound_when_done").unwrap_or(s.sound_when_done);
+            s.doc_commands = flag("doc_commands").unwrap_or(s.doc_commands);
             if let Some(l) = v.get("line_problems").and_then(|t| t.as_str()).and_then(LineProblems::parse) {
                 s.line_problems = l;
             }
@@ -501,6 +525,10 @@ pub fn apply(s: &Settings) {
     COMMENT_MARKS.store(s.comment_marks, Ordering::Relaxed);
     LINE_PROBLEMS.store(s.line_problems as u32, Ordering::Relaxed);
     LINE_BLAME.store(s.line_blame, Ordering::Relaxed);
+    TEST_FAILURES.store(s.test_failures, Ordering::Relaxed);
+    EXPLAIN_ERRORS.store(s.explain_errors, Ordering::Relaxed);
+    SERVER_LINKS.store(s.server_links, Ordering::Relaxed);
+    DOC_COMMANDS.store(s.doc_commands, Ordering::Relaxed);
     FLOATING.store(s.floating, Ordering::Relaxed);
     TAB_LIMIT.store(s.tab_limit.clamp(1, 100), Ordering::Relaxed);
     DB_PAGE_SIZE.store(s.db_page_size.clamp(MIN_DB_PAGE_SIZE, MAX_DB_PAGE_SIZE), Ordering::Relaxed);
@@ -626,6 +654,11 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "comment_marks": s.comment_marks,
         "line_problems": s.line_problems.as_str(),
         "line_blame": s.line_blame,
+        "test_failures": s.test_failures,
+        "explain_errors": s.explain_errors,
+        "server_links": s.server_links,
+        "sound_when_done": s.sound_when_done,
+        "doc_commands": s.doc_commands,
         "language": s.language,
         "tool_button_order": s.tool_button_order,
         "hidden_tool_buttons": s.hidden_tool_buttons,
@@ -835,6 +868,26 @@ pub fn line_blame() -> bool {
     LINE_BLAME.load(Ordering::Relaxed)
 }
 
+/// Why a test failed, after the line of code it failed on.
+pub fn test_failures() -> bool {
+    TEST_FAILURES.load(Ordering::Relaxed)
+}
+
+/// Tools › Run: the likely cause of a traceback in plain words, under it.
+pub fn explain_errors() -> bool {
+    EXPLAIN_ERRORS.load(Ordering::Relaxed)
+}
+
+/// Tools › Run: "Open in Browser" when a run prints the address of a local server.
+pub fn server_links() -> bool {
+    SERVER_LINKS.load(Ordering::Relaxed)
+}
+
+/// Run marks on the shell commands of Markdown files.
+pub fn doc_commands() -> bool {
+    DOC_COMMANDS.load(Ordering::Relaxed)
+}
+
 pub fn inlay_hints() -> bool {
     INLAY_HINTS.load(Ordering::Relaxed)
 }
@@ -965,6 +1018,11 @@ mod tests {
             comment_marks: false,
             line_problems: LineProblems::Caret,
             line_blame: false,
+            test_failures: false,
+            explain_errors: false,
+            server_links: false,
+            sound_when_done: true,
+            doc_commands: false,
             language: "zh-CN".into(),
             tool_button_order: vec!["commit".into(), "project".into()],
             hidden_tool_buttons: vec!["todo".into()],
@@ -1041,6 +1099,11 @@ mod tests {
             "comment_marks": true,
             "line_problems": "all",
             "line_blame": true,
+            "test_failures": true,
+            "explain_errors": true,
+            "server_links": true,
+            "sound_when_done": false,
+            "doc_commands": true,
             "language": "",
             "tool_button_order": [],
             "hidden_tool_buttons": [],

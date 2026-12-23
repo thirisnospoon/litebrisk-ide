@@ -109,10 +109,14 @@ impl Workspace {
             let missing = line_of("missing");
             let plain = line_of("note: str");
 
-            // The problem after its line, then the author of the caret's line.
+            // The author of the caret's line; on a line with a problem only that.
+            caret_to(cx, plain);
+            let got = ends(cx, plain, &is_alice).await;
+            check(got.as_deref().is_some_and(|t| t.len() == 1 && is_alice(t)), format!("the author: {got:?}"));
             caret_to(cx, missing);
-            let got = ends(cx, missing, &|t| is_problem(t) && is_alice(t)).await;
-            check(got.as_deref().is_some_and(|t| t.len() == 2 && is_problem(&t[..1]) && is_alice(&t[1..])), format!("problem, then author: {got:?}"));
+            let got = ends(cx, missing, &is_problem).await;
+            pause(600).await;
+            check(got.as_deref().is_some_and(|t| t.len() == 1 && is_problem(t)), format!("the problem before the author: {got:?}"));
             if hold {
                 eprintln!("smoke-touches: holding");
                 return;
@@ -129,7 +133,7 @@ impl Workspace {
                 check(got.len() == 1 && got[0].0.starts_with(text) && got[0].1 == Theme::comment_mark(mark), format!("comment {got:?}"));
             }
 
-            // Typing on the line changes neither text until it rests.
+            // Typing on the line leaves the text alone until it rests.
             let before = ed.read_with(cx, |e, _| e.line_ends_for_smoke(missing)).ok().flatten();
             let mut changed = Vec::new();
             for c in "  # x".chars() {
@@ -143,8 +147,11 @@ impl Workspace {
                 changed.extend((now != before).then_some(now));
             }
             check(changed.is_empty() && before.is_some(), format!("typing on the line: {before:?} became {changed:?}"));
+            set(|s| s.line_problems = LineProblems::Off);
+            let _ = ed.update(cx, |_, cx| cx.notify());
             let got = ends(cx, missing, &|t| t.iter().any(|t| t == "You, not committed yet")).await;
-            check(got.as_deref().is_some_and(|t| t.len() == 2 && is_problem(t)), format!("a changed line: {got:?}"));
+            check(got.as_deref().is_some_and(|t| t.len() == 1), format!("a changed line, without its problem: {got:?}"));
+            set(|s| s.line_problems = LineProblems::All);
 
             // The settings.
             caret_to(cx, plain);

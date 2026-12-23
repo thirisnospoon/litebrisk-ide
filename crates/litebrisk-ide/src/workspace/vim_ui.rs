@@ -130,7 +130,7 @@ impl Workspace {
         self.dispatch(action, window, cx);
     }
 
-    fn keep_settings(&mut self, s: &settings::Settings, window: &mut Window) {
+    pub(super) fn keep_settings(&mut self, s: &settings::Settings, window: &mut Window) {
         settings::apply(s);
         if let Err(e) = settings::save(s) {
             self.status = trf("Cannot save {file}: {err}", &[("file", "settings.json"), ("err", &e.to_string())]);

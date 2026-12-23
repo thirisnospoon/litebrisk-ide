@@ -31,16 +31,18 @@ impl TerminalPanel {
             follower: None,
             stopped: false,
             trace: None,
+            notes: Default::default(),
         };
         (Tab { id, session, title: String::new(), number: 0, shell: String::new(), dir: self.root.clone(), run: None }, run)
     }
 
     /// Shows a stack trace with links to `paths`, in the tab of the last one unless that is
     /// pinned.
-    pub fn open_trace(&mut self, text: &str, paths: TracePaths) {
+    pub fn open_trace(&mut self, text: &str, paths: TracePaths, cx: &mut gpui::Context<Self>) {
         let (mut tab, mut run) = self.offline_tab(tr("Stack Trace").into(), run::RunKind::Python, text);
         run.trace = Some(Rc::new(paths));
         tab.run = Some(run);
+        let id = tab.id;
         match self.tabs.iter().position(|t| t.run.as_ref().is_some_and(|r| r.trace.is_some() && !r.pinned)) {
             Some(i) => {
                 self.tabs[i] = tab;
@@ -53,6 +55,7 @@ impl TerminalPanel {
             }
         }
         self.h_scroll = 0;
+        self.look_at_output(id, true, cx);
     }
 
     /// The active tab shows a stack trace: its links.

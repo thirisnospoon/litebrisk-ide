@@ -16,6 +16,7 @@ use gpui::{
     div, img, list, px, AnyElement, Context, ElementId, FocusHandle, FontStyle, FontWeight, HighlightStyle, InteractiveText, ListAlignment, ListOffset,
     ListState, SharedString, StrikethroughStyle, StyledText, Subscription, UnderlineStyle, WeakEntity, Window,
 };
+use markdown::shell::ShellBlock;
 use markdown::{Align, Block, BlockKind, Document, Piece, Rich, Style};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
@@ -54,6 +55,8 @@ pub enum MdEvent {
     ModeChanged(Mode),
     /// A relative link to a project file: open it (at the anchor, for a Markdown file).
     OpenFile(PathBuf, Option<String>),
+    /// ▶ on a code block of shell commands, clicked at this place.
+    RunCommands(Box<ShellBlock>, gpui::Point<gpui::Pixels>),
     /// A message for the status bar.
     Status(String),
 }
@@ -67,6 +70,9 @@ type CodeSpans = Vec<Vec<(Range<usize>, Highlight)>>;
 type Images = std::collections::HashMap<String, PathBuf>;
 /// The Mermaid blocks, by their index among the code blocks in document order.
 type Diagrams = std::collections::HashMap<usize, mermaid_view::Outcome>;
+/// Blocks of shell commands by the line of their fence.
+type Commands = std::collections::HashMap<usize, ShellBlock>;
+type OnRun = std::rc::Rc<dyn Fn(&ShellBlock, gpui::Point<gpui::Pixels>, &mut gpui::App)>;
 /// What a click on a link does.
 pub type OnLink = std::rc::Rc<dyn Fn(&str, &mut gpui::App)>;
 
@@ -100,7 +106,7 @@ impl Prepared {
             .line_height(gpui::relative(1.5))
             .text_color(Theme::text())
             .children(self.doc.blocks.iter().enumerate().map(|(ix, b)| {
-                let mut r = Render { images: &self.images, code: &self.code, diagrams: None, code_ix: self.code_ix[ix], on_link: on_link.clone(), block: ix, seq: 0 };
+                let mut r = Render { images: &self.images, code: &self.code, diagrams: None, code_ix: self.code_ix[ix], commands: None, on_link: on_link.clone(), block: ix, seq: 0 };
                 r.block(b, 0)
             }))
             .into_any_element()
@@ -170,6 +176,8 @@ pub struct MarkdownView {
     /// on its thread, so drawing never touches the disk.
     images: Arc<Images>,
     diagrams: Arc<Diagrams>,
+    /// The code blocks with shell commands, by their line.
+    commands: Arc<Commands>,
     /// Buffer version of `doc` (`u64::MAX`: none yet).
     parsed: u64,
     /// A parse is scheduled or running for this version.
@@ -200,6 +208,7 @@ impl MarkdownView {
             code: Arc::new(Vec::new()),
             images: Arc::new(Images::new()),
             diagrams: Arc::default(),
+            commands: Arc::default(),
             parsed: u64::MAX,
             pending: None,
             list: ListState::new(0, ListAlignment::Top, px(600.)),
@@ -297,7 +306,7 @@ impl MarkdownView {
             }) else {
                 return;
             };
-            let (doc, code, images, diagrams, ms) = cx
+            let (doc, code, images, diagrams, commands, ms) = cx
                 .background_executor()
                 .spawn(async move {
                     let t = std::time::Instant::now();
@@ -305,7 +314,8 @@ impl MarkdownView {
                     let code = highlight_code(&doc);
                     let images = image_files(&doc, &dir);
                     let diagrams = diagrams_of(&doc, &Layouter::new(fonts));
-                    (doc, code, images, diagrams, t.elapsed().as_secs_f32() * 1000.)
+                    let commands: Commands = markdown::shell::blocks(&text).into_iter().map(|b| (b.line, b)).collect();
+                    (doc, code, images, diagrams, commands, t.elapsed().as_secs_f32() * 1000.)
                 })
                 .await;
             let _ = this.update(cx, |v, cx| {
@@ -313,6 +323,7 @@ impl MarkdownView {
                     v.pending = None;
                 }
                 v.diagrams = Arc::new(diagrams);
+                v.commands = Arc::new(commands);
                 v.apply(doc, code, images, version, ms);
                 cx.notify();
             });
@@ -444,6 +455,11 @@ impl MarkdownView {
         let on_link: OnLink = std::rc::Rc::new(move |url, cx| {
             let _ = weak.update(cx, |v, cx| v.open_link(url, cx));
         });
+        let commands = self.commands.clone();
+        let weak = cx.entity().downgrade();
+        let on_run: OnRun = std::rc::Rc::new(move |block, at, cx| {
+            let _ = weak.update(cx, |_, cx| cx.emit(MdEvent::RunCommands(Box::new(block.clone()), at)));
+        });
         // Each code block's index in document order, for its highlights.
         let code_ix = Arc::new(code_starts(&doc));
         let body = if doc.blocks.is_empty() {
@@ -453,7 +469,7 @@ impl MarkdownView {
             list(self.list.clone(), move |ix, _, _| {
                 let Some(b) = doc.blocks.get(ix) else { return div().into_any_element() };
                 let _s = crate::stall::span("markdown.block");
-                let mut r = Render { images: &images, code: &code, diagrams: settings::mermaid_diagrams().then_some(&*diagrams), code_ix: code_ix[ix], on_link: on_link.clone(), block: ix, seq: 0 };
+                let mut r = Render { images: &images, code: &code, diagrams: settings::mermaid_diagrams().then_some(&*diagrams), code_ix: code_ix[ix], commands: settings::doc_commands().then(|| (&*commands, on_run.clone())), on_link: on_link.clone(), block: ix, seq: 0 };
                 div().w_full().px(px(28.)).pb(px(12.)).when(ix == 0, |d| d.pt(px(18.))).child(r.block(b, 0)).into_any_element()
             })
             .size_full()
@@ -645,6 +661,8 @@ struct Render<'a> {
     diagrams: Option<&'a Diagrams>,
     /// The next code block's index in document order.
     code_ix: usize,
+    /// The commands to put a ▶ on and what it does; None where none run (a notebook, the setting off).
+    commands: Option<(&'a Commands, OnRun)>,
     on_link: OnLink,
     block: usize,
     /// Numbers the clickable texts inside the block.
@@ -667,6 +685,14 @@ impl Render<'_> {
         let urls = links.into_iter().map(|(_, u)| u).collect::<Vec<_>>();
         let on_link = self.on_link.clone();
         InteractiveText::new(self.id(), styled).on_click(ranges, move |i, _, cx| on_link(&urls[i], cx)).into_any_element()
+    }
+
+    fn run_button(&mut self, block: ShellBlock, on_run: OnRun) -> AnyElement {
+        let b = div().id(self.id()).absolute().top(px(5.)).right(px(5.)).size(ui_px(24.)).flex().items_center().justify_center().rounded(px(4.)).bg(Theme::panel_alt());
+        crate::ui_kit::button_states(b.cursor_pointer(), false)
+            .on_click(move |e, _, cx| on_run(&block, e.position(), cx))
+            .child(crate::icons::ui_icon("play", 14., Theme::run_icon()))
+            .into_any_element()
     }
 
     fn image(&mut self, im: &markdown::Image) -> AnyElement {
@@ -785,7 +811,10 @@ impl Render<'_> {
                         .child(source)
                         .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(mermaid_view::why_not(e)))
                         .into_any_element(),
-                    _ => source.into_any_element(),
+                    _ => match self.commands.as_ref().and_then(|(c, on_run)| Some((c.get(&b.line)?.clone(), on_run.clone()))) {
+                        Some((block, on_run)) => div().relative().w_full().child(source).child(self.run_button(block, on_run)).into_any_element(),
+                        None => source.into_any_element(),
+                    },
                 }
             }
             BlockKind::Quote(blocks) => div()
