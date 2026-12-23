@@ -374,6 +374,9 @@ impl<T: Clone> RangeCache<T> {
     }
 }
 
+/// What is nested deeper has no colors.
+const MAX_COLORED_DEPTH: u32 = 4000;
+
 /// A complete parse with its own parser (for a background thread), reusing `old` edited to
 /// `text` when given.
 pub fn parse_full(lang: Lang, text: &str, old: Option<&Tree>) -> Option<Tree> {
@@ -586,6 +589,8 @@ impl SyntaxTree {
         };
         let mut cursor = QueryCursor::new();
         cursor.set_byte_range(bytes.clone());
+        // The time grows with the square of the nesting: 100,000 brackets took half a minute.
+        cursor.set_max_start_depth(Some(MAX_COLORED_DEPTH));
         let mut raw: Vec<(Range<usize>, usize, Highlight)> = Vec::new();
         let mut it = cursor.captures(&self.query, tree.root_node(), text.as_bytes());
         while let Some((m, idx)) = it.next() {

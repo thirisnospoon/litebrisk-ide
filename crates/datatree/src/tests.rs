@@ -213,6 +213,8 @@ fn rows_of_what_is_open() {
     r.set_open(&t, p, true);
     let p = at(&r, 2);
     r.set_open(&t, p, true);
+    let p = at(&r, 3);
+    assert_eq!(path::write(&path::steps(&t, &r.chain(&t, p)), Style::Path), "$.a.y.z");
     assert_eq!(keys(&mut r), "a -x -y --z b c -0 -1");
     assert_eq!((r.parent_row(at(&r, 3)), r.parent_row(at(&r, 7)), r.parent_row(at(&r, 4))), (Some(2), Some(5), None));
     // Every part of the list is what the whole of it has there.
@@ -242,6 +244,9 @@ fn rows_of_what_is_open() {
     assert_eq!(r.reveal(&t.locate(text_at(&t, "6"))), Some(6));
     assert_eq!(keys(&mut r), "a b c -0 -1 --0 --1");
     let one = json("42");
+    let mut only = Rows::new(one.top());
+    let p = only.place(0).unwrap();
+    assert_eq!(only.chain(&one, p), [one.top()]);
     assert_eq!(Rows::new(one.top()).len(), 1);
 }
 

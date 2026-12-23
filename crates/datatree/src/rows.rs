@@ -137,13 +137,17 @@ impl Rows {
         node
     }
 
-    /// The nodes from the first level down to this row.
+    /// The nodes down to this row, as [`Tree::locate`] gives them.
     pub fn chain(&mut self, tree: &Tree, p: Place) -> Vec<Node> {
         let mut chain: Vec<Node> = self.node(tree, p).into_iter().collect();
         let mut c = p.container;
         while c != 0 {
             chain.push(self.open[c].node.clone());
             c = self.open[c].parent;
+        }
+        // A value alone in its text holds the first rows; without children it is the row.
+        if self.top().kind != crate::Kind::Root && self.top().opens() {
+            chain.push(self.top().clone());
         }
         chain.reverse();
         chain
