@@ -103,7 +103,7 @@ impl Workspace {
     }
 
     /// The text in an open editor, else on disk ('\n' line ends); "" for a deleted file.
-    fn current_text(&self, path: &Path, cx: &Context<Self>) -> String {
+    pub(super) fn current_text(&self, path: &Path, cx: &Context<Self>) -> String {
         let open = self.editors().find(|e| e.read(cx).path.as_deref() == Some(path)).map(|e| e.read(cx).buffer.text());
         open.unwrap_or_else(|| std::fs::read_to_string(path).unwrap_or_default().replace("\r\n", "\n"))
     }

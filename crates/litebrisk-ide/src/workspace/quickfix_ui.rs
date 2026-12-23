@@ -168,6 +168,7 @@ impl Workspace {
                 .collect();
             self.ty_files_rescanned(&created, &[]);
         }
+        self.vulns_packages_changed(cx);
         let eds: Vec<_> = self
             .editors()
             .filter(|e| {

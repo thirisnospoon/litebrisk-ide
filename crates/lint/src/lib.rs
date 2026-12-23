@@ -13,6 +13,8 @@ pub enum Severity {
     Error,
     /// Yellow wavy underline.
     Warning,
+    /// Grey wavy underline: worth a look, nothing is wrong.
+    Weak,
     /// Greyed-out text: unused imports and variables.
     Unused,
     /// Green wavy underline: a misspelled word in a comment or string.

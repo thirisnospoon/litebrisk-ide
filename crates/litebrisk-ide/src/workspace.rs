@@ -57,6 +57,10 @@ mod class_refactor_ui;
 mod code_vision_ui;
 mod coverage_ui;
 mod env_ui;
+pub(crate) mod config_ui;
+mod docstring_ui;
+mod enum_ui;
+mod vulns_ui;
 mod fixtures_ui;
 mod generate_ui;
 mod git_patch_ui;
@@ -568,6 +572,10 @@ pub struct Workspace {
     json_classes: Option<json_classes_ui::JsonDialog>,
     /// The editors whose file's dependencies the package index was asked about.
     versions_asked: std::collections::HashSet<gpui::EntityId>,
+    doc_style: docstring_ui::ProjectStyle,
+    configs: config_ui::Configs,
+    vulns: vulns_ui::Vulns,
+    enum_dialog: Option<enum_ui::EnumDialog>,
     tree: ProjectTree,
     tree_selected: Option<NodeId>,
     tree_scroll: UniformListScrollHandle,
@@ -918,6 +926,10 @@ impl Workspace {
             seq: None,
             json_classes: None,
             versions_asked: Default::default(),
+            doc_style: Default::default(),
+            configs: Default::default(),
+            vulns: Default::default(),
+            enum_dialog: None,
             tree,
             tree_selected: Some(0),
             tree_scroll: UniformListScrollHandle::new(),
@@ -1086,7 +1098,8 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
-        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields());
+        let enums = self.enum_dialog.as_ref().map(|d| d.fields()).into_iter().flatten();
+        let dialogs = json.chain(enums).chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields());
         git_fields.chain(console).chain(table).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1608,6 +1621,7 @@ impl Workspace {
         }
         if self.sequence_key(e, window, cx)
             || self.json_classes_key(e, window, cx)
+            || self.enum_key(e, window, cx)
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
@@ -1989,6 +2003,10 @@ impl Workspace {
             }
             A::ReformatCode | A::OptimizeImports | A::CodeCleanup => self.format_action(action, window, cx),
             A::InspectCode => self.inspect_code(window, cx),
+            A::VulnerableDependencies => {
+                self.bottom = Some(BottomTool::Problems);
+                self.set_problems_tab(problems_ui::ProblemsTab::Vulnerable, window, cx);
+            }
             A::FindInFiles => self.open_find(false, window, cx),
             A::ReplaceInFiles => self.open_find(true, window, cx),
             A::HideAllToolWindows => {
@@ -3303,6 +3321,7 @@ impl Workspace {
             .children(self.render_replace_progress(cx))
             .child(div().px(px(8.)).min_w_0().child(self.status_message(cx)))
             .children(self.vim_status(cx).map(|s| item(s).flex_shrink_0().whitespace_nowrap()))
+            .children(self.schema_widget(cx).map(|w| w.px(px(8.))))
             .when(!pos.is_empty(), |d| {
                 d.when(!selected.is_empty(), |d| d.child(item(selected))).child(item(pos)).child(item(eol.into())).child(item(enc)).child(item(indent)).when(lang != "Python", |d| d.child(item(lang.into())))
             })
@@ -3959,6 +3978,7 @@ impl Render for Workspace {
             .children(self.render_popup(cx).map(|e| fade_in("popup-in", e, Enter::Popup)))
             .children(self.render_sequence(window, cx).map(|e| fade_in("seq-in", e, Enter::Popup)))
             .children(self.render_json_classes(window, cx).map(|e| fade_in("json-classes-in", e, Enter::Dialog)))
+            .children(self.render_enum_dialog(window, cx).map(|e| fade_in("enum-in", e, Enter::Dialog)))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))

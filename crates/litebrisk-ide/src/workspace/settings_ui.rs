@@ -83,6 +83,11 @@ pub(super) enum SetCtl {
     ClipboardLinks,
     EnvNames,
     PackageVersions,
+    ConfigFiles,
+    /// Tools › Python Integrated Tools: an index into `settings::DocstringFormat::ALL`.
+    DocstringFormat(u8),
+    DocstringParams,
+    VulnerablePackages,
     TabRows(bool),
     TabLimit(i8),
     WrapFiles,
@@ -120,7 +125,7 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, ConfigFiles, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
         v.extend([LineBlame, NotebookProblems, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
@@ -129,7 +134,9 @@ impl SettingsDialog {
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
+        v.push(Biome);
+        v.extend((0..settings::DocstringFormat::ALL.len() as u8).map(DocstringFormat));
+        v.extend([DocstringParams, VulnerablePackages, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -238,7 +245,8 @@ impl Workspace {
             if d.draft.taskbar_recent != d.orig.taskbar_recent {
                 self.update_taskbar_recent(cx);
             }
-            if (d.draft.env_names, d.draft.package_versions) != (d.orig.env_names, d.orig.package_versions) {
+            let checks = |s: &Settings| [s.env_names, s.package_versions, s.config_files, s.docstring_params, s.vulnerable_packages];
+            if checks(&d.draft) != checks(&d.orig) {
                 self.relint_all(cx);
             }
             if d.draft.notebook_problems != d.orig.notebook_problems {
@@ -367,6 +375,13 @@ impl Workspace {
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
+            SetCtl::ConfigFiles => self.settings_edit(|s| s.config_files = !s.config_files, window),
+            SetCtl::DocstringFormat(i) => {
+                let all = settings::DocstringFormat::ALL;
+                self.settings_edit(|s| s.docstring_format = all[i as usize % all.len()], window);
+            }
+            SetCtl::DocstringParams => self.settings_edit(|s| s.docstring_params = !s.docstring_params, window),
+            SetCtl::VulnerablePackages => self.settings_edit(|s| s.vulnerable_packages = !s.vulnerable_packages, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
             SetCtl::WelcomeBack => self.settings_edit(|s| s.welcome_back = !s.welcome_back, window),
@@ -606,6 +621,46 @@ impl Workspace {
             SetCtl::PackageVersions,
             cx,
         );
+        let config_files = checkbox(
+            "set-config-files",
+            s.config_files,
+            tr("Check configuration files"),
+            tr("(Dockerfile, compose, GitHub workflows, pyproject.toml, package.json, files with a $schema)"),
+            SetCtl::ConfigFiles,
+            cx,
+        );
+        let docstring_format = settings::DocstringFormat::ALL
+            .iter()
+            .enumerate()
+            .map(|(i, f)| {
+                let name = match f {
+                    settings::DocstringFormat::Auto => tr("The project's"),
+                    settings::DocstringFormat::Google => "Google",
+                    settings::DocstringFormat::Numpy => "NumPy",
+                    settings::DocstringFormat::Rest => "reStructuredText",
+                    settings::DocstringFormat::Epytext => "Epytext",
+                    settings::DocstringFormat::Plain => tr("Plain"),
+                };
+                (name.to_string(), s.docstring_format == *f, SetCtl::DocstringFormat(i as u8))
+            })
+            .collect();
+        let docstring_format = choices("set-docstring-format", docstring_format, cx).into_any_element();
+        let docstring_params = checkbox(
+            "set-docstring-params",
+            s.docstring_params,
+            tr("Mark parameters that do not match"),
+            tr("(documented ones that are gone, and ones left out)"),
+            SetCtl::DocstringParams,
+            cx,
+        );
+        let vulnerable = checkbox(
+            "set-vulnerable-packages",
+            s.vulnerable_packages,
+            tr("Look for known vulnerabilities"),
+            tr("(sends the names and versions of the project's packages to osv.dev)"),
+            SetCtl::VulnerablePackages,
+            cx,
+        );
         let run_help = checkbox(
             "set-run-help",
             s.run_help,
@@ -811,6 +866,7 @@ impl Workspace {
                                 .child(row(tr("Code Vision"), vision))
                                 .child(row(tr("Environment"), env_names))
                                 .child(row(tr("Dependencies"), versions))
+                                .child(row(tr("Configuration"), config_files))
                                 .child(row(tr("Brackets"), brackets))
                                 .child(row(tr("Comments"), comment_marks))
                                 .child(row(tr("Inline problems"), line_problems))
@@ -850,6 +906,10 @@ impl Workspace {
                                         .child(tr("LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME")),
                                 )
                                 .child(row("", biome))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PYTHON INTEGRATED TOOLS")))
+                                .child(row(tr("Docstrings"), docstring_format))
+                                .child(row("", docstring_params))
+                                .child(row(tr("Packages"), vulnerable))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PYTHON PLOTS")))
                                 .child(row("", plots))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))

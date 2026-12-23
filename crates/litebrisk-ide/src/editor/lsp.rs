@@ -508,8 +508,9 @@ impl Editor {
     /// Called from mouse move when no problem tooltip is shown: after a rest on a word,
     /// ask the workspace for its documentation.
     pub(super) fn hover_for_doc(&mut self, pos: Option<usize>, at: Point<Pixels>, cx: &mut Context<Self>) {
-        // Elsewhere hover shows Tailwind classes' CSS (workspace/css_ui.rs).
-        if !self.is_python() && !self.path.as_deref().is_some_and(|p| web::css::file_kind(p).is_some()) {
+        // Elsewhere hover shows Tailwind classes' CSS (workspace/css_ui.rs) and the keys of
+        // configuration files (workspace/config_ui.rs).
+        if !self.is_python() && !self.path.as_deref().is_some_and(|p| web::css::file_kind(p).is_some() || crate::workspace::config_ui::is_config_file(p)) {
             return;
         }
         let word = pos.filter(|&p| p < self.buffer.len_chars() && is_ident(self.buffer.rope().char(p))).map(|p| self.buffer.word_range_at(p).start);

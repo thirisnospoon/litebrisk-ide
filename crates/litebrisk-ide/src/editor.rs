@@ -210,9 +210,11 @@ pub struct Editor {
     /// The buffer version and text each checker's results were found in: their problem and
     /// fix positions are in it (a rope copy shares its storage). Checkers report at different
     /// times, so the shown problems can come from different versions.
-    source_base: [(u64, text::TextRope); 8],
+    source_base: [(u64, text::TextRope); 11],
     /// The version of the latest results.
     pub diag_version: u64,
+    /// The schema the file is checked by, for the status bar (workspace/config_ui.rs).
+    pub schema_name: Option<String>,
     /// The buffer version last handed to ruff (the workspace schedules checks).
     pub lint_sent: u64,
     /// Problem under the mouse and where the mouse is.
@@ -353,10 +355,16 @@ pub enum DiagSource {
     Eslint = 6,
     /// Environment variables no `.env` file has (workspace/env_ui.rs).
     Env = 7,
+    /// Documentation strings (workspace/docstring_ui.rs).
+    Docstring = 8,
+    /// Files with a known structure (workspace/config_ui.rs).
+    Config = 9,
+    /// Known vulnerabilities (workspace/vulns_ui.rs).
+    Vulnerable = 10,
 }
 
 /// The problems of each checker, by [`DiagSource`]; shared with background work.
-type Found = [std::sync::Arc<[Diagnostic]>; 8];
+type Found = [std::sync::Arc<[Diagnostic]>; 11];
 
 /// Events for the workspace.
 pub enum EditorEvent {
@@ -400,6 +408,8 @@ pub enum EditorEvent {
     UsagesWanted,
     /// The author of the caret's line is needed: see [`Editor::set_line_blame`].
     BlameWanted,
+    /// Enter was pressed after the quotes that open a Python documentation string.
+    DocstringOpened,
     /// A usage count was clicked (the caret is on the name): Find Usages.
     ShowUsagesAtCaret,
     /// A result that was asked for is not wanted any more, and its code still runs.
@@ -414,6 +424,7 @@ fn severity_color(s: Severity) -> gpui::Hsla {
     match s {
         Severity::Error => Theme::error(),
         Severity::Warning => Theme::warning_wave(),
+        Severity::Weak => Theme::text_muted(),
         Severity::Unused => Theme::unused(),
         Severity::Typo => Theme::typo(),
     }
@@ -622,6 +633,7 @@ impl Editor {
             by_source: Default::default(),
             source_base: Default::default(),
             diag_version: u64::MAX,
+            schema_name: None,
             lint_sent: u64::MAX,
             hover: None,
             tip_hovered: false,
@@ -746,6 +758,7 @@ impl Editor {
             by_source: Default::default(),
             source_base: Default::default(),
             diag_version: u64::MAX,
+            schema_name: None,
             lint_sent: u64::MAX,
             hover: None,
             tip_hovered: false,
@@ -950,6 +963,7 @@ impl Editor {
             },
             None if self.is_sql() => self.sql_sync.borrow_mut().highlight(text, range),
             None if self.path.as_deref().is_some_and(http_client::is_http_path) => http_client::highlight::highlight(text, range),
+            None if self.is_dockerfile() => configs::dockerfile::highlight(text, range),
             None => Vec::new(),
         }
     }
@@ -987,6 +1001,24 @@ impl Editor {
         self.read_error.is_none() && matches!(self.syntax.as_ref().map(|s| s.lang()), Some(Lang::Python))
     }
 
+    fn is_dockerfile(&self) -> bool {
+        self.path.as_deref().and_then(|p| p.file_name()).is_some_and(|n| run::devcontainer::is_dockerfile(&n.to_string_lossy()))
+    }
+
+    /// After Enter: the caret is on an empty line between the quotes of a string with nothing
+    /// else in it.
+    fn newline_in_docstring(&self, cx: &mut Context<Self>) {
+        let (line, _) = self.caret_line_col();
+        if self.is_field || line == 0 || line + 1 >= self.buffer.len_lines() || self.buffer.selections.len() != 1 || !self.is_python() {
+            return;
+        }
+        let opens = self.buffer.line(line - 1);
+        let quotes = opens.trim().trim_start_matches(['r', 'R']);
+        if matches!(quotes, "\"\"\"" | "'''") && self.buffer.line(line).trim().is_empty() && self.buffer.line(line + 1).trim() == quotes {
+            cx.emit(EditorEvent::DocstringOpened);
+        }
+    }
+
     /// Text and version for a ruff check, when it changed since the last one.
     pub fn take_lint_request(&mut self) -> Option<(u64, String)> {
         let v = self.buffer.version();
@@ -1005,7 +1037,7 @@ impl Editor {
                 .and_then(|p| p.extension())
                 .and_then(|e| e.to_str())
                 .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "md" | "markdown" | "txt" | "rst"));
-        let req = self.path.as_deref().is_some_and(run::env::versions::has_dependencies);
+        let req = self.path.as_deref().is_some_and(|p| run::env::versions::has_dependencies(p) || crate::workspace::config_ui::is_config_file(p));
         if !(self.is_python() || ts || prose || req) || self.lint_sent == v {
             return None;
         }
@@ -1234,6 +1266,7 @@ impl Editor {
     pub fn language_name(&self) -> &'static str {
         match self.syntax.as_ref().map(|s| s.lang()) {
             Some(l) => l.name(),
+            None if self.is_dockerfile() => "Dockerfile",
             None => match self.path.as_ref().and_then(|p| p.extension()).and_then(|e| e.to_str()) {
                 Some("md") => "Markdown",
                 Some("toml") => "TOML",
@@ -1284,7 +1317,7 @@ impl Editor {
         (!t.is_empty() && !t.contains('\n')).then_some(t)
     }
 
-    fn ensure_caret_visible(&mut self) {
+    pub(crate) fn ensure_caret_visible(&mut self) {
         self.sync_folds();
         let shown = self.begin_scroll();
         self.refresh_wrap();
@@ -1526,7 +1559,10 @@ impl Editor {
                 self.clamp_scroll();
                 keep_scroll = true;
             }
-            A::EditorNewline => b.newline(),
+            A::EditorNewline => {
+                b.newline();
+                self.newline_in_docstring(cx);
+            }
             A::StartNewLine => b.start_new_line(false),
             A::StartNewLineBefore => b.start_new_line(true),
             A::EditorBackspace => b.backspace(),

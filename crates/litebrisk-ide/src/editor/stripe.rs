@@ -136,7 +136,7 @@ impl Editor {
         for d in &self.diagnostics {
             let kind = match d.severity {
                 Severity::Error => Kind::Error,
-                Severity::Warning => Kind::Warning,
+                Severity::Warning | Severity::Weak => Kind::Warning,
                 // Unused code is greyed out in the text; the stripe marks it as a
                 // weak warning.
                 Severity::Unused => Kind::Warning,

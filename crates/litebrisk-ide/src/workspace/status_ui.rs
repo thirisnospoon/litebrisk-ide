@@ -195,7 +195,8 @@ impl Workspace {
                 .child(widget("sb-eol").child(eol))
                 .child(widget("sb-enc").child(e.encoding_label()))
                 .child(widget("sb-indent").child(e.indent_label()))
-                .when(e.language_name() != "Python", |r| r.child(widget("sb-lang").child(e.language_name())));
+                .when(e.language_name() != "Python", |r| r.child(widget("sb-lang").child(e.language_name())))
+                .children(self.schema_widget(cx).map(|w| w.h(ui_px(22.)).px(px(7.)).flex().items_center().rounded(px(6.)).hover(|s| s.bg(Theme::hover_row()).text_color(Theme::text()))));
         }
         right = right.child(widget("sb-interpreter").child(self.interpreter_label(cx)).cursor_pointer().on_click(cx.listener(|this, _, _, cx| {
             this.open_env_popup(PopupKind::Interpreters, cx);

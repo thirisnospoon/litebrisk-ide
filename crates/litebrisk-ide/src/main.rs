@@ -35,6 +35,7 @@ mod paint_now;
 mod picture_colors;
 mod project_color;
 mod recovery;
+mod schemas;
 mod scrollbar;
 mod smoke;
 mod stall;

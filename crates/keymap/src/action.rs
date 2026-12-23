@@ -95,6 +95,7 @@ actions! {
     OptimizeImports => "Optimize Imports", "Code";
     CodeCleanup => "Code Cleanup", "Code";
     InspectCode => "Inspect Code...", "Code";
+    VulnerableDependencies => "Vulnerable Dependencies", "Code";
     Unwrap => "Unwrap/Remove...", "Code";
     ExpandRegion => "Expand", "Code";
     CollapseRegion => "Collapse", "Code";

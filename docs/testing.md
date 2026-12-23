@@ -670,6 +670,14 @@ Values beside the code, in a file with CRLF, tabs and non-ASCII text and path: `
 
 `=value`, `=live` and `=cells` stay open there for `scripts/ui-shot.ps1`.
 
+### `LITEBRISK_IDE_SMOKE_REFINE=1|hold`
+
+Folder: empty. Needs a Python on this machine; ty is not needed. In a file with CRLF and non-ASCII text and path: `Enter` after `"""` writes the skeleton and one Undo takes it back, Update documentation string keeps what was written, nested conditions are merged with their comment. Then Convert to Enum on constants used in a second file: `Esc` changes nothing, a use that is switched off keeps its constant, the other file is changed. `=hold` leaves the window of Convert to Enum open.
+
+### `LITEBRISK_IDE_SMOKE_CONFIGS=1|docker|schema|vulns`
+
+Folder: empty. Needs a Python on this machine. No network: a server on `127.0.0.1` inside the smoke is the schema's site and the vulnerability database, and pip and uv get no index. Problems, completion and `Ctrl+B` in a Dockerfile and a Compose file; a file with a `$schema` on the web, which is not asked for before the user agrees; Problems → Vulnerable Dependencies, which sends nothing before it is turned on, then only names and versions, and the update to the fixed version. `=docker`, `=schema` and `=vulns` run one part and stay open.
+
 ### `LITEBRISK_IDE_SMOKE_OSBAR=1`
 
 Folder: empty, in a folder of its own (it makes `shop-api`, `notes` and `website` next to it). Writes `test_pass.py`, `test_fail.py` and `long.py`; needs Python and debugpy. Takes about a minute and a half.

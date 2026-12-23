@@ -172,7 +172,7 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
 - Join Lines understands Python: `if x:` + `y = 1` becomes `if x: y = 1`, adjacent string literals merge (`('abc'` + `'def')` → `('abcdef')`), and lines ending in a `\` continuation join too. It works with several carets.
 - Copy Code as Picture (Edit menu, the editor's context menu, Search Everywhere) makes a picture of the selected lines, or of the whole file: a card in the colors of the theme with the code's highlighting, at double resolution. The dialog shows the picture as it will be. The file name, the line numbers and the small "Litebrisk IDE" can be left out; the choice is remembered. Copy (`Enter`) puts it on the clipboard, Save as PNG writes a file. On Linux there is only Save as PNG, because Litebrisk IDE cannot put pictures on the clipboard there. A picture has at most 200 lines of 160 characters; the dialog says when code was cut. Secrets that Hide Secrets hides are always masked in the picture, revealed ones too.
 - `Ctrl+/` adds `#` in Python, TOML and YAML, `//` in JSON and JS. In CSS, HTML and Markdown each line is wrapped in `/* */` or `<!-- -->`. `Ctrl+Shift+/` puts a block comment around the selection. On an empty line `Ctrl+/` inserts `# ` and puts the caret after it.
-- Auto-closing brackets and quotes, smart `Enter` (indent after `:`), smart `Backspace` through indentation. Typing `"""` and `Enter` opens a docstring (in a function: a stub with `:param x:` lines and `:return:` when the function returns a value), `else:` dedents to its `if`, `Enter` inside a call or a string continues it correctly. A pasted block is re-indented to the paste position.
+- Auto-closing brackets and quotes, smart `Enter` (indent after `:`), smart `Backspace` through indentation. Typing `"""` and `Enter` opens a docstring (under a `def` or `class` with a skeleton, see [Docstrings](#docstrings)), `else:` dedents to its `if`, `Enter` inside a call or a string continues it correctly. A pasted block is re-indented to the paste position.
 - Copy or cut without a selection takes the whole line. Pasting a whole line inserts it above the current one.
 - Copy and paste work per caret with multiple carets. Column Selection Mode: `Alt+Shift+Insert`, then `Shift+Arrow`.
 - `Ctrl, Ctrl+↑/↓` (hold the second `Ctrl`) clones the caret up or down.
@@ -381,8 +381,17 @@ Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely 
 - Add type hint for variable `'x'` (the type from ty's inlay hint).
 - Specify return type using annotation: the type from ty, or, when ty cannot infer it, the union of the types of the `return` statements (`X | None`).
 - Convert to f-string literal for `'…'.format(…)` and `'…' % (…)`. Not offered when an argument cannot go inside the braces before Python 3.12.
-- Invert 'if' condition for an `if` with an `else` (`==` ↔ `!=`, `in` ↔ `not in`, `not x` → `x`).
-- Split into 2 'if' statements for `if a and b`, and Merge nested 'if's for an `if` directly inside another without an `else`.
+- Invert 'if' condition for an `if` with an `else` (`==` ↔ `!=`, `in` ↔ `not in`, `not x` → `x`, `a < b` → `not a < b`, which also holds for NaN).
+- Split into 2 'if' statements for `if a and b`.
+- Simplifying nested conditions, on an `if`, `elif` or `else` line: Merge nested 'if's; Replace 'else: if' with 'elif'; Remove redundant 'else' after a branch that always leaves (`return`, `raise`, `continue`, `break`); Invert 'if' and exit early, for an `if` at the end of a function or a loop's body. Comments are kept, and the code does exactly the same: nothing is offered where it would not, such as an assignment expression whose name is used elsewhere.
+- Convert to Enum…, on a `Literal[...]`, on one of a group of constants with a common beginning (`STATUS_NEW`, `STATUS_DONE`), or on a comparison or `match` of one variable with several values (two texts, three numbers). A window shows the class and every place that would use it, in other files of the project too; `Space` switches a place off, and a constant that is still needed stays as `STATUS_NEW = Status.NEW`. The class is a `StrEnum` from Python 3.11 on, before that `class Status(str, Enum)` that prints as its value; numbers make an `IntEnum`. Values that go straight into `json.dumps`, `cursor.execute` and the like get `.value`, and the window warns when the variable itself goes there. One undo step per file.
+
+### Docstrings
+
+- `Enter` after `"""` under a `def` or `class` fills in what the code says: the parameters with types and which are optional, the result (from the annotation, or from ty when it answers at once), what is yielded, the exceptions raised in the body, and the attributes of a class. Descriptions are left empty, they are never made up. The caret stays on the summary line. Also `Alt+Enter` → Insert documentation string stub on the name.
+- `Alt+Enter` → Update documentation string, when the signature has changed: adds what is missing, corrects types, and leaves every text people wrote. A documented parameter that is gone stays until Remove `'x'` from documentation string is chosen.
+- The style is that of the project's own docstrings (Google when there are none). Settings → Tools › Python Integrated Tools chooses another: Google, NumPy, reStructuredText, Epytext, or Plain, which writes only the quotes.
+- Mark parameters that do not match, in the same place and off by default: a weak warning for documented parameters that do not exist and for those left out of a docstring that documents others.
 
 ### Requirements files
 
@@ -397,6 +406,23 @@ Next to ruff's fixes, `Alt+Enter` offers intentions. Without ty only the purely 
 - Versions come from the same index as the suggestions of the Python Packages window. It is asked for the package names once when the file is opened, for trusted projects only, and the answers are kept for 6 hours. Nothing is asked when the project or pip is set to another or an extra index, a package folder or an index with a password, or when uv works offline; packages installed from a folder or Git are not asked about either.
 - Settings → Editor → Appearance → Show newer package versions turns it off.
 - Not supported: `package.json`.
+
+### Vulnerable packages
+
+- Known vulnerabilities of the project's packages, from the public database at [osv.dev](https://osv.dev). Off until you turn it on, in Problems → Vulnerable Dependencies (also in Find Action) or in Settings → Tools › Python Integrated Tools.
+- What is sent, to `api.osv.dev`: the names and versions of the packages, and nothing else. Packages installed from a folder or Git and versions with a local part (`1.0+corp`) are left out. When the project or pip uses another package index, only packages that `uv.lock` takes from pypi.org are sent. The window says how many were left out.
+- The window lists each package with the version that fixes everything known about it, and each vulnerability with a link to its page. In `requirements*.txt` and `pyproject.toml` such a package is underlined.
+- Update to … changes the version in the files that name it and installs it through Python Packages; in a uv or Poetry project that tool changes `pyproject.toml` and the lock file. A requirements file with hashes is not changed.
+- The packages looked at are the installed ones, and those pinned with `==` that are not installed. Asked when such a file or the window is opened, in trusted projects only. Answers are kept for 12 hours in `vulnerabilities.json` in the settings folder; without a network the last ones are shown with their date.
+
+### Configuration files
+
+- Dockerfile: colors; completion of instructions, their options, stages (`COPY --from`, `FROM`), files of the build context, variables, and the images on this machine when Docker is running and answers at once (it is never started). Problems with an explanation: unknown instructions, files that are not in the build context, a stage used before it exists, an image without a version, `CMD` in shell form, `RUN cd`, and others.
+- Compose files: `Ctrl+B` goes from a name to its service, volume, network, config or secret, from a definition to its uses, from `build` to the Dockerfile and its stage, and from `${NAME}` to the `.env` file. Names that are not defined and missing Dockerfiles are marked.
+- Completion, Quick Documentation and problems (unknown and repeated keys, wrong types and values) for Compose files, GitHub workflows, `pyproject.toml` (`project`, `build-system`, common tools), `package.json` and `.pre-commit-config.yaml`. Their descriptions are part of the IDE, short, and written for it: a key they do not know is marked only where the format allows no others.
+- Other JSON, YAML and TOML files are checked by the schema they name: `"$schema"`, `# yaml-language-server: $schema=…`, `#:schema …`. A schema in the project is read from the disk. One on the web is not loaded until you agree to its site (`Alt+Enter`, or a click on the schema's name in the status bar); the site gets a request for that file and nothing else. Loaded schemas are kept for 30 days in the settings folder.
+- The status bar names the schema of the file.
+- Settings → Editor → Appearance → Check configuration files turns all of it off. Files over 1 MB are not checked. A schema that refers to other files is used without those parts.
 
 ### Environment variables
 

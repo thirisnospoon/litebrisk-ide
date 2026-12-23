@@ -1,5 +1,5 @@
 //! Inspections: ruff checks of open Python files as you type, the Problems tool window
-//! (Alt+6, "File" and "Project" tabs), F2 / Shift+F2 and Alt+Enter quick fixes.
+//! (Alt+6), F2 / Shift+F2 and Alt+Enter quick fixes.
 
 use super::{BottomTool, PopupItem, PopupKind, Target, Workspace};
 use crate::editor::{DiagSource, Editor, EditorEvent};
@@ -20,6 +20,7 @@ pub(super) const LINT_DELAY: Duration = Duration::from_millis(300);
 pub(super) enum ProblemsTab {
     File,
     Project,
+    Vulnerable,
 }
 
 /// Alt+Enter choices.
@@ -81,6 +82,13 @@ pub(super) enum Intent {
     PickIntroduce(std::ops::Range<usize>, bool),
     /// Install these packages (requirement specs) into the project interpreter.
     Install(Vec<String>),
+    /// Write or update the documentation string of what is named at this byte.
+    Docstring(usize),
+    /// Whether schemas may be loaded from this site.
+    SchemaHost(String, bool),
+    Vulnerable(super::vulns_ui::VulnAction),
+    /// Make an Enum of the values at this byte.
+    MakeEnum(usize),
 }
 
 /// ty's action titles reworded: "import collections.defaultdict" ->
@@ -97,7 +105,7 @@ fn lsp_title(t: &str) -> String {
 }
 
 /// The return type in ty's hover of a function: `def f(a) -> list[int]` → `list[int]`.
-fn return_type(hover: &str) -> Option<String> {
+pub(super) fn return_type(hover: &str) -> Option<String> {
     let code = hover.split("```").find(|b| b.contains("def "))?;
     let sig = &code[code.find("def ")?..];
     let t = sig[sig.rfind("->")? + 2..].trim().trim_end_matches(':').trim();
@@ -256,6 +264,7 @@ fn icon(s: Severity) -> (&'static str, gpui::Hsla) {
     match s {
         Severity::Error => ("✗", Theme::error()),
         Severity::Warning => ("⚠", Theme::hues().amber),
+        Severity::Weak => ("⚠", Theme::text_muted()),
         Severity::Unused => ("⚠", Theme::text_muted()),
         Severity::Typo => ("✎", Theme::typo()),
     }
@@ -308,6 +317,7 @@ impl Workspace {
                         || this.web_lsp_wanted(p)
                         || super::spell_ui::spell_wanted(p)
                         || run::env::versions::has_dependencies(p)
+                        || super::config_ui::is_config_file(p)
                 });
             if ed.read(cx).lint_sent != v && checked {
                 this.schedule_lint(ed.clone(), LINT_DELAY, cx);
@@ -340,6 +350,7 @@ impl Workspace {
             EditorEvent::Vim => this.vim_events(window, cx),
             EditorEvent::UsagesWanted => this.code_vision_wanted(ed.clone(), cx),
             EditorEvent::BlameWanted => this.line_blame_wanted(ed.clone(), cx),
+            EditorEvent::DocstringOpened => this.docstring_opened(ed.clone(), cx),
             EditorEvent::ShowUsagesAtCaret => this.dispatch(keymap::Action::FindUsages, window, cx),
             ev => this.lsp_editor_event(ed.clone(), ev, window, cx),
         })
@@ -372,6 +383,9 @@ impl Workspace {
                 this.requirements_check(ed.clone(), v, &t, cx);
                 this.versions_check(ed.clone(), v, &t, cx);
                 this.env_check(ed.clone(), v, &t, cx);
+                this.docstring_check(ed.clone(), v, &t, cx);
+                this.config_check(ed.clone(), v, &t, cx);
+                this.vulns_check(ed.clone(), v, &t, cx);
                 if ed.read(cx).is_python() || super::ts_ui::is_ts_path(&path) {
                     this.ty_check(ed.clone(), path.clone(), v, &t, cx);
                 }
@@ -545,6 +559,8 @@ impl Workspace {
         match self.problems.tab {
             ProblemsTab::File => std::rc::Rc::new((0..self.file_count(cx)).map(Row::Problem).collect()),
             ProblemsTab::Project => self.problems.project_rows.clone(),
+            // Drawn by vulns_ui.
+            ProblemsTab::Vulnerable => Default::default(),
         }
     }
 
@@ -556,6 +572,7 @@ impl Workspace {
                 Some(Ok(all)) => all.get(i).cloned(),
                 _ => None,
             },
+            ProblemsTab::Vulnerable => None,
         }
     }
 
@@ -573,6 +590,9 @@ impl Workspace {
     }
 
     pub(super) fn problems_key(&mut self, k: &gpui::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.problems.tab == ProblemsTab::Vulnerable {
+            return self.vulns_key(&k.key, window, cx);
+        }
         let rows = self.rows(cx);
         let n = rows.len();
         match k.key.as_str() {
@@ -615,12 +635,15 @@ impl Workspace {
         true
     }
 
-    fn set_problems_tab(&mut self, tab: ProblemsTab, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn set_problems_tab(&mut self, tab: ProblemsTab, window: &mut Window, cx: &mut Context<Self>) {
         self.problems.tab = tab;
         self.problems.selected = 0;
         window.focus(&self.problems.focus.clone());
         if tab == ProblemsTab::Project && self.problems.project.is_none() {
             self.check_project(cx);
+        }
+        if tab == ProblemsTab::Vulnerable {
+            self.vulns_shown(cx);
         }
         cx.notify();
     }
@@ -659,11 +682,17 @@ impl Workspace {
             (None, Some(s)) => trf("Project: {scope}", &[("scope", &s)]),
             (None, None) => tr("Project").into(),
         };
+        let vulns_label = match self.vulns.count() {
+            Some(n) => format!("{}  {n}", tr("Vulnerable Dependencies")),
+            None => tr("Vulnerable Dependencies").into(),
+        };
         let header = crate::ui_kit::tool_header()
             .gap(px(2.))
             .child(crate::ui_kit::tool_title(tr("Problems")))
             .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
             .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
+            .child(tab_button("pr-vulns", vulns_label, ProblemsTab::Vulnerable, cx))
+            .when(tab == ProblemsTab::Vulnerable, |d| d.child(self.vulns_header(cx)))
             .when(tab == ProblemsTab::Project, |d| {
                 d.child(
                     div()
@@ -695,6 +724,7 @@ impl Workspace {
         };
         let focus = self.problems.focus.clone();
         let body: gpui::AnyElement = match empty {
+            _ if tab == ProblemsTab::Vulnerable => self.render_vulns(cx),
             Some(msg) => {
                 let icon = if n == 0 && msg == tr("No problems found") { "circle-check" } else { "triangle-alert" };
                 crate::ui_kit::empty_state(icon, msg).into_any_element()
@@ -807,7 +837,7 @@ impl Workspace {
     pub(super) fn show_intentions(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let mut typos = self.focused_editor(window, cx).map(|ed| self.typo_items(&ed, cx)).unwrap_or_default();
         if let Some(ed) = self.focused_editor(window, cx) {
-            typos.splice(0..0, self.requirement_items(&ed, cx).into_iter().chain(self.version_items(&ed, cx)));
+            typos.splice(0..0, self.requirement_items(&ed, cx).into_iter().chain(self.version_items(&ed, cx)).chain(self.schema_choices(&ed, cx)).chain(self.vuln_items(&ed, cx)));
         }
         // On a selection: Convert Selection (Base64, URL, JSON, escapes, hashes) at the end.
         let conv = self.focused_editor(window, cx).map(|ed| self.convert_items(&ed, cx)).unwrap_or_default();
@@ -834,6 +864,8 @@ impl Workspace {
         let (mut front, mut back, hint) = self.syntax_intentions(&ed, &probs, cx);
         back.extend(conv);
         back.extend(self.value_item(&ed, cx));
+        back.extend(self.docstring_items(&ed, cx));
+        back.extend(self.enum_items(&ed, cx));
         // Create class comes before Create function.
         let created = self.create_items(&ed, &probs, cx);
         let create_fn = tr("Create function '{name}'").split("{name}").next().unwrap_or_default();
@@ -1026,7 +1058,7 @@ impl Workspace {
     /// The Alt+Enter list: the quick fixes for the problem (ty's, imports from
     /// the project index and Create function in `front`), ruff's, then the intentions (`back`),
     /// then suppressions.
-    fn open_intentions(&mut self, probs: &[Diagnostic], mut actions: Vec<lsp::CodeAction>, front: Vec<PopupItem>, back: Vec<PopupItem>) {
+    pub(super) fn open_intentions(&mut self, probs: &[Diagnostic], mut actions: Vec<lsp::CodeAction>, front: Vec<PopupItem>, back: Vec<PopupItem>) {
         let mut items = Vec::new();
         let item =
             |label: String, detail: String, intent: Intent| PopupItem { label, detail, hint: String::new(), target: Target::Intention(Box::new(intent)) };
@@ -1083,7 +1115,7 @@ impl Workspace {
     }
 
     /// Whether `top` is one of the project's own top-level packages or modules.
-    fn first_party(&self, top: &str) -> bool {
+    pub(super) fn first_party(&self, top: &str) -> bool {
         [self.root.clone(), self.root.join("src")].iter().any(|d| d.join(top).is_dir() || d.join(format!("{top}.py")).is_file())
     }
 
@@ -1114,6 +1146,8 @@ impl Workspace {
         let intent = match intent {
             Intent::SavePatch(p) => return self.save_patch(p, cx),
             Intent::ApplyPatchFrom(p) => return self.apply_patch_from(p, window, cx),
+            Intent::SchemaHost(host, allow) => return self.allow_schema_host(host, allow, cx),
+            Intent::Vulnerable(a) => return self.vuln_action(a, window, cx),
             // Also a notebook's cell, which is not the active editor.
             Intent::ShowValue(ed) => {
                 window.focus(&ed.read(cx).focus_handle(cx));
@@ -1177,9 +1211,11 @@ impl Workspace {
             Intent::ChangeSignature(q) => self.apply_signature(q, window, cx),
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
-            Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) | Intent::ShowValue(_) => {}
+            Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) | Intent::ShowValue(_) | Intent::SchemaHost(..) | Intent::Vulnerable(_) => {}
             Intent::PickIntroduce(r, field) => self.introduce_at(&ed, r, field, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
+            Intent::MakeEnum(at) => self.open_enum_dialog(ed, at, window, cx),
+            Intent::Docstring(at) => self.write_docstring(ed, at, false, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {
                 let only = match &intent {
                     Intent::FixAllOfCode(c) => Some(c.clone()),
