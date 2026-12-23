@@ -14,6 +14,7 @@ mod js_scope;
 mod refactor;
 mod scope;
 pub mod signature;
+mod simplify;
 mod sql;
 mod structure;
 mod template_tags;
