@@ -162,9 +162,15 @@ pub fn probe(python: &Path) -> Option<Interpreter> {
     Some(Interpreter { path: exe, version, kind })
 }
 
-fn same_file(a: &Path, b: &Path) -> bool {
-    let norm = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf()).to_string_lossy().to_lowercase();
-    norm(a) == norm(b)
+/// Do both paths start the same Python? The one of a virtual environment is a link to its base
+/// outside Windows, so there the environment tells them apart, not the file.
+pub(crate) fn same_python(a: &Path, b: &Path) -> bool {
+    let real = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    match (Interpreter::venv_dir_of(a), Interpreter::venv_dir_of(b)) {
+        (Some(a), Some(b)) => real(&a) == real(&b),
+        (None, None) => real(a) == real(b),
+        _ => false,
+    }
 }
 
 /// Every interpreter we can find: project venvs, `$VIRTUAL_ENV`, `$CONDA_PREFIX`, the Windows
@@ -209,7 +215,7 @@ pub fn discover_all(root: &Path) -> Vec<Interpreter> {
     }
     probe_all(&mut out, candidates, probe);
     for i in crate::env::conda::environments() {
-        if !out.iter().any(|o| same_file(&o.path, &i.path)) {
+        if !out.iter().any(|o| same_python(&o.path, &i.path)) {
             out.push(i);
         }
     }
@@ -221,7 +227,7 @@ pub fn discover_all(root: &Path) -> Vec<Interpreter> {
 fn probe_all(out: &mut Vec<Interpreter>, candidates: Vec<PathBuf>, probe: impl Fn(&Path) -> Option<Interpreter> + Sync) {
     let mut fresh: Vec<PathBuf> = Vec::new();
     for c in candidates {
-        if c.exists() && !out.iter().any(|i| same_file(&i.path, &c)) && !fresh.iter().any(|f| same_file(f, &c)) {
+        if c.exists() && !out.iter().any(|i| same_python(&i.path, &c)) && !fresh.iter().any(|f| same_python(f, &c)) {
             fresh.push(c);
         }
     }
@@ -231,7 +237,7 @@ fn probe_all(out: &mut Vec<Interpreter>, candidates: Vec<PathBuf>, probe: impl F
         handles.into_iter().map(|h| h.join().ok().flatten()).collect()
     });
     for i in found.into_iter().flatten() {
-        if !out.iter().any(|o| same_file(&o.path, &i.path)) {
+        if !out.iter().any(|o| same_python(&o.path, &i.path)) {
             out.push(i);
         }
     }
@@ -273,6 +279,28 @@ mod tests {
         assert!(most.load(Ordering::SeqCst) >= 2, "the probes ran one after another");
         let got: Vec<_> = out.iter().map(|i| i.path.file_name().unwrap().to_string_lossy().into_owned()).collect();
         assert_eq!(got, ["a.exe", "b.exe"]);
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    #[cfg(unix)]
+    fn an_environment_does_not_hide_its_base() {
+        let d = std::env::temp_dir().join(format!("litebrisk-same-python-{}", std::process::id()));
+        for dir in ["usr", ".venv/bin", "other/bin"] {
+            std::fs::create_dir_all(d.join(dir)).unwrap();
+        }
+        let base = d.join("usr/python3.14");
+        std::fs::write(&base, "").unwrap();
+        let link = |at: &str| {
+            std::os::unix::fs::symlink(&base, d.join(at)).unwrap();
+            d.join(at)
+        };
+        let (python3, venv, venv3, other) = (link("usr/python3"), link(".venv/bin/python"), link(".venv/bin/python3"), link("other/bin/python"));
+        for env in [".venv", "other"] {
+            std::fs::write(d.join(env).join("pyvenv.cfg"), "version = 3.14.4\n").unwrap();
+        }
+        assert!(same_python(&base, &python3) && same_python(&venv, &venv3));
+        assert!(!same_python(&base, &venv) && !same_python(&venv, &python3) && !same_python(&venv, &other));
         let _ = std::fs::remove_dir_all(&d);
     }
 

@@ -128,10 +128,12 @@ fn go_to(t: &mut Workspace, line: usize, cx: &mut Context<Workspace>) {
 /// A `cloudflared` that says what the real one does and then waits.
 fn fake_tunnel(dir: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
-    std::fs::write(
-        dir.join("cloudflared.cmd"),
-        "@echo off\r\necho INF ^|  https://smoke-test-only.trycloudflare.com  ^| 1>&2\r\nping -n 120 127.0.0.1 >nul\r\n",
-    )?;
+    if cfg!(windows) {
+        let text = "@echo off\r\necho INF ^|  https://smoke-test-only.trycloudflare.com  ^| 1>&2\r\nping -n 120 127.0.0.1 >nul\r\n";
+        std::fs::write(dir.join("cloudflared.cmd"), text)?;
+    } else {
+        super::write_script(&dir.join("cloudflared"), "#!/bin/sh\necho 'INF |  https://smoke-test-only.trycloudflare.com  |' >&2\nexec sleep 120\n")?;
+    }
     let old = std::env::var_os("PATH").unwrap_or_default();
     let path = std::env::join_paths(std::iter::once(dir.to_path_buf()).chain(std::env::split_paths(&old))).map_err(std::io::Error::other)?;
     std::env::set_var("PATH", path);

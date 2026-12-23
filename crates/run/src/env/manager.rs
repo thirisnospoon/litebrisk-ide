@@ -89,7 +89,7 @@ pub fn project_tool(root: &Path, python: &Path) -> Option<ProjectTool> {
     let manager = crate::pyproj::detect(root)?;
     let tool = crate::pyproj::find_tool(manager, Some(python))?;
     let in_dot_venv = crate::Interpreter::venv_dir_of(python).is_some_and(|d| same_path(&d, &root.join(".venv")));
-    let ours = in_dot_venv || (manager == Manager::Poetry && crate::pyproj::poetry_env_python(&tool, root).is_some_and(|p| same_path(&p, python)));
+    let ours = in_dot_venv || (manager == Manager::Poetry && crate::pyproj::poetry_env_python(&tool, root).is_some_and(|p| crate::interp::same_python(&p, python)));
     ours.then(|| ProjectTool { manager, tool, root: root.to_path_buf() })
 }
 

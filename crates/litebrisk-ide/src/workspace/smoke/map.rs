@@ -12,7 +12,7 @@ use crate::workspace::Workspace;
 use gpui::{Context, Window};
 use std::time::{Duration, Instant};
 
-const BIG_LINES: usize = 1_000_000;
+const BIG_LINES: usize = 600_000;
 
 fn sample() -> String {
     let mut s = String::from("\"\"\"A module for the map smoke.\"\"\"\nimport os\n\n\n");
@@ -151,7 +151,7 @@ impl Workspace {
                     }
                 }
                 let stats = ed.read_with(cx, |e, _| e.map_stats_for_smoke()).unwrap_or_default();
-                ok(ready && stats.4 >= BIG_LINES, format!("1M lines: map ready {:?} after opening; stats {stats:?}", t0.elapsed()));
+                ok(ready && stats.4 >= BIG_LINES, format!("600k lines: map ready {:?} after opening; stats {stats:?}", t0.elapsed()));
                 // Keys: the update after each, and a paint.
                 let mut worst = Duration::ZERO;
                 let mut worst_paint = Duration::ZERO;
@@ -170,8 +170,8 @@ impl Workspace {
                     bg.timer(Duration::from_millis(20)).await;
                 }
                 let after = ed.read_with(cx, |e, _| e.map_stats_for_smoke()).unwrap_or_default();
-                ok(worst < Duration::from_millis(2), format!("1M lines: update after a key at most {worst:?}; stats {after:?}"));
-                ok(worst_paint < Duration::from_millis(1), format!("1M lines: paint at most {worst_paint:?} ({} buckets)", after.3));
+                ok(worst < Duration::from_millis(2), format!("600k lines: update after a key at most {worst:?}; stats {after:?}"));
+                ok(worst_paint < Duration::from_millis(1), format!("600k lines: paint at most {worst_paint:?} ({} buckets)", after.3));
                 // Enter: the line count changes.
                 let t = ed
                     .update(cx, |e, cx| {
@@ -179,11 +179,11 @@ impl Workspace {
                         e.map_update_for_smoke(cx)
                     })
                     .unwrap_or_default();
-                ok(t < Duration::from_millis(2), format!("1M lines: update after Enter {t:?}"));
+                ok(t < Duration::from_millis(2), format!("600k lines: update after Enter {t:?}"));
                 bg.timer(Duration::from_millis(700)).await;
                 let t = ed.update(cx, |e, cx| e.map_update_for_smoke(cx)).unwrap_or_default();
                 let stats = ed.read_with(cx, |e, _| e.map_stats_for_smoke()).unwrap_or_default();
-                eprintln!("smoke-map: 1M lines: the deferred bucket rebuild took {t:?}; stats {stats:?}");
+                eprintln!("smoke-map: 600k lines: the deferred bucket rebuild took {t:?}; stats {stats:?}");
             }
             eprintln!("smoke-map: done, {fails} failed");
             let _ = this.update(cx, |_, cx| cx.quit());

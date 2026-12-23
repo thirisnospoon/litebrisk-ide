@@ -120,6 +120,14 @@ mod welcomeback;
 mod wsl;
 pub(super) mod win_input;
 
+/// Writes a script a smoke starts, or lets Git start.
+fn write_script(path: &std::path::Path, text: &str) -> std::io::Result<()> {
+    std::fs::write(path, text)?;
+    #[cfg(unix)]
+    std::fs::set_permissions(path, std::os::unix::fs::PermissionsExt::from_mode(0o755))?;
+    Ok(())
+}
+
 /// Starts every smoke or helper the environment asks for. Each runs deferred, after the
 /// workspace's own start-up work has been queued.
 pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {

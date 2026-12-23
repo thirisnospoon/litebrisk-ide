@@ -95,7 +95,7 @@ impl Workspace {
             let answered = wait(&this, cx, |t, _| if tool { hook.is_file() } else { t.install_offer.is_some() || t.toast.is_some() }).await;
             check(answered, if tool { "pre-commit installs the hook" } else { "without pre-commit: installing it is offered" });
             let _ = this.update(cx, |t, _| t.install_offer = None);
-            write(".git/hooks/pre-commit", HOOK);
+            let _ = super::write_script(&root.join(".git/hooks/pre-commit"), HOOK);
             write("b é.py", "one = 1\ntwo = 22\nthree = 3\n");
             let _ = this.update(cx, |t, cx| t.refresh_git(cx));
             let changed = wait(&this, cx, |t, cx| t.git(cx).is_some_and(|g| g.status.changes.len() == 2)).await;
@@ -202,10 +202,11 @@ impl Workspace {
             check(filled, "the form proposes a folder");
             let _ = this.update(cx, |t, cx| t.worktree_create(cx));
             check(wait(&this, cx, |t, _| t.popup.as_ref().is_some_and(|p| p.kind == PopupKind::OpenWhere)).await, "created, asks where to open it");
-            let tree = root.with_file_name("p-side");
+            let side_name = format!("{}-side", root.file_name().unwrap_or_default().to_string_lossy());
+            let tree = root.with_file_name(&side_name);
             let inside = git::Repo::find(&tree).and_then(|r| r.head_name());
             check(tree.join("a.py").is_file() && inside.as_deref() == Some("side"), &format!("the worktree, its branch read from its files: {inside:?}"));
-            let home = wait(&this, cx, |t, cx| t.git_popup_items(PopupKind::Branches, "side", Some(cx)).iter().any(|i| i.detail.contains("p-side"))).await;
+            let home = wait(&this, cx, |t, cx| t.git_popup_items(PopupKind::Branches, "side", Some(cx)).iter().any(|i| i.detail.contains(&side_name))).await;
             check(home, "the Branches popup says where side is");
             let _ = std::fs::write(tree.join("new.txt"), "work");
             let _ = this.update_in(cx, |t, w, cx| {
