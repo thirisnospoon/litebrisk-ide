@@ -576,7 +576,9 @@ mod tests {
     #[test]
     fn requests_go_to_http_files_of_the_project() {
         assert!(["requests.http", "api/users.rest", "запити/мої дані.http"].iter().all(|n| is_target(n)));
-        assert!(["", "a.txt", "../a.http", "/a.http", "C:/a.http", "server.mock.http", "./../a.http"].iter().all(|n| !is_target(n)));
+        assert!(["", "a.txt", "../a.http", "/a.http", "server.mock.http", "./../a.http"].iter().all(|n| !is_target(n)));
+        // A drive on Windows, an ordinary folder name elsewhere.
+        assert_eq!(is_target("C:/a.http"), !cfg!(windows));
     }
 
     #[test]
