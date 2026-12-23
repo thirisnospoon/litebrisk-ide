@@ -468,6 +468,8 @@ impl NotebookView {
 
     /// The debugger was stopped, or could not attach: interrupts the cell if it runs.
     pub fn stop_debugged(&mut self, uid: u64, cx: &mut Context<Self>) {
+        // The debugger may be stopped before the next poll sees that the cell has started.
+        self.pump(cx);
         if self.debug != Some(uid) {
             return;
         }
