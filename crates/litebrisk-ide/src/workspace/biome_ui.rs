@@ -72,7 +72,7 @@ impl Workspace {
         }
         // After a crash or a stop at the memory cap the manager holds it off for a while (or
         // for good after too many), as the status message says.
-        if self.lsp.biome.state != TyState::Unknown || self.lsp.biome.downloading || !self.lsp.servers.may_start(BIOME) {
+        if self.lsp.biome.state != TyState::Unknown || self.lsp.biome.downloading || self.light || !self.lsp.servers.may_start(BIOME) {
             return;
         }
         let Some(exe) = biome::find(&self.root) else {

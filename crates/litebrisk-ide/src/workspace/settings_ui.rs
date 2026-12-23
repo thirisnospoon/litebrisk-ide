@@ -369,6 +369,7 @@ impl Workspace {
         } else {
             settings::apply(&d.orig);
         }
+        self.power_changed(cx);
         self.keep_settings_page(PAGES[d.page].id);
         window.refresh();
         self.focus_editor(window, cx);

@@ -27,6 +27,8 @@ pub enum Conflict {
     Unreadable { at: Stamp, reason: String, tries: u32, next_try: Instant },
     /// Save Again (or Keep Mine) failed with this error.
     SaveFailed(String),
+    /// The system does not let this user write the file; an administrator may.
+    SaveDenied(String),
 }
 
 /// What a disk check does once it knows the file's current stamp.
@@ -132,23 +134,55 @@ pub fn load(p: &Path) -> (String, TextEncoding, Option<String>) {
 
 /// [`load`] with another limit, for a view that needs less than the editor does.
 pub fn load_up_to(p: &Path, max_bytes: u64) -> (String, TextEncoding, Option<String>) {
+    let l = read(p, max_bytes);
+    (l.text, l.encoding, l.error)
+}
+
+/// A file as the editor shows it.
+pub(super) struct Loaded {
+    pub text: String,
+    pub encoding: TextEncoding,
+    /// Why it is read-only.
+    pub error: Option<String>,
+    /// An encoding the bytes look much more like.
+    pub better: Option<&'static encoding::encoding_rs::Encoding>,
+}
+
+impl Loaded {
+    fn error(e: String) -> Self {
+        Self { text: String::new(), encoding: TextEncoding::default(), error: Some(e), better: None }
+    }
+}
+
+pub(super) fn read(p: &Path, max_bytes: u64) -> Loaded {
     if let Ok(m) = std::fs::metadata(p) {
         if m.len() > max_bytes {
             let mb = m.len() as f64 / 1_048_576.0;
-            return (String::new(), TextEncoding::default(), Some(i18n::trf("File too large to open as text ({mb} MB)", &[("mb", &format!("{mb:.1}"))])));
+            return Loaded::error(i18n::trf("File too large to open as text ({mb} MB)", &[("mb", &format!("{mb:.1}"))]));
         }
     }
-    match std::fs::read(p) {
-        Ok(bytes) => match encoding::decode(&bytes, encoding::system_legacy()) {
-            // Read-only, so a save cannot turn those bytes into U+FFFD for good.
-            Decoded::Text { text, encoding, lossy: true } => {
-                (text, encoding, Some(i18n::trf("Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them", &[("encoding", &encoding.label())])))
-            }
-            Decoded::Text { text, encoding, lossy: false } => (text, encoding, None),
-            Decoded::Binary => (String::new(), TextEncoding::default(), Some(i18n::tr("Binary file: not shown as text").into())),
-        },
-        Err(e) => (String::new(), TextEncoding::default(), Some(e.to_string())),
-    }
+    let bytes = match std::fs::read(p) {
+        Ok(b) => b,
+        Err(e) => return Loaded::error(e.to_string()),
+    };
+    let decoded = encoding::decode(&bytes, encoding::system_legacy());
+    // The user's choice for this file; a byte order mark in it is surer.
+    let chosen = super::encodings::chosen(p).filter(|_| !matches!(&decoded, Decoded::Text { encoding, .. } if encoding.bom) && !matches!(decoded, Decoded::Binary));
+    let (text, encoding, lossy, better) = match (decoded, chosen) {
+        (_, Some(e)) => {
+            let (text, lossy) = text::guess::decode_as(&bytes, e);
+            (text, e, lossy, None)
+        }
+        (Decoded::Text { text, encoding, lossy }, None) => {
+            let better = if encoding.bom { None } else { text::guess::better(&bytes, encoding.encoding, lossy) };
+            (text, encoding, lossy, better)
+        }
+        (Decoded::Binary, None) => return Loaded::error(i18n::tr("Binary file: not shown as text").into()),
+    };
+    // Read-only, so a save cannot turn those bytes into U+FFFD for good.
+    let error =
+        lossy.then(|| i18n::trf("Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them", &[("encoding", &encoding.label())]));
+    Loaded { text, encoding, error, better }
 }
 
 pub use platform::fs::write_atomic;
@@ -188,13 +222,49 @@ impl Editor {
                 encoding::encode(&text, self.encoding).map_err(std::io::Error::other)?
             }
         };
-        write_atomic(&p, &bytes)?;
-        history::record_later(p.clone(), self.buffer.text(), history::Label::Saved);
-        self.buffer.mark_saved();
-        self.disk_stamp = stamp(&p);
-        // The crash copy of the unsaved text is older than the file now.
-        crate::recovery::forget(&p);
+        if let Err(e) = write_atomic(&p, &bytes) {
+            if platform::elevate::may_help(&e) {
+                self.disk_conflict = Some(Conflict::SaveDenied(e.to_string()));
+            }
+            return Err(e);
+        }
+        self.written(&p);
         Ok(true)
+    }
+
+    /// The text is in the file `p` now.
+    pub(super) fn written(&mut self, p: &Path) {
+        history::record_later(p.to_path_buf(), self.buffer.text(), history::Label::Saved);
+        self.buffer.mark_saved();
+        self.disk_stamp = stamp(p);
+        // The crash copy of the unsaved text is older than the file now.
+        crate::recovery::forget(p);
+    }
+
+    /// What an administrator is to write: the file, the stamp of the contents seen last, the
+    /// bytes, and the buffer's version they are of. None when the file is in no such trouble.
+    pub fn denied_save(&self) -> Option<(std::path::PathBuf, Stamp, Vec<u8>, u64)> {
+        let p = self.path.clone().filter(|_| matches!(self.disk_conflict, Some(Conflict::SaveDenied(_))))?;
+        let bytes = encoding::encode(&self.buffer.text_for_save(), self.encoding).ok()?;
+        Some((p, self.disk_stamp, bytes, self.buffer.version()))
+    }
+
+    /// The file has other contents than the ones the edits were made on: the banner asks.
+    pub fn changed_under_save(&mut self, cx: &mut Context<Self>) {
+        self.disk_conflict = Some(Conflict::Changed);
+        cx.notify();
+    }
+
+    /// An administrator wrote the bytes of `version`. What was typed since is still unsaved.
+    pub fn saved_by_administrator(&mut self, version: u64, cx: &mut Context<Self>) {
+        let Some(p) = self.path.clone() else { return };
+        self.disk_conflict = None;
+        if self.buffer.version() == version {
+            self.written(&p);
+        } else {
+            self.disk_stamp = stamp(&p);
+        }
+        cx.notify();
     }
 
     /// Replace the buffer with the file's current contents (one undoable step, unless the tab
@@ -203,17 +273,24 @@ impl Editor {
     /// alone under a [`Conflict::Unreadable`] banner, and a read-only one (`read_error`) takes
     /// whatever was read with the new reason.
     fn load_from_disk(&mut self) -> bool {
+        self.take_from_disk(false)
+    }
+
+    /// `afresh`: the text before was a wrong reading of the same bytes, and Undo must not
+    /// bring it back either.
+    pub(super) fn take_from_disk(&mut self, afresh: bool) -> bool {
         let Some(p) = self.path.clone() else { return false };
         // Before reading: a write between the two is then seen by the next check.
         let at = stamp(&p);
-        let (raw, enc, err) = load(&p);
-        if let Some(reason) = err.clone().filter(|_| self.read_error.is_none()) {
+        let Loaded { text: raw, encoding: enc, error: err, better } = read(&p, MAX_TEXT_BYTES);
+        if let Some(reason) = err.clone().filter(|_| self.read_error.is_none() && !afresh) {
             self.disk_conflict = Some(unreadable(self.disk_conflict.as_ref(), at, reason, Instant::now()));
             return false;
         }
         // The text of a tab that could not be read is a placeholder ("" or U+FFFD text), not
         // a version of the file: Undo must not bring it back (autosave would write it).
-        let placeholder = self.read_error.is_some();
+        let placeholder = self.read_error.is_some() || afresh;
+        self.better_encoding = better;
         self.read_error = err;
         self.encoding = enc;
         self.disk_stamp = at;
@@ -325,10 +402,16 @@ impl Editor {
             if let Err(e) = self.save() {
                 // E.g. the file's folder was deleted too: the banner stays, with the reason,
                 // and Discard is the way out.
-                self.disk_conflict = Some(Conflict::SaveFailed(e.to_string()));
+                self.save_failed(&e);
             }
         }
         cx.notify();
+    }
+
+    fn save_failed(&mut self, e: &std::io::Error) {
+        if !matches!(self.disk_conflict, Some(Conflict::SaveDenied(_))) {
+            self.disk_conflict = Some(Conflict::SaveFailed(e.to_string()));
+        }
     }
 
     /// `save` for closing the tab or the window: a write error also puts up the banner, whose
@@ -336,7 +419,7 @@ impl Editor {
     pub fn save_for_close(&mut self) -> std::io::Result<bool> {
         let r = self.save();
         if let Err(e) = &r {
-            self.disk_conflict = Some(Conflict::SaveFailed(e.to_string()));
+            self.save_failed(e);
         }
         r
     }
@@ -360,7 +443,7 @@ impl Editor {
         Some(match self.disk_conflict.as_ref()? {
             Conflict::Changed | Conflict::Unreadable { .. } => i18n::tr("it changed on disk: choose Reload or Keep Mine first"),
             Conflict::Deleted => i18n::tr("it was deleted on disk: choose Save Again or Discard first"),
-            Conflict::SaveFailed(_) => i18n::tr("it cannot be saved: choose Save Again or Discard first"),
+            Conflict::SaveFailed(_) | Conflict::SaveDenied(_) => i18n::tr("it cannot be saved: choose Save Again or Discard first"),
         })
     }
 
@@ -372,6 +455,9 @@ impl Editor {
             KeepMine,
             Retry,
             Discard,
+            AsAdministrator,
+            ChooseEncoding,
+            KeepEncoding,
         }
         let (msg, buttons): (String, Vec<(&'static str, &'static str, Act)>) = match (&self.disk_conflict, &self.read_error) {
             (Some(Conflict::Changed), _) => (
@@ -386,16 +472,38 @@ impl Editor {
                 i18n::trf("Cannot save the file: {error}. Your text is still here.", &[("error", err.as_str())]),
                 vec![("disk-keep", i18n::tr("Save Again"), Act::KeepMine), ("disk-discard", i18n::tr("Discard"), Act::Discard)],
             ),
+            (Some(Conflict::SaveDenied(err)), _) => (
+                i18n::trf("You may not write this file: {error}. Your text is still here.", &[("error", err.as_str())]),
+                vec![
+                    ("disk-admin", i18n::tr("Save as Administrator…"), Act::AsAdministrator),
+                    ("disk-keep", i18n::tr("Save Again"), Act::KeepMine),
+                    ("disk-discard", i18n::tr("Discard"), Act::Discard),
+                ],
+            ),
             (Some(Conflict::Unreadable { reason, .. }), _) => (
                 i18n::trf("The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text.", &[("reason", reason.as_str())]),
                 vec![("disk-reload", i18n::tr("Retry"), Act::TakeDisk), ("disk-keep", i18n::tr("Keep Mine"), Act::KeepMine)],
             ),
-            (None, Some(err)) => (i18n::trf("Read-only: {error}", &[("error", err.as_str())]), vec![("disk-retry", i18n::tr("Retry"), Act::Retry)]),
-            (None, None) => return None,
+            (None, Some(err)) => {
+                let mut buttons = vec![("disk-retry", i18n::tr("Retry"), Act::Retry)];
+                // Some text is there: the bytes were read in the wrong encoding, maybe.
+                if self.buffer.len_chars() > 0 {
+                    buttons.insert(0, ("disk-encoding", i18n::tr("Choose Encoding…"), Act::ChooseEncoding));
+                }
+                (i18n::trf("Read-only: {error}", &[("error", err.as_str())]), buttons)
+            }
+            (None, None) => {
+                let better = self.better_encoding?;
+                (
+                    i18n::trf("Read as {encoding}, this file looks more like {better}.", &[("encoding", &self.encoding.label()), ("better", better.name())]),
+                    vec![("disk-encoding", i18n::tr("Choose Encoding…"), Act::ChooseEncoding), ("disk-keep-encoding", i18n::tr("It Is Right"), Act::KeepEncoding)],
+                )
+            }
         };
         let button = |id: &'static str, label: &'static str, act: Act, cx: &mut Context<Self>| {
             div()
                 .id(id)
+                .flex_shrink_0()
                 .px(px(10.))
                 .h(px(24.))
                 .flex()
@@ -410,6 +518,9 @@ impl Editor {
                     Act::KeepMine => this.resolve_conflict(false, cx),
                     Act::Retry => this.retry_read(cx),
                     Act::Discard => this.discard_unsaved(cx),
+                    Act::AsAdministrator => cx.emit(super::EditorEvent::SaveAsAdministrator),
+                    Act::ChooseEncoding => cx.emit(super::EditorEvent::ChooseEncoding),
+                    Act::KeepEncoding => this.keep_encoding(cx),
                 }))
                 .child(label)
         };
@@ -429,7 +540,8 @@ impl Editor {
                 .text_color(Theme::text())
                 .cursor(gpui::CursorStyle::Arrow)
                 .child(crate::icons::icon("triangle-alert", 14., Theme::warning()))
-                .child(div().flex_1().child(msg))
+                // In two rows when the buttons leave it less room.
+                .child(div().flex_1().min_w_0().whitespace_normal().child(msg))
                 .children(buttons)
                 .into_any_element(),
         )

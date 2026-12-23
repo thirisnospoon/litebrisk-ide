@@ -152,7 +152,12 @@ impl Workspace {
     /// offering an item that does nothing.
     pub(super) fn action_enabled(&self, a: Action, cx: &App) -> bool {
         use Action as A;
+        if self.light && super::light_ui::needs_project(a) {
+            return false;
+        }
         match a {
+            A::OpenFolderAsProject => self.light,
+            A::SaveAs => self.active_editor().is_some(),
             A::StopPythonConsole => self.pyc.as_ref().is_some_and(|p| p.running()),
             A::ClearPythonConsole => self.pyc.is_some(),
             A::RefreshPythonPackages => self.packages.is_some(),
@@ -180,6 +185,9 @@ impl Workspace {
             A::ToggleLogView => settings::log_view() && self.active_path(cx).is_some_and(crate::big_view::is_log_path),
             A::ToggleCsvTable => self.active_path(cx).is_some_and(tabular::is_table_path),
             A::CopyCodeAsPicture => self.picture_editor(cx).is_some(),
+            A::UndoReplaceInFiles => self.can_undo_replace(),
+            A::FileEncoding => self.active_editor().is_some(),
+            A::RepeatLastAction => !self.recent_actions.list().is_empty(),
             A::ShowLineValue => match self.active.and_then(|i| self.tabs.get(i)) {
                 Some(super::Tab::Notebook(_)) => true,
                 _ => self.active_editor().is_some_and(|e| e.read(cx).is_python()),

@@ -175,3 +175,12 @@ Code as Picture, the order of the tool window buttons.
 | What changed since yesterday | Where you left off; a filter of the Git log | none |
 | Run when the project opens | Settings › Tools › Startup Tasks | same |
 | Shortcut trainer | one balloon after the third click; can be switched off | none |
+| One file without a project | the command line, Open With; the way to a project in its title bar | LightEdit |
+| Untitled files | File; `Ctrl+S` names them | scratch files |
+| Save as Administrator | banner over the file when a save is refused | a dialog at the save |
+| File encoding with previews | click on the encoding in the status bar; File › File Properties; banner over a wrongly read file | same, without previews |
+| Replace in Files: untick, one Undo | Find window; Edit › Find › Undo Replace in Files | a preview in the Find window |
+| An archive as a folder | tab of the archive | a node in the Project tree |
+| Recent actions | the beginning of Find Action; Repeat Last Action there | same start, no repeat |
+| Clean Screenshot | Edit › Copy / Paste Special | none |
+| Power Save Mode | File; System Settings › Power | File; automatic on battery is new |

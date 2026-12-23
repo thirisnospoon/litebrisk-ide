@@ -1,6 +1,6 @@
 //! `LITEBRISK_IDE_SMOKE_FILEOPEN=1` (on an empty scratch folder): files that are not text. Writes a
 //! 40×20 `pic.png` and a `pack.zip` of two files, then checks: the picture opens in an image
-//! tab (not the editor) with its size read; the archive opens no tab but offers Extract,
+//! tab (not the editor) with its size read; the archive opens as a tree, whose Extract All offers Extract,
 //! Open in System App and Cancel; Extract makes `pack/` with both files and the Project tree
 //! shows it. `=image` or `=archive` stays open on that step for `scripts/ui-shot.ps1`.
 //! Prints `smoke-fileopen:` lines; exits 1 on a failure.
@@ -68,8 +68,10 @@ impl Workspace {
                 return;
             }
 
-            let tabs_before = this.update(cx, |t, _| t.tabs.len()).unwrap_or(0);
             let _ = this.update_in(cx, |t, window, cx| t.open_file(&zp, window, cx));
+            let tree = this.update(cx, |t, _| matches!(t.active.and_then(|i| t.tabs.get(i)), Some(Tab::Archive(_)))).unwrap_or(false);
+            check(tree, "the archive opens as a tree", tree);
+            let _ = this.update(cx, |t, cx| t.offer_extract(&zp, cx));
             wait(cx, 200).await;
             let offer = this
                 .update(cx, |t, _| {
@@ -81,8 +83,6 @@ impl Workspace {
                 .unwrap_or_default();
             let labels: Vec<_> = offer.iter().map(|o| o.0.as_str()).collect();
             check(labels == ["Extract to “pack”", "Open in System App", "Cancel"], "the archive offers Extract", &labels);
-            let tabs_after = this.update(cx, |t, _| t.tabs.len()).unwrap_or(0);
-            check(tabs_after == tabs_before, "no tab for the archive", (tabs_before, tabs_after));
             if hold == "archive" {
                 return;
             }

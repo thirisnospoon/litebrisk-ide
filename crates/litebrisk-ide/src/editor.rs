@@ -84,6 +84,7 @@ pub mod type_hint;
 pub mod version_notes;
 pub mod code_notes;
 mod whitespace;
+pub(crate) mod encodings;
 pub(crate) mod secrets;
 pub mod vim;
 mod web_link;
@@ -193,6 +194,8 @@ pub struct Editor {
     drag_unit: Option<(Range<usize>, bool)>,
     marked: Option<Range<usize>>,
     pub read_error: Option<String>,
+    /// The file looks like this encoding rather than the one it was read in.
+    better_encoding: Option<&'static text::encoding::encoding_rs::Encoding>,
     /// File contents at HEAD (None: not in git / untracked). Drives the gutter change markers.
     vcs_base: Option<std::sync::Arc<str>>,
     vcs_changes: Vec<git::LineChange>,
@@ -446,6 +449,9 @@ pub enum EditorEvent {
     TableMenu(md_table::Handle, Point<Pixels>),
     /// A color swatch was clicked: the colors of its line, and the pointer.
     PickColor(Vec<code_notes::PickedColor>, Point<Pixels>),
+    /// The buttons of the banner over a file that may not be written, or is read wrongly.
+    SaveAsAdministrator,
+    ChooseEncoding,
 }
 
 impl gpui::EventEmitter<EditorEvent> for Editor {}
@@ -579,7 +585,7 @@ impl Editor {
     pub fn open(path: &Path, cx: &mut Context<Self>) -> Self {
         // Before reading: a write between the two is then seen by the next disk check.
         let disk_stamp = disk::stamp(path);
-        let (text, encoding, err) = disk::load(path);
+        let disk::Loaded { text, encoding, error: err, better } = disk::read(path, disk::MAX_TEXT_BYTES);
         let mut buffer = Buffer::new(&text);
         // Very large files: plain text (a full reparse per keystroke would lag).
         let lang = Lang::from_path(path).filter(|_| text.len() <= 3 * 1024 * 1024);
@@ -644,6 +650,7 @@ impl Editor {
             drag_unit: None,
             marked: None,
             read_error: err,
+            better_encoding: better,
             vcs_base: None,
             vcs_changes: Vec::new(),
             vcs_job: None,
@@ -776,6 +783,7 @@ impl Editor {
             drag_unit: None,
             marked: None,
             read_error: None,
+            better_encoding: None,
             vcs_base: None,
             vcs_changes: Vec::new(),
             vcs_job: None,

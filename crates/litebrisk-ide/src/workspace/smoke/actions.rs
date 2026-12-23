@@ -82,6 +82,24 @@ impl Workspace {
         let clip = cx.read_from_clipboard().and_then(|c| c.text()).unwrap_or_default();
         check(&mut failed, "Ctrl+Shift+C in the editor", clip == a.to_string_lossy(), format!("clipboard={clip:?}, status={:?}", self.status));
 
+        // Repeat Last Action does the last one again, and Find Action begins with it.
+        let wrapped = |this: &Workspace, cx: &gpui::App| this.active_editor().is_some_and(|e| e.read(cx).soft_wrap());
+        let before = wrapped(self, cx);
+        self.dispatch(keymap::Action::ToggleSoftWrap, window, cx);
+        let once = wrapped(self, cx);
+        self.smoke_press("right", window, cx);
+        self.dispatch(keymap::Action::RepeatLastAction, window, cx);
+        self.dispatch(keymap::Action::FindAction, window, cx);
+        let first = self.popup.as_ref().and_then(|p| p.items.first()).map(|i| (i.label.clone(), i.detail.clone())).unwrap_or_default();
+        check(
+            &mut failed,
+            "Repeat Last Action",
+            once != before && wrapped(self, cx) == before && first.0 == "Soft-Wrap" && first.1.starts_with("Recent"),
+            format!("{before} {once} {}, Find Action begins with {first:?}", wrapped(self, cx)),
+        );
+        self.popup = None;
+        self.focus_editor(window, cx);
+
         // Reload All from Disk: an outside edit shows in the editor without waiting for the poll.
         let _ = std::fs::write(&a, "a = 2\n");
         self.smoke_press("ctrl-alt-y", window, cx);

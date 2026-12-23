@@ -1,5 +1,6 @@
 //! Opening files that are not text (`file_open::kind`): pictures in an image tab, PDF and
-//! office documents in the system's app, archives with an offer to extract them.
+//! office documents in the system's app, archives as a tree (`archive_ui`), or with an offer to
+//! extract those that are not read here.
 
 use super::{Popup, PopupItem, PopupKind, Tab, Target, Workspace};
 use crate::file_open::{self, OpenKind};
@@ -24,7 +25,11 @@ impl Workspace {
                 true
             }
             OpenKind::Archive => {
-                self.offer_extract(path, cx);
+                if archive::is_readable(path) {
+                    self.open_archive(path, window, cx);
+                } else {
+                    self.offer_extract(path, cx);
+                }
                 true
             }
         }
@@ -59,7 +64,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn offer_extract(&mut self, path: &Path, cx: &mut Context<Self>) {
+    pub(super) fn offer_extract(&mut self, path: &Path, cx: &mut Context<Self>) {
         let dir = file_open::extract_dir(path);
         let name = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         let size = std::fs::metadata(path).map(|m| file_open::size_label(m.len())).unwrap_or_default();

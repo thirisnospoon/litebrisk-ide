@@ -119,8 +119,11 @@ impl Workspace {
         let smoke = crate::smoke::active();
         cx.spawn_in(window, async move |this, cx| {
             let mut last = Instant::now();
+            // The first look is what the next ones compare with: it does not wait longer.
+            let mut pause = POLL;
             loop {
-                bg.timer(POLL).await;
+                bg.timer(pause).await;
+                pause = super::power_ui::disk_pause(POLL);
                 let Ok(active) = this.update_in(cx, |_, window, _| window.is_window_active()) else { break };
                 if !active && !smoke && last.elapsed() < POLL_INACTIVE {
                     continue;

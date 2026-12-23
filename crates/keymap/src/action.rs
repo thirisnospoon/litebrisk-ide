@@ -38,6 +38,7 @@ actions! {
     // Navigation
     SearchEverywhere => "Search Everywhere", "Navigate";
     FindAction => "Find Action", "Navigate";
+    RepeatLastAction => "Repeat Last Action", "Navigate";
     GotoClass => "Go to Class", "Navigate";
     GotoFile => "Go to File", "Navigate";
     GotoSymbol => "Go to Symbol", "Navigate";
@@ -268,6 +269,13 @@ actions! {
     ToggleZenMode => "Toggle Zen Mode", "Appearance";
     TogglePresentationMode => "Toggle Presentation Mode", "Appearance";
     ToggleShownShortcuts => "Show Pressed Shortcuts", "Appearance";
+    NewUntitled => "Untitled File", "File";
+    SaveAs => "Save As…", "File";
+    OpenFolderAsProject => "Open Folder as Project", "File";
+    UndoReplaceInFiles => "Undo Replace in Files", "Edit";
+    FileEncoding => "File Encoding…", "File";
+    PowerSaveMode => "Power Save Mode", "File";
+    CleanScreenshot => "Clean Screenshot…", "Edit";
     ExportSettings => "Export Settings…", "File";
     ImportSettings => "Import Settings…", "File";
     ShowWhitespaces => "Show Whitespaces", "Active Editor";
