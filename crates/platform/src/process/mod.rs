@@ -139,6 +139,12 @@ pub fn processes() -> Vec<ProcessInfo> {
     sys::processes()
 }
 
+/// Those of `all` that Litebrisk IDE started, directly or through another process: the
+/// adopted children and what runs below them.
+pub fn started_here(all: &[ProcessInfo]) -> Vec<ProcessInfo> {
+    sys::started_here(all)
+}
+
 /// `pid` and every process it started, directly or not (`pid` itself left out).
 pub fn descendants(all: &[ProcessInfo], pid: u32) -> Vec<ProcessInfo> {
     let mut ids = vec![pid];
@@ -404,6 +410,10 @@ mod tests {
             let me = std::process::id();
             let kids = super::descendants(&all, me);
             assert!(kids.iter().any(|k| k.pid == c.id() && k.name.eq_ignore_ascii_case("cmd.exe")), "{kids:?}");
+            assert!(super::started_here(&all).iter().all(|p| p.pid != c.id()), "not adopted yet");
+            super::adopt(&c);
+            let here = super::started_here(&super::processes());
+            assert!(here.iter().any(|k| k.pid == c.id() && k.working_set > 0), "{here:?}");
             assert!(super::memory_of(c.id()).is_some_and(|(ws, _)| ws > 0));
             let start = super::start_unix_ms(&c).unwrap();
             assert!(start + 1000 >= before && start <= before + 10_000, "{start} vs {before}");

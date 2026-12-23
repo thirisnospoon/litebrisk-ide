@@ -304,6 +304,14 @@ impl Manager {
         stops
     }
 
+    /// The running servers: key, name and process id.
+    pub fn pids(&self) -> Vec<(String, &'static str, u32)> {
+        let slots = self.slots();
+        let mut out: Vec<_> = slots.iter().filter(|(_, s)| s.server.is_alive()).map(|(k, s)| (k.clone(), s.server.name, s.server.client().pid())).collect();
+        out.sort();
+        out
+    }
+
     /// The running servers, with their memory.
     pub fn list(&self) -> Vec<Info> {
         let snapshot: Vec<(String, Arc<Server>)> = self.slots().iter().map(|(k, s)| (k.clone(), s.server.clone())).collect();

@@ -86,6 +86,19 @@ pub fn processes() -> Vec<super::ProcessInfo> {
         .collect()
 }
 
+pub fn started_here(all: &[super::ProcessInfo]) -> Vec<super::ProcessInfo> {
+    let roots: Vec<u32> = GROUPS.lock().unwrap_or_else(|e| e.into_inner()).clone();
+    let mut out: Vec<super::ProcessInfo> = all.iter().filter(|p| roots.contains(&p.pid)).cloned().collect();
+    for root in &roots {
+        for p in super::descendants(all, *root) {
+            if !out.iter().any(|o| o.pid == p.pid) {
+                out.push(p);
+            }
+        }
+    }
+    out
+}
+
 /// `VmRSS` and `RssAnon` of `/proc/<pid>/status`.
 pub fn memory_of(pid: u32) -> Option<(u64, u64)> {
     let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;

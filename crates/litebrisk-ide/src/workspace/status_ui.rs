@@ -215,6 +215,15 @@ impl Workspace {
                     })),
             );
         }
+        right = right.children(self.memory_figure(cx).map(|m| {
+            widget("sb-memory")
+                .cursor_pointer()
+                .child(m)
+                .when(!self.memory_list_open(), |d| {
+                    d.tooltip(|_, cx| cx.new(|_| super::Tip(i18n::tr("Memory used by Litebrisk IDE and what it started").into())).into())
+                })
+                .on_click(cx.listener(|this, _, window, cx| this.toggle_memory_list(window, cx)))
+        }));
         // Left: the tasks indicator (a spinner and the first task), then the last message.
         let indicator = (!tasks.is_empty()).then(|| {
             let more = tasks.len() - 1;

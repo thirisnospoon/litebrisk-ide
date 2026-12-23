@@ -67,6 +67,7 @@ mod local_refs;
 mod lsp_ui;
 mod main_menu;
 mod memory_ui;
+mod memory_use_ui;
 mod menu_ui;
 mod notebook_ui;
 mod open_ui;
@@ -577,10 +578,10 @@ pub struct Workspace {
     http: http_ui::Http,
     compare: compare_ui::Compare,
     docker: docker_ui::Docker,
-    debug: Entity<debug::DebugModel>,
     /// The debug session in front; `debugs` has them all.
-    /// Created on first open of the Python Console.
+    debug: Entity<debug::DebugModel>,
     debugs: debug::Sessions,
+    /// Created on first open of the Python Console.
     pyc: Option<console_ui::PyConsole>,
     /// The "press the keys" box of Keymap.
     key_capture: Option<keymap_ui::KeyCapture>,
@@ -610,9 +611,9 @@ pub struct Workspace {
     prof_pending: Option<profile_ui::Pending>,
     /// Before launch steps in progress.
     before: Option<before_launch_ui::Chain>,
-    /// The configuration whose Before launch just passed (its launch skips the check once).
     /// Members of a Compound whose Before launch steps wait for their turn.
     before_members: std::collections::VecDeque<(run::RunConfig, before_launch_ui::Then)>,
+    /// The configuration whose Before launch just passed (its launch skips the check once).
     before_passed: Option<String>,
     /// The last `http(s)://` link opened from the Run console.
     last_url: Option<String>,
@@ -656,6 +657,7 @@ pub struct Workspace {
     popup: Option<Popup>,
     /// Created on first Alt+F12 — no shell process until the user asks for one.
     terminal: Option<Entity<TerminalPanel>>,
+    memory: memory_use_ui::MemoryUse,
     resolver: KeyResolver,
     focus: FocusHandle,
     tree_focus: FocusHandle,
@@ -909,9 +911,9 @@ impl Workspace {
             compare: Default::default(),
             docker: Default::default(),
             debug,
+            debugs,
             pyc: None,
             key_capture: None,
-            debugs,
             keymap_gen: crate::keymap_store::generation(),
             ra_history: Vec::new(),
             coverage: coverage_ui::Coverage::new(cx),
@@ -925,9 +927,9 @@ impl Workspace {
             profile: profile_ui::Profiler::new(cx),
             prof_pending: None,
             before: None,
+            before_members: Default::default(),
             before_passed: None,
             last_url: None,
-            before_members: Default::default(),
             test_marks: Default::default(),
             packages: None,
             todo: todo_ui::Todo::new(cx),
@@ -949,6 +951,7 @@ impl Workspace {
             bottom: None,
             popup: None,
             terminal: None,
+            memory: Default::default(),
             resolver: KeyResolver::new(crate::keymap_store::effective()),
             focus,
             tree_focus,
@@ -1455,6 +1458,11 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
+        if self.memory_list_open() {
+            self.memory_list_key(e, window, cx);
+            cx.stop_propagation();
+            return;
+        }
         if self.db.dialog_open(cx) {
             self.db_dialog_key(e, window, cx);
             cx.stop_propagation();
@@ -1662,6 +1670,7 @@ impl Workspace {
             A::ToggleDatabaseWindow,
             A::TogglePlotsWindow,
             A::Rerun,
+            A::RepeatFailure,
             A::SelectRunConfiguration,
             A::TogglePythonConsole,
             A::TogglePythonPackages,
@@ -1670,7 +1679,6 @@ impl Workspace {
         ];
         let Some(term) = term else { return };
         let k = &e.keystroke;
-            A::RepeatFailure,
         let plain_esc = k.key == "escape" && !k.modifiers.shift && !k.modifiers.control && !k.modifiers.alt;
         if plain_esc && !term.read(cx).alt_screen() && !term.read(cx).search_open() {
             self.focus_editor(window, cx);
@@ -1904,6 +1912,7 @@ impl Workspace {
             | A::EvaluateExpression
             | A::PauseProgram
             | A::RerunDebug
+            | A::StopAllDebugSessions
             | A::AddToWatches
             | A::MuteBreakpoints
             | A::SmartStepInto
@@ -1912,7 +1921,6 @@ impl Workspace {
                 self.debug_action(action, window, cx);
             }
             A::ToggleBookmark | A::ToggleBookmarkWithMnemonic | A::ShowBookmarks | A::FileStructurePopup => {
-            | A::StopAllDebugSessions
                 self.bookmark_action(action, window, cx);
             }
             A::CloseOtherTabs
@@ -2012,6 +2020,7 @@ impl Workspace {
             }
             // Enter / F4 in the Project view are bound to this action, so the resolver takes
             // them before `tree_key` sees the key.
+            A::MemoryUse => self.toggle_memory_list(window, cx),
             A::OpenSelected if self.tree_focus.is_focused(window) => {
                 self.tree_key("enter", window, cx);
             }
@@ -3246,6 +3255,19 @@ impl Workspace {
                         cx.notify();
                     })),
             )
+            .children(self.memory_figure(cx).map(|m| {
+                div()
+                    .id("sb-memory")
+                    .px(px(8.))
+                    .rounded(px(4.))
+                    .hover(|s| s.bg(Theme::hover_row()))
+                    .cursor_pointer()
+                    .child(m)
+                    .when(!self.memory_list_open(), |d| {
+                        d.tooltip(|_, cx| cx.new(|_| Tip(tr("Memory used by Litebrisk IDE and what it started").into())).into())
+                    })
+                    .on_click(cx.listener(|this, _, window, cx| this.toggle_memory_list(window, cx)))
+            }))
             .into_any_element()
     }
 
@@ -3893,6 +3915,7 @@ impl Render for Workspace {
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
+            .children(self.render_memory_list(cx).map(|e| fade_in("memory-list-in", e, Enter::Popup)))
             .children(self.render_first_run(cx).map(|e| fade_in("first-run-in", e, Enter::Dialog)))
             .children(self.render_menu(viewport, cx).map(|e| fade_in("menu-in", e, Enter::Menu)))
             .children(crate::stall::frame_probe())

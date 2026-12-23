@@ -236,6 +236,7 @@ actions! {
     ZoomOutIde => "Zoom Out IDE", "View";
     ResetIdeZoom => "Reset IDE Zoom", "View";
     QuickSwitchTheme => "Switch Theme...", "View";
+    MemoryUse => "Memory Use", "View";
     ToggleDistractionFreeMode => "Toggle Distraction Free Mode", "Appearance";
     ToggleZenMode => "Toggle Zen Mode", "Appearance";
     ExportSettings => "Export Settings...", "File";
@@ -255,8 +256,8 @@ actions! {
     DebugContext => "Debug Context Configuration", "Run";
     Stop => "Stop", "Run";
     Rerun => "Rerun", "Run";
-    RunAnything => "Run Anything", "Run";
     RepeatFailure => "Run Again and Stop at the Failure", "Run";
+    RunAnything => "Run Anything", "Run";
     AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
     Profile => "Profile", "Run";
@@ -279,8 +280,8 @@ actions! {
     EvaluateExpression => "Evaluate Expression", "Run";
     PauseProgram => "Pause Program", "Run";
     RerunDebug => "Rerun Debug Session", "Run";
-    AddToWatches => "Add to Watches", "Run";
     StopAllDebugSessions => "Stop All Debug Sessions", "Run";
+    AddToWatches => "Add to Watches", "Run";
 
     // VCS
     Commit => "Commit", "Git";

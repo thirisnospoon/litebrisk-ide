@@ -145,6 +145,10 @@ impl PyConsole {
         self.console.is_some()
     }
 
+    pub fn pid(&self) -> Option<u32> {
+        self.console.as_ref().map(Console::pid)
+    }
+
     fn print(&mut self, text: &str, kind: Kind) {
         // Output arrives in chunks: continue the last unfinished line of the same kind.
         let mut parts = text.split('\n');
