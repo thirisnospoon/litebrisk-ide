@@ -349,6 +349,18 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - `Ctrl+Shift+T` Go to Test: from `shapes.py` to `test_shapes.py` or `shapes_test.py` (the one closest in the tree first) and back, landing on `test_area` from `area`, `TestShape` from `Shape` and the other way round. When there is no test, Create New Test… writes `test_shapes.py` into the project's `tests` folder (or next to the module) with an import and a failing test for the function or class at the caret: pytest style, or a `TestCase` when the default test runner is Unittests.
 - `Ctrl+Alt+←/→` Back / Forward. `Ctrl+Shift+E` Recent Locations (press again for changed locations only). `Ctrl+Shift+Backspace` Last Edit Location.
 - Bookmarks: `F11` toggles a bookmark, `Ctrl+F11` adds one with a mnemonic (digit or letter), `Ctrl+<digit>` jumps to it, `Shift+F11` and the Bookmarks tool window (`Alt+2`) list them. Bookmarks move with edits and persist between sessions.
+- A bookmark can have a description of several lines: Navigate › Edit Bookmark Description… (it sets the bookmark when there is none), or `F2` in the Bookmarks window; `Ctrl+Enter` saves. Its first line stands after the code when nothing more important does (Settings › Editor › Bookmarks). They are notes for yourself: they are kept in Litebrisk IDE's settings folder, never in the project or in Git.
+- When a file changed while nobody followed (a branch switch, another program), a bookmark is found again by its line and the lines around it, also in a file that was renamed or moved. One that is not found stays in the window under "Not found any more" with its description. It is back when its line is, or Put at the Caret places it anew.
+- The Bookmarks window searches in descriptions, code and paths (`Ctrl+F`) and exports all of it as a Markdown page. Removing a bookmark with a description can be taken back: Navigate › Restore Removed Bookmark. Secrets in the remembered lines are stored as dots.
+
+### Code tours
+
+- A tour is a walk through the code, a step per place, kept in the project as `.tours/*.tour` (the CodeTour format; fields that are not known here are kept). A project that has tours gets the Code Tours tool window, with its stripe button and an entry in View › Tool Windows. Start Tour is also in the right-click menu of a `.tour` file in the Project view.
+- A step opens its file and shows a card under the line: Markdown text, Back and Next. On the card `→`, `Enter` or `Space` goes on, `←` goes back and `Esc` ends the tour; the editor stays usable. Links to other steps (`[#3]`) and to files of the project work.
+- When the lines have moved, a step is found by its `pattern`, then by the tour's marker in the code (`stepMarker`), then by its number. A step whose line is gone says so.
+- Commands in a tour are shown and never run. A path that leads out of the project is not opened.
+- Tools › Code Tours › New Code Tour… begins one at the caret; Add Code Tour Step… puts the next step at the caret. The pencil on the card changes a step's text, moves it to the caret or deletes it; a step's right-click menu in the window moves it up or down. No file is written before Save, and a file that was changed meanwhile is not written over.
+- Settings › Tools › Code tours switches all of it off.
 
 ### Find in Files
 
@@ -914,6 +926,25 @@ A line has one text after its end: a problem goes before a value, a value before
   - Click a review comment (in the diff, or a thread in Overview) to reply in its thread, or to resolve or unresolve it. Resolved threads are marked in Overview.
   - Review: Comment, Approve or Request changes, with a summary. Submit sends the pending line comments with it; Discard pending drops them. Pending comments live only in this window until they are sent.
   - Merge: the header shows the merge state ("Ready to merge", conflicts, failing checks, a required review, behind the base, blocked by protection rules), and the bar lists all of it. The bar offers only the methods the repository allows (merge commit, squash, rebase), plus Delete branch, which follows the repository's setting. Conflicts, a draft and protection rules disable Merge.
+
+### GitHub Actions
+
+- The tab Actions beside Pull Requests, or Git › View GitHub Actions. Only for a project with a remote on github.com. It works through `gh` like Pull Requests, so no token is kept, and nothing is asked before the tab is opened once in the project.
+- The list shows the runs of the current branch first: workflow, commit, branch, who, what started it, how long it took and its state. Filters: workflow, branch, state, mine. More are loaded at its end.
+- A run shows its jobs as a graph by `needs`, each with a bar for its share of the time. The jobs of a matrix are one node that opens. Below are the steps with their times as bars, so the slow one is seen at once.
+- The log of a job has GitHub's groups folded, colours, times on demand and a search (`Ctrl+F`). It opens at the first error, and `F2` goes to the next. A file path in it opens the file at the line, found again when the file has changed since that commit; a line that is gone is shown in the file as it was. The annotations of the run stand after the lines they are about.
+- A run that is going on is followed until it ends: the pauses between questions grow after failures and with the calls GitHub has left, and nothing is asked while the window is hidden. GitHub gives the log of a job only when the job has ended.
+- Re-run all jobs, the failed ones or one job, with debug logging if wanted; cancel; Run Workflow… shows the inputs of `workflow_dispatch` as a form. Each asks first. Artifacts are listed with their size and are downloaded on a click only, to where you say.
+- Trends: how long the last runs of the workflow took, whether it gets slower, and how often it fails.
+- Once Actions is used in a project, the Git log and the branch in the title bar have the state of a commit's runs, a workflow's `.yml` file has its last result in the gutter, and the end of a run of your own push is told once.
+- Settings › Tools › GitHub › Show Actions switches all of it off.
+
+### GitHub issues
+
+- The tab Issues beside Pull Requests, or Tools › Tasks & Contexts › View Issues, for a project on github.com and through `gh`. Search in GitHub's own words, with filters for open or closed, mine and labels. An issue shows its Markdown, comments, labels, assignees and linked pull requests.
+- Comment, close, reopen, assign, labels, and Create Issue…, also from the editor's Git menu: a TODO comment or the selection becomes the text, with a permanent link when the commit is on GitHub, else with the code itself (without its secrets). Everything others would see is shown and asked for before it is sent.
+- Start Work makes a branch, named by the template in Settings › Tools › GitHub (`{number}`, `{title}`, `{user}`), and puts "Title (#number)" into the commit message. The open files are remembered with the task: Tools › Tasks & Contexts › Open Task… goes to another task, its branch and its files.
+- Settings › Tools › GitHub › Show Issues switches it off.
 
 ### GitLab merge requests
 
