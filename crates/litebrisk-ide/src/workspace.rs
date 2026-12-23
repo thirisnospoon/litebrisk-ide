@@ -483,8 +483,6 @@ enum Target {
     PutLabel(String),
     /// Create a scratch file with this extension.
     NewScratch(&'static str),
-    /// Create a Python scratch file that runs as it is typed.
-    NewLiveScratch,
     /// A place in a file: line, column (Recent Locations, Go to Line:Column).
     Place(PathBuf, usize, usize),
     /// Set the edited breakpoint's condition (empty: none).
@@ -2470,7 +2468,6 @@ impl Workspace {
                         self.focus_editor(window, cx);
                     }
                     Some(Target::NewScratch(ext)) => self.create_scratch(ext, window, cx),
-                    Some(Target::NewLiveScratch) => self.create_live_scratch(window, cx),
                     Some(Target::Place(path, line, col)) => {
                         self.navigate_to(lsp_ui::NavPos { path, line, col }, window, cx);
                         self.focus_editor(window, cx);
@@ -3531,7 +3528,7 @@ impl Workspace {
             Target::Clip(_) => ("¶", Theme::text_muted()),
             Target::History(..) => ("◷", Theme::text_muted()),
             Target::PutLabel(_) => ("▮", Theme::bookmark()),
-            Target::NewScratch(_) | Target::NewLiveScratch => ("✎", Theme::text_muted()),
+            Target::NewScratch(_) => ("✎", Theme::text_muted()),
             Target::Place(..) => ("◷", Theme::text_muted()),
             Target::BpCondition(_) | Target::BpRemove => ("●", Theme::breakpoint()),
             Target::BpLog(_) => ("●", Theme::warning()),

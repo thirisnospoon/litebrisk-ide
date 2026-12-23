@@ -170,6 +170,10 @@ impl Workspace {
             | A::GridExport => self.db_action_enabled(a, cx),
             A::ToggleCsvTable => self.active_editor().is_some_and(|e| e.read(cx).is_table()),
             A::CopyCodeAsPicture => self.picture_editor(cx).is_some(),
+            A::ShowLineValue => match self.active.and_then(|i| self.tabs.get(i)) {
+                Some(super::Tab::Notebook(_)) => true,
+                _ => self.active_editor().is_some_and(|e| e.read(cx).is_python()),
+            },
             _ => true,
         }
     }
@@ -278,8 +282,6 @@ impl Workspace {
         if python {
             v.push(self.action_entry(&trf("Run '{name}'", &[("name", &name)]), Action::RunContext, true, true));
             v.push(self.action_entry(tr("Execute Selection in Python Console"), Action::ExecuteSelection, true, true));
-            v.push(self.action_entry(tr(Action::ShowLineValue.info().title), Action::ShowLineValue, true, true));
-            v.push(self.action_entry(tr(Action::LiveResults.info().title), Action::LiveResults, true, true));
             if self.debug.read(cx).paused_thread().is_some() {
                 v.push(self.action_entry(tr("Jump to Cursor (Set Next Statement)"), Action::SetNextStatement, true, true));
             }

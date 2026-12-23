@@ -98,31 +98,10 @@ impl Workspace {
                 langs.insert(0, l);
             }
         }
-        let mut items: Vec<PopupItem> = langs
+        langs
             .into_iter()
             .map(|(t, x)| PopupItem { label: t.to_string(), detail: format!(".{}", x.trim()), hint: String::new(), target: Target::NewScratch(x) })
-            .collect();
-        let python = items.iter().position(|i| i.detail == ".py").map_or(0, |i| i + 1);
-        items.insert(
-            python,
-            PopupItem {
-                label: i18n::tr("Python with live results").into(),
-                detail: i18n::tr("runs as you type").into(),
-                hint: String::new(),
-                target: Target::NewLiveScratch,
-            },
-        );
-        items
-    }
-
-    /// A Python scratch with live results switched on.
-    pub(super) fn create_live_scratch(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let before = self.active_editor().map(|e| e.entity_id());
-        self.create_scratch("py", window, cx);
-        // Still the same one: the file could not be created, and the status bar says why.
-        if let Some(ed) = self.active_editor().filter(|e| Some(e.entity_id()) != before).cloned() {
-            self.live_on(&ed, cx);
-        }
+            .collect()
     }
 
     pub(super) fn create_scratch(&mut self, ext: &'static str, window: &mut Window, cx: &mut Context<Self>) {

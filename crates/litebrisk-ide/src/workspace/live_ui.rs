@@ -1,6 +1,7 @@
 //! Live results: a Python scratch file runs after each pause in typing, and what its lines
-//! gave appears after them (`editor/results.rs`). Only where it was switched on, which the
-//! strip above the text says; for a file that is not a scratch it asks first.
+//! gave appears after them (`editor/results.rs`). Only where it was switched on, in the corner
+//! of the scratch file's tab; a strip above the text says that it runs. Another file has no
+//! switch, and the action asks first there.
 //!
 //! The code runs in a process of its own (`run::live`). One that does not end, takes too much
 //! memory or crashes is stopped, and the next edit starts a new one.
@@ -81,7 +82,18 @@ impl LiveRun {
     }
 }
 
+fn is_scratch(e: &Editor) -> bool {
+    e.path.as_ref().is_some_and(|p| p.starts_with(super::scratch_ui::scratch_dir()))
+}
+
 impl Workspace {
+    /// A Python scratch file has the switch in its corner.
+    pub(super) fn offer_live(&mut self, ed: &Entity<Editor>, cx: &mut Context<Self>) {
+        if ed.read(cx).is_python() && is_scratch(ed.read(cx)) {
+            ed.update(cx, |e, _| e.live_switch = true);
+        }
+    }
+
     /// The Live Results action: on or off in the active editor.
     pub(super) fn toggle_live(&mut self, cx: &mut Context<Self>) {
         let Some(ed) = self.active_editor().filter(|e| e.read(cx).is_python() && e.read(cx).path.is_some()).cloned() else {
@@ -91,8 +103,7 @@ impl Workspace {
         if self.live.contains_key(&ed.entity_id()) {
             return self.live_off(&ed, cx);
         }
-        let scratch = ed.read(cx).path.as_ref().is_some_and(|p| p.starts_with(super::scratch_ui::scratch_dir()));
-        if scratch {
+        if is_scratch(ed.read(cx)) {
             return self.live_on(&ed, cx);
         }
         // A project's code may write files, call services: it runs only after a clear yes.
@@ -155,7 +166,7 @@ impl Workspace {
     pub(super) fn live_cmd(&mut self, ed: &Entity<Editor>, cmd: LiveCmd, cx: &mut Context<Self>) {
         match cmd {
             LiveCmd::Run => self.live_start(ed.entity_id(), cx),
-            LiveCmd::TurnOff => self.live_off(ed, cx),
+            LiveCmd::Toggle => self.toggle_live(cx),
         }
     }
 

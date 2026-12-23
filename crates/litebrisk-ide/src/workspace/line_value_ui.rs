@@ -1,14 +1,17 @@
-//! Show Value Beside the Line (Alt+Shift+R): the selection, or the caret's statement, runs in
-//! the Python Console's session and its value appears after the line, without opening the
-//! console; in a notebook cell it runs in the notebook's kernel. An edit or Esc removes it.
+//! Show Value Beside the Line (Alt+Shift+R, Alt+Enter): the selection, or the caret's
+//! statement, runs in the Python Console's session and its value appears after the line,
+//! without opening the console; in a notebook cell it runs in the notebook's kernel. An edit
+//! or Esc removes it.
 
 use super::console_ui::Snippet;
+use super::problems_ui::Intent;
 use super::script_cells_ui::dedent;
-use super::Workspace;
+use super::{PopupItem, Target, Workspace};
 use crate::editor::{Editor, LineResult, ResultKind};
 use crate::notebook_view::NotebookView;
 use gpui::{Context, Entity, WeakEntity, Window};
 use i18n::tr;
+use keymap::Action;
 use run::value::Answer;
 
 /// The place that waits for a value.
@@ -64,6 +67,22 @@ impl Workspace {
             self.status = tr("Values are shown in Python code").into();
             return cx.notify();
         };
+        self.show_value_in(ed, cx);
+    }
+
+    /// The Alt+Enter entry, where the caret or the selection has code to run.
+    pub(super) fn value_item(&self, ed: &Entity<Editor>, cx: &mut Context<Self>) -> Option<PopupItem> {
+        ed.update(cx, |e, _| asked(e))?;
+        let runs_in = if self.notebook_of(ed, cx).is_some() { tr("runs it in the notebook's kernel") } else { tr("runs it in the Python Console") };
+        Some(PopupItem {
+            label: tr(Action::ShowLineValue.info().title).into(),
+            detail: runs_in.into(),
+            hint: String::new(),
+            target: Target::Intention(Box::new(Intent::ShowValue(ed.clone()))),
+        })
+    }
+
+    pub(super) fn show_value_in(&mut self, ed: Entity<Editor>, cx: &mut Context<Self>) {
         let Some(Asked { code, line, after }) = ed.update(cx, |e, _| asked(e)) else {
             self.status = tr("No value on this line").into();
             return cx.notify();
@@ -91,8 +110,15 @@ impl Workspace {
             Ok(a) => result_of(a),
             Err(why) => LineResult { kind: ResultKind::Error, text: why.into(), full: String::new() },
         };
-        // The editor may be closed by now.
-        let _ = to.editor.update(cx, |e, cx| e.answer_result(to.request, result, cx));
+        let hidden = to.editor.update(cx, |e, cx| {
+            e.answer_result(to.request, result, cx);
+            e.result_behind_problem(to.request)
+        });
+        // An error: the editor is closed by now.
+        if let Ok(Some(text)) = hidden {
+            self.status = text.to_string();
+            cx.notify();
+        }
     }
 
     /// The kernel's answer to `request`, asked for in a cell of `nb`; None when it is gone.

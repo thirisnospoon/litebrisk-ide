@@ -306,6 +306,8 @@ pub struct Editor {
     line_end_texts: line_end::PaintedTexts,
     /// What the code gave, after its lines (editor/results.rs).
     results: results::LineResults,
+    /// The tab's corner has the switch of live results.
+    pub live_switch: bool,
     _live: Live,
 }
 
@@ -610,6 +612,7 @@ impl Editor {
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
+            live_switch: false,
             coverage: None,
             vcs_version: u64::MAX,
             show_gutter: true,
@@ -732,6 +735,7 @@ impl Editor {
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
+            live_switch: false,
             coverage: None,
             vcs_version: u64::MAX,
             show_gutter: false,
@@ -2127,6 +2131,7 @@ impl Render for Editor {
                 diff_blocks: std::mem::take(&mut self.diff_blocks),
             })
             .when(self.shows_widget(), |d| d.child(self.render_widget(cx)))
+            .when(self.shows_live_switch(), |d| d.child(self.render_live_switch(cx)))
             .when_some(self.render_tooltip(cx), |d, t| d.child(t))
             .when_some(self.render_stripe_tip(), |d, t| d.child(t))
             .when_some(self.render_map_preview().filter(|_| self.stripe.hover.is_none()), |d, t| d.child(t))
@@ -3210,7 +3215,7 @@ impl Element for EditorElement {
         let mut line_ends = Vec::new();
         if !is_field && !self.diff_bg {
             let right = bounds.right() - px(ed.bar_w() + 8.);
-            let widget = ed.widget_width();
+            let widget = ed.widget_width() + ed.live_switch_width();
             for (i, &l) in rows.iter().enumerate() {
                 let k = n_rows(l);
                 let mut x = if k > 1 { x_of(l, b.line_len(l)) } else { text_x + pp.lines[i].width };

@@ -1,6 +1,6 @@
 //! What the code gave, after its lines: a value asked for with Show Value Beside the Line, and
-//! the live results of a scratch file. `line_end.rs` draws them before the line's problem and
-//! author. The workspace runs the code (`workspace/line_value_ui.rs`, `workspace/live_ui.rs`).
+//! the live results of a scratch file. `line_end.rs` draws them where a line has no problem.
+//! The workspace runs the code (`workspace/line_value_ui.rs`, `workspace/live_ui.rs`).
 
 use super::{Anchor, Editor, EditorEvent};
 use crate::theme::Theme;
@@ -17,6 +17,8 @@ pub enum ResultKind {
     /// Why there is no value.
     Note,
 }
+
+const SWITCH_W: f32 = 58.;
 
 /// A result as the workspace gives it.
 #[derive(Clone, Debug)]
@@ -53,7 +55,7 @@ pub enum LiveState {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LiveCmd {
     Run,
-    TurnOff,
+    Toggle,
 }
 
 #[derive(Default)]
@@ -173,17 +175,22 @@ impl Editor {
         cx.notify();
     }
 
-    /// The results after `line`, each with whether it is a live one.
-    pub(super) fn line_results(&self, line: usize) -> Vec<(bool, ResultKind, SharedString)> {
+    /// The result after `line`, and whether it is a live one: what was asked for goes first.
+    pub(super) fn line_result(&self, line: usize) -> Option<(bool, ResultKind, SharedString)> {
         let r = &self.results;
         if r.is_empty() {
-            return Vec::new();
+            return None;
         }
         let on_line = self.buffer.line_start(line)..=self.buffer.line_end(line);
-        let asked = r.asked.iter().filter(|i| on_line.contains(&i.at)).map(|i| (false, i));
-        let from = r.live.partition_point(|i| i.at < *on_line.start());
-        let live = r.live[from..].iter().take_while(|i| on_line.contains(&i.at)).map(|i| (true, i));
-        asked.chain(live).map(|(is_live, i)| (is_live, i.kind, i.text.clone())).collect()
+        let asked = r.asked.iter().find(|i| on_line.contains(&i.at)).map(|i| (false, i));
+        let live = || r.live.get(r.live.partition_point(|i| i.at < *on_line.start())).filter(|i| on_line.contains(&i.at)).map(|i| (true, i));
+        asked.or_else(live).map(|(is_live, i)| (is_live, i.kind, i.text.clone()))
+    }
+
+    /// The answer to `request` when its line shows a problem instead.
+    pub fn result_behind_problem(&self, request: u64) -> Option<SharedString> {
+        let i = self.results.asked.iter().find(|i| i.request == request)?;
+        self.shown_problem(self.buffer.pos_to_line_col(i.at).0, true).map(|_| i.text.clone())
     }
 
     /// The pointer moved; true over a result.
@@ -220,22 +227,6 @@ impl Editor {
             LiveState::Syntax(l) => (trf("Syntax error in line {line}", &[("line", &line(*l))]), Theme::error()),
             LiveState::Stopped(why) => (why.clone(), Theme::error()),
         };
-        let button = |id: &'static str, label: &'static str, cmd: LiveCmd, cx: &mut Context<Self>| {
-            div()
-                .id(id)
-                .flex_none()
-                .px(px(8.))
-                .h(px(20.))
-                .flex()
-                .items_center()
-                .rounded(px(4.))
-                .border_1()
-                .border_color(Theme::divider())
-                .cursor_pointer()
-                .hover(|s| s.bg(Theme::hover_row()))
-                .on_click(cx.listener(move |_, _, _, cx| cx.emit(EditorEvent::Live(cmd))))
-                .child(label)
-        };
         Some(
             div()
                 .id("live-strip")
@@ -254,10 +245,66 @@ impl Editor {
                 .child(crate::icons::icon("play", 13., Theme::run_icon()))
                 .child(div().flex_1().min_w(px(0.)).truncate().child(tr("Live results: this code really runs as you type")))
                 .child(div().flex_none().max_w(px(420.)).truncate().text_color(color).child(text))
-                .child(button("live-run", tr("Run Again"), LiveCmd::Run, cx))
-                .child(button("live-off", tr("Turn Off"), LiveCmd::TurnOff, cx))
+                .child(
+                    div()
+                        .id("live-run")
+                        .flex_none()
+                        .px(px(8.))
+                        .h(px(20.))
+                        .flex()
+                        .items_center()
+                        .rounded(px(4.))
+                        .border_1()
+                        .border_color(Theme::divider())
+                        .cursor_pointer()
+                        .hover(|s| s.bg(Theme::hover_row()))
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(EditorEvent::Live(LiveCmd::Run))))
+                        .child(tr("Run Again")),
+                )
                 .into_any_element(),
         )
+    }
+
+    /// In a scratch file, and wherever live results are on.
+    pub(super) fn shows_live_switch(&self) -> bool {
+        self.live_switch || self.results.mode.is_some()
+    }
+
+    pub(super) fn live_switch_width(&self) -> Pixels {
+        if self.shows_live_switch() {
+            px(SWITCH_W + 4.)
+        } else {
+            px(0.)
+        }
+    }
+
+    /// The switch in the tab's corner, before the problem counts.
+    pub(super) fn render_live_switch(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let on = self.results.mode.is_some();
+        let color = if on { Theme::text() } else { Theme::text_muted() };
+        div()
+            .id("live-switch")
+            .absolute()
+            .top(px(2.))
+            .right(px(self.bar_w() + 6.) + self.widget_width())
+            .w(px(SWITCH_W))
+            .h(px(22.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .gap(px(4.))
+            .rounded(px(4.))
+            .font_family(crate::theme::ui_font())
+            .text_size(px(12.))
+            .text_color(color)
+            .bg(if on { Theme::selection_row() } else { Theme::editor_bg() })
+            .when(!on, |d| d.hover(|s| s.bg(Theme::hover_row())))
+            .cursor_pointer()
+            .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Live results: run this file as you type and show what its lines give").into())).into())
+            .child(crate::icons::icon("play", 12., color))
+            .child(tr("Live"))
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(EditorEvent::Live(LiveCmd::Toggle))))
     }
 
     /// Smokes: the full text of the results after `line`.

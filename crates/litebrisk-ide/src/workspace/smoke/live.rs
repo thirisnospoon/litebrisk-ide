@@ -6,7 +6,8 @@
 
 use crate::editor::{Editor, LiveState};
 use crate::notebook_view::{KState, NotebookView};
-use crate::workspace::{Tab, Workspace};
+use crate::workspace::problems_ui::Intent;
+use crate::workspace::{Tab, Target, Workspace};
 use gpui::{AsyncWindowContext, Context, Entity, Focusable, WeakEntity, Window};
 use keymap::Action;
 use std::path::Path;
@@ -131,6 +132,12 @@ async fn values(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowCont
         s.check(false, "a file to evaluate in", ());
         return true;
     };
+    platform::trust::set_restricted(true);
+    s.press(&ed, Some(2), "alt-shift-r", cx);
+    s.shows(&ed, 2, "does not run", "an untrusted project starts no console", cx).await;
+    let none = s.this.update(cx, |t, _| t.pyc.as_ref().is_none_or(|p| !p.running())).unwrap_or(false);
+    s.check(none, "and no process", none);
+    platform::trust::set_restricted(false);
     for l in [0, 2, 3, 4] {
         s.press(&ed, Some(l), "alt-shift-r", cx);
     }
@@ -146,8 +153,29 @@ async fn values(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowCont
         e.close_insight();
         cx.notify();
     });
+    // Next to the code, or in the status bar where the line has a problem.
     s.press(&ed, Some(5), "alt-shift-r", cx);
-    s.shows(&ed, 5, "ZeroDivisionError", "an error is shown too", cx).await;
+    let ends = |cx: &gpui::App| ed.read(cx).line_ends_for_smoke(5).unwrap_or_default();
+    let is_error = |t: &str| t.contains("ZeroDivisionError");
+    let told = s.until(cx, 20, |t, cx| is_error(&t.status) || ends(cx).iter().any(|t| is_error(t))).await;
+    let got = s.this.update(cx, |t, cx| (t.status.clone(), ends(cx))).unwrap_or_default();
+    s.check(told && got.1.len() == 1, "an error is told, in one text after the line", got);
+    // The same through Alt+Enter.
+    let _ = ed.update(cx, |e, cx| e.move_to_line(6, cx));
+    s.press(&ed, None, "alt-enter", cx);
+    let picked = s.until(cx, 15, |t, _| t.popup.is_some()).await;
+    let _ = s.this.update_in(cx, |t, window, cx| {
+        let item = t.problems.intents.iter().find_map(|i| match &i.target {
+            Target::Intention(i) if matches!(**i, Intent::ShowValue(_)) => Some((**i).clone()),
+            _ => None,
+        });
+        t.popup = None;
+        if let Some(i) = item {
+            t.apply_intent(i, window, cx);
+        }
+    });
+    s.check(picked, "Alt+Enter opens on the line", picked);
+    s.shows(&ed, 6, "[0, 1, 4, 9]", "Alt+Enter offers the value of an `if` line", cx).await;
     s.press(&ed, Some(7), "alt-shift-r", cx);
     s.shows(&ed, 7, "9", "an indented statement", cx).await;
     s.press(&ed, Some(8), "alt-shift-r", cx);
@@ -180,13 +208,23 @@ async fn values(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowCont
 /// Live results. False: stay open.
 async fn live(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowContext) -> bool {
     let ed = s.this.update_in(cx, |t, window, cx| {
-        t.create_live_scratch(window, cx);
+        t.create_scratch("py", window, cx);
         t.active_editor().cloned()
     });
     let Some(ed) = ed.ok().flatten() else {
         s.check(false, "a live scratch file", ());
         return true;
     };
+    let _ = s.this.update_in(cx, |t, window, cx| {
+        platform::trust::set_restricted(true);
+        t.dispatch(Action::LiveResults, window, cx);
+        platform::trust::set_restricted(false);
+    });
+    let offered = ed.update(cx, |e, _| e.live_switch).unwrap_or(false);
+    s.check(offered, "a scratch file has the switch", offered);
+    let refused = s.this.update(cx, |t, cx| ed.read(cx).live_state().is_none() && t.live_processes_for_smoke() == 0).unwrap_or(false);
+    s.check(refused, "nothing runs in an untrusted project", refused);
+    let _ = s.this.update_in(cx, |t, window, cx| t.dispatch(Action::LiveResults, window, cx));
     Smoke::set_text(&ed, LIVE, cx);
     s.shows(&ed, 2, "3", "a line in a loop shows its values", cx).await;
     s.shows(&ed, 3, "sum 3", "printed text is shown at its line", cx).await;
@@ -228,7 +266,8 @@ async fn live(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowContex
 
     // A project file: nothing runs without a yes.
     let mark = root.join("ran.txt");
-    let _ = open(s, &root.join("effect.py"), "open('ran.txt', 'w').close()\n", cx);
+    let switch = open(s, &root.join("effect.py"), "open('ran.txt', 'w').close()\n", cx).and_then(|e| e.update(cx, |e, _| e.live_switch).ok());
+    s.check(switch == Some(false), "a project file has no switch", switch);
     let _ = s.this.update_in(cx, |t, window, cx| t.dispatch(Action::LiveResults, window, cx));
     cx.background_executor().timer(Duration::from_millis(1500)).await;
     let asked = s.this.update(cx, |t, _| t.popup.is_some() && t.live_processes_for_smoke() == 0).unwrap_or(false);
@@ -256,7 +295,8 @@ async fn cells(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowConte
     let marked = s.until(cx, 40, |_, cx| problems(cx, &ed).iter().any(|p| p.starts_with("1:") && p.contains("missing_name"))).await;
     let got = s.this.update(cx, |_, cx| (problems(cx, &ed), problems(cx, &first))).ok();
     s.check(marked, "an unknown name is marked on its line of the cell", &got);
-    s.check(got.as_ref().is_some_and(|g| g.1.is_empty()), "magics are no problems", &got);
+    let magic = |p: &[String]| p.iter().any(|p| p.starts_with("0:"));
+    s.check(got.as_ref().is_some_and(|g| !magic(&g.0) && !magic(&g.1)), "magics and shell commands are no problems", &got);
 
     let has = |cx: &gpui::App, ed: &Entity<Editor>, name: &str| ed.read(cx).completion_labels_for_smoke().iter().any(|l| l == name);
     let type_in = |s: &Smoke, text: &str, cx: &mut AsyncWindowContext| {
@@ -302,7 +342,10 @@ async fn cells(s: &mut Smoke, root: &Path, hold: bool, cx: &mut AsyncWindowConte
     reset(cx);
     let idle = |cx: &gpui::App| matches!(nb.read(cx).kstate, KState::Idle(_)) && !nb.read(cx).busy();
     s.press(&ed, Some(0), "alt-shift-r", cx);
-    s.shows(&ed, 0, "run a cell first", "without a kernel the cell says what to do", cx).await;
+    // Next to the code, or in the status bar where ty has a problem with the line.
+    let hint = "run a cell first";
+    let told = s.until(cx, 10, |t, cx| t.status.contains(hint) || ed.read(cx).line_ends_for_smoke(0).is_some_and(|t| t.iter().any(|t| t.contains(hint)))).await;
+    s.check(told, "without a kernel the cell says what to do", told);
     let _ = nb.update(cx, |v, cx| v.run_all(cx));
     s.until(cx, 5, |_, cx| nb.read(cx).busy()).await;
     let ran = s.until(cx, 90, |_, cx| idle(cx)).await;

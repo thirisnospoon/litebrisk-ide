@@ -47,6 +47,8 @@ pub(super) enum Intent {
     PickExpression(std::ops::Range<usize>, bool),
     /// Byte-range edits of the active editor's text (Inline), one undo step.
     Edits(Vec<(std::ops::Range<usize>, String)>),
+    /// Show Value Beside the Line, in this editor.
+    ShowValue(Entity<Editor>),
     /// Live results in a file that is not a scratch: the answer to the question.
     LiveResults(bool),
     /// The Rename popup's Preview with this new name.
@@ -296,6 +298,7 @@ impl Workspace {
         self.push_test_results(ed, cx);
         self.push_coverage(ed, cx);
         self.push_route_lines(ed, cx);
+        self.offer_live(ed, cx);
         cx.observe(ed, |this: &mut Self, ed, cx| {
             let v = ed.read(cx).buffer.version();
             let checked = ed.read(cx).is_python()
@@ -830,6 +833,7 @@ impl Workspace {
         };
         let (mut front, mut back, hint) = self.syntax_intentions(&ed, &probs, cx);
         back.extend(conv);
+        back.extend(self.value_item(&ed, cx));
         // Create class comes before Create function.
         let created = self.create_items(&ed, &probs, cx);
         let create_fn = tr("Create function '{name}'").split("{name}").next().unwrap_or_default();
@@ -1110,6 +1114,11 @@ impl Workspace {
         let intent = match intent {
             Intent::SavePatch(p) => return self.save_patch(p, cx),
             Intent::ApplyPatchFrom(p) => return self.apply_patch_from(p, window, cx),
+            // Also a notebook's cell, which is not the active editor.
+            Intent::ShowValue(ed) => {
+                window.focus(&ed.read(cx).focus_handle(cx));
+                return self.show_value_in(ed, cx);
+            }
             other => other,
         };
         self.focus_editor(window, cx);
@@ -1168,7 +1177,7 @@ impl Workspace {
             Intent::ChangeSignature(q) => self.apply_signature(q, window, cx),
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
-            Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) => {}
+            Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) | Intent::ShowValue(_) => {}
             Intent::PickIntroduce(r, field) => self.introduce_at(&ed, r, field, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {

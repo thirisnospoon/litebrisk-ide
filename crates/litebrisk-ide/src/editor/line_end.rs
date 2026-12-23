@@ -1,6 +1,6 @@
-//! What stands after a line's code: what the code gave (`results.rs`), the text of its most
-//! severe problem, and on the caret's line who changed it last ("Andrii, 3 days ago: Fix the
-//! login").
+//! What stands after a line's code, one text a line: its most severe problem, else what the
+//! code gave (`results.rs`), else on the caret's line who changed it last ("Andrii, 3 days
+//! ago: Fix the login").
 //!
 //! Neither moves while the user types. Problems follow the text through the edits, and new
 //! ones are taken in once typing has paused; the blame is that of HEAD, looked up through the
@@ -21,12 +21,14 @@ use std::time::{Duration, Instant};
 const TYPING_REST: Duration = Duration::from_millis(700);
 /// How long the caret rests on a line before its author shows.
 const CARET_REST: Duration = Duration::from_millis(400);
-/// Between the code and the text after it, and between two texts, in columns.
+/// Between the code and the text after it, in columns.
 const GAP: f32 = 3.;
 /// A text with less room than this many columns is not shown.
 const MIN_COLS: f32 = 10.;
 /// Characters of a message that are kept: more than fits on a line.
 const MAX_TEXT: usize = 400;
+/// Ruff's codes for a comparison and an expression whose value nothing uses.
+const UNUSED_VALUE: [&str; 2] = ["B015", "B018"];
 
 struct LineProblem {
     /// Where the problem starts (a char position of the text version `Problems::version`).
@@ -224,13 +226,25 @@ impl Editor {
     }
 
     /// The most severe problem that starts on `line`.
-    fn line_problem(&self, line: usize) -> Option<(Severity, SharedString)> {
+    /// The problem after `line`, as the setting has it. `valued`: the line has a result, so an
+    /// expression that is there only for its value is no problem.
+    pub(super) fn shown_problem(&self, line: usize, valued: bool) -> Option<(Severity, SharedString)> {
+        match settings::line_problems() {
+            LineProblems::Off => None,
+            LineProblems::Caret if line != self.caret_line_col().0 => None,
+            _ => self.line_problem(line, valued),
+        }
+    }
+
+    fn line_problem(&self, line: usize, valued: bool) -> Option<(Severity, SharedString)> {
         let items = &self.line_problems.items;
+        let found = |i: &LineProblem| &self.line_problems.found[i.found.0][i.found.1];
+        let counts = |i: &&LineProblem| !(valued && UNUSED_VALUE.contains(&found(i).code.as_str()));
         let (start, end) = (self.buffer.line_start(line), self.buffer.line_end(line));
         let from = items.partition_point(|i| i.at < start);
-        let worst = items[from..].iter().take_while(|i| i.at <= end).min_by_key(|i| i.severity)?;
+        let worst = items[from..].iter().take_while(|i| i.at <= end).filter(counts).min_by_key(|i| i.severity)?;
         let text = worst.shown.get_or_init(|| {
-            let headline = self.line_problems.found[worst.found.0][worst.found.1].headline();
+            let headline = found(worst).headline();
             super::secrets::masked_message(&headline.chars().take(MAX_TEXT).collect::<String>()).into()
         });
         Some((worst.severity, text.clone()))
@@ -343,40 +357,28 @@ impl Editor {
         let caret_line = self.caret_line_col().0;
         let (mut painted, mut shaped) = (Vec::new(), Vec::new());
         for Place { line, end, right } in places {
-            let on_caret = line == caret_line;
-            let problem = match settings::line_problems() {
-                LineProblems::Off => None,
-                LineProblems::Caret if !on_caret => None,
-                _ => self.line_problem(line),
+            // One text a line, the most important one: a problem, a value, the author.
+            let result = self.line_result(line);
+            let (text, color, hover, kind) = if let Some((severity, text)) = self.shown_problem(line, result.is_some()) {
+                (text, Theme::line_problem(severity), false, Kind::Problem)
+            } else if let Some((live, kind, text)) = result {
+                (text, kind.color(), self.results.hover == Some((line, live)), Kind::Result(live))
+            } else if let Some(author) = self.caret_blame.author.as_ref().filter(|_| line == caret_line) {
+                (author.text.clone(), Theme::line_blame(), self.caret_blame.hover, Kind::Blame)
+            } else {
+                continue;
             };
-            let author = self.caret_blame.author.as_ref().filter(|_| on_caret);
-            let mut x = end.x + char_w * GAP;
-            let mut add = |text: &SharedString, color: Hsla, underlined: bool, kind: Kind, whole: bool| {
-                let Some(label) = fit(text, color, underlined, right - x, whole, char_w, window) else { return };
-                let bounds = Bounds::new(point(x, end.y), size(label.width, px(line_height())));
-                x += label.width + char_w * GAP;
-                painted.push(Painted { line, text: label.text.clone(), bounds, kind });
-                shaped.push((bounds.origin, label));
-            };
-            let results = self.line_results(line);
-            for (live, kind, text) in &results {
-                let hover = self.results.hover == Some((line, *live));
-                add(text, if hover { Theme::accent() } else { kind.color() }, hover, Kind::Result(*live), false);
-            }
-            if let Some((severity, text)) = &problem {
-                add(text, Theme::line_problem(*severity), false, Kind::Problem, false);
-            }
-            if let Some(author) = author {
-                let hover = self.caret_blame.hover;
-                // After another text only when all of it fits.
-                add(&author.text, if hover { Theme::accent() } else { Theme::line_blame() }, hover, Kind::Blame, problem.is_some() || !results.is_empty());
-            }
+            let x = end.x + char_w * GAP;
+            let Some(label) = fit(&text, if hover { Theme::accent() } else { color }, hover, right - x, char_w, window) else { continue };
+            let bounds = Bounds::new(point(x, end.y), size(label.width, px(line_height())));
+            painted.push(Painted { line, text: label.text.clone(), bounds, kind });
+            shaped.push((bounds.origin, label));
         }
         *self.line_end_texts.borrow_mut() = painted;
         shaped
     }
 
-    /// Smokes: the texts after `line` as painted last (results, problem, author), None when one leaves
+    /// Smokes: the texts after `line` as painted last, None when one leaves
     /// the editor or starts on the code.
     #[cfg(feature = "smoke")]
     pub fn line_ends_for_smoke(&self, line: usize) -> Option<Vec<String>> {
@@ -404,9 +406,8 @@ impl Editor {
     }
 }
 
-/// `text` shaped to at most `room`, cut with an ellipsis; None when there is too little room
-/// (for all of it, with `whole`).
-fn fit(text: &SharedString, color: Hsla, underlined: bool, room: Pixels, whole: bool, char_w: Pixels, window: &Window) -> Option<ShapedLine> {
+/// `text` shaped to at most `room`, cut with an ellipsis; None when there is too little room.
+fn fit(text: &SharedString, color: Hsla, underlined: bool, room: Pixels, char_w: Pixels, window: &Window) -> Option<ShapedLine> {
     if text.is_empty() || room < char_w * MIN_COLS {
         return None;
     }
@@ -418,9 +419,6 @@ fn fit(text: &SharedString, color: Hsla, underlined: bool, room: Pixels, whole: 
     let all = shape(text.to_string());
     if all.width <= room {
         return Some(all);
-    }
-    if whole {
-        return None;
     }
     let cut = all.closest_index_for_x(room - shape("\u{2026}".into()).width - px(2.));
     Some(shape(format!("{}\u{2026}", text[..cut].trim_end())))

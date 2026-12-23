@@ -39,8 +39,12 @@ pub fn value_range(tree: &Tree, row: usize) -> Option<Range<usize>> {
     loop {
         let kids = named_children(node);
         let mut on_row = kids.iter().filter(|k| rows(k).contains(&row) && k.kind() != "comment");
-        let first = *on_row.next()?;
-        if let Some(inner) = block_holding(first, row, row) {
+        let mut first = *on_row.next()?;
+        if first.kind() == "decorated_definition" {
+            first = first.child_by_field_name("definition").filter(|d| rows(d).contains(&row))?;
+        }
+        // The block of a `match` starts already after its colon.
+        if let Some(inner) = block_holding(first, row, row).filter(|b| named_children(*b).iter().any(|k| rows(k).contains(&row))) {
             node = inner;
             continue;
         }
@@ -58,7 +62,7 @@ pub fn value_range(tree: &Tree, row: usize) -> Option<Range<usize>> {
 }
 
 fn has_block(n: Node) -> bool {
-    named_children(n).iter().any(|c| c.kind() == "block" || c.kind().ends_with("_definition"))
+    named_children(n).iter().any(|c| c.kind() == "block")
 }
 
 /// Move Statement: the statements covering rows `first..=last` (whole statements of one

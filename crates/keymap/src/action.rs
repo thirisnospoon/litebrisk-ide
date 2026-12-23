@@ -276,6 +276,7 @@ actions! {
     ForceStepOver => "Force Step Over", "Run";
     ForceRunToCursor => "Force Run to Cursor", "Run";
     EvaluateExpression => "Evaluate Expression", "Run";
+    ShowLineValue => "Show Value Beside the Line", "Run";
     PauseProgram => "Pause Program", "Run";
     RerunDebug => "Rerun Debug Session", "Run";
     AddToWatches => "Add to Watches", "Run";
@@ -334,8 +335,7 @@ actions! {
     // Python tools
     RunCell => "Run Cell (# %%) in Python Console", "Tools";
     ExecuteSelection => "Execute Selection in Python Console", "Tools";
-    ShowLineValue => "Show Value Beside the Line", "Tools";
-    LiveResults => "Live Results: Run the Code as You Type", "Tools";
+    LiveResults => "Live Results: Run the Code as You Type", "Scratch File";
     TogglePythonConsole => "Python Console", "Tools";
     RerunPythonConsole => "Rerun Python Console", "Python Console";
     StopPythonConsole => "Stop Python Console", "Python Console";
