@@ -51,7 +51,18 @@ fn parse(out: &str) -> Vec<(Commit, Vec<String>)> {
     all
 }
 
+/// The user's name as commits get it in a repository that has none of its own.
+pub fn global_user_name() -> Option<String> {
+    let out = crate::git_cmd().args(["config", "--global", "user.name"]).output().ok()?;
+    Some(String::from_utf8_lossy(&out.stdout).trim().to_string()).filter(|n| !n.is_empty())
+}
+
 impl Repo {
+    /// The user's name as commits get it.
+    pub fn user_name(&self) -> Option<String> {
+        self.git(&["config", "user.name"]).ok().map(|e| e.trim().to_string()).filter(|e| !e.is_empty())
+    }
+
     /// The user's address as commits get it.
     pub fn user_email(&self) -> Option<String> {
         self.git(&["config", "user.email"]).ok().map(|e| e.trim().to_string()).filter(|e| !e.is_empty())
