@@ -146,7 +146,9 @@ pub(super) fn type_of_hover(hover: &str) -> Option<String> {
 pub(super) fn hint_type(ty: &lsp::Ty, path: &std::path::Path, target: &syntax::HintTarget, e: &Editor) -> futures::future::BoxFuture<'static, Option<String>> {
     use futures::FutureExt;
     use syntax::Returned;
-    let known = |t: String| Some(t).filter(|t| !t.is_empty() && !t.contains("Unknown") && !t.contains("@Todo"));
+    // ty also writes types Python has no syntax for: `(x: int) -> str`, `<class 'A'>`.
+    let valid = |t: &str| syntax::parse_full(syntax::Lang::Python, &format!("x: {t}\n"), None).is_some_and(|tree| !tree.root_node().has_error());
+    let known = move |t: String| Some(t).filter(|t| !t.is_empty() && !t.contains("Unknown") && !t.contains("@Todo") && valid(t));
     match target {
         syntax::HintTarget::Variable { insert, .. } => {
             let p = e.byte_pos(*insert);
@@ -160,7 +162,12 @@ pub(super) fn hint_type(ty: &lsp::Ty, path: &std::path::Path, target: &syntax::H
             let asks: Vec<_> = returns
                 .iter()
                 .map(|r| match r {
-                    Returned::Ask(_, b) => Some(ty.hover(path, e.byte_pos(*b))),
+                    Returned::Ask(_, b) => {
+                        // `return Name(…)`: the hover is of the class, the value is one of it.
+                        let rope = e.buffer.rope();
+                        let called = rope.get_byte_slice(b + 1..).is_some_and(|s| s.chars().find(|c| *c != ' ') == Some('('));
+                        Some((called, ty.hover(path, e.byte_pos(*b))))
+                    }
                     _ => None,
                 })
                 .collect();
@@ -173,7 +180,15 @@ pub(super) fn hint_type(ty: &lsp::Ty, path: &std::path::Path, target: &syntax::H
                 for (r, ask) in returns.iter().zip(asks) {
                     let t = match r {
                         Returned::Known(t) => t.clone(),
-                        Returned::Ask(..) => value_type(&ask?.await.ok()??)?,
+                        Returned::Ask(..) => {
+                            let (called, hover) = ask?;
+                            let hover = hover.await.ok()??;
+                            match class_name(&hover) {
+                                Some(name) if called => name,
+                                Some(_) => return None,
+                                None => value_type(&hover)?,
+                            }
+                        }
                         Returned::Unknown => return None,
                     };
                     if !types.contains(&t) {
@@ -187,6 +202,13 @@ pub(super) fn hint_type(ty: &lsp::Ty, path: &std::path::Path, target: &syntax::H
             .boxed()
         }
     }
+}
+
+/// The class ty's hover is of: `class str(object: object = "")`, `class list[_T]`.
+fn class_name(hover: &str) -> Option<String> {
+    let code = hover.split("```").nth(1)?.trim_start_matches("python").trim();
+    let name = code.strip_prefix("class ")?.split(|c: char| !(c.is_alphanumeric() || c == '_')).next()?;
+    Some(name.to_string()).filter(|n| !n.is_empty())
 }
 
 /// The type in ty's hover of a value: a variable's type, or a called function's return type.
@@ -1712,6 +1734,16 @@ impl Workspace {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_class_of_a_called_name() {
+        let hover = |code: &str| format!("```python\n{code}\n```\n---\nDocs");
+        assert_eq!(class_name(&hover("class str(object: object = \"\")")).as_deref(), Some("str"));
+        assert_eq!(class_name(&hover("class list[_T](iterable: Iterable[_T], /)")).as_deref(), Some("list"));
+        assert_eq!(class_name(&hover("x: int")), None);
+        assert_eq!(class_name(&hover("def classify() -> int")), None);
+        assert_eq!(class_name(""), None);
+    }
 
     #[test]
     fn builtin_reformat_keeps_blank_lines() {

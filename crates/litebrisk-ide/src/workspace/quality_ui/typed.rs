@@ -4,10 +4,11 @@
 
 use super::{Quality, Report, Row, Source};
 use crate::workspace::problems_ui::hint_type;
+use crate::workspace::refactor_ui::plural;
 use crate::workspace::report_list::Line;
 use crate::workspace::Workspace;
 use gpui::{Context, Window};
-use i18n::{tr, trf};
+use i18n::{mark, tr, trf};
 use quality::typed::{self, Snapshot};
 use std::time::Duration;
 
@@ -72,7 +73,7 @@ pub(super) fn rows(q: &Quality) -> Vec<(Line, Row)> {
         let cells = vec![format!("{}%", percent(e.typed, e.total)).into(), format!("{} / {}", e.typed, e.total).into()];
         out.push((Line { depth: e.depth, open: Some(open), heading: !e.is_file, text: text.into(), cells, ..Default::default() }, Row::Path(e.rel.clone())));
         for (i, f) in r.functions.get(&e.rel).into_iter().flatten().enumerate().filter(|_| open && e.is_file) {
-            let note = if f.typed { tr("typed").to_string() } else { trf("used {n} times", &[("n", &f.uses.to_string())]) };
+            let note = if f.typed { tr("typed").to_string() } else { plural(f.uses, mark("used once"), mark("used {n} times")) };
             let buttons = if f.typed { Vec::new() } else { vec![tr("Infer and Add Annotations")] };
             let line = Line { depth: e.depth + 1, dim: f.typed, text: f.name.clone().into(), note: note.into(), buttons, ..Default::default() };
             out.push((line, Row::Func(e.rel.clone(), i)));
