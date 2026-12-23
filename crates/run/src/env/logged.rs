@@ -35,6 +35,10 @@ impl Log {
         self.0.lock().map(|l| l.list.clone()).unwrap_or_default()
     }
 
+    pub fn last(&self) -> Option<String> {
+        self.0.lock().ok()?.list.iter().rev().find(|l| !l.trim().is_empty()).cloned()
+    }
+
     pub fn written(&self) -> usize {
         self.0.lock().map_or(0, |l| l.written)
     }
@@ -136,14 +140,22 @@ pub enum Failure {
     Failed(String),
 }
 
-/// Runs `c` to the end with both its streams going to `log`. Setting `cancel` stops it and
-/// the processes it started.
-pub fn run(mut c: Command, log: &Log, cancel: &AtomicBool) -> Result<(), Failure> {
+/// [`run_code`] for a tool that says with its exit code whether it succeeded.
+pub fn run(c: Command, log: &Log, cancel: &AtomicBool) -> Result<(), Failure> {
+    let from = log.written() + 1;
+    match run_code(c, log, cancel)? {
+        Some(0) => Ok(()),
+        _ => Err(Failure::Failed(error_line(&log.since(from)))),
+    }
+}
+
+/// Runs `c` to the end with both its streams going to `log`, and returns its exit code (`None`:
+/// killed by a signal). Setting `cancel` stops it and the processes it started.
+pub fn run_code(mut c: Command, log: &Log, cancel: &AtomicBool) -> Result<Option<i32>, Failure> {
     if cancel.load(Ordering::Relaxed) {
         return Err(Failure::Cancelled);
     }
     log.push(format!("> {}", command_line(&c)));
-    let from = log.written();
     c.env("NO_COLOR", "1").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     platform::process::no_window(&mut c);
     let mut child = c.spawn().map_err(|e| {
@@ -169,11 +181,7 @@ pub fn run(mut c: Command, log: &Log, cancel: &AtomicBool) -> Result<(), Failure
     for r in readers {
         let _ = r.join();
     }
-    if status.success() {
-        Ok(())
-    } else {
-        Err(Failure::Failed(error_line(&log.since(from))))
-    }
+    Ok(platform::process::exit_code(status))
 }
 
 /// The last line that names an error, else the last line with any text.

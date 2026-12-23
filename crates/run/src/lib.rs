@@ -12,6 +12,7 @@ pub mod exit;
 pub mod failure;
 mod interp;
 pub mod jstest;
+pub mod hooks;
 mod links;
 pub mod node;
 pub mod plots;
