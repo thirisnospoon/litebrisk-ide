@@ -75,6 +75,9 @@ pub(super) enum SetCtl {
     ProjectSetup,
     WelcomeBack,
     ClipboardLinks,
+    BranchTabs,
+    UndoLink,
+    TeamNews,
     EnvNames,
     PackageVersions,
     TabRows(bool),
@@ -121,7 +124,7 @@ impl SettingsDialog {
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, BranchTabs, UndoLink, TeamNews, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -325,6 +328,9 @@ impl Workspace {
             SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
             SetCtl::WelcomeBack => self.settings_edit(|s| s.welcome_back = !s.welcome_back, window),
             SetCtl::ClipboardLinks => self.settings_edit(|s| s.clipboard_links = !s.clipboard_links, window),
+            SetCtl::BranchTabs => self.settings_edit(|s| s.branch_tabs = !s.branch_tabs, window),
+            SetCtl::UndoLink => self.settings_edit(|s| s.undo_link = !s.undo_link, window),
+            SetCtl::TeamNews => self.settings_edit(|s| s.team_news = !s.team_news, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
             SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
             SetCtl::TaskbarProgress => self.settings_edit(|s| s.taskbar_progress = !s.taskbar_progress, window),
@@ -570,6 +576,9 @@ impl Workspace {
             SetCtl::ClipboardLinks,
             cx,
         );
+        let branch_tabs = checkbox("set-branch-tabs", s.branch_tabs, tr("Each branch has its own open tabs"), tr("(they come back with the branch, at the same places)"), SetCtl::BranchTabs, cx);
+        let undo_link = checkbox("set-undo-link", s.undo_link, tr("Offer to undo a Git action"), tr("(a link in the notification after it)"), SetCtl::UndoLink, cx);
+        let team_news = checkbox("set-team-news", s.team_news, tr("Show what others committed since my last work"), tr("(from what was fetched already)"), SetCtl::TeamNews, cx);
         let colors = checkbox("set-colors", s.project_colors, tr("A color for every project"), tr("(on its badge in the title bar)"), SetCtl::ProjectColors, cx);
         let taskbar = platform::taskbar::SUPPORTED.then(|| {
             div()
@@ -786,6 +795,10 @@ impl Workspace {
                                 .child(row("", setup))
                                 .child(row("", welcome_back))
                                 .child(row("", links))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("VERSION CONTROL")))
+                                .child(row("", branch_tabs))
+                                .child(row("", undo_link))
+                                .child(row("", team_news))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › ACTIONS ON SAVE")))
                                 .child(row("", reformat))
                                 .child(row("", imports)),

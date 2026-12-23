@@ -272,6 +272,9 @@ impl Workspace {
     /// Continue Rebase, Skip Commit, Abort Rebase (VCS Operations and the Git menu), and Get
     /// from Version Control. True when `action` is one of them.
     pub(super) fn vcs_dialog_action(&mut self, action: Action, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.git_flow_action(action, window, cx) {
+            return true;
+        }
         let run = |r: &git::Repo, a: Action| -> git::Result<String> {
             match a {
                 Action::ContinueRebase => r.rebase_continue().map(|o| match o {

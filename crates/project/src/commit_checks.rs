@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct CommitChecks {
     pub reformat: bool,
@@ -14,6 +14,27 @@ pub struct CommitChecks {
     pub run_tests: bool,
     /// The run configuration Run Tests starts; kept while Run Tests is off.
     pub test_config: Option<String>,
+    /// Look for keys, private files, conflict markers and big files in what is added.
+    pub guard: bool,
+    /// The biggest file `guard` lets through, in megabytes.
+    pub max_file_mb: u32,
+    /// The repository's own Git hooks; off: `git commit --no-verify`.
+    pub run_hooks: bool,
+}
+
+impl Default for CommitChecks {
+    fn default() -> Self {
+        Self {
+            reformat: false,
+            optimize_imports: false,
+            analyze: false,
+            run_tests: false,
+            test_config: None,
+            guard: true,
+            max_file_mb: 5,
+            run_hooks: true,
+        }
+    }
 }
 
 impl CommitChecks {
@@ -21,7 +42,7 @@ impl CommitChecks {
         crate::state_file(root, "commit.json")
     }
 
-    /// The saved options, or all off. A file that does not parse is kept as `.bak`.
+    /// The saved options, or the default ones. A file that does not parse is kept as `.bak`.
     pub fn load(root: &Path) -> Self {
         let Ok(text) = std::fs::read_to_string(Self::file(root)) else { return Self::default() };
         serde_json::from_str(&text).unwrap_or_else(|_| {
@@ -41,7 +62,7 @@ impl CommitChecks {
 
     /// Whether a commit has anything to do before it runs.
     pub fn any(&self) -> bool {
-        self.reformat || self.optimize_imports || self.analyze || self.tests().is_some()
+        self.guard || self.reformat || self.optimize_imports || self.analyze || self.tests().is_some()
     }
 
     /// The configuration to run before committing, when Run Tests is on and one is chosen.
@@ -61,14 +82,15 @@ mod tests {
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         assert_eq!(CommitChecks::load(&d), CommitChecks::default());
-        assert!(!CommitChecks::default().any());
+        let off = CommitChecks { guard: false, ..Default::default() };
+        assert!(CommitChecks::default().any() && !off.any());
         let c = CommitChecks { analyze: true, test_config: Some("tests".into()), ..Default::default() };
         assert_eq!(c.tests(), None, "a chosen configuration does not run while Run Tests is off");
         c.save(&d).unwrap();
         assert_eq!(CommitChecks::load(&d), c);
         let c = CommitChecks { run_tests: true, ..c };
         assert_eq!(c.tests(), Some("tests"));
-        // Unknown keys are ignored, missing ones are off.
+        // Unknown keys are ignored, missing ones are as by default.
         std::fs::write(CommitChecks::file(&d), r#"{"reformat": true, "later": 1}"#).unwrap();
         assert_eq!(CommitChecks::load(&d), CommitChecks { reformat: true, ..Default::default() });
         std::fs::write(CommitChecks::file(&d), "{broken").unwrap();

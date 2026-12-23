@@ -1,12 +1,16 @@
 //! Before Commit checks in the Commit window, the commit options (the gear by
-//! Amend): Reformat code, Optimize imports, Analyze code and Run tests, on the files being
+//! Amend): Reformat code, Optimize imports, the search for keys and other things that should
+//! not be committed (`crate::commit_guard`), Analyze code and Run tests, on the files being
 //! committed. They run one after another in the background; a problem stops the commit with
-//! a question (Review / Commit Anyway / Cancel). The options are kept per project in
+//! a question (Review / Commit Anyway / Cancel). The repository's Git hooks run in the commit
+//! itself (`git_hooks_ui`); a failed one asks the same way. The options are kept per project in
 //! the project's state folder (`commit.json`) and read the first time the Commit window needs them.
 
 use super::git_ui::{checkbox, CommitRequest};
+use super::git_hooks_ui::{HooksHere, HooksRun};
 use super::problems_ui::ProblemsTab;
 use super::{BottomTool, Workspace};
+use crate::commit_guard::{self, Finding};
 use crate::theme::{ui_px, Theme};
 use crate::ui_kit::OneLine as _;
 use git::FileStatus;
@@ -34,6 +38,14 @@ pub struct Checks {
     gen: u64,
     /// The options still to be written (the latest wins; writes run one at a time).
     pending_save: Arc<Mutex<Option<CommitChecks>>>,
+    /// A commit whose hooks may be running.
+    pub(super) hooks: Option<HooksRun>,
+    /// The repository's hooks, read when the options are shown.
+    pub(super) hooks_here: HooksHere,
+    /// How many values and files are allowed for good, read with them.
+    allowed: usize,
+    /// What the hooks reported, while the Problems window may show it.
+    reported: Vec<Diagnostic>,
 }
 
 struct Run {
@@ -42,21 +54,36 @@ struct Run {
     stage: Stage,
 }
 
+/// What follows a check that is passed or ignored.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Next {
+    Analyze,
+    Tests,
+    Commit,
+    /// Again, without the hooks that stopped it.
+    CommitWithoutHooks,
+}
+
 enum Stage {
     Fixing,
+    Guarding,
     Analyzing,
     /// Waiting for this run configuration to finish.
     Tests(String),
-    /// A check found a problem. `after_tests`: Commit Anyway commits (else Run tests is next).
+    /// A check found a problem; Commit Anyway goes on with `next`.
     Ask {
         text: String,
         review: Option<Review>,
-        after_tests: bool,
+        next: Next,
     },
 }
 
 enum Review {
     Problems(Vec<Diagnostic>),
+    /// What the commit guard found, which can be allowed for good.
+    Dangers(Vec<Finding>),
+    /// Failed hooks, and whether they changed files, so that committing again may pass.
+    Hooks { problems: Vec<Diagnostic>, changed: Vec<String> },
     RunWindow,
 }
 
@@ -81,6 +108,21 @@ fn problems_summary(diags: &[Diagnostic]) -> String {
     trf("Code analysis found {what} in {files}", &[("what", &what), ("files", &n(files, mark("{n} file"), mark("{n} files")))])
 }
 
+/// "a.py:12: Looks like a key, token or password" for one, else how many of what where.
+fn dangers_summary(found: &[Finding]) -> String {
+    if let [f] = found {
+        let at = f.line.map(|l| format!(":{}", l + 1)).unwrap_or_default();
+        return trf("{file}: {problem}", &[("file", &format!("{}{at}", f.path)), ("problem", &f.message())]);
+    }
+    let files: std::collections::HashSet<&str> = found.iter().map(|f| f.path.as_str()).collect();
+    let (n, k) = (found.len().to_string(), files.len().to_string());
+    if files.len() == 1 {
+        trf("{n} things in {file} that should not be committed", &[("n", &n), ("file", &found[0].path)])
+    } else {
+        trf("{n} things in {k} files that should not be committed", &[("n", &n), ("k", &k)])
+    }
+}
+
 fn is_python(rel: &str) -> bool {
     rel.ends_with(".py") || rel.ends_with(".pyi")
 }
@@ -91,7 +133,7 @@ impl Workspace {
     }
 
     /// The options, read from disk the first time.
-    fn commit_options(&mut self, cx: &mut gpui::App) -> CommitChecks {
+    pub(super) fn commit_options(&mut self, cx: &mut gpui::App) -> CommitChecks {
         let root = self.root.clone();
         self.checks_do(cx, |c| c.opts.get_or_insert_with(|| CommitChecks::load(&root)).clone()).unwrap_or_default()
     }
@@ -173,11 +215,11 @@ impl Workspace {
         let opts = self.commit_options(cx);
         let files = self.checked_files(gen, true, cx).unwrap_or_default();
         if !(opts.reformat || opts.optimize_imports) || files.is_empty() {
-            return self.checks_analyze(gen, window, cx);
+            return self.checks_guard(gen, window, cx);
         }
         let Some(ruff) = self.ruff(cx) else {
             self.show_toast(tr("ruff not found: Reformat code and Optimize imports were skipped (pip install ruff)").into(), true, cx);
-            return self.checks_analyze(gen, window, cx);
+            return self.checks_guard(gen, window, cx);
         };
         self.status = tr("Before commit: reformatting…").into();
         let open: HashMap<PathBuf, String> = self.editors().filter_map(|e| Some((e.read(cx).path.clone()?, e.read(cx).text_string()))).collect();
@@ -212,11 +254,108 @@ impl Workspace {
                     // The commit reads the files from disk.
                     this.save_all(cx);
                 }
-                this.checks_analyze(gen, window, cx);
+                this.checks_guard(gen, window, cx);
             });
         })
         .detach();
         cx.notify();
+    }
+
+    /// Keys, private files, conflict markers and big files among what the commit adds.
+    fn checks_guard(&mut self, gen: u64, window: &mut Window, cx: &mut Context<Self>) {
+        let opts = self.commit_options(cx);
+        let job = self.git(cx).and_then(|g| {
+            let r = g.checks.run.as_ref().filter(|r| r.gen == gen)?;
+            Some((g.repo.clone(), r.req.files.clone(), r.req.partial.clone()))
+        });
+        let Some((repo, files, partial)) = job.filter(|j| opts.guard && !j.1.is_empty()) else {
+            return self.checks_analyze(gen, window, cx);
+        };
+        if !self.checks_stage(gen, Stage::Guarding, cx) {
+            return;
+        }
+        let root = self.root.clone();
+        let task = cx.background_executor().spawn(async move { commit_guard::check(&repo, &files, &partial, opts.max_file_mb, &commit_guard::allowed(&root)) });
+        cx.spawn_in(window, async move |this, cx| {
+            let res = task.await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                let (text, review) = match res {
+                    Ok(f) if f.is_empty() => return this.checks_analyze(gen, window, cx),
+                    Ok(f) => (dangers_summary(&f), Some(Review::Dangers(f))),
+                    Err(e) => (trf("The commit could not be checked for keys and passwords: {e}", &[("e", &e.to_string())]), None),
+                };
+                this.checks_stage(gen, Stage::Ask { text, review, next: Next::Analyze }, cx);
+            });
+        })
+        .detach();
+    }
+
+    /// Allow for Good: what was found is not asked about again in this project.
+    pub(super) fn checks_allow(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let ids: Vec<String> = match self.git(cx).and_then(|g| g.checks.run.as_ref()) {
+            Some(Run { stage: Stage::Ask { review: Some(Review::Dangers(f)), .. }, .. }) => f.iter().map(|f| f.id.clone()).collect(),
+            _ => return,
+        };
+        // A small file, and the commit goes on only if it is written.
+        if let Err(e) = commit_guard::allow(&self.root, ids) {
+            return self.show_toast(trf("Cannot save what is allowed: {e}", &[("e", &e.to_string())]), true, cx);
+        }
+        self.count_allowed(cx);
+        self.checks_commit_anyway(window, cx);
+    }
+
+    /// What the guard found as rows of the Problems window. Never with the secret itself.
+    fn danger_problems(&self, found: &[Finding], cx: &gpui::App) -> Vec<Diagnostic> {
+        let Some(repo) = self.git(cx).map(|g| &g.repo) else { return Vec::new() };
+        found
+            .iter()
+            .map(|f| {
+                let at = lint::Pos { line: f.line.unwrap_or(0), col: 0 };
+                Diagnostic { file: repo.abs(&f.path), code: "commit".into(), message: f.message(), severity: Severity::Warning, start: at, end: at, fix: None, noqa_line: None }
+            })
+            .collect()
+    }
+
+    fn count_allowed(&mut self, cx: &mut Context<Self>) {
+        let n = commit_guard::allowed(&self.root).len();
+        self.checks_do(cx, |c| c.allowed = n);
+    }
+
+    fn forget_allowed(&mut self, cx: &mut Context<Self>) {
+        if let Err(e) = commit_guard::forget(&self.root) {
+            self.show_toast(trf("Cannot save what is allowed: {e}", &[("e", &e.to_string())]), true, cx);
+        }
+        self.count_allowed(cx);
+        cx.notify();
+    }
+
+    /// A hook stopped the commit `req`: the same question as after a failed check.
+    pub(super) fn ask_after_hooks(&mut self, req: CommitRequest, text: String, problems: Vec<Diagnostic>, changed: Vec<String>, cx: &mut Context<Self>) {
+        self.checks_do(cx, |c| {
+            c.gen += 1;
+            let review = Some(Review::Hooks { problems, changed });
+            c.run = Some(Run { gen: c.gen, req, stage: Stage::Ask { text, review, next: Next::CommitWithoutHooks } });
+        });
+        cx.notify();
+    }
+
+    /// What the bar asks.
+    #[cfg(feature = "smoke")]
+    pub(super) fn checks_question(&self, cx: &gpui::App) -> Option<String> {
+        match &self.git(cx)?.checks.run.as_ref()?.stage {
+            Stage::Ask { text, .. } => Some(text.clone()),
+            _ => None,
+        }
+    }
+
+    /// Commit Again: with the files the hooks changed, which are now as the hooks want them.
+    pub(super) fn checks_commit_again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let run = self.checks_do(cx, |c| {
+            c.gen += 1;
+            c.run.take()
+        });
+        let Some(Run { req, stage: Stage::Ask { review: Some(Review::Hooks { changed, .. }), .. }, .. }) = run.flatten() else { return };
+        self.commit_with_changed(req.push, &changed, window, cx);
     }
 
     /// ruff check on the committed files as saved.
@@ -250,8 +389,8 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| {
                 let stage = match res {
                     Ok(d) if d.is_empty() => return this.checks_tests(gen, window, cx),
-                    Ok(d) => Stage::Ask { text: problems_summary(&d), review: Some(Review::Problems(d)), after_tests: false },
-                    Err(e) => Stage::Ask { text: trf("Code analysis failed: {e}", &[("e", &e.to_string())]), review: None, after_tests: false },
+                    Ok(d) => Stage::Ask { text: problems_summary(&d), review: Some(Review::Problems(d)), next: Next::Tests },
+                    Err(e) => Stage::Ask { text: trf("Code analysis failed: {e}", &[("e", &e.to_string())]), review: None, next: Next::Tests },
                 };
                 this.status.clear();
                 this.checks_stage(gen, stage, cx);
@@ -266,7 +405,7 @@ impl Workspace {
             return self.checks_commit(gen, cx);
         };
         self.reload_runs(cx);
-        let ask = |text: String| Stage::Ask { text, review: None, after_tests: true };
+        let ask = |text: String| Stage::Ask { text, review: None, next: Next::Commit };
         let Some(cfg) = self.runs.file.get(&name).cloned() else {
             self.checks_stage(gen, ask(trf("Run tests: there is no run configuration '{name}'", &[("name", &name)])), cx);
             return;
@@ -302,7 +441,7 @@ impl Workspace {
         match failed {
             None => self.checks_commit(gen, cx),
             Some(text) => {
-                self.checks_stage(gen, Stage::Ask { text, review: Some(Review::RunWindow), after_tests: true }, cx);
+                self.checks_stage(gen, Stage::Ask { text, review: Some(Review::RunWindow), next: Next::Commit }, cx);
             }
         }
     }
@@ -323,21 +462,29 @@ impl Workspace {
     }
 
     pub(super) fn checks_commit_anyway(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((gen, after_tests)) = self.git(cx).and_then(|g| match g.checks.run.as_ref()? {
-            Run { gen, stage: Stage::Ask { after_tests, .. }, .. } => Some((*gen, *after_tests)),
+        let Some((gen, next)) = self.git(cx).and_then(|g| match g.checks.run.as_ref()? {
+            Run { gen, stage: Stage::Ask { next, .. }, .. } => Some((*gen, *next)),
             _ => None,
         }) else {
             return;
         };
-        if after_tests {
-            self.checks_commit(gen, cx);
-        } else {
-            self.checks_tests(gen, window, cx);
+        match next {
+            Next::Analyze => self.checks_analyze(gen, window, cx),
+            Next::Tests => self.checks_tests(gen, window, cx),
+            Next::Commit => self.checks_commit(gen, cx),
+            Next::CommitWithoutHooks => {
+                self.checks_do(cx, |c| {
+                    if let Some(r) = &mut c.run {
+                        r.req.no_hooks = true;
+                    }
+                });
+                self.checks_commit(gen, cx);
+            }
         }
     }
 
     /// Review: the commit is cancelled and the problems (or the test run) are shown.
-    fn checks_review(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn checks_review(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let review = self
             .checks_do(cx, |c| match c.run.take()?.stage {
                 Stage::Ask { review, .. } => review,
@@ -345,6 +492,14 @@ impl Workspace {
             })
             .flatten();
         self.checks_do(cx, |c| c.gen += 1);
+        let review = match review {
+            Some(Review::Dangers(f)) => Some(Review::Problems(self.danger_problems(&f, cx))),
+            Some(Review::Hooks { problems, .. }) => {
+                self.checks_do(cx, |c| c.reported = problems.clone());
+                Some(Review::Problems(problems))
+            }
+            r => r,
+        };
         match review {
             Some(Review::Problems(d)) => {
                 self.problems.scope = None;
@@ -355,10 +510,18 @@ impl Workspace {
                 window.focus(&self.problems.focus.clone());
             }
             Some(Review::RunWindow) => self.bottom = Some(BottomTool::Run),
-            None => {}
+            _ => {}
         }
         self.status = tr("Commit cancelled").into();
         cx.notify();
+    }
+
+    /// After a commit the hooks let pass: what they had reported is no problem any more.
+    pub(super) fn forget_reported(&mut self, cx: &mut Context<Self>) {
+        let reported = self.checks_do(cx, |c| std::mem::take(&mut c.reported)).unwrap_or_default();
+        if !reported.is_empty() && self.problems.project.as_ref().is_some_and(|p| p.as_ref() == Ok(&reported)) {
+            self.problems.set_project(None);
+        }
     }
 
     /// The question a check asked, if one waits (smoke checks).
@@ -374,6 +537,7 @@ impl Workspace {
     pub(super) fn commit_checks_status(&self, cx: &gpui::App) -> Option<String> {
         Some(match &self.git(cx)?.checks.run.as_ref()?.stage {
             Stage::Fixing => tr("reformatting").into(),
+            Stage::Guarding => tr("looking for keys and passwords").into(),
             Stage::Analyzing => tr("analyzing code").into(),
             Stage::Tests(n) => trf("running '{name}'", &[("name", n)]),
             Stage::Ask { .. } => tr("waiting for an answer").into(),
@@ -404,6 +568,8 @@ impl Workspace {
     pub(super) fn toggle_commit_options(&mut self, cx: &mut Context<Self>) {
         if self.git(cx).is_some_and(|g| !g.checks.open) {
             self.commit_options(cx);
+            self.count_allowed(cx);
+            self.look_for_hooks(cx);
         }
         self.checks_do(cx, |c| {
             c.open = !c.open;
@@ -414,7 +580,7 @@ impl Workspace {
 
     /// The Before Commit options, when the gear is on.
     pub(super) fn render_commit_options(&mut self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        let (open, picking) = self.git(cx).map(|g| (g.checks.open, g.checks.picking))?;
+        let (open, picking, allowed, hooks) = self.git(cx).map(|g| (g.checks.open, g.checks.picking, g.checks.allowed, g.checks.hooks_here))?;
         if !open {
             return None;
         }
@@ -516,6 +682,57 @@ impl Workspace {
                 .py(px(2.))
                 .children(items)
         });
+        let link = |id: &'static str, text: &'static str| {
+            div().id(id).flex_shrink_0().cursor_pointer().text_size(ui_px(12.)).text_color(Theme::accent()).hover(|s| s.underline()).child(tr(text))
+        };
+        let step = |id: &'static str, text: &'static str| {
+            div()
+                .id(id)
+                .size(ui_px(18.))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(3.))
+                .cursor_pointer()
+                .text_color(Theme::text_muted())
+                .hover(|s| s.bg(Theme::hover_row()))
+                .child(text)
+        };
+        let guard = row("opt-guard", mark("Stop on keys, conflict markers"), o.guard, |o, v| o.guard = v, cx);
+        let guard_more = o.guard.then(|| {
+            div()
+                .ml(px(20.))
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_x(px(4.))
+                .text_size(ui_px(12.))
+                .text_color(Theme::text_muted())
+                .child(tr("and files over"))
+                .child(step("opt-size-less", "−").on_click(cx.listener(|this, _, _, cx| this.set_commit_option(|o| o.max_file_mb = o.max_file_mb.saturating_sub(1).max(1), cx))))
+                .child(trf("{n} MB", &[("n", &o.max_file_mb.to_string())]))
+                .child(step("opt-size-more", "+").on_click(cx.listener(|this, _, _, cx| this.set_commit_option(|o| o.max_file_mb = (o.max_file_mb + 1).min(2000), cx))))
+                .when(allowed > 0, |d| {
+                    d.child(trf("{n} allowed", &[("n", &allowed.to_string())]))
+                        .child(link("opt-forget", mark("Forget")).on_click(cx.listener(|this, _, _, cx| this.forget_allowed(cx))))
+                })
+        });
+        // Nothing about hooks where there are none.
+        let hooks_row = match hooks {
+            HooksHere::None => None,
+            HooksHere::Installed => Some(row("opt-hooks", mark("Run Git hooks"), o.run_hooks, |o, v| o.run_hooks = v, cx).into_any_element()),
+            HooksHere::NotInstalled => Some(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_x(px(6.))
+                    .text_color(Theme::text_muted())
+                    .child(tr("The pre-commit hooks are not installed"))
+                    .child(link("opt-hooks-install", mark("Install")).on_click(cx.listener(|this, _, w, cx| this.install_git_hooks(w, cx))))
+                    .into_any_element(),
+            ),
+        };
         Some(
             div()
                 .flex()
@@ -527,15 +744,26 @@ impl Workspace {
                 .child(row("opt-analyze", mark("Analyze code"), o.analyze, |o, v| o.analyze = v, cx))
                 .child(tests_row)
                 .children(list)
+                .child(guard)
+                .children(guard_more)
+                .children(hooks_row)
                 .into_any_element(),
         )
     }
 
     /// The running check with Cancel, or a check's question.
     pub(super) fn render_commit_checks_bar(&mut self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        let (text, ask, review) = match &self.git(cx)?.checks.run.as_ref()?.stage {
-            Stage::Ask { text, review, .. } => (text.clone(), true, review.is_some()),
-            _ => (trf("Before commit: {what}", &[("what", &self.commit_checks_status(cx)?)]), false, false),
+        if self.git(cx)?.checks.hooks.as_ref().is_some_and(HooksRun::shown) {
+            return Some(self.render_hooks_running(cx));
+        }
+        let (text, ask, review, dangers, again, anyway) = match &self.git(cx)?.checks.run.as_ref()?.stage {
+            Stage::Ask { text, review, next } => {
+                let dangers = matches!(review, Some(Review::Dangers(_)));
+                let again = matches!(review, Some(Review::Hooks { changed, .. }) if !changed.is_empty());
+                let anyway = if *next == Next::CommitWithoutHooks { mark("Commit Without Hooks") } else { mark("Commit Anyway") };
+                (text.clone(), true, review.is_some(), dangers, again, anyway)
+            }
+            _ => (trf("Before commit: {what}", &[("what", &self.commit_checks_status(cx)?)]), false, false, false, false, ""),
         };
         // Smaller than dialog buttons: three of them fit the narrow Commit window in two rows.
         let button = |id: &'static str, label: &'static str, primary: bool| {
@@ -545,13 +773,19 @@ impl Workspace {
             .flex()
             .flex_wrap()
             .gap(px(4.))
+            .when(again, |d| {
+                d.child(button("checks-again", mark("Commit Again"), true).on_click(cx.listener(|this, _, window, cx| this.checks_commit_again(window, cx))))
+            })
             .when(review, |d| {
-                d.child(button("checks-review", mark("Review"), true).on_click(cx.listener(|this, _, window, cx| this.checks_review(window, cx))))
+                d.child(button("checks-review", mark("Review"), !again).on_click(cx.listener(|this, _, window, cx| this.checks_review(window, cx))))
             })
             .when(ask, |d| {
                 d.child(
-                    button("checks-anyway", mark("Commit Anyway"), !review).on_click(cx.listener(|this, _, window, cx| this.checks_commit_anyway(window, cx))),
+                    button("checks-anyway", anyway, !review).on_click(cx.listener(|this, _, window, cx| this.checks_commit_anyway(window, cx))),
                 )
+            })
+            .when(dangers, |d| {
+                d.child(button("checks-allow", mark("Allow for Good"), false).on_click(cx.listener(|this, _, window, cx| this.checks_allow(window, cx))))
             })
             .child(button("checks-cancel", mark("Cancel"), false).on_click(cx.listener(|this, _, _, cx| this.checks_cancel(cx))));
         Some(

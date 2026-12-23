@@ -861,6 +861,16 @@ impl Editor {
         }
     }
 
+    /// Back to a place kept earlier. The scroll is taken as it is: a file just opened has no
+    /// layout to check it against, and the first paint does.
+    pub fn restore_view(&mut self, line: usize, col: usize, scroll: f32, cx: &mut Context<Self>) {
+        let pos = self.buffer.line_col_to_pos(line, col);
+        self.buffer.set_caret(pos, false);
+        self.scroll_y = scroll.max(0.);
+        self.motion.glide = None;
+        cx.notify();
+    }
+
     pub fn is_sql(&self) -> bool {
         self.path.as_ref().and_then(|p| p.extension()).is_some_and(|e| e.eq_ignore_ascii_case("sql"))
     }

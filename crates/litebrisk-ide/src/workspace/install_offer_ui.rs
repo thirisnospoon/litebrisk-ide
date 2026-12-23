@@ -20,6 +20,8 @@ pub enum Then {
     Attach(u32, String),
     /// Start ty: code insight comes on.
     Ty,
+    /// Run pre-commit with these arguments, in a Run tab of this name.
+    PreCommit { name: String, args: Vec<String> },
 }
 
 pub struct InstallOffer {
@@ -53,6 +55,7 @@ impl Workspace {
                 "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?",
                 &[("env", &label)],
             ),
+            Then::PreCommit { .. } => trf("{package} is not installed in {env}. Install it to run the project's hooks?", &[("package", shown), ("env", &label)]),
         };
         let button = |id: &'static str, text: String, primary: bool| {
             div()
@@ -132,6 +135,7 @@ impl Workspace {
                             }
                             Then::Attach(pid, process) => this.reattach(pid, process, cx),
                             Then::Ty => this.retry_ty(cx),
+                            Then::PreCommit { name, args } => this.pre_commit(name, args, window, cx),
                         }
                     }
                     Err(e) => {

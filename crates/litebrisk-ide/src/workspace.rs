@@ -18,16 +18,22 @@ mod find_ui;
 mod folder_picker_ui;
 mod new_project_ui;
 mod git_annotate_ui;
+mod git_bisect_ui;
 mod git_branch_ui;
 mod git_compare_ui;
+mod git_flow_ui;
 mod git_history_ui;
+mod git_hooks_ui;
 mod git_log_filter;
 mod git_log_menu;
 mod git_merge_ui;
+mod git_news_ui;
 mod git_push_ui;
 mod git_rebase_ui;
 mod git_stash_ui;
 mod git_ui;
+mod git_undo_ui;
+mod git_worktrees_ui;
 mod js_ui;
 mod json_classes_ui;
 mod keymap_ui;
@@ -51,6 +57,7 @@ pub(crate) mod first_run_ui;
 mod theme_ui;
 mod support_ui;
 mod auto_test_ui;
+mod branch_tabs_ui;
 mod before_launch_ui;
 mod biome_ui;
 mod class_refactor_ui;
@@ -551,6 +558,8 @@ pub struct Workspace {
     rebase_dialog: Option<git_rebase_ui::RebaseDialog>,
     /// File › Get from Version Control… while open.
     clone_dialog: Option<clone_ui::CloneDialog>,
+    /// Undo Git Action, Worktrees, the search for a broken commit, tabs per branch.
+    flow: git_flow_ui::GitFlow,
     clipboard_link: clipboard_link_ui::ClipboardLink,
     project_setup: project_setup_ui::ProjectSetup,
     welcome_back: welcome_back_ui::WelcomeBack,
@@ -764,9 +773,9 @@ impl Workspace {
         budget_probe::mark("workspace_new");
         // The size and state of the window for the next start (see window_state.rs).
         cx.observe_window_bounds(window, |_, window, _| crate::window_state::remember(window)).detach();
-        let branch = std::fs::read_to_string(root.join(".git/HEAD"))
-            .ok()
-            .map(|h| h.trim().strip_prefix("ref: refs/heads/").map(str::to_string).unwrap_or_else(|| h.trim().chars().take(8).collect()));
+        // Read from the files: in a worktree `.git` is one that points elsewhere.
+        let repo = git::Repo::find(&root);
+        let branch = repo.as_ref().and_then(|r| r.head_name());
         let (runs, choice, imported_runs) = run_ui::Runs::new(&root);
         let env = Self::new_env(&root, choice, window, cx);
         budget_probe::mark("runs");
@@ -820,6 +829,7 @@ impl Workspace {
                 this.save_all(cx);
                 this.remember_session();
             } else {
+                this.session_goes_on();
                 this.check_clipboard_link(cx);
                 // Back from another app: pick up external edits and git changes.
                 this.reload_editors(cx);
@@ -836,7 +846,7 @@ impl Workspace {
         let _ = std::fs::remove_dir_all(run::plots::plots_dir(&root));
         // `.git` is looked for on disk; git confirms it in the background.
         let pulls = pr_ui::Pulls::new(&root, cx);
-        let git = git::Repo::find(&root).map(|repo| git_ui::Git::new(repo, cx));
+        let git = repo.map(|repo| git_ui::Git::new(repo, cx));
         let vcs = (git.is_some() || branch.is_some()).then(|| {
             let v = vcs_model::VcsModel::new(branch, cx);
             v.update(cx, |m, _| m.git = git);
@@ -893,6 +903,7 @@ impl Workspace {
             folder_picker: None,
             rebase_dialog: None,
             clone_dialog: None,
+            flow: git_flow_ui::GitFlow::new(window),
             clipboard_link: Default::default(),
             project_setup: Default::default(),
             welcome_back: Default::default(),
@@ -1063,8 +1074,9 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
+        let flow = self.flow_fields();
         let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase);
-        git_fields.chain(console).chain(table).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
+        git_fields.chain(console).chain(table).chain(packages).chain(pulls).chain(dialogs).chain(flow).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
     /// Save All before the window closes. False (stay open) when an editor still has edits
@@ -1502,7 +1514,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) || self.new_project_key(e, window, cx) {
+        if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) || self.flow_key(e, window, cx) || self.new_project_key(e, window, cx) {
             cx.stop_propagation();
             return;
         }
@@ -3891,7 +3903,7 @@ impl Render for Workspace {
             )
             .children(self.split_cursor())
             .when(!self.zen_bars_hidden(), |d| d.child(self.render_status(cx)))
-            .children(self.render_toast().map(|e| fade_in("toast-in", e, Enter::Toast)))
+            .children(self.render_toast(cx).map(|e| fade_in("toast-in", e, Enter::Toast)))
             .children(self.render_venv_offer(cx).map(|e| fade_in("venv-offer-in", e, Enter::Toast)))
             .children(self.render_install_offer(cx).map(|e| fade_in("install-offer-in", e, Enter::Toast)))
             .children(self.render_setup_offer(cx).map(|e| fade_in("setup-offer-in", e, Enter::Toast)))
@@ -3919,6 +3931,7 @@ impl Render for Workspace {
             .children(self.render_git_dialog(cx).map(|e| fade_in("git-dialog-in", e, Enter::Dialog)))
             .children(self.render_rebase_dialog(cx).map(|e| fade_in("rebase-dialog-in", e, Enter::Dialog)))
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
+            .children(self.render_flow_dialog(window, cx).map(|e| fade_in("git-flow-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_project_setup(cx).map(|e| fade_in("project-setup-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))

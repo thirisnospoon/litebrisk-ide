@@ -420,6 +420,12 @@ Folder: empty. Windows; needs a Python on the machine, not conda: `smoke/fake_co
 
 Checks a conda environment made from `environment.yml` through Add Interpreter, its packages in Python Packages (conda's and pip's, a newer version, install, an uninstall refused because another package needs it, pip for what conda does not have), the installed packages the requirements check sees, and the environment of a run and of the terminal. `=hold` stops at the package list.
 
+### `LITEBRISK_IDE_SMOKE_GITFLOW=1`
+
+Folder: empty. Needs git, and `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder. Makes a repository in the folder and a worktree next to it (`p-side` for a folder `p`).
+
+Checks Install Git Hooks (it runs `pre-commit install` if `pre-commit` is in PATH, else offers to install it), a hook that fails and changes a file (its places are in Problems until the commit passes, Commit Again takes the file), a token that stops the commit without being shown and is allowed for good, Undo from the notification and the list of actions, the tabs of two branches after switches inside and outside the IDE, a worktree created, named in the Branches popup and removed after a question about the new file in it, the search for the commit that broke it by hand and with a command (back on the branch with the uncommitted change), and others' commits in the card and the log. `=options`, `=hooks`, `=guard`, `=undo`, `=worktrees`, `=bisect`, `=found` and `=news` stop there.
+
 ### `LITEBRISK_IDE_SMOKE_WELCOMEBACK=1`
 
 Folder: empty. Needs git, and `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder: it changes `settings.json`.

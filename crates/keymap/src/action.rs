@@ -299,6 +299,12 @@ actions! {
     ApplyPatch => "Apply Patch", "Git";
     ShowFileHistory => "Show History", "Git";
     CompareWithBranch => "Compare with Branch…", "Git";
+    UndoGitAction => "Undo Git Action…", "Git";
+    Worktrees => "Worktrees…", "Git";
+    FindBrokenCommit => "Find the Commit That Broke It…", "Git";
+    OthersCommits => "Commits by Others Since My Last Work", "Git";
+    InstallGitHooks => "Install Git Hooks (pre-commit)", "Git";
+    RunGitHooks => "Run Git Hooks on All Files", "Git";
     Fetch => "Fetch", "Git";
     ShowLocalHistory => "Show Local History", "Git";
     PutLabel => "Local History: Put Label…", "Git";

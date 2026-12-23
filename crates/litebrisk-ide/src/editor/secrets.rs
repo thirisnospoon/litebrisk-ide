@@ -72,7 +72,7 @@ fn reveal(h: u64) {
 
 /// Config, script and plain-text files, where a value may stand unquoted (`NAME=value`,
 /// `API Key: value`); in code an unquoted value is an expression.
-pub(super) fn env_like(path: Option<&std::path::Path>) -> bool {
+pub(crate) fn env_like(path: Option<&std::path::Path>) -> bool {
     let Some(p) = path else { return true };
     let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
@@ -119,7 +119,7 @@ const PREFIXES: &[(&str, usize, bool)] = &[
 ];
 
 /// The secrets of one line, as char columns.
-pub(super) fn scan(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
+pub(crate) fn scan(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
     let line = line.trim_end_matches(['\n', '\r']);
     if line.len() > MAX_LINE || line.len() < 8 {
         return Vec::new();

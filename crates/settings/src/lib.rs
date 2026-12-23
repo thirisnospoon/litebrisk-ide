@@ -114,6 +114,12 @@ pub struct Settings {
     pub welcome_back: bool,
     /// Tools › Projects: offer to clone the repository whose link is on the clipboard.
     pub clipboard_links: bool,
+    /// Each branch has its own open tabs: they change with the branch.
+    pub branch_tabs: bool,
+    /// An Undo link in the message after a commit, merge, rebase, reset or branch deletion.
+    pub undo_link: bool,
+    /// Others' commits since the last work here, in “Where you left off”.
+    pub team_news: bool,
     /// Appearance › Animations: a green wave over the summary of a test run that passed.
     pub celebrate_tests: bool,
     /// Appearance › Shortcuts: name the shortcut of an action that is often clicked.
@@ -281,6 +287,9 @@ impl Default for Settings {
             project_setup: true,
             welcome_back: true,
             clipboard_links: true,
+            branch_tabs: true,
+            undo_link: true,
+            team_news: true,
             celebrate_tests: true,
             shortcut_hints: true,
             code_vision_usages: true,
@@ -454,6 +463,9 @@ fn read(p: &Path) -> Settings {
             s.project_setup = flag("project_setup").unwrap_or(s.project_setup);
             s.welcome_back = flag("welcome_back").unwrap_or(s.welcome_back);
             s.clipboard_links = flag("clipboard_links").unwrap_or(s.clipboard_links);
+            s.branch_tabs = flag("branch_tabs").unwrap_or(s.branch_tabs);
+            s.undo_link = flag("undo_link").unwrap_or(s.undo_link);
+            s.team_news = flag("team_news").unwrap_or(s.team_news);
             s.celebrate_tests = flag("celebrate_tests").unwrap_or(s.celebrate_tests);
             s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
@@ -632,6 +644,9 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "project_setup": s.project_setup,
         "welcome_back": s.welcome_back,
         "clipboard_links": s.clipboard_links,
+        "branch_tabs": s.branch_tabs,
+        "undo_link": s.undo_link,
+        "team_news": s.team_news,
         "celebrate_tests": s.celebrate_tests,
         "shortcut_hints": s.shortcut_hints,
         "code_vision_usages": s.code_vision_usages,
@@ -974,6 +989,9 @@ mod tests {
             project_setup: false,
             welcome_back: false,
             clipboard_links: false,
+            branch_tabs: false,
+            undo_link: false,
+            team_news: false,
             celebrate_tests: false,
             shortcut_hints: false,
             code_vision_usages: false,
@@ -1053,6 +1071,9 @@ mod tests {
             "project_setup": true,
             "welcome_back": true,
             "clipboard_links": true,
+            "branch_tabs": true,
+            "undo_link": true,
+            "team_news": true,
             "celebrate_tests": true,
             "shortcut_hints": true,
             "code_vision_usages": true,

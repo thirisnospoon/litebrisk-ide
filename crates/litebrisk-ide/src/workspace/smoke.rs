@@ -19,6 +19,7 @@ mod fastapi;
 mod fileopen;
 mod flood;
 mod git;
+mod gitflow;
 mod gutter;
 mod hang;
 mod httpclient;
@@ -251,6 +252,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CONDA").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.conda_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_GITFLOW").is_some() {
+        cx.defer_in(window, |this, window, cx| this.gitflow_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_WELCOMEBACK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.welcome_back_smoke(window, cx));
