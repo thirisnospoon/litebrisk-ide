@@ -20,6 +20,8 @@ const LINT_DELAY: Duration = Duration::from_millis(300);
 pub(super) enum ProblemsTab {
     File,
     Project,
+    /// What Locate Duplicates found.
+    Duplicates,
 }
 
 /// Alt+Enter choices.
@@ -57,8 +59,8 @@ pub(super) enum Intent {
     Lsp(String, Vec<lsp::FileEdits>),
     /// Biome's safe fixes for the whole file.
     BiomeFixAll,
-    /// Go to Test's Create New Test…: the module, and the function or class (`true`) to test.
-    CreateTest(PathBuf, Option<(String, bool)>),
+    /// Go to Test's Create New Test…: for the function or class at the caret.
+    CreateTest,
     /// A typo's Save to dictionary (the word, lowercased).
     SaveWord(String),
     /// Show these usages in the Find window under this title.
@@ -75,6 +77,7 @@ pub(super) enum Intent {
     ApplyPatchFrom(Option<String>),
     /// Introduce Parameter (`false`) or Field (`true`) for this expression (chars).
     PickIntroduce(std::ops::Range<usize>, bool),
+    CheckRegex,
     /// Install these packages (requirement specs) into the project interpreter.
     Install(Vec<String>),
 }
@@ -333,6 +336,7 @@ impl Workspace {
             EditorEvent::Vim => this.vim_events(window, cx),
             EditorEvent::UsagesWanted => this.code_vision_wanted(ed.clone(), cx),
             EditorEvent::BlameWanted => this.line_blame_wanted(ed.clone(), cx),
+            EditorEvent::PickColor(colors, at) => this.pick_color(ed.clone(), colors, *at, window, cx),
             EditorEvent::ShowUsagesAtCaret => this.dispatch(keymap::Action::FindUsages, window, cx),
             ev => this.lsp_editor_event(ed.clone(), ev, window, cx),
         })
@@ -538,6 +542,7 @@ impl Workspace {
         match self.problems.tab {
             ProblemsTab::File => std::rc::Rc::new((0..self.file_count(cx)).map(Row::Problem).collect()),
             ProblemsTab::Project => self.problems.project_rows.clone(),
+            ProblemsTab::Duplicates => Default::default(),
         }
     }
 
@@ -549,6 +554,7 @@ impl Workspace {
                 Some(Ok(all)) => all.get(i).cloned(),
                 _ => None,
             },
+            ProblemsTab::Duplicates => None,
         }
     }
 
@@ -566,6 +572,9 @@ impl Workspace {
     }
 
     pub(super) fn problems_key(&mut self, k: &gpui::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.problems.tab == ProblemsTab::Duplicates {
+            return self.duplicates_key(&k.key, cx);
+        }
         let rows = self.rows(cx);
         let n = rows.len();
         match k.key.as_str() {
@@ -677,7 +686,21 @@ impl Workspace {
                             cx.notify();
                         })),
                 )
-            });
+            })
+            .when(self.duplicates.is_some(), |d| d.child(tab_button("pr-duplicates", tr("Duplicates").into(), ProblemsTab::Duplicates, cx)))
+            .when(tab == ProblemsTab::Duplicates, |d| d.children(self.render_duplicates_state(cx)));
+        if let (ProblemsTab::Duplicates, Some(list)) = (tab, &self.duplicates) {
+            return div()
+                .id("problems-root")
+                .track_focus(&self.problems.focus)
+                .key_context("ProblemsView")
+                .size_full()
+                .flex()
+                .flex_col()
+                .child(header)
+                .child(div().flex_1().min_h_0().child(list.clone()))
+                .into_any_element();
+        }
         let empty = match (tab, &self.problems.error, &self.problems.project) {
             (_, Some(e), _) if tab == ProblemsTab::File => Some(e.clone()),
             (ProblemsTab::Project, _, Some(Err(e))) => Some(e.clone()),
@@ -825,6 +848,9 @@ impl Workspace {
             p
         };
         let (mut front, mut back, hint) = self.syntax_intentions(&ed, &probs, cx);
+        if self.regex_here(&ed, cx) {
+            back.insert(0, PopupItem { label: tr("Check RegExp").into(), detail: String::new(), hint: String::new(), target: Target::Intention(Box::new(Intent::CheckRegex)) });
+        }
         back.extend(conv);
         // Create class comes before Create function.
         let created = self.create_items(&ed, &probs, cx);
@@ -1075,7 +1101,7 @@ impl Workspace {
     }
 
     /// Whether `top` is one of the project's own top-level packages or modules.
-    fn first_party(&self, top: &str) -> bool {
+    pub(super) fn first_party(&self, top: &str) -> bool {
         [self.root.clone(), self.root.join("src")].iter().any(|d| d.join(top).is_dir() || d.join(format!("{top}.py")).is_file())
     }
 
@@ -1151,7 +1177,7 @@ impl Workspace {
                 }
             }
             Intent::BiomeFixAll => self.biome_fix_all(ed, false, cx),
-            Intent::CreateTest(src, sym) => self.create_test(src, sym, window, cx),
+            Intent::CreateTest => self.create_test(window, cx),
             Intent::SaveWord(w) => self.save_word(w, cx),
             Intent::ShowUsages(title, usages) => {
                 self.show_usages(title, usages, window, cx);
@@ -1161,6 +1187,7 @@ impl Workspace {
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
             Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) => {}
             Intent::PickIntroduce(r, field) => self.introduce_at(&ed, r, field, cx),
+            Intent::CheckRegex => self.open_regex(window, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {
                 let only = match &intent {

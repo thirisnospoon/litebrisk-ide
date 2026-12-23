@@ -293,6 +293,11 @@ impl Workspace {
             .flex()
             .flex_col()
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, _, window, cx| this.focus_pane(second, window, cx)))
+            .when_some(active.and_then(|i| tabs.get(i)), |d, tab| {
+                let Tab::Editor(e) = tab else { return d };
+                let e = e.clone();
+                d.on_drop(cx.listener(move |this, p: &gpui::ExternalPaths, window, cx| this.drop_on_editor(&e, p.paths(), window.mouse_position(), window, cx)))
+            })
             .when(!tabs.is_empty() && !self.zen_on(), |d| d.child(self.render_tabs(tabs, active, focused, second, cx)))
             .when(crate::theme::floating() && !self.zen_on(), |d| d.children(self.render_crumbs(tabs, active, cx)))
             .child(div().flex_1().min_h_0().font_family(mono_font()).child(self.pane_content(tabs, active, cx)))

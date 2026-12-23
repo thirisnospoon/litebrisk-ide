@@ -73,6 +73,7 @@ mod stripe;
 pub mod templates;
 pub mod type_hint;
 pub mod version_notes;
+pub mod code_notes;
 mod whitespace;
 pub(crate) mod secrets;
 pub mod vim;
@@ -236,6 +237,7 @@ pub struct Editor {
     /// caret there instead of going to visual mode.
     selection_is_place: bool,
     version_notes: version_notes::VersionNotes,
+    code_notes: code_notes::CodeNotes,
     /// Ctrl+F / Ctrl+R bar.
     find: Option<find::FindBar>,
     /// The last search, for F3 after the bar is closed and for reopening it.
@@ -244,6 +246,9 @@ pub struct Editor {
     lines: lines::LinesState,
     /// A one-line input (search fields): no find bar of its own, Enter is handled by the owner.
     pub is_field: bool,
+    /// Ranges (chars, sorted) marked like hits of a search, some of them stronger: what the
+    /// regular expression panel found in its sample.
+    pub shown_matches: Vec<(Range<usize>, bool)>,
     /// The editor is exactly as tall as its text (a notebook cell): it never scrolls
     /// vertically, and the wheel scrolls what is around it.
     pub fit_height: bool,
@@ -394,6 +399,8 @@ pub enum EditorEvent {
     BlameWanted,
     /// A usage count was clicked (the caret is on the name): Find Usages.
     ShowUsagesAtCaret,
+    /// A color swatch was clicked: the colors of its line, and the pointer.
+    PickColor(Vec<code_notes::PickedColor>, Point<Pixels>),
 }
 
 impl gpui::EventEmitter<EditorEvent> for Editor {}
@@ -621,11 +628,13 @@ impl Editor {
             selection_is_place: false,
             inlays: Default::default(),
             version_notes: Default::default(),
+            code_notes: Default::default(),
             find: None,
             last_find: find::FindOpts::default(),
             last_replace: String::new(),
             lines: Default::default(),
             is_field: false,
+            shown_matches: Vec::new(),
             fit_height: false,
             title_override: None,
             folds: Default::default(),
@@ -742,11 +751,13 @@ impl Editor {
             selection_is_place: false,
             inlays: Default::default(),
             version_notes: Default::default(),
+            code_notes: Default::default(),
             find: None,
             last_find: find::FindOpts::default(),
             last_replace: String::new(),
             lines: Default::default(),
             is_field: false,
+            shown_matches: Vec::new(),
             fit_height: false,
             title_override: None,
             folds: Default::default(),
@@ -1655,6 +1666,9 @@ impl Editor {
                 cx.emit(EditorEvent::RunMark(line, e.position));
                 return;
             }
+            if self.swatch_click(e.position, cx) {
+                return;
+            }
         }
         if e.button == MouseButton::Left && self.breakpoint_click(e.position, cx) {
             return;
@@ -2293,7 +2307,7 @@ struct Prepaint {
     /// Row, test result, hovered, endpoint (a route's handler, not a run target).
     run_icons: Vec<(usize, Option<bool>, bool, bool)>,
     run_slot: Pixels,
-    /// Colour swatches of a stylesheet, in the run icons' column: (row index, colour).
+    /// Color swatches, in the run icons' column: (row index, color).
     swatches: Vec<(usize, gpui::Hsla)>,
     /// Blame annotations on screen: (row index, label, age).
     annotations: Vec<(usize, ShapedLine, f32)>,
@@ -2443,6 +2457,10 @@ impl Element for EditorElement {
             {
                 let _s = crate::stall::span("ed.update_whitespace");
                 ed.update_whitespace(f32::from(bounds.size.height));
+            }
+            {
+                let _s = crate::stall::span("ed.update_code_notes");
+                ed.update_code_notes(f32::from(bounds.size.height));
             }
             {
                 let _s = crate::stall::span("ed.update_secrets");
@@ -2698,14 +2716,7 @@ impl Element for EditorElement {
                 run_icons.push((i, None, ed.run_hover == Some(l), true));
             }
         }
-        let mut swatches = Vec::new();
-        if ed.gutter_shown() && ed.is_stylesheet() {
-            for (i, &l) in rows.iter().enumerate() {
-                if let Some(c) = ed.swatch(l) {
-                    swatches.push((i, gpui::Hsla::from(gpui::Rgba { r: c.r, g: c.g, b: c.b, a: c.a })));
-                }
-            }
-        }
+        let swatches: Vec<_> = if run_slot > px(0.) { rows.iter().enumerate().filter_map(|(i, &l)| Some((i, ed.swatch_on(l)?))).collect() } else { Vec::new() };
         let mut annotations = Vec::new();
         if let Some(a) = ed.annotation.as_ref().filter(|_| ed.gutter_shown()) {
             for (i, &l) in rows.iter().enumerate() {
@@ -3010,7 +3021,7 @@ impl Element for EditorElement {
         if ed.find.is_some() || ed.vim.is_some() {
             let lo = b.line_start(first);
             let hi = if last < b.len_lines() { b.line_start(last) } else { b.len_chars() };
-            let found = if ed.find.is_some() { ed.visible_matches(lo, hi) } else { ed.vim_matches() };
+            let found = if ed.find.is_some() || !ed.shown_matches.is_empty() { ed.visible_matches(lo, hi) } else { ed.vim_matches() };
             for (r, cur) in found {
                 let (l1, c1) = b.pos_to_line_col(r.start);
                 let (l2, c2) = b.pos_to_line_col(r.end);

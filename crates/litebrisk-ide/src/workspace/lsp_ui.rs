@@ -737,6 +737,7 @@ impl Workspace {
             | E::UsagesWanted
             | E::Vim
             | E::BlameWanted
+            | E::PickColor(..)
             | E::ShowUsagesAtCaret => {}
         }
     }

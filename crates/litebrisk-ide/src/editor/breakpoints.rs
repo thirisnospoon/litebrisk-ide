@@ -221,7 +221,7 @@ impl Editor {
     /// something to draw changed.
     pub(super) fn gutter_pointer_move(&mut self, p: gpui::Point<gpui::Pixels>, in_gutter: bool) -> bool {
         let zone = if in_gutter { self.breakpoint_zone_line(p) } else { None };
-        let hand = zone.is_some() || in_gutter && (self.run_mark_at(p).is_some() || self.fold_marker_at(p));
+        let hand = zone.is_some() || in_gutter && (self.run_mark_at(p).is_some() || self.swatch_at(p).is_some() || self.fold_marker_at(p));
         let mut changed = hand != self.breakpoints.hand;
         self.breakpoints.hand = hand;
         if zone != self.breakpoints.hover.map(|h| h.0) {

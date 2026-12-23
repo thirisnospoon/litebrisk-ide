@@ -713,7 +713,11 @@ impl Editor {
 
     /// Matches on lines `first..last` for painting: (char range, is current).
     pub(super) fn visible_matches(&self, lo: usize, hi: usize) -> Vec<(Range<usize>, bool)> {
-        let Some(f) = &self.find else { return Vec::new() };
+        let Some(f) = &self.find else {
+            // The text can be shorter by now than the one they were found in.
+            let end = self.buffer.len_chars();
+            return self.shown_matches.iter().filter(|(r, _)| r.end >= lo && r.start <= hi && r.end <= end).cloned().collect();
+        };
         let start = f.matches.partition_point(|m| m.end < lo);
         f.matches[start..].iter().enumerate().take_while(|(_, m)| m.start <= hi).map(|(j, m)| (m.clone(), f.current == Some(start + j))).collect()
     }

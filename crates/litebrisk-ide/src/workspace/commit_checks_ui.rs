@@ -91,7 +91,7 @@ impl Workspace {
     }
 
     /// The options, read from disk the first time.
-    fn commit_options(&mut self, cx: &mut gpui::App) -> CommitChecks {
+    pub(super) fn commit_options(&mut self, cx: &mut gpui::App) -> CommitChecks {
         let root = self.root.clone();
         self.checks_do(cx, |c| c.opts.get_or_insert_with(|| CommitChecks::load(&root)).clone()).unwrap_or_default()
     }
@@ -527,6 +527,9 @@ impl Workspace {
                 .child(row("opt-analyze", mark("Analyze code"), o.analyze, |o, v| o.analyze = v, cx))
                 .child(tests_row)
                 .children(list)
+                .when(settings::debug_code_notice(), |d| {
+                    d.child(row("opt-debug-code", mark("Point out debugging code"), !o.ignore_debug_code, |o, v| o.ignore_debug_code = !v, cx))
+                })
                 .into_any_element(),
         )
     }

@@ -153,19 +153,20 @@ pub fn scope_key(scope: &[String]) -> String {
 }
 
 impl Editor {
+    /// The column of the run icons and color swatches.
     pub fn run_slot(&self) -> Pixels {
-        if self.gutter_shown()
-            && !self.is_field
-            && self.path.is_some()
-            && (self.is_python()
-                || self.is_stylesheet()
-                || matches!(self.file_name().as_str(), n if n == "package.json" || is_docker_name(n) || http_client::is_http_path(std::path::Path::new(n)))
-                || self.is_js_test())
-        {
+        if self.gutter_shown() && !self.is_field && self.path.is_some() && (self.can_run() || self.can_have_colors()) {
             px(SLOT)
         } else {
             px(0.)
         }
+    }
+
+    /// A kind of file that can have run icons.
+    fn can_run(&self) -> bool {
+        self.is_python()
+            || matches!(self.file_name().as_str(), n if n == "package.json" || is_docker_name(n) || http_client::is_http_path(std::path::Path::new(n)))
+            || self.is_js_test()
     }
 
     /// A JS / TS test file of a package with Vitest or Jest.
@@ -173,7 +174,7 @@ impl Editor {
         self.path.as_deref().filter(|p| run::jstest::is_test_file(p)).and_then(|p| p.parent()).is_some_and(|d| run::jstest::detect_cached(d).is_some())
     }
 
-    /// CSS, SCSS, Less: the slot shows colour swatches.
+    /// CSS, SCSS, Less.
     pub fn is_stylesheet(&self) -> bool {
         self.path
             .as_deref()
@@ -182,18 +183,13 @@ impl Editor {
             .is_some_and(|e| matches!(e.to_ascii_lowercase().as_str(), "css" | "scss" | "sass" | "less"))
     }
 
-    /// The colour of each line that has one (the first on the line), for the gutter.
-    pub fn swatch(&self, line: usize) -> Option<syntax::css::Color> {
-        self.is_stylesheet().then(|| syntax::css::first_color(&self.buffer.line(line))).flatten()
-    }
-
     fn file_name(&self) -> String {
         self.path.as_deref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
     }
 
     /// The marks of the current text (cached by buffer version).
     pub fn run_marks(&mut self) -> Vec<RunMark> {
-        if self.run_slot() == px(0.) {
+        if self.run_slot() == px(0.) || !self.can_run() {
             return Vec::new();
         }
         let v = self.buffer.version();
@@ -210,7 +206,7 @@ impl Editor {
     /// once typing pauses; meanwhile the old marks stay (a click still recomputes them).
     pub(super) fn refresh_run_marks(&mut self, cx: &mut gpui::Context<Self>) {
         let v = self.buffer.version();
-        if self.run_slot() == px(0.) || self.run_cache.0 == v {
+        if self.run_slot() == px(0.) || !self.can_run() || self.run_cache.0 == v {
             return;
         }
         // A long file: computed in the background, the first time too (opening a 30k-line
@@ -291,6 +287,16 @@ impl Editor {
 
     /// A click on a run icon: its line.
     pub(super) fn run_mark_at(&self, p: Point<Pixels>) -> Option<usize> {
+        self.slot_line_at(p).filter(|&line| self.has_run_icon(line))
+    }
+
+    /// Whether `line` shows a run icon: its own or that of a route's handler.
+    pub(super) fn has_run_icon(&self, line: usize) -> bool {
+        self.run_marks_now().iter().any(|m| m.line == line) || self.route_lines.binary_search(&line).is_ok()
+    }
+
+    /// The line whose place in the column of run icons is under `p`.
+    pub(super) fn slot_line_at(&self, p: Point<Pixels>) -> Option<usize> {
         let l = self.layout.as_ref()?;
         let slot = self.run_slot();
         if slot == px(0.) {
@@ -301,8 +307,7 @@ impl Editor {
             return None;
         }
         let y = f32::from(p.y - l.bounds.top()) + self.scroll_y;
-        let line = self.line_of_row((y / super::line_height()).floor().max(0.0) as usize);
-        (self.run_marks_now().iter().any(|m| m.line == line) || self.route_lines.binary_search(&line).is_ok()).then_some(line)
+        Some(self.line_of_row((y / super::line_height()).floor().max(0.0) as usize))
     }
 
     /// The lines of route handlers in this file (sorted), from the workspace's route index.

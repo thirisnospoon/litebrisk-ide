@@ -74,6 +74,10 @@ pub(super) enum SetCtl {
     RunHelp,
     EnvNames,
     PackageVersions,
+    ColorSwatches,
+    CronHints,
+    DropDataCode,
+    DebugCodeNotice,
     TabRows(bool),
     TabLimit(i8),
     WrapFiles,
@@ -109,7 +113,7 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, ColorSwatches, CronHints, DropDataCode, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
         v.extend([LineBlame, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
@@ -118,7 +122,7 @@ impl SettingsDialog {
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, DebugCodeNotice, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -318,6 +322,10 @@ impl Workspace {
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
+            SetCtl::ColorSwatches => self.settings_edit(|s| s.color_swatches = !s.color_swatches, window),
+            SetCtl::CronHints => self.settings_edit(|s| s.cron_hints = !s.cron_hints, window),
+            SetCtl::DropDataCode => self.settings_edit(|s| s.drop_data_code = !s.drop_data_code, window),
+            SetCtl::DebugCodeNotice => self.settings_edit(|s| s.debug_code_notice = !s.debug_code_notice, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
             SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
@@ -532,6 +540,11 @@ impl Workspace {
             SetCtl::PackageVersions,
             cx,
         );
+        let swatches = checkbox("set-swatches", s.color_swatches, tr("Show a swatch by color literals"), tr("(a click opens the color picker)"), SetCtl::ColorSwatches, cx);
+        let cron = checkbox("set-cron", s.cron_hints, tr("Say cron expressions in words"), tr("(with the next run when the mouse is over it)"), SetCtl::CronHints, cx);
+        let drop_data = checkbox("set-drop-data", s.drop_data_code, tr("Offer code that reads a dropped data file"), tr("(CSV, JSON, Excel, SQLite and others, in Python files)"), SetCtl::DropDataCode, cx);
+        let debug_code =
+            checkbox("set-debug-code", s.debug_code_notice, tr("Point out debugging code in a commit"), tr("(print(), breakpoint(), console.log() in the added lines)"), SetCtl::DebugCodeNotice, cx);
         let run_help = checkbox(
             "set-run-help",
             s.run_help,
@@ -710,6 +723,9 @@ impl Workspace {
                                 .child(row(tr("Code Vision"), vision))
                                 .child(row(tr("Environment"), env_names))
                                 .child(row(tr("Dependencies"), versions))
+                                .child(row(tr("Colors"), swatches))
+                                .child(row(tr("Schedules"), cron))
+                                .child(row(tr("Dropped files"), drop_data))
                                 .child(row(tr("Brackets"), brackets))
                                 .child(row(tr("Comments"), comment_marks))
                                 .child(row(tr("Inline problems"), line_problems))
@@ -752,6 +768,8 @@ impl Workspace {
                                 .child(row("", plots))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))
                                 .child(row("", run_help))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("VERSION CONTROL › COMMIT")))
+                                .child(row("", debug_code))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › ACTIONS ON SAVE")))
                                 .child(row("", reformat))
                                 .child(row("", imports)),

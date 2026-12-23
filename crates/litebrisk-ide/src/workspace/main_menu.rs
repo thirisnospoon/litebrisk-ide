@@ -111,7 +111,11 @@ impl Workspace {
                 v
             }),
             sub(tr("Navigate"), group(&["Navigate"], false)),
-            sub(tr("Code"), group(&["Code"], true)),
+            sub(tr("Code"), {
+                let mut v = group(&["Code"], true);
+                v.push(sub(tr("Analyze Code"), group(&["Analyze Code"], false)));
+                v
+            }),
             sub(tr("Refactor"), group(&["Refactor"], true)),
             sub(tr("Run"), group(&["Run"], false)),
             sub(tr("Git"), group(&["Git"], false)),
