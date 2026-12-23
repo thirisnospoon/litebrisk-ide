@@ -3132,6 +3132,7 @@ dependencies = [
  "md-5 0.10.6",
  "mermaid",
  "notebook",
+ "office",
  "platform",
  "project",
  "raw-window-handle",
@@ -3147,6 +3148,7 @@ dependencies = [
  "terminal",
  "text",
  "themes",
+ "translations",
  "update",
  "vim",
  "web",
@@ -3276,6 +3278,8 @@ name = "markdown"
 version = "0.7.14"
 dependencies = [
  "pulldown-cmark",
+ "tabular",
+ "unicode-width",
 ]
 
 [[package]]
@@ -3588,6 +3592,7 @@ name = "notebook"
 version = "0.7.14"
 dependencies = [
  "base64 0.22.1",
+ "markdown",
  "platform",
  "serde_json",
 ]
@@ -3854,6 +3859,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2e5a6c098c7a3b6547378093f5cc30bc54fd361ce711e05293a5cc589562739b"
 dependencies = [
  "memchr",
+]
+
+[[package]]
+name = "office"
+version = "0.7.14"
+dependencies = [
+ "encoding_rs",
+ "flate2",
+ "markdown",
+ "roxmltree",
+ "zip",
 ]
 
 [[package]]
@@ -6235,6 +6251,10 @@ checksum = "db97caf9d906fbde555dd62fa95ddba9eecfd14cb388e4f491a66d74cd5fb79a"
 dependencies = [
  "once_cell",
 ]
+
+[[package]]
+name = "translations"
+version = "0.7.14"
 
 [[package]]
 name = "tree-sitter"

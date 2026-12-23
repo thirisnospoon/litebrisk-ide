@@ -744,7 +744,8 @@ impl Workspace {
             | E::UsagesWanted
             | E::Vim
             | E::BlameWanted
-            | E::ShowUsagesAtCaret => {}
+            | E::ShowUsagesAtCaret
+            | E::TableMenu(..) => {}
         }
     }
 

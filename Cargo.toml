@@ -29,6 +29,8 @@ members = [
     "crates/mermaid",
     "crates/http-client",
     "crates/notebook",
+    "crates/office",
+    "crates/translations",
     "crates/update",
     "crates/scaffold",
     "crates/litebrisk-ide",
@@ -80,6 +82,8 @@ update = { path = "crates/update" }
 scaffold = { path = "crates/scaffold" }
 index = { path = "crates/index" }
 markdown = { path = "crates/markdown" }
+office = { path = "crates/office" }
+translations = { path = "crates/translations" }
 tabular = { path = "crates/tabular" }
 mermaid = { path = "crates/mermaid" }
 http-client = { path = "crates/http-client" }
@@ -201,6 +205,10 @@ opt-level = "s"
 [profile.release.package.keymap]
 opt-level = "s"
 [profile.release.package.settings]
+opt-level = "s"
+[profile.release.package.office]
+opt-level = "s"
+[profile.release.package.translations]
 opt-level = "s"
 [profile.release.package.docker]
 opt-level = "s"

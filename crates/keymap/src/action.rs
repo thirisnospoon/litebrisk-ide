@@ -248,8 +248,17 @@ actions! {
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
     ToggleVimMode => "Vim Mode", "Active Editor";
     ToggleCsvTable => "CSV as Table", "Active Editor";
+    ToggleTranslationsTable => "Translations as Table", "Active Editor";
+    ToggleTemplatePreview => "Template Preview", "Active Editor";
+    MarkdownTableActions => "Markdown Table Actions…", "Active Editor";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
+    Print => "Print…", "File";
+    ExportToHtml => "Export to HTML…", "File";
+    ExportToPdf => "Export to PDF…", "File";
+    ExportNotebookToHtml => "Export Notebook to HTML…", "File";
+    ExportNotebookToMarkdown => "Export Notebook to Markdown…", "File";
+    ExportNotebookToPython => "Export Notebook to Python File…", "File";
     OpenSelected => "Open / Jump to Source", "File";
 
     // Run / Debug

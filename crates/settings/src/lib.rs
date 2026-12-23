@@ -80,6 +80,16 @@ pub struct Settings {
     pub csv_colors: bool,
     /// Mermaid blocks of a Markdown preview drawn as diagrams, not as their source.
     pub mermaid_diagrams: bool,
+    /// Office documents, spreadsheets and Parquet files open in a read-only view of a tab, not
+    /// in the system's app.
+    pub documents_in_tabs: bool,
+    /// Tab and Enter move between the cells of a Markdown table, its columns are lined up and
+    /// have handles.
+    pub markdown_tables: bool,
+    /// Translation files can be shown as a table with a column for each language.
+    pub translations_table: bool,
+    /// Django and Jinja templates can be shown rendered with sample data.
+    pub template_preview: bool,
     /// What Copy Code as Picture adds to the code: the file's name, the line numbers and a
     /// small "Litebrisk IDE".
     pub picture_title: bool,
@@ -302,6 +312,10 @@ impl Default for Settings {
             hide_secrets: true,
             csv_colors: true,
             mermaid_diagrams: true,
+            documents_in_tabs: true,
+            markdown_tables: true,
+            translations_table: true,
+            template_preview: true,
             picture_title: true,
             picture_numbers: true,
             picture_signature: true,
@@ -376,6 +390,7 @@ static SHOW_WHITESPACES: AtomicBool = AtomicBool::new(false);
 static HIDE_SECRETS: AtomicBool = AtomicBool::new(true);
 static CSV_COLORS: AtomicBool = AtomicBool::new(true);
 static MERMAID_DIAGRAMS: AtomicBool = AtomicBool::new(true);
+static MARKDOWN_TABLES: AtomicBool = AtomicBool::new(true);
 /// 0: a plain bar; otherwise the map's width in px.
 static SCROLLBAR_MAP: AtomicU32 = AtomicU32::new(0);
 static ANIMATIONS: AtomicBool = AtomicBool::new(true);
@@ -487,6 +502,10 @@ fn read(p: &Path) -> Settings {
             s.hide_secrets = flag("hide_secrets").unwrap_or(s.hide_secrets);
             s.csv_colors = flag("csv_colors").unwrap_or(s.csv_colors);
             s.mermaid_diagrams = flag("mermaid_diagrams").unwrap_or(s.mermaid_diagrams);
+            s.documents_in_tabs = flag("documents_in_tabs").unwrap_or(s.documents_in_tabs);
+            s.markdown_tables = flag("markdown_tables").unwrap_or(s.markdown_tables);
+            s.translations_table = flag("translations_table").unwrap_or(s.translations_table);
+            s.template_preview = flag("template_preview").unwrap_or(s.template_preview);
             s.picture_title = flag("picture_title").unwrap_or(s.picture_title);
             s.picture_numbers = flag("picture_numbers").unwrap_or(s.picture_numbers);
             s.picture_signature = flag("picture_signature").unwrap_or(s.picture_signature);
@@ -587,6 +606,7 @@ pub fn apply(s: &Settings) {
     HIDE_SECRETS.store(s.hide_secrets, Ordering::Relaxed);
     CSV_COLORS.store(s.csv_colors, Ordering::Relaxed);
     MERMAID_DIAGRAMS.store(s.mermaid_diagrams, Ordering::Relaxed);
+    MARKDOWN_TABLES.store(s.markdown_tables, Ordering::Relaxed);
     SCROLLBAR_MAP.store(if s.scrollbar_map { s.scrollbar_map_width.px() } else { 0 }, Ordering::Relaxed);
     ANIMATIONS.store(s.animations, Ordering::Relaxed);
     // An editor zoom (Alt+Shift+. / Ctrl+wheel) lasts until the font size setting itself
@@ -679,6 +699,10 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "hide_secrets": s.hide_secrets,
         "csv_colors": s.csv_colors,
         "mermaid_diagrams": s.mermaid_diagrams,
+        "documents_in_tabs": s.documents_in_tabs,
+        "markdown_tables": s.markdown_tables,
+        "translations_table": s.translations_table,
+        "template_preview": s.template_preview,
         "picture_title": s.picture_title,
         "picture_numbers": s.picture_numbers,
         "picture_signature": s.picture_signature,
@@ -834,6 +858,10 @@ pub fn csv_colors() -> bool {
 
 pub fn mermaid_diagrams() -> bool {
     MERMAID_DIAGRAMS.load(Ordering::Relaxed)
+}
+
+pub fn markdown_tables() -> bool {
+    MARKDOWN_TABLES.load(Ordering::Relaxed)
 }
 
 /// The editor's vertical scrollbar: None for a plain bar, or the map's width in px.
@@ -1049,6 +1077,10 @@ mod tests {
             hide_secrets: false,
             csv_colors: false,
             mermaid_diagrams: false,
+            documents_in_tabs: false,
+            markdown_tables: false,
+            translations_table: false,
+            template_preview: false,
             picture_title: false,
             picture_numbers: false,
             picture_signature: false,
@@ -1137,6 +1169,10 @@ mod tests {
             "hide_secrets": true,
             "csv_colors": true,
             "mermaid_diagrams": true,
+            "documents_in_tabs": true,
+            "markdown_tables": true,
+            "translations_table": true,
+            "template_preview": true,
             "picture_title": true,
             "picture_numbers": true,
             "picture_signature": true,

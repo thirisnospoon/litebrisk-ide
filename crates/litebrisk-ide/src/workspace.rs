@@ -12,6 +12,7 @@ mod db_ui;
 mod debug;
 mod disk_ui;
 mod docker_ui;
+mod document_ui;
 mod files_ui;
 mod import_ui;
 mod find_ui;
@@ -46,6 +47,7 @@ mod compare_ui;
 mod http_ui;
 pub(crate) use git_ui::{checkbox, fmt_time};
 pub(crate) use trust_ui::decide as decide_trust;
+pub(crate) use companion_ui::is_markdown_path;
 mod about_ui;
 pub(crate) mod first_run_ui;
 mod theme_ui;
@@ -57,6 +59,7 @@ mod class_refactor_ui;
 mod code_vision_ui;
 mod coverage_ui;
 mod env_ui;
+mod export_ui;
 mod fixtures_ui;
 mod generate_ui;
 mod git_patch_ui;
@@ -69,6 +72,7 @@ mod live_ui;
 mod local_refs;
 mod lsp_ui;
 mod main_menu;
+mod md_table_ui;
 mod memory_ui;
 mod menu_ui;
 mod notebook_lsp_ui;
@@ -104,10 +108,12 @@ mod splitter_ui;
 mod status_ui;
 mod tabs_ui;
 mod taskbar_ui;
+mod template_ui;
 mod templates_ui;
 mod terminal_env_ui;
 mod tool_strips_ui;
 mod trace_ui;
+mod translations_ui;
 mod trust_ui;
 mod ts_ui;
 mod update_ui;
@@ -338,6 +344,8 @@ pub enum Tab {
     Merge(Entity<MergeView>),
     /// A picture (PNG, JPEG…) opened from the Project tree.
     Image(Entity<crate::image_view::ImageView>),
+    /// An office document, a spreadsheet or a Parquet file, read-only.
+    Document(Entity<crate::document_view::DocumentView>),
     /// A Jupyter notebook.
     Notebook(Entity<crate::notebook_view::NotebookView>),
 }
@@ -351,6 +359,7 @@ impl Tab {
             Tab::Data(v) => v.entity_id(),
             Tab::Merge(m) => m.entity_id(),
             Tab::Image(v) => v.entity_id(),
+            Tab::Document(v) => v.entity_id(),
             Tab::Notebook(v) => v.entity_id(),
         }
     }
@@ -366,6 +375,7 @@ impl Tab {
             Tab::Grid(g) => g.read(cx).focus_handle(cx),
             Tab::Data(v) => v.read(cx).focus_handle(cx),
             Tab::Image(v) => v.read(cx).focus_handle(cx),
+            Tab::Document(v) => v.read(cx).tab_focus(cx),
             Tab::Notebook(v) => v.read(cx).tab_focus(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
@@ -1078,6 +1088,8 @@ impl Workspace {
         let git_fields = self.git(cx).map(|g| [g.message.clone(), g.filter.field.clone()]).into_iter().flatten();
         let console = self.pyc.as_ref().map(|p| p.input.clone());
         let table = self.active_table(cx).map(|v| v.read(cx).filter_field().clone());
+        let translations = self.shown_translations(cx).map(|v| v.read(cx).fields()).into_iter().flatten();
+        let sample = self.active_template().and_then(|v| v.read(cx).data_field());
         let packages = self.packages.as_ref().map(|p| p.fields()).into_iter().flatten();
         let pulls = self.pulls.fields(cx);
         let json = self.json_classes.as_ref().map(|d| d.fields()).into_iter().flatten();
@@ -1087,7 +1099,7 @@ impl Workspace {
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
         let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields());
-        git_fields.chain(console).chain(table).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
+        git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
     /// Save All before the window closes. False (stay open) when an editor still has edits
@@ -1124,6 +1136,7 @@ impl Workspace {
     }
 
     fn save_all(&mut self, cx: &mut Context<Self>) {
+        self.commit_translations(cx);
         self.actions_on_save(cx);
         let mut saved = 0;
         let mut saved_paths = Vec::new();
@@ -1303,6 +1316,10 @@ impl Workspace {
         if let Some(t) = self.active.and_then(|i| self.tabs.get(i)) {
             // A file shown as a table takes the keys there, not in the text that is not in view.
             if let Some(v) = self.active_table(cx) {
+                v.read(cx).focus(window, cx);
+                return;
+            }
+            if let Some(v) = self.shown_translations(cx) {
                 v.read(cx).focus(window, cx);
                 return;
             }
@@ -1614,6 +1631,7 @@ impl Workspace {
             || self.pr_key(e, window, cx)
             || self.endpoints_key(e, window, cx)
             || self.active_table(cx).is_some_and(|v| v.update(cx, |v, cx| v.filter_key(&e.keystroke, window, cx)))
+            || self.translations_key(e, window, cx)
         {
             cx.stop_propagation();
             return;
@@ -1787,7 +1805,7 @@ impl Workspace {
             cx.notify();
             return;
         }
-        if self.compare_action(action, window, cx) || self.http_action(action, cx) {
+        if self.compare_action(action, window, cx) || self.http_action(action, cx) || self.translations_action(action, window, cx) {
             cx.notify();
             return;
         }
@@ -1938,6 +1956,12 @@ impl Workspace {
                 }
             }
             A::ToggleCsvTable => self.toggle_csv_table(window, cx),
+            A::MarkdownTableActions => self.table_actions(window, cx),
+            A::ToggleTranslationsTable => self.toggle_translations(window, cx),
+            A::ToggleTemplatePreview => self.toggle_template_preview(window, cx),
+            A::Print | A::ExportToHtml | A::ExportToPdf | A::ExportNotebookToHtml | A::ExportNotebookToMarkdown | A::ExportNotebookToPython => {
+                self.export_action(action, window, cx)
+            }
             A::Undo | A::Redo | A::Cut | A::Paste | A::CommentLine if self.active_table(cx).is_some() && self.focused_editor(window, cx).is_none() => {
                 self.status = tr("The table is for viewing: Enter goes to the cell in the text").into();
             }
@@ -3024,8 +3048,12 @@ impl Workspace {
                     Tab::Grid(g) => (g.read(cx).title.clone(), "▦", Theme::hues().blue, None, false),
                     Tab::Data(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
-                    Tab::Image(v) => {
-                        let title = v.read(cx).title.clone();
+                    Tab::Image(_) | Tab::Document(_) => {
+                        let title = match t {
+                            Tab::Image(v) => v.read(cx).title.clone(),
+                            Tab::Document(v) => v.read(cx).title.clone(),
+                            _ => String::new(),
+                        };
                         let (icon, color) = file_icon(&title, false);
                         (title, icon, color, None, false)
                     }

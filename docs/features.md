@@ -207,9 +207,19 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - Files open in their own encoding (UTF-8, UTF-8 with BOM, UTF-16 with BOM, the system ANSI code page such as windows-1251) and are saved in it. If a character does not fit the encoding, the file is saved as UTF-8 with a notification. The encoding is shown in the status bar.
 - Binary files and files over 20 MB are not opened as text.
 - Pictures (PNG, JPEG, GIF, WebP, BMP, ICO, TIFF) open in an image tab: fitted to the tab and never enlarged, a click shows 100% and back, and a line under the picture gives its size in pixels, the format and the file size. SVG opens as text.
-- PDF, Word, Excel, PowerPoint and OpenDocument files, signed containers (`.asice`), audio and video open in the app the system has for them.
+- Office documents, spreadsheets and Parquet files open in a read-only tab (see Documents, spreadsheets and Parquet). PDF, the old binary formats (`.doc`, `.xls`, `.ppt`, `.xlsb`), signed containers (`.asice`), audio and video open in the app the system has for them.
 - An archive (`.zip`, `.whl`, `.jar`, `.tar`, `.tar.gz`, `.tgz`, `.tar.bz2`, `.tar.xz`, `.7z`, `.rar`) offers Extract to a new folder next to it (`name`, or `name (2)` when that is taken), Open in System App, or Cancel. Extraction runs in the background, then the Project tree shows the folder. Zip files are read by Litebrisk IDE itself; the others by the system's `tar` (on Windows 10 and later, its built-in bsdtar). Entries that would land outside the folder are refused.
 - Changes made on disk (terminal, Git, scripts) are picked up about every 1.5 s. An open file without edits is reloaded (`Ctrl+Z` undoes the reload). With unsaved edits, a banner offers Reload from Disk or Keep Mine, and autosave does not overwrite the file. A file deleted on disk closes its tab, or shows a Save Again banner if it has edits. New and deleted files appear in expanded folders of the Project tree.
+
+### Documents, spreadsheets and Parquet
+
+- Excel (`.xlsx`, `.xlsm`) and OpenDocument (`.ods`) spreadsheets open as a table: the sheets are in the bar over it, the rest works as in the table of a CSV file (sort, filter, header, column widths, `Ctrl+C`). Cells show the values stored in the file; dates and percentages are written as such, formulas are not computed again. A sheet is read in the background up to its first 100,000 rows; Load More reads the rest.
+- Word (`.docx`, `.docm`), OpenDocument text (`.odt`) and RTF open as text with headings, lists, tables, links and pictures, in the look of the Markdown preview. PowerPoint (`.pptx`, `.pptm`) and OpenDocument presentations (`.odp`) show the text, tables and pictures of each slide and the speaker's notes. Page layout, fonts, colors, headers, footers and charts are not shown.
+- Parquet is read by the project's Python, with pyarrow, polars or pandas, whichever it has; the tab says so when it has none. The project must be trusted, and the interpreter must be a local one.
+- Open in System App is in the bar of every such tab. The file is never changed, and is read again when it changes on disk.
+- Files are taken as untrusted: macros are not run, nothing is loaded from the network, XML entities are refused, and what an archive unpacks to is limited. A file with a password, a broken one, and one that is too large say so.
+- Settings › Documents turns this off: the files open in the system's app.
+- Limitations: PDF is not shown. Its text cannot be read reliably without a large library.
 
 ### Tabs and splits
 
@@ -241,6 +251,15 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - Mermaid: a ` ```mermaid ` block is drawn as a diagram, in the colors of the theme; a diagram wider than the preview is scaled down. Flowcharts (`graph`, `flowchart`: all four directions, the usual node shapes, edge styles and labels, nested subgraphs), sequence diagrams (participants and actors, all arrows, activations, notes, `loop` / `alt` / `opt` / `par` / `critical` / `break` / `rect` blocks, autonumbering), state diagrams (nested states, choices, forks, notes) and pie charts. Styles, classes, themes, links and click actions in the source are ignored. Any other kind of diagram, a line that is not understood, and a diagram over 500 nodes, 1,000 edges or 64 KB stays source code, with one line under it that says why. Settings › Editor › Appearance, "Draw Mermaid diagrams", turns the drawing off. Notebooks show the source.
 - Limitations: scrolling is synced one way (editor to preview). Table columns share the width equally. No math or front matter, and no remote images.
 
+### Tables in Markdown files
+
+- In a table of a `.md` file `Tab` and `Shift+Tab` go to the next and the previous cell and select its text, `Enter` goes to the cell below. After the last cell a row is added; `Enter` in an empty last row takes the row away and leaves the table.
+- The columns are lined up on each of these moves and when the caret leaves a table that was changed. Chinese, Japanese and Korean characters and emoji count as two columns wide. A `|` in a cell is written as `\|`.
+- The table with the caret has handles: over each column and beside the caret's row. A click on one opens a menu to insert, move and delete the row or column and to set the column's alignment. Without the mouse: Markdown Table Actions in Find Action or View › Active Editor.
+- Rows copied from a spreadsheet (separated by tabs) or as CSV and pasted on an empty line become a table; pasted in a table, they fill its cells from the caret's on, and rows and columns are added as needed.
+- Each of these is one step to undo. Nothing outside a table changes, and tables in code blocks are left alone.
+- Settings › Markdown turns all of it off.
+
 ### CSV and TSV files
 
 - In the text of a `.csv`, `.tsv`, `.tab` or `.psv` file each column has a color of its own (six, taken from the theme's syntax colors, in turn), and the status bar names the column at the caret: "Column 3: price". Settings › Editor › Appearance, "Color the columns", turns the colors off.
@@ -264,7 +283,34 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - A failing cell stops the cells queued after it, as in Jupyter. `input()` is not supported.
 - Saved with the other files, in Jupyter's own format (sorted keys, one-space indent, text as lists of lines): a notebook Jupyter wrote and Litebrisk IDE did not change is written back byte for byte. Metadata, attachments and fields Litebrisk IDE does not know are kept. A file that is not a notebook shows why and is never written.
 - Restricted mode: cells do not run until the project is trusted. A remote (SSH) interpreter is not used for notebooks.
+- File › Export Notebook To writes a copy: HTML (one file with the outputs and pictures in it, light or dark as the reader's system), Markdown (its pictures in `<name>_files/`) or a Python file with `# %%` cells (magics and Markdown as comments; for Python notebooks). It needs no nbconvert. HTML outputs lose their scripts, forms, styles and remote content; an output that only scripts can show has a line that says so. Values that Hide Secrets hides are masked in HTML and Markdown.
 - Limitations: no widgets, interactive plots, breakpoints kept after the notebook is closed, debugging of `%%` magic cells, or reloading a notebook changed on disk while it is open.
+
+### Translation files
+
+- A file of a set of translations has two views, switched in the tab's top-right corner or with the action "Translations as Table": Text and Table of All Languages. The table has a row for each key and a column for each language.
+- Formats: gettext (`.po`, with contexts, plural forms and fuzzy marks), JSON, ARB, YAML (Rails style too), Java `.properties`, and JavaScript or TypeScript modules that export one object. Languages are found by the file's name (`en.json`, `app_pt_BR.arb`, `messages_de.properties`) or its folder (`locale/uk/LC_MESSAGES/django.po`).
+- Marked: a missing or empty text, a fuzzy one, placeholders (`{name}`, `%(count)d`, `%s`, `${x}`) that differ from the source's, a translation whose source text has changed since the last commit, and texts changed since the last commit. "Only to look at" leaves the rows with something to do; the filter looks in keys and texts.
+- `Enter`, `F2` or a double click edits the chosen text in the pane under the table, next to the source text; `Enter` writes it, `Shift+Enter` starts a new line, `Tab` writes it and goes to the next language, `Esc` drops it. Only that value changes in the file: order, comments, quotes, indents and line ends stay. A missing key goes in where the source language has it.
+- A value of an open file is changed in its editor, other files are written at once. `Ctrl+Z` in the table takes back the last value. If the file has changed meanwhile, nothing is written and the table is read again.
+- Settings › Translations turns it off.
+- Limitations: files must be in UTF-8. YAML with anchors in the edited place, tags or several documents, and modules with computed values can be seen or edited only in part; what cannot be written safely is refused with a message.
+
+### Template preview
+
+- A Django or Jinja template (`.j2`, `.jinja`, `.jinja2`, HTML in a `templates` folder or with `{% %}` tags) has three views in the tab's top-right corner: Text, Editor and Preview, Preview Only; also the action "Template Preview".
+- The template is rendered with sample data, a small JSON under the preview. It is made from the names in the template (Make from Template makes it again) and can be edited; it is kept in the project's state folder, not in the project. What the data lacks is listed.
+- Rendering is done by the project's Python with its own Django or Jinja2, in a separate process with 15 seconds of time, half a second after typing stops. It runs only in a trusted project and with a local interpreter. Django templates use the project's settings, so its own tags and filters work; if the settings cannot be loaded, the preview says so and goes on without them. With Jinja2 the filters and tests that only the application defines pass values through unchanged and are listed.
+- An error shows its line; a click goes there, also in a template that is included or extended.
+- The preview shows headings, text, lists, tables and links. Styles, scripts, pictures and layout are not drawn. Open in Browser shows the page as the browser sees it, without the site's static files.
+- Settings › Templates turns it off.
+
+### Print and export
+
+- File › Export › To HTML… and To PDF… write the file with its syntax colors, line numbers and name, always in light colors. A selection of several lines goes alone. A Markdown file in Preview Only and a notebook are exported as they are read, not as their source.
+- File › Print… opens the page in the browser with its print dialog: Litebrisk IDE does not print by itself. The name of the file is repeated on every page, and pages are numbered.
+- PDF is written by Chrome, Edge or another Chromium browser, run without a window and with an empty profile. If there is none, the page opens in the default browser, where Save as PDF is in the print dialog.
+- Pictures of a document are put into the page when they are files of the project; remote ones are left out. Values that Hide Secrets hides are masked.
 
 ### Compare files
 

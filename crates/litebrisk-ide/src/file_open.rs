@@ -1,5 +1,6 @@
 //! Files that are not text: what opening one does, and Extract for archives. Pictures open
-//! in an image tab, PDF and office documents in the system's app for them,
+//! in an image tab, office documents in a read-only view (`document_view.rs`) or, like PDF, in
+//! the system's app for them,
 //! and an archive asks to be extracted next to itself. Nothing here adds to the binary: the
 //! picture decoders come with gpui, `zip` with the settings export, and other archives go
 //! through the system's `tar` (bsdtar on Windows 10 and later: tar, gzip, bzip2, xz, 7z, rar).
@@ -10,7 +11,7 @@ use std::path::{Path, PathBuf};
 pub enum OpenKind {
     Text,
     Image,
-    /// Opened by the system's app for the type.
+    /// Opened by the system's app for the type, unless `document_view.rs` shows it.
     System,
     Archive,
 }
@@ -26,7 +27,7 @@ pub fn kind(path: &Path) -> OpenKind {
     match name.rsplit_once('.').map(|(_, e)| e).unwrap_or("") {
         // SVG is text: it opens in the editor.
         "png" | "jpg" | "jpeg" | "gif" | "webp" | "bmp" | "ico" | "tif" | "tiff" => OpenKind::Image,
-        "pdf" | "doc" | "docx" | "docm" | "xls" | "xlsx" | "xlsm" | "xlsb" | "ppt" | "pptx" | "odt" | "ods" | "odp" | "rtf" | "pages" | "numbers" | "key"
+        "pdf" | "doc" | "docx" | "docm" | "xls" | "xlsx" | "xlsm" | "xlsb" | "ppt" | "pptx" | "odt" | "ods" | "odp" | "rtf" | "parquet" | "pages" | "numbers" | "key"
         | "asice" | "bdoc" | "heic" | "avif" | "mp3" | "wav" | "flac" | "ogg" | "m4a" | "mp4" | "mkv" | "avi" | "mov" | "webm" | "gz" | "bz2" | "xz" => {
             OpenKind::System
         }

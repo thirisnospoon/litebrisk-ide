@@ -1,0 +1,6 @@
+[package]
+name = "translations"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Translation files (gettext, JSON, YAML, properties, ARB) side by side: read, compared, edited one value at a time"

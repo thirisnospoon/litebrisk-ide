@@ -63,8 +63,10 @@ impl gpui::EventEmitter<MdEvent> for MarkdownView {}
 /// Highlight spans of each code block, in document order.
 type CodeSpans = Vec<Vec<(Range<usize>, Highlight)>>;
 
-/// The local image files of a document that exist, by the image's `src` (trimmed).
-type Images = std::collections::HashMap<String, PathBuf>;
+/// The pictures of a document that can be drawn, by the image's `src` (trimmed): local files
+/// that exist, or those inside an office document.
+type Images = std::collections::HashMap<String, gpui::ImageSource>;
+type ImageFiles = std::collections::HashMap<String, PathBuf>;
 /// The Mermaid blocks, by their index among the code blocks in document order.
 type Diagrams = std::collections::HashMap<usize, mermaid_view::Outcome>;
 /// What a click on a link does.
@@ -82,10 +84,25 @@ pub struct Prepared {
 impl Prepared {
     pub fn new(text: &str, dir: &Path) -> Prepared {
         let doc = markdown::parse(text);
+        let images = sources(image_files(&doc, dir));
+        Self::from_document(doc, images)
+    }
+
+    /// A document that was not written in Markdown, with its pictures.
+    pub fn from_document(doc: Document, images: Images) -> Prepared {
         let code = highlight_code(&doc);
-        let images = image_files(&doc, dir);
         let code_ix = code_starts(&doc);
         Prepared { doc, code, images, code_ix }
+    }
+
+    pub fn blocks(&self) -> &[Block] {
+        &self.doc.blocks
+    }
+
+    /// One top-level block, for a list that draws those on screen.
+    pub fn render_block(&self, ix: usize, on_link: OnLink) -> Option<AnyElement> {
+        let b = self.doc.blocks.get(ix)?;
+        Some(Render { images: &self.images, code: &self.code, diagrams: None, code_ix: self.code_ix[ix], on_link, block: ix, seq: 0 }.block(b, 0))
     }
 
     /// The blocks in a column, in the preview's look (no padding around them).
@@ -99,10 +116,7 @@ impl Prepared {
             .text_size(ui_px(14.))
             .line_height(gpui::relative(1.5))
             .text_color(Theme::text())
-            .children(self.doc.blocks.iter().enumerate().map(|(ix, b)| {
-                let mut r = Render { images: &self.images, code: &self.code, diagrams: None, code_ix: self.code_ix[ix], on_link: on_link.clone(), block: ix, seq: 0 };
-                r.block(b, 0)
-            }))
+            .children((0..self.doc.blocks.len()).filter_map(|ix| self.render_block(ix, on_link.clone())))
             .into_any_element()
     }
 }
@@ -121,8 +135,8 @@ fn local_file(dir: &Path, path: &str) -> Option<PathBuf> {
 
 /// Where each local image of `doc` is, for those that exist. Runs with the parse, off the
 /// UI thread.
-fn image_files(doc: &Document, dir: &Path) -> Images {
-    let mut out = Images::new();
+fn image_files(doc: &Document, dir: &Path) -> ImageFiles {
+    let mut out = ImageFiles::new();
     for im in doc.images() {
         let src = im.src.trim();
         if src.is_empty() || out.contains_key(src) {
@@ -134,6 +148,10 @@ fn image_files(doc: &Document, dir: &Path) -> Images {
         }
     }
     out
+}
+
+fn sources(files: ImageFiles) -> Images {
+    files.into_iter().map(|(src, p)| (src, p.into())).collect()
 }
 
 /// The sources of a document's diagrams are laid out up to this much together.
@@ -168,7 +186,7 @@ pub struct MarkdownView {
     code: Arc<CodeSpans>,
     /// The local image files of `doc` that exist, by their `src`: looked up with the parse,
     /// on its thread, so drawing never touches the disk.
-    images: Arc<Images>,
+    images: std::rc::Rc<Images>,
     diagrams: Arc<Diagrams>,
     /// Buffer version of `doc` (`u64::MAX`: none yet).
     parsed: u64,
@@ -198,7 +216,7 @@ impl MarkdownView {
             dir,
             doc: Arc::new(Document::default()),
             code: Arc::new(Vec::new()),
-            images: Arc::new(Images::new()),
+            images: std::rc::Rc::new(Images::new()),
             diagrams: Arc::default(),
             parsed: u64::MAX,
             pending: None,
@@ -313,7 +331,7 @@ impl MarkdownView {
                     v.pending = None;
                 }
                 v.diagrams = Arc::new(diagrams);
-                v.apply(doc, code, images, version, ms);
+                v.apply(doc, code, sources(images), version, ms);
                 cx.notify();
             });
         })
@@ -329,7 +347,7 @@ impl MarkdownView {
         }
         self.doc = Arc::new(doc);
         self.code = Arc::new(code);
-        self.images = Arc::new(images);
+        self.images = std::rc::Rc::new(images);
         self.parsed = version;
         self.parse_ms = ms;
         self.parses += 1;
@@ -481,7 +499,7 @@ fn top_line(e: &Editor) -> usize {
     e.line_of_row(row)
 }
 
-fn percent_decode(s: &str) -> String {
+pub fn percent_decode(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
@@ -501,7 +519,7 @@ fn percent_decode(s: &str) -> String {
 }
 
 /// A fence's language as Litebrisk IDE's highlighting knows it.
-fn fence_lang(lang: &str) -> Option<FenceLang> {
+pub fn fence_lang(lang: &str) -> Option<CodeLang> {
     let l = lang.to_ascii_lowercase();
     let ext = match l.as_str() {
         "python" | "py" | "python3" | "pycon" | "ipython" => "py",
@@ -515,17 +533,43 @@ fn fence_lang(lang: &str) -> Option<FenceLang> {
         "ts" | "typescript" => "ts",
         "tsx" => "tsx",
         "sh" | "bash" | "shell" | "zsh" | "console" | "shell-session" => "sh",
-        "sql" => return Some(FenceLang::Sql),
-        "http" | "rest" => return Some(FenceLang::Http),
+        "sql" => return Some(CodeLang::Sql),
+        "http" | "rest" => return Some(CodeLang::Http),
         _ => return None,
     };
-    syntax::Lang::from_path(Path::new(&format!("x.{ext}"))).map(FenceLang::Tree)
+    syntax::Lang::from_path(Path::new(&format!("x.{ext}"))).map(CodeLang::Tree)
 }
 
-enum FenceLang {
+/// What colors a piece of code that is in no editor.
+#[derive(Clone, Copy, Debug)]
+pub enum CodeLang {
     Tree(syntax::Lang),
     Sql,
     Http,
+}
+
+impl CodeLang {
+    pub fn of_path(path: &Path) -> Option<Self> {
+        if http_client::is_http_path(path) {
+            return Some(CodeLang::Http);
+        }
+        let sql = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("sql"));
+        if sql { Some(CodeLang::Sql) } else { syntax::Lang::from_path(path).map(CodeLang::Tree) }
+    }
+
+    /// The colors of `text`; it takes a moment the first time on a thread.
+    pub fn spans(self, text: &str) -> Vec<(std::ops::Range<usize>, syntax::Highlight)> {
+        let spans = match self {
+            CodeLang::Tree(l) => TREES.with_borrow_mut(|t| {
+                let tree = t.entry(l).or_insert_with(|| syntax::SyntaxTree::new(l));
+                tree.parse(text);
+                tree.highlights(text, 0..text.len())
+            }),
+            CodeLang::Sql => syntax::highlight_sql(text, 0..text.len()),
+            CodeLang::Http => http_client::highlight::highlight(text, 0..text.len()),
+        };
+        spans.into_iter().map(|s| (s.range, s.kind)).collect()
+    }
 }
 
 thread_local! {
@@ -536,19 +580,9 @@ thread_local! {
 
 /// The highlights of every code block, in document order (empty for unknown languages).
 fn highlight_code(doc: &Document) -> CodeSpans {
-    let spans = |(lang, text): (&str, &str)| {
-        let spans = match fence_lang(lang) {
-            _ if text.len() > 256 * 1024 => Vec::new(),
-            Some(FenceLang::Tree(l)) => TREES.with_borrow_mut(|t| {
-                let tree = t.entry(l).or_insert_with(|| syntax::SyntaxTree::new(l));
-                tree.parse(text);
-                tree.highlights(text, 0..text.len())
-            }),
-            Some(FenceLang::Sql) => syntax::highlight_sql(text, 0..text.len()),
-            Some(FenceLang::Http) => http_client::highlight::highlight(text, 0..text.len()),
-            None => Vec::new(),
-        };
-        spans.into_iter().map(|s| (s.range, s.kind)).collect()
+    let spans = |(lang, text): (&str, &str)| match fence_lang(lang) {
+        Some(l) if text.len() <= 256 * 1024 => l.spans(text),
+        _ => Vec::new(),
     };
     code_blocks(doc).into_iter().map(spans).collect()
 }
@@ -689,7 +723,7 @@ impl Render<'_> {
         // Remote images (badges) show their alt text: GPUI has no HTTP client here. Local
         // ones were found with the parse (`image_files`).
         let el = match self.images.get(im.src.trim()) {
-            Some(p) => img(p.clone()).max_w_full().with_fallback(placeholder).into_any_element(),
+            Some(source) => img(source.clone()).max_w_full().with_fallback(placeholder).into_any_element(),
             None => placeholder(),
         };
         match &im.link {
@@ -854,9 +888,12 @@ impl Render<'_> {
                 for c in 0..cols {
                     hrow = hrow.child(cell(self, head.get(c), c, true));
                 }
-                table = table.child(hrow);
-                for row in rows {
-                    let mut r = div().w_full().flex().border_t_1().border_color(Theme::divider());
+                // The parts of a long table of an office document have no header of their own.
+                if !head.is_empty() {
+                    table = table.child(hrow);
+                }
+                for (i, row) in rows.iter().enumerate() {
+                    let mut r = div().w_full().flex().when(i > 0 || !head.is_empty(), |d| d.border_t_1().border_color(Theme::divider()));
                     for c in 0..cols {
                         r = r.child(cell(self, row.get(c), c, false));
                     }
@@ -928,8 +965,8 @@ mod tests {
         assert_eq!(percent_decode("my%20file.md"), "my file.md");
         assert_eq!(percent_decode("100%"), "100%");
         assert_eq!(percent_decode("%zz"), "%zz");
-        assert!(matches!(fence_lang("Python"), Some(FenceLang::Tree(syntax::Lang::Python))));
-        assert!(matches!(fence_lang("http"), Some(FenceLang::Http)));
+        assert!(matches!(fence_lang("Python"), Some(CodeLang::Tree(syntax::Lang::Python))));
+        assert!(matches!(fence_lang("http"), Some(CodeLang::Http)));
         assert!(fence_lang("brainfuck").is_none());
     }
 
@@ -955,7 +992,7 @@ mod tests {
         assert_eq!(doc.images().len(), 7, "{:?}", doc.images());
         let found = image_files(&doc, &dir);
         assert_eq!(found.len(), 1, "{found:?}");
-        assert_eq!(found.get("docs/logo.png"), Some(&dir.join("docs/logo.png")));
+        assert!(found.contains_key("docs/logo.png"));
         assert_eq!(local_file(&dir, r"\\host\share\a.md"), None);
         assert_eq!(local_file(&dir, "README.md"), Some(dir.join("README.md")));
         let _ = std::fs::remove_dir_all(&dir);

@@ -10,7 +10,9 @@
 //! ty is told and open files are checked again, so the new rules apply without reopening.
 
 use super::Workspace;
+use crate::document_view::DocumentView;
 use crate::editor::{DiskCheck, Editor};
+use crate::translations_view::TranslationsView;
 use gpui::{Context, Entity, Window};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -57,6 +59,9 @@ fn file_stamp(p: &std::path::Path) -> Option<FileStamp> {
 /// What the UI thread hands the background poll: open files and expanded folders.
 struct Snapshot {
     editors: Vec<(Entity<Editor>, PathBuf)>,
+    documents: Vec<(Entity<DocumentView>, PathBuf)>,
+    /// The table of translations on screen and its files.
+    translations: Option<(Entity<TranslationsView>, Vec<PathBuf>)>,
     dirs: Vec<PathBuf>,
     stamps: HashMap<PathBuf, Option<SystemTime>>,
     /// Python tool configs to stamp.
@@ -69,6 +74,8 @@ struct Snapshot {
 /// What the background poll hands back.
 struct Polled {
     editors: Vec<(Entity<Editor>, Option<FileStamp>)>,
+    documents: Vec<(Entity<DocumentView>, Option<FileStamp>)>,
+    translations: Option<(Entity<TranslationsView>, Vec<Option<FileStamp>>)>,
     stamps: HashMap<PathBuf, Option<SystemTime>>,
     /// Changed folders with their fresh listings, shallowest first.
     changed: Vec<(PathBuf, Vec<project::Entry>)>,
@@ -78,6 +85,8 @@ struct Polled {
 impl Snapshot {
     fn poll(self) -> Polled {
         let editors = self.editors.into_iter().map(|(e, p)| (e, file_stamp(&p))).collect();
+        let documents = self.documents.into_iter().map(|(d, p)| (d, file_stamp(&p))).collect();
+        let translations = self.translations.map(|(v, files)| (v, files.iter().map(|p| file_stamp(p)).collect()));
         let mut stamps = HashMap::with_capacity(self.dirs.len());
         let mut changed: Vec<PathBuf> = Vec::new();
         for p in &self.dirs {
@@ -99,7 +108,7 @@ impl Snapshot {
             let st = file_stamp(&p);
             (p, st)
         });
-        Polled { editors, stamps, changed, configs: configs.collect() }
+        Polled { editors, documents, translations, stamps, changed, configs: configs.collect() }
     }
 }
 
@@ -153,9 +162,10 @@ impl Workspace {
     fn disk_snapshot(&mut self, cx: &mut Context<Self>) -> Snapshot {
         // Live diffs' own editors too: a file changed under one gets its banner in the diff.
         let editors = self.file_editors(cx).into_iter().filter_map(|e| Some((e.clone(), e.read(cx).path.clone()?))).collect();
+        let documents = self.documents().map(|d| (d.clone(), d.read(cx).path.clone())).collect();
         let dirs = self.tree.expanded_dirs().into_iter().map(|i| self.tree.nodes[i].path.clone()).collect();
         let configs = self.py_config_paths(cx);
-        Snapshot { editors, dirs, stamps: self.dir_stamps.0.clone(), configs, all_dirs: false }
+        Snapshot { editors, documents, translations: self.translations_on_screen(cx), dirs, stamps: self.dir_stamps.0.clone(), configs, all_dirs: false }
     }
 
     /// The Python tool configs that apply to open files: in the project root and in each
@@ -243,6 +253,12 @@ impl Workspace {
                 DiskCheck::Reloaded => reloaded = true,
                 DiskCheck::Conflict | DiskCheck::Same => {}
             }
+        }
+        for (d, now) in &polled.documents {
+            d.update(cx, |d, cx| d.disk_check(*now, cx));
+        }
+        if let Some((v, stamps)) = polled.translations {
+            self.translations_polled(&v, stamps, cx);
         }
         // A live diff's own editor stays with its diff.
         gone.retain(|e| self.editors().any(|t| t == e));

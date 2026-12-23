@@ -38,6 +38,7 @@ impl Workspace {
     pub(super) fn main_menu_entries(&self, cx: &App) -> Vec<Entry> {
         use Action as A;
         let a = |label: &str, act: Action| self.action_entry(label, act, true, false);
+        let on = |label: &str, act: Action| self.action_entry(label, act, self.action_enabled(act, cx), false);
         let file = vec![
             a(tr("New Project…"), A::NewProject),
             a(tr("New…"), A::NewElement),
@@ -65,6 +66,17 @@ impl Workspace {
                 label: tr("Local History").into(),
                 entries: vec![a(tr("Show History"), A::ShowLocalHistory), a(tr("Show Time Line"), A::ShowTimeLine), a(tr("Put Label…"), A::PutLabel)],
             },
+            Entry::Separator,
+            Entry::Submenu { label: tr("Export").into(), entries: vec![on(tr("To HTML…"), A::ExportToHtml), on(tr("To PDF…"), A::ExportToPdf)] },
+            Entry::Submenu {
+                label: tr("Export Notebook To").into(),
+                entries: vec![
+                    on(tr("HTML…"), A::ExportNotebookToHtml),
+                    on(tr("Markdown…"), A::ExportNotebookToMarkdown),
+                    on(tr("Python File…"), A::ExportNotebookToPython),
+                ],
+            },
+            on(tr("Print…"), A::Print),
             Entry::Separator,
             Entry::Item {
                 label: tr("Exit").into(),

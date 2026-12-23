@@ -136,7 +136,7 @@ impl Workspace {
 
 /// The kernel's environment: the interpreter activated as in the Terminal, and the project
 /// root and its source roots on `PYTHONPATH`, as for runs.
-fn kernel_env(root: &Path, python: &Path) -> HashMap<String, String> {
+pub(super) fn kernel_env(root: &Path, python: &Path) -> HashMap<String, String> {
     let kind = if Interpreter::venv_dir_of(python).is_some() {
         InterpKind::Venv
     } else if platform::python::Layout::host().prefix_of(python).is_some_and(|p| p.join("conda-meta").is_dir()) {

@@ -282,6 +282,7 @@ impl Workspace {
             Some(Tab::Data(v)) => v.clone().into_any_element(),
             Some(Tab::Merge(m)) => m.clone().into_any_element(),
             Some(Tab::Image(v)) => v.clone().into_any_element(),
+            Some(Tab::Document(v)) => v.clone().into_any_element(),
             Some(Tab::Notebook(v)) => v.clone().into_any_element(),
             None => self.render_welcome(cx).into_any_element(),
         }
@@ -426,6 +427,7 @@ impl Workspace {
                 Tab::Merge(m) => (m.read(cx).title.clone(), Some(m.read(cx).path.clone())),
                 Tab::Data(v) => (v.read(cx).title.clone(), None),
                 Tab::Image(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
+                Tab::Document(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Notebook(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
             };
             let hidden = scroll.bounds_for_item(i).is_some_and(|b| b.left() + x < vb.left() - px(1.) || b.right() + x > vb.right() + px(1.));
@@ -638,6 +640,7 @@ fn same_tab(a: &Tab, b: &Tab) -> bool {
         (Tab::Data(x), Tab::Data(y)) => x == y,
         (Tab::Merge(x), Tab::Merge(y)) => x == y,
         (Tab::Image(x), Tab::Image(y)) => x == y,
+        (Tab::Document(x), Tab::Document(y)) => x == y,
         (Tab::Notebook(x), Tab::Notebook(y)) => x == y,
         _ => false,
     }

@@ -472,6 +472,12 @@ Folder: empty. Writes a 40×20 `pic.png` and a `pack.zip` of two files.
 
 Checks: the picture opens in an image tab (no editor tab) that reads its size as 40 × 20; opening the archive adds no tab and offers Extract to “pack”, Open in System App and Cancel; Extract makes `pack/` with both files and the Project tree shows it; a second Extract would go to `pack (2)`. `=image` or `=archive` stays open on that step for `scripts/ui-shot.ps1`. PDF and office files are not opened here (that would start their system app); `file_open` unit tests cover which kind a file is.
 
+### `LITEBRISK_IDE_SMOKE_DOCS=1`
+
+Folder: empty. Writes a workbook, a Word file, slides, a Markdown table, a notebook, a set of translations and a template. `LITEBRISK_IDE_SMOKE_PYTHON` names an interpreter with Jinja2 and without pyarrow, polars and fastparquet.
+
+Checks: the workbook opens as a table and its second sheet too, a broken one says why; the Word file and the slides open as text; the Parquet file names the packages it needs. `Tab` in a Markdown table lines it up (with CJK and emoji), the handles are there, `Enter` adds rows, a paste fills cells and is one step to undo. HTML and PDF (with a Chromium browser on the machine) of a Python file, HTML, Markdown and Python of a notebook without its script. The table of translations sees a missing text and a lost placeholder, writes a new text into a closed file in its place with its line ends, takes it back, and edits an open file in its editor. A template renders with made data, lists what other data lacks, shows the line of an error, and one that does not end is stopped after 15 seconds. `=sheet`, `=word`, `=slides`, `=table`, `=translations` and `=template` stay open on that step for `scripts/ui-shot.ps1`.
+
 ### `LITEBRISK_IDE_SMOKE_NOTEBOOK=1`
 
 Folder: empty. Writes `demo.ipynb` (a Markdown cell and three code cells) and `broken.ipynb`.
