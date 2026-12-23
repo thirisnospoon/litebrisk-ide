@@ -93,6 +93,9 @@ pub enum Field {
     SignIn,
     /// MongoDB: where the user is defined.
     AuthDatabase,
+    /// Production or not.
+    Kind,
+    ReadOnly,
     /// ODBC: a data source of the system or a driver, to begin the connection string with.
     Source,
     Connection,
@@ -113,12 +116,14 @@ impl Field {
             Field::File => tr("File:"),
             Field::SignIn => tr("Sign in:"),
             Field::AuthDatabase => tr("User defined in:"),
+            Field::Kind => tr("Used for:"),
+            Field::ReadOnly => tr("Changes:"),
             Field::Source => tr("Installed:"),
             Field::Connection => tr("Connection:"),
         }
     }
     fn is_text(self) -> bool {
-        !matches!(self, Field::Driver | Field::SavePassword | Field::Ssl | Field::SignIn | Field::Source)
+        !matches!(self, Field::Driver | Field::SavePassword | Field::Ssl | Field::SignIn | Field::Source | Field::Kind | Field::ReadOnly)
     }
 }
 
@@ -146,6 +151,7 @@ fn fields(ds: &DataSource) -> Vec<Field> {
             }
         }
     }
+    v.extend([F::Kind, F::ReadOnly]);
     v
 }
 
@@ -278,6 +284,8 @@ pub enum DbEvent {
     Explain(usize, String, bool),
     /// A command that changes or deletes something, to be confirmed: data source, text, origin.
     Confirm(String, String, Option<(PathBuf, usize, usize)>),
+    /// The changes made in a table of a production database, to be confirmed.
+    ConfirmSubmit(Entity<GridView>, Vec<db::Statement>),
 }
 
 /// The data sources, their connections and the tree of the Database tool window, the Data
@@ -462,10 +470,30 @@ impl DbModel {
         cx.notify();
     }
 
-    /// Commands of the stores without transactions ask before they change something.
+    /// A production database, and the stores without transactions, ask before something in them
+    /// changes. A read-only data source has nothing to ask: such a statement is not sent.
     fn asks(&self, di: usize, text: &str) -> bool {
-        let Some(driver) = self.driver(di).filter(|d| !d.spec().sql) else { return false };
-        db::split_statements(text, driver).into_iter().any(|r| !db::safe_to_rerun(&text[r], driver))
+        let Some(ds) = self.sources.get(di).filter(|ds| !ds.read_only && (ds.is_production() || !ds.driver.spec().sql)) else { return false };
+        !db::changing(text, ds.driver).is_empty()
+    }
+
+    /// The connected data source to ask about: is it production?
+    pub(super) fn guessed(&self) -> Option<&DataSource> {
+        self.sources.iter().find(|ds| ds.looks_like_production() && matches!(self.states.get(&ds.id), Some(ConnState::Live(_))))
+    }
+
+    /// The answer to that is kept with the project.
+    pub(super) fn set_production(&mut self, id: &str, yes: bool, cx: &mut Context<Self>) {
+        let Some(ds) = self.sources.iter_mut().find(|s| s.id == id) else { return };
+        ds.production = Some(yes);
+        // The one of `.env` is not in the file until the user wants something kept.
+        if yes && self.env_source.as_deref() == Some(id) {
+            self.env_source = None;
+        }
+        if let Err(e) = self.save() {
+            self.toast(e, true, cx);
+        }
+        cx.notify();
     }
 
     fn rebuild(&mut self) {
@@ -1047,8 +1075,16 @@ impl DbModel {
         Some((di, self.live(di)?.conn.clone()))
     }
 
-    /// Run a grid's reviewed changes in one transaction, then load its rows again.
     fn submit(&mut self, grid: Entity<GridView>, stmts: Vec<db::Statement>, cx: &mut Context<Self>) {
+        let production = grid.read(cx).source.as_ref().and_then(|s| self.sources.iter().find(|x| x.id == s.0)).is_some_and(DataSource::is_production);
+        if production {
+            return cx.emit(DbEvent::ConfirmSubmit(grid, stmts));
+        }
+        self.submit_confirmed(grid, stmts, cx);
+    }
+
+    /// Run a grid's reviewed changes in one transaction, then load its rows again.
+    pub(super) fn submit_confirmed(&mut self, grid: Entity<GridView>, stmts: Vec<db::Statement>, cx: &mut Context<Self>) {
         let Some((_, conn)) = self.grid_conn(&grid, cx) else {
             return grid.update(cx, |g, cx| g.submit_failed(tr("Not connected: refresh the data (Ctrl+F5) first").into(), cx));
         };
@@ -1071,6 +1107,23 @@ impl DbModel {
             });
         })
         .detach();
+    }
+
+    /// Every row of a grid's statement, which runs again when only a page of them is here. One
+    /// that changes data does not: then these are the rows it gave. True: there are more.
+    pub(super) fn all_rows(&self, grid: &Entity<GridView>, cx: &App) -> gpui::Task<Result<(db::QueryOutput, bool), String>> {
+        /// More are not compared: they are all in memory.
+        const MOST: usize = 1_000_000;
+        let Some(out) = grid.read(cx).output().cloned() else { return gpui::Task::ready(Err(tr("The query has no rows").into())) };
+        let partial = out.truncated || out.offset > 0;
+        let conn = self.grid_conn(grid, cx).filter(|(di, _)| partial && db::safe_to_rerun(&out.statement, self.sources[*di].driver));
+        cx.background_executor().spawn(async move {
+            let Some((_, conn)) = conn else { return Ok(((*out).clone(), partial)) };
+            let mut c = conn.lock().unwrap_or_else(|p| p.into_inner());
+            let o = db::run_page(c.as_mut(), &out.statement, 0, MOST)?;
+            let cut = o.truncated;
+            Ok((o, cut))
+        })
     }
 
     /// Write all rows of a grid's statement to `path` (they run again without the page limit).
@@ -1271,7 +1324,7 @@ impl DbModel {
         let id = self.sources[di].id.clone();
         let title = table.name.clone();
         let pk: Vec<String> = table.columns.iter().filter(|c| c.primary_key).map(|c| c.name.clone()).collect();
-        let editable = table.kind == TableKind::Table && driver.spec().edit;
+        let editable = table.kind == TableKind::Table && driver.spec().edit && !self.sources[di].read_only;
         // The catalog of ODBC gives the key of one table at a time.
         let unread = (editable && matches!(driver, Driver::Odbc(_))).then(|| (live.conn.clone(), schema.name.clone(), table.name.clone()));
         // Bring back the tab of the same table, with its sort and filter.
@@ -1499,6 +1552,8 @@ impl DbModel {
                 d.ds.ssl = all[step(all.iter().position(|s| *s == d.ds.ssl), all.len())];
             }
             Field::SignIn => d.ds.windows_sign_in = !d.ds.windows_sign_in,
+            Field::Kind => d.ds.production = Some(d.ds.production != Some(true)),
+            Field::ReadOnly => d.ds.read_only = !d.ds.read_only,
             Field::Source if !sources.is_empty() => {
                 let at = sources.iter().position(|s| s.1 == d.ds.connection);
                 d.ds.connection = sources[step(at, sources.len())].1.clone();
@@ -1739,7 +1794,9 @@ impl DbModel {
                     },
                 };
                 let live = matches!(self.states.get(&ds.id), Some(ConnState::Live(_)));
-                (b.into(), c, ds.display_name(), detail, if live { Theme::text() } else { Theme::text_muted() })
+                let marks = [ds.is_production().then(|| tr("production")), ds.read_only.then(|| tr("read-only"))];
+                let detail = marks.into_iter().flatten().map(str::to_string).chain([detail]).filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+                (b.into(), if ds.is_production() { Theme::error() } else { c }, ds.display_name(), detail, if live { Theme::text() } else { Theme::text_muted() })
             }
             // Schema, table and column rows exist only while their data source is live.
             RowKind::Schema(di, si) => match self.live(*di).and_then(|l| l.schemas.get(*si)) {
@@ -1951,7 +2008,7 @@ impl Render for DbModel {
             .flex_1()
             .into_any_element()
         };
-        div().id("database-panel").key_context("DatabaseView").track_focus(&self.focus).flex().flex_col().size_full().child(header).child(body)
+        div().id("database-panel").key_context("DatabaseView").track_focus(&self.focus).flex().flex_col().size_full().child(header).children(self.render_production_guess(cx)).child(body)
     }
 }
 
@@ -2051,6 +2108,30 @@ impl DbModel {
                             .map(|(i, (v, l))| choice(("ds-signin", i), v == d.ds.windows_sign_in, l, cx, move |d| d.ds.windows_sign_in = v)),
                     )
                     .into_any_element(),
+                Field::Kind => div()
+                    .flex()
+                    .gap(px(4.))
+                    .children(
+                        [(false, tr("Development")), (true, tr("Production: ask before every change"))]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(i, (v, l))| choice(("ds-kind", i), v == d.ds.is_production(), l, cx, move |d| d.ds.production = Some(v))),
+                    )
+                    .into_any_element(),
+                Field::ReadOnly => {
+                    // Who sees to it.
+                    let refused = if d.ds.driver.spec().read_only { tr("Refused, also by the server") } else { tr("Refused, by the IDE only") };
+                    div()
+                        .flex()
+                        .gap(px(4.))
+                        .children(
+                            [(false, tr("Allowed")), (true, refused)]
+                                .into_iter()
+                                .enumerate()
+                                .map(|(i, (v, l))| choice(("ds-read-only", i), v == d.ds.read_only, l, cx, move |d| d.ds.read_only = v)),
+                        )
+                        .into_any_element()
+                }
                 Field::Source => {
                     let list = self.installed.as_ref().and_then(|i| i.as_ref().ok()).map(Installed::choices).unwrap_or_default();
                     let text = match list.iter().find(|s| s.1 == d.ds.connection) {
@@ -2280,6 +2361,7 @@ impl Workspace {
             DbEvent::Explain(di, sql, analyze) => self.explain_now(*di, sql.clone(), *analyze, cx),
             DbEvent::NoDuckDb(id) => self.offer_duckdb(id.clone(), cx),
             DbEvent::Confirm(id, text, origin) => self.confirm_command(id.clone(), text.clone(), origin.clone(), window, cx),
+            DbEvent::ConfirmSubmit(grid, stmts) => self.confirm_grid_changes(grid.clone(), stmts.clone(), window, cx),
             DbEvent::ErrorAt(path, line, col) => {
                 let ed = self.tabs.iter().find_map(|t| match t {
                     Tab::Editor(e) if e.read(cx).path.as_deref() == Some(path.as_path()) => Some(e.clone()),
@@ -2480,6 +2562,9 @@ impl Workspace {
     fn confirm_command(&mut self, id: String, text: String, origin: Option<(PathBuf, usize, usize)>, window: &mut Window, cx: &mut Context<Self>) {
         let m = self.db_model(window, cx);
         let Some(name) = m.read(cx).index_of(&id).map(|di| m.read(cx).source_name(di)) else { return };
+        if m.read(cx).index_of(&id).is_some_and(|di| m.read(cx).sources[di].is_production()) {
+            return self.confirm_production(id, text, origin, window, cx);
+        }
         let shown: String = crate::editor::masked_message(&text).chars().take(2000).collect();
         let run = move |this: &mut Workspace, window: &mut Window, cx: &mut Context<Workspace>| {
             this.close_form(window, cx);
@@ -2537,6 +2622,7 @@ impl Workspace {
         match self.db.results(cx) {
             Some(g) => {
                 let title = g.read(cx).title.clone();
+                let di = g.read(cx).source.as_ref().and_then(|s| self.db.model_ref(cx)?.index_of(&s.0));
                 div()
                     .flex_1()
                     .min_w_0()
@@ -2544,7 +2630,7 @@ impl Workspace {
                     .flex_col()
                     .h_full()
                     .child(Self::panel_header(&trf("{title} · console", &[("title", &title)])))
-                    .child(div().flex_1().min_h_0().child(g))
+                    .child(div().flex_1().min_h_0().child(self.production_frame(di, g.into_any_element(), cx)))
                     .into_any_element()
             }
             None => Self::render_placeholder(

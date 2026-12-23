@@ -38,6 +38,7 @@ impl Workspace {
         let on = rules.clone();
         f.changed = Rc::new(move |this, _, cx| this.sample_preview(&on, cx));
         self.open_form(f, window, cx);
+        self.warn_of_production(di, cx);
         let task = cx.background_executor().spawn(async move {
             let mut c = conn.lock().unwrap_or_else(|p| p.into_inner());
             sample::rules(c.as_mut(), &schema, &table.name, &table.columns)

@@ -23,6 +23,14 @@ impl Editor {
         Some(rope.byte_to_char(bytes.start)..rope.byte_to_char(bytes.end))
     }
 
+    /// The chain of calls on a table at the caret or around the selection.
+    pub fn chain_at_caret(&mut self) -> Option<Vec<syntax::chain::Step>> {
+        let r = self.buffer.primary().range();
+        let r = self.buffer.rope().char_to_byte(r.start)..self.buffer.rope().char_to_byte(r.end);
+        let text = self.text_snapshot();
+        syntax::chain::at(self.python_tree()?, &text, r)
+    }
+
     /// The whole statement(s) under the carets swap with the neighbouring statement of the
     /// same block; at the block's edge nothing moves.
     pub(super) fn move_statement(&mut self, up: bool) {

@@ -107,6 +107,8 @@ pub enum ResponseEvent {
     Status(String),
     /// What else can be done with the answer (compare it, make a mock of it), at this position.
     Menu(u64, Point<Pixels>),
+    /// The body as a tree in a tab: its title and text.
+    Tree(String, String),
 }
 
 impl gpui::EventEmitter<ResponseEvent> for HttpResponseView {}
@@ -273,6 +275,18 @@ impl Render for HttpResponseView {
                             if let Some(t) = this.body_text(cx) {
                                 cx.write_to_clipboard(gpui::ClipboardItem::new_string(t));
                                 cx.emit(ResponseEvent::Status(tr("Copied the response body").into()));
+                            }
+                        })),
+                )
+            })
+            .when(!running && !failed && matches!(self.kind, Kind::Json | Kind::Xml), |d| {
+                d.child(
+                    crate::ui_kit::header_action("http-tree")
+                        .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Show the answer as a tree").into())).into())
+                        .child(crate::icons::ui_icon("data-tree", 13., Theme::text_muted()))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            if let Some(t) = this.body_text(cx) {
+                                cx.emit(ResponseEvent::Tree(trf("{title} (response)", &[("title", &this.title)]), t));
                             }
                         })),
                 )

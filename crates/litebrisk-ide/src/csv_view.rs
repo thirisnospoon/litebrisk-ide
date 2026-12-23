@@ -15,6 +15,7 @@ use i18n::{tr, trf};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
+use tabular::compare::Mark;
 use tabular::{Arrange, Sort, Table};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -40,6 +41,8 @@ pub enum CsvEvent {
     /// The mode was changed by hand: remember it.
     ModeChanged(Mode),
     Status(String),
+    /// Enter or a double click in a cell of rows made from a tree: the row among them, the column.
+    Cell(usize, usize),
 }
 
 /// Typing in the text or in the filter pauses this long before the table follows.
@@ -59,6 +62,10 @@ enum Source {
 
 pub struct CsvView {
     source: Source,
+    /// The rows are a list of a tree (`tree_view.rs`): their first one always holds names.
+    pub of_tree: bool,
+    /// The rows are those of two compared tables.
+    marks: Option<Arc<Vec<Mark>>>,
     mode: Mode,
     grid: Entity<GridView>,
     filter: Entity<Editor>,
@@ -165,6 +172,11 @@ impl CsvView {
         self.refresh(false, cx);
     }
 
+    /// For the rows that [`Self::set_rows`] gives next.
+    pub fn set_marks(&mut self, marks: Option<Arc<Vec<Mark>>>) {
+        self.marks = marks;
+    }
+
     fn build(source: Source, mode: Mode, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let grid = cx.new(|cx| GridView::new("", cx));
         let filter = cx.new(|cx| {
@@ -183,6 +195,8 @@ impl CsvView {
         ];
         CsvView {
             source,
+            of_tree: false,
+            marks: None,
             mode,
             grid,
             filter,
@@ -344,7 +358,7 @@ impl CsvView {
                         v.error = None;
                         v.table = Some((version, l.table.clone()));
                         v.header = Some(l.header);
-                        let rows = FileRows { table: l.table, order: l.order.map(Arc::new), header: l.header, names: l.names, numeric: l.numeric, sort };
+                        let rows = FileRows { table: l.table, order: l.order.map(Arc::new), header: l.header, names: l.names, numeric: l.numeric, sort, marks: v.marks.clone() };
                         v.grid.update(cx, |g, cx| g.set_file(rows, l.widths, cx));
                     }
                     Err(e) => {
@@ -360,6 +374,12 @@ impl CsvView {
 
     /// Goes to a cell in the text.
     fn open_cell(&mut self, row: usize, column: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if self.of_tree {
+            if let Some(f) = self.grid.read(cx).file().filter(|f| row < f.len()) {
+                cx.emit(CsvEvent::Cell(f.row(row) - f.header as usize, column));
+            }
+            return;
+        }
         let Some(ed) = self.editor() else { return };
         if unread_file(ed.read(cx)).is_some() {
             cx.emit(CsvEvent::Status(tr("The file is too large for the editor: it has only the table").into()));
@@ -463,7 +483,7 @@ impl CsvView {
                     .max_w(px(300.))
                     .child(ui_kit::editor_field(&self.filter, tr("Filter rows"), focused, false, ui_kit::COMPACT_H, cx).w_full()),
             )
-            .child(
+            .children((!self.of_tree).then(|| {
                 div()
                     .id("csv-header")
                     .flex()
@@ -477,8 +497,8 @@ impl CsvView {
                     .hover(|s| s.bg(Theme::hover_row()))
                     .child(crate::workspace::checkbox(Some(header)))
                     .child(tr("First row is a header"))
-                    .on_click(cx.listener(|this, _, _, cx| this.toggle_header(cx))),
-            )
+                    .on_click(cx.listener(|this, _, _, cx| this.toggle_header(cx)))
+            }))
             .child(div().flex_1().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().text_color(Theme::text_muted()).child(self.summary(cx)))
             .when(matches!(self.source, Source::Editor(_)), |d| d.child(self.mode_buttons(cx)))
     }

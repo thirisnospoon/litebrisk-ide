@@ -160,6 +160,7 @@ actions! {
     ToggleCase => "Toggle Case", "Edit";
     InsertSequence => "Insert Sequence…", "Edit";
     ConvertSelection => "Convert Selection…", "Edit";
+    ConvertDataFormat => "Convert Data Format…", "Edit";
     MoveLineUp => "Move Line Up", "Edit";
     MoveLineDown => "Move Line Down", "Edit";
     MoveStatementUp => "Move Statement Up", "Edit";
@@ -273,6 +274,8 @@ actions! {
     ShowWhitespaces => "Show Whitespaces", "Active Editor";
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
     ToggleVimMode => "Vim Mode", "Active Editor";
+    ToggleDataTree => "JSON or XML as Tree", "Active Editor";
+    CopyDataPath => "Copy Path of the Value", "Edit";
     ToggleCsvTable => "CSV as Table", "Active Editor";
     ToggleTranslationsTable => "Translations as Table", "Active Editor";
     ToggleTemplatePreview => "Template Preview", "Active Editor";
@@ -327,6 +330,7 @@ actions! {
     ForceRunToCursor => "Force Run to Cursor", "Run";
     EvaluateExpression => "Evaluate Expression", "Run";
     ShowLineValue => "Show Value Beside the Line", "Run";
+    ShowChainSteps => "Show Chain Steps", "Run";
     PauseProgram => "Pause Program", "Run";
     RerunDebug => "Rerun Debug Session", "Run";
     StopAllDebugSessions => "Stop All Debug Sessions", "Run";
@@ -403,6 +407,7 @@ actions! {
 
     // Compare and HTTP Client
     CompareFiles => "Compare Files", "Compare";
+    CompareTables => "Compare Tables…", "Compare";
     CompareFolders => "Compare Directories…", "Compare";
     CompareWithClipboard => "Compare with Clipboard", "Compare";
     RunAllHttpRequests => "Run All Requests in File", "HTTP Client";

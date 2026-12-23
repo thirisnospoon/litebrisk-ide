@@ -33,6 +33,8 @@ pub(super) enum ProblemsTab {
 pub(super) enum Intent {
     /// Edit › Convert Selection: run this on every selection.
     Convert(crate::editor::convert::Conversion),
+    /// JSON, YAML, TOML or XML into another of them.
+    ConvertFormat(datatree::Format, datatree::Format),
     Fix(Diagnostic),
     FixAllOfCode(String),
     FixAll,
@@ -55,6 +57,8 @@ pub(super) enum Intent {
     Edits(Vec<(std::ops::Range<usize>, String)>),
     /// Show Value Beside the Line, in this editor.
     ShowValue(Entity<Editor>),
+    /// Show Chain Steps.
+    ShowChain(Entity<Editor>),
     /// Live results in a file that is not a scratch: the answer to the question.
     LiveResults(bool),
     /// The Rename popup's Preview with this new name.
@@ -1114,6 +1118,7 @@ impl Workspace {
         }
         back.extend(conv);
         back.extend(self.value_item(&ed, cx));
+        back.extend(self.chain_item(&ed, cx));
         back.extend(self.speed_item(&ed, cx));
         // Old syntax here: the rest of the project likely has it too.
         if probs.iter().any(|d| d.code.starts_with("UP")) {
@@ -1374,13 +1379,15 @@ impl Workspace {
                 window.focus(&ed.read(cx).focus_handle(cx));
                 return self.show_value_in(ed, cx);
             }
+            Intent::ShowChain(ed) => return self.show_chain_in(ed, window, cx),
             other => other,
         };
         self.focus_editor(window, cx);
         let Some(ed) = self.active_editor().cloned() else { return };
         match intent {
             Intent::RunSql => self.run_sql_string(&ed, window, cx),
-            Intent::Convert(c) => self.run_conversion(c, ed.clone(), cx),
+            Intent::Convert(c) => self.run_conversion(c, ed.clone(), window, cx),
+            Intent::ConvertFormat(from, to) => self.convert_format(from, to, ed.clone(), window, cx),
             Intent::Fix(d) => {
                 if let Some(f) = &d.fix {
                     ed.update(cx, |e, cx| e.apply_fix(f, cx));
@@ -1438,6 +1445,7 @@ impl Workspace {
             Intent::SavePatch(_)
             | Intent::ApplyPatchFrom(_)
             | Intent::ShowValue(_)
+            | Intent::ShowChain(_)
             | Intent::Tests(_)
             | Intent::Report(_)
             | Intent::SchemaHost(..)

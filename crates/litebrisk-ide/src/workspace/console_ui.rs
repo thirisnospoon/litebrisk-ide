@@ -393,7 +393,9 @@ impl Workspace {
                     p.waiting_input = Some(prompt);
                 }
                 Event::Value(answer) => {
+                    let quiet = p.value.as_ref().is_some_and(|v| v.chain.is_some());
                     match &answer {
+                        _ if quiet => {}
                         Answer::Value { full, printed: false, .. } => p.print(&format!("{full}\n"), Kind::Out),
                         Answer::Error { full, .. } => p.print(&format!("{full}\n"), Kind::Err),
                         _ => {}
@@ -476,7 +478,7 @@ impl Workspace {
     /// being worked out is interrupted.
     pub(super) fn python_console_drop_value(&mut self, ed: &Entity<Editor>, cx: &mut Context<Self>) {
         let Some(p) = self.pyc.as_mut() else { return };
-        let dropped = |to: &ValueFor| to.editor.upgrade().is_none_or(|e| e == *ed && !e.read(cx).waits_for_result(to.request));
+        let dropped = |to: &ValueFor| to.chain.is_none() && to.editor.upgrade().is_none_or(|e| e == *ed && !e.read(cx).waits_for_result(to.request));
         p.queue.retain(|s| !s.value.as_ref().is_some_and(dropped));
         if p.value.as_ref().is_some_and(dropped) {
             self.python_console_interrupt(cx);
@@ -488,7 +490,10 @@ impl Workspace {
         let Some(p) = self.pyc.as_mut().filter(|p| p.running() && !p.busy && p.checking.is_none()) else { return };
         if let Some(s) = p.queue.pop_front() {
             p.value = s.value;
-            if p.value.is_some() {
+            if p.value.as_ref().is_some_and(|v| v.chain.is_some()) {
+                // Not code somebody wrote: neither echoed nor kept.
+                self.python_console_start(|c| c.evaluate(&s.code, &s.file, s.line));
+            } else if p.value.is_some() {
                 self.python_console_start_code(&s.code, |c| c.evaluate(&s.code, &s.file, s.line));
             } else {
                 self.python_console_start_code(&s.code, |c| c.run_from(&s.code, &s.file, s.line));
@@ -521,6 +526,11 @@ impl Workspace {
         }
         p.hist_pos = None;
         p.draft.clear();
+        self.python_console_start(run);
+    }
+
+    fn python_console_start(&mut self, run: impl FnOnce(&mut Console) -> std::io::Result<()>) {
+        let Some(p) = self.pyc.as_mut() else { return };
         let Some(c) = p.console.as_mut() else {
             p.info(tr("The console is not running. Rerun to start it."));
             return;

@@ -111,6 +111,10 @@ impl Workspace {
                 }
                 true
             }
+            Action::CompareTables => {
+                self.open_compare_tables(window, cx);
+                true
+            }
             Action::CompareFolders => {
                 match self.selected_paths().as_slice() {
                     [(a, true), (b, true)] => self.compare_folders(a.clone(), b.clone(), window, cx),
@@ -246,6 +250,13 @@ impl Workspace {
             [_] => tr("Compare With…"),
             _ => return Vec::new(),
         };
-        vec![Entry::Item { label: label.into(), shortcut, enabled: true, run }]
+        let mut entries = vec![Entry::Item { label: label.into(), shortcut, enabled: true, run }];
+        if let [(a, false), (b, false)] = self.selected_paths().as_slice() {
+            if tabular::is_table_path(a) && tabular::is_table_path(b) {
+                let shortcut = self.resolver.keymap().shortcut_label(Action::CompareTables).unwrap_or_default();
+                entries.push(Entry::Item { label: tr("Compare as Tables").into(), shortcut, enabled: true, run: Rc::new(|this, window, cx| this.open_compare_tables(window, cx)) });
+            }
+        }
+        entries
     }
 }

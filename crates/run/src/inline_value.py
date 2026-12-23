@@ -173,6 +173,9 @@ def evaluate(code, ns, name="<value>", line=0):
                 if printed.kept.strip():
                     return {"kind": "value", "text": one_line(printed.kept), "full": printed.kept.strip("\n"), "printed": True}
                 return {"kind": "none"}
+            # What the IDE's own code made (chain_steps.py) goes back uncut.
+            if getattr(type(value), "__litebrisk_whole__", False) is True:
+                return {"kind": "value", "text": "", "full": str(value)}
             return {"kind": "value", "text": short(value), "full": full(value)}
     except BaseException:  # noqa: BLE001
         ns.pop(own, None)

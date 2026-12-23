@@ -180,7 +180,7 @@ impl Workspace {
             A::ToggleLogView => settings::log_view() && self.active_path(cx).is_some_and(crate::big_view::is_log_path),
             A::ToggleCsvTable => self.active_path(cx).is_some_and(tabular::is_table_path),
             A::CopyCodeAsPicture => self.picture_editor(cx).is_some(),
-            A::ShowLineValue => match self.active.and_then(|i| self.tabs.get(i)) {
+            A::ShowLineValue | A::ShowChainSteps => match self.active.and_then(|i| self.tabs.get(i)) {
                 Some(super::Tab::Notebook(_)) => true,
                 _ => self.active_editor().is_some_and(|e| e.read(cx).is_python()),
             },
@@ -191,6 +191,8 @@ impl Workspace {
             A::ViewIssues | A::OpenTask | A::CreateIssue => settings::issues() && self.pulls.on_github(),
             A::ToggleTranslationsTable => self.active_translations().is_some(),
             A::ToggleTemplatePreview => self.active_template().is_some(),
+            A::ToggleDataTree => self.active_tree(cx).is_some() || matches!(self.active.and_then(|i| self.tabs.get(i)), Some(super::Tab::Grid(_))) || self.active_table(cx).is_some() || self.active_big().is_some_and(|v| v.read(cx).has_tree()),
+            A::CopyDataPath => self.active_tree(cx).is_some(),
             A::Print | A::ExportToHtml | A::ExportToPdf | A::ExportNotebookToHtml | A::ExportNotebookToMarkdown | A::ExportNotebookToPython => self.export_enabled(a, cx),
             _ => true,
         }
@@ -275,6 +277,9 @@ impl Workspace {
         let mut special = vec![item(Action::PasteFromHistory)];
         if path.is_some() {
             special.insert(0, item(Action::CopyPath));
+        }
+        if self.action_enabled(Action::CopyDataPath, cx) {
+            special.push(item(Action::CopyDataPath));
         }
         if self.action_enabled(Action::CopyCodeAsPicture, cx) {
             special.push(item(Action::CopyCodeAsPicture));

@@ -80,6 +80,10 @@ impl Workspace {
         v.push(item(i18n::mark("Copy Value"), "Ctrl+C", true, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_value(i, cx)))));
         v.push(item(i18n::mark("Copy as Expression"), "", has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_as_expression(i, cx)))));
         v.push(item(i18n::mark("View Value"), "", paused && has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.view_value(i, cx)))));
+        // JSON in a text, and what Python can write as JSON.
+        if matches!(r.var.type_name.as_str(), "str" | "bytes" | "dict" | "list" | "tuple" | "OrderedDict" | "defaultdict") {
+            v.push(item(i18n::mark("View Value as Tree"), "", paused && has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.view_value_as_tree(i, cx)))));
+        }
         v.push(Entry::Separator);
         if let RowKind::Watch(w) = r.kind {
             v.push(item(i18n::mark("Remove Watch"), "Delete", true, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.remove_watch(w, cx)))));
@@ -470,8 +474,12 @@ impl DebugModel {
     /// tree's truncated repr: evaluated in the program, hex-encoded so no repr mangles it.
     fn full_value(&mut self, i: usize, cx: &mut Context<Self>, done: impl FnOnce(&mut Self, Result<String, String>, &mut Context<Self>) + 'static) {
         let Some(expr) = self.row_expression(i) else { return };
+        self.full_text(&expr, cx, done);
+    }
+
+    fn full_text(&mut self, expr: &str, cx: &mut Context<Self>, done: impl FnOnce(&mut Self, Result<String, String>, &mut Context<Self>) + 'static) {
         let Some(s) = self.session.as_ref().filter(|s| matches!(s.state, State::Paused(_))) else { return };
-        let mut args = json!({"expression": full_value_expression(&expr), "context": "clipboard"});
+        let mut args = json!({"expression": full_value_expression(expr), "context": "clipboard"});
         if let Some(f) = self.frames.get(self.frame) {
             args["frameId"] = json!(f.id);
         }
@@ -511,6 +519,24 @@ impl DebugModel {
             Ok(text) => cx.emit(DebugEvent::OpenText(trf("{expression} (value)", &[("expression", &expr)]), text)),
             Err(e) => cx.emit(DebugEvent::Status(trf("Cannot view {expression}: {error}", &[("expression", &expr), ("error", &e)]))),
         });
+    }
+
+    /// The value in the tree of JSON: a text as it is, the rest as Python writes it in JSON.
+    pub(in crate::workspace) fn view_value_as_tree(&mut self, i: usize, cx: &mut Context<Self>) {
+        let Some(expr) = self.row_expression(i) else { return };
+        let json = format!(
+            "(lambda _v: _v if isinstance(_v, str) else _v.decode('utf-8', 'replace') if isinstance(_v, bytes) else __import__('json').dumps(_v, default=repr, ensure_ascii=False, indent=2, skipkeys=True))(({expr}))"
+        );
+        self.full_text(&json, cx, move |_, full, cx| match full {
+            Ok(text) => cx.emit(DebugEvent::OpenTree(trf("{expression} (value)", &[("expression", &expr)]), text)),
+            Err(e) => cx.emit(DebugEvent::Status(trf("Cannot view {expression}: {error}", &[("expression", &expr), ("error", &e)]))),
+        });
+    }
+
+    /// The client of the paused session and its selected frame.
+    pub(in crate::workspace) fn paused_frame(&self) -> Option<(Arc<Client>, i64)> {
+        let s = self.session.as_ref().filter(|s| matches!(s.state, State::Paused(_)))?;
+        Some((s.client.clone(), self.frames.get(self.frame)?.id))
     }
 
     /// View as DataFrame / View as Array: the row's value in a table tab, paged from the program.
