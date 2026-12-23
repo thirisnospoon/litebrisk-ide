@@ -120,7 +120,7 @@ pub fn rules(c: &mut dyn Connection, schema: &str, table: &str, columns: &[Colum
     let at = |n: &str| columns.iter().position(|c| c.name == n);
     let all = |names: &[String]| names.iter().map(|n| at(n)).collect::<Option<Vec<usize>>>();
     let mut enums = Vec::new();
-    if d == Driver::Postgres && columns.iter().any(|c| c.type_name == "USER-DEFINED") {
+    if d == Driver::Postgres {
         let q = format!(
             "SELECT a.attname, e.enumlabel FROM pg_attribute a JOIN pg_enum e ON e.enumtypid = a.atttypid JOIN pg_class t ON t.oid = a.attrelid JOIN pg_namespace n ON n.oid = t.relnamespace \
              WHERE n.nspname = {} AND t.relname = {} ORDER BY e.enumsortorder",

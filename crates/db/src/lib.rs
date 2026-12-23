@@ -21,6 +21,8 @@ mod env;
 pub mod fakes;
 pub mod import;
 pub mod kinds;
+#[cfg(test)]
+mod live_tests;
 pub mod log;
 mod meta;
 mod mongo;

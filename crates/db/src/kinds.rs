@@ -31,6 +31,10 @@ impl Kind {
         if t.ends_with("[]") || ["array", "map(", "tuple(", "struct", "nested"].iter().any(|p| t.starts_with(p)) {
             return Kind::Other;
         }
+        // Several bits, not a yes or no.
+        if t.starts_with("bit varying") || (t.starts_with("bit(") && t != "bit(1)") {
+            return Kind::Other;
+        }
         // MySQL's way to say boolean.
         if t == "tinyint(1)" {
             return Kind::Bool;
@@ -198,7 +202,7 @@ mod tests {
             ("integer", Kind::Integer), ("BIGINT", Kind::Integer), ("bigserial", Kind::Integer), ("Nullable(UInt64)", Kind::Integer), ("int(10) unsigned", Kind::Integer), ("tinyint(1)", Kind::Bool),
             ("numeric(10,2)", Kind::Decimal), ("double precision", Kind::Decimal), ("Float64", Kind::Decimal), ("timestamp without time zone", Kind::DateTime), ("DateTime64(3)", Kind::DateTime),
             ("character varying(20)", Kind::Text), ("nvarchar(max)", Kind::Text), ("enum('a','b')", Kind::Text), ("LowCardinality(String)", Kind::Text), ("", Kind::Text), ("uniqueidentifier", Kind::Uuid),
-            ("interval", Kind::Other), ("int[]", Kind::Other), ("Array(Int8)", Kind::Other), ("longblob", Kind::Other), ("mediumtext", Kind::Text), ("point", Kind::Other),
+            ("interval", Kind::Other), ("int[]", Kind::Other), ("Array(Int8)", Kind::Other), ("longblob", Kind::Other), ("mediumtext", Kind::Text), ("bit(1)", Kind::Bool), ("bit(4)", Kind::Other), ("point", Kind::Other),
         ] {
             assert_eq!(Kind::of(t), k, "{t}");
         }

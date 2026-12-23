@@ -9,23 +9,25 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
+/// From the catalog: `information_schema` has no sizes (`numeric(10,2)`) of arrays and numbers
+/// in one place, no materialized views, and is slow with thousands of tables. What the user has
+/// no rights to at all is left out, as there.
 const INTROSPECT: &str = "\
-select c.table_schema, c.table_name, t.table_type, c.column_name,
-       case when c.data_type = 'USER-DEFINED' then c.udt_name
-            when c.data_type = 'ARRAY' then substr(c.udt_name, 2) || '[]'
-            when c.character_maximum_length is not null then c.data_type || '(' || c.character_maximum_length || ')'
-            else c.data_type end,
-       c.is_nullable,
-       exists(select 1 from information_schema.table_constraints tc
-              join information_schema.key_column_usage k
-                on k.constraint_name = tc.constraint_name and k.table_schema = tc.table_schema and k.table_name = tc.table_name
-              where tc.constraint_type = 'PRIMARY KEY' and k.table_schema = c.table_schema
-                and k.table_name = c.table_name and k.column_name = c.column_name)
-from information_schema.columns c
-join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name
-where c.table_schema not in ('pg_catalog', 'information_schema') and c.table_schema not like 'pg_toast%'
-  and c.table_schema not like 'pg_temp%'
-order by 1, 2, c.ordinal_position";
+select n.nspname, c.relname, case when c.relkind in ('v', 'm') then 'VIEW' else 'TABLE' end, a.attname,
+       case when coalesce(e.typnamespace, t.typnamespace) = 'pg_catalog'::regnamespace then format_type(a.atttypid, a.atttypmod)
+            else quote_ident(coalesce(e.typname, t.typname)) || case when e.oid is null then '' else '[]' end end,
+       not a.attnotnull, coalesce(a.attnum = any(k.conkey), false)
+from pg_attribute a
+join pg_class c on c.oid = a.attrelid
+join pg_namespace n on n.oid = c.relnamespace
+join pg_type t on t.oid = a.atttypid
+left join pg_type e on e.oid = t.typelem and t.typcategory = 'A'
+left join pg_constraint k on k.conrelid = c.oid and k.contype = 'p'
+where a.attnum > 0 and not a.attisdropped and c.relkind in ('r', 'p', 'v', 'm', 'f')
+  and n.nspname not in ('pg_catalog', 'information_schema') and n.nspname !~ '^pg_(toast|temp)'
+  and (has_table_privilege(c.oid, 'select, insert, update, delete, references, trigger')
+       or has_any_column_privilege(c.oid, 'select, insert, update, references'))
+order by 1, 2, a.attnum";
 
 const SCHEMAS: &str = "\
 select schema_name from information_schema.schemata
