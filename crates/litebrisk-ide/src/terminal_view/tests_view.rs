@@ -55,6 +55,30 @@ pub struct TestsOutcome {
     pub count: TestCount,
     /// Every test that ran: (file, node id, status), for the editor's run icons.
     pub results: Vec<(Option<PathBuf>, String, TestStatus)>,
+    /// How often each test passed and failed, by node id.
+    pub outcomes: Vec<(String, usize, usize)>,
+}
+
+/// The runs of a repeated test become one result, the worst of them.
+fn one_result_a_test(results: Vec<(Option<PathBuf>, String, TestStatus)>) -> Vec<(Option<PathBuf>, String, TestStatus)> {
+    let rank = |s: TestStatus| match s {
+        TestStatus::Error => 5,
+        TestStatus::Failed => 4,
+        TestStatus::Passed => 3,
+        TestStatus::Skipped => 2,
+        TestStatus::Running => 1,
+        TestStatus::Pending => 0,
+    };
+    let mut out: Vec<(Option<PathBuf>, String, TestStatus)> = Vec::with_capacity(results.len());
+    for (file, id, status) in results {
+        let (base, run) = run::pytest::split_run(&id);
+        match out.last_mut().filter(|l| run.is_some() && l.1 == base) {
+            Some(last) if rank(status) > rank(last.2) => last.2 = status,
+            Some(_) => {}
+            None => out.push((file, base.to_string(), status)),
+        }
+    }
+    out
 }
 
 pub(super) fn test_count(tree: &TestTree) -> TestCount {
@@ -183,7 +207,7 @@ impl TestsView {
     pub fn finish(&mut self, ok: bool) -> TestsOutcome {
         self.stop.store(true, Ordering::SeqCst);
         self.finished = true;
-        let (summary, failed, passed, count, first, results) = {
+        let (summary, failed, passed, count, first, results, outcomes) = {
             let mut f = self.tree();
             f.poll();
             let c = f.tree.counts();
@@ -201,13 +225,13 @@ impl TestsView {
                     )
                 })
                 .collect();
-            (f.tree.summary(true), c.failed > 0, c.failed == 0 && c.passed > 0, test_count(&f.tree), f.tree.first_failed(), results)
+            (f.tree.summary(true), c.failed > 0, c.failed == 0 && c.passed > 0, test_count(&f.tree), f.tree.first_failed(), one_result_a_test(results), f.tree.outcomes())
         };
         self.passed_at = (ok && passed).then(std::time::Instant::now);
         if let Some(i) = first {
             self.select(i);
         }
-        TestsOutcome { summary, failed, count, results }
+        TestsOutcome { summary, failed, count, results, outcomes }
     }
 
     /// Select a node, expanding its parents and scrolling it into view.
@@ -230,8 +254,20 @@ impl TestsView {
 
     /// Whether the right side shows the selected test instead of the whole console.
     pub fn shows_details(&self) -> bool {
-        self.tree().tree.nodes.get(self.selected).is_some_and(|n| n.is_test)
+        let f = self.tree();
+        f.tree.nodes.get(self.selected).is_some_and(|n| n.is_test) || f.tree.is_repeated(self.selected)
     }
+}
+
+/// The quiet mark of a test that passed and failed on the same code.
+fn unreliable_mark(i: usize, m: run::flaky::Mark) -> impl IntoElement {
+    let runs = (m.passed + m.failed).to_string();
+    let tip: gpui::SharedString = trf("Unreliable: failed in {failed} of {n} runs on the same code", &[("failed", &m.failed.to_string()), ("n", &runs)]).into();
+    div()
+        .id(("test-unreliable", i))
+        .flex_none()
+        .child(crate::icons::icon("tw-rerun", 12., Theme::warning()))
+        .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(tip.clone())).into())
 }
 
 /// Where Enter / F4 / double click on a node goes: the test's line, the class definition,
@@ -374,9 +410,12 @@ impl TerminalPanel {
         let f = t.tree();
         let n = f.tree.nodes.get(i)?;
         if i == 0 {
-            return Some(r.cfg.clone());
+            let mut cfg = r.cfg.clone();
+            run::pytest::Repeat::forget(&mut cfg.env);
+            return Some(cfg);
         }
-        let parts = run::split_nodeid(&n.id);
+        // One run of a repeated test: the test.
+        let parts = run::split_nodeid(run::pytest::split_run(&n.id).0);
         let mut file = n.file.clone().or_else(|| f.tree.rootdir.as_ref().map(|d| d.join(parts[0])))?;
         if !file.is_absolute() {
             file = r.cmd.cwd.join(file);
@@ -387,9 +426,15 @@ impl TerminalPanel {
         cfg.working_directory = run::relativize(&self.root, &r.cmd.cwd);
         cfg.interpreter = r.cfg.interpreter.clone();
         cfg.env = r.cfg.env.clone();
+        run::pytest::Repeat::forget(&mut cfg.env);
         cfg.env_files = r.cfg.env_files.clone();
         cfg.interpreter_options = r.cfg.interpreter_options.clone();
         Some(cfg)
+    }
+
+    /// The configuration of the selected node.
+    pub fn selected_config(&self) -> Option<run::RunConfig> {
+        self.node_config(self.tests()?.selected)
     }
 
     /// ▶ on a tree node (and Ctrl+Shift+F10 in the tree): run just that node.
@@ -566,6 +611,9 @@ impl TerminalPanel {
                             Err(e) => this.error = Some(e),
                         }
                         cx.notify();
+                    })))
+                    .child(tool("tests-more", "⋮", false).tooltip(tip(i18n::mark("More"))).on_click(cx.listener(|_, e: &gpui::ClickEvent, _, cx| {
+                        cx.emit(RunEvent::TestsMenu(e.position()));
                     }))),
             )
             .child(
@@ -609,6 +657,9 @@ impl TerminalPanel {
                                         let done = matches!(n.status, TestStatus::Passed | TestStatus::Failed | TestStatus::Error | TestStatus::Skipped);
                                         let dur = (done && n.duration > 0.0).then(|| run::pytest::format_duration(n.duration));
                                         let sel = i == t.selected;
+                                        // One mark for a repeated test, not one on each of its runs.
+                                        let marked = settings::unreliable_tests() && (n.is_test && run::pytest::split_run(&n.id).1.is_none() || f.tree.is_repeated(i));
+                                        let unreliable = marked.then(|| this.unreliable.get(&n.id).copied()).flatten();
                                         div()
                                             .id(("test-row", i))
                                             .group("test-row")
@@ -634,6 +685,7 @@ impl TerminalPanel {
                                             })))
                                             .child(icon)
                                             .child(div().flex_1().overflow_hidden().whitespace_nowrap().text_color(Theme::text()).child(n.name.clone()))
+                                            .when_some(unreliable, |d, m| d.child(unreliable_mark(i, m)))
                                             .when_some(dur, |d, s| d.child(div().text_size(px(11.)).text_color(Theme::text_dim()).child(s)))
                                             .child(
                                                 // ▶: run this node alone (shown on the selected row and on hover).

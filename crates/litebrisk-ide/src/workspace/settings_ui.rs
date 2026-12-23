@@ -53,6 +53,8 @@ pub(super) enum SetCtl {
     Spacing(i8),
     Inlay,
     CodeVision,
+    Complexity,
+    ComplexityLimit(i8),
     Brackets,
     CommentMarks,
     /// Problems at the end of the line: an index into `settings::LineProblems::ALL`.
@@ -63,6 +65,7 @@ pub(super) enum SetCtl {
     MemoryFigure,
     Animations,
     Celebrate,
+    UnreliableTests,
     ShortcutHints,
     ProjectColors,
     PresentationSize(i8),
@@ -115,7 +118,7 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            [Language, Themes, ThemeFromPicture, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors, MemoryFigure].to_vec();
+            [Language, Themes, ThemeFromPicture, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, UnreliableTests, ProjectColors, MemoryFigure].to_vec();
         if platform::taskbar::SUPPORTED {
             v.extend([TaskbarFlash, TaskbarProgress, TaskbarRecent]);
         }
@@ -127,7 +130,7 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Complexity, ComplexityLimit(-1), ComplexityLimit(1), EnvNames, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
         v.extend([LineBlame, NotebookProblems, ProfileHints, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
@@ -246,6 +249,9 @@ impl Workspace {
                 self.update_taskbar_recent(cx);
             }
             if (d.draft.env_names, d.draft.package_versions) != (d.orig.env_names, d.orig.package_versions) {
+                self.relint_all(cx);
+            }
+            if (d.draft.complexity_hints, d.draft.complexity_limit) != (d.orig.complexity_hints, d.orig.complexity_limit) {
                 self.relint_all(cx);
             }
             if d.draft.notebook_problems != d.orig.notebook_problems {
@@ -368,6 +374,8 @@ impl Workspace {
             SetCtl::Spell => self.settings_edit(|s| s.spell_check = !s.spell_check, window),
             SetCtl::Inlay => self.settings_edit(|s| s.inlay_hints = !s.inlay_hints, window),
             SetCtl::CodeVision => self.settings_edit(|s| s.code_vision_usages = !s.code_vision_usages, window),
+            SetCtl::Complexity => self.settings_edit(|s| s.complexity_hints = !s.complexity_hints, window),
+            SetCtl::ComplexityLimit(d) => self.settings_edit(|s| s.complexity_limit = (s.complexity_limit as i32 + d as i32).clamp(1, 200) as u32, window),
             SetCtl::Brackets => self.settings_edit(|s| s.rainbow_brackets = !s.rainbow_brackets, window),
             SetCtl::CommentMarks => self.settings_edit(|s| s.comment_marks = !s.comment_marks, window),
             SetCtl::LineProblems(i) => self.settings_edit(|s| s.line_problems = settings::LineProblems::ALL[i as usize % 3], window),
@@ -375,6 +383,7 @@ impl Workspace {
             SetCtl::NotebookProblems => self.settings_edit(|s| s.notebook_problems = !s.notebook_problems, window),
             SetCtl::Animations => self.settings_edit(|s| s.animations = !s.animations, window),
             SetCtl::Celebrate => self.settings_edit(|s| s.celebrate_tests = !s.celebrate_tests, window),
+            SetCtl::UnreliableTests => self.settings_edit(|s| s.unreliable_tests = !s.unreliable_tests, window),
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
@@ -566,6 +575,14 @@ impl Workspace {
         };
         let inlay = checkbox("set-inlay", s.inlay_hints, tr("Show inlay hints"), tr("(inferred types, parameter names)"), SetCtl::Inlay, cx);
         let vision = checkbox("set-vision", s.code_vision_usages, tr("Show usages"), tr("(\u{201c}N usages\u{201d} above Python definitions)"), SetCtl::CodeVision, cx);
+        let complexity = div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(px(12.))
+            .child(checkbox("set-complexity", s.complexity_hints, tr("Mark complex functions"), tr("(with a cognitive complexity over)"), SetCtl::Complexity, cx))
+            .child(stepper("set-complexity-limit", s.complexity_limit.to_string(), SetCtl::ComplexityLimit, cx))
+            .into_any_element();
         let brackets = checkbox("set-brackets", s.rainbow_brackets, tr("Color brackets by nesting depth"), tr(""), SetCtl::Brackets, cx);
         let comment_marks =
             checkbox("set-comment-marks", s.comment_marks, tr("Color marked comments"), tr("(that begin with !, ?, TODO or FIXME)"), SetCtl::CommentMarks, cx);
@@ -594,6 +611,8 @@ impl Workspace {
         );
         let imports = checkbox("set-imports", s.optimize_imports_on_save, tr("Optimize imports"), tr("(ruff: unused, sorted)"), SetCtl::Imports, cx);
         let animations = checkbox("set-anim", s.animations, tr("Animate popups, dialogs and tool windows"), tr("(off: they appear at once)"), SetCtl::Animations, cx);
+        let unreliable =
+            checkbox("set-unreliable", s.unreliable_tests, tr("Mark unreliable tests"), tr("(passed and failed on the same code lately)"), SetCtl::UnreliableTests, cx);
         let celebrate = checkbox("set-celebrate", s.celebrate_tests, tr("Green wave when all tests pass"), tr("(once, over the test summary)"), SetCtl::Celebrate, cx);
         let hints = checkbox(
             "set-shortcut-hints",
@@ -831,6 +850,7 @@ impl Workspace {
                                 .child(row(tr("UI font size"), ui_size))
                                 .child(row(tr("Animations"), animations))
                                 .child(row("", celebrate))
+                                .child(row(tr("Test tree"), unreliable))
                                 .child(row(tr("Project colors"), colors))
                                 .child(row(tr("Memory use"), memory))
                                 .when_some(taskbar, |d, t| d.child(row(tr("Taskbar button"), t)))
@@ -852,6 +872,7 @@ impl Workspace {
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › APPEARANCE")))
                                 .child(row(tr("Inlay hints"), inlay))
                                 .child(row(tr("Code Vision"), vision))
+                                .child(row("", complexity))
                                 .child(row(tr("Environment"), env_names))
                                 .child(row(tr("Dependencies"), versions))
                                 .child(row(tr("Brackets"), brackets))

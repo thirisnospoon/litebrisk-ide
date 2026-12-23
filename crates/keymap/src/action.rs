@@ -95,6 +95,14 @@ actions! {
     OptimizeImports => "Optimize Imports", "Code";
     CodeCleanup => "Code Cleanup", "Code";
     InspectCode => "Inspect Code...", "Code";
+    // The reports and tools around Inspect Code, for Find Action and the keymap.
+    FindUnusedCode => "Unused Code…", "Code Quality";
+    TypeCoverage => "Typed Code…", "Code Quality";
+    CodeComplexity => "Complexity…", "Code Quality";
+    UpgradePython => "Upgrade to a Newer Python…", "Code Quality";
+    SlowImports => "Slow Imports", "Code Quality";
+    CompareSpeed => "Compare Speed…", "Code Quality";
+    RepeatTest => "Run Test Repeatedly…", "Code Quality";
     Unwrap => "Unwrap/Remove...", "Code";
     ExpandRegion => "Expand", "Code";
     CollapseRegion => "Collapse", "Code";
@@ -271,6 +279,8 @@ actions! {
     Rerun => "Rerun", "Run";
     RepeatFailure => "Run Again and Stop at the Failure", "Run";
     RunAnything => "Run Anything", "Run";
+    TestChanges => "Run Tests for Changes…", "Run";
+
     AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
     Profile => "Profile", "Run";

@@ -134,10 +134,16 @@ pub struct Settings {
     pub memory_figure: bool,
     /// Appearance › Animations: a green wave over the summary of a test run that passed.
     pub celebrate_tests: bool,
+    /// Run: a mark on tests that both passed and failed on the same code lately.
+    pub unreliable_tests: bool,
     /// Appearance › Shortcuts: name the shortcut of an action that is often clicked.
     pub shortcut_hints: bool,
     /// Editor › Inlay Hints › Code Vision: "N usages" above Python definitions.
     pub code_vision_usages: bool,
+    /// Editor › Code Vision: functions over the limit get a hint and a warning.
+    pub complexity_hints: bool,
+    /// Cognitive complexity from which a function counts as complex.
+    pub complexity_limit: u32,
     /// Names of environment variables are completed from, and checked against, the `.env` files.
     pub env_names: bool,
     /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
@@ -340,8 +346,11 @@ impl Default for Settings {
             profile_hints: true,
             memory_figure: false,
             celebrate_tests: true,
+            unreliable_tests: true,
             shortcut_hints: true,
             code_vision_usages: true,
+            complexity_hints: false,
+            complexity_limit: DEFAULT_COMPLEXITY_LIMIT,
             env_names: true,
             package_versions: true,
             rainbow_brackets: true,
@@ -363,8 +372,11 @@ static INLAY_HINTS: AtomicBool = AtomicBool::new(true);
 static BIOME_EVERYWHERE: AtomicBool = AtomicBool::new(false);
 static SPELL_CHECK: AtomicBool = AtomicBool::new(true);
 static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
+/// The limit, 0 when the hints are off.
+static COMPLEXITY: AtomicU32 = AtomicU32::new(0);
 static ENV_NAMES: AtomicBool = AtomicBool::new(true);
 static PACKAGE_VERSIONS: AtomicBool = AtomicBool::new(true);
+static UNRELIABLE_TESTS: AtomicBool = AtomicBool::new(true);
 static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
 static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
@@ -382,6 +394,7 @@ pub const MIN_DB_PAGE_SIZE: u32 = 10;
 pub const MAX_DB_PAGE_SIZE: u32 = 100_000;
 static TAB_ROWS: AtomicBool = AtomicBool::new(false);
 pub const DEFAULT_TAB_LIMIT: u32 = 10;
+pub const DEFAULT_COMPLEXITY_LIMIT: u32 = 15;
 static UI_FONT_SIZE: AtomicU32 = AtomicU32::new(0);
 static UI_ZOOM: AtomicU32 = AtomicU32::new(0);
 pub const DEFAULT_UI_FONT_SIZE: f32 = 13.;
@@ -534,8 +547,13 @@ fn read(p: &Path) -> Settings {
             s.profile_hints = flag("profile_hints").unwrap_or(s.profile_hints);
             s.memory_figure = flag("memory_figure").unwrap_or(s.memory_figure);
             s.celebrate_tests = flag("celebrate_tests").unwrap_or(s.celebrate_tests);
+            s.unreliable_tests = flag("unreliable_tests").unwrap_or(s.unreliable_tests);
             s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
+            s.complexity_hints = flag("complexity_hints").unwrap_or(s.complexity_hints);
+            if let Some(n) = v.get("complexity_limit").and_then(|t| t.as_u64()) {
+                s.complexity_limit = n.clamp(1, 200) as u32;
+            }
             s.env_names = flag("env_names").unwrap_or(s.env_names);
             s.package_versions = flag("package_versions").unwrap_or(s.package_versions);
             s.rainbow_brackets = flag("rainbow_brackets").unwrap_or(s.rainbow_brackets);
@@ -594,9 +612,11 @@ pub fn apply(s: &Settings) {
     BIOME_EVERYWHERE.store(s.biome_everywhere, Ordering::Relaxed);
     SPELL_CHECK.store(s.spell_check, Ordering::Relaxed);
     CODE_VISION_USAGES.store(s.code_vision_usages, Ordering::Relaxed);
+    COMPLEXITY.store(if s.complexity_hints { s.complexity_limit } else { 0 }, Ordering::Relaxed);
     ENV_NAMES.store(s.env_names, Ordering::Relaxed);
     PACKAGE_VERSIONS.store(s.package_versions, Ordering::Relaxed);
     CELEBRATE_TESTS.store(s.celebrate_tests, Ordering::Relaxed);
+    UNRELIABLE_TESTS.store(s.unreliable_tests, Ordering::Relaxed);
     RAINBOW_BRACKETS.store(s.rainbow_brackets, Ordering::Relaxed);
     COMMENT_MARKS.store(s.comment_marks, Ordering::Relaxed);
     LINE_PROBLEMS.store(s.line_problems as u32, Ordering::Relaxed);
@@ -739,8 +759,11 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "profile_hints": s.profile_hints,
         "memory_figure": s.memory_figure,
         "celebrate_tests": s.celebrate_tests,
+        "unreliable_tests": s.unreliable_tests,
         "shortcut_hints": s.shortcut_hints,
         "code_vision_usages": s.code_vision_usages,
+        "complexity_hints": s.complexity_hints,
+        "complexity_limit": s.complexity_limit,
         "env_names": s.env_names,
         "package_versions": s.package_versions,
         "rainbow_brackets": s.rainbow_brackets,
@@ -926,6 +949,11 @@ pub fn spell_check() -> bool {
     SPELL_CHECK.load(Ordering::Relaxed)
 }
 
+/// A mark on tests that both passed and failed on the same code lately.
+pub fn unreliable_tests() -> bool {
+    UNRELIABLE_TESTS.load(Ordering::Relaxed)
+}
+
 /// A green wave over the summary of a test run that passed.
 pub fn celebrate_tests() -> bool {
     CELEBRATE_TESTS.load(Ordering::Relaxed)
@@ -934,6 +962,11 @@ pub fn celebrate_tests() -> bool {
 /// Code Vision: "N usages" above Python definitions.
 pub fn code_vision_usages() -> bool {
     CODE_VISION_USAGES.load(Ordering::Relaxed)
+}
+
+/// Over which cognitive complexity a function gets a hint; `None` when the hints are off.
+pub fn complexity_limit() -> Option<u32> {
+    Some(COMPLEXITY.load(Ordering::Relaxed)).filter(|n| *n > 0)
 }
 
 pub fn env_names() -> bool {
@@ -1140,8 +1173,11 @@ mod tests {
             profile_hints: false,
             memory_figure: true,
             celebrate_tests: false,
+            unreliable_tests: false,
             shortcut_hints: false,
             code_vision_usages: false,
+            complexity_hints: true,
+            complexity_limit: 9,
             env_names: false,
             package_versions: false,
             rainbow_brackets: false,
@@ -1230,8 +1266,11 @@ mod tests {
             "profile_hints": true,
             "memory_figure": false,
             "celebrate_tests": true,
+            "unreliable_tests": true,
             "shortcut_hints": true,
             "code_vision_usages": true,
+            "complexity_hints": false,
+            "complexity_limit": 15,
             "env_names": true,
             "package_versions": true,
             "rainbow_brackets": true,

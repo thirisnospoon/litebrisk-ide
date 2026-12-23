@@ -31,6 +31,12 @@ mod git_stash_ui;
 mod git_ui;
 mod js_ui;
 mod json_classes_ui;
+mod compare_speed_ui;
+mod quality_ui;
+mod report_list;
+mod slow_imports_ui;
+mod test_choice_ui;
+mod test_repeat_ui;
 mod keymap_ui;
 mod packages_ui;
 mod pr_ui;
@@ -577,6 +583,8 @@ pub struct Workspace {
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
     json_classes: Option<json_classes_ui::JsonDialog>,
+    speed: Option<compare_speed_ui::SpeedDialog>,
+    quality: quality_ui::Quality,
     /// The editors whose file's dependencies the package index was asked about.
     versions_asked: std::collections::HashSet<gpui::EntityId>,
     tree: ProjectTree,
@@ -933,6 +941,8 @@ impl Workspace {
             new_project: None,
             seq: None,
             json_classes: None,
+            speed: None,
+            quality: Default::default(),
             versions_asked: Default::default(),
             tree,
             tree_selected: Some(0),
@@ -1102,12 +1112,13 @@ impl Workspace {
         let packages = self.packages.as_ref().map(|p| p.fields()).into_iter().flatten();
         let pulls = self.pulls.fields(cx);
         let json = self.json_classes.as_ref().map(|d| d.fields()).into_iter().flatten();
+        let speed = self.speed.as_ref().map(|d| d.fields()).into_iter().flatten();
         // Without its fields here a dialog's Backspace does nothing and its Ctrl+V goes to the open file.
         let sequence = self.seq.as_ref().map(|d| d.fields()).into_iter().flatten();
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
-        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields());
+        let dialogs = json.chain(speed).chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields());
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1639,6 +1650,7 @@ impl Workspace {
         }
         if self.sequence_key(e, window, cx)
             || self.json_classes_key(e, window, cx)
+            || self.speed_key(e, window, cx)
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
@@ -1887,6 +1899,14 @@ impl Workspace {
                 self.run_action(action, window, cx)
             }
             A::AnalyzeStackTrace => self.analyze_stack_trace(window, cx),
+            A::TestChanges => self.tests_for_changes(Default::default(), window, cx),
+            A::RepeatTest => self.repeat_test(window, cx),
+            A::SlowImports => self.slow_imports(window, cx),
+            A::CompareSpeed => self.compare_speed(window, cx),
+            A::FindUnusedCode => self.open_report(quality_ui::Report::Unused, window, cx),
+            A::TypeCoverage => self.open_report(quality_ui::Report::Typed, window, cx),
+            A::CodeComplexity => self.open_report(quality_ui::Report::Complexity, window, cx),
+            A::UpgradePython => self.open_report(quality_ui::Report::Upgrade, window, cx),
             A::ToggleDebugWindow => self.toggle_bottom(BottomTool::Debug, window, cx),
             A::ToggleProblemsWindow => self.toggle_problems(window, cx),
             A::NextError | A::PreviousError => self.goto_problem(action == A::NextError, window, cx),
@@ -3926,7 +3946,7 @@ impl Render for Workspace {
             (BottomTool::PullRequests, _) => self.render_pull_requests(),
             (BottomTool::Endpoints, _) => self.render_endpoints(),
             (BottomTool::Coverage, _) => self.render_coverage(),
-            (BottomTool::Profiler, _) => self.render_profiler(),
+            (BottomTool::Profiler, _) => self.render_profiler(window, cx),
             _ => Self::render_placeholder(b.title(), b.stage()),
         });
         drop(bottom_span);
@@ -4017,6 +4037,7 @@ impl Render for Workspace {
             .children(self.render_popup(cx).map(|e| fade_in("popup-in", e, Enter::Popup)))
             .children(self.render_sequence(window, cx).map(|e| fade_in("seq-in", e, Enter::Popup)))
             .children(self.render_json_classes(window, cx).map(|e| fade_in("json-classes-in", e, Enter::Dialog)))
+            .children(self.render_speed(window, cx).map(|e| fade_in("compare-speed-in", e, Enter::Dialog)))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))

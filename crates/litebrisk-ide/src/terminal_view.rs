@@ -151,6 +151,8 @@ pub enum RunEvent {
     RepeatFailure(Box<repeat_failure::FailureToRepeat>),
     /// Right click on a node of the test tree.
     TestMenu(Box<repeat_failure::TestMenu>),
+    /// The `⋮` of the test tree.
+    TestsMenu(gpui::Point<gpui::Pixels>),
     /// ▶ on a node of the test tree: run it as a temporary configuration of its own.
     RunTests(Box<run::RunConfig>),
 }
@@ -257,6 +259,8 @@ pub struct TerminalPanel {
     search: console_find::ConsoleSearch,
     /// "Rerun Failed Tests First": pytest runs start with the last run's failures.
     pub failed_first: bool,
+    /// Tests that passed and failed on the same code lately.
+    pub unreliable: run::flaky::Marks,
     /// The Test History list is open.
     pub history_open: bool,
     link_hover: Option<LinkHover>,
@@ -402,7 +406,11 @@ impl TerminalPanel {
                                             }
                                         }
                                         let ok = r.code == Some(0);
-                                        let tests = r.tests.as_mut().map(|t| t.finish(ok));
+                                        let mut tests = r.tests.as_mut().map(|t| t.finish(ok));
+                                        // The history of unreliable tests knows Python code only.
+                                        if let Some(t) = tests.as_mut().filter(|_| r.cfg.kind.is_node()) {
+                                            t.outcomes.clear();
+                                        }
                                         if let Some(t) = r.tests.as_ref() {
                                             TerminalPanel::save_test_history(&this.root, &r.name, t);
                                         }
@@ -456,6 +464,7 @@ impl TerminalPanel {
             prefs: Default::default(),
             search: Default::default(),
             failed_first: false,
+            unreliable: Default::default(),
             history_open: false,
             link_hover: None,
             bar: Default::default(),

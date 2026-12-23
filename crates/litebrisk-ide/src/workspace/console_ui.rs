@@ -771,6 +771,7 @@ impl Workspace {
             .child(tool("pyc-rerun", "↻", i18n::mark("Rerun (restart the console)"), true, green, Action::RerunPythonConsole, cx))
             .child(tool("pyc-stop", "■", i18n::mark("Stop the console"), running, Theme::error(), Action::StopPythonConsole, cx))
             .child(tool("pyc-clear", "⌫", i18n::mark("Clear All"), !p.lines.is_empty(), Theme::text_muted(), Action::ClearPythonConsole, cx))
+            .child(tool("pyc-compare", "⏱", i18n::mark("Compare the speed of the last two inputs"), p.history.len() > 1, Theme::text_muted(), Action::CompareSpeed, cx))
             .child(div().pl(px(10.)).text_size(ui_px(12.)).text_color(Theme::text_muted()).child(state));
         let lines =
             div().id("pyc-output").flex_1().min_h_0().py(px(4.)).font_family(mono_font()).text_size(ui_px(12.5)).child(

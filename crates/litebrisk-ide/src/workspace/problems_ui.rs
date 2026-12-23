@@ -1,6 +1,7 @@
 //! Inspections: ruff checks of open Python files as you type, the Problems tool window
 //! (Alt+6, "File" and "Project" tabs), F2 / Shift+F2 and Alt+Enter quick fixes.
 
+use super::quality_ui::Report;
 use super::{BottomTool, PopupItem, PopupKind, Target, Workspace};
 use crate::editor::{DiagSource, Editor, EditorEvent};
 use crate::theme::ui_px;
@@ -20,6 +21,8 @@ pub(super) const LINT_DELAY: Duration = Duration::from_millis(300);
 pub(super) enum ProblemsTab {
     File,
     Project,
+    /// A report on the whole project (quality_ui.rs).
+    Report(Report),
 }
 
 /// Alt+Enter choices.
@@ -81,6 +84,12 @@ pub(super) enum Intent {
     PickIntroduce(std::ops::Range<usize>, bool),
     /// Install these packages (requirement specs) into the project interpreter.
     Install(Vec<String>),
+    /// Run Tests for Changes…: a row of its list.
+    Tests(super::test_choice_ui::Pick),
+    /// Inspect Code at one of its reports.
+    Report(Report),
+    /// Compare the speed of the two selections or functions.
+    CompareSpeed,
 }
 
 /// ty's action titles reworded: "import collections.defaultdict" ->
@@ -130,6 +139,54 @@ pub(super) fn type_of_hover(hover: &str) -> Option<String> {
         _ => &one,
     };
     (!t.is_empty()).then(|| t.to_string())
+}
+
+/// The type a hint would write: ty's inlay hint after a variable, or the return type in its
+/// hover of a function. None when ty does not know it.
+pub(super) fn hint_type(ty: &lsp::Ty, path: &std::path::Path, target: &syntax::HintTarget, e: &Editor) -> futures::future::BoxFuture<'static, Option<String>> {
+    use futures::FutureExt;
+    use syntax::Returned;
+    let known = |t: String| Some(t).filter(|t| !t.is_empty() && !t.contains("Unknown") && !t.contains("@Todo"));
+    match target {
+        syntax::HintTarget::Variable { insert, .. } => {
+            let p = e.byte_pos(*insert);
+            ty.inlay_hints(path, p.line..p.line + 1)
+                .map(move |r| r.ok()?.into_iter().find(|i| !i.parameter && i.pos == p).and_then(|i| known(i.label.trim_start_matches(':').trim().to_string())))
+                .boxed()
+        }
+        syntax::HintTarget::Return { at, returns, .. } => {
+            // ty's inferred return type, else the union of what the `return`s give.
+            let sig = ty.hover(path, e.byte_pos(*at));
+            let asks: Vec<_> = returns
+                .iter()
+                .map(|r| match r {
+                    Returned::Ask(_, b) => Some(ty.hover(path, e.byte_pos(*b))),
+                    _ => None,
+                })
+                .collect();
+            let returns = returns.clone();
+            async move {
+                if let Some(t) = sig.await.ok().flatten().and_then(|h| return_type(&h)).filter(|t| !t.contains("Unknown")) {
+                    return known(t);
+                }
+                let mut types: Vec<String> = Vec::new();
+                for (r, ask) in returns.iter().zip(asks) {
+                    let t = match r {
+                        Returned::Known(t) => t.clone(),
+                        Returned::Ask(..) => value_type(&ask?.await.ok()??)?,
+                        Returned::Unknown => return None,
+                    };
+                    if !types.contains(&t) {
+                        types.push(t);
+                    }
+                }
+                // Optional types as `X | None`.
+                types.sort_by_key(|t| t == "None");
+                known(types.join(" | "))
+            }
+            .boxed()
+        }
+    }
 }
 
 /// The type in ty's hover of a value: a variable's type, or a called function's return type.
@@ -371,6 +428,7 @@ impl Workspace {
                 let path = ed.read(cx).path.clone()?;
                 let (v, t) = ed.update(cx, |e, _| e.take_lint_request())?;
                 this.spell_check(ed.clone(), v, &t, cx);
+                this.complexity_check(ed.clone(), v, cx);
                 this.requirements_check(ed.clone(), v, &t, cx);
                 this.versions_check(ed.clone(), v, &t, cx);
                 this.env_check(ed.clone(), v, &t, cx);
@@ -547,6 +605,8 @@ impl Workspace {
         match self.problems.tab {
             ProblemsTab::File => std::rc::Rc::new((0..self.file_count(cx)).map(Row::Problem).collect()),
             ProblemsTab::Project => self.problems.project_rows.clone(),
+            // Its rows are the report list's.
+            ProblemsTab::Report(_) => Default::default(),
         }
     }
 
@@ -558,6 +618,7 @@ impl Workspace {
                 Some(Ok(all)) => all.get(i).cloned(),
                 _ => None,
             },
+            ProblemsTab::Report(_) => None,
         }
     }
 
@@ -575,6 +636,9 @@ impl Workspace {
     }
 
     pub(super) fn problems_key(&mut self, k: &gpui::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if matches!(self.problems.tab, ProblemsTab::Report(_)) {
+            return self.report_key(k, cx);
+        }
         let rows = self.rows(cx);
         let n = rows.len();
         match k.key.as_str() {
@@ -595,6 +659,7 @@ impl Workspace {
                 cx.notify();
                 return true;
             }
+
             // A header folds with Left and unfolds with Right; Left on a problem folds its file.
             "left" | "right" if self.problems.tab == ProblemsTab::Project => {
                 let folded = match rows.get(self.problems.selected) {
@@ -617,12 +682,14 @@ impl Workspace {
         true
     }
 
-    fn set_problems_tab(&mut self, tab: ProblemsTab, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn set_problems_tab(&mut self, tab: ProblemsTab, window: &mut Window, cx: &mut Context<Self>) {
         self.problems.tab = tab;
         self.problems.selected = 0;
         window.focus(&self.problems.focus.clone());
-        if tab == ProblemsTab::Project && self.problems.project.is_none() {
-            self.check_project(cx);
+        match tab {
+            ProblemsTab::Project if self.problems.project.is_none() => self.check_project(cx),
+            ProblemsTab::Report(r) => self.show_report(r, window, cx),
+            _ => {}
         }
         cx.notify();
     }
@@ -666,7 +733,13 @@ impl Workspace {
             .child(crate::ui_kit::tool_title(tr("Problems")))
             .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
             .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
-            .when(tab == ProblemsTab::Project, |d| {
+            // Inspect Code's reports, out of the way of the open file's problems.
+            .when(tab != ProblemsTab::File, |d| d.children(Report::ALL.map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx))))
+            .when(tab != ProblemsTab::File, |d| {
+                let running = match tab {
+                    ProblemsTab::Report(r) => self.report_running(r),
+                    _ => self.problems.project_running,
+                };
                 d.child(
                     div()
                         .id("pr-refresh")
@@ -676,17 +749,24 @@ impl Workspace {
                         .cursor_pointer()
                         .text_color(Theme::text_muted())
                         .hover(|s| s.bg(Theme::hover_row()))
-                        .child(if self.problems.project_running {
+                        .child(if running {
                             div().child(tr("Checking…")).into_any_element()
                         } else {
                             crate::icons::glyph("↻", 14., Theme::text_muted())
                         })
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.check_project(cx);
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            match tab {
+                                ProblemsTab::Report(r) => this.run_report(r, window, cx),
+                                _ => this.check_project(cx),
+                            }
                             cx.notify();
                         })),
                 )
             });
+        if let ProblemsTab::Report(r) = tab {
+            let body = self.render_report(r, cx);
+            return div().id("problems-root").track_focus(&self.problems.focus).key_context("ProblemsView").size_full().flex().flex_col().child(header).child(body).into_any_element();
+        }
         let empty = match (tab, &self.problems.error, &self.problems.project) {
             (_, Some(e), _) if tab == ProblemsTab::File => Some(e.clone()),
             (ProblemsTab::Project, _, Some(Err(e))) => Some(e.clone()),
@@ -836,6 +916,12 @@ impl Workspace {
         let (mut front, mut back, hint) = self.syntax_intentions(&ed, &probs, cx);
         back.extend(conv);
         back.extend(self.value_item(&ed, cx));
+        back.extend(self.speed_item(&ed, cx));
+        // Old syntax here: the rest of the project likely has it too.
+        if probs.iter().any(|d| d.code.starts_with("UP")) {
+            let target = Target::Intention(Box::new(Intent::Report(Report::Upgrade)));
+            back.push(PopupItem { label: tr("Upgrade the project to a newer Python…").into(), detail: String::new(), hint: String::new(), target });
+        }
         // Create class comes before Create function.
         let created = self.create_items(&ed, &probs, cx);
         let create_fn = tr("Create function '{name}'").split("{name}").next().unwrap_or_default();
@@ -867,52 +953,8 @@ impl Workspace {
                 (ty, path, start, end)
             }),
         };
-        // The type a hint would write: ty's inlay hint after a variable, or the return type in
-        // its hover of a function.
         let hint_fut = hint.map(|(h, ty, path)| {
-            use futures::FutureExt;
-            let e = ed.read(cx);
-            let fut: futures::future::BoxFuture<'static, Option<String>> = match &h {
-                syntax::HintTarget::Variable { insert, .. } => {
-                    let p = e.byte_pos(*insert);
-                    ty.inlay_hints(&path, p.line..p.line + 1)
-                        .map(move |r| r.ok()?.into_iter().find(|i| !i.parameter && i.pos == p).map(|i| i.label.trim_start_matches(':').trim().to_string()))
-                        .boxed()
-                }
-                syntax::HintTarget::Return { at, returns, .. } => {
-                    use syntax::Returned;
-                    // ty's inferred return type, else the union of what the `return`s give.
-                    let sig = ty.hover(&path, e.byte_pos(*at));
-                    let asks: Vec<_> = returns
-                        .iter()
-                        .map(|r| match r {
-                            Returned::Ask(_, b) => Some(ty.hover(&path, e.byte_pos(*b))),
-                            _ => None,
-                        })
-                        .collect();
-                    let returns = returns.clone();
-                    async move {
-                        if let Some(t) = sig.await.ok().flatten().and_then(|h| return_type(&h)).filter(|t| !t.contains("Unknown")) {
-                            return Some(t);
-                        }
-                        let mut types: Vec<String> = Vec::new();
-                        for (r, ask) in returns.iter().zip(asks) {
-                            let t = match r {
-                                Returned::Known(t) => t.clone(),
-                                Returned::Ask(..) => value_type(&ask?.await.ok()??)?,
-                                Returned::Unknown => return None,
-                            };
-                            if !types.contains(&t) {
-                                types.push(t);
-                            }
-                        }
-                        // Optional types as `X | None`.
-                        types.sort_by_key(|t| t == "None");
-                        Some(types.join(" | "))
-                    }
-                    .boxed()
-                }
-            };
+            let fut = hint_type(&ty, &path, &h, ed.read(cx));
             (h, fut)
         });
         if request.is_none() && hint_fut.is_none() {
@@ -930,17 +972,15 @@ impl Workspace {
             if let Some((h, fut)) = hint_fut {
                 let timeout = bg.timer(Duration::from_secs(3));
                 if let futures::future::Either::Left((Some(t), _)) = futures::future::select(fut, timeout.boxed()).await {
-                    if !t.is_empty() && !t.contains("Unknown") && !t.contains("@Todo") {
-                        let (label, edit) = match h {
-                            syntax::HintTarget::Variable { name, insert, .. } => {
-                                (trf("Add type hint for variable '{name}'", &[("name", &name)]), (insert..insert, format!(": {t}")))
-                            }
-                            syntax::HintTarget::Return { insert, .. } => {
-                                (tr("Specify return type using annotation").to_string(), (insert..insert, format!(" -> {t}")))
-                            }
-                        };
-                        back.insert(0, PopupItem { label, detail: t, hint: String::new(), target: Target::Intention(Box::new(Intent::Edits(vec![edit]))) });
-                    }
+                    let (label, edit) = match h {
+                        syntax::HintTarget::Variable { name, insert, .. } => {
+                            (trf("Add type hint for variable '{name}'", &[("name", &name)]), (insert..insert, format!(": {t}")))
+                        }
+                        syntax::HintTarget::Return { insert, .. } => {
+                            (tr("Specify return type using annotation").to_string(), (insert..insert, format!(" -> {t}")))
+                        }
+                    };
+                    back.insert(0, PopupItem { label, detail: t, hint: String::new(), target: Target::Intention(Box::new(Intent::Edits(vec![edit]))) });
                 }
             }
             let Some((ty, path, start, end)) = request else {
@@ -1116,6 +1156,8 @@ impl Workspace {
         let intent = match intent {
             Intent::SavePatch(p) => return self.save_patch(p, cx),
             Intent::ApplyPatchFrom(p) => return self.apply_patch_from(p, window, cx),
+            Intent::Tests(pick) => return self.pick_tests(pick, window, cx),
+            Intent::Report(r) => return self.open_report(r, window, cx),
             // Also a notebook's cell, which is not the active editor.
             Intent::ShowValue(ed) => {
                 window.focus(&ed.read(cx).focus_handle(cx));
@@ -1179,7 +1221,8 @@ impl Workspace {
             Intent::ChangeSignature(q) => self.apply_signature(q, window, cx),
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
-            Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) | Intent::ShowValue(_) => {}
+            Intent::CompareSpeed => self.compare_speed(window, cx),
+            Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) | Intent::ShowValue(_) | Intent::Tests(_) | Intent::Report(_) => {}
             Intent::PickIntroduce(r, field) => self.introduce_at(&ed, r, field, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {
