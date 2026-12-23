@@ -100,6 +100,12 @@ pub(super) fn all_rows() -> impl Iterator<Item = (&'static Row, String)> {
 }
 
 impl SettingsDialog {
+    /// The levels were saved by their own dialog: neither OK nor Cancel takes them back.
+    pub(super) fn keep_inspections(&mut self, levels: &std::collections::BTreeMap<String, settings::InspectionLevel>) {
+        self.draft.inspections = levels.clone();
+        self.orig.inspections = levels.clone();
+    }
+
     /// The page from top to bottom, as it is drawn and as Tab goes over it.
     fn lines(&self) -> Vec<Line> {
         let mut out = Vec::new();
