@@ -268,7 +268,7 @@ impl Workspace {
             .child(row(tr("Code font"), font))
             .child(div().flex_shrink_0().h(px(1.)).my(px(8.)).bg(Theme::divider()))
             .children(switches);
-        let grid = theme_ui::theme_grid(&s.theme, kb == Some(Ctl::Themes), gpui::relative(1.).into(), (&d.scroll, &d.bar), Self::first_run_theme, None, cx);
+        let grid = theme_ui::theme_grid(&s.theme, kb == Some(Ctl::Themes), gpui::relative(1.).into(), (&d.scroll, &d.bar), Self::first_run_theme, cx);
         let button = |id: &'static str, label: &'static str, primary: bool, c: Ctl, cx: &mut Context<Self>| {
             ui_kit::button(id, label, true, primary)
                 .text_size(ui_px(13.))

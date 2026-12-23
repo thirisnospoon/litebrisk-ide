@@ -46,12 +46,12 @@ impl Workspace {
         self.menu = None;
         self.smoke_press("alt-insert", window, cx);
         let labels = self.menu.as_ref().map(|m| m.entries.iter().flat_map(|e| e.labels()).collect::<Vec<_>>()).unwrap_or_default();
-        check(&mut failed, "Alt+Insert, no selection", labels.iter().any(|l| l == "New Python File…"), format!("menu={labels:?}, status={:?}", self.status));
+        check(&mut failed, "Alt+Insert, no selection", labels.iter().any(|l| l == "Python File…"), format!("menu={labels:?}, status={:?}", self.status));
         self.menu = None;
         self.open_file(&a, window, cx);
         self.dispatch(keymap::Action::NewElement, window, cx);
         let labels = self.menu.as_ref().map(|m| m.entries.iter().flat_map(|e| e.labels()).collect::<Vec<_>>()).unwrap_or_default();
-        check(&mut failed, "File › New…", labels.iter().any(|l| l == "New Python File…"), format!("menu={labels:?}, status={:?}", self.status));
+        check(&mut failed, "File › New…", labels.iter().any(|l| l == "Python File…"), format!("menu={labels:?}, status={:?}", self.status));
         self.menu = None;
 
         // Rename / Copy / Move / Delete keys in the Project view come from the keymap.

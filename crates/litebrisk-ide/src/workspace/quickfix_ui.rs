@@ -108,8 +108,21 @@ impl Workspace {
                     let dist = installed::dist_for_module(&module);
                     out.push(item(i18n::trf("Install package '{package}'", &[("package", &dist)]), String::new(), Intent::Install(vec![dist])));
                 }
+                // `self.load`: the call was forgotten.
+                "B018" => {
+                    let s = &text[a..z];
+                    if s.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '.') && !s.starts_with(|c: char| c.is_ascii_digit()) {
+                        out.push(item(i18n::trf("Call '{name}'", &[("name", s)]), String::new(), Intent::Edits(vec![(z..z, "()".into())])));
+                    }
+                }
                 "F821" | "unresolved-reference" => {
                     let name = &text[a..z];
+                    if let Some((new, edit)) = syntax::add_self(&tree, &text, a) {
+                        out.push(item(i18n::trf("Replace with '{name}'", &[("name", &new)]), String::new(), Intent::Edits(vec![edit])));
+                    }
+                    for near in syntax::similar_names(&tree, &text, a) {
+                        out.push(item(i18n::trf("Replace with '{name}'", &[("name", &near)]), String::new(), Intent::Edits(vec![(a..z, near)])));
+                    }
                     if let Some((n, edit)) = syntax::create_class(&tree, &text, a).filter(|(n, _)| n == name) {
                         out.push(item(i18n::trf("Create class '{name}'", &[("name", &n)]), String::new(), Intent::Edits(vec![edit])));
                     }
@@ -127,6 +140,13 @@ impl Workspace {
                 }
                 "unresolved-attribute" | "missing-attribute" | "possibly-missing-attribute" => {
                     let Some((me, attr, stmt)) = sig::self_attribute(&tree, &text, a..z) else { continue };
+                    let at = z - attr.len();
+                    for near in syntax::similar_names(&tree, &text, at) {
+                        out.push(item(i18n::trf("Replace with '{name}'", &[("name", &near)]), String::new(), Intent::Edits(vec![(at..z, near)])));
+                    }
+                    if let Some((name, edit)) = syntax::create_method(&tree, &text, at) {
+                        out.push(item(i18n::trf("Create method '{name}'", &[("name", &name)]), String::new(), Intent::Edits(vec![edit])));
+                    }
                     let set = format!("{me}.{attr} = None");
                     let edit = sig::init_set(&tree, &text, a, &set).unwrap_or_else(|| {
                         let indent: String = text[stmt..].chars().take_while(|c| *c == ' ' || *c == '\t').collect();

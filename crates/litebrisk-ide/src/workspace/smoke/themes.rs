@@ -147,8 +147,8 @@ impl Workspace {
                 t.smoke_press("enter", window, cx);
                 check(t.theme_switch.is_none() && settings::load().theme == "nord", "Enter saves the theme");
 
-                t.dispatch(Action::Settings, window, cx);
-                t.smoke_press("tab tab home right", window, cx);
+                t.open_settings_page("appearance", window);
+                t.smoke_press("tab home right", window, cx);
                 let moved = themes::active().id;
                 check(moved != "nord" && settings::load().theme == "nord", &format!("the arrows show {moved} from Settings, unsaved"));
                 t.smoke_press("escape", window, cx);

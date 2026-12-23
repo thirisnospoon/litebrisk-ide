@@ -500,12 +500,9 @@ impl Workspace {
             this.open_file(&file, window, cx);
             // Tree context menu of a file: the Git entries.
             let labels: Vec<String> = this
-                .git_menu_entries(&file, None, cx)
+                .git_menu_entry(&file, None, cx)
                 .iter()
-                .filter_map(|e| match e {
-                    crate::workspace::menu_ui::Entry::Item { label, .. } => Some(label.clone()),
-                    _ => None,
-                })
+                .flat_map(|e| e.labels())
                 .collect();
             eprintln!("smoke-gitx: tree menu git entries -> {labels:?}");
             this.dispatch(Action::ShowFileHistory, window, cx);
@@ -540,12 +537,9 @@ impl Workspace {
             if let Some(ed) = this.active_editor().cloned() {
                 ed.update(cx, |e, cx| e.select_on_line(0, 0..5, cx));
                 let labels: Vec<String> = this
-                    .git_menu_entries(&file, Some(&ed), cx)
+                    .git_menu_entry(&file, Some(&ed), cx)
                     .iter()
-                    .filter_map(|e| match e {
-                        crate::workspace::menu_ui::Entry::Item { label, .. } => Some(label.clone()),
-                        _ => None,
-                    })
+                    .flat_map(|e| e.labels())
                     .collect();
                 eprintln!("smoke-gitx: editor menu git entries -> {labels:?}");
             }
@@ -734,12 +728,9 @@ impl Workspace {
             this.open_file(&file, window, cx);
             if let Some(ed) = this.active_editor().cloned() {
                 let labels: Vec<String> = this
-                    .git_menu_entries(&file, Some(&ed), cx)
+                    .git_menu_entry(&file, Some(&ed), cx)
                     .iter()
-                    .filter_map(|e| match e {
-                        crate::workspace::menu_ui::Entry::Item { label, .. } => Some(label.clone()),
-                        _ => None,
-                    })
+                    .flat_map(|e| e.labels())
                     .collect();
                 eprintln!("smoke-gitx: editor menu git entries -> {labels:?}");
             }

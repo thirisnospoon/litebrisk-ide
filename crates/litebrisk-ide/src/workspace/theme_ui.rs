@@ -76,11 +76,6 @@ pub(super) fn grid_reveal(id: &str, scroll: &ScrollHandle) {
     reveal(&rows(COLS, |_| true), themes::index_of(id), scroll);
 }
 
-/// Scrolls the grid to the entry below the themes.
-pub(super) fn grid_reveal_last(scroll: &ScrollHandle) {
-    scroll.scroll_to_item(rows(COLS, |_| true).len());
-}
-
 fn reveal(rows: &[Row], theme: usize, scroll: &ScrollHandle) {
     let Some(at) = rows.iter().position(|r| matches!(r, Row::Themes(t) if t.contains(&theme))) else { return };
     // A group's first row comes with its heading.
@@ -136,14 +131,13 @@ pub(super) fn preview(t: &themes::Theme, k: f32) -> gpui::Div {
 }
 
 /// The grid of every theme's preview in a box `height` high; `current` is marked, and a click
-/// calls `pick`. `focused`: the keyboard is on it. `last` goes below the themes.
+/// calls `pick`. `focused`: the keyboard is on it.
 pub(super) fn theme_grid(
     current: &str,
     focused: bool,
     height: gpui::Length,
     (scroll, bar): (&ScrollHandle, &crate::scrollbar::BarState),
     pick: fn(&mut Workspace, &'static str, &mut Window, &mut Context<Workspace>),
-    last: Option<gpui::AnyElement>,
     cx: &mut Context<Workspace>,
 ) -> gpui::Div {
     let current = themes::index_of(current);
@@ -212,7 +206,7 @@ pub(super) fn theme_grid(
         .h(height)
         // The wheel over the grid scrolls the grid, not also the dialog around it.
         .occlude()
-        .child(div().id("theme-grid").size_full().overflow_y_scroll().track_scroll(scroll).flex().flex_col().children(list).children(last))
+        .child(div().id("theme-grid").size_full().overflow_y_scroll().track_scroll(scroll).flex().flex_col().children(list))
         .child(crate::scrollbar::scrollbar(crate::scrollbar::Source::Handle(scroll.clone()), bar.clone()))
 }
 

@@ -471,7 +471,7 @@ impl PythonEnv {
                         .flex()
                         .gap(px(8.))
                         .child(button("venv-install", o.button(), true).on_click(cx.listener(|this, _, _, cx| this.install_requirements(cx))))
-                        .child(button("venv-dismiss", tr("Not now"), false).on_click(cx.listener(|this, _, _, cx| this.dismiss_offer(cx))))
+                        .child(button("venv-dismiss", tr("Not Now"), false).on_click(cx.listener(|this, _, _, cx| this.dismiss_offer(cx))))
                         .into_any_element()
                 })
                 .into_any_element(),

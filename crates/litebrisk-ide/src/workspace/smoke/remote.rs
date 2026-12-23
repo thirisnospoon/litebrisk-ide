@@ -283,9 +283,9 @@ impl Workspace {
                 let _ = this.update(cx, |t, cx| gitlab::show(t, stop == "files", cx));
                 return;
             }
-            let _ = this.update(cx, |t, _| {
-                let git: Vec<String> = t.git_menu(Vec::new()).iter().flat_map(|e| e.labels()).collect();
-                check(git == ["GitLab:", "Create Merge Request…", "View Merge Requests"], "Git › GitLab");
+            let _ = this.update(cx, |t, cx| {
+                let menu: Vec<String> = t.main_menu_entries(cx).iter().flat_map(|e| e.labels()).skip_while(|l| l != "GitLab:").take(4).collect();
+                check(menu == ["GitLab:", "Create Merge Request…", "View Merge Requests", "Copy GitLab Link"], "Git › GitLab");
             });
             let _ = this.update_in(cx, gitlab::approve);
             let question = |t: &Workspace, cx: &gpui::App| gitlab::question(t, cx) == "Approve !7?";

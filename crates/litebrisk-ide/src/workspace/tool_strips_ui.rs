@@ -61,6 +61,37 @@ static TOOLS: [ToolButton; 19] = [
     tool("plots", "plots", "Plots", Action::TogglePlotsWindow, Group::Right),
 ];
 
+/// View › Tool Windows. Find and Debug have no button: a search and a debug session open them.
+static WINDOWS: [Action; 21] = [
+    Action::ToggleProjectWindow,
+    Action::ToggleBookmarksWindow,
+    Action::ToggleFindWindow,
+    Action::ToggleRunWindow,
+    Action::ToggleDebugWindow,
+    Action::ToggleProblemsWindow,
+    Action::ToggleStructureWindow,
+    Action::ToggleServicesWindow,
+    Action::ToggleGitWindow,
+    Action::ToggleCommitWindow,
+    Action::ToggleTerminalWindow,
+    Action::ToggleCoverageWindow,
+    Action::ToggleDatabaseWindow,
+    Action::ToggleEndpointsWindow,
+    Action::TogglePlotsWindow,
+    Action::ToggleProfilerWindow,
+    Action::TogglePullRequestsWindow,
+    Action::TogglePythonConsole,
+    Action::TogglePythonPackages,
+    Action::ToggleTodoWindow,
+    Action::ToggleToursWindow,
+];
+
+/// Whether View › Tool Windows has `a`.
+#[cfg(test)]
+pub(super) fn is_tool_window(a: Action) -> bool {
+    WINDOWS.contains(&a)
+}
+
 /// The buttons in the saved order. One the saved order lacks (added by a later version)
 /// comes after the button it follows by default.
 fn arranged(order: &[String]) -> Vec<&'static ToolButton> {
@@ -148,6 +179,11 @@ impl Workspace {
             Action::ToggleProfilerWindow => self.profile.has_profile(cx),
             _ => true,
         }
+    }
+
+    /// View › Tool Windows: those this project has something to show in, also with a hidden button.
+    pub(super) fn tool_window_entries(&self, cx: &gpui::App) -> Vec<Entry> {
+        WINDOWS.iter().filter(|a| self.tool_available(**a, cx)).map(|a| self.action_entry(tr(self.action_title(*a)), *a, true, false)).collect()
     }
 
     /// The names of the open tool windows, for a saved layout.

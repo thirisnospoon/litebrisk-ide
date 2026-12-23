@@ -1,0 +1,323 @@
+//! Which inspections run and how loud each one is: the list of those Litebrisk IDE knows by
+//! name, what the user changed about them, and the additional ruff and ty rules for projects
+//! that have no configuration of their own for that tool.
+
+use crate::doubt::{is_doubtful, wants_text};
+use crate::{command, run, Diagnostic, Severity};
+use i18n::mark;
+use serde::Deserialize;
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+use std::time::SystemTime;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tool {
+    Ruff,
+    Ty,
+    /// Litebrisk IDE's own, on the syntax tree (`syntax::inspections`).
+    Own,
+}
+
+/// An inspection with a name in the interface.
+#[derive(Clone, Copy, Debug)]
+pub struct Inspection {
+    pub code: &'static str,
+    /// English, for `i18n::tr`.
+    pub name: &'static str,
+    pub tool: Tool,
+    /// `None`: off until it is switched on.
+    pub level: Option<Severity>,
+}
+
+const fn ruff(code: &'static str, name: &'static str, level: Severity) -> Inspection {
+    Inspection { code, name, tool: Tool::Ruff, level: Some(level) }
+}
+
+const fn ty(code: &'static str, name: &'static str, level: Severity) -> Inspection {
+    Inspection { code, name, tool: Tool::Ty, level: Some(level) }
+}
+
+const fn own(code: &'static str, name: &'static str, level: Severity) -> Inspection {
+    Inspection { code, name, tool: Tool::Own, level: Some(level) }
+}
+
+use Severity::{Error, Warning, Weak};
+
+/// The own checks, and the rules of ruff and ty that they run without being asked by the
+/// project. Everything else a tool reports can be switched off by its code too.
+pub const INSPECTIONS: &[Inspection] = &[
+    ruff("E711", mark("Comparison with None by '=='"), Warning),
+    ruff("E712", mark("Comparison with True or False by '=='"), Warning),
+    ruff("E713", mark("'not x in y' instead of 'x not in y'"), Warning),
+    ruff("E714", mark("'not x is y' instead of 'x is not y'"), Warning),
+    ruff("E721", mark("Types compared by '=='"), Warning),
+    ruff("E731", mark("Lambda assigned to a name"), Weak),
+    ruff("E741", mark("Name that looks like a digit"), Weak),
+    ruff("E401", mark("Several imports on one line"), Weak),
+    ruff("E402", mark("Import below other code"), Weak),
+    ruff("E703", mark("Needless semicolon"), Weak),
+    ruff("E101", mark("Tabs mixed with spaces in the indentation"), Warning),
+    ruff("A001", mark("Variable hides a built-in name"), Weak),
+    ruff("A002", mark("Parameter hides a built-in name"), Weak),
+    ruff("A004", mark("Import hides a built-in name"), Weak),
+    ruff("N801", mark("Class name not in CapWords"), Weak),
+    ruff("N802", mark("Function name not in lower case"), Weak),
+    ruff("N803", mark("Parameter name not in lower case"), Weak),
+    ruff("N804", mark("First parameter of a class method is not 'cls'"), Weak),
+    ruff("N805", mark("First parameter of a method is not 'self'"), Weak),
+    ruff("B015", mark("Comparison without effect"), Warning),
+    ruff("B018", mark("Expression without effect"), Weak),
+    ruff("B034", mark("Count or flags given to 're' by position"), Warning),
+    ruff("RET502", mark("Bare 'return' in a function that returns a value"), Weak),
+    ruff("RET503", mark("Function returns a value on some paths only"), Weak),
+    // Right about style, but packages use the private names of their own modules all the time.
+    Inspection { level: None, ..ruff("SLF001", mark("Private member used from outside"), Weak) },
+    ruff("BLE001", mark("Every exception caught"), Weak),
+    ty("possibly-unresolved-reference", mark("Name that may not be defined yet"), Weak),
+    ty("division-by-zero", mark("Division by zero"), Warning),
+    ty("disjoint-cast", mark("Cast to a type the value cannot have"), Warning),
+    own("abstract-methods", mark("Class leaves abstract methods open"), Weak),
+    own("attribute-outside-init", mark("Attribute first set outside '__init__'"), Weak),
+    own("except-order", mark("'except' that an earlier one makes unreachable"), Warning),
+    own("fixture-not-requested", mark("Pytest fixture used without being a parameter"), Warning),
+    own("loop-variable-reused", mark("Inner loop overwrites the variable of the outer one"), Warning),
+    own("missing-super-init", mark("'__init__' of the base class is not called"), Weak),
+    own("misplaced-regex-flag", mark("Regular expression flag given as a position"), Warning),
+    own("mock-patch-arguments", mark("Fewer parameters than patched objects"), Warning),
+    own("no-self-parameter", mark("Method without parameters"), Warning),
+    own("none-result", mark("Result of a method that returns nothing is used"), Warning),
+    own("parametrize-names", mark("Names or values of 'parametrize' that do not fit"), Warning),
+    own("undeclared-dependency", mark("Imported package missing in the requirements"), Weak),
+    own("unhashable-item", mark("Unhashable value in a set or as a dictionary key"), Error),
+];
+
+/// ruff's rules of [`INSPECTIONS`] that its defaults leave out.
+const RUFF_EXTRA: &[&str] = &[
+    "E711", "E712", "E713", "E714", "E721", "E731", "E741", "E401", "E402", "E703", "E101", "A001", "A002", "A004", "N801", "N802", "N803", "N804", "N805", "B015", "B018", "B034", "RET502", "RET503",
+    "SLF001",
+];
+
+/// ty's rules of [`INSPECTIONS`], off in ty itself.
+pub const TY_EXTRA: &[&str] = &["possibly-unresolved-reference", "division-by-zero", "disjoint-cast"];
+
+pub fn inspection(code: &str) -> Option<&'static Inspection> {
+    INSPECTIONS.iter().find(|i| i.code == code)
+}
+
+pub fn is_own_code(code: &str) -> bool {
+    inspection(code).is_some_and(|i| i.tool == Tool::Own)
+}
+
+/// What the user changed: codes with their level, `None` for switched off.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Profile(pub BTreeMap<String, Option<Severity>>);
+
+impl Profile {
+    /// The level of `code`, which its tool reported as `found`; `None`: not shown.
+    pub fn level(&self, code: &str, found: Severity) -> Option<Severity> {
+        // Code that does not parse is no inspection.
+        if code == "invalid-syntax" {
+            return Some(found);
+        }
+        if let Some(l) = self.0.get(code) {
+            return *l;
+        }
+        // ty is asked to warn, so another level is the project's own choice; and so is a rule
+        // that is off here.
+        Some(inspection(code).filter(|i| i.tool != Tool::Ty || found == Warning).and_then(|i| i.level).unwrap_or(found))
+    }
+
+    /// Whether to ask a tool for `code`.
+    pub fn is_on(&self, code: &str) -> bool {
+        self.0.get(code).map_or(inspection(code).is_none_or(|i| i.level.is_some()), Option::is_some)
+    }
+
+    /// Gives `found` the levels chosen for them and drops those switched off.
+    pub fn apply(&self, found: Vec<Diagnostic>) -> Vec<Diagnostic> {
+        found.into_iter().filter_map(|d| Some(Diagnostic { severity: self.level(&d.code, d.severity)?, ..d })).collect()
+    }
+}
+
+/// Whether the text of a `pyproject.toml` configures `tool`.
+fn configures(pyproject: &str, tool: &str) -> bool {
+    let mut in_tool = false;
+    pyproject.lines().any(|l| {
+        let l: String = l.split('#').next().unwrap_or("").chars().filter(|c| !c.is_whitespace() && !matches!(c, '"' | '\'')).collect();
+        let key = |rest: &str| rest.strip_prefix(tool).is_some_and(|r| r.starts_with(['.', ']', '=']));
+        if let Some(header) = l.trim_start_matches('[').strip_prefix("tool").filter(|_| l.starts_with('[')) {
+            in_tool = header == "]";
+            return header.strip_prefix('.').is_some_and(key);
+        }
+        in_tool &= !l.starts_with('[');
+        in_tool && key(&l) || l.strip_prefix("tool.").is_some_and(key)
+    })
+}
+
+/// Whether `dir` has a configuration of `tool` (`ruff`, `ty`).
+fn has_config(dir: &Path, tool: &str) -> bool {
+    dir.join(format!("{tool}.toml")).is_file()
+        || dir.join(format!(".{tool}.toml")).is_file()
+        || std::fs::read_to_string(dir.join("pyproject.toml")).is_ok_and(|t| configures(&t, tool))
+}
+
+/// The per-user configuration folder of `tool`.
+fn user_config(tool: &str) -> Option<PathBuf> {
+    let base = platform::dirs::roaming_app_data().or_else(|| match std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
+        Some(x) => Some(x.into()),
+        None => Some(platform::dirs::home()?.join(".config")),
+    });
+    Some(base?.join(tool))
+}
+
+/// Whether files in `dir` follow a configuration of `tool`: in the folder, in one above it,
+/// or the user's own. Then the project says which rules run.
+pub fn is_configured(dir: &Path, tool: &str) -> bool {
+    dir.ancestors().any(|d| has_config(d, tool)) || user_config(tool).is_some_and(|d| has_config(&d, tool))
+}
+
+#[derive(Deserialize)]
+struct JRule {
+    /// Newer rules have only a name.
+    code: Option<String>,
+    #[serde(default)]
+    preview: bool,
+    #[serde(default)]
+    status: serde_json::Value,
+}
+
+/// The rules `ruff rule --all` lists that can be selected.
+fn selectable(json: &str) -> Result<HashSet<String>, String> {
+    let all: Vec<JRule> = serde_json::from_str(json).map_err(|e| format!("unexpected ruff output: {e}"))?;
+    let gone = |r: &JRule| ["Removed", "Deprecated", "Preview"].iter().any(|s| r.status.get(s).is_some() || r.status.as_str() == Some(*s));
+    Ok(all.into_iter().filter(|r| !r.preview && !gone(r)).filter_map(|r| r.code).collect())
+}
+
+type Known = HashMap<(PathBuf, Option<SystemTime>), Arc<HashSet<String>>>;
+
+/// The rules this ruff knows, asked once for each executable: an unknown one in `--select`
+/// ends it with an error. None when it does not say.
+fn known_rules(ruff: &Path) -> Arc<HashSet<String>> {
+    static KNOWN: Mutex<Option<Known>> = Mutex::new(None);
+    let key = (ruff.to_path_buf(), std::fs::metadata(ruff).and_then(|m| m.modified()).ok());
+    // Held while ruff answers: the files opened at start ask together.
+    let mut known = KNOWN.lock().unwrap_or_else(|e| e.into_inner());
+    let known = known.get_or_insert_with(HashMap::new);
+    known
+        .entry(key)
+        .or_insert_with(|| {
+            let mut c = command(ruff, ruff.parent().unwrap_or(Path::new(".")));
+            c.args(["rule", "--all", "--output-format", "json"]);
+            Arc::new(run(c, None).and_then(|json| selectable(&json)).unwrap_or_default())
+        })
+        .clone()
+}
+
+/// The additional rules for files in `dir`, as the value of `--extend-select`.
+pub(crate) fn ruff_extra(ruff: &Path, dir: &Path, profile: &Profile) -> Option<String> {
+    if is_configured(dir, "ruff") {
+        return None;
+    }
+    let known = known_rules(ruff);
+    let codes: Vec<&str> = RUFF_EXTRA.iter().copied().filter(|c| known.contains(*c) && profile.is_on(c)).collect();
+    (!codes.is_empty()).then(|| codes.join(","))
+}
+
+/// The additional ty rules for the project at `root`.
+pub fn ty_extra(root: &Path, profile: &Profile) -> Vec<&'static str> {
+    if is_configured(root, "ty") {
+        return Vec::new();
+    }
+    TY_EXTRA.iter().copied().filter(|c| profile.is_on(c)).collect()
+}
+
+/// `found` by ruff as it is shown. `text`: of the file, when they are all of one. `theirs`:
+/// files with a configuration of their own.
+pub(crate) fn finish(root: &Path, profile: &Profile, mut found: Vec<Diagnostic>, text: Option<&str>, theirs: &HashSet<PathBuf>) -> Vec<Diagnostic> {
+    let mut lines: (PathBuf, Vec<String>) = Default::default();
+    found.retain(|d| {
+        if !RUFF_EXTRA.contains(&d.code.as_str()) || theirs.contains(&d.file) {
+            return true;
+        }
+        if wants_text(&d.code) && lines.0 != d.file {
+            let split = |t: &str| t.lines().map(str::to_string).collect();
+            let of_file = || std::fs::read(&d.file).map(|b| split(&String::from_utf8_lossy(&b))).unwrap_or_default();
+            lines = (d.file.clone(), text.map_or_else(of_file, split));
+        }
+        !is_doubtful(d, root, &lines.1)
+    });
+    profile.apply(found)
+}
+
+/// Files of `found` that have an additional rule's finding though a configuration below the
+/// checked folder is theirs.
+pub(crate) fn configured_below(found: &[Diagnostic]) -> HashSet<PathBuf> {
+    let mut dirs: HashMap<&Path, bool> = HashMap::new();
+    let extra = found.iter().filter(|d| RUFF_EXTRA.contains(&d.code.as_str()));
+    let theirs = extra.filter(|d| d.file.parent().is_some_and(|dir| *dirs.entry(dir).or_insert_with(|| is_configured(dir, "ruff"))));
+    theirs.map(|d| d.file.clone()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn found(code: &str, severity: Severity) -> Diagnostic {
+        Diagnostic { file: "a.py".into(), code: code.into(), message: String::new(), severity, start: Default::default(), end: Default::default(), fix: None, noqa_line: None }
+    }
+
+    #[test]
+    fn levels() {
+        let p = Profile([("E711".to_string(), None), ("F401".into(), Some(Severity::Error)), ("invalid-syntax".into(), None)].into());
+        let all = ["E711", "F401", "A001", "F821", "invalid-syntax"].map(|c| found(c, Severity::Warning));
+        let shown: Vec<_> = p.apply(all.to_vec()).into_iter().map(|d| (d.code, d.severity)).collect();
+        assert_eq!(
+            shown,
+            [("F401".to_string(), Severity::Error), ("A001".into(), Severity::Weak), ("F821".into(), Severity::Warning), ("invalid-syntax".into(), Severity::Warning)]
+        );
+        // ty says the level itself: the project may have set it.
+        assert_eq!(p.level("division-by-zero", Severity::Error), Some(Severity::Error));
+        assert_eq!(p.level("possibly-unresolved-reference", Severity::Warning), Some(Severity::Weak));
+        assert_eq!(p.level("none-result", Severity::Error), Some(Severity::Warning));
+        // Off here, but shown to a project that selects it.
+        assert!(!p.is_on("SLF001") && !p.is_on("E711") && p.is_on("A001") && p.is_on("F401"));
+        assert_eq!(p.level("SLF001", Severity::Warning), Some(Severity::Warning));
+        assert!(Profile([("SLF001".to_string(), Some(Severity::Weak))].into()).is_on("SLF001"));
+    }
+
+    #[test]
+    fn lists_agree() {
+        for c in RUFF_EXTRA {
+            assert_eq!(inspection(c).map(|i| i.tool), Some(Tool::Ruff), "{c}");
+        }
+        assert!(TY_EXTRA.iter().all(|c| inspection(c).is_some_and(|i| i.tool == Tool::Ty)));
+        let codes: HashSet<_> = INSPECTIONS.iter().map(|i| i.code).collect();
+        assert_eq!(codes.len(), INSPECTIONS.len());
+    }
+
+    #[test]
+    fn configurations() {
+        let ruff = |t: &str| configures(t, "ruff");
+        assert!(ruff("[project]\nname = 'x'\n[tool.ruff]\nline-length = 100\n"));
+        assert!(ruff("[tool.ruff.lint]\r\nselect = []\r\n") && ruff("[ tool . \"ruff\" ] # x\n") && ruff("[[tool.ruff.x]]"));
+        assert!(ruff("[tool]\nruff = {line-length = 9}\n") && ruff("[tool]\nruff.line-length = 9\n") && ruff("tool.ruff.line-length = 9"));
+        assert!(!ruff("[tool.ruffian]\n[tool.black]\nruff = 1\n") && !ruff("# [tool.ruff]\n") && !ruff("[tool]\nx = 1\n[y]\nruff = 1\n") && !ruff(""));
+        assert!(!ruff("[tool.poetry.dependencies]\nruff = '*'\n") && !ruff("[project]\ndependencies = ['ruff']\n"));
+
+        let root = std::env::temp_dir().join(format!("litebrisk-rules-{}", std::process::id()));
+        let inner = root.join("app").join("тест");
+        std::fs::create_dir_all(&inner).unwrap();
+        assert!(!has_config(&inner, "ruff"));
+        std::fs::write(root.join("app").join(".ruff.toml"), "").unwrap();
+        assert!(is_configured(&inner, "ruff") && has_config(&root.join("app"), "ruff") && !has_config(&root, "ruff"));
+        assert_eq!(configured_below(&[Diagnostic { file: inner.join("a.py"), ..found("E711", Severity::Warning) }, Diagnostic { file: inner.join("b.py"), ..found("F401", Severity::Warning) }]), [inner.join("a.py")].into());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn rules_of_a_version() {
+        let json = r#"[{"code": "E711", "preview": false, "status": {"Stable": {"since": "1"}}}, {"code": "E999", "preview": false, "status": {"Removed": {}}}, {"code": "E111", "preview": true}, {"code": "F401"}, {"code": null, "name": "new-rule", "preview": false}]"#;
+        assert_eq!(selectable(json).unwrap(), ["E711".to_string(), "F401".into()].into());
+        assert!(selectable("error").is_err());
+    }
+}

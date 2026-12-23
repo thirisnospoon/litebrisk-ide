@@ -756,6 +756,10 @@ Values beside the code, in a file with CRLF, tabs and non-ASCII text and path: `
 
 Folder: empty. Needs a Python on this machine; ty is not needed. In a file with CRLF and non-ASCII text and path: `Enter` after `"""` writes the skeleton and one Undo takes it back, Update documentation string keeps what was written, nested conditions are merged with their comment. Then Convert to Enum on constants used in a second file: `Esc` changes nothing, a use that is switched off keeps its constant, the other file is changed. `=hold` leaves the window of Convert to Enum open.
 
+### `LITEBRISK_IDE_SMOKE_CHECKS=1|hold|code`
+
+Folder: empty. Needs a Python on this machine and the bundled ruff. In a file with CRLF and non-ASCII text and path: the own inspections and the additional ruff rules, weak warnings that are not counted, a fix, Fix all in one undo step, `self.` before an unknown name, a comment for the line and for the file, Disable inspection. Then the list of Settings › Editor › Inspections (filter, switching on again, nothing saved for a default), Inspect Code, and a `ruff.toml` that ends the additional rules. `=hold` leaves the list open, `=code` the file.
+
 ### `LITEBRISK_IDE_SMOKE_CONFIGS=1|docker|schema|vulns`
 
 Folder: empty. Needs a Python on this machine. No network: a server on `127.0.0.1` inside the smoke is the schema's site and the vulnerability database, and pip and uv get no index. Problems, completion and `Ctrl+B` in a Dockerfile and a Compose file; a file with a `$schema` on the web, which is not asked for before the user agrees; Problems → Vulnerable Dependencies, which sends nothing before it is turned on, then only names and versions, and the update to the fixed version. `=docker`, `=schema` and `=vulns` run one part and stay open.
@@ -912,6 +916,12 @@ Checks the first-run setup: it does not open by itself under a smoke, Help opens
 ### `LITEBRISK_IDE_SMOKE_SETTINGS=1`
 
 Checks the Settings dialog (live preview, `Esc`, OK and saving), font zoom (kept after an edit and Cancel), `.editorconfig` (creates and deletes it in the project root, writes `ec_smoke/ec.py` and `tabs.mk`) and Local History, then restores default settings.
+
+### `LITEBRISK_IDE_SMOKE_SETPAGES=1`
+
+Needs a scratch `LITEBRISK_IDE_CONFIG_DIR`.
+
+Goes over every page of Settings with the arrow keys and over every row with `Tab`, finds a row by the search and changes it, opens a row by its name, the page that was open last, Keymap over the dialog and Project Structure, and checks that `Esc` leaves every setting as it was. `=hold:<page>` (`editor.font`, `tools.save`, …: `PAGES`) leaves the dialog open on that page.
 
 ### `LITEBRISK_IDE_SMOKE_SETTINGS_HOLD=1`
 

@@ -22,16 +22,61 @@ calm with 200 features as it was with 20.
    of an existing one will do. A tool window that is not in PyCharm gets a stripe button only
    in projects that have something to show in it.
 5. **Context decides.** What cannot work here is not shown: no Django entry without Django, no
-   GitLab entry on a GitHub remote. An entry that usually works but not now is greyed out, with
-   the reason in its tooltip.
+   GitLab entry on a GitHub remote. An entry that usually works but not now is greyed out; run
+   from Find Action it says why it cannot work.
 6. **A view of a file is a switch of its tab**, in the top-right corner of the editor, as in
    Markdown: Text, Split, Table, Preview. It is there only for files that have another view.
-7. **The IDE speaks first at most once.** One balloon at a time, never over the code being
-   typed, with "Don't ask again". What can wait goes to an empty editor area or a `⋮` menu.
+7. **The IDE speaks first at most once.** One balloon at a time, with "Don't ask again" or
+   "Never for this project". `workspace/balloons.rs` has them all in the order of importance:
+   what answers the user's own action comes first and at once; after the user has answered one
+   that came by itself, no other comes by itself for five minutes. What can wait goes to an
+   empty editor area or a `⋮` menu.
 8. **Hints in the code stay quiet.** One hint at the end of a line: a problem wins over a test
-   result, that over a value, that over a time, that over blame. Muted color, details on hover.
+   result, that over a value, that over a note about the line's own code (a newer version, cron
+   in words), that over a bookmark, a time and blame. Muted color, details on hover.
 9. **Settings** are on the page where PyCharm has them, otherwise next to their relatives. One
    switch per feature, not one per detail.
+10. **Nothing asks the network by itself** about the user's project until the user has asked for
+    it at the place where it helps: newer package versions, known vulnerabilities.
+
+## Menus
+
+- The main menu is declared in one table, `workspace/main_menu.rs`. A new action goes into
+  `MENUS`, or into `NOT_IN_MENUS` with the place it has instead; a test asks for one of the two,
+  and another keeps every menu at 22 rows, what a 13" screen has room for.
+- What needs a certain project or file (Django, conda, GitLab, a notebook, a request file) is in
+  the menu only there: `in_main_menu`.
+- The context menus of the editor, a tab and a file in the project tree have the same parts under
+  the same names: Open In, Local History, Git. In the editor: Copy / Paste Special, Go To,
+  Refactor, Folding. What belongs to code is not in the menu of a plain text file.
+- A title ends in "…" when more is asked before anything happens.
+
+## Settings
+
+A page is data in `workspace/settings_ui/`: a row names the setting as `settings.json` does, and
+drawing, the order of Tab, the search and Find Action all go by that. Tests check that every
+setting is on exactly one page and that a row changes only its own setting. What is no list of
+settings is drawn by a function (`Page::own`), as Project Structure is.
+
+| Page | What is there |
+| --- | --- |
+| Appearance & Behavior › Appearance | theme, language, style, size, animations, project colors, memory figure, taskbar |
+| … › Presentation | pressed shortcuts, size of Presentation Mode |
+| … › Notifications | sound, shortcut hints |
+| … › System Settings | updates, My Productivity, offers for projects |
+| Keymap | opens the list of shortcuts |
+| Editor › General | scrolling, caret, soft wraps |
+| … › General › Appearance | what is drawn in the code, and what stands after a line |
+| … › General › Editor Tabs | rows and limit |
+| Editor › Code Editing, Font, Color Scheme, Code Style, Inspections, File Types, Inlay Hints, Natural Languages, Vim | by their names |
+| Version Control, › GitHub | branches, undo, commit; Actions, issues |
+| Project › Python Interpreter, Project Structure | the interpreter in use; marked folders |
+| Build, Execution, Deployment › Run and Tests, Deployment | help with failed runs, links, tests; the server |
+| Languages & Frameworks › Biome, Template Languages | |
+| Tools › Actions on Save, Python Integrated Tools, Python Plots, Startup Tasks | |
+
+A setting that belongs to one window only stays there: the page size of a table, the look of Copy
+Code as Picture, the order of the tool window buttons.
 
 ## The second batch of 0.8.0
 
@@ -73,7 +118,7 @@ calm with 200 features as it was with 20.
 | History slider | Local History › Show Time Line; the `⋮` of Show History | none |
 | Presentation mode | View › Appearance › Enter Presentation Mode | same |
 | My day | Help › My Productivity | same place |
-| Theme from a picture | Settings › Appearance › Theme, last entry of the list | same page |
+| Theme from a picture | Settings › Appearance & Behavior › Appearance, under the themes | none |
 | SFTP deployment | Tools › Deployment; Settings › Build, Execution, Deployment › Deployment | same |
 | GitLab | Git › GitLab; Merge Requests window, only with a GitLab remote | same |
 | Folder comparison | two folders selected, `Ctrl+D` Compare Directories | same |
@@ -121,6 +166,7 @@ calm with 200 features as it was with 20.
 | Answers' history, mock server, load | gutter menu of the request in `.http`; Services | history is the same |
 | Show the site by a link | context menu of the address in the Run window | none |
 | Usages of an environment variable | `Alt+F7`, `Ctrl+B` in `.env` | same |
+| Inspections, their levels | Settings › Editor › Inspections; `Alt+Enter` on a finding | same |
 | Complexity | inspection, off by default; hint above the function | inspection is the same |
 | Simplify nested conditions, values to Enum | `Alt+Enter` | first is the same |
 | Tabs per branch | automatic; Settings › Version Control | same |

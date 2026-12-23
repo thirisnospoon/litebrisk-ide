@@ -127,7 +127,7 @@ impl Workspace {
             return;
         }
         let typing = self.trainer.last_key.is_some_and(|t| t.elapsed() < TYPING);
-        let quiet = typing || self.zen_on() || self.debug.read(cx).is_live() || !self.room_for_shortcut_balloon();
+        let quiet = typing || self.zen_on() || self.debug.read(cx).is_live() || !self.room_for_shortcut_balloon(cx);
         if self.shortcut_hints.clicked(id, quiet, update::now()) {
             self.trainer.balloon = Some((action, shortcut));
             self.trainer.count += 1;
@@ -154,28 +154,17 @@ impl Workspace {
     }
 
     /// Nothing else asks for attention.
-    fn room_for_shortcut_balloon(&self) -> bool {
-        !(self.support_balloon
-            || self.trust_balloon
-            || self.update.balloon
-            || self.update.dialog
-            || self.about
-            || self.install_offer.is_some()
-            || self.setup_offered()
-            || self.startup.busy()
-            || self.toast.is_some()
-            || self.settings_dialog.is_some()
-            || self.first_run.is_some()
-            || self.popup.is_some())
+    fn room_for_shortcut_balloon(&self, cx: &gpui::App) -> bool {
+        let busy = self.toast.is_some() || self.update.dialog || self.about || self.settings_dialog.is_some() || self.first_run.is_some() || self.popup.is_some();
+        !busy && !self.balloon_wanted(cx)
     }
 
-    #[cfg(feature = "smoke")]
     pub(super) fn shortcut_balloon(&self) -> Option<(Action, String)> {
         self.trainer.balloon.clone()
     }
 
     pub(super) fn render_shortcut_balloon(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        let (action, shortcut) = self.trainer.balloon.clone().filter(|_| self.room_for_shortcut_balloon())?;
+        let (action, shortcut) = self.trainer.balloon.clone()?;
         let title = tr(action.info().title).trim_end_matches(['.', '…']).to_string();
         let close = |this: &mut Self, cx: &mut Context<Self>| {
             this.trainer.balloon = None;

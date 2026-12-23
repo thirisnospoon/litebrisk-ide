@@ -6,9 +6,12 @@ use super::Workspace;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, Context, Window};
-use i18n::{tr, trf};
+use i18n::{mark, tr, trf};
 use run::RunConfig;
 use std::path::PathBuf;
+
+/// The project's state file that says so.
+pub(super) const TY_DECLINED: &str = "ty-declined";
 
 /// What starts once the package is installed.
 #[derive(Clone)]
@@ -42,6 +45,7 @@ impl Workspace {
             "coverage" => "coverage.py",
             p => p,
         };
+        let ty = matches!(offer.then, Then::Ty);
         let question = match &offer.then {
             Then::Coverage(cfg) => trf(
                 "{package} is not installed in {env}. Install it and run '{config}' with coverage?",
@@ -104,13 +108,28 @@ impl Workspace {
                             button("install-offer-ok", trf("Install {package}", &[("package", offer.package)]), true)
                                 .on_click(cx.listener(|this, _, w, cx| this.install_offered(w, cx))),
                         )
-                        .child(button("install-offer-cancel", tr("Cancel").into(), false).on_click(cx.listener(|this, _, _, cx| {
+                        .child(button("install-offer-cancel", tr(if ty { mark("Not Now") } else { mark("Cancel") }).into(), false).on_click(cx.listener(|this, _, _, cx| {
                             this.install_offer = None;
                             cx.notify();
-                        }))),
+                        })))
+                        // The others come after an action, this one by itself.
+                        .when(ty, |d| {
+                            d.child(button("install-offer-never", tr("Never for this project").into(), false).on_click(cx.listener(|this, _, _, cx| this.decline_ty(cx))))
+                        }),
                 )
                 .into_any_element(),
         )
+    }
+
+    /// ty is not offered for this project again.
+    fn decline_ty(&mut self, cx: &mut Context<Self>) {
+        self.install_offer = None;
+        let saved = project::create_state_dir(&self.root).and_then(|_| std::fs::write(project::state_file(&self.root, TY_DECLINED), ""));
+        self.status = match saved {
+            Ok(()) => tr("Not offered again for this project: Python Packages installs ty any time").into(),
+            Err(e) => trf("Cannot remember the answer: {error}", &[("error", &e.to_string())]),
+        };
+        cx.notify();
     }
 
     /// A debug session found no debugpy in `python`.

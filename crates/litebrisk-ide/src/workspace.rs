@@ -90,6 +90,7 @@ mod support_ui;
 mod auto_test_ui;
 mod branch_tabs_ui;
 mod before_launch_ui;
+mod balloons;
 mod big_ui;
 mod biome_ui;
 mod class_refactor_ui;
@@ -99,6 +100,7 @@ mod env_ui;
 mod export_ui;
 pub(crate) mod config_ui;
 mod docstring_ui;
+mod inspections_ui;
 mod enum_ui;
 mod vulns_ui;
 mod env_usages_ui;
@@ -499,6 +501,8 @@ enum Target {
     /// A folder in the folder-crumb popup: Enter or → steps into it.
     Dir(PathBuf),
     Action(Action),
+    /// A row of the Settings dialog.
+    Setting(&'static str),
     Line(usize),
     /// Go to Line:Column: line (None: the caret's), column, 0-based.
     LineCol(Option<usize>, usize),
@@ -692,6 +696,7 @@ pub struct Workspace {
     configs: config_ui::Configs,
     vulns: vulns_ui::Vulns,
     enum_dialog: Option<enum_ui::EnumDialog>,
+    inspections: inspections_ui::Inspections,
     tree: ProjectTree,
     tree_selected: Option<NodeId>,
     tree_scroll: UniformListScrollHandle,
@@ -756,6 +761,8 @@ pub struct Workspace {
     picture: Option<picture_ui::PictureDialog>,
     /// The one-time balloon asking for a star (`support_ui`).
     support_balloon: bool,
+    /// Which of the balloons is up (`balloons`).
+    balloons: balloons::Balloons,
     /// The last profile (Run › Profile).
     profile: profile_ui::Profiler,
     /// A profiled run whose stats come when its tab finishes.
@@ -1012,6 +1019,8 @@ impl Workspace {
         });
         budget_probe::mark("git");
         cx.defer_in(window, |this: &mut Self, _, cx| this.start_git(cx));
+        // The Tools menu has their submenu in a project that has them.
+        cx.defer_in(window, |this: &mut Self, _, cx| this.migrations_look(cx));
 
         window.focus(&tree_focus);
         let saved_bookmarks = bookmarks_ui::load(&root);
@@ -1102,6 +1111,7 @@ impl Workspace {
             configs: Default::default(),
             vulns: Default::default(),
             enum_dialog: None,
+            inspections: Default::default(),
             tree,
             tree_selected: Some(0),
             tree_scroll: UniformListScrollHandle::new(),
@@ -1145,6 +1155,7 @@ impl Workspace {
             about: false,
             picture: None,
             support_balloon: false,
+            balloons: Default::default(),
             profile: profile_ui::Profiler::new(cx),
             prof_pending: None,
             before: None,
@@ -1307,7 +1318,7 @@ impl Workspace {
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
         let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
-        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field()));
+        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field())).chain(self.inspections_field());
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1802,7 +1813,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.file_job_key(e, window, cx) || self.deploy_config_key(e, window, cx) || self.flow_key(e, window, cx) {
+        if self.file_job_key(e, window, cx) || self.deploy_config_key(e, window, cx) || self.inspections_key(e, window, cx) || self.flow_key(e, window, cx) {
             cx.stop_propagation();
             return;
         }
@@ -1838,7 +1849,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.settings_dialog.is_some() {
+        if self.settings_dialog.is_some() && self.popup.is_none() {
             self.settings_key(e, window, cx);
             cx.stop_propagation();
             return;
@@ -2202,6 +2213,7 @@ impl Workspace {
             A::SetUpProject => self.open_project_setup(window, cx),
             A::CheckRequirements => self.open_requirements_check(window, cx),
             A::LocateDuplicates => self.locate_duplicates(window, cx),
+            A::Inspections => self.open_inspections(window, cx),
             A::ToggleTodoWindow => self.toggle_todo_window(window, cx),
             A::TogglePullRequestsWindow => self.toggle_pull_requests(window, cx),
             A::ViewPullRequests => self.view_pull_requests(window, cx),
@@ -2447,7 +2459,7 @@ impl Workspace {
             A::CopyPath => self.copy_current_path(window, cx),
             A::ReloadFromDisk => self.reload_all_from_disk(window, cx),
             A::ProjectStructure => {
-                self.status = trf("{action} — coming soon", &[("action", tr(action.info().title))]);
+                self.open_settings_page("project.structure", window);
             }
             A::ToggleVimMode => self.toggle_vim_mode(window),
             A::ToggleTestFailures => self.toggle_setting(action, |s| &mut s.test_failures, window),
@@ -2568,6 +2580,22 @@ impl Workspace {
         }
     }
 
+    /// The settings with `q` in their name: each opens its page.
+    fn setting_items(&self, q: &str, limit: usize) -> Vec<PopupItem> {
+        let q = q.to_lowercase();
+        if q.is_empty() {
+            return Vec::new();
+        }
+        let found = settings_ui::all_rows().filter(|(r, _)| r.label.to_lowercase().contains(&q) || tr(r.label).to_lowercase().contains(&q)).take(limit);
+        let item = |(r, page): (&'static settings_ui::Row, String)| PopupItem {
+            label: tr(r.label).into(),
+            detail: trf("Settings › {page}", &[("page", &page)]),
+            hint: String::new(),
+            target: Target::Setting(r.id),
+        };
+        found.map(item).collect()
+    }
+
     fn action_items(&self, q: &str, limit: usize) -> Vec<PopupItem> {
         let ql = q.to_lowercase();
         let mut scored: Vec<(i32, Action)> = ALL_ACTIONS
@@ -2661,7 +2689,11 @@ impl Workspace {
             PopupKind::BookmarkMnemonic => self.mnemonic_items(&q),
             PopupKind::PasteHistory => clip_items(&q),
             PopupKind::BreakpointCondition => self.condition_items(&q),
-            PopupKind::SearchEverywhere(SeTab::Actions) | PopupKind::FindAction => self.action_items(&q, 50),
+            PopupKind::SearchEverywhere(SeTab::Actions) | PopupKind::FindAction => {
+                let mut v = self.action_items(&q, 50);
+                v.extend(self.setting_items(&q, 20));
+                v
+            }
             PopupKind::RecentFiles => {
                 let ql = q.to_lowercase();
                 self.recent
@@ -2794,6 +2826,7 @@ impl Workspace {
                         self.focus_editor(window, cx);
                         self.dispatch(a, window, cx);
                     }
+                    Some(Target::Setting(id)) => self.settings_show_row(id, window, cx),
                     Some(Target::LineCol(l, c)) if self.big_go_to(l, c, cx) => self.focus_editor(window, cx),
                     Some(Target::Line(l)) if self.big_go_to(Some(l), 0, cx) => self.focus_editor(window, cx),
                     Some(Target::LineCol(l, c)) => {
@@ -3977,6 +4010,7 @@ impl Workspace {
             Target::File(_) => file_icon(&it.label, false),
             Target::Dir(_) => file_icon(&it.label, true),
             Target::Action(_) => ("⚡", Theme::hues().olive),
+            Target::Setting(_) => ("⚙", Theme::text_muted()),
             Target::Line(_) | Target::LineCol(..) => ("↧", Theme::text_muted()),
             Target::Branch(b) if b.current => ("★", Theme::hues().orange),
             Target::Branch(b) if b.remote => ("☁", Theme::text_muted()),
@@ -4041,9 +4075,19 @@ impl Workspace {
         let room = 680. - 12. - 16. - 16. - 84. - 3. * 8.;
         let show_detail = !branch || text_width(cx, &it.label, 13.) + text_width(cx, &it.detail, 12.) <= room;
         let label = if branch { fit_text(cx, &it.label, 13., room) } else { it.label.to_string() };
+        // A question is read whole: a long path in it leaves room for the note after it.
+        let question = matches!(it.target, Target::Confirm(_) | Target::FileDo(_));
+        let (label_w, detail_w) = if question { (text_width(cx, &it.label, 13.), text_width(cx, &it.detail, 12.)) } else { (0., 0.) };
+        let cut = label_w + detail_w > room;
+        let (label, detail) = if cut {
+            let detail_w = detail_w.min(room / 2.);
+            (fit_text(cx, &label, 13., room - detail_w), fit_text(cx, &it.detail, 12., detail_w))
+        } else {
+            (label, it.detail.clone())
+        };
         let tip: Option<SharedString> = if let Target::Interpreter(p) = &it.target { Some(p.display().to_string().into()) } else { None };
         let tip: Option<SharedString> = tip.or_else(|| {
-            branch.then(|| {
+            (branch || cut).then(|| {
                 if it.detail.is_empty() {
                     it.label.to_string()
                 } else {
@@ -4127,7 +4171,7 @@ impl Workspace {
                     .one_line()
                     .text_color(Theme::text_dim())
                     .text_size(ui_px(12.))
-                    .when(show_detail, |d| d.child(it.detail.clone())),
+                    .when(show_detail, |d| d.child(detail)),
             )
             .child(
                 div()
@@ -4373,15 +4417,7 @@ impl Render for Workspace {
             .when(!self.zen_bars_hidden(), |d| d.child(self.render_status(cx)))
             .children(self.render_tour_card().map(|e| fade_in("tour-in", e, Enter::Toast)))
             .children(self.render_toast(cx).map(|e| fade_in("toast-in", e, Enter::Toast)))
-            .children(self.render_venv_offer(cx).map(|e| fade_in("venv-offer-in", e, Enter::Toast)))
-            .children(self.render_install_offer(cx).map(|e| fade_in("install-offer-in", e, Enter::Toast)))
-            .children(self.render_setup_offer(cx).map(|e| fade_in("setup-offer-in", e, Enter::Toast)))
-            .children(self.render_run_help(help_lift, cx).map(|e| fade_in("run-help-in", e, Enter::Toast)))
-            .children(self.render_trust_balloon(cx).map(|e| fade_in("trust-balloon-in", e, Enter::Toast)))
-            .children(self.render_ts_offer(cx).map(|e| fade_in("ts-offer-in", e, Enter::Toast)))
-            .children(self.render_biome_offer(cx).map(|e| fade_in("biome-offer-in", e, Enter::Toast)))
-            .children(self.render_update_balloon(cx).map(|e| fade_in("update-balloon-in", e, Enter::Toast)))
-            .children(self.render_popup(cx).map(|e| fade_in("popup-in", e, Enter::Popup)))
+            .children(self.render_balloon(help_lift, cx))
             .children(self.render_sequence(window, cx).map(|e| fade_in("seq-in", e, Enter::Popup)))
             .children(self.render_json_classes(window, cx).map(|e| fade_in("json-classes-in", e, Enter::Dialog)))
             .children(self.render_share_error(cx).map(|e| fade_in("share-error-in", e, Enter::Dialog)))
@@ -4394,14 +4430,13 @@ impl Render for Workspace {
             .children(self.render_net_dialog(window, cx).map(|e| fade_in("net-dialog-in", e, Enter::Dialog)))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
-            .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))
+            .children(self.render_settings(window, cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))
+            // Over the settings: some of their pages open one.
+            .children(self.render_popup(cx).map(|e| fade_in("popup-in", e, Enter::Popup)))
             .children(self.render_transfer(cx).map(|e| fade_in("transfer-in", e, Enter::Dialog)))
             .children(self.render_update_dialog(cx).map(|e| fade_in("update-dialog-in", e, Enter::Dialog)))
             .children(self.render_picture(window, cx).map(|e| fade_in("picture-in", e, Enter::Dialog)))
             .children(self.render_about(cx).map(|e| fade_in("about-in", e, Enter::Dialog)))
-            .children(self.render_support_balloon(cx).map(|e| fade_in("support-balloon-in", e, Enter::Toast)))
-            .children(self.render_startup(cx).map(|e| fade_in("startup-in", e, Enter::Toast)))
-            .children(self.render_shortcut_balloon(cx).map(|e| fade_in("shortcut-balloon-in", e, Enter::Toast)))
             .children(self.render_folder_picker(cx).map(|e| fade_in("folder-picker-in", e, Enter::Dialog)))
             .children(self.render_key_capture())
             .children(self.render_bp_dialog(cx).map(|e| fade_in("bp-dialog-in", e, Enter::Dialog)))
@@ -4417,6 +4452,7 @@ impl Render for Workspace {
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_project_setup(cx).map(|e| fade_in("project-setup-in", e, Enter::Dialog)))
             .children(self.render_deploy_config(window, cx).map(|e| fade_in("deploy-config-in", e, Enter::Dialog)))
+            .children(self.render_inspections(window, cx).map(|e| fade_in("inspections-in", e, Enter::Dialog)))
             .children(self.render_file_job(window, cx).map(|e| fade_in("file-job-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
             .children(self.render_memory_list(cx).map(|e| fade_in("memory-list-in", e, Enter::Popup)))

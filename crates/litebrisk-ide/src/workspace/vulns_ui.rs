@@ -385,7 +385,22 @@ impl Workspace {
                         })),
                 )
             })
-            .child(div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(parts.join(" · ")))
+            .when(!parts.is_empty(), |d| {
+                // A narrow window has no room for all of it: the rest is in the tooltip.
+                let (line, tip) = (parts.join(" · "), gpui::SharedString::from(parts.join("\n")));
+                d.child(
+                    div()
+                        .id("vulns-summary")
+                        .min_w_0()
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .text_ellipsis()
+                        .text_size(ui_px(12.))
+                        .text_color(Theme::text_dim())
+                        .tooltip(move |_, cx| cx.new(|_| super::Tip(tip.clone())).into())
+                        .child(line),
+                )
+            })
     }
 
     pub(super) fn render_vulns(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {

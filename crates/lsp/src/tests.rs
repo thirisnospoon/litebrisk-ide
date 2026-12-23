@@ -253,7 +253,7 @@ fn real_ty_source_root() {
     std::fs::create_dir_all(root.join("backend/app")).unwrap();
     std::fs::write(root.join("backend/app/__init__.py"), "def hello() -> int:\n    return 1\n").unwrap();
     let main = root.join("main.py");
-    let text = "import app\n\nx: str = app.hello()\n";
+    let text = "import app\n\nx: str = app.hello()\n1 / 0\n";
     std::fs::write(&main, text).unwrap();
     let check = |settings: serde_json::Value| {
         let t = Ty::start(&ty, &root, None, settings).unwrap();
@@ -261,7 +261,7 @@ fn real_ty_source_root() {
         futures::executor::block_on(t.diagnostics(&main)).unwrap().into_iter().map(|d| d.code).collect::<Vec<_>>()
     };
     assert_eq!(check(serde_json::Value::Null), ["import-not-found"]);
-    assert_eq!(check(ty_settings(&[root.join("backend")], &["data".into()])), ["invalid-assignment"]);
+    assert_eq!(check(ty_settings(&[root.join("backend")], &["data".into()], &["division-by-zero"])), ["invalid-assignment", "division-by-zero"]);
     let _ = std::fs::remove_dir_all(&root);
 }
 

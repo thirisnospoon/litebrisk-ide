@@ -65,6 +65,10 @@ fn noqa() {
     assert_eq!(ty_ignore_line("x: str = 1", "invalid-assignment"), "x: str = 1  # ty: ignore[invalid-assignment]");
     assert_eq!(ty_ignore_line("f(x)  # ty: ignore[a]", "b"), "f(x)  # ty: ignore[a, b]");
     assert_eq!(ty_ignore_line("f(x)  # ty: ignore[b]", "b"), "f(x)  # ty: ignore[b]");
+    assert_eq!(own_ignore_line("d = {[]: 1}", "unhashable-item"), "d = {[]: 1}  # litebrisk: ignore[unhashable-item]");
+    assert_eq!(suppressed_line("a  # litebrisk: ignore[x]", "none-result"), "a  # litebrisk: ignore[x, none-result]");
+    assert_eq!(suppressed_line("a", "F401"), "a  # noqa: F401");
+    assert!(!is_ty_code("none-result"));
     assert!(is_ty_code("invalid-assignment") && !is_ty_code("F401") && !is_ty_code("ARG001"));
 }
 
@@ -84,22 +88,22 @@ fn real_ruff() {
     let file = root.join("app.py");
     // Unsaved text, Cyrillic before the problem.
     let text = "import os\ns = 'привет'; print(undefined_name)\n";
-    let d = check_text(&ruff, &root, &file, text).unwrap();
+    let d = check_text(&ruff, &root, &file, text, &Profile::default()).unwrap();
     let codes: Vec<_> = d.iter().map(|d| d.code.as_str()).collect();
     assert_eq!(codes, ["F401", "F821"], "{d:?}");
     assert_eq!(d[1].start, Pos { line: 1, col: 20 });
     assert_eq!(d[1].file, file);
     let fixed = apply_edits(text, &d[0].fix.as_ref().unwrap().edits);
     assert_eq!(fixed, "s = 'привет'; print(undefined_name)\n");
-    assert_eq!(fix_all(&ruff, &root, &file, text, Some("F401")).unwrap(), fixed);
+    assert_eq!(fix_all(&ruff, &root, &file, text, Some("F401"), &Profile::default()).unwrap(), fixed);
     // A config in the project is honoured.
     std::fs::write(root.join("ruff.toml"), "[lint]\nselect = [\"F\"]\nignore = [\"F401\"]\n").unwrap();
-    let d = check_text(&ruff, &root, &file, text).unwrap();
+    let d = check_text(&ruff, &root, &file, text, &Profile::default()).unwrap();
     assert_eq!(d.iter().map(|d| d.code.as_str()).collect::<Vec<_>>(), ["F821"]);
     // Project check.
     std::fs::write(&file, text).unwrap();
     std::fs::write(root.join("bad.py"), "def f(:\n  pass\n").unwrap();
-    let p = check_project(&ruff, &root, Path::new(".")).unwrap();
+    let p = check_project(&ruff, &root, Path::new("."), &Profile::default()).unwrap();
     assert!(p.iter().any(|d| d.file == root.join("bad.py") && d.severity == Severity::Error), "{p:?}");
     assert!(p.iter().any(|d| d.file == file && d.code == "F821"), "{p:?}");
     let _ = std::fs::remove_dir_all(&root);
@@ -184,4 +188,63 @@ fn notebook_problems_name_their_cell() {
       {"cell":null,"code":"E902","message":"no cell","location":{"row":1,"column":1},"end_location":{"row":1,"column":1},"filename":"a.ipynb","fix":null,"noqa_row":null}]"#;
     let v = parse_cells(json).unwrap();
     assert_eq!(v.iter().map(|(c, d)| (*c, d.code.as_str(), d.start)).collect::<Vec<_>>(), [(3, "F821", Pos { line: 1, col: 4 }), (1, "invalid-syntax", Pos { line: 0, col: 0 })]);
+}
+
+/// The additional rules: only without a configuration, also when that lies further down.
+#[test]
+fn additional_rules() {
+    let Some(ruff) = bundled_tool("ruff") else {
+        platform::skip_test("ruff", "additional_rules");
+        return;
+    };
+    let root = std::env::temp_dir().join(format!("litebrisk-extra-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("strict")).unwrap();
+    if rules::is_configured(&root, "ruff") {
+        platform::skip_test("a machine without its own ruff configuration", "additional_rules");
+        return;
+    }
+    let text = "def f(x, id):\n    if x == None:\n        return x._y\n";
+    let file = root.join("a.py");
+    let codes = |v: Vec<Diagnostic>| v.into_iter().map(|d| (d.code, d.severity)).collect::<Vec<_>>();
+    let default = Profile::default();
+    // Private members are off until they are switched on.
+    assert!(!codes(check_text(&ruff, &root, &file, text, &default).unwrap()).iter().any(|(c, _)| c == "SLF001"));
+    let private = ("SLF001".to_string(), Some(Severity::Weak));
+    let default = Profile([private.clone()].into());
+    let shown = codes(check_text(&ruff, &root, &file, text, &default).unwrap());
+    for (code, level) in [("A002", Severity::Weak), ("E711", Severity::Warning), ("SLF001", Severity::Weak), ("RET503", Severity::Weak)] {
+        assert!(shown.contains(&(code.to_string(), level)), "{code}: {shown:?}");
+    }
+    // Private members are fine in tests, and a rule can be switched off.
+    let off = Profile([("A002".to_string(), None), private].into());
+    let shown = codes(check_text(&ruff, &root, &root.join("test_a.py"), text, &off).unwrap());
+    assert!(shown.iter().any(|(c, _)| c == "E711") && !shown.iter().any(|(c, _)| c == "SLF001" || c == "A002"), "{shown:?}");
+    // The project check says the same, and a configuration below it is respected.
+    std::fs::write(&file, text).unwrap();
+    std::fs::write(root.join("strict").join("b.py"), text).unwrap();
+    std::fs::write(root.join("strict").join("ruff.toml"), "[lint]\nselect = ['E7']\nignore = ['E711']\n").unwrap();
+    let p = check_project(&ruff, &root, Path::new("."), &default).unwrap();
+    assert!(p.iter().any(|d| d.file == file && d.code == "E711"), "{p:?}");
+    assert!(!p.iter().any(|d| d.file != file), "{p:?}");
+    assert!(check_text(&ruff, &root, &root.join("strict").join("b.py"), text, &default).unwrap().is_empty());
+    // Fix all fixes the same set.
+    assert!(fix_all(&ruff, &root, &file, "a = 1;\n", None, &default).unwrap().starts_with("a = 1\n"));
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn suppress_in_file() {
+    let done = |text: &str, code: &str| {
+        let (r, new) = suppressed_in_file(text, code);
+        let mut t = text.to_string();
+        t.replace_range(r, &new);
+        t
+    };
+    assert_eq!(done("import os\n", "F401"), "# ruff: noqa: F401\nimport os\n");
+    assert_eq!(done("# ruff: noqa: F401\nimport os\n", "E711"), "# ruff: noqa: F401, E711\nimport os\n");
+    assert_eq!(done("#!/usr/bin/env python\n# -*- coding: utf-8 -*-\n# About.\nx\n", "none-result"), "#!/usr/bin/env python\n# -*- coding: utf-8 -*-\n# litebrisk: ignore-file[none-result]\n# About.\nx\n");
+    assert_eq!(done("# About.\n# ty: ignore[a-b]\nx\n", "c-d"), "# About.\n# ty: ignore[a-b, c-d]\nx\n");
+    assert_eq!(done("", "F401"), "# ruff: noqa: F401\n");
+    assert_eq!(done("\u{feff}x\n", "F401"), "\u{feff}# ruff: noqa: F401\nx\n");
 }

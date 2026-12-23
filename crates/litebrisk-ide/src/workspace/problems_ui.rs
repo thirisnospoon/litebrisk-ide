@@ -8,7 +8,7 @@ use crate::theme::ui_px;
 use crate::theme::{mono_font, Theme};
 use gpui::prelude::*;
 use gpui::{div, px, uniform_list, ClickEvent, Context, Entity, EntityId, FocusHandle, Focusable, UniformListScrollHandle, Window};
-use i18n::{tr, trf};
+use i18n::{mark, tr, trf};
 use lint::{Diagnostic, Severity};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -65,6 +65,8 @@ pub(super) enum Intent {
     ExtractVariable(bool),
     /// A language server quick fix (ty: import a name, qualify it): title and edits.
     Lsp(String, Vec<lsp::FileEdits>),
+    /// Notes about newer versions of dependencies, from now on.
+    ShowVersions,
     /// Biome's safe fixes for the whole file.
     BiomeFixAll,
     /// Go to Test's Create New Test…: for the function or class at the caret.
@@ -103,6 +105,12 @@ pub(super) enum Intent {
     Vulnerable(super::vulns_ui::VulnAction),
     /// Make an Enum of the values at this byte.
     MakeEnum(usize),
+    /// Declare an imported package.
+    AddRequirement(scaffold::requirements::Missing),
+    /// Silence this code in the whole file.
+    SuppressInFile(String),
+    /// Turn an inspection off in the settings.
+    DisableInspection(String),
 }
 
 /// ty's action titles reworded: "import collections.defaultdict" ->
@@ -296,15 +304,22 @@ impl Problems {
         self.rebuild_project_rows();
     }
 
-    fn rebuild_project_rows(&mut self) {
+    pub(super) fn rebuild_project_rows(&mut self) {
         let mut rows = Vec::new();
+        let weak = settings::weak_problems();
         if let Some(Ok(all)) = &self.project {
             let mut i = 0;
             while i < all.len() {
                 let n = all[i..].iter().take_while(|d| d.file == all[i].file).count();
-                rows.push(Row::File(i, n));
-                if !self.folded.contains(&all[i].file) {
-                    rows.extend((i..i + n).map(Row::Problem));
+                let mut count = Count::of(&all[i..i + n]);
+                if !weak {
+                    count.weak = 0;
+                }
+                if count != Count::default() {
+                    rows.push(Row::File(i, count));
+                    if !self.folded.contains(&all[i].file) {
+                        rows.extend((i..i + n).filter(|&k| weak || all[k].severity != Severity::Weak).map(Row::Problem));
+                    }
                 }
                 i += n;
             }
@@ -336,11 +351,38 @@ impl Problems {
     }
 }
 
+/// How many problems a file has, and how many weak warnings are listed besides them.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Count {
+    problems: usize,
+    weak: usize,
+}
+
+impl Count {
+    fn of(diags: &[Diagnostic]) -> Count {
+        let weak = diags.iter().filter(|d| d.severity == Severity::Weak).count();
+        Count { problems: diags.len() - weak, weak }
+    }
+
+    /// "3 problems", "1 problem, 2 weak warnings".
+    fn label(self) -> String {
+        let n = |k: usize, one: &str, many: &str| if k == 1 { tr(one).to_string() } else { trf(many, &[("n", &k.to_string())]) };
+        let mut parts = Vec::new();
+        if self.problems > 0 {
+            parts.push(n(self.problems, mark("1 problem"), mark("{n} problems")));
+        }
+        if self.weak > 0 {
+            parts.push(n(self.weak, mark("1 weak warning"), mark("{n} weak warnings")));
+        }
+        parts.join(", ")
+    }
+}
+
 /// A row of the Problems list, by index into the tab's diagnostics (the active editor's, or
 /// the project check's): a file header (its first problem, problem count), or a problem.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Row {
-    File(usize, usize),
+    File(usize, Count),
     Problem(usize),
 }
 
@@ -475,6 +517,7 @@ impl Workspace {
                 this.versions_check(ed.clone(), v, &t, cx);
                 this.env_check(ed.clone(), v, &t, cx);
                 this.docstring_check(ed.clone(), v, &t, cx);
+                this.own_check(ed.clone(), v, &t, cx);
                 this.config_check(ed.clone(), v, &t, cx);
                 this.vulns_check(ed.clone(), v, &t, cx);
                 if ed.read(cx).is_python() || super::ts_ui::is_ts_path(&path) {
@@ -509,7 +552,8 @@ impl Workspace {
                 });
                 return;
             };
-            let res = bg.spawn(async move { lint::check_text(&ruff, &root, &path, &text) }).await;
+            let profile = super::inspections_ui::profile();
+            let res = bg.spawn(async move { lint::check_text(&ruff, &root, &path, &text, &profile) }).await;
             let _ = this.update(cx, |this, cx| {
                 // A later check of the same text (a config changed meanwhile) may have
                 // finished first: an older answer must not replace it.
@@ -568,24 +612,43 @@ impl Workspace {
             None => (self.interpreter(cx).map(|i| i.path), Vec::new()),
         };
         let bg = cx.background_executor().clone();
+        let profile = std::sync::Arc::new(super::inspections_ui::profile());
+        let checker = self.checker(cx);
         let task = cx.background_executor().spawn(async move {
+            let own = {
+                let (root, scope, profile, excluded) = (root.clone(), scope.clone(), profile.clone(), exclude.clone());
+                bg.spawn(async move {
+                    let mut files = project::FileList::scan(&root).files;
+                    let inside = |rel: &str, dir: &str| rel == dir || rel.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
+                    files.retain(|f| root.join(f).starts_with(root.join(&scope)) && !excluded.iter().any(|d| inside(f, d)));
+                    checker.check_files(&files, &profile, &Default::default())
+                })
+            };
             let types = ty.map(|ty| {
-                let (root, scope) = (root.clone(), scope.clone());
-                bg.spawn(async move { lint::check_types_project(&ty, &root, &scope, python.as_deref(), &extra, &exclude, &ty_args) })
+                let (root, scope, profile) = (root.clone(), scope.clone(), profile.clone());
+                bg.spawn(async move {
+                    let mut args: Vec<String> = lint::rules::ty_extra(&root, &profile).iter().flat_map(|rule| ["--warn".into(), rule.to_string()]).collect();
+                    args.extend(ty_args);
+                    lint::check_types_project(&ty, &root, &scope, python.as_deref(), &extra, &exclude, &args).map(|found| profile.apply(found))
+                })
             });
-            let lint = ruff.map(|ruff| lint::check_project(&ruff, &root, &scope));
+            let lint = ruff.map(|ruff| lint::check_project(&ruff, &root, &scope, &profile));
             let types = match types {
                 Some(t) => Some(t.await),
                 None => None,
             };
-            match (lint, types) {
-                (Some(Err(e)), _) | (None, Some(Err(e))) => Err(e),
-                (Some(Ok(l)), Some(Ok(t))) => Ok(lint::merge_project(l, t)),
+            let own = own.await;
+            let mut all = match (lint, types) {
+                (Some(Err(e)), _) | (None, Some(Err(e))) => return Err(e),
+                (Some(Ok(l)), Some(Ok(t))) => lint::merge_project(l, t),
                 // ty failing alone leaves ruff's results.
-                (Some(Ok(l)), _) => Ok(l),
-                (None, Some(Ok(t))) => Ok(lint::merge_project(Vec::new(), t)),
-                (None, None) => Ok(Vec::new()),
-            }
+                (Some(Ok(l)), _) => l,
+                (None, Some(Ok(t))) => lint::merge_project(Vec::new(), t),
+                (None, None) => Vec::new(),
+            };
+            all.extend(own);
+            all.sort_by(|a, b| (&a.file, a.start, a.severity).cmp(&(&b.file, b.start, b.severity)));
+            Ok(all)
         });
         cx.spawn(async move |this, cx| {
             let res = task.await;
@@ -641,14 +704,34 @@ impl Workspace {
         }
     }
 
-    fn file_count(&self, cx: &gpui::App) -> usize {
-        self.active_editor().map_or(0, |e| e.read(cx).diagnostics.len())
+    /// The Project tab has been filled.
+    pub(super) fn problems_of_project(&self) -> bool {
+        self.problems.project.is_some()
+    }
+
+    fn file_count(&self, cx: &gpui::App) -> Count {
+        self.active_editor().map_or(Count::default(), |e| Count::of(&e.read(cx).diagnostics))
+    }
+
+    /// Shows or hides weak warnings in the lists.
+    fn toggle_weak_problems(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let mut s = settings::current();
+        s.weak_problems = !s.weak_problems;
+        self.keep_settings(&s, window);
+        self.problems.rebuild_project_rows();
+        self.problems.selected = 0;
+        cx.notify();
     }
 
     /// The current tab's rows: indices only, nothing cloned.
     fn rows(&self, cx: &gpui::App) -> std::rc::Rc<Vec<Row>> {
         match self.problems.tab {
-            ProblemsTab::File => std::rc::Rc::new((0..self.file_count(cx)).map(Row::Problem).collect()),
+            ProblemsTab::File => {
+                let weak = settings::weak_problems();
+                let shown = |d: &Diagnostic| weak || d.severity != Severity::Weak;
+                let found = self.active_editor().map(|e| &e.read(cx).diagnostics[..]).unwrap_or_default();
+                std::rc::Rc::new((0..found.len()).filter(|&i| shown(&found[i])).map(Row::Problem).collect())
+            }
             ProblemsTab::Project => self.problems.project_rows.clone(),
             // Its rows are the report list's.
             ProblemsTab::Report(_) => Default::default(),
@@ -759,9 +842,15 @@ impl Workspace {
         let file_name = self.active_editor().and_then(|e| e.read(cx).path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()));
         let file_count = self.file_count(cx);
         let project_count = match &self.problems.project {
-            Some(Ok(v)) => Some(v.len()),
+            Some(Ok(v)) => Some(Count::of(v)),
             _ => None,
         };
+        let weak_count = match self.problems.tab {
+            ProblemsTab::File => file_count.weak,
+            ProblemsTab::Project => project_count.unwrap_or_default().weak,
+            _ => 0,
+        };
+        let project_count = project_count.map(|c| c.problems);
         let tab = self.problems.tab;
         let tab_button = |id: &'static str, label: String, t: ProblemsTab, cx: &mut Context<Self>| {
             div()
@@ -777,7 +866,7 @@ impl Workspace {
                 .on_click(cx.listener(move |this, _, window, cx| this.set_problems_tab(t, window, cx)))
         };
         let file_label = match &file_name {
-            Some(f) => format!("{}  {file_count}", trf("File: {name}", &[("name", f)])),
+            Some(f) => format!("{}  {}", trf("File: {name}", &[("name", f)]), file_count.problems),
             None => tr("File").into(),
         };
         let scope_name = self.problems.scope.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned());
@@ -828,6 +917,27 @@ impl Workspace {
                             }
                             cx.notify();
                         })),
+                )
+            })
+            .when(weak_count > 0, |d| {
+                let shown = settings::weak_problems();
+                let label = if weak_count == 1 { tr("1 weak warning").to_string() } else { trf("{n} weak warnings", &[("n", &weak_count.to_string())]) };
+                d.child(
+                    div()
+                        .id("pr-weak")
+                        .flex()
+                        .items_center()
+                        .gap(px(5.))
+                        .px(px(8.))
+                        .py(px(3.))
+                        .rounded(px(5.))
+                        .cursor_pointer()
+                        .text_color(if shown { Theme::text_muted() } else { Theme::text_dim() })
+                        .hover(|s| s.bg(Theme::hover_row()))
+                        .child(crate::icons::ui_icon("eye", 13., if shown { Theme::accent() } else { Theme::text_dim() }))
+                        .child(label)
+                        .tooltip(move |_, cx| cx.new(|_| crate::workspace::Tip(if shown { tr("Hide weak warnings") } else { tr("Show weak warnings") }.into())).into())
+                        .on_click(cx.listener(|this, _, window, cx| this.toggle_weak_problems(window, cx))),
                 )
             })
             .when(self.duplicates.is_some(), |d| d.child(tab_button("pr-duplicates", tr("Duplicates").into(), ProblemsTab::Duplicates, cx)))
@@ -929,7 +1039,7 @@ impl Workspace {
                                             div()
                                                 .text_color(Theme::text_muted())
                                                 .text_size(ui_px(12.))
-                                                .child(if count == 1 { tr("1 problem").to_string() } else { trf("{n} problems", &[("n", &count.to_string())]) }),
+                                                .child(count.label()),
                                         )
                                 }
                                 Row::Problem(_) => {
@@ -1017,6 +1127,7 @@ impl Workspace {
         let create_fn = tr("Create function '{name}'").split("{name}").next().unwrap_or_default();
         let at = front.iter().position(|i| i.label.starts_with(create_fn)).unwrap_or(front.len());
         front.splice(at..at, created);
+        front.splice(0..0, self.inspection_items(&probs));
         front.splice(0..0, typos);
         front.splice(0..0, self.sql_items(&ed, cx));
         let hint = hint.and_then(|h| self.ty_at_caret(&ed, cx).map(|(ty, path, _)| (h, ty, path)));
@@ -1191,6 +1302,10 @@ impl Workspace {
         }
         for d in probs {
             if let Some(f) = &d.fix {
+                if lint::rules::is_own_code(&d.code) {
+                    items.push(item(f.message.clone(), String::new(), Intent::Fix(d.clone())));
+                    continue;
+                }
                 items.push(item(
                     format!("Ruff: {}", f.message),
                     if f.safe { d.code.clone() } else { format!("{} · {}", d.code, tr("unsafe fix")) },
@@ -1201,23 +1316,14 @@ impl Workspace {
         let mut codes: Vec<&str> = probs.iter().filter(|d| d.fix.is_some()).map(|d| d.code.as_str()).collect();
         codes.dedup();
         for c in codes {
-            items.push(item(trf("Ruff: fix all '{code}' problems in file", &[("code", c)]), String::new(), Intent::FixAllOfCode(c.to_string())));
+            let label = if lint::rules::is_own_code(c) { tr("Fix all '{code}' problems in file") } else { tr("Ruff: fix all '{code}' problems in file") };
+            items.push(item(label.replace("{code}", c), String::new(), Intent::FixAllOfCode(c.to_string())));
         }
-        if probs.iter().any(|d| d.fix.is_some()) {
+        if probs.iter().any(|d| d.fix.is_some() && !lint::rules::is_own_code(&d.code)) {
             items.push(item(tr("Ruff: fix all auto-fixable problems in file").into(), String::new(), Intent::FixAll));
         }
         items.extend(back);
-        for d in probs.iter().filter(|d| d.noqa_line.is_some()) {
-            let label = trf("Suppress '{code}' for line", &[("code", &d.code)]);
-            if items.iter().any(|i| i.label == label) {
-                continue;
-            }
-            items.push(item(
-                label,
-                if lint::is_ty_code(&d.code) { "# ty: ignore".into() } else { "# noqa".into() },
-                Intent::Suppress(d.clone()),
-            ));
-        }
+        items.extend(self.silence_items(probs));
         if items.is_empty() {
             self.status = tr("No context actions available here").into();
             return;
@@ -1283,6 +1389,7 @@ impl Workspace {
             Intent::Suppress(d) => ed.update(cx, |e, cx| e.suppress(&d, cx)),
             Intent::Template(key) => ed.update(cx, |e, cx| e.insert_template(key, cx)),
             Intent::Surround(i) => ed.update(cx, |e, cx| e.surround_with(i, cx)),
+            Intent::ShowVersions => self.show_versions(cx),
             Intent::Unwrap(u) => ed.update(cx, |e, cx| e.apply_unwrap(&u, cx)),
             Intent::Member(code) => ed.update(cx, |e, cx| e.insert_member(&code, cx)),
             Intent::Overrides(implement) => self.override_methods(implement, window, cx),
@@ -1339,6 +1446,14 @@ impl Workspace {
             Intent::CheckRegex => self.open_regex(window, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
             Intent::MakeEnum(at) => self.open_enum_dialog(ed, at, window, cx),
+            Intent::AddRequirement(m) => {
+                if self.add_requirement(&m, cx) {
+                    self.relint_all(cx);
+                }
+            }
+            Intent::SuppressInFile(code) => self.suppress_in_file(&ed, &code, cx),
+            Intent::DisableInspection(code) => self.disable_inspection(&code, window, cx),
+            Intent::FixAllOfCode(code) if lint::rules::is_own_code(&code) => ed.update(cx, |e, cx| e.apply_fixes(&code, cx)),
             Intent::Docstring(at) => self.write_docstring(ed, at, false, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {
                 let only = match &intent {
@@ -1347,7 +1462,7 @@ impl Workspace {
                 };
                 let (Some(ruff), Some(path)) = (self.ruff(cx), ed.read(cx).path.clone()) else { return };
                 let text = ed.read(cx).text_string();
-                match lint::fix_all(&ruff, &self.root, &path, &text, only.as_deref()) {
+                match lint::fix_all(&ruff, &self.root, &path, &text, only.as_deref(), &super::inspections_ui::profile()) {
                     Ok(fixed) if !fixed.is_empty() => ed.update(cx, |e, cx| e.replace_all_text(&fixed, cx)),
                     Ok(_) => {}
                     Err(e) => self.show_toast(format!("ruff: {e}"), true, cx),
@@ -1668,9 +1783,10 @@ impl Workspace {
             (e.text_string(), lines)
         };
         let (root, p, t) = (self.root.clone(), path.clone(), text.clone());
+        let profile = super::inspections_ui::profile();
         let run = move || match action {
             keymap::Action::ReformatCode => lint::format_text(&ruff, &root, &p, &t, lines),
-            keymap::Action::CodeCleanup => lint::fix_all(&ruff, &root, &p, &t, None),
+            keymap::Action::CodeCleanup => lint::fix_all(&ruff, &root, &p, &t, None, &profile),
             _ => lint::optimize_imports(&ruff, &root, &p, &t),
         };
         #[cfg(feature = "smoke")]

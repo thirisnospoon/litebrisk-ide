@@ -63,7 +63,7 @@ fn line_end(text: &str, b: usize) -> usize {
     text.as_bytes()[b..].iter().position(|&c| c == b'\n').map_or(text.len(), |i| b + i + 1)
 }
 
-fn definition_of(n: Node, text: &str) -> Option<Definition> {
+pub(crate) fn definition_of(n: Node, text: &str) -> Option<Definition> {
     let class = n.kind() == "class_definition";
     let name = n.child_by_field_name("name")?;
     let outer = n.parent().filter(|p| p.kind() == "decorated_definition").unwrap_or(n);
@@ -109,7 +109,7 @@ pub fn top_definition(tree: &Tree, text: &str, name: &str) -> Option<Definition>
     found.and_then(|d| definition_of(d, text))
 }
 
-fn params_of(p: Node, text: &str) -> Vec<Param> {
+pub(crate) fn params_of(p: Node, text: &str) -> Vec<Param> {
     let mut out = Vec::new();
     let mut keyword_only = false;
     let mut w = p.walk();

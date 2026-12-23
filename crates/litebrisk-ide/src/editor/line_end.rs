@@ -2,7 +2,8 @@
 //! failed there (`test_failures.rs`), else what a run of the project's pipeline said about it
 //! (`run_notes.rs`), else what the code gave (`results.rs`), else the description of its
 //! bookmark, else the time of a function after Profile, else on the caret's line who changed
-//! it last ("Andrii, 3 days ago: Fix the login").
+//! it last ("Andrii, 3 days ago: Fix the login"). Below a value in this order stand the notes
+//! that are part of the line as drawn (`inlay.rs`: versions, cron in words).
 //!
 //! None of them moves while the user types. Problems follow the text through the edits, and new
 //! ones are taken in once typing has paused; the blame is that of HEAD, looked up through the
@@ -380,6 +381,9 @@ impl Editor {
                 (text, color, false, Kind::Note)
             } else if let Some((live, kind, text)) = result {
                 (text, kind.color(), self.results.hover == Some((line, live)), Kind::Result(live))
+            } else if self.has_end_note(line) {
+                // The line tells about its own code already.
+                continue;
             } else if let Some(text) = self.bookmark_note(line) {
                 (text, Theme::line_blame(), false, Kind::Note)
             } else if let Some(time) = self.profile_hint(line).filter(|_| self.inline_value(line).is_none()) {

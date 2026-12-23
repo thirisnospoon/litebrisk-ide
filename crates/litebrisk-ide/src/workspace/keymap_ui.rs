@@ -24,6 +24,14 @@ fn chord_label(c: &[Keystroke]) -> String {
 }
 
 impl Workspace {
+    /// How many shortcuts differ from the defaults, for the settings page.
+    pub(super) fn keymap_summary(&self) -> String {
+        match keymap_store::user().bindings.len() {
+            0 => tr("The defaults").into(),
+            n => trf("{n} changed action(s)", &[("n", &n.to_string())]),
+        }
+    }
+
     /// A new keymap was saved (here or in another window): use it.
     pub(super) fn sync_keymap(&mut self) {
         let g = keymap_store::generation();
