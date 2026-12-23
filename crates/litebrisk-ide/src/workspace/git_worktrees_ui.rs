@@ -62,7 +62,7 @@ fn plan(typed: &str, branches: &[Branch], worktrees: &[Worktree], from: &str) ->
 }
 
 /// The changes, new files and commits of `w` as one sentence.
-fn lost(w: &WorktreeWork) -> String {
+pub(super) fn lost(w: &WorktreeWork) -> String {
     let part = |n: usize, one: &'static str, many: &str| match n {
         0 => None,
         1 => Some(tr(one).to_string()),

@@ -42,6 +42,8 @@ impl Workspace {
                 Rc::new(move |this, window, cx| this.open_rebase(c7.hash.clone(), window, cx)),
             ),
         ];
+        let (split, one_parent) = (c.hash.clone(), c.parents.len() < 2);
+        entries.push(item(tr("Split Commit…"), String::new(), one_parent, Rc::new(move |this, _, cx| this.open_split_commit(split.clone(), cx))));
         let free = self.bisecting(cx).is_none();
         let (bad, good) = (c.clone(), c);
         entries.extend([

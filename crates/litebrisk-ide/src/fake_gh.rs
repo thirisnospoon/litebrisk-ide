@@ -2,7 +2,7 @@
 //! this program itself, started as `gh` (`LITEBRISK_IDE_GH`) with the folder of its state in
 //! `LITEBRISK_IDE_FAKE_GH`. It answers from a made-up repository and reaches no network. Each
 //! call is a line of `calls.log`; `head` in the folder is the commit of the newest runs, and
-//! `limit` holds the calls that are left. The running run ends 12 seconds after `begin`.
+//! `limit` holds the calls that are left; `prs.json` has the pull requests. The running run ends 12 seconds after `begin`.
 
 use serde_json::{json, Value};
 use std::io::{Read, Write};
@@ -27,7 +27,15 @@ pub fn run() -> Option<i32> {
         let _ = f.write_all(line.as_bytes());
     }
     let hub = Hub::new(&dir);
-    Some(if args[0] == "issue" { hub.issue_command(&args) } else { hub.api(&args, &input) })
+    Some(match args[0].as_str() {
+        "issue" => hub.issue_command(&args),
+        "pr" => hub.pr_command(&args),
+        "repo" if args.iter().any(|a| a == "defaultBranchRef") => {
+            println!("{}", json!({ "defaultBranchRef": { "name": "main" } }));
+            0
+        }
+        _ => hub.api(&args, &input),
+    })
 }
 
 struct Hub {
@@ -350,6 +358,22 @@ impl Hub {
             return answer(304, Some(&tag), left, self.now, "", include);
         }
         answer(200, Some(&tag), left, self.now, &body, include)
+    }
+
+    /// Pull requests are what the smoke wrote to `prs.json`, in the shape of `gh pr view --json`.
+    fn pr_command(&self, args: &[String]) -> i32 {
+        let all: Vec<Value> = std::fs::read_to_string(self.dir.join("prs.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+        let number: Option<u64> = args.get(2).and_then(|n| n.parse().ok());
+        match (args.get(1).map(String::as_str), all.iter().find(|p| number.is_some() && p["number"].as_u64() == number)) {
+            (Some("list"), _) => println!("{}", json!(all)),
+            (Some("view"), Some(p)) => println!("{p}"),
+            (Some("diff"), Some(p)) => println!("{}", p["diff"].as_str().unwrap_or_default()),
+            _ => {
+                eprintln!("GraphQL: Could not resolve to a PullRequest");
+                return 1;
+            }
+        }
+        0
     }
 
     fn issue_command(&self, args: &[String]) -> i32 {

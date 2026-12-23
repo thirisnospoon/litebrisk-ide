@@ -4,8 +4,10 @@
 //! from what is there already; the project's state folder only keeps when the window was last
 //! used and which files were open last.
 
+use crate::workspace::git_leftovers_ui::Forgotten;
 use search::todo::Item;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicBool;
 
 /// A break is at least this long.
 const BREAK_SECS: u64 = 4 * 60 * 60;
@@ -91,6 +93,8 @@ pub struct Summary {
     pub failed: Option<FailedTests>,
     pub todos: Vec<Item>,
     pub others: Others,
+    /// "3 old branches, 1 stash"; empty when nothing is.
+    pub forgotten: String,
 }
 
 impl Summary {
@@ -108,6 +112,13 @@ pub fn summary(root: &Path, last: &Session) -> Summary {
     s.branch = status.branch.clone();
     s.operation = if status.rebase.is_some() { Some("rebase") } else { repo.pending_operation() };
     s.todos = todos(&repo, &status, root);
+    // The operation has a line of its own.
+    s.forgotten = Forgotten::read(&repo, &AtomicBool::new(false))
+        .map(|mut f| {
+            (f.found.operation, f.found.rebase) = (None, None);
+            f.words()
+        })
+        .unwrap_or_default();
     s
 }
 

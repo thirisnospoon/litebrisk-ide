@@ -1,9 +1,10 @@
 //! Code › Inspect Code…: the reports on the whole project next to its problems — unused code,
-//! how much is typed, complex functions, a newer Python. Each is worked out in the background
+//! how much is typed, complex functions, files changed and repaired often, a newer Python. Each is worked out in the background
 //! when its tab is first opened or ↻ is clicked, from the files and the unsaved text of open
 //! editors, by the `quality` crate; the findings are rows of a [`ReportList`].
 
 mod complexity;
+mod hot_spots;
 mod typed;
 mod unused;
 mod upgrade;
@@ -30,17 +31,19 @@ pub(super) enum Report {
     Unused,
     Typed,
     Complexity,
+    HotSpots,
     Upgrade,
 }
 
 impl Report {
-    pub(super) const ALL: [Report; 4] = [Report::Unused, Report::Typed, Report::Complexity, Report::Upgrade];
+    pub(super) const ALL: [Report; 5] = [Report::Unused, Report::Typed, Report::Complexity, Report::HotSpots, Report::Upgrade];
 
     pub(super) fn title(self) -> &'static str {
         match self {
             Report::Unused => mark("Unused Code"),
             Report::Typed => mark("Typed Code"),
             Report::Complexity => mark("Complexity"),
+            Report::HotSpots => mark("Hot Spots"),
             Report::Upgrade => mark("Newer Python"),
         }
     }
@@ -50,6 +53,7 @@ impl Report {
             Report::Unused => "pr-unused",
             Report::Typed => "pr-typed",
             Report::Complexity => "pr-complexity",
+            Report::HotSpots => "pr-hotspots",
             Report::Upgrade => "pr-upgrade",
         }
     }
@@ -68,6 +72,8 @@ enum Row {
     /// A function: the file and its index there.
     Func(String, usize),
     Score(usize),
+    /// A file by index into [`hot_spots::Found::files`].
+    Hot(usize),
     Place { rel: String, line: usize, col: usize },
     /// Rewrites of one kind, by index into [`upgrade::Found::groups`].
     Rewrites(usize),
@@ -95,6 +101,7 @@ pub(super) struct Quality {
     unused: unused::Found,
     typed: typed::Found,
     complexity: complexity::Found,
+    hot: hot_spots::Found,
     upgrade: upgrade::Found,
 }
 
@@ -211,6 +218,15 @@ impl Workspace {
                 let sort = self.quality.complexity.sort;
                 self.report(r, cancel, move |s| complexity::find(s, sort), |q| &mut q.complexity, window, cx);
             }
+            Report::HotSpots => {
+                let repo = self.git(cx).map(|g| g.repo.clone());
+                let (days, against) = (self.quality.hot.days, self.quality.hot.against);
+                let find = move |s: &Source| {
+                    let texts = s.texts.iter().map(|(rel, t)| (s.root.join(rel), t.clone())).collect();
+                    hot_spots::find(repo, &texts, days, against, &s.cancel)
+                };
+                self.report(r, cancel, find, |q| &mut q.hot, window, cx);
+            }
             Report::Upgrade => {
                 let (ruff, before) = (self.ruff(cx), self.quality.upgrade.choice());
                 self.report(r, cancel, move |s| upgrade::find(s, ruff, before), |q| &mut q.upgrade, window, cx);
@@ -259,6 +275,7 @@ impl Workspace {
             Report::Unused => unused::rows(q),
             Report::Typed => typed::rows(q),
             Report::Complexity => complexity::rows(q),
+            Report::HotSpots => hot_spots::rows(q),
             Report::Upgrade => upgrade::rows(q),
         };
         let (lines, rows): (Vec<Line>, Vec<Row>) = rows.into_iter().unzip();
@@ -316,6 +333,10 @@ impl Workspace {
                     let Some((rel, s)) = self.quality.complexity.scores.get(s).cloned() else { return };
                     self.open_finding(&rel, &s.name, s.line, s.col, window, cx);
                 }
+                Some(Row::Hot(h)) => {
+                    let Some(path) = self.quality.hot.files.get(h).map(|h| h.path.clone()) else { return };
+                    self.open_file(&path, window, cx);
+                }
                 Some(Row::Place { rel, line, col }) => self.navigate_to(NavPos { path: self.root.join(rel), line, col }, window, cx),
                 Some(Row::Path(rel) | Row::Rewritten(rel)) if self.root.join(&rel).is_file() => self.open_file(&self.root.join(rel), window, cx),
                 _ => {}
@@ -324,6 +345,10 @@ impl Workspace {
                 Some(Row::Unused(u)) if *button == 0 => self.delete_unused(u, window, cx),
                 Some(Row::Unused(u)) => self.mark_used(u, cx),
                 Some(Row::ForgetUsed) => self.forget_used(window, cx),
+                Some(Row::Hot(h)) => {
+                    let Some(path) = self.quality.hot.files.get(h).map(|h| h.path.clone()) else { return };
+                    if *button == 0 { self.show_history(&path, None, cx) } else { self.who_knows(&path, None, cx) }
+                }
                 Some(Row::Func(rel, f)) => self.infer_types(rel, f, window, cx),
                 Some(Row::Rewritten(rel)) => self.preview_upgrade(rel, window, cx),
                 _ => {}
@@ -364,6 +389,7 @@ impl Workspace {
             (_, Some(State::Ready)) => match r {
                 Report::Unused => (unused::summary(q), Vec::new()),
                 Report::Typed => (typed::summary(q), Vec::new()),
+                Report::HotSpots => (hot_spots::summary(q), self.hot_controls(cx)),
                 _ => (complexity::summary(q), self.complexity_controls(cx)),
             },
             _ => (String::new(), Vec::new()),

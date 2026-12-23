@@ -82,7 +82,7 @@ impl Workspace {
             };
             wait(&this, cx, 20, |t, cx| t.interpreter(cx).is_some()).await;
 
-            // Inspect Code: the four reports.
+            // Inspect Code: the reports.
             for report in Report::ALL {
                 let _ = this.update_in(cx, |t, window, cx| t.open_report(report, window, cx));
                 let started = std::time::Instant::now();
@@ -94,6 +94,7 @@ impl Workspace {
                     Report::Unused => has("function забутий | shop/core.py:9") && !has("function total") && !has("tangled") && !has("test_total"),
                     Report::Typed => has("Project") && has("core.py"),
                     Report::Complexity => rows.get(1).is_some_and(|r| r.starts_with("tangled")),
+                    Report::HotSpots => has("core.py") && has("a guess"),
                     Report::Upgrade => has("telnetlib") && has("UP045") && has("UP035") && has("shop/core.py"),
                 };
                 check(done && good, &format!("{report:?} finds what is there in {took} ms: {:?}", &rows[..rows.len().min(12)]));

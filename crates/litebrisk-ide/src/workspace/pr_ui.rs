@@ -6,15 +6,18 @@
 //! working tree; New creates one from the current branch. Comments, reviews and merging are
 //! in `write`.
 
+mod describe;
 pub(super) mod sign_in;
 mod write;
 
 use super::hub::{tabs_for, HubTab};
+use super::review_copy_ui::ReviewRequest;
 use super::{BottomTool, Workspace};
 use crate::editor::Editor;
 use crate::theme::{mono_font, ui_px, Theme};
 use crate::ui_kit::{self, OneLine, CONTROL_H};
 use forge::{Forge, Found};
+use git::ReviewCopy;
 use git::github::{self, CheckState, DiffRow, Gh, NewPr, PrDetail, PrFilter, PrState, PrSummary, ReviewComment, Service};
 use gpui::prelude::*;
 use gpui::{
@@ -73,6 +76,9 @@ pub enum PrEvent {
     NeedTrust,
     /// Another tab of the window.
     Tab(HubTab),
+    /// Open the request in a folder and a window of its own.
+    OpenCopy(ReviewRequest),
+    RemoveCopy(ReviewCopy),
     /// Signed in to a GitLab server: from now on the project is known to be on it.
     OnService(Service),
 }
@@ -100,6 +106,9 @@ struct CreateForm {
     draft: bool,
     /// The current branch, and why it cannot be used yet (not pushed).
     head: String,
+    /// The description as it was filled in, not typed.
+    filled: String,
+    drafting: bool,
     blocked: Option<String>,
     error: Option<String>,
     busy: bool,
@@ -128,6 +137,8 @@ pub struct PrModel {
     rows_cache: Option<(RowsKey, Rc<Vec<DiffRow>>)>,
     busy: Option<String>,
     create: Option<CreateForm>,
+    /// Requests that have a folder of their own.
+    copies: Vec<ReviewCopy>,
     generation: u64,
     detail_generation: u64,
     w: write::Writing,
@@ -196,6 +207,7 @@ impl PrModel {
             rows_cache: None,
             busy: None,
             create: None,
+            copies: Vec::new(),
             generation: 0,
             detail_generation: 0,
             w: write::Writing::default(),
@@ -205,6 +217,7 @@ impl PrModel {
     /// Reads the list again (and the selected pull request).
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
         let Some(forge) = self.forge.clone() else { return self.connect(cx) };
+        self.read_copies(cx);
         self.loading = true;
         self.generation += 1;
         let gen = self.generation;
@@ -328,6 +341,32 @@ impl PrModel {
         }
     }
 
+    fn read_copies(&mut self, cx: &mut Context<Self>) {
+        let root = self.root.clone();
+        let task = cx.background_executor().spawn(async move { git::Repo::find(&root).map(|r| r.review_copies()).unwrap_or_default() });
+        cx.spawn(async move |this, cx| {
+            let copies = task.await;
+            let _ = this.update(cx, |t, cx| {
+                if t.copies != copies {
+                    t.copies = copies;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// The shown request in a folder of its own: the current branch and its changes stay.
+    fn open_copy(&mut self, cx: &mut Context<Self>) {
+        let Some(p) = self.shown.as_ref().and_then(|s| self.list.iter().find(|p| p.number == s.number)) else { return };
+        // Fetching runs the ssh command and the credential helper the configuration names.
+        if platform::trust::restricted() {
+            return cx.emit(PrEvent::NeedTrust);
+        }
+        let remote = self.found.as_ref().map_or_else(|| "origin".to_string(), |f| f.remote.clone());
+        cx.emit(PrEvent::OpenCopy(ReviewRequest { service: self.service, remote, number: p.number, title: p.title.clone() }));
+    }
+
     fn checkout(&mut self, cx: &mut Context<Self>) {
         let (Some(forge), Some(n)) = (self.forge.clone(), self.shown.as_ref().map(|s| s.number)) else { return };
         if self.busy.is_some() {
@@ -369,7 +408,7 @@ impl PrModel {
         let service = self.service;
         if self.create.is_none() {
             let (title, base, body) = (field("", cx), field("", cx), cx.new(|cx| Editor::scratch("", cx)));
-            self.create = Some(CreateForm { title, base, body, draft: false, head: String::new(), blocked: None, error: None, busy: false });
+            self.create = Some(CreateForm { title, base, body, draft: false, head: String::new(), filled: String::new(), drafting: false, blocked: None, error: None, busy: false });
         }
         let f = self.create.as_ref().expect("just set");
         window.focus(&f.title.read(cx).focus_handle(cx));
@@ -411,6 +450,9 @@ impl PrModel {
                 }
                 if text_of(&body, cx).trim().is_empty() {
                     body.update(cx, |e, cx| e.replace_all_text(&rest, cx));
+                    if let Some(f) = t.create.as_mut() {
+                        f.filled = rest;
+                    }
                 }
                 cx.notify();
             });
@@ -691,6 +733,20 @@ impl PrModel {
         let checkout_tip = service.pick(tr("Check out the pull request's branch (gh pr checkout)"), tr("Check out the merge request's branch"));
         let link = url.clone();
         let checkout_ok = p.state == PrState::Open && self.busy.is_none();
+        let copy = self.copies.iter().find(|c| c.number == s.number).cloned();
+        let copy_ok = p.state == PrState::Open || copy.is_some();
+        // Its work is done: the copy only takes up room.
+        let stale = copy.filter(|_| p.state != PrState::Open).map(|c| {
+            let text = trf("It is closed, and its copy is still in {path}", &[("path", &c.path.display().to_string())]);
+            div()
+                .flex()
+                .items_center()
+                .gap(px(8.))
+                .text_size(ui_px(12.))
+                .text_color(Theme::warning())
+                .child(div().min_w_0().one_line().child(text))
+                .child(ui_kit::button("pr-remove-copy", tr("Remove Copy…"), true, false).h(ui_px(22.)).flex_shrink_0().on_click(cx.listener(move |_, _, _, cx| cx.emit(PrEvent::RemoveCopy(c.clone())))))
+        });
         let header = div()
             .flex_none()
             .px(px(12.))
@@ -718,6 +774,12 @@ impl PrModel {
                             .h(ui_px(24.))
                             .tooltip(move |_, cx| cx.new(|_| super::Tip(checkout_tip.into())).into())
                             .when(checkout_ok, |d| d.on_click(cx.listener(|t, _, _, cx| t.checkout(cx)))),
+                    )
+                    .child(
+                        ui_kit::button("pr-new-window", tr("Open in New Window"), copy_ok, false)
+                            .h(ui_px(24.))
+                            .tooltip(|_, cx| cx.new(|_| super::Tip(tr("In a folder of its own and in restricted mode. Your branch and changes stay as they are.").into())).into())
+                            .when(copy_ok, |d| d.on_click(cx.listener(|t, _, _, cx| t.open_copy(cx)))),
                     )
                     .child(
                         ui_kit::header_action("pr-copy-link")
@@ -757,7 +819,8 @@ impl PrModel {
                             .one_line()
                             .child(trf("{author} wants to merge {head} into {base}", &[("author", &p.author), ("head", &p.head), ("base", &p.base)])),
                     ),
-            );
+            )
+            .children(stale);
         let (files_n, checks) = match &s.detail {
             Some(d) => (d.files.len().to_string(), {
                 let (ok, bad, run) = d.check_counts();
@@ -1045,6 +1108,7 @@ impl PrModel {
 
     fn render_create(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let Some(f) = &self.create else { return div().into_any_element() };
+        let describe = self.render_describe(cx);
         let focused = |e: &Entity<Editor>| e.read(cx).focus_handle(cx).is_focused(window);
         let label = |t: &'static str| div().flex_none().w(px(46.)).text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(tr(t));
         let can = !f.busy && f.blocked.is_none();
@@ -1130,6 +1194,7 @@ impl PrModel {
                             })),
                     ),
             )
+            .child(describe)
             .child(
                 div()
                     .flex_none()
@@ -1213,9 +1278,18 @@ impl Workspace {
             PrEvent::NeedTrust => {
                 self.require_trust(cx);
             }
+            PrEvent::OpenCopy(q) => self.review_copy_open(q.clone(), cx),
+            PrEvent::RemoveCopy(c) => self.review_copy_ask_remove(c.clone(), cx),
             PrEvent::OnService(s) => self.pulls.service = Some(*s),
         }
         cx.notify();
+    }
+
+    /// A copy of a request was made or removed.
+    pub(super) fn pull_copies_changed(&mut self, cx: &mut Context<Self>) {
+        if let Some(m) = self.pulls.model.clone() {
+            m.update(cx, |m, cx| m.read_copies(cx));
+        }
     }
 
     /// The title of an action in English; those about pull requests have GitLab's words on it.
@@ -1476,5 +1550,33 @@ impl Workspace {
             }
         })
         .detach();
+    }
+}
+
+#[cfg(feature = "smoke")]
+impl Workspace {
+    /// Closes the form and reads the list again.
+    pub(super) fn pull_smoke_list(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(m) = self.pulls.model.clone() else { return };
+        m.update(cx, |m, cx| {
+            m.cancel_create(window, cx);
+            m.list.clear();
+            m.shown = None;
+            m.refresh(cx);
+        });
+    }
+
+    pub(super) fn pull_smoke_open(&mut self, cx: &mut Context<Self>) {
+        if let Some(m) = self.pulls.model.clone() {
+            m.update(cx, |m, cx| m.open_copy(cx));
+        }
+    }
+
+    /// (the request shown, copies, whether it is closed and has a copy)
+    pub(super) fn pull_smoke_state(&self, cx: &gpui::App) -> (Option<u64>, usize, bool) {
+        let Some(m) = self.pulls.model.as_ref().map(|m| m.read(cx)) else { return (None, 0, false) };
+        let shown = m.shown.as_ref().and_then(|s| s.detail.as_ref());
+        let stale = shown.is_some_and(|d| d.summary.state != PrState::Open && m.copies.iter().any(|c| c.number == d.summary.number));
+        (shown.map(|d| d.summary.number), m.copies.len(), stale)
     }
 }

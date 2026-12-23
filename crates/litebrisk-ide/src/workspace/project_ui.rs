@@ -658,7 +658,7 @@ impl Workspace {
 
     /// Starts Litebrisk IDE on `p`, a project folder or a file in one (it opens in the editor).
     /// "This Window" saves everything and closes this one.
-    fn open_project(&mut self, p: &Path, new_window: bool, cx: &mut Context<Self>) {
+    pub(super) fn open_project(&mut self, p: &Path, new_window: bool, cx: &mut Context<Self>) {
         if new_window {
             self.save_all(cx);
         } else if !self.save_all_for_quit(cx) {

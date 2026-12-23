@@ -109,6 +109,7 @@ actions! {
     FindUnusedCode => "Unused Code…", "Code Quality";
     TypeCoverage => "Typed Code…", "Code Quality";
     CodeComplexity => "Complexity…", "Code Quality";
+    HotSpots => "Hot Spots…", "Code Quality";
     UpgradePython => "Upgrade to a Newer Python…", "Code Quality";
     SlowImports => "Slow Imports", "Code Quality";
     CompareSpeed => "Compare Speed…", "Code Quality";
@@ -353,6 +354,9 @@ actions! {
     CompareWithBranch => "Compare with Branch…", "Git";
     UndoGitAction => "Undo Git Action…", "Git";
     Worktrees => "Worktrees…", "Git";
+    ForgottenWork => "Forgotten Work…", "Git";
+    SplitChanges => "Split into Commits…", "Git";
+    WhoKnows => "Who Knows This…", "Git";
     FindBrokenCommit => "Find the Commit That Broke It…", "Git";
     OthersCommits => "Commits by Others Since My Last Work", "Git";
     InstallGitHooks => "Install Git Hooks (pre-commit)", "Git";

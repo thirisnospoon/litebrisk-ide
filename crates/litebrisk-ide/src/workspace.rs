@@ -33,8 +33,10 @@ mod git_annotate_ui;
 mod git_bisect_ui;
 mod git_branch_ui;
 mod git_compare_ui;
+mod git_experts_ui;
 mod git_flow_ui;
 mod git_history_ui;
+pub(crate) mod git_leftovers_ui;
 mod git_hooks_ui;
 mod git_log_filter;
 mod git_log_menu;
@@ -42,6 +44,7 @@ mod git_merge_ui;
 mod git_news_ui;
 mod git_push_ui;
 mod git_rebase_ui;
+mod git_split_ui;
 mod git_stash_ui;
 mod git_ui;
 mod git_undo_ui;
@@ -138,6 +141,7 @@ mod requirements_ui;
 mod quickfix_ui;
 mod recovery_ui;
 mod refactor_ui;
+mod review_copy_ui;
 mod run_anything_ui;
 mod run_config_ui;
 mod run_help_ui;
@@ -2177,6 +2181,7 @@ impl Workspace {
             A::FindUnusedCode => self.open_report(quality_ui::Report::Unused, window, cx),
             A::TypeCoverage => self.open_report(quality_ui::Report::Typed, window, cx),
             A::CodeComplexity => self.open_report(quality_ui::Report::Complexity, window, cx),
+            A::HotSpots => self.open_report(quality_ui::Report::HotSpots, window, cx),
             A::UpgradePython => self.open_report(quality_ui::Report::Upgrade, window, cx),
             A::ToggleDebugWindow => self.toggle_bottom(BottomTool::Debug, window, cx),
             A::ToggleProblemsWindow => self.toggle_problems(window, cx),

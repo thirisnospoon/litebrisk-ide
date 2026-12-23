@@ -426,6 +426,12 @@ Folder: empty. Needs git, and `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder
 
 Checks Install Git Hooks (it runs `pre-commit install` if `pre-commit` is in PATH, else offers to install it), a hook that fails and changes a file (its places are in Problems until the commit passes, Commit Again takes the file), a token that stops the commit without being shown and is allowed for good, Undo from the notification and the list of actions, the tabs of two branches after switches inside and outside the IDE, a worktree created, named in the Branches popup and removed after a question about the new file in it, the search for the commit that broke it by hand and with a command (back on the branch with the uncommitted change), and others' commits in the card and the log. `=options`, `=hooks`, `=guard`, `=undo`, `=worktrees`, `=bisect`, `=found` and `=news` stop there.
 
+### `LITEBRISK_IDE_SMOKE_GITWORK=1`
+
+Folder: empty. Needs git, and `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder: it changes the list of trusted projects. Makes a repository in the folder, a bare one (`hub.git`), the state of a stand-in for `gh` and a worktree next to it. Nothing goes to the network: the GitHub address leads to the bare repository.
+
+Checks Forgotten Work (the row of the Branches popup, what deleting a branch and dropping a stash would lose, both brought back by Undo), Who Knows This for a file, a folder, the project and two selected lines with a `.mailmap`, Hot Spots for two periods, Split into Commits of four changed files (the test goes with its code, a hunk moved to another commit, a hook that refuses the second commit and leaves everything as it was, the sum equal to the change, one Undo for all of it) and of a commit, a pushed commit refused, Draft Description (the template, the issue, typed text stays), and a pull request opened in a second window: restricted although the folder around is trusted, this window's branch and changes untouched, and the copy removed after the request is closed, naming the file that is only there. The second window is a real process, but a smoke is never restricted itself, so it asks the question a usual start asks. `=popup`, `=leftovers`, `=lost`, `=experts`, `=hot`, `=split`, `=describe`, `=pull` and `=remove` stop there.
+
 ### `LITEBRISK_IDE_SMOKE_WELCOMEBACK=1`
 
 Folder: empty. Needs git, and `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder: it changes `settings.json`.

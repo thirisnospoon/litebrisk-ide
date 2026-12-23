@@ -1,10 +1,15 @@
 //! What the Git features beside the everyday ones share: their dialogs (Undo Git Action,
-//! Worktrees, the search for a broken commit), the state a refresh reads for them, the Undo link
+//! Worktrees, the search for a broken commit, Split into Commits, Who Knows This, Forgotten Work,
+//! a copy of a pull request), the state a refresh reads for them, the Undo link
 //! of a notification, and showing one commit in the log.
 
 use super::git_bisect_ui::{BisectDialog, BisectUi};
+use super::git_experts_ui::ExpertsDialog;
+use super::git_leftovers_ui::{LeftoversDialog, LeftoversNote};
+use super::git_split_ui::SplitDialog;
 use super::git_undo_ui::UndoDialog;
 use super::git_worktrees_ui::WorktreesDialog;
+use super::review_copy_ui::RemoveCopy;
 use super::{BottomTool, Workspace};
 use crate::editor::Editor;
 use crate::theme::{ui_px, Theme};
@@ -23,6 +28,10 @@ pub(super) enum FlowDialog {
     Undo(UndoDialog),
     Worktrees(WorktreesDialog),
     Bisect(BisectDialog),
+    Split(SplitDialog),
+    Experts(ExpertsDialog),
+    Leftovers(LeftoversDialog),
+    RemoveCopy(RemoveCopy),
 }
 
 pub(super) struct GitFlow {
@@ -35,11 +44,13 @@ pub(super) struct GitFlow {
     pub tabs: super::branch_tabs_ui::BranchTabs,
     /// The commit to select once the log is read.
     reveal: Option<String>,
+    /// What the Branches popup says about forgotten work.
+    pub leftovers: LeftoversNote,
 }
 
 impl GitFlow {
     pub fn new(window: &Window) -> Self {
-        Self { window: window.window_handle(), dialog: None, undo: None, bisect: Default::default(), tabs: Default::default(), reveal: None }
+        Self { window: window.window_handle(), dialog: None, undo: None, bisect: Default::default(), tabs: Default::default(), reveal: None, leftovers: Default::default() }
     }
 }
 
@@ -100,7 +111,8 @@ impl Workspace {
     /// The Git actions with a dialog or a view of their own. True when `action` is one of them.
     pub(super) fn git_flow_action(&mut self, action: Action, window: &mut Window, cx: &mut Context<Self>) -> bool {
         use Action as A;
-        if !matches!(action, A::UndoGitAction | A::Worktrees | A::FindBrokenCommit | A::OthersCommits | A::InstallGitHooks | A::RunGitHooks) {
+        let ours = [A::UndoGitAction, A::Worktrees, A::FindBrokenCommit, A::OthersCommits, A::InstallGitHooks, A::RunGitHooks, A::SplitChanges, A::WhoKnows, A::ForgottenWork];
+        if !ours.contains(&action) {
             return false;
         }
         if self.git(cx).is_none() {
@@ -112,6 +124,9 @@ impl Workspace {
             A::Worktrees => self.open_worktrees(None, window, cx),
             A::FindBrokenCommit => self.open_bisect(None, window, cx),
             A::OthersCommits => self.show_others_commits(cx),
+            A::SplitChanges => self.open_split_changes(cx),
+            A::WhoKnows => self.who_knows_action(cx),
+            A::ForgottenWork => self.open_leftovers(cx),
             A::InstallGitHooks => self.install_git_hooks(window, cx),
             _ => self.run_git_hooks(ConfigMark::All, window, cx),
         }
@@ -125,7 +140,7 @@ impl Workspace {
 
     /// The rows these features add to VCS Operations.
     pub(super) fn flow_popup_actions(&self, cx: &gpui::App) -> Vec<Action> {
-        let mut v = vec![Action::UndoGitAction, Action::Worktrees, Action::FindBrokenCommit];
+        let mut v = vec![Action::SplitChanges, Action::WhoKnows, Action::UndoGitAction, Action::Worktrees, Action::ForgottenWork, Action::FindBrokenCommit];
         if settings::current().team_news {
             v.push(Action::OthersCommits);
         }
@@ -146,6 +161,7 @@ impl Workspace {
         match &self.flow.dialog {
             Some(FlowDialog::Worktrees(d)) => d.fields(),
             Some(FlowDialog::Bisect(d)) => d.fields(),
+            Some(FlowDialog::Split(d)) => d.fields(),
             _ => Vec::new(),
         }
     }
@@ -172,6 +188,15 @@ impl Workspace {
             Some(FlowDialog::Undo(_)) => self.undo_key(key, window, cx),
             Some(FlowDialog::Worktrees(_)) => self.worktrees_key(key, focused.is_some(), window, cx),
             Some(FlowDialog::Bisect(_)) => self.bisect_key(key, window, cx),
+            Some(FlowDialog::Split(_)) => self.split_key(e, focused.is_some(), window, cx),
+            Some(FlowDialog::Experts(_)) => {
+                if matches!(key, "escape" | "enter") {
+                    self.close_flow(window, cx);
+                }
+                true
+            }
+            Some(FlowDialog::Leftovers(_)) => self.leftovers_key(key, window, cx),
+            Some(FlowDialog::RemoveCopy(_)) => self.review_copy_key(key, window, cx),
         };
         cx.notify();
         taken || focused.is_none()
@@ -186,6 +211,10 @@ impl Workspace {
             FlowDialog::Undo(d) => self.render_undo(d, cx),
             FlowDialog::Worktrees(d) => self.render_worktrees(d, window, cx),
             FlowDialog::Bisect(d) => self.render_bisect_dialog(d, window, cx),
+            FlowDialog::Split(d) => self.render_split(d, window, cx),
+            FlowDialog::Experts(d) => self.render_experts(d, cx),
+            FlowDialog::Leftovers(d) => self.render_leftovers(d, cx),
+            FlowDialog::RemoveCopy(d) => self.render_remove_copy(d, cx),
         };
         Some(div().absolute().top_0().left_0().size_full().flex().justify_center().items_start().pt(px(50.)).occlude().child(body).into_any_element())
     }

@@ -64,9 +64,16 @@ impl Workspace {
     /// The Git submenu of the tree and editor context menus, for a file of the repository.
     pub(super) fn git_menu_entry(&self, path: &Path, editor: Option<&Entity<Editor>>, cx: &Context<Self>) -> Option<Entry> {
         let g = self.git(cx)?;
-        if g.repo.rel(path).is_none() || path.is_dir() {
-            return None;
+        if path.is_dir() {
+            // The repository's own folder has no path in it.
+            if g.repo.rel(path).is_none() && !platform::fs::same_path(path, g.repo.root()) {
+                return None;
+            }
+            let p = path.to_path_buf();
+            let who = Entry::Item { label: tr("Who Knows This…").into(), shortcut: String::new(), enabled: true, run: Rc::new(move |this, _, cx| this.who_knows(&p, None, cx)) };
+            return Some(Entry::Submenu { label: "Git".into(), entries: vec![who] });
         }
+        g.repo.rel(path)?;
         let item = |label: String, enabled: bool, run: super::menu_ui::MenuFn| Entry::Item { label, shortcut: String::new(), enabled, run };
         let action = |a: keymap::Action, enabled: bool| self.action_entry(tr(self.action_title(a)), a, enabled, true);
         let changed = self.file_status(path, cx).is_some();
@@ -90,6 +97,9 @@ impl Workspace {
             let label = trf("Show History for Selection (lines {from}–{to})", &[("from", &lines.0.to_string()), ("to", &lines.1.to_string())]);
             v.push(item(label, true, Rc::new(move |this, _, cx| this.show_history(&p, Some(lines), cx))));
         }
+        let p = path.to_path_buf();
+        let lines = editor.and_then(|ed| Some((ed.clone(), Self::selected_lines(ed, cx)?)));
+        v.push(item(tr("Who Knows This…").into(), true, Rc::new(move |this, _, cx| this.who_knows(&p, lines.clone(), cx))));
         if editor.is_some() {
             v.push(action(keymap::Action::Annotate, true));
             v.push(Entry::Separator);
