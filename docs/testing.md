@@ -829,6 +829,12 @@ Folder: empty; set `APPDATA` to an empty temporary folder. Writes settings, a ke
 
 Folder: empty. Opens a file with the Project and Problems windows open, enters Distraction Free Mode, then Zen Mode, then leaves it, checking each time what is hidden and that the text is centered (equal space on both sides of the right-margin-wide text). After leaving, the layout and the text position are as before. Exits with code 1 on a failure. `=df` / `=zen` stay in that mode, for screenshots. The smoke does not make the window full screen.
 
+### `LITEBRISK_IDE_SMOKE_REMOTE=1`
+
+Folder: empty. No host is contacted, but the deployment part needs a stand-in for `ssh`: build `cargo build -p deploy --example fake_ssh`, copy it as `ssh.exe` into a folder that is first in `PATH`, and set `FAKE_SSH_SERVER` to an SFTP server program (Git for Windows has `usr\lib\ssh\sftp-server.exe`) (with `usr\bin` in `PATH`) and `FAKE_SSH_HOME` to an empty folder, which is the server's home.
+
+Compares two folders, copies to the right (nothing is written before the answer) and undoes it. Then the deployment: ssh's own error for a refused host, the first upload with its list, a file changed on both sides, the comparison and diff with the server, deleting one named file (Enter alone does not), a download and an upload on save. Then GitLab from a small server at 127.0.0.1 (`forge::fake`): a refused token, the list and details of a merge request, and an approval; the token must not be in the settings folder as text. The clipboard's text is put back. Exits with code 1 on a failure. `=folders`, `ask`, `config`, `upload`, `server`, `delete`, `login`, `gitlab` or `files` stops there, for screenshots.
+
 ### `LITEBRISK_IDE_SMOKE_TOUCHES=1|hold`
 
 Folder: empty. Needs git and ruff. Makes the folder a Git repository with one commit of `touches.py` and a GitHub remote whose URL holds a password.

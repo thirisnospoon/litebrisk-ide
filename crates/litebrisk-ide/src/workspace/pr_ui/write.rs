@@ -1,15 +1,15 @@
 //! Writing in the Pull Requests window: a comment in the conversation, review comments on
 //! diff lines (single, or pending until the review is submitted), replies and resolving in a
 //! thread, submitting a review, merging. One bar at the bottom of the right side holds the
-//! text and the buttons; every write is shown as a question there first and goes to GitHub
-//! (through `gh`, see `git::github::Write`) only after Send. gh's errors stay in the
-//! bar in red until the next try.
+//! text and the buttons; every write is shown as a question there first and goes to GitHub or
+//! GitLab (see `forge::Forge::write`) only after Send. Errors stay in the bar in red until the
+//! next try.
 
 use super::{text_of, PrEvent, PrModel};
 use crate::editor::Editor;
 use crate::theme::{mono_font, ui_px, Theme};
 use crate::ui_kit::{self, OneLine, CONTROL_H};
-use git::github::{self, LineNote, MergeMethod, MergeSettings, PrState, ReviewEvent, ThreadState, Write};
+use git::github::{self, LineNote, MergeMethod, MergeSettings, PrState, ReviewEvent, Service, ThreadState, Write};
 use gpui::prelude::*;
 use gpui::{div, px, AnyElement, Context, Entity, Focusable, SharedString, Stateful, Window};
 use i18n::{mark, tr, trf};
@@ -135,8 +135,8 @@ impl PrModel {
 
     /// Reads the threads' ids and resolved states of pull request `number` (shown now).
     pub(super) fn load_thread_states(&mut self, number: u64, cx: &mut Context<Self>) {
-        let Some(gh) = self.gh.clone() else { return };
-        let task = cx.background_executor().spawn(async move { gh.thread_states(number) });
+        let Some(forge) = self.forge.clone() else { return };
+        let task = cx.background_executor().spawn(async move { forge.thread_states(number) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |t, cx| {
@@ -187,9 +187,9 @@ impl PrModel {
         if matches!(self.w.settings, Some(Ok(_))) {
             return;
         }
-        let Some(gh) = self.gh.clone() else { return };
+        let Some(forge) = self.forge.clone() else { return };
         self.w.settings = None;
-        let task = cx.background_executor().spawn(async move { gh.merge_settings() });
+        let task = cx.background_executor().spawn(async move { forge.merge_settings() });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |t, cx| {
@@ -225,7 +225,7 @@ impl PrModel {
             Compose::Review => Write::Review { number, commit: self.head_oid(), event: self.w.event, body, notes: self.pending_here() },
             Compose::Merge => {
                 let Some(method) = self.w.method else { return };
-                Write::Merge { number, method, delete_branch: self.w.delete_branch }
+                Write::Merge { number, commit: self.head_oid(), method, delete_branch: self.w.delete_branch }
             }
         };
         self.ask(w, cx);
@@ -243,7 +243,7 @@ impl PrModel {
         self.w.error = if empty {
             Some(tr("Write something first").into())
         } else if no_commit {
-            Some(tr("The pull request is still loading").into())
+            Some(self.service.pick(tr("The pull request is still loading"), tr("The merge request is still loading")).into())
         } else {
             None
         };
@@ -276,19 +276,20 @@ impl PrModel {
 
     fn resolve(&mut self, to: u64, cx: &mut Context<Self>) {
         let Some(st) = self.thread_state(to).cloned() else { return };
-        self.ask(Write::Resolve { thread: st.id, resolve: !st.resolved }, cx);
+        let Some(number) = self.number() else { return };
+        self.ask(Write::Resolve { number, thread: st.id, resolve: !st.resolved }, cx);
     }
 
     /// Sends the confirmed write.
     fn send(&mut self, cx: &mut Context<Self>) {
-        let (Some(w), Some(gh), Some(number)) = (self.w.confirm.clone(), self.gh.clone(), self.number()) else { return };
+        let (Some(w), Some(forge), Some(number)) = (self.w.confirm.clone(), self.forge.clone(), self.number()) else { return };
         if self.w.sending {
             return;
         }
         self.w.sending = true;
         self.w.error = None;
         let call = w.clone();
-        let task = cx.background_executor().spawn(async move { gh.write(&call) });
+        let task = cx.background_executor().spawn(async move { forge.write(&call) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |t, cx| {
@@ -296,7 +297,7 @@ impl PrModel {
                 t.w.confirm = None;
                 match res {
                     Ok(_) => {
-                        cx.emit(PrEvent::Toast(w.done(), false));
+                        cx.emit(PrEvent::Toast(w.done(t.service), false));
                         match &w {
                             // A resolve keeps the thread open to undo it.
                             Write::Resolve { .. } => {}
@@ -319,8 +320,17 @@ impl PrModel {
                         }
                     }
                     Err(e) => {
-                        cx.emit(PrEvent::Toast(trf("GitHub: {e}", &[("e", e.lines().next().unwrap_or(&e))]), true));
-                        t.w.error = Some(e);
+                        // Line comments that arrived are not sent again by the next try.
+                        let mut posted = e.posted;
+                        t.w.pending.retain(|(p, _)| {
+                            let sent = *p == number && posted > 0;
+                            posted -= usize::from(sent);
+                            !sent
+                        });
+                        t.rows_cache = None;
+                        let text = format!("{}: {}", t.service.name(), e.text.lines().next().unwrap_or(&e.text));
+                        cx.emit(PrEvent::Toast(text, true));
+                        t.w.error = Some(e.text);
                     }
                 }
                 cx.notify();
@@ -365,6 +375,7 @@ impl PrModel {
     pub(super) fn header_buttons(&self, state: PrState, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let open = state == PrState::Open && !self.w.sending;
         let pending = self.pending_here().len();
+        let merge_tip = self.service.pick(tr("Merge the pull request (gh pr merge)"), tr("Merge the merge request"));
         let review = if pending > 0 { format!("{} {pending}", tr("Review")) } else { tr("Review").into() };
         vec![
             button("pr-w-comment", tr("Comment"), !self.w.sending, false)
@@ -379,7 +390,7 @@ impl PrModel {
                 .into_any_element(),
             button("pr-w-merge", tr("Merge"), open, false)
                 .px(px(7.))
-                .tooltip(|_, cx| cx.new(|_| super::super::Tip(tr("Merge the pull request (gh pr merge)").into())).into())
+                .tooltip(move |_, cx| cx.new(|_| super::super::Tip(merge_tip.into())).into())
                 .when(open, |d| d.on_click(cx.listener(|t, _, w, cx| t.open_compose(Compose::Merge, w, cx))))
                 .into_any_element(),
         ]
@@ -391,7 +402,7 @@ impl PrModel {
         if d.summary.state != PrState::Open {
             return None;
         }
-        let b = github::merge_blockers(d);
+        let b = github::merge_blockers(d, self.service);
         Some(match b.iter().find(|(_, hard)| *hard).or(b.first()) {
             Some((t, true)) => (t.split(':').next().unwrap_or(t).to_string(), Theme::error()),
             Some((t, false)) => (t.split(':').next().unwrap_or(t).to_string(), Theme::warning()),
@@ -405,7 +416,7 @@ impl PrModel {
         let number = self.number()?;
         let sending = self.w.sending;
         let title = match &c {
-            Compose::Comment => trf("Comment on #{n}", &[("n", &number.to_string())]),
+            Compose::Comment => self.service.trf("Comment on #{n}", &[("n", &number.to_string())]),
             Compose::Line { path, line, left } => trf(
                 if *left { mark("Comment on {path}:{line} (old)") } else { mark("Comment on {path}:{line}") },
                 &[("path", path), ("line", &line.to_string())],
@@ -421,9 +432,9 @@ impl PrModel {
                     1 => mark("Review #{number} · {n} pending comment"),
                     _ => mark("Review #{number} · {n} pending comments"),
                 };
-                trf(text, &[("number", &number.to_string()), ("n", &n.to_string())])
+                self.service.trf(text, &[("number", &number.to_string()), ("n", &n.to_string())])
             }
-            Compose::Merge => trf("Merge #{n}", &[("n", &number.to_string())]),
+            Compose::Merge => self.service.trf("Merge #{n}", &[("n", &number.to_string())]),
         };
         let mut row = div().flex().items_center().gap(px(6.));
         if let Some(w) = &self.w.confirm {
@@ -438,7 +449,7 @@ impl PrModel {
                         .text_size(ui_px(12.5))
                         .font_weight(gpui::FontWeight::SEMIBOLD)
                         .text_color(Theme::warning())
-                        .child(w.question()),
+                        .child(w.question(self.service)),
                 )
                 .child(
                     button("pr-w-send", if sending { tr("Sending…") } else { go }, !sending, true)
@@ -480,7 +491,10 @@ impl PrModel {
                 }
                 Compose::Review => {
                     let n = self.pending_here().len();
-                    row.children(ReviewEvent::ALL.map(|e| {
+                    let service = self.service;
+                    // GitLab's API has no verdict against a merge request: a comment says it.
+                    let events = ReviewEvent::ALL.into_iter().filter(|e| service == Service::GitHub || *e != ReviewEvent::RequestChanges);
+                    row.children(events.map(|e| {
                         pill(format!("pr-w-ev-{}", e.label()), tr(e.label()), self.w.event == e).on_click(cx.listener(move |t, _, _, cx| {
                             t.w.event = e;
                             cx.notify();
@@ -497,7 +511,7 @@ impl PrModel {
                     })
                 }
                 Compose::Merge => {
-                    let blocked = self.shown.as_ref().and_then(|s| s.detail.as_ref()).is_some_and(|d| github::merge_blockers(d).iter().any(|b| b.1));
+                    let blocked = self.shown.as_ref().and_then(|s| s.detail.as_ref()).is_some_and(|d| github::merge_blockers(d, self.service).iter().any(|b| b.1));
                     let can = !blocked && self.w.method.is_some();
                     row.child(button("pr-w-go", tr("Merge…"), can, true).when(can, |d| d.on_click(cx.listener(|t, _, _, cx| t.primary(cx)))))
                 }
@@ -546,7 +560,7 @@ impl PrModel {
 
     /// Merge: what stands in the way, the methods the repository allows, delete the branch.
     fn render_merge_options(&self, cx: &mut Context<Self>) -> AnyElement {
-        let blockers = self.shown.as_ref().and_then(|s| s.detail.as_ref()).map(github::merge_blockers).unwrap_or_default();
+        let blockers = self.shown.as_ref().and_then(|s| s.detail.as_ref()).map(|d| github::merge_blockers(d, self.service)).unwrap_or_default();
         let mut col = div().flex().flex_col().gap(px(3.)).text_size(ui_px(12.));
         if blockers.is_empty() {
             col = col.child(div().text_color(Theme::file_added()).child(tr("✓ No conflicts, checks passed, reviews in order")));
@@ -569,7 +583,7 @@ impl PrModel {
                     .items_center()
                     .gap(px(4.))
                     .children(s.methods.iter().map(|&m| {
-                        pill(format!("pr-w-m-{}", m.label()), tr(m.label()), self.w.method == Some(m)).on_click(cx.listener(move |t, _, _, cx| {
+                        pill(format!("pr-w-m-{}", m.label(self.service)), tr(m.label(self.service)), self.w.method == Some(m)).on_click(cx.listener(move |t, _, _, cx| {
                             t.w.method = Some(m);
                             cx.notify();
                         }))
@@ -609,6 +623,19 @@ impl PrModel {
         col.child(methods).into_any_element()
     }
 
+    /// The review's Approve, up to its question.
+    #[cfg(feature = "smoke")]
+    pub(super) fn approve_step(&mut self, cx: &mut Context<Self>) {
+        self.w.event = ReviewEvent::Approve;
+        self.primary(cx);
+    }
+
+    /// The question that waits for Send.
+    #[cfg(feature = "smoke")]
+    pub(super) fn asked(&self) -> String {
+        self.w.confirm.as_ref().map(|w| w.question(self.service)).unwrap_or_default()
+    }
+
     /// `LITEBRISK_IDE_SMOKE_PULLS=write`: the bar for each kind, up to the question, never sent.
     #[cfg(feature = "smoke")]
     pub(super) fn smoke_write_step(&mut self, step: &str, window: &mut Window, cx: &mut Context<Self>) -> String {
@@ -645,7 +672,7 @@ impl PrModel {
             "merge-ask" => self.primary(cx),
             _ => {}
         }
-        let q = self.w.confirm.as_ref().map(|w| w.question()).unwrap_or_default();
+        let q = self.w.confirm.as_ref().map(|w| w.question(self.service)).unwrap_or_default();
         format!("compose {:?} · question {q:?} · error {:?} · pending {}", self.w.compose, self.w.error, self.pending_here().len())
     }
 }

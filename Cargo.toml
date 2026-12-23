@@ -14,6 +14,7 @@ members = [
     "crates/history",
     "crates/compare",
     "crates/deploy",
+    "crates/forge",
     "crates/run",
     "crates/settings",
     "crates/themes",
@@ -69,6 +70,7 @@ db = { path = "crates/db" }
 history = { path = "crates/history" }
 compare = { path = "crates/compare" }
 deploy = { path = "crates/deploy" }
+forge = { path = "crates/forge" }
 run = { path = "crates/run" }
 settings = { path = "crates/settings" }
 themes = { path = "crates/themes" }
@@ -193,6 +195,8 @@ opt-level = "s"
 [profile.release.package.compare]
 opt-level = "s"
 [profile.release.package.deploy]
+opt-level = "s"
+[profile.release.package.forge]
 opt-level = "s"
 [profile.release.package.run]
 opt-level = "s"

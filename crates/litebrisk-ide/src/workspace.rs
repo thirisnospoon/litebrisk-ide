@@ -2161,7 +2161,7 @@ impl Workspace {
                     return Some((0, a));
                 }
                 // The title in the interface language, or the English one: both find it.
-                let english = a.info().title;
+                let english = self.action_title(a);
                 let shown = i18n::tr(english).to_lowercase();
                 let english = english.to_lowercase();
                 action_score(&shown, &ql).max(action_score(&english, &ql)).map(|s| (s, a))
@@ -2174,7 +2174,7 @@ impl Workspace {
         let mut out: Vec<PopupItem> = Vec::new();
         for (_, a) in scored {
             let info = a.info();
-            let (title, group) = (i18n::tr(info.title), i18n::tr(info.group));
+            let (title, group) = (i18n::tr(self.action_title(a)), i18n::tr(info.group));
             let hint = km.shortcut_label(a).unwrap_or_default();
             if let Some(same) = out.iter_mut().find(|i| i.label == title) {
                 if !hint.is_empty() && !same.hint.contains(&hint) {

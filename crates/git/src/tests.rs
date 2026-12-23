@@ -866,33 +866,70 @@ fn restricted_scan_finds_program_drivers() {
 }
 
 #[test]
+fn checks_out_what_was_fetched() {
+    let (server, there) = temp_repo("fetched-server");
+    let commit = |text: &str| {
+        fs::write(server.join("a.py"), text).unwrap();
+        there.commit_all(text).unwrap();
+    };
+    commit("1");
+    sh(&server, &["switch", "-q", "-c", "feature/поиск"]);
+    commit("2");
+    sh(&server, &["update-ref", "refs/merge-requests/5/head", "HEAD"]);
+    sh(&server, &["switch", "-q", "main"]);
+    let (d, repo) = temp_repo("fetched");
+    sh(&d, &["remote", "add", "origin", &server.to_string_lossy()]);
+    let branch = |r: &Repo| r.status().unwrap();
+    repo.checkout_fetched("origin", "refs/heads/feature/поиск", "feature/поиск", true).unwrap();
+    assert_eq!(branch(&repo).upstream.as_deref(), Some("origin/feature/поиск"));
+    assert_eq!(fs::read_to_string(d.join("a.py")).unwrap(), "2");
+    repo.checkout_fetched("origin", "refs/merge-requests/5/head", "mr-5", false).unwrap();
+    assert_eq!((branch(&repo).branch.as_deref(), branch(&repo).upstream), (Some("mr-5"), None));
+    // A branch that is there moves forward; one with commits of its own is left alone.
+    sh(&server, &["switch", "-q", "feature/поиск"]);
+    commit("3");
+    repo.checkout_fetched("origin", "refs/heads/feature/поиск", "feature/поиск", true).unwrap();
+    assert_eq!(fs::read_to_string(d.join("a.py")).unwrap(), "3");
+    fs::write(d.join("a.py"), "mine").unwrap();
+    repo.commit_all("mine").unwrap();
+    commit("4");
+    let e = repo.checkout_fetched("origin", "refs/heads/feature/поиск", "feature/поиск", true).unwrap_err();
+    assert!(e.0.contains("commits of its own"), "{e}");
+    assert_eq!(fs::read_to_string(d.join("a.py")).unwrap(), "mine");
+    for bad in ["--force", "a..b", "-c"] {
+        assert!(repo.checkout_fetched("origin", "refs/heads/x", bad, true).is_err(), "{bad}");
+    }
+    let _ = (fs::remove_dir_all(&d), fs::remove_dir_all(&server));
+}
+
+#[test]
 fn permalinks() {
     use crate::LinkError;
     let (d, repo) = temp_repo("permalink");
     fs::write(d.join("a.py"), "a\nb\nc\n").unwrap();
-    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1)), Err(LinkError::NoCommit)));
+    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1), &[]), Err(LinkError::NoCommit)));
     repo.commit_all("first").unwrap();
-    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1)), Err(LinkError::NoRemote)));
+    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1), &[]), Err(LinkError::NoRemote)));
     sh(&d, &["remote", "add", "backup", "https://git.example.com/o/r.git"]);
-    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1)), Err(LinkError::UnknownHost(Some(h))) if h == "git.example.com"));
+    assert!(matches!(repo.permalink("a.py", None, "a\nb\nc\n", (1, 1), &[]), Err(LinkError::UnknownHost(Some(h))) if h == "git.example.com"));
     sh(&d, &["remote", "add", "origin", "https://user:s3cret@github.com/o/r.git"]);
     let sha = repo.log(1).unwrap()[0].hash.clone();
 
-    let l = repo.permalink("a.py", None, "a\nb\nc\n", (2, 3)).unwrap();
+    let l = repo.permalink("a.py", None, "a\nb\nc\n", (2, 3), &[]).unwrap();
     assert_eq!(l.url, format!("https://github.com/o/r/blob/{sha}/a.py#L2-L3"));
     assert!(!l.pushed && !l.differs);
     // The remote has the commit; a line typed above the selection does not move the link.
     sh(&d, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let l = repo.permalink("a.py", None, "new\na\nb\nc\n", (3, 4)).unwrap();
+    let l = repo.permalink("a.py", None, "new\na\nb\nc\n", (3, 4), &[]).unwrap();
     assert_eq!(l.url, format!("https://github.com/o/r/blob/{sha}/a.py#L2-L3"));
     assert!(l.pushed && l.differs);
-    assert!(matches!(repo.permalink("other.py", None, "", (1, 1)), Err(LinkError::NotInCommit)));
+    assert!(matches!(repo.permalink("other.py", None, "", (1, 1), &[]), Err(LinkError::NotInCommit)));
 
     // The remote of the current branch comes before origin.
     sh(&d, &["remote", "add", "fork", "git@gitlab.com:me/r.git"]);
     sh(&d, &["update-ref", "refs/remotes/fork/main", "HEAD"]);
     sh(&d, &["branch", "-q", "--set-upstream-to=fork/main"]);
-    let l = repo.permalink("a.py", Some(&sha), "a\nb\nc\n", (1, 1)).unwrap();
+    let l = repo.permalink("a.py", Some(&sha), "a\nb\nc\n", (1, 1), &[]).unwrap();
     assert_eq!(l.url, format!("https://gitlab.com/me/r/-/blob/{sha}/a.py#L1"));
     let _ = fs::remove_dir_all(&d);
 }

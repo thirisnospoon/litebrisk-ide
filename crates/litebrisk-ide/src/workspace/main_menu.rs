@@ -114,7 +114,7 @@ impl Workspace {
             sub(tr("Code"), group(&["Code"], true)),
             sub(tr("Refactor"), group(&["Refactor"], true)),
             sub(tr("Run"), group(&["Run"], false)),
-            sub(tr("Git"), group(&["Git"], false)),
+            sub(tr("Git"), self.git_menu(group(&["Git"], false))),
             sub(tr("Tools"), {
                 let mut v = group(&["Tools"], false);
                 v.extend([Entry::Separator, self.deploy_menu(false), Entry::Separator]);
