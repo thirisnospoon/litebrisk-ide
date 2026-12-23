@@ -2123,6 +2123,15 @@ msgstr "請等待進行中的作業，或將其取消"
 msgid "Not copied: {size} is selected, up to {limit} can be copied"
 msgstr "未複製：已選取 {size}，最多可複製 {limit}"
 
+msgid "Lines: nothing to change"
+msgstr "行:沒有需要變更的內容"
+
+msgid "{action} cancelled; the file was not changed"
+msgstr "{action}已取消，檔案未變更"
+
+msgid "{action} would take {needs} of memory here, over the limit of {limit}. Select fewer lines."
+msgstr "{action}在此需要 {needs} 記憶體，超過 {limit} 的上限。請選取較少的行。"
+
 msgid "{n} lines, {percent}%"
 msgstr "{n} 行，{percent}%"
 
@@ -2720,17 +2729,14 @@ msgstr "您,尚未提交"
 msgid "{author}, {when}: {message}"
 msgstr "{author},{when}:{message}"
 
-msgid "Find query: {error}"
-msgstr "尋找查詢:{error}"
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "處理各行時文字已變更:未執行任何動作"
 
 msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
 msgstr "請先輸入尋找查詢 (Ctrl+F):各行會與它比對"
 
-msgid "The text changed while the lines were processed: nothing done"
-msgstr "處理各行時文字已變更:未執行任何動作"
-
-msgid "Lines: nothing to change"
-msgstr "行:沒有需要變更的內容"
+msgid "Find query: {error}"
+msgstr "尋找查詢:{error}"
 
 msgid "{operation}: {removed} of {before} lines removed"
 msgstr "{operation}:{before} 行中已移除 {removed} 行"

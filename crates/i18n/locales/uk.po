@@ -2123,6 +2123,15 @@ msgstr "Зачекайте на поточну операцію або скас�
 msgid "Not copied: {size} is selected, up to {limit} can be copied"
 msgstr "Не скопійовано: виділено {size}, а скопіювати можна щонайбільше {limit}"
 
+msgid "Lines: nothing to change"
+msgstr "Рядки: нічого змінювати"
+
+msgid "{action} cancelled; the file was not changed"
+msgstr "{action}: скасовано, файл не змінено"
+
+msgid "{action} would take {needs} of memory here, over the limit of {limit}. Select fewer lines."
+msgstr "{action}: тут потрібно {needs} пам’яті, це більше за межу в {limit}. Виділіть менше рядків."
+
 msgid "{n} lines, {percent}%"
 msgstr "Рядків: {n}, {percent}%"
 
@@ -2720,17 +2729,14 @@ msgstr "Ви, ще не закомічено"
 msgid "{author}, {when}: {message}"
 msgstr "{author}, {when}: {message}"
 
-msgid "Find query: {error}"
-msgstr "Запит пошуку: {error}"
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "Текст змінився під час обробки рядків: нічого не зроблено"
 
 msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
 msgstr "Спочатку введіть запит пошуку (Ctrl+F): рядки зіставляються з ним"
 
-msgid "The text changed while the lines were processed: nothing done"
-msgstr "Текст змінився під час обробки рядків: нічого не зроблено"
-
-msgid "Lines: nothing to change"
-msgstr "Рядки: нічого змінювати"
+msgid "Find query: {error}"
+msgstr "Запит пошуку: {error}"
 
 msgid "{operation}: {removed} of {before} lines removed"
 msgstr "{operation}: видалено {removed} з {before} рядків"

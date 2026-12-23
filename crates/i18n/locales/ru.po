@@ -2123,6 +2123,15 @@ msgstr "Дождитесь текущей операции или отменит
 msgid "Not copied: {size} is selected, up to {limit} can be copied"
 msgstr "Не скопировано: выделено {size}, а скопировать можно не больше {limit}"
 
+msgid "Lines: nothing to change"
+msgstr "Строки: нечего менять"
+
+msgid "{action} cancelled; the file was not changed"
+msgstr "{action}: отменено, файл не изменён"
+
+msgid "{action} would take {needs} of memory here, over the limit of {limit}. Select fewer lines."
+msgstr "{action}: здесь нужно {needs} памяти, это больше предела в {limit}. Выделите меньше строк."
+
 msgid "{n} lines, {percent}%"
 msgstr "Строк: {n}, {percent}%"
 
@@ -2720,17 +2729,14 @@ msgstr "Вы, ещё не закоммичено"
 msgid "{author}, {when}: {message}"
 msgstr "{author}, {when}: {message}"
 
-msgid "Find query: {error}"
-msgstr "Запрос поиска: {error}"
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "Текст изменился во время обработки строк: ничего не сделано"
 
 msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
 msgstr "Сначала введите запрос поиска (Ctrl+F): строки сопоставляются с ним"
 
-msgid "The text changed while the lines were processed: nothing done"
-msgstr "Текст изменился во время обработки строк: ничего не сделано"
-
-msgid "Lines: nothing to change"
-msgstr "Строки: нечего менять"
+msgid "Find query: {error}"
+msgstr "Запрос поиска: {error}"
 
 msgid "{operation}: {removed} of {before} lines removed"
 msgstr "{operation}: удалено строк {removed} из {before}"

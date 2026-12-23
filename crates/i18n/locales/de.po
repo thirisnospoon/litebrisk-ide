@@ -2123,6 +2123,15 @@ msgstr "Warten Sie auf den laufenden Vorgang oder brechen Sie ihn ab"
 msgid "Not copied: {size} is selected, up to {limit} can be copied"
 msgstr "Nicht kopiert: {size} ausgewählt, höchstens {limit} können kopiert werden"
 
+msgid "Lines: nothing to change"
+msgstr "Zeilen: nichts zu ändern"
+
+msgid "{action} cancelled; the file was not changed"
+msgstr "{action} abgebrochen; die Datei wurde nicht geändert"
+
+msgid "{action} would take {needs} of memory here, over the limit of {limit}. Select fewer lines."
+msgstr "{action} bräuchte hier {needs} Arbeitsspeicher, mehr als die Grenze von {limit}. Wählen Sie weniger Zeilen aus."
+
 msgid "{n} lines, {percent}%"
 msgstr "{n} Zeilen, {percent} %"
 
@@ -2720,17 +2729,14 @@ msgstr "Sie, noch nicht committet"
 msgid "{author}, {when}: {message}"
 msgstr "{author}, {when}: {message}"
 
-msgid "Find query: {error}"
-msgstr "Suchanfrage: {error}"
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "Der Text hat sich während der Verarbeitung der Zeilen geändert: nichts getan"
 
 msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
 msgstr "Zuerst eine Suchanfrage eingeben (Ctrl+F): Die Zeilen werden damit abgeglichen"
 
-msgid "The text changed while the lines were processed: nothing done"
-msgstr "Der Text hat sich während der Verarbeitung der Zeilen geändert: nichts getan"
-
-msgid "Lines: nothing to change"
-msgstr "Zeilen: nichts zu ändern"
+msgid "Find query: {error}"
+msgstr "Suchanfrage: {error}"
 
 msgid "{operation}: {removed} of {before} lines removed"
 msgstr "{operation}: {removed} von {before} Zeilen entfernt"

@@ -2123,6 +2123,15 @@ msgstr "Attendez la fin de l'opération en cours ou annulez-la"
 msgid "Not copied: {size} is selected, up to {limit} can be copied"
 msgstr "Non copié : {size} sélectionnés, {limit} au plus peuvent être copiés"
 
+msgid "Lines: nothing to change"
+msgstr "Lignes : rien à modifier"
+
+msgid "{action} cancelled; the file was not changed"
+msgstr "{action} : annulé ; le fichier n’a pas été modifié"
+
+msgid "{action} would take {needs} of memory here, over the limit of {limit}. Select fewer lines."
+msgstr "{action} demanderait ici {needs} de mémoire, au-delà de la limite de {limit}. Sélectionnez moins de lignes."
+
 msgid "{n} lines, {percent}%"
 msgstr "{n} lignes, {percent} %"
 
@@ -2720,17 +2729,14 @@ msgstr "Vous, pas encore commité"
 msgid "{author}, {when}: {message}"
 msgstr "{author}, {when} : {message}"
 
-msgid "Find query: {error}"
-msgstr "Requête de recherche : {error}"
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "Le texte a changé pendant le traitement des lignes : rien n'a été fait"
 
 msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
 msgstr "Saisissez d'abord une requête de recherche (Ctrl+F) : les lignes sont comparées à celle-ci"
 
-msgid "The text changed while the lines were processed: nothing done"
-msgstr "Le texte a changé pendant le traitement des lignes : rien n'a été fait"
-
-msgid "Lines: nothing to change"
-msgstr "Lignes : rien à modifier"
+msgid "Find query: {error}"
+msgstr "Requête de recherche : {error}"
 
 msgid "{operation}: {removed} of {before} lines removed"
 msgstr "{operation} : {removed} lignes supprimées sur {before}"

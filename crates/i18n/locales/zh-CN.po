@@ -2123,6 +2123,15 @@ msgstr "请等待正在进行的操作，或将其取消"
 msgid "Not copied: {size} is selected, up to {limit} can be copied"
 msgstr "未复制：已选择 {size}，最多可复制 {limit}"
 
+msgid "Lines: nothing to change"
+msgstr "行：没有需要更改的内容"
+
+msgid "{action} cancelled; the file was not changed"
+msgstr "{action}已取消，文件未更改"
+
+msgid "{action} would take {needs} of memory here, over the limit of {limit}. Select fewer lines."
+msgstr "{action}在此需要 {needs} 内存，超过 {limit} 的上限。请选择更少的行。"
+
 msgid "{n} lines, {percent}%"
 msgstr "{n} 行，{percent}%"
 
@@ -2720,17 +2729,14 @@ msgstr "您，尚未提交"
 msgid "{author}, {when}: {message}"
 msgstr "{author}，{when}：{message}"
 
-msgid "Find query: {error}"
-msgstr "查找查询：{error}"
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "处理各行时文本已更改：未执行任何操作"
 
 msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
 msgstr "请先输入查找查询 (Ctrl+F)：各行将与其匹配"
 
-msgid "The text changed while the lines were processed: nothing done"
-msgstr "处理各行时文本已更改：未执行任何操作"
-
-msgid "Lines: nothing to change"
-msgstr "行：没有需要更改的内容"
+msgid "Find query: {error}"
+msgstr "查找查询：{error}"
 
 msgid "{operation}: {removed} of {before} lines removed"
 msgstr "{operation}：在 {before} 行中移除了 {removed} 行"

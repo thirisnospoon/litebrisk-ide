@@ -2123,6 +2123,15 @@ msgstr "実行中の処理が終わるのを待つか、キャンセルしてく
 msgid "Not copied: {size} is selected, up to {limit} can be copied"
 msgstr "コピーしませんでした: 選択範囲は {size} ですが、コピーできるのは {limit} までです"
 
+msgid "Lines: nothing to change"
+msgstr "行: 変更するものはありません"
+
+msgid "{action} cancelled; the file was not changed"
+msgstr "{action}をキャンセルしました。ファイルは変更されていません"
+
+msgid "{action} would take {needs} of memory here, over the limit of {limit}. Select fewer lines."
+msgstr "{action}にはここで {needs} のメモリが必要で、上限の {limit} を超えます。選択する行を減らしてください。"
+
 msgid "{n} lines, {percent}%"
 msgstr "{n} 行、{percent}%"
 
@@ -2720,17 +2729,14 @@ msgstr "自分、未コミット"
 msgid "{author}, {when}: {message}"
 msgstr "{author}、{when}: {message}"
 
-msgid "Find query: {error}"
-msgstr "検索クエリ: {error}"
+msgid "The text changed while the lines were processed: nothing done"
+msgstr "行の処理中にテキストが変更されました: 何も行われませんでした"
 
 msgid "Type a Find query first (Ctrl+F): the lines are matched against it"
 msgstr "先に検索クエリを入力してください (Ctrl+F): 行はそれと照合されます"
 
-msgid "The text changed while the lines were processed: nothing done"
-msgstr "行の処理中にテキストが変更されました: 何も行われませんでした"
-
-msgid "Lines: nothing to change"
-msgstr "行: 変更するものはありません"
+msgid "Find query: {error}"
+msgstr "検索クエリ: {error}"
 
 msgid "{operation}: {removed} of {before} lines removed"
 msgstr "{operation}: {before} 行中 {removed} 行を削除しました"
