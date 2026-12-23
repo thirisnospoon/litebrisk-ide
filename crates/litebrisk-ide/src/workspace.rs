@@ -2,6 +2,7 @@
 //! All shortcuts go through keymap's default keymap.
 
 mod bookmarks_ui;
+mod bookmarks_window;
 pub(crate) mod budget_probe;
 mod clipboard_link_ui;
 mod clone_ui;
@@ -48,11 +49,13 @@ mod test_repeat_ui;
 mod keymap_ui;
 mod packages_ui;
 mod pr_ui;
+mod hub;
 mod services_ui;
 mod ssh_ui;
 mod text_index_ui;
 mod text_tools_ui;
 mod todo_ui;
+mod tours_ui;
 mod web_lsp_ui;
 mod web_ui;
 // Markdown preview, HTTP Client and Compare Files.
@@ -182,6 +185,7 @@ pub enum LeftTool {
     Commit,
     Structure,
     Bookmarks,
+    Tours,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -309,6 +313,8 @@ enum PopupKind {
     Bookmarks,
     /// Ctrl+F11: pick a digit or letter.
     BookmarkMnemonic,
+    /// Tools › Tasks & Contexts › Open Task….
+    Tasks,
     /// Ctrl+Shift+V.
     PasteHistory,
     /// Show Local History.
@@ -535,7 +541,9 @@ enum Target {
     /// A web page to open.
     Url(&'static str),
     /// A bookmark: file and line.
-    Bookmark(PathBuf, usize),
+    /// By its id.
+    Bookmark(u64),
+    WorkTask(hub::tasks::TaskPick),
     /// Ctrl+F11: set a bookmark with this mnemonic.
     Mnemonic(char),
     /// Paste from History: entry index.
@@ -716,7 +724,9 @@ pub struct Workspace {
     packages: Option<packages_ui::Packages>,
     /// Created on first open of the TODO window; then kept current on save.
     todo: todo_ui::Todo,
+    tours: tours_ui::Tours,
     pulls: pr_ui::Pulls,
+    hub: hub::Hub,
     /// Routes and templates of a Django / FastAPI / Flask project (built on first use).
     web: web_ui::WebState,
     /// Created on first open of the Endpoints window.
@@ -729,6 +739,9 @@ pub struct Workspace {
     recent: Vec<PathBuf>,
     /// Bookmarks of files that are not open.
     bookmarks: Vec<bookmarks_ui::Stored>,
+    marks_window: bookmarks_window::BookmarksWindow,
+    /// The last one with a description that was removed.
+    removed_bookmark: Option<bookmarks_ui::Stored>,
     /// Items of the File Structure / Bookmarks popup, taken when it opens.
     structure: Vec<PopupItem>,
     /// The folder the folder-crumb popup lists.
@@ -931,6 +944,7 @@ impl Workspace {
         let _ = std::fs::remove_dir_all(run::plots::plots_dir(&root));
         // `.git` is looked for on disk; git confirms it in the background.
         let pulls = pr_ui::Pulls::new(&root, cx);
+        let tours = tours_ui::Tours::new(&root, cx);
         let git = repo.map(|repo| git_ui::Git::new(repo, cx));
         let vcs = (git.is_some() || branch.is_some()).then(|| {
             let v = vcs_model::VcsModel::new(branch, cx);
@@ -1067,12 +1081,15 @@ impl Workspace {
             test_failures: Default::default(),
             packages: None,
             todo: todo_ui::Todo::new(cx),
+            tours,
             pulls,
             web: Default::default(),
             endpoints: web_ui::Endpoints::new(cx),
             debug_edit: None,
             recent: Vec::new(),
             bookmarks: saved_bookmarks,
+            marks_window: bookmarks_window::BookmarksWindow::new(cx),
+            removed_bookmark: None,
             structure: Vec::new(),
             crumb_dir: (PathBuf::new(), String::new()),
             split: None,
@@ -1105,6 +1122,7 @@ impl Workspace {
             auto_test: Default::default(),
             zen: None,
             look: Default::default(),
+            hub: Default::default(),
             transfer: None,
             run_help: Default::default(),
             shortcut_hints: Default::default(),
@@ -1205,6 +1223,7 @@ impl Workspace {
             _ => None,
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
+        let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx));
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1285,6 +1304,7 @@ impl Workspace {
         self.web_files_saved(&saved_paths, cx);
         self.disk_files_saved(&saved_paths, cx);
         self.env_files_saved(&saved_paths, cx);
+        self.tours_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
         self.deploy_files_saved(&saved_paths, cx);
         if !saved_paths.is_empty() {
@@ -1466,8 +1486,11 @@ impl Workspace {
             self.focus_editor(window, cx);
         } else {
             self.left = Some(tool);
-            if tool == LeftTool::Project {
-                window.focus(&self.tree_focus);
+            match tool {
+                LeftTool::Project => window.focus(&self.tree_focus),
+                LeftTool::Bookmarks => self.bookmarks_shown(window, cx),
+                LeftTool::Tours => self.tours_shown(window, cx),
+                _ => {}
             }
         }
     }
@@ -1773,7 +1796,9 @@ impl Workspace {
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
-            || self.pr_key(e, window, cx)
+            || self.hub_key(e, window, cx)
+            || self.bookmarks_key(e, window, cx)
+            || self.tours_key(e, window, cx)
             || self.endpoints_key(e, window, cx)
             || self.active_table(cx).is_some_and(|v| v.update(cx, |v, cx| v.filter_key(&e.keystroke, window, cx)))
             || self.translations_key(e, window, cx)
@@ -2021,6 +2046,7 @@ impl Workspace {
             | A::Fetch => self.git_action(action, window, cx),
             A::ToggleStructureWindow => self.toggle_left(LeftTool::Structure, window, cx),
             A::ToggleBookmarksWindow => self.toggle_left(LeftTool::Bookmarks, window, cx),
+            A::ToggleToursWindow => self.toggle_left(LeftTool::Tours, window, cx),
             A::RunAnything => self.open_run_anything(cx),
             A::ToggleTerminalWindow => self.toggle_bottom(BottomTool::Terminal, window, cx),
             A::ToggleRunWindow | A::Run | A::RunContext | A::Rerun | A::RepeatFailure | A::SelectRunConfiguration | A::EditRunConfigurations => {
@@ -2074,6 +2100,10 @@ impl Workspace {
             A::ToggleTodoWindow => self.toggle_todo_window(window, cx),
             A::TogglePullRequestsWindow => self.toggle_pull_requests(window, cx),
             A::ViewPullRequests => self.view_pull_requests(window, cx),
+            A::ViewActions => self.show_hub(hub::HubTab::Actions, window, cx),
+            A::ViewIssues => self.show_hub(hub::HubTab::Issues, window, cx),
+            A::OpenTask => self.open_tasks(cx),
+            A::CreateIssue => self.issue_from_code(window, cx),
             A::CreatePullRequest => self.create_pull_request(window, cx),
             A::ToggleEndpointsWindow => self.toggle_endpoints_window(window, cx),
             A::GotoRelated => self.goto_related(window, cx),
@@ -2168,8 +2198,17 @@ impl Workspace {
             | A::SetNextStatement => {
                 self.debug_action(action, window, cx);
             }
-            A::ToggleBookmark | A::ToggleBookmarkWithMnemonic | A::ShowBookmarks | A::FileStructurePopup => {
+            A::ToggleBookmark
+            | A::ToggleBookmarkWithMnemonic
+            | A::ShowBookmarks
+            | A::EditBookmark
+            | A::RestoreBookmark
+            | A::ExportBookmarks
+            | A::FileStructurePopup => {
                 self.bookmark_action(action, window, cx);
+            }
+            A::NewTour | A::AddTourStep | A::TourNext | A::TourBack | A::EndTour => {
+                self.tour_action(action, window, cx);
             }
             A::CloseOtherTabs
             | A::CloseAllTabs
@@ -2496,7 +2535,7 @@ impl Workspace {
             PopupKind::FileName | PopupKind::FileDelete => self.file_op_items(&q),
             PopupKind::Import => self.import_items(),
             PopupKind::Support => Self::support_items(),
-            PopupKind::FileStructure | PopupKind::Bookmarks | PopupKind::LocalHistory => self.structure_items(&q),
+            PopupKind::FileStructure | PopupKind::Bookmarks | PopupKind::LocalHistory | PopupKind::Tasks => self.structure_items(&q),
             PopupKind::BookmarkMnemonic => self.mnemonic_items(&q),
             PopupKind::PasteHistory => clip_items(&q),
             PopupKind::BreakpointCondition => self.condition_items(&q),
@@ -2733,7 +2772,8 @@ impl Workspace {
                     Some(Target::Url(url)) => {
                         let _ = crate::links::open_url(cx, url);
                     }
-                    Some(Target::Bookmark(path, line)) => self.open_symbol(path, line, 0, window, cx),
+                    Some(Target::Bookmark(id)) => self.open_bookmark(id, window, cx),
+                    Some(Target::WorkTask(t)) => self.pick_task(t, window, cx),
                     Some(Target::Mnemonic(c)) => self.pick_mnemonic(c, window, cx),
                     Some(Target::History(path, at)) => self.history_diff(path, at, window, cx),
                     Some(Target::PutLabel(name)) => {
@@ -2914,6 +2954,7 @@ impl Workspace {
                 },
             )))
             .child(chip("tb-branch", Some("git-branch"), branch).on_click(cx.listener(|this, _, w, cx| this.dispatch_clicked(Action::Branches, w, cx))))
+            .children(self.branch_mark(cx))
             .child(drag().flex_1())
             .child(chip("tb-config", None, config).on_click(cx.listener(|this, _, _, cx| {
                 this.reload_runs(cx);
@@ -3614,6 +3655,7 @@ impl Workspace {
             PopupKind::CompareWith => (tr("Compare With"), tr("Type a file name")),
             PopupKind::FolderCrumb => (self.crumb_dir.1.as_str(), tr("Type to filter · → opens a folder · ← goes up")),
             PopupKind::Bookmarks => (tr("Bookmarks"), tr("Type to filter")),
+            PopupKind::Tasks => (tr("Open Task"), tr("Type to filter")),
             PopupKind::BookmarkMnemonic => (tr("Add Bookmark with Mnemonic"), tr("Type a digit or letter, then Enter")),
             PopupKind::PasteHistory => (tr("Paste from History"), tr("Type to filter")),
             PopupKind::LocalHistory => (tr("Local History"), tr("Enter: show diff · Ctrl+Enter: revert or restore")),
@@ -3845,6 +3887,9 @@ impl Workspace {
             Target::FileDo(_) | Target::Import(_) => ("✓", Theme::file_added()),
             Target::Url(_) => ("↗", Theme::accent()),
             Target::Bookmark(..) | Target::Mnemonic(_) => ("▮", Theme::bookmark()),
+            Target::WorkTask(hub::tasks::TaskPick::Open(_)) => ("⎇", Theme::text_muted()),
+            Target::WorkTask(hub::tasks::TaskPick::AllIssues) => ("▤", Theme::text_muted()),
+            Target::WorkTask(_) => ("+", Theme::text_muted()),
             Target::Clip(_) => ("¶", Theme::text_muted()),
             Target::History(..) => ("◷", Theme::text_muted()),
             Target::PutLabel(_) => ("▮", Theme::bookmark()),
@@ -4077,7 +4122,8 @@ impl Render for Workspace {
             Some(LeftTool::Project) => Some(self.render_project(cx).into_any_element()),
             Some(LeftTool::Structure) => Some(self.render_structure(cx).into_any_element()),
             Some(LeftTool::Commit) => Some(self.render_commit(cx)),
-            Some(LeftTool::Bookmarks) => Some(self.render_bookmarks(cx)),
+            Some(LeftTool::Bookmarks) => Some(self.render_bookmarks(window, cx)),
+            Some(LeftTool::Tours) => Some(self.render_tours(cx)),
             None => None,
         };
         drop(left_span);
@@ -4110,7 +4156,7 @@ impl Render for Workspace {
             (BottomTool::PythonConsole, _) => self.render_python_console(window, cx),
             (BottomTool::Packages, _) => self.render_python_packages(window, cx),
             (BottomTool::Todo, _) => self.render_todo(),
-            (BottomTool::PullRequests, _) => self.render_pull_requests(),
+            (BottomTool::PullRequests, _) => self.render_hub_window(),
             (BottomTool::Endpoints, _) => self.render_endpoints(),
             (BottomTool::Coverage, _) => self.render_coverage(),
             (BottomTool::Profiler, _) => self.render_profiler(window, cx),
@@ -4192,6 +4238,7 @@ impl Render for Workspace {
             )
             .children(self.split_cursor())
             .when(!self.zen_bars_hidden(), |d| d.child(self.render_status(cx)))
+            .children(self.render_tour_card().map(|e| fade_in("tour-in", e, Enter::Toast)))
             .children(self.render_toast(cx).map(|e| fade_in("toast-in", e, Enter::Toast)))
             .children(self.render_venv_offer(cx).map(|e| fade_in("venv-offer-in", e, Enter::Toast)))
             .children(self.render_install_offer(cx).map(|e| fade_in("install-offer-in", e, Enter::Toast)))
@@ -4249,7 +4296,7 @@ enum ToolSide {
 impl ToolSide {
     fn of(toggle: Action) -> ToolSide {
         match toggle {
-            Action::ToggleProjectWindow | Action::ToggleCommitWindow | Action::ToggleStructureWindow | Action::ToggleBookmarksWindow => ToolSide::Left,
+            Action::ToggleProjectWindow | Action::ToggleCommitWindow | Action::ToggleStructureWindow | Action::ToggleBookmarksWindow | Action::ToggleToursWindow => ToolSide::Left,
             Action::ToggleDatabaseWindow | Action::TogglePlotsWindow => ToolSide::Right,
             _ => ToolSide::Bottom,
         }

@@ -39,11 +39,12 @@ const fn tool(id: &'static str, icon: &'static str, name: &'static str, action: 
 }
 
 /// Every button, in the default order.
-static TOOLS: [ToolButton; 18] = [
+static TOOLS: [ToolButton; 19] = [
     tool("project", "project", "Project", Action::ToggleProjectWindow, Group::LeftTop),
     tool("commit", "commit", "Commit", Action::ToggleCommitWindow, Group::LeftTop),
     tool("structure", "structure", "Structure", Action::ToggleStructureWindow, Group::LeftTop),
     tool("bookmarks", "bookmarks", "Bookmarks", Action::ToggleBookmarksWindow, Group::LeftTop),
+    tool("code_tours", "tours", "Code Tours", Action::ToggleToursWindow, Group::LeftTop),
     tool("python_console", "python-console", "Python Console", Action::TogglePythonConsole, Group::LeftBottom),
     tool("python_packages", "packages", "Python Packages", Action::TogglePythonPackages, Group::LeftBottom),
     tool("services", "services", "Services", Action::ToggleServicesWindow, Group::LeftBottom),
@@ -118,6 +119,7 @@ impl Workspace {
             Action::ToggleCommitWindow => self.left == Some(LeftTool::Commit),
             Action::ToggleStructureWindow => self.left == Some(LeftTool::Structure),
             Action::ToggleBookmarksWindow => self.left == Some(LeftTool::Bookmarks),
+            Action::ToggleToursWindow => self.left == Some(LeftTool::Tours),
             Action::TogglePythonConsole => bottom(BottomTool::PythonConsole),
             Action::TogglePythonPackages => bottom(BottomTool::Packages),
             Action::ToggleServicesWindow => bottom(BottomTool::Services),
@@ -140,6 +142,7 @@ impl Workspace {
     fn tool_available(&self, a: Action, cx: &gpui::App) -> bool {
         match a {
             Action::TogglePullRequestsWindow => self.pulls.service.is_some(),
+            Action::ToggleToursWindow => self.tours.shown(),
             Action::ToggleEndpointsWindow => self.web.index.as_ref().is_some_and(|i| !i.routes.is_empty()),
             Action::ToggleCoverageWindow => self.coverage.report(cx).is_some(),
             Action::ToggleProfilerWindow => self.profile.has_profile(cx),
@@ -356,7 +359,7 @@ mod tests {
         let v = ids(&["commit", "gone", "project", "commit"]);
         assert_eq!(v.len(), TOOLS.len());
         // Structure follows Commit by default, so it comes right after it.
-        assert_eq!(&v[..5], ["commit", "structure", "bookmarks", "python_console", "python_packages"]);
+        assert_eq!(&v[..5], ["commit", "structure", "bookmarks", "code_tours", "python_console"]);
         assert_eq!(v.last(), Some(&"project"));
     }
 

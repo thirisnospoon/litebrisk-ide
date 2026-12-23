@@ -440,7 +440,7 @@ impl Workspace {
         self.popup = None;
         self.dispatch(Action::Undo, window, cx);
         self.dispatch(Action::CloseTab, window, cx);
-        eprintln!("smoke-edit2: tab closed, stored -> {:?}", self.all_bookmarks(cx).iter().map(|b| (b.line, b.mnemonic)).collect::<Vec<_>>());
+        eprintln!("smoke-edit2: tab closed, stored -> {:?}", self.all_bookmarks(cx).iter().map(|b| (b.at.line, b.at.mark.mnemonic)).collect::<Vec<_>>());
         self.open_file(&file, window, cx);
         let back = self.active_editor().map(|e| e.update(cx, |e, _| e.bookmark_lines()));
         eprintln!(

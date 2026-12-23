@@ -18,6 +18,8 @@ mod data_view;
 mod diff_view;
 mod document_view;
 mod editor;
+#[cfg(feature = "smoke")]
+mod fake_gh;
 mod file_open;
 mod folder_view;
 mod graph_view;
@@ -66,6 +68,10 @@ use workspace::Workspace;
 
 fn main() {
     platform::process::harden_dll_search();
+    #[cfg(feature = "smoke")]
+    if let Some(code) = fake_gh::run() {
+        std::process::exit(code);
+    }
     #[cfg(feature = "smoke")]
     if smoke::on("LITEBRISK_IDE_SMOKE_SOAK") {
         alloc_count::start();

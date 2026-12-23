@@ -17,13 +17,14 @@ use syntax::{Lang, SyntaxTree};
 use text::{Buffer, Movement, Selection};
 
 pub mod annotate;
-mod bookmarks;
+pub mod bookmarks;
 pub mod breakpoints;
 mod centered;
 pub mod coverage;
 pub mod profile_hints;
 mod long_line;
 pub mod run_marks;
+pub mod run_notes;
 mod scope;
 mod select;
 mod structure;
@@ -52,6 +53,7 @@ mod fold;
 mod guides;
 mod html_edit;
 mod inlay;
+mod line_card;
 mod line_end;
 pub mod test_failures;
 mod lines;
@@ -266,6 +268,7 @@ pub struct Editor {
     folds: fold::Folds,
     /// F11 / Ctrl+F11 bookmarks.
     bookmarks: bookmarks::Bookmarks,
+    line_card: Option<line_card::LineCard>,
     breakpoints: breakpoints::Breakpoints,
     /// The debugger is paused on this line (its top frame, or the frame picked in Debug).
     pub exec_line: Option<usize>,
@@ -313,6 +316,7 @@ pub struct Editor {
     /// The texts after the code: problems and the author of the caret's line, and where they
     /// were painted (editor/line_end.rs).
     line_problems: line_end::Problems,
+    run_notes: run_notes::RunNotes,
     caret_blame: line_end::CaretBlame,
     line_end_texts: line_end::PaintedTexts,
     /// What the code gave, after its lines (editor/results.rs).
@@ -631,6 +635,7 @@ impl Editor {
             selection_info: Default::default(),
             web_link: None,
             line_problems: Default::default(),
+            run_notes: Default::default(),
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
@@ -667,6 +672,7 @@ impl Editor {
             title_override: None,
             folds: Default::default(),
             bookmarks: Default::default(),
+            line_card: None,
             breakpoints: Default::default(),
             exec_line: None,
             annotation: None,
@@ -758,6 +764,7 @@ impl Editor {
             selection_info: Default::default(),
             web_link: None,
             line_problems: Default::default(),
+            run_notes: Default::default(),
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
@@ -794,6 +801,7 @@ impl Editor {
             title_override: None,
             folds: Default::default(),
             bookmarks: Default::default(),
+            line_card: None,
             breakpoints: Default::default(),
             exec_line: None,
             annotation: None,
@@ -2229,6 +2237,7 @@ impl Render for Editor {
             .when_some(self.render_middle_anchor(), |d, a| d.child(a))
             .when_some(self.render_annotation_tip(), |d, t| d.child(t))
             .when_some(self.render_vcs_popup(cx), |d, t| d.child(t))
+            .children(self.render_line_card())
             .children(self.render_vim_line())
             .children(self.render_insight(window, cx));
         gpui::div()
@@ -2521,6 +2530,7 @@ impl Element for EditorElement {
                 let _s = crate::stall::span("ed.update_line_ends");
                 ed.update_results(cx);
                 ed.update_line_problems(cx);
+                ed.update_run_notes();
                 ed.update_caret_blame(cx);
                 ed.update_test_failures();
             }

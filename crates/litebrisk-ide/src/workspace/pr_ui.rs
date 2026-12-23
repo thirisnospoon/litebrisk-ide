@@ -9,6 +9,7 @@
 pub(super) mod sign_in;
 mod write;
 
+use super::hub::{tabs_for, HubTab};
 use super::menu_ui::Entry;
 use super::{BottomTool, Workspace};
 use crate::editor::Editor;
@@ -45,6 +46,11 @@ impl Pulls {
         Self { focus: cx.focus_handle(), model: None, service: forge::detect(root).and_then(|f| f.service) }
     }
 
+    /// Issues and Actions stand beside Pull Requests.
+    pub fn on_github(&self) -> bool {
+        self.service == Some(Service::GitHub)
+    }
+
     /// The window's text fields: the New Pull Request form's, then the write bar's.
     pub fn fields(&self, cx: &gpui::App) -> Vec<Entity<Editor>> {
         let mut f = self.create_fields(cx);
@@ -66,6 +72,8 @@ pub enum PrEvent {
     FocusEditor,
     /// The action needs a trusted project (restricted mode): the workspace asks.
     NeedTrust,
+    /// Another tab of the window.
+    Tab(HubTab),
     /// Signed in to a GitLab server: from now on the project is known to be on it.
     OnService(Service),
 }
@@ -541,7 +549,10 @@ impl PrModel {
         ui_kit::tool_header()
             .border_b_1()
             .border_color(Theme::divider())
-            .child(ui_kit::tool_title(self.service.pick(tr("Pull Requests"), tr("Merge Requests"))))
+            .child(match self.service {
+                Service::GitHub => tabs_for(HubTab::Pulls, self.found.is_some(), cx, |_, tab, cx| cx.emit(PrEvent::Tab(tab))),
+                Service::GitLab => ui_kit::tool_title(tr("Merge Requests")).into_any_element(),
+            })
             .children(PrFilter::ALL.map(|f| pill(f, cx)))
             .child(
                 ui_kit::header_action("pr-refresh")
@@ -1199,6 +1210,7 @@ impl Workspace {
             PrEvent::Toast(m, err) => self.show_toast(m.clone(), *err, cx),
             PrEvent::GitChanged => self.refresh_git_now(cx),
             PrEvent::FocusEditor => self.focus_editor(window, cx),
+            PrEvent::Tab(tab) => self.show_hub(*tab, window, cx),
             PrEvent::NeedTrust => {
                 self.require_trust(cx);
             }
@@ -1222,7 +1234,7 @@ impl Workspace {
     pub(super) fn git_menu(&self, mut entries: Vec<Entry>) -> Vec<Entry> {
         if self.pulls.service == Some(Service::GitLab) {
             let own = [Action::CreatePullRequest, Action::ViewPullRequests];
-            let titles = own.map(|a| tr(a.info().title));
+            let titles = [Action::CreatePullRequest, Action::ViewPullRequests, Action::ViewActions].map(|a| tr(a.info().title));
             entries.retain(|e| !matches!(e, Entry::Item { label, .. } if titles.contains(&label.as_str())));
             let own = own.map(|a| self.action_entry(tr(self.action_title(a)), a, true, false));
             entries.extend([Entry::Separator, Entry::Submenu { label: "GitLab".into(), entries: own.into() }]);
@@ -1232,6 +1244,9 @@ impl Workspace {
 
     /// The tool window button and View › Tool Windows › Pull Requests.
     pub(super) fn toggle_pull_requests(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.reopen_hub_tab(window, cx) {
+            return;
+        }
         let m = self.pr_model(window, cx);
         self.toggle_bottom(BottomTool::PullRequests, window, cx);
         if self.bottom == Some(BottomTool::PullRequests) {
@@ -1243,11 +1258,15 @@ impl Workspace {
 
     /// Git › View Pull Requests: opens the window (never closes it).
     pub(super) fn view_pull_requests(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.hub.tab = HubTab::Pulls;
         if self.bottom != Some(BottomTool::PullRequests) {
-            self.toggle_pull_requests(window, cx);
-        } else {
-            window.focus(&self.pulls.focus);
+            return self.toggle_pull_requests(window, cx);
         }
+        if self.pulls.model.is_none() {
+            self.pr_model(window, cx).update(cx, |m, cx| m.refresh(cx));
+        }
+        window.focus(&self.pulls.focus);
+        cx.notify();
     }
 
     /// Git › Create Pull Request…: the window with the New Pull Request form.

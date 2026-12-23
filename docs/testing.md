@@ -927,6 +927,24 @@ Folder: empty. No host is contacted, but the deployment part needs a stand-in fo
 
 Compares two folders, copies to the right (nothing is written before the answer) and undoes it. Then the deployment: ssh's own error for a refused host, the first upload with its list, a file changed on both sides, the comparison and diff with the server, deleting one named file (Enter alone does not), a download and an upload on save. Then GitLab from a small server at 127.0.0.1 (`forge::fake`): a refused token, the list and details of a merge request, and an approval; the token must not be in the settings folder as text. The clipboard's text is put back. Exits with code 1 on a failure. `=folders`, `ask`, `config`, `upload`, `server`, `delete`, `login`, `gitlab` or `files` stops there, for screenshots.
 
+### `LITEBRISK_IDE_SMOKE_HUB=1`
+
+Folder: empty. Needs git. The smoke makes the folder a repository with a github.com remote and answers in the place of `gh` itself (`fake_gh.rs`; `LITEBRISK_IDE_GH` is set to this program first), so the real `gh` is not started and no host is contacted. A run in the made-up answers ends after about 12 seconds.
+
+Checks that nothing is asked before a tab is opened, the list, the graph and the end of the live run, the log with its folds, search, errors and links to the code, annotations, artifacts, trends, the form of a workflow, the marks, issues, a comment that is sent only after the question, a new issue, and starting and changing tasks. Exits with code 1 on a failure. `=live`, `failed`, `matrix`, `log`, `notes`, `artifacts`, `trend`, `form`, `code`, `issue`, `new-issue`, `tasks` or `git` stops there, for screenshots.
+
+### `LITEBRISK_IDE_SMOKE_NOTES=1|hold`
+
+Folder: empty. Writes two files, one with CRLF, and descriptions of bookmarks in them.
+
+Checks the description after the code, that bookmarks are found after another program changed an open and a closed file, that one whose line is gone is listed as lost and comes back, a moved file, removing and restoring, and that nothing is written into the project. Exits with code 1 on a failure. `=hold` leaves the window open.
+
+### `LITEBRISK_IDE_SMOKE_TOURS=1|hold|edit`
+
+Folder: empty. Makes a tour of two steps at the caret, then adds one made elsewhere and a broken one.
+
+Checks that the window comes only with tours, playing back and forth, steps found after the code moved, a line that is gone, a step without a place, a path out of the project, and that playing changes no file. Exits with code 1 on a failure. `=hold` stays at a step, `=edit` at its fields.
+
 ### `LITEBRISK_IDE_SMOKE_TOUCHES=1|hold`
 
 Folder: empty. Needs git and ruff. Makes the folder a Git repository with one commit of `touches.py` and a GitHub remote whose URL holds a password.

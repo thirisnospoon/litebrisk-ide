@@ -70,6 +70,14 @@ actions! {
     ToggleBookmark => "Toggle Bookmark", "Navigate";
     ToggleBookmarkWithMnemonic => "Toggle Bookmark with Mnemonic", "Navigate";
     ShowBookmarks => "Show Bookmarks", "Navigate";
+    EditBookmark => "Edit Bookmark Description…", "Navigate";
+    RestoreBookmark => "Restore Removed Bookmark", "Navigate";
+    ExportBookmarks => "Export Bookmarks to Markdown…", "Navigate";
+    NewTour => "New Code Tour…", "Code Tours";
+    AddTourStep => "Add Code Tour Step…", "Code Tours";
+    TourNext => "Next Step of Code Tour", "Code Tours";
+    TourBack => "Previous Step of Code Tour", "Code Tours";
+    EndTour => "End Code Tour", "Code Tours";
 
     // Find / replace
     Find => "Find", "Find";
@@ -347,6 +355,7 @@ actions! {
     ShowTimeLine => "Local History: Show Time Line", "Local History";
     PutLabel => "Local History: Put Label…", "Local History";
     ViewPullRequests => "View Pull Requests", "Git";
+    ViewActions => "View GitHub Actions", "Git";
     CreatePullRequest => "Create Pull Request…", "Git";
     ContinueRebase => "Continue Rebase", "Git";
     AbortRebase => "Abort Rebase", "Git";
@@ -354,6 +363,9 @@ actions! {
     NewScratchFile => "Scratch File", "File";
 
     // Database
+    OpenTask => "Open Task…", "Tasks & Contexts";
+    CreateIssue => "Create Issue…", "Tasks & Contexts";
+    ViewIssues => "View Issues", "Tasks & Contexts";
     ExecuteQuery => "Execute", "Database";
     NewDataSource => "New Data Source", "Database";
     DataSourceProperties => "Data Source Properties", "Database";
@@ -411,6 +423,7 @@ actions! {
     TogglePlotsWindow => "Plots", "Tool Windows";
     ToggleProjectWindow => "Project", "Tool Windows";
     ToggleBookmarksWindow => "Bookmarks", "Tool Windows";
+    ToggleToursWindow => "Code Tours", "Tool Windows";
     ToggleFindWindow => "Find", "Tool Windows";
     ToggleRunWindow => "Run", "Tool Windows";
     ToggleDebugWindow => "Debug", "Tool Windows";

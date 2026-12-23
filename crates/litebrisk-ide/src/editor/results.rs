@@ -191,7 +191,7 @@ impl Editor {
     pub fn result_behind_problem(&self, request: u64) -> Option<SharedString> {
         let i = self.results.asked.iter().find(|i| i.request == request)?;
         let line = self.buffer.pos_to_line_col(i.at).0;
-        (self.shown_problem(line, true).is_some() || self.failure_text(line).is_some()).then(|| i.text.clone())
+        (self.shown_problem(line, true).is_some() || self.failure_text(line).is_some() || self.run_note(line).is_some()).then(|| i.text.clone())
     }
 
     /// The pointer moved; true over a result.

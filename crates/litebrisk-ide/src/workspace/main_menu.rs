@@ -96,7 +96,8 @@ impl Workspace {
                 if n > 0 {
                     v.push(Entry::Separator);
                 }
-                v.extend(ALL_ACTIONS.iter().filter(|x| x.info().group == *g).map(|x| self.action_entry(tr(x.info().title), *x, self.action_enabled(*x, cx), editor)));
+                let there = |x: &&A| x.info().group == *g && (**x != A::ToggleToursWindow || self.tours.shown());
+                v.extend(ALL_ACTIONS.iter().filter(there).map(|x| self.action_entry(tr(x.info().title), *x, self.action_enabled(*x, cx), editor)));
             }
             v
         };
@@ -138,6 +139,9 @@ impl Workspace {
                 let mut v = group(&["Tools"], false);
                 v.extend([Entry::Separator, self.deploy_menu(false), Entry::Separator]);
                 v.extend(group(&["Python Console", "Python Packages", "Python Environment", "Database"], false));
+                v.push(Entry::Separator);
+                v.push(sub(tr("Tasks & Contexts"), group(&["Tasks & Contexts"], false)));
+                v.push(sub(tr("Code Tours"), group(&["Code Tours"], false)));
                 v
             }),
             sub(tr("Window"), group(&["Window"], false)),

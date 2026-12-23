@@ -637,6 +637,7 @@ impl Workspace {
         let Some(mut guard) = self.git_mut(cx) else { return };
         let g = &mut *guard;
         g.refreshing = false;
+        let first = !g.loaded;
         let mut head_changed = false;
         let mut branches = None;
         match st {
@@ -669,12 +670,20 @@ impl Workspace {
             for e in eds {
                 self.load_vcs_base(e, cx);
             }
+            // Another branch: the list says which bookmarks have a line there.
+            if self.left == Some(super::LeftTool::Bookmarks) {
+                self.check_bookmarks(cx);
+            }
         }
         if let Some((old, new)) = branches {
             self.branch_seen(old, new, cx);
         }
         self.reveal_pending(cx);
         self.refresh_annotations(head_changed, cx);
+        if first {
+            self.task_message(cx);
+        }
+        self.refresh_marks(cx);
         // New conflicts (a merge, pull or rebase stopped): show them.
         let show = self.git_mut(cx).is_some_and(|mut g| {
             let n = g.status.changes.iter().filter(|c| c.status == FileStatus::Conflict).count();
@@ -1180,7 +1189,7 @@ impl Workspace {
         }
     }
 
-    /// After a commit: the message box is empty again, and Commit and Push… goes on to Push.
+    /// After a commit: the message box is empty again (or names the open task), and Commit and Push… goes on to Push.
     pub(super) fn committed(&mut self, push: bool, cx: &mut Context<Self>) {
         if push {
             self.open_push_dialog(cx);
@@ -1201,6 +1210,7 @@ impl Workspace {
                 cx.notify();
             });
         }
+        self.task_message(cx);
     }
 
     /// Commit once more with the files the Git hooks changed.
@@ -2099,6 +2109,7 @@ impl Workspace {
                             // On a narrow log the labels, the author and the date give way (cut
                             // with "…") before the subject goes below a readable width.
                             .child(div().flex().items_center().gap(px(4.)).flex_shrink().overflow_hidden().min_w(px(pills_min)).children(refs))
+                            .children(this.commit_mark(("commit-run", i), &c.hash, cx))
                             .child(
                                 div()
                                     .pl(px(6.))

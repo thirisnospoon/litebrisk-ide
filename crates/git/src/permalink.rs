@@ -171,6 +171,22 @@ pub fn base_line(changes: &[crate::LineChange], line: usize) -> Option<usize> {
     line.checked_add_signed(shift)
 }
 
+/// The other way round: the line of the changed text that `line` of the base is. None for a
+/// line that was changed or deleted.
+pub fn changed_line(changes: &[crate::LineChange], line: usize) -> Option<usize> {
+    let mut shift = 0isize;
+    for c in changes {
+        if c.base.start > line {
+            break;
+        }
+        if c.base.contains(&line) {
+            return None;
+        }
+        shift += c.lines.len() as isize - c.base.len() as isize;
+    }
+    line.checked_add_signed(shift)
+}
+
 impl Repo {
     /// A link to the 1-based `lines` (first, last) of `rel` at `rev` (HEAD, or the commit an
     /// editor shows the file at). `text` is the editor's: its lines are looked up in the
@@ -250,6 +266,19 @@ mod tests {
         assert_eq!(link("ssh://git@github.corp.example:2222/o/r", "a.py", (1, 1)), Some(format!("https://github.corp.example/o/r/blob/{SHA}/a.py#L1")));
         assert_eq!(link("http://gitlab:8080/o/r.git", "a.py", (1, 1)), Some(format!("http://gitlab:8080/o/r/-/blob/{SHA}/a.py#L1")));
         assert_eq!(link("https://acme.ghe.com/o/r", "README.md", (2, 2)), Some(format!("https://acme.ghe.com/o/r/blob/{SHA}/README.md?plain=1#L2")));
+    }
+
+    #[test]
+    fn lines_there_and_back() {
+        let (base, now) = ("a\nb\nc\nd\ne\n", "new\na\nB\nc\ne\n");
+        let c = crate::line_changes(base, now);
+        assert_eq!((0..5).map(|l| changed_line(&c, l)).collect::<Vec<_>>(), [Some(1), None, Some(3), None, Some(4)]);
+        for l in 0..5 {
+            if let Some(n) = changed_line(&c, l) {
+                assert_eq!(base_line(&c, n), Some(l));
+            }
+        }
+        assert_eq!(changed_line(&[], 7), Some(7));
     }
 
     #[test]

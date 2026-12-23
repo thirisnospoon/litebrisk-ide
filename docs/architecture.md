@@ -59,6 +59,8 @@ of `src/`.
 | `terminal` | 1,282 | 6 | proc | The PTY (ConPTY, openpty) and VT emulation through `alacritty_terminal`. |
 | `db` | 1,777 | 14 | | PostgreSQL, MySQL / MariaDB and SQLite: connections, schema, queries. |
 | `history` | 465 | 3 | platform, git | Local History: revisions of a file at every save and before risky edits (gzip, in the settings folder), folder history, labels, pruning. |
+| `hub` | 2,574 | 30 | git, i18n | Runs of pipelines and issues behind the `Service` trait, with GitHub through `gh`: the job graph, logs, annotations, trends, polling pace, the form of a workflow. |
+| `tours` | 418 | 7 | | Code tours (`.tours/*.tour`): reading and writing them, finding a step's line again. |
 | `tabular` | 586 | 14 | | CSV and TSV text: finding the delimiter, an index of the rows, fields read by position, sort and filter, and which column each piece of the text is in. |
 | `mermaid` | 2,969 | 14 | | Mermaid diagrams: parsers (flowcharts, sequence and state diagrams, pie charts) and the layout into shapes that the app paints; also the boxes of the database and project diagrams (`boxes.rs`) and the SVG export. |
 | `web` | 1,087 | 7 | project | Django / FastAPI / Flask routes and template references. |

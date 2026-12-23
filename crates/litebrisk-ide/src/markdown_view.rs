@@ -87,11 +87,27 @@ pub struct Prepared {
     code_ix: Vec<usize>,
 }
 
+/// The part of `Prepared` that takes time; a background thread may make it.
+pub struct Parsed {
+    doc: Document,
+    code: CodeSpans,
+    images: ImageFiles,
+}
+
+impl Parsed {
+    pub fn new(text: &str, dir: &Path) -> Parsed {
+        let doc = markdown::parse(text);
+        Parsed { code: highlight_code(&doc), images: image_files(&doc, dir), doc }
+    }
+
+    pub fn prepared(self) -> Prepared {
+        Prepared { code_ix: code_starts(&self.doc), doc: self.doc, code: self.code, images: sources(self.images) }
+    }
+}
+
 impl Prepared {
     pub fn new(text: &str, dir: &Path) -> Prepared {
-        let doc = markdown::parse(text);
-        let images = sources(image_files(&doc, dir));
-        Self::from_document(doc, images)
+        Parsed::new(text, dir).prepared()
     }
 
     /// A document that was not written in Markdown, with its pictures.

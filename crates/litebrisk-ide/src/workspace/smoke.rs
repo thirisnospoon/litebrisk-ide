@@ -25,6 +25,7 @@ mod git;
 mod gitflow;
 mod gutter;
 mod hang;
+mod hub;
 mod httpclient;
 mod ide_settings;
 mod intel;
@@ -41,6 +42,7 @@ mod mouse;
 mod multi;
 mod node;
 mod notebook;
+mod notes;
 mod open;
 mod osbar;
 mod packages;
@@ -79,6 +81,7 @@ mod test_runners;
 mod test_view;
 mod text_tools;
 mod tour;
+mod tours;
 mod ts;
 mod touches;
 mod typing;
@@ -118,6 +121,15 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SETTINGSZIP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.settings_zip_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_NOTES").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.notes_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_TOURS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.tours_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_HUB").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.hub_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_LOOK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.look_smoke(window, cx));

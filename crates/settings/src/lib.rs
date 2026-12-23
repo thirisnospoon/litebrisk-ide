@@ -192,6 +192,16 @@ pub struct Settings {
     pub shown_shortcuts: ShownShortcuts,
     /// Help › My Productivity: count the lines written, tests, commits and time of each day.
     pub my_day: bool,
+    /// Tools › GitHub: the Actions and the Issues tab beside Pull Requests, with what they show
+    /// elsewhere (marks of commits, the gutter of a workflow, Tasks & Contexts).
+    pub actions: bool,
+    pub issues: bool,
+    /// The name of the branch that work on an issue starts with: `{number}`, `{title}`, `{user}`.
+    pub issue_branch: String,
+    /// The first line of a bookmark's description after its line of code.
+    pub bookmark_notes: bool,
+    /// Code tours: the window, and playing them in the editor.
+    pub code_tours: bool,
 }
 
 /// When the shortcuts that are pressed show on the screen.
@@ -305,6 +315,8 @@ impl MapWidth {
 
 pub const DEFAULT_THEME: &str = "dark";
 
+pub const DEFAULT_ISSUE_BRANCH: &str = "{number}-{title}";
+
 /// The default for "Soft-wrap these files".
 pub const DEFAULT_SOFT_WRAP_FILES: &str = "*.md; *.txt; *.rst; *.adoc";
 
@@ -397,6 +409,11 @@ impl Default for Settings {
             presentation_font_size: DEFAULT_PRESENTATION_FONT_SIZE,
             shown_shortcuts: ShownShortcuts::Presentation,
             my_day: true,
+            actions: true,
+            issues: true,
+            issue_branch: DEFAULT_ISSUE_BRANCH.into(),
+            bookmark_notes: true,
+            code_tours: true,
         }
     }
 }
@@ -467,6 +484,10 @@ static PRESENTATION_SIZE: AtomicU32 = AtomicU32::new(0);
 static SPACING: AtomicU32 = AtomicU32::new(0);
 static SHOWN_SHORTCUTS: AtomicU32 = AtomicU32::new(ShownShortcuts::Presentation as u32);
 static MY_DAY: AtomicBool = AtomicBool::new(true);
+static ACTIONS: AtomicBool = AtomicBool::new(true);
+static ISSUES: AtomicBool = AtomicBool::new(true);
+static BOOKMARK_NOTES: AtomicBool = AtomicBool::new(true);
+static CODE_TOURS: AtomicBool = AtomicBool::new(true);
 static CURRENT: RwLock<Option<Settings>> = RwLock::new(None);
 
 fn path() -> std::path::PathBuf {
@@ -626,6 +647,13 @@ fn read(p: &Path) -> Settings {
                 s.shown_shortcuts = w;
             }
             s.my_day = flag("my_day").unwrap_or(s.my_day);
+            s.actions = flag("github_actions").unwrap_or(s.actions);
+            s.issues = flag("github_issues").unwrap_or(s.issues);
+            s.bookmark_notes = flag("bookmark_notes").unwrap_or(s.bookmark_notes);
+            s.code_tours = flag("code_tours").unwrap_or(s.code_tours);
+            if let Some(t) = v.get("issue_branch").and_then(|t| t.as_str()) {
+                s.issue_branch = t.to_string();
+            }
             if let Some(l) = v.get("language").and_then(|t| t.as_str()) {
                 s.language = l.to_string();
             }
@@ -718,6 +746,10 @@ pub fn apply(s: &Settings) {
     SPACING.store(s.line_spacing.to_bits(), Ordering::Relaxed);
     SHOWN_SHORTCUTS.store(s.shown_shortcuts as u32, Ordering::Relaxed);
     MY_DAY.store(s.my_day, Ordering::Relaxed);
+    ACTIONS.store(s.actions, Ordering::Relaxed);
+    ISSUES.store(s.issues, Ordering::Relaxed);
+    BOOKMARK_NOTES.store(s.bookmark_notes, Ordering::Relaxed);
+    CODE_TOURS.store(s.code_tours, Ordering::Relaxed);
     i18n::set_language(language_in_use(&s.language));
     if let Ok(mut c) = CURRENT.write() {
         *c = Some(s.clone());
@@ -846,6 +878,11 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "presentation_font_size": (s.presentation_font_size as f64 * 10.0).round() / 10.0,
         "shown_shortcuts": s.shown_shortcuts.as_str(),
         "my_day": s.my_day,
+        "github_actions": s.actions,
+        "github_issues": s.issues,
+        "issue_branch": s.issue_branch,
+        "bookmark_notes": s.bookmark_notes,
+        "code_tours": s.code_tours,
         "soft_wrap_files": s.soft_wrap_files,
         "soft_wrap_indent": s.soft_wrap_indent,
         "soft_wrap_extra_indent": s.soft_wrap_extra_indent,
@@ -1134,6 +1171,22 @@ pub fn my_day() -> bool {
     MY_DAY.load(Ordering::Relaxed)
 }
 
+pub fn actions() -> bool {
+    ACTIONS.load(Ordering::Relaxed)
+}
+
+pub fn bookmark_notes() -> bool {
+    BOOKMARK_NOTES.load(Ordering::Relaxed)
+}
+
+pub fn code_tours() -> bool {
+    CODE_TOURS.load(Ordering::Relaxed)
+}
+
+pub fn issues() -> bool {
+    ISSUES.load(Ordering::Relaxed)
+}
+
 pub fn font_size() -> f32 {
     let v = f32::from_bits(PRESENTATION_SIZE.load(Ordering::Relaxed));
     if v > 0.0 {
@@ -1301,6 +1354,11 @@ mod tests {
             presentation_font_size: 30.0,
             shown_shortcuts: ShownShortcuts::Always,
             my_day: false,
+            actions: false,
+            issues: false,
+            issue_branch: "{user}/{number}".into(),
+            bookmark_notes: false,
+            code_tours: false,
         }
     }
 
@@ -1405,6 +1463,11 @@ mod tests {
             "presentation_font_size": 22.0,
             "shown_shortcuts": "presentation",
             "my_day": true,
+            "github_actions": true,
+            "github_issues": true,
+            "issue_branch": "{number}-{title}",
+            "bookmark_notes": true,
+            "code_tours": true,
             "soft_wrap_files": "*.md; *.txt; *.rst; *.adoc",
             "soft_wrap_indent": true,
             "soft_wrap_extra_indent": 0,

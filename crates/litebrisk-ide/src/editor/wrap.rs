@@ -50,6 +50,13 @@ pub(super) fn break_line(text: &[char], width: usize, indent: usize) -> Vec<usiz
 }
 
 impl Editor {
+    /// A text of several lines in a small field: a long line goes on below.
+    pub fn text_area(text: &str, cx: &mut gpui::Context<Self>) -> Self {
+        let mut e = Self::scratch(text, cx);
+        e.wrap.on = true;
+        e
+    }
+
     pub fn soft_wrap(&self) -> bool {
         self.wrap.on
     }

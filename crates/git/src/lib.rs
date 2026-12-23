@@ -42,7 +42,7 @@ pub use hooks::{CommitError, CommitRun, Contents, HookFailure};
 pub use link::{repo_link, RepoLink};
 pub use log_ops::ResetMode;
 pub use log_query::LogQuery;
-pub use permalink::{base_line, LinkError, Permalink, WebRepo};
+pub use permalink::{base_line, changed_line, LinkError, Permalink, WebRepo};
 pub use merge::{lines_of, merge3, resolve_simple, Chunk, ConflictVersions};
 pub use news::{News, NewsCommit};
 pub use partial::{compose, hunk_key, hunk_state, hunks, is_binary, line_excluded, line_key, set_hunk, toggle_line, valid_keys};

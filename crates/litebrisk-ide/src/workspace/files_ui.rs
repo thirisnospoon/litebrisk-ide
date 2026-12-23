@@ -374,6 +374,7 @@ impl Workspace {
             self.ty_close(&p);
         }
         self.retarget_big(from, to, cx);
+        self.move_bookmarks(|p| under(p, from).then(|| if p == from { to.to_path_buf() } else { to.join(p.strip_prefix(from).unwrap_or(Path::new(""))) }), cx);
         for p in self.recent.iter_mut() {
             if under(p, from) {
                 *p = if *p == from { to.to_path_buf() } else { to.join(p.strip_prefix(from).unwrap_or(Path::new(""))) };
@@ -440,6 +441,7 @@ impl Workspace {
                     this.ty_files_rescanned(&created, &deleted);
                 }
                 this.files = Some(Arc::new(list));
+                this.tours_changed(cx);
                 this.symbols.stale = true;
                 this.ensure_symbols(cx);
                 cx.notify();
@@ -589,6 +591,11 @@ impl Workspace {
         };
         let mut v = self.new_entries(self.target_dir());
         v.push(Entry::Separator);
+        if !is_dir && settings::code_tours() && tours::is_tour(&path) {
+            let p = path.clone();
+            v.push(Entry::Item { label: tr("Start Tour").into(), shortcut: String::new(), enabled: true, run: Rc::new(move |this: &mut Workspace, window, cx| this.start_tour_file(&p, window, cx)) });
+            v.push(Entry::Separator);
+        }
         // A folder: search it, or run the tests in it (Ctrl+Shift+F10 on a folder does the same).
         if is_dir {
             let d = path.clone();

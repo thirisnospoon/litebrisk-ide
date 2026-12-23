@@ -29,6 +29,8 @@ pub enum RunTarget {
     Cell,
     /// A command in a code block of a Markdown file, or all of a block's on its fence.
     Shell(Box<markdown::shell::ShellBlock>),
+    /// A workflow of GitHub Actions: how its last run ended.
+    Workflow,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -36,6 +38,9 @@ pub struct RunMark {
     pub line: usize,
     pub target: RunTarget,
 }
+
+/// The key of a workflow's last run among the test results.
+pub const WORKFLOW: &str = "";
 
 /// Width of the icon column right of the line numbers (Python editors only).
 pub const SLOT: f32 = 16.;
@@ -146,6 +151,13 @@ fn marks_for(text: &str, test_file: bool, name: &str, js: bool) -> Vec<RunMark> 
     if name == run::hooks::CONFIG {
         return run::hooks::config_marks(text).into_iter().map(|(line, m)| RunMark { line, target: RunTarget::Hook(m) }).collect();
     }
+    if name.ends_with(".yml") || name.ends_with(".yaml") {
+        // Only a workflow has the slot. Before `name:` is typed there is nothing to mark.
+        if text.trim().is_empty() {
+            return Vec::new();
+        }
+        return vec![RunMark { line: hub::workflow::Definition::parse(text).line, target: RunTarget::Workflow }];
+    }
     if name == "package.json" {
         run::node::scripts(text).into_iter().map(|s| RunMark { line: s.line, target: RunTarget::Npm(s.name) }).collect()
     } else {
@@ -189,12 +201,22 @@ impl Editor {
                 || self.is_stylesheet()
                 || matches!(self.file_name().as_str(), n if n == "package.json" || n == run::hooks::CONFIG || is_docker_name(n) || http_client::is_http_path(std::path::Path::new(n)))
                 || (settings::doc_commands() && is_markdown_name(&self.file_name()))
-                || self.is_js_test())
+                || self.is_js_test()
+                || (settings::actions() && self.is_workflow()))
         {
             px(SLOT)
         } else {
             px(0.)
         }
+    }
+
+    #[cfg(feature = "smoke")]
+    pub fn workflow_result(&self) -> Option<TestStatus> {
+        self.test_status(&RunTarget::Workflow)
+    }
+
+    pub fn is_workflow(&self) -> bool {
+        self.path.as_deref().is_some_and(|p| hub::workflow::of_path(p).is_some())
     }
 
     /// A JS / TS test file of a package with Vitest or Jest.
@@ -304,6 +326,7 @@ impl Editor {
     pub fn test_status(&self, target: &RunTarget) -> Option<TestStatus> {
         match target {
             RunTarget::Test(scope) => self.test_results.get(&scope_key(scope)).copied(),
+            RunTarget::Workflow => self.test_results.get(WORKFLOW).copied(),
             RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http | RunTarget::Hook(_) | RunTarget::Cell | RunTarget::Shell(_) => None,
         }
     }

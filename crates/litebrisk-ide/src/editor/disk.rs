@@ -227,13 +227,16 @@ impl Editor {
             self.buffer.mark_saved();
             return false;
         }
+        let marks = self.bookmarks_snapshot();
         if placeholder {
             self.buffer.reset_text(&text);
+            self.find_bookmarks(marks);
             return true;
         }
-        // Edits only the changed lines: the caret, breakpoints and bookmarks follow their text.
+        // Edits only the changed lines: the caret, and breakpoints follow their text.
         self.buffer.set_text(&text);
         self.buffer.mark_saved();
+        self.find_bookmarks(marks);
         true
     }
 

@@ -24,6 +24,7 @@ const HELPERS: &[(&str, &str, usize, &str)] = &[
     ("vcs_popup.rs", "tool", 1, ""),
     ("merge_view.rs", "mini", 1, ""),
     ("window.rs", "tool", 1, "tw-"),
+    ("log_view.rs", "tool", 1, ""),
     ("terminal_view.rs", "button", 1, "tw-"),
     ("terminal_view.rs", "toggle", 1, "tw-"),
 ];
