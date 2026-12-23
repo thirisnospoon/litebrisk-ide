@@ -6,6 +6,8 @@
 pub mod github;
 pub mod graph;
 pub mod issues;
+#[cfg(test)]
+mod live_tests;
 pub mod log;
 pub mod poll;
 pub mod runs;
