@@ -8,6 +8,7 @@
 #[cfg(feature = "smoke")]
 mod alloc_count;
 mod ago;
+mod big_view;
 mod cli;
 mod code_picture;
 mod crash;
@@ -17,6 +18,7 @@ mod diff_view;
 mod editor;
 mod file_open;
 mod grid_view;
+mod hex_view;
 mod http_view;
 mod icons;
 mod image_view;

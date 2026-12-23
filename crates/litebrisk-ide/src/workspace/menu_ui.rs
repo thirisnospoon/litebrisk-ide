@@ -168,7 +168,8 @@ impl Workspace {
             | A::GridSubmit
             | A::GridRevert
             | A::GridExport => self.db_action_enabled(a, cx),
-            A::ToggleCsvTable => self.active_editor().is_some_and(|e| e.read(cx).is_table()),
+            A::ToggleLogView => settings::log_view() && self.active_path(cx).is_some_and(crate::big_view::is_log_path),
+            A::ToggleCsvTable => self.active_path(cx).is_some_and(tabular::is_table_path),
             A::CopyCodeAsPicture => self.picture_editor(cx).is_some(),
             _ => true,
         }
@@ -326,7 +327,7 @@ impl Workspace {
         let path = if self.tree_focus.is_focused(window) {
             self.selected_path().map(|(_, p, _)| p)
         } else {
-            self.active_editor().and_then(|e| e.read(cx).path.clone())
+            self.active_path(cx).map(std::path::Path::to_path_buf)
         };
         match path {
             Some(p) => self.copy_path(&p, cx),

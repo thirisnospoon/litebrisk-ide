@@ -517,6 +517,9 @@ impl Workspace {
 
     fn jump(&mut self, to: &NavPos, window: &mut Window, cx: &mut Context<Self>) {
         self.open_file(&to.path, window, cx);
+        if self.big_go_to(Some(to.line), to.col, cx) {
+            return;
+        }
         if let Some(ed) = self.active_editor().cloned() {
             ed.update(cx, |e, cx| e.select_on_line(to.line, to.col..to.col, cx));
         }

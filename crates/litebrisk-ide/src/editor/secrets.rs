@@ -120,8 +120,16 @@ const PREFIXES: &[(&str, usize, bool)] = &[
 
 /// The secrets of one line, as char columns.
 pub(super) fn scan(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
+    if line.len() > MAX_LINE {
+        return Vec::new();
+    }
+    scan_part(line, env, pem)
+}
+
+/// The secrets of a line or a part of one, however long.
+fn scan_part(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
     let line = line.trim_end_matches(['\n', '\r']);
-    if line.len() > MAX_LINE || line.len() < 8 {
+    if line.len() < 8 {
         return Vec::new();
     }
     let c: Vec<char> = line.chars().collect();
@@ -536,6 +544,28 @@ pub fn masked_message(text: &str) -> String {
         }
     }
     out.extend(&chars[at..]);
+    out
+}
+
+/// The places (in bytes) of a line, or a part of one, that Hide Secrets hides now, for the views
+/// that are not this editor. The one with `caret` inside is revealed, as in the editor.
+pub fn hidden_secrets(text: &str, path: Option<&std::path::Path>, pem: bool, caret: Option<usize>) -> Vec<Range<usize>> {
+    if !settings::hide_secrets() {
+        return Vec::new();
+    }
+    let found = scan_part(text, env_like(path), pem);
+    if found.is_empty() {
+        return Vec::new();
+    }
+    let starts: Vec<usize> = text.char_indices().map(|c| c.0).chain([text.len()]).collect();
+    let mut out: Vec<Range<usize>> = found.into_iter().map(|r| starts[r.start]..starts[r.end]).collect();
+    out.retain(|r| {
+        let h = hash(&text[r.clone()]);
+        if caret.is_some_and(|c| r.start < c && c < r.end) {
+            reveal(h);
+        }
+        revealed_at(h).is_none()
+    });
     out
 }
 

@@ -92,6 +92,8 @@ actions! {
     CommentLine => "Comment with Line Comment", "Code";
     CommentBlock => "Comment with Block Comment", "Code";
     ReformatCode => "Reformat Code", "Code";
+    MinifyJson => "Minify JSON", "Code";
+    SortJsonKeys => "Sort JSON Keys", "Code";
     OptimizeImports => "Optimize Imports", "Code";
     CodeCleanup => "Code Cleanup", "Code";
     InspectCode => "Inspect Code...", "Code";
@@ -244,6 +246,7 @@ actions! {
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
     ToggleVimMode => "Vim Mode", "Active Editor";
     ToggleCsvTable => "CSV as Table", "Active Editor";
+    ToggleLogView => "Log View", "Active Editor";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
     OpenSelected => "Open / Jump to Source", "File";

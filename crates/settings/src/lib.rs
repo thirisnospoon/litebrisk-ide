@@ -124,6 +124,10 @@ pub struct Settings {
     pub env_names: bool,
     /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
     pub package_versions: bool,
+    /// Log files have the Log view: levels in color, filters, following.
+    pub log_view: bool,
+    /// Offer to format JSON that is on one line.
+    pub format_offer: bool,
     /// Editor › Appearance: matching brackets coloured by nesting depth.
     pub rainbow_brackets: bool,
     /// Comments that begin with `!`, `?`, TODO or FIXME in a colour of their own.
@@ -286,6 +290,8 @@ impl Default for Settings {
             code_vision_usages: true,
             env_names: true,
             package_versions: true,
+            log_view: true,
+            format_offer: true,
             rainbow_brackets: true,
             comment_marks: true,
             line_problems: LineProblems::All,
@@ -303,6 +309,8 @@ static SPELL_CHECK: AtomicBool = AtomicBool::new(true);
 static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
 static ENV_NAMES: AtomicBool = AtomicBool::new(true);
 static PACKAGE_VERSIONS: AtomicBool = AtomicBool::new(true);
+static LOG_VIEW: AtomicBool = AtomicBool::new(true);
+static FORMAT_OFFER: AtomicBool = AtomicBool::new(true);
 static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
 static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
@@ -459,6 +467,8 @@ fn read(p: &Path) -> Settings {
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
             s.env_names = flag("env_names").unwrap_or(s.env_names);
             s.package_versions = flag("package_versions").unwrap_or(s.package_versions);
+            s.log_view = flag("log_view").unwrap_or(s.log_view);
+            s.format_offer = flag("format_offer").unwrap_or(s.format_offer);
             s.rainbow_brackets = flag("rainbow_brackets").unwrap_or(s.rainbow_brackets);
             s.comment_marks = flag("comment_marks").unwrap_or(s.comment_marks);
             s.line_blame = flag("line_blame").unwrap_or(s.line_blame);
@@ -508,6 +518,8 @@ pub fn apply(s: &Settings) {
     CODE_VISION_USAGES.store(s.code_vision_usages, Ordering::Relaxed);
     ENV_NAMES.store(s.env_names, Ordering::Relaxed);
     PACKAGE_VERSIONS.store(s.package_versions, Ordering::Relaxed);
+    LOG_VIEW.store(s.log_view, Ordering::Relaxed);
+    FORMAT_OFFER.store(s.format_offer, Ordering::Relaxed);
     CELEBRATE_TESTS.store(s.celebrate_tests, Ordering::Relaxed);
     RAINBOW_BRACKETS.store(s.rainbow_brackets, Ordering::Relaxed);
     COMMENT_MARKS.store(s.comment_marks, Ordering::Relaxed);
@@ -637,6 +649,8 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "code_vision_usages": s.code_vision_usages,
         "env_names": s.env_names,
         "package_versions": s.package_versions,
+        "log_view": s.log_view,
+        "format_offer": s.format_offer,
         "rainbow_brackets": s.rainbow_brackets,
         "comment_marks": s.comment_marks,
         "line_problems": s.line_problems.as_str(),
@@ -826,6 +840,12 @@ pub fn env_names() -> bool {
     ENV_NAMES.load(Ordering::Relaxed)
 }
 
+pub fn log_view() -> bool {
+    LOG_VIEW.load(Ordering::Relaxed)
+}
+pub fn format_offer() -> bool {
+    FORMAT_OFFER.load(Ordering::Relaxed)
+}
 pub fn package_versions() -> bool {
     PACKAGE_VERSIONS.load(Ordering::Relaxed)
 }
@@ -979,6 +999,8 @@ mod tests {
             code_vision_usages: false,
             env_names: false,
             package_versions: false,
+            log_view: false,
+            format_offer: false,
             rainbow_brackets: false,
             comment_marks: false,
             line_problems: LineProblems::Caret,
@@ -1058,6 +1080,8 @@ mod tests {
             "code_vision_usages": true,
             "env_names": true,
             "package_versions": true,
+            "log_view": true,
+            "format_offer": true,
             "rainbow_brackets": true,
             "comment_marks": true,
             "line_problems": "all",

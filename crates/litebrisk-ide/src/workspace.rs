@@ -52,6 +52,7 @@ mod theme_ui;
 mod support_ui;
 mod auto_test_ui;
 mod before_launch_ui;
+mod big_ui;
 mod biome_ui;
 mod class_refactor_ui;
 mod code_vision_ui;
@@ -332,6 +333,10 @@ pub enum Tab {
     Image(Entity<crate::image_view::ImageView>),
     /// A Jupyter notebook.
     Notebook(Entity<crate::notebook_view::NotebookView>),
+    /// A large file or a log.
+    Big(Entity<crate::big_view::BigView>),
+    /// A binary file.
+    Hex(Entity<crate::hex_view::HexView>),
 }
 
 impl Tab {
@@ -344,6 +349,8 @@ impl Tab {
             Tab::Merge(m) => m.entity_id(),
             Tab::Image(v) => v.entity_id(),
             Tab::Notebook(v) => v.entity_id(),
+            Tab::Big(v) => v.entity_id(),
+            Tab::Hex(v) => v.entity_id(),
         }
     }
 
@@ -359,6 +366,8 @@ impl Tab {
             Tab::Data(v) => v.read(cx).focus_handle(cx),
             Tab::Image(v) => v.read(cx).focus_handle(cx),
             Tab::Notebook(v) => v.read(cx).tab_focus(cx),
+            Tab::Big(v) => v.read(cx).focus_handle(cx),
+            Tab::Hex(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -583,6 +592,10 @@ pub struct Workspace {
     services: services_ui::Services,
     /// Markdown previews and HTTP Client bars of open editors.
     companions: companion_ui::Companions,
+    big: big_ui::BigTabs,
+    /// Smokes that check the text right after an action: ruff runs on the UI thread.
+    #[cfg(feature = "smoke")]
+    ruff_at_once: bool,
     http: http_ui::Http,
     compare: compare_ui::Compare,
     docker: docker_ui::Docker,
@@ -866,7 +879,16 @@ impl Workspace {
         });
         // Closing the window saves everything first, without asking.
         let me = cx.entity().downgrade();
-        window.on_window_should_close(cx, move |_, cx| me.update(cx, |this, cx| this.save_all_for_quit(cx)).unwrap_or(true));
+        window.on_window_should_close(cx, move |_, cx| {
+            let close = |this: &mut Self, cx: &mut Context<Self>| {
+                let done = this.save_all_for_quit(cx);
+                if !done {
+                    this.close_after_saving(cx);
+                }
+                done
+            };
+            me.update(cx, close).unwrap_or(true)
+        });
         #[cfg(feature = "smoke")]
         smoke::schedule(window, cx);
         cx.defer_in(window, |this: &mut Self, _, cx| this.update_taskbar_recent(cx));
@@ -919,6 +941,9 @@ impl Workspace {
             plots: plots_ui::Plots::new(cx),
             services: services_ui::Services { selected: None, focus: cx.focus_handle() },
             companions: Default::default(),
+            big: Default::default(),
+            #[cfg(feature = "smoke")]
+            ruff_at_once: false,
             http: Default::default(),
             compare: Default::default(),
             docker: Default::default(),
@@ -1035,6 +1060,9 @@ impl Workspace {
                 return Some(f);
             }
         }
+        if let Some(f) = self.big_field(window, cx) {
+            return Some(f);
+        }
         // The editable side of a live diff, the result of a merge.
         let tab_editor = match self.active.and_then(|i| self.tabs.get(i)) {
             Some(Tab::Diff(d)) => d.read(cx).live_editor(),
@@ -1078,6 +1106,10 @@ impl Workspace {
             return false;
         }
         self.save_all(cx);
+        if !self.big_may_quit(cx) {
+            cx.notify();
+            return false;
+        }
         let stuck = self.file_editors(cx).into_iter().find(|e| {
             let ed = e.read(cx);
             ed.buffer.is_dirty() && ed.read_error.is_none() && ed.path.is_some()
@@ -1173,9 +1205,9 @@ impl Workspace {
         self.recent.retain(|p| *p != path);
         self.recent.insert(0, path.clone());
         self.recent.truncate(50);
-        if let Some(i) = self.tabs.iter().position(|t| matches!(t, Tab::Editor(e) if e.read(cx).path.as_deref() == Some(path.as_path()))) {
+        if let Some(i) = self.tabs.iter().position(|t| Self::tab_path(t, cx).as_deref() == Some(path.as_path())) {
             self.active = Some(i);
-        } else if self.activate_in_other_pane(&path, window, cx) {
+        } else if self.activate_in_other_pane(&path, window, cx) || self.open_big(&path, window, cx) {
         } else {
             let ed = cx.new(|cx| Editor::open(&path, cx));
             self.load_vcs_base(ed.clone(), cx);
@@ -1196,6 +1228,7 @@ impl Workspace {
                 self.status = msg.clone();
                 self.show_toast(msg, false, cx);
             }
+            self.offer_json(&ed, cx);
             self.add_tab(Tab::Editor(ed));
             self.enforce_tab_limit(window, cx);
         }
@@ -1212,6 +1245,9 @@ impl Workspace {
 
     fn close_tab(&mut self, i: usize, window: &mut Window, cx: &mut Context<Self>) {
         if i >= self.tabs.len() {
+            return;
+        }
+        if !self.big_may_close(i, cx) {
             return;
         }
         // A live diff's own editor is written when the diff closes, like a tab's, and the diff
@@ -1247,6 +1283,8 @@ impl Workspace {
             }
             self.stash_bookmarks(&e, cx);
             self.stash_breakpoints(&e, cx);
+        } else if let Some(p) = Self::tab_path(&self.tabs[i], cx) {
+            self.remember_closed(p);
         }
         self.tabs.remove(i);
         if self.tabs.is_empty() && self.split.is_some() {
@@ -1378,6 +1416,8 @@ impl Workspace {
             } else {
                 vec![KeyContext::Editor]
             }
+        } else if self.big_focused(window, cx) {
+            vec![KeyContext::Editor]
         } else if self.db.focus.is_focused(window) {
             vec![KeyContext::DatabaseView, KeyContext::ToolWindow]
         } else if self.plots.focus.is_focused(window) {
@@ -1582,7 +1622,7 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.git_pre_key(e, window, cx) || self.notebook_key(e, window, cx) {
+        if self.git_pre_key(e, window, cx) || self.notebook_key(e, window, cx) || self.big_key(e, window, cx) {
             cx.stop_propagation();
             return;
         }
@@ -1730,6 +1770,10 @@ impl Workspace {
         use Action as A;
         if crate::stall::enabled() {
             crate::stall::note(format!("action {action:?}"));
+        }
+        if self.big_action(action, window, cx) {
+            cx.notify();
+            return;
         }
         // Before code insight: Shift+F6 in the Project view renames the file, not a symbol.
         if self.file_action(action, window, cx) {
@@ -1980,6 +2024,7 @@ impl Workspace {
             A::FocusEditor => self.focus_editor(window, cx),
             A::SaveAll => {
                 self.save_all(cx);
+                self.save_big(cx);
                 if self.status.is_empty() {
                     self.status = tr("All files are up to date").into();
                 }
@@ -1998,7 +2043,7 @@ impl Workspace {
                 }
             }
             A::SelectIn => {
-                if let Some(p) = self.active_editor().and_then(|e| e.read(cx).path.clone()) {
+                if let Some(p) = self.active_path(cx).map(Path::to_path_buf) {
                     self.left = Some(LeftTool::Project);
                     if let Some(id) = self.tree.reveal(&p) {
                         self.tree_selected = Some(id);
@@ -2052,7 +2097,13 @@ impl Workspace {
                         .flatten()
                 });
                 let handled = match target {
-                    Some(ed) => ed.update(cx, |e, cx| e.perform(action, window, cx)),
+                    Some(ed) => {
+                        let done = ed.update(cx, |e, cx| e.perform(action, window, cx));
+                        if action == A::Paste {
+                            self.offer_json(&ed, cx);
+                        }
+                        done
+                    }
                     None => false,
                 };
                 if !handled {
@@ -2376,6 +2427,8 @@ impl Workspace {
                         self.focus_editor(window, cx);
                         self.dispatch(a, window, cx);
                     }
+                    Some(Target::LineCol(l, c)) if self.big_go_to(l, c, cx) => self.focus_editor(window, cx),
+                    Some(Target::Line(l)) if self.big_go_to(Some(l), 0, cx) => self.focus_editor(window, cx),
                     Some(Target::LineCol(l, c)) => {
                         let here = self.active_editor().and_then(|e| {
                             let e = e.read(cx);
@@ -2711,7 +2764,7 @@ impl Workspace {
                                             Some(project::Mark::Excluded) => ("ft:dir-ex", Theme::text_muted()),
                                             None => file_icon(&node.name, node.is_dir),
                                         };
-                                        let open = this.active_editor().is_some_and(|e| e.read(cx).path.as_deref() == Some(node.path.as_path()));
+                                        let open = this.active_path(cx) == Some(node.path.as_path());
                                         let vcs = if node.is_dir { None } else { this.file_status(&node.path, cx).map(git_ui::status_color) };
                                         let name_color = if node.excluded {
                                             Theme::excluded()
@@ -2989,6 +3042,17 @@ impl Workspace {
                         let vcs = self.file_status(&v.path, cx).map(git_ui::status_color);
                         (v.title.clone(), icon, color, vcs, v.is_dirty(cx))
                     }
+                    Tab::Big(v) => {
+                        let v = v.read(cx);
+                        let (icon, color) = file_icon(&v.title, false);
+                        let vcs = self.file_status(&v.path, cx).map(git_ui::status_color);
+                        (v.title.clone(), icon, color, vcs, v.dirty())
+                    }
+                    Tab::Hex(v) => {
+                        let title = v.read(cx).title.clone();
+                        let (icon, color) = file_icon(&title, false);
+                        (title, icon, color, None, false)
+                    }
                 };
                 let name_color = name_color.unwrap_or(if active { Theme::text() } else { Theme::text_muted() });
                 let pinned = self.pinned.contains(&t.entity_id());
@@ -3220,10 +3284,11 @@ impl Workspace {
         if crate::theme::floating() {
             return self.render_status_floating(cx);
         }
+        let big = self.active_big().map(|v| v.read(cx).status_labels());
         let enc = self.active_editor().map(|e| e.read(cx).encoding_label()).unwrap_or_default();
         let indent = self.active_editor().map(|e| e.read(cx).indent_label()).unwrap_or_default();
         let selected = self.active_editor().cloned().map(|e| e.update(cx, |e, cx| e.selection_label(cx))).unwrap_or_default();
-        let (pos, eol, lang, crumbs) = match self.active_editor() {
+        let (pos, eol, lang) = match self.active_editor() {
             Some(e) => {
                 let e = e.read(cx);
                 let (l, c) = e.caret_line_col();
@@ -3231,16 +3296,17 @@ impl Workspace {
                     text::LineEnding::Lf => "LF",
                     text::LineEnding::CrLf => "CRLF",
                 };
-                let crumbs = e
-                    .path
-                    .as_ref()
-                    .and_then(|p| p.strip_prefix(&self.root).ok())
-                    .map(|p| format!("{} › {}", self.project_name(), p.to_string_lossy().replace(['\\', '/'], " › ")))
-                    .unwrap_or_default();
                 let pos = format!("{}:{}{}", l + 1, c + 1, if e.column_mode() { format!("  {}", tr("Column")) } else { String::new() });
-                (e.caret_column().filter(|_| self.active_table(cx).is_none()).map_or(pos.clone(), |c| format!("{c}    {pos}")), eol, e.language_name(), crumbs)
+                (e.caret_column().filter(|_| self.active_table(cx).is_none()).map_or(pos.clone(), |c| format!("{c}    {pos}")), eol, e.language_name())
             }
-            None => (String::new(), "", "", self.project_name()),
+            None => (String::new(), "", ""),
+        };
+        let crumbs = match self.active_path(cx) {
+            Some(p) => {
+                p.strip_prefix(&self.root).map(|p| format!("{} › {}", self.project_name(), p.to_string_lossy().replace(['\\', '/'], " › "))).unwrap_or_default()
+            }
+            None if self.active_editor().is_some() => String::new(),
+            None => self.project_name(),
         };
         let item = |s: String| div().px(px(8.)).child(s);
         div()
@@ -3257,6 +3323,7 @@ impl Workspace {
             .children(self.render_replace_progress(cx))
             .child(div().px(px(8.)).min_w_0().child(self.status_message(cx)))
             .children(self.vim_status(cx).map(|s| item(s).flex_shrink_0().whitespace_nowrap()))
+            .children(big.into_iter().flatten().map(item))
             .when(!pos.is_empty(), |d| {
                 d.when(!selected.is_empty(), |d| d.child(item(selected))).child(item(pos)).child(item(eol.into())).child(item(enc)).child(item(indent)).when(lang != "Python", |d| d.child(item(lang.into())))
             })

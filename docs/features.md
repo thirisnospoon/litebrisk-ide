@@ -197,7 +197,7 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 
 - Files are saved automatically when you switch tabs, leave the window or close it. `Ctrl+S` is Save All. Save errors are reported. A tab with unsaved changes is marked `•` and does not close until the changes are written.
 - Files open in their own encoding (UTF-8, UTF-8 with BOM, UTF-16 with BOM, the system ANSI code page such as windows-1251) and are saved in it. If a character does not fit the encoding, the file is saved as UTF-8 with a notification. The encoding is shown in the status bar.
-- Binary files and files over 20 MB are not opened as text.
+- Files from 8 MB on, and log files, open in views of their own (see Large files and Log files), and binary files in the hex view.
 - Pictures (PNG, JPEG, GIF, WebP, BMP, ICO, TIFF) open in an image tab: fitted to the tab and never enlarged, a click shows 100% and back, and a line under the picture gives its size in pixels, the format and the file size. SVG opens as text.
 - PDF, Word, Excel, PowerPoint and OpenDocument files, signed containers (`.asice`), audio and video open in the app the system has for them.
 - An archive (`.zip`, `.whl`, `.jar`, `.tar`, `.tar.gz`, `.tgz`, `.tar.bz2`, `.tar.xz`, `.7z`, `.rar`) offers Extract to a new folder next to it (`name`, or `name (2)` when that is taken), Open in System App, or Cancel. Extraction runs in the background, then the Project tree shows the folder. Zip files are read by Litebrisk IDE itself; the others by the system's `tar` (on Windows 10 and later, its built-in bsdtar). Entries that would land outside the folder are refused.
@@ -212,6 +212,13 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 
 ### Large files
 
+- A file of 8 MB or more, or of 256 KB or more when it begins with a line that long (JSON on one line), opens in a view made for size: the first lines are on screen at once, the rest loads in the background and can be read and scrolled meanwhile. Typing, `Ctrl+Z`, copy and paste, Find and Replace (`Ctrl+F`, `Ctrl+R`: case, words, regex), Go to Line, soft wrap, Reformat Code, saving in the file's own encoding and line breaks all work, with one caret or selection. A line above the text says what is off: code insight, folding, several carets, Vim, bookmarks and breakpoints, change marks, autosave and Local History. The colors of JSON, SQL, XML / HTML, YAML, TOML and code are found from each row alone. Hide Secrets covers keys and passwords here too, in the Log view and in the hex view as well.
+- A line over 1,000 characters (JSON on one line) is always cut into rows as wide as the window.
+- The text is saved by Save All (`Ctrl+S`), and when its tab or the window closes: in the background, into a temporary file that then takes the file's place, so a full disk leaves the old file whole. If another program changed the file meanwhile, the line above the text offers Reload or Overwrite. Without unsaved edits a changed file is read again, and lines added at its end are only appended.
+- Undo keeps the text before each step; the copies share what did not change, and take 512 MB at most besides the last one. Copying takes up to 16 MB.
+- Files of 1 GB or more are not loaded: they are read-only and read from the disk as you scroll, with search and Go to Line (as far as the lines are counted, which goes on in the background).
+- Saving, formatting and Replace All show how far they are; formatting and Replace All can be cancelled, and then nothing is changed.
+- A large CSV or TSV file opens as its table until its text is chosen; the text has a button for the table, and no column colors.
 - After an edit, the syntax tree is reparsed only around the change, so highlighting keeps up in a 50,000-line file.
 - In files over 20,000 lines, full reparses, usage highlighting and run marks are computed on a background thread. Until a reparse finishes, the previous highlighting is kept and shifted with the text. The first parse when opening such a file also runs in the background.
 - In files over 20,000 lines, inlay hints are off, the longest-line width updates at most once a second, and completion without ty takes words from the 2,000 lines around the caret. A notification says so when the file opens.
@@ -221,6 +228,20 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - The outline behind the breadcrumbs, sticky lines and Structure is recomputed in the background after an edit; until then the previous one is shown, shifted by the lines added or removed.
 - Lines over 4 KB (a SQL dump's `INSERT`, minified JavaScript) are highlighted and drawn only in the part that is on screen, plus 200 columns on each side. Scrolling a SQL dump with 700 KB lines stays under 10 ms a frame.
 - SQL highlighting starts from the nearest known token start before the screen (one every 64 KB, kept until an edit above it), not from the top of the file.
+
+### Log files
+
+- A log file (`.log`, rotated ones as `app.log.1`, `syslog`) has a switch in the top-right corner of its tab: Text and Log. So does the action "Log View" (View › Active Editor). The choice is kept per file in `<state>/log-view.json`, and the last one picked is used for logs opened later; until then logs from 8 MB open in the Log view, smaller ones as text.
+- The Log view colors lines by level: Trace, Debug, Info, Warn, Error, Fatal, as Python logging, Java, Go, nginx, Apache, syslog, glog, `level=` pairs and JSON logs write them. A stack trace belongs to the record above it. ANSI codes are shown as colors.
+- A click on a level hides or shows it, and "Filter lines" keeps the lines with a text. Lines show up while the file is still being looked through; line numbers stay those of the file, and copying takes the shown lines only. A filter lists 5 million lines at most.
+- Follow shows new lines as they are written, and waits ("Paused") while you are scrolled up. A file that was rotated, cut or replaced is read from its start again.
+- The file is read as it is shown, so a log of several gigabytes takes no more memory than a small one, besides the places of the filtered lines. The view is read-only. Settings › Editor › Appearance, "Log view for log files", turns it off.
+
+### Hex view
+
+- A file that is not text (a zero byte in its first 8 KB and no byte order mark) opens as bytes: the address, 16 bytes and their characters in each row. Only the rows on screen are read.
+- The field at the top (`Ctrl+F`, `Ctrl+G`) finds bytes (`50 4b 03 04`) or text (`"dead"` in quotes when it could be bytes), and goes to an address (`@0x1f0`). `F3` and `Shift+F3` find the next and the previous one.
+- Bytes are selected with the mouse or `Shift` and the arrows, and copied as hex. The view is read-only.
 
 ### Markdown preview
 
@@ -323,7 +344,9 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 ### Formatting
 
 - `Ctrl+Alt+L` Reformat Code (`ruff format`; with a selection, only the selected lines).
-- `Ctrl+Alt+L` on other files formats the whole file. The order: Biome when the project uses it (`biome.json` or Biome in `node_modules`) for JS, TS, JSON, CSS and GraphQL; the project's own Prettier (from `node_modules`, with its config) for JS, TS, JSON, CSS, HTML, Vue, YAML and Markdown; Biome everywhere when Settings turns it on; TypeScript's language server for JS and TS; Litebrisk IDE's built-in formatters for JSON / JSONC, CSS / SCSS / Less, HTML, XML / SVG, SQL and TOML. A file that does not parse is left as it is and the status bar says why. Reformat on Save covers these files too (except JS and TS with neither Biome nor Prettier).
+- `Ctrl+Alt+L` on other files formats the whole file. The order: Biome when the project uses it (`biome.json` or Biome in `node_modules`) for JS, TS, JSON, CSS and GraphQL; the project's own Prettier (from `node_modules`, with its config) for JS, TS, JSON, CSS, HTML, Vue, YAML and Markdown; Biome everywhere when Settings turns it on; TypeScript's language server for JS and TS; Litebrisk IDE's built-in formatters for JSON (with comments, JSON5 too), JSON Lines, YAML, CSS / SCSS / Less, HTML, XML / SVG, SQL, TOML, Markdown, `.env` and ini files. JSON keeps its numbers, escapes and repeated keys as they are written. All of it runs in the background and is one undo step. A file that does not parse is left as it is and the status bar says why. Reformat on Save covers these files too (except JS and TS with neither Biome nor Prettier).
+- In a JSON file `Alt+Enter` has Reformat Code, Minify JSON and Sort JSON Keys (also in Find Action). JSON on one long line gets a short note when it is opened or pasted that it can be formatted; Settings › Editor › Appearance, "Offer to format JSON that is on one line", turns the note off.
+- Files from 8 MB on are formatted the same way, with progress and Cancel, by the built-in formatters only. Languages other than JSON are formatted up to 64 MB.
 - `Ctrl+Alt+O` Optimize Imports (ruff `F401` and `I001`): removes unused imports and sorts them with the default isort profile. `from __future__` comes first, then standard library, third-party, project and relative imports as separate groups; `from x import a` and `from x import b` are merged. Lines with `# noqa` and imports inside `try` are left alone. Reports what it did, e.g. "Removed 2 unused imports; imports sorted" or "Imports are already optimized".
 - With focus in the Project tree, `Ctrl+Alt+O` and `Ctrl+Alt+L` work on the selected file or folder (recursively). Open files change in their editors, closed ones on disk; ruff runs in the background and the status bar reports e.g. "Optimized imports in 2 of 2 file(s)".
 - Code → Code Cleanup applies all safe ruff fixes in the file.

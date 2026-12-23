@@ -197,6 +197,17 @@ impl Workspace {
                 .child(widget("sb-indent").child(e.indent_label()))
                 .when(e.language_name() != "Python", |r| r.child(widget("sb-lang").child(e.language_name())));
         }
+        if let Some(v) = self.active_big() {
+            let mut labels = v.read(cx).status_labels().into_iter();
+            right = right
+                .children(labels.next().map(|p| {
+                    widget("sb-pos").child(p).cursor_pointer().on_click(cx.listener(|this, _, _, cx| {
+                        this.open_popup(PopupKind::GotoLine);
+                        cx.notify();
+                    }))
+                }))
+                .children(labels.map(|l| widget("sb-enc").child(l)));
+        }
         right = right.child(widget("sb-interpreter").child(self.interpreter_label(cx)).cursor_pointer().on_click(cx.listener(|this, _, _, cx| {
             this.open_env_popup(PopupKind::Interpreters, cx);
             cx.notify();
