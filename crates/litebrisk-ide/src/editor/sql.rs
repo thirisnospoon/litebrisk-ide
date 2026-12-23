@@ -15,6 +15,24 @@ pub enum SqlAt {
 }
 
 impl Editor {
+    /// Adds a statement on lines of its own at the end of a console, with the caret after it.
+    pub fn append_statement(&mut self, sql: &str, end: &str, cx: &mut Context<Self>) {
+        let text = self.buffer.text();
+        let gap = match text.trim_end() {
+            "" => "",
+            _ if text.ends_with("\n\n") => "",
+            _ if text.ends_with('\n') => "\n",
+            _ => "\n\n",
+        };
+        let all = self.buffer.len_chars();
+        self.buffer.set_caret(all, false);
+        self.buffer.insert(&format!("{gap}{sql}{end}\n"));
+        let caret = self.buffer.len_chars() - 1 - end.len();
+        self.buffer.set_caret(caret, false);
+        self.ensure_caret_visible();
+        cx.notify();
+    }
+
     pub fn sql_at_caret(&mut self) -> Option<SqlAt> {
         if self.is_field || self.read_error.is_some() || self.buffer.selections.len() > 1 {
             return None;

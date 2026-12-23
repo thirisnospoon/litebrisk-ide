@@ -21,6 +21,8 @@ pub enum Then {
     Attach(u32, String),
     /// Start ty: code insight comes on.
     Ty,
+    /// Connect the data source with this id and name.
+    Database(String, String),
 }
 
 pub struct InstallOffer {
@@ -51,6 +53,7 @@ impl Workspace {
                 "{package} is not installed in {env}. Install it and attach to {process}?",
                 &[("package", shown), ("env", &label), ("process", &process.to_string())],
             ),
+            Then::Database(_, name) => trf("{package} is not installed in {env}. Install it and connect to {source}?", &[("package", shown), ("env", &label), ("source", name)]),
             Then::Ty => trf(
                 "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?",
                 &[("env", &label)],
@@ -150,6 +153,7 @@ impl Workspace {
                             }
                             Then::Attach(pid, process) => this.reattach(pid, process, cx),
                             Then::Ty => this.retry_ty(cx),
+                            Then::Database(id, _) => this.db_model(window, cx).update(cx, |m, cx| m.connect_source(&id, cx)),
                         }
                     }
                     Err(e) => {

@@ -11,13 +11,13 @@ use super::menu_ui::Entry;
 use super::*;
 use crate::grid_view::{ExportFormat, GridEvent, GridState, GridView};
 use crate::theme::ui_px;
-use db::{Canceller, Connection, DataSource, Driver, ForeignKey, KeyKind, Schema, Ssl, TableDetails, TableKind, TableView};
+use db::{Canceller, Connection, DataSource, Driver, ForeignKey, KeyKind, Place, Schema, Table, TableDetails, TableKind, TableView};
 use gpui::{EventEmitter, WeakEntity};
 use i18n::{mark, tr, trf};
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
 
-type Conn = Arc<Mutex<Box<dyn Connection>>>;
+pub(super) type Conn = Arc<Mutex<Box<dyn Connection>>>;
 
 pub struct Live {
     conn: Conn,
@@ -74,6 +74,7 @@ pub enum ConnState {
 pub enum After {
     Nothing,
     Run { grid: Entity<GridView>, sql: String },
+    Explain { sql: String, analyze: bool },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -88,6 +89,13 @@ pub enum Field {
     Database,
     Ssl,
     File,
+    /// SQL Server: as the Windows user, or with a name and a password.
+    SignIn,
+    /// MongoDB: where the user is defined.
+    AuthDatabase,
+    /// ODBC: a data source of the system or a driver, to begin the connection string with.
+    Source,
+    Connection,
 }
 
 impl Field {
@@ -103,18 +111,56 @@ impl Field {
             Field::Database => tr("Database:"),
             Field::Ssl => tr("SSL mode:"),
             Field::File => tr("File:"),
+            Field::SignIn => tr("Sign in:"),
+            Field::AuthDatabase => tr("User defined in:"),
+            Field::Source => tr("Installed:"),
+            Field::Connection => tr("Connection:"),
         }
     }
     fn is_text(self) -> bool {
-        !matches!(self, Field::Driver | Field::SavePassword | Field::Ssl)
+        !matches!(self, Field::Driver | Field::SavePassword | Field::Ssl | Field::SignIn | Field::Source)
     }
 }
 
-fn fields(d: Driver) -> &'static [Field] {
+fn fields(ds: &DataSource) -> Vec<Field> {
     use Field as F;
-    match d {
-        Driver::Sqlite => &[F::Name, F::Driver, F::File],
-        _ => &[F::Name, F::Driver, F::Host, F::Port, F::User, F::Password, F::SavePassword, F::Database, F::Ssl],
+    let spec = ds.driver.spec();
+    let mut v = vec![F::Name, F::Driver];
+    match spec.place {
+        Place::File => v.push(F::File),
+        Place::Connection => v.extend([F::Source, F::Connection, F::Password, F::SavePassword]),
+        Place::Server => {
+            v.extend([F::Host, F::Port]);
+            if ds.driver == Driver::SqlServer {
+                v.push(F::SignIn);
+            }
+            if !ds.windows_sign_in {
+                v.extend([F::User, F::Password, F::SavePassword]);
+            }
+            v.push(F::Database);
+            if ds.driver == Driver::MongoDb {
+                v.push(F::AuthDatabase);
+            }
+            if !spec.ssl.is_empty() {
+                v.push(F::Ssl);
+            }
+        }
+    }
+    v
+}
+
+/// What the system has for ODBC: its drivers, and its data sources with their drivers.
+#[derive(Clone, Default)]
+struct Installed {
+    drivers: Vec<String>,
+    sources: Vec<(String, String)>,
+}
+
+impl Installed {
+    /// The beginnings of a connection string with their names.
+    fn choices(&self) -> Vec<(String, String)> {
+        let named = self.sources.iter().map(|(n, d)| (format!("{n} ({d})"), format!("DSN={n}")));
+        named.chain(self.drivers.iter().map(|d| (d.clone(), format!("Driver={{{}}}", d.replace('}', "}}"))))).collect()
     }
 }
 
@@ -132,6 +178,7 @@ pub struct Dialog {
     test: Option<Result<String, String>>,
     note: Option<String>,
     after: Option<After>,
+    scroll: gpui::ScrollHandle,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -189,6 +236,10 @@ impl Db {
         self.model.as_ref().and_then(|m| m.read(cx).running.clone())
     }
 
+    pub(super) fn model_ref<'a>(&self, cx: &'a App) -> Option<&'a DbModel> {
+        Some(self.model.as_ref()?.read(cx))
+    }
+
     /// The grid with the output of console statements, shown in Services (Alt+8).
     pub fn results(&self, cx: &App) -> Option<Entity<GridView>> {
         self.model.as_ref().and_then(|m| m.read(cx).results.clone())
@@ -219,6 +270,14 @@ pub enum DbEvent {
     Menu(gpui::Point<gpui::Pixels>),
     /// A console statement failed at this line and column (0-based) of this file.
     ErrorAt(PathBuf, usize, usize),
+    /// This data source is read by the project's Python; None: the one in the dialog, to test it.
+    WantsPython(Option<String>),
+    /// That Python has no `duckdb`; the data source to connect once it has.
+    NoDuckDb(String),
+    /// The data source is connected: show the plan of this statement.
+    Explain(usize, String, bool),
+    /// A command that changes or deletes something, to be confirmed: data source, text, origin.
+    Confirm(String, String, Option<(PathBuf, usize, usize)>),
 }
 
 /// The data sources, their connections and the tree of the Database tool window, the Data
@@ -252,9 +311,25 @@ pub struct DbModel {
     details: HashMap<String, DetailState>,
     /// Expanded tables whose details are not loaded yet: (data source, schema, table, key).
     want_details: Vec<(usize, usize, usize, String)>,
+    /// The project's interpreter, for the next connection that needs one.
+    python: Option<db::Python>,
+    /// Read when the dialog first needs it.
+    installed: Option<Result<Installed, String>>,
+    /// Data sources marked to be compared, by id.
+    marked: Vec<String>,
 }
 
 impl EventEmitter<DbEvent> for DbModel {}
+
+impl Drop for DbModel {
+    /// The window or the project closes: no statement goes on for nobody. The connections close
+    /// when the tasks that hold them end.
+    fn drop(&mut self) {
+        if let Some(c) = &self.running {
+            c.cancel();
+        }
+    }
+}
 
 impl DbModel {
     /// The model with the project's data sources, and a note when they were just imported from
@@ -302,6 +377,9 @@ impl DbModel {
             connect_seq: 0,
             details: HashMap::new(),
             want_details: Vec::new(),
+            python: None,
+            installed: None,
+            marked: Vec::new(),
         };
         db.rebuild();
         (db, note)
@@ -309,6 +387,85 @@ impl DbModel {
 
     pub fn driver(&self, di: usize) -> Option<Driver> {
         self.sources.get(di).map(|s| s.driver)
+    }
+
+    pub(super) fn sources(&self) -> &[DataSource] {
+        &self.sources
+    }
+
+    pub(super) fn index_of(&self, id: &str) -> Option<usize> {
+        self.sources.iter().position(|s| s.id == id)
+    }
+
+    pub(super) fn schemas(&self, di: usize) -> Option<Arc<Vec<Schema>>> {
+        Some(self.live(di)?.schemas.clone())
+    }
+
+    /// The open connection of a data source, and what cancels its statement.
+    pub(super) fn connection(&self, di: usize) -> Option<(Conn, Canceller)> {
+        self.live(di).map(|l| (l.conn.clone(), l.cancel.clone()))
+    }
+
+    /// The table that is selected, or whose column is.
+    pub(super) fn selected_table(&self) -> Option<(usize, String, Table)> {
+        let (RowKind::Table(di, si, ti) | RowKind::Column(di, si, ti, _)) = self.rows.get(self.selected)?.kind else { return None };
+        let s = self.live(di)?.schemas.get(si)?;
+        Some((di, s.name.clone(), s.tables.get(ti)?.clone()))
+    }
+
+    /// The schema the selected row is in.
+    pub(super) fn selected_schema(&self) -> Option<(usize, String)> {
+        let (RowKind::Schema(di, si) | RowKind::Table(di, si, _) | RowKind::Column(di, si, ..)) = self.rows.get(self.selected)?.kind else { return None };
+        Some((di, self.live(di)?.schemas.get(si)?.name.clone()))
+    }
+
+    pub(super) fn set_running(&mut self, statement: Option<Canceller>, cx: &mut Context<Self>) {
+        self.running = statement;
+        cx.notify();
+    }
+
+    /// The data sources to compare: the marked ones and the selected one.
+    pub(super) fn chosen_sources(&self) -> Vec<usize> {
+        let mut v: Vec<usize> = self.marked.iter().filter_map(|id| self.index_of(id)).collect();
+        v.extend(self.selected_source().filter(|d| !v.contains(d)));
+        v
+    }
+
+    fn mark(&mut self, di: usize) {
+        let id = self.sources[di].id.clone();
+        match self.marked.iter().position(|m| *m == id) {
+            Some(i) => {
+                self.marked.remove(i);
+            }
+            None => self.marked.push(id),
+        }
+    }
+
+    /// The Python a connection waited for, or why there is none.
+    pub(super) fn give_python(&mut self, id: Option<String>, python: Result<db::Python, String>, cx: &mut Context<Self>) {
+        match (id, python) {
+            (Some(id), Ok(p)) => {
+                self.python = Some(p);
+                self.connect_source(&id, cx);
+            }
+            (Some(id), Err(e)) => self.connect_failed(id, e, cx),
+            (None, Ok(p)) => {
+                self.python = Some(p);
+                self.dialog_test(cx);
+            }
+            (None, Err(e)) => {
+                if let Some(d) = &mut self.dialog {
+                    d.test = Some(Err(e));
+                }
+            }
+        }
+        cx.notify();
+    }
+
+    /// Commands of the stores without transactions ask before they change something.
+    fn asks(&self, di: usize, text: &str) -> bool {
+        let Some(driver) = self.driver(di).filter(|d| !d.spec().sql) else { return false };
+        db::split_statements(text, driver).into_iter().any(|r| !db::safe_to_rerun(&text[r], driver))
     }
 
     fn rebuild(&mut self) {
@@ -427,7 +584,8 @@ impl DbModel {
     /// Connect for completion: only what was never tried, and without asking for a password.
     pub(super) fn connect_quietly(&mut self, di: usize, cx: &mut Context<Self>) {
         let Some(ds) = self.sources.get(di) else { return };
-        if !self.states.contains_key(&ds.id) && self.password_for(ds).is_some() {
+        // One that starts the project's Python waits for the user.
+        if !ds.driver.spec().local_code && !self.states.contains_key(&ds.id) && self.password_for(ds).is_some() {
             self.connect(di, After::Nothing, cx);
         }
     }
@@ -515,7 +673,7 @@ impl DbModel {
     // --- Connections ------------------------------------------------------------------
 
     fn password_for(&self, ds: &DataSource) -> Option<String> {
-        if ds.driver == Driver::Sqlite {
+        if !ds.has_password() {
             return Some(String::new());
         }
         // Keyed by the server too (see `DataSource::secret_key`): a data source whose host was
@@ -548,7 +706,15 @@ impl DbModel {
             self.open_dialog(Some(di), Some(tr("Enter the password to connect").into()), Some(after), cx);
             return;
         };
+        // Not the rows of the statement before it while this one waits for the connection.
+        if let After::Run { grid, sql } = &after {
+            grid.update(cx, |g, cx| g.set_running(sql, cx));
+        }
         self.pending.entry(ds.id.clone()).or_default().push(after);
+        let python = self.python.take();
+        if ds.driver.spec().local_code && python.is_none() {
+            return cx.emit(DbEvent::WantsPython(Some(ds.id)));
+        }
         self.connect_seq += 1;
         let token = self.connect_seq;
         self.states.insert(ds.id.clone(), ConnState::Connecting(token));
@@ -557,7 +723,7 @@ impl DbModel {
         let root = self.root.clone();
         let id = ds.id.clone();
         let task = cx.background_executor().spawn(async move {
-            let mut c = db::connect(&ds, &password, &root)?;
+            let mut c = db::connect(&ds, &password, &root, python.as_ref())?;
             let version = c.server_version();
             let schemas = db::introspect(c.as_mut())?;
             Ok::<_, String>((c, version, schemas))
@@ -606,14 +772,11 @@ impl DbModel {
                         }
                     }
                     Err(e) => {
-                        this.toast(trf("Connection failed: {e}", &[("e", &first_line(&e))]), true, cx);
-                        for a in afters {
-                            if let After::Run { grid, .. } = a {
-                                grid.update(cx, |g, cx| g.set_error(e.clone(), cx));
-                            }
+                        this.pending.insert(id.clone(), afters);
+                        if e == db::NO_DUCKDB {
+                            cx.emit(DbEvent::NoDuckDb(id.clone()));
                         }
-                        this.states.insert(id.clone(), ConnState::Failed(e));
-                        this.rebuild();
+                        this.connect_failed(id.clone(), e, cx);
                     }
                 }
                 cx.notify();
@@ -623,10 +786,23 @@ impl DbModel {
         cx.notify();
     }
 
+    fn connect_failed(&mut self, id: String, e: String, cx: &mut Context<Self>) {
+        self.toast(trf("Connection failed: {e}", &[("e", &first_line(&e))]), true, cx);
+        for a in self.pending.remove(&id).unwrap_or_default() {
+            if let After::Run { grid, .. } = a {
+                grid.update(cx, |g, cx| g.set_error(e.clone(), cx));
+            }
+        }
+        self.states.insert(id, ConnState::Failed(e));
+        self.rebuild();
+        cx.notify();
+    }
+
     fn after(&mut self, di: usize, after: After, cx: &mut Context<Self>) {
         match after {
             After::Nothing => {}
             After::Run { grid, sql } => self.run(di, grid, sql, cx),
+            After::Explain { sql, analyze } => cx.emit(DbEvent::Explain(di, sql, analyze)),
         }
     }
 
@@ -640,9 +816,15 @@ impl DbModel {
         grid.update(cx, |g, cx| g.set_running(&sql, cx));
         let origin = grid.read(cx).origin.clone();
         let script = sql.clone();
+        // What the user ran in a console, not what the tables' tabs ask for.
+        let logged = (settings::current().db_history && self.results.as_ref() == Some(&grid)).then(|| id.clone());
         let task = cx.background_executor().spawn(async move {
             let mut c = conn.lock().unwrap_or_else(|p| p.into_inner());
+            let t0 = Instant::now();
             let r = db::execute(c.as_mut(), &script, settings::db_page_size());
+            if let Some(id) = logged {
+                super::db_history_ui::record(&id, &script, c.driver(), &r, t0.elapsed());
+            }
             let ddl = db::split_statements(&script, c.driver()).into_iter().any(|r| db::is_ddl(&script[r]));
             let schemas = if ddl { db::introspect(c.as_mut()).ok() } else { None };
             (r, schemas)
@@ -796,7 +978,10 @@ impl DbModel {
     /// Run a grid's statement again (Refresh in a data grid).
     pub fn reload(&mut self, grid: Entity<GridView>, cx: &mut Context<Self>) {
         let Some((id, sql)) = grid.read(cx).source.clone() else { return };
-        if let Some(di) = self.sources.iter().position(|s| s.id == id) {
+        if let Some(di) = self.index_of(&id) {
+            if self.asks(di, &sql) {
+                return cx.emit(DbEvent::Confirm(id, sql, None));
+            }
             self.connect(di, After::Run { grid, sql }, cx);
         }
     }
@@ -815,11 +1000,9 @@ impl DbModel {
                 }
             }
             GridEvent::Reload => {
-                let Some((id, sql)) = g.read(cx).source.clone() else { return };
-                if let Some(di) = this.sources.iter().position(|s| s.id == id) {
-                    if this.live(di).is_some() {
-                        this.run(di, g, sql, cx);
-                    }
+                let di = g.read(cx).source.as_ref().and_then(|s| this.index_of(&s.0));
+                if di.is_some_and(|di| this.live(di).is_some()) {
+                    this.reload(g, cx);
                 }
             }
             GridEvent::Query => {
@@ -835,11 +1018,26 @@ impl DbModel {
             GridEvent::Page(offset) => this.page(g, *offset, cx),
             GridEvent::Submit(stmts) => this.submit(g, stmts.clone(), cx),
             GridEvent::Export(format, path) => this.export(g, *format, path.clone(), cx),
+            GridEvent::Open(r, c) => this.open_value(&g, *r, *c, cx),
             // Of a file's grid (`csv_view.rs`).
-            GridEvent::SortFile(_) | GridEvent::Open(..) => {}
+            GridEvent::SortFile(_) => {}
         })
         .detach();
         g
+    }
+
+    /// Enter on a key of Redis or a document of MongoDB: shows it whole in Services.
+    fn open_value(&mut self, grid: &Entity<GridView>, row: usize, column: usize, cx: &mut Context<Self>) {
+        let g = grid.read(cx);
+        let (Some(di), Some(t), Some(o)) = (g.source.as_ref().and_then(|s| self.index_of(&s.0)), g.table.as_ref().filter(|t| t.base.is_none()), g.output()) else { return };
+        let Some(cells) = o.rows.get(row) else { return };
+        let of = |name: &str| o.columns.iter().position(|c| c == name).unwrap_or(column);
+        let text = match self.sources[di].driver {
+            Driver::Redis => db::value_command(&t.schema, cells[of("key")].as_deref().unwrap_or_default()),
+            Driver::MongoDb => db::document_command(&t.schema, &t.table, cells[of("_id")].as_deref()),
+            _ => return,
+        };
+        self.run_console(di, text, None, cx);
     }
 
     /// The grid's data source and live connection.
@@ -1003,6 +1201,14 @@ impl DbModel {
 
     /// Run `sql` from a console of data source `di`; the output goes to Services.
     pub fn run_console(&mut self, di: usize, sql: String, origin: Option<(PathBuf, usize, usize)>, cx: &mut Context<Self>) {
+        if self.asks(di, &sql) {
+            return cx.emit(DbEvent::Confirm(self.sources[di].id.clone(), sql, origin));
+        }
+        self.run_confirmed(di, sql, origin, cx);
+    }
+
+    /// The same, once the user has agreed to what it changes.
+    pub(super) fn run_confirmed(&mut self, di: usize, sql: String, origin: Option<(PathBuf, usize, usize)>, cx: &mut Context<Self>) {
         let grid = match &self.results {
             Some(g) => g.clone(),
             None => {
@@ -1065,7 +1271,9 @@ impl DbModel {
         let id = self.sources[di].id.clone();
         let title = table.name.clone();
         let pk: Vec<String> = table.columns.iter().filter(|c| c.primary_key).map(|c| c.name.clone()).collect();
-        let editable = table.kind == TableKind::Table;
+        let editable = table.kind == TableKind::Table && driver.spec().edit;
+        // The catalog of ODBC gives the key of one table at a time.
+        let unread = (editable && matches!(driver, Driver::Odbc(_))).then(|| (live.conn.clone(), schema.name.clone(), table.name.clone()));
         // Bring back the tab of the same table, with its sort and filter.
         self.tables.retain(|g| g.upgrade().is_some());
         let same =
@@ -1080,6 +1288,19 @@ impl DbModel {
             g.set_table(view, driver, cx);
             g.pk = if editable { pk } else { Vec::new() };
         });
+        if let Some((conn, schema, table)) = unread {
+            let task = cx.background_executor().spawn(async move {
+                let mut c = conn.lock().unwrap_or_else(|p| p.into_inner());
+                db::table_details(c.as_mut(), &schema, &table)
+            });
+            let g = g.downgrade();
+            cx.spawn(async move |_, cx| {
+                // Without its key the table is shown, and cannot be edited.
+                let key = task.await.ok().and_then(|d| d.keys.into_iter().find(|k| k.kind == KeyKind::Primary));
+                let _ = g.update(cx, |g, _| g.pk = key.map(|k| k.columns).unwrap_or_default());
+            })
+            .detach();
+        }
         self.tables.push(g.downgrade());
         cx.emit(DbEvent::ShowGrid(g.clone()));
         self.connect(di, After::Run { grid: g, sql }, cx);
@@ -1139,6 +1360,10 @@ impl DbModel {
                 Some(RowKind::Table(..) | RowKind::Column(..)) => self.open_selected(cx),
                 _ => self.toggle(self.selected, cx),
             },
+            "space" => match self.rows.get(self.selected).map(|r| &r.kind) {
+                Some(RowKind::Source(di)) => self.mark(*di),
+                _ => return false,
+            },
             "delete" => {
                 let Some(di) = self.selected_source() else { return true };
                 if !matches!(self.rows.get(self.selected).map(|r| &r.kind), Some(RowKind::Source(_))) {
@@ -1152,6 +1377,10 @@ impl DbModel {
                     db::forget_password(&ds.secret_key());
                     // Saved before passwords were keyed by the server too.
                     db::forget_password(&ds.id);
+                    if let Err(e) = db::log::clear(&ds.id) {
+                        self.toast(trf("Cannot delete the query history: {e}", &[("e", &e.to_string())]), true, cx);
+                    }
+                    self.marked.retain(|m| *m != ds.id);
                     if let Err(e) = self.save() {
                         self.toast(e, true, cx);
                     }
@@ -1194,9 +1423,41 @@ impl DbModel {
             test: None,
             note,
             after,
+            scroll: Default::default(),
         });
+        self.look_for_odbc(cx);
         cx.emit(DbEvent::FocusKeys);
         cx.notify();
+    }
+
+    /// Reads what the system has for ODBC, once a driver in the dialog needs it.
+    fn look_for_odbc(&mut self, cx: &mut Context<Self>) {
+        let wanted = self.dialog.as_ref().is_some_and(|d| matches!(d.ds.driver, Driver::Odbc(_) | Driver::SqlServer));
+        if !wanted || self.installed.is_some() {
+            return;
+        }
+        let task = cx.background_executor().spawn(async { Ok::<_, String>(Installed { drivers: db::odbc_drivers()?, sources: db::odbc_sources()? }) });
+        cx.spawn(async move |this, cx| {
+            let r = task.await;
+            let _ = this.update(cx, |this, cx| {
+                this.installed = Some(r);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// What this machine needs for the driver in the dialog, with where to get it.
+    fn dialog_needs(&self, d: &Dialog) -> Option<(String, Option<&'static str>)> {
+        match (d.ds.driver, self.installed.as_ref()) {
+            (Driver::DuckDb, _) => Some((tr("Read by the duckdb package of the project's interpreter; when it has none, connecting offers to install it.").into(), None)),
+            (Driver::SqlServer | Driver::Odbc(_), Some(Err(e))) => Some((e.clone(), None)),
+            (Driver::SqlServer, Some(Ok(i))) if !db::has_mssql_driver(&i.drivers) => {
+                Some((tr("Microsoft's ODBC driver is not installed. It is needed: \"ODBC Driver 18 for SQL Server\".").into(), Some(db::MSSQL_DRIVER_LINK)))
+            }
+            (Driver::Odbc(_), Some(Ok(i))) if i.drivers.is_empty() => Some((tr("No ODBC drivers are installed. Install the one of your database first.").into(), None)),
+            _ => None,
+        }
     }
 
     fn dialog_text(d: &mut Dialog, f: Field) -> Option<&mut String> {
@@ -1211,24 +1472,42 @@ impl DbModel {
             }
             Field::Database => &mut d.ds.database,
             Field::File => &mut d.ds.file,
+            Field::AuthDatabase => &mut d.ds.auth_database,
+            Field::Connection => &mut d.ds.connection,
             _ => return None,
         })
     }
 
-    fn dialog_toggle(d: &mut Dialog, f: Field, back: bool) {
+    fn dialog_toggle(&mut self, f: Field, back: bool, cx: &mut Context<Self>) {
+        let sources = self.installed.as_ref().and_then(|i| i.as_ref().ok()).map(Installed::choices).unwrap_or_default();
+        let Some(d) = self.dialog.as_mut() else { return };
+        let step = |at: Option<usize>, n: usize| match at {
+            Some(i) if back => (i + n - 1) % n,
+            Some(i) => (i + 1) % n,
+            None => 0,
+        };
         match f {
             Field::Driver => {
                 let all = Driver::ALL;
-                let i = all.iter().position(|x| *x == d.ds.driver).unwrap_or(0);
-                let next = all[if back { (i + all.len() - 1) % all.len() } else { (i + 1) % all.len() }];
-                d.ds.set_driver(next);
+                // The quotes ODBC was found to use do not tell it from itself.
+                let same = |x: &Driver| std::mem::discriminant(x) == std::mem::discriminant(&d.ds.driver);
+                d.ds.set_driver(all[step(all.iter().position(same), all.len())]);
                 d.port = if d.ds.port == 0 { String::new() } else { d.ds.port.to_string() };
             }
-            Field::Ssl => d.ds.ssl = if back { d.ds.ssl.prev() } else { d.ds.ssl.next() },
+            Field::Ssl => {
+                let all = d.ds.driver.spec().ssl;
+                d.ds.ssl = all[step(all.iter().position(|s| *s == d.ds.ssl), all.len())];
+            }
+            Field::SignIn => d.ds.windows_sign_in = !d.ds.windows_sign_in,
+            Field::Source if !sources.is_empty() => {
+                let at = sources.iter().position(|s| s.1 == d.ds.connection);
+                d.ds.connection = sources[step(at, sources.len())].1.clone();
+            }
             Field::SavePassword => d.ds.save_password = !d.ds.save_password,
             _ => {}
         }
         d.test = None;
+        self.look_for_odbc(cx);
     }
 
     fn dialog_commit_fields(d: &mut Dialog) {
@@ -1237,15 +1516,26 @@ impl DbModel {
         d.ds.user = d.ds.user.trim().to_string();
         d.ds.database = d.ds.database.trim().to_string();
         d.ds.file = d.ds.file.trim().trim_matches('"').to_string();
+        d.ds.auth_database = d.ds.auth_database.trim().to_string();
+        d.ds.connection = d.ds.connection.trim().to_string();
+        // A password in the string goes to the others, not into the project's file.
+        if let Some(p) = d.ds.take_connection_password() {
+            d.password = p;
+            d.password_dirty = true;
+        }
     }
 
     fn dialog_test(&mut self, cx: &mut Context<Self>) {
         let Some(d) = self.dialog.as_mut() else { return };
         Self::dialog_commit_fields(d);
+        let python = self.python.take();
+        if d.ds.driver.spec().local_code && python.is_none() {
+            return cx.emit(DbEvent::WantsPython(None));
+        }
         d.testing = true;
         d.test = None;
         let (ds, pw, root) = (d.ds.clone(), d.password.clone(), self.root.clone());
-        let task = cx.background_executor().spawn(async move { db::test_connection(&ds, &pw, &root) });
+        let task = cx.background_executor().spawn(async move { db::test_connection(&ds, &pw, &root, python.as_ref()) });
         cx.spawn(async move |this, cx| {
             let r = task.await;
             let _ = this.update(cx, |this, cx| {
@@ -1263,9 +1553,10 @@ impl DbModel {
     fn dialog_ok(&mut self, cx: &mut Context<Self>) {
         let Some(mut d) = self.dialog.take() else { return };
         Self::dialog_commit_fields(&mut d);
-        let missing = match d.ds.driver {
-            Driver::Sqlite => d.ds.file.is_empty().then_some(tr("Specify the database file")),
-            _ => d.ds.host.is_empty().then_some(tr("Specify the host")),
+        let missing = match d.ds.driver.spec().place {
+            Place::File => d.ds.file.is_empty().then_some(tr("Specify the database file")),
+            Place::Connection => d.ds.connection.is_empty().then_some(tr("Specify the connection string")),
+            Place::Server => d.ds.host.is_empty().then_some(tr("Specify the host")),
         };
         if let Some(m) = missing {
             d.test = Some(Err(m.into()));
@@ -1296,7 +1587,7 @@ impl DbModel {
             self.session_passwords.remove(&old);
         }
         // Password storage: "Forever" keeps it encrypted per user; "Never" only for this session.
-        if d.ds.driver != Driver::Sqlite {
+        if d.ds.has_password() {
             if !d.ds.save_password {
                 db::forget_password(&key);
                 db::forget_password(&id);
@@ -1340,7 +1631,7 @@ impl DbModel {
         let k = &e.keystroke;
         let m = k.modifiers;
         let Some(d) = self.dialog.as_mut() else { return };
-        let order = fields(d.ds.driver);
+        let order = fields(&d.ds);
         let pos = order.iter().position(|f| *f == d.field).unwrap_or(0);
         match k.key.as_str() {
             "escape" => {
@@ -1353,8 +1644,13 @@ impl DbModel {
                 let back = (k.key == "tab" && m.shift) || k.key == "up";
                 d.field = order[if back { (pos + order.len() - 1) % order.len() } else { (pos + 1) % order.len() }];
                 d.select_all = d.field.is_text();
+                // What is missing for the driver takes room from the fields.
+                d.scroll.scroll_to_item(order.iter().position(|f| *f == d.field).unwrap_or(0));
             }
-            "left" | "right" | "space" if !d.field.is_text() => Self::dialog_toggle(d, d.field, k.key == "left"),
+            "left" | "right" | "space" if !d.field.is_text() => {
+                let f = d.field;
+                self.dialog_toggle(f, k.key == "left", cx);
+            }
             "backspace" => {
                 let f = d.field;
                 let all = d.select_all || m.control;
@@ -1374,14 +1670,16 @@ impl DbModel {
                     let t = t.trim().to_string();
                     let looks_url = t.contains("://") || t.starts_with("jdbc:") || t.starts_with("sqlite:");
                     if looks_url && matches!(d.field, Field::Host | Field::Name | Field::File) {
-                        if let Some(pw) = d.ds.apply_url(&t) {
+                        if t.starts_with("mongodb+srv:") {
+                            d.note = Some(tr("Addresses with mongodb+srv need a kind of DNS lookup that is not supported. Enter the host and port of one of the servers.").into());
+                        } else if let Some(pw) = d.ds.apply_url(&t) {
                             d.port = if d.ds.port == 0 { String::new() } else { d.ds.port.to_string() };
                             if let Some(pw) = pw {
                                 d.password = pw;
                                 d.password_dirty = true;
                             }
                             d.note = Some(tr("Filled from the pasted URL").into());
-                            if !fields(d.ds.driver).contains(&d.field) {
+                            if !fields(&d.ds).contains(&d.field) {
                                 d.field = Field::Name;
                             }
                         }
@@ -1434,9 +1732,10 @@ impl DbModel {
                     Some(ConnState::Live(l)) => l.version.clone(),
                     Some(ConnState::Connecting(_)) => tr("connecting…").into(),
                     Some(ConnState::Failed(_)) => tr("failed").into(),
-                    None => match ds.driver {
-                        Driver::Sqlite => ds.file.clone(),
-                        _ => format!("{}:{}", ds.host, ds.port),
+                    None => match ds.driver.spec().place {
+                        Place::File => ds.file.clone(),
+                        Place::Connection => String::new(),
+                        Place::Server => format!("{}:{}", ds.host, ds.port),
                     },
                 };
                 let live = matches!(self.states.get(&ds.id), Some(ConnState::Live(_)));
@@ -1472,7 +1771,8 @@ impl DbModel {
                 if *err { Theme::error() } else { Theme::text_muted() },
             ),
         };
-        RowLine { ix, row: row.clone(), selected: ix == self.selected, open: self.expanded.contains(&row.key), icon, icon_color, label, detail, label_color }
+        let marked = matches!(&row.kind, RowKind::Source(di) if self.marked.contains(&self.sources[*di].id));
+        RowLine { ix, row: row.clone(), selected: ix == self.selected || marked, open: self.expanded.contains(&row.key), icon, icon_color, label, detail, label_color }
     }
 }
 
@@ -1499,6 +1799,25 @@ impl DbModel {
     /// The key of the selected row (`ds:…/s:…/t:…`).
     pub(super) fn selected_for_smoke(&self) -> Option<String> {
         self.rows.get(self.selected).map(|r| r.key.clone())
+    }
+
+    pub(super) fn password_for_smoke(&mut self, ds: &DataSource, password: &str) {
+        self.session_passwords.insert(ds.secret_key(), password.into());
+    }
+
+    /// What the dialog says is missing, once it has looked.
+    pub(super) fn needs_for_smoke(&self) -> Option<Option<String>> {
+        self.installed.as_ref()?;
+        Some(self.dialog.as_ref().and_then(|d| self.dialog_needs(d)).map(|n| n.0))
+    }
+
+    pub(super) fn dialog_for_smoke(&mut self, driver: Driver, cx: &mut Context<Self>) {
+        self.open_dialog(None, None, None, cx);
+        if let Some(d) = &mut self.dialog {
+            d.ds.set_driver(driver);
+            d.port = d.ds.port.to_string();
+        }
+        self.look_for_odbc(cx);
     }
 
     pub(super) fn select_source_for_smoke(&mut self, id: &str, cx: &mut Context<Self>) {
@@ -1545,7 +1864,7 @@ impl Render for DbModel {
                         .child(tr("+ New Data Source  (Alt+Insert)"))
                         .on_click(cx.listener(|_, _, _, cx| cx.emit(DbEvent::Dispatch(Action::NewDataSource)))),
                 )
-                .child(div().text_size(ui_px(12.)).child(tr("PostgreSQL, MySQL / MariaDB, SQLite. Paste a connection URL into Host to fill the form.")))
+                .child(div().text_size(ui_px(12.)).child(tr("PostgreSQL, MySQL / MariaDB, SQLite, SQL Server, ClickHouse, DuckDB, Redis, MongoDB, and others through ODBC. Paste a connection URL into Host to fill the form.")))
                 .into_any_element()
         } else {
             uniform_list(
@@ -1586,6 +1905,11 @@ impl Render for DbModel {
                                 .on_click(cx.listener(move |this, e: &ClickEvent, window, cx| {
                                     window.focus(&this.focus);
                                     this.selected = ix;
+                                    if let (true, Some(RowKind::Source(di))) = (e.modifiers().control, this.rows.get(ix).map(|r| &r.kind)) {
+                                        this.mark(*di);
+                                    } else if e.click_count() == 1 {
+                                        this.marked.clear();
+                                    }
                                     if e.click_count() >= 2 {
                                         this.open_selected(cx);
                                     }
@@ -1639,13 +1963,17 @@ impl DbModel {
         let field_row = |f: Field, value: gpui::AnyElement, active: bool, cx: &mut Context<Self>| {
             div()
                 .id(("ds-field", f as usize))
-                .h(ui_px(32.))
+                .min_h(ui_px(32.))
                 .flex()
                 .items_center()
                 .gap(px(10.))
-                .child(div().w(px(90.)).text_color(Theme::text_muted()).child(f.label()))
+                .child(div().w(px(90.)).flex_none().text_color(Theme::text_muted()).child(f.label()))
                 .child(
                     crate::ui_kit::input_frame(active, false, crate::ui_kit::CONTROL_H)
+                        // The drivers take two lines.
+                        .h_auto()
+                        .min_h(px(crate::ui_kit::CONTROL_H))
+                        .min_w_0()
                         .flex_1()
                         .flex_shrink()
                         .px(px(8.))
@@ -1654,10 +1982,10 @@ impl DbModel {
                         .when(active, |d| d.child(crate::ui_kit::focus_ring(crate::ui_kit::RADIUS, 0.))),
                 )
                 .on_click(cx.listener(move |this, _, _, cx| {
+                    if this.dialog.as_ref().is_some_and(|d| d.field == f) && !f.is_text() {
+                        this.dialog_toggle(f, false, cx);
+                    }
                     if let Some(d) = this.dialog.as_mut() {
-                        if d.field == f && !f.is_text() {
-                            Self::dialog_toggle(d, f, false);
-                        }
                         d.field = f;
                         d.select_all = false;
                     }
@@ -1688,18 +2016,21 @@ impl DbModel {
                         pick(d);
                         d.test = None;
                     }
+                    this.look_for_odbc(cx);
                     cx.notify();
                 }))
         }
         let mut rows: Vec<gpui::AnyElement> = Vec::new();
-        for &f in fields(d.ds.driver) {
+        for f in fields(&d.ds) {
             let active = d.field == f;
             let value: gpui::AnyElement = match f {
                 Field::Driver => div()
                     .flex()
+                    .flex_wrap()
+                    .py(px(2.))
                     .gap(px(4.))
                     .children(Driver::ALL.iter().enumerate().map(|(i, &dr)| {
-                        choice(("ds-driver", i), dr == d.ds.driver, dr.title(), cx, move |d| {
+                        choice(("ds-driver", i), std::mem::discriminant(&dr) == std::mem::discriminant(&d.ds.driver), dr.title(), cx, move |d| {
                             d.ds.set_driver(dr);
                             d.port = if d.ds.port == 0 { String::new() } else { d.ds.port.to_string() };
                         })
@@ -1708,8 +2039,27 @@ impl DbModel {
                 Field::Ssl => div()
                     .flex()
                     .gap(px(4.))
-                    .children(Ssl::ALL.into_iter().enumerate().map(|(i, s)| choice(("ds-ssl", i), s == d.ds.ssl, s.title(), cx, move |d| d.ds.ssl = s)))
+                    .children(d.ds.driver.spec().ssl.iter().enumerate().map(|(i, &s)| choice(("ds-ssl", i), s == d.ds.ssl, s.title(), cx, move |d| d.ds.ssl = s)))
                     .into_any_element(),
+                Field::SignIn => div()
+                    .flex()
+                    .gap(px(4.))
+                    .children(
+                        [(false, tr("User and password")), (true, tr("As the Windows user"))]
+                            .into_iter()
+                            .enumerate()
+                            .map(|(i, (v, l))| choice(("ds-signin", i), v == d.ds.windows_sign_in, l, cx, move |d| d.ds.windows_sign_in = v)),
+                    )
+                    .into_any_element(),
+                Field::Source => {
+                    let list = self.installed.as_ref().and_then(|i| i.as_ref().ok()).map(Installed::choices).unwrap_or_default();
+                    let text = match list.iter().find(|s| s.1 == d.ds.connection) {
+                        Some((name, _)) => name.clone(),
+                        None if list.is_empty() => tr("no drivers, no data sources").into(),
+                        None => trf("{n} drivers and data sources: ←→ puts one below", &[("n", &list.len().to_string())]),
+                    };
+                    div().text_color(Theme::text_muted()).one_line().child(text).into_any_element()
+                }
                 Field::SavePassword => div()
                     .flex()
                     .gap(px(4.))
@@ -1729,12 +2079,17 @@ impl DbModel {
                         Field::Password => "•".repeat(d.password.chars().count()),
                         Field::Database => d.ds.database.clone(),
                         Field::File => d.ds.file.clone(),
+                        Field::AuthDatabase => d.ds.auth_database.clone(),
+                        Field::Connection => d.ds.connection.clone(),
                         _ => String::new(),
                     };
                     let placeholder = match f {
                         Field::Name => d.ds.display_name(),
                         Field::Host => tr("localhost, or paste a URL").into(),
+                        Field::File if d.ds.driver == Driver::DuckDb => tr("path/to/data.duckdb (relative to the project)").into(),
                         Field::File => tr("path/to/db.sqlite3 (relative to the project)").into(),
+                        Field::AuthDatabase => "admin".into(),
+                        Field::Connection => tr("DSN=name, or Driver={name};Server=…;Database=…;UID=…").into(),
                         Field::Password if !d.password_dirty && d.editing.is_some() && d.ds.save_password => tr("<saved>").into(),
                         _ => String::new(),
                     };
@@ -1753,6 +2108,15 @@ impl DbModel {
             };
             rows.push(field_row(f, value, active, cx).into_any_element());
         }
+        let needs = self.dialog_needs(d).map(|(text, link)| {
+            div().flex().flex_wrap().gap(px(8.)).pt(px(4.)).text_size(ui_px(12.)).text_color(Theme::warning()).child(text).when_some(link, |x, link| {
+                x.child(div().id("ds-get-driver").text_color(Theme::accent()).cursor_pointer().child(tr("Where to get it")).on_click(cx.listener(move |this, _, _, cx| {
+                    if let Err(e) = crate::links::open_url(cx, link) {
+                        this.toast(e, true, cx);
+                    }
+                })))
+            })
+        });
         let test_line: gpui::AnyElement = match (&d.test, d.testing) {
             (_, true) => div().text_color(Theme::text_muted()).child(tr("Testing connection…")).into_any_element(),
             (Some(Ok(v)), _) => div().text_color(Theme::file_added()).child(trf("✓ Succeeded: {version}", &[("version", v)])).into_any_element(),
@@ -1781,7 +2145,7 @@ impl DbModel {
                 .flex()
                 .justify_center()
                 .items_start()
-                .pt(px(80.))
+                .pt(px(40.))
                 // A modal dialog with a form: clicks outside do nothing (no lost input), Esc closes it.
                 .occlude()
                 .child(
@@ -1803,7 +2167,8 @@ impl DbModel {
                         .text_color(Theme::text())
                         .child(div().font_weight(gpui::FontWeight::SEMIBOLD).pb(px(6.)).child(title))
                         .when_some(d.note.clone(), |x, n| x.child(div().pb(px(4.)).text_color(Theme::modified()).child(n)))
-                        .children(rows)
+                        .child(div().id("ds-fields").flex_1().min_h_0().track_scroll(&d.scroll).overflow_y_scroll().flex().flex_col().gap(px(4.)).children(rows))
+                        .children(needs)
                         .child(div().pt(px(6.)).text_size(ui_px(12.)).child(test_line))
                         .child(
                             div()
@@ -1841,12 +2206,12 @@ impl DbModel {
 }
 
 impl Workspace {
-    /// The database model, created (and the project's data sources read) on first use.
     /// The model, when something has used the database already.
     pub(super) fn db_if_open(&self) -> Option<Entity<DbModel>> {
         self.db.model.clone()
     }
 
+    /// The database model, created (and the project's data sources read) on first use.
     pub(super) fn db_model(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Entity<DbModel> {
         if let Some(m) = &self.db.model {
             return m.clone();
@@ -1887,6 +2252,7 @@ impl Workspace {
                 self.open_menu(*pos, entries, cx);
             }
             DbEvent::ShowResults => {
+                self.db_reports.shown = Default::default();
                 self.bottom = Some(BottomTool::Services);
                 self.services.selected = Some(super::services_ui::Item::Database);
             }
@@ -1905,6 +2271,15 @@ impl Workspace {
             }
             DbEvent::FocusEditor => self.focus_editor(window, cx),
             DbEvent::Dispatch(action) => self.dispatch_clicked(*action, window, cx),
+            DbEvent::WantsPython(id) => {
+                let root = self.root.clone();
+                let python = self.helper_python(&root, cx).map(|p| db::Python { exe: p.exe, env: p.env });
+                let id = id.clone();
+                self.db_model(window, cx).update(cx, |m, cx| m.give_python(id, python, cx));
+            }
+            DbEvent::Explain(di, sql, analyze) => self.explain_now(*di, sql.clone(), *analyze, cx),
+            DbEvent::NoDuckDb(id) => self.offer_duckdb(id.clone(), cx),
+            DbEvent::Confirm(id, text, origin) => self.confirm_command(id.clone(), text.clone(), origin.clone(), window, cx),
             DbEvent::ErrorAt(path, line, col) => {
                 let ed = self.tabs.iter().find_map(|t| match t {
                     Tab::Editor(e) if e.read(cx).path.as_deref() == Some(path.as_path()) => Some(e.clone()),
@@ -1968,6 +2343,12 @@ impl Workspace {
             A::ExecuteQuery => self.execute_console(window, cx),
             A::JumpToDdl => m.update(cx, |m, cx| m.jump_to_ddl(cx)),
             A::ShowDatabaseDiagram => self.show_db_diagram(window, cx),
+            A::ExplainPlan => self.explain_plan(false, window, cx),
+            A::ExplainAnalyze => self.explain_plan(true, window, cx),
+            A::QueryHistory => self.open_query_history(window, cx),
+            A::ImportDataFromFile => self.import_into_table(window, cx),
+            A::GenerateSampleData => self.sample_data(window, cx),
+            A::CompareDatabases => self.compare_databases(window, cx),
             A::GridAddRow | A::GridDeleteRows | A::GridSetNull | A::GridSubmit | A::GridRevert | A::GridExport => {
                 if let Some(g) = self.focused_grid(window, cx).or_else(|| match self.active.and_then(|i| self.tabs.get(i)) {
                     Some(Tab::Grid(g)) => Some(g.clone()),
@@ -1989,9 +2370,19 @@ impl Workspace {
         if self.db_action_enabled(A::JumpToDdl, cx) {
             v.extend([entry(tr("Edit Data"), A::EditTableData), entry(tr("Jump to DDL"), A::JumpToDdl)]);
         }
+        let into = [(tr("Import Data from File…"), A::ImportDataFromFile), (tr("Generate Sample Data…"), A::GenerateSampleData)];
+        let into: Vec<Entry> = into.into_iter().filter(|(_, a)| self.db_action_enabled(*a, cx)).map(|(l, a)| entry(l, a)).collect();
+        if !into.is_empty() {
+            v.push(Entry::Submenu { label: tr("Import/Export").into(), entries: into });
+        }
+        if self.db_action_enabled(A::CompareDatabases, cx) {
+            v.push(entry(tr("Compare Databases…"), A::CompareDatabases));
+        }
+        v.extend([entry(tr("Query History…"), A::QueryHistory), Entry::Separator]);
+        if self.db_action_enabled(A::ShowDatabaseDiagram, cx) {
+            v.push(Entry::Submenu { label: tr("Diagrams").into(), entries: vec![entry(tr("Show Diagram…"), A::ShowDatabaseDiagram)] });
+        }
         v.extend([
-            Entry::Separator,
-            Entry::Submenu { label: tr("Diagrams").into(), entries: vec![entry(tr("Show Diagram…"), A::ShowDatabaseDiagram)] },
             Entry::Separator,
             entry(tr("Refresh"), A::RefreshDatabase),
             entry(tr("Disconnect"), A::Disconnect),
@@ -2008,12 +2399,23 @@ impl Workspace {
         let model = self.db.model.as_ref().map(|m| m.read(cx));
         let source = model.and_then(|m| m.selected_source());
         let table = model.and_then(|m| m.rows.get(m.selected)).is_some_and(|r| matches!(r.kind, RowKind::Table(..) | RowKind::Column(..)));
+        let spec = model.zip(source).and_then(|(m, d)| m.driver(d)).map(|d| d.spec());
         match action {
+            A::ImportDataFromFile => spec.is_some_and(|s| s.sql) && model.is_some_and(|m| m.selected_schema().is_some()),
+            A::GenerateSampleData => spec.is_some_and(|s| s.sql) && model.and_then(|m| m.selected_table()).is_some_and(|t| t.2.kind == TableKind::Table),
+            A::CompareDatabases => spec.is_some_and(|s| s.sql),
+            A::QueryHistory => source.is_some(),
+            A::ExplainPlan | A::ExplainAnalyze => {
+                let path = self.active_editor().and_then(|e| e.read(cx).path.clone());
+                let spec = model.zip(path).and_then(|(m, p)| m.driver(m.source_for_file(&p)?)).map(|d| d.spec());
+                spec.is_some_and(|s| if action == A::ExplainPlan { s.plan } else { s.analyze })
+            }
             A::GridAddRow | A::GridDeleteRows | A::GridSetNull | A::GridSubmit | A::GridRevert | A::GridExport => grid,
             A::RefreshDatabase => grid || source.is_some(),
-            A::DataSourceProperties | A::EditTableData | A::ShowDatabaseDiagram => source.is_some(),
+            A::DataSourceProperties | A::EditTableData => source.is_some(),
+            A::ShowDatabaseDiagram => spec.is_some_and(|s| s.foreign_keys),
             A::Disconnect => model.zip(source).is_some_and(|(m, d)| m.sources.get(d).is_some_and(|s| m.states.contains_key(&s.id))),
-            A::JumpToDdl => table,
+            A::JumpToDdl => table && spec.is_some_and(|s| s.ddl),
             A::ExecuteQuery => {
                 let path = self.active_editor().and_then(|e| e.read(cx).path.clone());
                 model.zip(path).is_some_and(|(m, p)| m.source_for_file(&p).is_some())
@@ -2038,14 +2440,25 @@ impl Workspace {
 
     /// Ctrl+Enter in a SQL file: the selection or the statement at the caret.
     fn execute_console(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(ed) = self.focused_editor(window, cx) else { return };
+        let Some((di, sql, origin)) = self.statement_to_run(window, cx) else { return };
+        if let Some(ed) = self.focused_editor(window, cx) {
+            let _ = ed.update(cx, |e, _| e.save());
+        }
+        self.db_model(window, cx).update(cx, |m, cx| m.run_console(di, sql, origin, cx));
+    }
+
+    /// The data source of the SQL file, the selection or the statement at the caret, and where
+    /// it starts.
+    #[allow(clippy::type_complexity)]
+    pub(super) fn statement_to_run(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<(usize, String, Option<(PathBuf, usize, usize)>)> {
+        let ed = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned())?;
         let path = ed.read(cx).path.clone();
         let m = self.db_model(window, cx);
         let Some(di) = path.as_deref().and_then(|p| m.read(cx).source_for_file(p)) else {
             self.show_toast(tr("No data source for this file. Add one in the Database tool window (Alt+Insert).").into(), true, cx);
-            return;
+            return None;
         };
-        let Some(driver) = m.read(cx).driver(di) else { return };
+        let driver = m.read(cx).driver(di)?;
         let (sel, text, caret) = ed.update(cx, |e, _| e.sql_to_run());
         let (sql, start) = match sel {
             Some(s) => s,
@@ -2053,19 +2466,48 @@ impl Workspace {
                 Some(r) => (text[r.clone()].to_string(), r.start),
                 None => {
                     self.status = tr("Nothing to execute").into();
-                    return;
+                    return None;
                 }
             },
         };
         // Where the statement starts, to put the caret on an error in it.
         let before = &text[..start.min(text.len())];
         let origin = path.map(|p| (p, before.matches('\n').count(), before.rsplit('\n').next().unwrap_or("").chars().count()));
-        let _ = ed.update(cx, |e, _| e.save());
-        m.update(cx, |m, cx| m.run_console(di, sql, origin, cx));
+        Some((di, sql, origin))
+    }
+
+    /// Asks before a command that changes or deletes something runs in Redis or MongoDB.
+    fn confirm_command(&mut self, id: String, text: String, origin: Option<(PathBuf, usize, usize)>, window: &mut Window, cx: &mut Context<Self>) {
+        let m = self.db_model(window, cx);
+        let Some(name) = m.read(cx).index_of(&id).map(|di| m.read(cx).source_name(di)) else { return };
+        let shown: String = crate::editor::masked_message(&text).chars().take(2000).collect();
+        let run = move |this: &mut Workspace, window: &mut Window, cx: &mut Context<Workspace>| {
+            this.close_form(window, cx);
+            let m = this.db_model(window, cx);
+            m.update(cx, |m, cx| {
+                if let Some(di) = m.index_of(&id) {
+                    m.run_confirmed(di, text.clone(), origin.clone(), cx);
+                }
+            });
+        };
+        let mut f = super::db_form_ui::Form::new(trf("Run in {source}", &[("source", &name)]), tr("Run"), Vec::new(), run, cx);
+        f.code = shown;
+        f.warning = Some(tr("This command can change or delete data, and it cannot be taken back.").into());
+        f.careful = true;
+        self.open_form(f, window, cx);
+    }
+
+    /// The project's Python has no `duckdb`: offers to install it, as for the other tools.
+    fn offer_duckdb(&mut self, id: String, cx: &mut Context<Self>) {
+        let root = self.root.clone();
+        let (Ok(python), Some(m)) = (self.helper_python(&root, cx), self.db.model.clone()) else { return };
+        let name = m.read(cx).index_of(&id).map(|di| m.read(cx).source_name(di)).unwrap_or_default();
+        self.install_offer = Some(super::install_offer_ui::InstallOffer { package: "duckdb", python: python.exe, then: super::install_offer_ui::Then::Database(id, name) });
+        cx.notify();
     }
 
     /// Open the query console of data source `di` in an editor tab.
-    fn open_console(&mut self, di: usize, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn open_console(&mut self, di: usize, window: &mut Window, cx: &mut Context<Self>) {
         let m = self.db_model(window, cx);
         if let Some(path) = m.update(cx, |m, cx| m.console(di, cx)) {
             self.open_file(&path, window, cx);
@@ -2091,7 +2533,7 @@ impl Workspace {
     }
 
     /// The database console's results, on the right of Services.
-    pub(super) fn render_db_results(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
+    pub(super) fn render_db_output(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
         match self.db.results(cx) {
             Some(g) => {
                 let title = g.read(cx).title.clone();
@@ -2516,11 +2958,15 @@ fn console_path(ds: &DataSource) -> PathBuf {
 }
 
 pub fn driver_badge(d: Driver) -> (&'static str, gpui::Hsla) {
-    match d {
-        Driver::Postgres => ("Pg", Theme::hues().blue),
-        Driver::Mysql => ("My", Theme::hues().orange),
-        Driver::Sqlite => ("Lt", Theme::hues().green),
-    }
+    let h = Theme::hues();
+    let color = match d {
+        Driver::Postgres | Driver::DuckDb => h.blue,
+        Driver::Mysql | Driver::Clickhouse => h.orange,
+        Driver::Sqlite | Driver::MongoDb => h.green,
+        Driver::SqlServer | Driver::Redis => h.pink,
+        Driver::Odbc(_) => h.purple,
+    };
+    (d.spec().badge, color)
 }
 
 thread_local! {

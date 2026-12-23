@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 /// Files read, in order; the first one with a usable URL wins.
 pub const ENV_FILES: &[&str] = &[".env", ".env.local", ".env.development", ".env.dev", ".flaskenv"];
 /// Variable names, in order of preference.
-pub const URL_VARS: &[&str] = &["DATABASE_URL", "SQLALCHEMY_DATABASE_URI", "POSTGRES_URL", "DB_URL"];
+pub const URL_VARS: &[&str] = &["DATABASE_URL", "SQLALCHEMY_DATABASE_URI", "POSTGRES_URL", "DB_URL", "CLICKHOUSE_URL", "MONGODB_URI", "MONGO_URL", "REDIS_URL"];
 
 /// A data source found in a `.env` file.
 #[derive(Clone, Debug, PartialEq)]

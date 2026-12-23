@@ -1295,7 +1295,10 @@ checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 name = "db"
 version = "0.7.14"
 dependencies = [
+ "base64 0.22.1",
  "bytes",
+ "encoding_rs",
+ "http-client",
  "mysql",
  "native-tls",
  "platform",
@@ -1304,6 +1307,7 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
 ]
 
 [[package]]

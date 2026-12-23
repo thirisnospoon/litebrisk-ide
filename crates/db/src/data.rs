@@ -1,7 +1,7 @@
 //! Result sets out of the grid (CSV, TSV, JSON, SQL INSERTs) and edits back into a table
 //! (UPDATE / INSERT / DELETE, submitted as one transaction).
 
-use crate::{quote_ident, Connection, Driver, QueryOutput};
+use crate::{quote_ident, Connection, Driver, QueryOutput, Tx};
 
 /// A value as an SQL literal: `NULL` or a quoted string, which every server converts to the
 /// column's type (`'42'` into an integer column, `'t'` into a boolean).
@@ -10,9 +10,11 @@ pub fn sql_literal(driver: Driver, v: Option<&str>) -> String {
         None => "NULL".into(),
         Some(s) => {
             let s = s.replace('\'', "''");
-            // MySQL strings take backslash escapes; the others read a backslash as itself.
-            let s = if driver == Driver::Mysql { s.replace('\\', "\\\\") } else { s };
-            format!("'{s}'")
+            // These take backslash escapes; the others read a backslash as itself.
+            let s = if matches!(driver, Driver::Mysql | Driver::Clickhouse) { s.replace('\\', "\\\\") } else { s };
+            // Without the N, SQL Server puts the text through the database's code page.
+            let n = if driver == Driver::SqlServer && !s.is_ascii() { "N" } else { "" };
+            format!("{n}'{s}'")
         }
     }
 }
@@ -127,7 +129,8 @@ struct Binds {
 
 impl Binds {
     fn bind(&mut self, v: &Option<String>) -> String {
-        if self.literal {
+        // DuckDB compares a text parameter with a number only when asked to, a literal always.
+        if self.literal || self.driver == Driver::DuckDb {
             return sql_literal(self.driver, v.as_deref());
         }
         self.params.push(v.clone());
@@ -181,8 +184,7 @@ fn write_change(b: &mut Binds, table: &str, change: &RowChange) -> String {
 /// DELETE that finds no row (it was changed or deleted meanwhile) rolls everything back too.
 /// Returns the rows changed.
 pub fn apply_changes(conn: &mut dyn Connection, statements: &[Statement]) -> Result<u64, String> {
-    let begin = if conn.driver() == Driver::Mysql { "START TRANSACTION" } else { "BEGIN" };
-    conn.run(begin, 0)?;
+    conn.transaction(Tx::Begin)?;
     let mut total = 0;
     for st in statements {
         let r = conn.execute_params(&st.sql, &st.params).and_then(|n| {
@@ -195,11 +197,11 @@ pub fn apply_changes(conn: &mut dyn Connection, statements: &[Statement]) -> Res
         match r {
             Ok(n) => total += n,
             Err(e) => {
-                let _ = conn.run("ROLLBACK", 0);
+                let _ = conn.transaction(Tx::Rollback);
                 return Err(e);
             }
         }
     }
-    conn.run("COMMIT", 0)?;
+    conn.transaction(Tx::Commit)?;
     Ok(total)
 }

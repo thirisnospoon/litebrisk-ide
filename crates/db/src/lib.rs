@@ -1,22 +1,41 @@
 //! Database access for the Database tool window: data sources, connections, queries and
 //! schema introspection. UI-free; every call here blocks, so the app runs them off the UI thread.
 //!
-//! Drivers are native Rust/C libraries (no JDBC, no JVM): SQLite (bundled), PostgreSQL and
-//! MySQL/MariaDB. Results come back as text, which is what a grid shows anyway.
+//! No JDBC, no JVM: SQLite is bundled, PostgreSQL and MySQL/MariaDB have Rust crates,
+//! ClickHouse, Redis and MongoDB are spoken to here, SQL Server and everything else go through
+//! the system's ODBC, and DuckDB through the project's Python. [`Driver`] says what each can do.
+//! Results come back as text, which is what a grid shows anyway.
 
+mod bson;
+mod clickhouse;
 mod complete;
 #[cfg(test)]
 mod complete_tests;
 mod config;
 mod data;
 mod dialect;
+mod driver;
+mod duck;
 mod env;
+#[cfg(any(test, feature = "fakes"))]
+pub mod fakes;
+pub mod import;
+pub mod kinds;
+pub mod log;
 mod meta;
+mod mongo;
+mod mssql;
 mod my;
+mod net;
+mod odbc;
 mod params;
 mod pg;
+pub mod plan;
+mod redis;
+pub mod sample;
 mod split;
 mod sqlite;
+pub mod sync;
 #[cfg(test)]
 mod tests;
 mod tokens;
@@ -24,8 +43,14 @@ mod tokens;
 pub use complete::{complete, Catalog, Completion, ForeignKey, Item, ItemKind};
 pub use config::{config_dir, load as load_sources, save as save_sources, CONFIG_FILE};
 pub use data::{apply_changes, change_sql, sql_literal, table_name, to_csv, to_inserts, to_json, to_tsv, RowChange, Statement};
+pub use driver::{Driver, Place, Quote, Spec};
+pub use duck::NO_DUCKDB;
 pub use env::{env_id, env_value, find_env_source, EnvSource, ENV_FILES, URL_VARS};
 pub use meta::{error_position, foreign_keys, line_col, run_page, table_ddl, table_details, Index, Key, KeyKind, TableDetails, TableView, Trigger};
+pub use mongo::{document_command, parse_filter};
+pub use mssql::{has_driver as has_mssql_driver, DRIVER_LINK as MSSQL_DRIVER_LINK, NO_DRIVER as NO_MSSQL_DRIVER};
+pub use odbc::{drivers as odbc_drivers, sources as odbc_sources};
+pub use redis::value_command;
 pub use params::{blanks, fill, Blank};
 pub use platform::secrets::{forget_password, load_password, store_password};
 pub use split::{split_statements, statement_at};
@@ -38,40 +63,6 @@ use std::time::{Duration, Instant};
 
 /// Default page size for result sets.
 pub const DEFAULT_LIMIT: usize = 500;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Driver {
-    Postgres,
-    Mysql,
-    Sqlite,
-}
-
-impl Driver {
-    pub const ALL: [Driver; 3] = [Driver::Postgres, Driver::Mysql, Driver::Sqlite];
-
-    pub fn title(self) -> &'static str {
-        match self {
-            Driver::Postgres => "PostgreSQL",
-            Driver::Mysql => "MySQL",
-            Driver::Sqlite => "SQLite",
-        }
-    }
-    pub fn default_port(self) -> u16 {
-        match self {
-            Driver::Postgres => 5432,
-            Driver::Mysql => 3306,
-            Driver::Sqlite => 0,
-        }
-    }
-    fn default_user(self) -> &'static str {
-        match self {
-            Driver::Postgres => "postgres",
-            Driver::Mysql => "root",
-            Driver::Sqlite => "",
-        }
-    }
-}
 
 /// TLS mode, libpq semantics: `Prefer` tries TLS and falls back to plain only when the
 /// server has no TLS; `Require` insists on TLS but, like libpq's `require`, does not verify
@@ -101,14 +92,6 @@ impl Ssl {
             Ssl::VerifyFull => "verify-full",
         }
     }
-    pub fn next(self) -> Self {
-        let i = Ssl::ALL.iter().position(|s| *s == self).unwrap_or(0);
-        Ssl::ALL[(i + 1) % Ssl::ALL.len()]
-    }
-    pub fn prev(self) -> Self {
-        let i = Ssl::ALL.iter().position(|s| *s == self).unwrap_or(0);
-        Ssl::ALL[(i + Ssl::ALL.len() - 1) % Ssl::ALL.len()]
-    }
     /// The server's certificate must chain to a trusted root.
     pub fn verify_cert(self) -> bool {
         matches!(self, Ssl::VerifyCa | Ssl::VerifyFull)
@@ -133,9 +116,18 @@ pub struct DataSource {
     pub user: String,
     #[serde(default)]
     pub database: String,
-    /// SQLite database file; relative paths are relative to the project root.
+    /// The database file of SQLite or DuckDB; relative paths are relative to the project root.
     #[serde(default)]
     pub file: String,
+    /// An ODBC connection string (`DSN=…;UID=…`), without the password.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub connection: String,
+    /// SQL Server: sign in as the Windows user instead of with a user and a password.
+    #[serde(default, rename = "windowsSignIn", skip_serializing_if = "std::ops::Not::not")]
+    pub windows_sign_in: bool,
+    /// MongoDB: the database the user is defined in; empty for `admin`.
+    #[serde(default, rename = "authDatabase", skip_serializing_if = "String::is_empty")]
+    pub auth_database: String,
     #[serde(default)]
     pub ssl: Ssl,
     /// The CA certificate(s) the server's certificate is checked against in the verifying
@@ -154,40 +146,42 @@ fn yes() -> bool {
 
 impl DataSource {
     pub fn new(driver: Driver) -> Self {
-        let mut ds = Self {
+        let spec = driver.spec();
+        Self {
             id: new_id(),
             name: String::new(),
             driver,
             host: "localhost".into(),
-            port: driver.default_port(),
-            user: driver.default_user().into(),
-            database: String::new(),
+            port: spec.port,
+            user: spec.user.into(),
+            database: spec.database.into(),
             file: String::new(),
-            ssl: Ssl::default(),
+            connection: String::new(),
+            windows_sign_in: false,
+            auth_database: String::new(),
+            ssl: spec.ssl.first().copied().unwrap_or_default(),
             ssl_root_cert: String::new(),
             save_password: true,
-        };
-        if driver == Driver::Postgres {
-            ds.database = "postgres".into();
         }
-        ds
     }
 
-    /// Switch driver, swapping in that driver's default port/user if the old ones were defaults.
+    /// Switch driver, swapping in that driver's defaults for the values that were defaults.
     pub fn set_driver(&mut self, driver: Driver) {
-        if self.port == 0 || self.port == self.driver.default_port() {
-            self.port = driver.default_port();
+        let (old, new) = (self.driver.spec(), driver.spec());
+        if self.port == 0 || self.port == old.port {
+            self.port = new.port;
         }
-        if self.user.is_empty() || self.user == self.driver.default_user() {
-            self.user = driver.default_user().into();
+        if self.user.is_empty() || self.user == old.user {
+            self.user = new.user.into();
         }
-        if driver == Driver::Postgres && self.database.is_empty() {
-            self.database = "postgres".into();
-        } else if self.driver == Driver::Postgres && self.database == "postgres" {
-            self.database.clear();
+        if self.database.is_empty() || self.database == old.database {
+            self.database = new.database.into();
         }
-        if driver != Driver::Sqlite && self.host.is_empty() {
+        if new.place == Place::Server && self.host.is_empty() {
             self.host = "localhost".into();
+        }
+        if !new.ssl.contains(&self.ssl) || old.ssl.first() == Some(&self.ssl) {
+            self.ssl = new.ssl.first().copied().unwrap_or_default();
         }
         self.driver = driver;
     }
@@ -197,9 +191,11 @@ impl DataSource {
         if !self.name.trim().is_empty() {
             return self.name.trim().to_string();
         }
-        match self.driver {
-            Driver::Sqlite => Path::new(&self.file).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "sqlite".into()),
-            _ => {
+        let spec = self.driver.spec();
+        match spec.place {
+            Place::File => Path::new(&self.file).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| spec.id.into()),
+            Place::Connection => odbc::source_name(&self.connection).unwrap_or_else(|| spec.id.into()),
+            Place::Server => {
                 let db = if self.database.is_empty() { self.user.as_str() } else { self.database.as_str() };
                 format!("{db}@{}", if self.host.is_empty() { "localhost" } else { &self.host })
             }
@@ -208,32 +204,38 @@ impl DataSource {
 
     /// Connection URL without the password, shown under the fields.
     pub fn url(&self) -> String {
-        match self.driver {
-            Driver::Sqlite => format!("sqlite:{}", self.file),
-            d => {
-                let scheme = if d == Driver::Postgres { "postgresql" } else { "mysql" };
-                let user = if self.user.is_empty() { String::new() } else { format!("{}@", self.user) };
+        let spec = self.driver.spec();
+        let scheme = spec.schemes[0];
+        match spec.place {
+            Place::File => format!("{scheme}:{}", self.file),
+            Place::Connection => self.connection.clone(),
+            Place::Server => {
+                let user = if self.user.is_empty() || self.windows_sign_in { String::new() } else { format!("{}@", self.user) };
                 format!("{scheme}://{user}{}:{}/{}", self.host, self.port, self.database)
             }
         }
     }
 
     /// Fill fields from a pasted URL (`postgresql://u:p@host:5432/db?sslmode=require`,
-    /// `jdbc:mysql://host/db`, `sqlite:path`). Returns the password if the URL has one.
+    /// `jdbc:mysql://host/db`, `sqlite:path`, `jdbc:sqlserver://h:1433;databaseName=db`).
+    /// Returns the password if the URL has one.
     pub fn apply_url(&mut self, url: &str) -> Option<Option<String>> {
         let u = url.trim();
         let u = u.strip_prefix("jdbc:").unwrap_or(u);
-        let (scheme, rest) = u.split_once(':')?;
+        let (full_scheme, rest) = u.split_once(':')?;
         // SQLAlchemy names the driver after a `+`: `postgresql+psycopg2://`.
-        let scheme = scheme.split('+').next().unwrap_or(scheme);
-        let driver = match scheme.to_ascii_lowercase().as_str() {
-            "postgres" | "postgresql" => Driver::Postgres,
-            "mysql" | "mariadb" => Driver::Mysql,
-            "sqlite" | "sqlite3" => Driver::Sqlite,
-            _ => return None,
-        };
+        let (scheme, variant) = full_scheme.split_once('+').unwrap_or((full_scheme, ""));
+        let driver = Driver::of_scheme(scheme)?;
+        // The hosts of a `mongodb+srv` address are in DNS records nothing here can read.
+        if driver == Driver::MongoDb && !variant.is_empty() {
+            return None;
+        }
         self.set_driver(driver);
-        if driver == Driver::Sqlite {
+        if driver.spec().place == Place::Connection {
+            self.connection = rest.to_string();
+            return Some(self.take_connection_password());
+        }
+        if driver.spec().place == Place::File {
             // `sqlite:///app.db` is relative, `sqlite:////srv/app.db` absolute (SQLAlchemy);
             // `sqlite:app.db` and `sqlite://app.db` as JDBC and others write them.
             let f = rest.strip_prefix("///").or_else(|| rest.strip_prefix("//")).unwrap_or(rest);
@@ -242,12 +244,15 @@ impl DataSource {
             return Some(None);
         }
         let rest = rest.strip_prefix("//")?;
-        let (main, query) = rest.split_once('?').unwrap_or((rest, ""));
+        // JDBC writes the options of SQL Server after semicolons.
+        let (main, query) = rest.split_once(['?', ';']).unwrap_or((rest, ""));
         let (auth, hostpart) = match main.rsplit_once('@') {
             Some((a, h)) => (Some(a), h),
             None => (None, main),
         };
         let (hostport, db) = hostpart.split_once('/').unwrap_or((hostpart, ""));
+        // Of a replica set the first host is taken.
+        let hostport = hostport.split(',').next().unwrap_or(hostport);
         let (host, port) = match hostport.rsplit_once(':') {
             Some((h, p)) if p.parse::<u16>().is_ok() => (h, p.parse().unwrap()),
             _ => (hostport, driver.default_port()),
@@ -263,9 +268,22 @@ impl DataSource {
                 password = Some(percent_decode(pass));
             }
         }
-        for kv in query.split('&') {
+        if scheme.eq_ignore_ascii_case("rediss") {
+            self.ssl = Ssl::VerifyFull;
+        }
+        for kv in query.split(['&', ';']) {
             let (k, v) = kv.split_once('=').unwrap_or((kv, ""));
+            let on = v.eq_ignore_ascii_case("true") || v.eq_ignore_ascii_case("yes") || v == "1";
             match k {
+                "databaseName" | "database" => self.database = percent_decode(v),
+                "authSource" => self.auth_database = percent_decode(v),
+                "integratedSecurity" | "trusted_connection" | "Trusted_Connection" => self.windows_sign_in = on,
+                "tls" | "ssl" | "secure" | "encrypt" => {
+                    if driver != Driver::Postgres && driver != Driver::Mysql {
+                        self.ssl = if on { Ssl::VerifyFull } else { Ssl::Disable };
+                    }
+                }
+                "trustServerCertificate" | "TrustServerCertificate" if on && self.ssl != Ssl::Disable => self.ssl = Ssl::Require,
                 "sslmode" | "ssl-mode" => {
                     // libpq's sslmode and MySQL's ssl-mode; the verifying modes stay verifying.
                     self.ssl = match v.to_ascii_lowercase().replace('_', "-").as_str() {
@@ -291,6 +309,9 @@ impl DataSource {
     /// changed, or whose TLS was turned down (to read the password off the wire), does not
     /// get the password saved for the old one.
     pub fn secret_key(&self) -> String {
+        if self.driver.spec().place == Place::Connection {
+            return format!("db:{}|odbc|{}", self.id, self.connection.trim());
+        }
         let key = format!("db:{}|{:?}|{}@{}:{}|{:?}", self.id, self.driver, self.user, self.host.trim().to_ascii_lowercase(), self.port, self.ssl);
         // A CA of someone else's choosing verifies their server just as well.
         match self.ssl_root_cert.trim() {
@@ -332,7 +353,19 @@ impl DataSource {
         Some(old)
     }
 
-    pub fn sqlite_path(&self, project_root: &Path) -> std::path::PathBuf {
+    /// Moves the password out of the connection string, which is saved with the project.
+    pub fn take_connection_password(&mut self) -> Option<String> {
+        let (rest, password) = odbc::split_password(&self.connection);
+        self.connection = rest;
+        password
+    }
+
+    /// Whether it needs a password at all.
+    pub fn has_password(&self) -> bool {
+        self.driver.spec().place != Place::File && !self.windows_sign_in
+    }
+
+    pub fn file_path(&self, project_root: &Path) -> std::path::PathBuf {
         let p = Path::new(self.file.trim());
         if p.is_absolute() {
             p.to_path_buf()
@@ -457,9 +490,38 @@ pub struct Schema {
 pub struct Canceller(Arc<dyn Fn() + Send + Sync>);
 
 impl Canceller {
+    pub fn new(cancel: impl Fn() + Send + Sync + 'static) -> Self {
+        Self(Arc::new(cancel))
+    }
+
     pub fn cancel(&self) {
         (self.0)()
     }
+}
+
+/// A step of a transaction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tx {
+    Begin,
+    Commit,
+    Rollback,
+}
+
+/// A row of a result.
+pub type Row = Vec<Option<String>>;
+
+/// What one result may take in memory: rows after that are cut, as those over the limit are.
+const MAX_RESULT: usize = 256 * 1024 * 1024;
+
+fn row_size(r: &Row) -> usize {
+    r.iter().map(|c| std::mem::size_of::<Option<String>>() + c.as_ref().map_or(0, String::len)).sum()
+}
+
+/// A Python to run, for DuckDB.
+#[derive(Clone, Debug)]
+pub struct Python {
+    pub exe: std::path::PathBuf,
+    pub env: std::collections::HashMap<String, String>,
 }
 
 /// A live connection. Calls block; one statement at a time per connection.
@@ -469,19 +531,66 @@ pub trait Connection: Send {
     fn run(&mut self, sql: &str, limit: usize) -> Result<QueryOutput, String>;
     /// Run one statement that returns no rows, with bind parameters (placeholders as
     /// [`Statement`] writes them; each value text or NULL). Returns the rows affected.
-    fn execute_params(&mut self, sql: &str, params: &[Option<String>]) -> Result<u64, String>;
+    fn execute_params(&mut self, _sql: &str, _params: &[Option<String>]) -> Result<u64, String> {
+        Err(format!("Rows cannot be edited one by one in {}", self.driver().title()))
+    }
     fn canceller(&self) -> Canceller;
     /// e.g. "PostgreSQL 16.2".
     fn server_version(&mut self) -> String;
+    /// The schemas with their tables and columns; [`introspect`] puts them in order.
+    fn schemas(&mut self) -> Result<Vec<Schema>, String>;
+    /// Keys, indexes and triggers of one table.
+    fn details(&mut self, _schema: &str, _table: &str) -> Result<TableDetails, String> {
+        Ok(TableDetails::default())
+    }
+    /// Every foreign key, a row per column: schema, table, key, column, target schema, target
+    /// table, target column.
+    fn key_columns(&mut self) -> Result<Vec<Row>, String> {
+        Ok(Vec::new())
+    }
+    /// The statements that make a table or view, its indexes and triggers.
+    fn ddl(&mut self, _schema: &str, _table: &str) -> Result<Vec<String>, String> {
+        Ok(Vec::new())
+    }
+    fn transaction(&mut self, step: Tx) -> Result<(), String> {
+        let sql = match step {
+            Tx::Begin if self.driver() == Driver::Mysql => "START TRANSACTION",
+            Tx::Begin => "BEGIN",
+            Tx::Commit => "COMMIT",
+            Tx::Rollback => "ROLLBACK",
+        };
+        self.run(sql, 0).map(drop)
+    }
+    /// Every result of a statement that gives several, at most `keep` rows of each.
+    fn results(&mut self, sql: &str, keep: usize) -> Result<Vec<Vec<Row>>, String> {
+        Ok(vec![self.run(sql, keep)?.rows])
+    }
+    /// The rows `offset + 1 ..= offset + limit` of a read. Here the statement runs with room for
+    /// the rows before them (PostgreSQL and MySQL still cap it on the server), so it needs no
+    /// rewriting and works for any read.
+    fn page(&mut self, sql: &str, offset: usize, limit: usize) -> Result<QueryOutput, String> {
+        let mut o = self.run(sql, offset.saturating_add(limit))?;
+        o.rows.drain(..offset.min(o.rows.len()));
+        Ok(o)
+    }
 }
 
-/// Open a connection. `project_root` resolves relative SQLite paths.
-pub fn connect(ds: &DataSource, password: &str, project_root: &Path) -> Result<Box<dyn Connection>, String> {
-    match ds.driver {
-        Driver::Sqlite => sqlite::connect(&ds.sqlite_path(project_root)).map(|c| Box::new(c) as Box<dyn Connection>),
-        Driver::Postgres => pg::connect(ds, password, ds.root_cert_path(project_root).as_deref()).map(|c| Box::new(c) as Box<dyn Connection>),
-        Driver::Mysql => my::connect(ds, password, ds.root_cert_path(project_root)).map(|c| Box::new(c) as Box<dyn Connection>),
-    }
+/// Open a connection. `project_root` resolves relative paths; `python` is the project's
+/// interpreter, for the driver that needs one.
+pub fn connect(ds: &DataSource, password: &str, project_root: &Path, python: Option<&Python>) -> Result<Box<dyn Connection>, String> {
+    let ca = ds.root_cert_path(project_root);
+    let ca = ca.as_deref();
+    Ok(match ds.driver {
+        Driver::Sqlite => Box::new(sqlite::connect(&ds.file_path(project_root))?),
+        Driver::Postgres => Box::new(pg::connect(ds, password, ca)?),
+        Driver::Mysql => Box::new(my::connect(ds, password, ca.map(Path::to_path_buf))?),
+        Driver::SqlServer => Box::new(mssql::connect(ds, password)?),
+        Driver::Odbc(_) => Box::new(odbc::connect(&ds.connection, password)?),
+        Driver::Clickhouse => Box::new(clickhouse::connect(ds, password, ca)?),
+        Driver::DuckDb => Box::new(duck::connect(&ds.file_path(project_root), project_root, python)?),
+        Driver::Redis => Box::new(redis::connect(ds, password, ca)?),
+        Driver::MongoDb => Box::new(mongo::connect(ds, password, ca)?),
+    })
 }
 
 /// The certificates of a CA file: every `BEGIN CERTIFICATE` block of a PEM file, or one DER
@@ -538,9 +647,14 @@ pub fn is_ddl(stmt: &str) -> bool {
 /// `pg::wrappable`), SHOW, DESCRIBE and EXPLAIN without ANALYZE. An `INSERT … RETURNING`
 /// run twice inserts twice, and `nextval()` advances the sequence again.
 pub fn safe_to_rerun(stmt: &str, driver: Driver) -> bool {
+    match driver {
+        Driver::Redis => return redis::only_reads(stmt),
+        Driver::MongoDb => return mongo::only_reads(stmt),
+        _ => {}
+    }
     let code = split::code_only(stmt, driver).to_ascii_lowercase();
     let words: Vec<&str> = code.split(|c: char| !(c.is_alphanumeric() || c == '_')).filter(|w| !w.is_empty()).collect();
-    if words.iter().any(|w| matches!(*w, "nextval" | "setval")) {
+    if words.iter().any(|w| matches!(*w, "nextval" | "setval")) || words.windows(3).any(|w| w == ["next", "value", "for"]) {
         return false;
     }
     match first_keyword(stmt).as_str() {
@@ -569,9 +683,12 @@ pub fn first_keyword(stmt: &str) -> String {
 
 /// Quote an identifier for this driver.
 pub fn quote_ident(driver: Driver, name: &str) -> String {
-    match driver {
-        Driver::Mysql => format!("`{}`", name.replace('`', "``")),
-        _ => format!("\"{}\"", name.replace('"', "\"\"")),
+    match driver.quote() {
+        Quote::Double => format!("\"{}\"", name.replace('"', "\"\"")),
+        // ClickHouse reads a backslash in a name as MySQL does in a string.
+        Quote::Tick if driver == Driver::Clickhouse => format!("`{}`", name.replace('\\', "\\\\").replace('`', "``")),
+        Quote::Tick => format!("`{}`", name.replace('`', "``")),
+        Quote::Bracket => format!("[{}]", name.replace(']', "]]")),
     }
 }
 
@@ -580,79 +697,45 @@ pub fn select_all(driver: Driver, schema: &str, table: &str) -> String {
     format!("SELECT * FROM {}", table_name(driver, schema, table))
 }
 
-/// Read the schema tree: schemas, tables/views, columns.
+/// Read the schema tree: schemas, tables/views, columns. Tables first, then views, alphabetical.
 pub fn introspect(conn: &mut dyn Connection) -> Result<Vec<Schema>, String> {
-    let rows = match conn.driver() {
-        Driver::Sqlite => return sqlite_introspect(conn),
-        Driver::Postgres => conn.run(pg::INTROSPECT, usize::MAX)?,
-        Driver::Mysql => conn.run(my::INTROSPECT, usize::MAX)?,
-    };
-    let empty_schemas = match conn.driver() {
-        Driver::Postgres => conn.run(pg::SCHEMAS, usize::MAX)?.rows,
-        Driver::Mysql => conn.run(my::SCHEMAS, usize::MAX)?.rows,
-        Driver::Sqlite => Vec::new(),
-    };
-    let s = |r: &Vec<Option<String>>, i: usize| r.get(i).cloned().flatten().unwrap_or_default();
-    let mut schemas: Vec<Schema> = Vec::new();
-    for r in &empty_schemas {
-        schemas.push(Schema { name: s(r, 0), tables: Vec::new() });
-    }
-    for r in &rows.rows {
-        let (sn, tn, tt) = (s(r, 0), s(r, 1), s(r, 2));
-        let col = Column {
-            name: s(r, 3),
-            type_name: s(r, 4),
-            nullable: s(r, 5).eq_ignore_ascii_case("yes"),
-            primary_key: matches!(s(r, 6).as_str(), "t" | "true" | "1"),
-        };
-        let si = match schemas.iter().position(|x| x.name == sn) {
-            Some(i) => i,
-            None => {
-                schemas.push(Schema { name: sn, tables: Vec::new() });
-                schemas.len() - 1
-            }
-        };
-        let tables = &mut schemas[si].tables;
-        if tables.last().is_none_or(|t| t.name != tn) {
-            let kind = if tt.to_ascii_uppercase().contains("VIEW") { TableKind::View } else { TableKind::Table };
-            tables.push(Table { name: tn, kind, columns: Vec::new() });
-        }
-        tables.last_mut().unwrap().columns.push(col);
-    }
-    // Tables first, then views, alphabetical.
+    let mut schemas = conn.schemas()?;
     for sc in &mut schemas {
-        sc.tables.sort_by(|a, b| (a.kind == TableKind::View).cmp(&(b.kind == TableKind::View)).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
+        sc.tables.sort_by_cached_key(|t| (t.kind == TableKind::View, t.name.to_lowercase()));
     }
     schemas.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(schemas)
 }
 
-fn sqlite_introspect(conn: &mut dyn Connection) -> Result<Vec<Schema>, String> {
-    let list = conn.run("SELECT name, type FROM sqlite_master WHERE type IN ('table','view') AND name NOT LIKE 'sqlite_%' ORDER BY type, name", usize::MAX)?;
-    let mut tables = Vec::new();
-    for r in list.rows {
-        let name = r.first().cloned().flatten().unwrap_or_default();
-        let kind = if r.get(1).cloned().flatten().as_deref() == Some("view") { TableKind::View } else { TableKind::Table };
-        let info = conn.run(&format!("PRAGMA table_info({})", quote_ident(Driver::Sqlite, &name)), usize::MAX)?;
-        // cid, name, type, notnull, dflt_value, pk
-        let columns = info
-            .rows
-            .iter()
-            .map(|c| {
-                let g = |i: usize| c.get(i).cloned().flatten().unwrap_or_default();
-                Column { name: g(1), type_name: g(2).to_lowercase(), nullable: g(3) == "0", primary_key: g(5) != "0" }
-            })
-            .collect();
-        tables.push(Table { name, kind, columns });
+/// The tree out of rows of columns: schema, table, kind (`…VIEW…` for a view), column, type,
+/// nullable (`yes`), in the primary key. `names` are the schemas, also those without tables.
+fn schemas_from(names: &[Row], columns: &[Row]) -> Vec<Schema> {
+    let s = |r: &Row, i: usize| r.get(i).cloned().flatten().unwrap_or_default();
+    let yes = |v: &str| matches!(v.to_ascii_lowercase().as_str(), "t" | "true" | "1" | "yes");
+    let mut schemas: Vec<Schema> = names.iter().map(|r| Schema { name: s(r, 0), tables: Vec::new() }).collect();
+    for r in columns {
+        let (sn, tn, tt) = (s(r, 0), s(r, 1), s(r, 2));
+        let col = Column { name: s(r, 3), type_name: s(r, 4), nullable: yes(&s(r, 5)), primary_key: yes(&s(r, 6)) };
+        let si = schemas.iter().position(|x| x.name == sn).unwrap_or_else(|| {
+            schemas.push(Schema { name: sn, tables: Vec::new() });
+            schemas.len() - 1
+        });
+        let tables = &mut schemas[si].tables;
+        match tables.last_mut().filter(|t| t.name == tn) {
+            Some(t) => t.columns.push(col),
+            None => {
+                let kind = if tt.to_ascii_uppercase().contains("VIEW") { TableKind::View } else { TableKind::Table };
+                tables.push(Table { name: tn, kind, columns: vec![col] });
+            }
+        }
     }
-    tables.sort_by(|a, b| (a.kind == TableKind::View).cmp(&(b.kind == TableKind::View)).then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase())));
-    Ok(vec![Schema { name: "main".into(), tables }])
+    schemas
 }
 
 /// Connect, read the server version and close: the "Test Connection" button.
-pub fn test_connection(ds: &DataSource, password: &str, project_root: &Path) -> Result<String, String> {
+pub fn test_connection(ds: &DataSource, password: &str, project_root: &Path, python: Option<&Python>) -> Result<String, String> {
     let t0 = Instant::now();
-    let mut c = connect(ds, password, project_root)?;
+    let mut c = connect(ds, password, project_root, python)?;
     let v = c.server_version();
     Ok(format!("{v} · {} ms", t0.elapsed().as_millis()))
 }

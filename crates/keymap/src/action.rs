@@ -362,6 +362,15 @@ actions! {
     GridSubmit => "Submit Changes", "Database";
     GridRevert => "Revert Changes", "Database";
     GridExport => "Export Data…", "Database";
+    ExplainPlan => "Explain Plan", "Database";
+    ExplainAnalyze => "Explain Analyze…", "Database";
+    QueryHistory => "Query History…", "Database";
+    ImportDataFromFile => "Import Data from File…", "Database";
+    CompareDatabases => "Compare Databases…", "Database";
+    GenerateSampleData => "Generate Sample Data…", "Database";
+    ShowMigrations => "Show Migrations", "Tools";
+    AlembicTask => "Run Alembic Task…", "Tools";
+    ManageTask => "Run manage.py Task…", "Tools";
 
     // From the context menus of the trees
     ShowDatabaseDiagram => "Database: Show Diagram…", "Diagrams";

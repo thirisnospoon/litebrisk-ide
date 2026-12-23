@@ -168,7 +168,14 @@ impl Workspace {
             | A::GridSetNull
             | A::GridSubmit
             | A::GridRevert
-            | A::GridExport => self.db_action_enabled(a, cx),
+            | A::GridExport
+            | A::ExplainPlan
+            | A::ExplainAnalyze
+            | A::QueryHistory
+            | A::ImportDataFromFile
+            | A::CompareDatabases
+            | A::GenerateSampleData => self.db_action_enabled(a, cx),
+            A::ShowMigrations | A::AlembicTask | A::ManageTask => self.migrations_enabled(a),
             A::ToggleLogView => settings::log_view() && self.active_path(cx).is_some_and(crate::big_view::is_log_path),
             A::ToggleCsvTable => self.active_path(cx).is_some_and(tabular::is_table_path),
             A::CopyCodeAsPicture => self.picture_editor(cx).is_some(),
@@ -291,6 +298,11 @@ impl Workspace {
             if self.debug.read(cx).paused_thread().is_some() {
                 v.push(self.action_entry(tr("Jump to Cursor (Set Next Statement)"), Action::SetNextStatement, true, true));
             }
+        }
+        if ed.read(cx).is_sql() {
+            // What this database cannot do is not offered.
+            let can: Vec<Action> = [Action::ExecuteQuery, Action::ExplainPlan, Action::ExplainAnalyze, Action::QueryHistory].into_iter().filter(|a| self.db_action_enabled(*a, cx)).collect();
+            v.extend(can.into_iter().map(|a| self.action_entry(tr(a.info().title), a, true, true)));
         }
         if path.as_deref().is_some_and(http_client::is_http_path) {
             v.push(self.action_entry(tr(Action::CopyRequestAsCurl.info().title), Action::CopyRequestAsCurl, true, true));

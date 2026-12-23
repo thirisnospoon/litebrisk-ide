@@ -1,13 +1,13 @@
 //! MySQL / MariaDB through the `mysql` crate (pure Rust protocol, native TLS).
 
-use crate::{Canceller, Connection, DataSource, Driver, QueryOutput, Ssl};
+use crate::{meta, Canceller, Connection, DataSource, Driver, QueryOutput, Row, Schema, Ssl, TableDetails};
 use mysql::prelude::Queryable;
 use mysql::{Conn, Opts, OptsBuilder, SslOpts, Value};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-pub const INTROSPECT: &str = "\
+const INTROSPECT: &str = "\
 select c.table_schema, c.table_name, t.table_type, c.column_name, c.column_type, c.is_nullable,
        c.column_key = 'PRI'
 from information_schema.columns c
@@ -15,9 +15,13 @@ join information_schema.tables t on t.table_schema = c.table_schema and t.table_
 where c.table_schema not in ('mysql', 'information_schema', 'performance_schema', 'sys')
 order by c.table_schema, c.table_name, c.ordinal_position";
 
-pub const SCHEMAS: &str = "\
+const SCHEMAS: &str = "\
 select schema_name from information_schema.schemata
 where schema_name not in ('mysql', 'information_schema', 'performance_schema', 'sys')";
+
+const KEYS: &str = "\
+SELECT TABLE_SCHEMA, TABLE_NAME, CONSTRAINT_NAME, COLUMN_NAME, REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME
+FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_NAME IS NOT NULL ORDER BY 1, 2, 3, ORDINAL_POSITION";
 
 pub struct My {
     conn: Conn,
@@ -202,6 +206,23 @@ impl Connection for My {
         let (a, b, c) = self.conn.server_version();
         let maria = self.conn.query_first::<String, _>("select version()").ok().flatten().is_some_and(|v| v.to_lowercase().contains("mariadb"));
         format!("{} {a}.{b}.{c}", if maria { "MariaDB" } else { "MySQL" })
+    }
+
+    fn schemas(&mut self) -> Result<Vec<Schema>, String> {
+        let columns = self.run(INTROSPECT, usize::MAX)?.rows;
+        Ok(crate::schemas_from(&self.run(SCHEMAS, usize::MAX)?.rows, &columns))
+    }
+
+    fn details(&mut self, schema: &str, table: &str) -> Result<TableDetails, String> {
+        meta::my_details(self, schema, table)
+    }
+
+    fn key_columns(&mut self) -> Result<Vec<Row>, String> {
+        Ok(self.run(KEYS, usize::MAX)?.rows)
+    }
+
+    fn ddl(&mut self, schema: &str, table: &str) -> Result<Vec<String>, String> {
+        meta::my_ddl(self, schema, table)
     }
 }
 

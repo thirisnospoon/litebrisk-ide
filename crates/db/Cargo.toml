@@ -4,8 +4,18 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 
+[features]
+# Small servers for the smoke runs of the app.
+fakes = []
+
 [dependencies]
 platform.workspace = true
+http-client.workspace = true
+# MongoDB's SCRAM sign-in.
+sha2 = "0.10"
+base64 = "0.22"
+# Reading CSV files that are not UTF-8.
+encoding_rs = "0.8"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled", "modern_sqlite"] }

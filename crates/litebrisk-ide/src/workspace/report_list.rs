@@ -15,6 +15,8 @@ pub struct Line {
     pub checked: Option<bool>,
     pub heading: bool,
     pub dim: bool,
+    /// A line that warns.
+    pub warn: bool,
     pub text: SharedString,
     pub note: SharedString,
     /// The columns on the right.
@@ -138,7 +140,7 @@ impl ReportList {
         let l = &self.lines[i];
         let selected = self.selected == i;
         let tip = if l.note.is_empty() { l.text.clone() } else { format!("{}\n{}", l.text, l.note).into() };
-        let color = if l.dim { Theme::text_dim() } else { Theme::text() };
+        let color = if l.warn { Theme::warning() } else if l.dim { Theme::text_dim() } else { Theme::text() };
         div()
             .id((ROW, i))
             .group(ROW)

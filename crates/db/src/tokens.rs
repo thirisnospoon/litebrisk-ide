@@ -61,6 +61,7 @@ fn word_byte(c: u8) -> bool {
 pub fn tokens(text: &str, driver: Option<Driver>) -> Vec<Token> {
     let b = text.as_bytes();
     let mysql = driver == Some(Driver::Mysql);
+    let backslash = matches!(driver, Some(Driver::Mysql | Driver::Clickhouse));
     let mut out = Vec::new();
     let mut i = 0;
     while i < b.len() {
@@ -90,9 +91,9 @@ pub fn tokens(text: &str, driver: Option<Driver>) -> Vec<Token> {
                 Kind::Comment
             }
             b'\'' => {
-                // `E'\''` in PostgreSQL; MySQL always.
+                // `E'\''` in PostgreSQL; MySQL and ClickHouse always.
                 let e_string = i > 0 && matches!(b[i - 1], b'e' | b'E') && (i < 2 || !word_byte(b[i - 2]));
-                (i, open) = quoted_end(b, i, c, mysql || (e_string && driver == Some(Driver::Postgres)));
+                (i, open) = quoted_end(b, i, c, backslash || (e_string && matches!(driver, Some(Driver::Postgres | Driver::DuckDb))));
                 Kind::String
             }
             b'"' if mysql => {
@@ -103,7 +104,7 @@ pub fn tokens(text: &str, driver: Option<Driver>) -> Vec<Token> {
                 (i, open) = quoted_end(b, i, c, false);
                 Kind::Quoted
             }
-            b'[' if driver == Some(Driver::Sqlite) => {
+            b'[' if matches!(driver, Some(Driver::Sqlite | Driver::SqlServer)) => {
                 let line = &b[i..line_end(b, i)];
                 let end = line.iter().position(|c| *c == b']');
                 open = end.is_none();

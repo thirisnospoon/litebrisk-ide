@@ -43,7 +43,7 @@ pub struct TableDetails {
 }
 
 /// `BEFORE INSERT` out of a `CREATE TRIGGER` statement.
-fn trigger_when(ddl: &str) -> String {
+pub(crate) fn trigger_when(ddl: &str) -> String {
     let words: Vec<&str> = ddl.split_whitespace().collect();
     let up = |w: &str| w.to_ascii_uppercase();
     let Some(i) = words.iter().position(|w| matches!(up(w).as_str(), "BEFORE" | "AFTER" | "INSTEAD")) else { return String::new() };
@@ -51,50 +51,27 @@ fn trigger_when(ddl: &str) -> String {
     words[i..end].iter().map(|w| up(w)).collect::<Vec<_>>().join(" ")
 }
 
-fn lit(s: &str) -> String {
+pub(crate) fn lit(s: &str) -> String {
     format!("'{}'", s.replace('\'', "''"))
 }
 
-fn list(s: &str) -> Vec<String> {
+pub(crate) fn list(s: &str) -> Vec<String> {
     s.split(", ").filter(|x| !x.is_empty()).map(str::to_string).collect()
 }
 
-fn cell(r: &[Option<String>], i: usize) -> String {
+pub(crate) fn cell(r: &[Option<String>], i: usize) -> String {
     r.get(i).cloned().flatten().unwrap_or_default()
 }
 
 /// Keys and indexes of one table: what expanding a table in the tree loads.
 pub fn table_details(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<TableDetails, String> {
-    match conn.driver() {
-        Driver::Sqlite => sqlite_details(conn, table),
-        Driver::Postgres => pg_details(conn, schema, table),
-        Driver::Mysql => my_details(conn, schema, table),
-    }
+    conn.details(schema, table)
 }
 
 /// Every foreign key of the database in one query, a row per column; `schemas` are what
 /// [`crate::introspect`] gave. Keys to tables that are not in it (no rights) are left out.
 pub fn foreign_keys(conn: &mut dyn Connection, schemas: &[Schema]) -> Result<Vec<ForeignKey>, String> {
-    // schema, table, key, column, target schema, target table, target column
-    let sql = match conn.driver() {
-        Driver::Sqlite => {
-            "SELECT 'main', m.name, f.id, f.\"from\", 'main', f.\"table\", f.\"to\" FROM sqlite_master m, pragma_foreign_key_list(m.name) f \
-             WHERE m.type = 'table' ORDER BY m.name, f.id, f.seq"
-        }
-        Driver::Postgres => {
-            "SELECT n.nspname, c.relname, k.oid::text, a.attname, fn.nspname, fc.relname, fa.attname FROM pg_constraint k \
-             CROSS JOIN LATERAL unnest(k.conkey, k.confkey) WITH ORDINALITY AS u(col, ref, pos) \
-             JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace \
-             JOIN pg_class fc ON fc.oid = k.confrelid JOIN pg_namespace fn ON fn.oid = fc.relnamespace \
-             JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = u.col JOIN pg_attribute fa ON fa.attrelid = k.confrelid AND fa.attnum = u.ref \
-             WHERE k.contype = 'f' AND k.conparentid = 0 ORDER BY 1, 2, k.oid, u.pos"
-        }
-        Driver::Mysql => {
-            "SELECT TABLE_SCHEMA, TABLE_NAME, CONSTRAINT_NAME, COLUMN_NAME, REFERENCED_TABLE_SCHEMA, REFERENCED_TABLE_NAME, REFERENCED_COLUMN_NAME \
-             FROM information_schema.KEY_COLUMN_USAGE WHERE REFERENCED_TABLE_NAME IS NOT NULL ORDER BY 1, 2, 3, ORDINAL_POSITION"
-        }
-    };
-    let rows = conn.run(sql, usize::MAX)?.rows;
+    let rows = conn.key_columns()?;
     // SQLite keeps the target as it was typed: the catalog has the real name.
     let find = |schema: &str, table: &str| {
         let s = schemas.iter().find(|s| s.name == schema)?;
@@ -131,7 +108,7 @@ pub fn foreign_keys(conn: &mut dyn Connection, schemas: &[Schema]) -> Result<Vec
     Ok(out)
 }
 
-fn sqlite_details(conn: &mut dyn Connection, table: &str) -> Result<TableDetails, String> {
+pub(crate) fn sqlite_details(conn: &mut dyn Connection, table: &str) -> Result<TableDetails, String> {
     let q = quote_ident(Driver::Sqlite, table);
     let mut d = TableDetails::default();
     // cid, name, type, notnull, dflt_value, pk (its position in the key, 0 if not in it)
@@ -201,7 +178,7 @@ fn key_kind(s: &str) -> KeyKind {
     }
 }
 
-fn keys_from(o: QueryOutput) -> Vec<Key> {
+pub(crate) fn keys_from(o: QueryOutput) -> Vec<Key> {
     o.rows
         .iter()
         .map(|r| {
@@ -212,11 +189,11 @@ fn keys_from(o: QueryOutput) -> Vec<Key> {
         .collect()
 }
 
-fn indexes_from(o: QueryOutput) -> Vec<Index> {
+pub(crate) fn indexes_from(o: QueryOutput) -> Vec<Index> {
     o.rows.iter().map(|r| Index { name: cell(r, 0), unique: matches!(cell(r, 1).as_str(), "t" | "true" | "1"), columns: list(&cell(r, 2)) }).collect()
 }
 
-fn pg_details(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<TableDetails, String> {
+pub(crate) fn pg_details(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<TableDetails, String> {
     let (s, t) = (lit(schema), lit(table));
     let cols = |key: &str, rel: &str| {
         format!(
@@ -253,7 +230,7 @@ fn pg_details(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<Ta
     })
 }
 
-fn my_details(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<TableDetails, String> {
+pub(crate) fn my_details(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<TableDetails, String> {
     let (s, t) = (lit(schema), lit(table));
     let keys = format!(
         "select tc.CONSTRAINT_NAME, tc.CONSTRAINT_TYPE, \
@@ -283,45 +260,46 @@ fn my_details(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<Ta
 /// The DDL of a table or view (Jump to DDL): its CREATE statement with its indexes and
 /// triggers. PostgreSQL has no `SHOW CREATE TABLE`, so it is put together from the catalog.
 pub fn table_ddl(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<String, String> {
-    let one = |o: QueryOutput, col: usize| o.rows.iter().map(|r| cell(r, col)).filter(|x| !x.trim().is_empty()).collect::<Vec<_>>();
-    let parts = match conn.driver() {
-        Driver::Sqlite => one(
-            conn.run(
-                &format!("SELECT sql FROM sqlite_master WHERE tbl_name = {} AND sql IS NOT NULL ORDER BY type = 'trigger', type = 'index', name", lit(table)),
-                usize::MAX,
-            )?,
-            0,
-        ),
-        Driver::Mysql => {
-            let q = format!("SHOW CREATE TABLE {}.{}", quote_ident(Driver::Mysql, schema), quote_ident(Driver::Mysql, table));
-            let mut v = one(conn.run(&q, usize::MAX)?, 1);
-            let tr = format!(
-                "select ACTION_STATEMENT, TRIGGER_NAME, ACTION_TIMING, EVENT_MANIPULATION from information_schema.TRIGGERS \
-                 where EVENT_OBJECT_SCHEMA = {} and EVENT_OBJECT_TABLE = {} order by TRIGGER_NAME",
-                lit(schema),
-                lit(table)
-            );
-            for r in conn.run(&tr, usize::MAX)?.rows {
-                v.push(format!(
-                    "CREATE TRIGGER {} {} {} ON {} FOR EACH ROW {}",
-                    quote_ident(Driver::Mysql, &cell(&r, 1)),
-                    cell(&r, 2),
-                    cell(&r, 3),
-                    quote_ident(Driver::Mysql, table),
-                    cell(&r, 0)
-                ));
-            }
-            v
-        }
-        Driver::Postgres => pg_ddl(conn, schema, table)?,
-    };
+    let parts = conn.ddl(schema, table)?;
     if parts.is_empty() {
         return Err(format!("No DDL found for {table}"));
     }
     Ok(parts.iter().map(|p| format!("{};\n", p.trim().trim_end_matches(';'))).collect::<Vec<_>>().join("\n"))
 }
 
-fn pg_ddl(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<Vec<String>, String> {
+/// The values of one column, without the empty ones.
+pub(crate) fn texts(o: &QueryOutput, col: usize) -> Vec<String> {
+    o.rows.iter().map(|r| cell(r, col)).filter(|x| !x.trim().is_empty()).collect()
+}
+
+pub(crate) fn sqlite_ddl(conn: &mut dyn Connection, table: &str) -> Result<Vec<String>, String> {
+    let q = format!("SELECT sql FROM sqlite_master WHERE tbl_name = {} AND sql IS NOT NULL ORDER BY type = 'trigger', type = 'index', name", lit(table));
+    Ok(texts(&conn.run(&q, usize::MAX)?, 0))
+}
+
+pub(crate) fn my_ddl(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<Vec<String>, String> {
+    let q = format!("SHOW CREATE TABLE {}", crate::table_name(Driver::Mysql, schema, table));
+    let mut v = texts(&conn.run(&q, usize::MAX)?, 1);
+    let tr = format!(
+        "select ACTION_STATEMENT, TRIGGER_NAME, ACTION_TIMING, EVENT_MANIPULATION from information_schema.TRIGGERS \
+         where EVENT_OBJECT_SCHEMA = {} and EVENT_OBJECT_TABLE = {} order by TRIGGER_NAME",
+        lit(schema),
+        lit(table)
+    );
+    for r in conn.run(&tr, usize::MAX)?.rows {
+        v.push(format!(
+            "CREATE TRIGGER {} {} {} ON {} FOR EACH ROW {}",
+            quote_ident(Driver::Mysql, &cell(&r, 1)),
+            cell(&r, 2),
+            cell(&r, 3),
+            quote_ident(Driver::Mysql, table),
+            cell(&r, 0)
+        ));
+    }
+    Ok(v)
+}
+
+pub(crate) fn pg_ddl(conn: &mut dyn Connection, schema: &str, table: &str) -> Result<Vec<String>, String> {
     let (s, t) = (lit(schema), lit(table));
     let name = format!("{}.{}", quote_ident(Driver::Postgres, schema), quote_ident(Driver::Postgres, table));
     let rel = format!("(select c.oid from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = {s} and c.relname = {t})");
@@ -387,6 +365,13 @@ pub struct TableView {
 impl TableView {
     /// The query of the data tab: `SELECT * FROM t WHERE … ORDER BY …`.
     pub fn query(&self, driver: Driver) -> String {
+        match (&self.base, driver) {
+            (None, Driver::MongoDb) => return crate::mongo::find_command(&self.schema, &self.table, &self.filter, self.sort.as_ref()),
+            (None, Driver::Redis) if self.filter.trim().is_empty() => return format!("@keys {}", crate::redis::quoted(&self.schema)),
+            (None, Driver::Redis) => return format!("@keys {} {}", crate::redis::quoted(&self.schema), crate::redis::quoted(self.filter.trim())),
+            (Some(b), Driver::MongoDb | Driver::Redis) => return b.clone(),
+            _ => {}
+        }
         let mut q = match &self.base {
             Some(b) => format!("SELECT * FROM (\n{}\n) litebrisk_q", b.trim().trim_end_matches(';')),
             None => select_all(driver, &self.schema, &self.table),
@@ -412,13 +397,10 @@ impl TableView {
     }
 }
 
-/// One page of a statement: rows `offset + 1 ..= offset + limit`. The statement runs again with
-/// room for the rows before the page (PostgreSQL still caps it on the server), so it needs no
-/// rewriting and works for any read.
+/// One page of a statement: rows `offset + 1 ..= offset + limit`.
 pub fn run_page(conn: &mut dyn Connection, sql: &str, offset: usize, limit: usize) -> Result<QueryOutput, String> {
     let t0 = std::time::Instant::now();
-    let mut o = conn.run(sql, offset.saturating_add(limit))?;
-    o.rows.drain(..offset.min(o.rows.len()));
+    let mut o = conn.page(sql, offset, limit)?;
     o.offset = offset;
     o.statement = sql.to_string();
     o.elapsed = t0.elapsed();

@@ -10,7 +10,7 @@ use std::time::Duration;
 
 const SCRIPT: &str = "import sqlite3\n\ndb = sqlite3.connect('data/shop.db')\nrows = db.execute(\"select c. from customers c\")\nall_rows = db.execute(\"\"\"\n    select name, email\n    from customers\n    order by id\n\"\"\")\nlimit = 100\ndb.execute(f\"update orders set status = ? where total > {limit}\", (\"big\",))\ntitle = \"Select a file\"\n";
 
-async fn wait(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext, until: impl Fn(&Workspace, &gpui::App) -> bool) -> bool {
+pub(super) async fn wait(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext, until: impl Fn(&Workspace, &gpui::App) -> bool) -> bool {
     for _ in 0..100 {
         if this.update(cx, |t, cx| until(t, cx)).unwrap_or(false) {
             return true;
@@ -27,7 +27,7 @@ pub(super) fn sqlite(root: &Path, name: &str, script: &str) -> Result<db::DataSo
     ds.id = format!("smoke-{name}");
     ds.name = format!("{name}.db");
     ds.file = format!("data/{name}.db");
-    let mut c = db::connect(&ds, "", root)?;
+    let mut c = db::connect(&ds, "", root, None)?;
     match db::execute(c.as_mut(), script, 1).1 {
         Some(e) => Err(format!("{e:?}")),
         None => Ok(ds),
@@ -48,7 +48,7 @@ impl Workspace {
     }
 
     fn smoke_status(&self) -> Vec<Vec<Option<String>>> {
-        let mut c = db::connect(&sqlite_source(), "", &self.root).ok();
+        let mut c = db::connect(&sqlite_source(), "", &self.root, None).ok();
         let out = c.as_mut().map(|c| db::execute(c.as_mut(), "select status from orders order by id", 10).0);
         out.and_then(|o| o.into_iter().next()).map(|o| o.rows).unwrap_or_default()
     }
