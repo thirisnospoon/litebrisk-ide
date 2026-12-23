@@ -7,6 +7,7 @@ pub mod json_classes;
 pub mod requirements;
 pub mod setup;
 mod steps;
+pub mod undeclared;
 
 pub use files::{files, main_file, run_file};
 pub use steps::{install_uv, probe, run_step, steps, GitHub, Step, Tools};

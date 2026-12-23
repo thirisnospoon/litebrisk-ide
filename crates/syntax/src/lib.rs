@@ -16,6 +16,7 @@ mod enums;
 pub mod fixtures;
 mod generate;
 pub mod html;
+pub mod inspections;
 mod intentions;
 mod js_scope;
 mod refactor;

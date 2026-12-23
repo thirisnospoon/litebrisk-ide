@@ -40,6 +40,13 @@ pub struct Fixture {
     pub at: Range<usize>,
 }
 
+/// The names a test's `parametrize` can give values to besides its own parameters: the
+/// fixtures of a file, and what those take.
+pub fn parameters(tree: &Tree, text: &str) -> Vec<String> {
+    let taken = |f: &Fixture| crate::signature::definition_at(tree, text, f.at.start).into_iter().flat_map(|d| d.params).map(|p| p.name).collect::<Vec<_>>();
+    fixtures(tree, text).into_iter().flat_map(|f| taken(&f).into_iter().chain([f.name])).collect()
+}
+
 /// `@pytest.fixture`, `@pytest.fixture(...)`, `@fixture`, `@pytest_asyncio.fixture`: the
 /// decorator's `name=` when it gives one.
 fn fixture_decorator(d: Node, text: &str) -> Option<Option<String>> {
