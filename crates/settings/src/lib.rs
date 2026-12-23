@@ -895,7 +895,8 @@ fn save_at(p: &Path, s: &Settings, loaded: &mut Option<serde_json::Value>) -> st
     Ok(())
 }
 
-fn to_json(s: &Settings) -> serde_json::Value {
+/// The settings as `settings.json` has them.
+pub fn to_json(s: &Settings) -> serde_json::Value {
     serde_json::json!({
         "theme": s.theme,
         "editor_font": s.editor_font,

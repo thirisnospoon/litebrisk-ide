@@ -895,6 +895,12 @@ Checks the first-run setup: it does not open by itself under a smoke, Help opens
 
 Checks the Settings dialog (live preview, `Esc`, OK and saving), font zoom (kept after an edit and Cancel), `.editorconfig` (creates and deletes it in the project root, writes `ec_smoke/ec.py` and `tabs.mk`) and Local History, then restores default settings.
 
+### `LITEBRISK_IDE_SMOKE_SETPAGES=1`
+
+Needs a scratch `LITEBRISK_IDE_CONFIG_DIR`.
+
+Goes over every page of Settings with the arrow keys and over every row with `Tab`, finds a row by the search and changes it, opens a row by its name, the page that was open last, Keymap over the dialog and Project Structure, and checks that `Esc` leaves every setting as it was. `=hold:<page>` (`editor.font`, `tools.save`, …: `PAGES`) leaves the dialog open on that page.
+
 ### `LITEBRISK_IDE_SMOKE_SETTINGS_HOLD=1`
 
 Leaves the Settings dialog open.

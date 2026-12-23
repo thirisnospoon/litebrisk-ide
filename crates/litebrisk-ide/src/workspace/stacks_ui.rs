@@ -59,10 +59,8 @@ impl Workspace {
     /// What can be done about an error the program printed.
     pub(super) fn error_entries(&self, cx: &gpui::App) -> Vec<Entry> {
         let error = self.runs.panel.as_ref().is_some_and(|p| p.read(cx).error_source(None).is_some());
-        vec![
-            self.action_entry(tr("Share Error…"), keymap::Action::ShareError, error, false),
-            self.action_entry(tr("Analyze Stack Trace…"), keymap::Action::AnalyzeStackTrace, true, false),
-        ]
+        let share = error.then(|| self.action_entry(tr("Share Error…"), keymap::Action::ShareError, true, false));
+        share.into_iter().chain([self.action_entry(tr("Analyze Stack Trace…"), keymap::Action::AnalyzeStackTrace, true, false)]).collect()
     }
 
     /// The `⋮` menu of the Run window.
