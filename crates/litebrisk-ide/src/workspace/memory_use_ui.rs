@@ -316,7 +316,7 @@ impl Workspace {
 
     pub(super) fn render_memory_list(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let p = self.memory.popup.as_ref()?;
-        let line = |name: String, memory: String| {
+        let line = |name: String, extra: Option<gpui::AnyElement>, memory: String| {
             div()
                 .flex_shrink_0()
                 .h(ui_px(26.))
@@ -325,6 +325,7 @@ impl Workspace {
                 .items_center()
                 .gap(px(10.))
                 .child(div().flex_1().min_w_0().overflow_hidden().one_line().child(name))
+                .children(extra)
                 .child(div().flex_shrink_0().text_color(Theme::text_muted()).child(memory))
         };
         // The button's place, also where there is none: the figures stay in one column.
@@ -332,7 +333,7 @@ impl Workspace {
         let title = |t: &'static str| div().flex_shrink_0().px(px(14.)).pt(px(6.)).text_size(ui_px(11.)).text_color(Theme::text_dim()).child(tr(t));
         let mut list: Vec<gpui::AnyElement> = Vec::new();
         if let Some(u) = &p.usage {
-            list.push(line("Litebrisk IDE".into(), size(u.ide)).child(place()).into_any_element());
+            list.push(line("Litebrisk IDE".into(), None, size(u.ide)).child(place()).into_any_element());
             let mut group = None;
             for (i, r) in p.rows.iter().enumerate() {
                 if group.replace(r.group) != Some(r.group) {
@@ -352,14 +353,33 @@ impl Workspace {
                         .tooltip(move |_, cx| cx.new(|_| super::Tip(tip.into())).into())
                         .on_click(cx.listener(move |this, _, window, cx| this.memory_act(act.clone(), window, cx)))
                 });
-                let row = line(r.name.clone(), size(r.memory)).when(p.selected == Some(r.pid), |d| d.bg(Theme::selection_row())).child(place().children(button));
+                let threads = if let Act::StopRun(id) = r.act { Some(id).filter(|id| self.can_show_threads(*id, cx)) } else { None };
+                let threads = threads.map(|id| {
+                    div()
+                        .id(("memory-threads", i))
+                        .flex_shrink_0()
+                        .px(px(8.))
+                        .py(px(1.))
+                        .rounded(px(5.))
+                        .cursor_pointer()
+                        .text_color(Theme::accent())
+                        .hover(|s| s.bg(Theme::press()))
+                        .child(tr("Threads"))
+                        .tooltip(move |_, cx| cx.new(|_| super::Tip(tr("What the program is doing now").into())).into())
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.close_memory_list(window, cx);
+                            this.show_threads_of(id, window, cx);
+                        }))
+                        .into_any_element()
+                });
+                let row = line(r.name.clone(), threads, size(r.memory)).when(p.selected == Some(r.pid), |d| d.bg(Theme::selection_row())).child(place().children(button));
                 list.push(row.into_any_element());
             }
             if !u.others.is_empty() {
                 list.push(title(mark("Other helpers")).into_any_element());
                 list.extend(u.others.iter().map(|(name, n, memory)| {
                     let name = if *n > 1 { format!("{name} ×{n}") } else { name.clone() };
-                    line(name, size(*memory)).child(place()).into_any_element()
+                    line(name, None, size(*memory)).child(place()).into_any_element()
                 }));
             }
         }

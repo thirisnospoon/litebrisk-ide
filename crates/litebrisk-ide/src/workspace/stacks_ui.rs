@@ -19,7 +19,7 @@ pub(super) struct Stacks {
     /// Threads tabs and the Run tabs whose programs they show, by their ids.
     tabs: HashMap<u64, u64>,
     /// A look goes on.
-    looking: bool,
+    pub looking: bool,
 }
 
 impl Workspace {
@@ -62,8 +62,20 @@ impl Workspace {
     }
 
     pub(super) fn show_threads(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let process = self.threads_of(cx).and_then(|(id, _)| Some((id, self.runs.panel.as_ref()?.read(cx).running_process(id)?)));
-        let Some((id, process)) = process else {
+        let Some(id) = self.threads_of(cx).map(|(id, _)| id) else {
+            self.status = tr("Show Threads: no program is running in this tab of the Run window").into();
+            return cx.notify();
+        };
+        self.show_threads_of(id, window, cx);
+    }
+
+    /// Whether the program of this Run tab can be asked (the Memory list has a button then).
+    pub(super) fn can_show_threads(&self, run: u64, cx: &gpui::App) -> bool {
+        self.runs.panel.as_ref().and_then(|p| p.read(cx).running_process(run)).is_some_and(|p| self.run_is_python(&p.cmd))
+    }
+
+    pub(super) fn show_threads_of(&mut self, id: u64, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(process) = self.runs.panel.as_ref().and_then(|p| p.read(cx).running_process(id)) else {
             self.status = tr("Show Threads: no program is running in this tab of the Run window").into();
             return cx.notify();
         };
@@ -107,7 +119,10 @@ impl Workspace {
         let panel = self.ensure_run_panel(window, cx);
         let tab = panel.update(cx, |p, cx| {
             cx.notify();
-            p.open_places(tr("Threads"), text.trim_end(), paths)
+            let tab = p.open_places(tr("Threads"), text.trim_end(), paths);
+            // The user's own code comes first.
+            p.show_start();
+            tab
         });
         self.stacks.tabs.insert(tab, run);
         self.bottom = Some(BottomTool::Run);

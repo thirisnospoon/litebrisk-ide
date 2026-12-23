@@ -39,6 +39,7 @@ impl Drop for Running {
 
 /// Starts `code` with the hook, and waits for its first line.
 fn start(python: &str, name: &str, code: &str) -> Option<Running> {
+    platform::dirs::use_test_config_dir();
     let dir = std::env::temp_dir().join(format!("litebrisk stacks ї {name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("app.py"), code).unwrap();
@@ -132,4 +133,20 @@ fn the_users_code_first_and_what_moves() {
     assert!(report("app", &first, None, Path::new("/x")).contains("ended a moment later"));
     // Links are found in it.
     assert!(crate::trace::paths(&text).contains(&r"c:\proj\app.py".to_string()));
+}
+
+#[test]
+fn only_old_notes_of_dead_programs_go() {
+    let dir = std::env::temp_dir().join(format!("litebrisk-notes-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let hour_ago = std::time::SystemTime::now() - Duration::from_secs(3600);
+    for (name, old) in [("7.how", true), ("8.how", true), ("9.how", false), ("readme", true)] {
+        let f = std::fs::File::create(dir.join(name)).unwrap();
+        if old {
+            f.set_modified(hour_ago).unwrap();
+        }
+    }
+    sweep(&dir, &[platform::process::ProcessInfo { pid: 7, parent: 1, name: "python".into(), working_set: 0 }]);
+    assert_eq!(["7.how", "8.how", "9.how", "readme"].map(|n| dir.join(n).exists()), [true, false, true, true]);
+    let _ = std::fs::remove_dir_all(&dir);
 }

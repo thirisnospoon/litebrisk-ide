@@ -127,18 +127,27 @@ impl Workspace {
         self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_named(name)) || self.debug.read(cx).is_live()
     }
 
-    /// Shows the line for a while.
+    /// One balloon at a time in this corner.
+    fn startup_waits(&self, cx: &gpui::App) -> bool {
+        self.trust_balloon || self.install_offer.is_some() || self.env.read(cx).offer.is_some() || self.setup_offered() || self.toast.is_some()
+    }
+
+    /// Shows the line for a while; behind another balloon it waits until that is gone.
     fn startup_said(&mut self, cx: &mut Context<Self>) {
         if std::mem::replace(&mut self.startup.line, true) {
             return;
         }
-        let timer = cx.background_executor().timer(SHOWN);
-        cx.spawn(async move |this, cx| {
-            timer.await;
-            let _ = this.update(cx, |this, cx| {
-                this.startup.line = false;
+        cx.spawn(async move |this, cx| loop {
+            cx.background_executor().timer(SHOWN).await;
+            let waits = this.update(cx, |this, cx| {
+                let waits = this.startup.line && this.startup_waits(cx);
+                this.startup.line = waits;
                 cx.notify();
+                waits
             });
+            if !waits.unwrap_or(false) {
+                break;
+            }
         })
         .detach();
     }
@@ -206,9 +215,7 @@ impl Workspace {
     }
 
     pub(super) fn render_startup(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        // One balloon at a time in this corner.
-        let other = self.trust_balloon || self.install_offer.is_some() || self.env.read(cx).offer.is_some() || self.setup_offered();
-        if !self.startup.busy() || other || self.toast.is_some() {
+        if !self.startup.busy() || self.startup_waits(cx) {
             return None;
         }
         let card = |id: &'static str| {

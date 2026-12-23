@@ -81,7 +81,12 @@ impl Workspace {
                     t.status.clear();
                     t.dispatch(Action::ShowThreads, window, cx);
                 });
-                pause(1500).await;
+                for _ in 0..200 {
+                    pause(100).await;
+                    if this.update(cx, |t, _| !t.stacks.looking).unwrap_or(true) {
+                        break;
+                    }
+                }
                 let _ = this.update_in(cx, |t, window, cx| t.dispatch(Action::ShowThreads, window, cx));
                 let status = this.update(cx, |t, _| t.status.clone()).unwrap_or_default();
                 check(status.contains("no program is running"), &format!("{version}: a stopped program: {status}"));

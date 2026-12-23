@@ -87,11 +87,16 @@ impl Workspace {
             return;
         };
         let cfg = chain.cfg.clone();
+        // What starts without a window has steps without one.
+        let quiet = cfg.on_start == run::OnStart::Nothing;
         let tab = match step {
-            BeforeStep::Run(c) => {
+            BeforeStep::Run(mut c) => {
                 // The member runs as it is, without its own Before launch.
                 let name = c.name.clone();
                 self.before_passed = Some(name.clone());
+                if quiet {
+                    c.on_start = run::OnStart::Nothing;
+                }
                 self.run_config(*c, window, cx);
                 self.before_passed = None;
                 name
@@ -100,7 +105,7 @@ impl Workspace {
                 let python = self.config_python(&cfg, cx).unwrap_or_else(|| PathBuf::from("python"));
                 let cmd = run::shell_command(&self.root, &cfg, &python, &line);
                 let tab = command_tab(&cfg);
-                let tab_cfg = RunConfig { name: tab.clone(), target: line, ..Default::default() };
+                let tab_cfg = RunConfig { name: tab.clone(), target: line, on_start: if quiet { run::OnStart::Nothing } else { Default::default() }, ..Default::default() };
                 self.run_command(tab_cfg, cmd, window, cx);
                 tab
             }

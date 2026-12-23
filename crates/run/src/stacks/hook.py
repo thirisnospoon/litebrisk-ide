@@ -71,7 +71,7 @@ def _windows(here, os, sys):
             _winapi.CloseHandle(handle)
             path = os.path.join(here, "%d.txt" % os.getpid())
             try:
-                with open(path + ".part", "w", encoding="utf-8", errors="backslashreplace") as f:
+                with open(path + ".part", "w", encoding="utf-8", errors="backslashreplace", newline="\n") as f:
                     f.write(_look(sys, _thread.get_ident()))
                 os.replace(path + ".part", path)
             except Exception:
@@ -94,6 +94,7 @@ def _look(sys, me):
     threading = sys.modules.get("threading")
     known = dict(getattr(threading, "_active", None) or {})
     main = getattr(threading, "_main_thread", None)
+    loops = []
     for ident, top in sys._current_frames().items():
         if ident == me:
             continue
@@ -103,6 +104,10 @@ def _look(sys, me):
         n = 0
         while top is not None and n < 2000:
             frame(top.f_code, top.f_lineno)
+            if top.f_code.co_name in ("run_forever", "run") and top.f_globals.get("__name__") in ("asyncio.base_events", "asyncio.runners"):
+                owner = top.f_locals.get("self")
+                if owner is not None:
+                    loops.append(getattr(owner, "_loop", owner))
             top = top.f_back
             n += 1
     tasks = getattr(sys.modules.get("asyncio"), "tasks", None)
@@ -114,6 +119,9 @@ def _look(sys, me):
                 break
             except RuntimeError:  # it changed meanwhile
                 pass
+    if sys.version_info >= (3, 14):  # the tasks are not in a list of Python's any more
+        for loop in loops:
+            found.extend(t for t in tasks.all_tasks(loop) if t not in found)
     for t in found:
         if t.done():
             continue

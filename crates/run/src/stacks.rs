@@ -20,6 +20,8 @@ const VAR: &str = "LITEBRISK_IDE_STACKS";
 /// A program that does not answer in this time is stuck where Python code cannot run.
 const ANSWER: Duration = Duration::from_secs(2);
 const READ: Duration = Duration::from_secs(10);
+/// Listing the processes takes less than this.
+const SETTLED: Duration = Duration::from_secs(60);
 /// Processes looked at: a pool of workers can have hundreds.
 const MAX_PROCESSES: usize = 24;
 
@@ -59,14 +61,15 @@ pub enum Failure {
     Other(String),
 }
 
-fn cache() -> std::io::Result<PathBuf> {
-    // Not the shared temporary folder: what is in here runs in the user's programs.
-    platform::dirs::cache_dir().map(|d| d.join("stacks")).ok_or_else(|| std::io::Error::other("no cache folder"))
+fn folder() -> PathBuf {
+    // Not the shared temporary folder: what is in here runs in the user's programs. Nor the
+    // cache folder: a Python from the Microsoft Store sees another %LOCALAPPDATA%.
+    platform::dirs::config_dir().join("stacks")
 }
 
 /// Puts the hook on the path of the program `cmd` starts, and of the Pythons that one starts.
 pub fn attach(cmd: &mut Command) -> std::io::Result<()> {
-    let (hook, notes) = (cache()?.join("hook"), cache()?.join("notes"));
+    let (hook, notes) = (folder().join("hook"), folder().join("notes"));
     let file = hook.join("sitecustomize.py");
     if std::fs::read_to_string(&file).ok().as_deref() != Some(HOOK) {
         std::fs::create_dir_all(&hook)?;
@@ -88,9 +91,7 @@ pub fn look(python: &Path, pid: u32) -> Result<Vec<Process>, Failure> {
     if !all.is_empty() && !all.iter().any(|p| p.pid == pid) {
         return Err(Failure::Ended);
     }
-    if let Ok(notes) = cache() {
-        sweep(&notes.join("notes"), &all);
-    }
+    sweep(&folder().join("notes"), &all);
     let mut pids = vec![pid];
     pids.extend(platform::process::descendants(&all, pid).iter().map(|p| p.pid));
     pids.truncate(MAX_PROCESSES);
@@ -210,7 +211,7 @@ fn way(note: &str, pid: u32) -> Option<Way> {
 
 /// Asks the hook in process `pid`. None: it has none; `Err`: it did not answer.
 fn ask(pid: u32) -> Option<Result<Process, ()>> {
-    let notes = cache().ok()?.join("notes");
+    let notes = folder().join("notes");
     let way = way(&std::fs::read_to_string(notes.join(format!("{pid}.how"))).ok()?, pid)?;
     let answer = notes.join(format!("{pid}.txt"));
     let start = Instant::now();
@@ -309,7 +310,8 @@ fn unescape(s: &str) -> String {
     out + rest
 }
 
-/// Removes the notes of programs that were killed: they could not do it themselves.
+/// Removes the notes of programs that were killed: they could not do it themselves. A new note
+/// stays: its program may have started after `alive` was read.
 fn sweep(notes: &Path, alive: &[platform::process::ProcessInfo]) {
     if alive.is_empty() {
         return;
@@ -317,7 +319,8 @@ fn sweep(notes: &Path, alive: &[platform::process::ProcessInfo]) {
     for e in std::fs::read_dir(notes).into_iter().flatten().flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
         let pid = name.split('.').next().and_then(|n| n.parse::<u32>().ok());
-        if pid.is_some_and(|pid| !alive.iter().any(|p| p.pid == pid)) {
+        let old = e.metadata().and_then(|m| m.modified()).is_ok_and(|t| t.elapsed().is_ok_and(|a| a > SETTLED));
+        if old && pid.is_some_and(|pid| !alive.iter().any(|p| p.pid == pid)) {
             let _ = std::fs::remove_file(e.path());
         }
     }

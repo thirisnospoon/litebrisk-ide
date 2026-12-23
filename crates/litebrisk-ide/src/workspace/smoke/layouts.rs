@@ -33,10 +33,9 @@ impl Workspace {
                 sizes.bottom.insert("Problems".into(), 200.);
                 t.set_split_sizes(&sizes);
                 t.dispatch(Action::SaveLayoutAsNew, window, cx);
+                t.smoke_query("revї");
+                cx.notify();
             });
-            for key in ["r", "e", "v", "ї"] {
-                let _ = this.update_in(cx, |t, window, cx| t.smoke_press(key, window, cx));
-            }
             pause().await;
             if mode == "name" {
                 return;
@@ -97,7 +96,7 @@ impl Workspace {
             check(left.is_ok_and(|(open, project)| project && open == "project"), "the default layout");
             let _ = this.update_in(cx, |t, window, cx| {
                 run(t, &[4, 2], window, cx);
-                t.smoke_press("b", window, cx);
+                t.smoke_query("b");
                 t.smoke_press("enter", window, cx);
             });
             let text = std::fs::read_to_string(&store).unwrap_or_default();

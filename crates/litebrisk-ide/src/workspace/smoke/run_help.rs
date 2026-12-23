@@ -198,6 +198,8 @@ impl Workspace {
             let (x, y) = (20. * scale, (40. * ui + 6. + 2. * (30. * ui + 4.) + 15. * ui) * scale);
             let mut said = Vec::new();
             for _ in 0..5 {
+                // The offer to install ty (none in the venv) would hold the hint back.
+                let _ = this.update(cx, |t, _| t.install_offer = None);
                 click(x, y);
                 pause(600).await;
                 said.push(this.update(cx, |t, _| t.shortcut_balloon()).ok().flatten());

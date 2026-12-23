@@ -69,6 +69,13 @@ impl TerminalPanel {
         id
     }
 
+    /// Shows the first lines of the active tab instead of the last.
+    pub fn show_start(&self) {
+        if let Some(t) = self.tabs.get(self.active) {
+            t.session.scroll(1 << 30);
+        }
+    }
+
     /// The program of a Run tab while it runs on this computer.
     pub fn running_process(&self, id: u64) -> Option<RunningProcess> {
         let t = self.tabs.iter().find(|t| t.id == id)?;
