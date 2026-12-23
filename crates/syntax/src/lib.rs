@@ -6,6 +6,7 @@ pub mod classes;
 pub mod css;
 pub mod env_names;
 mod decor;
+pub mod failing;
 pub mod fixtures;
 mod generate;
 pub mod html;

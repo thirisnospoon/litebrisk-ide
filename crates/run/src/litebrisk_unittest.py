@@ -15,6 +15,8 @@ import sys
 import time
 import unittest
 
+from litebrisk_pytest import error_info
+
 _out = None
 
 
@@ -73,7 +75,7 @@ def _info(test):
 class _Result(unittest.TextTestResult):
     def startTest(self, test):
         self._current = test
-        self._state = {"outcome": "passed", "message": [], "t0": time.perf_counter()}
+        self._state = {"outcome": "passed", "message": [], "t0": time.perf_counter(), "error": None}
         if not _failed_import(test):
             _emit(event="start", id=_info(test)[0])
         super().startTest(test)
@@ -89,14 +91,21 @@ class _Result(unittest.TextTestResult):
             st["message"].append(message)
         return True
 
+    def _keep(self, err, label=""):
+        st = getattr(self, "_state", None)
+        if st is not None and st["error"] is None:
+            st["error"] = dict(error_info(*err), label=label)
+
     def addFailure(self, test, err):
         super().addFailure(test, err)
+        self._keep(err)
         self._set("failed", self._exc_info_to_string(err, test))
 
     def addError(self, test, err):
         super().addError(test, err)
         text = self._exc_info_to_string(err, test)
         if getattr(self, "_current", None) is test:
+            self._keep(err)
             self._set("error", text)
         else:
             # setUpClass / setUpModule: no test is running; mark the class or module.
@@ -124,17 +133,18 @@ class _Result(unittest.TextTestResult):
         super().addSubTest(test, subtest, err)
         if err is not None:
             failed = issubclass(err[0], test.failureException)
+            self._keep(err, subtest._subDescription())
             self._set("failed" if failed else "error", "%s\n%s" % (subtest, self._exc_info_to_string(err, test)))
 
     def stopTest(self, test):
         super().stopTest(test)
-        st = getattr(self, "_state", None) or {"outcome": "passed", "message": [], "t0": time.perf_counter()}
+        st = getattr(self, "_state", None) or {"outcome": "passed", "message": [], "t0": time.perf_counter(), "error": None}
         node, _, _ = _info(test)
         message = "\n".join(m for m in st["message"] if m)
         if _failed_import(test):
             _emit(event="collecterror", id=node, message=message)
         else:
-            _emit(event="finish", id=node, outcome=st["outcome"], duration=time.perf_counter() - st["t0"], message=message, output="")
+            _emit(event="finish", id=node, outcome=st["outcome"], duration=time.perf_counter() - st["t0"], message=message, output="", error=st["error"])
         self._state = None
         self._current = None
 

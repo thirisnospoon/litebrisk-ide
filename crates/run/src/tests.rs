@@ -534,6 +534,23 @@ fn pytest_tree_from_events() {
 /// Parameter sets under their function, the Show Passed / Show Ignored / by-duration view,
 /// HTML export and the Test History.
 #[test]
+fn a_failure_keeps_its_exception() {
+    let mut t = crate::TestTree::new();
+    let finish = |outcome: &str, error: &str| format!(r#"{{"event":"finish","id":"t.py::a","outcome":"{outcome}","duration":0,"message":"","output":"","error":{error}}}"#);
+    let kind = |t: &crate::TestTree| t.nodes.last().unwrap().error.as_ref().map(|e| e.kind.clone());
+    assert!(t.apply(&finish("failed", r#"{"type":"KeyError","message":"'x'","frames":[{"file":"t.py","line":2,"code":"d['x']"}]}"#)));
+    assert_eq!(kind(&t).as_deref(), Some("KeyError"));
+    // pytest-xdist: the main process reports the same failure without it.
+    assert!(t.apply(&finish("failed", "null")));
+    assert_eq!(kind(&t).as_deref(), Some("KeyError"));
+    assert!(t.apply(&finish("passed", "null")));
+    assert_eq!(kind(&t), None);
+    // A run saved by an older version has no such field.
+    assert!(t.apply(r#"{"event":"finish","id":"t.py::a","outcome":"failed","duration":0,"message":"m","output":""}"#));
+    assert_eq!(kind(&t), None);
+}
+
+#[test]
 fn pytest_tree_view_params_export_history() {
     let mut t = TestTree::new();
     t.apply(r#"{"event":"collected","tests":[{"id":"a.py::test_p[1-x]","file":"/p/a.py","line":4},{"id":"a.py::test_p[2-y]","file":"/p/a.py","line":4},{"id":"a.py::C::test_q[a::b]","file":"/p/a.py","line":9},{"id":"a.py::test_s","file":"/p/a.py","line":12}]}"#);
