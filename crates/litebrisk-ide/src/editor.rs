@@ -53,6 +53,7 @@ mod fold;
 mod guides;
 mod html_edit;
 mod inlay;
+mod line_card;
 mod line_end;
 mod lines;
 mod local_sig;
@@ -264,6 +265,7 @@ pub struct Editor {
     folds: fold::Folds,
     /// F11 / Ctrl+F11 bookmarks.
     bookmarks: bookmarks::Bookmarks,
+    line_card: Option<line_card::LineCard>,
     breakpoints: breakpoints::Breakpoints,
     /// The debugger is paused on this line (its top frame, or the frame picked in Debug).
     pub exec_line: Option<usize>,
@@ -660,6 +662,7 @@ impl Editor {
             title_override: None,
             folds: Default::default(),
             bookmarks: Default::default(),
+            line_card: None,
             breakpoints: Default::default(),
             exec_line: None,
             annotation: None,
@@ -787,6 +790,7 @@ impl Editor {
             title_override: None,
             folds: Default::default(),
             bookmarks: Default::default(),
+            line_card: None,
             breakpoints: Default::default(),
             exec_line: None,
             annotation: None,
@@ -2203,6 +2207,7 @@ impl Render for Editor {
             .when_some(self.render_middle_anchor(), |d, a| d.child(a))
             .when_some(self.render_annotation_tip(), |d, t| d.child(t))
             .when_some(self.render_vcs_popup(cx), |d, t| d.child(t))
+            .children(self.render_line_card())
             .children(self.render_vim_line())
             .children(self.render_insight(window, cx));
         gpui::div()

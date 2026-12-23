@@ -46,6 +46,8 @@ pub(super) enum SetCtl {
     Blink,
     Slide,
     Sticky,
+    BookmarkNotes,
+    CodeTours,
     /// Editor › Scrollbar: a plain bar (false) or a map (true), and the map's width.
     Scrollbar(bool),
     MapWidth(u8),
@@ -137,7 +139,7 @@ impl SettingsDialog {
         if settings::current().scrollbar_map {
             v.extend((0..3).map(MapWidth));
         }
-        v.extend([Blink, Slide, Sticky]);
+        v.extend([Blink, Slide, Sticky, BookmarkNotes]);
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
@@ -148,7 +150,7 @@ impl SettingsDialog {
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace, Deployment]);
-        v.extend([Biome, Plots, RunHelp, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks, Actions, Issues, IssueBranch, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks, Actions, Issues, IssueBranch, CodeTours, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -373,6 +375,8 @@ impl Workspace {
             SetCtl::Smooth => self.settings_edit(|s| s.smooth_scrolling = !s.smooth_scrolling, window),
             SetCtl::Blink => self.settings_edit(|s| s.caret_blinking = !s.caret_blinking, window),
             SetCtl::Slide => self.settings_edit(|s| s.smooth_caret = !s.smooth_caret, window),
+            SetCtl::BookmarkNotes => self.settings_edit(|s| s.bookmark_notes = !s.bookmark_notes, window),
+            SetCtl::CodeTours => self.settings_edit(|s| s.code_tours = !s.code_tours, window),
             SetCtl::Sticky => self.settings_edit(|s| s.sticky_lines = !s.sticky_lines, window),
             SetCtl::Scrollbar(map) => self.settings_edit(|s| s.scrollbar_map = map, window),
             SetCtl::MapWidth(i) => self.settings_edit(|s| s.scrollbar_map_width = settings::MapWidth::ALL[i as usize % 3], window),
@@ -733,6 +737,8 @@ impl Workspace {
         let translations = checkbox("set-translations", s.translations_table, tr("Offer a table of all languages"), tr("(gettext, JSON, YAML, ARB, .properties)"), SetCtl::TranslationsTable, cx);
         let spell = checkbox("set-spell", s.spell_check, tr("Check spelling"), tr("(comments and strings, with the system's dictionaries)"), SetCtl::Spell, cx);
         let sticky = checkbox("set-sticky", s.sticky_lines, tr("Show sticky lines"), tr("(enclosing class and def headers stay on top)"), SetCtl::Sticky, cx);
+        let notes = checkbox("set-bookmark-notes", s.bookmark_notes, tr("Show the description after the line"), tr("(its first line; the rest is in the Bookmarks window)"), SetCtl::BookmarkNotes, cx);
+        let tours = checkbox("set-code-tours", s.code_tours, tr("Show code tours"), tr("(walks through the code in .tours, a step per place)"), SetCtl::CodeTours, cx);
         let text_box = |id: &'static str, text: &str, c: SetCtl, cx: &mut Context<Self>| {
             let editing = d.text_edit == Some(c);
             div()
@@ -881,6 +887,7 @@ impl Workspace {
                                 .child(row(tr("Scrollbar"), scrollbar))
                                 .child(row(tr("Caret"), caret))
                                 .child(row(tr("Sticky lines"), sticky))
+                                .child(row(tr("Bookmarks"), notes))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("EDITOR › FONT")))
                                 .child(row(tr("Font"), fonts))
                                 .child(row(tr("Size"), size))
@@ -957,6 +964,7 @@ impl Workspace {
                                 .child(row("", actions))
                                 .child(row("", issues))
                                 .child(row(tr("Branch of an issue"), issue_branch))
+                                .child(row(tr("Code tours"), tours))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › ACTIONS ON SAVE")))
                                 .child(row("", reformat))
                                 .child(row("", imports)),

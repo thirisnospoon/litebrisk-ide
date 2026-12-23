@@ -49,6 +49,7 @@ icons![
     "tw-structure",
     "tw-terminal",
     "tw-todo",
+    "tw-tours",
     "tw-endpoints",
     "ft-archive",
     "ft-config",

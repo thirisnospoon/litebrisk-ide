@@ -115,7 +115,7 @@ impl Workspace {
         // A description that is being written is kept, not thrown away for another.
         self.save_description(cx);
         self.left = Some(super::LeftTool::Bookmarks);
-        let field = cx.new(|cx| Editor::scratch(&b.at.mark.note, cx));
+        let field = cx.new(|cx| Editor::text_area(&b.at.mark.note, cx));
         window.focus(&field.read(cx).focus_handle(cx));
         self.marks_window.selected = Some(id);
         self.marks_window.edit = Some((id, field));
@@ -303,7 +303,7 @@ impl Workspace {
         let editing = self.marks_window.edit.as_ref().filter(|e| e.0 == id).map(|e| e.1.clone());
         let place = if b.at.lost { trf("Was at {place}", &[("place", &format!("{}:{}", b.rel(&self.root), b.at.line + 1))]) } else { format!("{}:{}", b.rel(&self.root), b.at.line + 1) };
         let body = match &editing {
-            Some(f) => ui_kit::editor_field(f, tr("What is there to know about this line"), is_focused(f, window, cx), false, 110., cx).w_full().into_any_element(),
+            Some(f) => ui_kit::text_area(f, tr("What is there to know about this line"), is_focused(f, window, cx), cx).w_full().h(ui_px(110.)).into_any_element(),
             None if b.at.mark.note.is_empty() => div().text_color(Theme::text_dim()).child(tr("No description")).into_any_element(),
             None => div().id("bookmark-note").max_h(ui_px(150.)).overflow_y_scroll().text_color(Theme::text()).children(b.at.mark.note.lines().map(|l| div().min_h(ui_px(17.)).child(l.to_string()))).into_any_element(),
         };

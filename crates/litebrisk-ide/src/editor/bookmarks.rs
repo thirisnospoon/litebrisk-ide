@@ -137,10 +137,6 @@ impl Editor {
         v
     }
 
-    pub fn has_bookmarks(&self) -> bool {
-        !self.bookmarks.marks.is_empty() || !self.bookmarks.lost.is_empty()
-    }
-
     /// The bookmarks of the file, to be found in its text.
     pub fn place_bookmarks(&mut self, mut list: Vec<Placed>) {
         if !list.is_empty() {

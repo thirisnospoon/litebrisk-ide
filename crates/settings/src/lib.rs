@@ -170,6 +170,10 @@ pub struct Settings {
     pub issues: bool,
     /// The name of the branch that work on an issue starts with: `{number}`, `{title}`, `{user}`.
     pub issue_branch: String,
+    /// The first line of a bookmark's description after its line of code.
+    pub bookmark_notes: bool,
+    /// Code tours: the window, and playing them in the editor.
+    pub code_tours: bool,
 }
 
 /// When the shortcuts that are pressed show on the screen.
@@ -283,8 +287,9 @@ impl MapWidth {
 
 pub const DEFAULT_THEME: &str = "dark";
 
-/// The default for "Soft-wrap these files".
 pub const DEFAULT_ISSUE_BRANCH: &str = "{number}-{title}";
+
+/// The default for "Soft-wrap these files".
 pub const DEFAULT_SOFT_WRAP_FILES: &str = "*.md; *.txt; *.rst; *.adoc";
 
 impl Default for Settings {
@@ -365,6 +370,8 @@ impl Default for Settings {
             actions: true,
             issues: true,
             issue_branch: DEFAULT_ISSUE_BRANCH.into(),
+            bookmark_notes: true,
+            code_tours: true,
         }
     }
 }
@@ -426,6 +433,8 @@ static SHOWN_SHORTCUTS: AtomicU32 = AtomicU32::new(ShownShortcuts::Presentation 
 static MY_DAY: AtomicBool = AtomicBool::new(true);
 static ACTIONS: AtomicBool = AtomicBool::new(true);
 static ISSUES: AtomicBool = AtomicBool::new(true);
+static BOOKMARK_NOTES: AtomicBool = AtomicBool::new(true);
+static CODE_TOURS: AtomicBool = AtomicBool::new(true);
 static CURRENT: RwLock<Option<Settings>> = RwLock::new(None);
 
 fn path() -> std::path::PathBuf {
@@ -571,6 +580,8 @@ fn read(p: &Path) -> Settings {
             s.my_day = flag("my_day").unwrap_or(s.my_day);
             s.actions = flag("github_actions").unwrap_or(s.actions);
             s.issues = flag("github_issues").unwrap_or(s.issues);
+            s.bookmark_notes = flag("bookmark_notes").unwrap_or(s.bookmark_notes);
+            s.code_tours = flag("code_tours").unwrap_or(s.code_tours);
             if let Some(t) = v.get("issue_branch").and_then(|t| t.as_str()) {
                 s.issue_branch = t.to_string();
             }
@@ -659,6 +670,8 @@ pub fn apply(s: &Settings) {
     MY_DAY.store(s.my_day, Ordering::Relaxed);
     ACTIONS.store(s.actions, Ordering::Relaxed);
     ISSUES.store(s.issues, Ordering::Relaxed);
+    BOOKMARK_NOTES.store(s.bookmark_notes, Ordering::Relaxed);
+    CODE_TOURS.store(s.code_tours, Ordering::Relaxed);
     i18n::set_language(language_in_use(&s.language));
     if let Ok(mut c) = CURRENT.write() {
         *c = Some(s.clone());
@@ -776,6 +789,8 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "github_actions": s.actions,
         "github_issues": s.issues,
         "issue_branch": s.issue_branch,
+        "bookmark_notes": s.bookmark_notes,
+        "code_tours": s.code_tours,
         "soft_wrap_files": s.soft_wrap_files,
         "soft_wrap_indent": s.soft_wrap_indent,
         "soft_wrap_extra_indent": s.soft_wrap_extra_indent,
@@ -1028,6 +1043,14 @@ pub fn actions() -> bool {
     ACTIONS.load(Ordering::Relaxed)
 }
 
+pub fn bookmark_notes() -> bool {
+    BOOKMARK_NOTES.load(Ordering::Relaxed)
+}
+
+pub fn code_tours() -> bool {
+    CODE_TOURS.load(Ordering::Relaxed)
+}
+
 pub fn issues() -> bool {
     ISSUES.load(Ordering::Relaxed)
 }
@@ -1188,6 +1211,8 @@ mod tests {
             actions: false,
             issues: false,
             issue_branch: "{user}/{number}".into(),
+            bookmark_notes: false,
+            code_tours: false,
         }
     }
 
@@ -1281,6 +1306,8 @@ mod tests {
             "github_actions": true,
             "github_issues": true,
             "issue_branch": "{number}-{title}",
+            "bookmark_notes": true,
+            "code_tours": true,
             "soft_wrap_files": "*.md; *.txt; *.rst; *.adoc",
             "soft_wrap_indent": true,
             "soft_wrap_extra_indent": 0,

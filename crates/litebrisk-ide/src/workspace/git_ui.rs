@@ -651,6 +651,10 @@ impl Workspace {
             for e in eds {
                 self.load_vcs_base(e, cx);
             }
+            // Another branch: the list says which bookmarks have a line there.
+            if self.left == Some(super::LeftTool::Bookmarks) {
+                self.check_bookmarks(cx);
+            }
         }
         self.refresh_annotations(head_changed, cx);
         if first {

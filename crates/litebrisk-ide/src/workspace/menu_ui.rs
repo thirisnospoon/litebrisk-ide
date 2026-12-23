@@ -175,6 +175,8 @@ impl Workspace {
                 _ => self.active_editor().is_some_and(|e| e.read(cx).is_python()),
             },
             A::MarkdownTableActions => self.active_editor().is_some_and(|e| e.read(cx).table_cell().is_some()),
+            A::NewTour | A::AddTourStep => settings::code_tours() && self.active_editor().is_some_and(|e| e.read(cx).path.is_some()),
+            A::TourNext | A::TourBack | A::EndTour => self.tour_plays(),
             A::ViewActions => settings::actions() && self.pulls.on_github(),
             A::ViewIssues | A::OpenTask | A::CreateIssue => settings::issues() && self.pulls.on_github(),
             A::ToggleTranslationsTable => self.active_translations().is_some(),

@@ -13,6 +13,7 @@ members = [
     "crates/db",
     "crates/history",
     "crates/hub",
+    "crates/tours",
     "crates/compare",
     "crates/deploy",
     "crates/forge",
@@ -72,6 +73,7 @@ search = { path = "crates/search" }
 db = { path = "crates/db" }
 history = { path = "crates/history" }
 hub = { path = "crates/hub" }
+tours = { path = "crates/tours" }
 compare = { path = "crates/compare" }
 deploy = { path = "crates/deploy" }
 forge = { path = "crates/forge" }

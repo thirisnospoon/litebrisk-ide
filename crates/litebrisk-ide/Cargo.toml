@@ -23,6 +23,7 @@ index.workspace = true
 db.workspace = true
 history.workspace = true
 hub.workspace = true
+tours.workspace = true
 compare.workspace = true
 deploy.workspace = true
 forge.workspace = true
