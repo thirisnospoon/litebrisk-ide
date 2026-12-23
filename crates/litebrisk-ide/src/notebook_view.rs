@@ -44,6 +44,15 @@ pub enum NbEvent {
     EditBreakpoint(Entity<Editor>, usize),
     /// The execution arrow was dragged to a cell's line.
     SetNextStatement(Entity<Editor>, usize),
+    /// An event of a code cell's editor that code insight acts on.
+    Code(Entity<Editor>, EditorEvent),
+    /// The text of a code cell changed, or the cells themselves.
+    CodeChanged,
+    /// What the kernel answered to [`NotebookView::evaluate`]; None: it stopped before.
+    Value(u64, Option<Value>),
+    /// What it answered to [`NotebookView::ask_names`]: names with their types, for the
+    /// cell's text from this char on.
+    Names(u64, usize, Vec<(String, String)>),
 }
 
 impl EventEmitter<NbEvent> for NotebookView {}
@@ -92,6 +101,8 @@ struct CellView {
     rest: Map<String, Value>,
     /// Lines of the editor at the last layout: the cell grows when they change.
     lines: usize,
+    /// The text version last seen.
+    version: u64,
     /// The file name the kernel ran the code under when the debugger last asked: the debugger
     /// knows the cell by it.
     file: Option<PathBuf>,
@@ -114,6 +125,8 @@ pub struct NotebookView {
     dir: PathBuf,
     focus: FocusHandle,
     meta: Map<String, Value>,
+    /// Its cells are Python by the notebook's metadata, or it does not say.
+    pub is_python: bool,
     with_ids: bool,
     cells: Vec<CellView>,
     selected: usize,
@@ -127,6 +140,12 @@ pub struct NotebookView {
     running_since: Option<Instant>,
     /// Cells to send once the kernel is up.
     waiting: Vec<u64>,
+    /// Values asked for that the kernel has not answered yet.
+    evaluating: Vec<u64>,
+    /// The completion it was asked for last and has not answered.
+    naming: Option<u64>,
+    /// Wakes the poll loop: something was asked that is answered soon.
+    wake: Option<futures::channel::mpsc::UnboundedSender<()>>,
     /// The cell being debugged, from the click on Debug Cell to its end.
     debug: Option<u64>,
     /// The interpreter lacks this package (`ipykernel`).
@@ -163,14 +182,27 @@ fn watch(uid: u64, editor: &Entity<Editor>, cx: &mut Context<NotebookView>) -> [
         EditorEvent::BreakpointsChanged => cx.emit(NbEvent::BreakpointsChanged(ed)),
         EditorEvent::EditBreakpoint(line) => cx.emit(NbEvent::EditBreakpoint(ed, *line)),
         EditorEvent::SetNextStatement(line) => cx.emit(NbEvent::SetNextStatement(ed, *line)),
+        _ if !ed.read(cx).is_python() => {}
+        EditorEvent::Typed(c) => cx.emit(NbEvent::Code(ed, EditorEvent::Typed(*c))),
+        EditorEvent::HoverDoc(pos, at) => cx.emit(NbEvent::Code(ed, EditorEvent::HoverDoc(*pos, *at))),
+        EditorEvent::CtrlClick(pos) => cx.emit(NbEvent::Code(ed, EditorEvent::CtrlClick(*pos))),
+        EditorEvent::OpenLocation(path, line) => cx.emit(NbEvent::Code(ed, EditorEvent::OpenLocation(path.clone(), *line))),
+        EditorEvent::Status(s) => cx.emit(NbEvent::Code(ed, EditorEvent::Status(s.clone()))),
+        EditorEvent::ResultDropped => cx.emit(NbEvent::Code(ed, EditorEvent::ResultDropped)),
         _ => {}
     });
     let size = cx.observe(editor, move |v, ed, cx| {
-        let n = ed.read(cx).display_rows();
+        let (n, version) = (ed.read(cx).display_rows(), ed.read(cx).buffer.version());
         if let Some(c) = v.cells.iter_mut().find(|c| c.uid == uid) {
             if c.lines != n {
                 c.lines = n;
                 cx.notify();
+            }
+            if c.version != version {
+                c.version = version;
+                if c.kind == CellKind::Code {
+                    cx.emit(NbEvent::CodeChanged);
+                }
             }
         }
     });
@@ -191,6 +223,7 @@ impl NotebookView {
             dir,
             focus: cx.focus_handle(),
             with_ids: nb.has_ids(),
+            is_python: nb.language().eq_ignore_ascii_case("python"),
             meta: nb.rest,
             cells: Vec::new(),
             selected: 0,
@@ -200,6 +233,9 @@ impl NotebookView {
             kstate: KState::Off,
             running_since: None,
             waiting: Vec::new(),
+            evaluating: Vec::new(),
+            naming: None,
+            wake: None,
             debug: None,
             missing: None,
             python: None,
@@ -219,7 +255,7 @@ impl NotebookView {
         let uid = self.next_uid;
         self.next_uid += 1;
         let editor = new_editor(c.kind, &c.source, cx);
-        let lines = editor.read(cx).display_rows();
+        let (lines, version) = (editor.read(cx).display_rows(), editor.read(cx).buffer.version());
         let _watch = watch(uid, &editor, cx);
         let mut cv = CellView {
             uid,
@@ -234,6 +270,7 @@ impl NotebookView {
             md: None,
             rest: c.rest,
             lines,
+            version,
             file: None,
             _watch,
         };
@@ -255,6 +292,22 @@ impl NotebookView {
             })
             .collect();
         Notebook { cells, rest: self.meta.clone() }
+    }
+
+    /// The notebook without its outputs, as text for a checker, and the cells' ids in order.
+    pub fn code_only(&self, cx: &App) -> (String, Vec<u64>) {
+        let cell = |c: &CellView| Cell { source: c.editor.read(cx).text_string(), ..Cell::new(c.kind, "", self.with_ids) };
+        let nb = Notebook { cells: self.cells.iter().map(cell).collect(), rest: self.meta.clone() };
+        (nb.to_text(), self.cells.iter().map(|c| c.uid).collect())
+    }
+
+    /// The code cells, in order.
+    pub fn code_cells(&self) -> Vec<(u64, Entity<Editor>)> {
+        self.cells.iter().filter(|c| c.kind == CellKind::Code).map(|c| (c.uid, c.editor.clone())).collect()
+    }
+
+    pub fn uid_of(&self, editor: &Entity<Editor>) -> Option<u64> {
+        self.cells.iter().find(|c| c.editor == *editor).map(|c| c.uid)
     }
 
     pub fn is_dirty(&self, cx: &App) -> bool {
@@ -415,6 +468,8 @@ impl NotebookView {
 
     /// The debugger was stopped, or could not attach: interrupts the cell if it runs.
     pub fn stop_debugged(&mut self, uid: u64, cx: &mut Context<Self>) {
+        // The debugger may be stopped before the next poll sees that the cell has started.
+        self.pump(cx);
         if self.debug != Some(uid) {
             return;
         }
@@ -446,6 +501,61 @@ impl NotebookView {
         if y + offset.y < view.top() + px(20.) || y + offset.y > view.bottom() - px(60.) {
             offset.y = (view.top() + view.size.height / 3. - y).min(px(0.));
             self.scroll.set_offset(offset);
+        }
+    }
+
+    /// Puts the caret at a place in cell `uid` and shows it.
+    pub fn goto(&mut self, uid: u64, line: usize, col: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(ed) = self.cells.iter().find(|c| c.uid == uid).map(|c| c.editor.clone()) else { return };
+        ed.update(cx, |e, cx| e.select_on_line(line, col..col, cx));
+        self.reveal(&ed, line, true, window, cx);
+    }
+
+    // --- Asking the kernel without running a cell -----------------------------------------
+
+    /// Works out the value of `code` with the notebook's variables; [`NbEvent::Value`] brings
+    /// it. False when no kernel is up.
+    pub fn evaluate(&mut self, request: u64, code: &str) -> bool {
+        let up = matches!(self.kstate, KState::Idle(_) | KState::Busy(_));
+        let sent = up && self.kernel.as_mut().is_some_and(|k| k.evaluate(request, code, run::value::HELPER).is_ok());
+        if sent {
+            self.evaluating.push(request);
+            self.poll_now();
+        }
+        sent
+    }
+
+    /// The value being worked out is not wanted any more. A cell that runs is left alone.
+    pub fn stop_evaluating(&mut self, cx: &mut Context<Self>) {
+        if !self.evaluating.is_empty() && matches!(self.kstate, KState::Idle(_)) {
+            self.interrupt(cx);
+        }
+    }
+
+    /// Asks an idle kernel for the names at `pos` (chars) of `code`; [`NbEvent::Names`] brings
+    /// them.
+    pub fn ask_names(&mut self, request: u64, code: &str, pos: usize) {
+        if !matches!(self.kstate, KState::Idle(_)) || !self.evaluating.is_empty() {
+            return;
+        }
+        if self.kernel.as_mut().is_some_and(|k| k.complete(request, code, pos).is_ok()) {
+            self.naming = Some(request);
+            self.poll_now();
+        }
+    }
+
+    fn poll_now(&self) {
+        if let Some(w) = &self.wake {
+            // Closed: the loop has ended with its kernel.
+            let _ = w.unbounded_send(());
+        }
+    }
+
+    /// The kernel is gone or fresh: nothing asked before is answered.
+    fn forget_asked(&mut self, cx: &mut Context<Self>) {
+        self.naming = None;
+        for request in std::mem::take(&mut self.evaluating) {
+            cx.emit(NbEvent::Value(request, None));
         }
     }
 
@@ -533,6 +643,7 @@ impl NotebookView {
     fn kernel_failed(&mut self, why: String, cx: &mut Context<Self>) {
         self.kernel = None;
         self.kstate = KState::Failed(why);
+        self.forget_asked(cx);
         self.run_ended(cx);
         self.waiting.clear();
         self.end_debug(cx);
@@ -556,11 +667,18 @@ impl NotebookView {
     }
 
     fn poll(&mut self, generation: u64, cx: &mut Context<Self>) {
-        cx.spawn(async move |this, cx| loop {
-            let busy = this.update(cx, |v, cx| (v.generation == generation).then(|| v.pump(cx))).ok().flatten();
-            let Some(busy) = busy else { return };
-            let ms = if busy { 30 } else { 250 };
-            cx.background_executor().timer(Duration::from_millis(ms)).await;
+        let (wake, mut woken) = futures::channel::mpsc::unbounded::<()>();
+        self.wake = Some(wake);
+        cx.spawn(async move |this, cx| {
+            use futures::StreamExt;
+            loop {
+                let busy = this.update(cx, |v, cx| (v.generation == generation).then(|| v.pump(cx))).ok().flatten();
+                let Some(busy) = busy else { return };
+                let ms = if busy { 30 } else { 250 };
+                let timer = Box::pin(cx.background_executor().timer(Duration::from_millis(ms)));
+                // The sender goes with the view or with a newer loop: this one ends above.
+                futures::future::select(timer, woken.next()).await;
+            }
         })
         .detach();
     }
@@ -570,7 +688,7 @@ impl NotebookView {
         let Some(k) = self.kernel.as_mut() else { return false };
         let events = k.events();
         if events.is_empty() {
-            return matches!(self.kstate, KState::Starting | KState::Busy(_));
+            return matches!(self.kstate, KState::Starting | KState::Busy(_)) || self.naming.is_some() || !self.evaluating.is_empty();
         }
         for e in events {
             match e {
@@ -612,6 +730,14 @@ impl NotebookView {
                         Some(m) => self.missing = Some(m),
                         None => cx.emit(NbEvent::Status(trf("Cannot debug the cell: {error}", &[("error", &message)]), true)),
                     }
+                }
+                Event::Complete { id, start, items, .. } => {
+                    self.naming = self.naming.filter(|n| *n != id);
+                    cx.emit(NbEvent::Names(id, start, items));
+                }
+                Event::Value { id, value } => {
+                    self.evaluating.retain(|r| *r != id);
+                    cx.emit(NbEvent::Value(id, Some(value)));
                 }
                 Event::Started { id, count } => {
                     if let Some(c) = self.cell_mut(id) {
@@ -661,6 +787,7 @@ impl NotebookView {
                 Event::Restarted => {
                     let v = self.python_version();
                     self.kstate = KState::Idle(v);
+                    self.forget_asked(cx);
                     self.end_debug(cx);
                     for c in &mut self.cells {
                         c.run = Run::Idle;
@@ -722,7 +849,12 @@ impl NotebookView {
         let cv = self.cell_view(cell, cx);
         let at = at.min(self.cells.len());
         self.cells.insert(at, cv);
+        self.cells_changed(cx);
+    }
+
+    fn cells_changed(&mut self, cx: &mut Context<Self>) {
         self.changed = true;
+        cx.emit(NbEvent::CodeChanged);
         cx.notify();
     }
 
@@ -737,7 +869,7 @@ impl NotebookView {
             return;
         }
         self.cells.remove(i);
-        self.changed = true;
+        self.cells_changed(cx);
         if self.cells.is_empty() {
             self.insert_cell(0, CellKind::Code, cx);
         }
@@ -748,7 +880,7 @@ impl NotebookView {
         let j = if up { i.checked_sub(1) } else { Some(i + 1).filter(|&j| j < self.cells.len()) };
         let Some(j) = j else { return };
         self.cells.swap(i, j);
-        self.changed = true;
+        self.cells_changed(cx);
         self.select(j, true, window, cx);
     }
 
@@ -772,7 +904,7 @@ impl NotebookView {
         c.editing = true;
         c.md = None;
         c.rest.remove("attachments");
-        self.changed = true;
+        self.cells_changed(cx);
         self.select(i, true, window, cx);
     }
 

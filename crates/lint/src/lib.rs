@@ -121,34 +121,45 @@ struct JDiag {
     filename: String,
     fix: Option<JFix>,
     noqa_row: Option<usize>,
+    /// In a notebook: the cell, from 1; the positions are inside it.
+    cell: Option<usize>,
+}
+
+impl JDiag {
+    fn into_diagnostic(self) -> Diagnostic {
+        let code = self.code.unwrap_or_else(|| "invalid-syntax".into());
+        let fix = self.fix.filter(|f| f.applicability != "display-only").map(|f| Fix {
+            message: f.message.unwrap_or_else(|| format!("Fix {code}")),
+            safe: f.applicability == "safe",
+            edits: f.edits.into_iter().map(|e| Edit { start: e.location.pos(), end: e.end_location.pos(), content: e.content }).collect(),
+        });
+        Diagnostic {
+            file: PathBuf::from(self.filename),
+            severity: severity_of(&code),
+            code,
+            message: self.message,
+            start: self.location.pos(),
+            end: self.end_location.pos(),
+            fix,
+            noqa_line: self.noqa_row.map(|r| r.saturating_sub(1)),
+        }
+    }
+}
+
+fn parse_raw(json: &str) -> Result<Vec<JDiag>, String> {
+    serde_json::from_str(json).map_err(|e| format!("unexpected ruff output: {e}"))
 }
 
 /// Parse `ruff check --output-format=json`.
 pub fn parse(json: &str) -> Result<Vec<Diagnostic>, String> {
-    let raw: Vec<JDiag> = serde_json::from_str(json).map_err(|e| format!("unexpected ruff output: {e}"))?;
-    let mut out: Vec<Diagnostic> = raw
-        .into_iter()
-        .map(|d| {
-            let code = d.code.unwrap_or_else(|| "invalid-syntax".into());
-            let fix = d.fix.filter(|f| f.applicability != "display-only").map(|f| Fix {
-                message: f.message.unwrap_or_else(|| format!("Fix {code}")),
-                safe: f.applicability == "safe",
-                edits: f.edits.into_iter().map(|e| Edit { start: e.location.pos(), end: e.end_location.pos(), content: e.content }).collect(),
-            });
-            Diagnostic {
-                file: PathBuf::from(d.filename),
-                severity: severity_of(&code),
-                code,
-                message: d.message,
-                start: d.location.pos(),
-                end: d.end_location.pos(),
-                fix,
-                noqa_line: d.noqa_row.map(|r| r.saturating_sub(1)),
-            }
-        })
-        .collect();
+    let mut out: Vec<Diagnostic> = parse_raw(json)?.into_iter().map(JDiag::into_diagnostic).collect();
     out.sort_by(|a, b| (&a.file, a.start, a.severity).cmp(&(&b.file, b.start, b.severity)));
     Ok(out)
+}
+
+/// [`parse`] for a notebook: each problem with its cell's index (Markdown cells count too).
+fn parse_cells(json: &str) -> Result<Vec<(usize, Diagnostic)>, String> {
+    Ok(parse_raw(json)?.into_iter().filter_map(|d| Some((d.cell?.checked_sub(1)?, d.into_diagnostic()))).collect())
 }
 
 fn exe(name: &str) -> String {
@@ -220,6 +231,21 @@ pub fn check_text(ruff: &Path, root: &Path, file: &Path, text: &str) -> Result<V
     let mut v = parse(&run(c, Some(text))?)?;
     for d in &mut v {
         d.file = file.to_path_buf();
+    }
+    Ok(v)
+}
+
+/// Check a notebook's current text (its JSON): each problem with its cell's index; positions
+/// are inside the cell. ruff knows `%magic` and `!shell` lines. Without fixes and `noqa`
+/// lines: they are edits of the file, and a notebook is edited by cell.
+pub fn check_notebook(ruff: &Path, root: &Path, file: &Path, json: &str) -> Result<Vec<(usize, Diagnostic)>, String> {
+    let mut c = command(ruff, root);
+    c.args(["check", "--output-format=json", "--exit-zero", "--force-exclude", "--stdin-filename"]).arg(file).arg("-");
+    let mut v = parse_cells(&run(c, Some(json))?)?;
+    for (_, d) in &mut v {
+        d.file = file.to_path_buf();
+        d.fix = None;
+        d.noqa_line = None;
     }
     Ok(v)
 }

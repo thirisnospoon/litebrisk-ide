@@ -12,6 +12,17 @@ impl Editor {
         s.tree()
     }
 
+    /// The code whose value `line` stands for, in chars (`syntax::value_range`); the line itself
+    /// while the text has no tree.
+    pub fn value_range_at(&mut self, line: usize) -> Option<std::ops::Range<usize>> {
+        let Some(tree) = self.python_tree() else {
+            return Some(self.buffer.line_start(line)..self.buffer.line_end(line));
+        };
+        let bytes = syntax::value_range(tree, line)?;
+        let rope = self.buffer.rope();
+        Some(rope.byte_to_char(bytes.start)..rope.byte_to_char(bytes.end))
+    }
+
     /// The whole statement(s) under the carets swap with the neighbouring statement of the
     /// same block; at the block's edge nothing moves.
     pub(super) fn move_statement(&mut self, up: bool) {

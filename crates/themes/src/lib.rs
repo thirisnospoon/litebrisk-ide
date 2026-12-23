@@ -192,13 +192,15 @@ colors! {
 }
 
 colors! {
-    /// Colored text among the code: comments that begin with a mark, problems after their line.
+    /// Colored text among the code: comments that begin with a mark, problems and values after
+    /// their line.
     Notes {
         important,
         question,
         todo,
         error,
         warning,
+        value,
     }
 }
 
@@ -213,6 +215,7 @@ impl Theme {
             todo: note(h.orange, 10, 4.),
             error: note(h.red, 25, 3.2),
             warning: note(h.amber, 30, 3.2),
+            value: note(h.leaf, 0, 4.),
         }
     }
 }
@@ -792,7 +795,7 @@ mod tests {
     fn notes_are_readable_and_differ() {
         for t in &THEMES {
             let n = t.notes();
-            for (c, min) in [(n.important, 4.), (n.question, 4.), (n.todo, 4.), (n.error, 3.2), (n.warning, 3.2)] {
+            for (c, min) in [(n.important, 4.), (n.question, 4.), (n.todo, 4.), (n.error, 3.2), (n.warning, 3.2), (n.value, 4.)] {
                 assert!(contrast(c, t.ui.editor_bg) >= min, "{}: {c:06x}", t.id);
                 assert_ne!(c, t.syntax.comment, "{}", t.id);
             }

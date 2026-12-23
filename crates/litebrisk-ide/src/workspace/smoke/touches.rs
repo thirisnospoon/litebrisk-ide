@@ -109,10 +109,14 @@ impl Workspace {
             let missing = line_of("missing");
             let plain = line_of("note: str");
 
-            // The problem after its line, then the author of the caret's line.
+            // One text after a line: the problem goes before the author.
+            caret_to(cx, plain);
+            let got = ends(cx, plain, &is_alice).await;
+            check(got.as_deref().is_some_and(|t| t.len() == 1 && is_alice(t)), format!("the author of the caret's line: {got:?}"));
             caret_to(cx, missing);
-            let got = ends(cx, missing, &|t| is_problem(t) && is_alice(t)).await;
-            check(got.as_deref().is_some_and(|t| t.len() == 2 && is_problem(&t[..1]) && is_alice(&t[1..])), format!("problem, then author: {got:?}"));
+            pause(1000).await;
+            let got = ends(cx, missing, &is_problem).await;
+            check(got.as_deref().is_some_and(|t| t.len() == 1 && is_problem(t)), format!("a problem instead of the author: {got:?}"));
             if hold {
                 eprintln!("smoke-touches: holding");
                 return;
@@ -143,8 +147,12 @@ impl Workspace {
                 changed.extend((now != before).then_some(now));
             }
             check(changed.is_empty() && before.is_some(), format!("typing on the line: {before:?} became {changed:?}"));
-            let got = ends(cx, missing, &|t| t.iter().any(|t| t == "You, not committed yet")).await;
-            check(got.as_deref().is_some_and(|t| t.len() == 2 && is_problem(t)), format!("a changed line: {got:?}"));
+            set(|s| s.line_problems = LineProblems::Off);
+            let _ = ed.update(cx, |_, cx| cx.notify());
+            let mine = |t: &[String]| t == ["You, not committed yet"];
+            let got = ends(cx, missing, &mine).await;
+            check(got.as_deref().is_some_and(mine), format!("a changed line: {got:?}"));
+            set(|s| s.line_problems = LineProblems::All);
 
             // The settings.
             caret_to(cx, plain);

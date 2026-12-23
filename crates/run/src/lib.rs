@@ -13,6 +13,7 @@ pub mod failure;
 mod interp;
 pub mod jstest;
 mod links;
+pub mod live;
 pub mod node;
 pub mod plots;
 pub mod profile;
@@ -23,6 +24,7 @@ pub mod run_anything;
 pub mod ssh;
 pub mod ssh_libs;
 pub mod trace;
+pub mod value;
 pub mod web;
 pub mod wsl;
 

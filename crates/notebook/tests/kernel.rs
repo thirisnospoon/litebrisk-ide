@@ -83,6 +83,27 @@ fn runs_cells_in_a_kernel() {
     let ev = wait(&mut k, 60, |e| done_of(e, 9).is_some());
     assert_eq!(outputs_of(&ev, 9).iter().map(output::show).collect::<Vec<_>>(), vec![Shown::Text { text: "(False, False, 4)".into(), err: false }]);
 
+    // What the running kernel knows: attributes and the keys of a table.
+    k.execute(10, "class Table:\n    def __init__(self): self.city = 1\n    def _ipython_key_completions_(self): return ['temp max']\nt = Table()").unwrap();
+    k.complete(1, "x\nt.ci", 6).unwrap();
+    k.complete(2, "t[\"te\"]", 5).unwrap();
+    let ev = wait(&mut k, 60, |e| e.iter().filter(|e| matches!(e, Event::Complete { .. })).count() == 2);
+    let names = |id: u64| ev.iter().find_map(|e| matches!(e, Event::Complete { id: i, .. } if *i == id).then(|| e.clone())).unwrap();
+    let Event::Complete { start: 4, end: 6, items, .. } = names(1) else { panic!("{ev:#?}") };
+    assert_eq!(items.iter().map(|i| i.0.as_str()).collect::<Vec<_>>(), ["city"]);
+    let Event::Complete { start: 3, end: 5, items, .. } = names(2) else { panic!("{ev:#?}") };
+    assert_eq!(items.iter().map(|i| i.0.as_str()).collect::<Vec<_>>(), ["temp max"]);
+
+    // A value without a cell: the helper's namespace is not the notebook's.
+    let helper = "import json\ndef evaluate(code, ns, name):\n    exec(code, ns)\n    return {'x': ns['x'], 'name': name}";
+    k.evaluate(3, "x += 1", helper).unwrap();
+    k.evaluate(4, "x +", helper).unwrap();
+    k.execute(11, "x -= 1\n'helper' in dir(), 'evaluate' in dir()").unwrap();
+    let ev = wait(&mut k, 60, |e| done_of(e, 11).is_some());
+    assert!(ev.contains(&Event::Value { id: 3, value: serde_json::json!({"x": 41, "name": "<cell>"}) }), "{ev:#?}");
+    assert!(ev.iter().any(|e| matches!(e, Event::Value { id: 4, value } if value["text"].as_str().unwrap().starts_with("SyntaxError"))), "{ev:#?}");
+    assert_eq!(outputs_of(&ev, 11).iter().map(output::show).collect::<Vec<_>>(), vec![Shown::Text { text: "(False, False)".into(), err: false }]);
+
     // An error stops the cells queued after it.
     k.execute(3, "1/0").unwrap();
     k.execute(4, "print('not run')").unwrap();

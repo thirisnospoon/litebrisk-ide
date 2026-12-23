@@ -58,6 +58,7 @@ pub(super) enum SetCtl {
     /// Problems at the end of the line: an index into `settings::LineProblems::ALL`.
     LineProblems(u8),
     LineBlame,
+    NotebookProblems,
     Animations,
     Celebrate,
     ShortcutHints,
@@ -121,7 +122,7 @@ impl SettingsDialog {
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
-        v.extend([LineBlame, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([LineBlame, NotebookProblems, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
         if settings::vim_mode() {
             v.extend((0..3).map(VimEscape));
@@ -240,6 +241,9 @@ impl Workspace {
             if (d.draft.env_names, d.draft.package_versions) != (d.orig.env_names, d.orig.package_versions) {
                 self.relint_all(cx);
             }
+            if d.draft.notebook_problems != d.orig.notebook_problems {
+                self.check_notebooks(cx);
+            }
         } else {
             settings::apply(&d.orig);
         }
@@ -357,6 +361,7 @@ impl Workspace {
             SetCtl::CommentMarks => self.settings_edit(|s| s.comment_marks = !s.comment_marks, window),
             SetCtl::LineProblems(i) => self.settings_edit(|s| s.line_problems = settings::LineProblems::ALL[i as usize % 3], window),
             SetCtl::LineBlame => self.settings_edit(|s| s.line_blame = !s.line_blame, window),
+            SetCtl::NotebookProblems => self.settings_edit(|s| s.notebook_problems = !s.notebook_problems, window),
             SetCtl::Animations => self.settings_edit(|s| s.animations = !s.animations, window),
             SetCtl::Celebrate => self.settings_edit(|s| s.celebrate_tests = !s.celebrate_tests, window),
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
@@ -552,6 +557,8 @@ impl Workspace {
             checkbox("set-comment-marks", s.comment_marks, tr("Color marked comments"), tr("(that begin with !, ?, TODO or FIXME)"), SetCtl::CommentMarks, cx);
         let line_blame =
             checkbox("set-line-blame", s.line_blame, tr("Show the author of the caret line"), tr("(who changed it last, when and why, from Git)"), SetCtl::LineBlame, cx);
+        let notebook_problems =
+            checkbox("set-notebook-problems", s.notebook_problems, tr("Check the code of cells"), tr("(problems from ty and Ruff, as in Python files)"), SetCtl::NotebookProblems, cx);
         let line_problems = settings::LineProblems::ALL
             .iter()
             .enumerate()
@@ -808,6 +815,7 @@ impl Workspace {
                                 .child(row(tr("Comments"), comment_marks))
                                 .child(row(tr("Inline problems"), line_problems))
                                 .child(row(tr("Git blame"), line_blame))
+                                .child(row(tr("Notebooks"), notebook_problems))
                                 .child(row(tr("Whitespaces"), whitespace))
                                 .child(row(tr("Secrets"), secrets))
                                 .child(row(tr("CSV files"), csv))

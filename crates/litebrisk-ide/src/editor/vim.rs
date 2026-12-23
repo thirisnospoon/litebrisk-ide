@@ -449,7 +449,7 @@ impl Editor {
             _ => {}
         }
         // Popups close first; the mode stays.
-        if matches!(key, Key::Esc | Key::Ctrl('[')) && (self.vcs_popup.take().is_some() || self.close_insight()) {
+        if matches!(key, Key::Esc | Key::Ctrl('[')) && (self.vcs_popup.take().is_some() || self.close_insight() || self.clear_asked_results(cx)) {
             cx.notify();
             return true;
         }

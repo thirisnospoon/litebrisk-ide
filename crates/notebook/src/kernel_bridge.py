@@ -7,6 +7,11 @@
 #   {"op": "restart"}                           a fresh kernel, variables gone
 #   {"op": "debug", "id": 7, "cells": [{"id": 3, "code": "..."}]}
 #                                               let a debugger attach, to debug cell 7
+#   {"op": "complete", "id": 5, "code": "df.", "pos": 3}
+#                                               names the running kernel knows at `pos`
+#   {"op": "eval", "id": 6, "code": "...", "helper": "..."}
+#                                               a value to show beside the code; `helper` is
+#                                               the source of evaluate(code, ns)
 #   {"op": "shutdown"}                          stop the kernel and exit (also on EOF)
 # Events on stdout, one JSON object per line:
 #   {"ev": "missing", "module": "ipykernel"}    the interpreter lacks a package
@@ -18,6 +23,8 @@
 #   {"ev": "debug", "id": 7, "port": 5678, "files": [{"id": 3, "path": "..."}]}
 #                                               debugpy listens; the files the cells run as
 #   {"ev": "debug_fail", "id": 7, "module": "debugpy" or null, "message": "..."}
+#   {"ev": "complete", "id": 5, "start": 3, "end": 3, "items": [["city", "instance"]]}
+#   {"ev": "value", "id": 6, "value": {...}}    what evaluate() returned
 #   {"ev": "restarted"} / {"ev": "died"} / {"ev": "fail", "message": "..."}
 import sys
 
@@ -57,7 +64,7 @@ except ImportError:
 
 _lock = threading.Lock()
 _cells = {}  # msg_id -> {"id", "reply", "idle"}
-_debug = {}  # msg_id -> the cell to debug
+_asked = {}  # msg_id -> what to do with the reply to a request that is not a cell
 _alive = True
 
 # Runs in the kernel: debugpy listens (once per kernel) and every cell gets the file name
@@ -84,20 +91,53 @@ def prepare(cells):
 """
 
 
-def _ask_debug(cell, cells):
-    # An expression with its own namespace: the notebook's variables stay as they are.
-    expr = "(lambda ns: (exec(%r, ns), ns['prepare'](%r))[1])({})" % (_DEBUG, cells)
+def _ask(source, call, reply):
+    """Runs `source` in the kernel in a namespace of its own, so the notebook's variables stay
+    as they are, and gives `reply` what `call`, an expression over it, says in JSON; or None
+    and the kernel's error."""
+    expr = "(lambda ns: (exec(%r, ns), eval(%r, ns))[1])({})" % (source, call)
+
+    def answer(content):
+        r = content.get("user_expressions", {}).get("litebrisk", {})
+        if r.get("status") == "ok":
+            reply(json.loads(ast.literal_eval(r["data"]["text/plain"])), None)
+        else:
+            reply(None, r)
+
     with _lock:
-        _debug[_kc[0].execute("", silent=True, store_history=False, user_expressions={"debug": expr})] = cell
+        _asked[_kc[0].execute("", silent=True, store_history=False, allow_stdin=False, user_expressions={"litebrisk": expr})] = answer
 
 
-def _debug_reply(cell, content):
-    r = content.get("user_expressions", {}).get("debug", {})
-    if r.get("status") == "ok":
-        emit(ev="debug", id=cell, **json.loads(ast.literal_eval(r["data"]["text/plain"])))
-        return
-    missing = "debugpy" if r.get("ename") in ("ModuleNotFoundError", "ImportError") else None
-    emit(ev="debug_fail", id=cell, module=missing, message=r.get("evalue") or "the kernel did not answer")
+def _ask_debug(cell, cells):
+    def reply(files, error):
+        if error is None:
+            emit(ev="debug", id=cell, **files)
+            return
+        missing = "debugpy" if error.get("ename") in ("ModuleNotFoundError", "ImportError") else None
+        emit(ev="debug_fail", id=cell, module=missing, message=error.get("evalue") or "the kernel did not answer")
+
+    _ask(_DEBUG, "prepare(%r)" % (cells,), reply)
+
+
+def _ask_value(id_, code, helper):
+    def reply(value, error):
+        if error is not None:
+            text = "%s: %s" % (error.get("ename", "Error"), error.get("evalue") or "the kernel did not answer")
+            value = {"kind": "error", "text": text, "full": text}
+        emit(ev="value", id=id_, value=value)
+
+    call = "__import__('json').dumps(evaluate(%r, __import__('IPython').get_ipython().user_ns, '<cell>'))" % (code,)
+    _ask(helper, call, reply)
+
+
+def _ask_names(id_, code, pos):
+    def reply(content):
+        types = {m.get("text"): m.get("type") for m in content.get("metadata", {}).get("_jupyter_types_experimental", [])}
+        items = [[m, types.get(m) or ""] for m in content.get("matches", [])[:1000]]
+        emit(ev="complete", id=id_, start=content.get("cursor_start", pos), end=content.get("cursor_end", pos), items=items)
+
+    with _lock:
+        _asked[_kc[0].complete(code, pos)] = reply
 
 
 def _start():
@@ -175,14 +215,13 @@ def _shell(kc, gen):
             msg = kc.get_shell_msg(timeout=0.2)
         except Exception:
             continue
-        if msg["header"]["msg_type"] == "execute_reply":
-            parent = msg.get("parent_header", {}).get("msg_id")
-            with _lock:
-                cell = _debug.pop(parent, None)
-            if cell is not None:
-                _debug_reply(cell, msg["content"])
-            else:
-                _finish(parent, "reply", msg["content"].get("status", "ok"))
+        parent = msg.get("parent_header", {}).get("msg_id")
+        with _lock:
+            answer = _asked.pop(parent, None)
+        if answer is not None:
+            answer(msg["content"])
+        elif msg["header"]["msg_type"] == "execute_reply":
+            _finish(parent, "reply", msg["content"].get("status", "ok"))
 
 
 _km = [None]
@@ -208,7 +247,7 @@ def _abandon_all():
     with _lock:
         pending = list(_cells.values())
         _cells.clear()
-        _debug.clear()
+        _asked.clear()
     for c in pending:
         emit(ev="done", id=c["id"], status="aborted")
 
@@ -235,6 +274,10 @@ def main():
                     _cells[msg_id] = {"id": req.get("id")}
             elif op == "debug":
                 _ask_debug(req.get("id"), req.get("cells", []))
+            elif op == "complete":
+                _ask_names(req.get("id"), req.get("code", ""), req.get("pos", 0))
+            elif op == "eval":
+                _ask_value(req.get("id"), req.get("code", ""), req.get("helper", ""))
             elif op == "interrupt":
                 _km[0].interrupt_kernel()
             elif op == "restart":

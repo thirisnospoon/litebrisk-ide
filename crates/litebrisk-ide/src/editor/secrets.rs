@@ -363,6 +363,50 @@ pub fn masked_value(name: &str, value: &str) -> String {
     bullets(value, &scan(value, true, false))
 }
 
+/// What a line of `code` gave, as it may be drawn beside it: like [`masked`], and every string
+/// and random-looking word of it when a name in the code says that it is a secret.
+pub fn masked_result(code: &str, value: &str) -> String {
+    let named = code.split(|c: char| !(c.is_alphanumeric() || c == '_')).any(|w| {
+        let l = w.to_ascii_lowercase();
+        secret_name(w) || l.ends_with("_key") || matches!(l.as_str(), "key" | "getpass")
+    });
+    let mut out = String::with_capacity(value.len());
+    for (n, line) in value.split('\n').enumerate() {
+        if n > 0 {
+            out.push('\n');
+        }
+        if line.contains("PRIVATE KEY-----") {
+            out.extend(line.chars().map(|_| '•'));
+            continue;
+        }
+        let mut rest = line;
+        while !rest.is_empty() {
+            // `scan` skips a line longer than any code; a value on one line can be.
+            let end = match rest.char_indices().nth(MAX_LINE / 4) {
+                Some((limit, _)) => rest[..limit].rfind(' ').map_or(limit, |i| i + 1),
+                None => rest.len(),
+            };
+            let (part, after) = rest.split_at(end);
+            let mut secrets = scan(part, true, false);
+            if named {
+                // Without the exceptions for text in a file: this is the real value, however it
+                // looks.
+                let c: Vec<char> = part.chars().collect();
+                let mut at = 0;
+                for word in c.split(|ch| ch.is_whitespace() || matches!(ch, '\'' | '"' | ',' | '(' | ')' | '[' | ']' | '{' | '}')) {
+                    if looks_random(word) {
+                        secrets.push(at..at + word.len());
+                    }
+                    at += word.len() + 1;
+                }
+            }
+            out += &bullets(part, &secrets);
+            rest = after;
+        }
+    }
+    out
+}
+
 fn bullets(text: &str, secrets: &[Range<usize>]) -> String {
     if secrets.is_empty() {
         return text.to_string();
@@ -574,6 +618,23 @@ mod tests {
         assert_eq!(masked_message(&format!("Name `{gh}` twice: {gh}")), "Name `•••` twice: •••");
         assert_eq!(masked_message("Undefined name `прайс`"), "Undefined name `прайс`");
         assert_eq!(masked_message(""), "");
+    }
+
+    #[test]
+    fn results_are_masked() {
+        use super::masked_result;
+        let bullets = |n: usize| "•".repeat(n);
+        assert_eq!(masked_result("api_key = load()", "'a8Fk29dkQ0xx1'"), format!("'{}'", bullets(13)));
+        assert_eq!(masked_result("print(settings.API_KEY, n)", "a8Fk29dkQ0xx1 3"), format!("{} 3", bullets(13)));
+        assert_eq!(masked_result("cities = load()", "'a8Fk29dkQ0xx1'"), "'a8Fk29dkQ0xx1'", "nothing says that it is one");
+        assert_eq!(masked_result("cfg", "{'password': 'hunter2-Zq81', 'city': 'Kyiv'}"), format!("{{'password': '{}', 'city': 'Kyiv'}}", bullets(12)));
+        let token = format!("ghp_{}", "aB3dE6gH9jK2mN5pQ8rS1tU4vW7xY0zA1bC2");
+        assert_eq!(masked_result("x", &format!("a\n{token}")), format!("a\n{}", bullets(token.len())));
+        assert_eq!(masked_result("pem", "-----BEGIN PRIVATE KEY-----"), bullets(27));
+        let long = format!("[{}'{token}']", "'жук', ".repeat(2000));
+        assert!(!masked_result("x", &long).contains("ghp_"));
+        assert_eq!(masked_result("x", &long).chars().count(), long.chars().count());
+        assert_eq!(masked_result("password", ""), "");
     }
 
     #[test]

@@ -170,6 +170,10 @@ impl Workspace {
             | A::GridExport => self.db_action_enabled(a, cx),
             A::ToggleCsvTable => self.active_editor().is_some_and(|e| e.read(cx).is_table()),
             A::CopyCodeAsPicture => self.picture_editor(cx).is_some(),
+            A::ShowLineValue => match self.active.and_then(|i| self.tabs.get(i)) {
+                Some(super::Tab::Notebook(_)) => true,
+                _ => self.active_editor().is_some_and(|e| e.read(cx).is_python()),
+            },
             _ => true,
         }
     }

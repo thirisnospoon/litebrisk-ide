@@ -134,6 +134,8 @@ pub struct Settings {
     pub line_problems: LineProblems,
     /// Who changed the caret's line last, after the code.
     pub line_blame: bool,
+    /// Check the code of notebook cells with ty and Ruff.
+    pub notebook_problems: bool,
     /// Appearance › Language: an `i18n::LANGUAGES` code; empty follows the system's language.
     pub language: String,
     /// Tool window buttons on the window's edges, by name: their order (empty: the default
@@ -323,6 +325,7 @@ impl Default for Settings {
             comment_marks: true,
             line_problems: LineProblems::All,
             line_blame: true,
+            notebook_problems: true,
             language: String::new(),
             tool_button_order: Vec::new(),
             hidden_tool_buttons: Vec::new(),
@@ -344,6 +347,7 @@ static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
 static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
 static LINE_PROBLEMS: AtomicU32 = AtomicU32::new(LineProblems::All as u32);
 static LINE_BLAME: AtomicBool = AtomicBool::new(true);
+static NOTEBOOK_PROBLEMS: AtomicBool = AtomicBool::new(true);
 static FLOATING: AtomicBool = AtomicBool::new(false);
 static TAB_LIMIT: AtomicU32 = AtomicU32::new(DEFAULT_TAB_LIMIT);
 static DB_PAGE_SIZE: AtomicU32 = AtomicU32::new(DEFAULT_DB_PAGE_SIZE);
@@ -503,6 +507,7 @@ fn read(p: &Path) -> Settings {
             s.rainbow_brackets = flag("rainbow_brackets").unwrap_or(s.rainbow_brackets);
             s.comment_marks = flag("comment_marks").unwrap_or(s.comment_marks);
             s.line_blame = flag("line_blame").unwrap_or(s.line_blame);
+            s.notebook_problems = flag("notebook_problems").unwrap_or(s.notebook_problems);
             if let Some(l) = v.get("line_problems").and_then(|t| t.as_str()).and_then(LineProblems::parse) {
                 s.line_problems = l;
             }
@@ -562,6 +567,7 @@ pub fn apply(s: &Settings) {
     COMMENT_MARKS.store(s.comment_marks, Ordering::Relaxed);
     LINE_PROBLEMS.store(s.line_problems as u32, Ordering::Relaxed);
     LINE_BLAME.store(s.line_blame, Ordering::Relaxed);
+    NOTEBOOK_PROBLEMS.store(s.notebook_problems, Ordering::Relaxed);
     FLOATING.store(s.floating, Ordering::Relaxed);
     TAB_LIMIT.store(s.tab_limit.clamp(1, 100), Ordering::Relaxed);
     DB_PAGE_SIZE.store(s.db_page_size.clamp(MIN_DB_PAGE_SIZE, MAX_DB_PAGE_SIZE), Ordering::Relaxed);
@@ -696,6 +702,7 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "comment_marks": s.comment_marks,
         "line_problems": s.line_problems.as_str(),
         "line_blame": s.line_blame,
+        "notebook_problems": s.notebook_problems,
         "language": s.language,
         "tool_button_order": s.tool_button_order,
         "hidden_tool_buttons": s.hidden_tool_buttons,
@@ -903,6 +910,11 @@ pub fn line_problems() -> LineProblems {
     LineProblems::ALL[LINE_PROBLEMS.load(Ordering::Relaxed) as usize % LineProblems::ALL.len()]
 }
 
+/// Check the code of notebook cells with ty and Ruff.
+pub fn notebook_problems() -> bool {
+    NOTEBOOK_PROBLEMS.load(Ordering::Relaxed)
+}
+
 /// Who changed the caret's line last, after the code.
 pub fn line_blame() -> bool {
     LINE_BLAME.load(Ordering::Relaxed)
@@ -1065,6 +1077,7 @@ mod tests {
             comment_marks: false,
             line_problems: LineProblems::Caret,
             line_blame: false,
+            notebook_problems: false,
             language: "zh-CN".into(),
             tool_button_order: vec!["commit".into(), "project".into()],
             hidden_tool_buttons: vec!["todo".into()],
@@ -1147,6 +1160,7 @@ mod tests {
             "comment_marks": true,
             "line_problems": "all",
             "line_blame": true,
+            "notebook_problems": true,
             "language": "",
             "tool_button_order": [],
             "hidden_tool_buttons": [],

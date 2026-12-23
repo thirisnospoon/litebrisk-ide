@@ -277,6 +277,10 @@ impl Theme {
     pub fn line_blame() -> Hsla {
         colors().ui.text_dim
     }
+    /// A value the code gave, after its line.
+    pub fn line_result() -> Hsla {
+        colors().notes.value
+    }
     /// Comments that begin with a mark: quieter than a problem of the same hue.
     pub fn comment_mark(mark: syntax::CommentMark) -> Hsla {
         match mark {
