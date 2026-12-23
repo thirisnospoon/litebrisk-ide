@@ -118,6 +118,13 @@ pub fn hand_over(target: &Path) -> bool {
     }
 }
 
+/// Hands `file` to the window of the project `root`, wherever the file is. True when that
+/// window runs and took it.
+pub fn hand_over_to(root: &Path, file: &Path) -> bool {
+    let r = norm(root);
+    windows().iter().find(|(_, w)| norm(w) == r).is_some_and(|(pid, _)| sys::send(*pid, &Request::Open(file.to_path_buf()).encode()))
+}
+
 /// The project folder for a file opened on its own: the nearest folder above it with a
 /// project marker (`.git`, `pyproject.toml`, `package.json`, …), else the file's folder.
 pub fn project_root_of(file: &Path) -> PathBuf {
