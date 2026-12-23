@@ -322,7 +322,7 @@ Enters a configuration with Environment `B=explicit` and `.env` in Paths to .env
 
 Folder: empty. Writes `server.py`, `client.py` and their configurations.
 
-Creates a Compound `Both` in the dialog, checks that an unknown name is rejected, runs it (two Run tabs) and checks the message when debugging it.
+Creates a Compound `Both` in the dialog, checks that an unknown name is rejected, runs it (two Run tabs) and debugs it (two debug sessions).
 
 ### `LITEBRISK_IDE_SMOKE_BEFORE=1`
 
@@ -662,6 +662,12 @@ Checks: a curl command pasted into an `.http` file, its undo, and Copy Request a
 
 `=hold` stops on the versions, `=hold-json` on the dialog, `=hold-env` on the completion. Exits with code 1 on a failed check.
 
+### `LITEBRISK_IDE_SMOKE_DEBUGMANY=1`
+
+Folder: empty. Needs a Python; the JavaScript part opens a page in Chrome or Edge, when there is one.
+
+Debugs a Compound of two programs with one shared breakpoint: the second stop does not take the window from the first, a step moves only its own program, the waiting one comes to the front, a page's JavaScript is debugged beside them, all stop at once. Then a script and a unittest fail and are run again until their exception, past a breakpoint, and a failure that does not come back is told. A profile shows its times at the `def` lines until an edit. The memory list shows a running program and stops it. Exits with code 1 on a failed check. `=debug`, `=repeat`, `=profile` and `=memory` stop there and leave the window open.
+
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 
 Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.
@@ -876,6 +882,12 @@ With the settings in an empty temporary folder and an empty project: Theme from 
 ### `LITEBRISK_IDE_SMOKE_ZEN=1|df|zen`
 
 Folder: empty. Opens a file with the Project and Problems windows open, enters Distraction Free Mode, then Zen Mode, then leaves it, checking each time what is hidden and that the text is centered (equal space on both sides of the right-margin-wide text). After leaving, the layout and the text position are as before. Exits with code 1 on a failure. `=df` / `=zen` stay in that mode, for screenshots. The smoke does not make the window full screen.
+
+### `LITEBRISK_IDE_SMOKE_REMOTE=1`
+
+Folder: empty. No host is contacted, but the deployment part needs a stand-in for `ssh`: build `cargo build -p deploy --example fake_ssh`, copy it as `ssh.exe` into a folder that is first in `PATH`, and set `FAKE_SSH_SERVER` to an SFTP server program (Git for Windows has `usr\lib\ssh\sftp-server.exe`) (with `usr\bin` in `PATH`) and `FAKE_SSH_HOME` to an empty folder, which is the server's home.
+
+Compares two folders, copies to the right (nothing is written before the answer) and undoes it. Then the deployment: ssh's own error for a refused host, the first upload with its list, a file changed on both sides, the comparison and diff with the server, deleting one named file (Enter alone does not), a download and an upload on save. Then GitLab from a small server at 127.0.0.1 (`forge::fake`): a refused token, the list and details of a merge request, and an approval; the token must not be in the settings folder as text. The clipboard's text is put back. Exits with code 1 on a failure. `=folders`, `ask`, `config`, `upload`, `server`, `delete`, `login`, `gitlab` or `files` stops there, for screenshots.
 
 ### `LITEBRISK_IDE_SMOKE_TOUCHES=1|hold`
 

@@ -1519,7 +1519,17 @@ impl Workspace {
                 eprintln!("smoke-compound: run tabs {:?}", tabs(this, cx));
                 this.toast = None;
                 this.start_debug(both.clone(), window, cx);
-                eprintln!("smoke-compound: debug -> toast {:?}", this.toast.as_ref().map(|t| t.0.clone()));
+                eprintln!("smoke-compound: debug -> status {:?}, toast {:?}", this.status, this.toast.as_ref().map(|t| t.0.clone()));
+            });
+            for _ in 0..300 {
+                pause(100).await;
+                if this.update(cx, |t, cx| !t.any_debug_live(cx)).unwrap_or(false) {
+                    break;
+                }
+            }
+            let _ = this.update(cx, |this, cx| {
+                let ended: Vec<_> = this.debugs.list.iter().map(|d| (d.read(cx).name.clone(), d.read(cx).session.as_ref().and_then(|s| s.exit_code))).collect();
+                eprintln!("smoke-compound: debug sessions (name, exit code) {ended:?}");
                 cx.quit();
             });
         })

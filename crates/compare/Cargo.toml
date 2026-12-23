@@ -1,0 +1,12 @@
+[package]
+name = "compare"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Folder comparison: what is only in one of two folders and what differs, copying to the other side with undo"
+
+[dependencies]
+history.workspace = true
+i18n.workspace = true
+platform.workspace = true
+project.workspace = true

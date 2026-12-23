@@ -41,16 +41,16 @@ enum Site {
 /// Where a remote's repository is on the web. Never holds the user name, password or token of
 /// the remote's URL.
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct WebRepo {
+pub struct WebRepo {
     scheme: &'static str,
     /// With the port, when it is a web port.
-    host: String,
+    pub host: String,
     /// "owner/repo"
-    path: String,
+    pub path: String,
 }
 
 impl WebRepo {
-    fn parse(remote: &str) -> Option<WebRepo> {
+    pub fn parse(remote: &str) -> Option<WebRepo> {
         let remote = remote.trim();
         let (scheme, ssh, authority, path) = match remote.split_once("://") {
             Some((scheme, rest)) => {
@@ -88,7 +88,11 @@ impl WebRepo {
         path.contains('/').then(|| WebRepo { scheme, host, path: encode(path, true) })
     }
 
-    fn site(&self) -> Option<Site> {
+    /// `gitlab`: the hosts that are known to be GitLab servers, whatever their names.
+    fn site(&self, gitlab: &[String]) -> Option<Site> {
+        if gitlab.contains(&self.host) {
+            return Some(Site::GitLab);
+        }
         let host = self.host.split(':').next()?;
         if host.contains("github") || host.ends_with(".ghe.com") {
             Some(Site::GitHub)
@@ -101,8 +105,8 @@ impl WebRepo {
     }
 
     /// The page of `rel` at the commit `sha`, at the 1-based `lines` (first, last).
-    fn blob_url(&self, sha: &str, rel: &str, (first, last): (usize, usize)) -> Option<String> {
-        let site = self.site()?;
+    fn blob_url(&self, sha: &str, rel: &str, (first, last): (usize, usize), gitlab: &[String]) -> Option<String> {
+        let site = self.site(gitlab)?;
         let dir = match site {
             Site::GitHub => "blob",
             Site::GitLab => "-/blob",
@@ -186,8 +190,9 @@ pub fn changed_line(changes: &[crate::LineChange], line: usize) -> Option<usize>
 impl Repo {
     /// A link to the 1-based `lines` (first, last) of `rel` at `rev` (HEAD, or the commit an
     /// editor shows the file at). `text` is the editor's: its lines are looked up in the
-    /// commit's text, so edits above the selection do not move the link.
-    pub fn permalink(&self, rel: &str, rev: Option<&str>, text: &str, lines: (usize, usize)) -> Result<Permalink, LinkError> {
+    /// commit's text, so edits above the selection do not move the link. `gitlab`: hosts of the
+    /// user's own GitLab servers.
+    pub fn permalink(&self, rel: &str, rev: Option<&str>, text: &str, lines: (usize, usize), gitlab: &[String]) -> Result<Permalink, LinkError> {
         let commit = format!("{}^{{commit}}", rev.unwrap_or("HEAD"));
         let sha = self.git(&["rev-parse", "--verify", "--quiet", "--end-of-options", &commit]).map_err(|_| LinkError::NoCommit)?.trim().to_string();
         let base = self.file_at(&sha, rel)?.ok_or(LinkError::NotInCommit)?;
@@ -200,14 +205,14 @@ impl Repo {
                 at(lines.0).zip(at(lines.1)).unwrap_or(lines)
             }
         };
-        let (repo, pushed) = self.web_repo(&sha)?;
-        let url = repo.blob_url(&sha, rel, lines).ok_or_else(|| LinkError::UnknownHost(Some(repo.host.clone())))?;
+        let (repo, pushed) = self.web_repo(&sha, gitlab)?;
+        let url = repo.blob_url(&sha, rel, lines, gitlab).ok_or_else(|| LinkError::UnknownHost(Some(repo.host.clone())))?;
         Ok(Permalink { url, pushed, differs })
     }
 
     /// The remote to link to, and whether it has the commit `sha`: of the remotes on a known
     /// site one that has the commit, then the current branch's, then origin.
-    fn web_repo(&self, sha: &str) -> Result<(WebRepo, bool), LinkError> {
+    fn web_repo(&self, sha: &str, gitlab: &[String]) -> Result<(WebRepo, bool), LinkError> {
         let remotes = self.remotes()?;
         if remotes.is_empty() {
             return Err(LinkError::NoRemote);
@@ -219,7 +224,7 @@ impl Repo {
         let mut unknown = None;
         for name in &remotes {
             let Some(repo) = self.git(&["remote", "get-url", "--", name]).ok().and_then(|u| WebRepo::parse(&u)) else { continue };
-            if repo.site().is_none() {
+            if repo.site(gitlab).is_none() {
                 unknown.get_or_insert(repo.host);
                 continue;
             }
@@ -239,7 +244,7 @@ mod tests {
     const SHA: &str = "0123456789abcdef0123456789abcdef01234567";
 
     fn link(remote: &str, rel: &str, lines: (usize, usize)) -> Option<String> {
-        WebRepo::parse(remote)?.blob_url(SHA, rel, lines)
+        WebRepo::parse(remote)?.blob_url(SHA, rel, lines, &["git.own.example".to_string()])
     }
 
     #[test]
@@ -286,6 +291,13 @@ mod tests {
         ] {
             assert_eq!(link(remote, "a.py", (1, 1)), Some(format!("https://github.com/o/r/blob/{SHA}/a.py#L1")), "{remote}");
         }
+    }
+
+    #[test]
+    fn an_own_gitlab_server_by_its_known_host() {
+        let url = format!("https://git.own.example/g/sub/r/-/blob/{SHA}/a.py#L1-3");
+        assert_eq!(link("git@git.own.example:g/sub/r.git", "a.py", (1, 3)), Some(url));
+        assert_eq!(link("git@git.other.example:g/r.git", "a.py", (1, 3)), None);
     }
 
     #[test]

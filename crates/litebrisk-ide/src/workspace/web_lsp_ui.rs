@@ -44,6 +44,11 @@ pub(super) struct WebLsp {
 }
 
 impl WebLsp {
+    /// The server under `key` was stopped to start anew.
+    pub(super) fn forget(&mut self, key: &str) {
+        *self.slot(key) = Slot::default();
+    }
+
     fn slot(&mut self, key: &str) -> &mut Slot {
         if key == VOLAR {
             &mut self.volar

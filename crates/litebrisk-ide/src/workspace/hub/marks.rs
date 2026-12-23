@@ -93,7 +93,7 @@ impl Workspace {
 
     fn marks_on(&mut self) -> bool {
         let root = &self.root;
-        settings::actions() && self.pulls.github && *self.hub.marks.used.get_or_insert_with(|| project::state_file(root, USED).is_file())
+        settings::actions() && self.pulls.on_github() && *self.hub.marks.used.get_or_insert_with(|| project::state_file(root, USED).is_file())
     }
 
     /// Git was read again, or a workflow's file was opened: the marks too, unless they are fresh.
@@ -150,7 +150,7 @@ impl Workspace {
     pub(in crate::workspace) fn workflow_mark_menu(&mut self, path: &Path, at: Point<Pixels>, cx: &mut Context<Self>) {
         let Some(rel) = hub::workflow::of_path(path) else { return };
         let last = self.hub.marks.workflows.get(&rel).cloned();
-        let github = self.pulls.github;
+        let github = self.pulls.on_github();
         let item = |label: String, enabled: bool, run: super::super::menu_ui::MenuFn| Entry::Item { label, shortcut: String::new(), enabled, run };
         let mut entries = Vec::new();
         if let Some(r) = &last {

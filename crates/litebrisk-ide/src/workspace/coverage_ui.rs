@@ -136,7 +136,7 @@ impl Workspace {
                     this.start_coverage_run(cfg, python, window, cx);
                 } else {
                     this.install_offer =
-                        Some(super::install_offer_ui::InstallOffer { package: "coverage", python, then: super::install_offer_ui::Then::Coverage(cfg) });
+                        Some(super::install_offer_ui::InstallOffer { package: "coverage", python, then: super::install_offer_ui::Then::Coverage(Box::new(cfg)) });
                     cx.notify();
                 }
             });

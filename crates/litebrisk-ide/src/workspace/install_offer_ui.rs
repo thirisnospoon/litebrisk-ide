@@ -1,6 +1,7 @@
 //! The balloon that offers to install a missing package (coverage.py, debugpy, ty) into the
 //! interpreter a launch needs, then starts that launch (or ty) again.
 
+use super::debug::DebugHow;
 use super::Workspace;
 use crate::theme::{ui_px, Theme};
 use gpui::prelude::*;
@@ -13,9 +14,9 @@ use std::path::PathBuf;
 #[derive(Clone)]
 pub enum Then {
     /// Run with Coverage of this configuration.
-    Coverage(RunConfig),
-    /// Debug this configuration.
-    Debug(RunConfig),
+    Coverage(Box<RunConfig>),
+    /// Debug these configurations (a Compound's members ask together).
+    Debug(Vec<(RunConfig, DebugHow)>),
     /// Attach to Process `.0` (shown as `.1`).
     Attach(u32, String),
     /// Start ty: code insight comes on.
@@ -42,8 +43,9 @@ impl Workspace {
                 "{package} is not installed in {env}. Install it and run '{config}' with coverage?",
                 &[("package", shown), ("env", &label), ("config", &cfg.name)],
             ),
-            Then::Debug(cfg) => {
-                trf("{package} is not installed in {env}. Install it and debug '{config}'?", &[("package", shown), ("env", &label), ("config", &cfg.name)])
+            Then::Debug(runs) => {
+                let names = runs.iter().map(|(c, _)| c.name.as_str()).collect::<Vec<_>>().join("', '");
+                trf("{package} is not installed in {env}. Install it and debug '{config}'?", &[("package", shown), ("env", &label), ("config", &names)])
             }
             Then::Attach(_, process) => trf(
                 "{package} is not installed in {env}. Install it and attach to {process}?",
@@ -105,6 +107,20 @@ impl Workspace {
         )
     }
 
+    /// A debug session found no debugpy in `python`.
+    pub(super) fn offer_debugpy(&mut self, python: PathBuf, then: Then) {
+        let then = match (self.install_offer.take(), then) {
+            // The other members of a Compound found the same: one offer for all.
+            (Some(InstallOffer { package: "debugpy", python: p, then: Then::Debug(mut runs) }), Then::Debug(new)) if p == python => {
+                runs.retain(|(c, _)| new.iter().all(|(n, _)| n.name != c.name));
+                runs.extend(new);
+                Then::Debug(runs)
+            }
+            (_, then) => then,
+        };
+        self.install_offer = Some(InstallOffer { package: "debugpy", python, then });
+    }
+
     /// "Install …": pip in the background, then the launch that needed the package.
     pub(super) fn install_offered(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // pip runs with the project's interpreter.
@@ -123,12 +139,14 @@ impl Workspace {
                     Ok(()) => {
                         this.status = trf("{package} installed", &[("package", package)]);
                         match then {
-                            Then::Coverage(cfg) => this.start_coverage_run(cfg, python, window, cx),
-                            Then::Debug(cfg) => {
-                                // Its Before launch steps already ran for the first attempt.
-                                this.before_passed = Some(cfg.name.clone());
-                                this.start_debug(cfg, window, cx);
-                                this.before_passed = None;
+                            Then::Coverage(cfg) => this.start_coverage_run(*cfg, python, window, cx),
+                            Then::Debug(runs) => {
+                                for (cfg, how) in runs {
+                                    // Its Before launch steps already ran for the first attempt.
+                                    this.before_passed = Some(cfg.name.clone());
+                                    this.start_debug_as(cfg, how, window, cx);
+                                    this.before_passed = None;
+                                }
                             }
                             Then::Attach(pid, process) => this.reattach(pid, process, cx),
                             Then::Ty => this.retry_ty(cx),

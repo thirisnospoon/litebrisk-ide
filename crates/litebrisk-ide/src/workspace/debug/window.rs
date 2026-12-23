@@ -509,9 +509,9 @@ impl Render for DebugModel {
         let paused = matches!(state, Some(State::Paused(_)));
         let live = self.is_live();
         let running = state == Some(State::Running) && !self.pending;
-        let can_rerun = self.last.is_some() || self.last_attach.is_some();
+        let can_rerun = self.can_rerun();
         let title = match (&self.session, state) {
-            _ if self.pending => trf("{name} — starting debugpy…", &[("name", self.last.as_ref().map(|c| c.name.as_str()).unwrap_or(""))]),
+            _ if self.pending => trf("{name} — starting debugpy…", &[("name", &self.name)]),
             (Some(s), Some(State::Paused(_))) => {
                 let at = self.frames.get(self.frame).map(|f| {
                     format!("{}:{}", self.frame_file(f), f.line + 1)
@@ -526,7 +526,7 @@ impl Render for DebugModel {
             (Some(s), _) => trf("{name} — finished", &[("name", &s.name)]),
             (None, _) => tr("No debug session. Shift+F9 debugs the selected configuration, Ctrl+Shift+F9 the current file.").into(),
         };
-        let (pending, muted, cur_tab) = (self.pending, self.muted, self.tab);
+        let (pending, muted, cur_tab) = (self.pending, self.breakpoints.read(cx).muted, self.tab);
         // The buttons run the workspace's actions.
         let tool = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, color: gpui::Hsla, action: Action, cx: &mut Context<Self>| {
             div()

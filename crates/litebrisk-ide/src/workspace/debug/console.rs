@@ -11,6 +11,8 @@ impl DebugModel {
             return;
         }
         self.completion = None;
+        // Other sessions add to it too.
+        self.history = load_history();
         self.history.retain(|h| *h != expr);
         self.history.push(expr.clone());
         let n = self.history.len().saturating_sub(100);

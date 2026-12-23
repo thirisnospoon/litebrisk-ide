@@ -11,11 +11,11 @@ impl Workspace {
         self.debug.update(cx, |d, cx| d.hover(ed, pos, at, cx))
     }
 
-    /// View as DataFrame / View as Array: one table tab per expression; View again shows it,
-    /// evaluated anew.
-    pub(super) fn show_data_view(&mut self, expr: String, client: Arc<Client>, frame: Option<i64>, window: &mut Window, cx: &mut Context<Self>) {
+    /// View as DataFrame / View as Array: one table tab per expression of a session; View again
+    /// shows it, evaluated anew.
+    pub(super) fn show_data_view(&mut self, model: &Entity<DebugModel>, expr: String, client: Arc<Client>, frame: Option<i64>, window: &mut Window, cx: &mut Context<Self>) {
         let existing = self.all_tabs().find_map(|t| match t {
-            Tab::Data(v) if v.read(cx).expr == expr => Some(v.clone()),
+            Tab::Data(v) if v.read(cx).expr == expr && v.read(cx).session == model.entity_id() => Some(v.clone()),
             _ => None,
         });
         let v = match existing {
@@ -24,7 +24,7 @@ impl Workspace {
                 v
             }
             None => {
-                let v = cx.new(|cx| DataView::new(expr, client, frame, cx));
+                let v = cx.new(|cx| DataView::new(expr, model.entity_id(), client, frame, cx));
                 self.add_tab(Tab::Data(v.clone()));
                 v
             }
@@ -36,10 +36,11 @@ impl Workspace {
         cx.notify();
     }
 
-    pub(super) fn data_views(&self) -> Vec<Entity<DataView>> {
+    /// The open tables with values of this session.
+    pub(super) fn data_views(&self, model: &Entity<DebugModel>, cx: &gpui::App) -> Vec<Entity<DataView>> {
         self.all_tabs()
             .filter_map(|t| match t {
-                Tab::Data(v) => Some(v.clone()),
+                Tab::Data(v) if v.read(cx).session == model.entity_id() => Some(v.clone()),
                 _ => None,
             })
             .collect()
@@ -359,8 +360,8 @@ impl DebugModel {
         .detach();
     }
 
-    fn watches_changed(&mut self, cx: &mut Context<Self>) {
-        save_watches(&self.root, &self.watches);
+    fn watches_changed(&mut self, from: Option<&str>, to: Option<&str>, cx: &mut Context<Self>) {
+        save_watch_change(&self.root, from, to);
         self.evaluate_watches(cx);
         cx.notify();
     }
@@ -371,15 +372,15 @@ impl DebugModel {
             return;
         }
         if !self.watches.contains(&expr) {
-            self.watches.push(expr);
+            self.watches.push(expr.clone());
         }
-        self.watches_changed(cx);
+        self.watches_changed(None, Some(&expr), cx);
     }
 
     pub(in crate::workspace) fn remove_watch(&mut self, i: usize, cx: &mut Context<Self>) {
         if i < self.watches.len() {
-            self.watches.remove(i);
-            self.watches_changed(cx);
+            let gone = self.watches.remove(i);
+            self.watches_changed(Some(&gone), None, cx);
         }
     }
 
@@ -389,8 +390,8 @@ impl DebugModel {
             return self.remove_watch(i, cx);
         }
         if let Some(w) = self.watches.get_mut(i) {
-            *w = expr;
-            self.watches_changed(cx);
+            let old = std::mem::replace(w, expr.clone());
+            self.watches_changed(Some(&old), Some(&expr), cx);
         }
     }
 

@@ -297,7 +297,7 @@ impl Workspace {
     fn issues_here(&mut self, cx: &mut Context<Self>) -> bool {
         let why = if !settings::issues() {
             tr("Issues are switched off in Settings")
-        } else if !self.pulls.github {
+        } else if !self.pulls.on_github() {
             tr("Issues come from GitHub, and the project has no remote there")
         } else {
             return true;

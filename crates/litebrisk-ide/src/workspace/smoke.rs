@@ -13,6 +13,7 @@ mod commit;
 mod complete;
 mod console_find;
 mod dataview;
+mod debug_many;
 mod edit;
 mod edit2;
 mod fastapi;
@@ -62,6 +63,7 @@ mod ssh;
 mod stripe;
 mod djtemplates;
 mod live;
+mod remote;
 mod script_cells;
 mod first_run;
 mod themes;
@@ -271,11 +273,17 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CODEHELP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.codehelp_smoke(window, cx));
     }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_DEBUGMANY").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.debug_many_smoke(window, cx));
+    }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CELLS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.script_cells_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_LIVE").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.live_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_REMOTE").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.remote_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_FILEVIEW").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.file_view_smoke(window, cx));

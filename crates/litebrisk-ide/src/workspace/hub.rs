@@ -216,7 +216,7 @@ impl Workspace {
     /// Requests, whose own code goes on otherwise.
     pub(super) fn reopen_hub_tab(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let tab = self.hub.tab;
-        if tab == HubTab::Pulls || !tab.on() || !self.pulls.github || self.bottom == Some(BottomTool::PullRequests) {
+        if tab == HubTab::Pulls || !tab.on() || !self.pulls.on_github() || self.bottom == Some(BottomTool::PullRequests) {
             return false;
         }
         self.show_hub(tab, window, cx);

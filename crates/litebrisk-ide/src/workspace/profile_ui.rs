@@ -1,8 +1,11 @@
 //! Profile: the run goes through cProfile, then the Profiler tool window shows a table of
 //! functions (Name, Call Count, Own Time, Time) sortable by a click on a column header;
-//! a double click or Enter opens the function.
+//! a double click or Enter opens the function. The slower functions also show their time in the
+//! editor (`editor/profile_hints.rs`).
 
+use super::run_marks_ui::norm;
 use super::{BottomTool, Workspace};
+use crate::editor::Editor;
 use crate::theme::ui_px;
 use crate::theme::Theme;
 use crate::ui_kit::OneLine as _;
@@ -10,9 +13,11 @@ use gpui::prelude::*;
 use gpui::{div, px, App, Context, Entity, EventEmitter, FocusHandle, Window};
 use i18n::{mark, tr, trf};
 use keymap::Action;
-use run::profile::{self, Row, SortBy};
+use run::profile::{self, Hint, Row, SortBy};
 use run::RunKind;
+use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::SystemTime;
 
 /// Rows shown at most (the slowest by the current sort come first).
 const MAX_ROWS: usize = 1000;
@@ -44,6 +49,8 @@ pub enum ProfileEvent {
     FocusEditor,
     /// A header button that runs an action (Profile again).
     Dispatch(Action),
+    /// The profile and its times in the editors go.
+    Clear,
 }
 
 /// One profiled run.
@@ -52,6 +59,10 @@ struct Stats {
     total: f64,
     /// The configuration that was profiled.
     name: String,
+    /// What the editors show, by [`norm`]ed path.
+    hints: HashMap<String, Vec<Hint>>,
+    /// When the run started: a file changed since is not what was measured.
+    since: SystemTime,
 }
 
 /// The last profile, its sort, and the window that shows it.
@@ -68,6 +79,7 @@ pub struct ProfileModel {
 
 pub struct Pending {
     name: String,
+    since: SystemTime,
     python: PathBuf,
     /// A run on an SSH interpreter, with its stats file on the host.
     remote: Option<(run::ssh::SshInterpreter, String)>,
@@ -94,6 +106,13 @@ fn ms(s: f64) -> String {
     } else {
         format!("{ms:.1}")
     }
+}
+
+type Profiled = (Vec<Row>, f64, HashMap<String, Vec<Hint>>);
+
+fn with_hints((rows, total): (Vec<Row>, f64)) -> Profiled {
+    let hints = profile::hints(&rows, total).into_iter().map(|(file, h)| (norm(file.as_ref()), h)).collect();
+    (rows, total, hints)
 }
 
 impl Workspace {
@@ -156,7 +175,7 @@ impl Workspace {
             cmd = run::ssh::wrap(&self.root, &r, &cfg, &cmd);
             (r, stats.to_string_lossy().into_owned())
         });
-        self.prof_pending = Some(Pending { name: cfg.name.clone(), python, remote });
+        self.prof_pending = Some(Pending { name: cfg.name.clone(), since: SystemTime::now(), python, remote });
         let name = cfg.name.clone();
         self.run_command(cfg, cmd, window, cx);
         self.status = trf("Profiling '{name}'", &[("name", &name)]);
@@ -171,7 +190,7 @@ impl Workspace {
         let stats = profile::stats_file(&self.root);
         let out = stats.with_extension("json");
         let name = p.name.clone();
-        let root = self.root.clone();
+        let (root, since) = (self.root.clone(), p.since);
         let task = cx.background_executor().spawn(async move {
             if let Some((r, rstats)) = &p.remote {
                 let text = run::ssh::run_script(&r.host, &profile::remote_dump_script(&r.python, rstats), None).map_err(|e| {
@@ -181,7 +200,7 @@ impl Workspace {
                         trf("cannot read the profile on {host}: {e}", &[("host", &run::ssh::place(&r.host)), ("e", &e)])
                     }
                 })?;
-                return profile::parse_remote(&text, &root, &r.remote_root);
+                return profile::parse_remote(&text, &root, &r.remote_root).map(with_hints);
             }
             if !stats.is_file() {
                 return Err(tr("the run wrote no profile (did it exit through os._exit?)").to_string());
@@ -193,18 +212,19 @@ impl Workspace {
             if !res.status.success() {
                 return Err(String::from_utf8_lossy(&res.stderr).lines().last().unwrap_or("pstats failed").to_string());
             }
-            profile::parse(&std::fs::read_to_string(&out).map_err(|e| e.to_string())?)
+            profile::parse(&std::fs::read_to_string(&out).map_err(|e| e.to_string())?).map(with_hints)
         });
         cx.spawn_in(window, async move |this, cx| {
             let res = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 match res {
-                    Ok((rows, total)) => {
+                    Ok((rows, total, hints)) => {
                         this.status =
                             trf("Profile of '{name}': {n} functions, {ms} ms", &[("name", &name), ("n", &rows.len().to_string()), ("ms", &ms(total))]);
                         let m = this.profile_model(window, cx);
-                        m.update(cx, |m, cx| m.set_stats(rows, total, name, cx));
+                        m.update(cx, |m, cx| m.set_stats(Stats { rows, total, name, hints, since }, cx));
                         this.bottom = Some(BottomTool::Profiler);
+                        this.push_all_profile_hints(cx);
                     }
                     Err(e) => this.show_toast(trf("Profile of '{name}': {e}", &[("name", &name), ("e", &e)]), true, cx),
                 }
@@ -212,6 +232,27 @@ impl Workspace {
             });
         })
         .detach();
+    }
+
+    /// Show the last profile's times on an editor (or clear them).
+    pub(super) fn push_profile_hints(&self, ed: &Entity<Editor>, cx: &mut Context<Self>) {
+        let hints = self.profile.model.as_ref().and_then(|m| m.read(cx).stats.as_ref()).and_then(|s| {
+            let e = ed.read(cx);
+            let path = e.path.as_ref().filter(|_| !e.buffer.is_dirty())?;
+            let hints = s.hints.get(&norm(path))?;
+            let changed = std::fs::metadata(path).and_then(|m| m.modified()).ok()?;
+            (changed <= s.since).then(|| hints.clone())
+        });
+        ed.update(cx, |e, cx| {
+            e.set_profile_hints(hints.as_deref());
+            cx.notify();
+        });
+    }
+
+    fn push_all_profile_hints(&self, cx: &mut Context<Self>) {
+        for ed in self.editors().cloned().collect::<Vec<_>>() {
+            self.push_profile_hints(&ed, cx);
+        }
     }
 
     /// The Profiler model, created on first use.
@@ -236,6 +277,17 @@ impl Workspace {
             ProfileEvent::Status(s) => self.status = s.clone(),
             ProfileEvent::FocusEditor => self.focus_editor(window, cx),
             ProfileEvent::Dispatch(action) => self.dispatch_clicked(*action, window, cx),
+            ProfileEvent::Clear => {
+                if let Some(m) = &self.profile.model {
+                    m.update(cx, |m, cx| {
+                        m.stats = None;
+                        cx.notify();
+                    });
+                }
+                self.push_all_profile_hints(cx);
+                self.bottom = None;
+                self.focus_editor(window, cx);
+            }
         }
         cx.notify();
     }
@@ -365,10 +417,10 @@ impl ProfileModel {
         Self { root, focus, stats: None, sort: SortBy::Own, desc: true, selected: 0, scroll: gpui::ScrollHandle::new() }
     }
 
-    /// The profile of the configuration `name`, the slowest by own time first.
-    pub fn set_stats(&mut self, mut rows: Vec<Row>, total: f64, name: String, cx: &mut Context<Self>) {
-        profile::sort(&mut rows, SortBy::Own, true, &self.root);
-        self.stats = Some(Stats { rows, total, name });
+    /// A new profile, the slowest by own time first.
+    fn set_stats(&mut self, mut stats: Stats, cx: &mut Context<Self>) {
+        profile::sort(&mut stats.rows, SortBy::Own, true, &self.root);
+        self.stats = Some(stats);
         self.sort = SortBy::Own;
         self.desc = true;
         self.selected = 0;
@@ -480,6 +532,22 @@ impl Render for ProfileModel {
                     .child("↻")
                     .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Profile again").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::Profile)))),
+            )
+            .child(
+                div()
+                    .id("prof-clear")
+                    .size(ui_px(24.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(px(5.))
+                    .cursor_pointer()
+                    .text_color(Theme::text_muted())
+                    .hover(|s| s.bg(Theme::hover_row()))
+                    .active(|s| s.bg(Theme::press()))
+                    .child("✕")
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Hide the profile (the times in the editor and this table)").into())).into())
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Clear))),
             )
             .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(trf(
                 "'{name}': {n} functions, {ms} ms total (times in ms)",

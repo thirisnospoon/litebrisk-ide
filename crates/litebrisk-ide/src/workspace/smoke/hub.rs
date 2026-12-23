@@ -50,7 +50,7 @@ impl Workspace {
         std::env::set_var(fake_gh::DIR, &fake);
         let head = std::fs::create_dir_all(&fake).ok().and_then(|()| project(&root));
         let ready = head.as_ref().is_some_and(|h| std::fs::write(fake.join("head"), h).is_ok());
-        self.pulls.github = true;
+        self.pulls.service = Some(git::github::Service::GitHub);
         let calls = move || std::fs::read_to_string(fake.join("calls.log")).unwrap_or_default();
         cx.spawn_in(window, async move |this, cx| {
             let bg = cx.background_executor().clone();

@@ -19,6 +19,7 @@ mod editor;
 #[cfg(feature = "smoke")]
 mod fake_gh;
 mod file_open;
+mod folder_view;
 mod grid_view;
 mod history_view;
 mod helper_python;

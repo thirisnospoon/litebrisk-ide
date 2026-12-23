@@ -5,6 +5,7 @@
 use super::Workspace;
 use crate::theme::ui_px;
 use crate::theme::Theme;
+use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Window};
 use i18n::{tr, trf};
@@ -59,6 +60,8 @@ pub(super) enum SetCtl {
     LineProblems(u8),
     LineBlame,
     NotebookProblems,
+    ProfileHints,
+    MemoryFigure,
     Animations,
     Celebrate,
     ShortcutHints,
@@ -88,6 +91,7 @@ pub(super) enum SetCtl {
     ProjectSetup,
     WelcomeBack,
     ClipboardLinks,
+    RepeatFailure,
     EnvNames,
     PackageVersions,
     TabRows(bool),
@@ -104,6 +108,7 @@ pub(super) enum SetCtl {
     VimClipboard,
     VimCtrl,
     Biome,
+    Deployment,
     Reformat,
     Imports,
     Cancel,
@@ -122,7 +127,7 @@ impl SettingsDialog {
     fn controls(&self) -> Vec<SetCtl> {
         use SetCtl::*;
         let mut v =
-            [Language, Themes, ThemeFromPicture, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors].to_vec();
+            [Language, Themes, ThemeFromPicture, Style(false), Style(true), UiSize(-1), UiSize(1), Animations, Celebrate, ProjectColors, MemoryFigure].to_vec();
         if platform::taskbar::SUPPORTED {
             v.extend([TaskbarFlash, TaskbarProgress, TaskbarRecent]);
         }
@@ -136,14 +141,14 @@ impl SettingsDialog {
         v.extend((0..self.fonts.len()).map(Font));
         v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
-        v.extend([LineBlame, NotebookProblems, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
+        v.extend([LineBlame, NotebookProblems, ProfileHints, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
         if settings::vim_mode() {
             v.extend((0..3).map(VimEscape));
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
-        v.extend([CommentCol, CommentSpace]);
-        v.extend([Biome, Plots, RunHelp, ProjectSetup, WelcomeBack, ClipboardLinks, Actions, Issues, IssueBranch, Reformat, Imports, Cancel, Ok]);
+        v.extend([CommentCol, CommentSpace, Deployment]);
+        v.extend([Biome, Plots, RunHelp, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks, Actions, Issues, IssueBranch, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -346,6 +351,7 @@ impl Workspace {
             SetCtl::WrapExtra(d) => self.settings_edit(|s| s.soft_wrap_extra_indent = (s.soft_wrap_extra_indent as i32 + d as i32).clamp(0, 16) as u32, window),
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
             SetCtl::CommentSpace => self.settings_edit(|s| s.line_comment_space = !s.line_comment_space, window),
+            SetCtl::Deployment => self.open_deploy_config(window, cx),
             SetCtl::Language => self.language_menu(cx),
             SetCtl::ThemeFromPicture => return self.open_picture_theme(None, window, cx),
             SetCtl::PresentationSize(d) => self.settings_edit(
@@ -400,6 +406,9 @@ impl Workspace {
             SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
             SetCtl::WelcomeBack => self.settings_edit(|s| s.welcome_back = !s.welcome_back, window),
             SetCtl::ClipboardLinks => self.settings_edit(|s| s.clipboard_links = !s.clipboard_links, window),
+            SetCtl::RepeatFailure => self.settings_edit(|s| s.repeat_failure = !s.repeat_failure, window),
+            SetCtl::ProfileHints => self.settings_edit(|s| s.profile_hints = !s.profile_hints, window),
+            SetCtl::MemoryFigure => self.settings_edit(|s| s.memory_figure = !s.memory_figure, window),
             SetCtl::ProjectColors => self.settings_edit(|s| s.project_colors = !s.project_colors, window),
             SetCtl::TaskbarFlash => self.settings_edit(|s| s.taskbar_flash = !s.taskbar_flash, window),
             SetCtl::TaskbarProgress => self.settings_edit(|s| s.taskbar_progress = !s.taskbar_progress, window),
@@ -667,6 +676,30 @@ impl Workspace {
             SetCtl::ClipboardLinks,
             cx,
         );
+        let repeat_failure = checkbox(
+            "set-repeat-failure",
+            s.repeat_failure,
+            tr("Offer to run again and stop at the failure"),
+            tr("(after an exception in a Python run or test)"),
+            SetCtl::RepeatFailure,
+            cx,
+        );
+        let profile_hints = checkbox(
+            "set-profile-hints",
+            s.profile_hints,
+            tr("Show the time of functions after Profile"),
+            tr("(at their definitions, until the code changes)"),
+            SetCtl::ProfileHints,
+            cx,
+        );
+        let memory = checkbox(
+            "set-memory-figure",
+            s.memory_figure,
+            tr("Show memory use in the status bar"),
+            tr("(of Litebrisk IDE and what it started; a click lists them)"),
+            SetCtl::MemoryFigure,
+            cx,
+        );
         let colors = checkbox("set-colors", s.project_colors, tr("A color for every project"), tr("(on its badge in the title bar)"), SetCtl::ProjectColors, cx);
         let taskbar = platform::taskbar::SUPPORTED.then(|| {
             div()
@@ -783,6 +816,13 @@ impl Workspace {
                 .when(focus == Some(c), |b| b.child(crate::ui_kit::focus_ring(crate::ui_kit::RADIUS, if primary { 3. } else { 0. })))
                 .on_click(Self::settings_click(c, cx))
         };
+        let deployment = div()
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .child(div().min_w_0().one_line().child(self.deploy_config().map_or(tr("Not set up for this project").into(), |c| c.place())))
+            .child(chip(("set-deployment", 0), false, tr("Configure…").into(), SetCtl::Deployment).on_click(Self::settings_click(SetCtl::Deployment, cx)))
+            .into_any_element();
         Some(
             div()
                 .absolute()
@@ -829,6 +869,7 @@ impl Workspace {
                                 .child(row(tr("Animations"), animations))
                                 .child(row("", celebrate))
                                 .child(row(tr("Project colors"), colors))
+                                .child(row(tr("Memory use"), memory))
                                 .when_some(taskbar, |d, t| d.child(row(tr("Taskbar button"), t)))
                                 .child(row(tr("Shortcuts"), hints))
                                 .child(row(tr("Pressed shortcuts"), shown))
@@ -855,6 +896,7 @@ impl Workspace {
                                 .child(row(tr("Inline problems"), line_problems))
                                 .child(row(tr("Git blame"), line_blame))
                                 .child(row(tr("Notebooks"), notebook_problems))
+                                .child(row(tr("Profiler"), profile_hints))
                                 .child(row(tr("Whitespaces"), whitespace))
                                 .child(row(tr("Secrets"), secrets))
                                 .child(row(tr("CSV files"), csv))
@@ -890,6 +932,15 @@ impl Workspace {
                                         .text_color(Theme::text_dim())
                                         .pt(px(8.))
                                         .pb(px(2.))
+                                        .child(tr("BUILD, EXECUTION, DEPLOYMENT › DEPLOYMENT")),
+                                )
+                                .child(row(tr("Server"), deployment))
+                                .child(
+                                    div()
+                                        .text_size(ui_px(11.))
+                                        .text_color(Theme::text_dim())
+                                        .pt(px(8.))
+                                        .pb(px(2.))
                                         .child(tr("LANGUAGES & FRAMEWORKS › JAVASCRIPT › BIOME")),
                                 )
                                 .child(row("", biome))
@@ -897,6 +948,7 @@ impl Workspace {
                                 .child(row("", plots))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › RUN")))
                                 .child(row("", run_help))
+                                .child(row("", repeat_failure))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PROJECTS")))
                                 .child(row("", setup))
                                 .child(row("", welcome_back))

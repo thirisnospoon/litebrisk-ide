@@ -81,9 +81,9 @@ impl Workspace {
                             "state={:?} top={:?} bps={bps:?} muted={} popup={} bpdlg={} tab={:?} sel={:?} edit={:?} watches={:?}",
                             t.debug.read(cx).state(),
                             t.debug.read(cx).frames.first().map(|f| f.line + 1),
-                            t.debug.read(cx).muted,
+                            t.debugs.breakpoints.read(cx).muted,
                             t.popup.is_some(),
-                            t.debug.read(cx).bp_dialog.as_ref().map_or("closed".to_string(), |d| format!("open(sel {} editing {})", d.sel, d.editing)),
+                            t.debugs.breakpoints.read(cx).dialog.as_ref().map_or("closed".to_string(), |d| format!("open(sel {} editing {})", d.sel, d.editing)),
                             t.debug.read(cx).tab,
                             t.debug.read(cx).sel.and_then(|s| t.debug.read(cx).vars.get(s)).map(|r| r.var.name.clone()),
                             t.debug.read(cx).edit.as_ref().map(|e| e.target),
@@ -340,19 +340,19 @@ impl Workspace {
                     .bp_rows(cx)
                     .iter()
                     .map(|r| match r {
-                        BpRow::Raised => format!("raised={}", t.debug.read(cx).exc_raised),
-                        BpRow::Uncaught => format!("uncaught={}", t.debug.read(cx).exc_uncaught),
+                        BpRow::Raised => format!("raised={}", t.debugs.breakpoints.read(cx).exc_raised),
+                        BpRow::Uncaught => format!("uncaught={}", t.debugs.breakpoints.read(cx).exc_uncaught),
                         BpRow::Class(_, c) => format!("class {}", c.name),
                         BpRow::Line(p, l, b) => format!("{}:{} enabled={}", p.file_name().unwrap_or_default().to_string_lossy(), l + 1, b.enabled),
                     })
                     .collect();
-                eprintln!("smoke-debug: view breakpoints open={} rows {rows:?}", t.debug.read(cx).bp_dialog.is_some());
+                eprintln!("smoke-debug: view breakpoints open={} rows {rows:?}", t.debugs.breakpoints.read(cx).dialog.is_some());
                 t.bp_set_enabled(&raise, 5, false, cx);
                 t.set_exception_breakpoints(false, true, cx);
-                let sent = t.source_breakpoints(&raise, cx).len();
+                let sent = t.source_breakpoints(&t.debug, &raise, cx).len();
                 let shown = t.active_editor().map(|e| e.read(cx).breakpoint_list().into_iter().map(|(l, b)| (l + 1, b.enabled)).collect::<Vec<_>>());
                 eprintln!("smoke-debug: disabled -> editor {shown:?}, sent to debugpy {sent}");
-                t.debug.as_mut(cx).bp_dialog = None;
+                t.debugs.breakpoints.as_mut(cx).dialog = None;
                 t.dispatch(Action::DebugContext, w, cx);
             });
             let s1 = settled!();
@@ -507,18 +507,18 @@ impl Workspace {
                 let saved = std::fs::read_to_string(exc_path()).unwrap_or_default().replace(char::is_whitespace, "");
                 eprintln!(
                     "smoke-debug: exception class {:?} args {} saved={}",
-                    t.debug.read(cx).exc_classes.iter().map(|c| (c.name.clone(), c.raised, c.uncaught)).collect::<Vec<_>>(),
-                    t.debug.read(cx).exception_args(),
+                    t.debugs.breakpoints.read(cx).exc_classes.iter().map(|c| (c.name.clone(), c.raised, c.uncaught)).collect::<Vec<_>>(),
+                    t.debugs.breakpoints.read(cx).exception_args(),
                     saved.contains("\"name\":\"ValueError\"")
                 );
-                t.debug.as_mut(cx).bp_dialog = None;
+                t.debugs.breakpoints.as_mut(cx).dialog = None;
                 t.dispatch(Action::DebugContext, w, cx);
             });
             let s = settled!();
             wait(800).await;
             let _ = this.update_in(cx, |t, w, cx| {
                 eprintln!("smoke-debug: class ValueError -> {s:?} at {:?} header={:?}", t.debug.read(cx).frames.first().map(|f| format!("{}:{}", f.name, f.line + 1)), t.debug.read(cx).exception);
-                if let Some(i) = t.debug.read(cx).exc_classes.iter().position(|c| c.name == "ValueError") {
+                if let Some(i) = t.debugs.breakpoints.read(cx).exc_classes.iter().position(|c| c.name == "ValueError") {
                     t.bp_remove_class(i, cx);
                 }
                 t.dispatch(Action::Resume, w, cx);
