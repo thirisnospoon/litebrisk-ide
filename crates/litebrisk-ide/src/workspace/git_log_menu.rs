@@ -16,7 +16,7 @@ impl Workspace {
         let shortcut = |s: &str| s.to_string();
         let item = |label: &str, sc: String, enabled: bool, run: MenuFn| Entry::Item { label: label.into(), shortcut: sc, enabled, run };
         let (c1, c2, c3, c4, c5, c6, c7) = (c.clone(), c.clone(), c.clone(), c.clone(), c.clone(), c.clone(), c.clone());
-        let entries = vec![
+        let mut entries = vec![
             item(tr("Copy Revision Number"), shortcut("Ctrl+Alt+Shift+C"), true, Rc::new(move |this, _, cx| this.copy_revision(&c1.hash, cx))),
             Entry::Separator,
             item(tr("Cherry-Pick"), String::new(), !is_head, Rc::new(move |this, _, cx| this.cherry_pick(c2.clone(), cx))),
@@ -42,6 +42,13 @@ impl Workspace {
                 Rc::new(move |this, window, cx| this.open_rebase(c7.hash.clone(), window, cx)),
             ),
         ];
+        let free = self.bisecting(cx).is_none();
+        let (bad, good) = (c.clone(), c);
+        entries.extend([
+            Entry::Separator,
+            item(tr("It Is Broken Here"), String::new(), free, Rc::new(move |this, _, cx| this.bisect_bad_here(&bad, cx))),
+            item(tr("It Worked Here: Find What Broke It…"), String::new(), free, Rc::new(move |this, w, cx| this.open_bisect(Some(&good), w, cx))),
+        ]);
         self.open_menu(pos, entries, cx);
     }
 
@@ -52,7 +59,7 @@ impl Workspace {
 
     /// Put `text` into the commit message. With `keep_draft` a non-empty draft stays, with
     /// `text` after it.
-    fn put_message(&mut self, text: &str, keep_draft: bool, cx: &mut Context<Self>) {
+    pub(super) fn put_message(&mut self, text: &str, keep_draft: bool, cx: &mut Context<Self>) {
         let Some(message) = self.git(cx).map(|g| g.message.clone()) else { return };
         let draft = message.read(cx).text_string();
         let draft = draft.trim_end();

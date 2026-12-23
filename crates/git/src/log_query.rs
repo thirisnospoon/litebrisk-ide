@@ -16,11 +16,13 @@ pub struct LogQuery {
     pub since_days: Option<u32>,
     /// Only commits that touch this file or folder (repository-relative; the Paths filter).
     pub path: Option<String>,
+    /// Only others' commits since a moment (seconds since 1970): what is new to the user.
+    pub news_since: Option<i64>,
 }
 
 impl LogQuery {
     pub fn is_empty(&self) -> bool {
-        self.text.trim().is_empty() && self.author.is_none() && self.branch.is_none() && self.since_days.is_none() && self.path.is_none()
+        self.text.trim().is_empty() && self.author.is_none() && self.branch.is_none() && self.since_days.is_none() && self.path.is_none() && self.news_since.is_none()
     }
 
     /// Whether git has to read the diff of every commit, which takes long in a big history.
@@ -126,6 +128,10 @@ impl Repo {
             Some(b) => args.extend(["--end-of-options".to_string(), b.clone()]),
             None => args.extend(["--branches", "--remotes", "--tags", "HEAD"].map(String::from)),
         }
+        if let Some(t) = q.news_since {
+            args.insert(1, format!("--since=@{t}"));
+            args.insert(1, "--no-merges".into());
+        }
         args.push("--".into());
         if let Some(p) = q.path.as_ref().filter(|p| !p.is_empty()) {
             args.push(p.clone());
@@ -149,6 +155,9 @@ impl Repo {
             Err(e) if e.0.contains("does not have any commits") || e.0.contains("unknown revision") => Vec::new(),
             Err(e) => return Err(e),
         };
+        if let Some(me) = q.news_since.and_then(|_| self.user_email()) {
+            v.retain(|c| !c.email.eq_ignore_ascii_case(&me));
+        }
         // A hash typed in the text filter: that commit too.
         let lower = text.to_lowercase();
         if !q.in_changes && text.len() >= 4 && text.chars().all(|c| c.is_ascii_hexdigit()) && !v.iter().any(|c| c.hash.starts_with(&lower)) {

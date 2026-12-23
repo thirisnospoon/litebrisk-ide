@@ -29,6 +29,8 @@ pub(super) enum Purpose {
     /// Compare Directories: choose the left folder, then the right one.
     CompareFirst,
     CompareWith,
+    /// Choose the folder a new worktree goes into (Git › Worktrees).
+    WorktreeDir,
 }
 
 /// Where typing goes.
@@ -130,7 +132,7 @@ impl Workspace {
         }
         let prompt = match purpose {
             Purpose::Open => tr("Open"),
-            Purpose::CloneDir | Purpose::Location => tr("Select Folder"),
+            Purpose::CloneDir | Purpose::Location | Purpose::WorktreeDir => tr("Select Folder"),
             Purpose::CompareFirst => tr("Compare This Folder"),
             Purpose::CompareWith => tr("Compare With This Folder"),
         };
@@ -154,6 +156,7 @@ impl Workspace {
         match purpose {
             Purpose::Open => self.ask_open_where(dir, cx),
             Purpose::CloneDir => self.clone_dir_chosen(dir, window, cx),
+            Purpose::WorktreeDir => self.worktree_dir_chosen(dir, window, cx),
             Purpose::Location => self.new_project_location_chosen(dir, window, cx),
             Purpose::CompareFirst | Purpose::CompareWith => self.compare_folder_chosen(dir, window, cx),
         }
@@ -373,6 +376,7 @@ impl Workspace {
         let title = match b.purpose {
             Purpose::Open => tr("Open Folder or Project"),
             Purpose::CloneDir => tr("Directory to Clone Into"),
+            Purpose::WorktreeDir => tr("Folder for the New Worktree"),
             Purpose::Location => tr("Location of the New Project"),
             Purpose::CompareFirst => tr("First Folder to Compare"),
             Purpose::CompareWith => tr("Second Folder to Compare"),

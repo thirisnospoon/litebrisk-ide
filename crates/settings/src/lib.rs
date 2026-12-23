@@ -132,6 +132,12 @@ pub struct Settings {
     pub profile_hints: bool,
     /// How much memory the IDE and what it started use, in the status bar.
     pub memory_figure: bool,
+    /// Each branch has its own open tabs: they change with the branch.
+    pub branch_tabs: bool,
+    /// An Undo link in the message after a commit, merge, rebase, reset or branch deletion.
+    pub undo_link: bool,
+    /// Others' commits since the last work here, in “Where you left off”.
+    pub team_news: bool,
     /// Appearance › Animations: a green wave over the summary of a test run that passed.
     pub celebrate_tests: bool,
     /// Run: a mark on tests that both passed and failed on the same code lately.
@@ -361,6 +367,9 @@ impl Default for Settings {
             repeat_failure: true,
             profile_hints: true,
             memory_figure: false,
+            branch_tabs: true,
+            undo_link: true,
+            team_news: true,
             celebrate_tests: true,
             unreliable_tests: true,
             shortcut_hints: true,
@@ -577,6 +586,9 @@ fn read(p: &Path) -> Settings {
             s.repeat_failure = flag("repeat_failure").unwrap_or(s.repeat_failure);
             s.profile_hints = flag("profile_hints").unwrap_or(s.profile_hints);
             s.memory_figure = flag("memory_figure").unwrap_or(s.memory_figure);
+            s.branch_tabs = flag("branch_tabs").unwrap_or(s.branch_tabs);
+            s.undo_link = flag("undo_link").unwrap_or(s.undo_link);
+            s.team_news = flag("team_news").unwrap_or(s.team_news);
             s.celebrate_tests = flag("celebrate_tests").unwrap_or(s.celebrate_tests);
             s.unreliable_tests = flag("unreliable_tests").unwrap_or(s.unreliable_tests);
             s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
@@ -804,6 +816,9 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "repeat_failure": s.repeat_failure,
         "profile_hints": s.profile_hints,
         "memory_figure": s.memory_figure,
+        "branch_tabs": s.branch_tabs,
+        "undo_link": s.undo_link,
+        "team_news": s.team_news,
         "celebrate_tests": s.celebrate_tests,
         "unreliable_tests": s.unreliable_tests,
         "shortcut_hints": s.shortcut_hints,
@@ -1256,6 +1271,9 @@ mod tests {
             repeat_failure: false,
             profile_hints: false,
             memory_figure: true,
+            branch_tabs: false,
+            undo_link: false,
+            team_news: false,
             celebrate_tests: false,
             unreliable_tests: false,
             shortcut_hints: false,
@@ -1357,6 +1375,9 @@ mod tests {
             "repeat_failure": true,
             "profile_hints": true,
             "memory_figure": false,
+            "branch_tabs": true,
+            "undo_link": true,
+            "team_news": true,
             "celebrate_tests": true,
             "unreliable_tests": true,
             "shortcut_hints": true,

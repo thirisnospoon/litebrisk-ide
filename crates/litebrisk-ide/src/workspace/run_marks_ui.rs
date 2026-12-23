@@ -103,6 +103,10 @@ impl Workspace {
             self.open_doc_commands(&path, *block, at, window, cx);
             return;
         }
+        if let RunTarget::Hook(m) = &mark.target {
+            self.hooks_mark_menu(m.clone(), at, cx);
+            return;
+        }
         // An HTTP request is sent at once.
         if mark.target == RunTarget::Http {
             self.http_run_at(&ed, line, cx);
@@ -119,7 +123,7 @@ impl Workspace {
             RunTarget::Script => RunConfig::for_file(&self.root, &path),
             RunTarget::Test(scope) => RunConfig::for_tests_with(&self.root, &path, scope, kind),
             RunTarget::Npm(script) => RunConfig::for_npm(&self.root, &path, script),
-            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell | RunTarget::Shell(_) => return,
+            RunTarget::Docker(_) | RunTarget::Http | RunTarget::Hook(_) | RunTarget::Cell | RunTarget::Shell(_) => return,
         };
         let can_debug = !cfg.kind.is_node() || cfg.kind.is_js_tests();
         let run_cfg = cfg.clone();

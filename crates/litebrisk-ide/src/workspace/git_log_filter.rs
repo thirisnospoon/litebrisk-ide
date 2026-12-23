@@ -174,9 +174,32 @@ impl Workspace {
     pub(super) fn set_log_since(&mut self, days: Option<u32>, cx: &mut Context<Self>) {
         if let Some(mut g) = self.git_mut(cx) {
             g.filter.query.since_days = days;
+            g.filter.query.news_since = None;
         }
         self.refresh_git_now(cx);
         cx.notify();
+    }
+
+    /// Only others' commits since `since`, on every branch.
+    pub(super) fn set_log_news(&mut self, since: Option<i64>, cx: &mut Context<Self>) {
+        if let Some(mut g) = self.git_mut(cx) {
+            g.filter.query.since_days = None;
+            g.filter.query.news_since = since;
+        }
+        self.refresh_git_now(cx);
+        cx.notify();
+    }
+
+    /// Puts `text` into the text filter and shows what it finds.
+    pub(super) fn set_log_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        let Some(mut g) = self.git_mut(cx) else { return };
+        // The other filters could leave out what is looked for.
+        g.filter.query = LogQuery { text: text.into(), ..Default::default() };
+        g.filter.generation += 1;
+        let field = g.filter.field.clone();
+        drop(g);
+        field.update(cx, |e, cx| e.replace_all_text(text, cx));
+        self.refresh_git_now(cx);
     }
 
     pub(super) fn set_log_path(&mut self, path: Option<String>, cx: &mut Context<Self>) {
@@ -283,16 +306,28 @@ impl Workspace {
     /// The Date filter: All, Last 24 hours, Last 7 days, and so on.
     pub(super) fn date_filter_menu(&mut self, pos: gpui::Point<gpui::Pixels>, cx: &mut Context<Self>) {
         let Some(g) = self.git(cx) else { return };
-        let cur = g.filter.query.since_days;
-        let v = DATES
+        let (cur, news) = (g.filter.query.since_days, g.filter.query.news_since.is_some());
+        let mut v: Vec<Entry> = DATES
             .iter()
             .map(|&(label, days)| Entry::Item {
-                label: if cur == days { format!("✓ {}", tr(label)) } else { format!("   {}", tr(label)) },
+                label: if cur == days && !news { format!("✓ {}", tr(label)) } else { format!("   {}", tr(label)) },
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this: &mut Workspace, _, cx| this.set_log_since(days, cx)),
             })
             .collect();
+        if settings::current().team_news {
+            let label = tr("By others since my last work");
+            v.extend([
+                Entry::Separator,
+                Entry::Item {
+                    label: if news { format!("✓ {label}") } else { format!("   {label}") },
+                    shortcut: String::new(),
+                    enabled: true,
+                    run: Rc::new(|this: &mut Workspace, _, cx| this.show_others_commits(cx)),
+                },
+            ]);
+        }
         self.open_menu(pos, v, cx);
     }
 
@@ -393,8 +428,12 @@ impl Workspace {
             .relative()
             .child(track(1))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, e: &gpui::MouseDownEvent, _, cx| this.author_filter_menu(e.position, cx)));
-        let date_label = tr(q.date_label());
-        let date = chip("log-filter-date", if q.since_days.is_some() { trf("Date: {date}", &[("date", date_label)]) } else { tr("Date").to_string() }, q.since_days.is_some())
+        let date_label = match q.news_since {
+            Some(_) => tr("New from others").to_string(),
+            None if q.since_days.is_some() => trf("Date: {date}", &[("date", tr(q.date_label()))]),
+            None => tr("Date").to_string(),
+        };
+        let date = chip("log-filter-date", date_label, q.since_days.is_some() || q.news_since.is_some())
             .child(crate::icons::ui_icon("chevron-down", 12., Theme::text_muted()))
             .relative()
             .child(track(2))

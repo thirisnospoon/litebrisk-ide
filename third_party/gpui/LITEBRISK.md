@@ -89,3 +89,7 @@ Clipboard on Windows: `OpenClipboard` was tried once, so a paste right after a c
 nothing while another program (clipboard history, a remote desktop) was reading the copy.
 `open_clipboard` in `src/platform/windows/clipboard.rs` tries again for up to 0.1 s. Marked
 `litebrisk:`.
+
+Text measured twice: `TextLayout::layout` in `src/elements/text.rs` cut its text runs to the
+shortened text of one width and used them again for another. With a character of several bytes
+at the old end (`”`, Cyrillic) the program ended. It cuts a copy now. Marked `litebrisk:`.

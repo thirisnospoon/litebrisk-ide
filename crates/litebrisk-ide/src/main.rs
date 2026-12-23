@@ -11,6 +11,7 @@ mod ago;
 mod big_view;
 mod cli;
 mod code_picture;
+mod commit_guard;
 mod crash;
 mod csv_view;
 mod data_view;

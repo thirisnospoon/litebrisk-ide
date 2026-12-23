@@ -48,7 +48,7 @@ impl Workspace {
             git(&["merge", "-q", "side"]);
             write("notes é.py", "y = 1\n# TODO: finish 🙂\n");
             let _ = run::pytest::history::save(&root, "Tests", EVENTS);
-            let session = |ago: u64| Session { at: update::now() - ago, files: vec![root.join("notes é.py"), root.join("gone.py")] };
+            let session = |ago: u64| Session { at: update::now() - ago, files: vec![root.join("notes é.py"), root.join("gone.py")], ..Default::default() };
             let _ = session(DAY).save(&root);
 
             let _ = this.update(cx, |t, cx| t.welcome_back_on_start(cx));

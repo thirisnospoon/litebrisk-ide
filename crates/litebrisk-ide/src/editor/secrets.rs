@@ -72,7 +72,7 @@ fn reveal(h: u64) {
 
 /// Config, script and plain-text files, where a value may stand unquoted (`NAME=value`,
 /// `API Key: value`); in code an unquoted value is an expression.
-pub(super) fn env_like(path: Option<&std::path::Path>) -> bool {
+pub(crate) fn env_like(path: Option<&std::path::Path>) -> bool {
     let Some(p) = path else { return true };
     let name = p.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
     let ext = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
@@ -127,7 +127,7 @@ pub(super) fn scan(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
 }
 
 /// The secrets of a line or a part of one, however long.
-fn scan_part(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
+pub(crate) fn scan_part(line: &str, env: bool, pem: bool) -> Vec<Range<usize>> {
     let line = line.trim_end_matches(['\n', '\r']);
     if line.len() < 8 {
         return Vec::new();
@@ -297,9 +297,8 @@ fn assignment(c: &[char], env: bool, out: &mut Vec<Range<usize>>) {
             (j + 1, k)
         } else {
             // Unquoted: only where a line is `NAME=value` (env files, shell, a line of its own).
-            let head: String = c[..s].iter().collect();
-            let head = head.trim();
-            let line_start = head.is_empty() || head == "export" || head == "set";
+            let first = c.iter().position(|ch| !ch.is_whitespace()).unwrap_or(s);
+            let line_start = s - first < 64 && matches!(c[first..s].iter().collect::<String>().trim_end(), "" | "export" | "set");
             if !(sep == '=' && (env || line_start) || sep == ':' && env && line_start) {
                 continue;
             }

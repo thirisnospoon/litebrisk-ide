@@ -5,7 +5,7 @@
 //! closed.
 
 use super::{BottomTool, LeftTool, Workspace};
-use crate::last_session::{summary, Session, Summary};
+use crate::last_session::{others, summary, Session, Summary};
 use crate::theme::{ui_px, Theme};
 use crate::ui_kit;
 use crate::ui_kit::OneLine as _;
@@ -21,17 +21,23 @@ const KEEP: usize = 5;
 
 #[derive(Default)]
 pub(super) struct WelcomeBack {
-    card: Option<Summary>,
+    pub card: Option<Summary>,
     /// The last session was read: from now on it can be written over.
     read: bool,
+    /// When the work stopped before the last break (`last_work`).
+    pub since: Option<u64>,
+    /// When the window lost the focus.
+    left: Option<u64>,
 }
 
+/// Whether the last session is kept: for the card, and for "since my last work" in the Git log.
 fn wanted() -> bool {
     #[cfg(feature = "smoke")]
-    let asked = std::env::var_os("LITEBRISK_IDE_SMOKE_WELCOMEBACK").is_some();
+    let asked = ["WELCOMEBACK", "GITFLOW"].iter().any(|s| std::env::var_os(format!("LITEBRISK_IDE_SMOKE_{s}")).is_some());
     #[cfg(not(feature = "smoke"))]
     let asked = false;
-    settings::current().welcome_back && (asked || !crate::smoke::active())
+    let s = settings::current();
+    (s.welcome_back || s.team_news) && (asked || !crate::smoke::active())
 }
 
 impl Workspace {
@@ -47,10 +53,24 @@ impl Workspace {
                 async move { Session::load(&root) }
             });
             let last = last.await;
-            let _ = this.update(cx, |this, _| this.welcome_back.read = true);
-            let Some(last) = last.filter(|l| l.after_break(update::now())) else { return };
+            let back = last.as_ref().is_some_and(|l| l.after_break(update::now()));
+            let since = last.as_ref().and_then(|l| if back { Some(l.at) } else { l.break_at });
+            let _ = this.update(cx, |this, _| {
+                this.welcome_back.read = true;
+                this.welcome_back.since = since;
+            });
+            let Some(last) = last.filter(|_| back && settings::current().welcome_back) else { return };
             bg.timer(DELAY).await;
-            let s = bg.spawn(async move { summary(&root, &last) }).await;
+            let news = settings::current().team_news;
+            let s = bg
+                .spawn(async move {
+                    let mut s = summary(&root, &last);
+                    if news {
+                        s.others = others(&root, &last);
+                    }
+                    s
+                })
+                .await;
             let _ = this.update(cx, |this, cx| {
                 if !s.is_empty() {
                     this.welcome_back.card = Some(s);
@@ -62,7 +82,8 @@ impl Workspace {
     }
 
     /// The window lost the focus or closes: this is when the work here stopped, for now.
-    pub(super) fn remember_session(&self) {
+    pub(super) fn remember_session(&mut self) {
+        self.welcome_back.left = Some(update::now());
         if !self.welcome_back.read || !wanted() {
             return;
         }
@@ -72,8 +93,17 @@ impl Workspace {
             files = Session::load(&self.root).map(|s| s.files).unwrap_or_default();
         }
         // At once: the window may be closing. A tiny file, and only a hint if it is lost.
-        if let Err(e) = (Session { at: update::now(), files }).save(&self.root) {
+        if let Err(e) = (Session { at: update::now(), files, break_at: self.welcome_back.since }).save(&self.root) {
             eprintln!("last session not saved: {e}");
+        }
+    }
+
+    /// The window has the focus again; after a break the work before it is "the last work".
+    pub(super) fn session_goes_on(&mut self) {
+        if let Some(at) = self.welcome_back.left.take() {
+            if (Session { at, ..Default::default() }).after_break(update::now()) {
+                self.welcome_back.since = Some(at);
+            }
         }
     }
 
@@ -129,6 +159,26 @@ impl Workspace {
         if let Some(f) = &s.failed {
             let text = if f.count == 1 { tr("1 test failed in the last run").to_string() } else { trf("{n} tests failed in the last run", &[("n", &f.count.to_string())]) };
             rows.push(row(("back-tests", 0), "circle-x", text, f.first.clone()).on_click(cx.listener(|this, _, w, cx| this.show_last_failed(w, cx))).into_any_element());
+        }
+        if !s.others.commits.is_empty() || s.others.fetched.is_some() {
+            rows.push(heading(tr("By others since then")).into_any_element());
+        }
+        for (i, c) in s.others.commits.iter().enumerate() {
+            let detail = match c.mine {
+                0 => c.author.clone(),
+                1 => trf("{author} · one of your files", &[("author", &c.author)]),
+                n => trf("{author} · {n} of your files", &[("author", &c.author), ("n", &n.to_string())]),
+            };
+            let hash = c.hash.clone();
+            rows.push(row(("back-other", i), "git-branch", c.subject.clone(), detail).on_click(cx.listener(move |this, _, _, cx| this.reveal_commit(hash.clone(), cx))).into_any_element());
+        }
+        if s.others.total > s.others.commits.len() {
+            let text = trf("All {n} commits", &[("n", &s.others.total.to_string())]);
+            rows.push(row(("back-others", 0), "list", text, tr("in the Git log").into()).on_click(cx.listener(|this, _, _, cx| this.show_others_commits(cx))).into_any_element());
+        }
+        if let Some(t) = s.others.fetched {
+            let detail = trf("last fetched {when}", &[("when", &crate::ago::ago(t))]);
+            rows.push(row(("back-fetch", 0), "rotate-cw", tr("Fetch to see what is new").into(), detail).on_click(cx.listener(|this, _, _, cx| this.fetch_news(cx))).into_any_element());
         }
         if !s.files.is_empty() {
             rows.push(heading(tr("Edited last")).into_any_element());

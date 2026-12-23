@@ -32,6 +32,15 @@ impl Repo {
         if current.trim() == name {
             return Err(GitError(format!("{name} is the current branch: check out another one first")));
         }
-        self.git(&["branch", if force { "-D" } else { "-d" }, "--end-of-options", name]).map(|_| ())
+        let refname = format!("refs/heads/{name}");
+        let was = self.git(&["for-each-ref", "--format=%(objectname)%1f%(upstream:short)", &refname])?;
+        self.git(&["branch", if force { "-D" } else { "-d" }, "--end-of-options", name])?;
+        // Undo is a convenience: the branch is deleted whether or not this could be written.
+        if let Some((hash, upstream)) = was.trim_end().split_once('\x1f') {
+            if let Err(e) = self.remember_deleted(name, hash, (!upstream.is_empty()).then_some(upstream)) {
+                eprintln!("git: the deleted branch was not written down: {e}");
+            }
+        }
+        Ok(())
     }
 }

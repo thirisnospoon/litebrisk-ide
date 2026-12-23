@@ -45,7 +45,7 @@ impl ResetMode {
 }
 
 impl Repo {
-    fn git_dir(&self) -> Option<PathBuf> {
+    pub(crate) fn git_dir(&self) -> Option<PathBuf> {
         self.git(&["rev-parse", "--absolute-git-dir"]).ok().map(|s| PathBuf::from(s.trim()))
     }
 

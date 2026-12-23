@@ -8,11 +8,12 @@
 //! What is left out is a set of keys per file: [`hunk_key`] leaves out a whole hunk,
 //! [`line_key`] one line of it (a removed base line stays, an added line stays out).
 
-use crate::{GitError, Repo, Result};
+use crate::{CommitError, CommitRun, GitError, Repo, Result};
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
 use std::ops::Range;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicBool;
 
 /// The changed stretches of `current` against `base` as (base lines, current lines), with
 /// touching changes merged (one block of the diff window).
@@ -205,24 +206,36 @@ impl Repo {
     /// Commit `files` whole and the `partial` files with only their included changes (the
     /// keys in each set are left out). Other staged changes stay out, as in `commit`.
     pub fn commit_partial(&self, message: &str, files: &[String], partial: &[(String, HashSet<String>)], amend: bool) -> Result<String> {
+        Ok(self.commit_partial_run(message, files, partial, amend, &CommitRun { hooks: true, cancel: &AtomicBool::new(false) })?)
+    }
+
+    /// [`Repo::commit_partial`] that tells a failed hook from other errors and can be cancelled.
+    pub fn commit_partial_run(
+        &self,
+        message: &str,
+        files: &[String],
+        partial: &[(String, HashSet<String>)],
+        amend: bool,
+        how: &CommitRun,
+    ) -> std::result::Result<String, CommitError> {
         if message.trim().is_empty() && !amend {
-            return Err(GitError("Commit message is empty".into()));
+            return Err(GitError("Commit message is empty".into()).into());
         }
         // `git commit` would finish the operation with this commit: during a merge, a merge
         // commit that records the other branch as merged without all of its changes. git
         // itself refuses `git commit <paths>` there.
         if let Some(op) = self.pending_operation() {
-            return Err(GitError(format!("A {op} is in progress: changes cannot be committed in part now. Include the whole files, or finish the {op} first")));
+            return Err(GitError(format!("A {op} is in progress: changes cannot be committed in part now. Include the whole files, or finish the {op} first")).into());
         }
         // A rebase stopped for editing is where commits are split in part, so that is allowed.
         // Stopped on conflicts, the commit is made from HEAD and would not see them: they are
         // resolved first, as `git commit` asks.
         if self.rebase_state().is_some() && !self.conflicts()?.is_empty() {
-            return Err(GitError("The rebase stopped on conflicts: resolve them before committing".into()));
+            return Err(GitError("The rebase stopped on conflicts: resolve them before committing".into()).into());
         }
         let git_dir = PathBuf::from(self.git(&["rev-parse", "--absolute-git-dir"])?.trim());
         let index = git_dir.join("litelitebrisk-partial-index");
-        let res = (|| {
+        let res = (|| -> std::result::Result<(), CommitError> {
             let has_head = self.run(&["rev-parse", "--verify", "-q", "HEAD"]).is_ok_and(|o| o.status.success());
             if has_head {
                 self.git_index(&index, &["read-tree", "HEAD"], None)?;
@@ -242,13 +255,13 @@ impl Repo {
                     args = vec!["commit", "--amend", "--no-edit"];
                 }
             }
-            self.git_index(&index, &args, None)
+            self.run_commit(&args, &[], Some(&index), how)
         })();
         let _ = std::fs::remove_file(&index);
         res?;
         // The real index: the committed paths as they are in the new HEAD.
         let _ = self.git_paths(&["reset", "-q"], files.iter().map(String::as_str).chain(partial.iter().map(|p| p.0.as_str())), None);
-        self.git(&["rev-parse", "--short", "HEAD"]).map(|s| s.trim().to_string())
+        Ok(self.short_head()?)
     }
 }
 

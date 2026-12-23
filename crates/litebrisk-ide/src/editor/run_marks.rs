@@ -23,6 +23,8 @@ pub enum RunTarget {
     Docker(run::devcontainer::DockerMark),
     /// A request of an `.http` / `.rest` file (sent by the HTTP Client).
     Http,
+    /// A hook of `.pre-commit-config.yaml`, or all of them.
+    Hook(run::hooks::ConfigMark),
     /// A `# %%` cell of a script: runs in the Python Console.
     Cell,
     /// A command in a code block of a Markdown file, or all of a block's on its fence.
@@ -141,6 +143,9 @@ fn marks_for(text: &str, test_file: bool, name: &str, js: bool) -> Vec<RunMark> 
     if is_markdown_name(name) {
         return shell_marks(text);
     }
+    if name == run::hooks::CONFIG {
+        return run::hooks::config_marks(text).into_iter().map(|(line, m)| RunMark { line, target: RunTarget::Hook(m) }).collect();
+    }
     if name == "package.json" {
         run::node::scripts(text).into_iter().map(|s| RunMark { line: s.line, target: RunTarget::Npm(s.name) }).collect()
     } else {
@@ -182,7 +187,7 @@ impl Editor {
             && self.path.is_some()
             && (self.is_python()
                 || self.is_stylesheet()
-                || matches!(self.file_name().as_str(), n if n == "package.json" || is_docker_name(n) || http_client::is_http_path(std::path::Path::new(n)))
+                || matches!(self.file_name().as_str(), n if n == "package.json" || n == run::hooks::CONFIG || is_docker_name(n) || http_client::is_http_path(std::path::Path::new(n)))
                 || (settings::doc_commands() && is_markdown_name(&self.file_name()))
                 || self.is_js_test())
         {
@@ -299,7 +304,7 @@ impl Editor {
     pub fn test_status(&self, target: &RunTarget) -> Option<TestStatus> {
         match target {
             RunTarget::Test(scope) => self.test_results.get(&scope_key(scope)).copied(),
-            RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http | RunTarget::Cell | RunTarget::Shell(_) => None,
+            RunTarget::Script | RunTarget::Npm(_) | RunTarget::Docker(_) | RunTarget::Http | RunTarget::Hook(_) | RunTarget::Cell | RunTarget::Shell(_) => None,
         }
     }
 

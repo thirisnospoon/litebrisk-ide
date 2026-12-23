@@ -6,8 +6,9 @@ use super::git_ui::Pending;
 use super::menu_ui::Entry;
 use super::{BottomTool, Popup, PopupItem, PopupKind, Target, Workspace};
 use git::Branch;
-use gpui::{Context, Pixels, Point};
+use gpui::{AppContext, Context, Pixels, Point};
 use i18n::{tr, trf};
+use std::path::PathBuf;
 use std::rc::Rc;
 
 #[derive(Clone, Debug)]
@@ -17,6 +18,8 @@ pub enum BranchOp {
     ShowInLog(String),
     Delete(String),
     ForceDelete(String),
+    /// The Worktrees dialog with a new worktree for the branch.
+    Worktree(Branch),
 }
 
 impl Workspace {
@@ -24,14 +27,24 @@ impl Workspace {
         let cur = self.branch_label(cx);
         let mut v = Vec::new();
         if !b.current {
-            v.push((trf("Checkout {branch}", &[("branch", &b.name)]), BranchOp::Checkout(b.clone())));
+            let home = self.branch_home(b, cx).map(|p| p.display().to_string());
+            let label = home.map_or_else(|| trf("Checkout {branch}", &[("branch", &b.name)]), |p| trf("Open the Worktree in {path}", &[("path", &p)]));
+            v.push((label, BranchOp::Checkout(b.clone())));
             v.push((trf("Merge '{branch}' into '{current}'", &[("branch", &b.name), ("current", &cur)]), BranchOp::Merge(b.name.clone())));
+        }
+        if self.branch_home(b, cx).is_none() {
+            v.push((trf("New Worktree from '{branch}'…", &[("branch", &b.name)]), BranchOp::Worktree(b.clone())));
         }
         v.push((tr("Show in Log").to_string(), BranchOp::ShowInLog(b.name.clone())));
         if !b.current && !b.remote {
             v.push((trf("Delete {branch}", &[("branch", &b.name)]), BranchOp::Delete(b.name.clone())));
         }
         v
+    }
+
+    /// The folder of the other worktree that has the branch checked out.
+    pub(super) fn branch_home(&self, b: &Branch, cx: &gpui::App) -> Option<PathBuf> {
+        self.git(cx)?.extras.home_of(git::local_name(b)).map(|w| w.path.clone())
     }
 
     /// → on a branch in the Branches popup: its actions as the next popup.
@@ -63,6 +76,16 @@ impl Workspace {
         let Some(g) = self.git(cx) else { return };
         match op {
             BranchOp::Checkout(b) => self.checkout(b, cx),
+            BranchOp::Worktree(b) => {
+                let handle = self.flow.window;
+                // Its form takes the focus, which needs the window.
+                cx.spawn(async move |this, cx| {
+                    let _ = cx.update_window(handle, |_, window, cx| {
+                        let _ = this.update(cx, |this, cx| this.open_worktrees(Some(&b), window, cx));
+                    });
+                })
+                .detach();
+            }
             BranchOp::Merge(name) => {
                 self.save_all(cx);
                 // A conflict fails the merge; refresh_git then opens the Conflicts dialog.

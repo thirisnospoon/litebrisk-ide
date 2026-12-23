@@ -38,12 +38,15 @@ pub enum Pending {
 
 /// A commit as the Commit window asked for it: the message, the checked files, the partial
 /// ones with what they leave out, Amend, and whether Push follows.
+#[derive(Clone)]
 pub struct CommitRequest {
     pub msg: String,
     pub files: Vec<FileChange>,
     pub partial: Vec<(String, HashSet<String>)>,
     pub amend: bool,
     pub push: bool,
+    /// `--no-verify`, asked for after a hook stopped it.
+    pub no_hooks: bool,
 }
 
 pub struct Details {
@@ -116,6 +119,8 @@ pub struct Git {
     /// The commit-graph was checked (and written if stale) for this repository: once per
     /// session, see `maintain_commit_graph`.
     graph_checked: bool,
+    /// Worktrees and a search for a broken commit, read with the status.
+    pub(super) extras: super::git_flow_ui::Extras,
 }
 
 impl Git {
@@ -123,6 +128,15 @@ impl Git {
     #[cfg(feature = "smoke")]
     pub(super) fn log_handle(&self) -> UniformListScrollHandle {
         self.log_scroll.clone()
+    }
+
+    /// The log was read, so a commit that is not in it is not there.
+    pub(super) fn log_read(&self) -> bool {
+        self.log_loaded
+    }
+
+    pub(super) fn scroll_log_to(&self, i: usize) {
+        self.log_scroll.scroll_to_item(i, gpui::ScrollStrategy::Center);
     }
 
     pub fn new(repo: Repo, cx: &mut Context<Workspace>) -> Self {
@@ -166,6 +180,7 @@ impl Git {
             conflicts_seen: 0,
             filter: super::git_log_filter::LogFilter::new(cx),
             graph_checked: false,
+            extras: Default::default(),
         }
     }
 
@@ -262,7 +277,7 @@ impl Git {
         self.set_included(c, on);
     }
 
-    fn set_included(&mut self, c: &FileChange, on: bool) {
+    pub(super) fn set_included(&mut self, c: &FileChange, on: bool) {
         if let Some(s) = self.hunks.get(&c.path) {
             s.borrow_mut().clear();
         }
@@ -372,6 +387,7 @@ impl Workspace {
                 let step = if r.total > 0 { format!(" {}/{}", r.step, r.total) } else { String::new() };
                 trf("Rebasing {branch}{step}", &[("branch", r.branch.as_deref().unwrap_or("HEAD")), ("step", &step)])
             }
+            Some(g) if g.extras.bisect.is_some() => tr("Finding the broken commit").into(),
             Some(g) => match (&g.status.branch, &g.status.head) {
                 (Some(b), _) => b.clone(),
                 (None, Some(h)) => trf("{commit} (detached)", &[("commit", &h[..h.len().min(8)])]),
@@ -542,7 +558,7 @@ impl Workspace {
                 (log, graph)
             });
             let refs = refs.map(|r| (r.map(|r| r.branches).unwrap_or_default(), stamp, refs_fp));
-            Ok((st, refs, log.map(|l| (l, log_fp)), search, query))
+            Ok((st, refs, log.map(|l| (l, log_fp)), search, query, super::git_flow_ui::Extras::read(&repo)))
         });
         cx.spawn(async move |this, cx| {
             let res = task.await;
@@ -551,7 +567,7 @@ impl Workspace {
                 if this.git(cx).is_none_or(|g| g.refresh_gen != gen) {
                     return;
                 }
-                let (st, refs, log, search, query) = match res {
+                let (st, refs, log, search, query, extras) = match res {
                     Ok(r) => r,
                     // git disagrees with the `.git` found on disk (`GIT_DIR`, `safe.directory`,
                     // no git installed): its answer stands.
@@ -574,6 +590,7 @@ impl Workspace {
                 let log = log.filter(|_| this.git(cx).is_some_and(|g| g.filter.query == query));
                 if let Some(mut g) = this.git_mut(cx) {
                     g.refresh_running = false;
+                    g.extras = extras;
                     if let Some((_, stamp, fp)) = &refs {
                         g.refs_stamp = *stamp;
                         g.refs_fp = *fp;
@@ -621,8 +638,10 @@ impl Workspace {
         let g = &mut *guard;
         g.refreshing = false;
         let mut head_changed = false;
+        let mut branches = None;
         match st {
             Ok(st) => {
+                branches = g.loaded.then(|| (g.status.branch.clone(), st.branch.clone()));
                 g.by_path = st.by_path();
                 head_changed = g.head_seen != st.head || !g.loaded;
                 g.head_seen = st.head.clone();
@@ -651,6 +670,10 @@ impl Workspace {
                 self.load_vcs_base(e, cx);
             }
         }
+        if let Some((old, new)) = branches {
+            self.branch_seen(old, new, cx);
+        }
+        self.reveal_pending(cx);
         self.refresh_annotations(head_changed, cx);
         // New conflicts (a merge, pull or rebase stopped): show them.
         let show = self.git_mut(cx).is_some_and(|mut g| {
@@ -676,6 +699,7 @@ impl Workspace {
         let select = g.log_selected.is_none() && !g.log.is_empty();
         drop(g);
         self.maintain_commit_graph(cx);
+        self.reveal_pending(cx);
         if select {
             self.select_log(0, cx);
         }
@@ -758,6 +782,8 @@ impl Workspace {
         g.busy = Some(title);
         let repo = g.repo.clone();
         drop(g);
+        self.note_tabs(cx);
+        let started_at = update::now() as i64;
         self.status = format!("{title}…");
         let started = Instant::now();
         let task = cx.background_executor().spawn(async move { op(&repo) });
@@ -775,6 +801,9 @@ impl Workspace {
                     Err(e) => this.show_toast(trf("{operation} failed: {error}", &[("operation", title), ("error", &e.to_string())]), true, cx),
                 }
                 done(this, ok, v, cx);
+                if ok {
+                    this.offer_undo(started_at, cx);
+                }
                 this.reload_editors(cx);
                 this.refresh_git(cx);
             });
@@ -787,6 +816,10 @@ impl Workspace {
     pub(super) fn checkout(&mut self, b: Branch, cx: &mut Context<Self>) {
         if b.current {
             return;
+        }
+        // Git has a branch checked out in one place only: go there.
+        if let Some(home) = self.branch_home(&b, cx) {
+            return self.open_worktree(home, cx);
         }
         self.save_all(cx);
         let name = b.name.clone();
@@ -1141,55 +1174,60 @@ impl Workspace {
         if let Some(title) = unsaved {
             return self.show_toast(trf("{file} could not be saved, so nothing was committed", &[("file", &title)]), true, cx);
         }
-        let req = CommitRequest { msg, files, partial, amend, push };
+        let req = CommitRequest { msg, files, partial, amend, push, no_hooks: false };
         if let Some(req) = self.start_commit_checks(req, window, cx) {
             self.commit_now(req, cx);
         }
     }
 
-    /// Commit what `do_commit` collected (after the Before Commit checks, if any).
-    pub(super) fn commit_now(&mut self, req: CommitRequest, cx: &mut Context<Self>) {
-        let CommitRequest { msg, files, partial, amend, push } = req;
-        let paths: Vec<String> = files.iter().flat_map(|c| std::iter::once(c.path.clone()).chain(c.old_path.clone())).collect();
-        let untracked: Vec<String> = files.iter().filter(|c| c.status == FileStatus::Untracked).map(|c| c.path.clone()).collect();
-        let whole: Vec<String> = paths.iter().filter(|p| !partial.iter().any(|x| &x.0 == *p)).cloned().collect();
-        let n = files.len();
-        let subject = msg.lines().next().unwrap_or("").to_string();
-        self.git_op(
-            if push { tr("Commit and Push") } else { tr("Commit") },
-            move |r| {
-                let short = if partial.is_empty() { r.commit(&msg, &paths, amend, &untracked)? } else { r.commit_partial(&msg, &whole, &partial, amend)? };
-                let count = n.to_string();
-                let args = [("n", count.as_str()), ("subject", subject.as_str()), ("commit", short.as_str())];
-                Ok(if n == 1 { trf("{n} file committed: {subject} ({commit})", &args) } else { trf("{n} files committed: {subject} ({commit})", &args) })
-            },
-            move |this, cx| {
-                if !amend {
-                    crate::my_day::committed();
-                }
-                // Commit and Push…: the Push dialog follows.
-                if push {
-                    this.open_push_dialog(cx);
-                }
-                let message = this.git_mut(cx).map(|mut g| {
-                    // What is left of a partial file is a new change: included again.
-                    for s in g.hunks.values() {
-                        s.borrow_mut().clear();
+    /// After a commit: the message box is empty again, and Commit and Push… goes on to Push.
+    pub(super) fn committed(&mut self, push: bool, cx: &mut Context<Self>) {
+        if push {
+            self.open_push_dialog(cx);
+        }
+        let message = self.git_mut(cx).map(|mut g| {
+            // What is left of a partial file is a new change: included again.
+            for s in g.hunks.values() {
+                s.borrow_mut().clear();
+            }
+            g.amend = false;
+            g.amend_message = None;
+            g.message.clone()
+        });
+        if let Some(message) = message {
+            message.update(cx, |e, cx| {
+                e.buffer.set_text("");
+                e.buffer.mark_saved();
+                cx.notify();
+            });
+        }
+    }
+
+    /// Commit once more with the files the Git hooks changed.
+    pub(super) fn commit_with_changed(&mut self, push: bool, changed: &[String], window: &mut Window, cx: &mut Context<Self>) {
+        self.reload_editors(cx);
+        let Some(repo) = self.git(cx).map(|g| g.repo.clone()) else { return };
+        let task = cx.background_executor().spawn(async move { repo.status() });
+        let changed = changed.to_vec();
+        cx.spawn_in(window, async move |this, cx| {
+            let st = task.await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                let st = match st {
+                    Ok(st) => st,
+                    Err(e) => return this.show_toast(format!("git: {e}"), true, cx),
+                };
+                if let Some(mut g) = this.git_mut(cx) {
+                    g.by_path = st.by_path();
+                    g.set_status(st);
+                    let files: Vec<FileChange> = g.rows().into_iter().filter(|c| changed.contains(&c.path)).collect();
+                    for f in &files {
+                        g.set_included(f, true);
                     }
-                    g.amend = false;
-                    g.amend_message = None;
-                    g.message.clone()
-                });
-                if let Some(message) = message {
-                    message.update(cx, |e, cx| {
-                        e.buffer.set_text("");
-                        e.buffer.mark_saved();
-                        cx.notify();
-                    });
                 }
-            },
-            cx,
-        );
+                this.do_commit(push, window, cx);
+            });
+        })
+        .detach();
     }
 
     /// Amend: checked with an empty message box, the last commit's message
@@ -1262,6 +1300,12 @@ impl Workspace {
                         (false, false, Some(u)) => trf("tracks {upstream}", &[("upstream", u)]),
                         _ => String::new(),
                     };
+                    // The folder's name: a row has no room for the path.
+                    let home = self.branch_home(b, cx.expect("checked above")).filter(|_| !b.remote);
+                    let detail = match home.as_deref().and_then(|p| p.file_name()) {
+                        Some(name) => trf("in {folder}", &[("folder", &name.to_string_lossy())]),
+                        None => detail,
+                    };
                     v.push(PopupItem { label: b.name.clone(), detail, hint: b.hash[..b.hash.len().min(8)].to_string(), target: Target::Branch(b.clone()) });
                 }
                 v
@@ -1284,6 +1328,7 @@ impl Workspace {
             PopupKind::VcsOperations => {
                 use Action as A;
                 let rebasing = cx.map(|cx| self.rebase_popup_actions(cx)).unwrap_or_default();
+                let more = cx.map(|cx| self.flow_popup_actions(cx)).unwrap_or_default();
                 rebasing
                     .into_iter()
                     .chain([
@@ -1308,6 +1353,7 @@ impl Workspace {
                         A::ToggleGitWindow,
                         A::ToggleCommitWindow,
                     ])
+                    .chain(more)
                     .filter(|a| tr(a.info().title).to_lowercase().contains(&ql))
                     .map(|a| PopupItem {
                         label: match a {
@@ -1460,8 +1506,9 @@ impl Workspace {
 
     // --- Rendering ---------------------------------------------------------------
 
-    pub(super) fn render_toast(&self) -> Option<impl IntoElement> {
+    pub(super) fn render_toast(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
         let (msg, err) = self.toast.as_ref()?;
+        let undo = self.toast_undo().is_some();
         Some(
             // Bottom right, clear of the status bar and the right stripe; at most 420 wide, a
             // long message wraps onto more lines (never runs past the border).
@@ -1487,7 +1534,19 @@ impl Workspace {
                     16.,
                     if *err { Theme::error() } else { Theme::file_added() },
                 )))
-                .child(div().flex_1().min_w_0().whitespace_normal().child(msg.clone())),
+                .child(div().flex_1().min_w_0().whitespace_normal().child(msg.clone()))
+                .when(undo, |d| {
+                    d.child(
+                        div()
+                            .id("toast-undo")
+                            .flex_none()
+                            .cursor_pointer()
+                            .text_color(Theme::accent())
+                            .hover(|s| s.underline())
+                            .child(tr("Undo"))
+                            .on_click(cx.listener(|this, _, _, cx| this.toast_undo_clicked(cx))),
+                    )
+                }),
         )
     }
 
@@ -2086,6 +2145,7 @@ impl Workspace {
         )
         .absolute()
         .size_full();
+        let bisect_bar = self.render_bisect_bar(cx);
         let center = div()
             .id("git-log-pane")
             .relative()
@@ -2097,6 +2157,7 @@ impl Workspace {
             .h_full()
             .flex()
             .flex_col()
+            .children(bisect_bar)
             .when(n == 0, |d| {
                 d.child(div().p(px(12.)).text_size(ui_px(13.)).text_color(Theme::text_muted()).child(if g.filter.searching() {
                     tr("Searching…")
