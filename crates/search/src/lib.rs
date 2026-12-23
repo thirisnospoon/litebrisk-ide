@@ -7,6 +7,7 @@
 //! [`todo`] finds the TODO / FIXME items of the TODO tool window, [`duplicates`] repeated code.
 
 pub mod duplicates;
+pub mod replace;
 mod template;
 pub mod todo;
 
@@ -300,6 +301,33 @@ pub fn search(root: &Path, files: &[String], q: &Query, limit: usize, cancel: &A
     Results { matches, files_with_matches, files_searched: searched.into_inner(), truncated }
 }
 
+/// Why a text file is not among those a replacement can reach.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unsearched {
+    TooLarge,
+    NotUtf8,
+}
+
+/// The text files of `files` that [`search`] leaves out although `q` may match in them, at
+/// most `limit`: too large ones, and those in another encoding than UTF-8 (when the query is
+/// ASCII, only if it is found in their bytes).
+pub fn unsearched(root: &Path, files: &[String], q: &Query, limit: usize, cancel: &AtomicBool) -> Vec<(usize, Unsearched)> {
+    let ascii = q.re.as_str().is_ascii();
+    let look = |rel: &String| -> Option<Unsearched> {
+        let path = root.join(rel);
+        if std::fs::metadata(&path).ok()?.len() > MAX_FILE {
+            let mut head = Vec::new();
+            std::io::Read::read_to_end(&mut std::io::Read::take(std::fs::File::open(&path).ok()?, 8192), &mut head).ok()?;
+            return (!head.contains(&0)).then_some(Unsearched::TooLarge);
+        }
+        let bytes = read_bytes(&path)?;
+        let other = std::str::from_utf8(&bytes).is_err();
+        (other && (!ascii || q.bytes_re.is_match(&bytes))).then_some(Unsearched::NotUtf8)
+    };
+    let named = files.iter().enumerate().take_while(|_| !cancel.load(Ordering::Relaxed)).filter(|(_, rel)| q.matches_path(rel));
+    named.filter_map(|(i, rel)| Some((i, look(rel)?))).take(limit).collect()
+}
+
 pub fn abs(root: &Path, rel: &str) -> PathBuf {
     root.join(rel)
 }
@@ -413,6 +441,23 @@ mod tests {
         assert_eq!(q.replace("a.b axb a.b", "$0"), ("$0 axb $0".to_string(), 2));
         let q = Query::new(&Options { regex: true, ..opts(r"(\w+)@(\w+)") }).unwrap();
         assert_eq!(q.replace("me@host", "$2:$1").0, "host:me");
+    }
+
+    #[test]
+    fn files_a_search_leaves_out_are_named() {
+        let d = std::env::temp_dir().join(format!("litebrisk-unsearched-{}", std::process::id()));
+        std::fs::create_dir_all(&d).unwrap();
+        let files: Vec<String> = ["a.txt", "latin.txt", "other.txt", "big.log", "big.bin", "gone"].iter().map(|s| s.to_string()).collect();
+        let big = MAX_FILE as usize + 1;
+        for (name, bytes) in [("a.txt", b"old".to_vec()), ("latin.txt", b"old caf\xe9".to_vec()), ("other.txt", b"caf\xe9".to_vec()), ("big.log", vec![b'x'; big]), ("big.bin", vec![0; big])] {
+            std::fs::write(d.join(name), bytes).unwrap();
+        }
+        let no = AtomicBool::new(false);
+        let left = |q: &str, limit| unsearched(&d, &files, &Query::new(&opts(q)).unwrap(), limit, &no);
+        assert_eq!(left("old", 9), [(1, Unsearched::NotUtf8), (3, Unsearched::TooLarge)]);
+        assert_eq!(left("é", 9), [(1, Unsearched::NotUtf8), (2, Unsearched::NotUtf8), (3, Unsearched::TooLarge)]);
+        assert_eq!(left("old", 1).len(), 1);
+        let _ = std::fs::remove_dir_all(&d);
     }
 
     #[test]
