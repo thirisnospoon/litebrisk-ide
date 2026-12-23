@@ -4,6 +4,9 @@
 //! preview can follow the editor's scroll position, and headings get GitHub's anchors so
 //! `#section` links can find them.
 
+pub mod html;
+pub mod table;
+
 use pulldown_cmark::{Alignment, CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 use std::ops::Range;
 
@@ -112,6 +115,14 @@ impl Rich {
 }
 
 impl Document {
+    pub fn new(blocks: Vec<Block>) -> Document {
+        let mut anchors: Vec<(String, usize)> = Vec::new();
+        for (i, b) in blocks.iter().enumerate() {
+            collect_anchors(b, i, &mut anchors);
+        }
+        Document { blocks, anchors }
+    }
+
     /// The top-level block that shows source line `line`: the last one starting at or before it.
     pub fn block_at_line(&self, line: usize) -> Option<usize> {
         match self.blocks.partition_point(|b| b.line <= line) {
@@ -304,6 +315,10 @@ struct Builder {
 }
 
 impl Builder {
+    fn new(line_starts: Vec<usize>) -> Self {
+        Builder { line_starts, out: Vec::new(), frames: Vec::new(), skipped: Vec::new(), inline: None, heading: None, code: None, html: None, table: None }
+    }
+
     fn line_of(&self, off: usize) -> usize {
         self.line_starts.partition_point(|&s| s <= off).saturating_sub(1)
     }
@@ -572,11 +587,7 @@ impl Builder {
                 Frame::Item(item) => self.container().extend(item.blocks),
             }
         }
-        let mut anchors: Vec<(String, usize)> = Vec::new();
-        for (i, b) in self.out.iter().enumerate() {
-            collect_anchors(b, i, &mut anchors);
-        }
-        Document { blocks: self.out, anchors }
+        Document::new(self.out)
     }
 }
 
@@ -722,8 +733,7 @@ pub fn parse(text: &str) -> Document {
     let mut line_starts = vec![0];
     line_starts.extend(text.match_indices('\n').map(|(i, _)| i + 1));
     let opts = Options::ENABLE_TABLES | Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS | Options::ENABLE_FOOTNOTES;
-    let mut b =
-        Builder { line_starts, out: Vec::new(), frames: Vec::new(), skipped: Vec::new(), inline: None, heading: None, code: None, html: None, table: None };
+    let mut b = Builder::new(line_starts);
     for (ev, range) in Parser::new_ext(text, opts).into_offset_iter() {
         b.event(ev, range);
     }
