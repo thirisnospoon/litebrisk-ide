@@ -271,7 +271,9 @@ impl Workspace {
                 })
             };
             let _ = paste(cx, "glpat-wrong");
-            check(wait(&this, cx, |t, cx| gitlab::state(t, cx).contains("does not accept")).await, "a wrong token is refused");
+            let refused = wait(&this, cx, |t, cx| gitlab::state(t, cx).contains("does not accept")).await;
+            let state = this.update(cx, |t, cx| gitlab::state(t, cx)).unwrap_or_default();
+            check(refused, &format!("a wrong token is refused: {state}"));
             let _ = this.update(cx, |t, cx| check(!gitlab::state(t, cx).contains("glpat"), "and is not shown"));
             let _ = paste(cx, TOKEN);
             let loaded = wait(&this, cx, |t, cx| gitlab::state(t, cx) == "list 2, !7, files 3, +1 -1, checks 4, threads 1").await;
