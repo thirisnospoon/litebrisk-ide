@@ -140,11 +140,14 @@ msgstr "코드 투어의 이전 단계"
 msgid "End Code Tour"
 msgstr "코드 투어 종료"
 
+msgid "Find…"
+msgstr "찾기…"
+
 msgid "Find"
 msgstr "찾기"
 
-msgid "Replace"
-msgstr "바꾸기"
+msgid "Replace…"
+msgstr "바꾸기…"
 
 msgid "Find in Files"
 msgstr "파일에서 찾기"
@@ -634,6 +637,9 @@ msgstr "반대쪽 그룹으로 이동"
 
 msgid "Go to Next Splitter"
 msgstr "다음 분할선으로 이동"
+
+msgid "Settings…"
+msgstr "설정…"
 
 msgid "Keymap"
 msgstr "키맵"
@@ -2101,6 +2107,9 @@ msgstr "검색 중…"
 
 msgid "{n} results"
 msgstr "결과 {n}개"
+
+msgid "Replace"
+msgstr "바꾸기"
 
 msgid "Replace All"
 msgstr "모두 바꾸기"

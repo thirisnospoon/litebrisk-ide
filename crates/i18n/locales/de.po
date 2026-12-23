@@ -140,11 +140,14 @@ msgstr "Vorheriger Schritt der Code-Tour"
 msgid "End Code Tour"
 msgstr "Code-Tour beenden"
 
+msgid "Find…"
+msgstr "Suchen…"
+
 msgid "Find"
 msgstr "Suchen"
 
-msgid "Replace"
-msgstr "Ersetzen"
+msgid "Replace…"
+msgstr "Ersetzen…"
 
 msgid "Find in Files"
 msgstr "In Dateien suchen"
@@ -634,6 +637,9 @@ msgstr "In gegenüberliegende Gruppe verschieben"
 
 msgid "Go to Next Splitter"
 msgstr "Zum nächsten Teiler gehen"
+
+msgid "Settings…"
+msgstr "Einstellungen…"
 
 msgid "Keymap"
 msgstr "Tastenzuordnung"
@@ -2101,6 +2107,9 @@ msgstr "Suche läuft…"
 
 msgid "{n} results"
 msgstr "{n} Ergebnisse"
+
+msgid "Replace"
+msgstr "Ersetzen"
 
 msgid "Replace All"
 msgstr "Alle ersetzen"

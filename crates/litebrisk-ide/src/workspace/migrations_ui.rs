@@ -31,6 +31,8 @@ const MAX_STEPS: usize = 30;
 #[derive(Default)]
 pub(super) struct Migrations {
     pub items: Vec<Entry>,
+    /// The look for the files that is under way; a newer one ends it.
+    look: Option<gpui::Task<()>>,
 }
 
 impl Drop for Migrations {
@@ -153,14 +155,14 @@ impl Workspace {
         }
         let root = self.root.clone();
         let task = cx.background_executor().spawn(async move { run::migrations::find(&root) });
-        cx.spawn(async move |this, cx| {
+        self.migrations.look = Some(cx.spawn(async move |this, cx| {
             let tools = task.await;
             let _ = this.update(cx, |this, cx| this.migrations_found(tools, cx));
-        })
-        .detach();
+        }));
     }
 
     fn migrations_found(&mut self, tools: Vec<Tool>, cx: &mut Context<Self>) {
+        self.migrations.look = None;
         if self.migrations.items.iter().map(|e| &e.tool).eq(tools.iter()) {
             return;
         }

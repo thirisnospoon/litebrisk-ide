@@ -80,8 +80,8 @@ actions! {
     EndTour => "End Code Tour", "Code Tours";
 
     // Find / replace
-    Find => "Find", "Find";
-    Replace => "Replace", "Find";
+    Find => "Find…", "Find";
+    Replace => "Replace…", "Find";
     FindInFiles => "Find in Files", "Find";
     ReplaceInFiles => "Replace in Files", "Find";
     FindNext => "Find Next Occurrence", "Find";
@@ -247,7 +247,7 @@ actions! {
     Unsplit => "Unsplit", "Window";
     MoveToOppositeGroup => "Move to Opposite Group", "Window";
     NextSplitter => "Go to Next Splitter", "Window";
-    Settings => "Settings", "File";
+    Settings => "Settings…", "File";
     Keymap => "Keymap", "File";
     CheckForUpdates => "Check for Updates", "Help";
     WhatsNew => "What's New in Litebrisk IDE", "Help";

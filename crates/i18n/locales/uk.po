@@ -140,11 +140,14 @@ msgstr "Попередній крок туру кодом"
 msgid "End Code Tour"
 msgstr "Завершити тур кодом"
 
+msgid "Find…"
+msgstr "Знайти…"
+
 msgid "Find"
 msgstr "Знайти"
 
-msgid "Replace"
-msgstr "Замінити"
+msgid "Replace…"
+msgstr "Замінити…"
 
 msgid "Find in Files"
 msgstr "Знайти у файлах"
@@ -634,6 +637,9 @@ msgstr "Перемістити до протилежної групи"
 
 msgid "Go to Next Splitter"
 msgstr "Перейти до наступного розділювача"
+
+msgid "Settings…"
+msgstr "Налаштування…"
 
 msgid "Keymap"
 msgstr "Розкладка клавіш"
@@ -2101,6 +2107,9 @@ msgstr "Пошук…"
 
 msgid "{n} results"
 msgstr "Результатів: {n}"
+
+msgid "Replace"
+msgstr "Замінити"
 
 msgid "Replace All"
 msgstr "Замінити все"

@@ -140,11 +140,14 @@ msgstr "コードツアーの前のステップ"
 msgid "End Code Tour"
 msgstr "コードツアーを終了"
 
+msgid "Find…"
+msgstr "検索…"
+
 msgid "Find"
 msgstr "検索"
 
-msgid "Replace"
-msgstr "置換"
+msgid "Replace…"
+msgstr "置換…"
 
 msgid "Find in Files"
 msgstr "ファイル内を検索"
@@ -634,6 +637,9 @@ msgstr "反対側のグループへ移動"
 
 msgid "Go to Next Splitter"
 msgstr "次のスプリッターへ移動"
+
+msgid "Settings…"
+msgstr "設定…"
 
 msgid "Keymap"
 msgstr "キーマップ"
@@ -2101,6 +2107,9 @@ msgstr "検索中…"
 
 msgid "{n} results"
 msgstr "{n} 件"
+
+msgid "Replace"
+msgstr "置換"
 
 msgid "Replace All"
 msgstr "すべて置換"

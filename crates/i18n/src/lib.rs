@@ -173,7 +173,8 @@ mod tests {
         }
     }
 
-    /// Every catalog parses, has no duplicate ids, and keeps each placeholder of the English.
+    /// Every catalog parses, has no duplicate ids, and keeps each placeholder of the English
+    /// (a name in braces; an example of JSON is no placeholder).
     #[test]
     fn catalogs_are_consistent() {
         for (code, text) in catalogs() {
@@ -185,7 +186,7 @@ mod tests {
                     continue;
                 }
                 let holes = |s: &str| {
-                    let mut v: Vec<String> = s.split('{').skip(1).filter_map(|p| p.split_once('}').map(|(h, _)| h.to_string())).collect();
+                    let mut v: Vec<String> = s.split('{').skip(1).filter_map(|p| p.split_once('}').map(|(h, _)| h.to_string())).filter(|h| h.chars().all(|c| c.is_alphanumeric() || c == '_')).collect();
                     v.sort();
                     v
                 };

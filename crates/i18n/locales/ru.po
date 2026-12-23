@@ -140,11 +140,14 @@ msgstr "Предыдущий шаг тура по коду"
 msgid "End Code Tour"
 msgstr "Завершить тур по коду"
 
+msgid "Find…"
+msgstr "Найти…"
+
 msgid "Find"
 msgstr "Найти"
 
-msgid "Replace"
-msgstr "Заменить"
+msgid "Replace…"
+msgstr "Заменить…"
 
 msgid "Find in Files"
 msgstr "Найти в файлах"
@@ -634,6 +637,9 @@ msgstr "Переместить в противоположную группу"
 
 msgid "Go to Next Splitter"
 msgstr "Перейти к следующему разделителю"
+
+msgid "Settings…"
+msgstr "Настройки…"
 
 msgid "Keymap"
 msgstr "Раскладка клавиш"
@@ -2101,6 +2107,9 @@ msgstr "Поиск…"
 
 msgid "{n} results"
 msgstr "Результатов: {n}"
+
+msgid "Replace"
+msgstr "Заменить"
 
 msgid "Replace All"
 msgstr "Заменить все"

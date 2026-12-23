@@ -140,11 +140,14 @@ msgstr "代码导览的上一步"
 msgid "End Code Tour"
 msgstr "结束代码导览"
 
+msgid "Find…"
+msgstr "查找…"
+
 msgid "Find"
 msgstr "查找"
 
-msgid "Replace"
-msgstr "替换"
+msgid "Replace…"
+msgstr "替换…"
 
 msgid "Find in Files"
 msgstr "在文件中查找"
@@ -634,6 +637,9 @@ msgstr "移到另一组"
 
 msgid "Go to Next Splitter"
 msgstr "转到下一个拆分区"
+
+msgid "Settings…"
+msgstr "设置…"
 
 msgid "Keymap"
 msgstr "快捷键"
@@ -2101,6 +2107,9 @@ msgstr "正在搜索…"
 
 msgid "{n} results"
 msgstr "{n} 个结果"
+
+msgid "Replace"
+msgstr "替换"
 
 msgid "Replace All"
 msgstr "全部替换"

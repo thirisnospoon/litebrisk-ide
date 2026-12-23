@@ -140,11 +140,14 @@ msgstr "Étape précédente de la visite du code"
 msgid "End Code Tour"
 msgstr "Terminer la visite du code"
 
+msgid "Find…"
+msgstr "Rechercher…"
+
 msgid "Find"
 msgstr "Rechercher"
 
-msgid "Replace"
-msgstr "Remplacer"
+msgid "Replace…"
+msgstr "Remplacer…"
 
 msgid "Find in Files"
 msgstr "Rechercher dans les fichiers"
@@ -634,6 +637,9 @@ msgstr "Déplacer vers le groupe opposé"
 
 msgid "Go to Next Splitter"
 msgstr "Aller au séparateur suivant"
+
+msgid "Settings…"
+msgstr "Paramètres…"
 
 msgid "Keymap"
 msgstr "Raccourcis clavier"
@@ -2101,6 +2107,9 @@ msgstr "Recherche…"
 
 msgid "{n} results"
 msgstr "{n} résultats"
+
+msgid "Replace"
+msgstr "Remplacer"
 
 msgid "Replace All"
 msgstr "Tout remplacer"
