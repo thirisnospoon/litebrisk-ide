@@ -108,6 +108,10 @@ pub struct Memory {
     host: String,
     folder: String,
     pub files: BTreeMap<String, Pair>,
+    /// Unfinished uploads under their temporary names, which a lost connection left there: the
+    /// next upload removes them. Paths in the folder.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) left: Vec<String>,
 }
 
 impl Memory {
@@ -117,7 +121,7 @@ impl Memory {
             .ok()
             .and_then(|t| serde_json::from_str::<Self>(&t).ok())
             .filter(|m| m.host == cfg.host && m.folder == cfg.folder)
-            .unwrap_or_else(|| Self { host: cfg.host.clone(), folder: cfg.folder.clone(), files: BTreeMap::new() })
+            .unwrap_or_else(|| Self { host: cfg.host.clone(), folder: cfg.folder.clone(), files: BTreeMap::new(), left: Vec::new() })
     }
 
     pub fn save(&self, root: &Path) -> std::io::Result<()> {

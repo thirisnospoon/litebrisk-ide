@@ -24,6 +24,8 @@ pub struct Server {
     pub(crate) folder: String,
     /// It does not exist yet.
     pub(crate) missing: bool,
+    /// Temporary files that the lost connection did not let remove.
+    pub(crate) left: Vec<String>,
     ssh: Option<Ssh>,
 }
 
@@ -107,7 +109,7 @@ impl Server {
         let wire = Sftp::start(Box::new(BufReader::new(stdout)) as Box<dyn Read + Send>, Box::new(stdin) as Box<dyn Write + Send>);
         let mut wire = wire.map_err(|e| explain(e, &ssh))?;
         let (folder, missing) = find_folder(&mut wire, cfg.folder.trim()).map_err(|e| explain(e, &ssh))?;
-        Ok(Self { wire, folder, missing, ssh: Some(ssh) })
+        Ok(Self { wire, folder, missing, left: Vec::new(), ssh: Some(ssh) })
     }
 
     /// Over any pair of pipes, for the tests.
@@ -115,7 +117,18 @@ impl Server {
     pub(crate) fn over(r: impl Read + Send + 'static, w: impl Write + Send + 'static, folder: &str) -> Result<Self, String> {
         let mut wire: Wire = Sftp::start(Box::new(r) as Box<dyn Read + Send>, Box::new(w) as Box<dyn Write + Send>).map_err(|e| e.to_string())?;
         let (folder, missing) = find_folder(&mut wire, folder).map_err(|e| e.to_string())?;
-        Ok(Self { wire, folder, missing, ssh: None })
+        Ok(Self { wire, folder, missing, left: Vec::new(), ssh: None })
+    }
+
+    /// Loses the connection after `wait`, for the tests: when it happened.
+    #[cfg(test)]
+    pub(crate) fn cut_after(&self, wait: Duration) -> std::thread::JoinHandle<Instant> {
+        let child = self.ssh.as_ref().unwrap().child.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(wait);
+            platform::process::kill_tree(&mut lock(&child));
+            Instant::now()
+        })
     }
 
     /// The project's folder there, with links resolved.
