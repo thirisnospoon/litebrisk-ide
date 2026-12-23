@@ -4,6 +4,8 @@
 //! preview can follow the editor's scroll position, and headings get GitHub's anchors so
 //! `#section` links can find them.
 
+pub mod shell;
+
 use pulldown_cmark::{Alignment, CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 use std::ops::Range;
 
