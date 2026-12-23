@@ -12,6 +12,8 @@ members = [
     "crates/index",
     "crates/db",
     "crates/history",
+    "crates/compare",
+    "crates/deploy",
     "crates/run",
     "crates/settings",
     "crates/themes",
@@ -65,6 +67,8 @@ git = { path = "crates/git" }
 search = { path = "crates/search" }
 db = { path = "crates/db" }
 history = { path = "crates/history" }
+compare = { path = "crates/compare" }
+deploy = { path = "crates/deploy" }
 run = { path = "crates/run" }
 settings = { path = "crates/settings" }
 themes = { path = "crates/themes" }
@@ -185,6 +189,10 @@ opt-level = "s"
 [profile.release.package.pulldown-cmark]
 opt-level = "s"
 [profile.release.package.http-client]
+opt-level = "s"
+[profile.release.package.compare]
+opt-level = "s"
+[profile.release.package.deploy]
 opt-level = "s"
 [profile.release.package.run]
 opt-level = "s"

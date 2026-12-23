@@ -124,6 +124,7 @@ impl Workspace {
                 v.push(i18n::tr("Loading packages…").into());
             }
         }
+        v.extend(self.file_job.task());
         v.extend(env.iter().map(|t| t.to_string()));
         v
     }

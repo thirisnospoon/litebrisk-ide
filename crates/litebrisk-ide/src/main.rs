@@ -16,6 +16,7 @@ mod data_view;
 mod diff_view;
 mod editor;
 mod file_open;
+mod folder_view;
 mod grid_view;
 mod http_view;
 mod icons;

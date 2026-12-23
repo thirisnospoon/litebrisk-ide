@@ -636,8 +636,9 @@ impl Workspace {
                 run: Rc::new(move |this: &mut Workspace, window, cx| this.open_file(&p, window, cx)),
             });
         }
-        if !is_dir {
-            v.extend(self.compare_menu_entries());
+        v.extend(self.compare_menu_entries());
+        if self.deploy_config().is_some() {
+            v.push(self.deploy_menu(false));
         }
         v.extend(self.git_menu_entries(&path, None, cx));
         if let Some(m) = self.mark_entries(&path, is_dir, root) {

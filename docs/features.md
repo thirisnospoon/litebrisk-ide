@@ -254,7 +254,18 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - Select two files in the Project view (`Ctrl+click` or `Shift+click`) and press `Ctrl+D`, or use Compare Files in the right-click menu: the side-by-side diff opens, the first file on the left (read-only) and the second on the right, editable and saved like any open file.
 - With one file selected, `Ctrl+D` (Compare With…) asks for the other file with a file search.
 - Compare with Clipboard (editor right-click menu, Find Action): the clipboard text against the selection, or against the whole file when nothing is selected (then the right side is editable).
-- Limitations: binary files and files over 20 MB are not compared. No folder comparison yet.
+- Limitations: binary files and files over 20 MB are not shown in the diff.
+
+### Compare folders
+
+- Select two folders in the Project view and press `Ctrl+D` (or Compare Directories in the right-click menu). With one folder selected, Compare With… asks for the other one with the folder dialog; Compare Directories… (Find Action) asks for both, which can be anywhere on the disk.
+- A tab lists every file with its size and date on both sides: only left (←), only right (→), different (≠), and equal ones (=, hidden at first). The four buttons with the counts show and hide them, and Filter files searches the paths. `Enter` or a double click opens the diff, or the file when it is on one side only.
+- The comparison runs in the background, with a count and Cancel (`Esc`). Files of the same size and time are taken as equal, of the same size and another time are compared by content. `F5` compares again.
+- Ignore line endings: files that differ only in LF and CRLF are equal, and say so. `.git` and caches are never compared; `.venv`, `node_modules` and the project's excluded folders are left out until Show excluded is on.
+- Links to folders are not followed: a link is compared by where it leads. Empty folders are listed; files that cannot be read are counted above the list.
+- Copy to Left (`Ctrl+←`) and Copy to Right (`Ctrl+→`) copy the selected files (`Shift`, `Ctrl+click`, `Ctrl+A`). A window first lists what is new, what is overwritten and what of that cannot be brought back. Each file is written beside the old one and then replaces it, with its time kept.
+- Undo Copy (`Ctrl+Z` in the list) brings the last copy back: new files go to the Recycle Bin and overwritten texts come back from Local History, unless they changed since. Local History keeps text up to 2 MB, so an overwritten picture or larger file is lost; the window says which.
+- Limitations: there is no three-way comparison, no copying of links and empty folders, and no deleting from the list.
 
 ## Navigation and search
 
@@ -808,6 +819,20 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
   - Click a review comment (in the diff, or a thread in Overview) to reply in its thread, or to resolve or unresolve it. Resolved threads are marked in Overview.
   - Review: Comment, Approve or Request changes, with a summary. Submit sends the pending line comments with it; Discard pending drops them. Pending comments live only in this window until they are sent.
   - Merge: the header shows the merge state ("Ready to merge", conflicts, failing checks, a required review, behind the base, blocked by protection rules), and the bar lists all of it. The bar offers only the methods the repository allows (merge commit, squash, rebase), plus Delete branch, which follows the repository's setting. Conflicts, a draft and protection rules disable Merge.
+
+## Deployment
+
+- The project's folder on a server, over SFTP. Settings → Build, Execution, Deployment → Deployment, or Tools → Deployment → Configuration…: the host (a name from `~/.ssh/config` or `user@host:port`), the folder there (absolute, or in the home folder), what is never transferred, and Check Connection. It is kept with the project's settings outside the project, so it is not committed.
+- The system's `ssh` makes the connection with your keys or its agent, as for SSH interpreters. Litebrisk IDE asks for no password and stores none; the server needs only SFTP, no shell.
+- Tools → Deployment, and the same submenu in the right-click menus of the Project view and the editor once a server is set up. Upload to… and Download from… take the selected files and folders, or the open file. Upload Changed Files takes what Git shows as changed and what changed since its last upload. Download Files Changed on Server takes the known files that changed there.
+- What is overwritten: before the first transfer a window lists every file. Later it opens only when something would be lost: a file that did not come from here, or one that changed at the other side since the last transfer. Files with the same content are not transferred.
+- Each file is written under a temporary name and then renamed, so a broken connection leaves the old file or the new one, never a half. Permissions of a replaced file are kept. Cancel stops after what was transferred; Continue in Background hides the window, and the status bar shows the progress. Local History keeps the text files that a download overwrites.
+- Nothing is deleted on the server by an upload, also not files that were deleted here (the window says how many). Delete on Server… in the comparison deletes the selected files after a window with their names.
+- Compare with Deployed Version: a file in the diff. Sync with Deployed to…: the selected folder, or the whole project, in the folder comparison, with the server on the left, Upload, Download and Delete on Server….
+- Automatic Upload of saved files (off by default; a switch in the submenu and on the settings page): in the background, for files that are new there or as the last transfer left them. Any other file is left alone with a message. A file saved by closing the window may not get there; Upload Changed Files catches up.
+- Never transferred or compared: `.git`, caches, excluded folders (`.venv`, `node_modules`) and the configuration's own list (at first `.env`, `venv` and the settings of editors).
+- Restricted mode: nothing connects until the project is trusted.
+- Limitations: one server per project; links are not transferred; no FTP or FTPS; hosts that need a typed password are not supported.
 
 ## Database
 

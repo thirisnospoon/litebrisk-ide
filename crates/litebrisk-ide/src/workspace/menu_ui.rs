@@ -287,6 +287,9 @@ impl Workspace {
         }
         if let Some(p) = path {
             v.extend(self.git_menu_entries(&p, Some(&ed), cx));
+            if self.deploy_config().is_some() {
+                v.push(self.deploy_menu(true));
+            }
             v.push(self.path_entries(p));
             v.push(Entry::Item {
                 label: trf("Show in {file_manager}", &[("file_manager", platform::fs::FILE_MANAGER)]),

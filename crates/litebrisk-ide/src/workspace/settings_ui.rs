@@ -5,6 +5,7 @@
 use super::Workspace;
 use crate::theme::ui_px;
 use crate::theme::Theme;
+use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Window};
 use i18n::tr;
@@ -88,6 +89,7 @@ pub(super) enum SetCtl {
     VimClipboard,
     VimCtrl,
     Biome,
+    Deployment,
     Reformat,
     Imports,
     Cancel,
@@ -117,7 +119,7 @@ impl SettingsDialog {
             v.extend((0..3).map(VimEscape));
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
-        v.extend([CommentCol, CommentSpace]);
+        v.extend([CommentCol, CommentSpace, Deployment]);
         v.extend([Biome, Plots, RunHelp, Reformat, Imports, Cancel, Ok]);
         v
     }
@@ -282,6 +284,7 @@ impl Workspace {
             SetCtl::WrapExtra(d) => self.settings_edit(|s| s.soft_wrap_extra_indent = (s.soft_wrap_extra_indent as i32 + d as i32).clamp(0, 16) as u32, window),
             SetCtl::CommentCol => self.settings_edit(|s| s.line_comment_first_column = !s.line_comment_first_column, window),
             SetCtl::CommentSpace => self.settings_edit(|s| s.line_comment_space = !s.line_comment_space, window),
+            SetCtl::Deployment => self.open_deploy_config(window, cx),
             SetCtl::Language => self.language_menu(cx),
             SetCtl::Style(floating) => self.settings_edit(|s| s.floating = floating, window),
             SetCtl::UiSize(d) => self.settings_edit(|s| s.ui_font_size += d as f32, window),
@@ -646,6 +649,13 @@ impl Workspace {
                 .when(focus == Some(c), |b| b.child(crate::ui_kit::focus_ring(crate::ui_kit::RADIUS, if primary { 3. } else { 0. })))
                 .on_click(Self::settings_click(c, cx))
         };
+        let deployment = div()
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .child(div().min_w_0().one_line().child(self.deploy_config().map_or(tr("Not set up for this project").into(), |c| c.place())))
+            .child(chip(("set-deployment", 0), false, tr("Configure…").into(), SetCtl::Deployment).on_click(Self::settings_click(SetCtl::Deployment, cx)))
+            .into_any_element();
         Some(
             div()
                 .absolute()
@@ -739,6 +749,15 @@ impl Workspace {
                                 )
                                 .child(row(tr("Comment code"), comment_col))
                                 .child(row("", comment_space))
+                                .child(
+                                    div()
+                                        .text_size(ui_px(11.))
+                                        .text_color(Theme::text_dim())
+                                        .pt(px(8.))
+                                        .pb(px(2.))
+                                        .child(tr("BUILD, EXECUTION, DEPLOYMENT › DEPLOYMENT")),
+                                )
+                                .child(row(tr("Server"), deployment))
                                 .child(
                                     div()
                                         .text_size(ui_px(11.))
