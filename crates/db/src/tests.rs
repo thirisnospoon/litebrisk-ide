@@ -1,6 +1,66 @@
 use crate::*;
 
 #[test]
+fn the_next_statement_waits_for_a_cancel() {
+    let gate = Gate::default();
+    let cancel = gate.canceller(|| {
+        std::thread::sleep(Duration::from_millis(100));
+        Duration::from_millis(100)
+    });
+    let (told, seen) = std::sync::mpsc::channel();
+    let begun = std::time::Instant::now();
+    cancel.start(move || told.send(()).unwrap());
+    seen.recv().unwrap();
+    gate.pass();
+    assert!(begun.elapsed() >= Duration::from_millis(200));
+    gate.pass();
+    assert!(gate.0.lock().unwrap().is_none(), "once for each cancel");
+
+    let gates = [Gate::default(), Gate::default()];
+    let [a, b] = gates.clone().map(|g| g.canceller(|| Duration::from_secs(60)));
+    let held = gates.clone();
+    let marked = std::sync::atomic::AtomicBool::new(false);
+    (a.and(b).0)(&|| {
+        assert!(held.iter().all(|g| g.0.try_lock().is_err()), "both hold back before the work is told");
+        marked.store(true, std::sync::atomic::Ordering::Relaxed);
+    });
+    assert!(marked.into_inner() && gates.iter().all(|g| g.0.lock().unwrap().is_some()));
+}
+
+#[test]
+fn a_late_cancel_stops_only_its_work() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let path = std::env::temp_dir().join(format!("litebrisk-cancel-{}.csv", new_id()));
+    let text: String = std::iter::once("n\n".to_string()).chain((0..200_000).map(|i| format!("{i}\n"))).collect();
+    std::fs::write(&path, text).unwrap();
+    let format = import::detect(&path, encoding_rs::UTF_8).unwrap();
+    let preview = import::preview(&path, &format, 5).unwrap();
+    // It gets there in its own INSERT, in the ROLLBACK, in the statement after that and when
+    // nothing runs any more.
+    for (late, skip_bad) in [(0, false), (0, true), (45, false), (45, true), (75, false), (150, false)] {
+        let port = fakes::postgres(Duration::from_millis(30), Duration::from_millis(late));
+        let ds = DataSource { driver: Driver::Postgres, host: "127.0.0.1".into(), port, user: "app".into(), ssl: Ssl::Disable, ..DataSource::new(Driver::Postgres) };
+        let mut c = connect(&ds, "", Path::new("."), None).unwrap();
+        let target =
+            import::Target { schema: "public".into(), table: "t".into(), create: true, columns: import::new_columns(Driver::Postgres, &preview), width: 1, skip_bad };
+        let stop = Arc::new(AtomicBool::new(false));
+        let (cancel, flag) = (c.canceller(), stop.clone());
+        let mut asked = false;
+        let e = import::run(c.as_mut(), &path, &format, &target, &stop, &mut |_, _| {
+            if !std::mem::replace(&mut asked, true) {
+                let flag = flag.clone();
+                cancel.start(move || flag.store(true, Ordering::Relaxed));
+            }
+        });
+        assert_eq!(e.unwrap_err(), "Cancelled", "{late} ms, {skip_bad}");
+        for sql in ["SELECT 1", "BEGIN", "INSERT 1", "COMMIT", "SELECT 2"] {
+            assert_eq!(c.run(sql, usize::MAX).map(drop), Ok(()), "{sql} after {late} ms, {skip_bad}");
+        }
+    }
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
 fn split_and_caret() {
     let sql = "select 1;\n-- comment; not a split\nselect 'a;b', \"x;y\" from t; /* ; */\n\ncreate function f() returns int as $$ begin return 1; end $$ language plpgsql;\nselect $1;";
     let parts: Vec<&str> = split_statements(sql, Driver::Postgres).into_iter().map(|r| &sql[r]).collect();

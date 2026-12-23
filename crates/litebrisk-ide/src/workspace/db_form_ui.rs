@@ -88,9 +88,15 @@ impl Work {
     }
 
     pub fn stop(&self) {
-        self.cancel.store(true, Ordering::Relaxed);
-        if let Some(c) = &self.statement {
-            c.cancel();
+        if self.cancel.load(Ordering::Relaxed) {
+            // A second cancel would reach what comes after this work.
+            return;
+        }
+        let cancel = self.cancel.clone();
+        let mark = move || cancel.store(true, Ordering::Relaxed);
+        match &self.statement {
+            Some(c) => c.start(mark),
+            None => mark(),
         }
     }
 }

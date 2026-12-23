@@ -2261,7 +2261,7 @@ impl Workspace {
             A::ManageTask => self.migration_task(false, window, cx),
             A::Stop if self.db.running(cx).is_some() => {
                 if let Some(c) = self.db.running(cx) {
-                    c.cancel();
+                    c.start(|| ());
                 }
                 self.status = tr("Cancelling the running statement…").into();
             }
@@ -2469,7 +2469,10 @@ impl Workspace {
             A::ToggleSoundWhenDone => self.toggle_setting(action, |s| &mut s.sound_when_done, window),
             A::Undo if self.undo_refactor(window, cx) => {}
             _ => {
-                let target = self.focused_editor(window, cx).or_else(|| {
+                // Edit › Lines means the file in its Find field too: the query for Keep / Delete
+                // Lines Matching Find is typed there.
+                let searched = self.active_editor().filter(|e| crate::editor::lines::line_op(action).is_some() && e.read(cx).find_field_focused(window, cx).is_some());
+                let target = searched.cloned().or_else(|| self.focused_editor(window, cx)).or_else(|| {
                     matches!(action, A::Undo | A::Redo | A::Copy | A::Paste | A::SelectAll | A::CommentLine | A::ShowWhitespaces)
                         .then(|| self.active_editor().cloned())
                         .flatten()

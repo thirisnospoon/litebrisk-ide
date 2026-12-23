@@ -9,7 +9,7 @@ mod smart;
 mod sum;
 
 use ropey::Rope;
-pub use ropey::Rope as TextRope;
+pub use ropey::{Rope as TextRope, RopeSlice};
 pub use sum::sum;
 use std::ops::Range;
 use std::time::{Duration, Instant};

@@ -21,6 +21,8 @@ mod env;
 pub mod fakes;
 pub mod import;
 pub mod kinds;
+#[cfg(test)]
+mod live_tests;
 pub mod log;
 mod meta;
 mod mongo;
@@ -58,7 +60,7 @@ pub use tokens::HOLE;
 
 use serde::{Deserialize, Serialize};
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 /// Default page size for result sets.
@@ -485,17 +487,64 @@ pub struct Schema {
     pub tables: Vec<Table>,
 }
 
-/// Cancels the statement currently running on a connection, from any thread (Ctrl+F2).
+/// Cancels the statement currently running on a connection, from any thread (Ctrl+F2). It is
+/// given what tells the work around the statement to end, and calls that first.
 #[derive(Clone)]
-pub struct Canceller(Arc<dyn Fn() + Send + Sync>);
+pub struct Canceller(Arc<CancelFn>);
+
+type CancelFn = dyn Fn(&dyn Fn()) + Send + Sync;
 
 impl Canceller {
     pub fn new(cancel: impl Fn() + Send + Sync + 'static) -> Self {
-        Self(Arc::new(cancel))
+        Self(Arc::new(move |mark| {
+            mark();
+            cancel()
+        }))
     }
 
+    /// Cancels on both of two different connections.
+    pub fn and(self, other: Canceller) -> Canceller {
+        // Each is ready before the work is told to end, whichever it is busy with.
+        Canceller(Arc::new(move |mark| (self.0)(&|| (other.0)(mark))))
+    }
+
+    /// Can wait for the server.
     pub fn cancel(&self) {
-        (self.0)()
+        (self.0)(&|| ())
+    }
+
+    /// Does not wait, for the UI thread. `mark` is what the work looks at between statements.
+    pub fn start(&self, mark: impl Fn() + Send + 'static) {
+        let cancel = self.0.clone();
+        std::thread::spawn(move || cancel(&mark));
+    }
+}
+
+/// Servers that take a cancel over another connection stop whatever statement runs when it
+/// arrives. The next one, perhaps the ROLLBACK of the cancelled work, has to wait for that.
+/// The time until which it waits.
+#[derive(Clone, Default)]
+pub(crate) struct Gate(Arc<Mutex<Option<Instant>>>);
+
+impl Gate {
+    /// Before each statement.
+    pub fn pass(&self) {
+        let until = self.0.lock().unwrap_or_else(|p| p.into_inner()).take();
+        if let Some(left) = until.and_then(|u| u.checked_duration_since(Instant::now())) {
+            std::thread::sleep(left);
+        }
+    }
+
+    /// `send` gives the time the cancel may still need to arrive.
+    pub fn canceller(&self, send: impl Fn() -> Duration + Send + Sync + 'static) -> Canceller {
+        let gate = self.clone();
+        Canceller(Arc::new(move |mark| {
+            let mut until = gate.0.lock().unwrap_or_else(|p| p.into_inner());
+            // Not before: work that ends itself would go past the gate.
+            mark();
+            let late = send();
+            *until = Some(Instant::now() + late);
+        }))
     }
 }
 

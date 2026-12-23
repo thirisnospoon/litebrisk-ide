@@ -157,13 +157,22 @@ impl Server {
     /// Uploads the agreed files. Stops at a broken connection or a cancel; what was
     /// transferred by then is remembered.
     pub fn upload(&mut self, root: &Path, items: &[Item], memory: &mut Memory, progress: &Progress) -> Outcome {
+        for rel in std::mem::take(&mut memory.left) {
+            // The memory is a file of the project: nothing else is removed on its word.
+            if is_unfinished(&rel) && matches!(self.wire.remove(&self.path(&rel)), Err(Error::Broken(_))) {
+                memory.left.push(rel);
+            }
+        }
         let mut folders = HashSet::new();
-        self.each(items, progress, |s, item, out| {
+        let out = self.each(items, progress, |s, item, out| {
             let pair = s.send_file(&root.join(&item.rel), s.path(&item.rel), item.remote, &mut folders, progress)?;
             out.bytes += pair.local.size;
             memory.files.insert(item.rel.clone(), pair);
             Ok(())
-        })
+        });
+        let folder = format!("{}/", self.folder.trim_end_matches('/'));
+        memory.left.extend(self.left.drain(..).filter_map(|p| p.strip_prefix(&folder).map(String::from)));
+        out
     }
 
     pub fn download(&mut self, root: &Path, items: &[Item], memory: &mut Memory, progress: &Progress) -> Outcome {
@@ -246,8 +255,9 @@ impl Server {
             self.replace(&tmp, &path, there.is_some())
         });
         if let Err(e) = done {
-            // On a broken connection it stays there, under its temporary name.
-            let _ = self.wire.remove(&tmp);
+            if matches!(self.wire.remove(&tmp), Err(Error::Broken(_))) {
+                self.left.push(tmp);
+            }
             return Err(e);
         }
         let remote = self.wire.stat(&path)?.map(|s| stamp(&s)).ok_or(Error::NotFound)?;
@@ -342,6 +352,12 @@ pub(crate) fn refused(why: &str) -> Error {
 
 pub(crate) fn changed_meanwhile() -> Error {
     Error::Refused(tr("The file on the server changed meanwhile: look at the list again").into())
+}
+
+/// A file in the project's folder that [`beside`] named for an upload.
+fn is_unfinished(rel: &str) -> bool {
+    let mut parts = rel.rsplit('/');
+    parts.next().is_some_and(|name| name.starts_with(".litebrisk-upload-")) && parts.all(|p| !p.is_empty() && p != "..")
 }
 
 /// A temporary name in the folder of `path`.

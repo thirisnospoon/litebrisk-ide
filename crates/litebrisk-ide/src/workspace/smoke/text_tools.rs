@@ -118,6 +118,25 @@ impl Workspace {
                 ed.update(cx, |e, _| e.reset_lines_for_smoke()).ok();
             }
 
+            // From the Find field, where the query was just typed, too.
+            let _ = this.update_in(cx, |t, window, cx| {
+                if let Some(e) = t.active_editor().cloned() {
+                    e.update(cx, |e, cx| e.smoke_set_find("alpha", None, false, false, window, cx));
+                }
+                t.dispatch(Action::KeepMatchingLines, window, cx);
+            });
+            wait_idle(&ed, cx).await;
+            let kept = ed.read_with(cx, |e, _| print_of(e)).unwrap_or_default();
+            check(kept.1 < original.1, format!("Keep Lines Matching Find works from the Find field: {} lines", kept.1));
+            let _ = this.update_in(cx, |t, window, cx| {
+                if let Some(e) = t.active_editor().cloned() {
+                    e.update(cx, |e, cx| {
+                        e.buffer.undo();
+                        e.close_find(window, cx);
+                    });
+                }
+            });
+
             // A selection: only its lines are sorted.
             let _ = ed.update(cx, |e, _| {
                 let (a, b) = (e.buffer.line_start(2), e.buffer.line_start(6));

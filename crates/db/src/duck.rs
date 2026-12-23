@@ -158,10 +158,10 @@ impl Connection for Duck {
 
     fn canceller(&self) -> Canceller {
         let stdin = self.stdin.clone();
-        Canceller(Arc::new(move || {
+        Canceller::new(move || {
             // A process that has ended has nothing to cancel.
             let _ = send(&stdin, &json!({ "cancel": true }));
-        }))
+        })
     }
 
     fn server_version(&mut self) -> String {

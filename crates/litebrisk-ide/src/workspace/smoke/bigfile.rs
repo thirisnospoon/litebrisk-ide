@@ -13,6 +13,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
+use text::lines::LineOp;
 
 type This = WeakEntity<Workspace>;
 
@@ -197,6 +198,23 @@ async fn measure(this: &This, cx: &mut AsyncWindowContext, file: PathBuf) {
     for _ in 0..30 {
         act(this, cx, Action::Undo);
     }
+    if is_big {
+        for a in [Action::SortLinesAscending, Action::SortLinesIgnoreCase, Action::RemoveDuplicateLines] {
+            pause(cx, 1500).await;
+            worst.set(0.0);
+            let t = Instant::now();
+            act(this, cx, a);
+            let mut peak = 0;
+            while !big(this, cx, |v, _, _| v.smoke_idle()).unwrap_or(true) {
+                peak = peak.max(platform::process::memory().unwrap_or_default().1);
+                pause(cx, 10).await;
+            }
+            let took = t.elapsed();
+            let status = this.update(cx, |this, _| this.status.clone()).unwrap_or_default();
+            line(a.info().title, format!("{took:.0?}, peak private {} MB, {}, {status:?}", peak >> 20, blocked()));
+            act(this, cx, Action::Undo);
+        }
+    }
     let version = |this: &mut Workspace, cx: &mut Context<Workspace>| match (this.active_big(), this.active_editor()) {
         (Some(v), _) => v.read(cx).smoke_version(),
         (_, Some(e)) => e.read(cx).buffer.version(),
@@ -321,6 +339,74 @@ async fn check(this: &This, cx: &mut AsyncWindowContext) -> Vec<String> {
     until(this, cx, |v| !v.dirty() && !v.saving()).await;
     let (want, ..) = text::encoding::encoding_rs::WINDOWS_1251.encode("рядок № 345\tпошук\r\n");
     test("replace all and save", std::fs::read(&p).is_ok_and(|b| b == want.repeat(600_000)), String::new());
+
+    // --- Edit › Lines: as the pure functions do it, one undo step, a part, Cancel, the limit. ---
+    let mut rows = String::new();
+    for i in 0..500_000u32 {
+        let n = i.wrapping_mul(2_654_435_761) >> 12;
+        rows.push_str(&if i % 40 == 0 { "\r\n".into() } else { format!("{} Рядок {}{}\r\n", n % 5000, n % 700, if i % 3 == 0 { "  " } else { "" }) });
+    }
+    let p = write("list.txt", rows.as_bytes());
+    open(this, cx, &p);
+    until(this, cx, BigView::smoke_idle).await;
+    big(this, cx, |v, window, cx| v.smoke_find("Рядок 69", None, window, cx));
+    until(this, cx, BigView::smoke_idle).await;
+    let wanted = |l: &str| l.contains("Рядок 69");
+    for (a, op) in [
+        (Action::SortLinesAscending, LineOp::SortAscending),
+        (Action::SortLinesDescending, LineOp::SortDescending),
+        (Action::SortLinesIgnoreCase, LineOp::SortCaseInsensitive),
+        (Action::SortLinesNumeric, LineOp::SortNumeric),
+        (Action::SortLinesByLength, LineOp::SortByLength),
+        (Action::RemoveDuplicateLines, LineOp::RemoveDuplicates),
+        (Action::RemoveDuplicateLinesSorted, LineOp::RemoveDuplicatesSorted),
+        (Action::RemoveEmptyLines, LineOp::RemoveEmpty),
+        (Action::TrimTrailingWhitespace, LineOp::TrimTrailing),
+        (Action::ReverseLines, LineOp::Reverse),
+        (Action::KeepMatchingLines, LineOp::KeepMatching),
+        (Action::DeleteMatchingLines, LineOp::DeleteMatching),
+    ] {
+        // Without giving the text the keyboard first: the search field has it.
+        let _ = this.update_in(cx, |this, window, cx| this.dispatch(a, window, cx));
+        until(this, cx, BigView::smoke_idle).await;
+        let done = content(this, cx) == text::lines::apply(&rows, op, Some(&wanted));
+        act(this, cx, Action::Undo);
+        let back = content(this, cx) == rows && big(this, cx, |v, _, _| v.dirty()) == Some(false);
+        let status = this.update(cx, |this, _| this.status.clone()).unwrap_or_default();
+        test(a.info().title, done && back, format!("{status:?}"));
+    }
+    act(this, cx, Action::ShuffleLines);
+    until(this, cx, BigView::smoke_idle).await;
+    let shuffled = content(this, cx);
+    let sorted = |t: &str| text::lines::apply(t, LineOp::SortAscending, None);
+    test("shuffle", shuffled != rows && sorted(&shuffled) == sorted(&rows), String::new());
+    act(this, cx, Action::Undo);
+    let starts: Vec<usize> = std::iter::once(0).chain(rows.match_indices('\n').map(|m| m.0 + 1)).take(6).collect();
+    big(this, cx, |v, _, cx| v.smoke_select(starts[1] + 2, starts[4], cx));
+    act(this, cx, Action::SortLinesNumeric);
+    until(this, cx, BigView::smoke_idle).await;
+    let part = text::lines::apply(&rows[starts[1]..starts[4]], LineOp::SortNumeric, None);
+    let want = format!("{}{part}{}", &rows[..starts[1]], &rows[starts[4]..]);
+    let at = big(this, cx, |v, _, _| v.smoke_selection()).unwrap_or_default();
+    test("only the selected lines", content(this, cx) == want && at == (starts[1]..starts[4]), format!("{at:?}"));
+    act(this, cx, Action::Undo);
+    big(this, cx, |v, _, cx| v.smoke_select(0, 0, cx));
+    act(this, cx, Action::SortLinesAscending);
+    big(this, cx, |v, _, _| v.smoke_cancel());
+    until(this, cx, BigView::smoke_idle).await;
+    let status = this.update(cx, |this, _| this.status.clone()).unwrap_or_default();
+    test("cancelled", content(this, cx) == rows && status.contains("cancelled"), status);
+    let p = write("empty lines.txt", &b"\n".repeat(26 << 20));
+    open(this, cx, &p);
+    until(this, cx, BigView::smoke_idle).await;
+    act(this, cx, Action::SortLinesIgnoreCase);
+    until(this, cx, BigView::smoke_idle).await;
+    let status = this.update(cx, |this, _| this.status.clone()).unwrap_or_default();
+    test("too many lines are refused", status.contains("over the limit"), status);
+    act(this, cx, Action::RemoveEmptyLines);
+    until(this, cx, BigView::smoke_idle).await;
+    test("but may be removed", content(this, cx).is_empty(), String::new());
+    act(this, cx, Action::Undo);
 
     // --- A log: levels, text, following, rotation, the switch. ---
     let record = "2026-12-23 10:00:00 INFO start\n2026-12-23 10:00:01 ERROR failed\nTraceback (most recent call last):\n  File \"a.py\", line 1\n2026-12-23 10:00:02 DEBUG x\n";

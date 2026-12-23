@@ -60,22 +60,10 @@ impl Editor {
         if self.edits_blocked() || self.lines.busy {
             return;
         }
-        let matcher = match op {
-            LineOp::KeepMatching | LineOp::DeleteMatching => {
-                let opts = self.find.as_ref().map(|f| f.opts.clone()).unwrap_or_else(|| self.last_find.clone());
-                match (!opts.query.is_empty()).then(|| search::Query::new(&super::find::search_options(&opts))) {
-                    Some(Ok(q)) => Some(Arc::new(q)),
-                    Some(Err(e)) => {
-                        cx.emit(EditorEvent::Status(trf("Find query: {error}", &[("error", &e.to_string())])));
-                        return;
-                    }
-                    None => {
-                        cx.emit(EditorEvent::Status(tr("Type a Find query first (Ctrl+F): the lines are matched against it").into()));
-                        return;
-                    }
-                }
-            }
-            _ => None,
+        let opts = self.find.as_ref().map_or(&self.last_find, |f| &f.opts);
+        let matcher = match matcher(op, &super::find::search_options(opts)) {
+            Ok(m) => m,
+            Err(why) => return cx.emit(EditorEvent::Status(why)),
         };
         let started = Instant::now();
         let scopes = self.line_scopes();
@@ -85,7 +73,7 @@ impl Editor {
         self.lines.busy = true;
         let job = cx.background_executor().spawn(async move {
             let m = matcher.map(|q| move |l: &str| !q.ranges(l, 1).is_empty());
-            let pred = m.as_ref().map(|f| f as &(dyn Fn(&str) -> bool + Sync));
+            let pred = m.as_ref().map(|f| f as &dyn Fn(&str) -> bool);
             let mut before = 0;
             let mut after = 0;
             let edits: Vec<(Range<usize>, String)> = scopes
@@ -132,11 +120,7 @@ impl Editor {
                 } else {
                     e.buffer.selections = placed.into_iter().map(|r| text::Selection { anchor: r.start, head: r.end, goal_col: None }).collect();
                 }
-                let removed = before.saturating_sub(after);
-                let args = [("operation", label(op)), ("removed", &removed.to_string()), ("before", &before.to_string())];
-                let status =
-                    if removed > 0 { trf("{operation}: {removed} of {before} lines removed", &args) } else { trf("{operation}: {before} lines", &args) };
-                cx.emit(EditorEvent::Status(status));
+                cx.emit(EditorEvent::Status(summary(op, before, after)));
                 e.lines.last = Some((op, started.elapsed().as_secs_f32() * 1000.0));
                 cx.notify();
             });
@@ -154,6 +138,31 @@ impl Editor {
     #[cfg(feature = "smoke")]
     pub fn lines_state(&self) -> (Option<(LineOp, f32)>, bool) {
         (self.lines.last, self.lines.busy)
+    }
+}
+
+/// The Find query that Keep / Delete Lines Matching Find go by, or why there is none.
+pub fn matcher(op: LineOp, opts: &search::Options) -> Result<Option<Arc<search::Query>>, String> {
+    if !matches!(op, LineOp::KeepMatching | LineOp::DeleteMatching) {
+        return Ok(None);
+    }
+    if opts.query.is_empty() {
+        return Err(tr("Type a Find query first (Ctrl+F): the lines are matched against it").into());
+    }
+    match search::Query::new(opts) {
+        Ok(q) => Ok(Some(Arc::new(q))),
+        Err(e) => Err(trf("Find query: {error}", &[("error", &e.to_string())])),
+    }
+}
+
+/// What an operation did, for the status bar.
+pub fn summary(op: LineOp, before: usize, after: usize) -> String {
+    let removed = before.saturating_sub(after);
+    let args = [("operation", label(op)), ("removed", &removed.to_string()), ("before", &before.to_string())];
+    if removed > 0 {
+        trf("{operation}: {removed} of {before} lines removed", &args)
+    } else {
+        trf("{operation}: {before} lines", &args)
     }
 }
 

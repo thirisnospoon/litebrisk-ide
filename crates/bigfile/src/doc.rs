@@ -163,7 +163,12 @@ impl Doc {
 
     /// Another whole text (formatted, everything replaced) as one step.
     pub fn set_rope(&mut self, rope: TextRope, selection: Selection) {
-        self.step(self.rope.len_bytes());
+        self.set_part(rope, self.rope.len_bytes(), selection);
+    }
+
+    /// A text that differs from the present one in about `replaced` bytes of it, as one step.
+    pub fn set_part(&mut self, rope: TextRope, replaced: usize, selection: Selection) {
+        self.step(replaced);
         self.rope = rope;
         self.selection = selection;
         self.last = None;
@@ -306,10 +311,22 @@ impl Doc {
     /// The lines the selection covers, from the first one's start to the start of the line
     /// after them. A selection that ends at a line's start does not include it.
     fn lines(&self) -> Range<usize> {
+        let (first, last) = self.selected_lines();
+        self.rope.line_to_byte(first)..if last + 1 < self.rope.len_lines() { self.rope.line_to_byte(last + 1) } else { self.rope.len_bytes() }
+    }
+
+    /// The first and the last line of [`Doc::lines`].
+    fn selected_lines(&self) -> (usize, usize) {
         let r = self.selection.range();
         let last = if !r.is_empty() && r.end == self.line_start(r.end) { self.step_char(r.end, false) } else { r.end };
-        let l = self.rope.byte_to_line(last);
-        self.line_start(r.start)..if l + 1 < self.rope.len_lines() { self.rope.line_to_byte(l + 1) } else { self.rope.len_bytes() }
+        (self.rope.byte_to_line(r.start), self.rope.byte_to_line(last))
+    }
+
+    /// What a Lines operation works on: the lines of a selection over two or more, else all of
+    /// them. Sorting one line does nothing, so a word or a Find match does not narrow it.
+    pub fn line_scope(&self) -> Range<usize> {
+        let (first, last) = self.selected_lines();
+        if first == last { 0..self.rope.len_bytes() } else { self.lines() }
     }
 
     // --- Editing ------------------------------------------------------------------------
@@ -505,6 +522,22 @@ mod tests {
         assert_eq!(text(&e), "\n");
         e.delete(|d, at| d.step_char(at, false));
         assert_eq!(text(&e), "");
+    }
+
+    #[test]
+    fn lines_to_work_on() {
+        let mut d = doc("a\nbb\nc\nd");
+        let mut scope = |anchor, head| {
+            d.select(Selection { anchor, head });
+            d.line_scope()
+        };
+        for all in [(0, 0), (2, 4), (2, 5), (8, 7)] {
+            assert_eq!(scope(all.0, all.1), 0..8, "{all:?}");
+        }
+        assert_eq!(scope(1, 3), 0..5);
+        assert_eq!(scope(7, 3), 2..7);
+        assert_eq!(scope(3, 8), 2..8);
+        assert_eq!(doc("").line_scope(), 0..0);
     }
 
     #[test]

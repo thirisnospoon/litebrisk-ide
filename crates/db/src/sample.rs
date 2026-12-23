@@ -120,7 +120,7 @@ pub fn rules(c: &mut dyn Connection, schema: &str, table: &str, columns: &[Colum
     let at = |n: &str| columns.iter().position(|c| c.name == n);
     let all = |names: &[String]| names.iter().map(|n| at(n)).collect::<Option<Vec<usize>>>();
     let mut enums = Vec::new();
-    if d == Driver::Postgres && columns.iter().any(|c| c.type_name == "USER-DEFINED") {
+    if d == Driver::Postgres {
         let q = format!(
             "SELECT a.attname, e.enumlabel FROM pg_attribute a JOIN pg_enum e ON e.enumtypid = a.atttypid JOIN pg_class t ON t.oid = a.attrelid JOIN pg_namespace n ON n.oid = t.relnamespace \
              WHERE n.nspname = {} AND t.relname = {} ORDER BY e.enumsortorder",
@@ -413,6 +413,8 @@ pub fn fill(c: &mut dyn Connection, rules: &Rules, seed: u64, count: usize, canc
         Ok(()) if spec.transactions => c.transaction(Tx::Commit),
         r => r,
     };
+    // The statement a cancel stops fails with the words of its database.
+    let r = r.map_err(|e| if cancel.load(Ordering::Relaxed) { "Cancelled".into() } else { e });
     match r {
         Ok(()) => Ok(done),
         Err(e) if spec.transactions => {

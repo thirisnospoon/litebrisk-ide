@@ -313,6 +313,7 @@ struct Job<'a> {
     table: String,
     columns: Vec<(String, Kind)>,
     skip_bad: bool,
+    cancel: &'a AtomicBool,
     report: Report,
 }
 
@@ -337,14 +338,16 @@ pub fn run(conn: &mut dyn Connection, path: &Path, format: &Format, target: &Tar
     }
     let made = if target.create && inside { conn.run(&create, 0).map(drop) } else { Ok(()) };
     let columns = target.columns.iter().map(|c| (c.name.clone(), Kind::of(&c.type_name))).collect();
-    let mut job = Job { conn, table, columns, skip_bad: target.skip_bad, report: Report::default() };
-    let done = made.and_then(|()| job.read(Records::new(f, format), format.header, target, cancel, progress));
+    let mut job = Job { conn, table, columns, skip_bad: target.skip_bad, cancel, report: Report::default() };
+    let done = made.and_then(|()| job.read(Records::new(f, format), format.header, target, progress));
     let Job { conn, table, report, .. } = job;
     let done = match done {
         Ok(()) if spec.transactions => conn.transaction(Tx::Commit),
         r => r,
     };
     if let Err(e) = done {
+        // The statement a cancel stops fails with the words of its database.
+        let e = if cancel.load(Ordering::Relaxed) { "Cancelled".into() } else { e };
         if spec.transactions {
             // The error to show is the one that led here.
             let _ = conn.transaction(Tx::Rollback);
@@ -358,7 +361,7 @@ pub fn run(conn: &mut dyn Connection, path: &Path, format: &Format, target: &Tar
 }
 
 impl Job<'_> {
-    fn read<R: Read>(&mut self, mut records: Records<R>, header: bool, target: &Target, cancel: &AtomicBool, progress: Progress) -> Result<(), String> {
+    fn read<R: Read>(&mut self, mut records: Records<R>, header: bool, target: &Target, progress: Progress) -> Result<(), String> {
         let most = self.conn.driver().spec().insert_rows;
         let (mut batch, mut size) = (Vec::new(), 0);
         let mut first = header;
@@ -367,7 +370,7 @@ impl Job<'_> {
             if std::mem::take(&mut first) {
                 continue;
             }
-            if cancel.load(Ordering::Relaxed) {
+            if self.cancel.load(Ordering::Relaxed) {
                 return Err("Cancelled".into());
             }
             match self.values(&r, target) {
@@ -432,7 +435,8 @@ impl Job<'_> {
         }
         for (line, row) in lines.into_iter().zip(rows) {
             match self.guarded(&[row], true) {
-                Err(e) if e.contains("Cancelled") || e.contains("interrupted") => return Err(e),
+                // Not a row to leave out: a cancel stopped it.
+                Err(e) if self.cancel.load(Ordering::Relaxed) => return Err(e),
                 Err(e) => self.bad(line, e.lines().next().unwrap_or_default().to_string())?,
                 Ok(()) => {}
             }
@@ -562,6 +566,11 @@ mod tests {
         go.store(false, Ordering::Relaxed);
         let new = Target { skip_bad: true, ..new };
         assert_eq!(run(&mut c, &p, &format, &new, &go, &mut |_, _| {}).unwrap().inserted, 3000);
+        // A refusal that only speaks of a cancel is one of its row.
+        c.run("create trigger no before insert on t when new.id = 5 begin select raise(abort, 'Cancelled orders are closed'); end", 0).unwrap();
+        c.run("delete from t", 0).unwrap();
+        let r = run(&mut c, &p, &format, &target, &go, &mut |_, _| {}).unwrap();
+        assert_eq!((r.inserted, r.skipped), (2998, 4));
     }
 
     #[test]

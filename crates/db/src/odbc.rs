@@ -529,7 +529,7 @@ impl Connection for Odbc {
 
     fn canceller(&self) -> Canceller {
         let r = self.running.clone();
-        Canceller(Arc::new(move || r.cancel()))
+        Canceller::new(move || r.cancel())
     }
 
     fn server_version(&mut self) -> String {

@@ -18,4 +18,6 @@ pub use server::Server;
 pub use transfer::{local_files, Direction, Item, Outcome, Plan, Status};
 
 #[cfg(test)]
+mod live_tests;
+#[cfg(test)]
 mod tests;

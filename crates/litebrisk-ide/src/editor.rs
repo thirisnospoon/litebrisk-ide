@@ -56,7 +56,7 @@ mod inlay;
 mod line_card;
 mod line_end;
 pub mod test_failures;
-mod lines;
+pub(crate) mod lines;
 mod local_sig;
 mod lsp;
 mod map;

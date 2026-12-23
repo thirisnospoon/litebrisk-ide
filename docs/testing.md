@@ -476,9 +476,9 @@ Checks the name of the column at the caret; the table of `prices.csv` (rows, hea
 
 Folder: empty. Writes files of up to 25 MB into `дані 1`, a folder with a space and Cyrillic letters.
 
-Checks: JSON on one line is loaded, offered for formatting, formatted as one undo step with the caret on its token, minified back to the same bytes, and kept when it is broken; Save All; a change on disk under unsaved edits asks and does not overwrite; closing a tab with edits saves first; search, Replace All and saving in the system's legacy code page with CRLF; a large log opens in the Log view, its errors come with their traces, new lines are followed, a rotated file is read again, and the switch goes to the editor and back; a binary file opens as hex, with search and an address.
+Checks: JSON on one line is loaded, offered for formatting, formatted as one undo step with the caret on its token, minified back to the same bytes, and kept when it is broken; Save All; a change on disk under unsaved edits asks and does not overwrite; closing a tab with edits saves first; search, Replace All and saving in the system's legacy code page with CRLF; every Edit › Lines operation gives what the pure functions give, as one undo step, on a selection only, is cancelled, and is refused when it would take too much memory; a large log opens in the Log view, its errors come with their traces, new lines are followed, a rotated file is read again, and the switch goes to the editor and back; a binary file opens as hex, with search and an address.
 
-`LITEBRISK_IDE_SMOKE_BIGFILE=<file>` measures one file instead and prints `bench:` lines: the time to the first text and to all of it, frames while scrolling, going to the middle, typing, searching, saving and formatting, with the longest time the UI thread was busy and the memory. The file is edited and saved: use a copy.
+`LITEBRISK_IDE_SMOKE_BIGFILE=<file>` measures one file instead and prints `bench:` lines: the time to the first text and to all of it, frames while scrolling, going to the middle, typing, searching, saving, sorting lines, removing duplicates and formatting, with the longest time the UI thread was busy and the memory. The file is edited and saved: use a copy.
 
 ### `LITEBRISK_IDE_SMOKE_FILEOPEN=1`
 
@@ -890,7 +890,7 @@ Checks the database diagram: its relations, the mouse on a table, a click, the w
 
 ### Live servers
 
-`cargo test -p db -- --ignored` runs `postgres_live`, `postgres_live_tree_and_edits` and `mysql_live` against the servers in `LITEBRISK_IDE_TEST_PG_URL` and `LITEBRISK_IDE_TEST_MYSQL_URL` (they skip when unset). They create and drop their own schema or tables. For PostgreSQL in a container on dev-server, reached through an SSH tunnel (Git Bash):
+`cargo test -p db -- --ignored` runs `postgres_live`, `postgres_live_tree_and_edits` and `mysql_live` against the servers in `LITEBRISK_IDE_TEST_PG_URL` and `LITEBRISK_IDE_TEST_MYSQL_URL` (they skip when unset). They create and drop their own schema or tables. `live_tests` goes on with what the Database window is built from: for PostgreSQL the tree with exact types, every type written and read back, plans, a file of 200,000 rows (cancelled, then whole), sample rows, and two databases that are compared and made equal by the script; it makes databases of its own (`litebrisk_types`, `litebrisk_import`, `litebrisk_a`, `litebrisk_b`) and drops them. For Redis or Valkey in `LITEBRISK_IDE_TEST_REDIS_URL` (`redis://:password@host:port/0`) every kind of value, binary names, 30,000 keys, a 5 MB value, a wrong password and a cancelled command; it empties database 9. For PostgreSQL in a container on dev-server, reached through an SSH tunnel (Git Bash):
 
 ```sh
 ssh dev-server 'docker run -d --name litebrisk-pg-test --label litebrisk.test=1 -e POSTGRES_PASSWORD=litebrisk -p 127.0.0.1:55432:5432 postgres:16-alpine'
@@ -898,6 +898,16 @@ ssh -N -L 55432:127.0.0.1:55432 dev-server &
 LITEBRISK_IDE_TEST_PG_URL=postgresql://postgres:litebrisk@127.0.0.1:55432/postgres cargo test -p db -- --ignored postgres_live
 kill %1; ssh dev-server 'docker rm -f litebrisk-pg-test'
 ```
+
+`cargo test -p deploy live_tests -- --ignored` goes through deployment and the server's files with a real OpenSSH server: `LITEBRISK_IDE_TEST_SSH` is the host as `ssh` takes it (a key login), `LITEBRISK_IDE_TEST_SSH_FOLDER` an existing folder there. Each test works in a new folder in it and deletes that. It uploads names with spaces, quotes and Cyrillic, meets a file that changed there, links, a folder without permission and names that are not UTF-8, and transfers 32 MB, which it also cancels and interrupts.
+
+`LITEBRISK_IDE_TEST_GITHUB=owner/name cargo test -p hub live_tests -- --ignored` reads the runs, jobs, logs, annotations, names of artifacts and issues of a repository through the signed-in `gh`. It writes nothing and downloads no artifact.
+
+### `LITEBRISK_IDE_SMOKE_DBLIVE=1`
+
+Folder: empty. Needs a PostgreSQL in `LITEBRISK_IDE_TEST_PG_URL` whose user may create databases (it makes `litebrisk_smoke_a` and `litebrisk_smoke_b`), and for its last part a Redis or Valkey in `LITEBRISK_IDE_TEST_REDIS_URL` (its database 9 is emptied).
+
+The Database window on real servers: several statements, an error with the server's hint, `pg_sleep` that is stopped; a table's pages, sort, filter, a saved and a refused change; completion of a JOIN and in a Python string; the plan, also measured; a file of 120,000 rows whose import is cancelled and then ends; sample rows with an enumeration and a foreign key; two databases that are compared, the script run, and compared again; the diagram; and in Redis changes that ask first. Drops its databases at the end and exits with code 1 on a failed check. `=grid`, `plan`, `import`, `sample`, `differences`, `diagram` and `redis` stop there, for screenshots, and leave the databases.
 
 ## Settings, history and TODO
 

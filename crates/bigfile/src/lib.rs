@@ -11,6 +11,7 @@ pub mod doc;
 pub mod find;
 pub mod hex;
 pub mod lex;
+pub mod lines;
 pub mod load;
 pub mod log;
 pub mod paged;

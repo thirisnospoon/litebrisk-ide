@@ -432,6 +432,18 @@ fn an_interrupted_upload_leaves_the_old_file_whole() {
             assert_eq!(out.failed.len(), 1, "nothing else is tried on a broken connection");
         }
         assert!(p.memory.files.is_empty());
+        // What a lost connection left there goes with the next upload; a memory that was made up
+        // removes nothing else.
+        let left = temporary(&files).len();
+        assert_eq!((left, p.memory.left.len()), if ways.full { (0, 0) } else { (1, 1) });
+        p.memory.save(&p.root).unwrap();
+        p.memory = Memory::load(&p.root, &Config::default());
+        p.memory.left.extend(["b.py", "../srv/.litebrisk-upload-1", "/srv/.litebrisk-upload-1"].map(String::from));
+        files.lock().unwrap().insert("/srv/.litebrisk-upload-1".into(), node(FILE, b""));
+        let mut s = connect_with(&files, "/srv", Ways::default());
+        assert_eq!(p.upload(&mut s, &["a.py"]).done, 1);
+        assert_eq!((temporary(&files), text(&files, "/srv/b.py").as_deref()), (vec!["/srv/.litebrisk-upload-1".to_string()], Some("old")));
+        assert!(p.memory.left.is_empty());
     }
 }
 
