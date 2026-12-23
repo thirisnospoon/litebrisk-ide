@@ -607,19 +607,20 @@ impl Case<'_> {
         let what = if m == "Expecting value: line 1 column 1 (char 0)" {
             mark("This is not JSON: it is empty, or begins with something else, such as an HTML page.")
         } else if m.starts_with("Expecting property name enclosed in double quotes") {
-            mark("In JSON, names stand in double quotes, and there is no comma after the last one. See {place}.")
+            mark("In JSON, names stand in double quotes, and there is no comma after the last one (line {line}, column {column}).")
         } else if m.starts_with("Extra data") {
-            mark("The JSON ends, and more text follows at {place}. Files with one JSON value on each line are read line by line.")
+            mark("The JSON ends, and more text follows (line {line}, column {column}). Files with one JSON value on each line are read line by line.")
         } else if m.starts_with("Unexpected UTF-8 BOM") {
             mark("The text begins with a byte order mark. Read it with `encoding=\"utf-8-sig\"`.")
         } else {
-            mark("The JSON is broken at {place}.")
+            mark("The JSON is broken (line {line}, column {column}).")
         };
-        let place = m.find("line ").map(|i| m[i..].split(" (").next().unwrap_or_default()).unwrap_or_default();
-        if what.contains("{place}") && place.is_empty() {
-            return None;
+        if !what.contains("{line}") {
+            return Some(vec![say(what, &[])]);
         }
-        Some(vec![say(what, &[("place", place)])])
+        let (line, rest) = m.split_once(": line ")?.1.split_once(" column ")?;
+        let column = rest.split(' ').next()?;
+        Some(vec![say(what, &[("line", line), ("column", column)])])
     }
 
     // --- Files and the network ----------------------------------------------------------
