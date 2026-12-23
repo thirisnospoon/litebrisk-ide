@@ -27,6 +27,7 @@ mod intel;
 mod jstest;
 mod keymap;
 mod latency;
+mod layouts;
 mod look;
 mod map;
 mod marks;
@@ -250,6 +251,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CLIPLINK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.clipboard_link_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_LAYOUTS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.layouts_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_REQCHECK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.requirements_smoke(window, cx));

@@ -245,6 +245,7 @@ pub fn pycharm_keymap() -> Keymap {
     k.bind("alt-0", A::ToggleCommitWindow, None);
     k.bind("alt-f12", A::ToggleTerminalWindow, None);
     k.bind("ctrl-shift-f12", A::HideAllToolWindows, None);
+    k.bind("shift-f12", A::RestoreCurrentLayout, None);
     k.bind("shift-escape", A::HideActiveToolWindow, None);
     k.bind("escape", A::FocusEditor, Some(KeyContext::ToolWindow));
 

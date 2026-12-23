@@ -147,6 +147,24 @@ impl Workspace {
         }
     }
 
+    /// The names of the open tool windows, for a saved layout.
+    pub(super) fn open_tools(&self) -> Vec<String> {
+        TOOLS.iter().filter(|t| self.tool_open(t.action)).map(|t| t.id.to_string()).collect()
+    }
+
+    /// Opens the tool windows named, as far as this project has them, and closes the others.
+    pub(super) fn open_only(&mut self, ids: &[String], window: &mut Window, cx: &mut Context<Self>) {
+        self.left = None;
+        self.bottom = None;
+        self.db.open = false;
+        self.plots.open = false;
+        for t in TOOLS.iter().filter(|t| ids.iter().any(|id| id == t.id)) {
+            if self.tool_available(t.action, cx) {
+                self.dispatch(t.action, window, cx);
+            }
+        }
+    }
+
     /// The buttons a strip draws. A hidden one shows while its tool window is open, so the
     /// window can be closed where it was opened.
     fn strip_tools(&self, s: &Settings, group: Group, cx: &gpui::App) -> Vec<&'static ToolButton> {

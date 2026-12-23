@@ -123,7 +123,11 @@ impl Workspace {
             sub(tr("Run"), group(&["Run"], false)),
             sub(tr("Git"), group(&["Git"], false)),
             sub(tr("Tools"), group(&["Tools", "Python Console", "Python Packages", "Python Environment", "Database"], false)),
-            sub(tr("Window"), group(&["Window"], false)),
+            sub(tr("Window"), {
+                let mut v = vec![sub(tr("Layouts"), self.layout_entries()), Entry::Separator];
+                v.extend(group(&["Window"], false));
+                v
+            }),
             sub(tr("Help"), group(&["Help"], false)),
         ]
     }

@@ -96,6 +96,7 @@ mod run_ui;
 mod scratch_ui;
 mod settings_transfer_ui;
 mod settings_ui;
+mod layouts_ui;
 mod shortcut_hints_ui;
 #[cfg(feature = "smoke")]
 mod smoke;
@@ -283,6 +284,8 @@ enum PopupKind {
     LocalHistory,
     /// Local History → Put Label: the label's name.
     PutLabel,
+    /// A name for a layout of the tool windows.
+    LayoutName,
     /// File › New › Scratch File: the language.
     NewScratch,
     /// Ctrl+Shift+E.
@@ -492,6 +495,7 @@ enum Target {
     History(PathBuf, u64),
     /// Put a Local History label with this name.
     PutLabel(String),
+    LayoutName(String),
     /// Create a scratch file with this extension.
     NewScratch(&'static str),
     /// A place in a file: line, column (Recent Locations, Go to Line:Column).
@@ -700,6 +704,8 @@ pub struct Workspace {
     auto_test: auto_test_ui::AutoTest,
     /// Distraction Free or Zen Mode, and the layout from before it.
     zen: Option<zen_ui::Zen>,
+    /// The layout the name popup renames; none: it names a new one.
+    layout_renamed: Option<String>,
     look: look::Look,
     /// The Export / Import Settings dialog.
     transfer: Option<settings_transfer_ui::Transfer>,
@@ -1000,6 +1006,7 @@ impl Workspace {
             code_vision: Default::default(),
             auto_test: Default::default(),
             zen: None,
+            layout_renamed: None,
             look: Default::default(),
             transfer: None,
             run_help: Default::default(),
@@ -1705,6 +1712,7 @@ impl Workspace {
             A::ToggleCommitWindow,
             A::ToggleTerminalWindow,
             A::HideAllToolWindows,
+            A::RestoreCurrentLayout,
             A::HideActiveToolWindow,
             A::FindAction,
             A::Settings,
@@ -1946,6 +1954,8 @@ impl Workspace {
             A::ShowLocalHistory => self.show_local_history(cx),
             A::ShowTimeLine => self.open_history_slider(window, cx),
             A::PutLabel => self.start_put_label(),
+            A::SaveLayoutAsNew => self.ask_layout_name(),
+            A::RestoreCurrentLayout => self.restore_current_layout(window, cx),
             A::NewScratchFile => self.start_new_scratch(cx),
             A::RecentLocations => self.recent_locations(cx),
             A::LastEditLocation => self.last_edit_location(window, cx),
@@ -2347,6 +2357,7 @@ impl Workspace {
             k @ (PopupKind::PullUp | PopupKind::PushDown | PopupKind::ExtractSuperclass | PopupKind::CopyClass) => self.class_items(k, &q),
             PopupKind::FolderCrumb => self.folder_items(&q),
             PopupKind::PutLabel => self.put_label_items(&q),
+            PopupKind::LayoutName => self.layout_name_items(&q),
             PopupKind::NewScratch | PopupKind::RecentLocations => self.structure_items(&q),
             PopupKind::StatusHistory => self.status_history_items(&q),
             PopupKind::TabList => self.structure_items(&q),
@@ -2527,6 +2538,10 @@ impl Workspace {
                     Some(Target::PutLabel(name)) => {
                         self.put_label(name, cx);
                         self.focus_editor(window, cx);
+                    }
+                    Some(Target::LayoutName(name)) => {
+                        self.focus_editor(window, cx);
+                        self.layout_named(&name, window, cx);
                     }
                     Some(Target::NewScratch(ext)) => self.create_scratch(ext, window, cx),
                     Some(Target::Place(path, line, col)) => {
@@ -3373,6 +3388,7 @@ impl Workspace {
             PopupKind::PasteHistory => (tr("Paste from History"), tr("Type to filter")),
             PopupKind::LocalHistory => (tr("Local History"), tr("Enter: show diff · Ctrl+Enter: revert or restore")),
             PopupKind::PutLabel => (tr("Put Label"), tr("Label name")),
+            PopupKind::LayoutName => (tr("Layouts"), tr("Layout name")),
             PopupKind::NewScratch => (tr("New Scratch File"), tr("Type to filter languages")),
             PopupKind::RecentLocations => (
                 if self.places.changed_only { tr("Recent Locations (changed only)") } else { tr("Recent Locations") },
@@ -3603,6 +3619,7 @@ impl Workspace {
             Target::Clip(_) => ("¶", Theme::text_muted()),
             Target::History(..) => ("◷", Theme::text_muted()),
             Target::PutLabel(_) => ("▮", Theme::bookmark()),
+            Target::LayoutName(_) => ("▣", Theme::text_muted()),
             Target::NewScratch(_) => ("✎", Theme::text_muted()),
             Target::Place(..) => ("◷", Theme::text_muted()),
             Target::BpCondition(_) | Target::BpRemove => ("●", Theme::breakpoint()),
