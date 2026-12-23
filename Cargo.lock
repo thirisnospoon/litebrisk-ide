@@ -433,6 +433,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
+name = "bigfile"
+version = "0.7.14"
+dependencies = [
+ "format",
+ "memchr",
+ "platform",
+ "search",
+ "text",
+]
+
+[[package]]
 name = "bindgen"
 version = "0.71.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1847,6 +1858,9 @@ dependencies = [
 [[package]]
 name = "format"
 version = "0.7.14"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "freetype-sys"
@@ -3111,6 +3125,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 name = "litebrisk-ide"
 version = "0.7.14"
 dependencies = [
+ "bigfile",
  "dap",
  "db",
  "docker",

@@ -1,0 +1,13 @@
+[package]
+name = "bigfile"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Files too big for the editor: paged reading, rows from byte positions, editing on a shared rope, search, log levels, hex"
+
+[dependencies]
+text.workspace = true
+search.workspace = true
+format.workspace = true
+platform.workspace = true
+memchr = "2"
