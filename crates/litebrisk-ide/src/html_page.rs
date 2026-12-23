@@ -271,7 +271,8 @@ mod tests {
         assert!(h.contains(&format!("<tr><td>1</td><td><span class=\"s{}\">def</span>", class(Highlight::Keyword))), "{h}");
         assert!(h.contains("&lt;é&amp;😀&gt;"), "{h}");
         assert!(h.contains("<td>\t<span"), "{h}");
-        assert!(!h.contains("\r"));
+        // The style sheet has the line ends git gave its file, the code has none of its own.
+        assert!(!h.split("</style>").nth(1).unwrap_or("\r").contains('\r'));
         assert!(!h.contains("prefers-color-scheme"));
         // An empty file is a page, too.
         assert!(build(code("a.txt", ""), &options(Path::new("/p"))).contains("</html>"));
