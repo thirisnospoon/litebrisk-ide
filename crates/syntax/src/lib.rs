@@ -7,6 +7,7 @@ pub mod css;
 pub mod env_names;
 mod decor;
 mod docstring;
+mod enums;
 pub mod fixtures;
 mod generate;
 pub mod html;
@@ -21,6 +22,7 @@ mod structure;
 mod template_tags;
 pub use decor::{CommentMark, Decorations};
 pub use docstring::{doc_edits, doc_problems, doc_target, remove_unknown_param, style_counts, DocEdits, DocProblem, DocStyle, DocTarget};
+pub use enums::{enum_elsewhere, enum_plan, line_at, EnumElsewhere, EnumPart, EnumPlan, EnumUse, EnumValue, ValueKind};
 pub use generate::{
     class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
 };
