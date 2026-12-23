@@ -30,6 +30,7 @@ pub(super) struct ProjectSetup {
     /// environment, the offer comes once.
     checked: bool,
     look: Option<Task<()>>,
+    looking: bool,
     offer: Option<Plan>,
     dialog: Option<Dialog>,
     /// The dialog is on screen; hidden, its steps go on.
@@ -140,7 +141,7 @@ impl Workspace {
         if self.project_setup.checked || has || platform::trust::restricted() || !wanted() {
             return;
         }
-        self.project_setup.checked = true;
+        (self.project_setup.checked, self.project_setup.looking) = (true, true);
         let (root, runs) = (self.root.clone(), self.runs.file.clone());
         let task = cx.background_executor().spawn(async move {
             if project::state_file(&root, DECLINED).exists() || setup::has_environment(&root, &all) {
@@ -150,13 +151,15 @@ impl Workspace {
         });
         // Held, so that a newer look or "Never" ends this one: its answer would be out of date.
         self.project_setup.look = Some(cx.spawn(async move |this, cx| {
-            let Some(plan) = task.await else { return };
+            let plan = task.await;
             let _ = this.update(cx, |this, cx| {
+                this.project_setup.looking = false;
+                cx.notify();
+                let Some(plan) = plan else { return };
                 // Not when an environment was chosen or is being made meanwhile.
                 let env = this.env.read(cx);
                 if env.selected().is_none() && env.venvs.is_empty() && !env.busy && this.project_setup.dialog.is_none() {
                     this.project_setup.offer = Some(plan);
-                    cx.notify();
                 }
             });
         }));
@@ -328,7 +331,7 @@ impl Workspace {
     }
 
     fn decline_project_setup(&mut self, cx: &mut Context<Self>) {
-        self.project_setup.look = None;
+        (self.project_setup.look, self.project_setup.looking) = (None, false);
         self.project_setup.offer = None;
         let saved = project::create_state_dir(&self.root).and_then(|_| std::fs::write(project::state_file(&self.root, DECLINED), ""));
         self.status = match saved {
@@ -363,16 +366,17 @@ impl Workspace {
         true
     }
 
+    /// Whether there is something to offer is not known yet.
+    pub(super) fn setup_pending(&self) -> bool {
+        self.project_setup.looking
+    }
+
     pub(super) fn setup_offered(&self) -> bool {
         self.project_setup.offer.is_some()
     }
 
     pub(super) fn render_setup_offer(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let plan = self.project_setup.offer.as_ref()?;
-        // One balloon at a time in this corner.
-        if platform::trust::restricted() || self.trust_balloon || self.install_offer.is_some() || self.env.read(cx).offer.is_some() {
-            return None;
-        }
         let steps = plan.steps.iter().map(|s| div().flex().gap(px(6.)).child(div().text_color(Theme::text_dim()).child("•")).child(div().flex_1().min_w_0().child(s.title.clone())));
         Some(
             div()
@@ -406,7 +410,7 @@ impl Workspace {
                             this.start_project_setup(cx);
                         })))
                         .child(ui_kit::button("setup-details", tr("Details…"), true, false).on_click(cx.listener(|this, _, window, cx| this.open_project_setup(window, cx))))
-                        .child(ui_kit::button("setup-later", tr("Not now"), true, false).on_click(cx.listener(|this, _, _, cx| {
+                        .child(ui_kit::button("setup-later", tr("Not Now"), true, false).on_click(cx.listener(|this, _, _, cx| {
                             this.project_setup.offer = None;
                             cx.notify();
                         })))

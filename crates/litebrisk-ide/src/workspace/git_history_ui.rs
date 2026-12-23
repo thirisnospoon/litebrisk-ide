@@ -61,47 +61,44 @@ impl Workspace {
         Some((l0 + 1, l1 + 1))
     }
 
-    /// The Git entries of the tree and editor context menus.
-    pub(super) fn git_menu_entries(&self, path: &Path, editor: Option<&Entity<Editor>>, cx: &Context<Self>) -> Vec<Entry> {
-        let Some(g) = self.git(cx) else { return Vec::new() };
+    /// The Git submenu of the tree and editor context menus, for a file of the repository.
+    pub(super) fn git_menu_entry(&self, path: &Path, editor: Option<&Entity<Editor>>, cx: &Context<Self>) -> Option<Entry> {
+        let g = self.git(cx)?;
         if g.repo.rel(path).is_none() || path.is_dir() {
-            return Vec::new();
+            return None;
         }
-        let mut v = vec![Entry::Separator];
+        let item = |label: String, enabled: bool, run: super::menu_ui::MenuFn| Entry::Item { label, shortcut: String::new(), enabled, run };
+        let action = |a: keymap::Action, enabled: bool| self.action_entry(tr(self.action_title(a)), a, enabled, true);
+        let changed = self.file_status(path, cx).is_some();
+        let mut v = Vec::new();
+        if editor.is_some() {
+            v.extend([action(keymap::Action::ShowDiff, changed), action(keymap::Action::RollbackChanges, changed), Entry::Separator]);
+        }
         let p = path.to_path_buf();
-        v.push(Entry::Item {
-            label: tr("Git: Show History").into(),
-            shortcut: String::new(),
-            enabled: true,
-            run: Rc::new(move |this, _, cx| this.show_history(&p, None, cx)),
-        });
-        let p = path.to_path_buf();
-        v.push(Entry::Item {
-            label: tr("Git: Compare with Branch…").into(),
-            shortcut: String::new(),
-            enabled: g.branches.iter().any(|b| !b.current),
-            run: Rc::new(move |this, window, cx| {
+        v.push(item(
+            tr("Compare with Branch…").into(),
+            g.branches.iter().any(|b| !b.current),
+            Rc::new(move |this, window, cx| {
                 let pos = window.mouse_position();
                 this.compare_with_branch_menu(&p, pos, cx)
             }),
-        });
+        ));
+        let p = path.to_path_buf();
+        v.push(item(tr("Show History").into(), true, Rc::new(move |this, _, cx| this.show_history(&p, None, cx))));
         if let Some(lines) = editor.and_then(|ed| Self::selected_lines(ed, cx)) {
             let p = path.to_path_buf();
-            v.push(Entry::Item {
-                label: trf("Git: Show History for Selection (lines {from}–{to})", &[("from", &lines.0.to_string()), ("to", &lines.1.to_string())]),
-                shortcut: String::new(),
-                enabled: true,
-                run: Rc::new(move |this, _, cx| this.show_history(&p, Some(lines), cx)),
-            });
+            let label = trf("Show History for Selection (lines {from}–{to})", &[("from", &lines.0.to_string()), ("to", &lines.1.to_string())]);
+            v.push(item(label, true, Rc::new(move |this, _, cx| this.show_history(&p, Some(lines), cx))));
         }
         if editor.is_some() {
-            v.push(self.action_entry(tr("Git: Annotate with Git Blame"), keymap::Action::Annotate, true, true));
-            v.push(self.action_entry(tr("Git: Copy GitHub Link"), keymap::Action::CopyGitHubLink, true, true));
+            v.push(action(keymap::Action::Annotate, true));
+            v.push(Entry::Separator);
+            v.push(action(keymap::Action::CopyGitHubLink, true));
             if self.pulls.on_github() && settings::issues() {
-                v.push(self.action_entry(tr("Create Issue…"), keymap::Action::CreateIssue, true, true));
+                v.push(action(keymap::Action::CreateIssue, true));
             }
         }
-        v
+        Some(Entry::Submenu { label: "Git".into(), entries: v })
     }
 
     /// Git > Show History: the active editor's file (its selection, if any).

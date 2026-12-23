@@ -114,7 +114,7 @@ impl Workspace {
             s.welcome_back = false;
             settings::apply(&s);
             self.status = match settings::save(&s) {
-                Ok(()) => tr("Not shown again: Settings › Tools › Projects brings it back").into(),
+                Ok(()) => tr("Not shown again: Settings › Appearance & Behavior › System Settings brings it back").into(),
                 Err(e) => trf("Cannot save the settings: {error}", &[("error", &e.to_string())]),
             };
         }

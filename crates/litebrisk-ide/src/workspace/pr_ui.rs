@@ -10,7 +10,6 @@ pub(super) mod sign_in;
 mod write;
 
 use super::hub::{tabs_for, HubTab};
-use super::menu_ui::Entry;
 use super::{BottomTool, Workspace};
 use crate::editor::Editor;
 use crate::theme::{mono_font, ui_px, Theme};
@@ -1226,20 +1225,9 @@ impl Workspace {
             Action::TogglePullRequestsWindow => mark("Merge Requests"),
             Action::ViewPullRequests => mark("View Merge Requests"),
             Action::CreatePullRequest => mark("Create Merge Request…"),
+            Action::CopyGitHubLink => mark("Copy GitLab Link"),
             _ => a.info().title,
         }
-    }
-
-    /// The Git menu: on GitLab, what is about merge requests is under Git › GitLab.
-    pub(super) fn git_menu(&self, mut entries: Vec<Entry>) -> Vec<Entry> {
-        if self.pulls.service == Some(Service::GitLab) {
-            let own = [Action::CreatePullRequest, Action::ViewPullRequests];
-            let titles = [Action::CreatePullRequest, Action::ViewPullRequests, Action::ViewActions].map(|a| tr(a.info().title));
-            entries.retain(|e| !matches!(e, Entry::Item { label, .. } if titles.contains(&label.as_str())));
-            let own = own.map(|a| self.action_entry(tr(self.action_title(a)), a, true, false));
-            entries.extend([Entry::Separator, Entry::Submenu { label: "GitLab".into(), entries: own.into() }]);
-        }
-        entries
     }
 
     /// The tool window button and View › Tool Windows › Pull Requests.

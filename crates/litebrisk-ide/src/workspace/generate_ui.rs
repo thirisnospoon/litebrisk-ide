@@ -92,8 +92,8 @@ impl Workspace {
         };
         let has = |n: &str| c.methods.iter().any(|m| m.name == n);
         let mut items = vec![
-            item(tr("Override Methods...").into(), "Ctrl+O".into(), Intent::Overrides(false)),
-            item(tr("Implement Methods...").into(), "Ctrl+I".into(), Intent::Overrides(true)),
+            item(tr("Override Methods…").into(), "Ctrl+O".into(), Intent::Overrides(false)),
+            item(tr("Implement Methods…").into(), "Ctrl+I".into(), Intent::Overrides(true)),
         ];
         if !has("__init__") {
             items.push(item("__init__".into(), tr("from class fields").into(), Intent::Member(syntax::gen_init(&c))));

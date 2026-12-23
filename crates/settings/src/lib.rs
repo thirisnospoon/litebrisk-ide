@@ -165,7 +165,8 @@ pub struct Settings {
     pub db_console_bar: bool,
     /// The migrations of Alembic and Django in Services.
     pub migrations: bool,
-    /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
+    /// Newer versions after the dependencies in requirements files and `pyproject.toml`. Off:
+    /// it asks the package index about them.
     pub package_versions: bool,
     /// Log files have the Log view: levels in color, filters, following.
     pub log_view: bool,
@@ -490,7 +491,7 @@ impl Default for Settings {
             db_history: true,
             db_console_bar: true,
             migrations: true,
-            package_versions: true,
+            package_versions: false,
             log_view: true,
             format_offer: true,
             color_swatches: true,
@@ -946,7 +947,8 @@ fn save_at(p: &Path, s: &Settings, loaded: &mut Option<serde_json::Value>) -> st
     Ok(())
 }
 
-fn to_json(s: &Settings) -> serde_json::Value {
+/// The settings as `settings.json` has them.
+pub fn to_json(s: &Settings) -> serde_json::Value {
     serde_json::json!({
         "theme": s.theme,
         "editor_font": s.editor_font,
@@ -1676,7 +1678,7 @@ mod tests {
             "db_history": true,
             "db_console_bar": true,
             "migrations": true,
-            "package_versions": true,
+            "package_versions": false,
             "log_view": true,
             "format_offer": true,
             "color_swatches": true,

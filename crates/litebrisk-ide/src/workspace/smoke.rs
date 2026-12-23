@@ -259,6 +259,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
         let f = PathBuf::from(f);
         cx.defer_in(window, move |this: &mut Workspace, window, cx| this.debug_smoke(f, window, cx));
     }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_SETPAGES").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.settings_pages_smoke(window, cx));
+    }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SETTINGS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.settings_smoke(window, cx));
     }

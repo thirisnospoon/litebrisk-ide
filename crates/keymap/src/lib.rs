@@ -103,6 +103,7 @@ impl fmt::Display for Keystroke {
             "tab" => "Tab".to_string(),
             "backspace" => "Backspace".to_string(),
             "delete" => "Delete".to_string(),
+            "insert" => "Insert".to_string(),
             "left" => "Left".to_string(),
             "right" => "Right".to_string(),
             "up" => "Up".to_string(),
@@ -351,6 +352,15 @@ mod tests {
         km.bind("ctrl-k", Action::EditorNewline, Some(KeyContext::Editor));
         let mut r = KeyResolver::new(km);
         assert_eq!(r.key_down(ks("ctrl-k"), &[KeyContext::Editor]), Resolution::Action(Action::EditorNewline));
+    }
+
+    #[test]
+    fn a_default_shortcut_is_for_one_action() {
+        let k = pycharm_keymap();
+        for (i, a) in k.bindings.iter().enumerate() {
+            let same = k.bindings[..i].iter().find(|b| b.trigger == a.trigger && b.context == a.context);
+            assert!(same.is_none(), "{} is on {:?} and {:?}", a.trigger, same.map(|b| b.action), a.action);
+        }
     }
 
     #[test]

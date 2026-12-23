@@ -67,14 +67,6 @@ fn trash_name() -> &'static str {
     }
 }
 
-fn file_manager_name() -> &'static str {
-    if cfg!(windows) {
-        tr("Explorer")
-    } else {
-        tr("Files")
-    }
-}
-
 fn name_of(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
@@ -521,11 +513,11 @@ impl Workspace {
             run: Rc::new(|this: &mut Workspace, _, cx| this.start_new_scratch(cx)),
         };
         vec![
-            item(tr("New File…"), NewKind::File, self.resolver.keymap().shortcut_label(Action::NewElement).unwrap_or_default()),
+            item(tr("File…"), NewKind::File, self.resolver.keymap().shortcut_label(Action::NewElement).unwrap_or_default()),
             scratch,
-            item(tr("New Directory…"), NewKind::Dir, String::new()),
-            item(tr("New Python Package…"), NewKind::Package, String::new()),
-            item(tr("New Python File…"), NewKind::Python, String::new()),
+            item(tr("Directory…"), NewKind::Dir, String::new()),
+            item(tr("Python Package…"), NewKind::Package, String::new()),
+            item(tr("Python File…"), NewKind::Python, String::new()),
         ]
     }
 
@@ -590,8 +582,7 @@ impl Workspace {
             enabled,
             run: Rc::new(move |this: &mut Workspace, _, cx| this.start_file_op(op.clone(), cx)),
         };
-        let mut v = self.new_entries(self.target_dir());
-        v.push(Entry::Separator);
+        let mut v = vec![Entry::Submenu { label: tr("New").into(), entries: self.new_entries(self.target_dir()) }, Entry::Separator];
         if !is_dir && settings::code_tours() && tours::is_tour(&path) {
             let p = path.clone();
             v.push(Entry::Item { label: tr("Start Tour").into(), shortcut: String::new(), enabled: true, run: Rc::new(move |this: &mut Workspace, window, cx| this.start_tour_file(&p, window, cx)) });
@@ -650,63 +641,14 @@ impl Workspace {
         if self.deploy_config().is_some() {
             v.push(self.deploy_menu(false));
         }
-        v.extend(self.git_menu_entries(&path, None, cx));
+        v.extend(self.git_menu_entry(&path, None, cx));
         if let Some(m) = self.mark_entries(&path, is_dir, root) {
             v.push(m);
         }
-        v.push(Entry::Submenu {
-            label: tr("Local History").into(),
-            entries: vec![
-                Entry::Item {
-                    label: tr("Show History").into(),
-                    shortcut: String::new(),
-                    enabled: true,
-                    run: Rc::new({
-                        let p = path.clone();
-                        move |this: &mut Workspace, _, cx| this.show_path_history(p.clone(), cx)
-                    }),
-                },
-                Entry::Item {
-                    label: tr("Show Time Line").into(),
-                    shortcut: self.resolver.keymap().shortcut_label(Action::ShowTimeLine).unwrap_or_default(),
-                    enabled: !is_dir,
-                    run: Rc::new({
-                        let p = path.clone();
-                        move |this: &mut Workspace, window, cx| this.show_time_line_of(&p, window, cx)
-                    }),
-                },
-                Entry::Item {
-                    label: tr("Put Label…").into(),
-                    shortcut: String::new(),
-                    enabled: true,
-                    run: Rc::new(|this: &mut Workspace, _, _| this.start_put_label()),
-                },
-            ],
-        });
+        v.push(self.history_entry(&path));
         v.extend(self.diagram_entries(&path));
         v.push(self.path_entries(path.clone()));
-        // Open in ▸ Explorer / Terminal (Open In).
-        let dir = if is_dir { path.clone() } else { path.parent().map(|p| p.to_path_buf()).unwrap_or_else(|| self.root.clone()) };
-        v.push(Entry::Submenu {
-            label: tr("Open In").into(),
-            entries: vec![
-                Entry::Item {
-                    label: file_manager_name().into(),
-                    shortcut: String::new(),
-                    enabled: true,
-                    run: Rc::new({
-                        let p = path.clone();
-                        move |_, _, cx| cx.reveal_path(&p)
-                    }),
-                },
-                Entry::Item {
-                    label: tr("Terminal").into(),
-                    shortcut: String::new(),
-                    enabled: true,
-                    run: Rc::new(move |this: &mut Workspace, window, cx| this.open_terminal_in(dir.clone(), window, cx)),
-                },
-            ],
-        });
+        v.push(self.open_in_entry(&path));
         if root && settings::project_colors() {
             v.push(Entry::Submenu { label: tr("Project Color").into(), entries: self.project_color_entries(&path, false) });
         }

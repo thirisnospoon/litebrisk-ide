@@ -3,6 +3,7 @@
 //! Enter). Keyboard: ↑/↓, Enter, →/← into and out of submenus, Esc. A click outside closes the
 //! menu without reaching what is under it.
 
+use super::main_menu::Part;
 use super::Workspace;
 use crate::editor::Editor;
 use crate::theme::ui_px;
@@ -264,76 +265,108 @@ impl Workspace {
 
     /// Right click in the editor.
     pub(super) fn open_editor_menu(&mut self, ed: Entity<Editor>, pos: Point<Pixels>, cx: &mut Context<Self>) {
-        let (python, path) = {
+        let (python, code, path) = {
             let e = ed.read(cx);
-            (e.is_python(), e.path.clone())
+            (e.is_python(), e.has_declarations(), e.path.clone())
         };
         let name = path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let item = |a: Action| self.action_entry(tr(self.action_title(a)), a, true, true);
+        let sub = |label: &str, entries: Vec<Entry>| Entry::Submenu { label: label.into(), entries };
+        let mut special = vec![item(Action::PasteFromHistory)];
+        if path.is_some() {
+            special.insert(0, item(Action::CopyPath));
+        }
+        if self.action_enabled(Action::CopyCodeAsPicture, cx) {
+            special.push(item(Action::CopyCodeAsPicture));
+        }
+        if python {
+            special.push(item(Action::PasteJsonAsClasses));
+        }
         let mut v = vec![
-            self.action_entry(tr("Show Context Actions"), Action::ShowIntentionActions, python, true),
+            item(Action::ShowIntentionActions),
             Entry::Separator,
-            self.action_entry(tr("Go to Declaration or Usages"), Action::GotoDeclaration, python, true),
-            self.action_entry(tr("Find Usages"), Action::FindUsages, python, true),
-            self.action_entry(tr("Rename…"), Action::Rename, python, true),
-            Entry::Separator,
-            self.action_entry(tr("Cut"), Action::Cut, true, true),
-            self.action_entry(tr("Copy"), Action::Copy, true, true),
-            self.action_entry(tr("Copy Code as Picture…"), Action::CopyCodeAsPicture, true, true),
-            self.action_entry(tr("Paste"), Action::Paste, true, true),
-            self.action_entry(tr(Action::PasteJsonAsClasses.info().title), Action::PasteJsonAsClasses, python, true),
-            self.action_entry(tr("Compare with Clipboard"), Action::CompareWithClipboard, true, true),
-            Entry::Separator,
-            self.action_entry(tr("Find…"), Action::Find, true, true),
-            self.action_entry(tr("Replace…"), Action::Replace, true, true),
-            self.action_entry(tr("Comment with Line Comment"), Action::CommentLine, true, true),
-            Entry::Submenu {
-                label: tr("Lines").into(),
-                entries: keymap::ALL_ACTIONS
-                    .iter()
-                    .filter(|a| a.info().group == "Lines")
-                    .map(|a| self.action_entry(tr(a.info().title), *a, true, true))
-                    .collect(),
-            },
+            item(Action::Cut),
+            item(Action::Copy),
+            item(Action::Paste),
+            sub(tr("Copy / Paste Special"), special),
+            item(Action::ToggleColumnSelectionMode),
             Entry::Separator,
         ];
+        // What asks for a language: a plain text file has no declarations.
+        if code {
+            use Action as A;
+            let go = [A::GotoDeclaration, A::GotoImplementation, A::GotoTypeDeclaration, A::GotoSuperMethod, A::GotoRelated, A::GotoTest];
+            let go = if python { &go[..] } else { &go[..1] };
+            v.push(sub(tr("Go To"), go.iter().map(|a| item(*a)).collect()));
+            v.push(item(A::FindUsages));
+            if python {
+                v.push(sub(tr("Refactor"), self.menu_part(Part::Refactor, cx)));
+                v.push(item(A::Generate));
+            } else {
+                v.push(item(A::Rename));
+            }
+        }
+        v.push(sub(tr("Folding"), self.menu_part(Part::Folding, cx)));
+        v.push(Entry::Separator);
         if python {
             v.push(self.action_entry(&trf("Run '{name}'", &[("name", &name)]), Action::RunContext, true, true));
-            v.push(self.action_entry(tr("Execute Selection in Python Console"), Action::ExecuteSelection, true, true));
+            v.push(self.action_entry(&trf("Debug '{name}'", &[("name", &name)]), Action::DebugContext, true, true));
+            v.push(item(Action::ExecuteSelection));
             if self.debug.read(cx).paused_thread().is_some() {
-                v.push(self.action_entry(tr("Jump to Cursor (Set Next Statement)"), Action::SetNextStatement, true, true));
+                v.push(item(Action::RunToCursor));
+                v.push(item(Action::SetNextStatement));
             }
+            v.push(Entry::Separator);
         }
         if ed.read(cx).is_sql() {
             // What this database cannot do is not offered.
-            let can: Vec<Action> = [Action::ExecuteQuery, Action::ExplainPlan, Action::ExplainAnalyze, Action::QueryHistory].into_iter().filter(|a| self.db_action_enabled(*a, cx)).collect();
-            v.extend(can.into_iter().map(|a| self.action_entry(tr(a.info().title), a, true, true)));
+            let can = [Action::ExecuteQuery, Action::ExplainPlan, Action::ExplainAnalyze, Action::QueryHistory].into_iter().filter(|a| self.db_action_enabled(*a, cx));
+            v.extend(can.map(item));
+            v.push(Entry::Separator);
         }
         if path.as_deref().is_some_and(super::http_ui::is_request_file) {
-            v.push(self.action_entry(tr(Action::CheckUnderLoad.info().title), Action::CheckUnderLoad, true, true));
-            v.push(self.action_entry(tr(Action::RequestAnswers.info().title), Action::RequestAnswers, true, true));
-            v.push(self.action_entry(tr(Action::CopyRequestAsCurl.info().title), Action::CopyRequestAsCurl, true, true));
+            v.extend([Action::RunAllHttpRequests, Action::CheckUnderLoad, Action::RequestAnswers, Action::CopyRequestAsCurl].map(item));
+            v.push(Entry::Separator);
         }
         if let Some(p) = path {
-            v.extend(self.git_menu_entries(&p, Some(&ed), cx));
+            v.push(self.open_in_entry(&p));
+            v.push(self.history_entry(&p));
+            v.extend(self.git_menu_entry(&p, Some(&ed), cx));
             if self.deploy_config().is_some() {
                 v.push(self.deploy_menu(true));
             }
-            v.push(self.path_entries(p));
-            v.push(Entry::Item {
-                label: trf("Show in {file_manager}", &[("file_manager", platform::fs::FILE_MANAGER)]),
-                shortcut: String::new(),
-                enabled: true,
-                run: Rc::new({
-                    let p = ed.read(cx).path.clone();
-                    move |_, _, cx| {
-                        if let Some(p) = &p {
-                            cx.reveal_path(p);
-                        }
-                    }
-                }),
-            });
         }
+        v.push(item(Action::CompareWithClipboard));
         self.open_menu(pos, v, cx);
+    }
+
+    /// Open In ▸ the file manager, the terminal.
+    pub(super) fn open_in_entry(&self, path: &std::path::Path) -> Entry {
+        let item = |label: &str, run: MenuFn| Entry::Item { label: label.into(), shortcut: String::new(), enabled: true, run };
+        let dir = if path.is_dir() { Some(path) } else { path.parent() }.unwrap_or(&self.root).to_path_buf();
+        let p = path.to_path_buf();
+        let entries = vec![
+            item(tr(platform::fs::FILE_MANAGER), Rc::new(move |_, _, cx| cx.reveal_path(&p))),
+            item(tr("Terminal"), Rc::new(move |this, window, cx| this.open_terminal_in(dir.clone(), window, cx))),
+        ];
+        Entry::Submenu { label: tr("Open In").into(), entries }
+    }
+
+    /// Local History ▸ of a file or folder.
+    pub(super) fn history_entry(&self, path: &std::path::Path) -> Entry {
+        let item = |label: &str, a: Action, enabled: bool, run: MenuFn| Entry::Item {
+            label: label.into(),
+            shortcut: self.resolver.keymap().shortcut_label(a).unwrap_or_default(),
+            enabled,
+            run,
+        };
+        let (p, line) = (path.to_path_buf(), path.to_path_buf());
+        let entries = vec![
+            item(tr("Show History"), Action::ShowLocalHistory, true, Rc::new(move |this, _, cx| this.show_path_history(p.clone(), cx))),
+            item(tr("Show Time Line"), Action::ShowTimeLine, !path.is_dir(), Rc::new(move |this, window, cx| this.show_time_line_of(&line, window, cx))),
+            item(tr("Put Label…"), Action::PutLabel, true, Rc::new(|this, _, _| this.start_put_label())),
+        ];
+        Entry::Submenu { label: tr("Local History").into(), entries }
     }
 
     /// "Copy Path": the absolute path to the clipboard.

@@ -140,6 +140,13 @@ impl Editor {
         std::borrow::Cow::Owned(all)
     }
 
+    /// A hint that is a sentence stands at the end of `line`: the versions of a dependency, cron
+    /// in words.
+    pub(super) fn has_end_note(&self, line: usize) -> bool {
+        let text = self.buffer.line(line);
+        self.code_notes.cron(line, &text).is_some() || !self.version_notes.on_line(line, &text).is_empty()
+    }
+
     /// The line as drawn: hints spliced in before their positions, each in a run made by
     /// `hint_run(len)`; the text's own runs are split around them. Also returns the byte
     /// ranges of the hints in the drawn line (their chips).

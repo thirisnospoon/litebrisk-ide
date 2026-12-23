@@ -214,6 +214,11 @@ impl Workspace {
     }
 
     /// Before Services looked for the tools they may be there.
+    /// Has the project a tool for migrations? The main menu shows their submenu then.
+    pub(super) fn has_migrations(&self) -> bool {
+        !self.migrations.items.is_empty()
+    }
+
     pub(super) fn migrations_enabled(&self, a: Action) -> bool {
         let items = &self.migrations.items;
         let alembic = |e: &Entry| matches!(e.tool, Tool::Alembic(_));

@@ -170,7 +170,7 @@ impl Workspace {
         let values: Vec<&str> = plan.values.iter().take(4).map(|v| v.code.as_str()).collect();
         let more = if plan.values.len() > values.len() { ", …" } else { "" };
         vec![PopupItem {
-            label: tr("Convert to Enum...").into(),
+            label: tr("Convert to Enum…").into(),
             detail: format!("{}{more}", values.join(", ")),
             hint: String::new(),
             target: Target::Intention(Box::new(Intent::MakeEnum(byte))),

@@ -3,7 +3,6 @@
 //! Stop. A list that came with the project's files (a clone, a pull) is asked about first,
 //! also in a trusted project, and nothing starts in a restricted one.
 
-use super::settings_ui::SetCtl;
 use super::update_ui::button;
 use super::{menu_ui::Entry, Workspace};
 use crate::theme::{ui_px, Theme};
@@ -127,11 +126,6 @@ impl Workspace {
         self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_named(name)) || self.debug.read(cx).is_live()
     }
 
-    /// One balloon at a time in this corner.
-    fn startup_waits(&self, cx: &gpui::App) -> bool {
-        self.trust_balloon || self.install_offer.is_some() || self.env.read(cx).offer.is_some() || self.setup_offered() || self.toast.is_some()
-    }
-
     /// Shows the line for a while; behind another balloon it waits until that is gone.
     fn startup_said(&mut self, cx: &mut Context<Self>) {
         if std::mem::replace(&mut self.startup.line, true) {
@@ -215,9 +209,6 @@ impl Workspace {
     }
 
     pub(super) fn render_startup(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        if !self.startup.busy() || self.startup_waits(cx) {
-            return None;
-        }
         let card = |id: &'static str| {
             div()
                 .id(id)
@@ -315,37 +306,40 @@ impl Workspace {
         }
     }
 
-    /// The list and its Add button: the labels, each with the control that removes it.
-    pub(super) fn startup_rows(&self, names: &[String]) -> Vec<(String, SetCtl)> {
+    /// The tasks as the settings page names them.
+    pub(super) fn startup_labels(&self, names: &[String]) -> Vec<String> {
         let label = |n: &String| match self.runs.file.get(n) {
             Some(c) if c.project_file => trf("{name} (shared)", &[("name", n)]),
             Some(_) => n.clone(),
             None => trf("{name} (no such configuration)", &[("name", n)]),
         };
-        names.iter().enumerate().map(|(i, n)| (format!("{}  ×", label(n)), SetCtl::StartupRemove(i))).collect()
+        names.iter().map(label).collect()
     }
 
-    /// The configurations that can be added.
+    /// The configurations, with a check mark at those that start: a click changes that.
     pub(super) fn startup_add_menu(&mut self, at: gpui::Point<gpui::Pixels>, cx: &mut Context<Self>) {
         self.reload_runs(cx);
         let Some(d) = self.settings_dialog.as_ref() else { return };
         let mut v: Vec<Entry> = Vec::new();
-        for c in self.runs.file.configurations.iter().filter(|c| !c.temporary && !d.startup.names.contains(&c.name)) {
+        for c in self.runs.file.configurations.iter().filter(|c| !c.temporary) {
             let name = c.name.clone();
             v.push(Entry::Item {
                 label: name.clone(),
-                shortcut: String::new(),
+                shortcut: if d.startup.names.contains(&name) { "\u{2713}".into() } else { String::new() },
                 enabled: true,
                 run: Rc::new(move |this, _, cx| {
-                    if let Some(d) = this.settings_dialog.as_mut() {
-                        d.startup.names.push(name.clone());
+                    if let Some(names) = this.settings_dialog.as_mut().map(|d| &mut d.startup.names) {
+                        match names.iter().position(|n| *n == name) {
+                            Some(i) => drop(names.remove(i)),
+                            None => names.push(name.clone()),
+                        }
                     }
                     cx.notify();
                 }),
             });
         }
         if v.is_empty() {
-            v.push(Entry::Item { label: tr("No other configurations").into(), shortcut: String::new(), enabled: false, run: Rc::new(|_, _, _| {}) });
+            v.push(Entry::Item { label: tr("No run configurations yet").into(), shortcut: String::new(), enabled: false, run: Rc::new(|_, _, _| {}) });
         }
         self.open_menu(at, v, cx);
     }

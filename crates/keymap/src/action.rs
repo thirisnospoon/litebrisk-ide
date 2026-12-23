@@ -60,7 +60,7 @@ actions! {
     NextError => "Next Highlighted Error", "Navigate";
     PreviousError => "Previous Highlighted Error", "Navigate";
     FileStructurePopup => "File Structure", "Navigate";
-    SelectIn => "Select In...", "Navigate";
+    SelectIn => "Select In…", "Navigate";
     QuickDefinition => "Quick Definition", "Navigate";
     QuickDocumentation => "Quick Documentation", "Navigate";
     ParameterInfo => "Parameter Info", "Navigate";
@@ -94,9 +94,9 @@ actions! {
     CompleteStatement => "Complete Current Statement", "Code";
     InsertLiveTemplate => "Insert Live Template", "Code";
     SurroundWith => "Surround With", "Code";
-    Generate => "Generate...", "Code";
-    OverrideMethods => "Override Methods...", "Code";
-    ImplementMethods => "Implement Methods...", "Code";
+    Generate => "Generate…", "Code";
+    OverrideMethods => "Override Methods…", "Code";
+    ImplementMethods => "Implement Methods…", "Code";
     CommentLine => "Comment with Line Comment", "Code";
     CommentBlock => "Comment with Block Comment", "Code";
     ReformatCode => "Reformat Code", "Code";
@@ -104,7 +104,7 @@ actions! {
     SortJsonKeys => "Sort JSON Keys", "Code";
     OptimizeImports => "Optimize Imports", "Code";
     CodeCleanup => "Code Cleanup", "Code";
-    InspectCode => "Inspect Code...", "Code";
+    InspectCode => "Inspect Code…", "Code";
     // The reports and tools around Inspect Code, for Find Action and the keymap.
     FindUnusedCode => "Unused Code…", "Code Quality";
     TypeCoverage => "Typed Code…", "Code Quality";
@@ -116,7 +116,7 @@ actions! {
     LocateDuplicates => "Locate Duplicates…", "Analyze Code";
     Inspections => "Inspections…", "Settings";
     VulnerableDependencies => "Vulnerable Dependencies", "Code";
-    Unwrap => "Unwrap/Remove...", "Code";
+    Unwrap => "Unwrap/Remove…", "Code";
     ExpandRegion => "Expand", "Code";
     CollapseRegion => "Collapse", "Code";
     ExpandAll => "Expand All", "Code";
@@ -224,15 +224,15 @@ actions! {
 
     // Files and tabs
     SaveAll => "Save All", "File";
-    OpenProject => "Open...", "File";
-    OpenFile => "Open File...", "File";
+    OpenProject => "Open…", "File";
+    OpenFile => "Open File…", "File";
     MainMenu => "Main Menu", "View";
-    NewProject => "New Project...", "File";
+    NewProject => "New Project…", "File";
     GetFromVcs => "Get from Version Control…", "File";
     RecentProjects => "Recent Projects", "File";
-    NewElement => "New...", "File";
-    CopyElement => "Copy...", "File";
-    DeleteElement => "Delete...", "File";
+    NewElement => "New…", "File";
+    CopyElement => "Copy…", "File";
+    DeleteElement => "Delete…", "File";
     CloseTab => "Close Tab", "File";
     NextTab => "Select Next Tab", "File";
     PreviousTab => "Select Previous Tab", "File";
@@ -252,7 +252,7 @@ actions! {
     CheckForUpdates => "Check for Updates", "Help";
     WhatsNew => "What's New in Litebrisk IDE", "Help";
     SupportProject => "Support Litebrisk IDE", "Help";
-    FirstRunSetup => "First-Run Setup...", "Help";
+    FirstRunSetup => "First-Run Setup…", "Help";
     MyProductivity => "My Productivity", "Help";
     About => "About Litebrisk IDE", "Help";
     IncreaseFontSize => "Increase Font Size in All Editors", "View";
@@ -261,15 +261,15 @@ actions! {
     ZoomInIde => "Zoom In IDE", "View";
     ZoomOutIde => "Zoom Out IDE", "View";
     ResetIdeZoom => "Reset IDE Zoom", "View";
-    QuickSwitchTheme => "Switch Theme...", "View";
-    ThemeFromPicture => "Theme from Picture...", "Appearance";
+    QuickSwitchTheme => "Switch Theme…", "View";
+    ThemeFromPicture => "Theme from Picture…", "Appearance";
     MemoryUse => "Memory Use", "View";
     ToggleDistractionFreeMode => "Toggle Distraction Free Mode", "Appearance";
     ToggleZenMode => "Toggle Zen Mode", "Appearance";
     TogglePresentationMode => "Toggle Presentation Mode", "Appearance";
     ToggleShownShortcuts => "Show Pressed Shortcuts", "Appearance";
-    ExportSettings => "Export Settings...", "File";
-    ImportSettings => "Import Settings...", "File";
+    ExportSettings => "Export Settings…", "File";
+    ImportSettings => "Import Settings…", "File";
     ShowWhitespaces => "Show Whitespaces", "Active Editor";
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
     ToggleVimMode => "Vim Mode", "Active Editor";
@@ -309,7 +309,7 @@ actions! {
     OpenRunServer => "Open in Browser", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
     Profile => "Profile", "Run";
-    SelectRunConfiguration => "Run...", "Run";
+    SelectRunConfiguration => "Run…", "Run";
     EditRunConfigurations => "Edit Configurations", "Run";
     ToggleBreakpoint => "Toggle Line Breakpoint", "Run";
     ViewBreakpoints => "View Breakpoints", "Run";
@@ -317,7 +317,7 @@ actions! {
     StepOver => "Step Over", "Run";
     StepInto => "Step Into", "Run";
     SmartStepInto => "Smart Step Into", "Run";
-    AttachToProcess => "Attach to Process...", "Run";
+    AttachToProcess => "Attach to Process…", "Run";
     StepOut => "Step Out", "Run";
     Resume => "Resume Program", "Run";
     SetNextStatement => "Jump to Cursor (Set Next Statement)", "Run";

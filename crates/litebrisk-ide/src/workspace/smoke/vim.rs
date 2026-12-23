@@ -347,15 +347,7 @@ impl Workspace {
             if variant == "settings" {
                 let _ = this.update_in(cx, |t, window, cx| {
                     t.dispatch(Action::ToggleVimMode, window, cx);
-                    t.dispatch(Action::Settings, window, cx);
-                });
-                // Time to give the window its size for a screenshot.
-                pause(3000).await;
-                let _ = this.update_in(cx, |_, window, _| {
-                    let (size, scale) = (window.viewport_size(), window.scale_factor());
-                    for _ in 0..19 {
-                        super::win_input::wheel(f32::from(size.width) / 2. * scale, f32::from(size.height) / 2. * scale, -120);
-                    }
+                    t.open_settings_page("editor.vim", window);
                 });
                 eprintln!("smoke-vim: holding");
                 return;

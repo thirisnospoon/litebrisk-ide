@@ -75,7 +75,7 @@ impl Workspace {
                 return;
             }
             if mode == "settings" {
-                let _ = this.update_in(cx, |t, window, _| t.open_settings(window));
+                let _ = this.update_in(cx, |t, window, _| t.open_settings_page("tools.startup", window));
                 return;
             }
 
