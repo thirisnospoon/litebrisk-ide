@@ -31,6 +31,8 @@ pub mod share;
 pub mod ssh;
 pub mod ssh_libs;
 pub mod test_error;
+pub mod stacks;
+pub mod startup;
 pub mod trace;
 pub mod value;
 pub mod traceback;

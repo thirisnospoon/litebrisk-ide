@@ -30,6 +30,9 @@ pub struct SettingsDialog {
     lang_at: std::rc::Rc<std::cell::Cell<gpui::Point<gpui::Pixels>>>,
     theme_scroll: gpui::ScrollHandle,
     theme_bar: crate::scrollbar::BarState,
+    pub startup: super::startup_ui::Draft,
+    /// The bottom left of the Startup Tasks' Add button.
+    startup_at: std::rc::Rc<std::cell::Cell<gpui::Point<gpui::Pixels>>>,
 }
 
 /// A Settings control, in Tab order; steppers carry their step (-1 / +1).
@@ -93,6 +96,7 @@ pub(super) enum SetCtl {
     Spell,
     Plots,
     RunHelp,
+    ThreadStacks,
     ProjectSetup,
     WelcomeBack,
     ClipboardLinks,
@@ -133,6 +137,9 @@ pub(super) enum SetCtl {
     VimNumbers,
     VimClipboard,
     VimCtrl,
+    /// Takes the startup task at this place off the list.
+    StartupRemove(usize),
+    StartupAdd,
     Biome,
     Deployment,
     Reformat,
@@ -176,7 +183,9 @@ impl SettingsDialog {
         }
         v.extend([CommentCol, CommentSpace, Deployment, Biome]);
         v.extend((0..settings::DocstringFormat::ALL.len() as u8).map(DocstringFormat));
-        v.extend([DocstringParams, VulnerablePackages, Plots, RunHelp, ExplainErrors, ServerLinks, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks]);
+        v.extend([DocstringParams, VulnerablePackages, Plots, RunHelp, ExplainErrors, ServerLinks, RepeatFailure, ThreadStacks]);
+        v.extend((0..self.startup.names.len()).map(StartupRemove));
+        v.extend([StartupAdd, ProjectSetup, WelcomeBack, ClipboardLinks]);
         v.extend([BranchTabs, UndoLink, TeamNews, DebugCodeNotice, Actions, Issues, IssueBranch, CodeTours, Reformat, Imports, Cancel, Ok]);
         v
     }
@@ -219,7 +228,18 @@ impl Workspace {
         let fonts = font_choices(&s.editor_font, window);
         let theme_scroll = gpui::ScrollHandle::new();
         super::theme_ui::grid_reveal(&s.theme, &theme_scroll);
-        self.settings_dialog = Some(SettingsDialog { orig: s.clone(), draft: s, fonts, kb: None, text_edit: None, lang_at: Default::default(), theme_scroll, theme_bar: Default::default() });
+        self.settings_dialog = Some(SettingsDialog {
+            orig: s.clone(),
+            draft: s,
+            fonts,
+            kb: None,
+            text_edit: None,
+            lang_at: Default::default(),
+            theme_scroll,
+            theme_bar: Default::default(),
+            startup: self.startup_draft(),
+            startup_at: Default::default(),
+        });
     }
 
     /// Change the draft and show it at once.
@@ -293,6 +313,7 @@ impl Workspace {
             if let Err(e) = settings::save(&d.draft) {
                 self.status = format!("Cannot save settings: {e}");
             }
+            self.startup_save(&d.startup, cx);
             if d.draft.taskbar_recent != d.orig.taskbar_recent {
                 self.update_taskbar_recent(cx);
             }
@@ -466,6 +487,17 @@ impl Workspace {
             SetCtl::DocstringParams => self.settings_edit(|s| s.docstring_params = !s.docstring_params, window),
             SetCtl::VulnerablePackages => self.settings_edit(|s| s.vulnerable_packages = !s.vulnerable_packages, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
+            SetCtl::ThreadStacks => self.settings_edit(|s| s.thread_stacks = !s.thread_stacks, window),
+            SetCtl::StartupRemove(i) => {
+                if let Some(d) = self.settings_dialog.as_mut().filter(|d| i < d.startup.names.len()) {
+                    d.startup.names.remove(i);
+                }
+            }
+            SetCtl::StartupAdd => {
+                if let Some(at) = self.settings_dialog.as_ref().map(|d| d.startup_at.get()) {
+                    self.startup_add_menu(at, cx);
+                }
+            }
             SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
             SetCtl::WelcomeBack => self.settings_edit(|s| s.welcome_back = !s.welcome_back, window),
             SetCtl::ClipboardLinks => self.settings_edit(|s| s.clipboard_links = !s.clipboard_links, window),
@@ -714,7 +746,7 @@ impl Workspace {
             "set-shortcut-hints",
             s.shortcut_hints,
             tr("Show the shortcut of what you click often"),
-            tr("(once per action, in the status bar)"),
+            tr("(a small balloon after the third click, at most one a day)"),
             SetCtl::ShortcutHints,
             cx,
         );
@@ -812,6 +844,24 @@ impl Workspace {
             SetCtl::RunHelp,
             cx,
         );
+        let threads = checkbox(
+            "set-thread-stacks",
+            s.thread_stacks,
+            tr("Let running Python programs show their threads"),
+            tr("(a small hook waits in the programs started here)"),
+            SetCtl::ThreadStacks,
+            cx,
+        );
+        let startup = {
+            let at = d.startup_at.clone();
+            let add = div()
+                .relative()
+                .child(chip(("set-startup-add", 0), false, format!("{}  \u{25be}", tr("Add")), SetCtl::StartupAdd).on_click(Self::settings_click(SetCtl::StartupAdd, cx)))
+                .child(gpui::canvas(move |b, _, _| at.set(b.bottom_left()), |_, _, _, _| {}).absolute().size_full());
+            let rows = self.startup_rows(&d.startup.names);
+            let rows = rows.into_iter().enumerate().map(|(i, (label, c))| chip(("set-startup", i), false, label, c).on_click(Self::settings_click(c, cx)));
+            div().flex().flex_wrap().items_center().gap(px(6.)).children(rows).child(add).into_any_element()
+        };
         let setup = checkbox(
             "set-project-setup",
             s.project_setup,
@@ -1152,6 +1202,9 @@ impl Workspace {
                                 .child(row("", explain_errors))
                                 .child(row("", server_links))
                                 .child(row("", repeat_failure))
+                                .child(row("", threads))
+                                .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › STARTUP TASKS")))
+                                .child(row(tr("On open, run"), startup))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › PROJECTS")))
                                 .child(row("", setup))
                                 .child(row("", welcome_back))

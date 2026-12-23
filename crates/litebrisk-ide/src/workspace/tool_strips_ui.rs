@@ -150,6 +150,24 @@ impl Workspace {
         }
     }
 
+    /// The names of the open tool windows, for a saved layout.
+    pub(super) fn open_tools(&self) -> Vec<String> {
+        TOOLS.iter().filter(|t| self.tool_open(t.action)).map(|t| t.id.to_string()).collect()
+    }
+
+    /// Opens the tool windows named, as far as this project has them, and closes the others.
+    pub(super) fn open_only(&mut self, ids: &[String], window: &mut Window, cx: &mut Context<Self>) {
+        self.left = None;
+        self.bottom = None;
+        self.db.open = false;
+        self.plots.open = false;
+        for t in TOOLS.iter().filter(|t| ids.iter().any(|id| id == t.id)) {
+            if self.tool_available(t.action, cx) {
+                self.dispatch(t.action, window, cx);
+            }
+        }
+    }
+
     fn tool_name(&self, t: &ToolButton) -> &'static str {
         if t.action == Action::TogglePullRequestsWindow { self.action_title(t.action) } else { t.name }
     }

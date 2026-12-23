@@ -562,11 +562,29 @@ Folder: empty. Needs WSL with Python 3 in the default distribution, and starts i
 
 Checks that the interpreter list offers the distribution, picks its first Python, then runs a script in the project itself (its folder, the command line shown, the first traceback link), a unittest file (the tree's counts), profiles the script (nothing may be left in the project) and runs a server that must answer on `localhost:18765` here, and stops that server, which ignores Ctrl+C: its process must be gone. Exits with 1 on a failed check. `pip` instead makes a `.venv` in the project there (this needs `python3-venv` in the distribution; without it, put a `.venv` with pip there first), installs pytest and coverage from PyPI in Python Packages, runs pytest and Run with Coverage (the local `calc.py` in the report and its gutter), and uninstalls coverage. `LITEBRISK_IDE_SMOKE_SSH=wsl:Ubuntu` checks debugging there, and `LITEBRISK_IDE_SSH_TEST_HOST=wsl:Ubuntu` runs the remote-host tests of the `run` and `dap` crates against it.
 
-### `LITEBRISK_IDE_SMOKE_RUNHELP=1|module|port|trace`
+### `LITEBRISK_IDE_SMOKE_RUNHELP=1|module|port|trace|balloon`
 
 Folder: empty, with `LITEBRISK_IDE_CONFIG_DIR` set to a temporary folder. Needs a Python on this machine; it makes a venv and local wheels and never reaches the network.
 
-Runs real processes and checks what follows: the words after an exit code (a crash, a program's own code, a stopped run), the offer to install a missing module (not for a module of the project), the installation and the rerun, the process that holds a port (a second Python started here), its confirmation, its end and the rerun, the mark of a passed test run, Analyze Stack Trace with paths of another machine, and the shortcut hint after three real clicks on a tool window button. It uses the clipboard and puts its text back. Exits with 1 on a failed check. `module`, `port` and `trace` stop at that step and leave the window open.
+Runs real processes and checks what follows: the words after an exit code (a crash, a program's own code, a stopped run), the offer to install a missing module (not for a module of the project), the installation and the rerun, the process that holds a port (a second Python started here), its confirmation, its end and the rerun, the mark of a passed test run, Analyze Stack Trace with paths of another machine, and the balloon with the shortcut after three real clicks on a tool window button. It uses the clipboard and puts its text back. Exits with 1 on a failed check. `module`, `port` and `trace` stop at that step and leave the window open.
+
+### `LITEBRISK_IDE_SMOKE_LAYOUTS=1|menu|name`
+
+Folder: empty, with `LITEBRISK_IDE_CONFIG_DIR` set to a temporary folder: it writes `tool-layouts.json`.
+
+Saves a layout, closes and resizes its windows and brings them back with `Shift+F12`; restores one that names windows this project does not have, and one from Distraction Free Mode; the default layout, renaming, deleting, and a broken file, which must stay as it is. Exits with 1 on a failed check. `name` stops at the question for the name, `menu` at the Layouts menu.
+
+### `LITEBRISK_IDE_SMOKE_STARTUP=1|ask|line|settings`
+
+Folder: empty. Needs a Python on the machine.
+
+Startup tasks that came with the project's files must ask first, then start (one of them after its Before launch step) without opening a window, and name a configuration that does not exist; after a restart of the IDE only the one that still ran goes on; nothing starts in a restricted project, and once trusted all start without a question; Stop ends them. Exits with 1 on a failed check. `ask` stops at the question, `line` at the line that says what was started, `settings` in the settings dialog.
+
+### `LITEBRISK_IDE_SMOKE_STACKS=1|hold|menu`
+
+Folder: empty. Needs a Python on the machine, and checks each version it finds.
+
+Runs a program with a thread stuck in a lock and checks Show Threads: the line it is stuck at, the second look, the link to the code, and what is said once the program was stopped. Exits with 1 on a failed check. `hold` stops at the Threads tab of the first Python, `menu` at the `⋮` menu.
 
 ### `LITEBRISK_IDE_SMOKE_RUNERRORS=1|test|error|share|server|docs`
 
@@ -713,6 +731,12 @@ Folder: empty. Creates a `.venv`, a Git repository and some small files; needs P
 Checks: swatches in the gutter by color literals and none by `#123` or a CSS id, the color picker opened with a click and one undo; a cron expression in words; the regular expression panel with matches, groups, a pattern stopped by the time limit and the changed pattern put back with quotes that fit; Create New Test… for a function, a method and an `async def`, and again for one that is there; a CSV file dropped into the code; debugging code found in the Commit window and removed; duplicates in the Problems window and their diff.
 
 `=hold-color`, `=hold-cron`, `=hold-regex`, `=hold-drop`, `=hold-debug` and `=hold-dup` stop at that place. Exits with code 1 on a failed check.
+
+### `LITEBRISK_IDE_SMOKE_CHANGES=1|stop|window`
+
+Folder: empty. Needs Python 3.12 or newer as the interpreter that is found first.
+
+Debugs a script to a breakpoint and watches a local number, a list, a dict's item and an attribute (Stop When Value Changes); a property is refused with the reason. Each stop names both values and the line that changed them, the Breakpoints window lists the four, and an unticked and a removed one do not stop. Exits with code 1 on a failure. `=stop` stays at the first stop, `=window` at the Breakpoints window.
 
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 
@@ -972,6 +996,12 @@ Checks the description after the code, that bookmarks are found after another pr
 Folder: empty. Makes a tour of two steps at the caret, then adds one made elsewhere and a broken one.
 
 Checks that the window comes only with tours, playing back and forth, steps found after the code moved, a line that is gone, a step without a place, a path out of the project, and that playing changes no file. Exits with code 1 on a failure. `=hold` stays at a step, `=edit` at its fields.
+
+### `LITEBRISK_IDE_SMOKE_BROWSE=1`
+
+Folder: empty. No host is contacted; it needs the same stand-in for `ssh` as `LITEBRISK_IDE_SMOKE_REMOTE`, with an empty `FAKE_SSH_HOME`.
+
+Browse Remote Host: a server that refuses, the tree, a file opened, saved back (its line ends kept), and one that changed there meanwhile, which asks first; a new folder and file, a name that is taken, renaming, permissions, search, uploading and downloading a folder, overwriting and deleting with their questions. Exits with code 1 on a failure. `=refused`, `tree`, `menu`, `changed`, `rename`, `find` or `delete` stops there, for screenshots.
 
 ### `LITEBRISK_IDE_SMOKE_TOUCHES=1|hold`
 

@@ -396,7 +396,21 @@ impl DebugModel {
 
     /// A step or Resume the user asked for.
     pub(super) fn go_on(&mut self, command: &'static str, args: Value, cx: &mut Context<Self>) {
-        self.request(command, args, cx);
+        match self.told() {
+            None => self.request(command, args, cx),
+            Some(told) => {
+                let gen = self.gen;
+                cx.spawn(async move |this, cx| {
+                    told.await;
+                    let _ = this.update(cx, |this, cx| {
+                        if this.gen == gen {
+                            this.request(command, args, cx);
+                        }
+                    });
+                })
+                .detach();
+            }
+        }
         self.set_running(cx);
         self.commanded = Some((std::time::Instant::now(), command != "continue"));
         cx.emit(DebugEvent::Resumed);
@@ -414,6 +428,7 @@ impl DebugModel {
         self.waiting = None;
         self.idle_watches();
         self.exception = None;
+        self.value_change = None;
         self.clear_marks(cx);
         cx.emit(DebugEvent::StaleDataViews(tr("Running: rows of the last stop").into()));
     }
@@ -611,11 +626,21 @@ impl DebugModel {
     fn disconnect(&mut self, cell: Option<DebuggedCell>, cx: &mut Context<Self>) {
         self.gen += 1;
         self.pending = false;
+        if self.session.as_ref().is_some_and(|s| s.attached && s.state != State::Ended) {
+            self.drop_value_stops(cx);
+        }
         if let Some(s) = self.session.as_ref().filter(|s| s.state != State::Ended) {
-            let rx = s.client.request("disconnect", json!({"terminateDebuggee": !s.attached}));
-            let client = s.client.clone();
+            let (client, attached) = (s.client.clone(), s.attached);
+            // Only a program that runs on needs to have heard it.
+            let told = self.told().filter(|_| attached);
             cx.spawn(async move |this, cx| {
-                let _ = futures::future::select(rx, cx.background_executor().timer(std::time::Duration::from_secs(2))).await;
+                let end = async {
+                    if let Some(t) = told {
+                        t.await;
+                    }
+                    let _ = client.request("disconnect", json!({"terminateDebuggee": !attached})).await;
+                };
+                let _ = futures::future::select(Box::pin(end), cx.background_executor().timer(std::time::Duration::from_secs(2))).await;
                 client.kill();
                 if let Some(c) = cell {
                     let _ = this.update(cx, |_, cx| cx.emit(DebugEvent::CellStopped(c)));
@@ -637,6 +662,8 @@ impl DebugModel {
         self.idle_watches();
         self.edit = None;
         self.exception = None;
+        self.value_change = None;
+        self.value_stops.clear();
         self.waiting = None;
         self.commanded = None;
         self.verified.clear();

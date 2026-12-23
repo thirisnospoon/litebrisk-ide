@@ -193,22 +193,34 @@ impl Workspace {
                 return;
             }
 
-            // Real clicks on the Structure button: shown, hidden, shown, hidden, shown.
+            // Real clicks on the Structure button: shown, hidden, shown, hidden, shown. No hint
+            // comes over a toast or right after a key.
+            check(wait(&this, cx, |t, _| t.toast.is_none()).await, "the toast goes");
+            pause(3500).await;
             let ui = crate::theme::ui_scale();
             let (x, y) = (20. * scale, (40. * ui + 6. + 2. * (30. * ui + 4.) + 15. * ui) * scale);
             let mut said = Vec::new();
             for _ in 0..5 {
+                // The offer to install ty (none in the venv) would hold the hint back.
+                let _ = this.update(cx, |t, _| t.install_offer = None);
                 click(x, y);
                 pause(600).await;
-                said.push(this.update(cx, |t, _| t.status.clone()).unwrap_or_default());
+                said.push(this.update(cx, |t, _| t.shortcut_balloon()).ok().flatten());
             }
             let shortcut = this.update(cx, |t, _| t.resolver.keymap().shortcut_label(Action::ToggleStructureWindow)).ok().flatten().unwrap_or_default();
-            let hint = format!("Structure: {shortcut}");
-            let hints: Vec<bool> = said.iter().map(|s| s.contains(&hint)).collect();
+            let hints: Vec<bool> = said.iter().map(|s| s.as_ref() == Some(&(Action::ToggleStructureWindow, shortcut.clone()))).collect();
             check(!shortcut.is_empty() && hints == [false, false, false, false, true], &format!("the third click names the shortcut: {said:?}"));
             pause(500).await;
             let state = std::fs::read_to_string(platform::dirs::config_dir().join("shortcut-hints.json")).unwrap_or_default();
-            check(state.contains("ToggleStructureWindow"), "it is remembered");
+            check(state.contains("\"last\":") && !state.contains("\"last\":0"), &format!("the day is remembered: {state}"));
+            if hold == "balloon" {
+                return;
+            }
+            let gone = this.update_in(cx, |t, window, cx| {
+                t.smoke_press("escape", window, cx);
+                t.shortcut_balloon().is_none()
+            });
+            check(gone.unwrap_or(false), "a key takes the balloon away");
 
             eprintln!("smoke-runhelp: {}", if failed { "FAILED" } else { "OK" });
             if failed {

@@ -159,7 +159,7 @@ impl Server {
     pub fn upload(&mut self, root: &Path, items: &[Item], memory: &mut Memory, progress: &Progress) -> Outcome {
         let mut folders = HashSet::new();
         self.each(items, progress, |s, item, out| {
-            let pair = s.upload_one(root, item, &mut folders, progress)?;
+            let pair = s.send_file(&root.join(&item.rel), s.path(&item.rel), item.remote, &mut folders, progress)?;
             out.bytes += pair.local.size;
             memory.files.insert(item.rel.clone(), pair);
             Ok(())
@@ -168,7 +168,7 @@ impl Server {
 
     pub fn download(&mut self, root: &Path, items: &[Item], memory: &mut Memory, progress: &Progress) -> Outcome {
         self.each(items, progress, |s, item, out| {
-            let pair = s.download_one(root, item, progress)?;
+            let pair = s.fetch_file(&s.path(&item.rel), &root.join(&item.rel), item.local, progress)?;
             out.bytes += pair.remote.size;
             memory.files.insert(item.rel.clone(), pair);
             Ok(())
@@ -212,12 +212,11 @@ impl Server {
         out
     }
 
-    fn upload_one(&mut self, root: &Path, item: &Item, folders: &mut HashSet<String>, progress: &Progress) -> Result<Pair, Error> {
-        let file = root.join(&item.rel);
+    /// Writes `file` to `path`, where `expected` is now (None: nothing). `folders`: those known to exist.
+    pub(crate) fn send_file(&mut self, file: &Path, mut path: String, expected: Option<Stamp>, folders: &mut HashSet<String>, progress: &Progress) -> Result<Pair, Error> {
         let here = |e: std::io::Error| Error::Refused(e.to_string());
-        let mut from = std::fs::File::open(&file).map_err(here)?;
-        let local = Stamp::local(&file).map_err(here)?.ok_or_else(|| Error::Refused(tr("The file is gone").into()))?;
-        let mut path = self.path(&item.rel);
+        let mut from = std::fs::File::open(file).map_err(here)?;
+        let local = Stamp::local(file).map_err(here)?.ok_or_else(|| Error::Refused(tr("The file is gone").into()))?;
         if let Some((dir, _)) = path.rsplit_once('/') {
             self.make_folder(dir, folders)?;
         }
@@ -232,7 +231,7 @@ impl Server {
         let mut step = || if progress.is_cancelled() { Err(Error::Refused(tr("Cancelled").into())) } else { Ok(()) };
         let written = self.wire.write_new(&tmp, &mut from, mtime, mode, &mut step);
         let done = written.and_then(|n| {
-            let whole = n == local.size && Stamp::local(&file).ok().flatten() == Some(local);
+            let whole = n == local.size && Stamp::local(file).ok().flatten() == Some(local);
             if !whole {
                 return Err(Error::Refused(tr("The file changed while it was uploaded: upload it again").into()));
             }
@@ -241,7 +240,7 @@ impl Server {
             }
             // The last look before replacing: someone else may be working there too.
             let there = self.wire.stat(&path)?;
-            if there.map(|s| stamp(&s)) != item.remote {
+            if there.map(|s| stamp(&s)) != expected {
                 return Err(changed_meanwhile());
             }
             self.replace(&tmp, &path, there.is_some())
@@ -294,23 +293,22 @@ impl Server {
         Ok(())
     }
 
-    fn download_one(&mut self, root: &Path, item: &Item, progress: &Progress) -> Result<Pair, Error> {
-        let file = root.join(&item.rel);
-        let path = self.path(&item.rel);
+    /// Writes the server's `path` to `file`, where `expected` is now (None: nothing).
+    pub(crate) fn fetch_file(&mut self, path: &str, file: &Path, expected: Option<Stamp>, progress: &Progress) -> Result<Pair, Error> {
         let here = |e: std::io::Error| Error::Refused(e.to_string());
-        let there = self.wire.stat(&path)?.ok_or(Error::NotFound)?;
+        let there = self.wire.stat(path)?.ok_or(Error::NotFound)?;
         let remote = stamp(&there);
-        if Stamp::local(&file).map_err(here)? != item.local {
+        if Stamp::local(file).map_err(here)? != expected {
             return Err(Error::Refused(tr("The file here changed meanwhile: look at the list again").into()));
         }
-        if item.local.is_some() {
-            compare::transfer::keep(&file);
+        if expected.is_some() {
+            compare::transfer::keep(file);
         }
         if let Some(d) = file.parent() {
             std::fs::create_dir_all(d).map_err(here)?;
         }
-        let mut reader = self.wire.reader(&path, there.size)?;
-        let written = platform::fs::replace_with(&file, |out| {
+        let mut reader = self.wire.reader(path, there.size)?;
+        let written = platform::fs::replace_with(file, |out| {
             let mut buf = vec![0; 64 * 1024];
             let mut got = 0;
             loop {
@@ -332,13 +330,17 @@ impl Server {
         drop(reader);
         written.map_err(here)?;
         let time = std::time::UNIX_EPOCH + std::time::Duration::from_secs(there.mtime.into());
-        std::fs::File::options().write(true).open(&file).and_then(|f| f.set_modified(time)).map_err(here)?;
-        let local = Stamp::local(&file).map_err(here)?.ok_or(Error::NotFound)?;
+        std::fs::File::options().write(true).open(file).and_then(|f| f.set_modified(time)).map_err(here)?;
+        let local = Stamp::local(file).map_err(here)?.ok_or(Error::NotFound)?;
         Ok(Pair { local, remote })
     }
 }
 
-fn changed_meanwhile() -> Error {
+pub(crate) fn refused(why: &str) -> Error {
+    Error::Refused(why.into())
+}
+
+pub(crate) fn changed_meanwhile() -> Error {
     Error::Refused(tr("The file on the server changed meanwhile: look at the list again").into())
 }
 

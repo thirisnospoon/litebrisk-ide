@@ -37,11 +37,13 @@ mod session;
 mod sessions;
 #[cfg(feature = "smoke")]
 mod smoke;
+mod value_stops;
 mod variables;
 mod window;
 
 pub(super) use sessions::create;
 pub use sessions::{DebugHow, Repeat, Sessions};
+pub use value_stops::ValueStop;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StoredBp {
@@ -111,6 +113,8 @@ pub enum BpRow {
     /// An exception breakpoint for one class (index into `Breakpoints::exc_classes`).
     Class(usize, ExcClass),
     Line(PathBuf, usize, Breakpoint),
+    /// A value this session watches.
+    Value(Entity<DebugModel>, ValueStop),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -432,6 +436,12 @@ pub struct DebugModel {
     pub edit: Option<VarEdit>,
     /// Stopped on an exception: "Type: message".
     pub exception: Option<String>,
+    /// Stopped because of these: Stop When Value Changes.
+    pub value_change: Option<value_stops::ValueChange>,
+    pub value_stops: Vec<ValueStop>,
+    next_value_stop: u64,
+    /// The program is being told about them: it goes on when it knows.
+    telling: Option<gpui::Task<()>>,
     /// The working directory of the session (relative traceback paths).
     pub cwd: PathBuf,
     /// A session on an SSH interpreter: the project's folder there (console links map back).
@@ -513,6 +523,10 @@ impl DebugModel {
             sel: None,
             edit: None,
             exception: None,
+            value_change: None,
+            value_stops: Vec::new(),
+            next_value_stop: 0,
+            telling: None,
             cwd: root.to_path_buf(),
             remote: None,
             tab: DebugTab::Debugger,

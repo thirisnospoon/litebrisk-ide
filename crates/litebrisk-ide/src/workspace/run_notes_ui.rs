@@ -39,23 +39,18 @@ pub(super) fn local_trace(source: &ErrorSource) -> Traceback {
 }
 
 impl Workspace {
-    /// A right click in the Run console, or (`more`) the `⋮` of its toolbar.
-    pub(super) fn open_console_menu(&mut self, at: Point<Pixels>, more: bool, cx: &mut Context<Self>) {
+    /// A right click in the Run console.
+    pub(super) fn open_console_menu(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
         let Some(panel) = self.runs.panel.clone() else { return };
         let error = panel.read(cx).error_source(None).is_some();
         let share = self.action_entry(tr("Share Error…"), Action::ShareError, error, false);
-        let entries = if more {
-            vec![share, self.action_entry(tr("Analyze Stack Trace…"), Action::AnalyzeStackTrace, true, false)]
-        } else {
-            let copy = Entry::Item {
-                label: tr("Copy").into(),
-                shortcut: String::new(),
-                enabled: panel.read(cx).has_selection(),
-                run: Rc::new(move |_, _, cx| panel.update(cx, |p, cx| p.copy_selection(cx))),
-            };
-            vec![copy, Entry::Separator, share]
+        let copy = Entry::Item {
+            label: tr("Copy").into(),
+            shortcut: String::new(),
+            enabled: panel.read(cx).has_selection(),
+            run: Rc::new(move |_, _, cx| panel.update(cx, |p, cx| p.copy_selection(cx))),
         };
-        self.open_menu(at, entries, cx);
+        self.open_menu(at, vec![copy, Entry::Separator, share], cx);
     }
 
     /// Open in Browser: the address the program of the active Run tab printed.

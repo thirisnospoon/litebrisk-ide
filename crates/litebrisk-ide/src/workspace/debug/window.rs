@@ -385,7 +385,7 @@ impl DebugModel {
                 .child(div().font_weight(gpui::FontWeight::BOLD).child(tr("Exception")))
                 .child(div().whitespace_nowrap().overflow_hidden().child(e))
         });
-        div().size_full().flex().flex_col().children(banner).child(div().flex_1().min_h_0().flex().child(frames).child(vars)).into_any_element()
+        div().size_full().flex().flex_col().children(banner).children(self.render_value_change(cx)).child(div().flex_1().min_h_0().flex().child(frames).child(vars)).into_any_element()
     }
 
     /// One Debug Console line (the list builds only the lines in view, links included).

@@ -41,6 +41,22 @@ fn signal_group(pid: u32, sig: libc::c_int) {
     }
 }
 
+pub fn has_open(pid: u32, fd: u32, file: &std::path::Path) -> bool {
+    if !std::path::Path::new("/proc/self/fd").exists() {
+        return true;
+    }
+    std::fs::read_link(format!("/proc/{pid}/fd/{fd}")).is_ok_and(|f| crate::fs::same_path(&f, file))
+}
+
+pub fn signal(pid: u32, number: i32) -> std::io::Result<()> {
+    let pid = libc::pid_t::try_from(pid).ok().filter(|p| *p > 1).ok_or(std::io::ErrorKind::InvalidInput)?;
+    // SAFETY: a plain syscall on one process (never a group: the pid is positive).
+    match unsafe { libc::kill(pid, number) } {
+        0 => Ok(()),
+        _ => Err(std::io::Error::last_os_error()),
+    }
+}
+
 pub fn kill_tree(child: &mut Child) {
     signal_group(child.id(), libc::SIGKILL);
 }

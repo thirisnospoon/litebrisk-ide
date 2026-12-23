@@ -86,6 +86,8 @@ impl Workspace {
         } else {
             v.push(item(i18n::mark("Add to Watches"), "", has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.add_row_to_watches(i, cx)))));
         }
+        let watch = Rc::new(move |this: &mut Self, _: &mut Window, cx: &mut Context<Self>| this.debug.update(cx, |d, cx| d.watch_value(i, cx)));
+        v.push(item(i18n::mark("Stop When Value Changes"), "", has_expr && self.debug.read(cx).can_watch_values(), watch));
         self.open_menu(pos, v, cx);
     }
 }
@@ -174,6 +176,7 @@ impl DebugModel {
             let _ = this.update(cx, |this, cx| {
                 this.frames = frames;
                 this.select_frame(0, cx);
+                this.ask_value_news(cx);
             });
         })
         .detach();
@@ -237,7 +240,7 @@ impl DebugModel {
     }
 
     /// Expand or collapse a variable row.
-    pub(super) fn toggle_var(&mut self, i: usize, cx: &mut Context<Self>) {
+    pub(in crate::workspace) fn toggle_var(&mut self, i: usize, cx: &mut Context<Self>) {
         let Some(row) = self.vars.get(i).cloned() else { return };
         self.sel = Some(i);
         if row.var.reference <= 0 {

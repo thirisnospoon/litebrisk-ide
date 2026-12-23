@@ -535,7 +535,13 @@ impl Workspace {
     /// frame) and turns its events into the workspace's reactions.
     pub(super) fn new_env(root: &Path, (selected, ssh): super::run_ui::EnvChoice, window: &mut Window, cx: &mut Context<Self>) -> Entity<PythonEnv> {
         let env = cx.new(|_| PythonEnv::new(root.to_path_buf(), selected, ssh));
-        cx.subscribe_in(&env, window, |this: &mut Self, _, ev: &EnvEvent, _, cx| this.on_env_event(ev, cx)).detach();
+        cx.subscribe_in(&env, window, |this: &mut Self, _, ev: &EnvEvent, window, cx| {
+            this.on_env_event(ev, cx);
+            if matches!(ev, EnvEvent::Discovered) {
+                this.startup_next(window, cx);
+            }
+        })
+        .detach();
         cx.observe(&env, |_, _, cx| cx.notify()).detach();
         env
     }

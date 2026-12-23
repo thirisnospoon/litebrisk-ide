@@ -246,7 +246,7 @@ impl TerminalPanel {
     pub(super) fn console_menu(&mut self, e: &gpui::MouseDownEvent, _: &mut gpui::Window, cx: &mut Context<Self>) {
         // On an address, its own menu; with text selected, the one that copies it.
         if self.has_selection() || !self.address_menu(e.position, cx) {
-            cx.emit(RunEvent::Menu(e.position, false));
+            cx.emit(RunEvent::ConsoleMenu(e.position));
         }
     }
 

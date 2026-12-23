@@ -140,6 +140,7 @@ impl Workspace {
                 if let Some(f) = failed {
                     this.help_failed_run(f, cx);
                 }
+                this.startup_next(window, cx);
                 // A balloon for failed tests when the Run window is hidden.
                 if let Some(t) = tests.as_ref().filter(|t| t.failed && this.bottom != Some(BottomTool::Run)) {
                     this.show_toast(t.summary.clone(), true, cx);
@@ -161,10 +162,11 @@ impl Workspace {
                 this.rerun_active(window, cx);
                 this.action_clicked(Action::Rerun, cx);
             }
+            RunEvent::Menu(at) => this.open_run_more_menu(*at, cx),
             RunEvent::StopClicked => this.action_clicked(Action::Stop, cx),
             RunEvent::TracePasted(text) => this.open_stack_trace(text.clone(), window, cx),
             RunEvent::ErrorSeen(tab) => this.explain_run_error(*tab, cx),
-            RunEvent::Menu(at, more) => this.open_console_menu(*at, *more, cx),
+            RunEvent::ConsoleMenu(at) => this.open_console_menu(*at, cx),
             RunEvent::RunTests(cfg) => this.launch_context((**cfg).clone(), false, window, cx),
             RunEvent::TestMenu(m) => this.test_menu(m, cx),
             RunEvent::TestsMenu(at) => this.tests_menu(*at, cx),
@@ -528,6 +530,7 @@ impl Workspace {
     pub(super) fn run_command_now(&mut self, cfg: RunConfig, mut cmd: run::Command, tab: Option<u64>, window: &mut Window, cx: &mut Context<Self>) {
         if self.run_is_python(&cmd) {
             self.plots_for(&mut cmd, cx);
+            self.threads_for(&mut cmd);
         }
         self.run_help_started(&cfg.name);
         let panel = self.ensure_run_panel(window, cx);

@@ -406,6 +406,7 @@ actions! {
     ShareSiteByLink => "Show Site by a Link…", "HTTP Client";
 
     // Deployment
+    BrowseRemoteHost => "Browse Remote Host", "Deployment";
     UploadToServer => "Upload to…", "Deployment";
     DownloadFromServer => "Download from…", "Deployment";
     CompareWithServer => "Compare with Deployed Version", "Deployment";
@@ -452,6 +453,9 @@ actions! {
     ToggleProfilerWindow => "Profiler", "Tool Windows";
     TogglePullRequestsWindow => "Pull Requests", "Tool Windows";
     HideAllToolWindows => "Hide All Tool Windows", "Tool Windows";
+    ShowThreads => "Show Threads of the Running Program", "Run Window";
+    RestoreCurrentLayout => "Restore Current Layout", "Layouts";
+    SaveLayoutAsNew => "Save Current Layout as New…", "Layouts";
     HideActiveToolWindow => "Hide Active Tool Window", "Tool Windows";
     FocusEditor => "Focus Editor", "Tool Windows";
 }

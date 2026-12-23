@@ -85,6 +85,12 @@ impl Workspace {
         cx.notify();
     }
 
+    pub(super) fn leave_zen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(mode) = self.zen.as_ref().map(|z| z.mode) {
+            self.toggle_zen(mode, window, cx);
+        }
+    }
+
     /// Tool window stripes and editor tabs are hidden.
     pub(super) fn zen_on(&self) -> bool {
         self.zen.is_some()

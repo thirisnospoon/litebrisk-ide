@@ -23,13 +23,6 @@ pub struct StatusLog {
     recent: std::collections::VecDeque<(String, Instant)>,
 }
 
-impl StatusLog {
-    /// The newest message that was drawn.
-    pub(super) fn last(&self) -> &str {
-        &self.last
-    }
-}
-
 fn ago(t: Instant) -> String {
     let s = t.elapsed().as_secs();
     match s {

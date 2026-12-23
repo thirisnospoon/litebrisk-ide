@@ -181,6 +181,18 @@ pub fn exit_code(status: std::process::ExitStatus) -> Option<i32> {
     sys::exit_code(status)
 }
 
+/// Whether descriptor `fd` of process `pid` is open on `file`; true where the system does not
+/// tell (macOS).
+pub fn has_open(pid: u32, fd: u32, file: &std::path::Path) -> bool {
+    sys::has_open(pid, fd, file)
+}
+
+/// Sends signal `number` to process `pid`. Only for a process known to handle it: most signals
+/// end one that does not. Windows has none.
+pub fn signal(pid: u32, number: i32) -> std::io::Result<()> {
+    sys::signal(pid, number)
+}
+
 /// Whether `pid` has a visible top-level window of its own (`MainWindowHandle` in .NET).
 /// Always false where windows are not tracked per process.
 pub fn has_window(pid: u32) -> bool {

@@ -14,6 +14,8 @@ mod commit;
 mod complete;
 mod console_find;
 mod dataview;
+mod browse;
+mod changes;
 mod debug_many;
 mod edit;
 mod edit2;
@@ -33,6 +35,7 @@ mod intel;
 mod jstest;
 mod keymap;
 mod latency;
+mod layouts;
 mod look;
 mod map;
 mod marks;
@@ -66,6 +69,8 @@ mod soak;
 mod space;
 mod squiggle;
 mod ssh;
+mod stacks;
+mod startup;
 mod stripe;
 mod djtemplates;
 mod live;
@@ -281,6 +286,15 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CLIPLINK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.clipboard_link_smoke(window, cx));
     }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_LAYOUTS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.layouts_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_STARTUP").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.startup_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_STACKS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.stacks_smoke(window, cx));
+    }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_REQCHECK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.requirements_smoke(window, cx));
     }
@@ -302,6 +316,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CODEHELP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.codehelp_smoke(window, cx));
     }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_CHANGES").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.changes_smoke(window, cx));
+    }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_DEBUGMANY").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.debug_many_smoke(window, cx));
     }
@@ -313,6 +330,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_LIVE").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.live_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_BROWSE").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.browse_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_REMOTE").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.remote_smoke(window, cx));

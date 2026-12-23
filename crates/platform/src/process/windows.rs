@@ -334,6 +334,14 @@ pub fn started(pid: u32) -> Option<u64> {
     }
 }
 
+pub fn has_open(_: u32, _: u32, _: &std::path::Path) -> bool {
+    false
+}
+
+pub fn signal(_: u32, _: i32) -> std::io::Result<()> {
+    Err(std::io::ErrorKind::Unsupported.into())
+}
+
 pub fn exit_code(status: std::process::ExitStatus) -> Option<i32> {
     status.code()
 }

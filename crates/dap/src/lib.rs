@@ -5,6 +5,7 @@
 
 pub mod attach;
 pub mod cdp;
+pub mod changes;
 pub mod console;
 pub mod exceptions;
 pub mod source;

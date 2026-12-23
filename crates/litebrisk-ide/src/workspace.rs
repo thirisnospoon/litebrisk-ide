@@ -71,6 +71,7 @@ mod compare_ui;
 mod deploy_ui;
 mod file_job_ui;
 mod folder_compare_ui;
+mod remote_files_ui;
 mod http_ui;
 pub(crate) use companion_ui::is_markdown_path;
 pub(crate) use env_usages_ui::env_wanted;
@@ -138,6 +139,9 @@ mod run_ui;
 mod scratch_ui;
 mod settings_transfer_ui;
 mod settings_ui;
+mod layouts_ui;
+mod stacks_ui;
+mod startup_ui;
 mod shortcut_hints_ui;
 #[cfg(feature = "smoke")]
 mod smoke;
@@ -334,6 +338,8 @@ enum PopupKind {
     LocalHistory,
     /// Local History → Put Label: the label's name.
     PutLabel,
+    /// A name for a layout of the tool windows.
+    LayoutName,
     /// File › New › Scratch File: the language.
     NewScratch,
     /// Ctrl+Shift+E.
@@ -401,6 +407,8 @@ pub enum Tab {
     Hex(Entity<crate::hex_view::HexView>),
     /// A database diagram or the project diagram.
     Graph(Entity<crate::graph_view::GraphView>),
+    /// Browse Remote Host: the files of the project's server.
+    Remote(Entity<crate::remote_view::RemoteView>),
 }
 
 impl Tab {
@@ -418,6 +426,7 @@ impl Tab {
             Tab::Big(v) => v.entity_id(),
             Tab::Hex(v) => v.entity_id(),
             Tab::Graph(v) => v.entity_id(),
+            Tab::Remote(v) => v.entity_id(),
         }
     }
 
@@ -438,6 +447,7 @@ impl Tab {
             Tab::Big(v) => v.read(cx).focus_handle(cx),
             Tab::Hex(v) => v.read(cx).focus_handle(cx),
             Tab::Graph(v) => v.read(cx).focus_handle(cx),
+            Tab::Remote(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -567,6 +577,7 @@ enum Target {
     History(PathBuf, u64),
     /// Put a Local History label with this name.
     PutLabel(String),
+    LayoutName(String),
     /// Create a scratch file with this extension.
     NewScratch(&'static str),
     /// A place in a file: line, column (Recent Locations, Go to Line:Column).
@@ -644,6 +655,7 @@ pub struct Workspace {
     sql_runs: sql_strings_ui::SqlRuns,
     diagrams: Vec<db_diagram_ui::DbDiagram>,
     project_map: Option<project_map_ui::ProjectMap>,
+    remote_files: remote_files_ui::RemoteFiles,
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
@@ -818,12 +830,17 @@ pub struct Workspace {
     auto_test: auto_test_ui::AutoTest,
     /// Distraction Free or Zen Mode, and the layout from before it.
     zen: Option<zen_ui::Zen>,
+    /// The layout the name popup renames; none: it names a new one.
+    layout_renamed: Option<String>,
     look: look::Look,
     /// The Export / Import Settings dialog.
     transfer: Option<settings_transfer_ui::Transfer>,
     /// What can be done about the last run that failed.
     run_help: run_help_ui::RunHelp,
     shortcut_hints: shortcut_hints_ui::Hints,
+    trainer: shortcut_hints_ui::Trainer,
+    startup: startup_ui::Startup,
+    stacks: stacks_ui::Stacks,
     /// The menu item being run was clicked, not chosen with Enter.
     menu_clicked: bool,
     project_colors: project_color_ui::ProjectColors,
@@ -998,6 +1015,7 @@ impl Workspace {
         cx.defer_in(window, |this: &mut Self, window, cx| {
             this.support_on_start(cx);
             this.load_shortcut_hints(cx);
+            this.startup_tasks(window, cx);
             this.welcome_back_on_start(cx);
             if window.is_window_active() {
                 this.check_clipboard_link(cx);
@@ -1050,6 +1068,7 @@ impl Workspace {
             sql_runs: Default::default(),
             diagrams: Vec::new(),
             project_map: None,
+            remote_files: Default::default(),
             new_project: None,
             seq: None,
             json_classes: None,
@@ -1161,11 +1180,15 @@ impl Workspace {
             code_vision: Default::default(),
             auto_test: Default::default(),
             zen: None,
+            layout_renamed: None,
             look: Default::default(),
             hub: Default::default(),
             transfer: None,
             run_help: Default::default(),
             shortcut_hints: Default::default(),
+            trainer: Default::default(),
+            startup: Default::default(),
+            stacks: Default::default(),
             menu_clicked: false,
             started: Instant::now(),
         }
@@ -1262,8 +1285,9 @@ impl Workspace {
         let share = self.share_dialog.as_ref().map(|d| d.message.clone());
         let deploy = self.deploy.dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let folders = match self.active.and_then(|i| self.tabs.get(i)) {
-            Some(Tab::Folders(v)) => Some(v.read(cx).filter_field().clone()),
-            _ => None,
+            Some(Tab::Folders(v)) => vec![v.read(cx).filter_field().clone()],
+            Some(Tab::Remote(v)) => v.read(cx).fields().map(Entity::clone).to_vec(),
+            _ => Vec::new(),
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
         let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
@@ -1351,6 +1375,7 @@ impl Workspace {
         self.mock_files_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
         self.deploy_files_saved(&saved_paths, cx);
+        self.remote_files_saved(&saved_paths, cx);
         if !saved_paths.is_empty() {
             self.code_vision_saved(cx);
         }
@@ -1669,6 +1694,7 @@ impl Workspace {
         crate::paint_now::request(window);
         self.sync_keymap();
         self.note_key(&e.keystroke, window, cx);
+        self.shortcut_hint_typing();
         self.count_action(cx);
         if self.key_capture.is_some() {
             self.key_capture_key(e, window, cx);
@@ -1948,6 +1974,7 @@ impl Workspace {
             A::ToggleCommitWindow,
             A::ToggleTerminalWindow,
             A::HideAllToolWindows,
+            A::RestoreCurrentLayout,
             A::HideActiveToolWindow,
             A::FindAction,
             A::Settings,
@@ -2230,6 +2257,9 @@ impl Workspace {
             A::ShowLocalHistory => self.show_local_history(cx),
             A::ShowTimeLine => self.open_history_slider(window, cx),
             A::PutLabel => self.start_put_label(),
+            A::ShowThreads => self.show_threads(window, cx),
+            A::SaveLayoutAsNew => self.ask_layout_name(),
+            A::RestoreCurrentLayout => self.restore_current_layout(window, cx),
             A::NewScratchFile => self.start_new_scratch(cx),
             A::RecentLocations => self.recent_locations(cx),
             A::LastEditLocation => self.last_edit_location(window, cx),
@@ -2658,6 +2688,7 @@ impl Workspace {
             k @ (PopupKind::PullUp | PopupKind::PushDown | PopupKind::ExtractSuperclass | PopupKind::CopyClass) => self.class_items(k, &q),
             PopupKind::FolderCrumb => self.folder_items(&q),
             PopupKind::PutLabel => self.put_label_items(&q),
+            PopupKind::LayoutName => self.layout_name_items(&q),
             PopupKind::NewScratch | PopupKind::RecentLocations => self.structure_items(&q),
             PopupKind::StatusHistory => self.status_history_items(&q),
             PopupKind::TabList => self.structure_items(&q),
@@ -2842,6 +2873,10 @@ impl Workspace {
                     Some(Target::PutLabel(name)) => {
                         self.put_label(name, cx);
                         self.focus_editor(window, cx);
+                    }
+                    Some(Target::LayoutName(name)) => {
+                        self.focus_editor(window, cx);
+                        self.layout_named(&name, window, cx);
                     }
                     Some(Target::NewScratch(ext)) => self.create_scratch(ext, window, cx),
                     Some(Target::Place(path, line, col)) => {
@@ -3340,6 +3375,7 @@ impl Workspace {
                     Tab::Grid(g) => (g.read(cx).title.clone(), "▦", Theme::hues().blue, None, false),
                     Tab::Data(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
                     Tab::Folders(v) => (v.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
+                    Tab::Remote(v) => (v.read(cx).title.clone(), "▤", Theme::hues().blue, None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
                     Tab::Graph(v) => (v.read(cx).title.clone(), "⊟", Theme::hues().blue, None, false),
                     Tab::Image(_) | Tab::Document(_) => {
@@ -3724,6 +3760,7 @@ impl Workspace {
             PopupKind::PasteHistory => (tr("Paste from History"), tr("Type to filter")),
             PopupKind::LocalHistory => (tr("Local History"), tr("Enter: show diff · Ctrl+Enter: revert or restore")),
             PopupKind::PutLabel => (tr("Put Label"), tr("Label name")),
+            PopupKind::LayoutName => (tr("Layouts"), tr("Layout name")),
             PopupKind::NewScratch => (tr("New Scratch File"), tr("Type to filter languages")),
             PopupKind::RecentLocations => (
                 if self.places.changed_only { tr("Recent Locations (changed only)") } else { tr("Recent Locations") },
@@ -3958,6 +3995,7 @@ impl Workspace {
             Target::Clip(_) => ("¶", Theme::text_muted()),
             Target::History(..) => ("◷", Theme::text_muted()),
             Target::PutLabel(_) => ("▮", Theme::bookmark()),
+            Target::LayoutName(_) => ("▣", Theme::text_muted()),
             Target::NewScratch(_) => ("✎", Theme::text_muted()),
             Target::Place(..) => ("◷", Theme::text_muted()),
             Target::BpCondition(_) | Target::BpRemove => ("●", Theme::breakpoint()),
@@ -4332,6 +4370,8 @@ impl Render for Workspace {
             .children(self.render_picture(window, cx).map(|e| fade_in("picture-in", e, Enter::Dialog)))
             .children(self.render_about(cx).map(|e| fade_in("about-in", e, Enter::Dialog)))
             .children(self.render_support_balloon(cx).map(|e| fade_in("support-balloon-in", e, Enter::Toast)))
+            .children(self.render_startup(cx).map(|e| fade_in("startup-in", e, Enter::Toast)))
+            .children(self.render_shortcut_balloon(cx).map(|e| fade_in("shortcut-balloon-in", e, Enter::Toast)))
             .children(self.render_folder_picker(cx).map(|e| fade_in("folder-picker-in", e, Enter::Dialog)))
             .children(self.render_key_capture())
             .children(self.render_bp_dialog(cx).map(|e| fade_in("bp-dialog-in", e, Enter::Dialog)))

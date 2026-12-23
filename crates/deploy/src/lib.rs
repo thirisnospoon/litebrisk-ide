@@ -6,7 +6,9 @@
 //! files that changed on the other side since the last one ([`Memory`]). Each file goes under
 //! a temporary name and is renamed when it is complete.
 
+pub mod browse;
 mod config;
+pub mod copies;
 mod server;
 pub mod sftp;
 mod transfer;

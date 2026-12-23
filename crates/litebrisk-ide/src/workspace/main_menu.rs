@@ -148,7 +148,11 @@ impl Workspace {
                 v.push(sub(tr("Code Tours"), group(&["Code Tours"], false)));
                 v
             }),
-            sub(tr("Window"), group(&["Window"], false)),
+            sub(tr("Window"), {
+                let mut v = vec![sub(tr("Layouts"), self.layout_entries()), Entry::Separator];
+                v.extend(group(&["Window"], false));
+                v
+            }),
             sub(tr("Help"), group(&["Help"], false)),
         ]
     }

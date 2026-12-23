@@ -15,11 +15,13 @@ const CLOSE: u8 = 4;
 const READ: u8 = 5;
 const WRITE: u8 = 6;
 const LSTAT: u8 = 7;
+const SETSTAT: u8 = 9;
 const FSETSTAT: u8 = 10;
 const OPENDIR: u8 = 11;
 const READDIR: u8 = 12;
 const REMOVE: u8 = 13;
 const MKDIR: u8 = 14;
+const RMDIR: u8 = 15;
 const REALPATH: u8 = 16;
 const STAT: u8 = 17;
 const RENAME: u8 = 18;
@@ -379,6 +381,19 @@ impl<R: Read, W: Write> Sftp<R, W> {
 
     pub fn remove(&mut self, path: &str) -> Result<()> {
         self.call(REMOVE, &string(path.as_bytes()))?.expect(STATUS).map(drop)
+    }
+
+    /// An empty folder.
+    pub fn rmdir(&mut self, path: &str) -> Result<()> {
+        self.call(RMDIR, &string(path.as_bytes()))?.expect(STATUS).map(drop)
+    }
+
+    /// The permission bits of a file or folder, links followed.
+    pub fn set_mode(&mut self, path: &str, mode: u32) -> Result<()> {
+        let mut p = string(path.as_bytes());
+        p.extend(4u32.to_be_bytes());
+        p.extend(mode.to_be_bytes());
+        self.call(SETSTAT, &p)?.expect(STATUS).map(drop)
     }
 
     /// Renames; what is at `to` is replaced in one step where the server can do that

@@ -118,6 +118,8 @@ pub struct Settings {
     pub spell_check: bool,
     /// Tools › Python Plots: matplotlib figures of runs go to the Plots tool window.
     pub python_plots: bool,
+    /// Tools › Run: Python programs started here can be asked what their threads are doing.
+    pub thread_stacks: bool,
     /// Tools › Run: offer to install a missing module or to free a port when a run fails.
     pub run_help: bool,
     /// Tools › Projects: offer to set up a project that has no environment.
@@ -427,6 +429,7 @@ impl Default for Settings {
             biome_everywhere: false,
             spell_check: true,
             python_plots: true,
+            thread_stacks: true,
             run_help: true,
             project_setup: true,
             welcome_back: true,
@@ -674,6 +677,7 @@ fn read(p: &Path) -> Settings {
             s.biome_everywhere = flag("biome_everywhere").unwrap_or(s.biome_everywhere);
             s.spell_check = flag("spell_check").unwrap_or(s.spell_check);
             s.python_plots = flag("python_plots").unwrap_or(s.python_plots);
+            s.thread_stacks = flag("thread_stacks").unwrap_or(s.thread_stacks);
             s.run_help = flag("run_help").unwrap_or(s.run_help);
             s.project_setup = flag("project_setup").unwrap_or(s.project_setup);
             s.welcome_back = flag("welcome_back").unwrap_or(s.welcome_back);
@@ -936,6 +940,7 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "biome_everywhere": s.biome_everywhere,
         "spell_check": s.spell_check,
         "python_plots": s.python_plots,
+        "thread_stacks": s.thread_stacks,
         "run_help": s.run_help,
         "project_setup": s.project_setup,
         "welcome_back": s.welcome_back,
@@ -1461,6 +1466,7 @@ mod tests {
             biome_everywhere: true,
             spell_check: false,
             python_plots: false,
+            thread_stacks: false,
             run_help: false,
             project_setup: false,
             welcome_back: false,
@@ -1580,6 +1586,7 @@ mod tests {
             "biome_everywhere": false,
             "spell_check": true,
             "python_plots": true,
+            "thread_stacks": true,
             "run_help": true,
             "project_setup": true,
             "welcome_back": true,

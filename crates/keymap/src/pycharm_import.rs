@@ -140,6 +140,7 @@ fn our_id(pycharm: &str) -> Option<&'static str> {
         "ActivateDatabaseToolWindow" => "ToggleDatabaseWindow",
         "ActivatePythonConsoleToolWindow" => "TogglePythonConsole",
         "HideAllWindows" => "HideAllToolWindows",
+        "RestoreDefaultLayout" => "RestoreCurrentLayout",
         "HideActiveWindow" => "HideActiveToolWindow",
         _ => return None,
     })

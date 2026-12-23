@@ -79,6 +79,23 @@ impl Workspace {
         }
     }
 
+    /// The dragged sizes, for a saved layout.
+    pub(super) fn split_sizes(&mut self) -> super::layouts_ui::Sizes {
+        self.load_splits();
+        let s = &self.splits;
+        super::layouts_ui::Sizes { window: s.view, left: s.left, right: s.right, bottom: s.bottom.iter().map(|(k, v)| (k.clone(), *v)).collect() }
+    }
+
+    /// Takes a saved layout's sizes.
+    pub(super) fn set_split_sizes(&mut self, sizes: &super::layouts_ui::Sizes) {
+        self.load_splits();
+        let s = sizes.fit(self.splits.view);
+        self.splits.left = s.left;
+        self.splits.right = s.right;
+        self.splits.bottom = s.bottom.into_iter().collect();
+        self.save_splits();
+    }
+
     /// The left tool window's width (300 until dragged), within the window.
     pub(super) fn left_width(&mut self) -> f32 {
         self.load_splits();

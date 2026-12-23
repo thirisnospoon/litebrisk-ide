@@ -31,6 +31,9 @@ pub(super) enum Purpose {
     CompareWith,
     /// Choose the folder a new worktree goes into (Git › Worktrees).
     WorktreeDir,
+    /// Browse Remote Host: the folder that goes to the server, or where its files go.
+    RemoteUpload,
+    RemoteDownload,
 }
 
 /// Where typing goes.
@@ -135,6 +138,8 @@ impl Workspace {
             Purpose::CloneDir | Purpose::Location | Purpose::WorktreeDir => tr("Select Folder"),
             Purpose::CompareFirst => tr("Compare This Folder"),
             Purpose::CompareWith => tr("Compare With This Folder"),
+            Purpose::RemoteUpload => tr("Upload"),
+            Purpose::RemoteDownload => tr("Download"),
         };
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions { files: false, directories: true, multiple: false, prompt: Some(prompt.into()) });
         cx.spawn_in(window, async move |this, cx| {
@@ -159,6 +164,7 @@ impl Workspace {
             Purpose::WorktreeDir => self.worktree_dir_chosen(dir, window, cx),
             Purpose::Location => self.new_project_location_chosen(dir, window, cx),
             Purpose::CompareFirst | Purpose::CompareWith => self.compare_folder_chosen(dir, window, cx),
+            Purpose::RemoteUpload | Purpose::RemoteDownload => self.remote_folder_chosen(purpose == Purpose::RemoteUpload, dir, cx),
         }
     }
 
@@ -380,6 +386,8 @@ impl Workspace {
             Purpose::Location => tr("Location of the New Project"),
             Purpose::CompareFirst => tr("First Folder to Compare"),
             Purpose::CompareWith => tr("Second Folder to Compare"),
+            Purpose::RemoteUpload => tr("Folder to Upload"),
+            Purpose::RemoteDownload => tr("Folder to Download Into"),
         };
         let visible = b.visible();
         let field = |id: &'static str, f: Field, text: &str, placeholder: &'static str, cx: &mut Context<Self>| {
