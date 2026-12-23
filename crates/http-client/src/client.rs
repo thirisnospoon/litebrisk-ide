@@ -229,7 +229,7 @@ impl Write for Stream {
     }
 }
 
-fn connect(url: &Url, req: &Prepared, cancel: &Cancel) -> Result<Conn, String> {
+fn connect(url: &Url, req: &Prepared, cancel: &Cancel, tls: Option<&native_tls::TlsConnector>) -> Result<Conn, String> {
     let addrs: Vec<_> = (url.host.as_str(), url.port).to_socket_addrs().map_err(|e| format!("Cannot resolve {}: {e}", url.host))?.collect();
     let mut last = format!("Cannot resolve {}", url.host);
     let mut tcp = None;
@@ -261,7 +261,14 @@ fn connect(url: &Url, req: &Prepared, cancel: &Cancel) -> Result<Conn, String> {
         tcp.set_read_timeout(Some(TICK.min(req.timeout))).map_err(|e| e.to_string())?;
         return Ok(conn(Stream::Plain(tcp)));
     }
-    let tls = native_tls::TlsConnector::new().map_err(|e| format!("TLS: {e}"))?;
+    let default;
+    let tls = match tls {
+        Some(t) => t,
+        None => {
+            default = native_tls::TlsConnector::new().map_err(|e| format!("TLS: {e}"))?;
+            &default
+        }
+    };
     match tls.connect(&url.host, tcp) {
         Ok(s) => {
             // The handshake waited the whole timeout; the response is read in steps.
@@ -297,12 +304,17 @@ fn has(headers: &[(String, String)], name: &str) -> bool {
 
 /// Send the request and read the whole response, following redirects unless told not to.
 pub fn send(req: &Prepared, cancel: &Cancel) -> Result<Response, String> {
+    send_with(req, cancel, None)
+}
+
+/// [`send`] with TLS checks other than the system's own (a CA of one's own, for example).
+pub fn send_with(req: &Prepared, cancel: &Cancel, tls: Option<&native_tls::TlsConnector>) -> Result<Response, String> {
     let started = Instant::now();
     let mut req = req.clone();
     let mut redirects = Vec::new();
     loop {
         let url = Url::parse(&req.url)?;
-        let mut resp = exchange(&url, &req, cancel)?;
+        let mut resp = exchange(&url, &req, cancel, tls)?;
         let to = resp.header("location").map(str::to_string);
         if req.follow_redirects && matches!(resp.status, 301 | 302 | 303 | 307 | 308) && redirects.len() < MAX_REDIRECTS {
             if let Some(loc) = to {
@@ -375,8 +387,8 @@ fn read_line(r: &mut impl BufRead, line: &mut String) -> std::io::Result<usize> 
     Ok(n)
 }
 
-fn exchange(url: &Url, req: &Prepared, cancel: &Cancel) -> Result<Response, String> {
-    let mut stream = connect(url, req, cancel)?;
+fn exchange(url: &Url, req: &Prepared, cancel: &Cancel, tls: Option<&native_tls::TlsConnector>) -> Result<Response, String> {
+    let mut stream = connect(url, req, cancel, tls)?;
     let mut head = format!("{} {} HTTP/1.1\r\n", req.method, url.target);
     let mut headers = Vec::new();
     if !has(&req.headers, "host") {

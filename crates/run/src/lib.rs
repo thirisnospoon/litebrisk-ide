@@ -16,6 +16,7 @@ mod interp;
 pub mod jstest;
 mod links;
 pub mod live;
+pub mod migrations;
 pub mod node;
 pub mod plots;
 pub mod profile;
