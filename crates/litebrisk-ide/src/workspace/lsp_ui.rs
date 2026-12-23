@@ -139,6 +139,7 @@ impl Workspace {
         let marks = project::Structure::load(&root);
         let mut extra = marks.import_roots(&root);
         let excluded = marks.excluded.clone();
+        let profile = super::inspections_ui::profile();
         if let Some(r) = &remote {
             self.status = trf("Reading the packages of {interpreter}…", &[("interpreter", &r.label())]);
         }
@@ -164,7 +165,7 @@ impl Workspace {
                     }
                 }
             }
-            let mut settings = lsp::ty_settings(&extra, &excluded);
+            let mut settings = lsp::ty_settings(&extra, &excluded, &lint::rules::ty_extra(&root, &profile));
             if let Some(r) = &remote {
                 remote_environment(&mut settings, &r.version);
             }
@@ -429,7 +430,8 @@ impl Workspace {
                     return;
                 }
                 match res {
-                    Ok(mut diags) => {
+                    Ok(diags) => {
+                        let mut diags = if is_ts_path(&path) { diags } else { super::inspections_ui::profile().apply(diags) };
                         for d in &mut diags {
                             d.noqa_line = (!is_ts_path(&path)).then_some(d.start.line);
                         }
@@ -1927,7 +1929,7 @@ pub(super) fn remote_environment(settings: &mut serde_json::Value, version: &str
 mod remote_env_tests {
     #[test]
     fn version_and_platform_go_with_extra_paths() {
-        let mut s = lsp::ty_settings(&[std::path::PathBuf::from("lib")], &[]);
+        let mut s = lsp::ty_settings(&[std::path::PathBuf::from("lib")], &[], &[]);
         super::remote_environment(&mut s, "3.12.3");
         assert_eq!(s["configuration"]["environment"]["python-version"], "3.12");
         assert_eq!(s["configuration"]["environment"]["python-platform"], "linux");

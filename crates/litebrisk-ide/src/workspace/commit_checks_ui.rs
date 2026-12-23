@@ -375,16 +375,21 @@ impl Workspace {
         }
         self.status = tr("Before commit: analyzing code…").into();
         let root = self.root.clone();
+        let profile = super::inspections_ui::profile();
+        let checker = self.checker(cx);
         let task = cx.background_executor().spawn(async move {
             let mut all = Vec::new();
             for f in files {
                 let Ok(text) = std::fs::read_to_string(&f) else { continue };
-                match lint::check_text(&ruff, &root, &f, &text) {
-                    Ok(d) => all.extend(d),
-                    Err(e) => return Err(e),
+                all.extend(lint::check_text(&ruff, &root, &f, &text, &profile)?);
+                let text = text.replace("\r\n", "\n");
+                if let Some(tree) = syntax::parse_full(syntax::Lang::Python, &text, None) {
+                    all.extend(checker.check(&f, &tree, &text, &profile));
                 }
             }
-            Ok(all)
+            // Weak warnings are no reason to stop.
+            all.retain(|d| d.severity != Severity::Weak);
+            Ok::<_, String>(all)
         });
         cx.spawn_in(window, async move |this, cx| {
             let res = task.await;

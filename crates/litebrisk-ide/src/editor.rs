@@ -222,7 +222,7 @@ pub struct Editor {
     /// The buffer version and text each checker's results were found in: their problem and
     /// fix positions are in it (a rope copy shares its storage). Checkers report at different
     /// times, so the shown problems can come from different versions.
-    source_base: [(u64, text::TextRope); 12],
+    source_base: [(u64, text::TextRope); 13],
     /// The version of the latest results.
     pub diag_version: u64,
     /// The schema the file is checked by, for the status bar (workspace/config_ui.rs).
@@ -383,10 +383,12 @@ pub enum DiagSource {
     Config = 10,
     /// Known vulnerabilities (workspace/vulns_ui.rs).
     Vulnerable = 11,
+    /// Litebrisk IDE's own inspections of Python (workspace/inspections_ui.rs).
+    Own = 12,
 }
 
 /// The problems of each checker, by [`DiagSource`]; shared with background work.
-type Found = [std::sync::Arc<[Diagnostic]>; 12];
+type Found = [std::sync::Arc<[Diagnostic]>; 13];
 
 /// Events for the workspace.
 pub enum EditorEvent {
@@ -1150,18 +1152,20 @@ impl Editor {
         all.sort_by_key(|d| (d.start, d.severity));
         self.diagnostics = all;
         self.line_problems.reported();
-        self.diag_version = version;
+        // The own inspections answer long before ruff: the counts are not complete with them.
+        if source != DiagSource::Own {
+            self.diag_version = version;
+        }
         self.hover = None;
         self.tip_hovered = false;
         self.caret_tip = None;
         true
     }
 
-    /// (errors, warnings including weak ones); typos are not counted.
+    /// (errors, warnings with unused code); weak warnings and typos are not counted.
     pub fn problem_counts(&self) -> (usize, usize) {
-        let e = self.diagnostics.iter().filter(|d| d.severity == Severity::Error).count();
-        let typos = self.diagnostics.iter().filter(|d| d.severity == Severity::Typo).count();
-        (e, self.diagnostics.len() - e - typos)
+        let count = |of: &[Severity]| self.diagnostics.iter().filter(|d| of.contains(&d.severity)).count();
+        (count(&[Severity::Error]), count(&[Severity::Warning, Severity::Unused]))
     }
 
     fn pos_of(&self, p: lint::Pos) -> usize {
@@ -1201,15 +1205,20 @@ impl Editor {
         hits.first().copied()
     }
 
-    /// F2 / Shift+F2: next / previous problem, errors first ("Go to high
-    /// priority problems only" when there are any). Shows its tooltip at the caret.
+    /// F2 / Shift+F2: next / previous problem: errors while there are any, then warnings, and
+    /// weak warnings when nothing else is left. Shows its tooltip at the caret.
     pub fn goto_problem(&mut self, forward: bool, cx: &mut Context<Self>) -> Option<String> {
-        let any_err = self.diagnostics.iter().any(|d| d.severity == Severity::Error);
+        let (errors, warnings) = self.problem_counts();
+        let wanted: &[Severity] = match (errors, warnings) {
+            (0, 0) => &[Severity::Weak],
+            (0, _) => &[Severity::Warning, Severity::Unused],
+            _ => &[Severity::Error],
+        };
         let cands: Vec<(usize, usize)> = self
             .diagnostics
             .iter()
             .enumerate()
-            .filter(|(_, d)| if any_err { d.severity == Severity::Error } else { d.severity != Severity::Typo })
+            .filter(|(_, d)| wanted.contains(&d.severity))
             .map(|(i, d)| (self.pos_of(d.start), i))
             .collect();
         if cands.is_empty() {
@@ -1277,6 +1286,25 @@ impl Editor {
         true
     }
 
+    /// Apply the fixes of all problems with `code` that do not touch each other, as one step.
+    pub fn apply_fixes(&mut self, code: &str, cx: &mut Context<Self>) {
+        let Some((version, rope)) = self.diag_base(|d| d.code == code && d.fix.is_some()) else { return };
+        let mut edits: Vec<(Range<usize>, String)> = Vec::new();
+        for f in self.diagnostics.iter().filter(|d| d.code == code).filter_map(|d| d.fix.as_ref()) {
+            let Some(more) = self.map_edits(&f.edits, version, &rope) else { continue };
+            // Insertions at one place do not disturb each other.
+            if more.iter().all(|(a, _)| edits.iter().all(|(b, _)| a.end <= b.start || b.end <= a.start)) {
+                edits.extend(more);
+            }
+        }
+        if edits.is_empty() {
+            cx.emit(EditorEvent::Status(tr("The code changed since the problem was found; the fix was not applied").into()));
+            return;
+        }
+        self.buffer.replace_ranges(edits);
+        cx.notify();
+    }
+
     /// Apply edits made for the text of `base` (from [`Self::snapshot`]) as one undoable step,
     /// moved through what was typed since. False when they no longer fit the text.
     pub fn apply_edits_at(&mut self, edits: &[lint::Edit], base: &(u64, text::TextRope), cx: &mut Context<Self>) -> bool {
@@ -1305,7 +1333,7 @@ impl Editor {
             return;
         };
         let old = self.buffer.line(line);
-        let new = if lint::is_ty_code(&d.code) { lint::ty_ignore_line(&old, &d.code) } else { lint::noqa_line(&old, &d.code) };
+        let new = lint::suppressed_line(&old, &d.code);
         let start = self.buffer.line_start(line);
         self.buffer.replace_ranges(vec![(start..start + old.chars().count(), new)]);
         cx.notify();

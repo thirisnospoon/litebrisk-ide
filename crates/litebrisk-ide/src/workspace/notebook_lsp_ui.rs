@@ -341,7 +341,8 @@ impl Workspace {
         let Some(ruff) = self.ruff(cx) else { return };
         let (json, order) = nb.read(cx).code_only(cx);
         let (root, file) = (self.root.clone(), nb.read(cx).path.clone());
-        let answer = cx.background_executor().spawn(async move { lint::check_notebook(&ruff, &root, &file, &json) });
+        let profile = super::inspections_ui::profile();
+        let answer = cx.background_executor().spawn(async move { lint::check_notebook(&ruff, &root, &file, &json, &profile) });
         cx.spawn(async move |this, cx| {
             let res = answer.await;
             let _ = this.update(cx, |this, cx| {

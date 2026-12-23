@@ -8,6 +8,7 @@
 pub mod transfer;
 pub mod user_themes;
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::RwLock;
@@ -184,6 +185,11 @@ pub struct Settings {
     pub docstring_format: DocstringFormat,
     /// Mark documented parameters that do not match the function's.
     pub docstring_params: bool,
+    /// Editor › Inspections: the levels that are not the default ones, by the inspection's
+    /// code (`E711`, `division-by-zero`).
+    pub inspections: BTreeMap<String, InspectionLevel>,
+    /// Weak warnings in the Problems window's lists.
+    pub weak_problems: bool,
     /// Editor › Appearance: matching brackets coloured by nesting depth.
     pub rainbow_brackets: bool,
     /// Comments that begin with `!`, `?`, TODO or FIXME in a colour of their own.
@@ -336,6 +342,32 @@ impl DocstringFormat {
     }
 }
 
+/// How an inspection's findings are shown.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum InspectionLevel {
+    Off,
+    Weak,
+    Warning,
+    Error,
+}
+
+impl InspectionLevel {
+    pub const ALL: [InspectionLevel; 4] = [InspectionLevel::Off, InspectionLevel::Weak, InspectionLevel::Warning, InspectionLevel::Error];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            InspectionLevel::Off => "off",
+            InspectionLevel::Weak => "weak",
+            InspectionLevel::Warning => "warning",
+            InspectionLevel::Error => "error",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|l| l.as_str() == s)
+    }
+}
+
 /// How wide the scrollbar's map is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum MapWidth {
@@ -461,6 +493,8 @@ impl Default for Settings {
             schema_hosts: Vec::new(),
             docstring_format: DocstringFormat::Auto,
             docstring_params: false,
+            inspections: BTreeMap::new(),
+            weak_problems: true,
             rainbow_brackets: true,
             comment_marks: true,
             line_problems: LineProblems::All,
@@ -506,6 +540,7 @@ static DEBUG_CODE_NOTICE: AtomicBool = AtomicBool::new(true);
 static VULNERABLE_PACKAGES: AtomicBool = AtomicBool::new(false);
 static CONFIG_FILES: AtomicBool = AtomicBool::new(true);
 static DOCSTRING_FORMAT: AtomicU32 = AtomicU32::new(0);
+static WEAK_PROBLEMS: AtomicBool = AtomicBool::new(true);
 static DOCSTRING_PARAMS: AtomicBool = AtomicBool::new(false);
 static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
@@ -709,6 +744,10 @@ fn read(p: &Path) -> Settings {
             s.vulnerable_packages = flag("vulnerable_packages").unwrap_or(s.vulnerable_packages);
             s.config_files = flag("config_files").unwrap_or(s.config_files);
             s.docstring_params = flag("docstring_params").unwrap_or(s.docstring_params);
+            s.weak_problems = flag("weak_problems").unwrap_or(s.weak_problems);
+            if let Some(levels) = v.get("inspections").and_then(|l| l.as_object()) {
+                s.inspections = levels.iter().filter_map(|(code, l)| Some((code.clone(), InspectionLevel::parse(l.as_str()?)?))).collect();
+            }
             if let Some(f) = v.get("docstring_format").and_then(|t| t.as_str()).and_then(DocstringFormat::parse) {
                 s.docstring_format = f;
             }
@@ -795,6 +834,7 @@ pub fn apply(s: &Settings) {
     VULNERABLE_PACKAGES.store(s.vulnerable_packages, Ordering::Relaxed);
     CONFIG_FILES.store(s.config_files, Ordering::Relaxed);
     DOCSTRING_FORMAT.store(s.docstring_format as u32, Ordering::Relaxed);
+    WEAK_PROBLEMS.store(s.weak_problems, Ordering::Relaxed);
     DOCSTRING_PARAMS.store(s.docstring_params, Ordering::Relaxed);
     CELEBRATE_TESTS.store(s.celebrate_tests, Ordering::Relaxed);
     UNRELIABLE_TESTS.store(s.unreliable_tests, Ordering::Relaxed);
@@ -972,6 +1012,8 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "schema_hosts": s.schema_hosts,
         "docstring_format": s.docstring_format.as_str(),
         "docstring_params": s.docstring_params,
+        "inspections": s.inspections.iter().map(|(code, l)| (code.clone(), l.as_str().into())).collect::<serde_json::Map<_, _>>(),
+        "weak_problems": s.weak_problems,
         "rainbow_brackets": s.rainbow_brackets,
         "comment_marks": s.comment_marks,
         "line_problems": s.line_problems.as_str(),
@@ -1242,6 +1284,11 @@ pub fn docstring_params() -> bool {
     DOCSTRING_PARAMS.load(Ordering::Relaxed)
 }
 
+/// Weak warnings in the Problems window's lists.
+pub fn weak_problems() -> bool {
+    WEAK_PROBLEMS.load(Ordering::Relaxed)
+}
+
 /// Matching brackets coloured by nesting depth.
 pub fn rainbow_brackets() -> bool {
     RAINBOW_BRACKETS.load(Ordering::Relaxed)
@@ -1498,6 +1545,8 @@ mod tests {
             schema_hosts: vec!["json.example.org".into()],
             docstring_format: DocstringFormat::Numpy,
             docstring_params: true,
+            inspections: [("E711".to_string(), InspectionLevel::Off), ("none-result".into(), InspectionLevel::Weak)].into(),
+            weak_problems: false,
             rainbow_brackets: false,
             comment_marks: false,
             line_problems: LineProblems::Caret,
@@ -1618,6 +1667,8 @@ mod tests {
             "schema_hosts": [],
             "docstring_format": "auto",
             "docstring_params": false,
+            "inspections": {},
+            "weak_problems": true,
             "rainbow_brackets": true,
             "comment_marks": true,
             "line_problems": "all",

@@ -24,6 +24,7 @@ pub(super) enum Kind {
     Deleted,
     Search,
     Todo,
+    Weak,
     Warning,
     Error,
 }
@@ -36,6 +37,7 @@ impl Kind {
             Kind::Deleted => Theme::vcs_deleted(),
             Kind::Search => Theme::search_current(),
             Kind::Todo => Theme::todo(),
+            Kind::Weak => super::severity_color(Severity::Weak),
             Kind::Warning => super::severity_color(Severity::Warning),
             Kind::Error => super::severity_color(Severity::Error),
         }
@@ -136,10 +138,9 @@ impl Editor {
         for d in &self.diagnostics {
             let kind = match d.severity {
                 Severity::Error => Kind::Error,
-                Severity::Warning | Severity::Weak => Kind::Warning,
-                // Unused code is greyed out in the text; the stripe marks it as a
-                // weak warning.
-                Severity::Unused => Kind::Warning,
+                // Unused code is greyed out in the text.
+                Severity::Warning | Severity::Unused => Kind::Warning,
+                Severity::Weak => Kind::Weak,
                 // Typos stay in the text only.
                 Severity::Typo => continue,
             };
@@ -288,7 +289,7 @@ impl Editor {
             .map(|&(kind, tip)| {
                 let icon = match kind {
                     Kind::Error => "circle-x",
-                    Kind::Warning => "triangle-alert",
+                    Kind::Warning | Kind::Weak => "triangle-alert",
                     Kind::Todo => "list-todo",
                     Kind::Search => "search",
                     _ => "git-commit",

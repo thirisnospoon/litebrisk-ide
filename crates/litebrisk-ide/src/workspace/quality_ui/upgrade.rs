@@ -120,8 +120,8 @@ impl Plan {
             }
         }
         // An import that was unused before is not this command's to remove.
-        if out != text && lint::fix_all(ruff, root, file, text, Some("F401"))? == text {
-            out = lint::fix_all(ruff, root, file, &out, Some("F401"))?;
+        if out != text && lint::fix_all(ruff, root, file, text, Some("F401"), &Default::default())? == text {
+            out = lint::fix_all(ruff, root, file, &out, Some("F401"), &Default::default())?;
         }
         Ok(out)
     }

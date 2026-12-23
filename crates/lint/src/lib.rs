@@ -1,7 +1,11 @@
 //! Code inspections through ruff, UI-free: finding the executable, checking unsaved text or
 //! the whole project, severities, quick fixes and `# noqa` suppression.
 
+mod doubt;
+pub mod rules;
+
 use platform::python::Layout;
+use rules::Profile;
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -226,21 +230,28 @@ fn run(mut c: Command, stdin: Option<&str>) -> Result<String, String> {
 }
 
 /// Check one file's current (possibly unsaved) text. Uses the project's ruff configuration
-/// (`pyproject.toml`, `ruff.toml`) for that path.
-pub fn check_text(ruff: &Path, root: &Path, file: &Path, text: &str) -> Result<Vec<Diagnostic>, String> {
+/// (`pyproject.toml`, `ruff.toml`) for that path; without one, the additional [`rules`] too.
+pub fn check_text(ruff: &Path, root: &Path, file: &Path, text: &str, profile: &Profile) -> Result<Vec<Diagnostic>, String> {
+    let extra = rules::ruff_extra(ruff, file.parent().unwrap_or(root), profile);
     let mut c = command(ruff, root);
-    c.args(["check", "--output-format=json", "--exit-zero", "--force-exclude", "--stdin-filename"]).arg(file).arg("-");
+    c.args(["check", "--output-format=json", "--exit-zero", "--force-exclude"]);
+    if let Some(codes) = &extra {
+        c.args(["--extend-select", codes]);
+    }
+    c.arg("--stdin-filename").arg(file).arg("-");
     let mut v = parse(&run(c, Some(text))?)?;
     for d in &mut v {
         d.file = file.to_path_buf();
     }
-    Ok(v)
+    let theirs = if extra.is_some() { Default::default() } else { [file.to_path_buf()].into() };
+    Ok(rules::finish(root, profile, v, Some(text), &theirs))
 }
 
 /// Check a notebook's current text (its JSON): each problem with its cell's index; positions
 /// are inside the cell. ruff knows `%magic` and `!shell` lines. Without fixes and `noqa`
-/// lines: they are edits of the file, and a notebook is edited by cell.
-pub fn check_notebook(ruff: &Path, root: &Path, file: &Path, json: &str) -> Result<Vec<(usize, Diagnostic)>, String> {
+/// lines: they are edits of the file, and a notebook is edited by cell. Only the rules the
+/// project or ruff itself chose: cells are written in another style than modules.
+pub fn check_notebook(ruff: &Path, root: &Path, file: &Path, json: &str, profile: &Profile) -> Result<Vec<(usize, Diagnostic)>, String> {
     let mut c = command(ruff, root);
     c.args(["check", "--output-format=json", "--exit-zero", "--force-exclude", "--stdin-filename"]).arg(file).arg("-");
     let mut v = parse_cells(&run(c, Some(json))?)?;
@@ -249,21 +260,43 @@ pub fn check_notebook(ruff: &Path, root: &Path, file: &Path, json: &str) -> Resu
         d.fix = None;
         d.noqa_line = None;
     }
-    Ok(v)
+    Ok(v.into_iter().filter_map(|(cell, d)| Some((cell, Diagnostic { severity: profile.level(&d.code, d.severity)?, ..d }))).collect())
 }
 
 /// Check the whole project, or one folder or file of it (`scope`), for the Problems view's
-/// Project tab.
-pub fn check_project(ruff: &Path, root: &Path, scope: &Path) -> Result<Vec<Diagnostic>, String> {
-    let mut c = command(ruff, root);
-    c.args(["check", "--output-format=json", "--exit-zero"]).arg(scope);
-    let mut v = parse(&run(c, None)?)?;
-    for d in &mut v {
-        if d.file.is_relative() {
-            d.file = root.join(&d.file);
+/// Project tab. Files with a ruff configuration get its rules, the others the additional
+/// [`rules`] too, as in the editor.
+pub fn check_project(ruff: &Path, root: &Path, scope: &Path, profile: &Profile) -> Result<Vec<Diagnostic>, String> {
+    let check = |extra: Option<&str>| -> Result<Vec<Diagnostic>, String> {
+        let mut c = command(ruff, root);
+        c.args(["check", "--output-format=json", "--exit-zero"]);
+        if let Some(codes) = extra {
+            c.args(["--extend-select", codes]);
         }
+        c.arg(scope);
+        let mut v = parse(&run(c, None)?)?;
+        for d in &mut v {
+            if d.file.is_relative() {
+                d.file = root.join(&d.file);
+            }
+        }
+        Ok(v)
+    };
+    let top = root.join(scope);
+    let extra = rules::ruff_extra(ruff, if top.is_file() { top.parent().unwrap_or(root) } else { &top }, profile);
+    let mut v = check(extra.as_deref())?;
+    // `--extend-select` is stronger than what a configuration further down switches off:
+    // its files are taken from a check without the option.
+    let mut theirs = rules::configured_below(&v);
+    if extra.is_some() && !theirs.is_empty() {
+        v.retain(|d| !theirs.contains(&d.file));
+        v.extend(check(None)?.into_iter().filter(|d| theirs.contains(&d.file)));
+        v.sort_by(|a, b| (&a.file, a.start, a.severity).cmp(&(&b.file, b.start, b.severity)));
     }
-    Ok(v)
+    if extra.is_none() {
+        theirs.extend(v.iter().map(|d| d.file.clone()));
+    }
+    Ok(rules::finish(root, profile, v, None, &theirs))
 }
 
 #[derive(Deserialize)]
@@ -303,7 +336,8 @@ pub fn parse_ty(json: &str) -> Result<Vec<Diagnostic>, String> {
     let raw: Vec<GlDiag> = serde_json::from_str(json).map_err(|e| format!("unexpected ty output: {e}"))?;
     Ok(raw
         .into_iter()
-        .filter(|d| d.severity != "info")
+        // A rule this version of ty does not have: about the command line, not the code.
+        .filter(|d| d.severity != "info" && d.check_name != "unknown-rule")
         .map(|d| {
             let prefix = format!("{}: ", d.check_name);
             let message = d.description.strip_prefix(&prefix).unwrap_or(&d.description).to_string();
@@ -364,13 +398,22 @@ pub fn merge_project(mut ruff: Vec<Diagnostic>, ty: Vec<Diagnostic>) -> Vec<Diag
     ruff
 }
 
-/// "Fix all problems in file" (optionally only one rule): ruff's own `--fix` on the text.
-/// Returns the fixed text.
-pub fn fix_all(ruff: &Path, root: &Path, file: &Path, text: &str, only: Option<&str>) -> Result<String, String> {
+/// "Fix all problems in file" (optionally only one rule): ruff's own `--fix` on the text, for
+/// what [`check_text`] shows with `profile`. Returns the fixed text.
+pub fn fix_all(ruff: &Path, root: &Path, file: &Path, text: &str, only: Option<&str>, profile: &Profile) -> Result<String, String> {
     let mut c = command(ruff, root);
     c.args(["check", "--fix", "--exit-zero", "--quiet", "--force-exclude"]);
     if let Some(code) = only {
         c.args(["--select", code]);
+    } else {
+        if let Some(codes) = rules::ruff_extra(ruff, file.parent().unwrap_or(root), profile) {
+            c.args(["--extend-select", &codes]);
+        }
+        // Not what is switched off here though the project or ruff itself selects it.
+        let off: Vec<&str> = profile.0.iter().filter(|(c, l)| l.is_none() && !is_ty_code(c) && !rules::is_own_code(c)).map(|(c, _)| c.as_str()).collect();
+        if !off.is_empty() {
+            c.args(["--unfixable", &off.join(",")]);
+        }
     }
     c.arg("--stdin-filename").arg(file).arg("-");
     run(c, Some(text))
@@ -412,7 +455,7 @@ pub fn format_text(ruff: &Path, root: &Path, file: &Path, text: &str, lines: Opt
 
 /// Optimize Imports: drop unused imports and sort them (ruff rules F401 and I001).
 pub fn optimize_imports(ruff: &Path, root: &Path, file: &Path, text: &str) -> Result<String, String> {
-    fix_all(ruff, root, file, text, Some("F401,I001"))
+    fix_all(ruff, root, file, text, Some("F401,I001"), &Profile::default())
 }
 
 /// What Optimize Imports did, compared by import statements: "Removed 2 unused imports,
@@ -506,16 +549,63 @@ pub fn noqa_line(line: &str, code: &str) -> String {
     format!("{trimmed}  # noqa: {code}")
 }
 
-/// ty rule names are kebab-case (`invalid-assignment`); ruff codes are `F401`-style.
+/// ty rule names are kebab-case (`invalid-assignment`); ruff codes are `F401`-style. The own
+/// checks are named like ty's.
 pub fn is_ty_code(code: &str) -> bool {
-    !code.is_empty() && code.chars().all(|c| c.is_ascii_lowercase() || c == '-')
+    !code.is_empty() && code.chars().all(|c| c.is_ascii_lowercase() || c == '-') && !rules::is_own_code(code)
 }
 
 /// The line with a `# ty: ignore[rule]` comment added, or the rule appended to an existing one.
 pub fn ty_ignore_line(line: &str, rule: &str) -> String {
-    const TAG: &str = "# ty: ignore[";
-    if let Some(i) = line.find(TAG) {
-        let inner_start = i + TAG.len();
+    ignore_line(line, "# ty: ignore[", rule)
+}
+
+/// The comment that silences an own check on its line: `# litebrisk: ignore[code]`. Not
+/// `# noqa`: ruff reports codes there that it does not know.
+pub fn own_ignore_line(line: &str, code: &str) -> String {
+    ignore_line(line, "# litebrisk: ignore[", code)
+}
+
+/// The line with "Suppress for line" done for a problem of whichever checker has `code`.
+pub fn suppressed_line(line: &str, code: &str) -> String {
+    match code {
+        c if rules::is_own_code(c) => own_ignore_line(line, c),
+        c if is_ty_code(c) => ty_ignore_line(line, c),
+        c => noqa_line(line, c),
+    }
+}
+
+/// The edit (bytes) that silences `code` in the whole file: a comment above the code, or one
+/// more code in the comment that is there.
+pub fn suppressed_in_file(text: &str, code: &str) -> (std::ops::Range<usize>, String) {
+    let (tag, close) = match code {
+        c if rules::is_own_code(c) => ("# litebrisk: ignore-file[", "]"),
+        c if is_ty_code(c) => ("# ty: ignore[", "]"),
+        _ => ("# ruff: noqa: ", ""),
+    };
+    let mut at = usize::from(text.starts_with('\u{feff}')) * 3;
+    // The line for the shell and the one with the encoding have to stay first.
+    for (i, l) in text[at..].split_inclusive('\n').take(2).enumerate().collect::<Vec<_>>() {
+        if i == 0 && l.starts_with("#!") || l.starts_with('#') && (l.contains("coding:") || l.contains("coding=")) {
+            at += l.len();
+        } else {
+            break;
+        }
+    }
+    let mut line = at;
+    for l in text[at..].split_inclusive('\n').take_while(|l| l.starts_with('#')) {
+        if l.starts_with(tag) {
+            let end = line + l.trim_end().trim_end_matches(']').len();
+            return (end..end, format!(", {code}"));
+        }
+        line += l.len();
+    }
+    (at..at, format!("{tag}{code}{close}\n"))
+}
+
+fn ignore_line(line: &str, tag: &str, rule: &str) -> String {
+    if let Some(i) = line.find(tag) {
+        let inner_start = i + tag.len();
         if let Some(close) = line[inner_start..].find(']') {
             let inner = &line[inner_start..inner_start + close];
             if inner.split(',').any(|r| r.trim() == rule) {
@@ -525,7 +615,7 @@ pub fn ty_ignore_line(line: &str, rule: &str) -> String {
             return format!("{}{sep}{rule}{}", &line[..inner_start + close], &line[inner_start + close..]);
         }
     }
-    format!("{}  # ty: ignore[{rule}]", line.trim_end())
+    format!("{}  {tag}{rule}]", line.trim_end())
 }
 
 pub mod prettier;
