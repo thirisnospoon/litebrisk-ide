@@ -77,6 +77,7 @@ pub(super) enum SetCtl {
     ClipboardLinks,
     EnvNames,
     PackageVersions,
+    OpenApiMark,
     TabRows(bool),
     TabLimit(i8),
     WrapFiles,
@@ -112,7 +113,7 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, OpenApiMark, PackageVersions, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
         v.extend([LineBlame, Whitespace, Secrets, CsvColors, Mermaid, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
@@ -320,6 +321,7 @@ impl Workspace {
             SetCtl::Celebrate => self.settings_edit(|s| s.celebrate_tests = !s.celebrate_tests, window),
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
+            SetCtl::OpenApiMark => self.settings_edit(|s| s.openapi_mark = !s.openapi_mark, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
@@ -526,8 +528,16 @@ impl Workspace {
             "set-env-names",
             s.env_names,
             tr("Check names against .env files"),
-            tr("(completion, Go to Declaration and a warning)"),
+            tr("(completion, Go to Declaration, a warning; grey for names in a .env file that nothing reads)"),
             SetCtl::EnvNames,
+            cx,
+        );
+        let openapi = checkbox(
+            "set-openapi-mark",
+            s.openapi_mark,
+            tr("Show an icon that makes requests in OpenAPI schemas"),
+            tr("(in the gutter of JSON and YAML files)"),
+            SetCtl::OpenApiMark,
             cx,
         );
         let versions = checkbox(
@@ -739,6 +749,7 @@ impl Workspace {
                                 .child(row(tr("Inlay hints"), inlay))
                                 .child(row(tr("Code Vision"), vision))
                                 .child(row(tr("Environment"), env_names))
+                                .child(row(tr("OpenAPI"), openapi))
                                 .child(row(tr("Dependencies"), versions))
                                 .child(row(tr("Brackets"), brackets))
                                 .child(row(tr("Comments"), comment_marks))

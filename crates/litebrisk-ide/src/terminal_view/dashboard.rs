@@ -50,6 +50,11 @@ impl TerminalPanel {
         }
     }
 
+    /// Whether the run of tab `id` is still running.
+    pub fn is_run_alive(&self, id: u64) -> bool {
+        self.tabs.iter().any(|t| t.id == id && t.run.as_ref().is_some_and(|r| r.running))
+    }
+
     /// Some run is still running.
     pub fn any_running(&self) -> bool {
         self.tabs.iter().any(|t| t.run.as_ref().is_some_and(|r| r.running))

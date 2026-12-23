@@ -104,6 +104,7 @@ impl Workspace {
         let p = cx.new(|cx| TerminalPanel::new_run(root, cx));
         cx.subscribe_in(&p, window, |this: &mut Self, panel, ev: &RunEvent, window, cx| match ev {
             RunEvent::Open(..) | RunEvent::OpenAt(..) | RunEvent::OpenFile(_) | RunEvent::OpenUrl(_) => this.open_output_link(ev, window, cx),
+            RunEvent::AddressMenu(url, tab, at) => this.address_menu(url.clone(), *tab, *at, cx),
             RunEvent::OpenReport(path) => {
                 if let Err(e) = crate::links::open_report(cx, path) {
                     this.status = e;

@@ -8,7 +8,7 @@ use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 use gpui::{div, px, Context, Entity, Pixels, Point, SharedString, WeakEntity, Window};
 use http_client::body::{self, Kind};
-use http_client::history::Saved;
+use http_client::history::{masked_headers, Saved};
 use i18n::{tr, trf};
 use std::path::PathBuf;
 
@@ -105,6 +105,8 @@ pub enum ResponseEvent {
     Rerun(PathBuf, usize),
     Cancel(u64),
     Status(String),
+    /// What else can be done with the answer (compare it, make a mock of it), at this position.
+    Menu(u64, Point<Pixels>),
 }
 
 impl gpui::EventEmitter<ResponseEvent> for HttpResponseView {}
@@ -221,11 +223,12 @@ impl HttpResponseView {
                 None => tr("Response: none").into(),
             }),
         );
-        for (k, v) in &s.headers {
+        let shown = |h: &[(String, String)]| if settings::hide_secrets() { masked_headers(h) } else { h.to_vec() };
+        for (k, v) in &shown(&s.headers) {
             col = col.child(row(k, v));
         }
         col = col.child(section(trf("Request: {request}", &[("request", &self.request_line)])));
-        for (k, v) in &s.request_headers {
+        for (k, v) in &shown(&s.request_headers) {
             col = col.child(row(k, v));
         }
         col.into_any_element()
@@ -272,6 +275,14 @@ impl Render for HttpResponseView {
                                 cx.emit(ResponseEvent::Status(tr("Copied the response body").into()));
                             }
                         })),
+                )
+            })
+            .when(!running, |d| {
+                d.child(
+                    crate::ui_kit::header_action("http-more")
+                        .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Compare with earlier answers, make a mock").into())).into())
+                        .child(crate::icons::ui_icon("history", 13., Theme::text_muted()))
+                        .on_click(cx.listener(move |_, e: &gpui::ClickEvent, _, cx| cx.emit(ResponseEvent::Menu(id, e.position())))),
                 )
             })
             .child(if running {

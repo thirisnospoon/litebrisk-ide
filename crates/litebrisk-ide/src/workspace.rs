@@ -16,6 +16,8 @@ mod files_ui;
 mod import_ui;
 mod find_ui;
 mod folder_picker_ui;
+mod net_dialog_ui;
+mod net_ui;
 mod new_project_ui;
 mod git_annotate_ui;
 mod git_branch_ui;
@@ -584,6 +586,7 @@ pub struct Workspace {
     /// Markdown previews and HTTP Client bars of open editors.
     companions: companion_ui::Companions,
     http: http_ui::Http,
+    net: net_ui::Net,
     compare: compare_ui::Compare,
     docker: docker_ui::Docker,
     debug: Entity<debug::DebugModel>,
@@ -920,6 +923,7 @@ impl Workspace {
             services: services_ui::Services { selected: None, focus: cx.focus_handle() },
             companions: Default::default(),
             http: Default::default(),
+            net: Default::default(),
             compare: Default::default(),
             docker: Default::default(),
             debug,
@@ -1063,7 +1067,7 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
-        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase);
+        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.net_fields(cx));
         git_fields.chain(console).chain(table).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1134,6 +1138,7 @@ impl Workspace {
         self.web_files_saved(&saved_paths, cx);
         self.disk_files_saved(&saved_paths, cx);
         self.env_files_saved(&saved_paths, cx);
+        self.mock_files_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
         if !saved_paths.is_empty() {
             self.code_vision_saved(cx);
@@ -1446,6 +1451,11 @@ impl Workspace {
                 }
             }
         }
+        // Before Services: a dialog without fields has its focus.
+        if self.popup.is_none() && self.menu.is_none() && self.net_dialog_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if self.bottom == Some(BottomTool::Services) && self.services_key(e, window, cx) {
             cx.stop_propagation();
             return;
@@ -1572,6 +1582,7 @@ impl Workspace {
         }
         if self.sequence_key(e, window, cx)
             || self.json_classes_key(e, window, cx)
+            || self.net_key(e, window, cx)
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
@@ -1748,7 +1759,7 @@ impl Workspace {
             cx.notify();
             return;
         }
-        if self.compare_action(action, window, cx) || self.http_action(action, cx) {
+        if self.compare_action(action, window, cx) || self.http_action(action, cx) || self.net_action(action, window, cx) {
             cx.notify();
             return;
         }
@@ -3903,6 +3914,7 @@ impl Render for Workspace {
             .children(self.render_popup(cx).map(|e| fade_in("popup-in", e, Enter::Popup)))
             .children(self.render_sequence(window, cx).map(|e| fade_in("seq-in", e, Enter::Popup)))
             .children(self.render_json_classes(window, cx).map(|e| fade_in("json-classes-in", e, Enter::Dialog)))
+            .children(self.render_net_dialog(window, cx).map(|e| fade_in("net-dialog-in", e, Enter::Dialog)))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))

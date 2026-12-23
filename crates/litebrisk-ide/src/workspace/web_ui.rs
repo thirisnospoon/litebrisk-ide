@@ -751,6 +751,13 @@ impl Workspace {
                 run: Rc::new(move |this: &mut Workspace, window, cx| this.http_generate(&m, &path, fw, window, cx)),
             });
         }
+        entries.push(Entry::Separator);
+        entries.push(Entry::Item {
+            label: tr(keymap::Action::RequestsFromOpenApi.info().title).into(),
+            shortcut: String::new(),
+            enabled: true,
+            run: Rc::new(|this: &mut Workspace, window, cx| this.open_openapi(None, window, cx)),
+        });
         self.open_menu(at, entries, cx);
     }
 

@@ -330,6 +330,13 @@ actions! {
     CompareWithClipboard => "Compare with Clipboard", "Compare";
     RunAllHttpRequests => "Run All Requests in File", "HTTP Client";
     CopyRequestAsCurl => "Copy Request as cURL", "HTTP Client";
+    RequestsFromOpenApi => "Requests from OpenAPI Schema…", "HTTP Client";
+    RequestAnswers => "Answers History", "HTTP Client";
+    CompareWithPreviousAnswer => "Compare with Previous Answer", "HTTP Client";
+    CreateMockFromAnswer => "Create Mock from This Answer", "HTTP Client";
+    StartMockServer => "Start or Stop Mock Server", "HTTP Client";
+    CheckUnderLoad => "Check under Load…", "HTTP Client";
+    ShareSiteByLink => "Show Site by a Link…", "HTTP Client";
 
     // Python tools
     RunCell => "Run Cell (# %%) in Python Console", "Tools";

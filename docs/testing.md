@@ -486,6 +486,12 @@ Folder: empty. No network needed: starts its own HTTP server on `127.0.0.1` (a `
 
 Checks the ▶ marks, that a request with `{{host}}` and no environment is refused with the variable named, that picking the `dev` environment is saved, that ▶ on a JSON POST gives a 200 row in Services with the substituted URL and header and a pretty-printed body, that Cancel stops a request the server holds for 10 s within 3 s, and that the three responses are saved in `<state>/http-responses`.
 
+### `LITEBRISK_IDE_SMOKE_NET=1`
+
+Folder: empty; a folder `fake-bin` with a pretended `cloudflared.cmd` is made beside it (Windows only). Only `127.0.0.1` is contacted: the smoke has a small server of its own with an OpenAPI schema, a counter and a WebSocket echo.
+
+Checks the icon in a schema and none in other JSON, the requests made from a schema file and from the server's schema, a WebSocket session (messages of the file, one typed, one in full, close, connect again), the gutter menu of a request, two answers in the diff and no cookie in the saved ones, a mock route made of an answer and what its server says, a load check of 1500 requests, and a link through the pretended program. `=openapi`, `ws`, `menu`, `diff`, `mock`, `load-dialog`, `load`, `share`, `no-tunnel` or `link` stops there, for screenshots.
+
 ### `LITEBRISK_IDE_SMOKE_CONSOLEFIND=1`
 
 Folder: empty. Writes `out.py`.

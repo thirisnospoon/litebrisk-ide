@@ -122,6 +122,8 @@ pub struct Settings {
     pub code_vision_usages: bool,
     /// Names of environment variables are completed from, and checked against, the `.env` files.
     pub env_names: bool,
+    /// The icon that makes requests from it, at the version of an OpenAPI schema.
+    pub openapi_mark: bool,
     /// Newer versions after the dependencies in requirements files and `pyproject.toml`.
     pub package_versions: bool,
     /// Editor › Appearance: matching brackets coloured by nesting depth.
@@ -285,6 +287,7 @@ impl Default for Settings {
             shortcut_hints: true,
             code_vision_usages: true,
             env_names: true,
+            openapi_mark: true,
             package_versions: true,
             rainbow_brackets: true,
             comment_marks: true,
@@ -302,6 +305,7 @@ static BIOME_EVERYWHERE: AtomicBool = AtomicBool::new(false);
 static SPELL_CHECK: AtomicBool = AtomicBool::new(true);
 static CODE_VISION_USAGES: AtomicBool = AtomicBool::new(true);
 static ENV_NAMES: AtomicBool = AtomicBool::new(true);
+static OPENAPI_MARK: AtomicBool = AtomicBool::new(true);
 static PACKAGE_VERSIONS: AtomicBool = AtomicBool::new(true);
 static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
@@ -458,6 +462,7 @@ fn read(p: &Path) -> Settings {
             s.shortcut_hints = flag("shortcut_hints").unwrap_or(s.shortcut_hints);
             s.code_vision_usages = flag("code_vision_usages").unwrap_or(s.code_vision_usages);
             s.env_names = flag("env_names").unwrap_or(s.env_names);
+            s.openapi_mark = flag("openapi_mark").unwrap_or(s.openapi_mark);
             s.package_versions = flag("package_versions").unwrap_or(s.package_versions);
             s.rainbow_brackets = flag("rainbow_brackets").unwrap_or(s.rainbow_brackets);
             s.comment_marks = flag("comment_marks").unwrap_or(s.comment_marks);
@@ -507,6 +512,7 @@ pub fn apply(s: &Settings) {
     SPELL_CHECK.store(s.spell_check, Ordering::Relaxed);
     CODE_VISION_USAGES.store(s.code_vision_usages, Ordering::Relaxed);
     ENV_NAMES.store(s.env_names, Ordering::Relaxed);
+    OPENAPI_MARK.store(s.openapi_mark, Ordering::Relaxed);
     PACKAGE_VERSIONS.store(s.package_versions, Ordering::Relaxed);
     CELEBRATE_TESTS.store(s.celebrate_tests, Ordering::Relaxed);
     RAINBOW_BRACKETS.store(s.rainbow_brackets, Ordering::Relaxed);
@@ -636,6 +642,7 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "shortcut_hints": s.shortcut_hints,
         "code_vision_usages": s.code_vision_usages,
         "env_names": s.env_names,
+        "openapi_mark": s.openapi_mark,
         "package_versions": s.package_versions,
         "rainbow_brackets": s.rainbow_brackets,
         "comment_marks": s.comment_marks,
@@ -826,6 +833,10 @@ pub fn env_names() -> bool {
     ENV_NAMES.load(Ordering::Relaxed)
 }
 
+pub fn openapi_mark() -> bool {
+    OPENAPI_MARK.load(Ordering::Relaxed)
+}
+
 pub fn package_versions() -> bool {
     PACKAGE_VERSIONS.load(Ordering::Relaxed)
 }
@@ -978,6 +989,7 @@ mod tests {
             shortcut_hints: false,
             code_vision_usages: false,
             env_names: false,
+            openapi_mark: false,
             package_versions: false,
             rainbow_brackets: false,
             comment_marks: false,
@@ -1057,6 +1069,7 @@ mod tests {
             "shortcut_hints": true,
             "code_vision_usages": true,
             "env_names": true,
+            "openapi_mark": true,
             "package_versions": true,
             "rainbow_brackets": true,
             "comment_marks": true,

@@ -124,7 +124,7 @@ impl Workspace {
             })
             .detach();
             self.companions.map.insert(ed.entity_id(), Companion::Csv(view));
-        } else if http_client::is_http_path(&path) {
+        } else if super::http_ui::is_request_file(&path) {
             let frame = cx.new(|_| HttpFrame::new(ed));
             let weak_ed = ed.downgrade();
             cx.subscribe(&frame, move |this: &mut Self, frame, ev: &HttpFrameEvent, cx| {
