@@ -737,6 +737,7 @@ impl Buf {
 
     pub(crate) fn resize(&mut self, cols: usize, rows: usize) {
         let (cols, rows) = (cols.max(2), rows.max(1));
+        let at_top = self.offset > 0 && self.offset >= self.history();
         if cols != self.cols {
             self.cols = cols;
             for p in self.first..self.starts.len() - 1 {
@@ -746,7 +747,8 @@ impl Buf {
             }
         }
         self.rows = rows;
-        self.offset = self.offset.min(self.history());
+        // Longer lines take more rows: a view of the start stays there.
+        self.offset = if at_top { self.history() } else { self.offset.min(self.history()) };
         self.prev_total = self.total_rows();
     }
 
@@ -1256,6 +1258,21 @@ mod tests {
         let (rows, s) = (screen(&l), l.snapshot());
         assert_eq!(rows, vec!["efgh", "ij"]);
         assert_eq!(s.wrapped, vec![true, false]);
+    }
+
+    #[test]
+    fn a_view_of_the_start_stays_there_when_resized() {
+        let mut l = log(10, 2);
+        feed(&mut l, "abcdefghij\nklm\nno\npq");
+        l.scroll(1 << 30);
+        l.resize(4, 2);
+        assert_eq!(screen(&l), vec!["abcd", "efgh"]);
+        l.resize(10, 3);
+        assert_eq!(screen(&l), vec!["abcdefghij", "klm", "no"]);
+        // One of the end stays at the end.
+        l.scroll(-(1 << 30));
+        l.resize(4, 2);
+        assert_eq!(screen(&l), vec!["no", "pq"]);
     }
 
     #[test]
