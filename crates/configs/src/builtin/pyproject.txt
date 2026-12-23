@@ -1,0 +1,205 @@
+title pyproject.toml
+root!
+  build-system: BuildSystem | What builds the package.
+  project: Project | The package: name, version, dependencies.
+  dependency-groups: {[any]} | Dependencies for development, by group. They are not published.
+  tool: Tool | Settings of tools.
+
+def BuildSystem!
+  requires!: [str] | Packages the build needs, `["hatchling"]`.
+  build-backend: ~hatchling.build;setuptools.build_meta;flit_core.buildapi;poetry.core.masonry.api;pdm.backend;uv_build;maturin;scikit_build_core.build | The object that builds.
+  backend-path: [str] | Folders of a build backend in this project.
+
+def Project!
+  name!: str | The name on the package index.
+  version: str | The version, unless `dynamic` names it.
+  description: str | One line about the package.
+  readme: str or Readme | The file with the long description.
+  requires-python: ~>=3.10;>=3.11;>=3.12;>=3.13 | The Python versions it works with.
+  license: str or License | The licence, `MIT` or `GPL-3.0-only`.
+  license-files: [str] | Files with licence texts, `["LICENSE*"]`.
+  authors: [Person] | Who wrote it.
+  maintainers: [Person] | Who looks after it.
+  keywords: [str] | Words for the search.
+  classifiers: [str] | Categories of the package index.
+  dependencies: [str] | Packages it needs, `["requests>=2.31"]`.
+  optional-dependencies: {[str]} | Packages for extras, `pip install name[extra]`.
+  scripts: {str} | Commands to install, `name = "package.module:function"`.
+  gui-scripts: {str} | Commands without a console window.
+  entry-points: {{str}} | Plugins for other packages.
+  urls: {str} | Links, `Homepage = "https://…"`.
+  dynamic: [=version/description/readme/requires-python/license/license-files/authors/maintainers/keywords/classifiers/dependencies/optional-dependencies/scripts/gui-scripts/entry-points/urls/import-names/import-namespaces] | What the build backend fills in.
+  import-names: [str] | Modules the package provides.
+  import-namespaces: [str] | Namespaces the package adds to.
+
+def Readme
+  file: str
+  text: str
+  content-type: ~text/markdown;text/x-rst;text/plain
+
+def License
+  file: str
+  text: str
+
+def Person!
+  name: str
+  email: str
+
+def Tool
+  ruff: Ruff | Ruff, the linter and formatter.
+  black: Black | Black, the formatter.
+  isort: Isort | isort, which sorts imports.
+  mypy: Mypy | mypy, the type checker.
+  pyright: Pyright | Pyright, the type checker.
+  ty: {any} | ty, the type checker.
+  pytest: Pytest | pytest.
+  coverage: Coverage | Coverage of tests.
+  uv: Uv | uv, the package manager.
+  poetry: Poetry | Poetry, the package manager.
+  hatch: {any} | Hatch, the build tool.
+  setuptools: {any} | setuptools, the build tool.
+  pdm: {any} | PDM, the package manager.
+  *: any
+
+def Ruff
+  line-length: int | The longest line. Without it, 88.
+  indent-width: int | Spaces of an indent. Without it, 4.
+  target-version: ~py39;py310;py311;py312;py313;py314 | The oldest Python the code runs on.
+  include: [str] | Files to check.
+  exclude: [str] | Files and folders to leave out.
+  extend-exclude: [str] | More files and folders to leave out.
+  src: [str] | Folders with the project's own packages.
+  fix: bool | Fix what can be fixed on every check.
+  preview: bool | Turn on rules that are still tried out.
+  respect-gitignore: bool | Leave out what Git ignores.
+  required-version: str
+  extend: str | Another settings file to build on.
+  lint: RuffLint | Rules of the linter.
+  format: RuffFormat | Style of the formatter.
+  *: any
+
+def RuffLint
+  select: [str] | Rules that are on: `E`, `F`, `I`, `UP`, `B`.
+  extend-select: [str] | More rules to turn on.
+  ignore: [str] | Rules that are off.
+  fixable: [str] | Rules whose fixes are applied.
+  unfixable: [str] | Rules whose fixes are not applied.
+  per-file-ignores: {[str]} | Rules that are off in some files, `"tests/*" = ["S101"]`.
+  dummy-variable-rgx: str
+  *: any
+
+def RuffFormat
+  quote-style: =double/single/preserve
+  indent-style: =space/tab
+  line-ending: =auto/lf/cr-lf/native
+  skip-magic-trailing-comma: bool
+  docstring-code-format: bool | Format code in documentation strings too.
+  docstring-code-line-length: int or =dynamic
+  exclude: [str]
+  preview: bool
+
+def Black
+  line-length: int | The longest line. Without it, 88.
+  target-version: str or [str]
+  include: str
+  exclude: str
+  extend-exclude: str
+  skip-string-normalization: bool
+  preview: bool
+
+def Isort
+  profile: ~black/django/pycharm/google/open_stack/plone/attrs/hug/wemake/appnexus
+  line_length: int
+  known_first_party: str or [str]
+  known_third_party: str or [str]
+  skip: str or [str]
+
+def Mypy
+  python_version: text | The Python to check for.
+  strict: bool | Turn on all the optional checks.
+  files: str or [str] | What to check.
+  exclude: str or [str] | What to leave out, as regular expressions.
+  plugins: str or [str]
+  ignore_missing_imports: bool | Say nothing about packages without types.
+  disallow_untyped_defs: bool | Every function needs types.
+  check_untyped_defs: bool
+  warn_return_any: bool
+  warn_unused_configs: bool
+  warn_unused_ignores: bool
+  overrides: [any] | Other settings for some modules.
+
+def Pyright
+  include: [str]
+  exclude: [str]
+  typeCheckingMode: =off/basic/standard/strict
+  pythonVersion: str
+  venvPath: str
+  venv: str
+
+def Pytest
+  ini_options: PytestOptions
+  *: any
+
+def PytestOptions
+  minversion: text | The oldest pytest that works.
+  addopts: str or [str] | Options for every run, `-ra -q`.
+  testpaths: str or [str] | Folders with tests.
+  pythonpath: str or [str] | Folders to import from.
+  markers: [str] | Your own marks, `slow: takes long`.
+  filterwarnings: str or [str] | What to do with warnings, `error`.
+  python_files: str or [str]
+  python_classes: str or [str]
+  python_functions: str or [str]
+  norecursedirs: str or [str]
+  asyncio_mode: =auto/strict | How pytest-asyncio finds tests.
+  xfail_strict: bool
+  log_cli: bool or str
+  log_cli_level: str
+
+def Coverage
+  run: CoverageRun
+  report: CoverageReport
+  *: any
+
+def CoverageRun
+  source: [str] | What to measure.
+  branch: bool | Measure branches too.
+  omit: str or [str]
+  parallel: bool
+  concurrency: str or [str]
+
+def CoverageReport
+  fail_under: num | Fail when less is covered.
+  show_missing: bool
+  skip_covered: bool
+  skip_empty: bool
+  exclude_lines: str or [str]
+  exclude_also: str or [str]
+  omit: str or [str]
+  precision: int
+
+def Uv
+  package: bool | Whether the project is a package to install.
+  dev-dependencies: [str] | Older way: use the group `dev` in `dependency-groups`.
+  default-groups: =all or [str] | Groups that are always installed.
+  sources: {any} | Where to take some dependencies from: Git, a folder, an index.
+  index: [any] | Package indexes.
+  workspace: {any} | Projects that share one lock file.
+  constraint-dependencies: [str]
+  override-dependencies: [str]
+  python-preference: =only-managed/managed/system/only-system
+  required-version: str
+
+def Poetry
+  name: str
+  version: str
+  description: str
+  authors: [str]
+  readme: str or [str]
+  packages: [any]
+  dependencies: {any} | Packages it needs.
+  group: {any} | Groups of dependencies.
+  scripts: {any}
+  extras: {[str]}
+  source: [any]
+  package-mode: bool | `false`: only manage dependencies.

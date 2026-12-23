@@ -1,0 +1,114 @@
+title GitHub Workflow
+root!
+  name: str | The name in the repository's Actions tab.
+  run-name: str | The name of one run. It can use `${{ github.actor }}` and inputs.
+  on!: Event or [Event] or Events | What starts the workflow.
+  permissions: Permissions | What the workflow's `GITHUB_TOKEN` may do.
+  env: {text} | Environment variables for all jobs.
+  defaults: Defaults | Shell and folder of the `run` steps.
+  concurrency: str or Concurrency | Only one run of a group at a time.
+  jobs!: {Job} | The jobs. They run side by side unless one `needs` another.
+
+def Event = =branch_protection_rule/check_run/check_suite/create/delete/deployment/deployment_status/discussion/discussion_comment/fork/gollum/issue_comment/issues/label/merge_group/milestone/page_build/project/project_card/project_column/public/pull_request/pull_request_comment/pull_request_review/pull_request_review_comment/pull_request_target/push/registry_package/release/repository_dispatch/schedule/status/watch/workflow_call/workflow_dispatch/workflow_run/image_version
+def Events
+  push: null or Filter | Commits or tags were pushed.
+  pull_request: null or Filter | A pull request was opened or changed.
+  pull_request_target: null or Filter | Like `pull_request`, but with the base's secrets. Never run the request's code in it.
+  schedule: [Schedule] | At set times.
+  workflow_dispatch: null or Dispatch | By hand, from the Actions tab.
+  workflow_call: null or {any} | From another workflow.
+  workflow_run: null or WorkflowRun | When another workflow started or ended.
+  release: null or Filter | A release was changed.
+  issues: null or Filter | An issue was changed.
+  issue_comment: null or Filter | A comment on an issue or pull request.
+  merge_group: null or Filter | A pull request joined the merge queue.
+  repository_dispatch: null or Filter | A request to GitHub's API.
+
+def Filter
+  types: str or [str] | Only these changes, `[opened, synchronize]`.
+  branches: str or [str] | Only these branches. `*` and `**` stand for any text.
+  branches-ignore: str or [str] | All branches but these.
+  tags: str or [str] | Only these tags.
+  tags-ignore: str or [str] | All tags but these.
+  paths: str or [str] | Only when one of these files changed.
+  paths-ignore: str or [str] | Not when only these files changed.
+
+def WorkflowRun
+  workflows: str or [str] | The names of the workflows.
+  types: str or [str] | `[completed]`, `[requested]`.
+  branches: str or [str]
+  branches-ignore: str or [str]
+
+def Schedule!
+  cron!: str | Minute, hour, day, month, day of the week, in UTC: `0 6 * * 1`.
+  timezone: str | The time zone of `cron`.
+
+def Dispatch
+  inputs: {Input} | What to ask for when it is started.
+
+def Input
+  description: str
+  required: bool or str
+  default: any
+  type: =string/boolean/choice/number/environment
+  options: [text] | The choices.
+
+def Permissions = =read-all/write-all or {Right}
+def Right = =read/write/none
+
+def Defaults!
+  run: RunDefaults
+
+def RunDefaults!
+  shell: Shell | The shell of `run`.
+  working-directory: str | The folder `run` starts in.
+
+def Shell = ~bash/pwsh/python/sh/cmd/powershell
+
+def Concurrency!
+  group!: str | Runs with the same group wait for each other.
+  cancel-in-progress: bool or str | Stop the run that is in progress.
+  queue: str
+
+def Job!
+  name: str | The name shown for the job.
+  runs-on: Runner or [text] or {any} | The machine to run on.
+  needs: str or [str] | Jobs that have to end first.
+  if: text | Run the job only when this holds.
+  steps: [StepOrNothing] | What the job does, in order.
+  strategy: Strategy | Run the job several times with different values.
+  env: {text} | Environment variables of the job.
+  permissions: Permissions | What this job's `GITHUB_TOKEN` may do.
+  timeout-minutes: num or str | Stop the job after this many minutes. Without it, 360.
+  continue-on-error: bool or str | The workflow passes even when this job fails.
+  container: str or any | Run the steps in this container.
+  services: {any} | Containers next to the job, such as a database.
+  outputs: {text} | Values for the jobs that need this one.
+  environment: str or any | The deployment environment.
+  concurrency: str or Concurrency | Only one job of a group at a time.
+  defaults: Defaults
+  uses: str | A workflow to call instead of steps, `owner/repo/.github/workflows/file.yml@v1`.
+  with: {any} | Inputs of the called workflow.
+  secrets: =inherit or {text} | Secrets for the called workflow.
+  snapshot: any
+
+def Runner = ~ubuntu-latest;ubuntu-24.04;ubuntu-22.04;ubuntu-24.04-arm;windows-latest;windows-2025;windows-2022;macos-latest;macos-15;macos-14;self-hosted
+
+def StepOrNothing = Step
+def Step!
+  name: str | The name shown for the step.
+  id: str | A name other steps can use: `steps.<id>.outputs`.
+  uses: str | An action to run, `actions/checkout@v4`.
+  with: {any} | Inputs of the action.
+  run: str | Commands for the shell.
+  shell: Shell | The shell of `run`.
+  working-directory: str | The folder `run` starts in.
+  env: {text} | Environment variables of the step.
+  if: text | Run the step only when this holds: `failure()`, `always()`.
+  continue-on-error: bool or str | The job passes even when this step fails.
+  timeout-minutes: num or str | Stop the step after this many minutes.
+
+def Strategy!
+  matrix: str or {any} | Lists of values. The job runs once for every combination.
+  fail-fast: bool or str | Stop the others when one fails. Without it, `true`.
+  max-parallel: num or str | How many run at a time.

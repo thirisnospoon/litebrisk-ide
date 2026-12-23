@@ -919,6 +919,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "configs"
+version = "0.7.14"
+dependencies = [
+ "regex",
+ "serde_json",
+ "syntax",
+ "tree-sitter",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3111,6 +3121,7 @@ checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
 name = "litebrisk-ide"
 version = "0.7.14"
 dependencies = [
+ "configs",
  "dap",
  "db",
  "docker",

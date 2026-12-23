@@ -24,6 +24,7 @@ db.workspace = true
 history.workspace = true
 run.workspace = true
 docker.workspace = true
+configs.workspace = true
 settings.workspace = true
 themes.workspace = true
 i18n.workspace = true
