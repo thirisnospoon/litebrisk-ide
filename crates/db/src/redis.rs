@@ -162,6 +162,17 @@ pub fn only_reads(line: &str) -> bool {
     }
 }
 
+/// The keys that `DEL` and `UNLINK` find, or all of a database.
+pub fn affected(line: &str) -> Option<crate::Affected> {
+    let line = line.trim();
+    let (command, rest) = line.split_once(char::is_whitespace).unwrap_or((line, ""));
+    Some(crate::Affected::Count(match command.to_ascii_lowercase().as_str() {
+        "del" | "unlink" if !rest.trim().is_empty() => format!("EXISTS {rest}"),
+        "flushdb" => "DBSIZE".into(),
+        _ => return None,
+    }))
+}
+
 impl Redis {
     fn open(&mut self) -> Result<(), String> {
         self.cancel.store(false, Ordering::Relaxed);

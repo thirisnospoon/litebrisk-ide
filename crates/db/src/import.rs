@@ -534,7 +534,7 @@ mod tests {
 
     #[test]
     fn into_sqlite() {
-        let mut c = crate::sqlite::connect(&file("x.db", b"")).unwrap();
+        let mut c = crate::sqlite::connect(&file("x.db", b""), false).unwrap();
         let mut text = String::from("id,n,note\n");
         for i in 1..=3000 {
             text.push_str(&format!("{i},{},\"it's {i}\"\n", if i == 1500 { "abc".into() } else { i.to_string() }));

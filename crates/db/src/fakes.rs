@@ -313,8 +313,9 @@ pub const DUCKDB: &str = r#"
 import sqlite3
 __version__ = "0-fake"
 class Connection:
-    def __init__(self, path):
+    def __init__(self, path, read_only):
         self.db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
+        self.db.execute("pragma query_only = " + str(int(read_only)))
     def execute(self, sql, params=()):
         # What the driver reads its tree from: nothing there.
         if "information_schema" in sql or "duckdb_" in sql:
@@ -337,8 +338,8 @@ class Count:
     def fetchmany(self, n):
         rows, self.rows = self.rows, []
         return rows
-def connect(path):
-    return Connection(path)
+def connect(path, read_only=False):
+    return Connection(path, read_only)
 "#;
 
 /// A Python of this machine that runs, for the tests that need one.

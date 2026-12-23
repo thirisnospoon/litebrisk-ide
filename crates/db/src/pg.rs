@@ -75,7 +75,10 @@ pub fn connect(ds: &DataSource, password: &str, root_cert: Option<&Path>) -> Res
     }
     cfg.ssl_mode(ssl_mode(ds.ssl));
     let tls = tls(ds.ssl, root_cert)?;
-    let client = cfg.connect(tls.clone()).map_err(fmt_err)?;
+    let mut client = cfg.connect(tls.clone()).map_err(fmt_err)?;
+    if ds.read_only {
+        client.batch_execute("SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY").map_err(fmt_err)?;
+    }
     Ok(Pg { client, tls, gate: Gate::default() })
 }
 

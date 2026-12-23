@@ -464,6 +464,37 @@ pub fn only_reads(line: &str) -> bool {
     parse(line).map_or(true, |c| c.reads())
 }
 
+/// The documents the filter of a change finds, or all of a collection that is dropped.
+pub fn affected(line: &str) -> Option<crate::Affected> {
+    let Command::Write { db, command } = parse(line).ok()? else { return None };
+    let (name, collection) = command.first()?;
+    let part = |list: &str| match get(&command, list) {
+        Some(Value::Array(a)) => a.first()?.doc().cloned(),
+        _ => None,
+    };
+    let filter = match name.as_str() {
+        "drop" => "{}".to_string(),
+        "update" => {
+            let u = part("updates")?;
+            if !matches!(get(&u, "multi"), Some(Value::Bool(true))) {
+                return Some(crate::Affected::AtMost(1));
+            }
+            get(&u, "q")?.json().to_string()
+        }
+        "delete" => {
+            let d = part("deletes")?;
+            if get(&d, "limit").and_then(Value::int) == Some(1) {
+                return Some(crate::Affected::AtMost(1));
+            }
+            get(&d, "q")?.json().to_string()
+        }
+        _ => return None,
+    };
+    let q = |s: &str| serde_json::Value::from(s).to_string();
+    let db = db.map(|d| format!(".getSiblingDB({})", q(&d))).unwrap_or_default();
+    Some(crate::Affected::Count(format!("db{db}.getCollection({}).countDocuments({filter})", q(collection.str()?))))
+}
+
 /// The arguments of a call, `(` already eaten.
 fn arguments(p: &mut Parser) -> Result<Vec<Value>, String> {
     let mut out = Vec::new();

@@ -77,6 +77,8 @@ pub struct Spec {
     /// Its libraries, or an interpreter of the project, are loaded to connect: only in a
     /// trusted project.
     pub local_code: bool,
+    /// Its session can be told to refuse every change.
+    pub read_only: bool,
 }
 
 const SQL: Spec = Spec {
@@ -100,6 +102,7 @@ const SQL: Spec = Spec {
     analyze: true,
     insert_rows: 500,
     local_code: false,
+    read_only: true,
 };
 
 /// TLS is on another port than plain connections, so there is nothing to prefer.
@@ -122,6 +125,7 @@ const SQL_SERVER: Spec = Spec {
     // A value it cannot convert ends the whole transaction, whatever was saved in it.
     savepoints: false,
     local_code: true,
+    read_only: false,
     ..SQL
 };
 const CLICKHOUSE: Spec = Spec {
@@ -157,10 +161,11 @@ const ODBC: Spec = Spec {
     analyze: false,
     insert_rows: 1,
     local_code: true,
+    read_only: false,
     ..SQL
 };
 const COMMANDS: Spec =
-    Spec { sql: false, foreign_keys: false, ddl: false, edit: false, transactions: false, savepoints: false, plan: false, analyze: false, ssl: TLS_OR_NOT, ..SQL };
+    Spec { sql: false, foreign_keys: false, ddl: false, edit: false, transactions: false, savepoints: false, plan: false, analyze: false, read_only: false, ssl: TLS_OR_NOT, ..SQL };
 const REDIS: Spec = Spec { id: "redis", title: "Redis", badge: "Re", schemes: &["redis", "rediss"], port: 6379, database: "0", ..COMMANDS };
 const MONGODB: Spec = Spec { id: "mongodb", title: "MongoDB", badge: "Mo", schemes: &["mongodb"], port: 27017, ..COMMANDS };
 
