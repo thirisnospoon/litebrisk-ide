@@ -1,5 +1,7 @@
-//! CSS without a language server: colours in a line (for the gutter swatches) and a compact
+//! CSS without a language server: colours in a line (for the swatches in the editor) and a compact
 //! table of properties and their keyword values for completion.
+
+use std::ops::Range;
 
 /// Named colours of CSS (the full list), as 0xRRGGBB.
 const NAMED: &[(&str, u32)] = &[
@@ -189,7 +191,7 @@ fn component(s: &str, scale: f32) -> Option<f32> {
     }
 }
 
-fn hsl_to_rgb(h: f32, s: f32, l: f32) -> (f32, f32, f32) {
+pub(crate) fn hsl_to_rgb(h: f32, s: f32, l: f32) -> (f32, f32, f32) {
     let h = h.rem_euclid(360.) / 360.;
     let q = if l < 0.5 { l * (1. + s) } else { l + s - l * s };
     let p = 2. * l - q;
@@ -230,39 +232,41 @@ fn function(name: &str, args: &str) -> Option<Color> {
     }
 }
 
-/// The first colour written in `line`: `#hex`, `rgb()` / `rgba()`, `hsl()` / `hsla()` or a
-/// named colour (as a whole word, outside comments).
-pub fn first_color(line: &str) -> Option<Color> {
+/// The colours written in `line`, with their bytes: `#hex`, `rgb()` / `rgba()`, `hsl()` / `hsla()`
+/// and named colours (as whole words, outside comments).
+pub(crate) fn colors(line: &str) -> Vec<(Range<usize>, Color)> {
     let code = line.split("/*").next().unwrap_or(line);
     let code = if code.trim_start().starts_with("//") { "" } else { code };
     let b = code.as_bytes();
     let word = |c: u8| c.is_ascii_alphanumeric() || c == b'-' || c == b'_';
+    let mut out = Vec::new();
     let mut i = 0;
     while i < b.len() {
         if b[i] == b'#' && (i == 0 || !word(b[i - 1])) {
-            let end = i + 1 + code[i + 1..].find(|c: char| !c.is_ascii_alphanumeric()).unwrap_or(code.len() - i - 1);
+            let end = i + 1 + code[i + 1..].find(|c: char| !(c.is_alphanumeric() || c == '-' || c == '_')).unwrap_or(code.len() - i - 1);
             if let Some(c) = hex(&code[i + 1..end]) {
-                return Some(c);
+                out.push((i..end, c));
             }
             i = end;
             continue;
         }
-        if b[i].is_ascii_alphabetic() && (i == 0 || !word(b[i - 1]) && b[i - 1] != b'#' && b[i - 1] != b'.' && b[i - 1] != b'$' && b[i - 1] != b'@') {
+        if b[i].is_ascii_alphabetic() && (i == 0 || !word(b[i - 1]) && !matches!(b[i - 1], b'#' | b'.' | b'$' | b'@')) {
             let end = i + code[i..].find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_')).unwrap_or(code.len() - i);
             let name = code[i..end].to_ascii_lowercase();
             if code[end..].starts_with('(') {
                 if let Some(close) = code[end..].find(')') {
                     if let Some(c) = function(&name, &code[end + 1..end + close]) {
-                        return Some(c);
+                        out.push((i..end + close + 1, c));
+                        i = end + close + 1;
+                        continue;
                     }
                 }
             } else if !code[end..].trim_start().starts_with(':') {
                 // A value, not a property name (`color:`) or selector part.
                 if let Ok(k) = NAMED.binary_search_by(|(n, _)| (*n).cmp(name.as_str())) {
-                    return Some(Color::rgb(NAMED[k].1, 1.));
-                }
-                if name == "transparent" {
-                    return Some(Color { r: 0., g: 0., b: 0., a: 0. });
+                    out.push((i..end, Color::rgb(NAMED[k].1, 1.)));
+                } else if name == "transparent" {
+                    out.push((i..end, Color { r: 0., g: 0., b: 0., a: 0. }));
                 }
             }
             i = end;
@@ -270,7 +274,7 @@ pub fn first_color(line: &str) -> Option<Color> {
         }
         i += 1;
     }
-    None
+    out
 }
 
 // --- Completion ------------------------------------------------------------------------
@@ -516,6 +520,10 @@ pub fn spot(before: &str) -> Option<Spot> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn first_color(line: &str) -> Option<Color> {
+        colors(line).first().map(|(_, c)| *c)
+    }
 
     #[test]
     fn colours_in_lines() {

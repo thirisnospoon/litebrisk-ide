@@ -14,6 +14,8 @@ pub struct CommitChecks {
     pub run_tests: bool,
     /// The run configuration Run Tests starts; kept while Run Tests is off.
     pub test_config: Option<String>,
+    /// Do not point out debugging code (`print()`, `breakpoint()`) in the added lines.
+    pub ignore_debug_code: bool,
 }
 
 impl CommitChecks {

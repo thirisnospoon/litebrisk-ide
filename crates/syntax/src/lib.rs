@@ -3,7 +3,10 @@
 //! Highlighting is computed only for the visible byte range, so cost does not grow with file size.
 
 pub mod classes;
+pub mod colors;
 pub mod css;
+pub mod cron;
+pub mod debug_code;
 pub mod env_names;
 mod decor;
 pub mod fixtures;
@@ -12,11 +15,14 @@ pub mod html;
 mod intentions;
 mod js_scope;
 mod refactor;
+pub mod read_data;
+pub mod regex_call;
 mod scope;
 pub mod signature;
 mod sql;
 mod structure;
 mod template_tags;
+pub mod test_case;
 pub use decor::{CommentMark, Decorations};
 pub use generate::{
     class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
