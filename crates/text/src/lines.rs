@@ -76,7 +76,15 @@ pub fn run(text: &str, op: LineOp, matches: Option<&dyn Fn(&str) -> bool>, going
                     std::borrow::Cow::Owned(l.to_lowercase())
                 }
             }
-            sort_by_key(&mut lines, false, lower, |a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(b.1)), &working)
+            // Its first bytes stand beside it: most pairs are told apart without reading the lines.
+            fn key(l: &str) -> (u64, std::borrow::Cow<'_, str>) {
+                let l = lower(l);
+                let mut head = [0; 8];
+                let n = l.len().min(8);
+                head[..n].copy_from_slice(&l.as_bytes()[..n]);
+                (u64::from_be_bytes(head), l)
+            }
+            sort_by_key(&mut lines, false, key, |a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(b.1)), &working)
         }
         // Each line's number is parsed once; lines without one go last, in their order.
         LineOp::SortNumeric => sort_by_key(
@@ -243,6 +251,8 @@ mod tests {
         assert_eq!(run("b\na\nC\n", LineOp::SortAscending), "C\na\nb\n");
         assert_eq!(run("b\na\nC", LineOp::SortDescending), "b\na\nC");
         assert_eq!(run("b\na\nC\n", LineOp::SortCaseInsensitive), "a\nb\nC\n");
+        // Alike in their first bytes, shorter than those, and not ASCII.
+        assert_eq!(run("Longline 2\nlongline 10\nLong\nlongline\nÄb\nä\n\n", LineOp::SortCaseInsensitive), "\nLong\nlongline\nlongline 10\nLongline 2\nä\nÄb\n");
         assert_eq!(run("10 x\n9\nfoo\n-1.5\n1e2\n", LineOp::SortNumeric), "-1.5\n9\n10 x\n1e2\nfoo\n");
         assert_eq!(run("ccc\na\nbb\nd\n", LineOp::SortByLength), "a\nd\nbb\nccc\n");
     }

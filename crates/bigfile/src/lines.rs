@@ -40,7 +40,7 @@ fn needs(op: LineOp, bytes: usize, lines: usize) -> usize {
         // The line and half as much for merging; with its key; with its lower-case copy.
         LineOp::SortAscending | LineOp::SortDescending | LineOp::RemoveDuplicatesSorted => 24,
         LineOp::SortNumeric | LineOp::SortByLength => 64,
-        LineOp::SortCaseInsensitive => 88,
+        LineOp::SortCaseInsensitive => 96,
         LineOp::RemoveDuplicates => 56,
         _ => 16,
     };
