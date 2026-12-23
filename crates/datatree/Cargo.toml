@@ -1,0 +1,19 @@
+[package]
+name = "datatree"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "JSON, XML, YAML and TOML as a tree over the text: a small index for files of any size, paths, search, edits, comparison, conversion"
+
+[dependencies]
+bigfile.workspace = true
+format.workspace = true
+syntax.workspace = true
+configs.workspace = true
+# YAML as values: anchors, folded text.
+http-client.workspace = true
+memchr = "2"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+text.workspace = true
