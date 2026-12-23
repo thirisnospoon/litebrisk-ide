@@ -35,6 +35,34 @@ fn script(c: &mut dyn Connection, sql: &str) {
     assert!(e.is_none(), "{e:?}\n{sql}");
 }
 
+/// When the work is cancelled, in ms: inside its statements and between them.
+fn moments() -> impl Iterator<Item = u64> {
+    (0..24).map(|i| i * 13)
+}
+
+/// `work` cancelled the way a user does it: the server's statement is stopped too.
+fn cancelled_after(ms: u64, canceller: Canceller, work: impl FnOnce(&AtomicBool) -> Result<(), String>) -> Result<(), String> {
+    let stop = Arc::new(AtomicBool::new(false));
+    let flag = stop.clone();
+    let t = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(ms));
+        canceller.start(move || flag.store(true, Ordering::Relaxed));
+    });
+    let r = work(&stop);
+    t.join().unwrap();
+    r
+}
+
+/// What is run right after a cancel does not get one that comes late: a read and a transaction,
+/// at once and when it has surely arrived.
+fn usable(c: &mut dyn Connection, ms: u64) {
+    for _ in 0..2 {
+        introspect(c).unwrap_or_else(|e| panic!("after {ms} ms: {e}"));
+        script(c, "begin; create temp table after_cancel(n int); insert into after_cancel values (1); drop table after_cancel; commit");
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
 /// A database of this test's own, made anew.
 fn database(ds: &DataSource, pw: &str, name: &str) -> Box<dyn Connection> {
     script(open(ds, pw).as_mut(), &format!("drop database if exists {name} with (force); create database {name}"));
@@ -146,21 +174,12 @@ fn postgres_import_and_sample() {
     let e = import::run(c, &path, &format, &target, &cancel, &mut |_, n| cancel.store(n > 50_000, Ordering::Relaxed)).unwrap_err();
     assert_eq!(e, "Cancelled");
     assert_eq!(one(c, "select to_regclass('shop.\"great import\"')"), "NULL");
-    // The way a user cancels it, at any moment: the server's statement is stopped too, and what
-    // is run next does not get the cancel that came late.
-    for ms in (0..24).map(|i| i * 13) {
+    for ms in moments() {
         target.skip_bad = ms % 2 == 1;
-        let stop = Arc::new(AtomicBool::new(false));
-        let (canceller, flag) = (c.canceller(), stop.clone());
-        let t = std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(ms));
-            canceller.start(move || flag.store(true, Ordering::Relaxed));
-        });
-        let e = import::run(c, &path, &format, &target, &stop, &mut |_, _| ()).unwrap_err();
-        assert_eq!(e, "Cancelled", "after {ms} ms");
+        let e = cancelled_after(ms, c.canceller(), |stop| import::run(c, &path, &format, &target, stop, &mut |_, _| ()).map(drop));
+        usable(c, ms);
+        assert_eq!(e, Err("Cancelled".into()), "after {ms} ms");
         assert_eq!(one(c, "select to_regclass('shop.\"great import\"')"), "NULL", "after {ms} ms");
-        introspect(c).unwrap_or_else(|e| panic!("after {ms} ms: {e}"));
-        t.join().unwrap();
     }
     target.skip_bad = false;
     cancel.store(false, Ordering::Relaxed);
@@ -194,6 +213,12 @@ fn postgres_import_and_sample() {
     }
     assert_eq!(one(c, "select count(distinct mood) from shop.customers"), "3");
     assert!(one(c, "select count(distinct customer_id) from shop.orders").parse::<u32>().unwrap() > 1000);
+    let rules = sample::rules(c, "shop", "orders", &table(&s, "shop", "orders").columns).unwrap();
+    for ms in moments() {
+        let e = cancelled_after(ms, c.canceller(), |stop| sample::fill(c, &rules, 7, sample::MAX_ROWS, stop, &mut |_| ()).map(drop));
+        usable(c, ms);
+        assert_eq!((e, one(c, "select count(*) from shop.orders")), (Err("Cancelled".into()), "3000".into()), "after {ms} ms");
+    }
     drop_database(&ds, &pw, "litebrisk_import");
 }
 
@@ -247,6 +272,19 @@ fn postgres_compared_and_made_equal() {
         r.sort();
         r
     });
+    // Reading both, cancelled on either side: the reads alone say so in the server's words.
+    let (all_a, all_b) = (introspect(a).unwrap(), introspect(b).unwrap());
+    let schema = |all: &[Schema]| all.iter().find(|s| s.name == "public").unwrap().clone();
+    let (all_a, all_b) = (schema(&all_a), schema(&all_b));
+    for ms in moments() {
+        let e = cancelled_after(ms, a.canceller().and(b.canceller()), |stop| loop {
+            sync::read(a, &all_a, stop, &mut |_, _| ())?;
+            sync::read(b, &all_b, stop, &mut |_, _| ())?;
+        });
+        usable(a, ms);
+        usable(b, ms);
+        assert!(matches!(&e, Err(e) if e == "Cancelled" || e.contains("57014")), "after {ms} ms: {e:?}");
+    }
     drop_database(&ds, &pw, "litebrisk_a");
     drop_database(&ds, &pw, "litebrisk_b");
 }
