@@ -62,6 +62,7 @@ of `src/`.
 | `hub` | 2,574 | 30 | git, i18n | Runs of pipelines and issues behind the `Service` trait, with GitHub through `gh`: the job graph, logs, annotations, trends, polling pace, the form of a workflow. |
 | `tours` | 418 | 7 | | Code tours (`.tours/*.tour`): reading and writing them, finding a step's line again. |
 | `tabular` | 586 | 14 | | CSV and TSV text: finding the delimiter, an index of the rows, fields read by position, sort and filter, and which column each piece of the text is in. |
+| `archive` | 1004 | 8 | platform | What is in a zip or a tar, one entry of it and a search in it, without unpacking it to disk; unpacking a zip into a folder. Names are never paths and everything read is limited. |
 | `mermaid` | 2,969 | 14 | | Mermaid diagrams: parsers (flowcharts, sequence and state diagrams, pie charts) and the layout into shapes that the app paints; also the boxes of the database and project diagrams (`boxes.rs`) and the SVG export. |
 | `web` | 1,087 | 7 | project | Django / FastAPI / Flask routes and template references. |
 | `vm` | 198 | 3 | | The Windows Hypervisor Platform check for the planned container VM (`docs/design/containers.md`). |

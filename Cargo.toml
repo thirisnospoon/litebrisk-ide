@@ -37,6 +37,7 @@ members = [
     "crates/http-client",
     "crates/notebook",
     "crates/office",
+    "crates/archive",
     "crates/quality",
     "crates/translations",
     "crates/update",
@@ -98,6 +99,7 @@ scaffold = { path = "crates/scaffold" }
 index = { path = "crates/index" }
 markdown = { path = "crates/markdown" }
 office = { path = "crates/office" }
+archive = { path = "crates/archive" }
 quality = { path = "crates/quality" }
 translations = { path = "crates/translations" }
 tabular = { path = "crates/tabular" }
