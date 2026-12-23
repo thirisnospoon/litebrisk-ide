@@ -940,6 +940,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "configs"
+version = "0.7.14"
+dependencies = [
+ "regex",
+ "serde_json",
+ "syntax",
+ "tree-sitter",
+]
+
+[[package]]
 name = "const-oid"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3170,6 +3180,7 @@ version = "0.7.14"
 dependencies = [
  "bigfile",
  "compare",
+ "configs",
  "dap",
  "db",
  "deploy",

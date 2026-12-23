@@ -1,0 +1,52 @@
+title package.json
+root
+  name: str | The package's name: lower case, no spaces.
+  version: str | Its version, `1.2.3`.
+  private: bool or str | `true`: it cannot be published by accident.
+  description: str | One line about the package.
+  type: =module/commonjs | How `.js` files are read: `module` for `import`, `commonjs` for `require`.
+  main: str | The file that `require("name")` loads.
+  module: str | The same for bundlers that read `import`.
+  browser: str or {any} | The file for browsers.
+  types: str | The file with TypeScript types.
+  typings: str | The same as `types`.
+  exports: str or null or {any} or [any] | What others may import, by path and condition.
+  imports: {any} | Short names for the package's own files. They begin with `#`.
+  bin: str or {str} | Commands the package installs.
+  files: [str] | What goes into the published package.
+  scripts: {str} | Commands for `npm run`.
+  dependencies: {str} | Packages it needs to run.
+  devDependencies: {str} | Packages for development only.
+  peerDependencies: {str} | Packages whoever uses it has to have.
+  peerDependenciesMeta: {any}
+  optionalDependencies: {str} | Packages it can do without.
+  bundleDependencies: bool or [str]
+  overrides: {any} | Versions to use for dependencies of dependencies (npm).
+  resolutions: {str} | Versions to use for dependencies of dependencies (Yarn).
+  engines: {str} | The versions of Node.js it works with, `{"node": ">=20"}`.
+  packageManager: str | The package manager and its version, `pnpm@9.0.0`.
+  workspaces: [str] or {any} | Folders with more packages of this repository.
+  os: [str]
+  cpu: [str]
+  keywords: [str] | Words for the search.
+  author: str or Person
+  contributors: [str or Person]
+  license: str | The licence, `MIT`.
+  homepage: str
+  repository: str or Repository
+  bugs: str or {str}
+  funding: any
+  sideEffects: bool or [str] | `false`: bundlers may leave out what is not used.
+  publishConfig: {any}
+  config: {any}
+  *: any
+
+def Person
+  name: str
+  email: str
+  url: str
+
+def Repository
+  type: ~git
+  url: str
+  directory: str

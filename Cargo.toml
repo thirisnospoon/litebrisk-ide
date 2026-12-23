@@ -27,6 +27,7 @@ members = [
     "crates/lsp",
     "crates/dap",
     "crates/docker",
+    "crates/configs",
     "crates/vm",
     "crates/vim",
     "crates/web",
@@ -89,6 +90,7 @@ bigfile = { path = "crates/bigfile" }
 lsp = { path = "crates/lsp" }
 dap = { path = "crates/dap" }
 docker = { path = "crates/docker" }
+configs = { path = "crates/configs" }
 vim = { path = "crates/vim" }
 web = { path = "crates/web" }
 update = { path = "crates/update" }
@@ -233,6 +235,8 @@ opt-level = "s"
 [profile.release.package.translations]
 opt-level = "s"
 [profile.release.package.docker]
+opt-level = "s"
+[profile.release.package.configs]
 opt-level = "s"
 [profile.release.package.notebook]
 opt-level = "s"

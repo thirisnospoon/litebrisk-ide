@@ -114,6 +114,7 @@ actions! {
     CompareSpeed => "Compare Speed…", "Code Quality";
     RepeatTest => "Run Test Repeatedly…", "Code Quality";
     LocateDuplicates => "Locate Duplicates…", "Analyze Code";
+    VulnerableDependencies => "Vulnerable Dependencies", "Code";
     Unwrap => "Unwrap/Remove...", "Code";
     ExpandRegion => "Expand", "Code";
     CollapseRegion => "Collapse", "Code";

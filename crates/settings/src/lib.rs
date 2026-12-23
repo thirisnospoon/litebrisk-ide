@@ -168,6 +168,18 @@ pub struct Settings {
     pub drop_data_code: bool,
     /// The Commit window points out forgotten `print()` and `breakpoint()` in the lines it adds.
     pub debug_code_notice: bool,
+    /// Known vulnerabilities of the project's packages: their names and versions go to osv.dev,
+    /// so it is off until somebody turns it on.
+    pub vulnerable_packages: bool,
+    /// Problems and completion in Dockerfiles, compose files, and JSON, YAML and TOML files
+    /// whose structure is known.
+    pub config_files: bool,
+    /// The sites a file's `$schema` may be loaded from.
+    pub schema_hosts: Vec<String>,
+    /// Tools › Python Integrated Tools › Docstrings.
+    pub docstring_format: DocstringFormat,
+    /// Mark documented parameters that do not match the function's.
+    pub docstring_params: bool,
     /// Editor › Appearance: matching brackets coloured by nesting depth.
     pub rainbow_brackets: bool,
     /// Comments that begin with `!`, `?`, TODO or FIXME in a colour of their own.
@@ -284,6 +296,39 @@ impl LineProblems {
 
     pub fn parse(s: &str) -> Option<Self> {
         Self::ALL.into_iter().find(|e| e.as_str() == s)
+    }
+}
+
+/// The style new documentation strings are written in.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum DocstringFormat {
+    /// The one the project's documentation strings have.
+    #[default]
+    Auto,
+    Google,
+    Numpy,
+    Rest,
+    Epytext,
+    Plain,
+}
+
+impl DocstringFormat {
+    pub const ALL: [DocstringFormat; 6] =
+        [DocstringFormat::Auto, DocstringFormat::Google, DocstringFormat::Numpy, DocstringFormat::Rest, DocstringFormat::Epytext, DocstringFormat::Plain];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            DocstringFormat::Auto => "auto",
+            DocstringFormat::Google => "google",
+            DocstringFormat::Numpy => "numpy",
+            DocstringFormat::Rest => "rest",
+            DocstringFormat::Epytext => "epytext",
+            DocstringFormat::Plain => "plain",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|f| f.as_str() == s)
     }
 }
 
@@ -405,6 +450,11 @@ impl Default for Settings {
             cron_hints: true,
             drop_data_code: true,
             debug_code_notice: true,
+            vulnerable_packages: false,
+            config_files: true,
+            schema_hosts: Vec::new(),
+            docstring_format: DocstringFormat::Auto,
+            docstring_params: false,
             rainbow_brackets: true,
             comment_marks: true,
             line_problems: LineProblems::All,
@@ -446,6 +496,10 @@ static COLOR_SWATCHES: AtomicBool = AtomicBool::new(true);
 static CRON_HINTS: AtomicBool = AtomicBool::new(true);
 static DROP_DATA_CODE: AtomicBool = AtomicBool::new(true);
 static DEBUG_CODE_NOTICE: AtomicBool = AtomicBool::new(true);
+static VULNERABLE_PACKAGES: AtomicBool = AtomicBool::new(false);
+static CONFIG_FILES: AtomicBool = AtomicBool::new(true);
+static DOCSTRING_FORMAT: AtomicU32 = AtomicU32::new(0);
+static DOCSTRING_PARAMS: AtomicBool = AtomicBool::new(false);
 static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
 static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
@@ -643,6 +697,12 @@ fn read(p: &Path) -> Settings {
             s.cron_hints = flag("cron_hints").unwrap_or(s.cron_hints);
             s.drop_data_code = flag("drop_data_code").unwrap_or(s.drop_data_code);
             s.debug_code_notice = flag("debug_code_notice").unwrap_or(s.debug_code_notice);
+            s.vulnerable_packages = flag("vulnerable_packages").unwrap_or(s.vulnerable_packages);
+            s.config_files = flag("config_files").unwrap_or(s.config_files);
+            s.docstring_params = flag("docstring_params").unwrap_or(s.docstring_params);
+            if let Some(f) = v.get("docstring_format").and_then(|t| t.as_str()).and_then(DocstringFormat::parse) {
+                s.docstring_format = f;
+            }
             s.rainbow_brackets = flag("rainbow_brackets").unwrap_or(s.rainbow_brackets);
             s.comment_marks = flag("comment_marks").unwrap_or(s.comment_marks);
             s.line_blame = flag("line_blame").unwrap_or(s.line_blame);
@@ -660,6 +720,7 @@ fn read(p: &Path) -> Settings {
             };
             s.tool_button_order = names("tool_button_order");
             s.hidden_tool_buttons = names("hidden_tool_buttons");
+            s.schema_hosts = names("schema_hosts");
             if let Some(n) = v.get("presentation_font_size").and_then(|n| n.as_f64()) {
                 s.presentation_font_size = (n as f32).clamp(MIN_FONT_SIZE, MAX_FONT_SIZE);
             }
@@ -721,6 +782,10 @@ pub fn apply(s: &Settings) {
     CRON_HINTS.store(s.cron_hints, Ordering::Relaxed);
     DROP_DATA_CODE.store(s.drop_data_code, Ordering::Relaxed);
     DEBUG_CODE_NOTICE.store(s.debug_code_notice, Ordering::Relaxed);
+    VULNERABLE_PACKAGES.store(s.vulnerable_packages, Ordering::Relaxed);
+    CONFIG_FILES.store(s.config_files, Ordering::Relaxed);
+    DOCSTRING_FORMAT.store(s.docstring_format as u32, Ordering::Relaxed);
+    DOCSTRING_PARAMS.store(s.docstring_params, Ordering::Relaxed);
     CELEBRATE_TESTS.store(s.celebrate_tests, Ordering::Relaxed);
     UNRELIABLE_TESTS.store(s.unreliable_tests, Ordering::Relaxed);
     RAINBOW_BRACKETS.store(s.rainbow_brackets, Ordering::Relaxed);
@@ -890,6 +955,11 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "cron_hints": s.cron_hints,
         "drop_data_code": s.drop_data_code,
         "debug_code_notice": s.debug_code_notice,
+        "vulnerable_packages": s.vulnerable_packages,
+        "config_files": s.config_files,
+        "schema_hosts": s.schema_hosts,
+        "docstring_format": s.docstring_format.as_str(),
+        "docstring_params": s.docstring_params,
         "rainbow_brackets": s.rainbow_brackets,
         "comment_marks": s.comment_marks,
         "line_problems": s.line_problems.as_str(),
@@ -1135,6 +1205,25 @@ pub fn drop_data_code() -> bool {
 
 pub fn debug_code_notice() -> bool {
     DEBUG_CODE_NOTICE.load(Ordering::Relaxed)
+}
+
+/// Ask osv.dev about known vulnerabilities of the project's packages.
+pub fn vulnerable_packages() -> bool {
+    VULNERABLE_PACKAGES.load(Ordering::Relaxed)
+}
+
+/// Check and complete Dockerfiles, compose files and other files with a known structure.
+pub fn config_files() -> bool {
+    CONFIG_FILES.load(Ordering::Relaxed)
+}
+
+pub fn docstring_format() -> DocstringFormat {
+    DocstringFormat::ALL[DOCSTRING_FORMAT.load(Ordering::Relaxed) as usize % DocstringFormat::ALL.len()]
+}
+
+/// Mark documented parameters that do not match the function's.
+pub fn docstring_params() -> bool {
+    DOCSTRING_PARAMS.load(Ordering::Relaxed)
 }
 
 /// Matching brackets coloured by nesting depth.
@@ -1386,6 +1475,11 @@ mod tests {
             cron_hints: false,
             drop_data_code: false,
             debug_code_notice: false,
+            vulnerable_packages: true,
+            config_files: false,
+            schema_hosts: vec!["json.example.org".into()],
+            docstring_format: DocstringFormat::Numpy,
+            docstring_params: true,
             rainbow_brackets: false,
             comment_marks: false,
             line_problems: LineProblems::Caret,
@@ -1499,6 +1593,11 @@ mod tests {
             "cron_hints": true,
             "drop_data_code": true,
             "debug_code_notice": true,
+            "vulnerable_packages": false,
+            "config_files": true,
+            "schema_hosts": [],
+            "docstring_format": "auto",
+            "docstring_params": false,
             "rainbow_brackets": true,
             "comment_marks": true,
             "line_problems": "all",

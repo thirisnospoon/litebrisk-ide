@@ -214,8 +214,14 @@ impl Workspace {
             uses.into_iter().find(|u| u.range.start <= byte && byte <= u.range.end).map(|u| (u.name, is_script(lang)))
         };
         let Some((name, script)) = found else { return false };
+        self.env_name_goto(name, script, ed.clone(), at, window, cx);
+        true
+    }
+
+    /// Goes to where the variable `name` is given a value; `script` when a language server may
+    /// know the place too.
+    pub(super) fn env_name_goto(&mut self, name: String, script: bool, ed: Entity<Editor>, at: Option<usize>, window: &mut Window, cx: &mut Context<Self>) {
         let names = self.env_names(cx);
-        let ed = ed.clone();
         cx.spawn_in(window, async move |this, cx| {
             let names = names.await;
             let _ = this.update_in(cx, |this, window, cx| {
@@ -240,7 +246,6 @@ impl Workspace {
             });
         })
         .detach();
-        true
     }
 }
 

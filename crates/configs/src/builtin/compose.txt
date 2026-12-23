@@ -1,0 +1,255 @@
+title Compose file
+root!
+  name: str | Name of the project. It begins the names of its containers, networks and volumes.
+  version: text | Not used any more: Compose ignores it. @deprecated
+  services: {Service} | The containers of the application, by name.
+  networks: {Network} | Networks the services can join.
+  volumes: {Volume} | Named volumes, kept when containers are removed.
+  configs: {Config} | Files with settings that services can read.
+  secrets: {Config} | Files with sensitive data that services can read.
+  models: {any} | AI models the services use.
+  include: [any] | Other Compose files to take in.
+  x-*: any | Your own data. Compose ignores it; YAML anchors often live here.
+
+def Texts = str or [text]
+def Pairs = {text or null} or [str]
+def Duration = str or num
+
+def Service!
+  image: str | The image to start, `name:tag`. With `build`, the name the built image gets.
+  build: str or Build | Build the image from a Dockerfile: the folder with it, or details.
+  command: Texts or null | Runs instead of the image's `CMD`.
+  entrypoint: Texts or null | Runs instead of the image's `ENTRYPOINT`.
+  container_name: str | A fixed container name. The service cannot be scaled then.
+  ports: [str or num or Port] | Ports opened on this computer, `"8000:80"` (here:container).
+  expose: [text] | Ports other services can reach, not opened on this computer.
+  environment: Pairs | Environment variables. A name without a value takes it from the shell.
+  env_file: str or [str or EnvFile] | Files with environment variables.
+  volumes: [str or Mount] | Folders and volumes in the container, `./code:/app` or `data:/var/lib/data`.
+  depends_on: [str] or {Dependency} | Services to start before this one.
+  networks: [str] or {NetworkUse or null} | Networks to join. Without it, the project's default one.
+  restart: =no/always/on-failure/unless-stopped or RestartTries | When to start the container again after it ends.
+  healthcheck: Healthcheck | A command that tells whether the service works.
+  working_dir: str | The folder commands start in.
+  user: text | The user (and group) that runs the command, `1000:1000`.
+  profiles: [str] | Start the service only when one of these profiles is on.
+  deploy: Deploy | Replicas, limits of CPU and memory, devices such as GPUs.
+  develop: {any} | What `docker compose watch` does when files change.
+  extends: str or Extends | Take over the settings of another service.
+  labels: Pairs | Labels of the container.
+  logging: Logging | Where the output goes and how much of it is kept.
+  secrets: [str or any] | Secrets the service may read, in `/run/secrets`.
+  configs: [str or any] | Configs the service may read.
+  links: [str] | Older way to reach another service under another name.
+  external_links: [str] | Containers started outside this file.
+  extra_hosts: Pairs or {[str]} | More lines for `/etc/hosts`, `"name:1.2.3.4"`.
+  hostname: str | The container's host name.
+  domainname: str | The container's domain name.
+  network_mode: ~none/host/bridge | Which network the container uses instead of joining some.
+  mac_address: str | The container's network card address.
+  dns: str or [str] | DNS servers.
+  dns_search: str or [str] | DNS search domains.
+  dns_opt: [str] | DNS options.
+  cap_add: [str] | Rights the container gets, `NET_ADMIN`.
+  cap_drop: [str] | Rights the container loses, `ALL`.
+  privileged: bool or str | Full access to this computer's devices. Best avoided.
+  security_opt: [str] | Security labels and options.
+  read_only: bool or str | The container's own files cannot be changed.
+  tmpfs: str or [str] | Folders kept in memory.
+  shm_size: text | Size of `/dev/shm`, `1gb`.
+  devices: [str or any] | Devices of this computer in the container.
+  device_cgroup_rules: [str] | Rules for devices.
+  gpus: =all or [any] | GPUs the container may use.
+  init: bool or str | Run a small init process that passes on signals and ends children.
+  stdin_open: bool or str | Keep the input open (`docker run -i`).
+  tty: bool or str | Give the container a terminal (`docker run -t`).
+  attach: bool or str | Show the output in `docker compose up`.
+  stop_signal: str | The signal that ends the container. Without it, SIGTERM.
+  stop_grace_period: Duration | How long to wait before the container is killed, `10s`.
+  sysctls: Pairs | Kernel parameters.
+  ulimits: {any} | Limits such as open files.
+  pid: str or null | `host` shares process numbers with this computer.
+  ipc: str | How shared memory is separated.
+  uts: str | How the host name is separated.
+  userns_mode: str | How users are separated.
+  isolation: str | How the container is isolated (Windows).
+  runtime: str | The runtime, such as `nvidia`.
+  platform: ~linux/amd64;linux/arm64;windows/amd64 | The system and processor to run for.
+  pull_policy: ~always/never/missing/build/daily/weekly | When to download the image.
+  pull_refresh_after: str | How old an image may get.
+  scale: int or str | How many containers to start.
+  provider: {any} | A program outside Docker that provides the service.
+  models: any | AI models the service uses.
+  post_start: [any] | Commands run after the container started.
+  pre_stop: [any] | Commands run before the container ends.
+  annotations: Pairs | Annotations of the container.
+  group_add: [text] | More groups of the user.
+  blkio_config: {any} | Limits for disk access.
+  cgroup: =host/private | The cgroup namespace.
+  cgroup_parent: str | The parent cgroup.
+  cpu_count: int or str | How many CPUs the container may use.
+  cpu_percent: num or str | How much of the CPUs the container may use.
+  cpu_shares: num or str | Weight against other containers.
+  cpu_period: num or str | CPU scheduler period.
+  cpu_quota: num or str | CPU scheduler quota.
+  cpu_rt_period: num or str | Real-time scheduler period.
+  cpu_rt_runtime: num or str | Real-time scheduler runtime.
+  cpus: num or str | How many CPUs the container may use, `1.5`.
+  cpuset: str | Which CPUs the container may use, `0-3`.
+  mem_limit: text | The most memory, `512m`.
+  mem_reservation: text | Memory that is kept for the container.
+  mem_swappiness: int or str | How much memory may be swapped.
+  memswap_limit: text | Memory and swap together.
+  oom_kill_disable: bool or str | Do not kill the container when memory runs out.
+  oom_score_adj: int or str | How early the container is killed when memory runs out.
+  pids_limit: num or str | The most processes.
+  storage_opt: {any} | Options of the storage driver.
+  volumes_from: [str] | Take the volumes of another service.
+  label_file: str or [str] | Files with labels.
+  credential_spec: {any} | Credentials of a Windows service account.
+  use_api_socket: bool | Let the container use Docker's API.
+  x-*: any | Your own data. Compose ignores it.
+
+def RestartTries = ^on-failure:\d+$
+def Build!
+  context: str | The folder the build sees; paths in `COPY` begin there.
+  dockerfile: str | The Dockerfile in that folder, when it has another name.
+  dockerfile_inline: str | The Dockerfile's text itself.
+  args: Pairs | Values for `ARG` in the Dockerfile.
+  target: str | The stage to build, `FROM … AS name`.
+  additional_contexts: Pairs | More folders or images `COPY --from` can use.
+  cache_from: [str] | Where to take cached steps from.
+  cache_to: [str] | Where to put cached steps.
+  no_cache: bool or str | Build every step again.
+  no_cache_filter: str or [str] | Stages to build again.
+  pull: bool or str | Always look for newer base images.
+  labels: Pairs | Labels of the image.
+  network: str | The network for `RUN`.
+  platforms: [str] | The systems and processors to build for.
+  tags: [str] | More names for the image.
+  secrets: [any] | Secrets for `RUN --mount=type=secret`.
+  ssh: Pairs | SSH keys for the build.
+  shm_size: text | Size of `/dev/shm` while building.
+  extra_hosts: Pairs or {[str]} | More lines for `/etc/hosts` while building.
+  isolation: str | How the build is isolated (Windows).
+  privileged: bool or str | Build with full rights.
+  provenance: bool or str | Record how the image was built.
+  sbom: bool or str | Record what the image contains.
+  entitlements: [str] | Extra rights for the build.
+  ulimits: {any} | Limits while building.
+  x-*: any
+
+def Port!
+  target!: num or str | The port in the container.
+  published: text | The port on this computer.
+  host_ip: str | The address of this computer to open it on, `127.0.0.1`.
+  protocol: =tcp/udp
+  app_protocol: str | What is spoken there, `http`.
+  mode: =host/ingress
+  name: str
+  x-*: any
+
+def EnvFile!
+  path!: str
+  required: bool or str | `false`: no error when the file is missing.
+  format: str
+  x-*: any
+
+def Mount!
+  type!: =bind/volume/tmpfs/npipe/cluster/image
+  source: str | A folder here, or the volume's name.
+  target: str | The place in the container.
+  read_only: bool or str
+  consistency: str
+  bind: {any}
+  volume: {any}
+  tmpfs: {any}
+  image: {any}
+  x-*: any
+
+def Dependency!
+  condition!: =service_started/service_healthy/service_completed_successfully | What to wait for.
+  restart: bool or str | Restart this service when the other one is updated.
+  required: bool | `false`: only warn when the other one is not there.
+  x-*: any
+
+def NetworkUse!
+  aliases: [str] | More names for the service in this network.
+  ipv4_address: str
+  ipv6_address: str
+  link_local_ips: [str]
+  mac_address: str
+  priority: num
+  gw_priority: num
+  interface_name: str
+  driver_opts: {any}
+  x-*: any
+
+def Healthcheck!
+  test: Texts | The command, `["CMD", "curl", "-f", "http://localhost"]`. It ends with 0 when all is well.
+  interval: Duration | Time between two checks, `30s`.
+  timeout: Duration | How long one check may take.
+  retries: num or str | How many checks may fail in a row.
+  start_period: Duration | Time to start, when failed checks do not count.
+  start_interval: Duration | Time between two checks while it starts.
+  disable: bool or str | Turn off the image's own check.
+  x-*: any
+
+def Deploy
+  mode: =replicated/global/replicated-job/global-job
+  replicas: int or str | How many containers to run.
+  resources: Resources
+  restart_policy: {any}
+  update_config: {any}
+  rollback_config: {any}
+  placement: {any}
+  labels: Pairs
+  endpoint_mode: =vip/dnsrr
+
+def Resources!
+  limits: Limits | The most the service may use.
+  reservations: Limits | What is kept for the service.
+  x-*: any
+
+def Limits
+  cpus: text | `"0.5"` is half a CPU.
+  memory: text | `512M`.
+  pids: int or str
+  devices: [any] | Devices such as GPUs.
+
+def Extends!
+  service!: str | The service whose settings to take.
+  file: str | The Compose file it is in, when it is another one.
+
+def Logging
+  driver: ~json-file/local/journald/syslog/none
+  options: {any} | `max-size` and `max-file` limit what the `json-file` driver keeps.
+
+def Network = null or NetworkSettings
+def NetworkSettings
+  driver: ~bridge/overlay/host/none/macvlan/ipvlan
+  external: bool or str or {any} | The network is made outside this file.
+  name: str | Its name, instead of one that begins with the project's.
+  internal: bool or str | No way out of this network.
+  attachable: bool or str
+  enable_ipv4: bool or str
+  enable_ipv6: bool or str
+  driver_opts: {any}
+  ipam: {any} | Addresses of the network.
+  labels: Pairs
+
+def Volume = null or VolumeSettings
+def VolumeSettings
+  driver: ~local
+  external: bool or str or {any} | The volume is made outside this file.
+  name: str | Its name, instead of one that begins with the project's.
+  driver_opts: {any}
+  labels: Pairs
+
+def Config
+  file: str | The file with the content.
+  environment: str | The environment variable with the content.
+  content: str | The content itself.
+  external: bool or str or {any} | It is made outside this file.
+  name: str
+  labels: Pairs

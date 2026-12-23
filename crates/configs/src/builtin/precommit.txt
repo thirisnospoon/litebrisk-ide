@@ -1,0 +1,41 @@
+title pre-commit
+root!
+  repos!: [Repo] | Where the hooks come from.
+  default_install_hook_types: [Stage] | What `pre-commit install` sets up. Without it, `pre-commit`.
+  default_language_version: {str} | Which version hooks of a language use, `python: python3.12`.
+  default_stages: [Stage] | When hooks run that do not say it.
+  files: str | A regular expression: only these files.
+  exclude: str | A regular expression: not these files.
+  fail_fast: bool | Stop after the first hook that fails.
+  minimum_pre_commit_version: str
+  ci: {any} | Settings of pre-commit.ci.
+
+def Repo
+  repo!: ~local;meta;builtin | The address of the repository. `local` for hooks written here.
+  rev: str | The tag or commit to use.
+  hooks!: [Hook] | The hooks to run, in order.
+
+def Hook
+  id!: str | Which hook of the repository.
+  alias: str | Another name for `pre-commit run`.
+  name: str | The name shown while it runs.
+  args: [text] | More arguments.
+  files: str | A regular expression: only these files.
+  exclude: str | A regular expression: not these files.
+  types: [str] | Only files of all these types, `[python]`.
+  types_or: [str] | Files of any of these types.
+  exclude_types: [str] | Not files of these types.
+  language_version: str
+  additional_dependencies: [str] | More packages for the hook, with their versions.
+  stages: [Stage] | When it runs.
+  always_run: bool | Run also when no file fits.
+  verbose: bool | Show the output also when it passes.
+  log_file: str
+  pass_filenames: bool | Give the changed files as arguments.
+  require_serial: bool | Never run it side by side.
+  fail_fast: bool
+  entry: str | For `local`: the command.
+  language: ~system;python;node;pygrep;script;docker;docker_image;fail;golang;ruby;rust | For `local`: what runs the command.
+  description: str
+
+def Stage = =pre-commit/pre-merge-commit/pre-push/pre-rebase/commit-msg/post-checkout/post-commit/post-merge/post-rewrite/prepare-commit-msg/manual/commit/push/merge-commit

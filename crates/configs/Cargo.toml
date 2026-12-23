@@ -1,0 +1,12 @@
+[package]
+name = "configs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Configuration files: JSON, YAML and TOML by a schema (own compact descriptions, or a JSON Schema), Dockerfiles, Compose files"
+
+[dependencies]
+syntax.workspace = true
+tree-sitter.workspace = true
+serde_json = { version = "1", features = ["preserve_order"] }
+regex = "1"

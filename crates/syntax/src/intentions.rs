@@ -1,6 +1,7 @@
 //! Alt+Enter intentions from the syntax tree: Convert to f-string literal,
-//! Invert 'if' condition, Split into 2 'if' statements, Merge nested 'if's; and the places the
-//! quick fixes write to: a created function, an import, a type hint. Edits are byte ranges.
+//! Invert 'if' condition, Split into 2 'if' statements (what makes an `if` simpler is in
+//! `simplify`); and the places the quick fixes write to: a created function, an import, a type
+//! hint. Edits are byte ranges.
 
 use crate::refactor::Edit;
 use tree_sitter::{Node, Tree};
@@ -39,7 +40,7 @@ pub enum Returned {
     Unknown,
 }
 
-fn src<'a>(n: Node, text: &'a str) -> &'a str {
+pub(crate) fn src<'a>(n: Node, text: &'a str) -> &'a str {
     text.get(n.byte_range()).unwrap_or("")
 }
 
@@ -62,11 +63,11 @@ fn ancestor<'t>(mut n: Node<'t>, kinds: &[&str]) -> Option<Node<'t>> {
     }
 }
 
-fn line_start(text: &str, byte: usize) -> usize {
+pub(crate) fn line_start(text: &str, byte: usize) -> usize {
     text[..byte].rfind('\n').map_or(0, |i| i + 1)
 }
 
-fn indent_at(text: &str, byte: usize) -> &str {
+pub(crate) fn indent_at(text: &str, byte: usize) -> &str {
     let s = line_start(text, byte);
     let line = &text[s..];
     &line[..line.len() - line.trim_start_matches([' ', '\t']).len()]
@@ -80,8 +81,8 @@ pub fn intentions_at(tree: &Tree, text: &str, byte: usize) -> Vec<Intention> {
     if let Some(i) = if_at(n, byte) {
         out.extend(invert_if(i, text));
         out.extend(split_if(i, text));
-        out.extend(merge_ifs(i, text));
     }
+    out.extend(crate::simplify::simplifications(n, text, byte));
     out
 }
 
@@ -92,7 +93,7 @@ fn if_at(n: Node, byte: usize) -> Option<Node> {
     (byte <= body.start_byte() && i.start_position().row == n.start_position().row).then_some(i)
 }
 
-fn alternatives(i: Node) -> Vec<Node> {
+pub(crate) fn alternatives(i: Node) -> Vec<Node> {
     let mut c = i.walk();
     i.children_by_field_name("alternative", &mut c).collect()
 }
@@ -128,14 +129,12 @@ pub fn negate(cond: Node, text: &str) -> String {
             let flipped = match op.as_str() {
                 "==" => "!=",
                 "!=" => "==",
-                "<" => ">=",
-                ">" => "<=",
-                "<=" => ">",
-                ">=" => "<",
                 "in" => "not in",
                 "not in" => "in",
                 "is" => "is not",
                 "is not" => "is",
+                // Not `a >= b` for `a < b`: both are false for NaN and for sets that differ.
+                "<" | ">" | "<=" | ">=" => return format!("not {s}"),
                 _ => return format!("not ({s})"),
             };
             format!("{} {flipped} {}", src(a, text), src(b, text))
@@ -161,19 +160,10 @@ fn invert_if(i: Node, text: &str) -> Option<Intention> {
 }
 
 /// The indentation step of a block under the statement at `stmt`.
-fn unit(text: &str, stmt: Node, body: Node) -> String {
+pub(crate) fn unit(text: &str, stmt: Node, body: Node) -> String {
     let outer = indent_at(text, stmt.start_byte()).len();
     let inner = indent_at(text, body.start_byte());
     inner.get(outer..).filter(|u| !u.is_empty()).unwrap_or("    ").to_string()
-}
-
-/// The lines of `body` (from its first line's start), each with `f` applied.
-fn body_lines(text: &str, body: Node, f: impl Fn(&str) -> String) -> String {
-    text[line_start(text, body.start_byte())..body.end_byte()]
-        .split('\n')
-        .map(|l| if l.trim().is_empty() { String::new() } else { f(l) })
-        .collect::<Vec<_>>()
-        .join("\n")
 }
 
 /// `if a and b: X` → `if a:` / `if b: X` nested.
@@ -189,39 +179,9 @@ fn split_if(i: Node, text: &str) -> Option<Intention> {
     }
     let ind = indent_at(text, i.start_byte());
     let u = unit(text, i, body);
-    let lines = body_lines(text, body, |l| format!("{u}{l}"));
-    let new = format!("if {}:\n{ind}{u}if {}:\n{lines}", src(l, text), src(r, text));
+    let rest = crate::simplify::map_lines(i, text, r.end_byte()..i.end_byte(), |l| format!("{u}{l}"));
+    let new = format!("if {}:\n{ind}{u}if {}{rest}", src(l, text), src(r, text));
     Some(Intention { label: "Split into 2 'if' statements".into(), edits: vec![(i.byte_range(), new)] })
-}
-
-/// `if a:` / `if b: X` (nothing else in the outer `if`) → `if a and b: X`.
-fn merge_ifs(i: Node, text: &str) -> Option<Intention> {
-    let body = i.child_by_field_name("consequence")?;
-    if !alternatives(i).is_empty() || body.named_child_count() != 1 {
-        return None;
-    }
-    let inner = body.named_child(0)?;
-    if inner.kind() != "if_statement" || !alternatives(inner).is_empty() {
-        return None;
-    }
-    let wrap = |c: Node| {
-        let s = src(c, text);
-        if matches!(c.kind(), "boolean_operator" | "conditional_expression" | "lambda" | "named_expression")
-            && !(c.kind() == "boolean_operator"
-                && text[c.child_by_field_name("left").map_or(0, |n| n.end_byte())..c.child_by_field_name("right").map_or(0, |n| n.start_byte())].trim()
-                    == "and")
-        {
-            format!("({s})")
-        } else {
-            s.to_string()
-        }
-    };
-    let (a, b) = (i.child_by_field_name("condition")?, inner.child_by_field_name("condition")?);
-    let inner_body = inner.child_by_field_name("consequence")?;
-    let u = unit(text, i, body);
-    let lines = body_lines(text, inner_body, |l| l.strip_prefix(u.as_str()).unwrap_or(l).to_string());
-    let new = format!("if {} and {}:\n{lines}", wrap(a), wrap(b));
-    Some(Intention { label: "Merge nested 'if's".into(), edits: vec![(i.byte_range(), new)] })
 }
 
 /// A plain string literal: its prefix (without `f`/`b`), quote and content; `None` for
@@ -498,6 +458,13 @@ fn returns_of(n: Node, text: &str, out: &mut Vec<Returned>) {
     }
 }
 
+/// [`returns_of`] a function's body.
+pub(crate) fn returns_in(body: Node, text: &str) -> Vec<Returned> {
+    let mut out = Vec::new();
+    returns_of(body, text, &mut out);
+    out
+}
+
 /// The variable or function a type hint can be added to at `byte`, if it has none yet.
 pub fn hint_target(tree: &Tree, text: &str, byte: usize) -> Option<HintTarget> {
     let n = node_at(tree, text, byte);
@@ -507,8 +474,7 @@ pub fn hint_target(tree: &Tree, text: &str, byte: usize) -> Option<HintTarget> {
         }
         let name = f.child_by_field_name("name")?;
         let params = f.child_by_field_name("parameters")?;
-        let mut returns = Vec::new();
-        returns_of(f.child_by_field_name("body")?, text, &mut returns);
+        let mut returns = returns_in(f.child_by_field_name("body")?, text);
         if returns.is_empty() {
             returns.push(Returned::Known("None".into()));
         }

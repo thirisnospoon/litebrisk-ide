@@ -47,6 +47,7 @@ mod picture_colors;
 mod project_color;
 mod recovery;
 mod regex_code;
+mod schemas;
 mod scrollbar;
 mod smoke;
 mod stall;

@@ -617,14 +617,21 @@ impl Workspace {
         // Templates, URL names and static files of a web project, also in templates.
         if action == A::GotoDeclaration {
             if let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) {
-                if self.env_goto(&ed, None, window, cx) || self.css_goto(&ed, None, window, cx) || self.js_goto(&ed, None, window, cx) || self.web_goto(&ed, None, window, cx) {
+                if self.env_goto(&ed, None, window, cx) || self.css_goto(&ed, None, window, cx) || self.js_goto(&ed, None, window, cx) || self.web_goto(&ed, None, window, cx) || self.config_goto(&ed, None, window, cx) {
                     return true;
                 }
             }
         }
         if matches!(action, A::CodeCompletion | A::SmartCompletion) {
             if let Some(ed) = self.focused_editor(window, cx) {
-                if self.sql_completion(&ed, true, window, cx) || self.env_completion(&ed, true, cx) || self.web_completion(&ed, true, window, cx) || self.js_path_completion(&ed, cx) || self.css_name_completion(&ed, cx) || self.css_completion(&ed, cx) {
+                if self.sql_completion(&ed, true, window, cx)
+                    || self.env_completion(&ed, true, cx)
+                    || self.web_completion(&ed, true, window, cx)
+                    || self.js_path_completion(&ed, cx)
+                    || self.css_name_completion(&ed, cx)
+                    || self.css_completion(&ed, cx)
+                    || self.config_completion(&ed, true, cx)
+                {
                     return true;
                 }
             }
@@ -632,7 +639,7 @@ impl Workspace {
         // Classes, ids and variables of web files (css_ui).
         if matches!(action, A::FindUsages | A::ShowUsages | A::QuickDocumentation) {
             if let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) {
-                let done = if action == A::QuickDocumentation { self.css_doc(&ed, None, cx) } else { self.css_find_usages(&ed, None, window, cx) };
+                let done = if action == A::QuickDocumentation { self.css_doc(&ed, None, cx) || self.config_doc(&ed, None, cx) } else { self.css_find_usages(&ed, None, window, cx) };
                 if done {
                     return true;
                 }
@@ -666,7 +673,7 @@ impl Workspace {
         use crate::editor::EditorEvent as E;
         match *ev {
             E::Typed(c) => {
-                if self.sql_typed(&ed, c, window, cx) || self.env_typed(&ed, c, cx) || self.web_typed(&ed, c, window, cx) {
+                if self.sql_typed(&ed, c, window, cx) || self.env_typed(&ed, c, cx) || self.web_typed(&ed, c, window, cx) || self.config_typed(&ed, c, cx) {
                     return;
                 }
                 if matches!(c, '"' | '\'') && self.complete_key(&ed, cx) {
@@ -738,7 +745,8 @@ impl Workspace {
                 if self.env_goto(&ed, Some(pos), window, cx)
                     || self.css_goto(&ed, Some(pos), window, cx)
                     || self.js_goto(&ed, Some(pos), window, cx)
-                    || self.web_goto(&ed, Some(pos), window, cx) => {}
+                    || self.web_goto(&ed, Some(pos), window, cx)
+                    || self.config_goto(&ed, Some(pos), window, cx) => {}
             E::CtrlClick(pos) => match ed.read(cx).web_link_at(pos) {
                 Some(link) => self.open_web_link(&link.url, cx),
                 None => self.goto_declaration(ed, Some(pos), false, window, cx),
@@ -767,6 +775,7 @@ impl Workspace {
             | E::RerunTest(_)
             | E::BlameWanted
             | E::PickColor(..)
+            | E::DocstringOpened
             | E::ShowUsagesAtCaret
             | E::TableMenu(..) => {}
         }
@@ -815,7 +824,7 @@ impl Workspace {
     /// Ctrl+Q at the caret, or the mouse resting on a word.
     pub(super) fn quick_doc(&mut self, ed: Entity<Editor>, mouse: Option<(usize, gpui::Point<gpui::Pixels>)>, cx: &mut Context<Self>) {
         // A Tailwind class: the CSS it makes (css_ui). Hover in web files is only for that.
-        if self.css_doc(&ed, mouse, cx) || mouse.is_some() && !ed.read(cx).is_python() {
+        if self.css_doc(&ed, mouse, cx) || self.config_doc(&ed, mouse, cx) || mouse.is_some() && !ed.read(cx).is_python() {
             return;
         }
         let Some((ty, path, p)) = self.code_at(&ed, mouse.map(|m| m.0), cx) else {

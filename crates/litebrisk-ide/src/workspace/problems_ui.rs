@@ -1,5 +1,5 @@
 //! Inspections: ruff checks of open Python files as you type, the Problems tool window
-//! (Alt+6, "File" and "Project" tabs), F2 / Shift+F2 and Alt+Enter quick fixes.
+//! (Alt+6), F2 / Shift+F2 and Alt+Enter quick fixes.
 
 use super::quality_ui::Report;
 use super::{BottomTool, PopupItem, PopupKind, Target, Workspace};
@@ -25,6 +25,7 @@ pub(super) enum ProblemsTab {
     Report(Report),
     /// What Locate Duplicates found.
     Duplicates,
+    Vulnerable,
 }
 
 /// Alt+Enter choices.
@@ -95,6 +96,13 @@ pub(super) enum Intent {
     Report(Report),
     /// Compare the speed of the two selections or functions.
     CompareSpeed,
+    /// Write or update the documentation string of what is named at this byte.
+    Docstring(usize),
+    /// Whether schemas may be loaded from this site.
+    SchemaHost(String, bool),
+    Vulnerable(super::vulns_ui::VulnAction),
+    /// Make an Enum of the values at this byte.
+    MakeEnum(usize),
 }
 
 /// ty's action titles reworded: "import collections.defaultdict" ->
@@ -111,7 +119,7 @@ fn lsp_title(t: &str) -> String {
 }
 
 /// The return type in ty's hover of a function: `def f(a) -> list[int]` → `list[int]`.
-fn return_type(hover: &str) -> Option<String> {
+pub(super) fn return_type(hover: &str) -> Option<String> {
     let code = hover.split("```").find(|b| b.contains("def "))?;
     let sig = &code[code.find("def ")?..];
     let t = sig[sig.rfind("->")? + 2..].trim().trim_end_matches(':').trim();
@@ -340,6 +348,7 @@ fn icon(s: Severity) -> (&'static str, gpui::Hsla) {
     match s {
         Severity::Error => ("✗", Theme::error()),
         Severity::Warning => ("⚠", Theme::hues().amber),
+        Severity::Weak => ("⚠", Theme::text_muted()),
         Severity::Unused => ("⚠", Theme::text_muted()),
         Severity::Typo => ("✎", Theme::typo()),
     }
@@ -394,6 +403,7 @@ impl Workspace {
                         || this.web_lsp_wanted(p)
                         || super::spell_ui::spell_wanted(p)
                         || run::env::versions::has_dependencies(p)
+                        || super::config_ui::is_config_file(p)
                 });
             if ed.read(cx).lint_sent != v && checked {
                 this.schedule_lint(ed.clone(), LINT_DELAY, cx);
@@ -429,6 +439,7 @@ impl Workspace {
             EditorEvent::RerunTest(id) => this.rerun_failed_test(id, window, cx),
             EditorEvent::BlameWanted => this.line_blame_wanted(ed.clone(), cx),
             EditorEvent::PickColor(colors, at) => this.pick_color(ed.clone(), colors, *at, window, cx),
+            EditorEvent::DocstringOpened => this.docstring_opened(ed.clone(), cx),
             EditorEvent::ShowUsagesAtCaret => this.dispatch(keymap::Action::FindUsages, window, cx),
             ev => this.lsp_editor_event(ed.clone(), ev, window, cx),
         })
@@ -462,6 +473,9 @@ impl Workspace {
                 this.requirements_check(ed.clone(), v, &t, cx);
                 this.versions_check(ed.clone(), v, &t, cx);
                 this.env_check(ed.clone(), v, &t, cx);
+                this.docstring_check(ed.clone(), v, &t, cx);
+                this.config_check(ed.clone(), v, &t, cx);
+                this.vulns_check(ed.clone(), v, &t, cx);
                 if ed.read(cx).is_python() || super::ts_ui::is_ts_path(&path) {
                     this.ty_check(ed.clone(), path.clone(), v, &t, cx);
                 }
@@ -638,6 +652,8 @@ impl Workspace {
             // Its rows are the report list's.
             ProblemsTab::Report(_) => Default::default(),
             ProblemsTab::Duplicates => Default::default(),
+            // Drawn by vulns_ui.
+            ProblemsTab::Vulnerable => Default::default(),
         }
     }
 
@@ -651,6 +667,7 @@ impl Workspace {
             },
             ProblemsTab::Report(_) => None,
             ProblemsTab::Duplicates => None,
+            ProblemsTab::Vulnerable => None,
         }
     }
 
@@ -673,6 +690,9 @@ impl Workspace {
         }
         if self.problems.tab == ProblemsTab::Duplicates {
             return self.duplicates_key(&k.key, cx);
+        }
+        if self.problems.tab == ProblemsTab::Vulnerable {
+            return self.vulns_key(&k.key, window, cx);
         }
         let rows = self.rows(cx);
         let n = rows.len();
@@ -726,6 +746,9 @@ impl Workspace {
             ProblemsTab::Report(r) => self.show_report(r, window, cx),
             _ => {}
         }
+        if tab == ProblemsTab::Vulnerable {
+            self.vulns_shown(cx);
+        }
         cx.notify();
     }
 
@@ -763,14 +786,22 @@ impl Workspace {
             (None, Some(s)) => trf("Project: {scope}", &[("scope", &s)]),
             (None, None) => tr("Project").into(),
         };
+        let vulns_label = match self.vulns.count() {
+            Some(n) => format!("{}  {n}", tr("Vulnerable Dependencies")),
+            None => tr("Vulnerable Dependencies").into(),
+        };
         let header = crate::ui_kit::tool_header()
             .gap(px(2.))
             .child(crate::ui_kit::tool_title(tr("Problems")))
             .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
             .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
+            .child(tab_button("pr-vulns", vulns_label, ProblemsTab::Vulnerable, cx))
+            .when(tab == ProblemsTab::Vulnerable, |d| d.child(self.vulns_header(cx)))
             // Inspect Code's reports, out of the way of the open file's problems.
-            .when(tab != ProblemsTab::File, |d| d.children(Report::ALL.map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx))))
-            .when(tab != ProblemsTab::File, |d| {
+            .when(!matches!(tab, ProblemsTab::File | ProblemsTab::Vulnerable), |d| {
+                d.children(Report::ALL.map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx)))
+            })
+            .when(matches!(tab, ProblemsTab::Project | ProblemsTab::Report(_)), |d| {
                 let running = match tab {
                     ProblemsTab::Report(r) => self.report_running(r),
                     _ => self.problems.project_running,
@@ -826,6 +857,7 @@ impl Workspace {
         };
         let focus = self.problems.focus.clone();
         let body: gpui::AnyElement = match empty {
+            _ if tab == ProblemsTab::Vulnerable => self.render_vulns(cx),
             Some(msg) => {
                 let icon = if n == 0 && msg == tr("No problems found") { "circle-check" } else { "triangle-alert" };
                 crate::ui_kit::empty_state(icon, msg).into_any_element()
@@ -938,7 +970,7 @@ impl Workspace {
     pub(super) fn show_intentions(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let mut typos = self.focused_editor(window, cx).map(|ed| self.typo_items(&ed, cx)).unwrap_or_default();
         if let Some(ed) = self.focused_editor(window, cx) {
-            typos.splice(0..0, self.requirement_items(&ed, cx).into_iter().chain(self.version_items(&ed, cx)));
+            typos.splice(0..0, self.requirement_items(&ed, cx).into_iter().chain(self.version_items(&ed, cx)).chain(self.schema_choices(&ed, cx)).chain(self.vuln_items(&ed, cx)));
         }
         // On a selection: Convert Selection (Base64, URL, JSON, escapes, hashes) at the end.
         let mut conv = self.focused_editor(window, cx).map(|ed| self.convert_items(&ed, cx)).unwrap_or_default();
@@ -977,6 +1009,8 @@ impl Workspace {
             let target = Target::Intention(Box::new(Intent::Report(Report::Upgrade)));
             back.push(PopupItem { label: tr("Upgrade the project to a newer Python…").into(), detail: String::new(), hint: String::new(), target });
         }
+        back.extend(self.docstring_items(&ed, cx));
+        back.extend(self.enum_items(&ed, cx));
         // Create class comes before Create function.
         let created = self.create_items(&ed, &probs, cx);
         let create_fn = tr("Create function '{name}'").split("{name}").next().unwrap_or_default();
@@ -1214,6 +1248,8 @@ impl Workspace {
             Intent::ApplyPatchFrom(p) => return self.apply_patch_from(p, window, cx),
             Intent::Tests(pick) => return self.pick_tests(pick, window, cx),
             Intent::Report(r) => return self.open_report(r, window, cx),
+            Intent::SchemaHost(host, allow) => return self.allow_schema_host(host, allow, cx),
+            Intent::Vulnerable(a) => return self.vuln_action(a, window, cx),
             // Also a notebook's cell, which is not the active editor.
             Intent::ShowValue(ed) => {
                 window.focus(&ed.read(cx).focus_handle(cx));
@@ -1279,10 +1315,18 @@ impl Workspace {
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
             Intent::CompareSpeed => self.compare_speed(window, cx),
-            Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) | Intent::ShowValue(_) | Intent::Tests(_) | Intent::Report(_) => {}
+            Intent::SavePatch(_)
+            | Intent::ApplyPatchFrom(_)
+            | Intent::ShowValue(_)
+            | Intent::Tests(_)
+            | Intent::Report(_)
+            | Intent::SchemaHost(..)
+            | Intent::Vulnerable(_) => {}
             Intent::PickIntroduce(r, field) => self.introduce_at(&ed, r, field, cx),
             Intent::CheckRegex => self.open_regex(window, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
+            Intent::MakeEnum(at) => self.open_enum_dialog(ed, at, window, cx),
+            Intent::Docstring(at) => self.write_docstring(ed, at, false, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {
                 let only = match &intent {
                     Intent::FixAllOfCode(c) => Some(c.clone()),

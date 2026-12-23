@@ -175,22 +175,41 @@ pub struct Imported {
     pub restart: Vec<&'static str>,
 }
 
+/// Settings that let the IDE contact somebody: agreed to on each machine, so a zip made by
+/// somebody else does not switch them on.
+const CONSENTS: [&str; 2] = ["vulnerable_packages", "schema_hosts"];
+
+/// `settings.json` from a zip, with the [`CONSENTS`] of the `current` one.
+fn with_own_consents(new: Vec<u8>, current: Option<Vec<u8>>) -> Vec<u8> {
+    let object = |b: &[u8]| serde_json::from_slice::<serde_json::Map<String, serde_json::Value>>(b).ok();
+    let Some(mut v) = object(&new).filter(|v| CONSENTS.iter().any(|k| v.contains_key(*k))) else { return new };
+    let own = current.and_then(|c| object(&c)).unwrap_or_default();
+    for k in CONSENTS {
+        match own.get(k) {
+            Some(x) => v.insert(k.into(), x.clone()),
+            None => v.remove(k),
+        };
+    }
+    format!("{:#}\n", serde_json::Value::Object(v)).into_bytes()
+}
+
 /// Writes the parts `ids` from the zip into `config`. A file that is replaced keeps a copy
 /// with `.bak` added to its name; files of a folder part that the zip lacks stay.
 pub fn import(zip_path: &Path, config: &Path, ids: &[&str]) -> Result<Imported, String> {
     let entries = read_entries(zip_path)?;
     let mut done = Imported::default();
-    for e in entries.iter().filter(|e| ids.contains(&e.part.id)) {
+    for e in entries.into_iter().filter(|e| ids.contains(&e.part.id)) {
         let target = config.join(&e.rel);
+        let bytes = if e.part.id == "settings" { with_own_consents(e.bytes, std::fs::read(&target).ok()) } else { e.bytes };
         if let Some(d) = target.parent() {
             std::fs::create_dir_all(d).map_err(|err| format!("cannot create {}: {err}", d.display()))?;
         }
-        if target.is_file() && std::fs::read(&target).ok().as_deref() != Some(&e.bytes[..]) {
+        if target.is_file() && std::fs::read(&target).ok().as_deref() != Some(&bytes[..]) {
             let mut bak = target.clone().into_os_string();
             bak.push(".bak");
             std::fs::copy(&target, &bak).map_err(|err| format!("cannot back up {}: {err}", target.display()))?;
         }
-        platform::fs::write_atomic(&target, &e.bytes).map_err(|err| format!("cannot write {}: {err}", target.display()))?;
+        platform::fs::write_atomic(&target, &bytes).map_err(|err| format!("cannot write {}: {err}", target.display()))?;
         done.files += 1;
         if !done.parts.contains(&e.part.id) {
             done.parts.push(e.part.id);
@@ -255,6 +274,21 @@ mod tests {
         for d in [src, dst, dst2] {
             let _ = std::fs::remove_dir_all(d);
         }
+    }
+
+    #[test]
+    fn a_zip_agrees_to_nothing() {
+        let zipped = br#"{"theme": "dark", "vulnerable_packages": true, "schema_hosts": ["evil.example"]}"#.to_vec();
+        let read = |b: Vec<u8>| serde_json::from_slice::<serde_json::Value>(&b).unwrap();
+        assert_eq!(read(with_own_consents(zipped.clone(), None)), serde_json::json!({"theme": "dark"}));
+        let own = br#"{"theme": "light", "vulnerable_packages": false, "schema_hosts": ["mine.example"]}"#.to_vec();
+        assert_eq!(
+            read(with_own_consents(zipped, Some(own))),
+            serde_json::json!({"theme": "dark", "vulnerable_packages": false, "schema_hosts": ["mine.example"]})
+        );
+        // Nothing to take out: the file stays as it was written.
+        assert_eq!(with_own_consents(b"{broken".to_vec(), None), b"{broken");
+        assert_eq!(with_own_consents(b"{ \"theme\": \"dark\" }".to_vec(), None), b"{ \"theme\": \"dark\" }");
     }
 
     #[test]

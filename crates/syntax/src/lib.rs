@@ -11,6 +11,8 @@ pub mod env_names;
 mod decor;
 pub mod failing;
 mod embedded_sql;
+mod docstring;
+mod enums;
 pub mod fixtures;
 mod generate;
 pub mod html;
@@ -21,12 +23,15 @@ pub mod read_data;
 pub mod regex_call;
 mod scope;
 pub mod signature;
+mod simplify;
 mod sql;
 mod structure;
 mod template_tags;
 pub mod test_case;
 pub use decor::{CommentMark, Decorations};
 pub use embedded_sql::{sql_at, sql_strings, Hole, SqlString, SQL_HOLE};
+pub use docstring::{doc_edits, doc_problems, doc_target, remove_unknown_param, style_counts, DocEdits, DocProblem, DocStyle, DocTarget};
+pub use enums::{enum_elsewhere, enum_plan, line_at, EnumElsewhere, EnumPart, EnumPlan, EnumUse, EnumValue, ValueKind};
 pub use generate::{
     class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
 };

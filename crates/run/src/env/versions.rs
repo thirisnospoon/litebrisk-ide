@@ -26,6 +26,14 @@ pub struct Dependency {
     at: usize,
 }
 
+impl Dependency {
+    /// The change in the file's text that names `version`; `None` when it does already.
+    pub(super) fn update_to(&self, version: &str) -> Option<(Range<usize>, String)> {
+        let (r, text) = self.spec.update(version)?;
+        Some((self.range.start + r.start..self.range.start + r.end, text))
+    }
+}
+
 /// The dependencies of a file, and whether their names may be told to the package index.
 #[derive(Debug, Default)]
 pub struct Dependencies {
@@ -338,7 +346,7 @@ with ThreadPoolExecutor(8) as pool:
 
 /// The index that may be told names, or `None` when packages also come from somewhere else
 /// (pip's and uv's settings, for the user or for the project).
-fn public_index(python: &Path, root: &Path) -> Option<String> {
+pub(super) fn public_index(python: &Path, root: &Path) -> Option<String> {
     let own = index_url();
     if own != PYPI {
         return Some(own);
@@ -382,7 +390,7 @@ fn cache_file(index: &str) -> PathBuf {
     platform::dirs::config_dir().join(format!("package-versions-{:08x}.json", h as u32))
 }
 
-fn now() -> u64 {
+pub(super) fn now() -> u64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
@@ -474,8 +482,7 @@ pub fn notes(deps: &Dependencies, releases: &HashMap<String, Vec<Release>>, inst
         // A range that lets the newest version in, with that version installed, is up to date.
         let done = |v: &Version| d.spec.admits(v) && have.as_ref().is_some_and(|(h, _)| h >= v);
         let newer = latest.filter(|(v, _)| !done(v)).and_then(|(_, r)| {
-            let (range, text) = d.spec.update(&r.0)?;
-            Some(Newer { version: r.0.clone(), edit: (d.range.start + range.start..d.range.start + range.end, text) })
+            Some(Newer { version: r.0.clone(), edit: d.update_to(&r.0)? })
         });
         let other = |v: &Version| if newer.is_some() { d.spec.version() != Some(v) } else { !d.spec.admits(v) };
         let installed = have.filter(|(v, _)| other(v)).map(|(_, i)| i.clone());

@@ -135,7 +135,7 @@ impl Url {
     }
 
     /// A `Location` header against this URL.
-    fn join(&self, location: &str) -> String {
+    pub fn join(&self, location: &str) -> String {
         if location.contains("://") {
             location.to_string()
         } else if let Some(rest) = location.strip_prefix("//") {

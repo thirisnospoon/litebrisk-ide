@@ -89,6 +89,16 @@ impl Engine {
         v
     }
 
+    /// Whether asking it surely starts nothing: a pipe is there only while its engine runs, but
+    /// systemd starts Docker for whoever opens its socket; the process id file tells.
+    pub fn is_running(&self) -> bool {
+        match self {
+            Engine::Pipe(_) => true,
+            Engine::Unix(sock) => std::path::Path::new(sock).with_extension("pid").exists(),
+            Engine::Ssh(_) => false,
+        }
+    }
+
     pub(crate) fn connect(&self) -> std::io::Result<Box<dyn Stream>> {
         match self {
             Engine::Pipe(p) => open_pipe(p),

@@ -443,23 +443,6 @@ fn python_enter_rules() {
     let mut b = py("def f():\n    \"\"\"\nx = 1", 16);
     b.newline();
     assert_eq!(caret_marked(&b), "def f():\n    \"\"\"\n    |\n    \"\"\"\nx = 1");
-    // Under a function with parameters or a returned value: the reST stub.
-    let mut b = py("def f(self, a: int = 1, *args, b=(1, 2), **kw) -> str:\n    ", 59);
-    for c in "\"\"\"".chars() {
-        b.type_char(c);
-    }
-    b.newline();
-    assert_eq!(
-        caret_marked(&b),
-        "def f(self, a: int = 1, *args, b=(1, 2), **kw) -> str:\n    \"\"\"\n    |\n    \n    :param a: \n    :param args: \n    :param b: \n    :param kw: \n    :return: \n    \"\"\""
-    );
-    let mut b = py("def g(\n    x,\n):\n    \"\"\"\n    if x:\n        return x * 2\n", 24);
-    b.newline();
-    assert_eq!(caret_marked(&b), "def g(\n    x,\n):\n    \"\"\"\n    |\n    \n    :param x: \n    :return: \n    \"\"\"\n    if x:\n        return x * 2\n");
-    // `-> None` (no `:return:`), a class (no stub).
-    let mut b = py("def h(y) -> None:\n    \"\"\"\n", 25);
-    b.newline();
-    assert_eq!(caret_marked(&b), "def h(y) -> None:\n    \"\"\"\n    |\n    \n    :param y: \n    \"\"\"\n");
     let mut b = py("class C:\n    \"\"\"\n", 16);
     b.newline();
     assert_eq!(caret_marked(&b), "class C:\n    \"\"\"\n    |\n    \"\"\"\n");

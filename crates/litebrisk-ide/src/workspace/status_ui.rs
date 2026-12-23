@@ -196,7 +196,8 @@ impl Workspace {
                 .child(widget("sb-eol").child(eol))
                 .child(widget("sb-enc").child(e.encoding_label()))
                 .child(widget("sb-indent").child(e.indent_label()))
-                .when(e.language_name() != "Python", |r| r.child(widget("sb-lang").child(e.language_name())));
+                .when(e.language_name() != "Python", |r| r.child(widget("sb-lang").child(e.language_name())))
+                .children(self.schema_widget(cx).map(|w| w.h(ui_px(22.)).px(px(7.)).flex().items_center().rounded(px(6.)).hover(|s| s.bg(Theme::hover_row()).text_color(Theme::text()))));
         }
         if let Some(v) = self.active_big() {
             let mut labels = v.read(cx).status_labels().into_iter();

@@ -87,6 +87,10 @@ mod code_vision_ui;
 mod coverage_ui;
 mod env_ui;
 mod export_ui;
+pub(crate) mod config_ui;
+mod docstring_ui;
+mod enum_ui;
+mod vulns_ui;
 mod fixtures_ui;
 mod generate_ui;
 mod git_patch_ui;
@@ -656,6 +660,10 @@ pub struct Workspace {
     regex_sample: String,
     /// The editors whose file's dependencies the package index was asked about.
     versions_asked: std::collections::HashSet<gpui::EntityId>,
+    doc_style: docstring_ui::ProjectStyle,
+    configs: config_ui::Configs,
+    vulns: vulns_ui::Vulns,
+    enum_dialog: Option<enum_ui::EnumDialog>,
     tree: ProjectTree,
     tree_selected: Option<NodeId>,
     tree_scroll: UniformListScrollHandle,
@@ -1049,6 +1057,10 @@ impl Workspace {
             debug_code: None,
             regex_sample: String::new(),
             versions_asked: Default::default(),
+            doc_style: Default::default(),
+            configs: Default::default(),
+            vulns: Default::default(),
+            enum_dialog: None,
             tree,
             tree_selected: Some(0),
             tree_scroll: UniformListScrollHandle::new(),
@@ -1236,6 +1248,7 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
+        let enums = self.enum_dialog.as_ref().map(|d| d.fields()).into_iter().flatten();
         let color = self.color_picker.as_ref().map(|d| d.text.clone());
         let regex = self.regex.as_ref().map(|d| d.fields()).into_iter().flatten();
         let flow = self.flow_fields();
@@ -1246,7 +1259,7 @@ impl Workspace {
             _ => None,
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
-        let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex);
+        let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums);
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1819,6 +1832,7 @@ impl Workspace {
             || self.color_picker_key(e, window, cx)
             || self.regex_key(e, window, cx)
             || self.debug_code_key(e, window, cx)
+            || self.enum_key(e, window, cx)
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
@@ -2254,6 +2268,10 @@ impl Workspace {
             }
             A::ReformatCode | A::OptimizeImports | A::CodeCleanup => self.format_action(action, window, cx),
             A::InspectCode => self.inspect_code(window, cx),
+            A::VulnerableDependencies => {
+                self.bottom = Some(BottomTool::Problems);
+                self.set_problems_tab(problems_ui::ProblemsTab::Vulnerable, window, cx);
+            }
             A::FindInFiles => self.open_find(false, window, cx),
             A::ReplaceInFiles => self.open_find(true, window, cx),
             A::HideAllToolWindows => {
@@ -3606,6 +3624,7 @@ impl Workspace {
             .child(div().px(px(8.)).min_w_0().child(self.status_message(cx)))
             .children(self.vim_status(cx).map(|s| item(s).flex_shrink_0().whitespace_nowrap()))
             .children(big.into_iter().flatten().map(item))
+            .children(self.schema_widget(cx).map(|w| w.px(px(8.))))
             .when(!pos.is_empty(), |d| {
                 d.when(!selected.is_empty(), |d| d.child(item(selected))).child(item(pos)).child(item(eol.into())).child(item(enc)).child(item(indent)).when(lang != "Python", |d| d.child(item(lang.into())))
             })
@@ -4288,6 +4307,7 @@ impl Render for Workspace {
             .children(self.render_color_picker(window, cx).map(|e| fade_in("color-picker-in", e, Enter::Popup)))
             .children(self.render_regex(window, cx).map(|e| fade_in("regex-in", e, Enter::Dialog)))
             .children(self.render_debug_code(cx).map(|e| fade_in("debug-code-in", e, Enter::Dialog)))
+            .children(self.render_enum_dialog(window, cx).map(|e| fade_in("enum-in", e, Enter::Dialog)))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))
