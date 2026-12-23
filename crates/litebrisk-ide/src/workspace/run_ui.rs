@@ -208,6 +208,9 @@ impl Workspace {
 
     fn open_at(&mut self, path: &Path, line: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.open_file(path, window, cx);
+        if self.big_go_to(Some(line.saturating_sub(1)), 0, cx) {
+            return;
+        }
         if let Some(ed) = self.active_editor().cloned() {
             ed.update(cx, |e, cx| e.go_to_line(line.saturating_sub(1), cx));
         }

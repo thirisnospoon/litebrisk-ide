@@ -237,6 +237,7 @@ impl Workspace {
     fn apply_disk_poll(&mut self, polled: Polled, window: &mut Window, cx: &mut Context<Self>) {
         crate::stall::note("disk poll: apply");
         self.diagnostics_refreshed(cx);
+        self.poll_big(cx);
         // Open files.
         let mut gone = Vec::new();
         let mut reloaded = false;

@@ -10,7 +10,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 const TOKEN: &str = "ghp_aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5";
-const LONG_ROWS: usize = 150_000;
+const LONG_ROWS: usize = 70_000;
 const BIG_ROWS: usize = 1_000_000;
 
 fn prices() -> String {

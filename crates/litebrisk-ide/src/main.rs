@@ -8,6 +8,7 @@
 #[cfg(feature = "smoke")]
 mod alloc_count;
 mod ago;
+mod big_view;
 mod cli;
 mod code_picture;
 mod crash;
@@ -22,6 +23,7 @@ mod grid_view;
 mod history_view;
 mod helper_python;
 mod html_page;
+mod hex_view;
 mod http_view;
 mod icons;
 mod image_view;

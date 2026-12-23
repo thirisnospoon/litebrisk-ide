@@ -812,7 +812,10 @@ impl Workspace {
             typos.splice(0..0, self.requirement_items(&ed, cx).into_iter().chain(self.version_items(&ed, cx)));
         }
         // On a selection: Convert Selection (Base64, URL, JSON, escapes, hashes) at the end.
-        let conv = self.focused_editor(window, cx).map(|ed| self.convert_items(&ed, cx)).unwrap_or_default();
+        let mut conv = self.focused_editor(window, cx).map(|ed| self.convert_items(&ed, cx)).unwrap_or_default();
+        if let Some(p) = self.focused_editor(window, cx).and_then(|ed| ed.read(cx).path.clone()) {
+            conv.extend(super::big_ui::json_items(&p));
+        }
         if (!typos.is_empty() || !conv.is_empty()) && !self.focused_editor(window, cx).is_some_and(|e| e.read(cx).is_python()) {
             return self.open_intentions(&[], Vec::new(), typos, conv);
         }
@@ -1028,7 +1031,7 @@ impl Workspace {
     /// The Alt+Enter list: the quick fixes for the problem (ty's, imports from
     /// the project index and Create function in `front`), ruff's, then the intentions (`back`),
     /// then suppressions.
-    fn open_intentions(&mut self, probs: &[Diagnostic], mut actions: Vec<lsp::CodeAction>, front: Vec<PopupItem>, back: Vec<PopupItem>) {
+    pub(super) fn open_intentions(&mut self, probs: &[Diagnostic], mut actions: Vec<lsp::CodeAction>, front: Vec<PopupItem>, back: Vec<PopupItem>) {
         let mut items = Vec::new();
         let item =
             |label: String, detail: String, intent: Intent| PopupItem { label, detail, hint: String::new(), target: Target::Intention(Box::new(intent)) };
@@ -1509,30 +1512,52 @@ impl Workspace {
             });
             (e.text_string(), lines)
         };
-        let reformat = action == keymap::Action::ReformatCode;
-        let cleanup = action == keymap::Action::CodeCleanup;
-        let result = if reformat {
-            lint::format_text(&ruff, &self.root, &path, &text, lines)
-        } else if cleanup {
-            lint::fix_all(&ruff, &self.root, &path, &text, None)
-        } else {
-            lint::optimize_imports(&ruff, &self.root, &path, &text)
+        let (root, p, t) = (self.root.clone(), path.clone(), text.clone());
+        let run = move || match action {
+            keymap::Action::ReformatCode => lint::format_text(&ruff, &root, &p, &t, lines),
+            keymap::Action::CodeCleanup => lint::fix_all(&ruff, &root, &p, &t, None),
+            _ => lint::optimize_imports(&ruff, &root, &p, &t),
         };
-        let what = if reformat {
-            if lines.is_some() {
-                tr("Reformatted the selected lines")
-            } else {
-                tr("Reformatted the file")
-            }
-        } else {
-            tr("Optimized imports")
-        };
+        #[cfg(feature = "smoke")]
+        if self.ruff_at_once {
+            let result = run();
+            return self.apply_ruff(&ed, &path, &text, (action, lines.is_some()), result, cx);
+        }
+        let version = ed.read(cx).buffer.version();
+        let task = cx.background_executor().spawn(async move { run() });
+        self.status = tr("Reformatting…").into();
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |this, cx| {
+                if ed.read(cx).buffer.version() != version {
+                    // Typed into meanwhile: the result is for an older text.
+                    this.status = tr("Reformat Code: the file changed meanwhile; run it again").into();
+                    return cx.notify();
+                }
+                this.apply_ruff(&ed, &path, &text, (action, lines.is_some()), result, cx);
+            });
+        })
+        .detach();
+    }
+
+    fn apply_ruff(
+        &mut self,
+        ed: &Entity<Editor>,
+        path: &Path,
+        text: &str,
+        (action, selection): (keymap::Action, bool),
+        result: Result<String, String>,
+        cx: &mut Context<Self>,
+    ) {
+        let (reformat, cleanup) = (action == keymap::Action::ReformatCode, action == keymap::Action::CodeCleanup);
+        let what = if selection { tr("Reformatted the selected lines") } else { tr("Reformatted the file") };
         match result {
             Ok(out) if out.is_empty() && !text.is_empty() => self.status = tr("ruff returned nothing; the file was not changed").into(),
             Ok(out) => {
                 let changed = out.replace("\r\n", "\n") != text.replace("\r\n", "\n");
                 if changed {
-                    history::record(&path, &text.replace("\r\n", "\n"), history::Label::BeforeReformat);
+                    history::record(path, &text.replace("\r\n", "\n"), history::Label::BeforeReformat);
                     ed.update(cx, |e, cx| e.replace_all_text(&out, cx));
                 }
                 if cleanup {
@@ -1541,7 +1566,7 @@ impl Workspace {
                     self.status = if changed { format!("{what} (ruff)") } else { tr("No changes: the code is already formatted").into() };
                 } else {
                     // What Optimize Imports did is reported in a balloon.
-                    let msg = lint::imports_summary(&text, &out);
+                    let msg = lint::imports_summary(text, &out);
                     self.status = msg.clone();
                     self.show_toast(msg, false, cx);
                 }
@@ -1560,6 +1585,8 @@ enum Reformatter {
     Prettier(PathBuf, PathBuf),
     TypeScript,
     Builtin(format::Kind),
+    /// Minify JSON, Sort JSON Keys.
+    Json(bigfile::reformat::What),
 }
 
 fn reformatter(path: &Path, root: &Path) -> Option<Reformatter> {
@@ -1586,12 +1613,28 @@ fn reformatter(path: &Path, root: &Path) -> Option<Reformatter> {
     format::Kind::of(path).map(Reformatter::Builtin)
 }
 
+fn json_text(text: &str, what: &bigfile::reformat::What) -> Result<String, String> {
+    use bigfile::reformat::{run, Failed};
+    match run(&text::TextRope::from_str(text), what, "\n", &[], &bigfile::Job::default()) {
+        Ok((new, _)) => Ok(new.to_string()),
+        Err(Failed::At(at, e)) => {
+            let before = &text[..text.floor_char_boundary(at)];
+            let (line, column) = (before.matches('\n').count() + 1, before.rsplit('\n').next().map_or(0, |l| l.chars().count()) + 1);
+            Err(trf("line {line}, column {column}: {error}", &[("line", &line.to_string()), ("column", &column.to_string()), ("error", &e)]))
+        }
+        Err(Failed::Message(e)) => Err(e),
+        // Only a job somebody can cancel is cancelled, and JSON has no size limit.
+        Err(Failed::Cancelled | Failed::TooLarge) => Err(tr("cancelled").into()),
+    }
+}
+
 /// The text reformatted off the UI thread, without the TypeScript server (Actions on Save).
 fn reformat_offline(how: &Reformatter, root: &Path, path: &Path, text: &str, unit: &str) -> Option<Result<String, String>> {
     Some(match how {
         Reformatter::Biome(exe) => lsp::biome::format(exe, root, path, text),
         Reformatter::Prettier(node, script) => lint::prettier::format(node, script, root, path, text),
         Reformatter::Builtin(kind) => format::format(*kind, &text.replace("\r\n", "\n"), unit),
+        Reformatter::Json(what) => json_text(text, what),
         Reformatter::TypeScript => return None,
     })
 }
@@ -1606,6 +1649,14 @@ impl Workspace {
             cx.notify();
             return;
         };
+        self.reformat_with(ed, path, how, cx);
+    }
+
+    pub(super) fn reformat_json(&mut self, ed: Entity<Editor>, path: PathBuf, what: bigfile::reformat::What, cx: &mut Context<Self>) {
+        self.reformat_with(ed, path, Reformatter::Json(what), cx);
+    }
+
+    fn reformat_with(&mut self, ed: Entity<Editor>, path: PathBuf, how: Reformatter, cx: &mut Context<Self>) {
         let (text, version, unit) = {
             let e = ed.read(cx);
             (e.text_string(), e.buffer.version(), e.buffer.indent_unit.clone())
@@ -1614,7 +1665,7 @@ impl Workspace {
             Reformatter::Biome(_) => "Biome",
             Reformatter::Prettier(..) => "Prettier",
             Reformatter::TypeScript => "TypeScript",
-            Reformatter::Builtin(_) => "",
+            Reformatter::Builtin(_) | Reformatter::Json(_) => "",
         };
         let task: gpui::Task<Result<String, String>> = match how {
             Reformatter::TypeScript => {
@@ -1639,23 +1690,34 @@ impl Workspace {
         };
         self.status = tr("Reformatting…").into();
         cx.notify();
+        let bg = cx.background_executor().clone();
         cx.spawn(async move |this, cx| {
             let result = task.await;
+            // What changes is found here as well: comparing two long texts takes a while.
+            let (before, result) = bg
+                .spawn(async move {
+                    let before = text.replace("\r\n", "\n");
+                    let result = result.map(|out| {
+                        let empty = out.is_empty() && !before.trim().is_empty();
+                        (!empty).then(|| text::diff_edits(&before, &out.replace("\r\n", "\n")))
+                    });
+                    (before, result)
+                })
+                .await;
             let _ = this.update(cx, |this, cx| {
                 let by = if by.is_empty() { String::new() } else { format!(" ({by})") };
                 this.status = match result {
                     // Typed into meanwhile: the result is for an older text.
                     _ if ed.read(cx).buffer.version() != version => tr("Reformat Code: the file changed meanwhile; run it again").into(),
-                    Ok(out) if out.is_empty() && !text.trim().is_empty() => trf("Reformat Code{by}: nothing came back; the file was not changed", &[("by", &by)]),
-                    Ok(out) => {
-                        let before = text.replace("\r\n", "\n");
-                        if out.replace("\r\n", "\n") == before {
-                            tr("No changes: the code is already formatted").into()
-                        } else {
-                            history::record(&path, &before, history::Label::BeforeReformat);
-                            ed.update(cx, |e, cx| e.replace_all_text(&out, cx));
-                            trf("Reformatted the file{by}", &[("by", &by)])
-                        }
+                    Ok(None) => trf("Reformat Code{by}: nothing came back; the file was not changed", &[("by", &by)]),
+                    Ok(Some(edits)) if edits.is_empty() => tr("No changes: the code is already formatted").into(),
+                    Ok(Some(edits)) => {
+                        history::record_later(path, before, history::Label::BeforeReformat);
+                        ed.update(cx, |e, cx| {
+                            e.buffer.replace_ranges(edits);
+                            cx.notify();
+                        });
+                        trf("Reformatted the file{by}", &[("by", &by)])
                     }
                     Err(e) => trf("Reformat Code{by}: {error}; the file was not changed", &[("by", &by), ("error", &e)]),
                 };

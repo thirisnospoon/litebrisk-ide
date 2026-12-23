@@ -37,6 +37,10 @@ calm with 200 features as it was with 20.
 
 | Feature | Place | PyCharm |
 | --- | --- | --- |
+| Large files (8 MB and more) | their own view in the tab; one quiet line above the text says what is off | opens them read-only or without code insight |
+| Log view | the switch in the corner of a log file's tab, View › Active Editor | plugin |
+| Hex view | the tab of a file that is not text | plugin |
+| Minify JSON, Sort JSON Keys | `Alt+Enter` in a JSON file, Find Action | plugins |
 | Completion, docs and problems in notebook cells | in the cell | same |
 | Value beside the line | `Alt+Enter` and a shortcut; in the Run menu's debugging group | none |
 | Live scratch | a switch in the tab's corner of a scratch file | none |

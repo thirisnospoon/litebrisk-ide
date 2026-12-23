@@ -9,6 +9,7 @@ mod autoimport;
 mod autotest;
 mod bars;
 mod big;
+mod bigfile;
 mod commit;
 mod complete;
 mod console_find;
@@ -147,6 +148,10 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     if let Some(f) = std::env::var_os("LITEBRISK_IDE_SMOKE_BIG") {
         let f = PathBuf::from(f);
         cx.defer_in(window, move |this: &mut Workspace, window, cx| this.big_smoke(f, window, cx));
+    }
+    if let Some(f) = std::env::var_os("LITEBRISK_IDE_SMOKE_BIGFILE") {
+        let f = PathBuf::from(f);
+        cx.defer_in(window, move |this: &mut Workspace, window, cx| this.bigfile_smoke(f, window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CSS").is_some() {
         cx.defer_in(window, move |this: &mut Workspace, window, cx| this.css_smoke(window, cx));
@@ -470,7 +475,7 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.vim_smoke(window, cx));
     } else if std::env::var_os("LITEBRISK_IDE_SMOKE_TYPING").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.typing_smoke(window, cx));
-    } else if crate::stall::frames_enabled() {
+    } else if crate::stall::frames_enabled() && std::env::var_os("LITEBRISK_IDE_SMOKE_BIGFILE").is_none() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.list_scroll_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_REBASE").is_some() {

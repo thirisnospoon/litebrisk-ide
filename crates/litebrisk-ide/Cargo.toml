@@ -32,6 +32,7 @@ themes.workspace = true
 i18n.workspace = true
 lint.workspace = true
 format.workspace = true
+bigfile.workspace = true
 lsp.workspace = true
 dap.workspace = true
 web.workspace = true

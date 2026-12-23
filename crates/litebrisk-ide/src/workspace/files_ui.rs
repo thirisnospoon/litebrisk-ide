@@ -95,7 +95,7 @@ pub(super) fn copy_recursive(from: &Path, to: &Path) -> std::io::Result<()> {
     }
 }
 
-fn under(p: &Path, base: &Path) -> bool {
+pub(super) fn under(p: &Path, base: &Path) -> bool {
     p == base || p.starts_with(base)
 }
 
@@ -373,6 +373,7 @@ impl Workspace {
         for p in moved {
             self.ty_close(&p);
         }
+        self.retarget_big(from, to, cx);
         for p in self.recent.iter_mut() {
             if under(p, from) {
                 *p = if *p == from { to.to_path_buf() } else { to.join(p.strip_prefix(from).unwrap_or(Path::new(""))) };
@@ -387,6 +388,7 @@ impl Workspace {
             e.update(cx, |e, _| e.buffer.mark_saved());
             self.close_editor(&e, window, cx);
         }
+        self.close_big_under(base, window, cx);
         self.recent.retain(|p| !under(p, base));
     }
 
@@ -462,7 +464,7 @@ impl Workspace {
         let target = if in_tree {
             self.selected_path().map(|(id, p, _)| (p, self.tree.is_root(id)))
         } else {
-            self.active_editor().and_then(|e| e.read(cx).path.clone()).map(|p| (p, false))
+            self.active_path(cx).map(|p| (p.to_path_buf(), false))
         };
         let Some((path, root)) = target else {
             return matches!(action, Action::CopyElement | Action::DeleteElement);
@@ -492,7 +494,7 @@ impl Workspace {
     /// Project view's folder when it has the focus, else next to the active file.
     pub(super) fn new_element_menu(&mut self, window: &Window, cx: &mut Context<Self>) {
         let beside_file = (!self.tree_focus.is_focused(window))
-            .then(|| self.active_editor().and_then(|e| e.read(cx).path.as_deref()?.parent().map(Path::to_path_buf)))
+            .then(|| self.active_path(cx)?.parent().map(Path::to_path_buf))
             .flatten();
         let dir = beside_file.filter(|d| d.starts_with(&self.root)).unwrap_or_else(|| self.target_dir());
         self.open_new_menu(dir, cx);

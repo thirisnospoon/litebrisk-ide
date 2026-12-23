@@ -92,6 +92,8 @@ actions! {
     CommentLine => "Comment with Line Comment", "Code";
     CommentBlock => "Comment with Block Comment", "Code";
     ReformatCode => "Reformat Code", "Code";
+    MinifyJson => "Minify JSON", "Code";
+    SortJsonKeys => "Sort JSON Keys", "Code";
     OptimizeImports => "Optimize Imports", "Code";
     CodeCleanup => "Code Cleanup", "Code";
     InspectCode => "Inspect Code...", "Code";
@@ -252,6 +254,7 @@ actions! {
     ToggleTranslationsTable => "Translations as Table", "Active Editor";
     ToggleTemplatePreview => "Template Preview", "Active Editor";
     MarkdownTableActions => "Markdown Table Actions…", "Active Editor";
+    ToggleLogView => "Log View", "Active Editor";
     ProjectStructure => "Project Structure", "File";
     ReloadFromDisk => "Reload All from Disk", "File";
     Print => "Print…", "File";

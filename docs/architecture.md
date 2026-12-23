@@ -47,6 +47,7 @@ of `src/`.
 | `vim` | 6,100 | 25 | text | Vim mode without the editor: keys in, edits, carets and requests to the IDE out (`Vim`, the `Host` trait it works through). |
 | `project` | 672 | 6 | | The lazy project tree, the flat file list for Go to File, and `.editorconfig` (`editorconfig`). |
 | `syntax` | 3,396 | 35 | | tree-sitter parsing, highlighting of the visible range, folding, outline, the symbol index. |
+| `bigfile` | 3,002 | 33 | text, search, format, platform | Files too large for the editor's whole-text features: loading in pieces, paged reading with a line index, rows found from any place, one-caret editing with shared undo copies, saving, search and replace, log levels and filters, hex rows. |
 | `search` | 398 | 7 | project | Find / Replace in Files, and the TODO / FIXME scan of the TODO tool window (`todo`). |
 | `index` | 1,776 | 6 | project, platform, syntax, search | The indexes saved in Litebrisk IDE's cache folder: the memory-mapped symbol index of Search Everywhere (`symbols`) and the trigram index of Find in Files (`trigram`), on a common file format with a checked header and generation files (`store`). |
 | `lint` | 472 | 4 | proc, run | ruff: discovery, checks, fixes, noqa. |

@@ -31,6 +31,7 @@ fn clean(s: &str) -> bool {
 
 impl Workspace {
     pub(in crate::workspace) fn intel_smoke(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.ruff_at_once = true;
         let t0 = Instant::now();
         let file = self.root.join("intel.py");
         if let Err(e) = std::fs::write(&file, SRC) {

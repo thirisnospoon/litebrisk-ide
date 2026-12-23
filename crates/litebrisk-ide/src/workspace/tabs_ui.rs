@@ -39,9 +39,21 @@ impl Workspace {
         self.tabs.iter().chain(self.split.iter().flat_map(|s| s.other.tabs.iter()))
     }
 
-    fn tab_path(t: &Tab, cx: &gpui::App) -> Option<PathBuf> {
+    pub(super) fn tab_path(t: &Tab, cx: &gpui::App) -> Option<PathBuf> {
         match t {
             Tab::Editor(e) => e.read(cx).path.clone(),
+            Tab::Big(v) => Some(v.read(cx).path.clone()),
+            Tab::Hex(v) => Some(v.read(cx).path.clone()),
+            _ => None,
+        }
+    }
+
+    /// The file of the active tab, in any of the views that show files.
+    pub(super) fn active_path<'a>(&self, cx: &'a gpui::App) -> Option<&'a std::path::Path> {
+        match self.active.and_then(|i| self.tabs.get(i))? {
+            Tab::Editor(e) => e.read(cx).path.as_deref(),
+            Tab::Big(v) => Some(&v.read(cx).path),
+            Tab::Hex(v) => Some(&v.read(cx).path),
             _ => None,
         }
     }
@@ -275,7 +287,7 @@ impl Workspace {
         match active.and_then(|i| tabs.get(i)) {
             Some(Tab::Editor(e)) => match self.slider_over(e) {
                 Some(slider) => slider.into_any_element(),
-                None => self.editor_frame(e),
+                None => self.log_frame(e, cx).unwrap_or_else(|| self.editor_frame(e)),
             },
             Some(Tab::Diff(d)) => d.clone().into_any_element(),
             Some(Tab::Grid(g)) => g.clone().into_any_element(),
@@ -285,6 +297,8 @@ impl Workspace {
             Some(Tab::Document(v)) => v.clone().into_any_element(),
             Some(Tab::Notebook(v)) => v.clone().into_any_element(),
             Some(Tab::Folders(v)) => v.clone().into_any_element(),
+            Some(Tab::Big(v)) => v.clone().into_any_element(),
+            Some(Tab::Hex(v)) => v.clone().into_any_element(),
             None => self.render_welcome(cx).into_any_element(),
         }
     }
@@ -396,6 +410,7 @@ impl Workspace {
                         let e = e.read(cx);
                         (!e.buffer.is_dirty()).then(|| (i, age(e.path.as_deref())))
                     }
+                    Tab::Big(v) => (!v.read(cx).dirty() && !v.read(cx).saving()).then(|| (i, age(Some(&v.read(cx).path)))),
                     _ => Some((i, usize::MAX)),
                 })
                 .max_by_key(|&(i, age)| (age, usize::MAX - i))
@@ -431,6 +446,8 @@ impl Workspace {
                 Tab::Image(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Document(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Notebook(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
+                Tab::Big(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
+                Tab::Hex(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
             };
             let hidden = scroll.bounds_for_item(i).is_some_and(|b| b.left() + x < vb.left() - px(1.) || b.right() + x > vb.right() + px(1.));
             let detail = path
@@ -645,6 +662,8 @@ fn same_tab(a: &Tab, b: &Tab) -> bool {
         (Tab::Document(x), Tab::Document(y)) => x == y,
         (Tab::Notebook(x), Tab::Notebook(y)) => x == y,
         (Tab::Folders(x), Tab::Folders(y)) => x == y,
+        (Tab::Big(x), Tab::Big(y)) => x == y,
+        (Tab::Hex(x), Tab::Hex(y)) => x == y,
         _ => false,
     }
 }

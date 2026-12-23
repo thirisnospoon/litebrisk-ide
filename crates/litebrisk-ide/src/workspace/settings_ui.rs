@@ -91,6 +91,8 @@ pub(super) enum SetCtl {
     RepeatFailure,
     EnvNames,
     PackageVersions,
+    LogView,
+    FormatOffer,
     TabRows(bool),
     TabLimit(i8),
     WrapFiles,
@@ -129,7 +131,7 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, Brackets, CommentMarks]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, EnvNames, PackageVersions, LogView, FormatOffer, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
         v.extend([LineBlame, NotebookProblems, ProfileHints, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
@@ -381,6 +383,8 @@ impl Workspace {
             SetCtl::ShortcutHints => self.settings_edit(|s| s.shortcut_hints = !s.shortcut_hints, window),
             SetCtl::EnvNames => self.settings_edit(|s| s.env_names = !s.env_names, window),
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
+            SetCtl::LogView => self.settings_edit(|s| s.log_view = !s.log_view, window),
+            SetCtl::FormatOffer => self.settings_edit(|s| s.format_offer = !s.format_offer, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
             SetCtl::WelcomeBack => self.settings_edit(|s| s.welcome_back = !s.welcome_back, window),
@@ -623,6 +627,14 @@ impl Workspace {
             SetCtl::PackageVersions,
             cx,
         );
+        let files = div()
+            .flex()
+            .flex_col()
+            .gap(px(8.))
+            .py(px(4.))
+            .child(checkbox("set-log-view", s.log_view, tr("Log view for log files"), tr("(levels in color, filters, following new lines)"), SetCtl::LogView, cx))
+            .child(checkbox("set-format-offer", s.format_offer, tr("Offer to format JSON that is on one line"), "", SetCtl::FormatOffer, cx))
+            .into_any_element();
         let run_help = checkbox(
             "set-run-help",
             s.run_help,
@@ -864,6 +876,7 @@ impl Workspace {
                                 .child(row(tr("Code Vision"), vision))
                                 .child(row(tr("Environment"), env_names))
                                 .child(row(tr("Dependencies"), versions))
+                                .child(row(tr("Data files"), files))
                                 .child(row(tr("Brackets"), brackets))
                                 .child(row(tr("Comments"), comment_marks))
                                 .child(row(tr("Inline problems"), line_problems))

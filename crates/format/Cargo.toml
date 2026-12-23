@@ -3,6 +3,7 @@ name = "format"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Litebrisk IDE's own Reformat Code for files without a formatter of their own: JSON, CSS, HTML and XML, SQL, TOML"
+description = "Litebrisk IDE's own Reformat Code for files without a formatter of their own: JSON, CSS, HTML and XML, SQL, TOML, YAML, Markdown, .env and ini"
 
 [dependencies]
+memchr = "2"

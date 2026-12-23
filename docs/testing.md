@@ -462,9 +462,17 @@ Opens `README.md` and checks: Editor and Preview is the default, the preview has
 
 ### `LITEBRISK_IDE_SMOKE_FILEVIEW=1`
 
-Folder: empty. Writes `prices.csv`, `orders.md` and `order.py`, and for a while `long.csv` (150,000 rows) and `big.csv` (a million rows, about 110 MB).
+Folder: empty. Writes `prices.csv`, `orders.md` and `order.py`, and for a while `long.csv` (70,000 rows) and `big.csv` (a million rows, about 110 MB).
 
 Checks the name of the column at the caret; the table of `prices.csv` (rows, header, a masked secret, a short row, the sort by numbers, the filter, `Enter` to the cell in the text); that the column is named at the end of `long.csv`; that `big.csv`, too large for the editor, opens as a table and is read and sorted while the UI thread answers (the times are printed); that four Mermaid diagrams are drawn and an unknown kind stays source; and that Copy Code as Picture draws the file with its secret masked and copies it (the clipboard is put back after). `=hold`, `=table`, `=mermaid` and `=picture` stop at the CSV text, its table, the diagrams and the picture's dialog, for screenshots.
+
+### `LITEBRISK_IDE_SMOKE_BIGFILE=1`
+
+Folder: empty. Writes files of up to 25 MB into `дані 1`, a folder with a space and Cyrillic letters.
+
+Checks: JSON on one line is loaded, offered for formatting, formatted as one undo step with the caret on its token, minified back to the same bytes, and kept when it is broken; Save All; a change on disk under unsaved edits asks and does not overwrite; closing a tab with edits saves first; search, Replace All and saving in the system's legacy code page with CRLF; a large log opens in the Log view, its errors come with their traces, new lines are followed, a rotated file is read again, and the switch goes to the editor and back; a binary file opens as hex, with search and an address.
+
+`LITEBRISK_IDE_SMOKE_BIGFILE=<file>` measures one file instead and prints `bench:` lines: the time to the first text and to all of it, frames while scrolling, going to the middle, typing, searching, saving and formatting, with the longest time the UI thread was busy and the memory. The file is edited and saved: use a copy.
 
 ### `LITEBRISK_IDE_SMOKE_FILEOPEN=1`
 

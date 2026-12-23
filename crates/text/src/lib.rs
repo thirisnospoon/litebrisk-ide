@@ -160,7 +160,9 @@ pub fn detect_line_ending(text: &str) -> LineEnding {
 /// Minimal char-range edits (in `old`'s coordinates) that turn `old` into `new`: a line diff,
 /// refined to chars inside small changed hunks. Whole-text replacement through these keeps
 /// positions anchored outside the changed lines (breakpoints, bookmarks, folds, carets).
-fn diff_edits(old: &str, new: &str) -> Vec<(Range<usize>, String)> {
+/// Takes up to 0.3 s for a long text: [`Buffer::replace_ranges`] applies what another thread
+/// has found.
+pub fn diff_edits(old: &str, new: &str) -> Vec<(Range<usize>, String)> {
     use similar::{DiffTag, TextDiff};
     // Past the deadline similar returns a coarser (still correct) diff.
     let deadline = Instant::now() + Duration::from_millis(300);

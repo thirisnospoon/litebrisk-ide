@@ -38,6 +38,7 @@ pub fn frames_enabled() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ON.get_or_init(|| {
         crate::smoke::on("LITEBRISK_IDE_SMOKE_SCROLL")
+            || crate::smoke::on("LITEBRISK_IDE_SMOKE_BIGFILE")
             || crate::smoke::on("LITEBRISK_IDE_SMOKE_OPEN")
             || crate::smoke::on("LITEBRISK_IDE_SMOKE_TYPING")
             || crate::smoke::on("LITEBRISK_IDE_SMOKE_MDPREVIEW")

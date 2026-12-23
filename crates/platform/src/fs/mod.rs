@@ -222,16 +222,25 @@ fn temp_beside(path: &Path) -> PathBuf {
 /// keeps the original's ACLs, attributes and creation time; elsewhere the permissions are
 /// copied. A read-only file fails with a clear error, as a plain write would.
 pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
+    write_atomic_with(path, &mut |out| out.write_all(bytes))
+}
+
+/// Writes the whole contents to what it is given.
+pub type Contents<'a> = &'a mut dyn FnMut(&mut dyn std::io::Write) -> std::io::Result<()>;
+
+/// [`write_atomic`] for contents too large to have in memory at once: `contents` writes them
+/// piece by piece. It is called again when the swap was not possible and the file is written
+/// in place, so it must write the same every time.
+pub fn write_atomic_with(path: &Path, contents: Contents) -> std::io::Result<()> {
     let path = writable_target(path)?;
     let tmp = temp_beside(&path);
     let mut f = match std::fs::OpenOptions::new().write(true).create_new(true).open(&tmp) {
         Ok(f) => f,
         // A folder where only the file itself is writable: write in place rather than not at all.
-        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => return std::fs::write(&path, bytes),
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => return std::fs::File::create(&path).and_then(|mut f| contents(&mut f)),
         Err(e) => return Err(e),
     };
-    if let Err(e) = f.write_all(bytes).and_then(|_| f.sync_all()) {
+    if let Err(e) = contents(&mut f).and_then(|_| f.sync_all()) {
         // Disk full and the like: the original is untouched.
         drop(f);
         let _ = std::fs::remove_file(&tmp);
@@ -250,7 +259,7 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     // temp file stays until that write is on disk, so a crash halfway through leaves a whole
     // copy next to the file, not only a truncated one.
     let in_place =
-        std::fs::OpenOptions::new().write(true).truncate(true).create(true).open(&path).and_then(|mut f| f.write_all(bytes).and_then(|_| f.sync_all()));
+        std::fs::OpenOptions::new().write(true).truncate(true).create(true).open(&path).and_then(|mut f| contents(&mut f).and_then(|_| f.sync_all()));
     match in_place {
         Ok(()) => {
             let _ = std::fs::remove_file(&tmp);

@@ -63,6 +63,11 @@ impl ViewPrefs {
         self.files.get(file).or(self.default.as_ref()).and_then(|k| from_key(k))
     }
 
+    /// The mode chosen for this very file.
+    fn chosen(&self, file: &str) -> Option<&str> {
+        self.files.get(file).map(String::as_str)
+    }
+
     pub(super) fn choose(&mut self, file: &str, mode: &str) -> std::io::Result<()> {
         self.default = Some(mode.to_string());
         self.files.insert(file.to_string(), mode.to_string());
@@ -120,13 +125,19 @@ impl Workspace {
         } else if tabular::is_table_path(&path) {
             let rel = self.rel(&path);
             let prefs = self.companions.csv.get_or_insert_with(|| ViewPrefs::load(project::state_file(&self.root, "csv-view.json")));
-            let mode = prefs.mode(&rel, csv_view::Mode::from_key).unwrap_or(csv_view::Mode::Text);
+            // The text of a large file is not for the editor.
+            let table = bigfile::load::is_big(&path);
+            let mode = if table { csv_view::Mode::Table } else { prefs.mode(&rel, csv_view::Mode::from_key).unwrap_or(csv_view::Mode::Text) };
             let view = cx.new(|cx| CsvView::new(ed, mode, window, cx));
-            cx.subscribe(&view, move |this: &mut Self, _, ev: &CsvEvent, cx| {
+            let id = ed.entity_id();
+            cx.subscribe_in(&view, window, move |this: &mut Self, _, ev: &CsvEvent, window, cx| {
                 match ev {
                     CsvEvent::ModeChanged(m) => {
                         if let Some(Err(e)) = this.companions.csv.as_mut().map(|p| p.choose(&rel, m.key())) {
                             this.status = i18n::trf("Cannot save the preview mode: {error}", &[("error", &e.to_string())]);
+                        }
+                        if *m == csv_view::Mode::Text {
+                            this.table_to_text(id, &path, window, cx);
                         }
                     }
                     CsvEvent::Status(s) => this.status = s.clone(),
@@ -176,6 +187,21 @@ impl Workspace {
         match self.companions.map.get(&e.entity_id()) {
             Some(Companion::Csv(v)) => Some(v.clone()),
             _ => None,
+        }
+    }
+
+    /// Whether a large file opens as a table: a CSV one does, unless its text was chosen.
+    pub(super) fn opens_as_table(&mut self, path: &Path) -> bool {
+        let rel = self.rel(path);
+        let prefs = self.companions.csv.get_or_insert_with(|| ViewPrefs::load(project::state_file(&self.root, "csv-view.json")));
+        tabular::is_table_path(path) && prefs.chosen(&rel) != Some(csv_view::Mode::Text.key())
+    }
+
+    pub(super) fn choose_table(&mut self, path: &Path) {
+        let rel = self.rel(path);
+        let prefs = self.companions.csv.get_or_insert_with(|| ViewPrefs::load(project::state_file(&self.root, "csv-view.json")));
+        if let Err(e) = prefs.choose(&rel, csv_view::Mode::Table.key()) {
+            self.status = i18n::trf("Cannot save the preview mode: {error}", &[("error", &e.to_string())]);
         }
     }
 

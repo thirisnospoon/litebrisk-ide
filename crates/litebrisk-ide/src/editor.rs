@@ -46,7 +46,7 @@ mod extract;
 pub use extract::suggest_name;
 #[cfg(feature = "smoke")]
 pub use secrets::forget_revealed as forget_revealed_secrets;
-pub use secrets::{masked, masked_message, masked_value};
+pub use secrets::{hidden_secrets, masked, masked_message, masked_value};
 mod find;
 mod fold;
 mod guides;

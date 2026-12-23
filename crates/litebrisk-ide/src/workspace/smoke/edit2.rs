@@ -213,6 +213,7 @@ impl Workspace {
     }
 
     fn format_smoke(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.ruff_at_once = true;
         let file = self.root.join("messy.py");
         let _ = std::fs::write(
             &file,
