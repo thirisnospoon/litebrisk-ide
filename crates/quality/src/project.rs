@@ -9,12 +9,14 @@ use std::sync::Mutex;
 /// Larger files are generated or data; they are left out.
 const MAX_FILE: u64 = 2 << 20;
 
+#[derive(Clone)]
 pub struct File {
     /// Relative to the root, with `/`.
     pub rel: String,
     pub facts: Facts,
 }
 
+#[derive(Clone)]
 pub struct Project {
     pub files: Vec<File>,
     by_rel: HashMap<String, usize>,

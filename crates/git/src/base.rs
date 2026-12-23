@@ -3,6 +3,11 @@
 use crate::{FileChange, FileStatus, Repo, Result};
 
 impl Repo {
+    /// The commit that is checked out; none before the first one.
+    pub fn head_commit(&self) -> Option<String> {
+        self.git(&["rev-parse", "--verify", "--quiet", "HEAD"]).ok().map(|s| s.trim().to_string())
+    }
+
     /// The branch the current one is compared with (the remote's default branch, else a usual
     /// name) and the commit both have in common. None on that branch itself, without commits
     /// of its own.

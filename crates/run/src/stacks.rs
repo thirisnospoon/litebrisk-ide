@@ -4,6 +4,7 @@
 //! hook, or stuck in native code where the hook cannot answer, is read from outside, which
 //! Python 3.14 and later can (`stacks/look.py`, run by the program's own interpreter).
 
+pub(crate) mod hook;
 mod report;
 
 pub use report::report;
@@ -12,7 +13,6 @@ use crate::Command;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-const HOOK: &str = include_str!("stacks/hook.py");
 const LOOK: &str = include_str!("stacks/look.py");
 
 /// The hook's folder of notes, in the environment of a program with the hook.
@@ -61,25 +61,15 @@ pub enum Failure {
     Other(String),
 }
 
-fn folder() -> PathBuf {
-    // Not the shared temporary folder: what is in here runs in the user's programs. Nor the
-    // cache folder: a Python from the Microsoft Store sees another %LOCALAPPDATA%.
-    platform::dirs::config_dir().join("stacks")
+fn notes() -> PathBuf {
+    hook::folder().join("notes")
 }
 
 /// Puts the hook on the path of the program `cmd` starts, and of the Pythons that one starts.
 pub fn attach(cmd: &mut Command) -> std::io::Result<()> {
-    let (hook, notes) = (folder().join("hook"), folder().join("notes"));
-    let file = hook.join("sitecustomize.py");
-    if std::fs::read_to_string(&file).ok().as_deref() != Some(HOOK) {
-        std::fs::create_dir_all(&hook)?;
-        platform::fs::write_atomic(&file, HOOK.as_bytes())?;
-    }
+    hook::put_on_path(cmd)?;
+    let notes = notes();
     std::fs::create_dir_all(&notes)?;
-    // First, or a sitecustomize of the user's would hide it; it passes on to that one.
-    let own = cmd.env.get("PYTHONPATH").cloned().or_else(|| std::env::var("PYTHONPATH").ok()).filter(|p| !p.is_empty());
-    let path = own.map_or_else(|| hook.display().to_string(), |p| format!("{}{}{p}", hook.display(), platform::shell::path_separator()));
-    cmd.env.insert("PYTHONPATH".into(), path);
     cmd.env.insert(VAR.into(), notes.display().to_string());
     Ok(())
 }
@@ -91,7 +81,7 @@ pub fn look(python: &Path, pid: u32) -> Result<Vec<Process>, Failure> {
     if !all.is_empty() && !all.iter().any(|p| p.pid == pid) {
         return Err(Failure::Ended);
     }
-    sweep(&folder().join("notes"), &all);
+    sweep(&notes(), &all);
     let mut pids = vec![pid];
     pids.extend(platform::process::descendants(&all, pid).iter().map(|p| p.pid));
     pids.truncate(MAX_PROCESSES);
@@ -192,6 +182,29 @@ fn parse(text: &str) -> Vec<Process> {
     out
 }
 
+/// What the hook of one run left on the disk or was told there: gone with this.
+#[derive(Default)]
+pub struct RunFiles(Option<Command>);
+
+impl RunFiles {
+    pub fn of(cmd: &Command) -> Self {
+        RunFiles(Some(cmd.clone()))
+    }
+}
+
+impl Drop for RunFiles {
+    fn drop(&mut self) {
+        if let Some(cmd) = self.0.take().filter(|c| crate::crash::has(c) || crate::prints::has(c) || crate::memory::folder(c).is_some()) {
+            // Dropped on the thread that draws.
+            std::thread::spawn(move || {
+                crate::crash::forget(&cmd);
+                crate::prints::forget(&cmd);
+                crate::memory::forget(&cmd);
+            });
+        }
+    }
+}
+
 /// How a process with the hook can be asked, from the note it left.
 #[derive(Debug, PartialEq)]
 enum Way {
@@ -211,7 +224,7 @@ fn way(note: &str, pid: u32) -> Option<Way> {
 
 /// Asks the hook in process `pid`. None: it has none; `Err`: it did not answer.
 fn ask(pid: u32) -> Option<Result<Process, ()>> {
-    let notes = folder().join("notes");
+    let notes = notes();
     let way = way(&std::fs::read_to_string(notes.join(format!("{pid}.how"))).ok()?, pid)?;
     let answer = notes.join(format!("{pid}.txt"));
     let start = Instant::now();

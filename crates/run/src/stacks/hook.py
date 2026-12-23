@@ -1,5 +1,7 @@
 # On the path of the Python programs Litebrisk IDE runs, as their sitecustomize: "Show
 # Threads" can then ask a program what its threads are doing. Nothing runs until it is asked.
+# The other parts of the hook (crash.py, prints.py, memory.py) lie beside it and are read when the
+# environment asks for them.
 # A sitecustomize of the user's own still runs.
 
 
@@ -138,6 +140,20 @@ def _look(sys, me):
     return "\n".join(lines + ["end\n"])
 
 
+def _parts():
+    import os
+
+    here = os.path.dirname(os.path.abspath(__file__))
+    for var, name in (("LITEBRISK_IDE_CRASHES", "crash.py"), ("LITEBRISK_IDE_PRINTS", "prints.py"), ("LITEBRISK_IDE_MEMORY", "memory.py")):
+        if os.environ.get(var):
+            path = os.path.join(here, name)
+            try:
+                with open(path, encoding="utf-8") as f:
+                    exec(compile(f.read(), path, "exec"), {"__name__": "_litebrisk_ide_" + name[:-3], "__file__": path})
+            except Exception:
+                pass
+
+
 def _next():
     """The sitecustomize this one stands before."""
     import sys
@@ -157,4 +173,5 @@ try:
     _install()
 except Exception:
     pass
+_parts()
 _next()

@@ -22,6 +22,7 @@ mod intentions;
 mod js_scope;
 mod names;
 mod refactor;
+pub mod log_calls;
 pub mod read_data;
 pub mod regex_call;
 mod scope;
