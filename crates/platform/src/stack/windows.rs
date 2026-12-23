@@ -13,6 +13,7 @@ pub fn capture(out: &mut [usize]) -> usize {
 /// DbgHelp is single-threaded.
 static DBGHELP: Mutex<()> = Mutex::new(());
 static INIT: Once = Once::new();
+const LIST_TRIES: usize = 10;
 
 pub fn name(addr: usize) -> Option<String> {
     let _g = DBGHELP.lock().unwrap_or_else(|e| e.into_inner());
@@ -27,10 +28,11 @@ pub fn name(addr: usize) -> Option<String> {
             .encode_utf16()
             .chain(std::iter::once(0))
             .collect();
-        if SymInitializeW(process, dir.as_ptr(), 1) == 0 {
+        if SymInitializeW(process, dir.as_ptr(), 0) == 0 {
             eprintln!("stack: SymInitializeW failed: {}", std::io::Error::last_os_error());
         }
-        if SymRefreshModuleList(process) == 0 {
+        // Listing the modules fails when another thread loads one meanwhile.
+        if !(0..LIST_TRIES).any(|_| SymRefreshModuleList(process) != 0) {
             eprintln!("stack: SymRefreshModuleList failed: {}", std::io::Error::last_os_error());
         }
     });

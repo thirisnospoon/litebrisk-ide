@@ -1,6 +1,7 @@
 #!/bin/sh
-# Runs UI smokes on Linux on a display of their own (Xvfb), each on a fresh copy of
-# examples/demo_project with its own settings folder, and prints a line per smoke:
+# Runs UI smokes on Linux on a display of their own (Xvfb), each on a fresh folder (empty, or a
+# copy of examples/demo_project, as docs/testing.md says) with its own settings folder, and
+# prints a line per smoke:
 #   PASS/FAIL/TIMEOUT <name> (<seconds>s)
 # The output of each is kept in $OUT/<name>.log. Needs xvfb-run, and xdotool for the smokes
 # that click or type.
@@ -24,7 +25,11 @@ fails=0
 for spec in "$@"; do
     case "$spec" in *=*) name=${spec%%=*}; value=${spec#*=} ;; *) name=$spec; value=1 ;; esac
     work=$(mktemp -d "${TMPDIR:-/tmp}/litebrisk-smoke-$name-XXXXXX")
-    cp -r "$ROOT/examples/demo_project" "$work/project"
+    if awk -v s="SMOKE_$name=" '/^### /{on = index($0, s)} on && /^(Folder: empty|On an empty folder)/{found = 1} END{exit !found}' "$ROOT/docs/testing.md"; then
+        mkdir "$work/project"
+    else
+        cp -r "$ROOT/examples/demo_project" "$work/project"
+    fi
     start=$(date +%s)
     env "LITEBRISK_IDE_SMOKE_$name=$value" LITEBRISK_IDE_CONFIG_DIR="$work/config" HOME="$work/home" \
         timeout "$LIMIT" xvfb-run -a -s "-screen 0 1600x1000x24 -nolisten tcp" "$EXE" "$work/project" >"$OUT/$name.log" 2>&1

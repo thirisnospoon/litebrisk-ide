@@ -1,7 +1,7 @@
 //! `LITEBRISK_IDE_SMOKE_TEXTTOOLS=1` on an empty folder: the Notepad++-style text tools on a
-//! 1,000,000-line file. Runs every Edit › Lines operation through its action (as the menu and
+//! 400,000-line file. Runs every Edit › Lines operation through its action (as the menu and
 //! Find Action do), times it from the request to the edit, and checks that one Undo restores
-//! the text. Then Replace All with a million matches (time and one-step undo), the regex case
+//! the text. Then Replace All with as many matches (time and one-step undo), the regex case
 //! escapes (`\U$1\E`, `\u${name}`), the inline preview, Extended mode (`\t`) and a Replace
 //! Set. Prints `smoke-texttools:` lines; exits 1 when a check fails or a Lines operation takes
 //! over 600 ms or Replace All over 1 s (`=report` only prints).
@@ -12,11 +12,11 @@ use gpui::{AsyncWindowContext, Context, Entity, WeakEntity, Window};
 use keymap::Action;
 use std::time::{Duration, Instant};
 
-const LINES: usize = 1_000_000;
-// From the request to the edit on the screen's thread, a million lines; most of it is
+const LINES: usize = 400_000;
+// From the request to the edit on the screen's thread; most of it is
 // copying the text in and out, so a busy machine adds a lot.
-const LINE_OP_MS: f32 = 600.0;
-const REPLACE_ALL_MS: f32 = 1000.0;
+const LINE_OP_MS: f32 = 300.0;
+const REPLACE_ALL_MS: f32 = 500.0;
 
 fn big_text() -> String {
     let words = ["alpha", "Beta", "gamma", "Delta", "epsilon", "zeta"];
@@ -29,7 +29,7 @@ fn big_text() -> String {
         match i % 50 {
             0 => s.push('\n'),
             1 => s.push_str("item duplicate line\n"),
-            // About 20 bytes a line: the file stays under the 20 MB limit for text.
+            // About 20 bytes a line: from 8 MB on files open in the large files' view.
             _ => s.push_str(&format!("{} it {} {}{}\n", x % 100, words[(x % 6) as usize], i, if i % 3 == 0 { "  " } else { "" })),
         }
     }
@@ -46,7 +46,7 @@ fn print_of(e: &Editor) -> (usize, usize, String, String) {
 impl Workspace {
     pub(in crate::workspace) fn text_tools_smoke(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let report_only = std::env::var("LITEBRISK_IDE_SMOKE_TEXTTOOLS").as_deref() == Ok("report");
-        let big = self.root.join("lines_1m.txt");
+        let big = self.root.join("lines.txt");
         let small = self.root.join("small.txt");
         let t0 = Instant::now();
         let _ = std::fs::write(&big, big_text());
@@ -132,7 +132,7 @@ impl Workspace {
             check(after == want, format!("sorting a selection sorts its lines only: {:?}", &after[1..7]));
             let _ = this.update_in(cx, |t, window, cx| t.dispatch(Action::Undo, window, cx));
 
-            // Replace All with a million matches (no selection left, so not In Selection).
+            // Replace All with a match on every line (no selection left, so not In Selection).
             let _ = ed.update(cx, |e, _| e.buffer.selections = vec![text::Selection { anchor: 0, head: 0, goal_col: None }]);
             let _ = this.update_in(cx, |t, window, cx| {
                 if let Some(e) = t.active_editor().cloned() {

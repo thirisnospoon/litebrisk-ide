@@ -957,7 +957,7 @@ Writes `tools.txt` with three lines in the project and puts three carets in it. 
 
 ### `LITEBRISK_IDE_SMOKE_TEXTTOOLS=1|report`
 
-On an empty folder. Writes a 1,000,000-line file and runs every Edit › Lines operation through its action, timing each from the request to the edit and checking that one Undo restores the text. Then Replace All with a million matches (time and one-step undo), the regex case escapes (`\U$1\E`, `\u${name}`), the inline replace preview, Extended mode (`\t`) and a Replace Set. Prints `smoke-texttools:` lines; exits with code 1 when a check fails, a Lines operation takes over 600 ms or Replace All over 1 s. `=report` only prints.
+On an empty folder. Writes a 400,000-line file and runs every Edit › Lines operation through its action, timing each from the request to the edit and checking that one Undo restores the text. Then Replace All with a match on every line (time and one-step undo), the regex case escapes (`\U$1\E`, `\u${name}`), the inline replace preview, Extended mode (`\t`) and a Replace Set. Prints `smoke-texttools:` lines; exits with code 1 when a check fails, a Lines operation takes over 600 ms or Replace All over 1 s. `=report` only prints.
 
 ### `LITEBRISK_IDE_SMOKE_TYPING=1|report`
 
