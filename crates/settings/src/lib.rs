@@ -3,7 +3,7 @@
 //! Stored in `<config dir>/settings.json`; read by painting code through cheap globals.
 
 // `json!` recurses once for every few tokens, and the settings file is one big object.
-#![recursion_limit = "256"]
+#![recursion_limit = "512"]
 
 pub mod transfer;
 pub mod user_themes;
