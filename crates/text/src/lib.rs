@@ -2,6 +2,7 @@
 //!
 //! Positions are **char indices** into the rope. The UI converts to (line, column) for display.
 
+pub mod anchor;
 pub mod encoding;
 pub mod lines;
 mod smart;
