@@ -84,3 +84,7 @@ the IDE can draw text into a picture (Copy Code as Picture) without a window. Ma
 Window handles on X11: asking an X11 window for its raw handle panicked with "not
 implemented". `HasWindowHandle for X11Window` in `src/platform/linux/x11/window.rs` gives the
 window's id, and the display handle is an error. Marked `litebrisk:`.
+
+Text measured twice: `TextLayout::layout` in `src/elements/text.rs` cut its text runs to the
+shortened text of one width and used them again for another. With a character of several bytes
+at the old end (`”`, Cyrillic) the program ended. It cuts a copy now. Marked `litebrisk:`.
