@@ -44,6 +44,9 @@ mod web_ui;
 // Markdown preview, HTTP Client and Compare Files.
 mod companion_ui;
 mod compare_ui;
+mod deploy_ui;
+mod file_job_ui;
+mod folder_compare_ui;
 mod http_ui;
 pub(crate) use git_ui::{checkbox, fmt_time};
 pub(crate) use trust_ui::decide as decide_trust;
@@ -349,6 +352,8 @@ pub enum Tab {
     Document(Entity<crate::document_view::DocumentView>),
     /// A Jupyter notebook.
     Notebook(Entity<crate::notebook_view::NotebookView>),
+    /// Two folders compared.
+    Folders(Entity<crate::folder_view::FolderView>),
 }
 
 impl Tab {
@@ -362,6 +367,7 @@ impl Tab {
             Tab::Image(v) => v.entity_id(),
             Tab::Document(v) => v.entity_id(),
             Tab::Notebook(v) => v.entity_id(),
+            Tab::Folders(v) => v.entity_id(),
         }
     }
 
@@ -378,6 +384,7 @@ impl Tab {
             Tab::Image(v) => v.read(cx).focus_handle(cx),
             Tab::Document(v) => v.read(cx).tab_focus(cx),
             Tab::Notebook(v) => v.read(cx).tab_focus(cx),
+            Tab::Folders(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -573,6 +580,8 @@ pub struct Workspace {
     clipboard_link: clipboard_link_ui::ClipboardLink,
     project_setup: project_setup_ui::ProjectSetup,
     welcome_back: welcome_back_ui::WelcomeBack,
+    file_job: file_job_ui::FileJob,
+    deploy: deploy_ui::Deploy,
     new_project: Option<new_project_ui::NewProjectDialog>,
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
@@ -930,6 +939,8 @@ impl Workspace {
             clipboard_link: Default::default(),
             project_setup: Default::default(),
             welcome_back: Default::default(),
+            file_job: Default::default(),
+            deploy: Default::default(),
             new_project: None,
             seq: None,
             json_classes: None,
@@ -1107,7 +1118,12 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
-        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields());
+        let deploy = self.deploy.dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
+        let folders = match self.active.and_then(|i| self.tabs.get(i)) {
+            Some(Tab::Folders(v)) => Some(v.read(cx).filter_field().clone()),
+            _ => None,
+        };
+        let dialogs = json.chain(sequence).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders);
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1119,6 +1135,11 @@ impl Workspace {
         if self.find.replace_running() {
             self.show_toast(tr("Replace All in Files is still running: wait for it, or cancel it in the status bar, then close").into(), true, cx);
             cx.notify();
+            return false;
+        }
+        if self.file_job_running() {
+            self.show_toast(tr("Files are still being copied: wait for it, or cancel it, then close").into(), true, cx);
+            self.file_job_show(cx);
             return false;
         }
         self.save_all(cx);
@@ -1180,6 +1201,7 @@ impl Workspace {
         self.disk_files_saved(&saved_paths, cx);
         self.env_files_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
+        self.deploy_files_saved(&saved_paths, cx);
         if !saved_paths.is_empty() {
             self.code_vision_saved(cx);
         }
@@ -1565,6 +1587,10 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
+        if self.file_job_key(e, window, cx) || self.deploy_config_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if self.rebase_key(e, window, cx) || self.clone_key(e, window, cx) || self.new_project_key(e, window, cx) {
             cx.stop_propagation();
             return;
@@ -1820,7 +1846,11 @@ impl Workspace {
             cx.notify();
             return;
         }
-        if self.compare_action(action, window, cx) || self.http_action(action, cx) || self.translations_action(action, window, cx) {
+        if self.compare_action(action, window, cx)
+            || self.deploy_action(action, window, cx)
+            || self.http_action(action, cx)
+            || self.translations_action(action, window, cx)
+        {
             cx.notify();
             return;
         }
@@ -2247,7 +2277,7 @@ impl Workspace {
                     return Some((0, a));
                 }
                 // The title in the interface language, or the English one: both find it.
-                let english = a.info().title;
+                let english = self.action_title(a);
                 let shown = i18n::tr(english).to_lowercase();
                 let english = english.to_lowercase();
                 action_score(&shown, &ql).max(action_score(&english, &ql)).map(|s| (s, a))
@@ -2260,7 +2290,7 @@ impl Workspace {
         let mut out: Vec<PopupItem> = Vec::new();
         for (_, a) in scored {
             let info = a.info();
-            let (title, group) = (i18n::tr(info.title), i18n::tr(info.group));
+            let (title, group) = (i18n::tr(self.action_title(a)), i18n::tr(info.group));
             let hint = km.shortcut_label(a).unwrap_or_default();
             if let Some(same) = out.iter_mut().find(|i| i.label == title) {
                 if !hint.is_empty() && !same.hint.contains(&hint) {
@@ -3064,6 +3094,7 @@ impl Workspace {
                     Tab::Diff(d) => (d.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
                     Tab::Grid(g) => (g.read(cx).title.clone(), "▦", Theme::hues().blue, None, false),
                     Tab::Data(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
+                    Tab::Folders(v) => (v.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
                     Tab::Image(_) | Tab::Document(_) => {
                         let title = match t {
@@ -4035,6 +4066,8 @@ impl Render for Workspace {
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))
             .children(self.render_new_project(window, cx).map(|e| fade_in("new-project-in", e, Enter::Dialog)))
             .children(self.render_project_setup(cx).map(|e| fade_in("project-setup-in", e, Enter::Dialog)))
+            .children(self.render_deploy_config(window, cx).map(|e| fade_in("deploy-config-in", e, Enter::Dialog)))
+            .children(self.render_file_job(window, cx).map(|e| fade_in("file-job-in", e, Enter::Dialog)))
             .children(self.render_theme_switch(cx).map(|e| fade_in("theme-switch-in", e, Enter::Popup)))
             .children(self.render_memory_list(cx).map(|e| fade_in("memory-list-in", e, Enter::Popup)))
             .children(self.render_first_run(cx).map(|e| fade_in("first-run-in", e, Enter::Dialog)))

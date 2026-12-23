@@ -318,7 +318,18 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 - Select two files in the Project view (`Ctrl+click` or `Shift+click`) and press `Ctrl+D`, or use Compare Files in the right-click menu: the side-by-side diff opens, the first file on the left (read-only) and the second on the right, editable and saved like any open file.
 - With one file selected, `Ctrl+D` (Compare With…) asks for the other file with a file search.
 - Compare with Clipboard (editor right-click menu, Find Action): the clipboard text against the selection, or against the whole file when nothing is selected (then the right side is editable).
-- Limitations: binary files and files over 20 MB are not compared. No folder comparison yet.
+- Limitations: binary files and files over 20 MB are not shown in the diff.
+
+### Compare folders
+
+- Select two folders in the Project view and press `Ctrl+D` (or Compare Directories in the right-click menu). With one folder selected, Compare With… asks for the other one with the folder dialog; Compare Directories… (Find Action) asks for both, which can be anywhere on the disk.
+- A tab lists every file with its size and date on both sides: only left (←), only right (→), different (≠), and equal ones (=, hidden at first). The four buttons with the counts show and hide them, and Filter files searches the paths. `Enter` or a double click opens the diff, or the file when it is on one side only.
+- The comparison runs in the background, with a count and Cancel (`Esc`). Files of the same size and time are taken as equal, of the same size and another time are compared by content. `F5` compares again.
+- Ignore line endings: files that differ only in LF and CRLF are equal, and say so. `.git` and caches are never compared; `.venv`, `node_modules` and the project's excluded folders are left out until Show excluded is on.
+- Links to folders are not followed: a link is compared by where it leads. Empty folders are listed; files that cannot be read are counted above the list.
+- Copy to Left (`Ctrl+←`) and Copy to Right (`Ctrl+→`) copy the selected files (`Shift`, `Ctrl+click`, `Ctrl+A`). A window first lists what is new, what is overwritten and what of that cannot be brought back. Each file is written beside the old one and then replaces it, with its time kept.
+- Undo Copy (`Ctrl+Z` in the list) brings the last copy back: new files go to the Recycle Bin and overwritten texts come back from Local History, unless they changed since. Local History keeps text up to 2 MB, so an overwritten picture or larger file is lost; the window says which.
+- Limitations: there is no three-way comparison, no copying of links and empty folders, and no deleting from the list.
 
 ## Navigation and search
 
@@ -875,7 +886,7 @@ A line has one text after its end: a problem goes before a value, a value before
 - VCS Operations popup: `` Alt+` ``. Items are grouped and numbered; `1`–`9` run an item at once.
 - Compare with Branch… (VCS Operations, or Git: Compare with Branch… in a file's context menu): the file in the chosen branch against the local version, including unsaved edits. Compare with Local in Show History compares the selected commit with the local version.
 - Annotate with Git Blame (VCS Operations or right click on the gutter): author and date for each line, shaded lighter for older changes. The tooltip shows hash, author and message, and a click opens that commit's diff. Unsaved lines have no annotation. The column is recomputed after save, commit and checkout.
-- Copy GitHub Link (Git menu, VCS Operations, or the editor's context menu): a link to the selected lines, or the caret's, at the current commit. Works with GitHub (also Enterprise hosts with "github" in their name), GitLab (also self-hosted with "gitlab" in its name) and bitbucket.org, for HTTPS and SSH remotes. Of several remotes it takes one that has the commit, then the branch's own, then `origin`. A user name, password or token in the remote's URL is left out. If the commit is not pushed or the file differs from it, the link is copied and the status bar says so.
+- Copy GitHub Link (Git menu, VCS Operations, or the editor's context menu): a link to the selected lines, or the caret's, at the current commit. Works with GitHub (also Enterprise hosts with "github" in their name), GitLab (also self-hosted with "gitlab" in its name, or once connected in the Merge Requests window) and bitbucket.org, for HTTPS and SSH remotes. Of several remotes it takes one that has the commit, then the branch's own, then `origin`. A user name, password or token in the remote's URL is left out. If the commit is not pushed or the file differs from it, the link is copied and the status bar says so.
 - Conflicts opens by itself when a merge, pull or rebase stops on conflicts (or via Resolve Conflicts in VCS Operations): Accept Yours, Accept Theirs and Merge…. Merge… is a three-pane dialog (yours, result, theirs) with non-conflicting changes already merged. `»` and `«` take a side (again to append the other side), `×` keeps the base, `↑/↓` and `F7` move between changes, `Alt+→` / `Alt+←`, `Ctrl+Enter` Apply (writes the file and runs `git add`).
 - Interactively Rebase from Here… (right click on a commit in the Git log): the commits from that one to `HEAD`, oldest at the top. Each gets an action: Pick, Reword, Edit, Squash, Fixup or Drop (the toolbar buttons, or `P`, `R`, `E`, `S`, `F`, `D` / `Delete`). `Alt+↑/↓` or ↑ Up / ↓ Down reorder them. Reword, and a commit with Squash rows under it, show a message editor below the list (`Tab` goes there and back): Squash starts with the messages combined, Fixup keeps the first one. Start Rebasing (`Ctrl+Enter`) runs `git rebase -i` with the prepared list; git needs no editor. A range that contains merge commits is refused. Pushed commits are marked and the dialog warns that the branch will need a force push. With uncommitted changes the button reads Stash and Rebase: they are stashed before and put back after (`--autostash`).
 - While a rebase is stopped (conflicts, an Edit, a failed step) the branch widget reads "Rebasing main 2/5", and VCS Operations starts with Continue Rebase, Skip Commit and Abort Rebase (also in the Git menu). Conflicts opens by itself; after the last file is resolved, the notification says to continue. An Edit stop leaves the repository mid-rebase: amend the commit (Amend in the Commit window), then Continue Rebase. New messages are applied by `exec git commit --amend` lines in the rebase's todo list, so `git rebase --continue` in a terminal works too.
@@ -892,7 +903,7 @@ A line has one text after its end: a problem goes before a value, a value before
 
 - Pull Requests tool window. Open it from Git › View Pull Requests, View › Tool Windows, or the stripe button (shown when a remote is on github.com). It works through the GitHub CLI (`gh`), so `gh auth login` is the only sign-in and Litebrisk IDE stores no token. Without `gh`, the window says how to install it. `LITEBRISK_IDE_GH` points to another `gh`.
 - The list on the left shows Open, Merged, Closed or All (the 100 most recently updated). Each row has the number, title, author and last update. `↑/↓` move through it, `Esc` returns to the editor, and ↻ reads it again.
-- On the right is the selected pull request. Its header has the state, the review decision and the branches. Checkout puts its branch in the working tree (`gh pr checkout`), and ↗ opens it on GitHub. It has three tabs:
+- On the right is the selected pull request. Its header has the state, the review decision and the branches. Checkout puts its branch in the working tree (`gh pr checkout`), the copy button copies its link, and ↗ opens it on GitHub. It has three tabs:
   - Overview: the description, then the conversation (comments and reviews with their verdicts) in time order, then the review comment threads with their file and line.
   - Files: changed files with `+`/`−` counts. The selected file's diff has review comments under the lines they are on; outdated ones come at the end.
   - Checks: failed first, then running, passed and skipped. A click opens the check's page.
@@ -903,6 +914,30 @@ A line has one text after its end: a problem goes before a value, a value before
   - Click a review comment (in the diff, or a thread in Overview) to reply in its thread, or to resolve or unresolve it. Resolved threads are marked in Overview.
   - Review: Comment, Approve or Request changes, with a summary. Submit sends the pending line comments with it; Discard pending drops them. Pending comments live only in this window until they are sent.
   - Merge: the header shows the merge state ("Ready to merge", conflicts, failing checks, a required review, behind the base, blocked by protection rules), and the bar lists all of it. The bar offers only the methods the repository allows (merge commit, squash, rebase), plus Delete branch, which follows the repository's setting. Conflicts, a draft and protection rules disable Merge.
+
+### GitLab merge requests
+
+- The same window for a project on GitLab: gitlab.com, a server with "gitlab" in its name, or any other server after Connect to GitLab… in the window (it is remembered). A project that also has a remote on github.com shows GitHub.
+- It uses GitLab's REST API with an access token; no `glab` is needed. The window asks for the token once for each server: Create a Token on GitLab opens the right page with the `api` scope chosen, Use Token from Clipboard (`Ctrl+V`) checks and saves it. It is never shown, is kept as database passwords are, outside the project, and is sent only to its server over HTTPS. The button with the power sign forgets it.
+- On GitLab the window and its stripe button are called Merge Requests, and Git › GitLab has Create Merge Request… and View Merge Requests.
+- List, description, discussion, changes with the threads under their lines, new merge requests, comments, replies, resolving, Checkout, Copy Link and the link to the site work as for GitHub. Checks shows the jobs of the last pipeline. A merge request from a fork is checked out as the branch `mr-<number>`.
+- Approve and Merge are for the commit that is on the screen: when a newer one was pushed, GitLab refuses and the window says to refresh. The header says what blocks merging (approvals, the pipeline, open threads, a rebase). Merge offers what the project allows, merging and squashing; whether it makes a merge commit is the project's setting.
+- Line comments of a review are sent one after another. If one fails, those already sent are not sent again.
+- Limitations: servers in a folder of a site (`example.com/gitlab`), servers without HTTPS or behind a proxy are not supported. A new merge request goes to the project itself, not from a fork to its original. Request changes is not offered.
+
+## Deployment
+
+- The project's folder on a server, over SFTP. Settings → Build, Execution, Deployment → Deployment, or Tools → Deployment → Configuration…: the host (a name from `~/.ssh/config` or `user@host:port`), the folder there (absolute, or in the home folder), what is never transferred, and Check Connection. It is kept with the project's settings outside the project, so it is not committed.
+- The system's `ssh` makes the connection with your keys or its agent, as for SSH interpreters. Litebrisk IDE asks for no password and stores none; the server needs only SFTP, no shell.
+- Tools → Deployment, and the same submenu in the right-click menus of the Project view and the editor once a server is set up. Upload to… and Download from… take the selected files and folders, or the open file. Upload Changed Files takes what Git shows as changed and what changed since its last upload. Download Files Changed on Server takes the known files that changed there.
+- What is overwritten: before the first transfer a window lists every file. Later it opens only when something would be lost: a file that did not come from here, or one that changed at the other side since the last transfer. Files with the same content are not transferred.
+- Each file is written under a temporary name and then renamed, so a broken connection leaves the old file or the new one, never a half. Permissions of a replaced file are kept. Cancel stops after what was transferred; Continue in Background hides the window, and the status bar shows the progress. Local History keeps the text files that a download overwrites.
+- Nothing is deleted on the server by an upload, also not files that were deleted here (the window says how many). Delete on Server… in the comparison deletes the selected files after a window with their names.
+- Compare with Deployed Version: a file in the diff. Sync with Deployed to…: the selected folder, or the whole project, in the folder comparison, with the server on the left, Upload, Download and Delete on Server….
+- Automatic Upload of saved files (off by default; a switch in the submenu and on the settings page): in the background, for files that are new there or as the last transfer left them. Any other file is left alone with a message. A file saved by closing the window may not get there; Upload Changed Files catches up.
+- Never transferred or compared: `.git`, caches, excluded folders (`.venv`, `node_modules`) and the configuration's own list (at first `.env`, `venv` and the settings of editors).
+- Restricted mode: nothing connects until the project is trusted.
+- Limitations: one server per project; links are not transferred; no FTP or FTPS; hosts that need a typed password are not supported.
 
 ## Database
 

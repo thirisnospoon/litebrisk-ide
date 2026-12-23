@@ -32,7 +32,7 @@ pub use graph::{layout, GraphRow, Segment};
 pub use link::{repo_link, RepoLink};
 pub use log_ops::ResetMode;
 pub use log_query::LogQuery;
-pub use permalink::{base_line, LinkError, Permalink};
+pub use permalink::{base_line, LinkError, Permalink, WebRepo};
 pub use merge::{lines_of, merge3, resolve_simple, Chunk, ConflictVersions};
 pub use partial::{compose, hunk_key, hunk_state, hunks, is_binary, line_excluded, line_key, set_hunk, toggle_line, valid_keys};
 pub use rebase::{combined_message, rebase_todo, RebaseAction, RebaseCommit, RebaseOutcome, RebaseRange, RebaseState, RebaseStep};
@@ -571,6 +571,26 @@ impl Repo {
 
     pub fn create_branch(&self, name: &str) -> Result<()> {
         self.git(&["switch", "-c", name]).map(|_| ())
+    }
+
+    /// Fetches `from` (a full ref name) of `remote` and switches to the local branch `branch`
+    /// for it, made when it is missing and moved forward when it is not. `track`: `from` is a
+    /// branch, and the local one follows it.
+    pub fn checkout_fetched(&self, remote: &str, from: &str, branch: &str, track: bool) -> Result<String> {
+        self.git(&["check-ref-format", "--branch", branch])?;
+        let tracking = format!("{remote}/{branch}");
+        let (refspec, start) = match track {
+            true => (format!("+{from}:refs/remotes/{tracking}"), tracking.as_str()),
+            false => (from.to_string(), "FETCH_HEAD"),
+        };
+        self.git(&["fetch", "--end-of-options", remote, &refspec])?;
+        if !self.run(&["rev-parse", "--verify", "--quiet", &format!("refs/heads/{branch}")])?.status.success() {
+            let how = if track { "--track" } else { "--no-track" };
+            return self.git(&["switch", how, "-c", branch, "--end-of-options", start]);
+        }
+        self.git(&["switch", "--end-of-options", branch])?;
+        self.git(&["merge", "--ff-only", "--end-of-options", start])
+            .map_err(|e| GitError(i18n::trf("{branch} is checked out, but it has commits of its own, so it was not updated: {error}", &[("branch", branch), ("error", &e.to_string())])))
     }
 
     pub fn fetch(&self) -> Result<String> {

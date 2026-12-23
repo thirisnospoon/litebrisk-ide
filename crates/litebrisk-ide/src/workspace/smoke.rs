@@ -62,6 +62,7 @@ mod ssh;
 mod stripe;
 mod djtemplates;
 mod live;
+mod remote;
 mod script_cells;
 mod first_run;
 mod themes;
@@ -276,6 +277,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_LIVE").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.live_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_REMOTE").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.remote_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_FILEVIEW").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.file_view_smoke(window, cx));

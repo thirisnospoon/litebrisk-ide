@@ -136,15 +136,19 @@ impl Workspace {
         }
     }
 
-    /// Some buttons come only with something to show: a GitHub remote, routes, a report.
+    /// Some buttons come only with something to show: a remote on GitHub or GitLab, routes, a report.
     fn tool_available(&self, a: Action, cx: &gpui::App) -> bool {
         match a {
-            Action::TogglePullRequestsWindow => self.pulls.github,
+            Action::TogglePullRequestsWindow => self.pulls.service.is_some(),
             Action::ToggleEndpointsWindow => self.web.index.as_ref().is_some_and(|i| !i.routes.is_empty()),
             Action::ToggleCoverageWindow => self.coverage.report(cx).is_some(),
             Action::ToggleProfilerWindow => self.profile.has_profile(cx),
             _ => true,
         }
+    }
+
+    fn tool_name(&self, t: &ToolButton) -> &'static str {
+        if t.action == Action::TogglePullRequestsWindow { self.action_title(t.action) } else { t.name }
     }
 
     /// The buttons a strip draws. A hidden one shows while its tool window is open, so the
@@ -160,7 +164,7 @@ impl Workspace {
     fn stripe_button(&self, t: &'static ToolButton, cx: &mut Context<Self>) -> AnyElement {
         let active = self.tool_open(t.action);
         let shortcut = self.resolver.keymap().shortcut_label(t.action).unwrap_or_default();
-        let tooltip: SharedString = format!("{}  {shortcut}", tr(t.name)).into();
+        let tooltip: SharedString = format!("{}  {shortcut}", tr(self.tool_name(t))).into();
         let button = div()
             .id(SharedString::from(format!("st-{}", t.id)))
             .w(px(30.))
@@ -243,7 +247,7 @@ impl Workspace {
         let mut v = Vec::new();
         if let Some(t) = on {
             v.push(Entry::Item {
-                label: trf("Hide {name}", &[("name", tr(t.name))]),
+                label: trf("Hide {name}", &[("name", tr(self.tool_name(t)))]),
                 shortcut: String::new(),
                 enabled: true,
                 run: Rc::new(move |this, window, cx| this.show_tool_button(t, false, window, cx)),
@@ -278,7 +282,7 @@ impl Workspace {
         v.extend(arranged(&s.tool_button_order).into_iter().map(|t| {
             let shown = !s.hidden_tool_buttons.iter().any(|h| h == t.id);
             Entry::Item {
-                label: format!("{}{}", if shown { "✓ " } else { "   " }, tr(t.name)),
+                label: format!("{}{}", if shown { "✓ " } else { "   " }, tr(self.tool_name(t))),
                 shortcut: self.resolver.keymap().shortcut_label(t.action).unwrap_or_default(),
                 enabled: true,
                 run: Rc::new(move |this, window, cx| this.show_tool_button(t, !shown, window, cx)),

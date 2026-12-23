@@ -345,9 +345,20 @@ actions! {
 
     // Compare and HTTP Client
     CompareFiles => "Compare Files", "Compare";
+    CompareFolders => "Compare Directories…", "Compare";
     CompareWithClipboard => "Compare with Clipboard", "Compare";
     RunAllHttpRequests => "Run All Requests in File", "HTTP Client";
     CopyRequestAsCurl => "Copy Request as cURL", "HTTP Client";
+
+    // Deployment
+    UploadToServer => "Upload to…", "Deployment";
+    DownloadFromServer => "Download from…", "Deployment";
+    CompareWithServer => "Compare with Deployed Version", "Deployment";
+    SyncWithServer => "Sync with Deployed to…", "Deployment";
+    UploadChangedFiles => "Upload Changed Files", "Deployment";
+    DownloadChangedFiles => "Download Files Changed on Server", "Deployment";
+    AutomaticUpload => "Automatic Upload", "Deployment";
+    DeploymentConfiguration => "Deployment: Configuration…", "Deployment";
 
     // Python tools
     RunCell => "Run Cell (# %%) in Python Console", "Tools";

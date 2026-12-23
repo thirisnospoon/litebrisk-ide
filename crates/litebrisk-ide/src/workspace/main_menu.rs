@@ -133,8 +133,13 @@ impl Workspace {
             sub(tr("Code"), group(&["Code"], true)),
             sub(tr("Refactor"), group(&["Refactor"], true)),
             sub(tr("Run"), group(&["Run"], false)),
-            sub(tr("Git"), group(&["Git"], false)),
-            sub(tr("Tools"), group(&["Tools", "Python Console", "Python Packages", "Python Environment", "Database"], false)),
+            sub(tr("Git"), self.git_menu(group(&["Git"], false))),
+            sub(tr("Tools"), {
+                let mut v = group(&["Tools"], false);
+                v.extend([Entry::Separator, self.deploy_menu(false), Entry::Separator]);
+                v.extend(group(&["Python Console", "Python Packages", "Python Environment", "Database"], false));
+                v
+            }),
             sub(tr("Window"), group(&["Window"], false)),
             sub(tr("Help"), group(&["Help"], false)),
         ]

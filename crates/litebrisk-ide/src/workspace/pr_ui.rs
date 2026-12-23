@@ -1,23 +1,28 @@
-//! Pull Requests tool window (GitHub, through `gh`, see `git::github`): the list on the
+//! Pull Requests tool window (GitHub's pull requests and GitLab's merge requests, see the
+//! crate `forge`): the list on the
 //! left (Open / Merged / Closed / All), the selected pull request on the right with its
 //! description, reviews and comments (Overview), changed files with their diff and review
 //! comments under the lines (Files), and checks (Checks). Checkout puts its branch in the
 //! working tree; New creates one from the current branch. Comments, reviews and merging are
 //! in `write`.
 
+pub(super) mod sign_in;
 mod write;
 
+use super::menu_ui::Entry;
 use super::{BottomTool, Workspace};
 use crate::editor::Editor;
 use crate::theme::{mono_font, ui_px, Theme};
 use crate::ui_kit::{self, OneLine, CONTROL_H};
-use git::github::{self, CheckState, DiffRow, Gh, NewPr, PrDetail, PrFilter, PrState, PrSummary, ReviewComment};
+use forge::{Forge, Found};
+use git::github::{self, CheckState, DiffRow, Gh, NewPr, PrDetail, PrFilter, PrState, PrSummary, ReviewComment, Service};
 use gpui::prelude::*;
 use gpui::{
     div, px, uniform_list, AnyElement, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, ScrollHandle, ScrollStrategy, SharedString,
     UniformListScrollHandle, Window,
 };
 use i18n::{mark, tr, trf};
+use keymap::Action;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -31,13 +36,13 @@ const LIMIT: usize = 100;
 pub struct Pulls {
     pub focus: FocusHandle,
     model: Option<Entity<PrModel>>,
-    /// The project has a GitHub remote (the stripe shows the button only then).
-    pub github: bool,
+    /// Where the project is, by its remotes; the stripe shows the button only with one.
+    pub service: Option<Service>,
 }
 
 impl Pulls {
     pub fn new(root: &Path, cx: &mut Context<Workspace>) -> Self {
-        Self { focus: cx.focus_handle(), model: None, github: has_github_remote(root) }
+        Self { focus: cx.focus_handle(), model: None, service: forge::detect(root).and_then(|f| f.service) }
     }
 
     /// The window's text fields: the New Pull Request form's, then the write bar's.
@@ -53,29 +58,6 @@ impl Pulls {
     }
 }
 
-/// Whether `.git/config` (or a worktree's common one) names a github.com remote. Read from
-/// disk, no process: it decides whether the stripe shows the button.
-fn has_github_remote(root: &Path) -> bool {
-    let dot = root.join(".git");
-    let config = if dot.is_dir() {
-        dot.join("config")
-    } else {
-        // A worktree or submodule: `gitdir: <dir>`, whose `commondir` names the main one.
-        let Some(dir) = std::fs::read_to_string(&dot).ok().and_then(|s| s.strip_prefix("gitdir:").map(|d| PathBuf::from(d.trim()))) else {
-            return false;
-        };
-        let dir = if dir.is_absolute() { dir } else { root.join(dir) };
-        match std::fs::read_to_string(dir.join("commondir")) {
-            Ok(c) => {
-                let c = PathBuf::from(c.trim());
-                if c.is_absolute() { c } else { dir.join(c) }.join("config")
-            }
-            Err(_) => dir.join("config"),
-        }
-    };
-    std::fs::read_to_string(config).is_ok_and(|c| c.lines().any(|l| l.trim_start().starts_with("url") && l.contains("github.com")))
-}
-
 /// What the model asks of the workspace.
 pub enum PrEvent {
     Toast(String, bool),
@@ -84,6 +66,8 @@ pub enum PrEvent {
     FocusEditor,
     /// The action needs a trusted project (restricted mode): the workspace asks.
     NeedTrust,
+    /// Signed in to a GitLab server: from now on the project is known to be on it.
+    OnService(Service),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -116,7 +100,11 @@ struct CreateForm {
 
 pub struct PrModel {
     root: PathBuf,
-    gh: Option<Gh>,
+    /// None: gh is not installed, or GitLab waits for the access token (`login`).
+    forge: Option<Forge>,
+    found: Option<Found>,
+    service: Service,
+    login: Option<sign_in::Login>,
     focus: FocusHandle,
     filter: PrFilter,
     list: Vec<PrSummary>,
@@ -177,8 +165,14 @@ fn review_label(r: &str) -> Option<(&'static str, gpui::Hsla)> {
 
 impl PrModel {
     fn new(root: PathBuf, focus: FocusHandle) -> Self {
+        let found = forge::detect(&root);
+        let service = found.as_ref().and_then(|f| f.service).unwrap_or(Service::GitHub);
         Self {
-            gh: Gh::find(&root),
+            // A GitLab token is read when the list is asked for, off the UI thread.
+            forge: if service == Service::GitHub { Gh::find(&root).map(Forge::GitHub) } else { None },
+            found,
+            service,
+            login: None,
             root,
             focus,
             filter: PrFilter::Open,
@@ -203,16 +197,12 @@ impl PrModel {
 
     /// Reads the list again (and the selected pull request).
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
-        let Some(gh) = self.gh.clone() else {
-            self.error = Some(github::NO_GH.into());
-            cx.notify();
-            return;
-        };
+        let Some(forge) = self.forge.clone() else { return self.connect(cx) };
         self.loading = true;
         self.generation += 1;
         let gen = self.generation;
         let filter = self.filter;
-        let task = cx.background_executor().spawn(async move { gh.list(filter, LIMIT) });
+        let task = cx.background_executor().spawn(async move { forge.list(filter, LIMIT) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |t, cx| {
@@ -262,14 +252,14 @@ impl PrModel {
         if self.shown.as_ref().is_some_and(|s| s.number == number) {
             return;
         }
-        let Some(gh) = self.gh.clone() else { return };
+        let Some(forge) = self.forge.clone() else { return };
         self.shown = Some(Shown { number, detail: None, threads: Vec::new(), diff: None, error: None });
         self.file = 0;
         self.rows_cache = None;
         self.detail_generation += 1;
         let gen = self.detail_generation;
         let bg = cx.background_executor().clone();
-        let (g1, g2, g3) = (gh.clone(), gh.clone(), gh);
+        let (g1, g2, g3) = (forge.clone(), forge.clone(), forge);
         let view = bg.spawn(async move { g1.view(number) });
         let comments = bg.spawn(async move { g2.review_comments(number) });
         let diff = bg.spawn(async move { g3.diff(number) });
@@ -305,7 +295,13 @@ impl PrModel {
                 }
                 let s = t.shown.as_mut().expect("checked");
                 match d {
-                    Ok(d) => s.diff = Some(d),
+                    Ok(d) => {
+                        // GitLab tells the changed lines only by the diff itself.
+                        if let Some(detail) = s.detail.as_mut().filter(|d| d.files.is_empty()) {
+                            detail.count_changes(&d);
+                        }
+                        s.diff = Some(d);
+                    }
                     Err(e) => s.diff = Some(vec![(String::new(), trf("Cannot read the diff: {e}", &[("e", &e.to_string())]))]),
                 }
                 t.rows_cache = None;
@@ -326,24 +322,25 @@ impl PrModel {
     }
 
     fn checkout(&mut self, cx: &mut Context<Self>) {
-        let (Some(gh), Some(n)) = (self.gh.clone(), self.shown.as_ref().map(|s| s.number)) else { return };
+        let (Some(forge), Some(n)) = (self.forge.clone(), self.shown.as_ref().map(|s| s.number)) else { return };
         if self.busy.is_some() {
             return;
         }
-        // gh fetches and checks out with plain git: the repository's hooks and filters run.
+        // A checkout is plain git: the repository's hooks and filters run.
         if platform::trust::restricted() {
             cx.emit(PrEvent::NeedTrust);
             return;
         }
-        self.busy = Some(trf("Checking out #{n}…", &[("n", &n.to_string())]));
-        let task = cx.background_executor().spawn(async move { gh.checkout(n) });
+        self.busy = Some(self.service.trf("Checking out #{n}…", &[("n", &n.to_string())]));
+        let task = cx.background_executor().spawn(async move { forge.checkout(n) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |t, cx| {
                 t.busy = None;
+                let done = t.service.pick(mark("Checked out pull request #{n}"), mark("Checked out merge request #{n}"));
                 match res {
-                    Ok(_) => cx.emit(PrEvent::Toast(trf("Checked out pull request #{n}", &[("n", &n.to_string())]), false)),
-                    Err(e) => cx.emit(PrEvent::Toast(trf("Cannot check out #{n}: {e}", &[("n", &n.to_string()), ("e", e.lines().last().unwrap_or(&e))]), true)),
+                    Ok(_) => cx.emit(PrEvent::Toast(t.service.trf(done, &[("n", &n.to_string())]), false)),
+                    Err(e) => cx.emit(PrEvent::Toast(t.service.trf("Cannot check out #{n}: {e}", &[("n", &n.to_string()), ("e", e.lines().last().unwrap_or(&e))]), true)),
                 }
                 cx.emit(PrEvent::GitChanged);
                 cx.notify();
@@ -355,10 +352,14 @@ impl PrModel {
 
     /// Opens the New Pull Request form, filled from the last commit and the default branch.
     pub fn open_create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(gh) = self.gh.clone() else {
-            cx.emit(PrEvent::Toast(github::NO_GH.into(), true));
+        let Some(forge) = self.forge.clone() else {
+            // For GitLab the window asks for the token.
+            if self.service == Service::GitHub {
+                cx.emit(PrEvent::Toast(github::NO_GH.into(), true));
+            }
             return;
         };
+        let service = self.service;
         if self.create.is_none() {
             let (title, base, body) = (field("", cx), field("", cx), cx.new(|cx| Editor::scratch("", cx)));
             self.create = Some(CreateForm { title, base, body, draft: false, head: String::new(), blocked: None, error: None, busy: false });
@@ -370,7 +371,7 @@ impl PrModel {
             let repo = git::Repo::discover(&root);
             let status = repo.as_ref().and_then(|r| r.status().ok());
             let message = repo.as_ref().and_then(|r| r.commit_message("HEAD").ok()).unwrap_or_default();
-            (status, message, gh.default_branch().unwrap_or_default())
+            (status, message, forge.default_branch().unwrap_or_default())
         });
         cx.spawn(async move |this, cx| {
             let (status, message, base) = task.await;
@@ -382,7 +383,10 @@ impl PrModel {
                     None => Some(tr("The project is not a Git repository").into()),
                     Some(_) if branch.is_empty() => Some(tr("No branch is checked out (detached HEAD)").into()),
                     Some(_) if branch == base => Some(trf("You are on {base}, the base branch: create a branch for the changes first", &[("base", &base)])),
-                    Some(s) if s.upstream.is_none() => Some(trf("{branch} is not on GitHub yet: push it first (Git › Push)", &[("branch", &branch)])),
+                    Some(s) if s.upstream.is_none() => Some(trf(
+                        service.pick(mark("{branch} is not on GitHub yet: push it first (Git › Push)"), mark("{branch} is not on GitLab yet: push it first (Git › Push)")),
+                        &[("branch", &branch)],
+                    )),
                     Some(s) if s.ahead > 0 => Some(trf(
                         "{n} commit(s) of {branch} are not pushed yet: push them first (Git › Push)",
                         &[("n", &s.ahead.to_string()), ("branch", &branch)],
@@ -415,7 +419,7 @@ impl PrModel {
     }
 
     fn submit_create(&mut self, cx: &mut Context<Self>) {
-        let Some(gh) = self.gh.clone() else { return };
+        let Some(forge) = self.forge.clone() else { return };
         let Some(f) = self.create.as_mut() else { return };
         if f.busy || f.blocked.is_some() {
             return;
@@ -433,7 +437,7 @@ impl PrModel {
         }
         f.busy = true;
         f.error = None;
-        let task = cx.background_executor().spawn(async move { gh.create(&pr) });
+        let task = cx.background_executor().spawn(async move { forge.create(&pr) });
         cx.spawn(async move |this, cx| {
             let res = task.await;
             let _ = this.update(cx, |t, cx| {
@@ -523,16 +527,21 @@ impl PrModel {
             b.clone()
         } else if self.loading {
             tr("Loading…").into()
-        } else if self.gh.is_some() && self.error.is_none() {
+        } else if self.forge.is_some() && self.error.is_none() {
             let n = self.list.len();
-            trf(if n == 1 { mark("{n} pull request") } else { mark("{n} pull requests") }, &[("n", &n.to_string())])
+            let (one, many) = self.service.pick(
+                (mark("{n} pull request"), mark("{n} pull requests")),
+                (mark("{n} merge request"), mark("{n} merge requests")),
+            );
+            trf(if n == 1 { one } else { many }, &[("n", &n.to_string())])
         } else {
             String::new()
         };
+        let new_tip = self.service.pick(tr("New pull request from the current branch"), tr("New merge request from the current branch"));
         ui_kit::tool_header()
             .border_b_1()
             .border_color(Theme::divider())
-            .child(ui_kit::tool_title(tr("Pull Requests")))
+            .child(ui_kit::tool_title(self.service.pick(tr("Pull Requests"), tr("Merge Requests"))))
             .children(PrFilter::ALL.map(|f| pill(f, cx)))
             .child(
                 ui_kit::header_action("pr-refresh")
@@ -544,9 +553,10 @@ impl PrModel {
             .child(
                 ui_kit::header_action("pr-new")
                     .child(crate::icons::ui_icon("plus", 15., Theme::text_muted()))
-                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("New pull request from the current branch").into())).into())
+                    .tooltip(move |_, cx| cx.new(|_| super::Tip(new_tip.into())).into())
                     .on_click(cx.listener(|t, _, w, cx| t.open_create(w, cx))),
             )
+            .children(self.sign_out_button(cx))
             .child(div().flex_1().min_w_0().pl(px(8.)).one_line().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(status))
     }
 
@@ -566,7 +576,7 @@ impl PrModel {
             .when(sel, |d| d.bg(Theme::selection_row()))
             .when(!sel, |d| d.hover(|s| s.bg(Theme::hover_row())))
             .child(crate::icons::ui_icon("git-pull-request", 13., color))
-            .child(div().flex_none().text_color(Theme::text_dim()).child(format!("#{}", p.number)))
+            .child(div().flex_none().text_color(Theme::text_dim()).child(format!("{}{}", self.service.sign(), p.number)))
             .child(div().flex_1().min_w(px(60.)).one_line().text_color(if p.draft { Theme::text_muted() } else { Theme::text() }).child(p.title.clone()))
             // Author and age give way first; the icon's colour carries the state.
             .child(div().flex_shrink().min_w_0().max_w(px(130.)).one_line().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(format!(
@@ -587,17 +597,25 @@ impl PrModel {
 
     fn render_list(&self, cx: &mut Context<Self>) -> AnyElement {
         let body = if let Some(e) = &self.error {
-            div().p(px(12.)).text_size(ui_px(12.5)).text_color(Theme::text_muted()).whitespace_normal().child(e.clone()).into_any_element()
+            div()
+                .p(px(12.))
+                .text_size(ui_px(12.5))
+                .text_color(Theme::text_muted())
+                .whitespace_normal()
+                .child(e.clone())
+                .children(self.connect_button(cx))
+                .into_any_element()
         } else if self.list.is_empty() {
             let t = if self.loading {
                 tr("Loading…")
             } else {
-                tr(match self.filter {
-                    PrFilter::Open => mark("No open pull requests"),
-                    PrFilter::Merged => mark("No merged pull requests"),
-                    PrFilter::Closed => mark("No closed pull requests"),
-                    PrFilter::All => mark("No all pull requests"),
-                })
+                let (pulls, merges) = match self.filter {
+                    PrFilter::Open => (mark("No open pull requests"), mark("No open merge requests")),
+                    PrFilter::Merged => (mark("No merged pull requests"), mark("No merged merge requests")),
+                    PrFilter::Closed => (mark("No closed pull requests"), mark("No closed merge requests")),
+                    PrFilter::All => (mark("No all pull requests"), mark("No merge requests")),
+                };
+                tr(self.service.pick(pulls, merges))
             };
             div().p(px(12.)).text_size(ui_px(12.5)).text_color(Theme::text_dim()).child(t).into_any_element()
         } else {
@@ -652,13 +670,16 @@ impl PrModel {
 
     fn render_detail(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let Some(s) = &self.shown else {
-            let t = if self.list.is_empty() { "" } else { tr("Select a pull request") };
+            let t = if self.list.is_empty() { "" } else { self.service.pick(tr("Select a pull request"), tr("Select a merge request")) };
             return div().flex_1().p(px(12.)).text_color(Theme::text_dim()).child(t).into_any_element();
         };
         let summary = s.detail.as_ref().map(|d| d.summary.clone()).or_else(|| self.list.iter().find(|p| p.number == s.number).cloned());
         let Some(p) = summary else { return div().flex_1().into_any_element() };
         let (state, color) = state_label(&p);
         let url = s.detail.as_ref().map(|d| d.url.clone()).unwrap_or_default();
+        let service = self.service;
+        let checkout_tip = service.pick(tr("Check out the pull request's branch (gh pr checkout)"), tr("Check out the merge request's branch"));
+        let link = url.clone();
         let checkout_ok = p.state == PrState::Open && self.busy.is_none();
         let header = div()
             .flex_none()
@@ -680,18 +701,29 @@ impl PrModel {
                             .text_size(ui_px(14.))
                             .font_weight(gpui::FontWeight::SEMIBOLD)
                             .text_color(Theme::text())
-                            .child(format!("{}  #{}", p.title, p.number)),
+                            .child(format!("{}  {}{}", p.title, service.sign(), p.number)),
                     )
                     .child(
                         ui_kit::button("pr-checkout", tr("Checkout"), checkout_ok, false)
                             .h(ui_px(24.))
-                            .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Check out the pull request's branch (gh pr checkout)").into())).into())
+                            .tooltip(move |_, cx| cx.new(|_| super::Tip(checkout_tip.into())).into())
                             .when(checkout_ok, |d| d.on_click(cx.listener(|t, _, _, cx| t.checkout(cx)))),
+                    )
+                    .child(
+                        ui_kit::header_action("pr-copy-link")
+                            .child(crate::icons::ui_icon("copy", 14., Theme::text_muted()))
+                            .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Copy Link").into())).into())
+                            .when(!link.is_empty(), |d| {
+                                d.on_click(cx.listener(move |_, _, _, cx| {
+                                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(link.clone()));
+                                    cx.emit(PrEvent::Toast(trf("Copied {url}", &[("url", &link)]), false));
+                                }))
+                            }),
                     )
                     .child(
                         ui_kit::header_action("pr-open-web")
                             .child(crate::icons::ui_icon("external-link", 14., Theme::text_muted()))
-                            .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Open on GitHub").into())).into())
+                            .tooltip(move |_, cx| cx.new(|_| super::Tip(service.pick(tr("Open on GitHub"), tr("Open on GitLab")).into())).into())
                             .when(!url.is_empty(), |d| {
                                 d.on_click(move |_, _, cx| {
                                     let _ = crate::links::open_url(cx, &url);
@@ -800,8 +832,10 @@ impl PrModel {
                 tr("No description provided.").to_string()
             } else {
                 desc
-            }))
-            .child(div().pt(px(6.)).text_size(ui_px(12.)).text_color(Theme::text_dim()).child(trf(
+            }));
+        // GitLab's numbers come with the diff.
+        if self.service == Service::GitHub || s.diff.is_some() {
+            col = col.child(div().pt(px(6.)).text_size(ui_px(12.)).text_color(Theme::text_dim()).child(trf(
                 if d.files.len() == 1 {
                     mark("{n} file changed, +{add} −{del} · opened {ago}")
                 } else {
@@ -814,6 +848,7 @@ impl PrModel {
                     ("ago", &github::ago(&d.created, now)),
                 ],
             )));
+        }
         // The conversation in time order: comments and reviews (verdicts with or without text).
         let mut items: Vec<(String, AnyElement)> = Vec::new();
         for c in &d.comments {
@@ -1020,7 +1055,7 @@ impl PrModel {
                     .flex()
                     .items_center()
                     .gap(px(8.))
-                    .child(div().text_size(ui_px(14.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text()).child(tr("New Pull Request")))
+                    .child(div().text_size(ui_px(14.)).font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text()).child(self.service.pick(tr("New Pull Request"), tr("New Merge Request"))))
                     .child(div().flex_1().min_w_0().one_line().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(if f.head.is_empty() {
                         String::new()
                     } else {
@@ -1134,6 +1169,9 @@ fn diff_row(r: &DiffRow) -> gpui::Div {
 
 impl Render for PrModel {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.login.is_some() {
+            return div().id("pr-window").size_full().flex().flex_col().child(self.render_toolbar(cx)).child(self.render_sign_in(cx));
+        }
         let right = if self.create.is_some() { self.render_create(window, cx) } else { self.render_detail(window, cx) };
         div()
             .id("pr-window")
@@ -1164,8 +1202,32 @@ impl Workspace {
             PrEvent::NeedTrust => {
                 self.require_trust(cx);
             }
+            PrEvent::OnService(s) => self.pulls.service = Some(*s),
         }
         cx.notify();
+    }
+
+    /// The title of an action in English; those about pull requests have GitLab's words on it.
+    pub(super) fn action_title(&self, a: Action) -> &'static str {
+        match a {
+            _ if self.pulls.service != Some(Service::GitLab) => a.info().title,
+            Action::TogglePullRequestsWindow => mark("Merge Requests"),
+            Action::ViewPullRequests => mark("View Merge Requests"),
+            Action::CreatePullRequest => mark("Create Merge Request…"),
+            _ => a.info().title,
+        }
+    }
+
+    /// The Git menu: on GitLab, what is about merge requests is under Git › GitLab.
+    pub(super) fn git_menu(&self, mut entries: Vec<Entry>) -> Vec<Entry> {
+        if self.pulls.service == Some(Service::GitLab) {
+            let own = [Action::CreatePullRequest, Action::ViewPullRequests];
+            let titles = own.map(|a| tr(a.info().title));
+            entries.retain(|e| !matches!(e, Entry::Item { label, .. } if titles.contains(&label.as_str())));
+            let own = own.map(|a| self.action_entry(tr(self.action_title(a)), a, true, false));
+            entries.extend([Entry::Separator, Entry::Submenu { label: "GitLab".into(), entries: own.into() }]);
+        }
+        entries
     }
 
     /// The tool window button and View › Tool Windows › Pull Requests.
@@ -1237,7 +1299,14 @@ impl Workspace {
             }
             return false;
         }
-        if !self.pulls.focus.is_focused(window) || mods.control || mods.alt || mods.platform {
+        if !self.pulls.focus.is_focused(window) {
+            return false;
+        }
+        if k.key == "v" && mods.control && !mods.alt && !mods.shift && m.read(cx).login.is_some() {
+            m.update(cx, |m, cx| m.sign_in_from_clipboard(cx));
+            return true;
+        }
+        if mods.control || mods.alt || mods.platform {
             return false;
         }
         match m.update(cx, |m, cx| m.key(&k.key, cx)) {

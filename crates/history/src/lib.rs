@@ -9,7 +9,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const KEEP: Duration = Duration::from_secs(5 * 24 * 3600);
 const MAX_REVISIONS: usize = 200;
-const MAX_BYTES: usize = 2 * 1024 * 1024;
+pub const MAX_BYTES: usize = 2 * 1024 * 1024;
 /// All revisions together: beyond it the oldest go first.
 const MAX_TOTAL: u64 = 200 * 1024 * 1024;
 /// Files and bytes kept when a folder is deleted.
@@ -26,6 +26,8 @@ pub enum Label {
     BeforeRevert,
     BeforeRefactor,
     BeforeReformat,
+    /// A copy from another folder or a server went over the file.
+    BeforeOverwrite,
     Deleted,
 }
 
@@ -38,6 +40,7 @@ impl Label {
             Label::BeforeRevert => "before-revert",
             Label::BeforeRefactor => "before-refactor",
             Label::BeforeReformat => "before-reformat",
+            Label::BeforeOverwrite => "before-overwrite",
             Label::Deleted => "deleted",
         }
     }
@@ -48,6 +51,7 @@ impl Label {
             "before-revert" => Label::BeforeRevert,
             "before-refactor" => Label::BeforeRefactor,
             "before-reformat" => Label::BeforeReformat,
+            "before-overwrite" => Label::BeforeOverwrite,
             "deleted" => Label::Deleted,
             _ => Label::Saved,
         }
@@ -60,6 +64,7 @@ impl Label {
             Label::BeforeRevert => "Before revert",
             Label::BeforeRefactor => "Before refactoring",
             Label::BeforeReformat => "Before reformat",
+            Label::BeforeOverwrite => "Before overwriting",
             Label::Deleted => "Deleted",
         }
     }

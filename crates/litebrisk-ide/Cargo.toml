@@ -22,6 +22,9 @@ search.workspace = true
 index.workspace = true
 db.workspace = true
 history.workspace = true
+compare.workspace = true
+deploy.workspace = true
+forge.workspace = true
 run.workspace = true
 docker.workspace = true
 settings.workspace = true
@@ -62,4 +65,4 @@ embed-resource = "3"
 
 [features]
 # Smoke tests and screenshot helpers (docs/testing.md). Off in release builds.
-smoke = ["update/test-feed"]
+smoke = ["update/test-feed", "forge/local-server"]

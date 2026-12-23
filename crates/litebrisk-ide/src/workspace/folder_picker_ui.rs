@@ -26,6 +26,9 @@ pub(super) enum Purpose {
     CloneDir,
     /// Choose the folder a new project goes into (New Project's Location).
     Location,
+    /// Compare Directories: choose the left folder, then the right one.
+    CompareFirst,
+    CompareWith,
 }
 
 /// Where typing goes.
@@ -128,6 +131,8 @@ impl Workspace {
         let prompt = match purpose {
             Purpose::Open => tr("Open"),
             Purpose::CloneDir | Purpose::Location => tr("Select Folder"),
+            Purpose::CompareFirst => tr("Compare This Folder"),
+            Purpose::CompareWith => tr("Compare With This Folder"),
         };
         let rx = cx.prompt_for_paths(gpui::PathPromptOptions { files: false, directories: true, multiple: false, prompt: Some(prompt.into()) });
         cx.spawn_in(window, async move |this, cx| {
@@ -150,6 +155,7 @@ impl Workspace {
             Purpose::Open => self.ask_open_where(dir, cx),
             Purpose::CloneDir => self.clone_dir_chosen(dir, window, cx),
             Purpose::Location => self.new_project_location_chosen(dir, window, cx),
+            Purpose::CompareFirst | Purpose::CompareWith => self.compare_folder_chosen(dir, window, cx),
         }
     }
 
@@ -368,6 +374,8 @@ impl Workspace {
             Purpose::Open => tr("Open Folder or Project"),
             Purpose::CloneDir => tr("Directory to Clone Into"),
             Purpose::Location => tr("Location of the New Project"),
+            Purpose::CompareFirst => tr("First Folder to Compare"),
+            Purpose::CompareWith => tr("Second Folder to Compare"),
         };
         let visible = b.visible();
         let field = |id: &'static str, f: Field, text: &str, placeholder: &'static str, cx: &mut Context<Self>| {
@@ -487,11 +495,11 @@ impl Workspace {
         let status: SharedString = match (&b.error, b.purpose) {
             (Some(e), _) => e.clone().into(),
             (None, Purpose::Open) => trf("Opens {path}", &[("path", &tail(&target.to_string_lossy(), 90))]).into(),
-            (None, Purpose::CloneDir | Purpose::Location) => tail(&target.to_string_lossy(), 90).into(),
+            (None, _) => tail(&target.to_string_lossy(), 90).into(),
         };
         let ok = match b.purpose {
             Purpose::Open => tr("Open"),
-            Purpose::CloneDir | Purpose::Location => tr("Select"),
+            _ => tr("Select"),
         };
         let can_up = b.dir.parent().is_some();
 
