@@ -104,8 +104,10 @@ impl Workspace {
         cx.notify();
     }
 
-    /// `action` was started with its shortcut: the user knows it.
-    pub(super) fn shortcut_used(&mut self, action: Action, cx: &mut Context<Self>) {
+    /// `action` was started with its shortcut: the user knows it. `tapped`: a modifier pressed
+    /// twice.
+    pub(super) fn shortcut_used(&mut self, action: Action, tapped: bool, cx: &mut Context<Self>) {
+        self.note_action(action, tapped, cx);
         if self.shortcut_hints.finish(action.info().id) {
             self.save_shortcut_hints(cx);
         }

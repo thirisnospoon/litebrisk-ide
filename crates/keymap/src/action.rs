@@ -228,6 +228,7 @@ actions! {
     WhatsNew => "What's New in Litebrisk IDE", "Help";
     SupportProject => "Support Litebrisk IDE", "Help";
     FirstRunSetup => "First-Run Setup...", "Help";
+    MyProductivity => "My Productivity", "Help";
     About => "About Litebrisk IDE", "Help";
     IncreaseFontSize => "Increase Font Size in All Editors", "View";
     DecreaseFontSize => "Decrease Font Size in All Editors", "View";
@@ -236,8 +237,11 @@ actions! {
     ZoomOutIde => "Zoom Out IDE", "View";
     ResetIdeZoom => "Reset IDE Zoom", "View";
     QuickSwitchTheme => "Switch Theme...", "View";
+    ThemeFromPicture => "Theme from Picture...", "Appearance";
     ToggleDistractionFreeMode => "Toggle Distraction Free Mode", "Appearance";
     ToggleZenMode => "Toggle Zen Mode", "Appearance";
+    TogglePresentationMode => "Toggle Presentation Mode", "Appearance";
+    ToggleShownShortcuts => "Show Pressed Shortcuts", "Appearance";
     ExportSettings => "Export Settings...", "File";
     ImportSettings => "Import Settings...", "File";
     ShowWhitespaces => "Show Whitespaces", "Active Editor";
@@ -300,8 +304,9 @@ actions! {
     ShowFileHistory => "Show History", "Git";
     CompareWithBranch => "Compare with Branch…", "Git";
     Fetch => "Fetch", "Git";
-    ShowLocalHistory => "Show Local History", "Git";
-    PutLabel => "Local History: Put Label…", "Git";
+    ShowLocalHistory => "Show Local History", "Local History";
+    ShowTimeLine => "Local History: Show Time Line", "Local History";
+    PutLabel => "Local History: Put Label…", "Local History";
     ViewPullRequests => "View Pull Requests", "Git";
     CreatePullRequest => "Create Pull Request…", "Git";
     ContinueRebase => "Continue Rebase", "Git";

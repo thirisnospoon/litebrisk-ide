@@ -117,6 +117,8 @@ impl Workspace {
                 if let Some(t) = tests {
                     this.tests_ended(*tab, (!stopped).then_some(t.count), cx);
                     this.take_test_results(&t.results, cx);
+                    let passed = t.results.iter().filter(|r| r.2 == run::TestStatus::Passed);
+                    crate::my_day::tests_passed(passed.map(|r| (&r.0, r.1.as_str())));
                 }
                 this.coverage_finished(name, window, cx);
                 this.profile_finished(name, window, cx);

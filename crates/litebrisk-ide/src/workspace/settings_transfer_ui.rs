@@ -120,6 +120,11 @@ impl Workspace {
         let ids = t.picked();
         match transfer::import(&zip, &db::config_dir(), &ids) {
             Ok(r) => {
+                // Before the settings: they may name one of these.
+                if r.parts.contains(&"themes") {
+                    settings::user_themes::reload();
+                    window.refresh();
+                }
                 if r.parts.contains(&"settings") {
                     let s = settings::load();
                     settings::apply(&s);

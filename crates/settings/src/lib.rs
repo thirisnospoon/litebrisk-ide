@@ -6,6 +6,7 @@
 #![recursion_limit = "256"]
 
 pub mod transfer;
+pub mod user_themes;
 
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
@@ -14,6 +15,7 @@ use std::sync::RwLock;
 pub const DEFAULT_FONT_SIZE: f32 = 13.5;
 pub const MIN_FONT_SIZE: f32 = 8.0;
 pub const MAX_FONT_SIZE: f32 = 40.0;
+pub const DEFAULT_PRESENTATION_FONT_SIZE: f32 = 22.0;
 /// Line height = font size × this × line spacing (13.5 → 20 px, as before).
 const LINE_FACTOR: f32 = 20.0 / 13.5;
 
@@ -138,6 +140,37 @@ pub struct Settings {
     /// one) and those hidden.
     pub tool_button_order: Vec<String>,
     pub hidden_tool_buttons: Vec<String>,
+    /// Presentation Mode: the editor's font size while it is on.
+    pub presentation_font_size: f32,
+    /// When pressed shortcuts are shown on the screen.
+    pub shown_shortcuts: ShownShortcuts,
+    /// Help › My Productivity: count the lines written, tests, commits and time of each day.
+    pub my_day: bool,
+}
+
+/// When the shortcuts that are pressed show on the screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum ShownShortcuts {
+    Off,
+    #[default]
+    Presentation,
+    Always,
+}
+
+impl ShownShortcuts {
+    pub const ALL: [ShownShortcuts; 3] = [ShownShortcuts::Off, ShownShortcuts::Presentation, ShownShortcuts::Always];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            ShownShortcuts::Off => "off",
+            ShownShortcuts::Presentation => "presentation",
+            ShownShortcuts::Always => "always",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|w| w.as_str() == s)
+    }
 }
 
 /// Vim mode: what leaves insert mode besides Esc.
@@ -293,6 +326,9 @@ impl Default for Settings {
             language: String::new(),
             tool_button_order: Vec::new(),
             hidden_tool_buttons: Vec::new(),
+            presentation_font_size: DEFAULT_PRESENTATION_FONT_SIZE,
+            shown_shortcuts: ShownShortcuts::Presentation,
+            my_day: true,
         }
     }
 }
@@ -341,7 +377,12 @@ static SCROLLBAR_MAP: AtomicU32 = AtomicU32::new(0);
 static ANIMATIONS: AtomicBool = AtomicBool::new(true);
 /// The font size in use (the setting, or a zoomed size: Alt+Shift+. / Ctrl+wheel).
 static FONT_SIZE: AtomicU32 = AtomicU32::new(0);
+/// The font size of Presentation Mode while it is on, else 0. Apart from `FONT_SIZE`, so
+/// leaving the mode brings a zoomed size back, and a crash in it leaves nothing behind.
+static PRESENTATION_SIZE: AtomicU32 = AtomicU32::new(0);
 static SPACING: AtomicU32 = AtomicU32::new(0);
+static SHOWN_SHORTCUTS: AtomicU32 = AtomicU32::new(ShownShortcuts::Presentation as u32);
+static MY_DAY: AtomicBool = AtomicBool::new(true);
 static CURRENT: RwLock<Option<Settings>> = RwLock::new(None);
 
 fn path() -> std::path::PathBuf {
@@ -470,6 +511,13 @@ fn read(p: &Path) -> Settings {
             };
             s.tool_button_order = names("tool_button_order");
             s.hidden_tool_buttons = names("hidden_tool_buttons");
+            if let Some(n) = v.get("presentation_font_size").and_then(|n| n.as_f64()) {
+                s.presentation_font_size = (n as f32).clamp(MIN_FONT_SIZE, MAX_FONT_SIZE);
+            }
+            if let Some(w) = v.get("shown_shortcuts").and_then(|t| t.as_str()).and_then(ShownShortcuts::parse) {
+                s.shown_shortcuts = w;
+            }
+            s.my_day = flag("my_day").unwrap_or(s.my_day);
             if let Some(l) = v.get("language").and_then(|t| t.as_str()) {
                 s.language = l.to_string();
             }
@@ -501,6 +549,7 @@ fn read(p: &Path) -> Settings {
 
 /// Make `s` current (painting picks it up on the next frame).
 pub fn apply(s: &Settings) {
+    user_themes::ensure(&s.theme);
     themes::set_active(&s.theme);
     INLAY_HINTS.store(s.inlay_hints, Ordering::Relaxed);
     BIOME_EVERYWHERE.store(s.biome_everywhere, Ordering::Relaxed);
@@ -540,7 +589,13 @@ pub fn apply(s: &Settings) {
     if size_changed || FONT_SIZE.load(Ordering::Relaxed) == 0 {
         FONT_SIZE.store(s.font_size.to_bits(), Ordering::Relaxed);
     }
+    // A new size for Presentation Mode shows at once while it is on.
+    if PRESENTATION_SIZE.load(Ordering::Relaxed) != 0 && s.presentation_font_size != current().presentation_font_size {
+        PRESENTATION_SIZE.store(s.presentation_font_size.to_bits(), Ordering::Relaxed);
+    }
     SPACING.store(s.line_spacing.to_bits(), Ordering::Relaxed);
+    SHOWN_SHORTCUTS.store(s.shown_shortcuts as u32, Ordering::Relaxed);
+    MY_DAY.store(s.my_day, Ordering::Relaxed);
     i18n::set_language(language_in_use(&s.language));
     if let Ok(mut c) = CURRENT.write() {
         *c = Some(s.clone());
@@ -644,6 +699,9 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "language": s.language,
         "tool_button_order": s.tool_button_order,
         "hidden_tool_buttons": s.hidden_tool_buttons,
+        "presentation_font_size": (s.presentation_font_size as f64 * 10.0).round() / 10.0,
+        "shown_shortcuts": s.shown_shortcuts.as_str(),
+        "my_day": s.my_day,
         "soft_wrap_files": s.soft_wrap_files,
         "soft_wrap_indent": s.soft_wrap_indent,
         "soft_wrap_extra_indent": s.soft_wrap_extra_indent,
@@ -854,7 +912,25 @@ pub fn inlay_hints() -> bool {
     INLAY_HINTS.load(Ordering::Relaxed)
 }
 
+/// Presentation Mode starts with the setting's font size, or ends.
+pub fn present(on: bool) {
+    let size = if on { current().presentation_font_size } else { 0. };
+    PRESENTATION_SIZE.store(size.to_bits(), Ordering::Relaxed);
+}
+
+pub fn shown_shortcuts() -> ShownShortcuts {
+    ShownShortcuts::ALL[SHOWN_SHORTCUTS.load(Ordering::Relaxed) as usize % 3]
+}
+
+pub fn my_day() -> bool {
+    MY_DAY.load(Ordering::Relaxed)
+}
+
 pub fn font_size() -> f32 {
+    let v = f32::from_bits(PRESENTATION_SIZE.load(Ordering::Relaxed));
+    if v > 0.0 {
+        return v;
+    }
     let v = f32::from_bits(FONT_SIZE.load(Ordering::Relaxed));
     if v > 0.0 {
         v
@@ -874,12 +950,18 @@ pub fn editor_font() -> String {
 }
 
 /// Zoom all editors (not saved): `delta` points, or back
-/// to the setting with `None`.
+/// to the setting with `None`. In Presentation Mode the size of the mode changes.
 pub fn zoom(delta: Option<f32>) -> f32 {
+    let presenting = PRESENTATION_SIZE.load(Ordering::Relaxed) != 0;
     let size = match delta {
         Some(d) => (font_size() + d).clamp(MIN_FONT_SIZE, MAX_FONT_SIZE),
+        None if presenting => current().presentation_font_size,
         None => current().font_size,
     };
+    if presenting {
+        PRESENTATION_SIZE.store(size.to_bits(), Ordering::Relaxed);
+        return size;
+    }
     FONT_SIZE.store(size.to_bits(), Ordering::Relaxed);
     size
 }
@@ -986,6 +1068,9 @@ mod tests {
             language: "zh-CN".into(),
             tool_button_order: vec!["commit".into(), "project".into()],
             hidden_tool_buttons: vec!["todo".into()],
+            presentation_font_size: 30.0,
+            shown_shortcuts: ShownShortcuts::Always,
+            my_day: false,
         }
     }
 
@@ -1065,6 +1150,9 @@ mod tests {
             "language": "",
             "tool_button_order": [],
             "hidden_tool_buttons": [],
+            "presentation_font_size": 22.0,
+            "shown_shortcuts": "presentation",
+            "my_day": true,
             "soft_wrap_files": "*.md; *.txt; *.rst; *.adoc",
             "soft_wrap_indent": true,
             "soft_wrap_extra_indent": 0,
@@ -1077,6 +1165,25 @@ mod tests {
         std::fs::write(&p, r#"{"theme": "light", "font_size": 99, "ui_style": "islands"}"#).unwrap();
         assert_eq!(read(&p), Settings { theme: "light".into(), font_size: MAX_FONT_SIZE, floating: true, ..Settings::default() });
         cleanup(&p);
+    }
+
+    /// Leaving Presentation Mode brings back the size from before, also a zoomed one, and
+    /// nothing of the mode is saved.
+    #[test]
+    fn presentation_size_is_apart() {
+        let s = Settings { presentation_font_size: 30.0, ..Settings::default() };
+        apply(&s);
+        zoom(None);
+        zoom(Some(2.0));
+        let before = font_size();
+        present(true);
+        assert_eq!(font_size(), 30.0);
+        assert_eq!(zoom(Some(1.0)), 31.0);
+        assert_eq!(zoom(None), 30.0);
+        assert_eq!(current(), s);
+        present(false);
+        assert_eq!(font_size(), before);
+        zoom(None);
     }
 
     #[test]

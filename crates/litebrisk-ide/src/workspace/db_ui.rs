@@ -143,6 +143,11 @@ impl Db {
         self.model.as_ref().is_some_and(|m| m.read(cx).dialog.is_some())
     }
 
+    /// Whether the keys go to the dialog's password.
+    pub fn in_password(&self, cx: &App) -> bool {
+        self.model.as_ref().is_some_and(|m| m.read(cx).dialog.as_ref().is_some_and(|d| d.field == Field::Password))
+    }
+
     /// The canceller of the statement running now (Ctrl+F2 / ■).
     pub fn running(&self, cx: &App) -> Option<Canceller> {
         self.model.as_ref().and_then(|m| m.read(cx).running.clone())

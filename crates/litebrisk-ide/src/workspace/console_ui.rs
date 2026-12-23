@@ -551,6 +551,10 @@ impl Workspace {
     }
 
     /// Keys typed in the console input; true when handled.
+    pub(super) fn python_console_focused(&self, window: &Window, cx: &gpui::App) -> bool {
+        self.pyc.as_ref().is_some_and(|p| p.input.read(cx).focus_handle(cx).is_focused(window))
+    }
+
     pub(super) fn python_console_key(&mut self, e: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(p) = &self.pyc else { return false };
         if !p.input.read(cx).focus_handle(cx).is_focused(window) {

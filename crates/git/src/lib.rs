@@ -22,6 +22,7 @@ mod remote;
 mod restrict;
 mod shelf;
 mod stash;
+mod versions;
 
 pub use blame::{parse_blame, BlameLine};
 pub use clone::{clone_error, clone_repo, clone_target_problem, parse_progress, repo_name, CloneProgress};
@@ -37,6 +38,7 @@ pub use partial::{compose, hunk_key, hunk_state, hunks, is_binary, line_excluded
 pub use rebase::{combined_message, rebase_todo, RebaseAction, RebaseCommit, RebaseOutcome, RebaseRange, RebaseState, RebaseStep};
 pub use remote::Outgoing;
 pub use stash::StashEntry;
+pub use versions::FileVersion;
 
 use std::collections::HashMap;
 use std::io::{self, Read};

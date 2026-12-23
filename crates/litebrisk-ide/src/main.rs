@@ -17,6 +17,7 @@ mod diff_view;
 mod editor;
 mod file_open;
 mod grid_view;
+mod history_view;
 mod http_view;
 mod icons;
 mod image_view;
@@ -29,7 +30,9 @@ mod markdown_view;
 mod merge_view;
 mod mermaid_view;
 mod notebook_view;
+mod my_day;
 mod paint_now;
+mod picture_colors;
 mod project_color;
 mod recovery;
 mod scrollbar;
@@ -151,6 +154,11 @@ fn main() {
         workspace::budget_probe::mark("app_run");
         // Children end with Litebrisk IDE (on Windows the job does it, also after a crash).
         cx.on_app_quit(|_| async { platform::process::end_all() }).detach();
+        cx.on_app_quit(|_| {
+            my_day::save();
+            async {}
+        })
+        .detach();
         // Fonts shipped next to the exe (or in LITEBRISK_IDE_FONT_DIR): .ttf / .otf files are added to
         // the text system, so the UI does not depend on what Windows has installed.
         for dir in platform::fonts::extra_dirs() {

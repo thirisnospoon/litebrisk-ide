@@ -370,10 +370,11 @@ impl Workspace {
         } else {
             format!("{} · {}", trf("{n} commit(s)", &[("n", &d.commits.len().to_string())]), d.rel)
         };
+        let more = self.git(cx).map(|g| g.repo.root().join(&d.rel)).map(|p| self.show_history_more(p, cx));
         Some(
             dialog_frame("history-dialog", 1100., &what)
                 .h(ui_px(620.))
-                .child(div().pb(px(8.)).text_color(Theme::text_muted()).child(info))
+                .child(div().pb(px(8.)).flex().items_center().text_color(Theme::text_muted()).child(div().flex_1().min_w_0().truncate().child(info)).children(more))
                 .child(
                     div()
                         .flex_1()

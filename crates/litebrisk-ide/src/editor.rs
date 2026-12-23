@@ -44,7 +44,7 @@ mod extract;
 pub use extract::suggest_name;
 #[cfg(feature = "smoke")]
 pub use secrets::forget_revealed as forget_revealed_secrets;
-pub use secrets::{masked, masked_value};
+pub use secrets::{masked, masked_message, masked_value};
 mod find;
 mod fold;
 mod guides;
@@ -244,6 +244,8 @@ pub struct Editor {
     lines: lines::LinesState,
     /// A one-line input (search fields): no find bar of its own, Enter is handled by the owner.
     pub is_field: bool,
+    /// The lines My Productivity has counted.
+    written: crate::my_day::Lines,
     /// The editor is exactly as tall as its text (a notebook cell): it never scrolls
     /// vertically, and the wheel scrolls what is around it.
     pub fit_height: bool,
@@ -614,6 +616,7 @@ impl Editor {
             hover_lost: 0,
             tip_bounds: Default::default(),
             type_ghost: None,
+            written: Default::default(),
             caret_tip: None,
             insight: lsp::Insight::default(),
             tpl: None,
@@ -735,6 +738,7 @@ impl Editor {
             hover_lost: 0,
             tip_bounds: Default::default(),
             type_ghost: None,
+            written: Default::default(),
             caret_tip: None,
             insight: lsp::Insight::default(),
             tpl: None,
@@ -2184,7 +2188,9 @@ impl EntityInputHandler for Editor {
         if text.is_empty() || text.chars().any(|c| c.is_control() && c != '\t') {
             return;
         }
+        let typing = !self.vim_on() || self.vim_typing();
         if self.vim_on() && self.vim_text(text, cx) {
+            self.count_written(typing, text);
             return;
         }
         let mut chars = text.chars();
@@ -2209,6 +2215,7 @@ impl EntityInputHandler for Editor {
                 self.insight.completion = None;
             }
         }
+        self.count_written(typing, text);
         self.ensure_caret_visible();
         cx.notify();
     }
@@ -2259,6 +2266,15 @@ impl EntityInputHandler for Editor {
 }
 
 // --- Rendering -------------------------------------------------------------------
+
+impl Editor {
+    /// My Productivity: `text` was typed into a file.
+    fn count_written(&mut self, typing: bool, text: &str) {
+        if typing && self.path.is_some() && !self.is_field && !text.trim().is_empty() {
+            self.written.typed(&self.buffer);
+        }
+    }
+}
 
 struct EditorElement {
     editor: Entity<Editor>,

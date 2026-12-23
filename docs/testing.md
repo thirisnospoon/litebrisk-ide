@@ -855,6 +855,10 @@ Folder: empty, with a Python interpreter. Writes `test_auto.py`, runs it as a un
 
 Folder: empty; set `APPDATA` to an empty temporary folder. Writes settings, a keymap, a file template and a dictionary, opens Export Settings… (checks the parts offered) and writes the zip. Then changes the settings, deletes the keymap and the templates, imports the zip and checks that everything is back, that the replaced `settings.json` was kept as `settings.json.bak` and that the dialog asks for a restart for the dictionary. Exits with code 1 on a failure. `=export` / `=import` leave that dialog open, for screenshots.
 
+### `LITEBRISK_IDE_SMOKE_LOOK=1|theme|presentation|myday|slider`
+
+With the settings in an empty temporary folder and an empty project: Theme from Picture (a file that is not a picture, a picture, the theme saved, changed and deleted), Presentation Mode with the shown shortcuts and the font size from before, My Productivity's counting, and the time line (history slider) over a file with three commits (older versions, no edits, Restore, `Ctrl+Z`, `Esc`). Exits with 1 on a failure. The other values stay open there, for `ui-shot`.
+
 ### `LITEBRISK_IDE_SMOKE_ZEN=1|df|zen`
 
 Folder: empty. Opens a file with the Project and Problems windows open, enters Distraction Free Mode, then Zen Mode, then leaves it, checking each time what is hidden and that the text is centered (equal space on both sides of the right-margin-wide text). After leaving, the layout and the text position are as before. Exits with code 1 on a failure. `=df` / `=zen` stay in that mode, for screenshots. The smoke does not make the window full screen.

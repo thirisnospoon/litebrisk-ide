@@ -72,7 +72,7 @@ pub(crate) struct Side {
 }
 
 /// Tabs as 4 spaces, and where each original byte lands in the expanded line.
-fn expand_tabs(line: &str) -> (String, Vec<usize>) {
+pub(crate) fn expand_tabs(line: &str) -> (String, Vec<usize>) {
     let mut out = String::with_capacity(line.len());
     let mut map = Vec::with_capacity(line.len() + 1);
     for c in line.chars() {
