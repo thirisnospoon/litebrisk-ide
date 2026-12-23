@@ -7,7 +7,7 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-pub const TY: &str = "0.0.105";
+pub const TY: &str = "1.5.0";
 pub const RUFF: &str = "0.17.5";
 pub const DEBUGPY: &str = "1.8.22";
 
