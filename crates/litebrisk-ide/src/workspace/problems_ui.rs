@@ -23,6 +23,8 @@ pub(super) enum ProblemsTab {
     Project,
     /// A report on the whole project (quality_ui.rs).
     Report(Report),
+    /// What Locate Duplicates found.
+    Duplicates,
 }
 
 /// Alt+Enter choices.
@@ -64,8 +66,8 @@ pub(super) enum Intent {
     Lsp(String, Vec<lsp::FileEdits>),
     /// Biome's safe fixes for the whole file.
     BiomeFixAll,
-    /// Go to Test's Create New Test…: the module, and the function or class (`true`) to test.
-    CreateTest(PathBuf, Option<(String, bool)>),
+    /// Go to Test's Create New Test…: for the function or class at the caret.
+    CreateTest,
     /// A typo's Save to dictionary (the word, lowercased).
     SaveWord(String),
     /// Show these usages in the Find window under this title.
@@ -84,6 +86,7 @@ pub(super) enum Intent {
     ApplyPatchFrom(Option<String>),
     /// Introduce Parameter (`false`) or Field (`true`) for this expression (chars).
     PickIntroduce(std::ops::Range<usize>, bool),
+    CheckRegex,
     /// Install these packages (requirement specs) into the project interpreter.
     Install(Vec<String>),
     /// Run Tests for Changes…: a row of its list.
@@ -425,6 +428,7 @@ impl Workspace {
             EditorEvent::UsagesWanted => this.code_vision_wanted(ed.clone(), cx),
             EditorEvent::RerunTest(id) => this.rerun_failed_test(id, window, cx),
             EditorEvent::BlameWanted => this.line_blame_wanted(ed.clone(), cx),
+            EditorEvent::PickColor(colors, at) => this.pick_color(ed.clone(), colors, *at, window, cx),
             EditorEvent::ShowUsagesAtCaret => this.dispatch(keymap::Action::FindUsages, window, cx),
             ev => this.lsp_editor_event(ed.clone(), ev, window, cx),
         })
@@ -633,6 +637,7 @@ impl Workspace {
             ProblemsTab::Project => self.problems.project_rows.clone(),
             // Its rows are the report list's.
             ProblemsTab::Report(_) => Default::default(),
+            ProblemsTab::Duplicates => Default::default(),
         }
     }
 
@@ -645,6 +650,7 @@ impl Workspace {
                 _ => None,
             },
             ProblemsTab::Report(_) => None,
+            ProblemsTab::Duplicates => None,
         }
     }
 
@@ -664,6 +670,9 @@ impl Workspace {
     pub(super) fn problems_key(&mut self, k: &gpui::Keystroke, window: &mut Window, cx: &mut Context<Self>) -> bool {
         if matches!(self.problems.tab, ProblemsTab::Report(_)) {
             return self.report_key(k, cx);
+        }
+        if self.problems.tab == ProblemsTab::Duplicates {
+            return self.duplicates_key(&k.key, cx);
         }
         let rows = self.rows(cx);
         let n = rows.len();
@@ -788,7 +797,21 @@ impl Workspace {
                             cx.notify();
                         })),
                 )
-            });
+            })
+            .when(self.duplicates.is_some(), |d| d.child(tab_button("pr-duplicates", tr("Duplicates").into(), ProblemsTab::Duplicates, cx)))
+            .when(tab == ProblemsTab::Duplicates, |d| d.children(self.render_duplicates_state(cx)));
+        if let (ProblemsTab::Duplicates, Some(list)) = (tab, &self.duplicates) {
+            return div()
+                .id("problems-root")
+                .track_focus(&self.problems.focus)
+                .key_context("ProblemsView")
+                .size_full()
+                .flex()
+                .flex_col()
+                .child(header)
+                .child(div().flex_1().min_h_0().child(list.clone()))
+                .into_any_element();
+        }
         if let ProblemsTab::Report(r) = tab {
             let body = self.render_report(r, cx);
             return div().id("problems-root").track_focus(&self.problems.focus).key_context("ProblemsView").size_full().flex().flex_col().child(header).child(body).into_any_element();
@@ -943,6 +966,9 @@ impl Workspace {
             p
         };
         let (mut front, mut back, hint) = self.syntax_intentions(&ed, &probs, cx);
+        if self.regex_here(&ed, cx) {
+            back.insert(0, PopupItem { label: tr("Check RegExp").into(), detail: String::new(), hint: String::new(), target: Target::Intention(Box::new(Intent::CheckRegex)) });
+        }
         back.extend(conv);
         back.extend(self.value_item(&ed, cx));
         back.extend(self.speed_item(&ed, cx));
@@ -1155,7 +1181,7 @@ impl Workspace {
     }
 
     /// Whether `top` is one of the project's own top-level packages or modules.
-    fn first_party(&self, top: &str) -> bool {
+    pub(super) fn first_party(&self, top: &str) -> bool {
         [self.root.clone(), self.root.join("src")].iter().any(|d| d.join(top).is_dir() || d.join(format!("{top}.py")).is_file())
     }
 
@@ -1244,7 +1270,7 @@ impl Workspace {
                 }
             }
             Intent::BiomeFixAll => self.biome_fix_all(ed, false, cx),
-            Intent::CreateTest(src, sym) => self.create_test(src, sym, window, cx),
+            Intent::CreateTest => self.create_test(window, cx),
             Intent::SaveWord(w) => self.save_word(w, cx),
             Intent::ShowUsages(title, usages) => {
                 self.show_usages(title, usages, window, cx);
@@ -1255,6 +1281,7 @@ impl Workspace {
             Intent::CompareSpeed => self.compare_speed(window, cx),
             Intent::SavePatch(_) | Intent::ApplyPatchFrom(_) | Intent::ShowValue(_) | Intent::Tests(_) | Intent::Report(_) => {}
             Intent::PickIntroduce(r, field) => self.introduce_at(&ed, r, field, cx),
+            Intent::CheckRegex => self.open_regex(window, cx),
             Intent::Install(specs) => self.install_specs(specs, cx),
             Intent::FixAll | Intent::FixAllOfCode(_) => {
                 let only = match &intent {

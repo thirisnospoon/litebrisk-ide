@@ -23,6 +23,7 @@ pub mod profile;
 pub mod project_files;
 pub mod pyproj;
 pub mod pytest;
+pub mod regex_try;
 pub mod run_anything;
 pub mod server;
 pub mod share;

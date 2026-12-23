@@ -785,6 +785,9 @@ impl Workspace {
                 .child(guard)
                 .children(guard_more)
                 .children(hooks_row)
+                .when(settings::debug_code_notice(), |d| {
+                    d.child(row("opt-debug-code", mark("Point out debugging code"), !o.ignore_debug_code, |o, v| o.ignore_debug_code = !v, cx))
+                })
                 .into_any_element(),
         )
     }

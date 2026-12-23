@@ -113,11 +113,16 @@ actions! {
     SlowImports => "Slow Imports", "Code Quality";
     CompareSpeed => "Compare Speed…", "Code Quality";
     RepeatTest => "Run Test Repeatedly…", "Code Quality";
+    LocateDuplicates => "Locate Duplicates…", "Analyze Code";
     Unwrap => "Unwrap/Remove...", "Code";
     ExpandRegion => "Expand", "Code";
     CollapseRegion => "Collapse", "Code";
     ExpandAll => "Expand All", "Code";
     CollapseAll => "Collapse All", "Code";
+
+    // In context only (Alt+Enter, Go to Test) and in Find Action: no menu lists this group.
+    CheckRegex => "Check RegExp", "Code in Context";
+    CreateTest => "Create New Test…", "Code in Context";
 
     // Refactor
     RefactorThis => "Refactor This", "Refactor";

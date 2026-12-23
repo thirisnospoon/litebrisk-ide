@@ -766,6 +766,7 @@ impl Workspace {
             | E::Vim
             | E::RerunTest(_)
             | E::BlameWanted
+            | E::PickColor(..)
             | E::ShowUsagesAtCaret
             | E::TableMenu(..) => {}
         }

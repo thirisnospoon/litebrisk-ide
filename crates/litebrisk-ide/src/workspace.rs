@@ -46,6 +46,11 @@ mod report_list;
 mod slow_imports_ui;
 mod test_choice_ui;
 mod test_repeat_ui;
+mod color_picker_ui;
+mod debug_code_ui;
+mod drop_code_ui;
+mod duplicates_ui;
+mod regex_ui;
 mod keymap_ui;
 mod packages_ui;
 mod pr_ui;
@@ -538,6 +543,8 @@ enum Target {
     FileDo(PathBuf),
     /// Copy the dropped files in; true replaces names that exist.
     Import(bool),
+    /// Insert code that reads the dropped data file; true copies it into the project first.
+    ReadCode(bool),
     /// A web page to open.
     Url(&'static str),
     /// A bookmark: file and line.
@@ -640,6 +647,13 @@ pub struct Workspace {
     doc_tab: Option<u64>,
     speed: Option<compare_speed_ui::SpeedDialog>,
     quality: quality_ui::Quality,
+    /// The picker of a clicked color swatch.
+    color_picker: Option<color_picker_ui::ColorPicker>,
+    regex: Option<regex_ui::RegexPanel>,
+    /// The list of debugging code in the commit, while open.
+    debug_code: Option<debug_code_ui::DebugCode>,
+    /// The sample text of the regular expression panel, for the next time it opens.
+    regex_sample: String,
     /// The editors whose file's dependencies the package index was asked about.
     versions_asked: std::collections::HashSet<gpui::EntityId>,
     tree: ProjectTree,
@@ -725,6 +739,8 @@ pub struct Workspace {
     /// Created on first open of the TODO window; then kept current on save.
     todo: todo_ui::Todo,
     tours: tours_ui::Tours,
+    /// Repeated code: made by the first Locate Duplicates.
+    duplicates: Option<Entity<duplicates_ui::DuplicatesModel>>,
     pulls: pr_ui::Pulls,
     hub: hub::Hub,
     /// Routes and templates of a Django / FastAPI / Flask project (built on first use).
@@ -1028,6 +1044,10 @@ impl Workspace {
             doc_tab: None,
             speed: None,
             quality: Default::default(),
+            color_picker: None,
+            regex: None,
+            debug_code: None,
+            regex_sample: String::new(),
             versions_asked: Default::default(),
             tree,
             tree_selected: Some(0),
@@ -1082,6 +1102,7 @@ impl Workspace {
             packages: None,
             todo: todo_ui::Todo::new(cx),
             tours,
+            duplicates: None,
             pulls,
             web: Default::default(),
             endpoints: web_ui::Endpoints::new(cx),
@@ -1215,6 +1236,8 @@ impl Workspace {
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
         let project = self.new_project.as_ref().map(|d| d.fields()).into_iter().flatten();
         let rebase = self.rebase_dialog.as_ref().map(|d| d.message_field());
+        let color = self.color_picker.as_ref().map(|d| d.text.clone());
+        let regex = self.regex.as_ref().map(|d| d.fields()).into_iter().flatten();
         let flow = self.flow_fields();
         let share = self.share_dialog.as_ref().map(|d| d.message.clone());
         let deploy = self.deploy.dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
@@ -1223,7 +1246,7 @@ impl Workspace {
             _ => None,
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
-        let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx));
+        let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex);
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1793,6 +1816,9 @@ impl Workspace {
         if self.sequence_key(e, window, cx)
             || self.json_classes_key(e, window, cx)
             || self.speed_key(e, window, cx)
+            || self.color_picker_key(e, window, cx)
+            || self.regex_key(e, window, cx)
+            || self.debug_code_key(e, window, cx)
             || self.python_console_key(e, window, cx)
             || self.packages_key(e, window, cx)
             || self.todo_key(e, window, cx)
@@ -2015,6 +2041,7 @@ impl Workspace {
             A::RecentFiles => self.open_popup(PopupKind::RecentFiles),
             A::GotoLine if self.active.is_some() => self.open_popup(PopupKind::GotoLine),
             A::InsertSequence => self.open_sequence(window, cx),
+            A::CheckRegex => self.open_regex(window, cx),
             A::PasteJsonAsClasses => self.open_json_classes(window, cx),
             A::ConvertSelection => self.open_convert(window, cx),
             A::ToggleProjectWindow => self.toggle_left(LeftTool::Project, window, cx),
@@ -2097,6 +2124,7 @@ impl Workspace {
             },
             A::SetUpProject => self.open_project_setup(window, cx),
             A::CheckRequirements => self.open_requirements_check(window, cx),
+            A::LocateDuplicates => self.locate_duplicates(window, cx),
             A::ToggleTodoWindow => self.toggle_todo_window(window, cx),
             A::TogglePullRequestsWindow => self.toggle_pull_requests(window, cx),
             A::ViewPullRequests => self.view_pull_requests(window, cx),
@@ -2108,6 +2136,7 @@ impl Workspace {
             A::ToggleEndpointsWindow => self.toggle_endpoints_window(window, cx),
             A::GotoRelated => self.goto_related(window, cx),
             A::GotoTest => self.goto_test(window, cx),
+            A::CreateTest => self.create_test(window, cx),
             A::ToggleCoverageWindow => self.toggle_coverage_window(window, cx),
             A::RunWithCoverage => self.run_with_coverage(window, cx),
             A::Profile => self.profile_run(window, cx),
@@ -2769,6 +2798,7 @@ impl Workspace {
                     Some(Target::Symbol(path, line, col, _)) => self.open_symbol(path, line, col, window, cx),
                     Some(Target::FileDo(t)) => self.run_file_op(t, window, cx),
                     Some(Target::Import(replace)) => self.run_import(replace, window, cx),
+                    Some(Target::ReadCode(copy)) => self.run_data_code(copy, window, cx),
                     Some(Target::Url(url)) => {
                         let _ = crate::links::open_url(cx, url);
                     }
@@ -3670,6 +3700,7 @@ impl Workspace {
                 Some(op) => (op.title(), op.placeholder()),
                 None => ("", ""),
             },
+            PopupKind::Import if self.import.as_ref().is_some_and(|i| i.code.is_some()) => (tr("Dropped File"), ""),
             PopupKind::Import => (tr("Copy into Project"), ""),
             PopupKind::Support => (tr("Support Litebrisk IDE"), ""),
         };
@@ -3884,7 +3915,7 @@ impl Workspace {
             Target::Symbol(_, _, _, syntax::OutlineKind::Method) => ("m", Theme::hues().orange),
             Target::Symbol(_, _, _, syntax::OutlineKind::Variable) => ("v", Theme::hues().purple),
             Target::Symbol(..) => ("ƒ", Theme::hues().violet),
-            Target::FileDo(_) | Target::Import(_) => ("✓", Theme::file_added()),
+            Target::FileDo(_) | Target::Import(_) | Target::ReadCode(_) => ("✓", Theme::file_added()),
             Target::Url(_) => ("↗", Theme::accent()),
             Target::Bookmark(..) | Target::Mnemonic(_) => ("▮", Theme::bookmark()),
             Target::WorkTask(hub::tasks::TaskPick::Open(_)) => ("⎇", Theme::text_muted()),
@@ -4254,6 +4285,9 @@ impl Render for Workspace {
             .children(self.render_share_error(cx).map(|e| fade_in("share-error-in", e, Enter::Dialog)))
             .children(self.render_doc_commands(window.viewport_size(), cx))
             .children(self.render_speed(window, cx).map(|e| fade_in("compare-speed-in", e, Enter::Dialog)))
+            .children(self.render_color_picker(window, cx).map(|e| fade_in("color-picker-in", e, Enter::Popup)))
+            .children(self.render_regex(window, cx).map(|e| fade_in("regex-in", e, Enter::Dialog)))
+            .children(self.render_debug_code(cx).map(|e| fade_in("debug-code-in", e, Enter::Dialog)))
             .children(self.render_find_popup(cx).map(|e| fade_in("find-in", e, Enter::Popup)))
             .children(self.render_ds_dialog(cx).map(|e| fade_in("ds-in", e, Enter::Dialog)))
             .children(self.render_settings(cx).map(|e| fade_in("settings-in", e, Enter::Dialog)))

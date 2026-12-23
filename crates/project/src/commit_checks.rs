@@ -22,6 +22,8 @@ pub struct CommitChecks {
     pub max_file_mb: u32,
     /// The repository's own Git hooks; off: `git commit --no-verify`.
     pub run_hooks: bool,
+    /// Do not point out debugging code (`print()`, `breakpoint()`) in the added lines.
+    pub ignore_debug_code: bool,
 }
 
 impl Default for CommitChecks {
@@ -36,6 +38,7 @@ impl Default for CommitChecks {
             guard: true,
             max_file_mb: 5,
             run_hooks: true,
+            ignore_debug_code: false,
         }
     }
 }

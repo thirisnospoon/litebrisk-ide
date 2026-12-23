@@ -1,12 +1,15 @@
 //! Navigate → Test (Ctrl+Shift+T): from `shapes.py` to `test_shapes.py` and
-//! back, to `test_area` from `area`, and Create New Test… when there is none. File names
-//! only, from the project's file list: nothing is indexed for it.
+//! back, to `test_area` from `area`, and Create Test, which writes one for the function or class
+//! at the caret. File names only, from the project's file list: nothing is indexed for it.
 
 use super::problems_ui::Intent;
 use super::{PopupItem, PopupKind, Target, Workspace};
-use gpui::{Context, Window};
+use crate::editor::Editor;
+use gpui::{Context, Entity, Window};
 use i18n::{tr, trf};
+use std::ops::Range;
 use std::path::{Path, PathBuf};
+use syntax::test_case::{self, Style, Subject};
 use syntax::OutlineKind;
 
 impl Workspace {
@@ -39,10 +42,15 @@ impl Workspace {
                 files.into_iter().filter(|f| f.file_stem().is_some_and(|s| *s == *format!("test_{stem}") || *s == *format!("{stem}_test"))).collect();
             rank_by_closeness(&mut found, &path);
             let want = sym.as_ref().map(|(n, class)| test_symbol(n, *class));
-            if found.len() == 1 {
+            if found.len() == 1 && self.tested_in(&found[0], &ed, cx) {
                 return self.open_at_symbol(found.remove(0), want.as_deref(), window, cx);
             }
-            self.choose_files(tr("Choose Test"), found, Some(Intent::CreateTest(path, sym)), cx);
+            let create = subject_at(ed.read(cx)).map(|_| Intent::CreateTest);
+            if found.is_empty() && create.is_none() {
+                self.status = tr("Put the caret in the function or class to test").into();
+                return cx.notify();
+            }
+            self.choose_files(tr("Choose Test"), found, create, cx);
         }
         cx.notify();
     }
@@ -73,35 +81,167 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Create New Test…: `tests/test_<module>.py` when the project has a `tests` folder,
-    /// else next to the module, with a test for the function or class at the caret.
-    pub(super) fn create_test(&mut self, src: PathBuf, sym: Option<(String, bool)>, window: &mut Window, cx: &mut Context<Self>) {
-        let stem = src.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-        let dir = ["tests", "test"]
-            .iter()
-            .map(|d| self.root.join(d))
-            .find(|d| d.is_dir())
-            .or_else(|| src.parent().map(Path::to_path_buf))
-            .unwrap_or_else(|| self.root.clone());
-        let file = dir.join(format!("test_{stem}.py"));
-        if file.exists() {
-            let want = sym.as_ref().map(|(n, c)| test_symbol(n, *c));
-            return self.open_at_symbol(file, want.as_deref(), window, cx);
-        }
-        let module = lsp::module_name(&self.root, &src).unwrap_or(stem);
-        let unittest = self.runs.file.test_runner == Some(run::TestRunner::Unittest);
-        let text = test_template(&module, sym.as_ref().map(|(n, c)| (n.as_str(), *c)), unittest);
-        if let Err(e) = std::fs::write(&file, &text) {
-            self.status = trf("Cannot create {file}: {e}", &[("file", &file.display().to_string()), ("e", &e.to_string())]);
+    /// Whether `file` has a test for the function, method or class at the caret, or there is
+    /// none at the caret: then Go to Test has nothing to ask.
+    fn tested_in(&self, file: &Path, ed: &Entity<Editor>, cx: &gpui::App) -> bool {
+        let Some(subject) = subject_at(ed.read(cx)) else { return true };
+        let Some(old) = self.text_of(file, cx) else { return true };
+        let style = Style { unittest: uses_unittest(&old).unwrap_or(false), async_mark: None };
+        let place = |text: &str, line: &str| index::imports::place(text, line, &|top| self.first_party(top));
+        test_case::write(&subject, &stem_of(file), style, &old, &place).is_none_or(|w| w.text == old)
+    }
+
+    /// Create Test: a test for the function, method or class at the caret in the module's test
+    /// file, which is made where the project keeps its tests when there is none. A test that is
+    /// there already is only shown.
+    pub(super) fn create_test(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(ed) = self.python_editor(window, cx) else {
+            self.status = tr("Create New Test works in Python files").into();
+            return cx.notify();
+        };
+        let Some(src) = ed.read(cx).path.clone().filter(|p| p.extension().is_some_and(|e| e == "py")) else {
+            self.status = tr("Save the file first: its test imports it").into();
+            return cx.notify();
+        };
+        if run::is_test_file(&src) {
+            self.status = tr("This file is a test already").into();
             return cx.notify();
         }
-        self.ty_files_rescanned(std::slice::from_ref(&file), &[]);
-        let line = text.lines().position(|l| l.trim_start().starts_with("assert False") || l.contains("self.fail()")).unwrap_or(0);
-        let col = text.lines().nth(line).map(|l| l.len() - l.trim_start().len()).unwrap_or(0);
-        self.navigate_to(super::lsp_ui::NavPos { path: file.clone(), line, col }, window, cx);
-        self.status = trf("Created {file}", &[("file", &file.strip_prefix(&self.root).unwrap_or(&file).display().to_string())]);
+        let Some(subject) = subject_at(ed.read(cx)) else {
+            self.status = tr("Put the caret in the function or class to test").into();
+            return cx.notify();
+        };
+        let files = self.project_python_files(&self.root.clone());
+        let (root, runner) = (self.root.clone(), self.runs.file.test_runner);
+        let python = self.interpreter(cx).map(|i| i.path);
+        let task = cx.background_executor().spawn(async move {
+            let file = test_file_for(&root, &src, &files);
+            let module = lsp::module_name(&root, &src).unwrap_or_else(|| stem_of(&src));
+            let old = search::read_text(&file).map(|t| t.replace("\r\n", "\n"));
+            let installed = python.and_then(|p| run::env::installed::installed(&p)).unwrap_or_default();
+            let style = Style {
+                unittest: match (&old, runner) {
+                    (Some(t), _) if !t.trim().is_empty() => uses_unittest(t).unwrap_or(runner == Some(run::TestRunner::Unittest)),
+                    (_, Some(r)) => r == run::TestRunner::Unittest,
+                    _ => !installed.contains("pytest") && style_of_project(&files) == Some(true),
+                },
+                async_mark: [("pytest-asyncio", "asyncio"), ("anyio", "anyio")].into_iter().find(|(p, _)| installed.contains(*p)).map(|(_, m)| m),
+            };
+            (file, module, style)
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let (file, module, style) = task.await;
+            let _ = this.update_in(cx, |this, window, cx| this.write_test(&subject, &file, &module, style, window, cx));
+        })
+        .detach();
+    }
+
+    fn write_test(&mut self, subject: &Subject, file: &Path, module: &str, style: Style, window: &mut Window, cx: &mut Context<Self>) {
+        let failed = |e: String| trf("Cannot create {file}: {e}", &[("file", &file.display().to_string()), ("e", &e)]);
+        let place = |text: &str, line: &str| index::imports::place(text, line, &|top| self.first_party(top));
+        if !file.exists() {
+            let Some(new) = test_case::write(subject, module, style, "", &place) else { return };
+            // `create_new`: a file that came to be meanwhile is not overwritten.
+            let made = std::fs::OpenOptions::new().write(true).create_new(true).open(file).and_then(|mut f| std::io::Write::write_all(&mut f, new.text.as_bytes()));
+            if let Err(e) = made {
+                return self.show_toast(failed(e.to_string()), true, cx);
+            }
+            self.ty_files_rescanned(&[file.to_path_buf()], &[]);
+            self.show_test(file, new.select, window, cx);
+            self.status = trf("Created {file}", &[("file", &file.strip_prefix(&self.root).unwrap_or(file).display().to_string())]);
+            return;
+        }
+        // Into the editor, with its unsaved text, as one undo step.
+        self.navigate_to(super::lsp_ui::NavPos { path: file.to_path_buf(), line: 0, col: 0 }, window, cx);
+        let Some(ed) = self.active_editor().filter(|e| e.read(cx).path.as_deref() == Some(file)).cloned() else { return };
+        let old = ed.read(cx).text_string();
+        let place = |text: &str, line: &str| index::imports::place(text, line, &|top| self.first_party(top));
+        let Some(new) = test_case::write(subject, module, style, &old, &place) else {
+            return self.show_toast(tr("The test file could not be read").into(), true, cx);
+        };
+        let there = new.text == old;
+        if !there && ed.read(cx).buffer.read_only {
+            return self.show_toast(tr("The file is read-only").into(), true, cx);
+        }
+        if let Some(edit) = super::refactor_ui::diff_edit(&old, &new.text) {
+            let range = |p| super::refactor_ui::byte_of(&old, p);
+            if let (Some(a), Some(b)) = (range(edit.start), range(edit.end)) {
+                ed.update(cx, |e, cx| e.apply_byte_edits(vec![(a..b, edit.content)], cx));
+            }
+        }
+        self.show_test(file, new.select, window, cx);
+        self.status = if there { tr("This test is there already").into() } else { trf("Added a test to {file}", &[("file", &self.rel(file))]) };
+    }
+
+    fn show_test(&mut self, file: &Path, select: Range<usize>, window: &mut Window, cx: &mut Context<Self>) {
+        if self.active_editor().is_none_or(|e| e.read(cx).path.as_deref() != Some(file)) {
+            self.navigate_to(super::lsp_ui::NavPos { path: file.to_path_buf(), line: 0, col: 0 }, window, cx);
+        }
+        if let Some(ed) = self.active_editor().filter(|e| e.read(cx).path.as_deref() == Some(file)).cloned() {
+            ed.update(cx, |e, cx| e.select_bytes(select, cx));
+        }
         cx.notify();
     }
+}
+
+/// The function, method or class at the caret.
+fn subject_at(e: &Editor) -> Option<Subject> {
+    let text = e.text_string();
+    let caret = e.buffer.rope().char_to_byte(e.buffer.primary().head);
+    let tree = e.tree_copy().or_else(|| super::refactor_ui::parse(&text))?;
+    Subject::at(&tree, &text, caret)
+}
+
+fn stem_of(p: &Path) -> String {
+    let stem = |p: &Path| p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+    match stem(p) {
+        // A package is called by its folder.
+        s if s == "__init__" => p.parent().map(stem).unwrap_or(s),
+        s => s,
+    }
+}
+
+/// Whether a test module is written for unittest; `None`: it does not say.
+fn uses_unittest(text: &str) -> Option<bool> {
+    if text.contains("TestCase)") {
+        return Some(true);
+    }
+    (text.contains("import pytest") || text.contains("pytest.") || text.lines().any(|l| l.starts_with("def test_") || l.starts_with("async def test_"))).then_some(false)
+}
+
+/// How the first tests of the project are written.
+fn style_of_project(files: &[PathBuf]) -> Option<bool> {
+    files.iter().filter(|f| run::is_test_file(f)).take(8).find_map(|f| uses_unittest(&search::read_text(f)?))
+}
+
+/// The test file of the module `src`: the one it has, or the place of a new one. That is the
+/// nearest `tests` (`test`) folder on the way up to the project, in the subfolder that mirrors
+/// the module's when there is one; without such a folder, next to the module. The name is
+/// `test_x.py`, or `x_test.py` where the project's tests are called so.
+fn test_file_for(root: &Path, src: &Path, files: &[PathBuf]) -> PathBuf {
+    let stem = stem_of(src);
+    let (first, last) = (format!("test_{stem}.py"), format!("{stem}_test.py"));
+    let mut found: Vec<PathBuf> = files.iter().filter(|f| f.file_name().is_some_and(|n| *n == *first || *n == *last)).cloned().collect();
+    rank_by_closeness(&mut found, src);
+    if let Some(f) = found.into_iter().next() {
+        return f;
+    }
+    let beside = src.parent().unwrap_or(root);
+    let tests = beside.ancestors().take_while(|d| d.starts_with(root)).find_map(|d| ["tests", "test"].iter().map(|t| d.join(t)).find(|t| t.is_dir()));
+    let dir = match &tests {
+        Some(t) => {
+            let from = t.parent().unwrap_or(root);
+            let inner = beside.strip_prefix(from).unwrap_or(Path::new(""));
+            // `src/pkg/sub` → `tests/src/pkg/sub`, `tests/pkg/sub`, `tests/sub`.
+            let parts: Vec<_> = inner.components().collect();
+            (0..parts.len()).map(|i| t.join(parts[i..].iter().collect::<PathBuf>())).find(|d| d.is_dir()).unwrap_or_else(|| t.clone())
+        }
+        None => beside.to_path_buf(),
+    };
+    let named = |suffix: bool| {
+        files.iter().filter_map(|f| f.file_stem()?.to_str()).filter(|s| if suffix { s.ends_with("_test") } else { s.starts_with("test_") }).count()
+    };
+    dir.join(if named(true) > named(false) { last } else { first })
 }
 
 /// `test_shapes` / `shapes_test` → `shapes`.
@@ -141,35 +281,6 @@ fn def_line(text: &str, name: &str) -> Option<(usize, usize)> {
     })
 }
 
-/// A new test module: pytest functions, or a `TestCase` for unittest.
-fn test_template(module: &str, sym: Option<(&str, bool)>, unittest: bool) -> String {
-    let import = match sym {
-        Some((n, _)) => format!("from {module} import {n}\n"),
-        None => format!("import {module}\n"),
-    };
-    let (name, class) = sym.unwrap_or((module.rsplit('.').next().unwrap_or(module), false));
-    let test = test_symbol(&name.to_lowercase(), false);
-    let class_name = format!("Test{}", if class { name.to_string() } else { camel(name) });
-    if unittest {
-        format!("from unittest import TestCase\n\n{import}\n\nclass {class_name}(TestCase):\n    def {test}(self):\n        self.fail()\n")
-    } else if class {
-        format!("{import}\n\nclass {class_name}:\n    def {test}(self):\n        assert False\n")
-    } else {
-        format!("{import}\n\ndef {test}():\n    assert False\n")
-    }
-}
-
-/// `area_total` → `AreaTotal`.
-fn camel(s: &str) -> String {
-    s.split('_')
-        .filter(|p| !p.is_empty())
-        .map(|p| {
-            let mut c = p.chars();
-            c.next().map(|f| f.to_uppercase().chain(c).collect::<String>()).unwrap_or_default()
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,12 +309,36 @@ mod tests {
     }
 
     #[test]
-    fn templates() {
-        assert_eq!(test_template("pkg.shapes", Some(("area", false)), false), "from pkg.shapes import area\n\n\ndef test_area():\n    assert False\n");
-        assert_eq!(
-            test_template("shapes", Some(("Shape", true)), false),
-            "from shapes import Shape\n\n\nclass TestShape:\n    def test_shape(self):\n        assert False\n"
-        );
-        assert!(test_template("shapes", None, true).contains("class TestShapes(TestCase):\n    def test_shapes(self):\n        self.fail()"));
+    fn where_a_test_goes() {
+        let root = std::env::temp_dir().join(format!("litebrisk-create-test-{}", std::process::id()));
+        for d in ["pkg/sub", "src/app/core", "lone"] {
+            std::fs::create_dir_all(root.join(d)).unwrap();
+        }
+        let file = |src: &str, files: &[&str]| {
+            let files: Vec<PathBuf> = files.iter().map(|f| root.join(f)).collect();
+            let f = test_file_for(&root, &root.join(src), &files);
+            f.strip_prefix(&root).unwrap().to_string_lossy().replace('\\', "/")
+        };
+        // No folder for tests: next to the module.
+        assert_eq!(file("pkg/a.py", &[]), "pkg/test_a.py");
+        assert_eq!(file("pkg/a.py", &["pkg/b_test.py", "c_test.py", "test_d.py"]), "pkg/a_test.py");
+        std::fs::create_dir_all(root.join("tests/core")).unwrap();
+        std::fs::create_dir_all(root.join("tests/pkg/sub")).unwrap();
+        assert_eq!(file("lone/a.py", &[]), "tests/test_a.py");
+        assert_eq!(file("pkg/sub/a.py", &[]), "tests/pkg/sub/test_a.py");
+        assert_eq!(file("src/app/core/a.py", &[]), "tests/core/test_a.py");
+        assert_eq!(file("pkg/sub/__init__.py", &[]), "tests/pkg/sub/test_sub.py");
+        std::fs::create_dir_all(root.join("lone/tests")).unwrap();
+        assert_eq!(file("lone/a.py", &[]), "lone/tests/test_a.py");
+        // The one it has.
+        assert_eq!(file("lone/a.py", &["tests/other/test_a.py"]), "tests/other/test_a.py");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn which_framework() {
+        assert_eq!(uses_unittest("from unittest import TestCase\n\nclass TestA(TestCase):\n    pass\n"), Some(true));
+        assert_eq!(uses_unittest("def test_a():\n    pass\n"), Some(false));
+        assert_eq!(uses_unittest("\"\"\"Helpers.\"\"\"\n"), None);
     }
 }

@@ -3,15 +3,17 @@
 //! root. A confirmation lists what comes in and where; names that already exist there are
 //! replaced or skipped, as picked. Copying runs in the background.
 
-use super::{PopupItem, PopupKind, Target, Workspace};
+use super::{PopupItem, Target, Workspace};
 use gpui::{Context, Window};
 use i18n::{tr, trf};
 use std::path::{Path, PathBuf};
 
 /// A drop waiting for its confirmation.
 pub(super) struct Import {
-    from: Vec<PathBuf>,
-    to: PathBuf,
+    pub(super) from: Vec<PathBuf>,
+    pub(super) to: PathBuf,
+    /// A data file dropped into a Python file: the code that reads it.
+    pub(super) code: Option<super::drop_code_ui::DataCode>,
 }
 
 impl Import {
@@ -28,7 +30,7 @@ impl Import {
     }
 }
 
-fn file_name(p: &Path) -> String {
+pub(super) fn file_name(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.display().to_string())
 }
 
@@ -44,7 +46,7 @@ fn names(paths: &[&Path]) -> String {
 
 /// Copies the sources into `to`. Taken names are replaced (`replace`) or skipped; a source that
 /// is its own destination is always skipped. Returns what was copied, or the first error.
-fn copy_in(from: &[PathBuf], to: &Path, replace: bool) -> Result<Vec<PathBuf>, String> {
+pub(super) fn copy_in(from: &[PathBuf], to: &Path, replace: bool) -> Result<Vec<PathBuf>, String> {
     let mut copied = Vec::new();
     for src in from {
         let Some(name) = src.file_name() else { continue };
@@ -67,14 +69,7 @@ impl Workspace {
         if paths.is_empty() || !to.is_dir() {
             return;
         }
-        self.import = Some(Import { from: paths.to_vec(), to });
-        self.open_popup(PopupKind::Import);
-        self.refresh_popup();
-        // The summary line on top is not an answer.
-        if let Some(p) = self.popup.as_mut() {
-            p.selected = p.items.iter().position(|i| matches!(i.target, Target::Import(_))).unwrap_or(0);
-        }
-        cx.notify();
+        self.ask_import_of(paths.to_vec(), to, cx);
     }
 
     /// The destination as the Project view shows it.
@@ -87,6 +82,18 @@ impl Workspace {
     }
 
     pub(super) fn import_items(&self) -> Vec<PopupItem> {
+        let mut items = self.data_code_items();
+        let copy = self.copy_items();
+        if items.is_empty() {
+            return copy;
+        }
+        // Enter belongs to the first row.
+        let answered = items.iter().any(|i| !i.hint.is_empty());
+        items.extend(copy.into_iter().map(|i| if answered { PopupItem { hint: String::new(), ..i } } else { i }));
+        items
+    }
+
+    fn copy_items(&self) -> Vec<PopupItem> {
         let Some(im) = &self.import else { return Vec::new() };
         let cancel = PopupItem { label: tr("Cancel").into(), detail: String::new(), hint: String::new(), target: Target::Cancel };
         if let Some(problem) = im.problem() {
@@ -125,7 +132,7 @@ impl Workspace {
 
     /// The confirmation's answer: copy in the background, then show the result in the tree.
     pub(super) fn run_import(&mut self, replace: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(Import { from, to }) = self.import.take() else { return };
+        let Some(Import { from, to, .. }) = self.import.take() else { return };
         self.save_all(cx);
         self.status = tr("Copying…").into();
         cx.notify();
@@ -140,7 +147,7 @@ impl Workspace {
         .detach();
     }
 
-    fn import_done(&mut self, to: &Path, result: Result<Vec<PathBuf>, String>, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn import_done(&mut self, to: &Path, result: Result<Vec<PathBuf>, String>, window: &mut Window, cx: &mut Context<Self>) {
         self.reload_tree_near(to);
         let place = self.import_place(to);
         match result {
@@ -174,7 +181,7 @@ mod tests {
         std::fs::write(project.join("a.toml"), "old").unwrap();
         let from = vec![outside.join("a.toml"), outside.join("conf")];
 
-        let im = Import { from: from.clone(), to: project.clone() };
+        let im = Import { from: from.clone(), to: project.clone(), code: None };
         assert_eq!(im.existing(), vec![outside.join("a.toml").as_path()]);
         assert!(im.problem().is_none());
 
@@ -190,7 +197,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(project.join("a.toml")).unwrap(), "new");
 
         // A folder cannot go into itself.
-        assert!(Import { from: vec![project.clone()], to: project.join("conf") }.problem().is_some());
+        assert!(Import { from: vec![project.clone()], to: project.join("conf"), code: None }.problem().is_some());
         let _ = std::fs::remove_dir_all(&base);
     }
 }

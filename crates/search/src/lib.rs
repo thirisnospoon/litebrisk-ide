@@ -4,8 +4,9 @@
 //! cores. The app narrows the files with the trigram index of `index` when it can; this
 //! crate reads and matches them the same way either way.
 //!
-//! [`todo`] finds the TODO / FIXME items of the TODO tool window.
+//! [`todo`] finds the TODO / FIXME items of the TODO tool window, [`duplicates`] repeated code.
 
+pub mod duplicates;
 mod template;
 pub mod todo;
 

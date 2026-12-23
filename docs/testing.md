@@ -694,6 +694,14 @@ Folder: empty. Makes a small shop project (CRLF, a Cyrillic file and function na
 
 Checks: the four reports of Inspect Code find what is there and nothing that is used; the upgrade changes an open file as one undo step; Slow Imports advises on a slow unused import and on one that only a function uses; Compare Speed finds the faster of two functions, and does not run without code or in an untrusted project; Run Tests for Changes chooses the one test that uses a changed function; a test that fails every third time, repeated, gets the mark. `=unused`, `=typed`, `=complexity`, `=upgrade`, `=imports`, `=speed`, `=tests` and `=unreliable` stay open there for `scripts/ui-shot.ps1`.
 
+### `LITEBRISK_IDE_SMOKE_CODETOOLS=1`
+
+Folder: empty. Creates a `.venv`, a Git repository and some small files; needs Python and Git.
+
+Checks: swatches in the gutter by color literals and none by `#123` or a CSS id, the color picker opened with a click and one undo; a cron expression in words; the regular expression panel with matches, groups, a pattern stopped by the time limit and the changed pattern put back with quotes that fit; Create New Test… for a function, a method and an `async def`, and again for one that is there; a CSV file dropped into the code; debugging code found in the Commit window and removed; duplicates in the Problems window and their diff.
+
+`=hold-color`, `=hold-cron`, `=hold-regex`, `=hold-drop`, `=hold-debug` and `=hold-dup` stop at that place. Exits with code 1 on a failed check.
+
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 
 Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.

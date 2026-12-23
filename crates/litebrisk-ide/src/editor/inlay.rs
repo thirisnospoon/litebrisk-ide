@@ -109,7 +109,8 @@ impl Editor {
         let tabs = text.contains('\t');
         let previews = self.inline_previews(line);
         let notes = self.version_notes.on_line(line, text);
-        if ghost.is_none() && !tabs && previews.is_none() && notes.is_empty() {
+        let cron = self.code_notes.cron(line, text);
+        if ghost.is_none() && !tabs && previews.is_none() && notes.is_empty() && cron.is_none() {
             return std::borrow::Cow::Borrowed(hints);
         }
         let mut all = hints.to_vec();
@@ -128,6 +129,9 @@ impl Editor {
         }
         for (byte, n) in notes {
             add(Hint { byte: *byte, shown: format!("  {}", n.label), full: (!n.action.is_empty()).then(|| n.action.clone()), ghost: true });
+        }
+        if let Some((_, words)) = cron {
+            add(Hint { byte: text.len(), shown: format!("  {words}"), full: Some(words.clone()), ghost: true });
         }
         // The text system draws a tab with no width: spaces after it reach the next tab stop.
         for (byte, width) in tab_pads(text) {
@@ -219,7 +223,11 @@ impl Editor {
         let hint = self.hint_under(p);
         let on_note = hint.as_ref().is_some_and(|(line, h)| self.version_notes.on_line(*line, &self.buffer.line(*line)).iter().any(|(b, _)| *b == h.byte));
         let hand = std::mem::replace(&mut self.version_notes.hover, on_note) != on_note;
-        let tip = hint.and_then(|(_, h)| h.full).or_else(|| self.profile_details_at(p)).map(|text| (p, text));
+        let of_hint = hint.and_then(|(line, h)| {
+            let text = self.buffer.line(line);
+            self.cron_tip(line, &text).filter(|_| h.byte == text.len()).or(h.full)
+        });
+        let tip = of_hint.or_else(|| self.profile_details_at(p)).map(|text| (p, text));
         let changed = tip.as_ref().map(|t| &t.1) != self.inlays.tip.as_ref().map(|t| &t.1);
         self.inlays.tip = tip;
         changed || hand

@@ -95,6 +95,8 @@ pub struct Git {
     commit_sel: Option<usize>,
     /// Before Commit checks: the options and a commit waiting for them.
     pub(super) checks: super::commit_checks_ui::Checks,
+    /// Debugging code in the lines to commit.
+    pub(super) debug_code: super::debug_code_ui::Notice,
     /// Indices into `status.changes`: tracked changes first, then unversioned files (the
     /// Commit window order), and how many are tracked. Built once per status, not per frame.
     order: Vec<usize>,
@@ -167,6 +169,7 @@ impl Git {
             hunks: HashMap::new(),
             commit_sel: None,
             checks: Default::default(),
+            debug_code: Default::default(),
             order: Vec::new(),
             n_tracked: 0,
             commit_scroll: UniformListScrollHandle::new(),
@@ -246,6 +249,23 @@ impl Git {
         } else {
             Ok(r - 1)
         }
+    }
+
+    /// Changes whenever the status or the choice of what to commit does; cheap enough to ask
+    /// on every frame. `None` while a new status is on its way.
+    pub(super) fn commit_stamp(&self) -> Option<[u64; 4]> {
+        if self.refreshing {
+            return None;
+        }
+        let left_out: usize = self.hunks.values().map(|h| h.borrow().len()).sum();
+        Some([self.refresh_gen, self.excluded.len() as u64, self.included_untracked.len() as u64, left_out as u64])
+    }
+
+    /// The first `max` files that go into the commit and are on disk.
+    pub(super) fn committed_files(&self, max: usize) -> Vec<super::debug_code_ui::Committed> {
+        let on_disk = |c: &&FileChange| !matches!(c.status, FileStatus::Deleted | FileStatus::Conflict) && self.included(c);
+        let left_out = |c: &FileChange| self.hunks.get(&c.path).map(|h| h.borrow().clone()).unwrap_or_default();
+        self.status.changes.iter().filter(on_disk).take(max).map(|c| super::debug_code_ui::Committed::new(c, left_out(c))).collect()
     }
 
     fn included(&self, c: &FileChange) -> bool {
@@ -1729,6 +1749,8 @@ impl Workspace {
                 Theme::text_muted(),
             ))
         };
+        self.update_debug_notice(cx);
+        let debug_notice = self.render_debug_notice(cx);
         let options_button = self.commit_options_button(cx);
         let options = self.render_commit_options(cx);
         let checks_bar = self.render_commit_checks_bar(cx);
@@ -1809,6 +1831,7 @@ impl Workspace {
                             )),
                     )
                     .children(options)
+                    .children(debug_notice)
                     // While the Before Commit checks run, their progress or question takes
                     // the message box's place (the message was read when Commit was pressed).
                     .child(checks_bar.unwrap_or_else(|| {

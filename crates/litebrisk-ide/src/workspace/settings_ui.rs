@@ -110,6 +110,10 @@ pub(super) enum SetCtl {
     PackageVersions,
     LogView,
     FormatOffer,
+    ColorSwatches,
+    CronHints,
+    DropDataCode,
+    DebugCodeNotice,
     TabRows(bool),
     TabLimit(i8),
     WrapFiles,
@@ -155,7 +159,8 @@ impl SettingsDialog {
         }
         v.extend([Blink, Slide, Sticky, BookmarkNotes]);
         v.extend((0..self.fonts.len()).map(Font));
-        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Complexity, ComplexityLimit(-1), ComplexityLimit(1), EnvNames, SqlInStrings, PackageVersions, LogView, FormatOffer, Brackets, CommentMarks]);
+        v.extend([Size(-1), Size(1), Spacing(-1), Spacing(1), Inlay, CodeVision, Complexity, ComplexityLimit(-1), ComplexityLimit(1), EnvNames, SqlInStrings, PackageVersions, LogView, FormatOffer]);
+        v.extend([ColorSwatches, CronHints, DropDataCode, Brackets, CommentMarks]);
         v.extend((0..3).map(LineProblems));
         v.extend([TestFailures, LineBlame, NotebookProblems, ProfileHints, DocCommands, Whitespace, Secrets, CsvColors, DocumentTabs, Mermaid, MdTables, TemplatePreview, TranslationsTable, Spell, TabRows(false), TabRows(true), TabLimit(-1), TabLimit(1)]);
         v.extend([WrapFiles, WrapIndent, WrapExtra(-1), WrapExtra(1), Vim]);
@@ -164,7 +169,8 @@ impl SettingsDialog {
             v.extend([VimNumbers, VimClipboard, VimCtrl]);
         }
         v.extend([CommentCol, CommentSpace, Deployment]);
-        v.extend([Biome, Plots, RunHelp, ExplainErrors, ServerLinks, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks, BranchTabs, UndoLink, TeamNews, Actions, Issues, IssueBranch, CodeTours, Reformat, Imports, Cancel, Ok]);
+        v.extend([Biome, Plots, RunHelp, ExplainErrors, ServerLinks, RepeatFailure, ProjectSetup, WelcomeBack, ClipboardLinks]);
+        v.extend([BranchTabs, UndoLink, TeamNews, DebugCodeNotice, Actions, Issues, IssueBranch, CodeTours, Reformat, Imports, Cancel, Ok]);
         v
     }
 
@@ -439,6 +445,10 @@ impl Workspace {
             SetCtl::PackageVersions => self.settings_edit(|s| s.package_versions = !s.package_versions, window),
             SetCtl::LogView => self.settings_edit(|s| s.log_view = !s.log_view, window),
             SetCtl::FormatOffer => self.settings_edit(|s| s.format_offer = !s.format_offer, window),
+            SetCtl::ColorSwatches => self.settings_edit(|s| s.color_swatches = !s.color_swatches, window),
+            SetCtl::CronHints => self.settings_edit(|s| s.cron_hints = !s.cron_hints, window),
+            SetCtl::DropDataCode => self.settings_edit(|s| s.drop_data_code = !s.drop_data_code, window),
+            SetCtl::DebugCodeNotice => self.settings_edit(|s| s.debug_code_notice = !s.debug_code_notice, window),
             SetCtl::RunHelp => self.settings_edit(|s| s.run_help = !s.run_help, window),
             SetCtl::ProjectSetup => self.settings_edit(|s| s.project_setup = !s.project_setup, window),
             SetCtl::WelcomeBack => self.settings_edit(|s| s.welcome_back = !s.welcome_back, window),
@@ -725,6 +735,11 @@ impl Workspace {
             .child(checkbox("set-log-view", s.log_view, tr("Log view for log files"), tr("(levels in color, filters, following new lines)"), SetCtl::LogView, cx))
             .child(checkbox("set-format-offer", s.format_offer, tr("Offer to format JSON that is on one line"), "", SetCtl::FormatOffer, cx))
             .into_any_element();
+        let swatches = checkbox("set-swatches", s.color_swatches, tr("Show a swatch by color literals"), tr("(a click opens the color picker)"), SetCtl::ColorSwatches, cx);
+        let cron = checkbox("set-cron", s.cron_hints, tr("Say cron expressions in words"), tr("(with the next run when the mouse is over it)"), SetCtl::CronHints, cx);
+        let drop_data = checkbox("set-drop-data", s.drop_data_code, tr("Offer code that reads a dropped data file"), tr("(CSV, JSON, Excel, SQLite and others, in Python files)"), SetCtl::DropDataCode, cx);
+        let debug_code =
+            checkbox("set-debug-code", s.debug_code_notice, tr("Point out debugging code in a commit"), tr("(print(), breakpoint(), console.log() in the added lines)"), SetCtl::DebugCodeNotice, cx);
         let run_help = checkbox(
             "set-run-help",
             s.run_help,
@@ -1002,6 +1017,9 @@ impl Workspace {
                                 .child(row(tr("SQL"), sql_strings))
                                 .child(row(tr("Dependencies"), versions))
                                 .child(row(tr("Data files"), files))
+                                .child(row(tr("Colors"), swatches))
+                                .child(row(tr("Schedules"), cron))
+                                .child(row(tr("Dropped files"), drop_data))
                                 .child(row(tr("Brackets"), brackets))
                                 .child(row(tr("Comments"), comment_marks))
                                 .child(row(tr("Inline problems"), line_problems))
@@ -1072,6 +1090,7 @@ impl Workspace {
                                 .child(row("", branch_tabs))
                                 .child(row("", undo_link))
                                 .child(row("", team_news))
+                                .child(row("", debug_code))
                                 .child(div().text_size(ui_px(11.)).text_color(Theme::text_dim()).pt(px(8.)).pb(px(2.)).child(tr("TOOLS › GITHUB")))
                                 .child(row("", actions))
                                 .child(row("", issues))

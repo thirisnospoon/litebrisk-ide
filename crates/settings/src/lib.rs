@@ -160,6 +160,14 @@ pub struct Settings {
     pub log_view: bool,
     /// Offer to format JSON that is on one line.
     pub format_offer: bool,
+    /// Editor › Appearance: a swatch before every color literal; a click opens the color picker.
+    pub color_swatches: bool,
+    /// Cron expressions in words at the end of their line, with the next run on hover.
+    pub cron_hints: bool,
+    /// A data file dropped into a Python file offers the code that reads it.
+    pub drop_data_code: bool,
+    /// The Commit window points out forgotten `print()` and `breakpoint()` in the lines it adds.
+    pub debug_code_notice: bool,
     /// Editor › Appearance: matching brackets coloured by nesting depth.
     pub rainbow_brackets: bool,
     /// Comments that begin with `!`, `?`, TODO or FIXME in a colour of their own.
@@ -393,6 +401,10 @@ impl Default for Settings {
             package_versions: true,
             log_view: true,
             format_offer: true,
+            color_swatches: true,
+            cron_hints: true,
+            drop_data_code: true,
+            debug_code_notice: true,
             rainbow_brackets: true,
             comment_marks: true,
             line_problems: LineProblems::All,
@@ -430,6 +442,10 @@ static PACKAGE_VERSIONS: AtomicBool = AtomicBool::new(true);
 static LOG_VIEW: AtomicBool = AtomicBool::new(true);
 static FORMAT_OFFER: AtomicBool = AtomicBool::new(true);
 static UNRELIABLE_TESTS: AtomicBool = AtomicBool::new(true);
+static COLOR_SWATCHES: AtomicBool = AtomicBool::new(true);
+static CRON_HINTS: AtomicBool = AtomicBool::new(true);
+static DROP_DATA_CODE: AtomicBool = AtomicBool::new(true);
+static DEBUG_CODE_NOTICE: AtomicBool = AtomicBool::new(true);
 static CELEBRATE_TESTS: AtomicBool = AtomicBool::new(true);
 static RAINBOW_BRACKETS: AtomicBool = AtomicBool::new(true);
 static COMMENT_MARKS: AtomicBool = AtomicBool::new(true);
@@ -623,6 +639,10 @@ fn read(p: &Path) -> Settings {
             s.package_versions = flag("package_versions").unwrap_or(s.package_versions);
             s.log_view = flag("log_view").unwrap_or(s.log_view);
             s.format_offer = flag("format_offer").unwrap_or(s.format_offer);
+            s.color_swatches = flag("color_swatches").unwrap_or(s.color_swatches);
+            s.cron_hints = flag("cron_hints").unwrap_or(s.cron_hints);
+            s.drop_data_code = flag("drop_data_code").unwrap_or(s.drop_data_code);
+            s.debug_code_notice = flag("debug_code_notice").unwrap_or(s.debug_code_notice);
             s.rainbow_brackets = flag("rainbow_brackets").unwrap_or(s.rainbow_brackets);
             s.comment_marks = flag("comment_marks").unwrap_or(s.comment_marks);
             s.line_blame = flag("line_blame").unwrap_or(s.line_blame);
@@ -697,6 +717,10 @@ pub fn apply(s: &Settings) {
     PACKAGE_VERSIONS.store(s.package_versions, Ordering::Relaxed);
     LOG_VIEW.store(s.log_view, Ordering::Relaxed);
     FORMAT_OFFER.store(s.format_offer, Ordering::Relaxed);
+    COLOR_SWATCHES.store(s.color_swatches, Ordering::Relaxed);
+    CRON_HINTS.store(s.cron_hints, Ordering::Relaxed);
+    DROP_DATA_CODE.store(s.drop_data_code, Ordering::Relaxed);
+    DEBUG_CODE_NOTICE.store(s.debug_code_notice, Ordering::Relaxed);
     CELEBRATE_TESTS.store(s.celebrate_tests, Ordering::Relaxed);
     UNRELIABLE_TESTS.store(s.unreliable_tests, Ordering::Relaxed);
     RAINBOW_BRACKETS.store(s.rainbow_brackets, Ordering::Relaxed);
@@ -862,6 +886,10 @@ fn to_json(s: &Settings) -> serde_json::Value {
         "package_versions": s.package_versions,
         "log_view": s.log_view,
         "format_offer": s.format_offer,
+        "color_swatches": s.color_swatches,
+        "cron_hints": s.cron_hints,
+        "drop_data_code": s.drop_data_code,
+        "debug_code_notice": s.debug_code_notice,
         "rainbow_brackets": s.rainbow_brackets,
         "comment_marks": s.comment_marks,
         "line_problems": s.line_problems.as_str(),
@@ -1091,6 +1119,22 @@ pub fn sql_in_strings() -> bool {
 
 pub fn package_versions() -> bool {
     PACKAGE_VERSIONS.load(Ordering::Relaxed)
+}
+
+pub fn color_swatches() -> bool {
+    COLOR_SWATCHES.load(Ordering::Relaxed)
+}
+
+pub fn cron_hints() -> bool {
+    CRON_HINTS.load(Ordering::Relaxed)
+}
+
+pub fn drop_data_code() -> bool {
+    DROP_DATA_CODE.load(Ordering::Relaxed)
+}
+
+pub fn debug_code_notice() -> bool {
+    DEBUG_CODE_NOTICE.load(Ordering::Relaxed)
 }
 
 /// Matching brackets coloured by nesting depth.
@@ -1338,6 +1382,10 @@ mod tests {
             package_versions: false,
             log_view: false,
             format_offer: false,
+            color_swatches: false,
+            cron_hints: false,
+            drop_data_code: false,
+            debug_code_notice: false,
             rainbow_brackets: false,
             comment_marks: false,
             line_problems: LineProblems::Caret,
@@ -1447,6 +1495,10 @@ mod tests {
             "package_versions": true,
             "log_view": true,
             "format_offer": true,
+            "color_swatches": true,
+            "cron_hints": true,
+            "drop_data_code": true,
+            "debug_code_notice": true,
             "rainbow_brackets": true,
             "comment_marks": true,
             "line_problems": "all",

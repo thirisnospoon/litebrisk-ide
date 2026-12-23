@@ -255,6 +255,22 @@ impl Editor {
         }
     }
 
+    /// Selects these bytes and shows them.
+    pub fn select_bytes(&mut self, r: Range<usize>, cx: &mut Context<Self>) {
+        let rope = self.buffer.rope();
+        let at = |b: usize| rope.byte_to_char(b.min(rope.len_bytes()));
+        let (anchor, head) = (at(r.start), at(r.end));
+        self.buffer.selections = vec![Selection { anchor, head, goal_col: None }];
+        self.center_caret();
+        cx.notify();
+    }
+
+    /// The byte of the text at a point of the window; the caret's when nothing is drawn there.
+    pub fn byte_at(&self, p: gpui::Point<gpui::Pixels>) -> usize {
+        let at = self.pos_for_point(p).unwrap_or(self.buffer.primary().head);
+        self.buffer.rope().char_to_byte(at)
+    }
+
     /// Extract Method (Ctrl+Alt+M) on the selection (or the statement at the caret): a new
     /// function or method named `extracted` (made unique) and its call, as one undo step;
     /// both names are then selected, so typing renames them together.
