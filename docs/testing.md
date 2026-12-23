@@ -682,6 +682,12 @@ Folder: empty. Needs a Python; the JavaScript part opens a page in Chrome or Edg
 
 Debugs a Compound of two programs with one shared breakpoint: the second stop does not take the window from the first, a step moves only its own program, the waiting one comes to the front, a page's JavaScript is debugged beside them, all stop at once. Then a script and a unittest fail and are run again until their exception, past a breakpoint, and a failure that does not come back is told. A profile shows its times at the `def` lines until an edit. The memory list shows a running program and stops it. Exits with code 1 on a failed check. `=debug`, `=repeat`, `=profile` and `=memory` stop there and leave the window open.
 
+### `LITEBRISK_IDE_SMOKE_QUALITY=1`
+
+Folder: empty. Makes a small shop project (CRLF, a Cyrillic file and function name) in a new Git repository and commits there: never on a real project. Needs Git, ruff and a Python with pytest.
+
+Checks: the four reports of Inspect Code find what is there and nothing that is used; the upgrade changes an open file as one undo step; Slow Imports advises on a slow unused import and on one that only a function uses; Compare Speed finds the faster of two functions, and does not run without code or in an untrusted project; Run Tests for Changes chooses the one test that uses a changed function; a test that fails every third time, repeated, gets the mark. `=unused`, `=typed`, `=complexity`, `=upgrade`, `=imports`, `=speed`, `=tests` and `=unreliable` stay open there for `scripts/ui-shot.ps1`.
+
 ### `LITEBRISK_IDE_SMOKE_CELLS=1`
 
 Folder: empty. Writes `app/load.py` with `# %%` cells and `notes.log`.

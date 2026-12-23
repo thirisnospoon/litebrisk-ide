@@ -5,12 +5,14 @@
 `python -m litebrisk_unittest --doctest [-v] [-o FLAG] file.py[::name] ...` for
 `python -m doctest ...`. The IDE swaps the module only for the process it starts.
 """
+import copy
 import doctest
 import importlib
 import importlib.util
 import inspect
 import json
 import os
+import random
 import sys
 import time
 import unittest
@@ -18,6 +20,20 @@ import unittest
 from litebrisk_pytest import error_info
 
 _out = None
+
+
+def _number(name):
+    try:
+        return int(os.environ.get(name, ""))
+    except ValueError:
+        return None
+
+
+# "Run Repeatedly" and "Random Order", as in the pytest plugin.
+_repeat = _number("LITEBRISK_IDE_TESTS_REPEAT") or 1
+_until_failure = os.environ.get("LITEBRISK_IDE_TESTS_UNTIL_FAILURE") == "1"
+_seed = _number("LITEBRISK_IDE_TESTS_SEED")
+_MAX_ITEMS = 5000
 
 
 def _emit(**ev):
@@ -52,6 +68,44 @@ def _failed_import(test):
 
 def _info(test):
     """Node id (`rel/path.py::Class::method`, as pytest's), file and 1-based line."""
+    node, f, line = _place(test)
+    run = getattr(test, "_litebrisk_run", None)
+    return (node if run is None else "%s[run %d]" % (node, run)), f, line
+
+
+def _again(test, run):
+    new = copy.copy(test)
+    new._litebrisk_run = run
+    return new
+
+
+def _arranged(suite):
+    """The tests in the asked order and number; the suite itself when nothing is asked."""
+    if _seed is None and _repeat <= 1:
+        return suite
+    tests = list(_flat(suite))
+    if _seed is not None:
+        print("random order, seed %d" % _seed, file=sys.stderr)
+        rng = random.Random(_seed)
+        weights = {}
+
+        def key(test):
+            out, at = [], ""
+            for part in _place(test)[0].split("::"):
+                at += "::" + part
+                if at not in weights:
+                    weights[at] = rng.random()
+                out.append(weights[at])
+            return out
+
+        tests.sort(key=key)
+    if _repeat > 1 and tests:
+        rounds = max(2, min(_repeat, _MAX_ITEMS // len(tests)))
+        tests = [t if _failed_import(t) else _again(t, n) for n in range(1, rounds + 1) for t in tests if n == 1 or not _failed_import(t)]
+    return unittest.TestSuite(tests)
+
+
+def _place(test):
     if isinstance(test, doctest.DocTestCase):
         dt = test._dt_test
         f = dt.filename or ""
@@ -154,9 +208,12 @@ class LitebriskRunner(unittest.TextTestRunner):
 
     def run(self, test):
         _emit(event="session", rootdir=os.getcwd())
+        test = _arranged(test)
+        if _until_failure:
+            self.failfast = True
         tests = []
         for t in _flat(test):
-            if _failed_import(t):
+            if _failed_import(t) or _until_failure and getattr(t, "_litebrisk_run", 1) > 1:
                 continue
             node, f, line = _info(t)
             tests.append({"id": node, "file": f, "line": line})

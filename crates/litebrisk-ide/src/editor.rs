@@ -217,7 +217,7 @@ pub struct Editor {
     /// The buffer version and text each checker's results were found in: their problem and
     /// fix positions are in it (a rope copy shares its storage). Checkers report at different
     /// times, so the shown problems can come from different versions.
-    source_base: [(u64, text::TextRope); 8],
+    source_base: [(u64, text::TextRope); 9],
     /// The version of the latest results.
     pub diag_version: u64,
     /// The buffer version last handed to ruff (the workspace schedules checks).
@@ -362,10 +362,12 @@ pub enum DiagSource {
     Eslint = 6,
     /// Environment variables no `.env` file has (workspace/env_ui.rs).
     Env = 7,
+    /// Functions over the complexity limit (workspace/complexity_ui.rs).
+    Complexity = 8,
 }
 
 /// The problems of each checker, by [`DiagSource`]; shared with background work.
-type Found = [std::sync::Arc<[Diagnostic]>; 8];
+type Found = [std::sync::Arc<[Diagnostic]>; 9];
 
 /// Events for the workspace.
 pub enum EditorEvent {

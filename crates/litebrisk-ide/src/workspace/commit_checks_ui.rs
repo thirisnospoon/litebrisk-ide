@@ -45,6 +45,8 @@ struct Run {
 enum Stage {
     Fixing,
     Analyzing,
+    /// Looking for the tests the committed changes can affect.
+    Choosing,
     /// Waiting for this run configuration to finish.
     Tests(String),
     /// A check found a problem. `after_tests`: Commit Anyway commits (else Run tests is next).
@@ -262,7 +264,11 @@ impl Workspace {
 
     /// Run the chosen configuration and wait for it (`commit_checks_run_finished`).
     fn checks_tests(&mut self, gen: u64, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(name) = self.commit_options(cx).tests().map(str::to_string) else {
+        let opts = self.commit_options(cx);
+        if opts.for_changes() {
+            return self.checks_choose_tests(gen, window, cx);
+        }
+        let Some(name) = opts.tests().map(str::to_string) else {
             return self.checks_commit(gen, cx);
         };
         self.reload_runs(cx);
@@ -271,6 +277,34 @@ impl Workspace {
             self.checks_stage(gen, ask(trf("Run tests: there is no run configuration '{name}'", &[("name", &name)])), cx);
             return;
         };
+        self.checks_run(gen, cfg, window, cx);
+    }
+
+    /// The tests the committed files can affect; the commit goes on when there are none.
+    fn checks_choose_tests(&mut self, gen: u64, window: &mut Window, cx: &mut Context<Self>) {
+        let files = self.git(cx).and_then(|g| g.checks.run.as_ref().map(|r| r.req.files.iter().map(|c| c.path.clone()).collect()));
+        if !self.checks_stage(gen, Stage::Choosing, cx) {
+            return;
+        }
+        let chosen = move |this: &mut Self, cfg: Result<Option<run::RunConfig>, String>, window: &mut Window, cx: &mut Context<Self>| {
+            // Cancelled meanwhile.
+            if !this.checks_stage(gen, Stage::Choosing, cx) {
+                return;
+            }
+            match cfg {
+                Ok(Some(cfg)) => this.checks_run(gen, cfg, window, cx),
+                Ok(None) => this.checks_commit(gen, cx),
+                Err(text) => {
+                    this.checks_stage(gen, Stage::Ask { text, review: None, after_tests: true }, cx);
+                }
+            }
+        };
+        self.commit_tests(files.unwrap_or_default(), chosen, window, cx);
+    }
+
+    fn checks_run(&mut self, gen: u64, cfg: run::RunConfig, window: &mut Window, cx: &mut Context<Self>) {
+        let name = cfg.name.clone();
+        let ask = |text: String| Stage::Ask { text, review: None, after_tests: true };
         if self.runs.panel.as_ref().is_some_and(|p| p.read(cx).running_named(&name)) {
             self.checks_stage(gen, ask(trf("Run tests: '{name}' is already running", &[("name", &name)])), cx);
             return;
@@ -375,6 +409,7 @@ impl Workspace {
         Some(match &self.git(cx)?.checks.run.as_ref()?.stage {
             Stage::Fixing => tr("reformatting").into(),
             Stage::Analyzing => tr("analyzing code").into(),
+            Stage::Choosing => tr("choosing tests").into(),
             Stage::Tests(n) => trf("running '{name}'", &[("name", n)]),
             Stage::Ask { .. } => tr("waiting for an answer").into(),
         })
@@ -436,7 +471,11 @@ impl Workspace {
         } else {
             Vec::new()
         };
-        let chosen: SharedString = o.test_config.clone().unwrap_or_else(|| tr("Choose configuration").into()).into();
+        let chosen: SharedString = match &o.test_config {
+            _ if o.changed_tests => tr("Tests for the changes").into(),
+            Some(name) => name.clone().into(),
+            None => tr("Choose configuration").into(),
+        };
         let tests_row = div()
             .flex()
             .items_center()
@@ -466,44 +505,43 @@ impl Workspace {
                     })),
             );
         let list = picking.then(|| {
-            let items: Vec<gpui::AnyElement> = if configs.is_empty() {
-                vec![div()
-                    .px(px(6.))
-                    .text_color(Theme::text_muted())
-                    .child(tr("No run configurations: add one in Run › Edit Configurations…"))
-                    .into_any_element()]
-            } else {
-                configs
-                    .into_iter()
-                    .enumerate()
-                    .map(|(i, name)| {
-                        let on = o.test_config.as_deref() == Some(name.as_str());
-                        div()
-                            .id(("opt-config", i))
-                            .h(ui_px(22.))
-                            .px(px(6.))
-                            .flex()
-                            .items_center()
-                            .rounded(px(4.))
-                            .cursor_pointer()
-                            .when(on, |d| d.bg(Theme::selection_row()))
-                            .hover(|s| s.bg(Theme::hover_row()))
-                            .child(div().min_w_0().overflow_hidden().one_line().child(name.clone()))
-                            .on_click(cx.listener(move |this, _, _, cx| {
-                                let name = name.clone();
-                                this.set_commit_option(
-                                    move |o| {
-                                        o.test_config = Some(name);
-                                        o.run_tests = true;
-                                    },
-                                    cx,
-                                );
-                                this.checks_do(cx, |c| c.picking = false);
-                            }))
-                            .into_any_element()
-                    })
-                    .collect()
-            };
+            let none = configs.is_empty().then(|| {
+                let text = tr("No run configurations: add one in Run › Edit Configurations…");
+                div().px(px(6.)).text_color(Theme::text_muted()).child(text).into_any_element()
+            });
+            // The tests for the changes, then the configurations.
+            let items = std::iter::once(None)
+                .chain(configs.into_iter().map(Some))
+                .enumerate()
+                .map(|(i, name)| {
+                    let on = if name.is_none() { o.changed_tests } else { !o.changed_tests && o.test_config == name };
+                    let label = name.clone().unwrap_or_else(|| tr("Tests for the changes").into());
+                    div()
+                        .id(("opt-config", i))
+                        .h(ui_px(22.))
+                        .px(px(6.))
+                        .flex()
+                        .items_center()
+                        .rounded(px(4.))
+                        .cursor_pointer()
+                        .when(on, |d| d.bg(Theme::selection_row()))
+                        .hover(|s| s.bg(Theme::hover_row()))
+                        .child(div().min_w_0().overflow_hidden().one_line().child(label))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            let name = name.clone();
+                            this.set_commit_option(
+                                move |o| {
+                                    o.changed_tests = name.is_none();
+                                    o.test_config = name.or(o.test_config.take());
+                                    o.run_tests = true;
+                                },
+                                cx,
+                            );
+                            this.checks_do(cx, |c| c.picking = false);
+                        }))
+                        .into_any_element()
+                });
+            let items: Vec<gpui::AnyElement> = items.chain(none).collect();
             div()
                 .id("opt-config-list")
                 .ml(px(20.))

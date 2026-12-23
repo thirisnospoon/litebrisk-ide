@@ -2,8 +2,10 @@
 
 use super::{RunEvent, RunTab, TerminalPanel};
 use gpui::Context;
+use run::pytest::{split_run, Repeat};
 use run::test_error::TestError;
 use run::{RunConfig, TestStatus};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 #[derive(Clone)]
@@ -27,9 +29,12 @@ pub(super) fn node_config(root: &Path, run: &RunTab, i: usize) -> Option<RunConf
     let f = run.tests.as_ref()?.tree();
     let n = f.tree.nodes.get(i)?;
     if i == 0 {
-        return Some(run.cfg.clone());
+        let mut cfg = run.cfg.clone();
+        Repeat::forget(&mut cfg.env);
+        return Some(cfg);
     }
-    let parts = run::split_nodeid(&n.id);
+    // One run of a repeated test: the test.
+    let parts = run::split_nodeid(split_run(&n.id).0);
     let mut file = n.file.clone().or_else(|| f.tree.rootdir.as_ref().map(|d| d.join(parts[0])))?;
     if !file.is_absolute() {
         file = run.cmd.cwd.join(file);
@@ -40,18 +45,22 @@ pub(super) fn node_config(root: &Path, run: &RunTab, i: usize) -> Option<RunConf
     cfg.working_directory = run::relativize(root, &run.cmd.cwd);
     cfg.interpreter = run.cfg.interpreter.clone();
     cfg.env = run.cfg.env.clone();
+    Repeat::forget(&mut cfg.env);
     cfg.env_files = run.cfg.env_files.clone();
     cfg.interpreter_options = run.cfg.interpreter_options.clone();
     Some(cfg)
 }
 
+/// The failed tests with what failed them; of a repeated test the first failure.
 pub(super) fn failures(root: &Path, run: &RunTab) -> Vec<TestFailure> {
     let Some(tests) = &run.tests else { return Vec::new() };
     let failed: Vec<(usize, String, Option<PathBuf>, Box<TestError>)> = {
         let f = tests.tree();
         let nodes = f.tree.nodes.iter().enumerate();
         let failed = nodes.filter(|(_, n)| n.is_test && matches!(n.status, TestStatus::Failed | TestStatus::Error));
-        failed.filter_map(|(i, n)| Some((i, n.id.clone(), n.file.clone(), n.error.clone()?))).take(MAX_FAILURES).collect()
+        let mut seen = HashSet::new();
+        let failed = failed.filter_map(|(i, n)| Some((i, split_run(&n.id).0.to_string(), n.file.clone(), n.error.clone()?)));
+        failed.filter(|f| seen.insert(f.1.clone())).take(MAX_FAILURES).collect()
     };
     let shown = failed.into_iter().filter_map(|(i, id, file, mut error)| {
         if let Some((at, _)) = error.message.char_indices().nth(MAX_MESSAGE) {

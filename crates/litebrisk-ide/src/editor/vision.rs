@@ -11,6 +11,9 @@
 //! it was on screen.
 //!
 //! Off for files over [`MAX_LINES`], outside Python, in diff viewers and one-line fields.
+//!
+//! A complex function has its complexity on the same line, when that inspection is on
+//! (`workspace/complexity_ui.rs`), also with the usage counts off.
 
 use super::{line_height, Editor, EditorEvent};
 use gpui::{Bounds, Context, Pixels, Point};
@@ -34,6 +37,8 @@ pub struct VisionDef {
     /// The label's indent (columns), the definition's.
     pub indent: usize,
     pub target: Target,
+    /// `Class.method`.
+    pub full: String,
 }
 
 /// What the workspace counts for an editor.
@@ -57,8 +62,12 @@ pub(super) struct Vision {
     shown: Vec<usize>,
     /// The display row of each label in `shown` when lines do not wrap.
     rows: Vec<usize>,
-    /// Bumped when `defs` change.
+    /// Bumped when `defs` or `notes` change.
     defs_gen: u64,
+    /// The complexity of complex functions, by [`VisionDef::full`], in the order of the text.
+    notes: HashMap<String, Vec<String>>,
+    /// The usage counts are shown.
+    usages: bool,
     /// What `shown` and `rows` are for: (line count, folds, `defs_gen`).
     key: Option<(usize, u64, u64)>,
     /// Counts by name, kept until new ones arrive (a stale count beats a blank).
@@ -81,11 +90,12 @@ pub(super) struct Vision {
 /// of module-level classes; dunder methods have none (their usages are implicit).
 fn defs_of(outline: &[OutlineItem], line_text: impl Fn(usize) -> String, n_lines: usize) -> Vec<VisionDef> {
     let mut out: Vec<VisionDef> = Vec::new();
-    let mut classes: Vec<bool> = Vec::new();
+    let mut classes: Vec<Option<&str>> = Vec::new();
     for it in outline {
         classes.truncate(it.depth);
-        let in_class = it.depth == 1 && classes.first() == Some(&true);
-        classes.push(it.kind == OutlineKind::Class);
+        let class = classes.first().copied().flatten().filter(|_| it.depth == 1);
+        let in_class = class.is_some();
+        classes.push((it.kind == OutlineKind::Class).then_some(it.name.as_str()));
         let wanted = match it.kind {
             OutlineKind::Class | OutlineKind::Function => it.depth == 0,
             OutlineKind::Method => in_class,
@@ -120,7 +130,8 @@ fn defs_of(outline: &[OutlineItem], line_text: impl Fn(usize) -> String, n_lines
         if out.last().is_some_and(|d| d.line >= line) {
             continue;
         }
-        out.push(VisionDef { line, def_line: it.line, col, indent, target: Target { name: it.name.clone(), method: it.kind == OutlineKind::Method } });
+        let full = class.map_or_else(|| it.name.clone(), |c| format!("{c}.{}", it.name));
+        out.push(VisionDef { line, def_line: it.line, col, indent, target: Target { name: it.name.clone(), method: it.kind == OutlineKind::Method }, full });
     }
     out
 }
@@ -155,7 +166,7 @@ pub fn label(n: usize) -> String {
 
 impl Editor {
     fn vision_enabled(&self) -> bool {
-        settings::code_vision_usages()
+        (settings::code_vision_usages() || settings::complexity_limit().is_some() && !self.vision.notes.is_empty())
             && self.show_gutter
             && !self.is_field
             && !self.diff_bg
@@ -237,10 +248,16 @@ impl Editor {
             }
             self.vision.from = Some(outline);
         }
+        if self.vision.usages != settings::code_vision_usages() {
+            self.vision.usages = !self.vision.usages;
+            self.vision.defs_gen += 1;
+        }
         let folds = self.folds.hidden.iter().fold(self.folds.hidden.len() as u64, |h, &(a, z)| h.wrapping_mul(31).wrapping_add((a as u64) << 20 ^ z as u64));
         let key = (self.buffer.len_lines(), folds, self.vision.defs_gen);
         if self.vision.key != Some(key) {
-            let shown: Vec<usize> = self.vision.defs.iter().map(|d| d.line).filter(|&l| !self.line_hidden(l)).collect();
+            let wanted = |i: usize| self.vision.usages || self.vision_note(i).is_some();
+            let shown: Vec<usize> =
+                self.vision.defs.iter().enumerate().filter(|(i, d)| !self.line_hidden(d.line) && wanted(*i)).map(|(_, d)| d.line).collect();
             let anchor = if shown == self.vision.shown { None } else { self.vision_anchor(view_h) };
             self.vision.shown = shown;
             self.vision.key = Some(key);
@@ -250,7 +267,32 @@ impl Editor {
             self.refresh_wrap();
             self.vision_restore(anchor);
         }
-        self.vision_ask(view_h, cx);
+        if self.vision.usages {
+            self.vision_ask(view_h, cx);
+        }
+    }
+
+    /// The complexity of complex functions: (`Class.method`, what to say), in the order of
+    /// the text.
+    pub fn set_vision_notes(&mut self, notes: Vec<(String, String)>, cx: &mut Context<Self>) {
+        let mut by_name: HashMap<String, Vec<String>> = HashMap::new();
+        for (name, note) in notes {
+            by_name.entry(name).or_default().push(note);
+        }
+        if by_name != self.vision.notes {
+            self.vision.notes = by_name;
+            self.vision.defs_gen += 1;
+            cx.notify();
+        }
+    }
+
+    /// The note of definition `i`; of several with one name (a property and its setter) each
+    /// has its own.
+    fn vision_note(&self, i: usize) -> Option<&str> {
+        let d = &self.vision.defs[i];
+        let notes = self.vision.notes.get(&d.full)?;
+        let before = self.vision.defs[..i].iter().filter(|o| o.full == d.full).count();
+        notes.get(before).map(String::as_str).filter(|n| !n.is_empty())
     }
 
     /// The line to keep in place when labels come or go: the caret's when it is on screen,
@@ -345,8 +387,9 @@ impl Editor {
         }
         let i = self.vision.defs.binary_search_by_key(&line, |d| d.line).ok()?;
         let d = &self.vision.defs[i];
-        let text = self.vision.counts.get(&d.target).map(|&n| label(n)).unwrap_or_default();
-        Some((text, d.indent))
+        let usages = self.vision.counts.get(&d.target).filter(|_| self.vision.usages).map(|&n| label(n));
+        let parts: Vec<String> = usages.into_iter().chain(self.vision_note(i).map(str::to_string)).collect();
+        Some((parts.join("  ·  "), d.indent))
     }
 
     /// The label under `p`: its line.
@@ -427,6 +470,7 @@ mod tests {
         let got: Vec<(usize, usize, usize, &str, bool)> = defs.iter().map(|d| (d.line, d.def_line, d.col, d.target.name.as_str(), d.target.method)).collect();
         assert_eq!(got, [(0, 0, 6, "Shape", false), (3, 6, 8, "area", true), (7, 7, 4, "main", false)]);
         assert_eq!(defs[1].indent, 4);
+        assert_eq!(defs.iter().map(|d| d.full.as_str()).collect::<Vec<_>>(), ["Shape", "Shape.area", "main"]);
     }
 
     #[test]

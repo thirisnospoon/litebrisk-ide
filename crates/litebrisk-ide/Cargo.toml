@@ -15,6 +15,7 @@ platform.workspace = true
 keymap.workspace = true
 text.workspace = true
 project.workspace = true
+quality.workspace = true
 syntax.workspace = true
 terminal.workspace = true
 git.workspace = true

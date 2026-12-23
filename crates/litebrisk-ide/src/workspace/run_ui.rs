@@ -122,6 +122,7 @@ impl Workspace {
                 if let Some(t) = tests {
                     this.tests_ended(*tab, (!stopped).then_some(t.count), cx);
                     this.take_test_results(&t.results, cx);
+                    this.record_outcomes(t, *took, cx);
                     let passed = t.results.iter().filter(|r| r.2 == run::TestStatus::Passed);
                     crate::my_day::tests_passed(passed.map(|r| (&r.0, r.1.as_str())));
                     this.take_test_failures(name, *stopped, t, cx);
@@ -165,12 +166,14 @@ impl Workspace {
             RunEvent::Menu(at, more) => this.open_console_menu(*at, *more, cx),
             RunEvent::RunTests(cfg) => this.launch_context((**cfg).clone(), false, window, cx),
             RunEvent::TestMenu(m) => this.test_menu(m, cx),
+            RunEvent::TestsMenu(at) => this.tests_menu(*at, cx),
             RunEvent::RepeatFailure(f) => this.repeat_failure((**f).clone(), window, cx),
             RunEvent::OpenInTerminal(cmd) => this.open_in_terminal(cmd, window, cx),
             RunEvent::AutoTestToggled(on, name) => this.auto_test_toggled(*on, name, window, cx),
         })
         .detach();
         self.runs.panel = Some(p.clone());
+        self.load_unreliable_tests(cx);
         p
     }
 
@@ -404,6 +407,9 @@ impl Workspace {
                 }
             }),
         );
+        if let Some(cfg) = &m.run {
+            entries.splice(1..1, self.repeat_entries(cfg));
+        }
         self.open_menu(m.at, entries, cx);
     }
 

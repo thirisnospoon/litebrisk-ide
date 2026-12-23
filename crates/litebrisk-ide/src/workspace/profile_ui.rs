@@ -27,11 +27,30 @@ const MAX_ROWS: usize = 1000;
 pub struct Profiler {
     pub focus: FocusHandle,
     model: Option<Entity<ProfileModel>>,
+    /// The Slow Imports tab is shown instead of the functions.
+    pub show_imports: bool,
+    pub imports: super::slow_imports_ui::SlowImports,
+}
+
+/// A tab of the Profiler's header.
+pub(super) fn view_tab(id: &'static str, label: &'static str, on: bool) -> gpui::Stateful<gpui::Div> {
+    div()
+        .id(id)
+        .flex_none()
+        .px(px(8.))
+        .py(px(3.))
+        .rounded(px(5.))
+        .cursor_pointer()
+        .text_size(ui_px(13.))
+        .text_color(if on { Theme::text() } else { Theme::text_muted() })
+        .when(on, |d| d.bg(Theme::selection_row()))
+        .when(!on, |d| d.hover(|s| s.bg(Theme::hover_row())))
+        .child(label)
 }
 
 impl Profiler {
     pub fn new(cx: &mut Context<Workspace>) -> Self {
-        Self { focus: cx.focus_handle(), model: None }
+        Self { focus: cx.focus_handle(), model: None, show_imports: false, imports: Default::default() }
     }
 
     /// Whether there is a profile to show (the stripe button shows then).
@@ -224,6 +243,7 @@ impl Workspace {
                         let m = this.profile_model(window, cx);
                         m.update(cx, |m, cx| m.set_stats(Stats { rows, total, name, hints, since }, cx));
                         this.bottom = Some(BottomTool::Profiler);
+                        this.profile.show_imports = false;
                         this.push_all_profile_hints(cx);
                     }
                     Err(e) => this.show_toast(trf("Profile of '{name}': {e}", &[("name", &name), ("e", &e)]), true, cx),
@@ -295,17 +315,17 @@ impl Workspace {
     pub(super) fn toggle_profiler_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.profile_model(window, cx);
         self.toggle_bottom(BottomTool::Profiler, window, cx);
-        if self.bottom == Some(BottomTool::Profiler) && self.profile.has_profile(cx) {
+        if self.bottom == Some(BottomTool::Profiler) && (self.profile.show_imports || self.profile.has_profile(cx)) {
             window.focus(&self.profile.focus);
         }
         cx.notify();
     }
 
-    pub(super) fn render_profiler(&self) -> gpui::AnyElement {
-        match &self.profile.model {
-            Some(m) => m.clone().into_any_element(),
-            None => no_profile().into_any_element(),
+    pub(super) fn render_profiler(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui::AnyElement {
+        if self.profile.show_imports {
+            return self.render_slow_imports(cx);
         }
+        self.profile_model(window, cx).into_any_element()
     }
 
     // --- Smoke --------------------------------------------------------------------------
@@ -468,14 +488,21 @@ impl ProfileModel {
     }
 }
 
+/// The header's title and tabs.
+fn tabs(cx: &Context<ProfileModel>) -> [gpui::AnyElement; 3] {
+    let imports = view_tab("prof-imports", tr("Slow Imports"), false).on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::SlowImports))));
+    [crate::ui_kit::tool_title(tr("Profiler")).into_any_element(), view_tab("prof-functions", tr("Functions"), true).into_any_element(), imports.into_any_element()]
+}
+
 /// The window before the first profile.
-fn no_profile() -> gpui::Div {
-    div().p(px(10.)).text_size(ui_px(13.)).text_color(Theme::text_dim()).child(tr("No profile yet: Run › Profile"))
+fn no_profile(cx: &Context<ProfileModel>) -> gpui::Div {
+    let text = div().p(px(10.)).text_size(ui_px(13.)).text_color(Theme::text_dim()).child(tr("No profile yet: Run › Profile"));
+    div().size_full().flex().flex_col().child(crate::ui_kit::tool_header().border_b_1().border_color(Theme::divider()).children(tabs(cx))).child(text)
 }
 
 impl Render for ProfileModel {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let Some(p) = &self.stats else { return no_profile().into_any_element() };
+        let Some(p) = &self.stats else { return no_profile(cx).into_any_element() };
         let root = self.root.clone();
         let (sort, desc) = (self.sort, self.desc);
         let col = |i: usize, by: SortBy, title: &'static str, w: Option<f32>| {
@@ -516,7 +543,7 @@ impl Render for ProfileModel {
             .h(px(crate::ui_kit::header_h()))
             .border_b_1()
             .border_color(Theme::divider())
-            .child(crate::ui_kit::tool_title(tr("Profiler")))
+            .children(tabs(cx))
             .child(
                 div()
                     .id("prof-rerun")

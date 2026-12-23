@@ -39,6 +39,12 @@ pub fn wrap(cmd: &mut Command, cfg: &RunConfig, data: &Path) {
     let at = split_args(&cfg.interpreter_options).len().min(cmd.args.len());
     let extra = ["-m".to_string(), "coverage".into(), "run".into(), format!("--data-file={}", data.display())];
     cmd.args.splice(at..at, extra);
+    // Which test ran which line, for Run Tests for Changes; the pytest plugin tells coverage
+    // when a test begins. The default measurement of new Pythons cannot tell tests apart.
+    cmd.env.insert("LITEBRISK_IDE_TEST_CONTEXTS".into(), "1".into());
+    if matches!(cfg.kind, crate::RunKind::Pytest) && std::env::var_os("COVERAGE_CORE").is_none() {
+        cmd.env.entry("COVERAGE_CORE".into()).or_insert_with(|| "ctrace".into());
+    }
 }
 
 /// `python -m coverage json` for a finished run: run it in `cwd` (paths in the report are

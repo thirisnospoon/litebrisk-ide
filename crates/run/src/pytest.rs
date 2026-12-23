@@ -2,6 +2,7 @@
 //! and helpers for context configurations and "Rerun Failed Tests".
 
 use crate::Command;
+use i18n::trf;
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 use std::io::{Read, Seek, SeekFrom};
@@ -109,6 +110,84 @@ pub fn attach(cmd: &mut Command) -> std::io::Result<PathBuf> {
     cmd.env.insert("PYTEST_PLUGINS".into(), plugins);
     cmd.env.insert("LITEBRISK_IDE_TEST_EVENTS".into(), events.display().to_string());
     Ok(events)
+}
+
+/// "Run Repeatedly" and "Random Order", for one run.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Repeat {
+    /// How often every test runs; 0 and 1 are a plain run.
+    pub times: usize,
+    /// Stop at the first failure.
+    pub until_failure: bool,
+    /// Shuffle the tests.
+    pub seed: Option<u32>,
+}
+
+/// More runs of one test than this say nothing new.
+pub const MAX_REPEATS: usize = 1000;
+
+impl Repeat {
+    /// What the pytest plugin and the unittest runner read.
+    pub fn env(&self) -> Vec<(String, String)> {
+        let mut v = Vec::new();
+        if self.times > 1 {
+            v.push(("LITEBRISK_IDE_TESTS_REPEAT".into(), self.times.min(MAX_REPEATS).to_string()));
+            if self.until_failure {
+                v.push(("LITEBRISK_IDE_TESTS_UNTIL_FAILURE".into(), "1".into()));
+            }
+        }
+        if let Some(s) = self.seed {
+            v.push(("LITEBRISK_IDE_TESTS_SEED".into(), s.to_string()));
+        }
+        v
+    }
+
+    /// Takes [`Repeat::env`] out of a run's environment: the next run is a plain one.
+    pub fn forget(env: &mut std::collections::BTreeMap<String, String>) {
+        env.retain(|k, _| !k.starts_with("LITEBRISK_IDE_TESTS_"));
+    }
+}
+
+/// A repeated test is reported as `test_x[run 3]`: the id of the test itself, and the run.
+pub fn split_run(id: &str) -> (&str, Option<usize>) {
+    let run = id.strip_suffix(']').and_then(|s| s.rsplit_once("[run ")).and_then(|(base, n)| Some((base, n.parse().ok()?)));
+    run.map_or((id, None), |(base, n)| (base, Some(n)))
+}
+
+/// The runs of one repeated test.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Repeats {
+    pub runs: usize,
+    pub failed: usize,
+    /// The different failures, the most frequent first: how often, what, and the first run.
+    pub failures: Vec<(usize, String, usize)>,
+}
+
+/// What a failure says, in one line: pytest's first `E` line, or the end of a traceback.
+pub fn failure_line(message: &str) -> &str {
+    let marked = message.lines().find_map(|l| l.strip_prefix("E  ").map(str::trim).filter(|l| !l.is_empty()));
+    marked.or_else(|| message.lines().rev().map(str::trim).find(|l| !l.is_empty())).unwrap_or("")
+}
+
+/// Failures that differ only in numbers and addresses are the same failure.
+fn failure_kind(message: &str) -> String {
+    let mut out = String::new();
+    let mut chars = failure_line(message).chars().peekable();
+    while let Some(c) = chars.next() {
+        if c.is_ascii_digit() {
+            while chars.peek().is_some_and(|c| c.is_ascii_hexdigit() || matches!(c, 'x' | '.')) {
+                chars.next();
+            }
+            out.push('#');
+        } else {
+            out.push(c);
+        }
+    }
+    // The place: `tests/test_x.py:12: AssertionError` ends pytest's report.
+    let place = message.lines().rev().find(|l| l.contains(".py:")).unwrap_or("");
+    out.push('\n');
+    out.push_str(place.trim());
+    out
 }
 
 /// Split a node id on `::`, but not inside a parametrize id (`test_x[a::b]`).
@@ -273,8 +352,10 @@ impl TestTree {
         }
         let parts = split_nodeid(id);
         let last = parts[parts.len() - 1];
-        // `test_x[1-2]`: the parameter sets are grouped under `test_x`.
-        let param = (parts.len() > 1).then(|| last.find('[')).flatten().filter(|&b| b > 0 && last.ends_with(']'));
+        // `test_x[1-2]`: the parameter sets are grouped under `test_x`, and the runs of a
+        // repeated test under the test.
+        let run = split_run(last);
+        let param = (parts.len() > 1).then(|| if run.1.is_some() { Some(run.0.len()) } else { last.find('[') }).flatten().filter(|&b| b > 0 && last.ends_with(']'));
         let parent = if let Some(b) = param {
             self.ensure(&id[..id.len() - last.len() + b])
         } else if parts.len() > 1 {
@@ -290,7 +371,11 @@ impl TestTree {
         } else {
             last.to_string()
         };
-        let file = self.file_for(parts[0]);
+        let (mut file, mut line) = (self.file_for(parts[0]), None);
+        if run.1.is_some() {
+            // Runs that were not listed beforehand are where the test is.
+            (file, line) = (self.nodes[parent].file.clone().or(file), self.nodes[parent].line);
+        }
         let i = self.nodes.len();
         self.nodes.push(TestNode {
             name,
@@ -302,7 +387,7 @@ impl TestTree {
             status: TestStatus::Pending,
             duration: 0.0,
             file,
-            line: None,
+            line,
             message: String::new(),
             output: String::new(),
             error: None,
@@ -503,7 +588,71 @@ impl TestTree {
 
     /// Node ids of the failed tests ("Rerun Failed Tests First" puts them in front).
     pub fn failed_ids(&self) -> Vec<String> {
-        self.nodes.iter().filter(|n| n.is_test && matches!(n.status, TestStatus::Failed | TestStatus::Error)).map(|n| n.id.clone()).collect()
+        let mut seen = HashSet::new();
+        self.nodes
+            .iter()
+            .filter(|n| n.is_test && matches!(n.status, TestStatus::Failed | TestStatus::Error))
+            .map(|n| split_run(&n.id).0)
+            .filter(|id| seen.insert(*id))
+            .map(str::to_string)
+            .collect()
+    }
+
+    /// Whether every test that ran passed or failed, by its own id: a repeated test failed
+    /// when one of its runs did.
+    pub fn outcomes(&self) -> Vec<(String, usize, usize)> {
+        let mut at: HashMap<&str, usize> = HashMap::new();
+        let mut out: Vec<(String, usize, usize)> = Vec::new();
+        for n in self.nodes.iter().filter(|n| n.is_test) {
+            let failed = match n.status {
+                TestStatus::Passed => false,
+                TestStatus::Failed | TestStatus::Error => true,
+                _ => continue,
+            };
+            let id = split_run(&n.id).0;
+            let i = *at.entry(id).or_insert_with(|| {
+                out.push((id.to_string(), 0, 0));
+                out.len() - 1
+            });
+            if failed {
+                out[i].2 += 1;
+            } else {
+                out[i].1 += 1;
+            }
+        }
+        out
+    }
+
+    /// Whether node `i` is a repeated test: its children are its runs.
+    pub fn is_repeated(&self, i: usize) -> bool {
+        self.nodes.get(i).and_then(|n| n.children.first()).is_some_and(|&c| split_run(&self.nodes[c].id).1.is_some())
+    }
+
+    /// The runs under node `i`, when it is a repeated test.
+    pub fn repeats(&self, i: usize) -> Option<Repeats> {
+        if !self.is_repeated(i) {
+            return None;
+        }
+        let kids = &self.nodes[i].children;
+        let mut r = Repeats::default();
+        let mut kinds: HashMap<String, usize> = HashMap::new();
+        for n in kids.iter().map(|&c| &self.nodes[c]) {
+            match n.status {
+                TestStatus::Failed | TestStatus::Error => {
+                    r.failed += 1;
+                    let at = *kinds.entry(failure_kind(&n.message)).or_insert(r.failures.len());
+                    if at == r.failures.len() {
+                        r.failures.push((0, failure_line(&n.message).to_string(), split_run(&n.id).1.unwrap_or(0)));
+                    }
+                    r.failures[at].0 += 1;
+                }
+                TestStatus::Passed => {}
+                _ => continue,
+            }
+            r.runs += 1;
+        }
+        r.failures.sort_by_key(|f| std::cmp::Reverse(f.0));
+        Some(r)
     }
 
     /// Build a tree from the plugin's events (a saved run of the Test History).
@@ -574,7 +723,7 @@ impl TestTree {
     pub fn failed_targets(&self) -> Vec<String> {
         let mut v = Vec::new();
         for n in self.nodes.iter().filter(|n| n.is_test && matches!(n.status, TestStatus::Failed | TestStatus::Error)) {
-            let parts = split_nodeid(&n.id);
+            let parts = split_nodeid(split_run(&n.id).0);
             let file = n.file.clone().or_else(|| self.file_for(parts[0]));
             let Some(file) = file else { continue };
             let mut t = file.display().to_string();
@@ -582,7 +731,9 @@ impl TestTree {
                 t.push_str("::");
                 t.push_str(p);
             }
-            v.push(t);
+            if !v.contains(&t) {
+                v.push(t);
+            }
         }
         v
     }
@@ -591,6 +742,9 @@ impl TestTree {
     pub fn details(&self, i: usize) -> String {
         let n = &self.nodes[i];
         let mut s = String::new();
+        if let Some(r) = self.repeats(i) {
+            return r.text();
+        }
         if !n.output.is_empty() {
             s.push_str(&n.output);
             if !s.ends_with('\n') {
@@ -609,6 +763,23 @@ impl TestTree {
                 TestStatus::Skipped => "SKIPPED".into(),
                 _ => String::new(),
             };
+        }
+        s
+    }
+}
+
+impl Repeats {
+    /// "Failed 3 of 20 runs (15%)", then each kind of failure.
+    pub fn text(&self) -> String {
+        let runs = self.runs.to_string();
+        if self.failed == 0 {
+            return trf("Passed in all {n} runs", &[("n", &runs)]) + "\n";
+        }
+        let share = format!("{:.0}", (self.failed as f64 * 100.0 / self.runs as f64).max(1.0));
+        let mut s = trf("Failed in {failed} of {n} runs ({share}%)", &[("failed", &self.failed.to_string()), ("n", &runs), ("share", &share)]) + "\n\n";
+        for (times, what, first) in &self.failures {
+            s.push_str(&trf("{times} × {what} (first in run {run})", &[("times", &times.to_string()), ("what", what), ("run", &first.to_string())]));
+            s.push('\n');
         }
         s
     }

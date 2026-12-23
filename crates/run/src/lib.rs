@@ -11,6 +11,7 @@ pub mod envfile;
 pub mod exit;
 pub mod explain;
 pub mod failure;
+pub mod flaky;
 mod interp;
 pub mod jstest;
 mod links;
