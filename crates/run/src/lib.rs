@@ -42,6 +42,7 @@ pub mod stacks;
 pub mod startup;
 pub mod trace;
 pub mod value;
+pub mod together;
 pub mod traceback;
 pub mod tunnel;
 pub mod web;

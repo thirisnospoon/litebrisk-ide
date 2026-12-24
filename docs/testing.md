@@ -724,6 +724,28 @@ Folder: empty. Makes a small shop project (CRLF, a Cyrillic file and function na
 
 Checks: the four reports of Inspect Code find what is there and nothing that is used; the upgrade changes an open file as one undo step; Slow Imports advises on a slow unused import and on one that only a function uses; Compare Speed finds the faster of two functions, and does not run without code or in an untrusted project; Run Tests for Changes chooses the one test that uses a changed function; a test that fails every third time, repeated, gets the mark. `=unused`, `=typed`, `=complexity`, `=upgrade`, `=imports`, `=speed`, `=tests` and `=unreliable` stay open there for `scripts/ui-shot.ps1`.
 
+### `LITEBRISK_IDE_SMOKE_FORM=1`
+
+Folder: empty. Needs Python. Run with a Form for an argparse script with a non-ASCII name and a space, one with commands, a file without arguments, and a script cut in half; required fields and numbers, the command line, the values of the last time, the unsaved text, and Form… of the configurations dialog. Exits with code 1 on a failed check. `=show` and `=commands` leave the form open.
+
+### `LITEBRISK_IDE_SMOKE_BUILD=1`
+
+Folder: empty, inside a scratch folder of its own: it also writes `index`, `remote.git` and `uploads.jsonl` beside it. Needs Python (3.9 or newer) and Git. PyInstaller, build and twine are small stand-ins in the project's `.venv` (`smoke/fake_tools.py`), the package index is a folder and the remote a bare repository: nothing is downloaded, installed, published or pushed elsewhere.
+
+Checks: an executable is built, its program misses a module, the reason is told, and the repair works and is remembered; what version 2.0 of an installed package breaks, without running anything of it, and a version the index does not have; a release with a number that is not newer, the commit, tag, changelog and build, the questions before publishing and pushing, a refused upload, and that the token is in the environment only. `=dialog`, `=failed`, `=changes`, `=release` and `=asking` stay open there. `=badsum` checks that an archive with another checksum is refused.
+
+### `LITEBRISK_IDE_SMOKE_TESTTIMES=1`
+
+Folder: empty. Needs a Python with pytest and coverage.py; the difference between versions is checked when both a Python before 3.13 and one from 3.13 on have pytest.
+
+Checks: Slow Tests before any run and after one (a costly fixture with the scope that would help, tests, imports), coverage by folders with files no test loads first and the numbers in the Project window, and the same tests on the Pythons of this computer. `=times`, `=coverage` and `=pythons` stay open there.
+
+### `LITEBRISK_IDE_SMOKE_TOGETHER=1`
+
+Folder: empty, inside a scratch folder of its own. Needs a Python with pip. `docker` is a stand-in made beside the project and put before everything on this process's PATH: no container is started.
+
+Checks: a Compound of a container, a check, a server, a worker and a frontend starts in order, each after what it waits for; one log with a filter; one program starts again while the others run; Stop ends all, the containers too; a program that ends too early stops the rest from starting; a wait that cannot be read; the Compound offered for a project. `=show` and `=suggest` stay open there.
+
 ### `LITEBRISK_IDE_SMOKE_CODETOOLS=1`
 
 Folder: empty. Creates a `.venv`, a Git repository and some small files; needs Python and Git.

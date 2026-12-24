@@ -52,6 +52,7 @@ pub fn idea_type(kind: RunKind) -> (&'static str, &'static str) {
         RunKind::JsDebug => ("JavascriptDebugType", ""),
         RunKind::Vitest => ("JavaScriptTestRunnerVitest", ""),
         RunKind::Jest => ("JavaScriptTestRunnerJest", ""),
+        RunKind::Compose => ("docker-deploy", "docker-compose.yml"),
     }
 }
 
@@ -78,12 +79,32 @@ pub fn to_xml(root: &Path, c: &RunConfig, kind_of: &dyn Fn(&str) -> Option<RunKi
             let t = kind_of(&m).map(|k| idea_type(k).0).unwrap_or("PythonConfigurationType");
             body.push(format!("<toRun name=\"{}\" type=\"{t}\" />", esc(&m)));
         }
+        if !c.wait_for.is_empty() {
+            body.push(opt("LITEBRISK_WAIT_FOR", &c.wait_for));
+        }
         body.push("<method v=\"2\" />".into());
         return wrap(&attrs, &body);
     }
     if c.kind == RunKind::JsDebug {
         body.push("<method v=\"2\" />".into());
         return wrap(&format!("{attrs} uri=\"{}\"", esc(&c.target)), &body);
+    }
+    if c.kind == RunKind::Compose {
+        body.push("<deployment type=\"docker-compose.yml\">".into());
+        body.push("  <settings>".into());
+        body.push(format!("    {}", opt("sourceFilePath", &c.target)));
+        let services = crate::split_args(&c.script);
+        if !services.is_empty() {
+            body.push("    <option name=\"services\">".into());
+            body.push("      <list>".into());
+            body.extend(services.iter().map(|s| format!("        <option value=\"{}\" />", esc(s))));
+            body.push("      </list>".into());
+            body.push("    </option>".into());
+        }
+        body.push("  </settings>".into());
+        body.push("</deployment>".into());
+        body.push("<method v=\"2\" />".into());
+        return wrap(&attrs, &body);
     }
     if c.kind.is_node() {
         node_body(c, &mut body);
@@ -171,7 +192,7 @@ pub fn to_xml(root: &Path, c: &RunConfig, kind_of: &dyn Fn(&str) -> Option<RunKi
             body.push(opt("TARGET", &c.parameters));
             body.push(opt("USE_OPTIONS", "false"));
         }
-        RunKind::Compound | RunKind::Npm | RunKind::Node | RunKind::JsDebug | RunKind::Vitest | RunKind::Jest => {}
+        RunKind::Compound | RunKind::Npm | RunKind::Node | RunKind::JsDebug | RunKind::Vitest | RunKind::Jest | RunKind::Compose => {}
     }
     let steps: Vec<String> = crate::compound_names(&c.before_run)
         .into_iter()

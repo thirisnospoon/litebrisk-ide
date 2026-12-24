@@ -4,6 +4,7 @@
 //! time limit; its code still runs, so only in a trusted project.
 
 use super::packages_ui::spinner;
+use super::profile_ui::{header_tabs, View};
 use super::quality_ui::Source;
 use super::report_list::{Line, ReportEvent, ReportList};
 use super::{BottomTool, Workspace};
@@ -172,7 +173,7 @@ impl Workspace {
     /// Opens the tab; measures when there is nothing to show yet.
     pub(super) fn slow_imports(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.bottom = Some(BottomTool::Profiler);
-        self.profile.show_imports = true;
+        self.profile.view = View::Imports;
         window.focus(&self.profile.focus);
         if matches!(self.profile.imports.state, State::None) {
             self.measure_imports(window, cx);
@@ -312,13 +313,7 @@ impl Workspace {
         let header = ui_kit::tool_header()
             .border_b_1()
             .border_color(Theme::divider())
-            .child(ui_kit::tool_title(tr("Profiler")))
-            .child(super::profile_ui::view_tab("prof-functions", tr("Functions"), false).on_click(cx.listener(|this, _, window, cx| {
-                this.profile.show_imports = false;
-                window.focus(&this.profile.focus);
-                cx.notify();
-            })))
-            .child(super::profile_ui::view_tab("prof-imports", tr("Slow Imports"), true))
+            .children(header_tabs(View::Imports, cx))
             .child(
                 ui_kit::header_action("prof-imports-again")
                     .when(!running, |d| d.child(crate::icons::glyph("↻", 14., Theme::accent())))

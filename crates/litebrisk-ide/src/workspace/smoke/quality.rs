@@ -94,6 +94,8 @@ impl Workspace {
                     Report::Unused => has("function забутий | shop/core.py:9") && !has("function total") && !has("tangled") && !has("test_total"),
                     Report::Typed => has("Project") && has("core.py"),
                     Report::Complexity => rows.get(1).is_some_and(|r| r.starts_with("tangled")),
+                    // Asked for, not in ALL.
+                    Report::Update => true,
                     Report::Upgrade => has("telnetlib") && has("UP045") && has("UP035") && has("shop/core.py"),
                 };
                 check(done && good, &format!("{report:?} finds what is there in {took} ms: {:?}", &rows[..rows.len().min(12)]));

@@ -1118,7 +1118,8 @@ fn project_files_round_trip_and_sync() {
             ..Default::default()
         }),
         shared(RunConfig { name: "dt".into(), kind: RunKind::DjangoTests, target: "manage.py".into(), parameters: "app.tests".into(), ..Default::default() }),
-        shared(RunConfig { name: "all".into(), kind: RunKind::Compound, target: "main;api".into(), ..Default::default() }),
+        shared(RunConfig { name: "all".into(), kind: RunKind::Compound, target: "main;api".into(), wait_for: "api: port 8000".into(), ..Default::default() }),
+        shared(RunConfig { name: "db".into(), kind: RunKind::Compose, target: "compose.yaml".into(), script: "db redis".into(), ..Default::default() }),
         RunConfig { name: "local".into(), target: "main.py".into(), ..Default::default() },
     ];
     let listing = || {
@@ -1128,7 +1129,7 @@ fn project_files_round_trip_and_sync() {
     };
     save(&root, &RunFile { configurations: cfgs.clone(), ..Default::default() }).unwrap();
     let files = listing();
-    assert_eq!(files.len(), 10, "{files:?}");
+    assert_eq!(files.len(), 11, "{files:?}");
     assert!(files.contains(&"mod_ run.run.xml".to_string()) && !files.contains(&"local.run.xml".to_string()), "{files:?}");
     let main_xml = std::fs::read_to_string(root.join(".run/main.run.xml")).unwrap();
     assert!(

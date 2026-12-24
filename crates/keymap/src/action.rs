@@ -302,7 +302,13 @@ actions! {
     Rerun => "Rerun", "Run";
     RepeatFailure => "Run Again and Stop at the Failure", "Run";
     RunAnything => "Run Anything", "Run";
+    BuildExecutable => "Build an Executable…", "Run";
+    ReleaseVersion => "Release a Version…", "Run";
+    RunWithForm => "Run with a Form…", "Run";
     TestChanges => "Run Tests for Changes…", "Run";
+    SlowTests => "Slow Tests", "Run";
+    StartTogether => "Start Everything Together…", "Run";
+    TestPythons => "Run Tests on Several Pythons…", "Run";
 
     AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
     ShareError => "Share Error…", "Run";

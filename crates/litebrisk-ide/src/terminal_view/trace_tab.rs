@@ -38,6 +38,7 @@ impl TerminalPanel {
             stopped: false,
             raised: None,
             trace: None,
+            common: None,
             notes: Default::default(),
         };
         (Tab { id, session, title: String::new(), number: 0, shell: String::new(), dir: self.root.clone(), run: None }, run)

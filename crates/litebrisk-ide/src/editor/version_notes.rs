@@ -17,6 +17,8 @@ pub struct VersionNote {
     pub action: String,
     /// The change to the text (bytes); `None`: the note only tells.
     pub edit: Option<(Range<usize>, String)>,
+    /// The package and the version it can be updated to.
+    pub newer: Option<(String, String)>,
 }
 
 #[derive(Default)]

@@ -23,6 +23,7 @@ mod run_notes;
 mod scroll_bar;
 mod test_failures;
 mod tests_view;
+pub mod together_tab;
 mod trace_tab;
 pub use dashboard::RunInfo;
 pub(crate) use exit_line::{finished, words};
@@ -87,6 +88,8 @@ struct RunTab {
     raised: Option<run::failure::Raised>,
     /// A stack trace being analyzed: the only paths that are links.
     trace: Option<std::rc::Rc<TracePaths>>,
+    /// The common log of a Compound: it has no process of its own.
+    common: Option<together_tab::Common>,
     /// What its output says: the server's address, the last error in plain words.
     notes: run_notes::Notes,
 }
@@ -160,6 +163,8 @@ pub enum RunEvent {
     TracePasted(String),
     /// "Open in Terminal": run this command in the project terminal.
     OpenInTerminal(run::Command),
+    /// A program of a common log is to start again: its configuration.
+    RestartProgram(String),
     /// "Rerun Failed Tests": then [`TerminalPanel::rerun_failed`].
     RerunFailedRequested,
     /// Run Again and Stop Here: debug this run, or this test, until it fails.
@@ -462,6 +467,10 @@ impl TerminalPanel {
                     }
                     for (id, ended) in printed {
                         this.look_at_output(id, ended, cx);
+                        if ended {
+                            this.common_ended(id);
+                            redraw = true;
+                        }
                     }
                     this.report_running_tests(cx);
                     if redraw {
@@ -568,6 +577,8 @@ impl TerminalPanel {
         let on_event = move |e| {
             let _ = tx.unbounded_send((id, e));
         };
+        let front = self.keeps_front(&cfg.name);
+        let tap = self.common_tap(&cfg.name, cfg.emulate_terminal);
         let session = if cfg.emulate_terminal {
             // ConPTY drops the last output of a process that exits at once (the pipe closes
             // before it flushes): the interpreter runs the program as a child, waits for it,
@@ -588,7 +599,7 @@ sys.exit(r)";
                 terminal::SpawnOptions { shell: Some((spawn.program.display().to_string(), args)), cwd: Some(spawn.cwd.clone()), env: spawn.env.clone() };
             Session::spawn_process_pty(opts, &short_command(&cmd, &self.root), cols, rows, on_event)
         } else {
-            Session::spawn_process(spawn.to_std(), &short_command(&cmd, &self.root), cols, rows, on_event)
+            Session::spawn_process_tapped(spawn.to_std(), &short_command(&cmd, &self.root), cols, rows, tap, on_event)
         }
         .map_err(|e| trf("Cannot run {program}: {err}", &[("program", &cmd.program.display().to_string()), ("err", &e.to_string())]))?;
         let name = cfg.name.clone();
@@ -616,6 +627,7 @@ sys.exit(r)";
                 raised: None,
                 follower,
                 trace: None,
+                common: None,
                 notes: Default::default(),
             }),
         };
@@ -637,6 +649,7 @@ sys.exit(r)";
             self.active = self.tabs.len() - 1;
             self.trim_run_tabs();
         }
+        self.bring_front(front);
         self.h_scroll = 0;
         Ok(())
     }
@@ -659,6 +672,7 @@ sys.exit(r)";
     /// Clear All: empty the active console (screen and scrollback).
     pub fn clear(&mut self) {
         self.clear_error_note();
+        self.clear_common();
         if let Some(s) = self.session() {
             s.clear_selection();
             // 2J moves the screen into the scrollback, 3J then drops the scrollback.
@@ -697,14 +711,14 @@ sys.exit(r)";
 
     /// "Copy command line" (Run toolbar): the active run's command, as its header shows it.
     pub fn copy_command_line(&self, cx: &mut Context<Self>) {
-        if let Some((_, cmd, _)) = self.active_run() {
+        if let Some((_, cmd, _)) = self.active_run().filter(|_| !self.shows_common()) {
             cx.write_to_clipboard(gpui::ClipboardItem::new_string(cmd.display()));
         }
     }
 
     /// "Open in Terminal" (Run toolbar): asks the workspace to run the command in the terminal.
     pub fn open_in_terminal(&self, cx: &mut Context<Self>) {
-        if let Some((_, cmd, _)) = self.active_run() {
+        if let Some((_, cmd, _)) = self.active_run().filter(|_| !self.shows_common()) {
             cx.emit(RunEvent::OpenInTerminal(cmd));
         }
     }
@@ -765,6 +779,7 @@ sys.exit(r)";
         match pick {
             Some(i) => {
                 self.tabs[i].stop_run();
+                self.stop_members();
                 true
             }
             None => false,
@@ -1079,7 +1094,11 @@ sys.exit(r)";
 
     fn close_tab_id(&mut self, id: u64) {
         if let Some(i) = self.tabs.iter().position(|t| t.id == id) {
-            if self.tabs[i].run.is_some() {
+            if self.tabs[i].is_common() {
+                // As with any other run: its tab closed, it stops.
+                self.tabs[i].stop_run();
+                self.stop_members();
+            } else if self.tabs[i].run.is_some() {
                 self.tabs[i].session.kill();
             }
             self.tabs.remove(i);
@@ -1596,6 +1615,7 @@ impl Render for TerminalPanel {
                                     .h_full()
                                     .flex()
                                     .flex_col()
+                                    .children(self.render_programs(cx))
                                     .when(self.search.open, |d| d.child(self.render_search_bar(cx)))
                                     .when(self.search.open && self.search.filter, |d| d.child(self.render_filtered(cx)))
                                     .when(!(self.search.open && self.search.filter), |d| {

@@ -467,6 +467,14 @@ impl Workspace {
         }
     }
 
+    fn changes_of_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(p) = &self.packages else { return };
+        let pk = p.visible(cx).get(p.selected).cloned();
+        if let Some((pk, version)) = pk.and_then(|pk| p.latest(&pk.name).cloned().map(|v| (pk, v))) {
+            self.what_changes(super::quality_ui::update::Wanted { name: pk.name, version }, window, cx);
+        }
+    }
+
     fn ask_uninstall(&mut self, cx: &mut Context<Self>) {
         let Some(p) = &self.packages else { return };
         let pk = p.visible(cx).get(p.selected).cloned();
@@ -846,6 +854,15 @@ impl Workspace {
                     cx.notify();
                 }
             })))
+            .child(
+                ui_kit::button("pkg-changes", tr("What Changes…"), can_upgrade, false)
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Download the newer version to read what it breaks in this project; nothing is installed").into())).into())
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        if can_upgrade {
+                            this.changes_of_selected(window, cx);
+                        }
+                    })),
+            )
             .child(
                 ui_kit::button("pkg-check", tr("Check Requirements"), true, false)
                     .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Find requirements that are not imported, and imports that are not in the requirements").into())).into())

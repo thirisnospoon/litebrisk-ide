@@ -7,6 +7,7 @@
 //! already is used.
 
 use super::problems_ui::Intent;
+use super::quality_ui::update::Wanted;
 use super::{PopupItem, Target, Workspace};
 use crate::editor::version_notes::VersionNote;
 use crate::editor::Editor;
@@ -19,7 +20,8 @@ fn note(n: versions::Note) -> VersionNote {
     let newer = n.newer.as_ref().map(|v| trf("{version} available", &[("version", &v.version)]));
     let installed = n.installed.map(|v| trf("{version} installed", &[("version", &v)]));
     let action = n.newer.as_ref().map(|v| trf("Update '{name}' to {version}", &[("name", &n.name), ("version", &v.version)])).unwrap_or_default();
-    VersionNote { at: n.at, label: newer.into_iter().chain(installed).collect::<Vec<_>>().join(", "), action, edit: n.newer.map(|v| v.edit) }
+    let to = n.newer.as_ref().map(|v| (n.name.clone(), v.version.clone()));
+    VersionNote { newer: to, at: n.at, label: newer.into_iter().chain(installed).collect::<Vec<_>>().join(", "), action, edit: n.newer.map(|v| v.edit) }
 }
 
 impl Workspace {
@@ -85,7 +87,17 @@ impl Workspace {
             PopupItem { label, detail: tr("Package versions").into(), hint: String::new(), target: Target::Intention(Box::new(Intent::Edits(edits))) }
         };
         let n = all.len();
-        let mut out: Vec<PopupItem> = here.into_iter().map(|n| item(n.action.clone(), vec![n])).collect();
+        let mut out: Vec<PopupItem> = Vec::new();
+        for n in here {
+            let newer = n.newer.clone();
+            out.push(item(n.action.clone(), vec![n]));
+            out.extend(newer.map(|(name, version)| PopupItem {
+                label: trf("What changes for this project in {name} {version}", &[("name", &name), ("version", &version)]),
+                detail: tr("downloads it to read it").into(),
+                hint: String::new(),
+                target: Target::Intention(Box::new(Intent::WhatChanges(Wanted { name, version }))),
+            }));
+        }
         if n > 1 {
             out.push(item(trf("Update all {n} dependencies with newer versions", &[("n", &n.to_string())]), all));
         }

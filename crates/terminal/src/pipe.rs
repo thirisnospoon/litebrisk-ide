@@ -59,7 +59,7 @@ fn stdin_writer(mut stdin: ChildStdin) -> Sender<Vec<u8>> {
 }
 
 impl PipeIo {
-    pub(crate) fn spawn(mut cmd: Command, header: &str, log: SharedLog, cb: Callback) -> std::io::Result<(Self, u32)> {
+    pub(crate) fn spawn(mut cmd: Command, header: &str, log: SharedLog, tap: Option<crate::Tap>, cb: Callback) -> std::io::Result<(Self, u32)> {
         cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         platform::process::no_window(&mut cmd);
         #[cfg(unix)]
@@ -118,6 +118,9 @@ impl PipeIo {
                 let emit = |i: usize, bytes: &[u8]| {
                     if bytes.is_empty() {
                         return;
+                    }
+                    if let Some(tap) = &tap {
+                        tap(i == 1, bytes);
                     }
                     if i == 1 {
                         let mut v = b"\x1b[31m".to_vec();

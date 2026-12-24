@@ -105,7 +105,7 @@ impl Workspace {
         while self.before.is_none() {
             let env = self.env.read(cx);
             let ready = env.all.is_some() || env.local_known();
-            let Some(cfg) = self.startup.queue.pop_front_if(|c| ready || c.kind.is_node() || c.interpreter.is_some()) else { break };
+            let Some(cfg) = self.startup.queue.pop_front_if(|c| ready || !c.kind.needs_python() || c.interpreter.is_some()) else { break };
             // A program on another host starts once the project is uploaded.
             let (name, remote) = (cfg.name.clone(), self.ssh_for(&cfg, cx).is_some());
             self.run_config(cfg, window, cx);

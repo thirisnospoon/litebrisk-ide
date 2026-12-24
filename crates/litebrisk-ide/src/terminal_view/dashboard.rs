@@ -61,6 +61,11 @@ impl TerminalPanel {
         }
     }
 
+    /// The end of what the run of tab `id` printed.
+    pub fn last_output(&self, id: u64) -> String {
+        self.tabs.iter().find(|t| t.id == id).map(|t| t.session.last_lines(run::failure::TAIL)).unwrap_or_default()
+    }
+
     /// Whether the run of tab `id` is still running.
     pub fn is_run_alive(&self, id: u64) -> bool {
         self.tabs.iter().any(|t| t.id == id && t.run.as_ref().is_some_and(|r| r.running))
@@ -81,16 +86,14 @@ impl TerminalPanel {
         for t in self.tabs.iter_mut().filter(|t| t.run.as_ref().is_some_and(|r| r.running && r.name == name)) {
             t.stop_run();
         }
+        self.stop_members();
     }
 
     /// Stop one tab's process.
     pub fn stop_run(&mut self, id: u64) -> bool {
-        match self.tabs.iter_mut().find(|t| t.id == id && t.run.as_ref().is_some_and(|r| r.running)) {
-            Some(t) => {
-                t.stop_run();
-                true
-            }
-            None => false,
-        }
+        let Some(t) = self.tabs.iter_mut().find(|t| t.id == id && t.run.as_ref().is_some_and(|r| r.running)) else { return false };
+        t.stop_run();
+        self.stop_members();
+        true
     }
 }

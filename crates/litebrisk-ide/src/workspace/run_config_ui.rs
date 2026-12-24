@@ -20,6 +20,8 @@ pub enum Field {
     Keywords,
     /// npm: the script to run.
     Script,
+    /// Compound: what its programs wait for.
+    WaitFor,
     Parameters,
     InterpreterOptions,
     WorkingDirectory,
@@ -64,10 +66,11 @@ pub enum Kind {
     Vitest,
     Jest,
     JsDebug,
+    Compose,
 }
 
 impl Kind {
-    const ALL: [Kind; 15] = [
+    const ALL: [Kind; 16] = [
         Kind::Script,
         Kind::Module,
         Kind::Pytest,
@@ -83,6 +86,7 @@ impl Kind {
         Kind::Vitest,
         Kind::Jest,
         Kind::JsDebug,
+        Kind::Compose,
     ];
     fn of(c: &RunConfig) -> Kind {
         match (c.kind, c.module) {
@@ -99,6 +103,7 @@ impl Kind {
             (RunKind::Vitest, _) => Kind::Vitest,
             (RunKind::Jest, _) => Kind::Jest,
             (RunKind::JsDebug, _) => Kind::JsDebug,
+            (RunKind::Compose, _) => Kind::Compose,
             (_, true) => Kind::Module,
             _ => Kind::Script,
         }
@@ -120,6 +125,7 @@ impl Kind {
             Kind::Vitest => i18n::mark("Vitest"),
             Kind::Jest => i18n::mark("Jest"),
             Kind::JsDebug => i18n::mark("JavaScript Debug"),
+            Kind::Compose => i18n::mark("Docker Compose"),
         }
     }
     /// The kind's chip in the form's Run row (all eight fit on one line).
@@ -149,6 +155,7 @@ impl Kind {
             Kind::Vitest => i18n::mark("vitest run src/math.test.ts (the project's vitest)"),
             Kind::Jest => i18n::mark("jest src/math.test.js (the project's jest)"),
             Kind::JsDebug => i18n::mark("a page in Chrome or Edge, with breakpoints"),
+            Kind::Compose => i18n::mark("docker compose up db redis"),
         }
     }
     fn web(self) -> Option<RunKind> {
@@ -175,6 +182,7 @@ impl Kind {
             Kind::Vitest => RunKind::Vitest,
             Kind::Jest => RunKind::Jest,
             Kind::JsDebug => RunKind::JsDebug,
+            Kind::Compose => RunKind::Compose,
             _ => RunKind::Python,
         };
         c.module = self == Kind::Module;
@@ -294,7 +302,8 @@ fn fields(kind: Kind, temporary: bool) -> Vec<Field> {
     use Field as F;
     let mut v = vec![F::Name, F::Kind, F::Target];
     if kind == Kind::Compound {
-        // Only the member list: each member runs with its own settings.
+        // The members run with their own settings.
+        v.push(F::WaitFor);
         if !temporary {
             v.push(F::ProjectFile);
         }
@@ -304,6 +313,11 @@ fn fields(kind: Kind, temporary: bool) -> Vec<Field> {
         // The page and the browser; the server is started by another configuration
         // (Before launch) or by hand.
         v.extend([F::Interpreter, F::BeforeRun, F::BeforeCommand]);
+        v.push(if temporary { F::Temporary } else { F::ProjectFile });
+        return v;
+    }
+    if kind == Kind::Compose {
+        v.extend([F::Script, F::OnStart]);
         v.push(if temporary { F::Temporary } else { F::ProjectFile });
         return v;
     }
@@ -344,9 +358,12 @@ fn label(f: Field, kind: Kind) -> &'static str {
             Kind::Node => i18n::mark("JavaScript file:"),
             Kind::Vitest | Kind::Jest => i18n::mark("Tests:"),
             Kind::JsDebug => i18n::mark("URL:"),
+            Kind::Compose => i18n::mark("Compose file:"),
         },
         Field::Keywords => i18n::mark("Keywords (-k):"),
+        Field::Script if kind == Kind::Compose => i18n::mark("Services:"),
         Field::Script => i18n::mark("Script:"),
+        Field::WaitFor => i18n::mark("Wait for:"),
         Field::Parameters if kind == Kind::Npm => i18n::mark("Arguments:"),
         Field::Parameters => i18n::mark("Parameters:"),
         Field::InterpreterOptions if matches!(kind, Kind::Node | Kind::Vitest | Kind::Jest) => i18n::mark("Node options:"),
@@ -424,6 +441,7 @@ impl RunDialog {
             Field::Target => &mut d.cfg.target,
             Field::Keywords => &mut d.cfg.keywords,
             Field::Script => &mut d.cfg.script,
+            Field::WaitFor => &mut d.cfg.wait_for,
             Field::Parameters => &mut d.cfg.parameters,
             Field::InterpreterOptions => &mut d.cfg.interpreter_options,
             Field::WorkingDirectory => &mut d.cfg.working_directory,
@@ -445,6 +463,7 @@ impl RunDialog {
             Field::Target => &d.cfg.target,
             Field::Keywords => &d.cfg.keywords,
             Field::Script => &d.cfg.script,
+            Field::WaitFor => &d.cfg.wait_for,
             Field::Parameters => &d.cfg.parameters,
             Field::InterpreterOptions => &d.cfg.interpreter_options,
             Field::WorkingDirectory => &d.cfg.working_directory,
@@ -577,6 +596,7 @@ impl RunDialog {
             Kind::Unittest => "Unittests",
             Kind::Doctest => "Doctests",
             Kind::Compound => "Compound",
+            Kind::Compose => "Docker Compose",
             Kind::FastApi => "FastAPI",
             Kind::Flask => "Flask",
             Kind::Django => "Django server",
@@ -635,6 +655,21 @@ impl RunDialog {
         }
     }
 
+    /// Wait for: names of members, each with a condition it can meet.
+    fn validate_waits(&self, c: &RunConfig, members: &[String], all: &[RunConfig]) -> Result<(), String> {
+        let waits = run::together::waits(&c.wait_for)
+            .map_err(|part| trf("'{name}': '{part}' is not one of: name: port 5432, name: exit, name: healthy, name: prints text", &[("name", &c.name), ("part", &part)]))?;
+        for (member, wait) in waits {
+            if !members.contains(&member) {
+                return Err(trf("'{name}' waits for '{member}', which it does not start", &[("name", &c.name), ("member", &member)]));
+            }
+            if wait == run::together::Wait::Healthy && !all.iter().any(|o| o.name == member && o.kind == RunKind::Compose) {
+                return Err(trf("'{name}': only a Docker Compose configuration can be waited for as healthy, and '{member}' is not one", &[("name", &c.name), ("member", &member)]));
+            }
+        }
+        Ok(())
+    }
+
     /// The configurations to save, or why they cannot be saved (and which one to show).
     fn validate(&self) -> Result<Vec<RunConfig>, (usize, Field, String)> {
         let cfgs: Vec<RunConfig> = self.split().0.iter().map(Draft::commit).collect();
@@ -655,6 +690,7 @@ impl RunDialog {
                     let why = if *n == c.name { "'{name}': '{member}' is itself" } else { "'{name}': '{member}' is a configuration that does not exist" };
                     return Err((i, Field::Target, trf(why, &[("name", &c.name), ("member", n)])));
                 }
+                self.validate_waits(c, &names, &cfgs).map_err(|e| (i, Field::WaitFor, e))?;
             }
             for n in run::compound_names(&c.before_run) {
                 let why = match cfgs.iter().find(|o| o.name == n) {
@@ -674,6 +710,9 @@ impl RunDialog {
             if c.kind == RunKind::Npm && c.script.trim().is_empty() {
                 return Err((i, Field::Script, named("'{name}': Script is empty")));
             }
+            if c.kind == RunKind::Compose && c.target.trim().is_empty() {
+                return Err((i, Field::Target, named("'{name}': Compose file is empty")));
+            }
             if c.kind == RunKind::JsDebug && c.target.trim().is_empty() {
                 return Err((i, Field::Target, named("'{name}': URL is empty")));
             }
@@ -690,6 +729,17 @@ impl RunDialog {
 }
 
 impl Workspace {
+    /// The Parameters field of the shown configuration, filled in by the script's form.
+    pub(super) fn set_dialog_parameters(&mut self, text: String, cx: &mut Context<Self>) {
+        let Some(d) = self.runs.dialog.as_mut() else { return };
+        if let Some(dr) = d.draft() {
+            dr.cfg.parameters = text;
+        }
+        d.error = None;
+        d.focus(Field::Parameters, false);
+        cx.notify();
+    }
+
     /// Run › Edit Configurations…: open the dialog on the selected configuration.
     pub(super) fn open_run_dialog(&mut self, cx: &mut Context<Self>) {
         self.reload_runs(cx);
@@ -724,6 +774,17 @@ impl Workspace {
         }
         d.focus(Field::Name, false);
         self.runs.dialog = Some(d);
+        cx.notify();
+    }
+
+    /// The dialog with new configurations `add` in it, the last one shown; nothing is saved
+    /// before OK.
+    pub(super) fn open_run_dialog_with(&mut self, add: Vec<RunConfig>, cx: &mut Context<Self>) {
+        self.open_run_dialog(cx);
+        if let Some(d) = self.runs.dialog.as_mut() {
+            d.drafts.extend(add.into_iter().map(Draft::new));
+            d.select_config(d.drafts.len().saturating_sub(1));
+        }
         cx.notify();
     }
 
@@ -763,6 +824,12 @@ impl Workspace {
         true
     }
 
+    fn dialog_script_form(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(d) = self.runs.dialog.as_ref().filter(|d| !d.templates && matches!(d.kind(), Kind::Script | Kind::Module)) else { return };
+        let Some(cfg) = d.drafts.get(d.current).map(Draft::commit) else { return };
+        self.form_for_dialog(&cfg, window, cx);
+    }
+
     fn run_dialog_cancel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.runs.dialog = None;
         self.focus_editor(window, cx);
@@ -794,6 +861,7 @@ impl Workspace {
         }
         match k.key.as_str() {
             "escape" => return self.run_dialog_cancel(window, cx),
+            "enter" if m.alt && d.field == Field::Parameters => self.dialog_script_form(window, cx),
             "enter" => {
                 self.run_dialog_save(true, window, cx);
                 return;
@@ -975,6 +1043,7 @@ impl Workspace {
                 let glyph = match Kind::of(&dr.cfg) {
                     Kind::Pytest | Kind::Unittest | Kind::Doctest => "⚗",
                     Kind::Compound => "◈",
+                    Kind::Compose => "▣",
                     Kind::FastApi | Kind::Flask | Kind::Django => "◎",
                     Kind::DjangoTests => "⚗",
                     _ => "▶",
@@ -1177,6 +1246,7 @@ impl Workspace {
                             Field::Target => dr.cfg.target.clone(),
                             Field::Keywords => dr.cfg.keywords.clone(),
                             Field::Script => dr.cfg.script.clone(),
+                            Field::WaitFor => dr.cfg.wait_for.clone(),
                             Field::Parameters => dr.cfg.parameters.clone(),
                             Field::InterpreterOptions => dr.cfg.interpreter_options.clone(),
                             Field::WorkingDirectory => dr.cfg.working_directory.clone(),
@@ -1202,7 +1272,10 @@ impl Workspace {
                                 Kind::Node => tr("app.js or src/main.ts (relative to the project)").to_string(),
                                 Kind::Vitest | Kind::Jest => tr("src, src/math.test.ts::math::adds (empty: everything)").to_string(),
                                 Kind::JsDebug => tr("http://localhost:5173 (the dev server's page)").to_string(),
+                                Kind::Compose => tr("compose.yaml (relative to the project)").to_string(),
                             },
+                            Field::Script if kind == Kind::Compose => tr("db redis (empty: every service)").into(),
+                            Field::WaitFor => tr("db: port 5432;migrate: exit;web: healthy;api: prints ready").into(),
                             Field::Script => tr("dev, build, test (a key of \"scripts\")").into(),
                             Field::Parameters if kind == Kind::Npm => tr("passed to the script, e.g. --port 3000").into(),
                             Field::Interpreter if kind == Kind::Npm => tr("from the lock file: npm, pnpm, yarn or bun on PATH").into(),
@@ -1275,6 +1348,15 @@ impl Workspace {
                                 .child(value)
                                 .when(active, |d| d.child(crate::ui_kit::focus_ring(crate::ui_kit::RADIUS, 0.))),
                         )
+                        .when(f == Field::Parameters && !d.templates && matches!(kind, Kind::Script | Kind::Module), |x| {
+                            let form = crate::ui_kit::button("rc-form", tr("Form…"), true, false)
+                                .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Fill in the script's arguments (Alt+Enter)").into())).into())
+                                .on_click(cx.listener(|this, _, window, cx| {
+                                    cx.stop_propagation();
+                                    this.dialog_script_form(window, cx);
+                                }));
+                            x.child(form)
+                        })
                         .on_click(cx.listener(move |this, _, _, cx| {
                             if let Some(d) = this.runs.dialog.as_mut() {
                                 if d.field == f && !f.is_text() {
