@@ -130,15 +130,19 @@ impl Workspace {
     fn insight_cases(&mut self, file: &Path, window: &mut Window, cx: &mut Context<Self>) {
         let all = cases(&std::fs::read_to_string(file).unwrap_or_default());
         let root = self.root.clone();
+        let folder = move |id: &str| root.join(id.split(' ').next().unwrap_or("case").replace('-', "_"));
+        // All of them before ty starts and lists the project.
+        for (id, files, _) in &all {
+            for (name, text) in files.iter().filter(|f| !f.1.is_empty()) {
+                let p = folder(id).join(name);
+                let _ = p.parent().map(std::fs::create_dir_all);
+                let _ = std::fs::write(&p, text.replace('¦', ""));
+            }
+        }
         cx.spawn_in(window, async move |this, cx| {
             let mut passed = 0;
             for (id, files, want) in &all {
-                let dir = root.join(id.split(' ').next().unwrap_or("case").replace('-', "_"));
-                for (name, text) in files.iter().filter(|f| !f.1.is_empty()) {
-                    let p = dir.join(name);
-                    let _ = p.parent().map(std::fs::create_dir_all);
-                    let _ = std::fs::write(&p, text.replace('¦', ""));
-                }
+                let dir = folder(id);
                 let Some((name, text)) = files.iter().find(|f| f.1.contains('¦')) else { continue };
                 open(&this, cx, &dir.join(name)).await;
                 wait(&this, cx, |t, _| !matches!(t.lsp.state, TyState::Unknown | TyState::Starting)).await;
@@ -153,7 +157,8 @@ impl Workspace {
                 });
                 // As the user sees a name: `width=` and `"width"` are `width`.
                 let plain = |l: &String| l.split('(').next().unwrap_or("").trim_matches([' ', '"', '\'', '=']).to_string();
-                let limit = cx.background_executor().timer(Duration::from_secs(4));
+                // ty's first list of what can be imported takes seconds.
+                let limit = cx.background_executor().timer(Duration::from_secs(8));
                 let ok = wait(&this, cx, |t, cx| {
                     let l: Vec<String> = labels(t, cx).iter().map(plain).collect();
                     want.iter().all(|w| l.contains(w))

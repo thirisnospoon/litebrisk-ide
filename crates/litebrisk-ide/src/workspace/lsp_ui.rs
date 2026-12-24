@@ -78,6 +78,11 @@ impl Lsp {
     }
 }
 
+/// Whether ty's completions say that it does not know the object: only what every one has.
+fn knows_nothing(items: &[lsp::CompletionItem]) -> bool {
+    items.iter().all(|i| i.label.starts_with("__"))
+}
+
 impl Workspace {
     /// ty next to the project interpreter, else next to any other Python found, else on PATH.
     pub(super) fn ty_tool(&self, cx: &gpui::App) -> Option<PathBuf> {
@@ -1209,7 +1214,7 @@ impl Workspace {
         .detach();
         cx.spawn(async move |this, cx| {
             let mut res = fut.await;
-            if !matches!(&res, Ok((items, _)) if !items.is_empty()) {
+            if !matches!(&res, Ok((items, _)) if !knows_nothing(items)) {
                 // A bracket that is still open somewhere above hides the rest of the file from
                 // ty: asked about a copy that has it closed.
                 let closed = this.update(cx, |this, cx| {
@@ -1218,11 +1223,16 @@ impl Workspace {
                     of_file.then(|| syntax::unclosed::with_brackets_closed(&e.text_string())).flatten()
                 });
                 if let Ok(Some(text)) = closed {
-                    let copy = path.with_extension("closed.py");
+                    // Its own name: typing on asks again before this is answered.
+                    let copy = path.with_extension(format!("closed{my}.py"));
                     ty.did_open(&copy, my, &text);
                     let found = ty.completion_list(&copy, p).await;
                     ty.did_close(&copy);
-                    res = found.or(res);
+                    if let Ok((items, _)) = &found {
+                        if !items.is_empty() {
+                            res = found;
+                        }
+                    }
                 }
             }
             let _ = this.update(cx, |this, cx| {
@@ -1241,9 +1251,9 @@ impl Workspace {
                     if e.word_start_before_caret() != start {
                         return (false, false);
                     }
-                    if !items.is_empty() {
-                        // What every object has says that ty does not know this one.
-                        let unknown = e.is_python() && items.iter().all(|i| i.label.starts_with("__"));
+                    let answered = !items.is_empty();
+                    if answered {
+                        let unknown = e.is_python() && knows_nothing(&items);
                         let mut all = if unknown { e.guesses(explicit) } else { Vec::new() };
                         all.extend(items);
                         e.show_completion_list(all, start, incomplete || unknown, cx);
@@ -1259,7 +1269,8 @@ impl Workspace {
                     if !words.is_empty() || !e.postfix_items(start).is_empty() {
                         e.show_completion_list(words, start, true, cx);
                     }
-                    (!e.completion_open(), false)
+                    // Typed on, and nothing fits any more in the list for the shorter word.
+                    (!e.completion_open(), !e.completion_open() && answered && e.buffer.primary().head != asked_at)
                 });
                 if again {
                     this.complete(ed, explicit, cx);
