@@ -793,6 +793,7 @@ impl Workspace {
             | E::EditBreakpoint(_)
             | E::GutterMenu(_)
             | E::ShowCommit(_)
+            | E::ShowRequest(..)
             | E::ShowVcsDiff
             | E::RunMark(..)
             | E::SetNextStatement(_)

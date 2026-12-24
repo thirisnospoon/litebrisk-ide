@@ -85,6 +85,10 @@ pub(super) const PAGES: &[Page] = &[
                     check("crash_tests", mark("Offer a test after an exception"), mark("(keeps the arguments of the failed call with the run, without secrets)"), |s| {
                         &mut s.crash_tests
                     }),
+                    check("server_requests", mark("List the requests of running servers"), mark("(FastAPI, Django, Flask: time, SQL and path of each, in Services)"), |s| {
+                        &mut s.server_requests
+                    })
+                    .words("http sql queries n+1 middleware sign in"),
                 ],
             ),
             group(

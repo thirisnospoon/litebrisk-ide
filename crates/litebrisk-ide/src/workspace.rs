@@ -30,6 +30,7 @@ mod find_ui;
 mod folder_picker_ui;
 mod net_dialog_ui;
 mod net_ui;
+mod requests_ui;
 mod new_project_ui;
 mod git_annotate_ui;
 mod git_bisect_ui;
@@ -314,6 +315,8 @@ enum PopupKind {
     SshHosts,
     /// Services › Add Docker Connection.
     DockerConnections,
+    /// The user requests to a server are sent as, by its row in Services.
+    RequestUser(u64),
     /// Running containers, for Add Docker Interpreter.
     DockerContainers,
     /// Keymap: every action with its shortcuts.
@@ -565,6 +568,11 @@ enum Target {
     StopAndRerun(Box<run::RunConfig>),
     /// The process that holds the port a run needs: stop it and run again.
     StopPortHolder(platform::port::PortProcess, u16),
+    /// Send a request of a server again: its row in Services, the request.
+    RepeatRequest { row: u64, id: u64, debug: bool },
+    RequestUser(u64, Option<run::requests::User>),
+    /// Ask the server for users with this in their name.
+    FindRequestUser(u64, String),
     /// Extract an archive (it, the new folder).
     Extract(PathBuf, PathBuf),
     /// Open a file in the system's app for its type.
@@ -773,6 +781,8 @@ pub struct Workspace {
     ruff_at_once: bool,
     http: http_ui::Http,
     net: net_ui::Net,
+    /// Hears the servers started here; there from the first one on.
+    requests: Option<run::requests::Listener>,
     compare: compare_ui::Compare,
     docker: docker_ui::Docker,
     /// The debug session in front; `debugs` has them all.
@@ -1205,6 +1215,7 @@ impl Workspace {
             ruff_at_once: false,
             http: Default::default(),
             net: Default::default(),
+            requests: None,
             compare: Default::default(),
             docker: Default::default(),
             debug,
@@ -2859,6 +2870,8 @@ impl Workspace {
             PopupKind::SshHosts => self.ssh_host_items(&q),
             PopupKind::DockerConnections => self.docker_connection_items(&q),
             PopupKind::DockerContainers => self.docker_container_items(&q),
+            // They need the app: `refresh_popup_in`.
+            PopupKind::RequestUser(_) => return,
             PopupKind::Keymap => self.keymap_items(&q),
             PopupKind::KeymapAction(a) => self.keymap_action_items(a),
             PopupKind::SshPythons => self.ssh_python_items(&q),
@@ -2983,6 +2996,15 @@ impl Workspace {
                     Some(Target::Cancel) => self.focus_after_popup(window, cx),
                     Some(Target::Note | Target::Heading) => {}
                     Some(Target::StopAndRerun(c)) => self.stop_and_rerun(*c, window, cx),
+                    Some(Target::RepeatRequest { row, id, debug }) => {
+                        self.focus_after_popup(window, cx);
+                        self.repeat_confirmed(row, id, debug, cx);
+                    }
+                    Some(Target::RequestUser(row, user)) => {
+                        self.focus_after_popup(window, cx);
+                        self.set_request_user(row, user, cx);
+                    }
+                    Some(Target::FindRequestUser(row, like)) => self.find_request_user(row, like, cx),
                     Some(Target::StopPortHolder(p, port)) => {
                         self.focus_after_popup(window, cx);
                         self.stop_port_holder(p, port, window, cx);
@@ -3921,6 +3943,7 @@ impl Workspace {
             PopupKind::AddInterpreter => (tr("Add Interpreter"), tr("A new virtual environment in the project from this Python")),
             PopupKind::SshHosts => (tr("Add SSH Interpreter"), tr("Host from ~/.ssh/config, or user@host[:port]")),
             PopupKind::DockerConnections => (tr("Add Docker Connection"), tr("Docker Desktop, Podman, or a host with Docker over ssh")),
+            PopupKind::RequestUser(_) => (tr("Sign In as a User"), tr("User of the site")),
             PopupKind::DockerContainers => (tr("Add Docker Interpreter"), tr("A running container with Python")),
             PopupKind::Keymap => (tr("Keymap"), tr("Filter by action or by shortcut (ctrl+d)")),
             PopupKind::KeymapAction(_) => (tr("Keymap"), tr("Shortcuts of this action")),
@@ -4157,6 +4180,9 @@ impl Workspace {
             Target::Tab(_) | Target::CompareWith(_) => file_icon(&it.label, false),
             Target::RunConfig(None, _) => ("▤", Theme::text_muted()),
             Target::RunConfig(Some(_), _) | Target::StopAndRerun(_) => ("▶", Theme::hues().green),
+            Target::RepeatRequest { .. } => ("↻", Theme::hues().green),
+            Target::RequestUser(..) => ("◆", Theme::hues().steel),
+            Target::FindRequestUser(..) => ("⌕", Theme::text_muted()),
             Target::StopPortHolder(..) => ("■", Theme::error()),
             Target::Extract(..) => ("ft:archive", Theme::text_muted()),
             Target::OpenInSystem(_) => ("↗", Theme::text_muted()),

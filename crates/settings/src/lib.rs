@@ -125,6 +125,8 @@ pub struct Settings {
     pub thread_stacks: bool,
     /// Tools › Run: the arguments of a call that failed are kept with the run, for a test of it.
     pub crash_tests: bool,
+    /// Tools › Run: FastAPI, Django and Flask servers started here tell what they do with each request.
+    pub server_requests: bool,
     /// Tools › Run: offer to install a missing module or to free a port when a run fails.
     pub run_help: bool,
     /// Tools › Projects: offer to set up a project that has no environment.
@@ -514,6 +516,7 @@ impl Default for Settings {
             python_plots: true,
             thread_stacks: true,
             crash_tests: true,
+            server_requests: true,
             run_help: true,
             project_setup: true,
             welcome_back: true,
@@ -773,6 +776,7 @@ fn read(p: &Path) -> Settings {
             s.python_plots = flag("python_plots").unwrap_or(s.python_plots);
             s.thread_stacks = flag("thread_stacks").unwrap_or(s.thread_stacks);
             s.crash_tests = flag("crash_tests").unwrap_or(s.crash_tests);
+            s.server_requests = flag("server_requests").unwrap_or(s.server_requests);
             s.run_help = flag("run_help").unwrap_or(s.run_help);
             s.project_setup = flag("project_setup").unwrap_or(s.project_setup);
             s.welcome_back = flag("welcome_back").unwrap_or(s.welcome_back);
@@ -1052,6 +1056,7 @@ pub fn to_json(s: &Settings) -> serde_json::Value {
         "python_plots": s.python_plots,
         "thread_stacks": s.thread_stacks,
         "crash_tests": s.crash_tests,
+        "server_requests": s.server_requests,
         "run_help": s.run_help,
         "project_setup": s.project_setup,
         "welcome_back": s.welcome_back,
@@ -1605,6 +1610,7 @@ mod tests {
             python_plots: false,
             thread_stacks: false,
             crash_tests: false,
+            server_requests: false,
             run_help: false,
             project_setup: false,
             welcome_back: false,
@@ -1746,6 +1752,7 @@ mod tests {
             "python_plots": true,
             "thread_stacks": true,
             "crash_tests": true,
+            "server_requests": true,
             "run_help": true,
             "project_setup": true,
             "welcome_back": true,

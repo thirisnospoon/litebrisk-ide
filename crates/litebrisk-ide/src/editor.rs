@@ -25,6 +25,7 @@ pub mod profile_hints;
 mod long_line;
 pub mod run_marks;
 pub mod run_notes;
+pub mod sql_hints;
 mod scope;
 mod select;
 mod structure;
@@ -327,6 +328,7 @@ pub struct Editor {
     /// were painted (editor/line_end.rs).
     line_problems: line_end::Problems,
     run_notes: run_notes::RunNotes,
+    sql_hints: sql_hints::SqlHints,
     caret_blame: line_end::CaretBlame,
     line_end_texts: line_end::PaintedTexts,
     /// What the code gave, after its lines (editor/results.rs).
@@ -417,6 +419,8 @@ pub enum EditorEvent {
     GutterMenu(Point<Pixels>),
     /// A click on a blame annotation: show this commit's diff of the file.
     ShowCommit(String),
+    /// A click on the queries of a line: the server's row in Services and the request.
+    ShowRequest(u64, u64),
     /// Show Diff in the change marker popup: the file's diff against HEAD.
     ShowVcsDiff,
     /// A click on the run icon of this line (window position for the menu).
@@ -663,6 +667,7 @@ impl Editor {
             web_link: None,
             line_problems: Default::default(),
             run_notes: Default::default(),
+            sql_hints: Default::default(),
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
@@ -796,6 +801,7 @@ impl Editor {
             web_link: None,
             line_problems: Default::default(),
             run_notes: Default::default(),
+            sql_hints: Default::default(),
             caret_blame: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
@@ -1828,7 +1834,7 @@ impl Editor {
         if e.button == MouseButton::Left && self.sticky_click(e.position, cx) {
             return;
         }
-        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.version_click(e.position, cx) || self.result_click(e.position, cx) || self.blame_click(e.position, cx)) {
+        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.version_click(e.position, cx) || self.result_click(e.position, cx) || self.sql_click(e.position, cx) || self.blame_click(e.position, cx)) {
             return;
         }
         if self.fold_click(e.position) {
@@ -2623,6 +2629,7 @@ impl Element for EditorElement {
                 ed.update_results(cx);
                 ed.update_line_problems(cx);
                 ed.update_run_notes();
+                ed.update_sql_hints();
                 ed.update_caret_blame(cx);
                 ed.update_test_failures();
             }

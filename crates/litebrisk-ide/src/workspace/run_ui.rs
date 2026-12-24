@@ -166,6 +166,7 @@ impl Workspace {
                 this.action_clicked(Action::Rerun, cx);
             }
             RunEvent::Menu(at) => this.open_run_more_menu(*at, cx),
+            RunEvent::ShowRequests(name) => this.show_requests(Some(name), cx),
             RunEvent::StopClicked => this.action_clicked(Action::Stop, cx),
             RunEvent::TracePasted(text) => this.open_stack_trace(text.clone(), window, cx),
             RunEvent::ErrorSeen(tab) => this.explain_run_error(*tab, cx),
@@ -541,6 +542,7 @@ impl Workspace {
             self.threads_for(&mut cmd);
             self.keep_failed_calls(&cfg, &mut cmd);
             self.memory_for(&cfg.name, &mut cmd);
+            self.requests_for(&cfg, &mut cmd, window, cx);
         }
         let prints = self.prints_for(&mut cmd, cx);
         self.run_help_started(&cfg.name);

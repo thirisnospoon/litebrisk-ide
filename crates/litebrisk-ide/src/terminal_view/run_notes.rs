@@ -245,6 +245,12 @@ impl TerminalPanel {
         r.notes.server.as_ref().filter(|_| r.running && settings::server_links())
     }
 
+    /// The configuration of the active run, when it is a server whose requests are listed.
+    pub(super) fn active_requests(&self) -> Option<String> {
+        let r = self.tabs.get(self.active)?.run.as_ref()?;
+        self.requests_of.contains(&r.cfg.name).then(|| r.cfg.name.clone())
+    }
+
     pub fn server_url(&self) -> Option<String> {
         self.server().map(|s| s.url.clone())
     }

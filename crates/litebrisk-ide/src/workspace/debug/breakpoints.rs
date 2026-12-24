@@ -138,6 +138,23 @@ impl Workspace {
         model.update(cx, |d, cx| d.set_breakpoints(path, &bps, cx));
     }
 
+    /// The debugger stops there once, as for Run to Cursor.
+    pub(in crate::workspace) fn stop_once_at(&mut self, model: &Entity<DebugModel>, path: &Path, line: usize, cx: &mut Context<Self>) {
+        if let Some(s) = model.as_mut(cx).session.as_mut() {
+            s.temp = Some((path.to_path_buf(), line));
+        }
+        self.send_breakpoints_to(model, path, cx);
+    }
+
+    /// Takes [`Self::stop_once_at`] back; true when the debugger had not stopped yet.
+    pub(in crate::workspace) fn forget_stop_at(&mut self, model: &Entity<DebugModel>, path: &Path, cx: &mut Context<Self>) -> bool {
+        let waits = model.as_mut(cx).session.as_mut().and_then(|s| s.temp.take_if(|(p, _)| p == path)).is_some();
+        if waits {
+            self.send_breakpoints_to(model, path, cx);
+        }
+        waits
+    }
+
     pub(super) fn send_all_breakpoints(&mut self, model: &Entity<DebugModel>, cx: &mut Context<Self>) {
         for (p, _) in self.debug_breakpoints(cx) {
             self.send_breakpoints_to(model, &p, cx);
@@ -861,6 +878,11 @@ fn merge_verified<'a>(lists: impl Iterator<Item = &'a Vec<Option<usize>>>) -> Op
 }
 
 impl DebugModel {
+    /// The debugger has answered to the last breakpoints of the file.
+    pub(in crate::workspace) fn has_breakpoints_of(&self, path: &Path) -> bool {
+        self.verified.contains_key(path)
+    }
+
     /// setBreakpoints for one file; the reply says which are verified (`DebugEvent::Verified`).
     pub(super) fn set_breakpoints(&mut self, path: &Path, bps: &[SourceBreakpoint], cx: &mut Context<Self>) {
         let Some(s) = self.session.as_ref().filter(|s| s.state != State::Ended) else { return };

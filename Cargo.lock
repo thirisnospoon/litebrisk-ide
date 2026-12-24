@@ -4879,6 +4879,8 @@ name = "run"
 version = "0.8.0"
 dependencies = [
  "flate2",
+ "getrandom 0.3.4",
+ "http-client",
  "i18n",
  "platform",
  "project",

@@ -436,6 +436,7 @@ actions! {
     CreateMockFromAnswer => "Create Mock from This Answer", "HTTP Client";
     StartMockServer => "Start or Stop Mock Server", "HTTP Client";
     CheckUnderLoad => "Check under Load…", "HTTP Client";
+    ShowServerRequests => "Requests of the Server", "HTTP Client";
     ShareSiteByLink => "Show Site by a Link…", "HTTP Client";
 
     // Deployment

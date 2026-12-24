@@ -129,6 +129,7 @@ impl Workspace {
         let Some((kind, q)) = self.popup.as_ref().map(|p| (p.kind, p.query.clone())) else { return };
         let items = match kind {
             PopupKind::BackgroundTasks => self.bg_task_items(&q, cx),
+            PopupKind::RequestUser(row) => self.request_user_items(row, &q, cx),
             PopupKind::Branches | PopupKind::NewBranch | PopupKind::VcsOperations => self.git_popup_items(kind, &q, Some(cx)),
             _ => return,
         };

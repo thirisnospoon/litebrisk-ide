@@ -206,3 +206,8 @@ Code as Picture, the order of the tool window buttons.
 | Recent actions | the beginning of Find Action; Repeat Last Action there | same start, no repeat |
 | Clean Screenshot | Edit › Copy / Paste Special | none |
 | Power Save Mode | File; System Settings › Power | File; automatic on battery is new |
+| Requests of a running server | a row under the runs in Services; a button in the Run toolbar while the server is known | none |
+| Repeat a request, also under the debugger | context menu of the request and its details | none |
+| Refused input, path of a request | details of the request | none |
+| SQL of a line | one text after the line; the click shows the request | none |
+| Sign in as a user | the bar of the server's Requests | none |

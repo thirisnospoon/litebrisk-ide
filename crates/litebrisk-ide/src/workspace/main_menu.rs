@@ -538,7 +538,7 @@ const NOT_IN_MENUS: &[(&str, &[Action])] = &[
     ("the exception in the Debug window", &[A::SaveErrorSnapshot]),
     ("the menu of a line of a log", &[A::FindLogSource]),
     ("the Profiler window", &[A::ShowCallGraph]),
-    ("the Run window", &[A::ShareError, A::CreateCrashTest, A::OpenRunServer, A::ShowThreads, A::ShareSiteByLink]),
+    ("the Run window", &[A::ShareError, A::CreateCrashTest, A::OpenRunServer, A::ShowThreads, A::ShareSiteByLink, A::ShowServerRequests]),
     ("the .http file and Services", &[A::CopyRequestAsCurl, A::CompareWithPreviousAnswer, A::CreateMockFromAnswer]),
     ("the Project view", &[A::CopyElement, A::DeleteElement, A::OpenSelected, A::RecentProjects, A::ShowProjectDiagram]),
     ("Python Console and Python Packages", &[A::RerunPythonConsole, A::StopPythonConsole, A::ClearPythonConsole, A::RefreshPythonPackages, A::InstallPythonPackage, A::UninstallPythonPackage]),

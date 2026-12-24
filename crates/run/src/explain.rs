@@ -55,7 +55,7 @@ impl Sentence {
 /// Characters of a value that are repeated in a sentence.
 const MAX_VALUE: usize = 80;
 
-fn say(english: &'static str, args: &[(&'static str, &str)]) -> Sentence {
+pub(crate) fn say(english: &'static str, args: &[(&'static str, &str)]) -> Sentence {
     let clean = |v: &str| {
         let v = v.replace('`', "'").replace(['\n', '\r', '\t'], " ");
         match v.char_indices().nth(MAX_VALUE) {

@@ -878,6 +878,23 @@ Two layers. Litebrisk IDE's own support works in every project, without Node or 
 - Services (`Alt+8`): a dashboard of everything running. The tree on the left has a "Run · N running" node with all Run tabs (status, name, "running" or "exit code N · 1.2 s", pytest totals) and Rerun and Stop buttons on each row, and a Database node with database consoles. The right side shows the selected run's console (the whole Run panel) or query results.
 - `↑↓` select, `Delete` stops, `Esc` returns to the editor. Rerun from Services stays in Services.
 
+### Requests of a running server
+
+- A FastAPI, Django or Flask server started from the IDE, by Run or Debug, has a Requests row under the runs in Services (also the button in the Run toolbar, or Find Action → Requests of the Server). Every request is listed with its time, status, method, path, number of SQL queries and duration. A click opens the function that answers it.
+- The selected request shows:
+  - its path: middleware, dependencies (`Depends`) and `before_request` functions in the order they ran, each with its own time and a link, and where the request stopped when it did not get to the handler;
+  - its SQL: each statement with its line, how many times it was sent and how long it took;
+  - refused input in plain words: the field, what came, what was expected, and a link to the field of the model. This covers 422 answers of FastAPI (Pydantic 2) and the errors of Django forms and REST framework serializers. The rules are built in; for a check of your own the framework's message is shown;
+  - its headers and body. Passwords, tokens, keys and cookies are masked there and in the address. A body that is neither JSON nor a form is shown by its size only.
+- Queries after the line that sent them: `7 queries · 12 ms`, from the last request that ran the line. The same statement five times or more from one line in one request is marked as N+1. A click shows the request. The text goes when its line is edited or the file is saved. Django's database layer and SQLAlchemy, also its asyncio part, are covered.
+- Repeat sends a request again with the same headers and body. Repeat Under Debugger does it with the program under the debugger, which stops at the first line of the handler: the server is restarted under the debugger when it is not there yet, without its reloader and in one process. POST, PUT, PATCH and DELETE ask first.
+- Sign in as…: the requests the IDE sends to this server, by Repeat and from `.http` files, are sent as a user of the site, without a password, token or cookie. The IDE asks the running server for a ticket that is good for one request with one method and address, for a minute, from this computer and not through a proxy. Nothing is written to the project, to the database or to the disk, and other clients are not affected. Redirects are not followed in such a request.
+  - It works with Django's own users (and REST framework on them) while `DEBUG = True`, and with Flask-Login in Flask's debug mode, where the user is named by id because Flask-Login has no list of users.
+  - FastAPI has no notion of a user that all projects share, so it is not supported there, and the IDE says so.
+- How it works: a small hook is put on the path of the servers the IDE starts. It waits for the framework to be imported, stands in a few of its functions and tells the IDE over a connection to `127.0.0.1`. The program does not wait for it, its errors stay inside, and it keeps working with reloaders and several workers. In a traceback its functions appear as `<litebrisk-ide>`. Settings → Build, Execution, Deployment → Run and Tests → "List the requests of running servers" switches it off for the next start.
+- The last 500 requests, 16 MB at most, are kept in memory and nowhere else. A body over 64 KB is cut and cannot be sent again.
+- Limitations: servers on another machine or in a container are not covered; WebSocket connections are not listed; for Django, its own test client's requests are not listed.
+
 ### HTTP Client
 
 - `.http` and `.rest` files are highlighted: methods, URLs, headers, bodies (JSON keys, strings and numbers), `###` separators, `#` and `//` comments, `{{variables}}` and `# @name` tags.

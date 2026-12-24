@@ -15,13 +15,14 @@ use crate::editor::run_marks::RunTarget;
 use crate::editor::Editor;
 use crate::net_view::load::LoadView;
 use crate::net_view::mock::MockView;
+use crate::net_view::requests::RequestsView;
 use crate::net_view::tunnel::TunnelView;
 use crate::net_view::ws::WsView;
 use crate::net_view::{clock, NetEvent, NetTool, State};
 use crate::theme::{ui_px, Theme};
 use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
-use gpui::{div, px, AnyView, App, Context, Entity, KeyDownEvent, Pixels, Point, Subscription, Task, Window};
+use gpui::{div, px, AnyView, AnyWindowHandle, App, Context, Entity, KeyDownEvent, Pixels, Point, Subscription, Task, Window};
 use http_client::history::{self, Saved};
 use http_client::load::Target;
 use http_client::ws::Outgoing;
@@ -45,6 +46,8 @@ pub enum Tool {
     Mock(Entity<MockView>),
     Load(Entity<LoadView>),
     Tunnel(Entity<TunnelView>),
+    /// Of a server that runs here: its row is under the runs.
+    Requests(Entity<RequestsView>),
 }
 
 /// What Services asks of every kind of tool.
@@ -95,6 +98,7 @@ impl Tool {
             Tool::Mock(v) => v,
             Tool::Load(v) => v,
             Tool::Tunnel(v) => v,
+            Tool::Requests(v) => v,
         }
     }
 }
@@ -110,18 +114,36 @@ pub struct Net {
     /// Newest first.
     rows: Vec<Row>,
     last_id: u64,
+    /// The window to open files in: a row of a server may ask for it when no window is active.
+    pub(super) window: Option<AnyWindowHandle>,
     pub(super) dialog: Option<NetDialog>,
     /// The server of the last ssh link, for the next one (this session only).
     pub(super) ssh: SshTo,
 }
 
 impl Net {
-    pub fn ids(&self) -> impl Iterator<Item = u64> + '_ {
-        self.rows.iter().map(|r| r.id)
+    /// The rows as they are listed: those of the HTTP Client, or of the servers' requests.
+    fn listed<'a, 'c>(&'a self, requests: bool, cx: &'c App) -> impl Iterator<Item = &'a Row> + use<'a, 'c> {
+        self.rows.iter().filter(move |r| match &r.tool {
+            Tool::Requests(v) => requests && v.read(cx).is_server(),
+            _ => !requests,
+        })
+    }
+
+    pub fn ids<'a>(&'a self, requests: bool, cx: &'a App) -> impl Iterator<Item = u64> + 'a {
+        self.listed(requests, cx).map(|r| r.id)
+    }
+
+    pub fn requests(&self) -> impl Iterator<Item = (u64, &Entity<RequestsView>)> {
+        self.rows.iter().filter_map(|r| match &r.tool {
+            Tool::Requests(v) => Some((r.id, v)),
+            _ => None,
+        })
     }
 
     pub fn running(&self, cx: &App) -> usize {
-        self.rows.iter().filter(|r| r.tool.shown().running(cx)).count()
+        // The runs count the servers themselves.
+        self.listed(false, cx).filter(|r| r.tool.shown().running(cx)).count()
     }
 
     pub fn tool(&self, id: u64) -> Option<&Tool> {
@@ -170,15 +192,21 @@ impl Workspace {
     // --- Rows in Services ---------------------------------------------------------------
 
     fn net_add<V: NetTool>(&mut self, view: Entity<V>, tool: Tool, more: Option<Subscription>, cx: &mut Context<Self>) {
+        let id = self.net_row(view, tool, more, cx);
+        self.net_show(id, cx);
+    }
+
+    /// Lists a tool without showing it.
+    pub(super) fn net_row<V: NetTool>(&mut self, view: Entity<V>, tool: Tool, more: Option<Subscription>, cx: &mut Context<Self>) -> u64 {
         self.net.last_id += 1;
         let id = self.net.last_id;
         let events = cx.subscribe(&view, |this, _, ev: &NetEvent, cx| match ev {
             NetEvent::Open(path, line) => {
                 let pos = NavPos { path: path.clone(), line: *line, col: 0 };
-                let this = cx.entity();
-                // The click came from the active window, which is busy until this is over.
+                let (this, window) = (cx.entity(), this.net.window);
+                // The click came from the window, which is busy until this is over.
                 cx.defer(move |cx| {
-                    if let Some(w) = cx.active_window() {
+                    if let Some(w) = window.or_else(|| cx.active_window()) {
                         let _ = w.update(cx, |_, window, cx| this.update(cx, |t, cx| t.navigate_to(pos, window, cx)));
                     }
                 });
@@ -200,10 +228,10 @@ impl Workspace {
             ended += usize::from(!r.tool.shown().running(cx));
             r.id == id || ended <= KEEP_ENDED
         });
-        self.net_show(id, cx);
+        id
     }
 
-    fn net_show(&mut self, id: u64, cx: &mut Context<Self>) {
+    pub(super) fn net_show(&mut self, id: u64, cx: &mut Context<Self>) {
         self.bottom = Some(BottomTool::Services);
         self.services.selected = Some(Item::Tool(id));
         cx.notify();
@@ -223,11 +251,13 @@ impl Workspace {
         cx.notify();
     }
 
-    pub(super) fn net_rows(&self, sel: Option<Item>, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
+    pub(super) fn net_rows(&self, sel: Option<Item>, requests: bool, cx: &mut Context<Self>) -> Vec<gpui::AnyElement> {
         let row = |r: &Row, cx: &mut Context<Self>| {
             let (id, tool) = (r.id, r.tool.shown());
             let (state, running) = (tool.state(cx), tool.running(cx));
             let on = sel == Some(Item::Tool(id));
+            // A server is stopped by its run's own button.
+            let button = !(requests && running);
             let (icon, tip) = if running { ("stop-solid", tr("Stop")) } else { ("x", tr("Remove from the list")) };
             div()
                 .id(("svc-net", id))
@@ -251,16 +281,17 @@ impl Workspace {
                 .child(div().w(px(14.)).flex().items_center().child(crate::icons::glyph(state.glyph, 12., state.color)))
                 .child(div().flex_shrink_0().max_w(px(150.)).overflow_hidden().one_line().child(tool.title(cx)))
                 .child(div().flex_1().min_w_0().overflow_hidden().one_line().text_size(ui_px(11.5)).text_color(Theme::text_dim()).child(state.detail))
-                .child(
+                .when(button, |d| d.child(
                     crate::ui_kit::header_action(("svc-net-stop", id))
                         .tooltip(move |_, cx| cx.new(|_| super::Tip(tip.into())).into())
                         .child(crate::icons::ui_icon(icon, 12., if running { Theme::error() } else { Theme::text_dim() }))
                         .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
                         .on_click(cx.listener(move |this, _, _, cx| if running { this.net_stop(id, cx) } else { this.net_remove(id, cx) })),
-                )
+                ))
                 .into_any_element()
         };
-        self.net.rows.iter().map(|r| row(r, cx)).collect()
+        let rows: Vec<&Row> = self.net.listed(requests, cx).collect();
+        rows.into_iter().map(|r| row(r, cx)).collect()
     }
 
     pub(super) fn render_net_pane(&self, id: u64) -> gpui::AnyElement {
@@ -317,6 +348,11 @@ impl Workspace {
                 Some((url, tab)) => self.open_share(&url, Some(tab), window, cx),
                 None => self.show_toast(tr("Run your server first: its address in the Run window is what the link leads to").into(), false, cx),
             },
+            Action::ShowServerRequests => {
+                let run = self.runs_list(cx).into_iter().find(|r| r.active && r.running).map(|r| r.name);
+                let known = run.filter(|n| self.net.requests().any(|(_, v)| v.read(cx).cfg.name == *n && v.read(cx).is_server()));
+                self.show_requests(known.as_deref(), cx);
+            }
             _ => return false,
         }
         true

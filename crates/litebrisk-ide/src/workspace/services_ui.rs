@@ -155,10 +155,11 @@ impl Workspace {
             return false;
         }
         let mut items: Vec<Item> = self.runs_list(cx).iter().map(|r| Item::Run(r.id)).collect();
+        items.extend(self.net.ids(true, cx).map(Item::Tool));
         if self.db_services_title(cx).is_some() {
             items.push(Item::Database);
         }
-        items.extend(self.net.ids().map(Item::Tool));
+        items.extend(self.net.ids(false, cx).map(Item::Tool));
         items.extend((0..self.migrations.items.len()).map(Item::Migrations));
         items.extend(self.http.ids().into_iter().map(Item::Http));
         items.extend(self.docker.items());
@@ -271,6 +272,7 @@ impl Workspace {
                     ),
             );
         }
+        tree = tree.children(self.net_rows(sel, true, cx));
         if let Some(title) = self.db_services_title(cx) {
             let on = sel == Some(Item::Database);
             tree = tree.child(group(i18n::mark("Database"))).child(
@@ -301,7 +303,7 @@ impl Workspace {
             tree = tree.child(group(i18n::mark("Migrations"))).children(migrations);
         }
         let http_rows = self.http_rows(sel, cx);
-        let net_rows = self.net_rows(sel, cx);
+        let net_rows = self.net_rows(sel, false, cx);
         if !http_rows.is_empty() || !net_rows.is_empty() {
             tree = tree.child(group(i18n::mark("HTTP Client"))).children(net_rows).children(http_rows);
         }
