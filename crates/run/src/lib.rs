@@ -15,6 +15,7 @@ pub mod failure;
 pub mod flaky;
 mod interp;
 pub mod jstest;
+pub mod freeze;
 pub mod hooks;
 mod links;
 pub mod live;
