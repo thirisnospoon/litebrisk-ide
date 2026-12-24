@@ -100,6 +100,8 @@ pub enum Style {
     Code,
     Strike,
     Link(String),
+    /// Written by the element with this number ([`html::parse_marked`] only).
+    Place(usize),
 }
 
 impl Rich {
