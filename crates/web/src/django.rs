@@ -6,7 +6,7 @@
 //! package, a decorator), the model is not `complete`, and no name on it is called unknown.
 
 use crate::classes::{import_names, Imports};
-use crate::{ts, Index, Loc};
+use crate::{scan, ts, Index, Loc};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use tree_sitter::Node;
