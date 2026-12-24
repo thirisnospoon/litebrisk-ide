@@ -6,7 +6,7 @@
 use std::ops::Range;
 use tree_sitter::{Node, Tree};
 
-fn src<'a>(n: Node, text: &'a str) -> &'a str {
+pub(crate) fn src<'a>(n: Node, text: &'a str) -> &'a str {
     text.get(n.byte_range()).unwrap_or("")
 }
 
@@ -49,7 +49,7 @@ pub fn parameters(tree: &Tree, text: &str) -> Vec<String> {
 
 /// `@pytest.fixture`, `@pytest.fixture(...)`, `@fixture`, `@pytest_asyncio.fixture`: the
 /// decorator's `name=` when it gives one.
-fn fixture_decorator(d: Node, text: &str) -> Option<Option<String>> {
+pub(crate) fn fixture_decorator(d: Node, text: &str) -> Option<Option<String>> {
     let e = d.named_child(0)?;
     let (callee, args) = match e.kind() {
         "call" => (e.child_by_field_name("function")?, e.child_by_field_name("arguments")),
@@ -76,7 +76,7 @@ fn unquote(s: &str) -> String {
 }
 
 /// The fixture a `def` node defines, if it is one.
-fn fixture_of(def: Node, text: &str) -> Option<Fixture> {
+pub(crate) fn fixture_of(def: Node, text: &str) -> Option<Fixture> {
     let outer = def.parent().filter(|p| p.kind() == "decorated_definition")?;
     let mut c = outer.walk();
     let given = outer.named_children(&mut c).filter(|k| k.kind() == "decorator").find_map(|d| fixture_decorator(d, text))?;
@@ -111,7 +111,7 @@ pub fn fixtures(tree: &Tree, text: &str) -> Vec<Fixture> {
 }
 
 /// Whether a `def` takes fixtures: a test (`test*`) or a fixture itself.
-fn takes_fixtures(def: Node, text: &str) -> bool {
+pub(crate) fn takes_fixtures(def: Node, text: &str) -> bool {
     def.child_by_field_name("name").is_some_and(|n| src(n, text).starts_with("test")) || fixture_of(def, text).is_some()
 }
 
