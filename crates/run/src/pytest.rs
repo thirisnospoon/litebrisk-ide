@@ -247,6 +247,8 @@ pub struct TestNode {
     pub output: String,
     /// The exception of a failed test and where it was raised (pytest and unittest).
     pub error: Option<Box<crate::test_error::TestError>>,
+    /// Seconds of the setup, the test itself and the teardown (pytest).
+    pub phases: Option<[f64; 3]>,
 }
 
 #[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
@@ -281,6 +283,10 @@ pub struct TestTree {
     pub done: Option<i32>,
     /// The runner listed its tests before running them.
     pub collected: bool,
+    /// What the fixtures of the session took (pytest).
+    pub fixtures: Vec<crate::test_times::Fixture>,
+    /// The import of the test modules (pytest).
+    pub modules: Vec<crate::test_times::ModuleTime>,
     /// Bumped by every change `apply` makes: views cache their rows by it.
     pub revision: u64,
 }
@@ -314,7 +320,11 @@ enum Event {
         output: String,
         #[serde(default)]
         error: Option<Box<crate::test_error::TestError>>,
+        #[serde(default)]
+        phases: Option<[f64; 3]>,
     },
+    Module { id: String, file: String, seconds: f64 },
+    Fixtures { fixtures: Vec<crate::test_times::Fixture> },
     Done { exitstatus: i32 },
 }
 
@@ -334,8 +344,9 @@ impl TestTree {
             message: String::new(),
             output: String::new(),
             error: None,
+            phases: None,
         };
-        TestTree { nodes: vec![root], index: HashMap::new(), rootdir: None, done: None, collected: false, revision: 0 }
+        TestTree { nodes: vec![root], index: HashMap::new(), rootdir: None, done: None, collected: false, revision: 0, fixtures: Vec::new(), modules: Vec::new() }
     }
 
     fn file_for(&self, module: &str) -> Option<PathBuf> {
@@ -391,6 +402,7 @@ impl TestTree {
             message: String::new(),
             output: String::new(),
             error: None,
+            phases: None,
         });
         self.nodes[parent].children.push(i);
         self.index.insert(id.to_string(), i);
@@ -440,7 +452,7 @@ impl TestTree {
                 self.nodes[i].is_test = true;
                 self.nodes[i].status = TestStatus::Running;
             }
-            Event::Finish { id, outcome, duration, message, output, error } => {
+            Event::Finish { id, outcome, duration, message, output, error, phases } => {
                 let i = self.ensure(&id);
                 let n = &mut self.nodes[i];
                 n.is_test = true;
@@ -451,6 +463,7 @@ impl TestTree {
                     _ => TestStatus::Error,
                 };
                 n.duration = duration;
+                n.phases = phases;
                 n.message = message;
                 n.output = output;
                 // pytest-xdist reports a test twice: its worker, which has the exception, and
@@ -458,6 +471,8 @@ impl TestTree {
                 let failed = matches!(n.status, TestStatus::Failed | TestStatus::Error);
                 n.error = if failed { error.or_else(|| n.error.take()) } else { None };
             }
+            Event::Module { id, file, seconds } => crate::test_times::add_module(&mut self.modules, id, file, seconds),
+            Event::Fixtures { fixtures } => crate::test_times::add_fixtures(&mut self.fixtures, fixtures),
             Event::Done { exitstatus } => self.done = Some(exitstatus),
         }
         self.aggregate();

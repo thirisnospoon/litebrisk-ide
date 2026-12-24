@@ -3,7 +3,7 @@
 //! A program answers while it runs only when it was started from this tab.
 
 use super::packages_ui::spinner;
-use super::profile_ui::{view_tab, ProfilerView};
+use super::profile_ui::{header_tabs, view_tab, View};
 use super::report_list::{Line, ReportEvent, ReportList};
 use super::{BottomTool, Workspace};
 use crate::theme::{ui_px, Theme};
@@ -94,7 +94,7 @@ impl Workspace {
     /// Find Memory Leaks: opens the tab.
     pub(super) fn memory_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.bottom = Some(BottomTool::Profiler);
-        self.profile.view = ProfilerView::Memory;
+        self.profile.view = View::Memory;
         window.focus(&self.profile.focus);
         cx.notify();
     }
@@ -223,23 +223,10 @@ impl Workspace {
             None => what,
         };
         let button = |id, label, on: bool, primary| ui_kit::button(id, label, on, primary).flex_none();
-        let tab = |id, label, view: ProfilerView, cx: &mut Context<Self>| {
-            view_tab(id, label, false).on_click(cx.listener(move |this, _, window, cx| match view {
-                ProfilerView::Imports => this.dispatch(Action::SlowImports, window, cx),
-                _ => {
-                    this.profile.view = view;
-                    window.focus(&this.profile.focus);
-                    cx.notify();
-                }
-            }))
-        };
         let header = ui_kit::tool_header()
             .border_b_1()
             .border_color(Theme::divider())
-            .child(ui_kit::tool_title(tr("Profiler")))
-            .child(tab("prof-functions", tr("Functions"), ProfilerView::Functions, cx))
-            .child(tab("prof-imports", tr("Slow Imports"), ProfilerView::Imports, cx))
-            .child(view_tab("prof-memory", tr("Memory Leaks"), true))
+            .children(header_tabs(View::Memory, cx))
             .child(div().flex_1().min_w_0().one_line().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(text))
             .when(m.growth.is_some(), |d| {
                 d.child(view_tab("memory-all", tr("With Libraries"), m.all).on_click(cx.listener(|this, _, window, cx| {

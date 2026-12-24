@@ -110,7 +110,7 @@ fn hidden(cmd: &mut Command) -> &mut Command {
 }
 
 /// Run a command with a time limit and return its stdout.
-fn output_within(cmd: &mut Command, limit: Duration) -> Option<String> {
+pub(crate) fn output_within(cmd: &mut Command, limit: Duration) -> Option<String> {
     let mut child = hidden(cmd).spawn().ok()?;
     let mut stdout = child.stdout.take()?;
     let reader = std::thread::spawn(move || {

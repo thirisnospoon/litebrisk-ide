@@ -27,6 +27,7 @@ mod news;
 mod partial;
 mod permalink;
 mod rebase;
+mod release;
 mod remote;
 mod restrict;
 mod review_copy;

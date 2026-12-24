@@ -217,3 +217,11 @@ Code as Picture, the order of the tool window buttons.
 | Refused input, path of a request | details of the request | none |
 | SQL of a line | one text after the line; the click shows the request | none |
 | Sign in as a user | the bar of the server's Requests | none |
+| Build an executable | Tools › Build an Executable… | none |
+| Release a version of a package | Tools › Release a Version… | none |
+| What an update breaks | `Alt+Enter` at the note about a newer version; What Changes… in Python Packages; the result as a tab of Problems | none |
+| Tests on several Pythons | `⋮` of the test tree | tox run configuration |
+| Slow tests and fixtures | tab of the Profiler; `⋮` of the test tree | none |
+| Coverage by folders | Coverage window; numbers in the Project window | same |
+| A form for a script | `Alt+Enter` and ▶ menu of the script; Form… beside Parameters in Edit Configurations | none |
+| Start everything together | Compound in Edit Configurations, field Wait for; the common log in the Run window; Docker Compose configuration | Compound; Docker Compose configuration |

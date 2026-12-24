@@ -9,6 +9,7 @@ import linecache
 import os
 import random
 import sysconfig
+import time
 
 try:
     from pytest import hookimpl
@@ -21,6 +22,10 @@ _reports = {}
 _errors = {}
 _library = None
 _session = None
+# What every fixture took: {(name, where it is defined): numbers}. `_making` holds the ones being
+# made now, so that a fixture asked for by another one is not counted twice.
+_fixtures = {}
+_making = []
 
 
 def _number(name):
@@ -181,6 +186,82 @@ def pytest_collection_modifyitems(session, config, items):
     items[:] = [i for i in items if i.nodeid in first] + [i for i in items if i.nodeid not in first]
 
 
+def _fixture_place(fixturedef):
+    try:
+        code = getattr(fixturedef.func, "__wrapped__", fixturedef.func).__code__
+        return os.path.abspath(code.co_filename), code.co_firstlineno
+    except Exception:
+        return "", None
+
+
+def _fixture_timer(fixturedef, request):
+    """The numbers of a fixture, and the place it is made for: a test, a class, a module."""
+    key = (fixturedef.argname, getattr(fixturedef, "baseid", "") or "")
+    f = _fixtures.get(key)
+    if f is None:
+        file, line = _fixture_place(fixturedef)
+        f = _fixtures[key] = {
+            "name": fixturedef.argname,
+            "scope": str(fixturedef.scope),
+            "file": file,
+            "line": line,
+            "library": not file or _is_library(file),
+            "uses": [str(a) for a in fixturedef.argnames if a != "request"],
+            "count": 0,
+            "setup": 0.0,
+            "teardown": 0.0,
+            "slowest": 0.0,
+            "modules": set(),
+            "params": set(),
+        }
+    return f
+
+
+@hookimpl(hookwrapper=True)
+def pytest_fixture_setup(fixturedef, request):
+    inner = [0.0]
+    _making.append(inner)
+    began = time.perf_counter()
+    yield
+    took = time.perf_counter() - began
+    _making.pop()
+    if _making:
+        _making[-1][0] += took
+    try:
+        f = _fixture_timer(fixturedef, request)
+        own = max(0.0, took - inner[0])
+        f["count"] += 1
+        f["setup"] += own
+        f["slowest"] = max(f["slowest"], own)
+        f["modules"].add(request.node.nodeid.split("::")[0])
+        f["params"].add(getattr(request, "param_index", 0))
+        # The finalizers run from the last one: those of the fixtures that use this one, then
+        # this mark, then its own.
+        fixturedef.addfinalizer(lambda: setattr(fixturedef, "_litebrisk_teardown", time.perf_counter()))
+    except Exception:
+        # The numbers are an extra: the tests go on without them.
+        pass
+
+
+def pytest_fixture_post_finalizer(fixturedef, request):
+    began = getattr(fixturedef, "_litebrisk_teardown", None)
+    if began is None:
+        return
+    fixturedef._litebrisk_teardown = None
+    f = _fixtures.get((fixturedef.argname, getattr(fixturedef, "baseid", "") or ""))
+    if f is not None:
+        f["teardown"] += time.perf_counter() - began
+
+
+@hookimpl(hookwrapper=True)
+def pytest_make_collect_report(collector):
+    began = time.perf_counter()
+    yield
+    # A module is imported when its tests are looked for.
+    if type(collector).__name__ == "Module":
+        _emit(event="module", id=collector.nodeid, file=_file_of(collector), seconds=time.perf_counter() - began)
+
+
 def pytest_collectreport(report):
     if report.failed:
         _emit(event="collecterror", id=report.nodeid, message=report.longreprtext)
@@ -217,8 +298,12 @@ def pytest_runtest_logfinish(nodeid, location):
     outcome = "passed"
     message = []
     duration = 0.0
+    phases = {"setup": 0.0, "call": 0.0, "teardown": 0.0}
     for r in reps:
-        duration += getattr(r, "duration", 0.0) or 0.0
+        took = getattr(r, "duration", 0.0) or 0.0
+        duration += took
+        if r.when in phases:
+            phases[r.when] += took
         if r.failed:
             if r.when == "call":
                 outcome = "failed"
@@ -241,10 +326,13 @@ def pytest_runtest_logfinish(nodeid, location):
     error = _errors.pop(nodeid, None)
     if outcome not in ("failed", "error"):
         error = None
-    _emit(event="finish", id=nodeid, outcome=outcome, duration=duration, message="\n".join(m for m in message if m), output=output, error=error)
+    _emit(event="finish", id=nodeid, outcome=outcome, duration=duration, message="\n".join(m for m in message if m), output=output, error=error,
+          phases=[phases["setup"], phases["call"], phases["teardown"]])
     if _until_failure and outcome in ("failed", "error") and _session is not None:
         _session.shouldfail = "a repeated test failed"
 
 
 def pytest_sessionfinish(session, exitstatus):
+    if _fixtures:
+        _emit(event="fixtures", fixtures=[dict(f, modules=len(f["modules"]), params=len(f["params"])) for f in _fixtures.values()])
     _emit(event="done", exitstatus=int(exitstatus))

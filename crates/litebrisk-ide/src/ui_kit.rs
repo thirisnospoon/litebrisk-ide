@@ -73,7 +73,7 @@ pub fn input_frame(focused: bool, bad: bool, h: f32) -> Div {
 /// A one-line editor inside a box of height `h` (its parent's inner height): the editor's
 /// line is centered, and the placeholder sits exactly where typed text goes (same font,
 /// size and left offset as the editor), so nothing shifts when typing starts.
-pub fn editor_slot(e: &Entity<Editor>, placeholder: &'static str, show_placeholder: bool, h: f32) -> Div {
+pub fn editor_slot(e: &Entity<Editor>, placeholder: impl Into<gpui::SharedString>, show_placeholder: bool, h: f32) -> Div {
     let lh = crate::editor::line_height();
     let top = ((h - lh) / 2.).floor().max(0.);
     div().relative().flex_1().min_w_0().h_full().child(div().absolute().left_0().right_0().top(px(top)).h(px(lh)).child(e.clone())).when(
@@ -91,14 +91,14 @@ pub fn editor_slot(e: &Entity<Editor>, placeholder: &'static str, show_placehold
                     .font_family(ui_font())
                     .text_size(ui_px(FIELD_TEXT))
                     .text_color(Theme::text_dim())
-                    .child(placeholder),
+                    .child(placeholder.into()),
             )
         },
     )
 }
 
 /// A one-line editor field: `input_frame` around `editor_slot`.
-pub fn editor_field(e: &Entity<Editor>, placeholder: &'static str, focused: bool, bad: bool, h: f32, cx: &gpui::App) -> Div {
+pub fn editor_field(e: &Entity<Editor>, placeholder: impl Into<gpui::SharedString>, focused: bool, bad: bool, h: f32, cx: &gpui::App) -> Div {
     let empty = e.read(cx).buffer.len_chars() == 0;
     input_frame(focused, bad, h).child(editor_slot(e, placeholder, empty && !focused, h - 2.)).when(focused, |d| d.child(focus_ring(RADIUS, 0.)))
 }
@@ -275,7 +275,7 @@ pub fn chip(id: impl Into<gpui::ElementId>, label: String, on: bool, focused: bo
 
 /// A checkbox with its label and a dimmer note; filled with the accent when on, so its focus
 /// ring sits outside.
-pub fn checkbox(id: impl Into<gpui::ElementId>, on: bool, focused: bool, label: &'static str, note: &'static str) -> Stateful<Div> {
+pub fn checkbox(id: impl Into<gpui::ElementId>, on: bool, focused: bool, label: impl Into<gpui::SharedString>, note: &'static str) -> Stateful<Div> {
     div()
         .id(id)
         .flex()
@@ -303,7 +303,7 @@ pub fn checkbox(id: impl Into<gpui::ElementId>, on: bool, focused: bool, label: 
                 .flex()
                 .flex_wrap()
                 .gap_x(px(8.))
-                .child(div().min_w_0().child(label))
+                .child(div().min_w_0().child(label.into()))
                 .when(!note.is_empty(), |x| x.child(div().min_w_0().text_color(Theme::text_dim()).child(note))),
         )
 }

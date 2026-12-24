@@ -28,18 +28,43 @@ const MAX_ROWS: usize = 1000;
 pub struct Profiler {
     pub focus: FocusHandle,
     model: Option<Entity<ProfileModel>>,
-    pub view: ProfilerView,
+    pub(super) view: View,
     pub imports: super::slow_imports_ui::SlowImports,
     pub memory: super::memory_search_ui::MemorySearch,
+    pub(super) tests: super::slow_tests_ui::SlowTests,
 }
 
-/// The tabs of the window.
-#[derive(Clone, Copy, Default, PartialEq)]
-pub(super) enum ProfilerView {
+/// The tabs of the Profiler.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum View {
     #[default]
     Functions,
     Imports,
+    Tests,
     Memory,
+}
+
+/// The title and the tabs of the window's header, for the tabs the workspace draws.
+pub(super) fn header_tabs(shown: View, cx: &Context<Workspace>) -> Vec<gpui::AnyElement> {
+    let go = |v: View| {
+        cx.listener(move |this: &mut Workspace, _: &gpui::ClickEvent, window, cx| match v {
+            View::Functions => {
+                this.profile.view = View::Functions;
+                window.focus(&this.profile.focus);
+                cx.notify();
+            }
+            View::Imports => this.slow_imports(window, cx),
+            View::Tests => this.slow_tests(window, cx),
+            View::Memory => this.memory_search(window, cx),
+        })
+    };
+    vec![
+        crate::ui_kit::tool_title(tr("Profiler")).into_any_element(),
+        view_tab("prof-functions", tr("Functions"), shown == View::Functions).on_click(go(View::Functions)).into_any_element(),
+        view_tab("prof-imports", tr("Slow Imports"), shown == View::Imports).on_click(go(View::Imports)).into_any_element(),
+        view_tab("prof-tests", tr("Slow Tests"), shown == View::Tests).on_click(go(View::Tests)).into_any_element(),
+        view_tab("prof-memory", tr("Memory Leaks"), shown == View::Memory).on_click(go(View::Memory)).into_any_element(),
+    ]
 }
 
 /// A tab of the Profiler's header.
@@ -60,7 +85,7 @@ pub(super) fn view_tab(id: &'static str, label: &'static str, on: bool) -> gpui:
 
 impl Profiler {
     pub fn new(cx: &mut Context<Workspace>) -> Self {
-        Self { focus: cx.focus_handle(), model: None, view: Default::default(), imports: Default::default(), memory: Default::default() }
+        Self { focus: cx.focus_handle(), model: None, view: View::default(), imports: Default::default(), memory: Default::default(), tests: Default::default() }
     }
 
     /// Whether there is a profile to show (the stripe button shows then).
@@ -257,7 +282,7 @@ impl Workspace {
                         m.update(cx, |m, cx| m.set_stats(Stats { profile, rows, total, name, hints, since }, cx));
                         this.redraw_call_graph(cx);
                         this.bottom = Some(BottomTool::Profiler);
-                        this.profile.view = ProfilerView::Functions;
+                        this.profile.view = View::Functions;
                         this.push_all_profile_hints(cx);
                     }
                     Err(e) => this.show_toast(trf("Profile of '{name}': {e}", &[("name", &name), ("e", &e)]), true, cx),
@@ -335,7 +360,7 @@ impl Workspace {
     pub(super) fn toggle_profiler_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.profile_model(window, cx);
         self.toggle_bottom(BottomTool::Profiler, window, cx);
-        if self.bottom == Some(BottomTool::Profiler) && (self.profile.view != ProfilerView::Functions || self.profile.has_profile(cx)) {
+        if self.bottom == Some(BottomTool::Profiler) && (self.profile.view != View::Functions || self.profile.has_profile(cx)) {
             window.focus(&self.profile.focus);
         }
         cx.notify();
@@ -343,9 +368,10 @@ impl Workspace {
 
     pub(super) fn render_profiler(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui::AnyElement {
         match self.profile.view {
-            ProfilerView::Functions => self.profile_model(window, cx).into_any_element(),
-            ProfilerView::Imports => self.render_slow_imports(cx),
-            ProfilerView::Memory => self.render_memory(cx),
+            View::Functions => self.profile_model(window, cx).into_any_element(),
+            View::Imports => self.render_slow_imports(cx),
+            View::Tests => self.render_slow_tests(cx),
+            View::Memory => self.render_memory(cx),
         }
     }
 
@@ -510,10 +536,12 @@ impl ProfileModel {
 }
 
 /// The header's title and tabs.
-fn tabs(cx: &Context<ProfileModel>) -> [gpui::AnyElement; 4] {
+fn tabs(cx: &Context<ProfileModel>) -> [gpui::AnyElement; 5] {
     let memory = view_tab("prof-memory", tr("Memory Leaks"), false).on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::FindMemoryLeaks))));
     let imports = view_tab("prof-imports", tr("Slow Imports"), false).on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::SlowImports))));
-    [crate::ui_kit::tool_title(tr("Profiler")).into_any_element(), view_tab("prof-functions", tr("Functions"), true).into_any_element(), imports.into_any_element(), memory.into_any_element()]
+    let tests = view_tab("prof-tests", tr("Slow Tests"), false).on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::SlowTests))));
+    let title = crate::ui_kit::tool_title(tr("Profiler"));
+    [title.into_any_element(), view_tab("prof-functions", tr("Functions"), true).into_any_element(), imports.into_any_element(), tests.into_any_element(), memory.into_any_element()]
 }
 
 /// The window before the first profile.

@@ -41,6 +41,24 @@ pub enum TermEvent {
 
 type Callback = Arc<dyn Fn(TermEvent) + Send + Sync>;
 
+/// Gets a copy of a process's output: whether it is stderr, and the bytes.
+pub type Tap = Arc<dyn Fn(bool, &[u8]) + Send + Sync>;
+
+/// Writes into a console without a process ([`Session::sink`]).
+#[derive(Clone)]
+pub struct Sink(Option<Arc<FairMutex<log::Log>>>);
+
+impl Sink {
+    pub fn write(&self, bytes: &[u8]) {
+        if let Some(log) = &self.0 {
+            // As from a process: a short hold of the lock at a time.
+            for chunk in bytes.chunks(32 * 1024) {
+                log.lock().feed(chunk);
+            }
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct Listener {
     callback: Callback,
@@ -580,11 +598,31 @@ impl Session {
         rows: usize,
         on_event: impl Fn(TermEvent) + Send + Sync + 'static,
     ) -> std::io::Result<Self> {
+        Self::spawn_process_tapped(cmd, header, cols, rows, None, on_event)
+    }
+
+    /// [`Self::spawn_process`], with a copy of the output for `tap` as it arrives.
+    pub fn spawn_process_tapped(
+        cmd: std::process::Command,
+        header: &str,
+        cols: usize,
+        rows: usize,
+        tap: Option<Tap>,
+        on_event: impl Fn(TermEvent) + Send + Sync + 'static,
+    ) -> std::io::Result<Self> {
         let size = Size { cols: cols.max(2), rows: rows.max(1) };
         let callback: Callback = Arc::new(on_event);
         let log = Arc::new(FairMutex::new(log::Log::new(size.cols, size.rows, RUN_HISTORY_LINES, RUN_HISTORY_BYTES, Some(callback.clone()))));
-        let (io, pid) = pipe::PipeIo::spawn(cmd, header, log.clone(), callback)?;
+        let (io, pid) = pipe::PipeIo::spawn(cmd, header, log.clone(), tap, callback)?;
         Ok(Self { screen: Screen::Log(log), io: Io::Pipe(io), size, pid: Some(pid) })
+    }
+
+    /// Writes into this console from other threads (a console without a process).
+    pub fn sink(&self) -> Sink {
+        Sink(match &self.screen {
+            Screen::Log(log) => Some(log.clone()),
+            Screen::Grid(_) => None,
+        })
     }
 
     /// A console with `text` and no process behind it (a run from the Test History).

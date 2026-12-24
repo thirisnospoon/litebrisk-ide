@@ -4,6 +4,7 @@
 
 pub mod chain;
 pub mod classes;
+pub mod cli_args;
 pub mod colors;
 pub mod css;
 pub mod cron;

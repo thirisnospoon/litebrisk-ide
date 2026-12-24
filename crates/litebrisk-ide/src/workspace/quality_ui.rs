@@ -10,6 +10,7 @@ mod hot_spots;
 mod seen;
 mod typed;
 mod unused;
+pub(super) mod update;
 mod upgrade;
 
 use super::lsp_ui::NavPos;
@@ -39,11 +40,14 @@ pub(super) enum Report {
     HotSpots,
     Cycles,
     Upgrade,
+    /// What a newer version of a package breaks; its tab is there once it was asked for.
+    Update,
 }
 
 pub(super) use seen::Watched;
 
 impl Report {
+    /// The reports on the project alone.
     pub(super) const ALL: [Report; 6] = [Report::Unused, Report::Typed, Report::Complexity, Report::HotSpots, Report::Cycles, Report::Upgrade];
 
     pub(super) fn title(self) -> &'static str {
@@ -54,6 +58,7 @@ impl Report {
             Report::HotSpots => mark("Hot Spots"),
             Report::Cycles => mark("Import Cycles"),
             Report::Upgrade => mark("Newer Python"),
+            Report::Update => mark("What Changes"),
         }
     }
 
@@ -65,6 +70,7 @@ impl Report {
             Report::HotSpots => "pr-hotspots",
             Report::Cycles => "pr-cycles",
             Report::Upgrade => "pr-upgrade",
+            Report::Update => "pr-update",
         }
     }
 }
@@ -97,6 +103,8 @@ enum Row {
     Rewrites(usize),
     /// A file the chosen rewrites change.
     Rewritten(String),
+    /// A web page.
+    Link(String),
 }
 
 enum State {
@@ -122,6 +130,7 @@ pub(super) struct Quality {
     hot: hot_spots::Found,
     cycles: Vec<quality::cycles::Cycle>,
     upgrade: upgrade::Found,
+    update: update::Found,
 }
 
 impl Drop for Quality {
@@ -262,6 +271,11 @@ impl Workspace {
                 let (ruff, before) = (self.ruff(cx), self.quality.upgrade.choice());
                 self.report(r, cancel, move |s| upgrade::find(s, ruff, before), |q| &mut q.upgrade, window, cx);
             }
+            Report::Update => {
+                let Some(wanted) = self.quality.update.wanted.clone() else { return };
+                let python = self.update_python(cx);
+                self.report(r, cancel, move |s| update::find(s, python.as_deref(), wanted, &Default::default()), |q| &mut q.update, window, cx);
+            }
         }
         cx.notify();
     }
@@ -309,6 +323,7 @@ impl Workspace {
             Report::HotSpots => hot_spots::rows(q),
             Report::Cycles => cycles::rows(q),
             Report::Upgrade => upgrade::rows(q),
+            Report::Update => update::rows(q),
         };
         let (lines, rows): (Vec<Line>, Vec<Row>) = rows.into_iter().unzip();
         let Some(list) = self.quality.list.clone() else { return };
@@ -380,6 +395,7 @@ impl Workspace {
                     self.open_file(&path, window, cx);
                 }
                 Some(Row::Place { rel, line, col }) => self.navigate_to(NavPos { path: self.root.join(rel), line, col }, window, cx),
+                Some(Row::Link(url)) => cx.open_url(&url),
                 Some(Row::Path(rel) | Row::Rewritten(rel)) if self.root.join(&rel).is_file() => self.open_file(&self.root.join(rel), window, cx),
                 _ => {}
             },
@@ -395,6 +411,7 @@ impl Workspace {
                 Some(Row::Seen(o)) => self.annotate_seen(Some(o), window, cx),
                 Some(Row::Import(c, s)) => self.move_import(c, s, *button == 0, window, cx),
                 Some(Row::Rewritten(rel)) => self.preview_upgrade(rel, window, cx),
+                Some(Row::Link(url)) => cx.open_url(&url),
                 _ => {}
             },
         }
@@ -495,6 +512,7 @@ impl Workspace {
         let (summary, controls) = match (r, q.states.get(&r)) {
             // Its version is chosen before anything is found.
             (Report::Upgrade, _) => (upgrade::summary(q), self.upgrade_controls(cx)),
+            (Report::Update, _) => (update::summary(q), self.update_controls(cx)),
             (_, Some(State::Ready)) => match r {
                 Report::Unused => (unused::summary(q), Vec::new()),
                 Report::Typed => (typed::summary(q), self.seen_controls(cx)),
@@ -559,6 +577,15 @@ impl Workspace {
     #[cfg(feature = "smoke")]
     pub(super) fn report_lines<'a>(&self, cx: &'a gpui::App) -> &'a [Line] {
         self.quality.list.as_ref().map_or(&[], |l| l.read(cx).lines())
+    }
+
+    /// Why report `r` has nothing to show.
+    #[cfg(feature = "smoke")]
+    pub(super) fn report_error(&self, r: Report) -> Option<&str> {
+        match self.quality.states.get(&r) {
+            Some(State::Failed(e)) => Some(e),
+            _ => None,
+        }
     }
 
     pub(super) fn report_running(&self, r: Report) -> bool {

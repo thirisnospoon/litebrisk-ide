@@ -26,6 +26,10 @@ pub enum Then {
     Ty,
     /// Run pre-commit with these arguments, in a Run tab of this name.
     PreCommit { name: String, args: Vec<String> },
+    /// Release a version: the window opens again.
+    Release,
+    /// Build an executable with PyInstaller.
+    Executable(Box<run::freeze::Build>),
     /// Connect the data source with this id and name.
     Database(String, String),
 }
@@ -64,6 +68,8 @@ impl Workspace {
                 "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?",
                 &[("env", &label)],
             ),
+            Then::Executable(b) => trf("{package} is not installed in {env}. Install it and build '{name}'?", &[("package", shown), ("env", &label), ("name", &b.program_name())]),
+            Then::Release => trf("{package} is not installed in {env}. Install it to release the package?", &[("package", shown), ("env", &label)]),
             Then::PreCommit { .. } => trf("{package} is not installed in {env}. Install it to run the project's hooks?", &[("package", shown), ("env", &label)]),
         };
         let button = |id: &'static str, text: String, primary: bool| {
@@ -176,6 +182,8 @@ impl Workspace {
                             Then::Attach(pid, process) => this.reattach(pid, process, cx),
                             Then::Ty => this.retry_ty(cx),
                             Then::PreCommit { name, args } => this.pre_commit(name, args, window, cx),
+                            Then::Release => this.release_version(window, cx),
+                            Then::Executable(b) => this.run_executable_build(*b, window, cx),
                             Then::Database(id, _) => this.db_model(window, cx).update(cx, |m, cx| m.connect_source(&id, cx)),
                         }
                     }

@@ -95,6 +95,8 @@ impl Workspace {
                     Report::Typed => has("Project") && has("core.py"),
                     Report::Complexity => rows.get(1).is_some_and(|r| r.starts_with("tangled")),
                     Report::HotSpots => has("core.py") && has("a guess"),
+                    // Asked for, not in ALL.
+                    Report::Update => true,
                     Report::Upgrade => has("telnetlib") && has("UP045") && has("UP035") && has("shop/core.py"),
                     // smoke-codework makes some.
                     Report::Cycles => rows.is_empty(),

@@ -37,6 +37,10 @@ impl Workspace {
             self.show_toast(trf("{what} is not available for npm and Node.js configurations yet: run '{name}' instead", &[("what", what), ("name", &cfg.name)]), true, cx);
             return true;
         }
+        if cfg.kind == run::RunKind::Compose {
+            self.show_toast(trf("{what} is for programs, not for containers: run '{name}' instead", &[("what", what), ("name", &cfg.name)]), true, cx);
+            return true;
+        }
         false
     }
 

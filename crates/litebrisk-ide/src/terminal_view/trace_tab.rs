@@ -38,6 +38,7 @@ impl TerminalPanel {
             stopped: false,
             raised: None,
             trace: None,
+            common: None,
             notes: Default::default(),
             _files: Default::default(),
         };

@@ -1,5 +1,6 @@
 //! Run with Coverage: the run goes through coverage.py, then the Coverage tool window lists
-//! the project files with their percentage and the editors show green / red gutter bars.
+//! the folders and files of the project with their percentage, the least covered first, the
+//! Project tree shows the same numbers and the editors show green / red gutter bars.
 
 use super::run_marks_ui::norm;
 use super::{BottomTool, Workspace};
@@ -10,11 +11,13 @@ use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 #[cfg(feature = "smoke")]
 use gpui::EntityInputHandler;
-use gpui::{div, px, App, Context, Entity, EventEmitter, FocusHandle, Window};
+use gpui::{div, px, uniform_list, App, Context, Entity, EventEmitter, FocusHandle, Window};
 use i18n::{tr, trf};
 use keymap::Action;
 use run::coverage::{self, Report};
+use run::coverage_folders::{self, Node};
 use run::{RunConfig, RunKind};
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
 /// The Coverage tool window as `Workspace` holds it: its focus and its model, which is
@@ -32,6 +35,13 @@ impl Coverage {
     /// The report shown, if there is one.
     pub fn report<'a>(&'a self, cx: &'a App) -> Option<&'a Report> {
         self.model.as_ref().and_then(|m| m.read(cx).report.as_ref())
+    }
+
+    /// What the Project tree shows beside a file or a folder.
+    pub fn note(&self, path: &std::path::Path, cx: &App) -> Option<gpui::SharedString> {
+        let m = self.model.as_ref()?.read(cx);
+        m.report.as_ref()?;
+        m.notes.get(&norm(path)).cloned()
     }
 
     /// Drops the report.
@@ -56,14 +66,28 @@ pub enum CoverageEvent {
 
 /// The last coverage report, and the window that lists its files.
 pub struct CoverageModel {
-    root: PathBuf,
     focus: FocusHandle,
     report: Option<Report>,
     /// The configuration that was measured.
     name: String,
+    /// The folders and files, and those shown now.
+    nodes: Vec<Node>,
+    rows: Vec<usize>,
+    closed: HashSet<String>,
+    /// Percentages for the Project tree, by path.
+    notes: HashMap<String, gpui::SharedString>,
     selected: usize,
     /// The list's scroll: Up / Down keep the selected row in view.
-    scroll: gpui::ScrollHandle,
+    scroll: gpui::UniformListScrollHandle,
+}
+
+/// `85%`, or what stands for it where nothing was measured.
+fn percent(n: &Node) -> Option<String> {
+    match n.percent() {
+        Some(p) => Some(format!("{p:.0}%")),
+        None if n.unloaded > 0 => Some(tr("not loaded").into()),
+        None => None,
+    }
 }
 
 /// A coverage run in progress: its tab name, interpreter and working directory.
@@ -206,7 +230,7 @@ impl Workspace {
                         e
                     }
                 })?;
-                return coverage::parse_remote(&text, &root, &r.remote_root, rcwd);
+                return with_folders(&root, coverage::parse_remote(&text, &root, &r.remote_root, rcwd)?);
             }
             if !data.is_file() {
                 return Err(tr("the run produced no coverage data").to_string());
@@ -217,19 +241,19 @@ impl Workspace {
                 return Err(err.lines().rev().find(|l| !l.trim().is_empty()).unwrap_or(tr("coverage json failed")).trim().to_string());
             }
             let text = std::fs::read_to_string(&out).map_err(|e| e.to_string())?;
-            coverage::parse(&text, &root, &p.cwd)
+            with_folders(&root, coverage::parse(&text, &root, &p.cwd)?)
         });
         cx.spawn_in(window, async move |this, cx| {
             let res = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 match res {
-                    Ok(report) => {
+                    Ok((report, nodes)) => {
                         this.status = trf(
                             "Coverage of '{name}': {percent}% of lines in {n} files",
                             &[("name", &name), ("percent", &format!("{:.0}", report.percent)), ("n", &report.files.len().to_string())],
                         );
                         let m = this.coverage_model(window, cx);
-                        m.update(cx, |m, cx| m.set_report(report, name, cx));
+                        m.update(cx, |m, cx| m.set_report(report, nodes, name, cx));
                         this.bottom = Some(BottomTool::Coverage);
                         let eds: Vec<_> = this.editors().cloned().collect();
                         for ed in eds {
@@ -274,7 +298,7 @@ impl Workspace {
         if let Some(m) = &self.coverage.model {
             return m.clone();
         }
-        let m = cx.new(|_| CoverageModel::new(self.root.clone(), self.coverage.focus.clone()));
+        let m = cx.new(|_| CoverageModel::new(self.coverage.focus.clone()));
         cx.subscribe_in(&m, window, |this, _, ev, window, cx| this.on_coverage_event(ev, window, cx)).detach();
         self.coverage.model = Some(m.clone());
         m
@@ -312,6 +336,11 @@ impl Workspace {
     }
 
     // --- Smoke --------------------------------------------------------------------------
+
+    #[cfg(feature = "smoke")]
+    pub(super) fn coverage_rows(&self, cx: &gpui::App) -> Vec<String> {
+        self.coverage.model.as_ref().map(|m| m.read(cx).shown()).unwrap_or_default()
+    }
 
     /// LITEBRISK_IDE_SMOKE_COVERAGE=1|hold on an empty folder: writes `calc.py` and `test_calc.py`,
     /// runs the script and then pytest with coverage, prints the report and the gutter marks;
@@ -434,17 +463,36 @@ impl Workspace {
 impl EventEmitter<CoverageEvent> for CoverageModel {}
 
 impl CoverageModel {
-    /// No report yet, for the project at `root`; `focus` is the tool window's.
-    pub fn new(root: PathBuf, focus: FocusHandle) -> Self {
-        Self { root, focus, report: None, name: String::new(), selected: 0, scroll: gpui::ScrollHandle::new() }
+    /// No report yet; `focus` is the tool window's.
+    pub fn new(focus: FocusHandle) -> Self {
+        Self { focus, report: None, name: String::new(), nodes: Vec::new(), rows: Vec::new(), closed: HashSet::new(), notes: HashMap::new(), selected: 0, scroll: gpui::UniformListScrollHandle::new() }
     }
 
     /// The report of the configuration `name`.
-    pub fn set_report(&mut self, report: Report, name: String, cx: &mut Context<Self>) {
+    pub fn set_report(&mut self, report: Report, nodes: Vec<Node>, name: String, cx: &mut Context<Self>) {
         self.report = Some(report);
+        self.notes = nodes.iter().filter_map(|n| Some((norm(&n.path), percent(n)?.into()))).collect();
+        self.rows = coverage_folders::shown(&nodes, &self.closed);
+        self.nodes = nodes;
         self.name = name;
         self.selected = 0;
+        self.scroll.scroll_to_item(0, gpui::ScrollStrategy::Top);
         cx.notify();
+    }
+
+    /// Opens or closes the folder of row `i`.
+    fn fold(&mut self, i: usize, cx: &mut Context<Self>) {
+        let Some(n) = self.node(i).filter(|n| n.folder) else { return };
+        let rel = n.rel.clone();
+        if !self.closed.remove(&rel) {
+            self.closed.insert(rel);
+        }
+        self.rows = coverage_folders::shown(&self.nodes, &self.closed);
+        cx.notify();
+    }
+
+    fn node(&self, i: usize) -> Option<&Node> {
+        self.nodes.get(*self.rows.get(i)?)
     }
 
     pub fn clear(&mut self, cx: &mut Context<Self>) {
@@ -455,14 +503,34 @@ impl CoverageModel {
     /// Selects row `i`; the file and its first missed line, like a jump to what still needs
     /// a test.
     fn open(&self, i: usize) -> Option<CoverageEvent> {
-        let f = self.report.as_ref()?.files.get(i)?;
-        Some(CoverageEvent::Open(f.path.clone(), f.missed.iter().min().copied()))
+        self.report.as_ref()?;
+        let n = self.node(i).filter(|n| !n.folder)?;
+        Some(CoverageEvent::Open(n.path.clone(), n.first_missed))
     }
 
     /// A key pressed in the list with no modifier held; what the workspace has to do.
     fn key(&mut self, key: &str, cx: &mut Context<Self>) -> Option<CoverageEvent> {
-        let n = self.report.as_ref().map_or(0, |r| r.files.len());
+        let n = self.rows.len();
+        let folder = self.node(self.selected).filter(|n| n.folder).map(|n| !self.closed.contains(&n.rel));
         let ev = match key {
+            "left" if folder == Some(true) => {
+                self.fold(self.selected, cx);
+                None
+            }
+            // To the folder it is in.
+            "left" => {
+                let depth = self.node(self.selected).map_or(0, |n| n.depth);
+                self.selected = (0..self.selected).rev().find(|i| self.node(*i).is_some_and(|n| n.depth < depth)).unwrap_or(self.selected);
+                None
+            }
+            "right" | "enter" if folder == Some(false) => {
+                self.fold(self.selected, cx);
+                None
+            }
+            "enter" if folder == Some(true) => {
+                self.fold(self.selected, cx);
+                None
+            }
             "down" if self.selected + 1 < n => {
                 self.selected += 1;
                 None
@@ -475,7 +543,7 @@ impl CoverageModel {
             "escape" => Some(CoverageEvent::FocusEditor),
             _ => return None,
         };
-        self.scroll.scroll_to_item(self.selected);
+        self.scroll.scroll_to_item(self.selected, gpui::ScrollStrategy::Top);
         cx.notify();
         ev
     }
@@ -489,7 +557,6 @@ fn no_report() -> gpui::Div {
 impl Render for CoverageModel {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(report) = &self.report else { return no_report().into_any_element() };
-        let rel = |p: &std::path::Path| p.strip_prefix(&self.root).unwrap_or(p).to_string_lossy().replace('\\', "/");
         let toolbar = div()
             .flex()
             .flex_shrink_0()
@@ -533,7 +600,13 @@ impl Render for CoverageModel {
                     .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Hide coverage (gutter marks and this report)").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(CoverageEvent::Clear))),
             )
-            .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(trf("'{name}': {percent}% of lines covered", &[("name", &self.name), ("percent", &format!("{:.0}", report.percent))])));
+            .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child({
+                let all = trf("'{name}': {percent}% of lines covered", &[("name", &self.name), ("percent", &format!("{:.0}", report.percent))]);
+                match self.nodes.iter().filter(|n| !n.folder && n.unloaded > 0).count() {
+                    0 => all,
+                    n => format!("{all}  ·  {}", trf("files the run did not load, not counted: {n}", &[("n", &n.to_string())])),
+                }
+            }));
         let header = div()
             .flex()
             .flex_shrink_0()
@@ -547,6 +620,37 @@ impl Render for CoverageModel {
             .child(div().flex_1().child(tr("File")))
             .child(div().w(px(120.)).child(tr("% Lines")))
             .child(div().w(px(110.)).child(tr("Covered / Total")));
+        let list = uniform_list(
+            "cov-list",
+            self.rows.len(),
+            cx.processor(|this, range: std::ops::Range<usize>, window, cx| {
+                let focused = this.focus.is_focused(window);
+                range.filter_map(|i| Some(this.row(i, this.node(i)?, focused, cx).into_any_element())).collect::<Vec<_>>()
+            }),
+        )
+        .track_scroll(self.scroll.clone())
+        .size_full();
+        let list = div()
+            .id("cov-keys")
+            .track_focus(&self.focus)
+            .flex_1()
+            .min_h_0()
+            .on_key_down(cx.listener(|this, e: &gpui::KeyDownEvent, _, cx| {
+                if !e.keystroke.modifiers.modified() {
+                    if let Some(ev) = this.key(&e.keystroke.key, cx) {
+                        cx.emit(ev);
+                    }
+                }
+            }))
+            .when(self.rows.is_empty(), |d| d.child(div().p(px(10.)).text_size(ui_px(13.)).text_color(Theme::text_dim()).child(tr("No project files were executed"))))
+            .child(list);
+        div().id("coverage-window").size_full().flex().flex_col().child(toolbar).child(header).child(list).into_any_element()
+    }
+}
+
+impl CoverageModel {
+    fn row(&self, i: usize, n: &Node, focused: bool, cx: &mut Context<Self>) -> impl IntoElement {
+        let sel = i == self.selected;
         let bar = |pct: f64| {
             let w = 60.0f64;
             div()
@@ -556,63 +660,91 @@ impl Render for CoverageModel {
                 .bg(Theme::coverage_miss())
                 .child(div().h_full().rounded(px(3.)).w(px((w * pct / 100.0) as f32)).bg(Theme::coverage_hit()))
         };
-        let list = div()
-            .id("cov-list")
-            .track_focus(&self.focus)
-            .flex_1()
-            .min_h_0()
-            .overflow_y_scroll()
-            .track_scroll(&self.scroll)
+        let lines = if n.statements > 0 { format!("{} / {}", n.covered, n.statements) } else { String::new() };
+        // A folder says how many of its files are not in its numbers.
+        let note = (n.folder && n.unloaded > 0).then(|| trf("not loaded: {n}", &[("n", &n.unloaded.to_string())]));
+        let (icon, color) = super::file_icon(&n.name, n.folder);
+        div()
+            .id(("cov-row", i))
+            .w_full()
+            .h(ui_px(22.))
+            .pl(px(8. + 16. * n.depth as f32))
+            .pr(px(8.))
+            .flex()
+            .items_center()
+            .gap(px(4.))
             .text_size(ui_px(13.))
-            .on_key_down(cx.listener(|this, e: &gpui::KeyDownEvent, _, cx| {
-                if !e.keystroke.modifiers.modified() {
-                    if let Some(ev) = this.key(&e.keystroke.key, cx) {
-                        cx.emit(ev);
+            .whitespace_nowrap()
+            .overflow_hidden()
+            .cursor_pointer()
+            .when(sel, |d| d.bg(if focused { Theme::selection_row() } else { Theme::hover_row() }))
+            .when(!sel, |d| d.hover(|s| s.bg(Theme::hover_row())))
+            .on_mouse_down(
+                gpui::MouseButton::Left,
+                cx.listener(move |this, e: &gpui::MouseDownEvent, w, cx| {
+                    this.selected = i;
+                    w.focus(&this.focus);
+                    if e.click_count == 2 {
+                        this.fold(i, cx);
+                        if let Some(ev) = this.open(i) {
+                            cx.emit(ev);
+                        }
                     }
-                }
-            }))
-            .when(report.files.is_empty(), |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child(tr("No project files were executed"))))
-            .children(report.files.iter().enumerate().map(|(i, f)| {
-                let sel = i == self.selected;
+                    cx.notify();
+                }),
+            )
+            .child(
                 div()
-                    .id(("cov-row", i))
-                    .w_full()
-                    .h(ui_px(22.))
-                    .px(px(8.))
-                    .flex()
-                    .items_center()
-                    .whitespace_nowrap()
-                    .overflow_hidden()
-                    .cursor_pointer()
-                    .when(sel, |d| d.bg(Theme::selection_row()))
-                    .when(!sel, |d| d.hover(|s| s.bg(Theme::hover_row())))
+                    .id(("cov-fold", i))
+                    .w(px(12.))
+                    .flex_none()
+                    .child(crate::icons::tree_arrow(n.folder, !self.closed.contains(&n.rel), Theme::text_muted()))
                     .on_mouse_down(
                         gpui::MouseButton::Left,
-                        cx.listener(move |this, e: &gpui::MouseDownEvent, w, cx| {
+                        cx.listener(move |this, _, w, cx| {
+                            cx.stop_propagation();
                             this.selected = i;
                             w.focus(&this.focus);
-                            if e.click_count >= 2 {
-                                if let Some(ev) = this.open(i) {
-                                    cx.emit(ev);
-                                }
-                            }
-                            cx.notify();
+                            this.fold(i, cx);
                         }),
-                    )
-                    .child(div().flex_1().overflow_hidden().one_line().text_color(Theme::text()).child(rel(&f.path)))
-                    .child(
-                        div()
-                            .w(px(120.))
-                            .flex()
-                            .items_center()
-                            .gap(px(6.))
-                            .child(bar(f.percent))
-                            .child(div().text_size(ui_px(12.)).child(format!("{:.0}%", f.percent))),
-                    )
-                    .child(div().w(px(110.)).text_size(ui_px(12.)).text_color(Theme::text_muted()).child(format!("{} / {}", f.covered.len(), f.statements)))
-            }));
-        div().id("coverage-window").size_full().flex().flex_col().child(toolbar).child(header).child(list).into_any_element()
+                    ),
+            )
+            .child(div().w(ui_px(16.)).flex_none().child(crate::icons::glyph(icon, 14., color)))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .flex()
+                    .gap(px(8.))
+                    .child(div().one_line().text_color(if n.unloaded > 0 && !n.folder { Theme::text_muted() } else { Theme::text() }).child(n.name.clone()))
+                    .children(note.map(|t| div().flex_none().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(t))),
+            )
+            .child(
+                div()
+                    .w(px(120.))
+                    .flex_none()
+                    .flex()
+                    .items_center()
+                    .gap(px(6.))
+                    .children(n.percent().map(bar))
+                    .children(percent(n).map(|p| div().text_size(ui_px(12.)).when(n.percent().is_none(), |d| d.text_color(Theme::text_dim())).child(p))),
+            )
+            .child(div().w(px(110.)).flex_none().text_size(ui_px(12.)).text_color(Theme::text_muted()).child(lines))
     }
+
+    /// The rows as text (smoke tests).
+    #[cfg(feature = "smoke")]
+    pub fn shown(&self) -> Vec<String> {
+        (0..self.rows.len()).filter_map(|i| self.node(i)).map(|n| format!("{}{} {}", " ".repeat(n.depth), n.name, percent(n).unwrap_or_default())).collect()
+    }
+}
+
+/// The report with its folders, and the files of the project the run did not load.
+fn with_folders(root: &std::path::Path, report: Report) -> Result<(Report, Vec<Node>), String> {
+    let files = project::FileList::scan(root).files;
+    let unloaded = coverage_folders::unloaded(root, &files, &report);
+    let nodes = coverage_folders::tree(root, &report, &unloaded);
+    Ok((report, nodes))
 }
 
 /// `python -c "import coverage"` succeeds.

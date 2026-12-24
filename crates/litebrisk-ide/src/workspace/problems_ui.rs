@@ -71,6 +71,8 @@ pub(super) enum Intent {
     Lsp(String, Vec<lsp::FileEdits>),
     /// Notes about newer versions of dependencies, from now on.
     ShowVersions,
+    /// What a newer version of a package breaks in this project.
+    WhatChanges(super::quality_ui::update::Wanted),
     /// Biome's safe fixes for the whole file.
     BiomeFixAll,
     /// Go to Test's Create New Test…: for the function or class at the caret.
@@ -106,6 +108,8 @@ pub(super) enum Intent {
     PinFragment,
     /// Explain the dense code at the caret.
     ExplainCode,
+    /// The arguments of the script as a form.
+    ScriptForm,
     /// Write or update the documentation string of what is named at this byte.
     Docstring(usize),
     /// Whether schemas may be loaded from this site.
@@ -940,9 +944,12 @@ impl Workspace {
                     .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
                     .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
                     .child(tab_button("pr-vulns", vulns_label, ProblemsTab::Vulnerable, cx))
-                    // Inspect Code's reports, out of the way of the open file's problems.
+                    // Inspect Code's reports, out of the way of the open file's problems. What an
+                    // update breaks was asked for just now: it comes before those that a narrow
+                    // window cuts off.
                     .when(!matches!(tab, ProblemsTab::File | ProblemsTab::Vulnerable), |d| {
-                        d.children(Report::ALL.map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx)))
+                        let asked = self.has_update_report().then_some(Report::Update);
+                        d.children(asked.into_iter().chain(Report::ALL).map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx)).collect::<Vec<_>>())
                     }),
             )
             .when(tab == ProblemsTab::Vulnerable, |d| d.child(self.vulns_header(cx)))
@@ -1178,6 +1185,7 @@ impl Workspace {
         back.extend(self.speed_item(&ed, cx));
         back.extend(self.explain_item(&ed, cx));
         back.extend(self.pin_item(&ed, cx));
+        back.extend(self.script_form_item(&ed, cx));
         // Old syntax here: the rest of the project likely has it too.
         if probs.iter().any(|d| d.code.starts_with("UP")) {
             let target = Target::Intention(Box::new(Intent::Report(Report::Upgrade)));
@@ -1455,6 +1463,7 @@ impl Workspace {
             Intent::Template(key) => ed.update(cx, |e, cx| e.insert_template(key, cx)),
             Intent::Surround(i) => ed.update(cx, |e, cx| e.surround_with(i, cx)),
             Intent::ShowVersions => self.show_versions(cx),
+            Intent::WhatChanges(w) => self.what_changes(w, window, cx),
             Intent::Unwrap(u) => ed.update(cx, |e, cx| e.apply_unwrap(&u, cx)),
             Intent::Member(code) => ed.update(cx, |e, cx| e.insert_member(&code, cx)),
             Intent::Overrides(implement) => self.override_methods(implement, window, cx),
@@ -1502,6 +1511,7 @@ impl Workspace {
             Intent::CompareSpeed => self.compare_speed(window, cx),
             Intent::PinFragment => self.pin_fragment(window, cx),
             Intent::ExplainCode => self.explain_code(window, cx),
+            Intent::ScriptForm => self.run_with_form(window, cx),
             Intent::SavePatch(_)
             | Intent::ApplyPatchFrom(_)
             | Intent::ShowValue(_)

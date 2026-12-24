@@ -70,7 +70,11 @@ impl Workspace {
 
     /// The `⋮` of the test tree: what concerns the whole run.
     pub(super) fn tests_menu(&mut self, at: Point<Pixels>, cx: &mut Context<Self>) {
-        let mut entries = vec![self.action_entry(tr("Run Tests for Changes…"), keymap::Action::TestChanges, true, false)];
+        let mut entries = vec![
+            self.action_entry(tr("Run Tests for Changes…"), keymap::Action::TestChanges, true, false),
+            self.action_entry(tr("Run Tests on Several Pythons…"), keymap::Action::TestPythons, true, false),
+            self.action_entry(tr("Slow Tests"), keymap::Action::SlowTests, true, false),
+        ];
         if let Some((cfg, ..)) = self.runs.panel.as_ref().and_then(|p| p.read(cx).active_run()) {
             entries.push(Entry::Separator);
             entries.extend(self.repeat_entries(&cfg));

@@ -334,6 +334,14 @@ impl TerminalPanel {
         Some(s)
     }
 
+    /// The active tab's name and where the time of its tests went.
+    pub fn test_times(&self) -> Option<(String, run::test_times::Times)> {
+        let name = self.tabs.get(self.active)?.run.as_ref()?.cfg.name.clone();
+        let t = self.tests()?;
+        let feed = t.tree();
+        Some((name, run::test_times::times(&feed.tree)))
+    }
+
     /// Absolute targets of the failed tests in the active tab.
     pub fn failed_tests(&self) -> Vec<String> {
         self.tests().map(|t| t.tree().tree.failed_targets()).unwrap_or_default()

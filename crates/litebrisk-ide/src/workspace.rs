@@ -54,6 +54,7 @@ mod git_undo_ui;
 mod git_worktrees_ui;
 mod js_ui;
 mod json_classes_ui;
+mod building;
 mod compare_speed_ui;
 mod structural_ui;
 mod pin_ui;
@@ -61,7 +62,9 @@ mod explain_ui;
 mod quality_ui;
 mod report_list;
 mod slow_imports_ui;
+mod slow_tests_ui;
 mod test_choice_ui;
+mod test_pythons_ui;
 mod test_repeat_ui;
 mod color_picker_ui;
 mod debug_code_ui;
@@ -111,6 +114,8 @@ mod env_ui;
 mod last_good_ui;
 mod memory_search_ui;
 mod error_snapshot_ui;
+mod executable_ui;
+mod release_ui;
 mod export_ui;
 pub(crate) mod config_ui;
 mod docstring_ui;
@@ -169,6 +174,7 @@ mod run_config_ui;
 mod run_help_ui;
 mod run_marks_ui;
 mod script_cells_ui;
+mod script_form_ui;
 mod run_notes_ui;
 mod run_ui;
 mod scratch_ui;
@@ -192,6 +198,7 @@ mod share_error_ui;
 mod test_failures_ui;
 mod templates_ui;
 mod terminal_env_ui;
+mod together_ui;
 mod tool_strips_ui;
 mod trace_ui;
 mod translations_ui;
@@ -741,6 +748,7 @@ pub struct Workspace {
     doc_tab: Option<u64>,
     speed: Option<compare_speed_ui::SpeedDialog>,
     structural: Option<structural_ui::StructuralDialog>,
+    building: building::Building,
     quality: quality_ui::Quality,
     /// The picker of a clicked color swatch.
     color_picker: Option<color_picker_ui::ColorPicker>,
@@ -1187,6 +1195,7 @@ impl Workspace {
             doc_tab: None,
             speed: None,
             structural: None,
+            building: building::Building::default(),
             quality: Default::default(),
             color_picker: None,
             regex: None,
@@ -1417,7 +1426,7 @@ impl Workspace {
         };
         let dialogs = json.chain(speed).chain(structural).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
         let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
-        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field())).chain(self.inspections_field());
+        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field())).chain(self.inspections_field()).chain(self.building.fields());
         git_fields.chain(console).chain(table).chain(translations).chain(tree).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1896,7 +1905,12 @@ impl Workspace {
             cx.stop_propagation();
             return;
         }
-        if self.runs.dialog.is_some() {
+        if self.building_key(e, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
+        // The form of a script is open over the configurations.
+        if self.runs.dialog.is_some() && self.building.form.is_none() {
             self.run_dialog_key(e, window, cx);
             cx.stop_propagation();
             return;
@@ -2295,7 +2309,13 @@ impl Workspace {
             A::RepeatTest => self.repeat_test(window, cx),
             A::SlowImports => self.slow_imports(window, cx),
             A::FindMemoryLeaks => self.memory_search(window, cx),
+            A::SlowTests => self.slow_tests(window, cx),
+            A::BuildExecutable => self.build_executable(window, cx),
+            A::ReleaseVersion => self.release_version(window, cx),
+            A::StartTogether => self.suggest_together(cx),
+            A::TestPythons => self.test_pythons(window, cx),
             A::CompareSpeed => self.compare_speed(window, cx),
+            A::RunWithForm => self.run_with_form(window, cx),
             A::FindUnusedCode => self.open_report(quality_ui::Report::Unused, window, cx),
             A::TypeCoverage => self.open_report(quality_ui::Report::Typed, window, cx),
             A::CodeComplexity => self.open_report(quality_ui::Report::Complexity, window, cx),
@@ -3405,6 +3425,9 @@ impl Workspace {
                                             )
                                             .child(div().w(ui_px(16.)).flex().items_center().child(crate::icons::glyph(icon, 14., icon_color)))
                                             .child(div().text_color(name_color).whitespace_nowrap().child(node.name.clone()))
+                                            .when_some(this.coverage.note(&node.path, cx), |d, c| {
+                                                d.child(div().pl(px(4.)).text_size(ui_px(11.5)).whitespace_nowrap().text_color(Theme::text_dim()).child(c))
+                                            })
                                             .when_some(place, |d, (short, full)| {
                                                 d.child(
                                                     div().pl(px(6.)).min_w_0().overflow_hidden().whitespace_nowrap().text_color(Theme::text_dim()).child(short),
@@ -4622,6 +4645,7 @@ impl Render for Workspace {
             .children(self.render_bp_dialog(cx).map(|e| fade_in("bp-dialog-in", e, Enter::Dialog)))
             .children(self.render_chooser(cx))
             .children(self.render_run_dialog(cx).map(|e| fade_in("run-dialog-in", e, Enter::Dialog)))
+            .children(self.render_building(window, cx).map(|e| fade_in("building-in", e, Enter::Dialog)))
             .children(self.render_git_dialog(cx).map(|e| fade_in("git-dialog-in", e, Enter::Dialog)))
             .children(self.render_rebase_dialog(cx).map(|e| fade_in("rebase-dialog-in", e, Enter::Dialog)))
             .children(self.render_clone_dialog(window, cx).map(|e| fade_in("clone-dialog-in", e, Enter::Dialog)))

@@ -1,6 +1,6 @@
 //! A list of findings as a tree: rows that fold, with checkboxes, numbers in columns and
 //! buttons on the row under the mouse. Inspect Code's reports and the Profiler's Slow Imports
-//! show theirs in it and answer its events, which name a row by its index.
+//! and Slow Tests show theirs in it and answer its events, which name a row by its index.
 
 use crate::theme::{ui_px, Theme};
 use crate::ui_kit::OneLine as _;

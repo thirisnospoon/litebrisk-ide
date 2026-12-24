@@ -28,6 +28,10 @@ pub struct RunConfig {
     /// pytest: a file, folder or node (`tests/test_x.py::TestA::test_b`), several separated
     /// by spaces; empty runs everything pytest finds in the working directory.
     pub target: String,
+    /// Compound: what its programs wait for before the next one starts
+    /// ([`crate::together::waits`]).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub wait_for: String,
     /// npm: the `package.json` script to run (`target` is the `package.json`).
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub script: String,
@@ -153,6 +157,9 @@ pub enum RunKind {
     Vitest,
     /// Jest, as Vitest.
     Jest,
+    /// Docker Compose: `docker compose up` of the file `target`, of the services `script`
+    /// (separated by spaces; empty: all), in the foreground.
+    Compose,
 }
 
 impl RunKind {
@@ -163,6 +170,11 @@ impl RunKind {
     /// Runs with Node.js tools, not Python.
     pub fn is_node(&self) -> bool {
         matches!(self, RunKind::Npm | RunKind::Node | RunKind::Vitest | RunKind::Jest)
+    }
+
+    /// Runs with the project's interpreter.
+    pub fn needs_python(&self) -> bool {
+        !self.is_node() && !matches!(self, RunKind::Compose | RunKind::JsDebug)
     }
 
     /// Vitest or Jest.
@@ -486,11 +498,34 @@ fn parse_template(root: &Path, node: roxmltree::Node) -> Option<RunConfig> {
     Some(RunConfig { name: name.into(), target: String::new(), ..c })
 }
 
+/// The value of an `<option>` right under `node`.
+fn option<'a>(node: roxmltree::Node<'a, '_>, name: &str) -> Option<&'a str> {
+    node.children().find(|n| n.has_tag_name("option") && n.attribute("name") == Some(name))?.attribute("value")
+}
+
 fn parse_node(root: &Path, node: roxmltree::Node, template: bool) -> Option<RunConfig> {
     let kind = match (node.attribute("type"), node.attribute("factoryName")) {
         (Some("CompoundRunConfigurationType"), _) => {
             let members: Vec<&str> = node.children().filter(|n| n.has_tag_name("toRun")).filter_map(|n| n.attribute("name")).collect();
-            return Some(RunConfig { name: node.attribute("name")?.to_string(), kind: RunKind::Compound, target: members.join(";"), ..Default::default() });
+            let wait_for = option(node, "LITEBRISK_WAIT_FOR").unwrap_or_default().to_string();
+            return Some(RunConfig { name: node.attribute("name")?.to_string(), kind: RunKind::Compound, target: members.join(";"), wait_for, ..Default::default() });
+        }
+        (Some("docker-deploy"), Some("docker-compose.yml")) => {
+            let settings = node.descendants().find(|n| n.has_tag_name("settings"))?;
+            // One with more settings than we know is left to the IDE that wrote it.
+            let known = |n: roxmltree::Node| matches!(n.attribute("name"), Some("sourceFilePath" | "services"));
+            if !settings.children().filter(|n| n.is_element()).all(known) {
+                return None;
+            }
+            let services = settings.children().find(|n| n.has_tag_name("option") && n.attribute("name") == Some("services"));
+            let services: Vec<&str> = services.iter().flat_map(|s| s.descendants()).filter_map(|n| n.attribute("value")).collect();
+            return Some(RunConfig {
+                name: node.attribute("name")?.to_string(),
+                kind: RunKind::Compose,
+                target: option(settings, "sourceFilePath")?.to_string(),
+                script: services.join(" "),
+                ..Default::default()
+            });
         }
         (Some("PythonConfigurationType"), _) => RunKind::Python,
         (Some("tests"), Some("py.test")) => RunKind::Pytest,

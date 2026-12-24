@@ -116,6 +116,9 @@ impl Workspace {
             RunEvent::TestsRunning(now) => this.tests_running(now, cx),
             RunEvent::TestResultsCleared(name) => this.clear_test_failures(name, cx),
             RunEvent::Finished { name, code, tests, failed, tab, stopped, took } => {
+                if *stopped {
+                    this.stop_containers(name, cx);
+                }
                 if !stopped && !this.before_goes_on(name, *code) {
                     this.long_task_ended(*took);
                     this.sound_when_done(*took, *code != Some(0) || tests.as_ref().is_some_and(|t| t.failed), cx);
@@ -139,6 +142,10 @@ impl Workspace {
                     (None, Some(c)) => trf("'{name}' finished with exit code {code}", &[("name", name), ("code", &c.to_string())]),
                     (None, None) => trf("'{name}' terminated", &[("name", name)]),
                 };
+                if this.building.going.as_ref().is_some_and(|g| g.is_run(name)) {
+                    let output = panel.read(cx).last_output(*tab);
+                    this.executable_ended(name, code.filter(|_| !stopped), &output, window, cx);
+                }
                 this.before_finished(name, *code, window, cx);
                 this.commit_checks_run_finished(name, *code, tests.as_ref().map(|t| (t.failed, t.summary.clone())), cx);
                 if let Some(f) = failed {
@@ -178,6 +185,13 @@ impl Workspace {
             RunEvent::TestsMenu(at) => this.tests_menu(*at, cx),
             RunEvent::CompareWithGoodRun(id) => this.compare_with_good_run(id.clone(), window, cx),
             RunEvent::RepeatFailure(f) => this.repeat_failure((**f).clone(), window, cx),
+            RunEvent::RestartProgram(name) => {
+                this.reload_runs(cx);
+                match this.runs.file.get(name).cloned() {
+                    Some(cfg) => this.stop_and_rerun(cfg, window, cx),
+                    None => this.show_toast(trf("There is no configuration '{name}' any more", &[("name", name)]), true, cx),
+                }
+            }
             RunEvent::OpenInTerminal(cmd) => this.open_in_terminal(cmd, window, cx),
             RunEvent::AutoTestToggled(on, name) => this.auto_test_toggled(*on, name, window, cx),
         })
@@ -325,6 +339,13 @@ impl Workspace {
             return;
         }
         self.save_all(cx);
+        if cfg.kind == RunKind::Compose {
+            match run::together::compose_up(&self.root, &cfg) {
+                Ok(cmd) => self.run_command(cfg, cmd, window, cx),
+                Err(e) => self.show_toast(e, true, cx),
+            }
+            return;
+        }
         if cfg.kind.is_node() {
             if !self.env_files_ok(&cfg, cx) {
                 return;
@@ -498,17 +519,25 @@ impl Workspace {
         self.save_all(cx);
         // This run is the one an Auto-test timer from that save would start.
         self.auto_test_cancel();
+        if cfg.kind == RunKind::Compound {
+            self.reload_runs(cx);
+            // As it is now: it may have been changed since.
+            let cfg = self.runs.file.get(&cfg.name).cloned().unwrap_or(cfg);
+            return self.run_config(cfg, window, cx);
+        }
         if self.before_launch(&cfg, before_launch_ui::Then::Rerun(cmd.clone(), tab), window, cx) {
             return;
         }
         self.run_command_in(cfg, cmd, Some(tab), window, cx);
     }
 
-    /// A Compound: every member starts in its own Run tab.
+    /// A Compound: every member starts in its own Run tab, with a common log in front.
     fn run_compound(&mut self, cfg: &RunConfig, window: &mut Window, cx: &mut Context<Self>) {
         let Some(members) = self.compound_to_start(cfg, cx) else { return };
         let n = members.len();
-        self.launch_members(members.into_iter().map(|m| (m, before_launch_ui::Then::Run)).collect(), window, cx);
+        if !self.start_together(cfg, members, window, cx) {
+            return;
+        }
         self.status = trf("Running '{name}': {n} configurations", &[("name", &cfg.name), ("n", &n.to_string())]);
     }
 
@@ -662,6 +691,7 @@ impl Workspace {
                         (RunKind::Pytest, _) => format!("pytest {}", c.target),
                         (RunKind::Unittest, _) => format!("unittest {}", c.target),
                         (RunKind::Doctest, _) => format!("doctest {}", c.target),
+                        (RunKind::Compose, _) => format!("docker compose up {}", c.script),
                         (RunKind::Compound, _) => trf("compound: {names}", &[("names", &run::compound_names(&c.target).join(", "))]),
                         (RunKind::FastApi, _) => format!("uvicorn {}", c.target),
                         (RunKind::Flask, _) => format!("flask --app {} run", c.target),
@@ -698,6 +728,15 @@ impl Workspace {
                             target: Target::SaveRunConfig(c.name.clone()),
                         });
                     }
+                }
+                let together = tr(keymap::Action::StartTogether.info().title);
+                if !self.runs.file.configurations.iter().any(|c| c.kind == RunKind::Compound) && together.to_lowercase().contains(&ql) {
+                    v.push(PopupItem {
+                        label: together.into(),
+                        detail: tr("the server, databases, Celery and frontend of this project").into(),
+                        hint: String::new(),
+                        target: Target::Action(keymap::Action::StartTogether),
+                    });
                 }
                 if "edit configurations".contains(&ql) || tr("Edit Configurations…").to_lowercase().contains(&ql) {
                     v.push(PopupItem { label: tr("Edit Configurations…").into(), detail: String::new(), hint: String::new(), target: Target::EditRunConfigs });

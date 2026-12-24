@@ -933,3 +933,34 @@ fn permalinks() {
     assert_eq!(l.url, format!("https://gitlab.com/me/r/-/blob/{sha}/a.py#L1"));
     let _ = fs::remove_dir_all(&d);
 }
+
+#[test]
+fn a_release_is_tagged_and_pushed_to_a_bare_repository() {
+    let (d, repo) = temp_repo("release");
+    let bare = d.with_extension("bare");
+    let _ = fs::remove_dir_all(&bare);
+    fs::create_dir_all(&bare).unwrap();
+    sh(&bare, &["init", "-q", "--bare"]);
+    sh(&d, &["remote", "add", "origin", &bare.to_string_lossy()]);
+    assert_eq!(repo.last_tag(), None);
+    let files = vec!["a.py".to_string()];
+    for (i, message) in ["one", "two", "three é"].iter().enumerate() {
+        fs::write(d.join("a.py"), format!("x = {i}\n")).unwrap();
+        repo.commit(message, &files, false, if i == 0 { &files } else { &[] }).unwrap();
+        if i == 0 {
+            repo.create_tag("v1.0", "Release 1.0").unwrap();
+        }
+    }
+    assert_eq!(repo.last_tag().as_deref(), Some("v1.0"));
+    assert_eq!(repo.subjects_since(Some("v1.0"), 10).unwrap(), ["three é", "two"]);
+    assert_eq!(repo.subjects_since(None, 2).unwrap(), ["three é", "two"]);
+    assert!(repo.create_tag("v1.0", "again").is_err());
+    assert!(repo.create_tag("a b", "x").is_err());
+    repo.create_tag("v1.1", "Release 1.1").unwrap();
+    repo.push().unwrap();
+    repo.push_tag("v1.1").unwrap();
+    let there = std::process::Command::new("git").arg("-C").arg(&bare).args(["tag", "--list"]).output().unwrap();
+    assert_eq!(String::from_utf8_lossy(&there.stdout).trim(), "v1.1", "only the tag of the release goes out");
+    fs::remove_dir_all(&d).unwrap();
+    fs::remove_dir_all(&bare).unwrap();
+}

@@ -4,6 +4,7 @@
 //! comparison of the speed of two pieces of code.
 
 pub mod affected;
+pub mod api;
 pub mod complexity;
 pub mod contexts;
 pub mod cycles;

@@ -261,11 +261,11 @@ impl Workspace {
         None
     }
 
-    /// Debug a Compound: a session for every member. Those without a debugger (npm, Node.js)
+    /// Debug a Compound: a session for every member. Those without a debugger (npm, Node.js, Docker)
     /// run beside them.
     pub(super) fn debug_compound(&mut self, cfg: &RunConfig, window: &mut Window, cx: &mut Context<Self>) {
         let Some(members) = self.compound_to_start(cfg, cx) else { return };
-        let (runs, debugs): (Vec<RunConfig>, Vec<RunConfig>) = members.into_iter().partition(|m| m.kind.is_node());
+        let (runs, debugs): (Vec<RunConfig>, Vec<RunConfig>) = members.into_iter().partition(|m| m.kind.is_node() || m.kind == run::RunKind::Compose);
         let (n, m) = (debugs.len(), runs.len());
         let mut launches: Vec<(RunConfig, before_launch_ui::Then)> = runs.into_iter().map(|c| (c, before_launch_ui::Then::Run)).collect();
         launches.extend(debugs.into_iter().map(|c| (c, before_launch_ui::Then::Debug(DebugHow { behind: true, ..Default::default() }))));
@@ -273,7 +273,7 @@ impl Workspace {
         self.status = match m {
             0 => trf("Debugging '{name}': {n} configurations", &[("name", &cfg.name), ("n", &n.to_string())]),
             _ => trf(
-                "Debugging '{name}': {n} configurations, {m} more (npm, Node.js) run without the debugger",
+                "Debugging '{name}': {n} configurations, {m} more (npm, Node.js, Docker) run without the debugger",
                 &[("name", &cfg.name), ("n", &n.to_string()), ("m", &m.to_string())],
             ),
         };
