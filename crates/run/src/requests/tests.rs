@@ -327,3 +327,28 @@ fn nobody_is_signed_in_without_the_debug_mode() {
     assert_eq!(server.watch.users(""), Err(Refusal::Debug));
     assert_eq!(server.watch.ticket("1", "GET", "/me"), Err(Refusal::Debug));
 }
+
+/// The errors of nested serializers and of lists, on a stand-in for REST framework's classes.
+#[test]
+fn refused_input_of_serializers() {
+    let Some(python) = python() else { return };
+    let folder = std::env::temp_dir().join(format!("litebrisk-requests-serializers-{}", std::process::id()));
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(folder.join("watch.py"), WATCH).unwrap();
+    let out = platform::process::command(python).args(["-B", "-c", include_str!("serializers_standin.py")]).current_dir(&folder).output().unwrap();
+    let _ = std::fs::remove_dir_all(&folder);
+    let text = String::from_utf8_lossy(&out.stdout);
+    let lines: Vec<serde_json::Value> = text.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
+    let expected = serde_json::json!([
+        [false, [
+            [["title"], "max_length", "'toolong'", "BookSerializer", "title"],
+            [["author", "name"], "max_length", "'xxxxxxxxx'", "Author", "name"],
+            [["pages"], "required", null, "BookSerializer", "pages"],
+            [[], "invalid", null, "BookSerializer", ""],
+        ]],
+        "raised",
+        [false, [[[1, "title"], "max_length", "'toolong'", "BookSerializer", "title"]]],
+        [true, []],
+    ]);
+    assert_eq!(serde_json::Value::from(lines), expected, "{}", String::from_utf8_lossy(&out.stderr));
+}

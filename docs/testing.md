@@ -514,7 +514,7 @@ Checks the icon in a schema and none in other JSON, the requests made from a sch
 
 ### `LITEBRISK_IDE_SMOKE_REQUESTS=1`
 
-Folder: empty; a folder `packages` with a small stand-in for Django is made beside it. Needs a Python on this machine and no packages. Only `127.0.0.1` is contacted.
+Folder: empty; a folder `packages` with a small stand-in for Django is made beside it. Needs a Python on this machine and debugpy (`LITEBRISK_IDE_DEBUGPY` when the executable is not in a checkout with `vendor`), no other packages. Only `127.0.0.1` is contacted.
 
 Starts a site from a folder with a non-ASCII name and a space. Checks its row in Services, the way from a request to its handler, the queries after a line and that they follow an edit and go with a changed file, the refused values of a form without the password, the question before a POST is sent again, sending as a user from an `.http` file without keeping the ticket, a stop in the handler under the debugger, the refusal outside the debug mode, and the switch in Settings. `=list`, `sql`, `refused`, `confirm`, `users` or `debug` stops there, for screenshots.
 
