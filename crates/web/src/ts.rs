@@ -79,3 +79,15 @@ pub fn string_list(n: Node, src: &str) -> Vec<String> {
     let mut c = n.walk();
     n.named_children(&mut c).filter_map(|e| string_value(e, src)).collect()
 }
+
+/// Reads one expression written as text, such as the value of an attribute.
+pub fn expression<T>(text: &str, read: impl FnOnce(Node, &str) -> T) -> Option<T> {
+    let tree = parse(text)?;
+    let st = tree.root_node().named_child(0).filter(|s| s.kind() == "expression_statement")?;
+    Some(read(st.named_child(0)?, text))
+}
+
+/// The value of a string literal written as text.
+pub fn literal_string(text: &str) -> Option<String> {
+    expression(text, |n, s| string_value(n, s)).flatten()
+}

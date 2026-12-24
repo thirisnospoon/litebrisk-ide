@@ -6,8 +6,13 @@
 //!
 //! Everything is read from the source with tree-sitter; nothing is imported or run.
 
+mod classes;
 mod complete;
 pub mod css;
+mod drf;
+pub mod entity;
+mod example;
+mod models;
 mod paths;
 mod refs;
 mod scan;
@@ -15,6 +20,8 @@ pub mod tailwind;
 mod ts;
 
 pub use complete::{python_spot, template_spot, Item, Want};
+pub use example::Example;
+pub use models::{Field, Kind, Model, Type};
 pub use paths::{http_file_request, python_request, route_matches, routes_for, search, url_path, Request};
 pub use refs::{looks_like_template, python_ref, template_ref, templates_in_scope, Ref};
 
@@ -48,7 +55,7 @@ pub struct Loc {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Route {
     pub framework: Framework,
-    /// `GET`, `POST`, `WS`…; empty for Django (any method).
+    /// `GET`, `POST`, `WS`…; empty when the source does not say (a plain Django view: any).
     pub methods: Vec<String>,
     /// The full URL path: `/polls/<int:pk>/`, `/api/items/{item_id}`.
     pub path: String,
@@ -206,6 +213,17 @@ impl Index {
     /// The names a template file is known by: `polls/detail.html` under `polls/templates/`.
     pub fn template_names(&self, file: &Path) -> Vec<String> {
         self.template_dirs.iter().filter_map(|d| file.strip_prefix(d).ok()).map(|rel| rel.to_string_lossy().replace('\\', "/")).collect()
+    }
+
+    /// A route without parameters whose view shows the template: the view that is written
+    /// last before the template's name in its file.
+    pub fn page_of(&self, template: &Path) -> Option<&Route> {
+        let plain = |r: &&Route| !r.path.contains(['<', '{', '(']) && (r.methods.is_empty() || r.methods.iter().any(|m| m == "GET"));
+        self.template_usages(template).iter().find_map(|u| {
+            let before = self.routes.iter().filter_map(|r| Some((r.handler_at.as_ref().filter(|h| h.path == u.path && h.line <= u.line)?.line, r)));
+            let last = before.clone().map(|(l, _)| l).max()?;
+            before.filter(|(l, _)| *l == last).map(|(_, r)| r).find(plain)
+        })
     }
 
     /// Python files and templates that mention a template by name (`render(...)`,

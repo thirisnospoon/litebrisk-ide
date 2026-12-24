@@ -2,12 +2,14 @@
 //! Python files that can declare routes, then the routes joined across files (Django
 //! `include()`, FastAPI `include_router`, Flask `register_blueprint`).
 
+use crate::classes::{self, resolve_target, Imports, Sources};
+use crate::drf::{self, Register, Router};
 use crate::{line_col, ts, Framework, Index, Loc, Route};
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 
 /// Python files over this size are not read (generated code, data).
-const MAX_PY: u64 = 1 << 20;
+pub(crate) const MAX_PY: u64 = 1 << 20;
 
 /// Decorator methods that declare a route, and the HTTP method they stand for.
 fn deco_methods(m: &str) -> Option<Vec<String>> {
@@ -31,6 +33,8 @@ struct Obj {
 enum UrlTarget {
     View { handler: String, name: Option<String> },
     Include { module: String, namespace: Option<String> },
+    /// `include(router.urls)`: the router as written.
+    Router { expr: String, namespace: Option<String> },
 }
 
 struct UrlEntry {
@@ -59,9 +63,7 @@ struct Include {
 struct FileInfo {
     path: PathBuf,
     src: String,
-    /// `from X import a as b` → (b, X, Some(a)); `import X.Y as Z` → (Z, X.Y, None);
-    /// `import X.Y` → (X, X, None).
-    imports: Vec<(String, String, Option<String>)>,
+    imports: Imports,
     urls: Vec<UrlEntry>,
     has_urlpatterns: bool,
     app_name: Option<String>,
@@ -69,11 +71,14 @@ struct FileInfo {
     objs: HashMap<String, Obj>,
     deco: Vec<DecoRoute>,
     includes: Vec<Include>,
+    /// Routers of Django REST Framework by their variable, with where each is made.
+    routers: HashMap<String, (Router, (usize, usize))>,
+    registers: Vec<Register>,
     template_dirs: Vec<String>,
 }
 
 /// Words that make a Python file worth parsing (any case).
-const WEB_WORDS: [&str; 7] = ["urlpatterns", "root_urlconf", "fastapi", "flask", "apirouter", "blueprint", "jinja2templates"];
+const WEB_WORDS: [&str; 9] = ["defaultrouter", "simplerouter", "urlpatterns", "root_urlconf", "fastapi", "flask", "apirouter", "blueprint", "jinja2templates"];
 
 pub fn scan(root: &Path) -> Index {
     scan_files(&project::FileList::scan(root))
@@ -137,7 +142,7 @@ pub fn scan_files(list: &project::FileList) -> Index {
     idx
 }
 
-fn pos(src: &str, n: tree_sitter::Node) -> (usize, usize) {
+pub(crate) fn pos(src: &str, n: tree_sitter::Node) -> (usize, usize) {
     line_col(src, n.start_byte())
 }
 
@@ -146,42 +151,18 @@ fn read_file(path: &Path, src: String) -> Option<FileInfo> {
     let s = src.as_str();
     let mut info = FileInfo { path: path.to_path_buf(), has_urlpatterns: s.contains("urlpatterns"), ..Default::default() };
     let root = tree.root_node();
+    info.imports = classes::imports(root, s);
     let mut c = root.walk();
     for st in root.named_children(&mut c) {
         match st.kind() {
-            "import_from_statement" => {
-                let Some(m) = st.child_by_field_name("module_name") else { continue };
-                let module = ts::text(m, s).to_string();
-                let mut cc = st.walk();
-                for n in st.children_by_field_name("name", &mut cc) {
-                    let (name, alias) = match n.kind() {
-                        "aliased_import" => (n.child_by_field_name("name"), n.child_by_field_name("alias")),
-                        _ => (Some(n), Some(n)),
-                    };
-                    if let (Some(name), Some(alias)) = (name, alias) {
-                        info.imports.push((ts::text(alias, s).to_string(), module.clone(), Some(ts::text(name, s).to_string())));
-                    }
-                }
-            }
-            "import_statement" => {
-                let mut cc = st.walk();
-                for n in st.children_by_field_name("name", &mut cc) {
-                    if n.kind() == "aliased_import" {
-                        if let (Some(name), Some(alias)) = (n.child_by_field_name("name"), n.child_by_field_name("alias")) {
-                            info.imports.push((ts::text(alias, s).to_string(), ts::text(name, s).to_string(), None));
-                        }
-                    } else {
-                        let full = ts::text(n, s).to_string();
-                        let first = full.split('.').next().unwrap_or("").to_string();
-                        info.imports.push((first.clone(), first, None));
-                        if full.contains('.') {
-                            info.imports.push((full.clone(), full, None));
-                        }
-                    }
-                }
-            }
             "expression_statement" => {
-                let Some(a) = st.named_child(0).filter(|a| a.kind() == "assignment") else { continue };
+                let Some(a) = st.named_child(0) else { continue };
+                if matches!(a.kind(), "assignment" | "augmented_assignment") && a.child_by_field_name("left").is_some_and(|l| ts::text(l, s) == "urlpatterns") {
+                    router_urls(a, s, &mut info.urls);
+                }
+                if a.kind() != "assignment" {
+                    continue;
+                }
                 let (Some(left), Some(right)) = (a.child_by_field_name("left"), a.child_by_field_name("right")) else { continue };
                 if left.kind() != "identifier" {
                     continue;
@@ -217,6 +198,8 @@ fn read_file(path: &Path, src: String) -> Option<FileInfo> {
                 };
                 if let Some(o) = obj {
                     info.objs.insert(var, o);
+                } else if let Some(r) = Router::of(right, s) {
+                    info.routers.insert(var, (r, pos(s, right)));
                 }
             }
             _ => {}
@@ -224,18 +207,35 @@ fn read_file(path: &Path, src: String) -> Option<FileInfo> {
     }
     let has_urlpatterns = info.has_urlpatterns;
     ts::walk(root, &mut |n| match n.kind() {
-        "call" if has_urlpatterns => {
-            if let Some(e) = url_entry(n, s) {
-                info.urls.push(e);
+        "call" => {
+            if has_urlpatterns {
+                info.urls.extend(url_entry(n, s));
             }
+            info.registers.extend(Register::of(n, s));
             include_edge(n, s, &mut info.includes);
         }
-        "call" => include_edge(n, s, &mut info.includes),
         "decorated_definition" => deco_routes(n, s, &mut info.deco),
         _ => {}
     });
     info.src = src;
     Some(info)
+}
+
+/// `urlpatterns = router.urls`, `urlpatterns = [...] + router.urls`, `urlpatterns += router.urls`.
+fn router_urls(a: tree_sitter::Node, s: &str, out: &mut Vec<UrlEntry>) {
+    let Some(right) = a.child_by_field_name("right") else { return };
+    let mut stack = vec![right];
+    while let Some(n) = stack.pop() {
+        match n.kind() {
+            "attribute" => {
+                if let Some(expr) = ts::text(n, s).strip_suffix(".urls") {
+                    out.push(UrlEntry { route: String::new(), target: UrlTarget::Router { expr: expr.into(), namespace: None }, at: pos(s, n) });
+                }
+            }
+            "binary_operator" => stack.extend(["left", "right"].iter().filter_map(|f| n.child_by_field_name(f))),
+            _ => {}
+        }
+    }
 }
 
 /// `path("polls/", include("polls.urls"))`, `path("<int:pk>/", views.detail, name="detail")`.
@@ -254,16 +254,19 @@ fn url_entry(call: tree_sitter::Node, s: &str) -> Option<UrlEntry> {
     let target = if view.kind() == "call" && ts::call_name(view, s) == Some("include") {
         let (iargs, ikw) = ts::args(view);
         let first = *iargs.first()?;
-        let (module, ns) = match first.kind() {
-            "tuple" => {
-                let items = ts::string_list(first, s);
-                (items.first()?.clone(), items.get(1).cloned())
-            }
-            "string" => (ts::string_value(first, s)?, None),
-            _ => (ts::text(first, s).to_string(), None),
+        // `include((router.urls, "shop"))`: the second is the application's name.
+        let (what, app) = match first.kind() {
+            "tuple" => (first.named_child(0)?, first.named_child(1).and_then(|n| ts::string_value(n, s))),
+            _ => (first, None),
         };
-        let namespace = ts::kwarg(&ikw, "namespace", s).and_then(|v| ts::string_value(v, s)).or(ns);
-        UrlTarget::Include { module, namespace }
+        let namespace = ts::kwarg(&ikw, "namespace", s).or(iargs.get(1).copied()).and_then(|v| ts::string_value(v, s)).or(app);
+        match (ts::string_value(what, s), ts::text(what, s)) {
+            (Some(module), _) => UrlTarget::Include { module, namespace },
+            (None, t) => match t.strip_suffix(".urls").filter(|_| what.kind() == "attribute") {
+                Some(expr) => UrlTarget::Router { expr: expr.into(), namespace },
+                None => UrlTarget::Include { module: t.to_string(), namespace },
+            },
+        }
     } else {
         UrlTarget::View {
             handler: ts::text(view, s).split_whitespace().collect::<Vec<_>>().join(""),
@@ -356,35 +359,6 @@ pub fn resolve_module(idx: &Index, from: &Path, module: &str) -> Option<PathBuf>
         .cloned()
 }
 
-fn join_module(module: &str, name: &str) -> String {
-    if module.ends_with('.') {
-        format!("{module}{name}")
-    } else {
-        format!("{module}.{name}")
-    }
-}
-
-/// What an expression in `info`'s file names: the file it lives in and its name there.
-/// `items.router` with `from .routers import items` → (`routers/items.py`, `router`);
-/// `views.detail` → (`views.py`, `detail`); a local name → (this file, name).
-fn resolve_target(idx: &Index, info: &FileInfo, expr: &str) -> Option<(PathBuf, String)> {
-    let expr = expr.split('(').next().unwrap_or(expr).trim();
-    let expr = expr.strip_suffix(".as_view").unwrap_or(expr);
-    let segs: Vec<&str> = expr.split('.').filter(|s| !s.is_empty()).collect();
-    let first = *segs.first()?;
-    let Some((_, module, name)) = info.imports.iter().rev().find(|(b, _, _)| b == first) else {
-        return Some((info.path.clone(), first.to_string()));
-    };
-    let (file, rest): (PathBuf, Vec<&str>) = match name {
-        Some(name) => match resolve_module(idx, &info.path, &join_module(module, name)) {
-            Some(f) => (f, segs[1..].to_vec()),
-            None => (resolve_module(idx, &info.path, module)?, std::iter::once(name.as_str()).chain(segs[1..].iter().copied()).collect()),
-        },
-        None => (resolve_module(idx, &info.path, module)?, segs[1..].to_vec()),
-    };
-    Some((file, rest.first()?.to_string()))
-}
-
 /// `def name` / `class name` in a file, top-level first.
 fn find_def(path: &Path, name: &str) -> Option<Loc> {
     let src = std::fs::read_to_string(path).ok()?;
@@ -404,7 +378,7 @@ fn find_def(path: &Path, name: &str) -> Option<Loc> {
     best.map(|b| b.1)
 }
 
-fn url_path(parts: &str) -> String {
+pub(crate) fn url_path(parts: &str) -> String {
     let mut p = format!("/{}", parts.trim_start_matches('/'));
     while p.contains("//") {
         p = p.replace("//", "/");
@@ -422,7 +396,7 @@ fn django_routes(idx: &Index, infos: &[FileInfo]) -> Vec<Route> {
         .filter_map(|p| by_path.get(p.as_path()).copied())
         .collect();
     let mut out = Vec::new();
-    let mut walk = Walk { seen: vec![false; infos.len()], stack: vec![false; infos.len()] };
+    let mut walk = Walk { seen: vec![false; infos.len()], stack: vec![false; infos.len()], sources: Sources::new(idx), methods: HashMap::new() };
     // Then every urls file nobody includes (a project without settings, a second site).
     roots.extend(url_files.iter().copied());
     for r in roots {
@@ -436,9 +410,12 @@ fn django_routes(idx: &Index, infos: &[FileInfo]) -> Vec<Route> {
 /// The urls files reached so far (not walked again as roots), and the ones on the current
 /// include chain (an include cycle stops there). The same urlconf included under two
 /// prefixes is walked once per prefix.
-struct Walk {
+struct Walk<'a> {
     seen: Vec<bool>,
     stack: Vec<bool>,
+    sources: Sources<'a>,
+    /// The methods of the views met so far.
+    methods: HashMap<(PathBuf, String), Vec<String>>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -450,7 +427,7 @@ fn walk_urls(
     prefix: &str,
     ns: &str,
     depth: usize,
-    walk: &mut Walk,
+    walk: &mut Walk<'_>,
     out: &mut Vec<Route>,
 ) {
     if depth > 8 || walk.stack[i] {
@@ -464,10 +441,15 @@ fn walk_urls(
         match &e.target {
             UrlTarget::View { handler, name } => {
                 let name = name.as_ref().map(|n| if ns.is_empty() { n.clone() } else { format!("{ns}:{n}") });
-                let handler_at = resolve_target(idx, info, handler).and_then(|(f, n)| find_def(&f, &n));
+                let target = resolve_target(idx, &info.path, &info.imports, handler);
+                let handler_at = target.as_ref().and_then(|(f, n)| find_def(f, n));
+                let methods = target.filter(|_| handler_at.is_some()).map(|t| {
+                    let Walk { methods, sources, .. } = &mut *walk;
+                    methods.entry(t).or_insert_with_key(|(f, n)| drf::view_methods(f, n, sources)).clone()
+                });
                 out.push(Route {
                     framework: Framework::Django,
-                    methods: Vec::new(),
+                    methods: methods.unwrap_or_default(),
                     path: url_path(&format!("{prefix}{}", e.route)),
                     name,
                     handler: handler.clone(),
@@ -475,19 +457,45 @@ fn walk_urls(
                     handler_at,
                 });
             }
+            UrlTarget::Router { expr, namespace } => {
+                let ns = joined(ns, namespace.clone());
+                out.extend(router_routes(infos, info, expr, &format!("{prefix}{}", e.route), &ns, &mut walk.sources));
+            }
             UrlTarget::Include { module, namespace } => {
                 let Some(child) = resolve_module(idx, &info.path, module).and_then(|p| by_path.get(p.as_path()).copied()) else { continue };
-                let child_ns = namespace.clone().or_else(|| infos[child].app_name.clone());
-                let ns = match (ns.is_empty(), child_ns) {
-                    (_, None) => ns.to_string(),
-                    (true, Some(c)) => c,
-                    (false, Some(c)) => format!("{ns}:{c}"),
-                };
+                let ns = joined(ns, namespace.clone().or_else(|| infos[child].app_name.clone()));
                 walk_urls(idx, infos, by_path, child, &format!("{prefix}{}", e.route), &ns, depth + 1, walk, out);
             }
         }
     }
     walk.stack[i] = false;
+}
+
+/// The namespace `inner` inside `ns`.
+fn joined(ns: &str, inner: Option<String>) -> String {
+    match (ns.is_empty(), inner) {
+        (_, None) => ns.to_string(),
+        (true, Some(c)) => c,
+        (false, Some(c)) => format!("{ns}:{c}"),
+    }
+}
+
+/// The routes of the router `expr` names in a urls file, wherever it is made and filled.
+fn router_routes(infos: &[FileInfo], info: &FileInfo, expr: &str, prefix: &str, ns: &str, sources: &mut Sources) -> Vec<Route> {
+    let idx = sources.idx;
+    let of = |f: &FileInfo, expr: &str| resolve_target(idx, &f.path, &f.imports, expr);
+    let Some((file, var)) = of(info, expr) else { return Vec::new() };
+    let Some((router, at)) = infos.iter().find(|f| f.path == file).and_then(|f| f.routers.get(&var)) else { return Vec::new() };
+    let mut registers = Vec::new();
+    for f in infos {
+        for r in &f.registers {
+            if of(f, &r.router).is_some_and(|(p, v)| p == file && v == var) {
+                registers.extend(sources.file(&f.path).map(|read| (read, r)));
+            }
+        }
+    }
+    let made_at = Loc { path: file, line: at.0, col: at.1 };
+    drf::router_routes(*router, &registers, prefix, ns, made_at, sources)
 }
 
 fn decorator_routes(idx: &Index, infos: &[FileInfo]) -> Vec<Route> {
@@ -497,7 +505,7 @@ fn decorator_routes(idx: &Index, infos: &[FileInfo]) -> Vec<Route> {
         if infos[i].objs.contains_key(var) {
             return Some((i, var.to_string()));
         }
-        let (f, v) = resolve_target(idx, &infos[i], var)?;
+        let (f, v) = resolve_target(idx, &infos[i].path, &infos[i].imports, var)?;
         let j = *by_path.get(f.as_path())?;
         infos[j].objs.contains_key(&v).then_some((j, v))
     };
@@ -508,7 +516,7 @@ fn decorator_routes(idx: &Index, infos: &[FileInfo]) -> Vec<Route> {
         }
         for (k, inc_file) in infos.iter().enumerate() {
             for inc in &inc_file.includes {
-                let Some((f, v)) = resolve_target(idx, inc_file, &inc.expr) else { continue };
+                let Some((f, v)) = resolve_target(idx, &inc_file.path, &inc_file.imports, &inc.expr) else { continue };
                 if by_path.get(f.as_path()) == Some(&i) && v == var {
                     let outer = match inc_file.objs.contains_key(&inc.includer) {
                         true => prefix_of(idx, infos, by_path, k, &inc.includer, depth + 1),
