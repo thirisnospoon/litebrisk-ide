@@ -54,6 +54,11 @@ fn labels(t: &Workspace, cx: &gpui::App) -> Vec<String> {
     t.active_editor().map(|e| e.read(cx).completion_labels_for_smoke()).unwrap_or_default()
 }
 
+/// The problems of the open file: line, rule.
+fn problems(t: &Workspace, cx: &gpui::App) -> Vec<(usize, String)> {
+    t.active_editor().map(|e| e.read(cx).diagnostics.iter().map(|d| (d.start.line + 1, d.code.clone())).collect()).unwrap_or_default()
+}
+
 /// Puts the caret behind the last `after`, types `text` and gives the list once it has `want`;
 /// without `want`, the list a second later.
 async fn typed(this: &This, cx: &mut AsyncWindowContext, after: &str, text: &str, want: &str) -> Vec<String> {
@@ -159,14 +164,17 @@ impl Workspace {
                 let plain = |l: &String| l.split('(').next().unwrap_or("").trim_matches([' ', '"', '\'', '=']).to_string();
                 // ty's first list of what can be imported takes seconds.
                 let limit = cx.background_executor().timer(Duration::from_secs(8));
+                let asked = std::time::Instant::now();
                 let ok = wait(&this, cx, |t, cx| {
                     let l: Vec<String> = labels(t, cx).iter().map(plain).collect();
                     want.iter().all(|w| l.contains(w))
                 });
                 let ok = matches!(futures::future::select(std::pin::pin!(ok), limit).await, futures::future::Either::Left((true, _)));
                 passed += usize::from(ok);
+                let took = asked.elapsed().as_millis();
                 let shown = this.update(cx, |t, cx| labels(t, cx)).unwrap_or_default();
-                eprintln!("smoke-insight: {id}: {} {:?}", if ok { "ok" } else { "MISSED" }, shown.iter().take(4).collect::<Vec<_>>());
+                let found = this.update(cx, |t, cx| problems(t, cx)).unwrap_or_default();
+                eprintln!("smoke-insight: {id}: {} in {took} ms {:?}, problems {found:?}", if ok { "ok" } else { "MISSED" }, shown.iter().take(4).collect::<Vec<_>>());
             }
             eprintln!("smoke-insight: {passed} of {}", all.len());
             std::process::exit(0);
