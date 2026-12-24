@@ -31,7 +31,8 @@ for spec in "$@"; do
         cp -r "$ROOT/examples/demo_project" "$work/project"
     fi
     start=$(date +%s)
-    env "LITEBRISK_IDE_SMOKE_$name=$value" LITEBRISK_IDE_CONFIG_DIR="$work/config" HOME="$work/home" \
+    # The folder above the home is never trusted as a whole, and the project is not to be in it.
+    env "LITEBRISK_IDE_SMOKE_$name=$value" LITEBRISK_IDE_CONFIG_DIR="$work/config" HOME="$work/home/user" \
         timeout "$LIMIT" xvfb-run -a -s "-screen 0 1600x1000x24 -nolisten tcp" "$EXE" "$work/project" >"$OUT/$name.log" 2>&1
     code=$?
     secs=$(( $(date +%s) - start ))

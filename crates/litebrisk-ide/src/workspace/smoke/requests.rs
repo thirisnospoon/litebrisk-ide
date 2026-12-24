@@ -269,6 +269,9 @@ impl Workspace {
             live.env.insert("SHOP_DEBUG".into(), "0".into());
             start(cx, live);
             check(ready(cx).await, "the server runs again", ());
+            // It may answer on its port a moment before it is known here.
+            let known = until(&this, cx, |_, _, cx| v.read(cx).watch.as_ref().filter(|w| w.is_live()).map(|_| ())).await;
+            check(known.is_some(), "the window knows it", ());
             let _ = this.update(cx, |t, _| t.toast = None);
             let _ = v.update(cx, |_, cx| cx.emit(RequestsEvent::ChooseUser));
             let said = until(&this, cx, |t, _, _| t.toast.clone()).await;
