@@ -14,6 +14,7 @@ pub mod venv;
 pub mod version;
 pub mod versions;
 pub mod vulns;
+pub mod wheel;
 
 use std::path::Path;
 use std::process::Command;
@@ -41,7 +42,7 @@ pub fn pip_offline(c: &mut Command) {
 
 /// `program` (an interpreter or uv) with UTF-8 output, pip without prompts or version checks,
 /// and no console window.
-fn pip_command(program: &Path) -> Command {
+pub(crate) fn pip_command(program: &Path) -> Command {
     let mut c = Command::new(program);
     c.env("PYTHONIOENCODING", "utf-8").env("PIP_DISABLE_PIP_VERSION_CHECK", "1").env("PIP_NO_INPUT", "1");
     pip_offline(&mut c);

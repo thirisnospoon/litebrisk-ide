@@ -69,6 +69,28 @@ impl Dist {
         top.lines().map(str::trim).filter(|l| !l.is_empty()).map(|l| l.replace('/', ".")).collect()
     }
 
+    /// The text of its metadata.
+    pub(super) fn metadata(&self) -> String {
+        let read = std::fs::read(self.info.join("METADATA")).or_else(|_| std::fs::read(self.info.join("PKG-INFO")));
+        read.map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default()
+    }
+
+    /// The files it put into site-packages: as recorded (`/`), and where they are. What it
+    /// put elsewhere (scripts) is left out.
+    pub(super) fn files(&self) -> Vec<(String, PathBuf)> {
+        let Some(site) = self.info.parent() else { return Vec::new() };
+        let record = std::fs::read_to_string(self.info.join("RECORD")).unwrap_or_default();
+        record
+            .lines()
+            .map(|l| l.split(',').next().unwrap_or(l).trim_matches('"').replace('\\', "/"))
+            .filter(|f| !f.is_empty() && !f.starts_with('/') && !f.contains(':') && !f.split('/').any(|p| p == ".."))
+            .map(|f| {
+                let path = site.join(&f);
+                (f, path)
+            })
+            .collect()
+    }
+
     /// The values of the metadata header `key`; the description after the headers is not read.
     fn header(&self, key: &'static str) -> impl Iterator<Item = String> {
         let file = std::fs::File::open(self.info.join("METADATA")).or_else(|_| std::fs::File::open(self.info.join("PKG-INFO")));
