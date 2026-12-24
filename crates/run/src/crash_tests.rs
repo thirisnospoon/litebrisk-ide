@@ -97,16 +97,16 @@ fn the_failed_call_is_kept_as_code() {
     for (kind, error, name, call) in expected {
         let Some((crash, text)) = run(kind) else { return };
         let crash = crash.unwrap_or_else(|| panic!("{kind}: {text}"));
-        assert_eq!((crash.error.as_str(), crash.calls[0].name.as_str(), crash.calls[0].call.as_str()), (error, name, call), "{kind}");
+        assert_eq!((crash.error.as_str(), crash.call.name.as_str(), crash.call.call.as_str()), (error, name, call), "{kind}");
+        assert!(crash.main.ends_with("app.py"), "{}", crash.main);
         assert!(!format!("{crash:?}").contains("hunter22"));
         match kind {
-            // `Cart()` has nothing that says how it was made; the function around it can be called.
+            // `Cart()` has nothing that says how it was made.
             "method" => {
-                assert_eq!((crash.calls[0].subject.as_deref(), crash.calls[0].changed.as_slice()), (Some("TODO_1"), &["rate".to_string()][..]));
-                assert_eq!(crash.call().unwrap().call, "main(kind='method')");
+                assert_eq!((crash.call.subject.as_deref(), crash.call.changed.as_slice()), (Some("TODO_1"), &["rate".to_string()][..]));
             }
             "async" => {
-                let (lines, imports) = crash.call().unwrap().body(&crash.error, "app");
+                let (lines, imports) = crash.call.body(&crash.error, "app");
                 assert_eq!(lines, ["# From a run that ended with ZeroDivisionError at shop.py:27: the call fails until that is fixed.", "asyncio.run(fetch(n=3))"]);
                 assert_eq!(as_code::import_lines(&imports), ["import asyncio", "from pkg.shop import fetch"]);
             }

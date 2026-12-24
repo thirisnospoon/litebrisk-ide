@@ -43,8 +43,8 @@ pub struct Crash {
     /// The innermost line of the project it went through, 1-based.
     pub file: String,
     pub line: usize,
-    /// The functions around that line, the innermost first.
-    pub calls: Vec<Call>,
+    /// Of the innermost function around that line that can be called from outside.
+    pub call: Call,
 }
 
 /// Makes the program `cmd` starts keep the arguments of failed calls.
@@ -98,15 +98,8 @@ pub fn of(cmd: &Command, trace: &Traceback) -> Option<Crash> {
     };
     notes.iter().filter_map(|p| serde_json::from_str::<Crash>(&std::fs::read_to_string(p).ok()?).ok()).find(|c| {
         let full = |f: &str| crate::traceback::full_path(&cmd.cwd, f).display().to_string();
-        !c.calls.is_empty() && c.error == class && trace.frames.iter().any(|f| f.line == c.line && same(&full(&f.file), &full(&c.file)))
+        c.error == class && trace.frames.iter().any(|f| f.line == c.line && same(&full(&f.file), &full(&c.file)))
     })
-}
-
-impl Crash {
-    /// The call to test: the innermost whose arguments could all be written, else the innermost.
-    pub fn call(&self) -> Option<&Call> {
-        self.calls.iter().find(|c| c.todo.is_empty()).or(self.calls.first())
-    }
 }
 
 impl Call {

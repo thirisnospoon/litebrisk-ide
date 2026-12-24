@@ -7,7 +7,7 @@ import sys
 
 HERE = os.environ["LITEBRISK_IDE_CRASHES"]
 ROOT = os.path.normcase(os.path.abspath(os.environ.get("LITEBRISK_IDE_ROOT") or os.getcwd())) + os.sep
-CALLS = 5  # the innermost functions kept of one exception
+CALLS = 5  # how far out a function that can be called is looked for
 NOTES = 20  # exceptions kept of one process
 LONGEST = 200000  # characters of one call
 seen = set()
@@ -36,19 +36,24 @@ def keep(error, trace):
     writer = {"__name__": "_litebrisk_ide_as_code"}
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "as_code.py"), encoding="utf-8") as f:
         exec(compile(f.read(), "as_code.py", "exec"), writer)
-    calls = []
+    found = None
     for frame, line in reversed(frames[-CALLS:]):
         try:
             found = call(frame, writer["Writer"](main="__main__", hide=True), writer["lines"])
         except Exception:
             continue
-        if found is not None and len(found["call"]) + len(found["subject"] or "") <= LONGEST:
-            calls.append(dict(found, file=frame.f_code.co_filename, line=line))
+        if found is not None:
+            found.update(file=frame.f_code.co_filename, line=line)
+            break
+    if found is None or len(found["call"]) + len(found["subject"] or "") > LONGEST:
+        return
     file, line = frames[-1][0].f_code.co_filename, frames[-1][1]
+    # Python takes `__file__` away from the script before it calls `at_end`; its code still says it.
+    script = sys.modules.get("__main__")
+    main = getattr(script, "__file__", None) or next((f.f_code.co_filename for f, _ in frames if f.f_globals is vars(script)), "")
     path = os.path.join(HERE, "%d-%d.json" % (os.getpid(), len(seen)))
     with open(path + ".part", "w", encoding="utf-8", errors="backslashreplace") as f:
-        main = getattr(sys.modules.get("__main__"), "__file__", None) or ""
-        json.dump({"error": error, "main": os.path.abspath(main), "file": file, "line": line, "calls": calls}, f)
+        json.dump({"error": error, "main": main and os.path.abspath(main), "file": file, "line": line, "call": found}, f)
     os.replace(path + ".part", path)
 
 
