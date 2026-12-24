@@ -161,7 +161,7 @@ impl Workspace {
 
     /// Makes the changes: open files in their editors, the rest on disk in the background.
     /// `done` hears how it went.
-    fn make_changes(&mut self, changes: Vec<Change>, done: impl FnOnce(&mut Self, Result<(), String>, &mut Window, &mut Context<Self>) + 'static, window: &mut Window, cx: &mut Context<Self>) {
+    fn write_changes(&mut self, changes: Vec<Change>, done: impl FnOnce(&mut Self, Result<(), String>, &mut Window, &mut Context<Self>) + 'static, window: &mut Window, cx: &mut Context<Self>) {
         // A file that goes away goes on disk; its editor closes after that.
         let (open, closed): (Vec<Change>, Vec<Change>) = changes.into_iter().partition(|c| c.after.is_some() && self.open_editor_of(&c.path, cx).is_some());
         let as_before = |this: &Self, cx: &gpui::App| {
@@ -222,7 +222,7 @@ impl Workspace {
                 made(this, window, cx);
             }
         };
-        self.make_changes(chosen, done, window, cx);
+        self.write_changes(chosen, done, window, cx);
         cx.notify();
     }
 
@@ -234,7 +234,7 @@ impl Workspace {
             Ok(()) => this.show_toast(plural(n, mark("{n} file is as it was"), mark("{n} files are as they were")), false, cx),
             Err(e) => this.show_toast(e, true, cx),
         };
-        self.make_changes(back, done, window, cx);
+        self.write_changes(back, done, window, cx);
         cx.notify();
     }
 
