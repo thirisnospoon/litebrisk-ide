@@ -88,6 +88,7 @@ pub mod code_notes;
 mod whitespace;
 pub(crate) mod encodings;
 pub(crate) mod secrets;
+mod signature_offer;
 pub mod vim;
 mod web_link;
 mod word_complete;
@@ -336,6 +337,7 @@ pub struct Editor {
     run_notes: run_notes::RunNotes,
     sql_hints: sql_hints::SqlHints,
     caret_blame: line_end::CaretBlame,
+    signature_offer: signature_offer::SignatureOffer,
     line_end_texts: line_end::PaintedTexts,
     /// What the code gave, after its lines (editor/results.rs).
     results: results::LineResults,
@@ -447,6 +449,10 @@ pub enum EditorEvent {
     RerunTest(String),
     /// The author of the caret's line is needed: see [`Editor::set_line_blame`].
     BlameWanted,
+    /// A parameter list was edited so that calls may not fit: is the function used?
+    SignatureEdited,
+    /// Update calls behind an edited signature was clicked.
+    UpdateCalls,
     /// Enter was pressed after the quotes that open a Python documentation string.
     DocstringOpened,
     /// A usage count was clicked (the caret is on the name): Find Usages.
@@ -676,6 +682,7 @@ impl Editor {
             run_notes: Default::default(),
             sql_hints: Default::default(),
             caret_blame: Default::default(),
+            signature_offer: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
             live_switch: false,
@@ -812,6 +819,7 @@ impl Editor {
             run_notes: Default::default(),
             sql_hints: Default::default(),
             caret_blame: Default::default(),
+            signature_offer: Default::default(),
             line_end_texts: Default::default(),
             results: Default::default(),
             live_switch: false,
@@ -1848,7 +1856,7 @@ impl Editor {
         if e.button == MouseButton::Left && self.sticky_click(e.position, cx) {
             return;
         }
-        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.version_click(e.position, cx) || self.result_click(e.position, cx) || self.sql_click(e.position, cx) || self.blame_click(e.position, cx)) {
+        if e.button == MouseButton::Left && (self.vision_click(e.position, cx) || self.version_click(e.position, cx) || self.result_click(e.position, cx) || self.offer_click(e.position, cx) || self.sql_click(e.position, cx) || self.blame_click(e.position, cx)) {
             return;
         }
         if self.fold_click(e.position) {
@@ -1944,6 +1952,7 @@ impl Editor {
         if self.failure_hover(Some(e.position), cx)
             || self.vision_hover(Some(e.position), cx)
             || self.result_hover(Some(e.position), cx)
+            || self.offer_hover(Some(e.position), cx)
             || self.blame_hover(Some(e.position), cx)
         {
             self.mouse_left_text(cx);
@@ -2320,6 +2329,7 @@ impl Render for Editor {
                     }
                     this.hover_web_link(None, false, cx);
                     this.blame_hover(None, cx);
+                    this.offer_hover(None, cx);
                     this.result_hover(None, cx);
                     this.failure_hover(None, cx);
                     this.hover_scrollbar(None, cx);
@@ -2645,6 +2655,7 @@ impl Element for EditorElement {
                 ed.update_run_notes();
                 ed.update_sql_hints();
                 ed.update_caret_blame(cx);
+                ed.update_signature_offer(cx);
                 ed.update_test_failures();
             }
             {

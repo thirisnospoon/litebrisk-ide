@@ -39,6 +39,7 @@ format.workspace = true
 bigfile.workspace = true
 datatree.workspace = true
 lsp.workspace = true
+refactor.workspace = true
 dap.workspace = true
 web.workspace = true
 vim.workspace = true

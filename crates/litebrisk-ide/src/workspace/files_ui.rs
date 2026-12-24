@@ -246,7 +246,7 @@ impl Workspace {
 
     /// Enter in the name / confirmation popup.
     pub(super) fn run_file_op(&mut self, target: PathBuf, window: &mut Window, cx: &mut Context<Self>) {
-        // Moving a Python module: first ask ty which imports change (comes back here).
+        // Moving a Python module: first look which imports change (comes back here).
         if let Some(FileOp::Rename(src) | FileOp::Move(src)) = self.file_op.clone() {
             if self.will_move_python(&src, &target, window, cx) {
                 return;
@@ -304,7 +304,7 @@ impl Workspace {
             }
         })();
         if let Err(e) = result {
-            self.lsp.moved = None;
+            self.refactor.moved = None;
             self.status = trf("{action} failed: {error}", &[("action", op.title()), ("error", &e.to_string())]);
             cx.notify();
             return;
@@ -333,7 +333,7 @@ impl Workspace {
             _ => format!("{}: {}", op.title(), self.rel(&target)),
         };
         if let FileOp::Rename(src) | FileOp::Move(src) = &op {
-            self.after_python_move(src, &target, cx);
+            self.after_python_move(src, &target, window, cx);
         }
         self.reindex_files(cx);
         self.refresh_git(cx);
@@ -626,6 +626,16 @@ impl Workspace {
         v.push(op(tr("Rename…"), Action::Rename, !root, FileOp::Rename(path.clone())));
         v.push(op(tr("Copy…"), Action::CopyElement, !root, FileOp::Copy(path.clone())));
         v.push(op(tr("Move…"), Action::Move, !root, FileOp::Move(path.clone())));
+        for (action, to_package) in [(Action::ConvertToPackage, true), (Action::ConvertToModule, false)] {
+            if !root && Self::conversion(&path, to_package).is_ok() {
+                v.push(Entry::Item {
+                    label: tr(action.info().title).into(),
+                    shortcut: self.resolver.keymap().shortcut_label(action).unwrap_or_default(),
+                    enabled: true,
+                    run: Rc::new(move |this: &mut Workspace, window, cx| this.convert_module(to_package, window, cx)),
+                });
+            }
+        }
         v.push(op(tr("Delete…"), Action::DeleteElement, !root, FileOp::Delete(path.clone())));
         v.push(Entry::Separator);
         if !is_dir {

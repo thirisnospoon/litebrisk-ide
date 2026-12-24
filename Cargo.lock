@@ -3242,6 +3242,7 @@ dependencies = [
  "project",
  "quality",
  "raw-window-handle",
+ "refactor",
  "run",
  "scaffold",
  "search",
@@ -4791,6 +4792,19 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "refactor"
+version = "0.8.0"
+dependencies = [
+ "futures",
+ "index",
+ "lint",
+ "lsp",
+ "memchr",
+ "platform",
+ "syntax",
 ]
 
 [[package]]

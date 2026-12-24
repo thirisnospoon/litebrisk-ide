@@ -72,6 +72,9 @@ const REFACTOR: &[Row] = &[
     Line,
     Do(A::PullMembersUp),
     Do(A::PushMembersDown),
+    Line,
+    Do(A::ConvertToPackage),
+    Do(A::ConvertToModule),
 ];
 
 /// Kept short enough for a 13" screen: about twenty rows a menu.

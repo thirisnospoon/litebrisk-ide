@@ -138,6 +138,8 @@ actions! {
     RefactorThis => "Refactor This", "Refactor";
     Rename => "Rename", "Refactor";
     ChangeSignature => "Change Signature", "Refactor";
+    ConvertToPackage => "Convert to Python Package", "Refactor";
+    ConvertToModule => "Convert to Python Module", "Refactor";
     ExtractVariable => "Extract Variable", "Refactor";
     ExtractMethod => "Extract Method", "Refactor";
     ExtractConstant => "Extract Constant", "Refactor";

@@ -121,7 +121,7 @@ Checks, in order:
 
 Folder: empty. Writes `scope.py`.
 
-Checks imports folded on open, Collapse All / Expand All, usage highlighting at the caret (absent after 100 ms, present after 500 ms), Find Usages and Rename without ty (this file only; a local parameter renamed in place by typing) and the message for a module-level name. With ty available the same steps go through ty.
+Checks imports folded on open, Collapse All / Expand All, usage highlighting at the caret (absent after 100 ms, present after 500 ms), Find Usages and Rename without ty (a local parameter renamed in place by typing, a module-level name in the popup). With ty available the same steps go through ty.
 
 `LITEBRISK_IDE_SMOKE_SCOPE_HOLD=1` leaves the window open.
 
@@ -129,9 +129,31 @@ Checks imports folded on open, Collapse All / Expand All, usage highlighting at 
 
 Folder: empty. Writes `refactor.py`. Exits with code 1 when a check fails.
 
-Checks the refactorings through the UI: Extract Method on a block with an early `return` through the end of the function (the call becomes `return extracted(b)`), Inline Function on a function of three statements (both calls, the `def` removed), and Change Signature renaming a parameter with `value as amount` (body and a keyword argument). The Change Signature check needs ty; without it only the status message is printed.
+Checks the refactorings through the UI: Extract Method on a block with an early `return` through the end of the function (the call becomes `return extracted(b)`), Inline Function on a function of three statements (both calls, the `def` removed), Change Signature renaming a parameter with `value as amount` (body and a keyword argument), and the class refactorings.
 
 `LITEBRISK_IDE_SMOKE_REFACTOR_HOLD=1` leaves the window open.
+
+### `LITEBRISK_IDE_SMOKE_SAFE_REFACTOR=1`
+
+Folder: empty. Writes the package `zoo`, `main.py` and `twice.py`. Exits with code 1 when a check fails. Works with and without ty (`LITEBRISK_IDE_TY` set to a file that does not exist).
+
+Checks that changing code does not break it silently: Rename of an override (the question about the base, the preview with an unticked place, unsaved text in one file, CRLF and a non-ASCII path with a space in another, one Undo for all), Possible usages in Find Usages, Change Signature with the base method and the documentation string, Update calls after a signature was edited by hand, Extract Method with a repeat, Move into a new module and its Undo, Convert to Python Package and back, a file that another program changes while the preview is open (nothing is written), and a keyword as the new name.
+
+`LITEBRISK_IDE_SMOKE_SAFE_REFACTOR_HOLD=question`, `preview`, `usages` or `offer` leaves the window open at that place.
+
+The corpus test of the crate `refactor` renames definitions of a large code base and changes their signatures in memory, and checks that every file still parses and that nothing refers to the old name or fits only the old parameters:
+
+```text
+LITEBRISK_IDE_CORPUS=C:\Python314\Lib cargo test --release -p refactor --test corpus -- --ignored --nocapture
+```
+
+`LITEBRISK_IDE_CORPUS_LIMIT` is the number of definitions to take (200).
+
+Another ignored test runs a small project on the real Django, Django REST framework and pandas before and after a rename of a model's field and method, with every offered place ticked, and compares what it prints. It writes only to its own temporary folder:
+
+```text
+LITEBRISK_IDE_TEST_DJANGO=C:\venv\Scripts\python.exe LITEBRISK_IDE_TEST_TY=C:\tools\ty.exe cargo test -p refactor --test django -- --ignored --nocapture
+```
 
 ### `LITEBRISK_IDE_SMOKE_TEMPLATES=1`
 

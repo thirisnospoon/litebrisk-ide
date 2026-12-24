@@ -1,6 +1,7 @@
 //! What stands after a line's code, one text a line: the value it prints until the program ends
 //! (`breakpoints.rs`), else its most severe problem, else why a test
-//! failed there (`test_failures.rs`), else what a run of the project's pipeline said about it
+//! failed there (`test_failures.rs`), else the offer to update the calls after its signature was
+//! edited (`signature_offer.rs`), else what a run of the project's pipeline said about it
 //! (`run_notes.rs`), else what the code gave (`results.rs`), else the description of its
 //! bookmark, else the time of a function after Profile, else on the caret's line who changed
 //! it last ("Andrii, 3 days ago: Fix the login"). Below a value in this order stand the notes
@@ -146,6 +147,8 @@ pub(super) enum Kind {
     Note,
     /// What the line sent to the database.
     Sql,
+    /// Update calls (editor/signature_offer.rs).
+    Update,
     /// How long a function took, after Profile.
     Time,
     Blame,
@@ -387,6 +390,8 @@ impl Editor {
                 (text, Theme::line_problem(severity), false, Kind::Problem)
             } else if let Some(text) = self.failure_text(line) {
                 (text, Theme::line_problem(Severity::Error), false, Kind::Failure)
+            } else if self.offers_update(line) {
+                (tr("Update calls").into(), Theme::accent(), self.signature_offer.hover, Kind::Update)
             } else if let Some((color, text)) = self.run_note(line) {
                 (text, color, false, Kind::Note)
             } else if let Some((live, kind, text)) = result {

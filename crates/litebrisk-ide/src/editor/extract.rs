@@ -271,10 +271,8 @@ impl Editor {
         self.buffer.rope().char_to_byte(at)
     }
 
-    /// Extract Method (Ctrl+Alt+M) on the selection (or the statement at the caret): a new
-    /// function or method named `extracted` (made unique) and its call, as one undo step;
-    /// both names are then selected, so typing renames them together.
-    pub fn extract_method(&mut self, cx: &mut Context<Self>) -> Result<String, String> {
+    /// Extract Method on the selection, or the statement at the caret, with a free name.
+    fn method_plan(&mut self) -> Result<(String, syntax::MethodPlan), String> {
         let r = match self.extract_target() {
             Some(r) => r,
             None => {
@@ -292,6 +290,20 @@ impl Editor {
         }
         let tree = self.python_tree().ok_or(tr("Extract Method works in Python files"))?;
         let plan = syntax::extract_method(tree, &text, sel, &name)?;
+        Ok((name, plan))
+    }
+
+    /// In how many other places the code that Extract Method would take out stands.
+    pub fn method_repeats(&mut self) -> usize {
+        self.method_plan().map_or(0, |(_, p)| p.repeats.len())
+    }
+
+    /// Extract Method (Ctrl+Alt+M) on the selection (or the statement at the caret): a new
+    /// function or method named `extracted` (made unique) and its call, as one undo step;
+    /// all of them are then selected, so typing renames them together. `all`: the same code
+    /// elsewhere in the file becomes a call too.
+    pub fn extract_method(&mut self, all: bool, cx: &mut Context<Self>) -> Result<String, String> {
+        let (name, plan) = self.method_plan()?;
         let b = &self.buffer;
         let rope = b.rope();
         let call = match &plan.expr {
@@ -309,7 +321,11 @@ impl Editor {
         } else {
             (b.len_chars()..b.len_chars(), format!("\n{blank}{def}"))
         };
-        self.buffer.replace_ranges(vec![call, insert]);
+        let mut edits = vec![call, insert];
+        if all {
+            edits.extend(plan.repeats.iter().map(|(r, t)| (rope.byte_to_char(r.start)..rope.byte_to_char(r.end), t.clone())));
+        }
+        self.buffer.replace_ranges(edits);
         // Select the new name at the definition and the call.
         let chars: Vec<char> = self.text_string().chars().collect();
         let n: Vec<char> = name.chars().collect();

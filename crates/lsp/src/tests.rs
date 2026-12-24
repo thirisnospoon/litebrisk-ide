@@ -176,12 +176,6 @@ fn real_ty() {
     let c = futures::executor::block_on(t.completion(&main, Pos { line: 2, col: 8 })).unwrap();
     let od = c.iter().find(|c| c.detail == "collections").unwrap_or_else(|| panic!("{c:?}"));
     assert_eq!((od.label.as_str(), od.insert.as_str(), od.extra[0].content.as_str()), ("OrderedDict", "OrderedDict", "from collections import OrderedDict\n"));
-    // Moving a module updates the imports of it.
-    let text5 = "from pkg.util import add\nimport pkg.util\n";
-    t.did_change(&main, 5, text5);
-    let moved = futures::executor::block_on(t.will_rename_files(&[(util.clone(), root.join("pkg").join("tools.py"))])).unwrap();
-    let m = moved.iter().find(|(p, _)| *p == main).unwrap_or_else(|| panic!("{moved:?}"));
-    assert_eq!(lint::apply_edits(text5, &m.1), "from pkg.tools import add\nimport pkg.tools\n");
     drop(t);
     let _ = std::fs::remove_dir_all(&root);
 }

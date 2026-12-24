@@ -231,7 +231,7 @@ impl Workspace {
                 while pending && waited < 100 {
                     pause(100).await;
                     waited += 1;
-                    pending = this.read_with(cx, |this, _| this.file_op.is_some() || this.lsp.moved.is_some()).unwrap_or(false);
+                    pending = this.read_with(cx, |this, _| this.file_op.is_some() || this.refactor.moved.is_some()).unwrap_or(false);
                 }
                 if pending {
                     eprintln!("smoke-edit: FAIL file operation still pending after {} ms", waited * 100);

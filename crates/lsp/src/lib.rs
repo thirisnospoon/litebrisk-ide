@@ -877,7 +877,7 @@ impl Server {
             "workspace": {
                 "configuration": true,
                 "workspaceEdit": {"documentChanges": true},
-                "fileOperations": {"willRename": true, "didRename": true},
+                "fileOperations": {"didRename": true},
                 // Diagnostics are pulled after each edit; the server asks for a new pull when
                 // something else changed them (`Server::diagnostic_refreshes`).
                 "diagnostics": {"refreshSupport": true}
@@ -1106,12 +1106,7 @@ impl Server {
         self.call("textDocument/codeAction", params, parse_code_actions)
     }
 
-    /// Import updates for files or folders about to be renamed or moved (old, new).
-    pub fn will_rename_files(&self, renames: &[(PathBuf, PathBuf)]) -> impl Future<Output = Result<Vec<FileEdits>, String>> + Send + 'static {
-        self.call("workspace/willRenameFiles", rename_params(renames), parse_workspace_edit)
-    }
-
-    /// Files were renamed (after `will_rename_files` and the move on disk).
+    /// Files were renamed (after the move on disk).
     pub fn did_rename_files(&self, renames: &[(PathBuf, PathBuf)]) {
         self.client.notify("workspace/didRenameFiles", rename_params(renames));
     }
@@ -1220,6 +1215,6 @@ mod markdown;
 pub mod typescript;
 pub mod web;
 pub use encoding::Encoding;
-mod module_rename;
+mod module_name;
 pub use markdown::{parse_doc_text, unescape_md, DocText, InlineStyle};
-pub use module_rename::{module_name, rename_module_refs};
+pub use module_name::module_name;

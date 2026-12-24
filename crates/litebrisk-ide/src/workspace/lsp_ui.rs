@@ -1,6 +1,7 @@
 //! ty language server: type diagnostics next to ruff's, go to declaration, documentation,
 //! completion, parameter info, find usages and rename.
 
+use super::safe_refactor_ui::RenameAsk;
 use super::ts_ui::is_ts_path;
 use super::Workspace;
 use crate::editor::{DiagSource, Editor};
@@ -42,8 +43,6 @@ pub(super) struct Lsp {
     synced: HashMap<PathBuf, u64>,
     /// Bumped on restart so late replies from an old server are dropped.
     epoch: u64,
-    /// Import updates ty gave for the file move in progress.
-    pub moved: Option<Vec<lsp::FileEdits>>,
     /// TypeScript's server for JS and TS files (workspace/ts_ui.rs).
     pub ts: super::ts_ui::TsLsp,
     /// Biome's server for its problems in JS, TS, CSS and JSON (workspace/biome_ui.rs).
@@ -64,7 +63,6 @@ impl Lsp {
             ty_options: Default::default(),
             synced: HashMap::new(),
             epoch: 0,
-            moved: None,
             ts: Default::default(),
             biome: Default::default(),
             web: Default::default(),
@@ -371,6 +369,10 @@ impl Workspace {
         }
     }
 
+    pub(super) fn ty_is_ready(&self) -> bool {
+        self.lsp.state == TyState::Ready
+    }
+
     /// The running server for a file.
     pub(super) fn server_for(&self, path: &Path) -> Option<Arc<Ty>> {
         self.lsp.servers.get(if is_ts_path(path) { TS } else { TY })
@@ -517,7 +519,7 @@ pub(super) struct Nav {
 }
 
 /// A file a refactoring changed: its path, text before and after, and whether it was open.
-type RefactoredFile = (PathBuf, String, String, bool);
+type RefactoredFile = (PathBuf, Option<String>, String, bool);
 
 pub(super) const NAV_LIMIT: usize = 100;
 
@@ -830,7 +832,9 @@ impl Workspace {
             | E::PickColor(..)
             | E::DocstringOpened
             | E::ShowUsagesAtCaret
-            | E::TableMenu(..) => {}
+            | E::TableMenu(..)
+            | E::SignatureEdited
+            | E::UpdateCalls => {}
         }
     }
 
@@ -984,7 +988,18 @@ impl Workspace {
             return;
         };
         if action == A::ExtractMethod {
-            self.status = ed.update(cx, |e, cx| e.extract_method(cx)).unwrap_or_else(|e| trf("Extract Method: {error}", &[("error", &e.to_string())]));
+            match ed.update(cx, |e, _| e.method_repeats()) {
+                0 => self.extract_method(&ed, false, cx),
+                n => {
+                    let item = |label: String, all| PopupItem { label, detail: String::new(), hint: String::new(), target: Target::Intention(Box::new(Intent::ExtractMethod(all))) };
+                    self.problems.intents = vec![
+                        item(tr("Replace this occurrence only").into(), false),
+                        item(trf("Replace all {n} occurrences", &[("n", &(n + 1).to_string())]), true),
+                    ];
+                    self.problems.intents_title = Some(tr("Multiple occurrences found"));
+                    self.open_popup(PopupKind::Intentions);
+                }
+            }
             cx.notify();
             return;
         }
@@ -1029,6 +1044,10 @@ impl Workspace {
             self.open_popup(PopupKind::Intentions);
         }
         cx.notify();
+    }
+
+    pub(super) fn extract_method(&mut self, ed: &Entity<Editor>, all: bool, cx: &mut Context<Self>) {
+        self.status = ed.update(cx, |e, cx| e.extract_method(all, cx)).unwrap_or_else(|e| trf("Extract Method: {error}", &[("error", &e.to_string())]));
     }
 
     /// Inline (Ctrl+Alt+N): a variable set once, or a function (one `return`, or statements
@@ -1306,12 +1325,17 @@ impl Workspace {
 
     /// Alt+F7: usages in the Find tool window (Find Usages).
     fn find_usages(&mut self, ed: Entity<Editor>, at: Option<Pos>, window: &mut Window, cx: &mut Context<Self>) {
-        if self.fixture_find_usages(&ed, at, window, cx) {
+        if self.python_usages(&ed, at, window, cx) || self.fixture_find_usages(&ed, at, window, cx) {
             return;
         }
         if self.css_find_usages(&ed, at.map(|p| ed.read(cx).buffer.line_col_to_pos(p.line, p.col)), window, cx) {
             return;
         }
+        self.server_usages(ed, at, window, cx);
+    }
+
+    /// The usages a language server knows of.
+    pub(super) fn server_usages(&mut self, ed: Entity<Editor>, at: Option<Pos>, window: &mut Window, cx: &mut Context<Self>) {
         let Some((ty, path, p)) = self.ty_at_caret(&ed, cx) else { return self.local_usages(ed, window, cx) };
         let p = at.unwrap_or(p);
         let name = {
@@ -1349,10 +1373,14 @@ impl Workspace {
         .detach();
     }
 
-    /// Shift+F6: a local variable or parameter is renamed in place; another
-    /// symbol through the Rename popup (with "Search in comments and strings" and a preview);
-    /// a module name also renames its file.
+    /// Shift+F6: a local variable is renamed in place; another symbol, and a parameter (calls
+    /// can name it), through the Rename popup (with "Search in comments and strings" and a
+    /// preview); a module name also renames its file.
     fn start_rename(&mut self, ed: Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
+        self.refactor.rename_at = None;
+        if self.python_rename(&ed, window, cx) {
+            return;
+        }
         if ed.update(cx, |e, _| e.name_refs_at_caret()).is_some_and(|r| r.local) {
             return self.local_rename(ed, cx);
         }
@@ -1408,7 +1436,9 @@ impl Workspace {
         use super::problems_ui::Intent;
         use super::{PopupItem, Target};
         let Some((_, _, old)) = &self.nav.rename else { return Vec::new() };
-        let valid = !q.is_empty() && q.chars().all(is_ident) && !q.starts_with(|c: char| c.is_ascii_digit());
+        // Python's own words are names elsewhere: an environment variable, TypeScript.
+        let python = self.refactor.rename_at.is_some() || self.nav.rename_module.is_some();
+        let valid = !q.is_empty() && q.chars().all(is_ident) && !q.starts_with(|c: char| c.is_ascii_digit()) && (!python || refactor::is_name(q));
         let item = |label: String, detail: String, hint: &str, target: Target| PopupItem { label, detail, hint: hint.into(), target };
         let mut items = Vec::new();
         if let Some(m) = &self.nav.rename_module {
@@ -1479,6 +1509,9 @@ impl Workspace {
             }
             self.file_op = Some(super::files_ui::FileOp::Rename(m));
             return self.run_file_op(target, window, cx);
+        }
+        if let Some(at) = self.refactor.rename_at.take() {
+            return self.safe_rename(RenameAsk { path, at, old, new: new_name, preview }, window, cx);
         }
         let Some(ty) = self.server_for(&path) else { return self.no_ty(tr("Rename")) };
         let fut = ty.rename(&path, p, &new_name);
@@ -1578,7 +1611,7 @@ impl Workspace {
             .collect();
         let n = files.len();
         let (count, failed) = self.apply_file_edits(files, cx);
-        let undo = before.into_iter().filter_map(|(f, b, open)| Some((f.clone(), b?, self.file_text_now(&f, cx)?, open))).collect();
+        let undo = before.into_iter().filter_map(|(f, b, open)| Some((f.clone(), Some(b?), self.file_text_now(&f, cx)?, open))).collect();
         self.nav.last_refactor = Some((trf("Rename '{old}' to '{new}'", &[("old", old), ("new", new)]), undo));
         self.status = trf(
             "Renamed '{old}' to '{new}': {count} occurrence(s) in {n} file(s)",
@@ -1592,6 +1625,13 @@ impl Workspace {
 
     /// The Refactoring Preview's Do Refactor.
     pub(super) fn do_pending_refactor(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.refactor.safe.plan.is_some() {
+            let ticked = self.ticked_places();
+            self.find.window = None;
+            self.bottom = None;
+            self.focus_editor(window, cx);
+            return self.do_plan(ticked, window, cx);
+        }
         let Some((files, old, new)) = self.nav.pending.take() else { return };
         self.find.window = None;
         self.bottom = None;
@@ -1614,7 +1654,7 @@ impl Workspace {
             return false;
         }
         let Some((what, files)) = self.nav.last_refactor.take() else { return false };
-        let mut on_disk = Vec::new();
+        let (mut on_disk, mut removed) = (Vec::new(), Vec::new());
         let n = files.len();
         for (f, before, _, was_open) in files {
             match self.editors().find(|e| e.read(cx).path.as_deref() == Some(f.as_path())).cloned() {
@@ -1623,10 +1663,15 @@ impl Workspace {
                 }),
                 Some(e) => e.update(cx, |e, cx| {
                     let len = e.text_string().len();
-                    e.apply_byte_edits(vec![(0..len, before)], cx);
+                    e.apply_byte_edits(vec![(0..len, before.unwrap_or_default())], cx);
                 }),
+                None if before.is_none() => {
+                    if std::fs::remove_file(&f).is_ok() {
+                        removed.push(f);
+                    }
+                }
                 None => {
-                    if std::fs::write(&f, before).is_ok() {
+                    if platform::fs::write_atomic(&f, before.unwrap_or_default().as_bytes()).is_ok() {
                         on_disk.push(f);
                     }
                 }
@@ -1634,6 +1679,11 @@ impl Workspace {
         }
         if let (Some(ty), false) = (self.lsp.ty(), on_disk.is_empty()) {
             ty.files_changed(&on_disk);
+        }
+        if !removed.is_empty() {
+            self.ty_files_rescanned(&[], &removed);
+            removed.iter().filter_map(|f| f.parent()).for_each(|d| self.reload_tree_near(d));
+            self.reindex_files(cx);
         }
         self.status = trf("Undo {action}: {n} file(s)", &[("action", &what), ("n", &n.to_string())]);
         self.refresh_git(cx);
@@ -1687,89 +1737,6 @@ impl Workspace {
         ty.files_created_deleted(created, deleted);
     }
 
-    /// Rename / Move of a Python file or a folder in the Project tree: ask ty for the import
-    /// updates (`workspace/willRenameFiles`), then run the move again. False when there is
-    /// nothing to ask (not Python, no ty, or the answer is already here).
-    pub(super) fn will_move_python(&mut self, src: &Path, target: &Path, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        if self.lsp.moved.is_some() {
-            return false;
-        }
-        let python = src.is_dir() || matches!(src.extension().and_then(|e| e.to_str()), Some("py" | "pyi"));
-        let Some(ty) = self.lsp.ty().filter(|_| python && self.lsp.state == TyState::Ready) else { return false };
-        // ty should see the unsaved text of open files, which the move saves anyway.
-        let open: Vec<(PathBuf, u64, String)> = self
-            .editors()
-            .filter_map(|e| {
-                let e = e.read(cx);
-                e.is_python().then_some((e.path.clone()?, e.buffer.version(), e.text_string()))
-            })
-            .collect();
-        for (p, v, t) in open {
-            self.ty_sync(&p, v, &t);
-        }
-        let fut = ty.will_rename_files(&[(src.to_path_buf(), target.to_path_buf())]);
-        let timeout = cx.background_executor().timer(std::time::Duration::from_secs(3));
-        let (src, target) = (src.to_path_buf(), target.to_path_buf());
-        cx.spawn_in(window, async move |this, cx| {
-            use futures::FutureExt;
-            let edits = match futures::future::select(fut.boxed(), timeout.boxed()).await {
-                futures::future::Either::Left((Ok(e), _)) => e,
-                _ => Vec::new(),
-            };
-            let _ = this.update_in(cx, |this, window, cx| {
-                let mut edits = lsp::merge_file_edits(edits);
-                // ty 0.0.104 answers every folder rename, and any module moved to another
-                // folder, with nothing: update the imports ourselves then.
-                if edits.is_empty() {
-                    edits = this.module_rename_edits(&src, &target, cx);
-                }
-                this.lsp.moved = Some(edits);
-                this.run_file_op(target, window, cx);
-            });
-        })
-        .detach();
-        true
-    }
-
-    /// After the move: apply ty's import updates (files that moved along are at their new
-    /// place now) and tell ty about the rename.
-    pub(super) fn after_python_move(&mut self, src: &Path, target: &Path, cx: &mut Context<Self>) {
-        let Some(edits) = self.lsp.moved.take() else { return };
-        let edits: Vec<lsp::FileEdits> = edits
-            .into_iter()
-            .filter(|(_, e)| !e.is_empty())
-            .map(|(p, e)| match p.strip_prefix(src) {
-                Ok(rest) if rest.as_os_str().is_empty() => (target.to_path_buf(), e),
-                Ok(rest) => (target.join(rest), e),
-                Err(_) => (p, e),
-            })
-            .collect();
-        if let Some(ty) = self.lsp.ty() {
-            ty.did_rename_files(&[(src.to_path_buf(), target.to_path_buf())]);
-            // A moved folder: name every module that left and arrived, as ty does not watch
-            // the disk and may not expand a folder rename itself.
-            if target.is_dir() {
-                let arrived = python_files_under(target);
-                let mut left: Vec<PathBuf> = arrived.iter().filter_map(|f| Some(src.join(f.strip_prefix(target).ok()?))).collect();
-                // The folder itself too: ty then drops everything it had under it.
-                left.push(src.to_path_buf());
-                ty.files_created_deleted(&arrived, &left);
-            }
-        }
-        if edits.is_empty() {
-            return;
-        }
-        let files = edits.len();
-        let (count, failed) = self.apply_file_edits(edits, cx);
-        self.status = format!(
-            "{}; {}",
-            self.status,
-            trf("updated {count} import reference(s) in {files} file(s)", &[("count", &count.to_string()), ("files", &files.to_string())])
-        );
-        if !failed.is_empty() {
-            self.show_toast(trf("Could not update imports: {files}", &[("files", &failed.join("; "))]), true, cx);
-        }
-    }
 }
 
 impl Workspace {
@@ -1780,23 +1747,6 @@ impl Workspace {
         list.files.iter().filter(|f| f.ends_with(".py") || f.ends_with(".pyi")).map(|f| list.root.join(f)).filter(|p| p.starts_with(dir)).collect()
     }
 
-    /// Import updates for moving `src` to `target`, found by Litebrisk IDE in the project's Python
-    /// files (open ones with their unsaved text): `from`/`import` lines and `old.attr` uses.
-    fn module_rename_edits(&self, src: &Path, target: &Path, cx: &gpui::App) -> Vec<lsp::FileEdits> {
-        let (Some(old), Some(new)) = (lsp::module_name(&self.root, src), lsp::module_name(&self.root, target)) else { return Vec::new() };
-        if old == new {
-            return Vec::new();
-        }
-        let open: HashMap<PathBuf, String> = self.editors().filter_map(|e| Some((e.read(cx).path.clone()?, e.read(cx).text_string()))).collect();
-        python_files_under(&self.root)
-            .into_iter()
-            .filter_map(|f| {
-                let text = open.get(&f).cloned().or_else(|| std::fs::read_to_string(&f).ok())?;
-                let edits = lsp::rename_module_refs(&text, &old, &new);
-                (!edits.is_empty()).then_some((f, edits))
-            })
-            .collect()
-    }
 }
 
 /// `.py` / `.pyi` files under `dir`, read from the disk: hidden folders (`.git`), caches

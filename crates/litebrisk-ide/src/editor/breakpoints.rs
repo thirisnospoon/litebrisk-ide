@@ -286,7 +286,7 @@ impl Editor {
             gpui::CursorStyle::ResizeUpDown
         } else if self.bar_hover.is_some() || self.drag.is_some() || self.sticky.hover.is_some() {
             gpui::CursorStyle::Arrow
-        } else if self.breakpoints.hand || self.version_notes.hover || self.vision.hover.is_some() || self.web_link.is_some() || self.caret_blame.hover || self.results.hover.is_some() || self.secrets.hover.is_some() {
+        } else if self.breakpoints.hand || self.version_notes.hover || self.vision.hover.is_some() || self.web_link.is_some() || self.caret_blame.hover || self.signature_offer.hover || self.results.hover.is_some() || self.secrets.hover.is_some() {
             gpui::CursorStyle::PointingHand
         } else if self.gutter_hover {
             gpui::CursorStyle::Arrow

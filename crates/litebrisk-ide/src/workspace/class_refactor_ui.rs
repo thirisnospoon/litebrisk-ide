@@ -423,7 +423,7 @@ impl Workspace {
                 warnings.extend(plan.warnings.clone());
                 let mut own = plan.edits;
                 let mut others: Vec<(PathBuf, String, Vec<Edit>)> = Vec::new();
-                let base_mod = self.module_name(&job.path);
+                let base_mod = lsp::module_name(&self.root, &job.path);
                 let ranges: Vec<Range<usize>> = names.iter().filter_map(|n| c.member(n).map(|m| m.range.clone())).collect();
                 for ((file, t, _), edits) in loaded.iter().zip(per) {
                     if edits.is_empty() {

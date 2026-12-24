@@ -207,7 +207,7 @@ impl Workspace {
                 this.file_op = Some(crate::workspace::files_ui::FileOp::Rename(pkg.join("util.py")));
                 this.run_file_op(pkg.join("helpers.py"), window, cx);
             });
-            wait(&this, cx, &|this, _| this.lsp.moved.is_none() && this.root.join("smokepkg").join("helpers.py").exists()).await;
+            wait(&this, cx, &|this, _| this.refactor.moved.is_none() && this.root.join("smokepkg").join("helpers.py").exists()).await;
             pause(200).await;
             let _ = this.update(cx, |this, _| {
                 eprintln!("smoke-intel: rename module -> {:?}", this.status);
@@ -221,7 +221,7 @@ impl Workspace {
                 this.file_op = Some(crate::workspace::files_ui::FileOp::Rename(this.root.join("smokepkg")));
                 this.run_file_op(this.root.join("smokelib"), window, cx);
             });
-            wait(&this, cx, &|this, _| this.lsp.moved.is_none() && this.root.join("smokelib").join("helpers.py").exists()).await;
+            wait(&this, cx, &|this, _| this.refactor.moved.is_none() && this.root.join("smokelib").join("helpers.py").exists()).await;
             pause(200).await;
             let _ = this.update(cx, |this, _| {
                 eprintln!("smoke-intel: rename package -> {:?}", this.status);
@@ -376,7 +376,7 @@ y = [i * 2 for i in x]
                 eprintln!("smoke-intel: rename checkbox -> popup {} {:?}", rename_popup(this), labels(this, "welcome"));
                 pick(this, "welcome", "Preview", window, cx);
             });
-            wait(&this, cx, &|this, _| this.nav.pending.is_some()).await;
+            wait(&this, cx, &|this, _| this.refactor.safe.plan.is_some()).await;
             if hold.as_deref() == Some("preview") {
                 eprintln!("smoke-intel: holding");
                 return;
@@ -386,6 +386,9 @@ y = [i * 2 for i in x]
                     eprintln!("smoke-intel: rename preview | {r}");
                 }
                 this.do_pending_refactor(window, cx);
+            });
+            wait(&this, cx, &|this, _| this.status.starts_with("Renamed")).await;
+            let _ = this.update_in(cx, |this, window, cx| {
                 let t = text(this, cx);
                 let u = std::fs::read_to_string(this.root.join("use_greet.py")).unwrap_or_default();
                 eprintln!("smoke-intel: rename done -> {:?}", this.status);
@@ -409,7 +412,7 @@ y = [i * 2 for i in x]
                 eprintln!("smoke-intel: rename module -> {:?}", labels(this, "welcomer"));
                 pick(this, "welcomer", "Rename module", window, cx);
             });
-            wait(&this, cx, &|this, _| this.lsp.moved.is_none() && this.root.join("welcomer.py").exists()).await;
+            wait(&this, cx, &|this, _| this.refactor.moved.is_none() && this.root.join("welcomer.py").exists()).await;
             pause(300).await;
             let _ = this.update(cx, |this, cx| {
                 let u = text(this, cx);
