@@ -66,7 +66,7 @@ fn literal(t: &str) -> Option<Value> {
     .flatten()
 }
 
-fn sample(ty: &Type, name: &str, file: &Rc<PyFile>, sources: &mut Sources, depth: usize) -> Value {
+fn sample(ty: &Type, file: &Rc<PyFile>, sources: &mut Sources, depth: usize) -> Value {
     match ty {
         Type::Int => 1.into(),
         Type::Float => 1.5.into(),
@@ -83,8 +83,8 @@ fn sample(ty: &Type, name: &str, file: &Rc<PyFile>, sources: &mut Sources, depth
         Type::Bytes => "string".into(),
         Type::Json => Value::Object(Map::new()),
         Type::Choice(v) => v.first().and_then(|v| literal(v)).unwrap_or(Value::Null),
-        Type::List(t) => Value::Array(vec![sample(t, name, file, sources, depth + 1)]),
-        Type::Dict(t) => Value::Object(Map::from_iter([("key".to_string(), sample(t, name, file, sources, depth + 1))])),
+        Type::List(t) => Value::Array(vec![sample(t, file, sources, depth + 1)]),
+        Type::Dict(t) => Value::Object(Map::from_iter([("key".to_string(), sample(t, file, sources, depth + 1))])),
         Type::Class(c) => {
             let found = sources.class(file, c).filter(|_| depth < MAX_DEPTH);
             match found.and_then(|f| Some((f.file.clone(), model(&f, sources)?))) {
@@ -105,7 +105,7 @@ pub(crate) fn object(m: &Model, file: &Rc<PyFile>, sources: &mut Sources, depth:
             Some(v) if !v.is_null() => v,
             _ if own && f.optional => Value::Null,
             _ if own => Value::Array(Vec::new()),
-            _ => match (sample(&f.ty, &f.name, file, sources, depth), f.max_length) {
+            _ => match (sample(&f.ty, file, sources, depth), f.max_length) {
                 (Value::String(s), Some(n)) => s.chars().take(n as usize).collect::<String>().into(),
                 (v, _) => v,
             },
@@ -196,7 +196,7 @@ fn fastapi(file: &Rc<PyFile>, line: usize, path: &str, sources: &mut Sources) ->
             t => t.clone(),
         };
         if in_path.contains(&p.name) {
-            let v = p.default.as_deref().and_then(literal).filter(|v| !v.is_null()).unwrap_or_else(|| sample(&ty, &p.name, file, sources, 0));
+            let v = p.default.as_deref().and_then(literal).filter(|v| !v.is_null()).unwrap_or_else(|| sample(&ty, file, sources, 0));
             e.path.push((p.name, text(&v)));
             continue;
         }
@@ -209,17 +209,17 @@ fn fastapi(file: &Rc<PyFile>, line: usize, path: &str, sources: &mut Sources) ->
         if is_file {
             e.form.push((p.name, String::new(), true));
         } else if place == Some("Form") {
-            match sample(&ty, &p.name, file, sources, 0) {
+            match sample(&ty, file, sources, 0) {
                 Value::Object(m) => e.form.extend(m.into_iter().map(|(k, v)| (k, text(&v), false))),
                 v => e.form.push((p.name, text(&v), false)),
             }
         } else if place == Some("Body") || is_model {
             embed |= marker.as_ref().is_some_and(|(_, t)| arg(t, "embed") == Some("True"));
-            bodies.push((p.name.clone(), sample(&ty, &p.name, file, sources, 0)));
+            bodies.push((p.name.clone(), sample(&ty, file, sources, 0)));
         } else if !required {
             e.optional.push(p.name);
         } else {
-            let v = match sample(&ty, &p.name, file, sources, 0) {
+            let v = match sample(&ty, file, sources, 0) {
                 Value::Array(a) => a.first().map(text).unwrap_or_default(),
                 v => text(&v),
             };

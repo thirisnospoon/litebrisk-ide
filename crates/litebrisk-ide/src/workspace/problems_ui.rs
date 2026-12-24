@@ -253,6 +253,8 @@ pub(super) struct Problems {
     pub focus: FocusHandle,
     pub selected: usize,
     pub scroll: UniformListScrollHandle,
+    /// The tabs, which may be wider than the window.
+    tab_scroll: gpui::ScrollHandle,
     /// Last whole-project check; `None` until the Project tab is first opened. Set through
     /// `set_project`, which also groups it into `project_rows`.
     pub project: Option<Result<Vec<Diagnostic>, String>>,
@@ -276,6 +278,9 @@ pub(super) struct Problems {
     folded: HashSet<PathBuf>,
 }
 
+/// Tabs before those of the reports.
+const FIXED_TABS: usize = 3;
+
 impl Problems {
     /// The latest check started for the editor `id` (see `schedule_lint`).
     pub(super) fn lint_gen(&self, id: EntityId) -> Option<u64> {
@@ -288,6 +293,7 @@ impl Problems {
             focus: cx.focus_handle(),
             selected: 0,
             scroll: UniformListScrollHandle::new(),
+            tab_scroll: gpui::ScrollHandle::new(),
             project: None,
             project_rows: Default::default(),
             project_running: false,
@@ -829,7 +835,11 @@ impl Workspace {
         window.focus(&self.problems.focus.clone());
         match tab {
             ProblemsTab::Project if self.problems.project.is_none() => self.check_project(cx),
-            ProblemsTab::Report(r) => self.show_report(r, window, cx),
+            ProblemsTab::Report(r) => {
+                let before = Report::ALL.iter().position(|x| *x == r).unwrap_or(0);
+                self.problems.tab_scroll.scroll_to_item(FIXED_TABS + before);
+                self.show_report(r, window, cx);
+            }
             _ => {}
         }
         if tab == ProblemsTab::Vulnerable {
@@ -857,6 +867,8 @@ impl Workspace {
         let tab_button = |id: &'static str, label: String, t: ProblemsTab, cx: &mut Context<Self>| {
             div()
                 .id(id)
+                .flex_none()
+                .whitespace_nowrap()
                 .px(px(8.))
                 .py(px(3.))
                 .rounded(px(5.))
@@ -882,17 +894,27 @@ impl Workspace {
             Some(n) => format!("{}  {n}", tr("Vulnerable Dependencies")),
             None => tr("Vulnerable Dependencies").into(),
         };
-        let header = crate::ui_kit::tool_header()
+        let tabs = div()
+            .id("pr-tabs")
+            .min_w_0()
+            .flex()
+            .items_center()
             .gap(px(2.))
-            .child(crate::ui_kit::tool_title(tr("Problems")))
+            .overflow_x_scroll()
+            .track_scroll(&self.problems.tab_scroll)
+            // As many as `FIXED_TABS`.
             .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
             .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
             .child(tab_button("pr-vulns", vulns_label, ProblemsTab::Vulnerable, cx))
-            .when(tab == ProblemsTab::Vulnerable, |d| d.child(self.vulns_header(cx)))
             // Inspect Code's reports, out of the way of the open file's problems.
             .when(!matches!(tab, ProblemsTab::File | ProblemsTab::Vulnerable), |d| {
                 d.children(Report::ALL.map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx)))
-            })
+            });
+        let header = crate::ui_kit::tool_header()
+            .gap(px(2.))
+            .child(crate::ui_kit::tool_title(tr("Problems")))
+            .child(tabs)
+            .when(tab == ProblemsTab::Vulnerable, |d| d.child(self.vulns_header(cx)))
             .when(matches!(tab, ProblemsTab::Project | ProblemsTab::Report(_)), |d| {
                 let running = match tab {
                     ProblemsTab::Report(r) => self.report_running(r),
@@ -901,6 +923,7 @@ impl Workspace {
                 d.child(
                     div()
                         .id("pr-refresh")
+                        .flex_none()
                         .px(px(8.))
                         .py(px(2.))
                         .rounded(px(5.))

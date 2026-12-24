@@ -12,7 +12,7 @@ use gpui::prelude::*;
 use gpui::{div, px, uniform_list, AnyElement, App, Context, Entity, Focusable, KeyDownEvent, Task, UniformListScrollHandle, Window};
 use http_client::history::masked_url;
 use http_client::load::{Plan, Target};
-use http_client::openapi::{self, Operation, Schema, Source};
+use http_client::openapi::{self, Operation, Schema};
 use http_client::{Cancel, Prepared};
 use i18n::{tr, trf};
 use run::tunnel::{Program, Site, SshTo};

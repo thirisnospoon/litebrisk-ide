@@ -154,55 +154,53 @@ fn read_file(path: &Path, src: String) -> Option<FileInfo> {
     info.imports = classes::imports(root, s);
     let mut c = root.walk();
     for st in root.named_children(&mut c) {
-        match st.kind() {
-            "expression_statement" => {
-                let Some(a) = st.named_child(0) else { continue };
-                if matches!(a.kind(), "assignment" | "augmented_assignment") && a.child_by_field_name("left").is_some_and(|l| ts::text(l, s) == "urlpatterns") {
-                    router_urls(a, s, &mut info.urls);
-                }
-                if a.kind() != "assignment" {
-                    continue;
-                }
-                let (Some(left), Some(right)) = (a.child_by_field_name("left"), a.child_by_field_name("right")) else { continue };
-                if left.kind() != "identifier" {
-                    continue;
-                }
-                let var = ts::text(left, s).to_string();
-                match var.as_str() {
-                    "app_name" => info.app_name = ts::string_value(right, s),
-                    "ROOT_URLCONF" => info.root_urlconf = ts::string_value(right, s),
-                    _ => {}
-                }
-                if right.kind() != "call" {
-                    continue;
-                }
-                let (pos_args, kw) = ts::args(right);
-                let kw_str = |k: &str| ts::kwarg(&kw, k, s).and_then(|v| ts::string_value(v, s));
-                let obj = match ts::call_name(right, s).unwrap_or("") {
-                    "FastAPI" => Some(Obj { fw: Some(Framework::FastApi), ..Default::default() }),
-                    "APIRouter" => Some(Obj { fw: Some(Framework::FastApi), prefix: kw_str("prefix").unwrap_or_default(), blueprint: None }),
-                    "Flask" => {
-                        info.template_dirs.extend(kw_str("template_folder"));
-                        Some(Obj { fw: Some(Framework::Flask), ..Default::default() })
-                    }
-                    "Blueprint" => {
-                        info.template_dirs.extend(kw_str("template_folder"));
-                        let name = pos_args.first().and_then(|n| ts::string_value(*n, s)).or_else(|| kw_str("name"));
-                        Some(Obj { fw: Some(Framework::Flask), prefix: kw_str("url_prefix").unwrap_or_default(), blueprint: name })
-                    }
-                    "Jinja2Templates" => {
-                        info.template_dirs.extend(kw_str("directory").or_else(|| pos_args.first().and_then(|n| ts::string_value(*n, s))));
-                        None
-                    }
-                    _ => None,
-                };
-                if let Some(o) = obj {
-                    info.objs.insert(var, o);
-                } else if let Some(r) = Router::of(right, s) {
-                    info.routers.insert(var, (r, pos(s, right)));
-                }
-            }
+        if st.kind() != "expression_statement" {
+            continue;
+        }
+        let Some(a) = st.named_child(0) else { continue };
+        if matches!(a.kind(), "assignment" | "augmented_assignment") && a.child_by_field_name("left").is_some_and(|l| ts::text(l, s) == "urlpatterns") {
+            router_urls(a, s, &mut info.urls);
+        }
+        if a.kind() != "assignment" {
+            continue;
+        }
+        let (Some(left), Some(right)) = (a.child_by_field_name("left"), a.child_by_field_name("right")) else { continue };
+        if left.kind() != "identifier" {
+            continue;
+        }
+        let var = ts::text(left, s).to_string();
+        match var.as_str() {
+            "app_name" => info.app_name = ts::string_value(right, s),
+            "ROOT_URLCONF" => info.root_urlconf = ts::string_value(right, s),
             _ => {}
+        }
+        if right.kind() != "call" {
+            continue;
+        }
+        let (pos_args, kw) = ts::args(right);
+        let kw_str = |k: &str| ts::kwarg(&kw, k, s).and_then(|v| ts::string_value(v, s));
+        let obj = match ts::call_name(right, s).unwrap_or("") {
+            "FastAPI" => Some(Obj { fw: Some(Framework::FastApi), ..Default::default() }),
+            "APIRouter" => Some(Obj { fw: Some(Framework::FastApi), prefix: kw_str("prefix").unwrap_or_default(), blueprint: None }),
+            "Flask" => {
+                info.template_dirs.extend(kw_str("template_folder"));
+                Some(Obj { fw: Some(Framework::Flask), ..Default::default() })
+            }
+            "Blueprint" => {
+                info.template_dirs.extend(kw_str("template_folder"));
+                let name = pos_args.first().and_then(|n| ts::string_value(*n, s)).or_else(|| kw_str("name"));
+                Some(Obj { fw: Some(Framework::Flask), prefix: kw_str("url_prefix").unwrap_or_default(), blueprint: name })
+            }
+            "Jinja2Templates" => {
+                info.template_dirs.extend(kw_str("directory").or_else(|| pos_args.first().and_then(|n| ts::string_value(*n, s))));
+                None
+            }
+            _ => None,
+        };
+        if let Some(o) = obj {
+            info.objs.insert(var, o);
+        } else if let Some(r) = Router::of(right, s) {
+            info.routers.insert(var, (r, pos(s, right)));
         }
     }
     let has_urlpatterns = info.has_urlpatterns;

@@ -276,7 +276,7 @@ fn package(p: &Project, file: &Path, base: &Path, plan: &mut Plan, names: &[&str
 /// The file with the application, its name there; `create_app` when a function makes it.
 fn application(p: &Project, e: &Entity) -> Option<(PathBuf, String, bool)> {
     let whole = |f: &PyFile| edit::made_by(&f.src, "FastAPI").is_some();
-    let made = |f: &PyFile| edit::calls(&f.src, "FastAPI").first().is_some();
+    let made = |f: &PyFile| !edit::calls(&f.src, "FastAPI").is_empty();
     let app = |f: &PyFile| !p.is_test(&f.path) && f.src.contains("FastAPI(");
     if let Some(f) = p.nearest(&e.file.path, |f| app(f) && whole(f)) {
         return Some((f.path.clone(), edit::made_by(&f.src, "FastAPI")?.0, false));

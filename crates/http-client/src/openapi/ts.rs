@@ -155,6 +155,8 @@ struct Writer {
     types: BTreeMap<String, String>,
     /// The type being written, for one that would be only itself.
     current: Option<*const Value>,
+    /// What is written is sent in a form or as it is, where bytes are a file and not text.
+    files: bool,
     /// The client has a form with files.
     form: bool,
 }
@@ -338,7 +340,7 @@ impl Schema {
 
     fn of_type(&self, n: Node, ty: &str, depth: usize, w: &mut Writer) -> String {
         match ty {
-            "string" if n.text("format") == "binary" || !n.text("contentMediaType").is_empty() && n.text("contentEncoding").is_empty() => "Blob".into(),
+            "string" if n.text("format") == "binary" || !n.text("contentMediaType").is_empty() && n.text("contentEncoding").is_empty() => if w.files { "Blob" } else { "string" }.into(),
             "file" => "Blob".into(),
             "string" => "string".into(),
             "integer" | "number" => "number".into(),
@@ -363,14 +365,14 @@ impl Schema {
 
     fn object(&self, n: Node, depth: usize, w: &mut Writer) -> String {
         let required: Vec<&str> = n.get("required").into_iter().flat_map(|r| r.items()).filter_map(|r| r.v.as_str()).collect();
-        let pad = "  ".repeat(1);
+        let pad = "  ";
         let mut out = String::new();
         for (k, p) in n.get("properties").into_iter().flat_map(|p| p.entries()) {
             let t = self.ts_type(p, depth + 1, false, w);
             let flag = |f: &str| p.flag(f) || self.deref(p).is_some_and(|p| p.flag(f));
-            out.push_str(&indent(&doc(&note(p, p.flag("deprecated")), ""), &pad));
+            out.push_str(&indent(&doc(&note(p, p.flag("deprecated")), ""), pad));
             let read_only = if flag("readOnly") { "readonly " } else { "" };
-            out.push_str(&format!("{pad}{read_only}{}{}: {};\n", key(k), if required.contains(&k) { "" } else { "?" }, indent(&t, &pad).trim_start()));
+            out.push_str(&format!("{pad}{read_only}{}{}: {};\n", key(k), if required.contains(&k) { "" } else { "?" }, indent(&t, pad).trim_start()));
         }
         let more = match n.get("additionalProperties") {
             // Next to named fields a stricter type would clash with theirs.
@@ -503,7 +505,9 @@ impl Schema {
                 arg = format!("request_{arg}");
             }
             let required = self.child(op, "requestBody").map_or(b.schema.is_some() && b.form.is_empty() || b.form.iter().any(|p| p.flag("required")), |r| r.flag("required"));
+            w.files = !b.media.contains("json") && b.media != "*/*";
             let ty = self.asked(b, w);
+            w.files = false;
             put(&arg, ty, required, "");
             let value = access("args", &arg);
             let given = |made: String| if required { made } else { format!("{value} === undefined ? undefined : {made}") };
@@ -765,6 +769,7 @@ components:
             extra: {type: object, additionalProperties: {type: number}}
             error: {$ref: '#/components/schemas/Error'}
             loop: {$ref: '#/components/schemas/Loop'}
+            raw: {type: string, format: binary}
             nested: {type: object, additionalProperties: true, required: [a], properties: {a: {type: object, properties: {b: {type: string}}}}}
     Loop: {anyOf: [{$ref: '#/components/schemas/Loop'}, {type: string}]}
 "##,
@@ -776,8 +781,9 @@ components:
         has(&t, "export interface Base {\n  /**\n   * The name\n   * in two lines\n   */\n  name: string;\n}");
         has(&t, "export type Item = Base & {\n  readonly id: number;\n  kind: Kind;\n  \"price-eur\"?: number | null;\n  parent?: Item | null;\n  tags?: (\"a\" | \"b\")[];\n  pair?: [string, number];\n  extra?: { [key: string]: number };\n");
         has(&t, "  nested?: {\n    a: {\n      b?: string;\n    };\n    [key: string]: unknown;\n  };\n");
+        has(&t, "  loop?: Loop;\n  raw?: string;\n");
         has(&t, "export type Loop = string;");
-        has(&t, "/** Read \"one\" item * /\n");
+        has(&t, "/**\n * Read \"one\" item * /\n *\n * Sent by the browser with its cookies: sid.\n */\n");
         has(&t, "export function readItem(args: {\n  item_id: number;\n  tag?: string[];\n  ids?: number[];\n  /** Which trace */\n  \"X-Trace\"?: string;\n}, init?: RequestInit): Promise<Item> {");
         has(&t, "`/items/${encodeURIComponent(String(args.item_id))}`");
         has(&t, "    query: { \"tag\": args.tag, \"ids\": args.ids },\n    joined: [\"ids\"],\n    headers: { \"X-Trace\": args[\"X-Trace\"] },\n");

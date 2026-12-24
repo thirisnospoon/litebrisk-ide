@@ -457,7 +457,7 @@ impl Workspace {
             check(std::fs::write(&main, &before).is_ok(), "main.py as it was", ());
             pause(cx, 300).await;
             press(cx, "enter");
-            until(&this, cx, "the files are made", |t, _, _| t.changes.offers_undo().then_some(())).await;
+            until(&this, cx, "the files are made", |t, _, _| (t.changes.offers_undo() && t.changes.smoke_state(&t.root).is_none()).then_some(())).await;
             let now = std::fs::read_to_string(&main).unwrap_or_default();
             check(now.contains("include_router") && now.contains("\r\n") && !now.replace("\r\n", "").contains('\n'), "the router is added, the line ends stay", &now);
             check(root.join("app/schemas.py").exists() && root.join("tests/test_customers.py").exists(), "the new files are there", ());

@@ -157,7 +157,7 @@ pub(crate) fn router_routes(router: Router, registers: &[(Rc<PyFile>, &Register)
             let model = q.split(".objects").next().filter(|m| m.len() < q.len())?;
             Some(model.rsplit('.').next()?.trim().to_lowercase())
         });
-        let allowed: Option<Vec<String>> = attribute(&family, "http_method_names").and_then(|v| ts::expression(&v, |n, s| ts::string_list(n, s))).map(|l| l.iter().map(|m| m.to_ascii_uppercase()).collect());
+        let allowed: Option<Vec<String>> = attribute(&family, "http_method_names").and_then(|v| ts::expression(&v, ts::string_list)).map(|l| l.iter().map(|m| m.to_ascii_uppercase()).collect());
         let has = |action: &str| family.iter().any(|f| f.class().defs.iter().any(|d| d.name == action)) || outside.iter().any(|b| actions_of(b).contains(&action));
         let may = |m: &str| allowed.as_ref().is_none_or(|a| a.iter().any(|x| x == m));
         let methods = |of: &[(&str, &str)]| -> Vec<String> { of.iter().filter(|(a, m)| has(a) && may(m)).map(|(_, m)| m.to_string()).collect() };

@@ -52,7 +52,7 @@ fn text(e: &Entity<Editor>, cx: &App) -> String {
 /// Is it a TypeScript file inside the project, as typed (`web/src/api.ts`)?
 fn is_target(name: &str) -> bool {
     let p = Path::new(name);
-    name.ends_with(".ts") && !name.ends_with(".d.ts") && p.file_stem().is_some_and(|s| !s.is_empty()) && p.components().all(|c| matches!(c, Component::Normal(_)))
+    p.extension().is_some_and(|e| e == "ts") && !name.ends_with(".d.ts") && p.components().all(|c| matches!(c, Component::Normal(_)))
 }
 
 /// The new text of a client file, None when it has it already. A file that is not a client is

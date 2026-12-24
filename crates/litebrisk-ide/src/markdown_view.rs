@@ -79,6 +79,9 @@ type OnRun = std::rc::Rc<dyn Fn(&ShellBlock, gpui::Point<gpui::Pixels>, &mut gpu
 /// What a click on a link does.
 pub type OnLink = std::rc::Rc<dyn Fn(&str, &mut gpui::App)>;
 
+/// What a click on a text of a page does: its place, and the address when it is a link.
+pub type OnPlace = Rc<dyn Fn(usize, Option<&str>, &mut Window, &mut App)>;
+
 /// Markdown parsed for drawing outside the preview (notebook cells): the blocks, the
 /// highlights of their code blocks and their local images.
 pub struct Prepared {
@@ -721,7 +724,7 @@ pub struct Places {
     /// The places to show as chosen.
     pub lit: Rc<Vec<usize>>,
     /// A place, and the link there.
-    pub on_click: Rc<dyn Fn(usize, Option<&str>, &mut Window, &mut App)>,
+    pub on_click: OnPlace,
 }
 
 /// The parts of a text by the place each was written at, cut at the edges of links.

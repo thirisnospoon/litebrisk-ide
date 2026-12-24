@@ -260,6 +260,10 @@ impl Reader {
     }
 
     fn start(&mut self, name: String, inside: &str) {
+        if name == "li" && self.pre.is_none() && self.b.table.is_none() {
+            // `<li>` closes the one before it.
+            self.close_until("li", &["ul", "ol"]);
+        }
         let around = self.place;
         self.place = self.place_of(inside);
         if !self.enter(name, inside, around) {
@@ -383,8 +387,7 @@ impl Reader {
                 Ending::Tag(TagEnd::List(start.is_some()))
             }
             "li" => {
-                // `<li>` closes the one before it; without a list around there is one.
-                self.close_until("li", &["ul", "ol"]);
+                // Without a list around there is one.
                 if !self.open.iter().rev().any(|(n, ..)| n == "ul" || n == "ol") {
                     self.event(Event::Start(Tag::List(None)));
                     self.open.push(("ul".into(), Ending::Tag(TagEnd::List(false)), around));
@@ -779,7 +782,7 @@ mod tests {
 
     #[test]
     fn marks_say_where_text_was_written() {
-        let page = "<body data-litebrisk-at=0:1><h1 data-litebrisk-at=0:2>Hi <b data-litebrisk-at=1:7>you</b>!</h1>\n<ul><li data-litebrisk-at=0:4>one<li>two</ul>\n<table><tr><td data-litebrisk-at=0:6>c</table><pre data-litebrisk-at=0:9>x\ny</pre>tail</body>";
+        let page = "<body data-litebrisk-at=0:1><h1 data-litebrisk-at=0:2>Hi <b data-litebrisk-at=1:7>you</b>!</h1>\n<ul><li data-litebrisk-at=0:4>one<li>two<li data-litebrisk-at=0:5>three</ul>\n<table><tr><td data-litebrisk-at=0:6>c</table><pre data-litebrisk-at=0:9>x\ny</pre>tail</body>";
         let (doc, places) = parse_marked(page);
         let clean = without_marks(page);
         assert_eq!(doc.blocks.len(), parse(&clean).blocks.len());
@@ -795,6 +798,7 @@ mod tests {
             },
             b => panic!("{b:?}"),
         };
+        assert_eq!(of(2), [("three".to_string(), (0, 5))]);
         assert_eq!((of(0), of(1)), (vec![("one".to_string(), (0, 4))], vec![("two".to_string(), (0, 1))]));
         let BlockKind::Table { head, .. } = &doc.blocks[2].kind else { panic!("{doc:?}") };
         assert_eq!(at(&head[0]), [("c".to_string(), (0, 6))]);

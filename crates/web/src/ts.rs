@@ -89,5 +89,5 @@ pub fn expression<T>(text: &str, read: impl FnOnce(Node, &str) -> T) -> Option<T
 
 /// The value of a string literal written as text.
 pub fn literal_string(text: &str) -> Option<String> {
-    expression(text, |n, s| string_value(n, s)).flatten()
+    expression(text, string_value).flatten()
 }
