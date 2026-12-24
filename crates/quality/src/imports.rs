@@ -225,8 +225,9 @@ pub(crate) fn without(text: &str, facts: &Facts, im: &Import) -> Option<(Range<u
     let end = text[im.range.end..].find('\n').map_or(text.len(), |i| im.range.end + i + 1);
     let alone = text[start..im.range.start].trim().is_empty() && text[im.range.end..end].trim().is_empty();
     // An import between blank lines leaves only those after it.
-    let blank = text[..start].ends_with("\n\n") && text[end..].starts_with('\n');
-    alone.then(|| (start - usize::from(blank)..end, String::new()))
+    let eol = if text[..start].ends_with("\r\n") { "\r\n" } else { "\n" };
+    let blank = text[..start].strip_suffix(eol).is_some_and(|t| t.ends_with(eol)) && text[end..].starts_with(eol);
+    alone.then(|| (start - if blank { eol.len() } else { 0 }..end, String::new()))
 }
 
 /// More functions than this, and the imports would be noise.
@@ -387,6 +388,14 @@ mod tests {
             moved("from a import b, c as d\nclass K:\n    def m(self):\n        return d\nb\n", 0, "d").unwrap(),
             "from a import b\nclass K:\n    def m(self):\n        from a import c as d\n        return d\nb\n"
         );
+        for eol in ["\n", "\r\n"] {
+            let lines = |s: &str| s.replace('\n', eol);
+            assert_eq!(
+                moved(&lines("import os\n\nimport x\n\n\ndef f():\n    return x\n"), 2, "x").unwrap(),
+                lines("import os\n\n\ndef f():\n    import x\n    return x\n"),
+                "between blank lines"
+            );
+        }
         for no in [
             "import x\ndef f(a=x.y):\n    pass\n",
             "import x\n@x.y\ndef f():\n    pass\n",

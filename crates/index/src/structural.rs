@@ -173,7 +173,9 @@ mod tests {
         let names: Vec<String> = (0..10_000).map(|i| format!("p{}/m{i}.py", i % 100)).collect();
         let files: Vec<(&str, &str)> = names.iter().map(|n| (n.as_str(), body.as_str())).collect();
         let list = project("bench", &files);
-        for pattern in ["$x$ == None", "open($p$)", "def $f$($a*$, $b$=[], $c*$):\n    $d+$"] {
+        // The first has a word no file has; the words of the others are in every file, so each
+        // of the 4 million lines is parsed.
+        for pattern in ["requests.get($u$)", "$x$ == None", "open($p$, $m$)", "def $f$($a*$, $b$=[], $c*$):\n    $d+$"] {
             let started = std::time::Instant::now();
             let found = search_all(&list, &HashMap::new(), pattern, 10_000);
             eprintln!("{pattern:?}: {} matches in {:?}", found.results.matches.len(), started.elapsed());

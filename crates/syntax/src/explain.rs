@@ -27,7 +27,8 @@ impl Explanation {
         for (i, s) in self.steps.iter().enumerate() {
             match self.steps.len() {
                 1 => out.push_str(&format!("{s}\n")),
-                _ => out.push_str(&format!("{}. {s}\n", i + 1)),
+                // Two spaces at the end: a new line.
+                _ => out.push_str(&format!("{}. {s}  \n", i + 1)),
             }
         }
         if let Some(code) = &self.same_as {
