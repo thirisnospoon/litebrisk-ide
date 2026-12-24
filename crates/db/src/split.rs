@@ -63,14 +63,14 @@ fn backslash_escapes(b: &[u8], i: usize, driver: Driver) -> bool {
 }
 
 /// Byte ranges of the statements in `sql`, trimmed, without the trailing `;`.
-/// Comment-only fragments are dropped.
+/// Fragments with nothing but comments are dropped.
 pub fn split_statements(sql: &str, driver: Driver) -> Vec<Range<usize>> {
     match driver {
         Driver::Redis => return command_lines(sql),
         Driver::MongoDb => return expressions(sql),
         Driver::SqlServer => {
             let batches = batches(sql).into_iter();
-            return batches.flat_map(|b| if is_whole(&sql[b.clone()]) { trimmed(sql, b).into_iter().collect() } else { at_semicolons(sql, b, driver) }).collect();
+            return batches.flat_map(|b| if is_whole(&sql[b.clone()]) { trimmed(sql, b, driver).into_iter().collect() } else { at_semicolons(sql, b, driver) }).collect();
         }
         _ => {}
     }
@@ -86,11 +86,11 @@ fn at_semicolons(sql: &str, part: Range<usize>, driver: Driver) -> Vec<Range<usi
             if inside_trigger_body(&sql[start..r.start], driver) {
                 return;
             }
-            out.extend(trimmed(sql, start..r.start));
+            out.extend(trimmed(sql, start..r.start, driver));
             start = r.end;
         }
     });
-    out.extend(trimmed(sql, start..part.end));
+    out.extend(trimmed(sql, start..part.end, driver));
     out
 }
 
@@ -209,12 +209,18 @@ fn trim(text: &str, r: Range<usize>) -> Option<Range<usize>> {
     (start < end).then_some(start..end)
 }
 
-fn trimmed(sql: &str, r: Range<usize>) -> Option<Range<usize>> {
-    trim(sql, r).filter(|r| has_code(&sql[r.clone()]))
+fn trimmed(sql: &str, r: Range<usize>, driver: Driver) -> Option<Range<usize>> {
+    trim(sql, r).filter(|r| has_code(&sql[r.clone()], driver))
+}
+
+/// Whether the text after `/*` is code for the server: `/*!40101 SET NAMES utf8 */`, which MySQL
+/// and MariaDB run and their dumps are full of.
+pub(crate) fn runs(comment: &str, driver: Driver) -> bool {
+    driver == Driver::Mysql && (comment.starts_with('!') || comment.starts_with("M!"))
 }
 
 /// Anything besides comments and whitespace?
-fn has_code(s: &str) -> bool {
+fn has_code(s: &str, driver: Driver) -> bool {
     let mut t = s.trim_start();
     loop {
         if t.is_empty() {
@@ -222,7 +228,7 @@ fn has_code(s: &str) -> bool {
         }
         if let Some(r) = t.strip_prefix("--") {
             t = r.split_once('\n').map(|x| x.1).unwrap_or("").trim_start();
-        } else if let Some(r) = t.strip_prefix("/*") {
+        } else if let Some(r) = t.strip_prefix("/*").filter(|r| !runs(r, driver)) {
             t = r.split_once("*/").map(|x| x.1).unwrap_or("").trim_start();
         } else {
             return true;

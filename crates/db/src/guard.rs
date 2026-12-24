@@ -76,7 +76,7 @@ pub fn changes(stmt: &str, driver: Driver) -> bool {
 /// Whether a "comment" in the text is code for the server: `/*!50000 DELETE FROM t */` of MySQL
 /// and MariaDB. What it does is not looked into.
 pub(crate) fn runs_comments(stmt: &str, driver: Driver) -> bool {
-    driver == Driver::Mysql && (stmt.contains("/*!") || stmt.contains("/*M!"))
+    stmt.match_indices("/*").any(|(i, _)| crate::split::runs(&stmt[i + 2..], driver))
 }
 
 /// The statements of a script that change something.
@@ -318,6 +318,11 @@ mod tests {
             assert!(changes(hidden, D::Mysql) && !crate::safe_to_rerun(hidden, D::Mysql), "{hidden}");
             assert_eq!(changing(hidden, D::Mysql), [hidden]);
         }
+        // A dump of MySQL: each of them runs, the plain comments do not.
+        let dump = "-- x\n/*!40101 SET NAMES utf8 */;\n/* y */;\n/*M!100616 SET @a=1 */;";
+        let run = |d| split_statements(dump, d).into_iter().map(|r| &dump[r]).collect::<Vec<_>>();
+        assert_eq!(run(D::Mysql), ["-- x\n/*!40101 SET NAMES utf8 */", "/*M!100616 SET @a=1 */"]);
+        assert!(run(D::Postgres).is_empty());
         assert!(changes("DEL a", D::Redis) && !changes("GET a", D::Redis) && changes("db.a.drop()", D::MongoDb) && !changes("db.a.find()", D::MongoDb));
         assert_eq!(changing("select 1; delete from a; insert into b values (';');", D::Postgres), ["delete from a", "insert into b values (';')"]);
     }
