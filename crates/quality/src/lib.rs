@@ -1,10 +1,12 @@
 //! Looking at the quality of a Python project, UI-free: the tests a change can affect, code
 //! nobody uses, how much is typed, complexity, the time imports take, what a newer Python
-//! changes, and a fair comparison of the speed of two pieces of code.
+//! changes, what should not go to a server, and a fair comparison of the speed of two pieces
+//! of code.
 
 pub mod affected;
 pub mod complexity;
 pub mod contexts;
+pub mod deploy;
 pub mod exec;
 pub mod facts;
 pub mod imports;
