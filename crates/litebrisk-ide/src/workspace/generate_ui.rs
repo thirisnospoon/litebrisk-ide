@@ -48,7 +48,7 @@ type PendingBase = (String, Option<(PathBuf, usize)>, PathBuf);
 
 /// Methods of `c`'s bases, nearest first (a name once), with the class each comes from.
 /// `located`: ty's (file, row) for each direct base, when ty answered.
-fn base_methods(
+pub(super) fn base_methods(
     c: &ClassInfo,
     file: &Path,
     root: &Path,
@@ -81,7 +81,20 @@ fn base_methods(
     out
 }
 
+/// Where the bases of `c` are named in `text`.
+pub(super) fn base_places(c: &ClassInfo, text: &str) -> Vec<Pos> {
+    c.bases.iter().map(|(_, b)| super::refactor_ui::pos_of(text, *b)).collect()
+}
+
 impl Workspace {
+    /// The project's classes by name, with their files.
+    pub(super) fn class_index(&self) -> Vec<(String, PathBuf)> {
+        match (&self.symbols.list, &self.symbols.files) {
+            (Some(list), Some(files)) => list.iter().filter(|s| s.kind == OutlineKind::Class).map(|s| (s.name.to_string(), files.abs(s.file))).collect(),
+            _ => Vec::new(),
+        }
+    }
+
     /// Alt+Insert in a Python class.
     pub(super) fn generate_action(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(ed) = self.focused_editor(window, cx).or_else(|| self.active_editor().cloned()) else { return };
@@ -126,17 +139,10 @@ impl Workspace {
             cx.notify();
             return;
         };
-        let pos = |byte: usize| {
-            let start = text[..byte].rfind('\n').map(|n| n + 1).unwrap_or(0);
-            Pos { line: text[..byte].matches('\n').count(), col: text[start..byte].chars().count() }
-        };
         let ty = self.ty_at_caret(&ed, cx).map(|(ty, p, _)| (ty, p));
-        let asks: Vec<_> = c.bases.iter().map(|(_, b)| ty.as_ref().map(|(t, p)| t.definition(p, pos(*b)))).collect();
+        let asks: Vec<_> = base_places(&c, &text).into_iter().map(|at| ty.as_ref().map(|(t, p)| t.definition(p, at))).collect();
         self.ensure_symbols(cx);
-        let index: Vec<(String, PathBuf)> = match (&self.symbols.list, &self.symbols.files) {
-            (Some(list), Some(files)) => list.iter().filter(|s| s.kind == OutlineKind::Class).map(|s| (s.name.to_string(), files.abs(s.file))).collect(),
-            _ => Vec::new(),
-        };
+        let index = self.class_index();
         let root = self.root.clone();
         let bg = cx.background_executor().clone();
         cx.spawn(async move |this, cx| {

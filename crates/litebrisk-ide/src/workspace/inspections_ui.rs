@@ -5,6 +5,7 @@
 
 mod dialog;
 
+use super::django_ui::{lacks_stubs, unknown_fields, UNKNOWN_FIELD};
 use super::problems_ui::Intent;
 use super::{PopupItem, Target, Workspace};
 use crate::editor::{DiagSource, Editor};
@@ -19,7 +20,7 @@ use scaffold::undeclared::{stamp, Dependencies, Stamp};
 use settings::InspectionLevel;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use syntax::inspections::{silenced, Finding, FixKind, Problem};
 use syntax::{parse_full, Lang, Tree};
@@ -56,6 +57,10 @@ pub(super) struct Checker {
     libraries: Vec<PathBuf>,
     inspector: Inspector,
     dependencies: Mutex<Option<(Stamp, Option<Arc<Dependencies>>)>>,
+    /// Django's models, when the project has them and they are as saved.
+    models: Mutex<Option<Arc<web::Index>>>,
+    /// Django is installed without its stubs, as last seen.
+    lacks_stubs: AtomicBool,
 }
 
 impl Checker {
@@ -64,7 +69,7 @@ impl Checker {
         libraries.extend(python.as_deref().and_then(stdlib));
         let mut roots = vec![root.clone(), root.join("src")];
         roots.extend(sources.iter().chain(&libraries).cloned());
-        Checker { inspector: Inspector::new(&root, roots), root, python, sources, libraries, dependencies: Mutex::new(None) }
+        Checker { inspector: Inspector::new(&root, roots), root, python, sources, libraries, dependencies: Mutex::new(None), models: Mutex::new(None), lacks_stubs: AtomicBool::new(false) }
     }
 
     /// The declared and installed packages, read again only after a change.
@@ -105,6 +110,13 @@ impl Checker {
                     fix: None,
                     noqa_line: Some(start.line),
                 });
+            }
+        }
+        let models = self.models.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        if let Some(idx) = models {
+            self.lacks_stubs.store(lacks_stubs(&self.libraries), Ordering::Relaxed);
+            if profile.is_on(UNKNOWN_FIELD) {
+                out.extend(unknown_fields(&idx, file, tree, text, |b| lines.pos(b)));
             }
         }
         profile.apply(out)
@@ -206,12 +218,23 @@ impl Workspace {
     pub(super) fn checker(&mut self, cx: &mut Context<Self>) -> Arc<Checker> {
         let python = self.interpreter(cx).map(|i| i.path);
         let sources = project::Structure::load(&self.root).import_roots(&self.root);
-        if let Some(c) = self.inspections.checker.as_ref().filter(|c| c.root == self.root && c.python == python && c.sources == sources) {
-            return c.clone();
-        }
-        let c = Arc::new(Checker::new(self.root.clone(), python, sources));
+        let kept = self.inspections.checker.clone().filter(|c| c.root == self.root && c.python == python && c.sources == sources);
+        let c = kept.unwrap_or_else(|| Arc::new(Checker::new(self.root.clone(), python, sources)));
+        *c.models.lock().unwrap_or_else(|e| e.into_inner()) = self.web.index.clone().filter(|i| !self.web.stale && !i.django.is_empty());
         self.inspections.checker = Some(c.clone());
         c
+    }
+
+    pub(super) fn lacks_django_stubs(&self) -> bool {
+        self.inspections.checker.as_ref().is_some_and(|c| c.lacks_stubs.load(Ordering::Relaxed))
+    }
+
+    /// The own inspections again in every open file.
+    pub(super) fn own_check_all(&mut self, cx: &mut Context<Self>) {
+        for ed in self.editors().cloned().collect::<Vec<_>>() {
+            let (version, text) = (ed.read(cx).buffer.version(), ed.read(cx).text_string());
+            self.own_check(ed, version, &text, cx);
+        }
     }
 
     /// Part of the as-you-type check: the own inspections.
@@ -346,9 +369,9 @@ mod tests {
             assert!(lint::rules::is_own_code(p.code()), "{}", p.code());
             assert!(!message(p).contains(['{', '}']), "{}", message(p));
         }
-        // And each own inspection is one of them, or the one that is not in the syntax crate.
+        // And each own inspection is one of them, or one that is not in the syntax crate.
         let own = INSPECTIONS.iter().filter(|i| i.tool == lint::rules::Tool::Own);
-        assert!(own.into_iter().all(|i| i.code == UNDECLARED || all.iter().any(|p| p.code() == i.code)));
+        assert!(own.into_iter().all(|i| [UNDECLARED, UNKNOWN_FIELD].contains(&i.code) || all.iter().any(|p| p.code() == i.code)));
     }
 
     #[test]

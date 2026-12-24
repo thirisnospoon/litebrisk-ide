@@ -53,7 +53,7 @@ pub struct WebState {
     pub index: Option<Arc<Index>>,
     /// A file that can change routes or templates was saved since the scan.
     pub stale: bool,
-    scanning: bool,
+    pub scanning: bool,
     /// Callbacks waiting for the scan in progress.
     waiting: Vec<WebCallback>,
 }
@@ -122,6 +122,10 @@ impl Workspace {
             for ed in eds {
                 this.push_route_lines(&ed, cx);
             }
+            // The names in queries are checked against the models just read.
+            if !idx.django.is_empty() {
+                this.own_check_all(cx);
+            }
             idx
         };
         if let Some(window) = window {
@@ -158,7 +162,7 @@ impl Workspace {
             self.web.stale = true;
             // The endpoint icons follow the routes; a project without routes waits until
             // someone asks.
-            if self.bottom == Some(BottomTool::Endpoints) || self.web.index.as_ref().is_some_and(|i| !i.routes.is_empty()) {
+            if self.bottom == Some(BottomTool::Endpoints) || self.web.index.as_ref().is_some_and(|i| !i.routes.is_empty() || !i.django.is_empty()) {
                 self.scan_web(None, cx);
             }
         }
@@ -328,6 +332,7 @@ impl Workspace {
                 Ref::Template(n) => (i18n::mark("Cannot find template '{name}'"), i18n::mark("Template '{name}'"), n),
                 Ref::Url(n) => (i18n::mark("Cannot find URL name '{name}'"), i18n::mark("URL name '{name}'"), n),
                 Ref::Module(n) => (i18n::mark("Cannot find module '{name}'"), i18n::mark("Module '{name}'"), n),
+                Ref::Attribute { chain, .. } => (i18n::mark("Cannot find '{name}' in the models"), i18n::mark("'{name}'"), chain),
                 Ref::Static(n) => (i18n::mark("Cannot find static file '{name}'"), i18n::mark("Static file '{name}'"), n),
             };
             if locs.is_empty() {
@@ -364,6 +369,7 @@ impl Workspace {
                 let kind = match want {
                     web::Want::Tag => 14,
                     web::Want::Filter => 10,
+                    web::Want::Attribute => 5,
                     web::Want::Variable => 6,
                     _ => 17,
                 };
@@ -431,7 +437,7 @@ impl Workspace {
             names && before.contains(['"', '\''])
         } else {
             // `{% `: the tags; `x|`: the filters. A space elsewhere opens nothing.
-            names || c == '|' || c == ' ' && before.trim_end().ends_with("{%")
+            names || matches!(c, '|' | '.') || c == ' ' && before.trim_end().ends_with("{%")
         };
         wanted && self.web_completion(ed, false, window, cx)
     }

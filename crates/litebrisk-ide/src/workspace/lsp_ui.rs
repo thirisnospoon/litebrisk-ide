@@ -36,6 +36,8 @@ pub(super) struct Lsp {
     /// The sweep that applies the servers' policies is running.
     sweeping: bool,
     pub state: TyState,
+    /// What was asked of the running ty.
+    pub ty_options: lint::rules::TyOptions,
     /// Buffer version ty last saw for each open file.
     synced: HashMap<PathBuf, u64>,
     /// Bumped on restart so late replies from an old server are dropped.
@@ -59,6 +61,7 @@ impl Lsp {
             servers: Manager::new(),
             sweeping: false,
             state: TyState::Unknown,
+            ty_options: Default::default(),
             synced: HashMap::new(),
             epoch: 0,
             moved: None,
@@ -167,14 +170,15 @@ impl Workspace {
                     }
                 }
             }
-            let mut settings = lsp::ty_settings(&extra, &excluded, &lint::rules::ty_extra(&root, &profile));
+            let options = lint::rules::TyOptions::of(&tool, &root, &profile);
+            let mut settings = lsp::ty_settings(&extra, &excluded, &options);
             if let Some(r) = &remote {
                 remote_environment(&mut settings, &r.version);
             }
-            (Ty::start(&tool, &root, python.as_deref(), settings), note)
+            (Ty::start(&tool, &root, python.as_deref(), settings), options, note)
         });
         cx.spawn(async move |this, cx| {
-            let (res, note) = task.await;
+            let (res, options, note) = task.await;
             let _ = this.update(cx, |this, cx| {
                 if this.lsp.epoch != epoch {
                     return;
@@ -185,6 +189,7 @@ impl Workspace {
                 match res {
                     Ok(ty) => {
                         this.lsp.servers.insert(TY, ty, Policy::for_server(TY));
+                        this.lsp.ty_options = options;
                         this.lsp.synced.clear();
                         this.lsp.state = TyState::Ready;
                         this.sweep_servers(cx);
@@ -404,6 +409,7 @@ impl Workspace {
     /// Part of the as-you-type check: sync the text and pull ty's diagnostics.
     pub(super) fn ty_check(&mut self, ed: Entity<Editor>, path: PathBuf, version: u64, text: &str, cx: &mut Context<Self>) {
         self.ensure_server(&path, cx);
+        self.read_fixture_sources(&path, None, cx);
         let Some(ty) = self.ty_sync(&path, version, text) else { return };
         let fut = ty.diagnostics(&path);
         // The check this pull belongs to (`schedule_lint`): a newer one wins even when its
@@ -425,6 +431,7 @@ impl Workspace {
             }
         })
         .detach();
+        let text = text.to_string();
         cx.spawn(async move |this, cx| {
             let res = fut.await;
             let _ = this.update(cx, |this, cx| {
@@ -433,7 +440,7 @@ impl Workspace {
                 }
                 match res {
                     Ok(diags) => {
-                        let mut diags = if is_ts_path(&path) { diags } else { super::inspections_ui::profile().apply(diags) };
+                        let mut diags = if is_ts_path(&path) { diags } else { this.ty_shown(diags, &text) };
                         for d in &mut diags {
                             d.noqa_line = (!is_ts_path(&path)).then_some(d.start.line);
                         }
@@ -450,10 +457,16 @@ impl Workspace {
         .detach();
     }
 
+    /// ty's findings in a Python file with `text`, as they are shown.
+    pub(super) fn ty_shown(&self, found: Vec<lint::Diagnostic>, text: &str) -> Vec<lint::Diagnostic> {
+        super::inspections_ui::profile().apply(self.lsp.ty_options.shown(found, text, settings::type_ignores()))
+    }
+
     /// A tab closed: ty can drop the unsaved text and fall back to the file on disk.
     pub(super) fn ty_close(&mut self, path: &Path) {
         self.biome_close(path);
         self.web_lsp_close(path);
+        self.close_fixture_types(path);
         let synced = if is_ts_path(path) { &mut self.lsp.ts.synced } else { &mut self.lsp.synced };
         if synced.remove(path).is_some() {
             if let Some(ty) = self.server_for(path) {
@@ -702,6 +715,9 @@ impl Workspace {
                 if matches!(c, '"' | '\'') && self.complete_key(&ed, cx) {
                     return;
                 }
+                if self.starts_field(&ed, c, cx) {
+                    return self.complete(ed, false, cx);
+                }
                 if !ed.read(cx).is_python() {
                     // A path in an import, src, href or url(): its folder's entries.
                     let web = ed.read(cx).path.as_deref().is_some_and(super::js_ui::is_web_file);
@@ -743,7 +759,8 @@ impl Workspace {
                     let start = e.word_start_before_caret();
                     let word: String = e.buffer.rope().slice(start..e.buffer.primary().head).to_string();
                     let in_comment = in_line_comment(&prefix, if ts { "//" } else { "#" });
-                    (e.completion_open() || in_comment, e.signature_open(), word, e.completion_needs_requery() && !in_comment)
+                    let quiet = in_comment || !ts && crate::editor::types_number(&prefix);
+                    (e.completion_open() || quiet, e.signature_open(), word, e.completion_needs_requery() && !quiet)
                 };
                 if c == '(' || (c == ',' && sig_open) {
                     self.parameter_info(ed.clone(), false, cx);
@@ -757,7 +774,7 @@ impl Workspace {
                 }
                 // Auto-popup on the first letter of a word, or after a dot.
                 let starts_word = is_ident(c) && word.chars().count() == 1 && !c.is_ascii_digit();
-                if c == '.' || starts_word {
+                if c == '.' || starts_word || c == ' ' && !ts && self.after_def(&ed, cx).is_some() {
                     self.complete(ed, false, cx);
                 }
             }
@@ -808,9 +825,14 @@ impl Workspace {
     /// Ctrl+B / Ctrl+Click; on the declaration itself it shows usages ("Go to
     /// Declaration or Usages"). Ctrl+Shift+B goes to the type's declaration.
     pub(super) fn goto_declaration(&mut self, ed: Entity<Editor>, at: Option<usize>, type_def: bool, window: &mut Window, cx: &mut Context<Self>) {
-        if !type_def && self.fixture_goto(&ed, at, window, cx) {
+        if !type_def && (self.fixture_goto(&ed, at, window, cx) || self.query_goto(&ed, at, window, cx)) {
             return;
         }
+        self.goto_code(ed, at, type_def, window, cx);
+    }
+
+    /// Where ty says the name is declared.
+    pub(super) fn goto_code(&mut self, ed: Entity<Editor>, at: Option<usize>, type_def: bool, window: &mut Window, cx: &mut Context<Self>) {
         let Some((ty, path, p)) = self.code_at(&ed, at, cx) else {
             // No ty: a `def`, `class` or first assignment of the name in this file.
             let found = ed.read(cx).local_declaration(at.unwrap_or_else(|| ed.read(cx).buffer.primary().head));
@@ -824,6 +846,10 @@ impl Workspace {
         cx.spawn_in(window, async move |this, cx| {
             let res = fut.await;
             let _ = this.update_in(cx, |this, window, cx| {
+                let res = res.map(|l| l.into_iter().filter_map(|l| this.real_place(l)).collect::<Vec<_>>());
+                // The place asked about, in the file itself.
+                let here = this.real_place(lsp::Location { path: path.clone(), start: p, end: p });
+                let (path, p) = here.map_or((path, p), |l| (l.path, l.start));
                 match res {
                     Ok(locs) if locs.is_empty() => {
                         this.status = if type_def { tr("Cannot find type declaration to go to").into() } else { tr("Cannot find declaration to go to").into() }
@@ -863,7 +889,9 @@ impl Workspace {
         cx.spawn(async move |this, cx| {
             let (res, def) = futures::join!(fut, def);
             // The header link: the module (or file) and line of the definition.
-            let source = def.ok().and_then(|d| d.into_iter().next()).map(|l| {
+            let def = def.ok().and_then(|d| d.into_iter().next());
+            let def = this.update(cx, |this, _| def.and_then(|l| this.real_place(l))).ok().flatten();
+            let source = def.map(|l| {
                 let name = lsp::module_name(&root, &l.path).unwrap_or_else(|| l.path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
                 (l.path, l.start.line, format!("{name}:{}", l.start.line + 1))
             });
@@ -1057,7 +1085,7 @@ impl Workspace {
         cx.spawn(async move |this, cx| {
             let res = fut.await;
             let _ = this.update(cx, |this, cx| {
-                match res {
+                match res.map(|l| l.into_iter().filter_map(|l| this.real_place(l)).collect::<Vec<_>>()) {
                     Ok(locs) if !locs.is_empty() => {
                         let l = &locs[0];
                         // The open editor's text when the file is open (it may be unsaved).
@@ -1134,6 +1162,14 @@ impl Workspace {
             ed.update(cx, |e, cx| e.show_completion_list(items, start, false, cx));
             return;
         }
+        if self.complete_after_sources(&ed, explicit, cx) || self.complete_def(&ed, explicit, cx) || self.query_completion(&ed, explicit, cx) {
+            return;
+        }
+        self.complete_code(ed, explicit, cx);
+    }
+
+    /// ty's names for the caret, then those of the file.
+    pub(super) fn complete_code(&mut self, ed: Entity<Editor>, explicit: bool, cx: &mut Context<Self>) {
         let Some((ty, path, p)) = self.code_at(&ed, None, cx) else {
             // No ty (yet): words of the file, keywords and builtins.
             self.nav.completion_gen += 1;
@@ -1161,7 +1197,10 @@ impl Workspace {
                 if this.nav.completion_gen == my {
                     ed2.update(cx, |e, cx| {
                         if !e.completion_open() && e.word_start_before_caret() == start {
-                            e.show_word_completion(cx);
+                            let words = if e.is_python() { e.guesses(explicit) } else { Vec::new() };
+                            if !words.is_empty() {
+                                e.show_completion_list(words, start, true, cx);
+                            }
                         }
                     });
                 }
@@ -1169,37 +1208,64 @@ impl Workspace {
         })
         .detach();
         cx.spawn(async move |this, cx| {
-            let res = fut.await;
+            let mut res = fut.await;
+            if !matches!(&res, Ok((items, _)) if !items.is_empty()) {
+                // A bracket that is still open somewhere above hides the rest of the file from
+                // ty: asked about a copy that has it closed.
+                let closed = this.update(cx, |this, cx| {
+                    let e = ed.read(cx);
+                    let of_file = this.nav.completion_gen == my && e.is_python() && !e.is_big() && e.path.as_ref() == Some(&path);
+                    of_file.then(|| syntax::unclosed::with_brackets_closed(&e.text_string())).flatten()
+                });
+                if let Ok(Some(text)) = closed {
+                    let copy = path.with_extension("closed.py");
+                    ty.did_open(&copy, my, &text);
+                    let found = ty.completion_list(&copy, p).await;
+                    ty.did_close(&copy);
+                    res = found.or(res);
+                }
+            }
             let _ = this.update(cx, |this, cx| {
                 if this.nav.completion_gen != my {
                     return;
                 }
                 let res = res.map(|(mut items, incomplete)| {
                     this.cell_completions(&ed, &mut items, cx);
+                    this.fixture_doc_completions(&path, &mut items);
                     (items, incomplete)
                 });
-                match res {
-                    // Postfix templates show even when ty has nothing for `expr.`.
-                    Ok((items, incomplete)) if !items.is_empty() || !ed.read(cx).postfix_items(start).is_empty() => {
-                        // Still typing the same word?
-                        let again = ed.update(cx, |e, cx| {
-                            if e.word_start_before_caret() != start {
-                                return false;
-                            }
-                            e.show_completion_list(items, start, incomplete, cx);
+                let (items, incomplete) = res.unwrap_or_default();
+                // (nothing to show, ask again)
+                let (nothing, again) = ed.update(cx, |e, cx| {
+                    // Still typing the same word?
+                    if e.word_start_before_caret() != start {
+                        return (false, false);
+                    }
+                    if !items.is_empty() {
+                        // What every object has says that ty does not know this one.
+                        let unknown = e.is_python() && items.iter().all(|i| i.label.starts_with("__"));
+                        let mut all = if unknown { e.guesses(explicit) } else { Vec::new() };
+                        all.extend(items);
+                        e.show_completion_list(all, start, incomplete || unknown, cx);
+                        if e.completion_open() {
                             // Typed on while ty answered for a shorter prefix: its capped list
                             // may lack the match (auto-import items), so ask for the new one.
-                            incomplete && e.buffer.primary().head != asked_at
-                        });
-                        if again {
-                            this.complete(ed, explicit, cx);
+                            return (false, incomplete && e.buffer.primary().head != asked_at);
                         }
                     }
-                    Ok(_) if explicit => {
-                        this.status = tr("No suggestions").into();
-                        cx.notify();
+                    // ty knows nothing here that fits: the file's own words, asked again as the
+                    // word grows. Postfix templates show even without them.
+                    let words = if e.is_python() { e.guesses(explicit) } else { Vec::new() };
+                    if !words.is_empty() || !e.postfix_items(start).is_empty() {
+                        e.show_completion_list(words, start, true, cx);
                     }
-                    _ => {}
+                    (!e.completion_open(), false)
+                });
+                if again {
+                    this.complete(ed, explicit, cx);
+                } else if nothing && explicit {
+                    this.status = tr("No suggestions").into();
+                    cx.notify();
                 }
             });
         })
@@ -1931,7 +1997,7 @@ pub(super) fn remote_environment(settings: &mut serde_json::Value, version: &str
 mod remote_env_tests {
     #[test]
     fn version_and_platform_go_with_extra_paths() {
-        let mut s = lsp::ty_settings(&[std::path::PathBuf::from("lib")], &[], &[]);
+        let mut s = lsp::ty_settings(&[std::path::PathBuf::from("lib")], &[], &Default::default());
         super::remote_environment(&mut s, "3.12.3");
         assert_eq!(s["configuration"]["environment"]["python-version"], "3.12");
         assert_eq!(s["configuration"]["environment"]["python-platform"], "linux");

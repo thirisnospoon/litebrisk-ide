@@ -325,7 +325,7 @@ impl Editor {
         let (line, _) = self.buffer.pos_to_line_col(caret);
         let line_text = self.buffer.line(line);
         let in_import = matches!(line_text.split_whitespace().next(), Some("import" | "from"));
-        let call = matches!(item.kind, 2..=4) && next != Some('(') && !in_import;
+        let call = matches!(item.kind, 2..=4) && next != Some('(') && !in_import && !item.insert.contains('(');
         let text = if call { format!("{}()", item.insert) } else { item.insert.clone() };
         // The import line of an auto-import item goes in the same undo step.
         let (mut edits, shift) = extra_ranges(self, &item.extra, c.start);

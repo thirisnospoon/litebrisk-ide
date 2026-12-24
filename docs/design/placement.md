@@ -175,3 +175,6 @@ Code as Picture, the order of the tool window buttons.
 | What changed since yesterday | Where you left off; a filter of the Git log | none |
 | Run when the project opens | Settings › Tools › Startup Tasks | same |
 | Shortcut trainer | one balloon after the third click; can be switched off | none |
+| Fields of Django's models | completion and `Ctrl+B` in queries and templates; a weak warning in the editor | same |
+| django-stubs | `Alt+Enter` on a finding they would answer | none |
+| Comments for other type checkers | Settings › Editor › Inspections | none |

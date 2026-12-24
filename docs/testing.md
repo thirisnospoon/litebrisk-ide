@@ -22,6 +22,11 @@ LITEBRISK_IDE_TEST_PG_URL=postgresql://postgres:pw@127.0.0.1:5432/postgres \
 LITEBRISK_IDE_TEST_MYSQL_URL=mysql://root:pw@127.0.0.1:3306/shop \
 cargo test -p db -- --ignored
 
+# What the Problems window would show of ty on a folder of real code, by rule, with the
+# comments for other type checkers respected; LITEBRISK_IDE_TY_BENCH_PYTHON is an interpreter
+# with the packages they import
+LITEBRISK_IDE_TEST_TY=/path/to/ty LITEBRISK_IDE_TY_BENCH=/path/to/packages cargo test --release -p lint real_code -- --ignored --nocapture
+
 # Git log load time: status, refs, git log, layout; then the commit-graph is written if it
 # is missing or stale and the load is timed again. It writes into the repository: use a copy.
 LITEBRISK_IDE_LOG_BENCH=/path/to/a/copy/of/a/big/repo cargo test --release -p git log_bench -- --ignored --nocapture
@@ -381,6 +386,12 @@ Checks Litebrisk IDE's own folder browser, which Open… and Browse… show wher
 Folder: any. Needs `LITEBRISK_IDE_CONFIG_DIR` set to a scratch folder: it changes `settings.json`.
 
 Checks the tool window buttons with real mouse input: Project dragged onto Structure takes its place and does not open; a click opens Commit; the right click menu's Hide Commit removes the button and closes its window; a hidden TODO shows its button while its window is open; the order and the hidden buttons are in `settings.json`; Restore Defaults brings everything back.
+
+### `LITEBRISK_IDE_SMOKE_INSIGHT=1`
+
+Folder: empty. Writes a few Python files, a pytest fixture and a small Django app (Django itself is not needed).
+
+Types into them and checks the names offered on an object ty does not know, also in an open bracket, and that nothing opens in comments and numbers; methods after `def ` with an override written; fields and lookups in Django queries and in a template, `Ctrl+B` on a field and the warning for one that does not exist. With ty also the result of a function without annotations, the attributes of a fixture, and findings answered by `# type: ignore` or `# pyright: ignore`. The fixture has no annotation and yields its value, which ty 1.5 infers and 0.0.105 does not. Without ty those are left out. Exits with 1 on a failed check. `=hold` stops with a list of fields open. `=<file>` measures completion on the cases of a file instead (their format is in `smoke/insight.rs`) and prints how many lists had the names wanted.
 
 ### `LITEBRISK_IDE_SMOKE_DJTEMPLATES=1`
 

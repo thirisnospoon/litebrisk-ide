@@ -627,9 +627,10 @@ impl Workspace {
             let types = ty.map(|ty| {
                 let (root, scope, profile) = (root.clone(), scope.clone(), profile.clone());
                 bg.spawn(async move {
-                    let mut args: Vec<String> = lint::rules::ty_extra(&root, &profile).iter().flat_map(|rule| ["--warn".into(), rule.to_string()]).collect();
+                    let options = lint::rules::TyOptions::of(&ty, &root, &profile);
+                    let mut args = options.args();
                     args.extend(ty_args);
-                    lint::check_types_project(&ty, &root, &scope, python.as_deref(), &extra, &exclude, &args).map(|found| profile.apply(found))
+                    lint::check_types_project(&ty, &root, &scope, python.as_deref(), &extra, &exclude, &args).map(|found| profile.apply(options.shown_in_files(found, settings::type_ignores())))
                 })
             });
             let lint = ruff.map(|ruff| lint::check_project(&ruff, &root, &scope, &profile));
@@ -1128,6 +1129,7 @@ impl Workspace {
         let at = front.iter().position(|i| i.label.starts_with(create_fn)).unwrap_or(front.len());
         front.splice(at..at, created);
         front.splice(0..0, self.inspection_items(&probs));
+        front.extend(self.stubs_item(&ed, &probs, cx));
         front.splice(0..0, typos);
         front.splice(0..0, self.sql_items(&ed, cx));
         let hint = hint.and_then(|h| self.ty_at_caret(&ed, cx).map(|(ty, path, _)| (h, ty, path)));

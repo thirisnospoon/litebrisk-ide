@@ -31,6 +31,7 @@ mod hang;
 mod hub;
 mod httpclient;
 mod ide_settings;
+mod insight;
 mod intel;
 mod jstest;
 mod keymap;
@@ -553,6 +554,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_WEBNAV").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.webnav_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_INSIGHT").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.insight_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_VENV").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.venv_smoke(window, cx));

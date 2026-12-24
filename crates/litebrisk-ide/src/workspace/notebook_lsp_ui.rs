@@ -135,6 +135,9 @@ impl Workspace {
         let e = ed.read(cx);
         let place = at.map(|c| e.buffer.pos_to_line_col(c));
         let Some(nb) = self.notebook_of(ed, cx) else {
+            if let Some(found) = self.fixture_code_at(ed, at, cx) {
+                return Some(found);
+            }
             let (ty, path, caret) = self.ty_at_caret(ed, cx)?;
             return Some((ty, path, place.map_or(caret, |(line, col)| Pos { line, col })));
         };
@@ -321,7 +324,7 @@ impl Workspace {
                         return;
                     }
                     let mut by_cell: HashMap<u64, Vec<Diagnostic>> = HashMap::new();
-                    for mut d in found.into_iter().filter(in_notebooks) {
+                    for mut d in this.ty_shown(found, code.text()).into_iter().filter(in_notebooks) {
                         let Some((uid, r)) = code.range_to_cell((d.start.line, d.start.col)..(d.end.line, d.end.col)) else { continue };
                         (d.start, d.end) = (Pos { line: r.start.0, col: r.start.1 }, Pos { line: r.end.0, col: r.end.1 });
                         (d.fix, d.noqa_line) = (None, None);
