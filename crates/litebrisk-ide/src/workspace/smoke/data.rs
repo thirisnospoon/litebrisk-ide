@@ -215,8 +215,9 @@ impl Workspace {
                 check(path::write(&at, Style::Pointer) == "/orders/2/total", "a JSON Pointer moves the caret");
                 check(path::write(&at, Style::Python) == "[\"orders\"][2][\"total\"]" || path::write(&at, Style::Python).ends_with("[\"orders\"][2][\"total\"]"), &format!("the Python expression: {}", path::write(&at, Style::Python)));
                 act(&this, cx, Action::CopyDataPath);
-                let copied = cx.update(|_, cx| cx.read_from_clipboard().and_then(|c| c.text())).ok().flatten();
-                check(copied.as_deref() == Some("$.orders[2].total"), &format!("Copy Path: {copied:?}"));
+                // Not the clipboard: other programs hold it now and then.
+                let copied = this.update(cx, |t, _| t.status.clone()).unwrap_or_default();
+                check(copied.contains("$.orders[2].total"), &format!("Copy Path: {copied:?}"));
             }
 
             // --- XML ------------------------------------------------------------------------

@@ -293,7 +293,7 @@ Off by default. Settings → Editor → Vim, or Find Action → Vim Mode, switch
 
 - The buttons in the tab's top-right corner switch between Text, Split, Tree and Table; so does JSON or XML as Tree (View › Active Editor). A file opens the way it was last looked at, as text at first.
 - A row is a key and its value in the colours of the text. A folded value says how much is in it and how it begins. Beside a value stands what it means: a date for a Unix time, a swatch for a colour, a link, the size of a picture in Base64. The value itself is always drawn as it is written, a number of forty digits too.
-- Table shows a list of objects with a column for each field, the fields inside objects included. It sorts, filters and copies like the table of a CSV file.
+- Table shows a list of objects with a column for each field; an object inside a field is shown in short, and `Enter` goes to it in the tree. It sorts, filters and copies like the table of a CSV file.
 - Find (`Ctrl+F`, `F3`) looks at keys and values; a path typed there (`$.orders[3].id`, `/orders/3/id`, `data["orders"][3]["id"]`, an XPath) goes to it. Matches are marked in the outline at the right edge, which shows the shape of the document from top to bottom.
 - `Enter` edits a value, `F2` renames a key, `Delete` and `Ctrl+D` remove and duplicate. Only the bytes of that value change, comments and formatting stay, and each is one Undo step of the text. `Space` opens the value panel: long texts, pictures, JSON inside a text.
 - Compare Values With File… in the context menu lists what differs by path, also between JSON and YAML.

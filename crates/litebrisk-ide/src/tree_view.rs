@@ -326,9 +326,12 @@ impl TreeView {
             return;
         }
         self.commit(cx);
+        let beside = mode == Mode::Split && self.mode != Mode::Text;
         self.mode = mode;
         match mode {
             Mode::Table => self.show_table(window, cx),
+            // What was looked at stays: the text goes to it.
+            Mode::Split if beside => self.text_follows(cx),
             Mode::Split | Mode::Tree => self.follow_caret(cx),
             Mode::Text => {}
         }
@@ -534,7 +537,7 @@ impl TreeView {
         };
         let mut known = self.crumbs.borrow_mut();
         match &*known {
-            Some((v, at, steps)) if (*v, *at) == (*version, caret) || *v != self.version(cx) => steps.clone(),
+            Some((v, at, steps)) if (*v, *at) == (*version, caret) || *version != self.version(cx) => steps.clone(),
             _ => {
                 let steps = path::steps(tree, &tree.locate(caret));
                 *known = Some((*version, caret, steps.clone()));

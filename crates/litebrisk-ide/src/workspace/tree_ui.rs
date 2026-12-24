@@ -245,8 +245,9 @@ impl Workspace {
     // --- The path under the caret ---------------------------------------------------------------
 
     /// The steps to the value at the caret of a file, for the breadcrumbs.
+    /// None while the view is open: it shows the path itself.
     pub(super) fn data_crumbs(&self, e: &Entity<Editor>, cx: &App) -> Vec<Step> {
-        self.tree_view(e).map(|v| v.read(cx).path_at_caret(cx)).unwrap_or_default()
+        self.tree_view(e).filter(|v| v.read(cx).mode() == Mode::Text).map(|v| v.read(cx).path_at_caret(cx)).unwrap_or_default()
     }
 
     /// Classic has its breadcrumbs in the status bar: the value's path follows the file's.

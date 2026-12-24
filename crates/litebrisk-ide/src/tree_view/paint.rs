@@ -26,7 +26,7 @@ pub(super) fn row_h() -> f32 {
 
 fn color_of(k: Kind) -> Hsla {
     match k {
-        Kind::String | Kind::Attribute => Theme::syntax(Highlight::String),
+        Kind::String | Kind::Attribute | Kind::Text | Kind::CData => Theme::syntax(Highlight::String),
         Kind::Number => Theme::syntax(Highlight::Number),
         Kind::Bool | Kind::Null => Theme::syntax(Highlight::ConstantBuiltin),
         Kind::Comment | Kind::Instruction => Theme::syntax(Highlight::Comment),

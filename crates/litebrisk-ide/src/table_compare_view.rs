@@ -224,7 +224,6 @@ impl CompareView {
             .border_color(Theme::divider())
             .font_family(ui_font())
             .text_size(ui_px(12.))
-            .child(div().flex_none().font_weight(gpui::FontWeight::SEMIBOLD).child(ui_kit::shortened(&self.title)))
             .child(
                 div()
                     .id("compare-key")
