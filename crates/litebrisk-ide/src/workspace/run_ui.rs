@@ -128,6 +128,9 @@ impl Workspace {
                     crate::my_day::tests_passed(passed.map(|r| (&r.0, r.1.as_str())));
                     this.take_test_failures(name, *stopped, t, cx);
                 }
+                if let Some(prints) = this.debugs.prints.runs.remove(tab) {
+                    this.end_prints(Some(&prints), cx);
+                }
                 this.coverage_finished(name, window, cx);
                 this.profile_finished(name, window, cx);
                 this.status = match (tests, code) {
@@ -166,10 +169,12 @@ impl Workspace {
             RunEvent::StopClicked => this.action_clicked(Action::Stop, cx),
             RunEvent::TracePasted(text) => this.open_stack_trace(text.clone(), window, cx),
             RunEvent::ErrorSeen(tab) => this.explain_run_error(*tab, cx),
+            RunEvent::CreateCrashTest => this.create_crash_test(window, cx),
             RunEvent::ConsoleMenu(at) => this.open_console_menu(*at, cx),
             RunEvent::RunTests(cfg) => this.launch_context((**cfg).clone(), false, window, cx),
             RunEvent::TestMenu(m) => this.test_menu(m, cx),
             RunEvent::TestsMenu(at) => this.tests_menu(*at, cx),
+            RunEvent::CompareWithGoodRun(id) => this.compare_with_good_run(id.clone(), window, cx),
             RunEvent::RepeatFailure(f) => this.repeat_failure((**f).clone(), window, cx),
             RunEvent::OpenInTerminal(cmd) => this.open_in_terminal(cmd, window, cx),
             RunEvent::AutoTestToggled(on, name) => this.auto_test_toggled(*on, name, window, cx),
@@ -401,6 +406,9 @@ impl Workspace {
         if let Some(failure) = failure {
             add(tr("Run Again and Stop Here").into(), true, Rc::new(move |this, window, cx| this.repeat_failure(failure.clone(), window, cx)));
         }
+        if let Some(id) = m.failed.clone() {
+            add(tr("What Changed Since It Passed").into(), true, Rc::new(move |this, window, cx| this.compare_with_good_run(id.clone(), window, cx)));
+        }
         add(
             tr("Jump to Source").into(),
             source.is_some(),
@@ -531,7 +539,10 @@ impl Workspace {
         if self.run_is_python(&cmd) {
             self.plots_for(&mut cmd, cx);
             self.threads_for(&mut cmd);
+            self.keep_failed_calls(&cfg, &mut cmd);
+            self.memory_for(&cfg.name, &mut cmd);
         }
+        let prints = self.prints_for(&mut cmd, cx);
         self.run_help_started(&cfg.name);
         let panel = self.ensure_run_panel(window, cx);
         let (name, on_start) = (cfg.name.clone(), cfg.on_start);
@@ -541,6 +552,9 @@ impl Workspace {
         });
         match res {
             Ok(()) => {
+                if let Some(id) = panel.read(cx).active_id().filter(|_| !prints.is_empty()) {
+                    self.debugs.prints.runs.insert(id, prints);
+                }
                 self.status = trf("Running '{name}'", &[("name", &name)]);
                 match on_start {
                     run::OnStart::Nothing => {}

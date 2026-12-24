@@ -328,6 +328,10 @@ impl Workspace {
             v.extend([Action::RunAllHttpRequests, Action::CheckUnderLoad, Action::RequestAnswers, Action::CopyRequestAsCurl].map(item));
             v.push(Entry::Separator);
         }
+        if path.as_deref().is_some_and(super::log_source_ui::holds_output) {
+            v.push(self.log_source_entry(ed.read(cx).buffer.line(ed.read(cx).caret_line_col().0)));
+            v.push(Entry::Separator);
+        }
         if let Some(p) = path {
             v.push(self.open_in_entry(&p));
             v.push(self.history_entry(&p));

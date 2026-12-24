@@ -47,7 +47,9 @@ impl Workspace {
             enabled: panel.read(cx).has_selection(),
             run: Rc::new(move |_, _, cx| panel.update(cx, |p, cx| p.copy_selection(cx))),
         };
+        let line = self.runs.panel.as_ref().and_then(|p| p.read(cx).line_at(at));
         let mut entries = vec![copy, self.copy_all_entry(cx), Entry::Separator];
+        entries.extend(line.map(|l| self.log_source_entry(l)));
         entries.extend(self.error_entries(cx));
         self.open_menu(at, entries, cx);
     }

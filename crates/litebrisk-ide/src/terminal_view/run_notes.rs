@@ -9,7 +9,9 @@ use crate::theme::{ui_px, Theme};
 use crate::ui_kit;
 use gpui::prelude::*;
 use gpui::{div, px, AnyElement, Context, HighlightStyle, SharedString, StyledText};
+use run::crash::Crash;
 use run::traceback::Traceback;
+use i18n::tr;
 use std::ops::Range;
 use std::rc::Rc;
 use std::time::Duration;
@@ -25,6 +27,8 @@ const MAX_SOURCE: u64 = 1 << 20;
 pub(super) struct Notes {
     server: Option<Server>,
     error: Option<Error>,
+    /// The call that failed, as the hook in the program kept it.
+    crash: Option<Rc<Crash>>,
     /// The error whose note was closed: it does not come back.
     dismissed: Option<String>,
     /// A look at the output is planned or going on.
@@ -59,6 +63,7 @@ pub struct ErrorSource {
     pub cmd: run::Command,
     /// A pasted stack trace: the files it names.
     pub paths: Option<Rc<TracePaths>>,
+    pub crash: Option<Rc<Crash>>,
 }
 
 /// `sentence` without its backticks, and the ranges that were between them.
@@ -77,6 +82,13 @@ fn why(sentence: &str) -> Why {
 /// The server's address and whether its API has documentation; the error's class and explanation.
 #[cfg(feature = "smoke")]
 pub type NotesForSmoke = (Option<(String, bool)>, Option<(String, Vec<String>)>);
+
+impl Notes {
+    /// The error with something to tell: its cause, or the call that failed.
+    fn shown(&self) -> Option<&Error> {
+        self.error.as_ref().filter(|e| !e.why.is_empty() || self.crash.is_some())
+    }
+}
 
 fn wanted() -> bool {
     settings::explain_errors() || settings::server_links()
@@ -119,15 +131,21 @@ impl TerminalPanel {
                         Server { docs: run::server::has_docs(&cfg, &root, &cmd, &read), url: s.url }
                     });
                     // The errors of tests are told one by one, for the selected test.
-                    (server, if tests { None } else { run::traceback::last(&output) })
+                    let trace = if tests { None } else { run::traceback::last(&output) };
+                    let crash = trace.as_ref().and_then(|t| run::crash::of(&cmd, t));
+                    (server, trace, crash)
                 });
-                let (server, trace) = found.await;
+                let (server, trace, crash) = found.await;
                 let more = this.update(cx, |this, cx| {
                     let r = this.tabs.iter_mut().find(|t| t.id == id)?.run.as_mut()?;
                     // The address may have scrolled away since.
                     let server = server.filter(|_| r.running).filter(|s| r.notes.server.as_ref() != Some(s));
                     if let Some(s) = server {
                         r.notes.server = Some(s);
+                        cx.notify();
+                    }
+                    if r.notes.crash.as_deref() != crash.as_ref() {
+                        r.notes.crash = crash.map(Rc::new);
                         cx.notify();
                     }
                     if !tests {
@@ -203,13 +221,14 @@ impl TerminalPanel {
             feed.tree.nodes.get(tests.selected)?.error.as_deref().map(Traceback::of_test)
         };
         let trace = r.notes.error.as_ref().map(|e| e.trace.clone()).or_else(selected).or_else(|| run::traceback::last(&t.session.last_lines(TAIL * 5)))?;
-        Some(ErrorSource { trace, cfg: r.cfg.clone(), cmd: r.cmd.clone(), paths: r.trace.clone() })
+        Some(ErrorSource { trace, cfg: r.cfg.clone(), cmd: r.cmd.clone(), paths: r.trace.clone(), crash: r.notes.crash.clone() })
     }
 
     /// Clear All: the error is gone from the console, the server still runs.
     pub(super) fn clear_error_note(&mut self) {
         if let Some(r) = self.tabs.get_mut(self.active).and_then(|t| t.run.as_mut()) {
             r.notes.error = None;
+            r.notes.crash = None;
         }
     }
 
@@ -240,7 +259,7 @@ impl TerminalPanel {
     }
 
     fn shows_note(&self) -> bool {
-        self.tabs.get(self.active).and_then(|t| t.run.as_ref()).is_some_and(|r| r.notes.error.as_ref().is_some_and(|e| !e.why.is_empty()))
+        self.tabs.get(self.active).and_then(|t| t.run.as_ref()).is_some_and(|r| r.notes.shown().is_some())
     }
 
     pub(super) fn console_menu(&mut self, e: &gpui::MouseDownEvent, _: &mut gpui::Window, cx: &mut Context<Self>) {
@@ -250,12 +269,22 @@ impl TerminalPanel {
         }
     }
 
+    /// The whole line of output at `at`, also when it goes over several rows.
+    pub fn line_at(&self, at: gpui::Point<gpui::Pixels>) -> Option<String> {
+        let (row, _, _) = self.cell_at(at)?;
+        Some(super::line_text(&self.session()?.snapshot(), row).0.trim_end().to_string()).filter(|l| !l.is_empty())
+    }
+
     pub fn has_selection(&self) -> bool {
-        self.session().is_some_and(|s| s.selection_text().is_some())
+        self.selection().is_some()
+    }
+
+    pub fn selection(&self) -> Option<String> {
+        self.session()?.selection_text()
     }
 
     pub fn copy_selection(&self, cx: &mut Context<Self>) {
-        if let Some(text) = self.session().and_then(|s| s.selection_text()) {
+        if let Some(text) = self.selection() {
             cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
         }
     }
@@ -263,7 +292,8 @@ impl TerminalPanel {
     /// The likely cause of the error, right under the output on the `grid` or under the details
     /// of a test.
     pub(super) fn render_note(&self, grid: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let e = self.tabs.get(self.active)?.run.as_ref()?.notes.error.as_ref().filter(|e| settings::explain_errors() && !e.why.is_empty())?;
+        let notes = &self.tabs.get(self.active)?.run.as_ref()?.notes;
+        let e = notes.shown().filter(|_| settings::explain_errors())?;
         let name = HighlightStyle { background_color: Some(Theme::hover_row()), color: Some(Theme::syntax(syntax::Highlight::String)), ..Default::default() };
         let lines = e.why.iter().map(|w| StyledText::new(w.text.clone()).with_highlights(w.names.iter().map(|r| (r.clone(), name))));
         let up = if grid { self.blank_rows as f32 * super::CELL_H } else { 0. };
@@ -284,7 +314,11 @@ impl TerminalPanel {
                 .bg(Theme::console_bg())
                 .text_size(ui_px(12.5))
                 .text_color(Theme::text_muted())
-                .child(div().flex_1().min_w_0().flex().flex_col().children(lines))
+                .child(div().flex_1().min_w_0().flex().flex_col().children(lines).children(notes.crash.as_ref().map(|_| {
+                    let link = div().id("create-crash-test").text_color(super::hsla(super::link_color())).underline().cursor_pointer();
+                    let link = link.child(tr("Create Test from This Crash")).on_click(cx.listener(|_, _, _, cx| cx.emit(RunEvent::CreateCrashTest)));
+                    div().flex().child(link)
+                })))
                 .child(
                     div()
                         .id("run-note-close")

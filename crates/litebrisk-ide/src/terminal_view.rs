@@ -89,6 +89,7 @@ struct RunTab {
     trace: Option<std::rc::Rc<TracePaths>>,
     /// What its output says: the server's address, the last error in plain words.
     notes: run_notes::Notes,
+    _files: run::stacks::RunFiles,
 }
 
 impl Tab {
@@ -164,6 +165,8 @@ pub enum RunEvent {
     RerunFailedRequested,
     /// Run Again and Stop Here: debug this run, or this test, until it fails.
     RepeatFailure(Box<repeat_failure::FailureToRepeat>),
+    /// What Changed Since It Passed, for the test with this id.
+    CompareWithGoodRun(String),
     /// Right click on a node of the test tree.
     TestMenu(Box<repeat_failure::TestMenu>),
     /// The `⋮` of the test tree.
@@ -172,6 +175,8 @@ pub enum RunEvent {
     RunTests(Box<run::RunConfig>),
     /// This tab shows another error: the workspace looks for its cause ([`TerminalPanel::error_source`]).
     ErrorSeen(u64),
+    /// "Create Test from This Crash" under the error of the active tab.
+    CreateCrashTest,
     /// A right click in the console: show its menu here.
     ConsoleMenu(Point<Pixels>),
 }
@@ -439,6 +444,7 @@ impl TerminalPanel {
                                         let mut tests = r.tests.as_mut().map(|t| t.finish(ok));
                                         if let Some(t) = tests.as_mut() {
                                             t.failures = test_failures::failures(&this.root, r);
+                                            t.env = r.cmd.env.clone();
                                             // The history of unreliable tests knows Python code only.
                                             if r.cfg.kind.is_node() {
                                                 t.outcomes.clear();
@@ -602,6 +608,7 @@ sys.exit(r)";
             shell: String::new(),
             dir: self.root.clone(),
             run: Some(RunTab {
+                _files: run::stacks::RunFiles::of(&cmd),
                 name: name.clone(),
                 cfg,
                 cmd,

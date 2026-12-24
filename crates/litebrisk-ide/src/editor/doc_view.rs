@@ -15,7 +15,7 @@ thread_local! {
 }
 
 /// Python highlighting of a code block, as `StyledText` ranges.
-fn code_highlights(code: &str) -> Vec<(std::ops::Range<usize>, HighlightStyle)> {
+pub(crate) fn code_highlights(code: &str) -> Vec<(std::ops::Range<usize>, HighlightStyle)> {
     PYTHON.with(|p| {
         let mut p = p.borrow_mut();
         let tree = p.get_or_insert_with(|| SyntaxTree::new(Lang::Python));

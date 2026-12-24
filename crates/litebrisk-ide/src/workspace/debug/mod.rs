@@ -11,7 +11,7 @@ use crate::theme::ui_px;
 use crate::theme::{mono_font, Theme};
 use dap::attach::{process_lines, process_target};
 use dap::console::{common_prefix, completion_start, order_completions};
-use dap::exceptions::{exception_args, exception_name, failure_args, ExcClass};
+use dap::exceptions::{self, exception_args, exception_name, failure_args, ExcClass};
 use dap::source::{hover_expression, inline_values, statement_text, targets_on_statement};
 use dap::values::{decode_hex_repr, full_value_expression, python_order, return_label};
 use dap::{Client, Event, Frame, Launch, SourceBreakpoint, Variable};
@@ -37,6 +37,8 @@ mod session;
 mod sessions;
 #[cfg(feature = "smoke")]
 mod smoke;
+mod temp_prints;
+mod value_history;
 mod value_stops;
 mod variables;
 mod window;
@@ -255,6 +257,8 @@ pub enum DebugEvent {
     ViewData(String, Arc<Client>, Option<i64>),
     /// View Value: a scratch editor tab with this title and text.
     OpenText(String, String),
+    /// The values of this recording, in a tab.
+    ShowHistory(u64),
     /// A link in the console: the file at a 1-based line, focused.
     OpenAt(PathBuf, usize),
     /// Not a value under the mouse: the editor's documentation hover.
@@ -330,6 +334,9 @@ impl Workspace {
             }
             DebugEvent::ClearMarks(marked) => self.clear_debug_marks(marked, cx),
             DebugEvent::Ended => {
+                if !self.any_debug_live(cx) {
+                    self.end_prints(None, cx);
+                }
                 self.show_all_verified(cx);
                 self.show_waiting_session(window, cx);
             }
@@ -366,6 +373,7 @@ impl Workspace {
                 });
                 self.add_tab(Tab::Editor(ed));
             }
+            DebugEvent::ShowHistory(id) => self.show_value_history(source, *id, window, cx),
             DebugEvent::OpenAt(p, line) => self.open_console_link(p, *line, window, cx),
             DebugEvent::QuickDoc(ed, pos, at) => self.quick_doc(ed.clone(), Some((*pos, *at)), cx),
             DebugEvent::VarMenu(i, pos) => self.var_menu(*i, *pos, cx),
@@ -387,6 +395,8 @@ pub struct Breakpoints {
     /// Python Exception Breakpoint: stop on raised (even handled) / uncaught exceptions.
     pub exc_raised: bool,
     pub exc_uncaught: bool,
+    /// "On raised exceptions" leaves out those a library raises.
+    pub exc_ignore_libraries: bool,
     pub exc_classes: Vec<ExcClass>,
     /// Mute Breakpoints: none are sent (exception breakpoints neither); for this window only.
     pub muted: bool,
@@ -396,13 +406,18 @@ pub struct Breakpoints {
 
 impl Breakpoints {
     fn new(root: &Path) -> Self {
-        let (exc_raised, exc_uncaught) = load_exc(root);
-        Self { stored: load(root), exc_raised, exc_uncaught, exc_classes: load_exc_classes(root), muted: false, dialog: None }
+        let (exc_raised, exc_uncaught, exc_ignore_libraries) = load_exc(root);
+        Self { stored: load(root), exc_raised, exc_uncaught, exc_ignore_libraries, exc_classes: load_exc_classes(root), muted: false, dialog: None }
     }
 
     /// setExceptionBreakpoints arguments for the current settings.
     fn exception_args(&self) -> Value {
         exception_args(self.muted, self.exc_raised, self.exc_uncaught, &self.exc_classes)
+    }
+
+    /// Some raised exceptions are to be left out.
+    fn ignores_libraries(&self) -> bool {
+        self.exc_raised && self.exc_ignore_libraries || self.exc_classes.iter().any(|c| c.enabled && c.raised && c.ignore_libraries)
     }
 }
 
@@ -439,6 +454,8 @@ pub struct DebugModel {
     /// Stopped because of these: Stop When Value Changes.
     pub value_change: Option<value_stops::ValueChange>,
     pub value_stops: Vec<ValueStop>,
+    /// Record Values: those of this session and, once it ended, of the last one.
+    pub histories: Vec<value_history::ValueHistory>,
     next_value_stop: u64,
     /// The program is being told about them: it goes on when it knows.
     telling: Option<gpui::Task<()>>,
@@ -487,6 +504,14 @@ pub struct DebugModel {
     pub cell_names: Vec<(PathBuf, String)>,
 }
 
+/// A program that is paused on an exception.
+pub struct Failed {
+    pub client: Arc<Client>,
+    pub frames: Vec<Frame>,
+    pub error: String,
+    pub name: String,
+}
+
 pub enum ChooserKind {
     /// Smart Step Into on this thread.
     StepInto(i64),
@@ -525,6 +550,7 @@ impl DebugModel {
             exception: None,
             value_change: None,
             value_stops: Vec::new(),
+            histories: Vec::new(),
             next_value_stop: 0,
             telling: None,
             cwd: root.to_path_buf(),
@@ -726,12 +752,13 @@ fn exc_path() -> PathBuf {
     db::config_dir().join("exception_breakpoints.json")
 }
 
-/// (on raised, on uncaught) for the project; the default stops on uncaught only.
-fn load_exc(root: &Path) -> (bool, bool) {
+/// (on raised, on uncaught, raised ones not in libraries) for the project; the default stops on
+/// uncaught only.
+fn load_exc(root: &Path) -> (bool, bool, bool) {
     let v = std::fs::read_to_string(exc_path()).ok().and_then(|s| serde_json::from_str::<Value>(&s).ok());
     let p = v.as_ref().and_then(|v| v.get(root.to_string_lossy().to_lowercase()));
     let get = |k: &str, d: bool| p.and_then(|p| p.get(k)).and_then(Value::as_bool).unwrap_or(d);
-    (get("raised", false), get("uncaught", true))
+    (get("raised", false), get("uncaught", true), get("ignore_libraries", false))
 }
 
 fn load_exc_classes(root: &Path) -> Vec<ExcClass> {
@@ -746,19 +773,27 @@ fn load_exc_classes(root: &Path) -> Vec<ExcClass> {
     list.iter()
         .filter_map(|c| {
             let b = |k: &str, d: bool| c.get(k).and_then(Value::as_bool).unwrap_or(d);
-            Some(ExcClass { name: c.get("name")?.as_str()?.to_string(), raised: b("raised", true), uncaught: b("uncaught", true), enabled: b("enabled", true) })
+            Some(ExcClass {
+                name: c.get("name")?.as_str()?.to_string(),
+                raised: b("raised", true),
+                uncaught: b("uncaught", true),
+                ignore_libraries: b("ignore_libraries", false),
+                enabled: b("enabled", true),
+            })
         })
         .filter(|c| !c.name.is_empty())
         .collect()
 }
 
-fn save_exc(root: &Path, raised: bool, uncaught: bool, classes: &[ExcClass]) {
-    let classes: Vec<Value> = classes
+fn save_exc(root: &Path, b: &Breakpoints) {
+    let classes: Vec<Value> = b
+        .exc_classes
         .iter()
         .filter(|c| !c.name.trim().is_empty())
-        .map(|c| json!({"name": c.name.trim(), "raised": c.raised, "uncaught": c.uncaught, "enabled": c.enabled}))
+        .map(|c| json!({"name": c.name.trim(), "raised": c.raised, "uncaught": c.uncaught, "ignore_libraries": c.ignore_libraries, "enabled": c.enabled}))
         .collect();
-    store_project_entry(&exc_path(), root.to_string_lossy().to_lowercase(), Some(json!({"raised": raised, "uncaught": uncaught, "classes": classes})));
+    let all = json!({"raised": b.exc_raised, "uncaught": b.exc_uncaught, "ignore_libraries": b.exc_ignore_libraries, "classes": classes});
+    store_project_entry(&exc_path(), root.to_string_lossy().to_lowercase(), Some(all));
 }
 
 /// The completion list under the console's input line.

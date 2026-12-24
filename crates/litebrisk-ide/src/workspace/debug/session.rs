@@ -11,6 +11,7 @@ impl Workspace {
         use Action as A;
         match action {
             A::ToggleBreakpoint => self.toggle_breakpoint_here(window, cx),
+            A::PrintUntilEnd => self.ask_print(window, cx),
             A::ViewBreakpoints => self.open_bp_dialog(cx),
             A::StopAllDebugSessions => self.stop_all_debug(cx),
             A::MuteBreakpoints => self.toggle_mute_breakpoints(cx),
@@ -484,6 +485,7 @@ impl DebugModel {
         self.console.clear();
         self.console_changed(false);
         self.frames.clear();
+        self.histories.clear();
         self.idle_watches();
         self.tab = DebugTab::Console;
         self.info(intro);
@@ -728,6 +730,7 @@ impl DebugModel {
                     .then(|| body.get("text").or_else(|| body.get("description")).and_then(Value::as_str).unwrap_or("exception").to_string());
                 match self.hunted.clone() {
                     Some(repeat) if exception.is_some() => self.check_failure(thread, exception, repeat, cx),
+                    None if exception.is_some() && self.breakpoints.read(cx).ignores_libraries() => self.check_library(thread, exception, cx),
                     _ => self.stopped(thread, exception, cx),
                 }
             }
@@ -754,6 +757,52 @@ impl DebugModel {
             _ => {}
         }
         cx.notify();
+    }
+
+    /// Ignore library files: goes on when the project's code did not raise the exception.
+    fn check_library(&mut self, thread: i64, exception: Option<String>, cx: &mut Context<Self>) {
+        let Some(s) = &self.session else { return };
+        let client = s.client.clone();
+        let gen = self.gen;
+        cx.spawn(async move |this, cx| {
+            let ask = async {
+                let info = client.request("exceptionInfo", json!({"threadId": thread})).await.ok()?.ok()?;
+                if info.get("breakMode").and_then(Value::as_str) != Some("always") {
+                    return None;
+                }
+                let frames = client.request("stackTrace", json!({"threadId": thread, "levels": 1})).await.ok()?.ok()?;
+                let frame = dap::parse_frames(&frames).first()?.id;
+                let args = json!({"expression": exceptions::RAISED, "frameId": frame, "context": "clipboard"});
+                let reply = client.request("evaluate", args).await.ok()?.ok()?;
+                exceptions::raised(&dap::parse_evaluate(&reply).0)
+            };
+            let raised = ask.await;
+            let _ = this.update(cx, |this, cx| {
+                if this.gen != gen || this.state().is_none_or(|s| s == State::Ended) {
+                    return;
+                }
+                // Without a word about it, better to stop once too often.
+                let library = raised.is_some_and(|r| !this.is_own_file(&r.file) && {
+                    let b = this.breakpoints.read(cx);
+                    !exceptions::stops_in_libraries(b.exc_raised.then_some(b.exc_ignore_libraries), &b.exc_classes, &r)
+                });
+                if library {
+                    // A step the exception came in the way of goes on as one.
+                    let command = if this.commanded.is_some_and(|(_, step)| step) { "next" } else { "continue" };
+                    this.request(command, json!({"threadId": thread}), cx);
+                } else {
+                    this.stopped(thread, exception, cx);
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
+    /// A file of the project, as the program names it, or one of the folder the program runs in.
+    fn is_own_file(&self, file: &str) -> bool {
+        let file = self.remote.as_ref().and_then(|m| m.to_local(file)).unwrap_or_else(|| file.to_string());
+        [&self.root, &self.cwd].iter().any(|dir| run::traceback::in_project(dir, &file))
     }
 
     /// The program stopped on `thread` (on an `exception`): show where.
@@ -784,6 +833,20 @@ impl DebugModel {
         if let Some(t) = self.started {
             cx.emit(DebugEvent::ProgramEnded(t.elapsed()));
         }
+    }
+
+    /// While it is paused: the debugger and the frame it stands in.
+    pub(in crate::workspace) fn paused_client(&self) -> Option<(Arc<Client>, i64)> {
+        self.paused_thread()?;
+        Some((self.session.as_ref()?.client.clone(), self.frames.first()?.id))
+    }
+
+    /// Paused on an exception: what a snapshot of it is made from.
+    pub(in crate::workspace) fn for_snapshot(&self) -> Option<Failed> {
+        self.paused_thread()?;
+        let error = self.exception.clone()?;
+        let client = self.session.as_ref()?.client.clone();
+        (!self.frames.is_empty()).then(|| Failed { client, frames: self.frames.clone(), error, name: self.name.clone() })
     }
 
     /// Stopped on an exception: its type, message and traceback (DAP exceptionInfo).

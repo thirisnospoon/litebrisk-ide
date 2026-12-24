@@ -114,33 +114,21 @@ impl Workspace {
         let files = self.project_python_files(&self.root.clone());
         let (root, runner) = (self.root.clone(), self.runs.file.test_runner);
         let python = self.interpreter(cx).map(|i| i.path);
-        let task = cx.background_executor().spawn(async move {
-            let file = test_file_for(&root, &src, &files);
-            let module = lsp::module_name(&root, &src).unwrap_or_else(|| stem_of(&src));
-            let old = search::read_text(&file).map(|t| t.replace("\r\n", "\n"));
-            let installed = python.and_then(|p| run::env::installed::installed(&p)).unwrap_or_default();
-            let style = Style {
-                unittest: match (&old, runner) {
-                    (Some(t), _) if !t.trim().is_empty() => uses_unittest(t).unwrap_or(runner == Some(run::TestRunner::Unittest)),
-                    (_, Some(r)) => r == run::TestRunner::Unittest,
-                    _ => !installed.contains("pytest") && style_of_project(&files) == Some(true),
-                },
-                async_mark: [("pytest-asyncio", "asyncio"), ("anyio", "anyio")].into_iter().find(|(p, _)| installed.contains(*p)).map(|(_, m)| m),
-            };
-            (file, module, style)
-        });
+        let task = cx.background_executor().spawn(async move { test_place(&root, &src, &files, runner, python) });
         cx.spawn_in(window, async move |this, cx| {
             let (file, module, style) = task.await;
-            let _ = this.update_in(cx, |this, window, cx| this.write_test(&subject, &file, &module, style, window, cx));
+            let write = |old: &str, place: Place| test_case::write(&subject, &module, style, old, place);
+            let _ = this.update_in(cx, |this, window, cx| this.write_test(&file, &write, window, cx));
         })
         .detach();
     }
 
-    fn write_test(&mut self, subject: &Subject, file: &Path, module: &str, style: Style, window: &mut Window, cx: &mut Context<Self>) {
+    /// Puts what `write` makes of the text of the test module `file` into it, and shows it.
+    pub(super) fn write_test(&mut self, file: &Path, write: &dyn Fn(&str, Place) -> Option<test_case::Written>, window: &mut Window, cx: &mut Context<Self>) {
         let failed = |e: String| trf("Cannot create {file}: {e}", &[("file", &file.display().to_string()), ("e", &e)]);
         let place = |text: &str, line: &str| index::imports::place(text, line, &|top| self.first_party(top));
         if !file.exists() {
-            let Some(new) = test_case::write(subject, module, style, "", &place) else { return };
+            let Some(new) = write("", &place) else { return };
             // `create_new`: a file that came to be meanwhile is not overwritten.
             let made = std::fs::OpenOptions::new().write(true).create_new(true).open(file).and_then(|mut f| std::io::Write::write_all(&mut f, new.text.as_bytes()));
             if let Err(e) = made {
@@ -156,7 +144,7 @@ impl Workspace {
         let Some(ed) = self.active_editor().filter(|e| e.read(cx).path.as_deref() == Some(file)).cloned() else { return };
         let old = ed.read(cx).text_string();
         let place = |text: &str, line: &str| index::imports::place(text, line, &|top| self.first_party(top));
-        let Some(new) = test_case::write(subject, module, style, &old, &place) else {
+        let Some(new) = write(&old, &place) else {
             return self.show_toast(tr("The test file could not be read").into(), true, cx);
         };
         let there = new.text == old;
@@ -182,6 +170,26 @@ impl Workspace {
         }
         cx.notify();
     }
+}
+
+/// Says where an import goes in a text.
+pub(super) type Place<'a> = &'a dyn Fn(&str, &str) -> (Range<usize>, String);
+
+/// Where the tests of the module `src` are, what they import it as and how they are written.
+pub(super) fn test_place(root: &Path, src: &Path, files: &[PathBuf], runner: Option<run::TestRunner>, python: Option<PathBuf>) -> (PathBuf, String, Style) {
+    let file = test_file_for(root, src, files);
+    let module = lsp::module_name(root, src).unwrap_or_else(|| stem_of(src));
+    let old = search::read_text(&file).map(|t| t.replace("\r\n", "\n"));
+    let installed = python.and_then(|p| run::env::installed::installed(&p)).unwrap_or_default();
+    let style = Style {
+        unittest: match (&old, runner) {
+            (Some(t), _) if !t.trim().is_empty() => uses_unittest(t).unwrap_or(runner == Some(run::TestRunner::Unittest)),
+            (_, Some(r)) => r == run::TestRunner::Unittest,
+            _ => !installed.contains("pytest") && style_of_project(files) == Some(true),
+        },
+        async_mark: [("pytest-asyncio", "asyncio"), ("anyio", "anyio")].into_iter().find(|(p, _)| installed.contains(*p)).map(|(_, m)| m),
+    };
+    (file, module, style)
 }
 
 /// The function, method or class at the caret.

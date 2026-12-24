@@ -111,6 +111,7 @@ actions! {
     CodeComplexity => "Complexity…", "Code Quality";
     UpgradePython => "Upgrade to a Newer Python…", "Code Quality";
     SlowImports => "Slow Imports", "Code Quality";
+    FindMemoryLeaks => "Find Memory Leaks", "Run";
     CompareSpeed => "Compare Speed…", "Code Quality";
     RepeatTest => "Run Test Repeatedly…", "Code Quality";
     LocateDuplicates => "Locate Duplicates…", "Analyze Code";
@@ -305,13 +306,18 @@ actions! {
     TestChanges => "Run Tests for Changes…", "Run";
 
     AnalyzeStackTrace => "Analyze Stack Trace…", "Run";
+    ShowCallGraph => "Call Graph of the Last Profile", "Run";
+    SaveErrorSnapshot => "Save Error Snapshot…", "Run";
+    FindLogSource => "Find the Code That Wrote This Line", "Navigate";
     ShareError => "Share Error…", "Run";
+    CreateCrashTest => "Create Test from This Crash", "Run";
     OpenRunServer => "Open in Browser", "Run";
     RunWithCoverage => "Run with Coverage", "Run";
     Profile => "Profile", "Run";
     SelectRunConfiguration => "Run…", "Run";
     EditRunConfigurations => "Edit Configurations", "Run";
     ToggleBreakpoint => "Toggle Line Breakpoint", "Run";
+    PrintUntilEnd => "Print Until the Program Ends…", "Run";
     ViewBreakpoints => "View Breakpoints", "Run";
     MuteBreakpoints => "Mute Breakpoints", "Run";
     StepOver => "Step Over", "Run";

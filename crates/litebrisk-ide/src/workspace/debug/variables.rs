@@ -3,6 +3,7 @@
 use super::cells::is_ipython_name;
 use super::*;
 use i18n::{tr, trf};
+use run::as_code;
 
 impl Workspace {
     /// Mouse rest on a name while paused: its value in the editor's hover popup. False when
@@ -78,6 +79,9 @@ impl Workspace {
             }),
         ));
         v.push(item(i18n::mark("Copy Value"), "Ctrl+C", true, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_value(i, cx)))));
+        let python = d.can_watch_values() && has_expr;
+        let recording = d.row_expression(i).and_then(|e| d.recording(&e).map(|h| h.id));
+        v.push(item(i18n::mark("Copy as Python Code"), "", python, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_as_code(i, cx)))));
         v.push(item(i18n::mark("Copy as Expression"), "", has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.copy_as_expression(i, cx)))));
         v.push(item(i18n::mark("View Value"), "", paused && has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.view_value(i, cx)))));
         v.push(Entry::Separator);
@@ -87,7 +91,14 @@ impl Workspace {
             v.push(item(i18n::mark("Add to Watches"), "", has_expr, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.add_row_to_watches(i, cx)))));
         }
         let watch = Rc::new(move |this: &mut Self, _: &mut Window, cx: &mut Context<Self>| this.debug.update(cx, |d, cx| d.watch_value(i, cx)));
-        v.push(item(i18n::mark("Stop When Value Changes"), "", has_expr && self.debug.read(cx).can_watch_values(), watch));
+        v.push(item(i18n::mark("Stop When Value Changes"), "", python, watch));
+        match recording {
+            Some(id) => {
+                v.push(item(i18n::mark("Show Recorded Values"), "", true, Rc::new(move |this, _, cx| this.debug.update(cx, |_, cx| cx.emit(DebugEvent::ShowHistory(id))))));
+                v.push(item(i18n::mark("Stop Recording Values"), "", true, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.stop_recording(id, cx)))));
+            }
+            None => v.push(item(i18n::mark("Record Values"), "", python, Rc::new(move |this, _, cx| this.debug.update(cx, |d, cx| d.record_value(i, cx))))),
+        }
         self.open_menu(pos, v, cx);
     }
 }
@@ -470,8 +481,13 @@ impl DebugModel {
     /// tree's truncated repr: evaluated in the program, hex-encoded so no repr mangles it.
     fn full_value(&mut self, i: usize, cx: &mut Context<Self>, done: impl FnOnce(&mut Self, Result<String, String>, &mut Context<Self>) + 'static) {
         let Some(expr) = self.row_expression(i) else { return };
+        self.evaluate_text(full_value_expression(&expr), cx, done);
+    }
+
+    /// Evaluates `expression`, whose value is the hex of a text, in the frame that is shown.
+    pub(super) fn evaluate_text(&mut self, expression: String, cx: &mut Context<Self>, done: impl FnOnce(&mut Self, Result<String, String>, &mut Context<Self>) + 'static) {
         let Some(s) = self.session.as_ref().filter(|s| matches!(s.state, State::Paused(_))) else { return };
-        let mut args = json!({"expression": full_value_expression(&expr), "context": "clipboard"});
+        let mut args = json!({"expression": expression, "context": "clipboard"});
         if let Some(f) = self.frames.get(self.frame) {
             args["frameId"] = json!(f.id);
         }
@@ -489,6 +505,25 @@ impl DebugModel {
             });
         })
         .detach();
+    }
+
+    /// The value as Python code that makes an equal one, with its imports.
+    pub(in crate::workspace) fn copy_as_code(&mut self, i: usize, cx: &mut Context<Self>) {
+        let Some(expr) = self.row_expression(i) else { return };
+        let ask = format!("{}.answer(({expr}))", dap::inject::module(as_code::NAME, as_code::MODULE));
+        self.evaluate_text(ask, cx, move |_, reply, cx| match reply.and_then(|r| as_code::parse(&r).ok_or(r)) {
+            Ok(code) => {
+                cx.write_to_clipboard(gpui::ClipboardItem::new_string(code.text()));
+                cx.emit(match code.todo.len() {
+                    0 => DebugEvent::Status(trf("Copied {expression} as Python code", &[("expression", &expr)])),
+                    n => DebugEvent::Toast(
+                        trf("Copied {expression} as Python code. {n} values in it have no code: they are left as TODO names, with comments on what stood there.", &[("expression", &expr), ("n", &n.to_string())]),
+                        false,
+                    ),
+                });
+            }
+            Err(e) => cx.emit(DebugEvent::Toast(trf("Cannot copy {expression} as Python code: {error}", &[("expression", &expr), ("error", &e)]), true)),
+        });
     }
 
     pub(in crate::workspace) fn copy_as_expression(&mut self, i: usize, cx: &mut Context<Self>) {

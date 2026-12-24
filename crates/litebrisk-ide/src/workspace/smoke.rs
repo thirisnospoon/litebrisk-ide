@@ -59,8 +59,10 @@ mod pycon;
 mod pyproj;
 mod refactor;
 mod reformat;
+mod failure;
 mod run_errors;
 mod run_help;
+mod run_insight;
 mod run_term;
 mod run_tpl;
 mod scope;
@@ -307,6 +309,12 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_STARTUP").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.startup_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_FAILURE").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.failure_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_RUNINSIGHT").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.run_insight_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_STACKS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.stacks_smoke(window, cx));

@@ -370,6 +370,66 @@ pub fn masked_value(name: &str, value: &str) -> String {
     bullets(value, &scan(value, true, false))
 }
 
+/// Whether a value called `name` must not leave this computer.
+pub fn names_secret(name: &str) -> bool {
+    let key = name.trim().to_ascii_lowercase().replace([' ', '-', '.'], "_");
+    secret_name(&key) || key.ends_with("_key") || ["authorization", "cookie", "sessionid", "session_id", "csrf", "jwt", "bearer"].iter().any(|w| key.contains(w))
+}
+
+/// `text` for a file that leaves this computer, and the secrets that were in it: what looks like
+/// one, and in a printed dict or object every value whose name says so, however it looks.
+pub fn without_secrets(text: &str) -> (String, Vec<String>) {
+    let c: Vec<char> = text.chars().collect();
+    if text.contains("PRIVATE KEY-----") {
+        return ("•••".into(), vec![text.to_string()]);
+    }
+    let mut hidden = scan_part(text, true, false);
+    let word = |ch: char| ch.is_alphanumeric() || matches!(ch, '_' | '-');
+    let mut i = 0;
+    while i < c.len() {
+        let start = i;
+        i += c[i..].iter().take_while(|ch| word(**ch)).count().max(1);
+        if !word(c[start]) || !names_secret(&c[start..i].iter().collect::<String>()) {
+            continue;
+        }
+        let quoted = c.get(i).copied().filter(|q| matches!(q, '\'' | '"'));
+        let spaces = |at: usize| at + c[at.min(c.len())..].iter().take_while(|ch| **ch == ' ').count();
+        let mut at = spaces(i + usize::from(quoted.is_some()));
+        if !c.get(at).is_some_and(|ch| matches!(ch, ':' | '=') || quoted.is_some() && *ch == ',') {
+            continue;
+        }
+        at = spaces(at + 1);
+        // `b'…'`, `r"…"`.
+        at += usize::from(c.get(at).is_some_and(|ch| ch.is_ascii_alphabetic()) && c.get(at + 1).is_some_and(|q| matches!(q, '\'' | '"')));
+        let end = match c.get(at).copied() {
+            Some(q @ ('\'' | '"')) => {
+                at += 1;
+                (at..c.len()).find(|&e| c[e] == q && c[e - 1] != '\\').unwrap_or(c.len())
+            }
+            _ => (at..c.len()).find(|&e| c[e].is_whitespace() || matches!(c[e], ',' | ')' | '}' | ']' | ';')).unwrap_or(c.len()),
+        };
+        let value: String = c[at.min(end)..end].iter().collect();
+        if !value.is_empty() && !matches!(value.as_str(), "None" | "True" | "False" | "str" | "bytes") {
+            hidden.push(at..end);
+            i = end;
+        }
+    }
+    hidden.sort_by_key(|r| (r.start, std::cmp::Reverse(r.end)));
+    let (mut out, mut at, mut found) = (String::new(), 0, Vec::new());
+    for r in hidden {
+        if r.end <= at {
+            continue;
+        }
+        let from = r.start.max(at);
+        out.extend(&c[at..from]);
+        out.push_str("•••");
+        found.push(c[from..r.end].iter().collect());
+        at = r.end;
+    }
+    out.extend(&c[at..]);
+    (out, found)
+}
+
 /// What a line of `code` gave, as it may be drawn beside it: like [`masked`], and every string
 /// and random-looking word of it when a name in the code says that it is a secret.
 pub fn masked_result(code: &str, value: &str) -> String {
@@ -620,7 +680,7 @@ pub fn forget_revealed() {
 
 #[cfg(test)]
 mod tests {
-    use super::{masked_message, scan};
+    use super::{masked_message, scan, without_secrets};
 
     fn hidden(line: &str, env: bool) -> Vec<String> {
         let c: Vec<char> = line.chars().collect();
@@ -639,6 +699,23 @@ mod tests {
         assert_eq!(hidden(&format!("BOT={tg}"), false), vec![tg]);
         let jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
         assert_eq!(hidden(jwt, false), vec![jwt]);
+    }
+
+    #[test]
+    fn nothing_secret_leaves_the_computer() {
+        let clean = |t: &str| without_secrets(t).0;
+        assert_eq!(without_secrets("{'password': 'hunter', 'user': 'ї'}"), ("{'password': '•••', 'user': 'ї'}".into(), vec!["hunter".to_string()]));
+        assert_eq!(clean("User(name='x', token=b'a\\'b', age=5)"), "User(name='x', token=••• age=5)");
+        assert_eq!(clean("[('API_KEY', 'abc'), ('b', 1)]"), "[('API_KEY', '•••'), ('b', 1)]");
+        assert_eq!(clean("Authorization: Bearer"), "Authorization: •••");
+        assert_eq!(clean("postgres://ann:pw12345@host/db"), "postgres://ann:•••@host/db");
+        for same in ["", "password=None", "def f(password: str, n):", "the password is wrong", "tokens", "secret"] {
+            assert_eq!(clean(same), same);
+        }
+        // Cut in the middle of a secret, and a long text.
+        assert_eq!(clean("{'secret': 'abc"), "{'secret': '•••");
+        let long = format!("{}'password': 'q'", "ї ".repeat(20_000));
+        assert!(clean(&long).ends_with("'password': '•••'"));
     }
 
     #[test]

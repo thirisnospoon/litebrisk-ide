@@ -93,7 +93,7 @@ impl Focusable for HistoryView {
 }
 
 /// "2026-12-22 14:05" in local time, for milliseconds in UTC.
-fn date_time(at: i64) -> String {
+pub(crate) fn date_time(at: i64) -> String {
     let secs = at.div_euclid(1000) + platform::clock::local_offset_secs();
     let of_day = secs.rem_euclid(86_400);
     format!("{} {:02}:{:02}", crate::editor::annotate::date(secs), of_day / 3600, of_day / 60 % 60)

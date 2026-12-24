@@ -38,12 +38,15 @@ impl ValueStop {
 /// What the last stop was for: the text, and the line that changed the value.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ValueChange {
+    pub title: &'static str,
     pub text: String,
     pub place: Option<(PathBuf, usize)>,
+    /// The recording that is complete.
+    pub history: Option<u64>,
 }
 
-fn why_not(name: &str, no: No) -> String {
-    let why = match no {
+pub(super) fn reason(no: No) -> String {
+    match no {
         No::Version(v) => trf("it needs Python 3.12 or newer, and this program runs on {version}", &[("version", &v)]),
         No::Computed => tr("it is computed each time it is read (a property)").into(),
         No::Items => tr("only items of a list, a dict or a deque can be watched").into(),
@@ -51,8 +54,7 @@ fn why_not(name: &str, no: No) -> String {
         No::Missing => tr("it is not a variable of this function or its module").into(),
         No::Busy => tr("other tools in the program, such as a profiler, take all places for it").into(),
         No::Other(e) => e,
-    };
-    trf("Cannot stop when {name} changes: {reason}", &[("name", name), ("reason", &why)])
+    }
 }
 
 impl DebugModel {
@@ -62,11 +64,39 @@ impl DebugModel {
     }
 
     pub(in crate::workspace) fn watch_value(&mut self, row: usize, cx: &mut Context<Self>) {
+        self.add_to_changes(row, changes::add, cx, |this, id, name, reply, cx| {
+            let text = match reply {
+                Ok(Added { function, only, .. }) => {
+                    let stop = ValueStop { id, name: name.clone(), enabled: true, function, only };
+                    let text = format!("{} {}", trf("The program stops when {name} changes.", &[("name", &name)]), stop.cost());
+                    this.value_stops.push(stop);
+                    this.send_value_stops(cx);
+                    cx.emit(DebugEvent::Toast(text.clone(), false));
+                    text
+                }
+                Err(no) => {
+                    let text = trf("Cannot stop when {name} changes: {reason}", &[("name", &name), ("reason", &reason(no))]);
+                    cx.emit(DebugEvent::Toast(text.clone(), true));
+                    text
+                }
+            };
+            this.info(text);
+        });
+    }
+
+    /// Asks the program to look at the value of this row (`expression`: how, by its number).
+    pub(super) fn add_to_changes(
+        &mut self,
+        row: usize,
+        expression: fn(u64, &str) -> String,
+        cx: &mut Context<Self>,
+        done: impl FnOnce(&mut Self, u64, String, Result<Added, No>, &mut Context<Self>) + 'static,
+    ) {
         let Some(name) = self.row_expression(row) else { return };
         let (Some(s), Some(frame)) = (&self.session, self.frames.get(self.frame)) else { return };
         self.next_value_stop += 1;
         let id = self.next_value_stop;
-        let rx = s.client.request("evaluate", json!({"expression": changes::add(id, &name), "frameId": frame.id, "context": "clipboard"}));
+        let rx = s.client.request("evaluate", json!({"expression": expression(id, &name), "frameId": frame.id, "context": "clipboard"}));
         cx.spawn(async move |this, cx| {
             let reply = match rx.await {
                 Ok(Ok(v)) => changes::added(v.get("result").and_then(Value::as_str).unwrap_or("")),
@@ -77,22 +107,7 @@ impl DebugModel {
                 if !this.is_live() {
                     return;
                 }
-                let text = match reply {
-                    Ok(Added { function, only, .. }) => {
-                        let stop = ValueStop { id, name: name.clone(), enabled: true, function, only };
-                        let text = format!("{} {}", trf("The program stops when {name} changes.", &[("name", &name)]), stop.cost());
-                        this.value_stops.push(stop);
-                        this.send_value_stops(cx);
-                        cx.emit(DebugEvent::Toast(text.clone(), false));
-                        text
-                    }
-                    Err(no) => {
-                        let text = why_not(&name, no);
-                        cx.emit(DebugEvent::Toast(text.clone(), true));
-                        text
-                    }
-                };
-                this.info(text);
+                done(this, id, name, reply, cx);
                 cx.notify();
             });
         })
@@ -101,7 +116,7 @@ impl DebugModel {
 
     /// Runs in the program also while it is not paused; the reply says nothing. debugpy does it
     /// beside its other work, so a Resume sent after it can come first ([`Self::told`]).
-    fn tell(&mut self, expression: String, cx: &mut Context<Self>) {
+    pub(super) fn tell(&mut self, expression: String, cx: &mut Context<Self>) {
         let Some(s) = &self.session else { return };
         let reply = s.client.request("evaluate", json!({"expression": expression, "context": "repl"}));
         let before = self.telling.take();
@@ -148,7 +163,7 @@ impl DebugModel {
 
     /// Before the debugger leaves a program that runs on.
     pub(super) fn drop_value_stops(&mut self, cx: &mut Context<Self>) {
-        if !self.value_stops.is_empty() {
+        if !self.value_stops.is_empty() || self.histories.iter().any(|h| h.live) {
             self.value_stops.clear();
             self.tell(changes::clear(), cx);
         }
@@ -156,7 +171,8 @@ impl DebugModel {
 
     /// At a stop: what changed, and which function ended meanwhile.
     pub(super) fn ask_value_news(&mut self, cx: &mut Context<Self>) {
-        let (Some(s), Some(frame), false) = (&self.session, self.frames.first(), self.value_stops.is_empty()) else { return };
+        let nothing = self.value_stops.is_empty() && !self.histories.iter().any(|h| h.live);
+        let (Some(s), Some(frame), false) = (&self.session, self.frames.first(), nothing) else { return };
         let rx = s.client.request("evaluate", json!({"expression": changes::take(), "frameId": frame.id, "context": "clipboard"}));
         cx.spawn(async move |this, cx| {
             let Ok(Ok(v)) = rx.await else { return };
@@ -169,10 +185,12 @@ impl DebugModel {
             });
         })
         .detach();
+        self.load_histories(cx);
     }
 
     fn value_news(&mut self, n: News) {
         match n {
+            News::Ended(id) if self.recording_ended(id) => {}
             News::Ended(id) => {
                 let Some(i) = self.value_stops.iter().position(|v| v.id == id) else { return };
                 let v = self.value_stops.remove(i);
@@ -193,7 +211,7 @@ impl DebugModel {
                 match &mut self.value_change {
                     // Two values changed by the same line.
                     Some(c) => c.text = format!("{}; {text}", c.text),
-                    None => self.value_change = Some(ValueChange { text, place }),
+                    None => self.value_change = Some(ValueChange { title: tr("Value changed"), text, place, history: None }),
                 }
             }
         }
@@ -214,7 +232,7 @@ impl DebugModel {
                 .bg(Theme::warning_bg())
                 .border_b_1()
                 .border_color(Theme::divider())
-                .child(div().flex_shrink_0().font_weight(gpui::FontWeight::BOLD).child(tr("Value changed")))
+                .child(div().flex_shrink_0().font_weight(gpui::FontWeight::BOLD).child(c.title))
                 .child(div().min_w_0().whitespace_nowrap().overflow_hidden().child(c.text.clone()))
                 .when_some(place, |d, (path, line)| {
                     let go = div()
@@ -225,6 +243,16 @@ impl DebugModel {
                         .child(tr("Show the Line"))
                         .on_click(cx.listener(move |_, _, _, cx| cx.emit(DebugEvent::OpenAt(path.clone(), line))));
                     d.child(div().flex_1()).child(go)
+                })
+                .when_some(c.history, |d, id| {
+                    let show = div()
+                        .id("dbg-value-history")
+                        .flex_shrink_0()
+                        .text_color(Theme::accent())
+                        .cursor_pointer()
+                        .child(tr("Show Values"))
+                        .on_click(cx.listener(move |_, _, _, cx| cx.emit(DebugEvent::ShowHistory(id))));
+                    d.child(div().flex_1()).child(show)
                 })
                 .into_any_element(),
         )

@@ -35,6 +35,8 @@ pub struct TestMenu {
     pub name: String,
     pub run: Option<run::RunConfig>,
     pub failure: Option<FailureToRepeat>,
+    /// The id of a Python test that failed.
+    pub failed: Option<String>,
     pub source: Option<(PathBuf, usize)>,
 }
 
@@ -83,6 +85,27 @@ impl TerminalPanel {
         (uri == LINK).then(|| Some(RunEvent::RepeatFailure(Box::new(self.failure_to_repeat()?))))
     }
 
+    /// The id of node `i`, without the number of a repeated run, when it is a Python test that failed.
+    fn failed_id(&self, t: &TestsView, i: usize) -> Option<String> {
+        let r = self.tabs.get(self.active)?.run.as_ref().filter(|r| !r.running && !r.cfg.kind.is_node())?;
+        let feed = t.tree();
+        let node = feed.tree.nodes.get(i).filter(|n| r.tests.is_some() && n.is_test && matches!(n.status, TestStatus::Failed | TestStatus::Error))?;
+        Some(run::pytest::split_run(&node.id).0.to_string())
+    }
+
+    /// What Changed Since It Passed under a failed test's report.
+    pub(super) fn render_compare_link(&self, t: &TestsView, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
+        let id = self.failed_id(t, t.selected)?;
+        let link = div()
+            .id("compare-good-run")
+            .text_color(super::hsla(super::link_color()))
+            .underline()
+            .cursor_pointer()
+            .child(tr("What Changed Since It Passed"))
+            .on_click(cx.listener(move |_, _, _, cx| cx.emit(RunEvent::CompareWithGoodRun(id.clone()))));
+        Some(div().min_h(px(super::CELL_H)).flex().child(link).into_any_element())
+    }
+
     /// The link under a failed test's report.
     pub(super) fn render_repeat_link(&self, t: &TestsView, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
         let failure = self.failed_test(t, t.selected).filter(|_| settings::repeat_failure())?;
@@ -107,7 +130,7 @@ impl TerminalPanel {
             let Some(n) = f.tree.nodes.get(i) else { return };
             (n.name.clone(), node_location(&f.tree, i))
         };
-        let menu = TestMenu { at, name, run: self.node_config(i), failure: self.failed_test(t, i), source };
+        let menu = TestMenu { at, name, run: self.node_config(i), failure: self.failed_test(t, i), failed: self.failed_id(t, i), source };
         cx.emit(RunEvent::TestMenu(Box::new(menu)));
         cx.notify();
     }
