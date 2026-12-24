@@ -28,6 +28,7 @@ pub mod regex_try;
 pub mod qr;
 pub mod run_anything;
 pub mod server;
+pub mod script_form;
 pub mod share;
 pub mod ssh;
 pub mod ssh_libs;
