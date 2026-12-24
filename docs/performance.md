@@ -18,7 +18,7 @@ launch uses a fresh settings folder. Numbers are working sets unless noted.
 | ty language server, peak during that session (separate process) | 97 MB | not checked |
 | ruff, peak during that session (separate process) | 16 MB | not checked |
 | Medium project with ty and TypeScript's server, everything together (measured on 0.7.3) | about 300 MB | 400 MB |
-| Typing in a 5,000-line file with the language servers busy, key to frame (p95) | about 9 ms | 16 ms |
+| Typing in a 5,000-line file with the language servers busy, key to frame (p95) | about 10 ms | 16 ms |
 
 What these numbers do and do not say:
 
