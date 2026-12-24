@@ -254,8 +254,8 @@ pub(super) struct Problems {
     pub tab: ProblemsTab,
     /// The tabs do not all fit on a small screen.
     tabs: gpui::ScrollHandle,
-    /// The tab the strip was last scrolled to.
-    tab_seen: std::cell::Cell<Option<ProblemsTab>>,
+    /// The tab the strip was last scrolled to, and how wide the window and the strip were.
+    tab_seen: std::cell::Cell<Option<(ProblemsTab, gpui::Pixels, gpui::Pixels)>>,
     pub focus: FocusHandle,
     pub selected: usize,
     pub scroll: UniformListScrollHandle,
@@ -851,7 +851,7 @@ impl Workspace {
         cx.notify();
     }
 
-    pub(super) fn render_problems(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
+    pub(super) fn render_problems(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui::AnyElement {
         let rows = self.rows(cx);
         let n = rows.len();
         let file_name = self.active_editor().and_then(|e| e.read(cx).path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()));
@@ -897,7 +897,10 @@ impl Workspace {
             Some(n) => format!("{}  {n}", tr("Vulnerable Dependencies")),
             None => tr("Vulnerable Dependencies").into(),
         };
-        if self.problems.tab_seen.get() != Some(tab) {
+        // The chosen tab stays in view when the window gets narrower. The strip's width is that of
+        // the last frame (none before the first), so one more frame follows a change.
+        let seen = Some((tab, window.viewport_size().width, self.problems.tabs.bounds().size.width));
+        if self.problems.tab_seen.replace(seen) != seen {
             let at = match tab {
                 ProblemsTab::File => Some(0),
                 ProblemsTab::Project => Some(1),
@@ -908,12 +911,7 @@ impl Workspace {
             if let Some(i) = at {
                 self.problems.tabs.scroll_to_item(i);
             }
-            // Before the first layout GPUI cannot scroll the strip: try again next frame.
-            if self.problems.tabs.bounds().size.width > px(0.) {
-                self.problems.tab_seen.set(Some(tab));
-            } else {
-                cx.notify();
-            }
+            cx.on_next_frame(window, |_, _, cx| cx.notify());
         }
         let header = crate::ui_kit::tool_header()
             .gap(px(2.))

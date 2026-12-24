@@ -4348,7 +4348,7 @@ impl Render for Workspace {
             (BottomTool::Run, _) if self.runs.panel.is_some() => self.runs.panel.clone().unwrap().into_any_element(),
             (BottomTool::Git, _) => self.render_git_log(cx),
             (BottomTool::Find, _) => self.render_find_window(cx),
-            (BottomTool::Problems, _) => self.render_problems(cx),
+            (BottomTool::Problems, _) => self.render_problems(window, cx),
             (BottomTool::Debug, _) => self.render_debug(cx),
             (BottomTool::Services, _) => self.render_services(cx),
             (BottomTool::PythonConsole, _) => self.render_python_console(window, cx),

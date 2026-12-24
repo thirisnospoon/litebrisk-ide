@@ -27,8 +27,8 @@ fn title(c: &Cycle) -> String {
 
 fn how(m: Move) -> &'static str {
     match m {
-        Move::Typing => tr("only in annotations"),
-        Move::Functions => tr("only in functions"),
+        Move::Typing => tr("annotations only"),
+        Move::Functions => tr("functions only"),
     }
 }
 
