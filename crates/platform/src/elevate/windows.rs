@@ -72,6 +72,11 @@ fn wide(s: &OsStr) -> Vec<u16> {
     s.encode_wide().chain(Some(0)).collect()
 }
 
+/// Whether `target` is the resolved path `real`, but for the case of its letters.
+pub fn same_name(real: &Path, target: &Path) -> bool {
+    crate::fs::same_path(real, target)
+}
+
 /// Runs `exe` and waits for its exit code.
 pub fn run(exe: &Path, args: &[OsString], rights: Rights) -> Result<i32, Refusal> {
     let mut line = command_line(args);

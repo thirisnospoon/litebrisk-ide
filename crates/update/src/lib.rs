@@ -637,11 +637,17 @@ impl InstallLock {
     fn take(dir: &Path) -> Result<InstallLock, String> {
         let p = dir.join(LOCK_FILE);
         let f = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(&p).map_err(|e| format!("cannot write to {}: {e}", dir.display()))?;
-        match f.try_lock() {
-            Ok(()) => Ok(InstallLock { _file: f }),
-            Err(std::fs::TryLockError::WouldBlock) => Err(BUSY.into()),
-            Err(std::fs::TryLockError::Error(e)) => Err(format!("cannot lock {}: {e}", p.display())),
+        // On Linux a program being started shares this process's open files, and so a lock given
+        // back a moment ago, until it runs.
+        for last in [false, false, false, true] {
+            match f.try_lock() {
+                Ok(()) => return Ok(InstallLock { _file: f }),
+                Err(std::fs::TryLockError::WouldBlock) if last => break,
+                Err(std::fs::TryLockError::WouldBlock) => std::thread::sleep(std::time::Duration::from_millis(50)),
+                Err(std::fs::TryLockError::Error(e)) => return Err(format!("cannot lock {}: {e}", p.display())),
+            }
         }
+        Err(BUSY.into())
     }
 }
 

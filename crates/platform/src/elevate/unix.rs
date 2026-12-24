@@ -31,6 +31,12 @@ pub fn path_of(f: &File) -> Option<PathBuf> {
     std::fs::read_link(format!("/proc/self/fd/{}", f.as_raw_fd())).ok()
 }
 
+/// Whether `target` is the resolved path `real` as it is spelled. `fs::same_path` would follow the
+/// links in `target`, which are what this is to find.
+pub fn same_name(real: &Path, target: &Path) -> bool {
+    real == target
+}
+
 /// Runs `exe` and waits for its exit code. pkexec ends with 126 when the user closed its
 /// window and 127 when the rights were not given; [`Refusal`] has the same numbers.
 pub fn run(exe: &Path, args: &[OsString], rights: Rights) -> Result<i32, Refusal> {

@@ -50,8 +50,8 @@ pub fn move_path(from: &Path, to: &Path) -> std::io::Result<()> {
     }
 }
 
-/// Whether two paths name the same file as the file system compares names (ignoring case on
-/// Windows). Neither path is touched on disk.
+/// Whether two paths name the same file: on Windows by their spelling, ignoring case; on Linux
+/// also through links, for which the paths are looked at on the disk.
 pub fn same_path(a: &Path, b: &Path) -> bool {
     sys::same_path(a, b)
 }

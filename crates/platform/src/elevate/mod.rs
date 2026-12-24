@@ -157,7 +157,7 @@ fn replace_contents(target: &Path, old: &str, new: &str, source: &Path) -> Resul
         return Err(Refusal::Contents);
     }
     let mut f = sys::open(target, true).map_err(|_| if target.symlink_metadata().is_ok_and(|m| m.is_file()) { Refusal::Io } else { Refusal::NotTheFile })?;
-    if !f.metadata().is_ok_and(|m| m.is_file()) || !sys::path_of(&f).is_some_and(|p| crate::fs::same_path(&p, target)) {
+    if !f.metadata().is_ok_and(|m| m.is_file()) || !sys::path_of(&f).is_some_and(|p| sys::same_name(&p, target)) {
         return Err(Refusal::NotTheFile);
     }
     let before = read_all(&mut f).map_err(|_| Refusal::Io)?;
