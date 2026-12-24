@@ -144,7 +144,7 @@ fn with(mut all: Vec<Snapshot>, now: Snapshot) -> Vec<Snapshot> {
 }
 
 /// The type of a literal, when it says it all.
-fn literal(n: Node, text: &str) -> Option<&'static str> {
+pub(crate) fn literal(n: Node, text: &str) -> Option<&'static str> {
     Some(match n.kind() {
         "integer" => "int",
         "float" => "float",

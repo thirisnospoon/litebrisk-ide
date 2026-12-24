@@ -172,7 +172,7 @@ fn advice(p: &Project, file: usize, im: &Import, texts: &impl Fn(&str) -> Option
 }
 
 /// Whether other code takes the name from this module: by an import, or by a path in a string.
-fn is_shared(p: &Project, file: usize, im: &Import) -> bool {
+pub(crate) fn is_shared(p: &Project, file: usize, im: &Import) -> bool {
     let f = &p.files[file];
     if f.facts.exports.as_ref().is_some_and(|e| e.contains(&im.bound)) || f.facts.namespace {
         return true;
@@ -184,6 +184,49 @@ fn is_shared(p: &Project, file: usize, im: &Import) -> bool {
         });
         imported || g.facts.strings.iter().any(|(s, _)| s.contains('.') && p.dotted(s).is_some_and(|(t, n)| t == file && n == Some(im.bound.as_str())))
     })
+}
+
+/// The import of one name as a statement of its own.
+pub(crate) fn statement(im: &Import) -> String {
+    let bound = im.bound.as_str();
+    match im.name.as_deref() {
+        Some(n) if n == bound => format!("from {}{} import {n}", ".".repeat(im.level), im.module),
+        Some(n) => format!("from {}{} import {n} as {bound}", ".".repeat(im.level), im.module),
+        None if im.module.split('.').next() == Some(bound) => format!("import {}", im.module),
+        None => format!("import {} as {bound}", im.module),
+    }
+}
+
+/// The edit that takes the name of `im` out of its statement, or the statement out of the file.
+/// None when a comment or another statement on the line would be lost.
+pub(crate) fn without(text: &str, facts: &Facts, im: &Import) -> Option<(Range<usize>, String)> {
+    let stated = text.get(im.range.clone())?;
+    if im.shared {
+        if stated.contains('#') {
+            return None;
+        }
+        let left: Vec<String> = facts
+            .imports
+            .iter()
+            .filter(|i| i.range == im.range && i.bound != im.bound)
+            .map(|i| {
+                let n = i.name.as_deref().unwrap_or(&i.module);
+                if n == i.bound || i.name.is_none() && n.split('.').next() == Some(&i.bound) { n.to_string() } else { format!("{n} as {}", i.bound) }
+            })
+            .collect();
+        let new = match im.name {
+            Some(_) => format!("from {}{} import {}", ".".repeat(im.level), im.module, left.join(", ")),
+            None => format!("import {}", left.join(", ")),
+        };
+        return Some((im.range.clone(), new));
+    }
+    // The whole line goes, unless something else is on it.
+    let start = text[..im.range.start].rfind('\n').map_or(0, |i| i + 1);
+    let end = text[im.range.end..].find('\n').map_or(text.len(), |i| im.range.end + i + 1);
+    let alone = text[start..im.range.start].trim().is_empty() && text[im.range.end..end].trim().is_empty();
+    // An import between blank lines leaves only those after it.
+    let blank = text[..start].ends_with("\n\n") && text[end..].starts_with('\n');
+    alone.then(|| (start - usize::from(blank)..end, String::new()))
 }
 
 /// More functions than this, and the imports would be noise.
@@ -247,42 +290,8 @@ pub fn lazy(text: &str, line: usize, bound: &str) -> Option<Vec<(Range<usize>, S
         return None;
     }
     let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
-    let stated = text.get(im.range.clone())?;
-    let name = im.name.as_deref();
-    let alias = |n: &str| if n == bound { n.to_string() } else { format!("{n} as {bound}") };
-    let one = match name {
-        Some(n) => format!("from {}{} import {}", ".".repeat(im.level), im.module, alias(n)),
-        None if im.module.split('.').next() == Some(bound) => format!("import {}", im.module),
-        None => format!("import {} as {bound}", im.module),
-    };
-    let mut edits = Vec::new();
-    if im.shared {
-        let left: Vec<String> = facts
-            .imports
-            .iter()
-            .filter(|i| i.range == im.range && i.bound != bound)
-            .map(|i| {
-                let n = i.name.as_deref().unwrap_or(&i.module);
-                if n == i.bound || i.name.is_none() && n.split('.').next() == Some(&i.bound) { n.to_string() } else { format!("{n} as {}", i.bound) }
-            })
-            .collect();
-        if stated.contains('#') {
-            return None;
-        }
-        let new = match name {
-            Some(_) => format!("from {}{} import {}", ".".repeat(im.level), im.module, left.join(", ")),
-            None => format!("import {}", left.join(", ")),
-        };
-        edits.push((im.range.clone(), new));
-    } else {
-        // The whole line goes, unless something else is on it.
-        let start = text[..im.range.start].rfind('\n').map_or(0, |i| i + 1);
-        let end = text[im.range.end..].find('\n').map_or(text.len(), |i| im.range.end + i + 1);
-        if !text[start..im.range.start].trim().is_empty() || !text[im.range.end..end].trim().is_empty() {
-            return None;
-        }
-        edits.push((start..end, String::new()));
-    }
+    let one = statement(im);
+    let mut edits = vec![without(text, &facts, im)?];
     for b in bodies {
         let mut first = b.named_child(0)?;
         let doc = first.kind() == "expression_statement" && first.named_child(0).is_some_and(|s| s.kind() == "string");

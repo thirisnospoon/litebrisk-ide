@@ -35,7 +35,7 @@ pub fn has_package(python: &Path, package: &str) -> Option<bool> {
 }
 
 /// The plugin's folder, written once per IDE session (not on every test run).
-fn plugin_dir() -> std::io::Result<PathBuf> {
+pub(crate) fn plugin_dir() -> std::io::Result<PathBuf> {
     static READY: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     if let Some(d) = READY.get().filter(|d| d.join(format!("{PLUGIN_MODULE}.py")).is_file()) {
         return Ok(d.clone());
