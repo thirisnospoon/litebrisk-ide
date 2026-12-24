@@ -168,6 +168,16 @@ Code as Picture, the order of the tool window buttons.
 | Usages of an environment variable | `Alt+F7`, `Ctrl+B` in `.env` | same |
 | Inspections, their levels | Settings › Editor › Inspections; `Alt+Enter` on a finding | same |
 | Complexity | inspection, off by default; hint above the function | inspection is the same |
+| Values of a variable over time | Variables context menu; list and graph in a tab | none |
+| Test from a crash | link under the traceback in the Run window | none |
+| Value as Python code | Variables context menu, beside Copy as Expression | none |
+| Call graph | header of the Profiler, a tab with the diagram | same (Call Graph tab) |
+| Code of a log line | context menu of the line | none |
+| Exceptions of libraries | Breakpoints window, "Ignore library files" | same, same name |
+| Error snapshot | the exception's header in the Debug window; the file opens in a tab | none |
+| Print without editing | Run menu; context menu of a breakpoint | similar (logging breakpoint, removed once hit) |
+| Memory leaks | a tab of the Profiler | none |
+| What changed since a test passed | under a failed test's report and in its context menu | none |
 | Simplify nested conditions, values to Enum | `Alt+Enter` | first is the same |
 | Tabs per branch | automatic; Settings › Version Control | same |
 | Stop before a dangerous commit | Commit window, Before Commit | none |

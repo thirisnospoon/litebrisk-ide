@@ -580,6 +580,18 @@ Folder: empty. Needs a Python on the machine.
 
 Startup tasks that came with the project's files must ask first, then start (one of them after its Before launch step) without opening a window, and name a configuration that does not exist; after a restart of the IDE only the one that still ran goes on; nothing starts in a restricted project, and once trusted all start without a question; Stop ends them. Exits with 1 on a failed check. `ask` stops at the question, `line` at the line that says what was started, `settings` in the settings dialog.
 
+### `LITEBRISK_IDE_SMOKE_FAILURE=1`
+
+Folder: empty. Needs a Python on the machine and debugpy (`vendor/debugpy-lib`). Its script is in a folder with a space and Cyrillic letters.
+
+Records a variable of a loop and checks each value in the list; an exception inside `json` does not stop the program with "Ignore library files", one of the project does; Copy as Python Code of a list of dataclasses with a `Decimal` (the clipboard's text is put back; on a locked computer it cannot be read, and the smoke says that it skipped the text); an error snapshot: the preview, no password and no user name in it, a value that unfolds, the file, the file opened again, and four files that are not a snapshot; two memory snapshots of the paused program with 500 objects more in the second. Exits with 1 on a failed check. `=breakpoints`, `=history`, `=snapshot`, `=file` and `=memory` stop there and leave the window open.
+
+### `LITEBRISK_IDE_SMOKE_RUNINSIGHT=1`
+
+Folder: empty. Needs a Python 3.12 or newer; no packages.
+
+Runs a script that ends with an exception and creates a test with the same arguments, where a password is a marked place; prints a value from a line of a plain run and checks that the file did not change and the mark is gone with the program; finds the logging call of a log line, and nothing for a line of nobody; draws the calls of a profile, the project's functions only; compares two memory snapshots of a running program, then asks one that has ended; runs a unittest that passes, changes the code and a variable, and checks What Changed Since It Passed: the line, the variable's name, no value on the disk. Exits with 1 on a failed check. `=crash`, `=print`, `=log`, `=calls`, `=memory` and `=passed` stop there and leave the window open.
+
 ### `LITEBRISK_IDE_SMOKE_STACKS=1|hold|menu`
 
 Folder: empty. Needs a Python on the machine, and checks each version it finds.
