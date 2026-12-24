@@ -119,6 +119,7 @@ impl Workspace {
                     self.status = trf("Added a request to {file}", &[("file", REQUESTS_FILE)]);
                 }
             }
+            ApiEvent::Tree(title, text) => self.open_value_tree(title.clone(), text, window, cx),
             ApiEvent::Loaded => self.compare_ts_client(v, cx),
             ApiEvent::Client => {
                 let (from, known) = {

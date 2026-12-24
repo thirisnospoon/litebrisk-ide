@@ -34,6 +34,8 @@ pub enum ApiEvent {
     EnvMenu(Point<Pixels>),
     /// Requests as text, to be added to the project's file.
     Add(String),
+    /// Show this answer (its title, its text) as a tree.
+    Tree(String, String),
     /// The schema was read: is a client made from it out of date?
     Loaded,
     /// Make a TypeScript client, or make the known one again.
@@ -432,6 +434,7 @@ impl ApiView {
             ResponseEvent::Cancel(_) => this.stop(),
             ResponseEvent::Rerun(..) => this.send(cx),
             ResponseEvent::Status(s) => cx.emit(ApiEvent::Status(s.clone())),
+            ResponseEvent::Tree(title, text) => cx.emit(ApiEvent::Tree(title.clone(), text.clone())),
             ResponseEvent::Menu(..) => {}
         })
         .detach();

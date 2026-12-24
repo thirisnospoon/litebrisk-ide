@@ -12,7 +12,6 @@ use crate::ui_kit::OneLine as _;
 use gpui::prelude::*;
 use gpui::{div, px, AnyElement, Context, Entity, Window};
 use i18n::{tr, trf};
-use keymap::Action;
 use run::memory::{self, Growth, Snapshot};
 use run::RunKind;
 use std::path::{Path, PathBuf};

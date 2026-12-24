@@ -16,7 +16,6 @@ use gpui::{div, px, AnyElement, Context, Entity, FocusHandle, Focusable, KeyDown
 use i18n::{mark, tr, trf};
 use index::structural::{self, Found};
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::Duration;

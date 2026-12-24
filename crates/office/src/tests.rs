@@ -52,6 +52,7 @@ fn rich(r: &Rich) -> String {
             Style::Strike => ("~".to_string(), "~"),
             Style::Code => ("`".to_string(), "`"),
             Style::Link(u) => (format!("<{u}:"), ">"),
+            Style::Place(_) => unreachable!("only a template's preview has it"),
         };
         cuts.push((s.start, a));
         cuts.push((s.end, b.to_string()));
