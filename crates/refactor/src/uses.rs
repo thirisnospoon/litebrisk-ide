@@ -349,13 +349,19 @@ impl Finder<'_> {
         let name = family.name.as_str();
         let mut out = Vec::new();
         let mut ours: HashMap<usize, Vec<Range<usize>>> = HashMap::new();
-        for &c in &family.defs {
-            let Some(m) = p.module(c.file) else { continue };
-            for r in p.members(c, name) {
+        let mut files: Vec<usize> = family.defs.iter().map(|c| c.file).collect();
+        files.dedup();
+        out.extend(p.each(&files, |f| {
+            let m = p.module(f)?;
+            let defs = family.defs.iter().filter(|c| c.file == f);
+            let found = defs.flat_map(|c| p.members(*c, name)).map(|r| {
                 let binds = m.leaf(r.start).is_some_and(|n| n.parent().is_some_and(|p| matches!(p.kind(), "function_definition" | "class_definition" | "assignment")));
-                ours.entry(c.file).or_default().push(r.clone());
-                out.push(Use::sure(c.file, r, if binds { Role::Definition } else { Role::Use }));
-            }
+                Use::sure(f, r, if binds { Role::Definition } else { Role::Use })
+            });
+            Some(found.collect())
+        }));
+        for u in &out {
+            ours.entry(u.file).or_default().push(u.range.clone());
         }
         // What the family's classes inherit from: a mixin among them may use the member.
         let above: HashSet<ClassId> = family.all.iter().flat_map(|c| p.ancestors(*c).0).collect();

@@ -441,7 +441,7 @@ impl Finder<'_> {
 
         // --- Everybody else.
         let mut left = Vec::new();
-        let mut files: Vec<usize> = spaces.iter().map(|u| u.file).filter(|f| *f != file && Some(*f) != to).collect();
+        let mut files: Vec<usize> = spaces.iter().filter(|u| u.why.is_none()).map(|u| u.file).filter(|f| *f != file && Some(*f) != to).collect();
         files.dedup();
         let mut updated = 0;
         for f in files {

@@ -320,6 +320,11 @@ impl Project {
         !self.members(c, name).is_empty()
     }
 
+    /// Every class of the project that defines `name` itself.
+    fn defining(&self, name: &str) -> Vec<ClassId> {
+        self.scan(&[name], |m| m.classes().into_iter().filter(|c| self.defines(*c, name)).collect())
+    }
+
     /// The nearest class an instance of `c` gets `name` from.
     pub fn provider(&self, c: ClassId, name: &str) -> Option<ClassId> {
         std::iter::once(c).chain(self.ancestors(c).0).find(|k| self.defines(*k, name))
@@ -330,6 +335,8 @@ impl Project {
     /// With `whole` false only the seeds and what is below them.
     pub fn family(&self, seeds: &[ClassId], name: &str, whole: bool) -> Family {
         let mut f = Family { name: name.to_string(), ..Family::default() };
+        // Found once on all threads: a base can have thousands of classes below it.
+        let defining: HashSet<ClassId> = self.defining(name).into_iter().collect();
         let mut todo: Vec<ClassId> = seeds.to_vec();
         let mut near: HashSet<ClassId> = HashSet::new();
         let mut above: HashMap<ClassId, Vec<ClassId>> = HashMap::new();
@@ -351,7 +358,7 @@ impl Project {
                     }
                 }
                 above.insert(k, ancestors);
-                if self.defines(k, name) {
+                if defining.contains(&k) {
                     f.defs.insert(k);
                     if first {
                         near.insert(k);
@@ -360,7 +367,7 @@ impl Project {
             }
             for k in &group {
                 for a in above.get(k).into_iter().flatten() {
-                    if !f.all.contains(a) && self.defines(*a, name) && !next.contains(a) {
+                    if !f.all.contains(a) && defining.contains(a) && !next.contains(a) {
                         next.push(*a);
                     }
                 }
@@ -382,9 +389,8 @@ impl Project {
     pub fn by_shape(&self, family: &Family) -> Vec<ClassId> {
         let name = family.name.as_str();
         let own: Vec<(ClassId, bool)> = family.defs.iter().map(|c| (*c, self.is_protocol(*c))).collect();
-        let others: Vec<ClassId> = self.scan(&[name], |m| m.classes().into_iter().filter(|c| self.defines(*c, name)).collect());
         let mut out = Vec::new();
-        for c in others {
+        for c in self.defining(name) {
             if family.all.contains(&c) || self.cancelled() {
                 continue;
             }

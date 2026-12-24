@@ -6,7 +6,7 @@ use crate::calls::{node_at, CallSite, FuncId, Group};
 use crate::project::{Module, Project};
 use crate::rename::{apply, Change};
 use crate::target::own_parameters;
-use crate::uses::{in_libraries, Finder, Role, Why};
+use crate::uses::{in_libraries, Finder, Role, Use, Why};
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::path::PathBuf;
@@ -224,7 +224,8 @@ impl Finder<'_> {
             }
         }
         // A call inside a call is changed on its own first: the outer one takes its new text.
-        let mut calls = self.calls(g).await;
+        let uses = self.group_uses(g).await;
+        let mut calls = self.calls_among(&uses, g).await;
         calls.sort_by_key(|c| (c.file, c.range.len()));
         let mut inner: BTreeMap<usize, Vec<(Range<usize>, String)>> = BTreeMap::new();
         for c in &calls {
@@ -251,7 +252,7 @@ impl Finder<'_> {
             e.retain(|(r, _)| !calls.iter().any(|(c, _)| c.start <= r.start && r.end <= c.end));
             e.extend(calls);
         }
-        self.passed_on(g, &calls, &mut out).await;
+        self.passed_on(uses, &calls, &mut out);
         if let Some(family) = g.family.as_ref().filter(|_| !own_parameters(&g.name) && !sig::still_fits(&old, &new.params)) {
             let (has, unknown) = in_libraries(self, family, &g.name).await;
             let name = m.leaf(f.at).map_or(f.at..f.at, |n| n.byte_range());
@@ -335,13 +336,8 @@ impl Finder<'_> {
     }
 
     /// Places that pass the function on without calling it.
-    async fn passed_on(&self, g: &Group, calls: &[CallSite], out: &mut SignatureChange) {
+    fn passed_on(&self, uses: Vec<Use>, calls: &[CallSite], out: &mut SignatureChange) {
         let p = self.project;
-        let uses = match (&g.family, g.defs.first()) {
-            (Some(f), _) => self.member(f).await,
-            (None, Some(d)) => self.under_any_name(d.file, &g.name).await,
-            _ => return,
-        };
         for u in uses.into_iter().filter(|u| u.role == Role::Use && u.why.is_none()) {
             let Some(m) = p.module(u.file) else { continue };
             let Some(n) = m.leaf(u.range.start) else { continue };

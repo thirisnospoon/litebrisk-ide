@@ -609,6 +609,18 @@ fn a_signature_a_library_calls() {
 }
 
 #[test]
+fn a_variable_made_from_itself_many_times() {
+    let mut walk = String::from("def f(a, b):\n");
+    for _ in 0..40 {
+        walk.push_str("    a = b.up\n    b = a.up\n    a = a\n");
+    }
+    let t = Tmp::new("walk", &format!("== a.py\nclass C:\n    def up(self): ...\n{walk}def g(x):\n    k = C\n    if x: k = C\n    d = k\n    d.up(1)\n"));
+    let r = rename(&t, "a.py", "up(self)", "over");
+    assert_eq!(r.maybe.len(), 80);
+    assert!(r.after("a.py").contains("d.over(1)"));
+}
+
+#[test]
 fn unusual_code() {
     let t = Tmp::new(
         "unusual",

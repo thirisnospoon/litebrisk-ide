@@ -48,6 +48,15 @@ pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+/// What one search has looked at: names can lead back to themselves, and several ways to the
+/// same one.
+#[derive(Default)]
+struct Seen {
+    names: HashSet<(usize, String)>,
+    /// Variables by their first use, with what they stand for.
+    variables: HashMap<(usize, usize), Vec<Thing>>,
+}
+
 /// What a name or expression stands for.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Thing {
@@ -512,12 +521,12 @@ impl Project {
 
     /// What the module-level name `name` of a file stands for.
     pub fn global(&self, file: usize, name: &str) -> Vec<Thing> {
-        let mut seen = HashSet::new();
+        let mut seen = Seen::default();
         self.global_in(file, name, 0, &mut seen)
     }
 
-    fn global_in(&self, file: usize, name: &str, depth: usize, seen: &mut HashSet<(usize, String)>) -> Vec<Thing> {
-        if depth > DEPTH || !seen.insert((file, name.to_string())) {
+    fn global_in(&self, file: usize, name: &str, depth: usize, seen: &mut Seen) -> Vec<Thing> {
+        if depth > DEPTH || !seen.names.insert((file, name.to_string())) {
             return Vec::new();
         }
         let Some(m) = self.module(file) else { return vec![Thing::Unknown] };
@@ -542,10 +551,22 @@ impl Project {
     /// What a variable stands for, by everything that gives it a value.
     pub fn variable(&self, m: &Module, v: &Variable) -> Vec<Thing> {
         let name = v.uses.first().and_then(|u| m.text.get(u.range.clone())).unwrap_or("").to_string();
-        self.variable_in(m, v, &name, 0, &mut HashSet::new())
+        self.variable_in(m, v, &name, 0, &mut Seen::default())
     }
 
-    fn variable_in(&self, m: &Module, v: &Variable, name: &str, depth: usize, seen: &mut HashSet<(usize, String)>) -> Vec<Thing> {
+    fn variable_in(&self, m: &Module, v: &Variable, name: &str, depth: usize, seen: &mut Seen) -> Vec<Thing> {
+        let Some(key) = v.uses.first().map(|u| (m.file, u.range.start)) else { return Vec::new() };
+        if let Some(known) = seen.variables.get(&key) {
+            return known.clone();
+        }
+        // Nothing while it is being worked out: `node = node.next` leads back here.
+        seen.variables.insert(key, Vec::new());
+        let found = self.bound_to(m, v, name, depth, seen);
+        seen.variables.insert(key, found.clone());
+        found
+    }
+
+    fn bound_to(&self, m: &Module, v: &Variable, name: &str, depth: usize, seen: &mut Seen) -> Vec<Thing> {
         let mut out: Vec<Thing> = Vec::new();
         let own = || if v.kind == ScopeKind::Module { Thing::Name { file: m.file, name: name.to_string() } } else { Thing::Unknown };
         for u in v.uses.iter().filter(|u| u.binds) {
@@ -582,10 +603,10 @@ impl Project {
 
     /// `module.name`: a name of the module, else a module in the package.
     pub fn member(&self, module: &str, name: &str) -> Vec<Thing> {
-        self.member_in(module, name, 0, &mut HashSet::new())
+        self.member_in(module, name, 0, &mut Seen::default())
     }
 
-    fn member_in(&self, module: &str, name: &str, depth: usize, seen: &mut HashSet<(usize, String)>) -> Vec<Thing> {
+    fn member_in(&self, module: &str, name: &str, depth: usize, seen: &mut Seen) -> Vec<Thing> {
         let mut out = Vec::new();
         for &f in self.files_of(module) {
             for t in self.global_in(f, name, depth, seen) {
@@ -603,10 +624,10 @@ impl Project {
 
     /// What an expression stands for: a name, `a.b.c`, `Generic[T]`, a quoted annotation.
     pub fn eval(&self, m: &Module, n: Node) -> Vec<Thing> {
-        self.eval_in(m, n, 0, &mut HashSet::new())
+        self.eval_in(m, n, 0, &mut Seen::default())
     }
 
-    fn eval_in(&self, m: &Module, n: Node, depth: usize, seen: &mut HashSet<(usize, String)>) -> Vec<Thing> {
+    fn eval_in(&self, m: &Module, n: Node, depth: usize, seen: &mut Seen) -> Vec<Thing> {
         // `a.b.c`: from the first name on. A loop, since generated code may go deep.
         let mut parts: Vec<String> = Vec::new();
         let mut cur = n;

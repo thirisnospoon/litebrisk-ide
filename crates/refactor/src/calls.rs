@@ -113,29 +113,34 @@ impl Finder<'_> {
 
     /// The calls of the functions.
     pub async fn calls(&self, g: &Group) -> Vec<CallSite> {
+        self.calls_among(&self.group_uses(g).await, g).await
+    }
+
+    /// The uses of the functions.
+    pub(crate) async fn group_uses(&self, g: &Group) -> Vec<Use> {
         let p = self.project;
-        let mut out: Vec<CallSite> = Vec::new();
         match &g.family {
-            Some(family) => {
-                let uses = self.member(family).await;
-                self.sites(&uses, g, &mut out);
-                if matches!(g.name.as_str(), "__init__" | "__new__") {
-                    self.made(family, &mut out).await;
-                }
-            }
+            Some(family) => self.member(family).await,
             None => {
-                let Some(f) = g.defs.first() else { return out };
+                let Some(f) = g.defs.first() else { return Vec::new() };
                 let local = p.module(f.file).and_then(|m| {
                     let vars = m.variables(&g.name);
                     let v = vars.iter().find(|v| v.uses.iter().any(|u| u.range.start == f.at))?;
                     (v.kind != ScopeKind::Module).then(|| v.uses.iter().map(|u| Use::sure(f.file, u.range.clone(), Role::Use)).collect::<Vec<_>>())
                 });
-                let uses = match local {
+                match local {
                     Some(u) => u,
                     None => self.under_any_name(f.file, &g.name).await,
-                };
-                self.sites(&uses, g, &mut out);
+                }
             }
+        }
+    }
+
+    pub(crate) async fn calls_among(&self, uses: &[Use], g: &Group) -> Vec<CallSite> {
+        let mut out: Vec<CallSite> = Vec::new();
+        self.sites(uses, g, &mut out);
+        if let Some(family) = g.family.as_ref().filter(|_| matches!(g.name.as_str(), "__init__" | "__new__")) {
+            self.made(family, &mut out).await;
         }
         out.sort_by_key(|a| (a.file, a.range.start, a.range.end, a.why.is_some()));
         out.dedup_by(|b, a| a.file == b.file && a.range == b.range);
@@ -152,6 +157,11 @@ impl Finder<'_> {
                 continue;
             }
             for u in self.global(file, &name).await {
+                // Most uses are not imports: their files need not be looked into again.
+                if !matches!(u.role, Role::KeepLocal | Role::Import) {
+                    out.push(u);
+                    continue;
+                }
                 let Some(m) = self.project.module(u.file) else { continue };
                 if u.role == Role::KeepLocal {
                     // The name is of several things there.
@@ -160,7 +170,7 @@ impl Finder<'_> {
                     out.extend(v.into_iter().flat_map(|v| &v.uses).map(|x| Use::maybe(u.file, x.range.clone(), Role::Use, Why::OtherTypes)));
                     continue;
                 }
-                let alias = m.leaf(u.range.start).and_then(|n| n.parent()?.parent()).filter(|a| u.role == Role::Import && a.kind() == "aliased_import");
+                let alias = m.leaf(u.range.start).and_then(|n| n.parent()?.parent()).filter(|a| a.kind() == "aliased_import");
                 if let Some(a) = alias.and_then(|a| a.child_by_field_name("alias")).filter(|a| a.start_byte() != u.range.start) {
                     let other = m.src(a);
                     let vars = m.variables(other);
