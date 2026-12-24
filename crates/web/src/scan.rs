@@ -72,8 +72,8 @@ struct FileInfo {
     template_dirs: Vec<String>,
 }
 
-/// Words that make a Python file worth parsing (any case).
-const WEB_WORDS: [&str; 7] = ["urlpatterns", "root_urlconf", "fastapi", "flask", "apirouter", "blueprint", "jinja2templates"];
+/// Words that make a Python file worth parsing (any case); the last one is for the models.
+const WEB_WORDS: [&str; 8] = ["urlpatterns", "root_urlconf", "fastapi", "flask", "apirouter", "blueprint", "jinja2templates", "django"];
 
 pub fn scan(root: &Path) -> Index {
     scan_files(&project::FileList::scan(root))
@@ -101,16 +101,34 @@ pub fn scan_files(list: &project::FileList) -> Index {
         }
     }
     let mut infos: Vec<FileInfo> = Vec::new();
+    let mut models = crate::django::Builder::default();
     for p in &idx.py_files {
         if std::fs::metadata(p).map(|m| m.len() > MAX_PY).unwrap_or(true) {
             continue;
         }
         let Ok(bytes) = std::fs::read(p) else { continue };
         // One case-insensitive pass over the bytes; only files with a word are decoded.
-        if !words.is_match(&bytes) {
+        let (mut routes, mut django) = (false, false);
+        for m in words.find_iter(&bytes) {
+            let last = m.pattern().as_usize() == WEB_WORDS.len() - 1;
+            django |= last;
+            routes |= !last;
+            if routes && django {
+                break;
+            }
+        }
+        // A model without fields of its own may name Django nowhere.
+        django |= p.file_name().is_some_and(|n| n == "models.py") || p.parent().and_then(|d| d.file_name()).is_some_and(|d| d == "models");
+        if !routes && !django {
             continue;
         }
         let Ok(src) = String::from_utf8(bytes) else { continue };
+        if django {
+            models.add(p, &src);
+        }
+        if !routes {
+            continue;
+        }
         if let Some(info) = read_file(p, src) {
             infos.push(info);
         }
@@ -134,11 +152,49 @@ pub fn scan_files(list: &project::FileList) -> Index {
     routes.extend(decorator_routes(&idx, &infos));
     routes.sort_by(|a, b| (a.framework, &a.path, &a.methods).cmp(&(b.framework, &b.path, &b.methods)));
     idx.routes = routes;
+    idx.django = models.finish(&idx);
     idx
 }
 
 fn pos(src: &str, n: tree_sitter::Node) -> (usize, usize) {
     line_col(src, n.start_byte())
+}
+
+/// What an import statement brings, as in [`FileInfo::imports`].
+pub(crate) fn import_names(st: tree_sitter::Node, s: &str, out: &mut Vec<(String, String, Option<String>)>) {
+    let mut c = st.walk();
+    match st.kind() {
+        "import_from_statement" => {
+            let Some(m) = st.child_by_field_name("module_name") else { return };
+            let module = ts::text(m, s).to_string();
+            for n in st.children_by_field_name("name", &mut c) {
+                let (name, alias) = match n.kind() {
+                    "aliased_import" => (n.child_by_field_name("name"), n.child_by_field_name("alias")),
+                    _ => (Some(n), Some(n)),
+                };
+                if let (Some(name), Some(alias)) = (name, alias) {
+                    out.push((ts::text(alias, s).to_string(), module.clone(), Some(ts::text(name, s).to_string())));
+                }
+            }
+        }
+        "import_statement" => {
+            for n in st.children_by_field_name("name", &mut c) {
+                if n.kind() == "aliased_import" {
+                    if let (Some(name), Some(alias)) = (n.child_by_field_name("name"), n.child_by_field_name("alias")) {
+                        out.push((ts::text(alias, s).to_string(), ts::text(name, s).to_string(), None));
+                    }
+                } else {
+                    let full = ts::text(n, s).to_string();
+                    let first = full.split('.').next().unwrap_or("").to_string();
+                    out.push((first.clone(), first, None));
+                    if full.contains('.') {
+                        out.push((full.clone(), full, None));
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
 }
 
 fn read_file(path: &Path, src: String) -> Option<FileInfo> {
@@ -149,37 +205,7 @@ fn read_file(path: &Path, src: String) -> Option<FileInfo> {
     let mut c = root.walk();
     for st in root.named_children(&mut c) {
         match st.kind() {
-            "import_from_statement" => {
-                let Some(m) = st.child_by_field_name("module_name") else { continue };
-                let module = ts::text(m, s).to_string();
-                let mut cc = st.walk();
-                for n in st.children_by_field_name("name", &mut cc) {
-                    let (name, alias) = match n.kind() {
-                        "aliased_import" => (n.child_by_field_name("name"), n.child_by_field_name("alias")),
-                        _ => (Some(n), Some(n)),
-                    };
-                    if let (Some(name), Some(alias)) = (name, alias) {
-                        info.imports.push((ts::text(alias, s).to_string(), module.clone(), Some(ts::text(name, s).to_string())));
-                    }
-                }
-            }
-            "import_statement" => {
-                let mut cc = st.walk();
-                for n in st.children_by_field_name("name", &mut cc) {
-                    if n.kind() == "aliased_import" {
-                        if let (Some(name), Some(alias)) = (n.child_by_field_name("name"), n.child_by_field_name("alias")) {
-                            info.imports.push((ts::text(alias, s).to_string(), ts::text(name, s).to_string(), None));
-                        }
-                    } else {
-                        let full = ts::text(n, s).to_string();
-                        let first = full.split('.').next().unwrap_or("").to_string();
-                        info.imports.push((first.clone(), first, None));
-                        if full.contains('.') {
-                            info.imports.push((full.clone(), full, None));
-                        }
-                    }
-                }
-            }
+            "import_from_statement" | "import_statement" => import_names(st, s, &mut info.imports),
             "expression_statement" => {
                 let Some(a) = st.named_child(0).filter(|a| a.kind() == "assignment") else { continue };
                 let (Some(left), Some(right)) = (a.child_by_field_name("left"), a.child_by_field_name("right")) else { continue };

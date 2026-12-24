@@ -13,6 +13,9 @@ pub enum Ref {
     Module(String),
     /// A file of a `static` folder: `{% static 'css/site.css' %}`.
     Static(String),
+    /// A name after a dot in a template: `post.author`, with the text before its tag, which
+    /// says where `post` comes from.
+    Attribute { chain: String, before: String },
 }
 
 const TEMPLATE_EXT: &[&str] = &[".html", ".htm", ".txt", ".xml", ".jinja", ".jinja2", ".j2", ".djhtml", ".tpl", ".email", ".md"];
@@ -106,7 +109,12 @@ pub fn template_ref(src: &str, offset: usize) -> Option<Ref> {
             i += 1;
         }
     }
-    let (s, e) = found?;
+    let Some((s, e)) = found else {
+        let word_end = offset + src[offset..end].find(|c: char| !c.is_alphanumeric() && c != '_').unwrap_or(end - offset);
+        let chain = crate::complete::chain_before(src, word_end);
+        let named = chain.contains('.') && chain.split('.').all(|p| !p.is_empty()) && !chain.starts_with(|c: char| c.is_ascii_digit());
+        return named.then(|| Ref::Attribute { chain: chain.to_string(), before: src[..open].to_string() });
+    };
     let value = body[s..e].to_string();
     let head = body.trim_start().trim_start_matches(['-', '+']).trim_start();
     let tag = head.split(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap_or("");

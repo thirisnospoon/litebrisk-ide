@@ -15,6 +15,8 @@ pub enum Want {
     Tag,
     Filter,
     Variable,
+    /// A name after the dot of a variable.
+    Attribute,
     /// The name after `{% block`.
     Block,
     /// A tag library after `{% load`.
@@ -148,8 +150,8 @@ pub fn template_spot(src: &str, offset: usize) -> Option<(Want, usize)> {
     if prev.ends_with('|') {
         return Some((Want::Filter, at));
     }
-    if prev.ends_with('.') {
-        return None; // an attribute
+    if let Some(object) = prev.strip_suffix('.') {
+        return object.ends_with(is_word).then_some((Want::Attribute, at));
     }
     let args = tag_args(before);
     match tag {
@@ -314,6 +316,31 @@ fn local_names(src: &str, django: bool) -> Vec<String> {
         }
     }
     out
+}
+
+/// Where a loop or a `with` around the end of `src` takes `name` from: the expression, the
+/// byte of its tag, and whether the name is one of several (a loop's).
+pub(crate) fn given_in_template<'a>(src: &'a str, name: &str) -> Option<((&'a str, usize), bool)> {
+    let tag_of = |part: &str| (part.as_ptr() as usize).saturating_sub(src.as_ptr() as usize);
+    open_blocks(src).into_iter().rev().find_map(|(tag, args)| match tag {
+        "for" => {
+            let (vars, of) = args.split_once(" in ")?;
+            let of = of.split_whitespace().next()?;
+            (vars.trim() == name).then_some(((of, tag_of(args)), true))
+        }
+        "with" => {
+            let given = args.split_whitespace().find_map(|w| w.strip_prefix(name)?.strip_prefix('='));
+            let of = given.or_else(|| args.split_once(" as ").filter(|(_, n)| n.trim() == name).map(|(of, _)| of.trim()))?;
+            Some(((of, tag_of(args)), false))
+        }
+        _ => None,
+    })
+}
+
+/// The chain of names that ends at byte `at`: `post.author` in `{{ post.author`.
+pub(crate) fn chain_before(src: &str, at: usize) -> &str {
+    let before = &src[..at];
+    &before[before.rfind(|c| !is_word(c) && c != '.').map_or(0, |i| i + before[i..].chars().next().map_or(1, char::len_utf8))..]
 }
 
 /// The function or class around a node.
@@ -563,6 +590,12 @@ impl Index {
                     }
                 }
             }
+            Want::Attribute => {
+                let chain = chain_before(src, offset);
+                let tag = [before.rfind("{%"), before.rfind("{{")].into_iter().flatten().max().unwrap_or(0);
+                let of = chain.rsplit_once('.').map_or("", |(of, _)| of);
+                self.template_names_on(file, src, tag, of).iter().for_each(|i| add(&i.label, &i.detail));
+            }
             Want::Variable => {
                 let at = [before.rfind("{%"), before.rfind("{{")].into_iter().flatten().max().unwrap_or(0);
                 local_names(&before[..at], django).iter().for_each(|n| add(n, ""));
@@ -671,7 +704,8 @@ mod tests {
         assert_eq!(t("{{ url_for('static', filename='¦') }}"), some(Want::Static, ""));
         assert_eq!(t("{{ q.date|da¦ }}"), some(Want::Filter, "da"));
         assert_eq!(t("{{ ques¦ }}"), some(Want::Variable, "ques"));
-        assert_eq!(t("{{ question.¦ }}"), None);
+        assert_eq!(t("{{ question.te¦ }}"), some(Want::Attribute, "te"));
+        assert_eq!(t("{{ f().te¦ }}"), None);
         assert_eq!(t("{% if us¦ %}"), some(Want::Variable, "us"));
         assert_eq!(t("{% for q¦ in x %}"), None);
         assert_eq!(t("{% for q in x¦ %}"), some(Want::Variable, "x"));
