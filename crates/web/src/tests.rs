@@ -326,3 +326,138 @@ fn completion_in_a_flask_project() {
     assert!(!c("{% ¦").contains(&"csrf_token".to_string()));
     let _ = std::fs::remove_dir_all(&root);
 }
+
+const DRF: &[(&str, &str)] = &[
+    ("site/settings.py", "ROOT_URLCONF = \"site.urls\"\n"),
+    ("site/urls.py", "from django.urls import include, path\nfrom shop.api import router\n\nurlpatterns = [\n    path(\"api/\", include((router.urls, \"shop\"), namespace=\"v1\")),\n    path(\"plain/\", include(\"shop.urls\")),\n]\n"),
+    ("shop/__init__.py", ""),
+    (
+        "shop/api.py",
+        "from rest_framework import routers\nfrom . import views\nfrom .views import NoteViewSet as Notes\n\nrouter = routers.DefaultRouter()\nrouter.register(r\"items\", views.ItemViewSet)\nrouter.register(\"notes\", Notes, basename=\"note\")\nrouter.register(\"ghosts\", views.Missing)\nadmin.site.register(Item)\n",
+    ),
+    (
+        "shop/urls.py",
+        "from rest_framework.routers import SimpleRouter\nfrom .views import ReadViewSet\nfrom . import views\n\nsimple = SimpleRouter(trailing_slash=False)\nsimple.register(\"read\", ReadViewSet, \"read\")\nurlpatterns = [\n    path(\"up/\", views.Up.as_view()),\n    path(\"hi/\", views.hi),\n    path(\"any/\", views.anything),\n] + simple.urls\n",
+    ),
+    (
+        "shop/views.py",
+        "from rest_framework import generics, mixins, viewsets\nfrom rest_framework.decorators import action, api_view\nfrom .base import Base\n\n\nclass ItemViewSet(Base):\n    queryset = Item.objects.all()\n    lookup_field = \"slug\"\n    http_method_names = [\"get\", \"post\"]\n\n    @action(detail=True, methods=[\"post\"], url_path=\"buy-now\")\n    def buy_it(self, request, slug=None): ...\n\n    @action(detail=False)\n    def top_ten(self, request): ...\n\n\nclass NoteViewSet(mixins.CreateModelMixin, viewsets.GenericViewSet):\n    def destroy(self, request, pk): ...\n\n\nclass ReadViewSet(viewsets.ReadOnlyModelViewSet):\n    pass\n\n\nclass Up(generics.RetrieveAPIView):\n    def delete(self, request): ...\n\n\n@api_view([\"GET\", \"POST\"])\ndef hi(request): ...\n\n\ndef anything(request): ...\n",
+    ),
+    ("shop/base.py", "from rest_framework.viewsets import ModelViewSet\n\n\nclass Base(ModelViewSet):\n    pass\n"),
+];
+
+#[test]
+fn routers_of_rest_framework() {
+    let root = project("drf", DRF);
+    let idx = Index::scan(&root);
+    let routes: Vec<String> = idx.routes.iter().map(|r| format!("{} {} {} {}", r.path, r.methods.join(","), r.name.clone().unwrap_or("-".into()), r.handler)).collect();
+    assert_eq!(
+        routes,
+        [
+            "/api/ GET v1:api-root DefaultRouter",
+            "/api/ghosts/  - views.Missing",
+            "/api/items/ GET,POST v1:item-list views.ItemViewSet",
+            "/api/items/<slug>/ GET v1:item-detail views.ItemViewSet",
+            "/api/items/<slug>/buy-now/ POST v1:item-buy-it views.ItemViewSet.buy_it",
+            "/api/items/top_ten/ GET v1:item-top-ten views.ItemViewSet.top_ten",
+            "/api/notes/ POST v1:note-list Notes",
+            "/api/notes/<pk>/ DELETE v1:note-detail Notes",
+            "/plain/any/  - views.anything",
+            "/plain/hi/ GET,POST - views.hi",
+            "/plain/read GET read-list ReadViewSet",
+            "/plain/read/<pk> GET read-detail ReadViewSet",
+            "/plain/up/ GET,DELETE - views.Up.as_view()",
+        ]
+    );
+    let buy = &idx.routes[4];
+    assert_eq!((rel(&root, &buy.at), rel(&root, buy.handler_at.as_ref().unwrap())), ("shop/api.py:6".into(), "shop/views.py:12".into()));
+    assert_eq!(rel(&root, idx.routes[2].handler_at.as_ref().unwrap()), "shop/views.py:6");
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+const SHOP: &[(&str, &str)] = &[
+    (
+        "app/main.py",
+        "from typing import Annotated\nfrom uuid import UUID\nfrom fastapi import Body, Depends, FastAPI, File, Form, Header, Query, Request, UploadFile\nfrom .schemas import Item, Kind\n\napp = FastAPI()\n\n\n@app.put(\"/items/{item_id}\")\nasync def change(\n    request: Request,\n    item_id: UUID,\n    item: Item,\n    q: str,\n    limit: int = 10,\n    kind: Annotated[Kind | None, Query()] = None,\n    size: int = Query(..., gt=0),\n    x_trace: str = Header(),\n    db=Depends(get_db),\n    user: Annotated[str, Depends(who)] = None,\n):\n    ...\n\n\n@app.post(\"/many\")\ndef many(items: list[Item], note: str = Body()): ...\n\n\n@app.post(\"/up\")\ndef up(file: UploadFile, name: Annotated[str, Form()], other: bytes = File(None)): ...\n",
+    ),
+    (
+        "app/schemas.py",
+        "import enum\nfrom datetime import date\nfrom decimal import Decimal\nfrom typing import ClassVar, Literal, Optional\nfrom pydantic import BaseModel, EmailStr, Field\nfrom .base import Named\n\n\nclass Kind(str, enum.Enum):\n    NEW = \"new\"\n    USED = \"used\"\n\n\nclass Owner(BaseModel):\n    email: EmailStr\n\n\nclass Item(Named):\n    model_config = {}\n    registry: ClassVar[dict] = {}\n    price: Decimal = Field(gt=0)\n    count: int = 1_000\n    kind: Kind = Kind.NEW\n    born: Optional[date] = None\n    owner: Owner\n    tags: list[str] = Field(default_factory=list)\n    parent: \"Item | None\" = None\n    size: Literal[\"s\", \"m\"]\n    code: str = Field(max_length=3)\n",
+    ),
+    ("app/base.py", "from pydantic import BaseModel\n\n\nclass Named(BaseModel):\n    name: str = Field(examples=[\"Чай\", \"Кава\"])\n"),
+    (
+        "app/tables.py",
+        "from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, func\nfrom sqlalchemy.orm import Mapped, mapped_column, relationship\nfrom sqlmodel import Field, Relationship, SQLModel\n\n\nclass Old(Base):\n    __tablename__ = \"olds\"\n    id = Column(Integer, primary_key=True)\n    name = Column(String(50), nullable=False, unique=True)\n    owner_id = Column(ForeignKey(\"users.id\"))\n    on = Column(Boolean, default=True, nullable=False)\n    made_at = Column(DateTime, server_default=func.now())\n    owner = relationship(\"User\")\n\n\nclass New(Base):\n    __tablename__ = \"news\"\n    id: Mapped[int] = mapped_column(primary_key=True)\n    title: Mapped[str] = mapped_column(String(9))\n    note: Mapped[str | None]\n    items: Mapped[list[\"Old\"]] = relationship()\n\n\nclass Hero(SQLModel, table=True):\n    id: int | None = Field(default=None, primary_key=True)\n    name: str = Field(index=True)\n    team_id: int | None = Field(default=None, foreign_key=\"team.id\")\n    team: Team | None = Relationship()\n",
+    ),
+];
+
+#[test]
+fn examples_come_from_the_handler() {
+    let root = project("example", SHOP);
+    let idx = Index::scan(&root);
+    let of = |path: &str, m: &str| idx.example(idx.routes.iter().find(|r| r.path == path).unwrap(), m);
+    let e = of("/items/{item_id}", "PUT");
+    assert_eq!(e.path, [("item_id".to_string(), "123e4567-e89b-42d3-a456-426614174000".to_string())]);
+    assert_eq!(e.query, [("q".to_string(), "string".to_string()), ("size".into(), "1".into())]);
+    assert_eq!(e.optional, ["limit", "kind"]);
+    assert_eq!(e.headers, [("x-trace".to_string(), "string".to_string())]);
+    assert_eq!(
+        e.json.unwrap().to_string(),
+        r#"{"name":"Чай","price":"1.50","count":1000,"kind":"new","born":"2026-01-31","owner":{"email":"user@example.com"},"tags":["string"],"parent":null,"size":"s","code":"str"}"#
+    );
+    let many = of("/many", "POST").json.unwrap();
+    assert!(many["items"][0]["name"] == "Чай" && many["note"] == "string", "{many}");
+    let up = of("/up", "POST");
+    assert_eq!(up.form, [("file".to_string(), String::new(), true), ("name".into(), "string".into(), false), ("other".into(), String::new(), true)]);
+    assert_eq!(up.json, None);
+
+    let path = root.join("app/tables.py");
+    let shown = |m: &Model| {
+        let f = |f: &Field| format!("{}:{:?}{}{}{}{}", f.name, f.ty, if f.optional { "?" } else { "" }, if f.primary { "#" } else { "" }, if f.made { "!" } else { "" }, f.foreign.as_ref().map(|t| format!("->{t}")).unwrap_or_default());
+        format!("{} {} {} {}", m.name, m.kind.name(), m.table.clone().unwrap_or_default(), m.fields.iter().map(f).collect::<Vec<_>>().join(" "))
+    };
+    let models: Vec<String> = idx.models_in(&path, &std::fs::read_to_string(&path).unwrap()).iter().map(shown).collect();
+    assert_eq!(
+        models,
+        [
+            "Old SQLAlchemy olds id:Int#! name:Str owner_id:Int?->users.id on:Bool made_at:DateTime?!",
+            "New SQLAlchemy news id:Int#! title:Str note:Str?",
+            "Hero SQLModel  id:Int?#! name:Str team_id:Int?->team.id",
+        ]
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn examples_of_rest_framework() {
+    let root = project(
+        "drfexample",
+        &[
+            ("shop/urls.py", "from rest_framework.routers import DefaultRouter\nfrom .views import ItemViewSet\nrouter = DefaultRouter()\nrouter.register(\"items\", ItemViewSet)\nurlpatterns = router.urls\n"),
+            ("shop/views.py", "from rest_framework import viewsets\nfrom .serializers import ItemSerializer\n\n\nclass ItemViewSet(viewsets.ModelViewSet):\n    queryset = Item.objects.all()\n    serializer_class = ItemSerializer\n"),
+            ("shop/serializers.py", "from rest_framework import serializers\nfrom .models import Item\n\n\nclass ItemSerializer(serializers.ModelSerializer):\n    total = serializers.SerializerMethodField()\n    note = serializers.CharField(max_length=4)\n\n    class Meta:\n        model = Item\n        fields = [\"id\", \"name\", \"size\", \"owner\", \"at\", \"total\", \"note\"]\n"),
+            ("shop/models.py", "from django.db import models\n\n\nclass Size(models.TextChoices):\n    S = \"s\", \"Small\"\n\n\nclass Item(models.Model):\n    name = models.CharField(max_length=80)\n    size = models.CharField(max_length=1, choices=Size.choices, default=Size.S)\n    owner = models.ForeignKey(\"auth.User\", on_delete=models.CASCADE)\n    at = models.DateTimeField(auto_now_add=True)\n    hidden = models.TextField()\n"),
+        ],
+    );
+    let idx = Index::scan(&root);
+    let e = idx.example(idx.routes.iter().find(|r| r.path == "/items/").unwrap(), "POST");
+    assert_eq!(e.json.unwrap().to_string(), r#"{"name":"string","size":"s","owner":1,"note":"stri"}"#);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn the_page_that_shows_a_template() {
+    let root = project(
+        "pageof",
+        &[
+            ("templates/list.html", "<p>\n"),
+            ("templates/item.html", "<p>\n"),
+            ("templates/none.html", "<p>\n"),
+            ("app.py", "from flask import Flask, render_template\n\napp = Flask(__name__)\n\n\n@app.route(\"/\")\ndef home():\n    return \"\"\n\n\n@app.route(\"/items\")\ndef items():\n    return render_template(\"list.html\")\n\n\n@app.route(\"/items/<int:n>\")\ndef item(n):\n    return render_template(\"item.html\")\n"),
+        ],
+    );
+    let idx = Index::scan(&root);
+    let of = |t: &str| idx.page_of(&root.join("templates").join(t)).map(|r| r.path.as_str());
+    assert_eq!([of("list.html"), of("item.html"), of("none.html")], [Some("/items"), None, None]);
+    let _ = std::fs::remove_dir_all(&root);
+}

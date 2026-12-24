@@ -130,6 +130,8 @@ pub struct HttpResponseView {
     body: Option<Entity<Editor>>,
     pub kind: Kind,
     pub pane: Pane,
+    /// It is listed in Services, where answers can be compared.
+    pub listed: bool,
     started: std::time::Instant,
 }
 
@@ -145,7 +147,7 @@ pub fn status_color(status: Option<u16>) -> gpui::Hsla {
 
 impl HttpResponseView {
     pub fn running(id: u64, file: PathBuf, title: String, request_line: String) -> Self {
-        HttpResponseView { id, file, saved: None, title, request_line, body: None, kind: Kind::Text, pane: Pane::Body, started: std::time::Instant::now() }
+        HttpResponseView { id, file, saved: None, title, request_line, body: None, kind: Kind::Text, pane: Pane::Body, listed: true, started: std::time::Instant::now() }
     }
 
     /// Show a finished (or failed) request.
@@ -168,6 +170,11 @@ impl HttpResponseView {
 
     pub fn is_running(&self) -> bool {
         self.saved.is_none()
+    }
+
+    /// The body on screen, for the keys the workspace hands to editors.
+    pub fn body_field(&self) -> Option<Entity<Editor>> {
+        self.body.clone().filter(|_| self.pane == Pane::Body)
     }
 
     /// The body as shown (smokes, Copy).
@@ -291,7 +298,7 @@ impl Render for HttpResponseView {
                         })),
                 )
             })
-            .when(!running, |d| {
+            .when(!running && self.listed, |d| {
                 d.child(
                     crate::ui_kit::header_action("http-more")
                         .tooltip(|_, cx| cx.new(|_| crate::workspace::Tip(tr("Compare with earlier answers, make a mock").into())).into())

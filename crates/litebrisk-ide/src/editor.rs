@@ -268,6 +268,8 @@ pub struct Editor {
     lines: lines::LinesState,
     /// A one-line input (search fields): no find bar of its own, Enter is handled by the owner.
     pub is_field: bool,
+    /// A field for a secret: its text is always drawn hidden.
+    pub is_secret: bool,
     /// The lines My Productivity has counted.
     written: crate::my_day::Lines,
     /// Ranges (chars, sorted) marked like hits of a search, some of them stronger: what the
@@ -706,6 +708,7 @@ impl Editor {
             last_replace: String::new(),
             lines: Default::default(),
             is_field: false,
+            is_secret: false,
             shown_matches: Vec::new(),
             fit_height: false,
             title_override: None,
@@ -841,6 +844,7 @@ impl Editor {
             last_replace: String::new(),
             lines: Default::default(),
             is_field: false,
+            is_secret: false,
             shown_matches: Vec::new(),
             fit_height: false,
             title_override: None,

@@ -100,6 +100,8 @@ impl Workspace {
                     Report::Upgrade => has("telnetlib") && has("UP045") && has("UP035") && has("shop/core.py"),
                     // smoke-codework makes some.
                     Report::Cycles => rows.is_empty(),
+                    // Its own smoke is WEBAPI.
+                    Report::Deploy => rows.is_empty(),
                 };
                 check(done && good, &format!("{report:?} finds what is there in {took} ms: {:?}", &rows[..rows.len().min(12)]));
                 if hold == report.id().trim_start_matches("pr-") {

@@ -1,7 +1,9 @@
 //! Views that wrap a file's editor in its tab: the Markdown preview (`markdown_view.rs`), the
 //! table of a CSV file (`csv_view.rs`), the HTTP Client bar (`http_view.rs`), the table of
-//! translations (`translations_ui.rs`), the preview of a template (`template_ui.rs`) and the
-//! tree of a JSON or XML file (`tree_ui.rs`). They are made when such a file is opened, so nothing of them exists for other files. They hold the editor weakly: the tab owns it, and a closed
+//! translations (`translations_ui.rs`), the preview of a template (`template_ui.rs`), the page of
+//! an OpenAPI schema (`api_ui.rs`) and the tree of a JSON or XML file (`tree_ui.rs`). They are
+//! made when such a file is opened, so nothing of them exists for other files. They hold the
+//! editor weakly: the tab owns it, and a closed
 //! tab's wrapper is dropped on the next open.
 //!
 //! Each file's view mode is kept in the project's state folder (`markdown-preview.json`,
@@ -9,6 +11,7 @@
 
 use super::translations_ui::Written;
 use super::Workspace;
+use crate::api_view::ApiView;
 use crate::csv_view::{self, CsvEvent, CsvView};
 use crate::editor::Editor;
 use crate::http_view::{HttpFrame, HttpFrameEvent};
@@ -29,6 +32,7 @@ pub enum Companion {
     Translations(Entity<TranslationsView>),
     Template(Entity<TemplateView>),
     Tree(Entity<TreeView>),
+    Api(Entity<ApiView>),
 }
 
 #[derive(Default)]
@@ -39,6 +43,7 @@ pub struct Companions {
     pub(super) translations: Option<ViewPrefs>,
     pub(super) templates: Option<ViewPrefs>,
     pub(super) trees: Option<ViewPrefs>,
+    pub(super) api: Option<ViewPrefs>,
     /// What tables of translations wrote, by file, for their Undo.
     pub(super) written: Vec<(PathBuf, Written)>,
 }
@@ -102,6 +107,7 @@ impl Workspace {
             Companion::Translations(v) => v.read(cx).editor().is_some(),
             Companion::Template(v) => v.read(cx).editor().is_some(),
             Companion::Tree(v) => v.read(cx).editor().is_some(),
+            Companion::Api(v) => v.read(cx).editor().is_some(),
         });
         let Some(path) = ed.read(cx).path.clone() else { return };
         if is_markdown_path(&path) {
@@ -175,7 +181,7 @@ impl Workspace {
             .detach();
             self.http_frame_opened(&frame, &path, cx);
             self.companions.map.insert(ed.entity_id(), Companion::Http(frame));
-        } else if !self.attach_template(ed, &path, window, cx) {
+        } else if !self.attach_template(ed, &path, window, cx) && !self.attach_api(ed, &path, window, cx) {
             self.attach_tree(ed, &path, window, cx);
             // These have the table of translations instead.
             self.offer_translations(ed, &path, window, cx);
@@ -191,6 +197,7 @@ impl Workspace {
             Some(Companion::Translations(v)) => v.clone().into_any_element(),
             Some(Companion::Template(v)) => v.clone().into_any_element(),
             Some(Companion::Tree(v)) => v.clone().into_any_element(),
+            Some(Companion::Api(v)) => v.clone().into_any_element(),
             None => e.clone().into_any_element(),
         }
     }

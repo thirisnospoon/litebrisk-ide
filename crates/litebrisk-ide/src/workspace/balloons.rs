@@ -21,6 +21,8 @@ enum Balloon {
     Install,
     /// The requirements of the environment that was just made.
     Requirements,
+    /// Changes to several files were made: Undo.
+    Changes,
     /// The download or the restart of an update.
     Updating,
     Startup,
@@ -35,11 +37,12 @@ enum Balloon {
 }
 
 impl Balloon {
-    const ALL: [Balloon; 13] = [
+    const ALL: [Balloon; 14] = [
         Balloon::Trust,
         Balloon::RunHelp,
         Balloon::Install,
         Balloon::Requirements,
+        Balloon::Changes,
         Balloon::Updating,
         Balloon::Startup,
         Balloon::Setup,
@@ -82,6 +85,7 @@ impl Workspace {
             Balloon::RunHelp => self.run_help_offered(),
             Balloon::Install => ty == Some(false),
             Balloon::Requirements => trusted && self.env.read(cx).offer.is_some(),
+            Balloon::Changes => self.changes.offers_undo(),
             Balloon::Updating => self.update.balloon && self.update.busy(),
             Balloon::Startup => free && self.startup.busy(),
             Balloon::Setup => trusted && self.setup_offered(),
@@ -128,6 +132,7 @@ impl Workspace {
             Balloon::RunHelp => ("run-help-in", self.render_run_help(help_lift, cx)),
             Balloon::Install | Balloon::Ty => ("install-offer-in", self.render_install_offer(cx)),
             Balloon::Requirements => ("venv-offer-in", self.render_venv_offer(cx)),
+            Balloon::Changes => ("changes-balloon-in", self.render_changes_balloon(cx)),
             Balloon::Updating | Balloon::Update => ("update-balloon-in", self.render_update_balloon(cx)),
             Balloon::Startup => ("startup-in", self.render_startup(cx)),
             Balloon::Setup => ("setup-offer-in", self.render_setup_offer(cx)),

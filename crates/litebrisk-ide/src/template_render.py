@@ -1,7 +1,9 @@
 # Renders one Django or Jinja template with sample data, in a process of its own. Standard
 # input: {"engine": "django" | "jinja", "path", "text", "name", "folders", "settings",
-# "data"}. Standard output: one JSON object: {"html", "missing", "notes"} or {"error",
-# "line", "file"} or {"no_engine": true}. What the project's code prints goes to standard error.
+# "data"}. Standard output: one JSON object: {"html", "files", "missing", "notes"} or {"error",
+# "line", "file"} or {"no_engine": true}. Every HTML element of the answer has the attribute
+# `data-litebrisk-at=F:L`: the template it is written in, by its number in "files", and the
+# line there. What the project's code prints goes to standard error.
 import json
 import os
 import re
@@ -11,6 +13,75 @@ import traceback
 MAX_HTML = 5000000
 missing = []
 notes = []
+files = []
+
+NEXT = re.compile(r"<!--|</?[a-zA-Z][\w:.-]*|\{[%{#]")
+IN_TAG = re.compile(r"[\"'>]|\{[%{#]")
+END = {"{%": "%}", "{{": "}}", "{#": "#}", "<!--": "-->"}
+RAW_BLOCK = re.compile(r"\{%[-+]?\s*(raw|verbatim|comment)\b")
+RAW_TAGS = ("script", "style", "textarea", "title")
+
+
+def mark(text, path):
+    """The template with each element's place as an attribute; the lines stay as they are."""
+    if path not in files:
+        files.append(path)
+    number = files.index(path)
+    out = []
+    done = at = 0
+    line, counted = 1, 0
+
+    def after(end, start):
+        i = text.find(end, start)
+        return len(text) if i < 0 else i + len(end)
+
+    while True:
+        m = NEXT.search(text, at)
+        if not m:
+            break
+        token = m.group()
+        if token in END:
+            raw = RAW_BLOCK.match(text, m.start())
+            at = after(END[token], m.end())
+            if raw:
+                close = re.compile(r"\{%[-+]?\s*end" + raw.group(1) + r"\b.*?%\}", re.S).search(text, at)
+                at = close.end() if close else len(text)
+            continue
+        at = m.end()
+        # `<h{{ level }}>`: the name goes on.
+        if token[1] != "/" and at < len(text) and text[at] in " \t\r\n>/":
+            line += text.count("\n", counted, m.start())
+            counted = m.start()
+            out.append(text[done:at] + " data-litebrisk-at=%d:%d" % (number, line))
+            # `<br/>`: the slash is not a part of the value.
+            if text[at] == "/":
+                out.append(" ")
+            done = at
+        # To the end of the tag, over the values and the template's own tags in it.
+        while True:
+            m = IN_TAG.search(text, at)
+            if not m:
+                at = len(text)
+                break
+            at = m.end()
+            if m.group() == ">":
+                break
+            if m.group() in END:
+                at = after(END[m.group()], at)
+            else:
+                quote = m.group()
+                while at < len(text) and text[at] != quote:
+                    if text[at : at + 2] in END:
+                        at = after(END[text[at : at + 2]], at + 2)
+                    else:
+                        at += 1
+                at += 1
+        name = token[1:].lower()
+        if name in RAW_TAGS:
+            close = re.compile("</" + name, re.I).search(text, at)
+            at = close.start() if close else len(text)
+    out.append(text[done:])
+    return "".join(out)
 
 
 def lacks(name):
@@ -89,9 +160,12 @@ def jinja(q):
             note("%s:%s" % (self.kind, name))
             return self.otherwise
 
+    html = not re.search(r"\.(txt|md|cfg|conf|ini|toml|ya?ml|json|sql|sh|py|xml)(\.(j2|jinja2?))?$", q["name"])
+    marked = mark if html else lambda text, path: text
+
     def load(name):
         if name == q["name"]:
-            return q["text"], q["path"], lambda: True
+            return marked(q["text"], q["path"]), q["path"], lambda: True
         parts = [p for p in name.split("/") if p]
         if ".." in parts:
             return None
@@ -99,7 +173,7 @@ def jinja(q):
             path = os.path.join(folder, *parts)
             if os.path.isfile(path):
                 with open(path, encoding="utf-8") as f:
-                    return f.read(), path, lambda: True
+                    return marked(f.read(), path), path, lambda: True
         return None
 
     env = jinja2.Environment(
@@ -166,19 +240,31 @@ def django(q):
 
         settings._wrapped = empty
         settings.configure()
-    own = {q["name"]: q["text"]}
+    from django.template.loaders import app_directories, filesystem, locmem
+
+    marked = mark if re.search(r"\.html?$", q["name"]) else lambda text, path: text
+
+    class Files(filesystem.Loader):
+        def get_contents(self, origin):
+            return marked(super().get_contents(origin), str(origin.name))
+
+    class Apps(app_directories.Loader):
+        def get_contents(self, origin):
+            return marked(super().get_contents(origin), str(origin.name))
+
     folders = list(base.dirs if base else []) + q["folders"]
-    loaders = [("django.template.loaders.locmem.Loader", own), ("django.template.loaders.filesystem.Loader", folders)]
-    if base:
-        loaders.append("django.template.loaders.app_directories.Loader")
     engine = Engine(
         dirs=folders,
         debug=True,
-        loaders=loaders,
+        loaders=[],
         string_if_invalid=Invalid("%s"),
         libraries=dict(base.libraries) if base else {},
         builtins=[b for b in base.builtins if b not in Engine.default_builtins] if base else [],
     )
+
+    own = locmem.Loader(engine, {q["name"]: marked(q["text"], q["path"])})
+    # Set where the engine keeps those it makes from names.
+    engine.template_loaders = [own, Files(engine, [str(f) for f in folders])] + ([Apps(engine)] if base else [])
 
     def lenient(node):
         real = node.render
@@ -215,6 +301,7 @@ def main():
     answer = (django if q["engine"] == "django" else jinja)(q)
     if len(answer.get("html", "")) > MAX_HTML:
         answer = {"error": "The page is too large to show"}
+    answer["files"] = files
     answer["missing"] = missing
     answer["notes"] = notes
     out.write(json.dumps(answer).encode("utf-8"))

@@ -45,6 +45,8 @@ pub(super) enum Intent {
     Surround(usize),
     /// Generate / Override: insert this member into the class at the caret.
     Member(String),
+    /// Generate: schemas, routes and tests for the model at the caret.
+    CreateEntity,
     /// Generate: open Override Methods (`false`) or Implement Methods (`true`).
     Overrides(bool),
     /// Ctrl+Shift+Delete: unwrap or remove the enclosing statement.
@@ -289,6 +291,9 @@ pub(super) struct Problems {
     /// Project tab: files whose problems are folded under their header.
     folded: HashSet<PathBuf>,
 }
+
+/// Tabs before those of the reports.
+const FIXED_TABS: usize = 3;
 
 impl Problems {
     /// The latest check started for the editor `id` (see `schedule_lint`).
@@ -913,6 +918,9 @@ impl Workspace {
             Some(n) => format!("{}  {n}", tr("Vulnerable Dependencies")),
             None => tr("Vulnerable Dependencies").into(),
         };
+        // What an update breaks was asked for just now: it comes before the reports that a narrow
+        // window cuts off.
+        let reports: Vec<Report> = self.has_update_report().then_some(Report::Update).into_iter().chain(Report::ALL).collect();
         // The chosen tab stays in view when the window gets narrower. The strip's width is that of
         // the last frame (none before the first), so one more frame follows a change.
         let seen = Some((tab, window.viewport_size().width, self.problems.tabs.bounds().size.width));
@@ -921,7 +929,7 @@ impl Workspace {
                 ProblemsTab::File => Some(0),
                 ProblemsTab::Project => Some(1),
                 ProblemsTab::Vulnerable => Some(2),
-                ProblemsTab::Report(r) => Report::ALL.iter().position(|x| *x == r).map(|i| 3 + i),
+                ProblemsTab::Report(r) => reports.iter().position(|x| *x == r).map(|i| FIXED_TABS + i),
                 ProblemsTab::Duplicates => None,
             };
             if let Some(i) = at {
@@ -944,12 +952,9 @@ impl Workspace {
                     .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
                     .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
                     .child(tab_button("pr-vulns", vulns_label, ProblemsTab::Vulnerable, cx))
-                    // Inspect Code's reports, out of the way of the open file's problems. What an
-                    // update breaks was asked for just now: it comes before those that a narrow
-                    // window cuts off.
+                    // Inspect Code's reports, out of the way of the open file's problems.
                     .when(!matches!(tab, ProblemsTab::File | ProblemsTab::Vulnerable), |d| {
-                        let asked = self.has_update_report().then_some(Report::Update);
-                        d.children(asked.into_iter().chain(Report::ALL).map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx)).collect::<Vec<_>>())
+                        d.children(reports.into_iter().map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx)).collect::<Vec<_>>())
                     }),
             )
             .when(tab == ProblemsTab::Vulnerable, |d| d.child(self.vulns_header(cx)))
@@ -1512,6 +1517,7 @@ impl Workspace {
             Intent::PinFragment => self.pin_fragment(window, cx),
             Intent::ExplainCode => self.explain_code(window, cx),
             Intent::ScriptForm => self.run_with_form(window, cx),
+            Intent::CreateEntity => self.create_entity(window, cx),
             Intent::SavePatch(_)
             | Intent::ApplyPatchFrom(_)
             | Intent::ShowValue(_)

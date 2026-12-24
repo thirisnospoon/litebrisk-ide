@@ -1,13 +1,14 @@
 //! Code › Inspect Code…: the reports on the whole project next to its problems — unused code,
 //! how much is typed, complex functions, files changed and repaired often, import cycles, a
-//! newer Python. Each is worked out in the background
-//! when its tab is first opened or ↻ is clicked, from the files and the unsaved text of open
-//! editors, by the `quality` crate; the findings are rows of a [`ReportList`].
+//! newer Python, what to mend before deployment. Each is worked out in the background when its
+//! tab is first opened or ↻ is clicked, from the files and the unsaved text of open editors, by
+//! the `quality` crate; the findings are rows of a [`ReportList`].
 
 mod complexity;
 mod cycles;
 mod hot_spots;
 mod seen;
+mod deploy;
 mod typed;
 mod unused;
 pub(super) mod update;
@@ -42,13 +43,14 @@ pub(super) enum Report {
     Upgrade,
     /// What a newer version of a package breaks; its tab is there once it was asked for.
     Update,
+    Deploy,
 }
 
 pub(super) use seen::Watched;
 
 impl Report {
     /// The reports on the project alone.
-    pub(super) const ALL: [Report; 6] = [Report::Unused, Report::Typed, Report::Complexity, Report::HotSpots, Report::Cycles, Report::Upgrade];
+    pub(super) const ALL: [Report; 7] = [Report::Unused, Report::Typed, Report::Complexity, Report::HotSpots, Report::Cycles, Report::Upgrade, Report::Deploy];
 
     pub(super) fn title(self) -> &'static str {
         match self {
@@ -59,6 +61,7 @@ impl Report {
             Report::Cycles => mark("Import Cycles"),
             Report::Upgrade => mark("Newer Python"),
             Report::Update => mark("What Changes"),
+            Report::Deploy => mark("Deployment"),
         }
     }
 
@@ -71,6 +74,7 @@ impl Report {
             Report::Cycles => "pr-cycles",
             Report::Upgrade => "pr-upgrade",
             Report::Update => "pr-update",
+            Report::Deploy => "pr-deploy",
         }
     }
 }
@@ -105,6 +109,8 @@ enum Row {
     Rewritten(String),
     /// A web page.
     Link(String),
+    /// By index into the findings of [`deploy::Found`].
+    Deploy(usize),
 }
 
 enum State {
@@ -131,6 +137,7 @@ pub(super) struct Quality {
     cycles: Vec<quality::cycles::Cycle>,
     upgrade: upgrade::Found,
     update: update::Found,
+    deploy: deploy::Found,
 }
 
 impl Drop for Quality {
@@ -276,6 +283,10 @@ impl Workspace {
                 let python = self.update_python(cx);
                 self.report(r, cancel, move |s| update::find(s, python.as_deref(), wanted, &Default::default()), |q| &mut q.update, window, cx);
             }
+            Report::Deploy => {
+                let python = self.deploy_python(cx);
+                self.report(r, cancel, move |s| deploy::find(s, python), |q| &mut q.deploy, window, cx);
+            }
         }
         cx.notify();
     }
@@ -324,6 +335,7 @@ impl Workspace {
             Report::Cycles => cycles::rows(q),
             Report::Upgrade => upgrade::rows(q),
             Report::Update => update::rows(q),
+            Report::Deploy => deploy::rows(q),
         };
         let (lines, rows): (Vec<Line>, Vec<Row>) = rows.into_iter().unzip();
         let Some(list) = self.quality.list.clone() else { return };
@@ -394,6 +406,7 @@ impl Workspace {
                     let Some(path) = self.quality.hot.files.get(h).map(|h| h.path.clone()) else { return };
                     self.open_file(&path, window, cx);
                 }
+                Some(Row::Deploy(i)) => self.open_deploy_finding(i, window, cx),
                 Some(Row::Place { rel, line, col }) => self.navigate_to(NavPos { path: self.root.join(rel), line, col }, window, cx),
                 Some(Row::Link(url)) => cx.open_url(&url),
                 Some(Row::Path(rel) | Row::Rewritten(rel)) if self.root.join(&rel).is_file() => self.open_file(&self.root.join(rel), window, cx),
@@ -412,6 +425,7 @@ impl Workspace {
                 Some(Row::Import(c, s)) => self.move_import(c, s, *button == 0, window, cx),
                 Some(Row::Rewritten(rel)) => self.preview_upgrade(rel, window, cx),
                 Some(Row::Link(url)) => cx.open_url(&url),
+                Some(Row::Deploy(i)) => self.fix_deploy_finding(i, window, cx),
                 _ => {}
             },
         }
@@ -518,6 +532,7 @@ impl Workspace {
                 Report::Typed => (typed::summary(q), self.seen_controls(cx)),
                 Report::Cycles => (cycles::summary(q), Vec::new()),
                 Report::HotSpots => (hot_spots::summary(q), self.hot_controls(cx)),
+                Report::Deploy => (deploy::summary(q), Vec::new()),
                 _ => (complexity::summary(q), self.complexity_controls(cx)),
             },
             _ => (String::new(), Vec::new()),

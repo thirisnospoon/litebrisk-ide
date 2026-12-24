@@ -12,7 +12,7 @@ use gpui::prelude::*;
 use gpui::{div, px, uniform_list, AnyElement, App, Context, Entity, Focusable, KeyDownEvent, Task, UniformListScrollHandle, Window};
 use http_client::history::masked_url;
 use http_client::load::{Plan, Target};
-use http_client::openapi::{self, Operation, Schema, Source};
+use http_client::openapi::{self, Operation, Schema};
 use http_client::{Cancel, Prepared};
 use i18n::{tr, trf};
 use run::tunnel::{Program, Site, SshTo};
@@ -182,13 +182,13 @@ impl Workspace {
 
     fn openapi_load(&mut self, cx: &mut Context<Self>) {
         self.save_all(cx);
-        let root = self.root.clone();
-        let Some(NetDialog::OpenApi(d)) = self.net.dialog.as_mut() else { return };
+        let Some(NetDialog::OpenApi(d)) = &self.net.dialog else { return };
         let from = text(&d.source, cx);
         if from.is_empty() {
             return;
         }
-        let source = if from.contains("://") { Source::Url(from) } else { Source::File { path: root.join(from), root } };
+        let source = self.schema_source(&from);
+        let Some(NetDialog::OpenApi(d)) = self.net.dialog.as_mut() else { return };
         let cancel = Cancel::default();
         let c = cancel.clone();
         let task = cx.background_executor().spawn(async move { openapi::load(&source, &c) });
@@ -213,6 +213,16 @@ impl Workspace {
         }
         (d.schema, d.error, d.chosen) = (None, None, Vec::new());
         cx.notify();
+    }
+
+    /// The page of the schema instead of requests from it.
+    fn openapi_page(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(NetDialog::OpenApi(d)) = self.net.dialog.as_ref() else { return };
+        let from = text(&d.source, cx);
+        if !from.is_empty() {
+            self.net.dialog = None;
+            self.open_api(&from, window, cx);
+        }
     }
 
     fn openapi_create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -382,7 +392,8 @@ impl Workspace {
                 .items_center()
                 .gap(px(8.))
                 .child(field(&d.source, tr("openapi.yaml or http://127.0.0.1:8000"), false, cx))
-                .child(ui_kit::button("openapi-load", tr("Read"), true, d.schema.is_none()).on_click(cx.listener(|this, _, _, cx| this.openapi_load(cx)))),
+                .child(ui_kit::button("openapi-load", tr("Read"), true, d.schema.is_none()).on_click(cx.listener(|this, _, _, cx| this.openapi_load(cx))))
+                .child(ui_kit::button("openapi-page", tr(keymap::Action::ApiPage.info().title), true, false).on_click(cx.listener(|this, _, w, cx| this.openapi_page(w, cx)))),
         );
         if let Some(schema) = d.schema.clone().filter(|s| !s.operations().is_empty()) {
             let shown = visible.clone();

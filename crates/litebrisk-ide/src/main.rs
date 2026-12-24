@@ -9,6 +9,7 @@
 mod alloc_count;
 mod ago;
 mod archive_view;
+mod api_view;
 mod big_view;
 mod clean_shot;
 mod cli;

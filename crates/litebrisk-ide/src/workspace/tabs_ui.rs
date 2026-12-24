@@ -301,6 +301,7 @@ impl Workspace {
             Some(Tab::Tree(v)) => v.clone().into_any_element(),
             Some(Tab::Chain(v)) => v.clone().into_any_element(),
             Some(Tab::Compare(v)) => v.clone().into_any_element(),
+            Some(Tab::Api(v)) => v.clone().into_any_element(),
             None => self.render_welcome(cx).into_any_element(),
         };
         match tab {
@@ -472,6 +473,7 @@ impl Workspace {
                 Tab::Tree(v) => (v.read(cx).title.clone(), None),
                 Tab::Chain(v) => (v.read(cx).title.clone(), None),
                 Tab::Compare(v) => (v.read(cx).title.clone(), None),
+                Tab::Api(v) => (v.read(cx).title(), None),
                 Tab::Image(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Document(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Notebook(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
@@ -700,6 +702,7 @@ fn same_tab(a: &Tab, b: &Tab) -> bool {
         (Tab::Tree(x), Tab::Tree(y)) => x == y,
         (Tab::Chain(x), Tab::Chain(y)) => x == y,
         (Tab::Compare(x), Tab::Compare(y)) => x == y,
+        (Tab::Api(x), Tab::Api(y)) => x == y,
         _ => false,
     }
 }

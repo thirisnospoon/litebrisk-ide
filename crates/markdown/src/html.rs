@@ -184,7 +184,12 @@ enum Ending {
 
 struct Reader {
     b: Builder,
-    open: Vec<(String, Ending)>,
+    /// With the place that held before each.
+    open: Vec<(String, Ending, usize)>,
+    /// The places the elements were marked with; the first is none.
+    places: Vec<(usize, usize)>,
+    /// The one of the innermost marked element.
+    place: usize,
     /// Inside `<pre>`: its text so far.
     pre: Option<String>,
     /// Tables inside a table are read as text of its cell.
@@ -196,7 +201,16 @@ struct Reader {
 
 impl Reader {
     fn event(&mut self, e: Event) {
-        self.b.event(e, 0..0);
+        self.b.event(e, self.place..self.place);
+    }
+
+    /// The place an element is marked with, else that of the element around it.
+    fn place_of(&mut self, inside: &str) -> usize {
+        let Some(at) = attr(inside, MARK).and_then(|v| v.split_once(':').and_then(|(f, l)| Some((f.parse().ok()?, l.parse().ok()?)))) else { return self.place };
+        self.places.push(at);
+        // A place is an offset for the builder, and the number of its block's line.
+        self.b.line_starts.push(self.places.len() - 1);
+        self.places.len() - 1
     }
 
     /// The end of a paragraph; in a table's cell, a space.
@@ -231,17 +245,39 @@ impl Reader {
                 self.spaced = false;
             }
         }
-        if !out.is_empty() {
-            self.event(Event::Text(out.into()));
+        if out.is_empty() {
+            return;
         }
+        if self.place == 0 || out == " " {
+            return self.event(Event::Text(out.into()));
+        }
+        let place = self.place;
+        let b = self.b.inline_buf(place);
+        let start = b.cur.text.len();
+        b.push_text(&out);
+        let end = b.cur.text.len();
+        b.cur.spans.push((start..end, Style::Place(place)));
     }
 
     fn start(&mut self, name: String, inside: &str) {
+        if name == "li" && self.pre.is_none() && self.b.table.is_none() {
+            // `<li>` closes the one before it.
+            self.close_until("li", &["ul", "ol"]);
+        }
+        let around = self.place;
+        self.place = self.place_of(inside);
+        if !self.enter(name, inside, around) {
+            self.place = around;
+        }
+    }
+
+    /// Whether the element stays open.
+    fn enter(&mut self, name: String, inside: &str, around: usize) -> bool {
         if self.pre.is_some() {
             if name == "br" {
                 self.text("\n");
             }
-            return;
+            return false;
         }
         let style = |t: Tag<'static>| (t.to_end(), t);
         let level = |n: &str| match n.as_bytes()[1] {
@@ -256,14 +292,14 @@ impl Reader {
             "br" => {
                 self.event(Event::HardBreak);
                 self.spaced = true;
-                return;
+                return false;
             }
             "hr" => {
                 self.break_block();
                 if self.b.table.is_none() {
                     self.event(Event::Rule);
                 }
-                return;
+                return false;
             }
             "img" => {
                 let alt = attr(inside, "alt").or_else(|| attr(inside, "src")).unwrap_or_default();
@@ -277,7 +313,7 @@ impl Reader {
                     self.event(Event::Text(alt.into()));
                     self.event(Event::End(TagEnd::Image));
                 }
-                return;
+                return false;
             }
             "input" => {
                 let kind = attr(inside, "type").unwrap_or_default().to_ascii_lowercase();
@@ -287,7 +323,7 @@ impl Reader {
                     "checkbox" | "radio" => self.text("☐ "),
                     _ => self.text(&format!("[ {} ] ", escape(&value))),
                 }
-                return;
+                return false;
             }
             "b" | "strong" => {
                 let (end, tag) = style(Tag::Strong);
@@ -351,11 +387,10 @@ impl Reader {
                 Ending::Tag(TagEnd::List(start.is_some()))
             }
             "li" => {
-                // `<li>` closes the one before it; without a list around there is one.
-                self.close_until("li", &["ul", "ol"]);
-                if !self.open.iter().rev().any(|(n, _)| n == "ul" || n == "ol") {
+                // Without a list around there is one.
+                if !self.open.iter().rev().any(|(n, ..)| n == "ul" || n == "ol") {
                     self.event(Event::Start(Tag::List(None)));
-                    self.open.push(("ul".into(), Ending::Tag(TagEnd::List(false))));
+                    self.open.push(("ul".into(), Ending::Tag(TagEnd::List(false)), around));
                 }
                 self.event(Event::Start(Tag::Item));
                 self.spaced = true;
@@ -380,7 +415,8 @@ impl Reader {
             }
             _ => Ending::None,
         };
-        self.open.push((name, ending));
+        self.open.push((name, ending, around));
+        true
     }
 
     fn close_cell(&mut self) {
@@ -401,7 +437,7 @@ impl Reader {
 
     /// Closes the innermost `name`, unless one of `stop` is inside it.
     fn close_until(&mut self, name: &str, stop: &[&str]) {
-        let at = self.open.iter().rposition(|(n, _)| n == name || stop.contains(&n.as_str()));
+        let at = self.open.iter().rposition(|(n, ..)| n == name || stop.contains(&n.as_str()));
         if let Some(i) = at.filter(|&i| self.open[i].0 == name) {
             while self.open.len() > i {
                 self.close_last();
@@ -410,7 +446,7 @@ impl Reader {
     }
 
     fn close_last(&mut self) {
-        let Some((name, ending)) = self.open.pop() else { return };
+        let Some((name, ending, around)) = self.open.pop() else { return };
         match ending {
             Ending::Block => self.break_block(),
             Ending::Tag(end) => {
@@ -441,6 +477,7 @@ impl Reader {
             "button" => self.text(" ] "),
             _ => {}
         }
+        self.place = around;
     }
 }
 
@@ -453,7 +490,31 @@ const BLOCKS: &[&str] = &[
 /// The blocks of an HTML page: its text with headings, lists, tables, links and simple
 /// styles. No CSS is applied and nothing is loaded.
 pub fn parse(html: &str) -> Document {
-    let mut r = Reader { b: Builder::new(vec![0]), open: Vec::new(), pre: None, tables: 0, in_cell: false, spaced: true };
+    parse_marked(html).0
+}
+
+/// The attribute that says where an element was written: a file's number and a line.
+pub const MARK: &str = "data-litebrisk-at";
+
+/// `html` without the marks of its elements.
+pub fn without_marks(html: &str) -> String {
+    let mark = format!(" {MARK}=");
+    let mut out = String::with_capacity(html.len());
+    let mut rest = html;
+    while let Some(i) = rest.find(&mark) {
+        out.push_str(&rest[..i]);
+        rest = &rest[i + mark.len()..];
+        rest = rest.trim_start_matches(|c: char| c.is_ascii_digit() || c == ':');
+    }
+    out.push_str(rest);
+    out
+}
+
+/// [`parse`] of a page whose elements are marked with [`MARK`], and those marks. Text has the
+/// number of its innermost element's mark as [`Style::Place`], a code block as its line; 0 is
+/// no mark.
+pub fn parse_marked(html: &str) -> (Document, Vec<(usize, usize)>) {
+    let mut r = Reader { b: Builder::new(vec![0]), open: Vec::new(), places: vec![(0, 0)], place: 0, pre: None, tables: 0, in_cell: false, spaced: true };
     // `head` hides its title; without a closing tag it must not hide the page.
     let body = find_ignoring_case(html, "<body").map_or(html, |i| &html[i..]);
     for t in (Tokens { rest: body }) {
@@ -474,7 +535,7 @@ pub fn parse(html: &str) -> Document {
     while !r.open.is_empty() {
         r.close_last();
     }
-    r.b.finish()
+    (r.b.finish(), r.places)
 }
 
 // --- Writing -------------------------------------------------------------------------------
@@ -612,7 +673,7 @@ impl Writer<'_> {
                     Style::Strike => ("<s>".to_string(), "</s>"),
                     Style::Link(url) if safe_link(url) => (format!("<a href=\"{}\">", escape(url.trim())), "</a>"),
                     // A file of the project is not there for who reads the page.
-                    Style::Link(_) => continue,
+                    Style::Link(_) | Style::Place(_) => continue,
                 };
                 out.push_str(&open);
                 close.push(end);
@@ -717,5 +778,32 @@ mod tests {
             assert!(h.contains(part), "{part} in {h}");
         }
         assert!(!h.contains("a.py") && !h.contains("<b>"), "{h}");
+    }
+
+    #[test]
+    fn marks_say_where_text_was_written() {
+        let page = "<body data-litebrisk-at=0:1><h1 data-litebrisk-at=0:2>Hi <b data-litebrisk-at=1:7>you</b>!</h1>\n<ul><li data-litebrisk-at=0:4>one<li>two<li data-litebrisk-at=0:5>three</ul>\n<table><tr><td data-litebrisk-at=0:6>c</table><pre data-litebrisk-at=0:9>x\ny</pre>tail</body>";
+        let (doc, places) = parse_marked(page);
+        let clean = without_marks(page);
+        assert_eq!(doc.blocks.len(), parse(&clean).blocks.len());
+        assert!(!clean.contains(MARK) && clean.starts_with("<body><h1>Hi <b>you</b>!</h1>"), "{clean}");
+        let at = |r: &Rich| r.spans.iter().filter_map(|(s, st)| if let Style::Place(p) = st { Some((r.text[s.clone()].to_string(), places[*p])) } else { None }).collect::<Vec<_>>();
+        let BlockKind::Heading { text, .. } = &doc.blocks[0].kind else { panic!("{doc:?}") };
+        assert_eq!(at(text), [("Hi ".to_string(), (0, 2)), ("you".into(), (1, 7)), ("!".into(), (0, 2))]);
+        let BlockKind::List { items, .. } = &doc.blocks[1].kind else { panic!("{doc:?}") };
+        let of = |i: usize| match &items[i].blocks[0].kind {
+            BlockKind::Paragraph(p) => match &p[0] {
+                Piece::Text(r) => at(r),
+                p => panic!("{p:?}"),
+            },
+            b => panic!("{b:?}"),
+        };
+        assert_eq!(of(2), [("three".to_string(), (0, 5))]);
+        assert_eq!((of(0), of(1)), (vec![("one".to_string(), (0, 4))], vec![("two".to_string(), (0, 1))]));
+        let BlockKind::Table { head, .. } = &doc.blocks[2].kind else { panic!("{doc:?}") };
+        assert_eq!(at(&head[0]), [("c".to_string(), (0, 6))]);
+        assert_eq!(places[doc.blocks[3].line], (0, 9));
+        // A page without marks has none.
+        assert!(!format!("{:?}", parse("<p>a <b>b</b></p>")).contains("Place"));
     }
 }

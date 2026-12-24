@@ -108,6 +108,9 @@ impl Workspace {
         for f in syntax::property_candidates(&c) {
             items.push(item(trf("Property '{name}'", &[("name", f.trim_start_matches('_'))]), format!("self.{f}"), Intent::Member(syntax::gen_property(&f))));
         }
+        if super::entity_ui::may_be_model(&c) {
+            items.push(item(tr(keymap::Action::CreateEntity.info().title).into(), tr("for the API, with a preview").into(), Intent::CreateEntity));
+        }
         self.problems.intents = items;
         self.problems.intents_title = Some(tr("Generate"));
         self.open_popup(PopupKind::Intentions);

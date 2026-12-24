@@ -13,13 +13,14 @@ use crate::mermaid_view::{self, Layouter};
 use crate::theme::{mono_font, ui_font, ui_px, Theme};
 use gpui::prelude::*;
 use gpui::{
-    div, img, list, px, AnyElement, Context, ElementId, FocusHandle, FontStyle, FontWeight, HighlightStyle, InteractiveText, ListAlignment, ListOffset,
+    div, img, list, px, AnyElement, App, Context, ElementId, FocusHandle, FontStyle, FontWeight, HighlightStyle, InteractiveText, ListAlignment, ListOffset,
     ListState, SharedString, StrikethroughStyle, StyledText, Subscription, UnderlineStyle, WeakEntity, Window,
 };
 use markdown::shell::ShellBlock;
 use markdown::{Align, Block, BlockKind, Document, Piece, Rich, Style};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 use syntax::Highlight;
@@ -78,6 +79,9 @@ type OnRun = std::rc::Rc<dyn Fn(&ShellBlock, gpui::Point<gpui::Pixels>, &mut gpu
 /// What a click on a link does.
 pub type OnLink = std::rc::Rc<dyn Fn(&str, &mut gpui::App)>;
 
+/// What a click on a text of a page does: its place, and the address when it is a link.
+pub type OnPlace = Rc<dyn Fn(usize, Option<&str>, &mut Window, &mut App)>;
+
 /// Markdown parsed for drawing outside the preview (notebook cells): the blocks, the
 /// highlights of their code blocks and their local images.
 pub struct Prepared {
@@ -123,8 +127,13 @@ impl Prepared {
 
     /// One top-level block, for a list that draws those on screen.
     pub fn render_block(&self, ix: usize, on_link: OnLink) -> Option<AnyElement> {
+        self.render_placed(ix, on_link, None)
+    }
+
+    /// [`Self::render_block`] of a page whose text can be clicked.
+    pub fn render_placed(&self, ix: usize, on_link: OnLink, places: Option<Places>) -> Option<AnyElement> {
         let b = self.doc.blocks.get(ix)?;
-        Some(Render { images: &self.images, code: &self.code, diagrams: None, code_ix: self.code_ix[ix], commands: None, on_link, block: ix, seq: 0 }.block(b, 0))
+        Some(Render { places, images: &self.images, code: &self.code, diagrams: None, code_ix: self.code_ix[ix], commands: None, on_link, block: ix, seq: 0 }.block(b, 0))
     }
 
     /// The blocks in a column, in the preview's look (no padding around them).
@@ -503,7 +512,7 @@ impl MarkdownView {
             list(self.list.clone(), move |ix, _, _| {
                 let Some(b) = doc.blocks.get(ix) else { return div().into_any_element() };
                 let _s = crate::stall::span("markdown.block");
-                let mut r = Render { images: &images, code: &code, diagrams: settings::mermaid_diagrams().then_some(&*diagrams), code_ix: code_ix[ix], commands: settings::doc_commands().then(|| (&*commands, on_run.clone())), on_link: on_link.clone(), block: ix, seq: 0 };
+                let mut r = Render { places: None, images: &images, code: &code, diagrams: settings::mermaid_diagrams().then_some(&*diagrams), code_ix: code_ix[ix], commands: settings::doc_commands().then(|| (&*commands, on_run.clone())), on_link: on_link.clone(), block: ix, seq: 0 };
                 div().w_full().px(px(28.)).pb(px(12.)).when(ix == 0, |d| d.pt(px(18.))).child(r.block(b, 0)).into_any_element()
             })
             .size_full()
@@ -660,7 +669,7 @@ fn code_starts(doc: &Document) -> Vec<usize> {
 /// Disjoint styled runs, and the links with their targets.
 type Flat = (Vec<(Range<usize>, HighlightStyle)>, Vec<(Range<usize>, String)>);
 
-fn flatten(spans: &[(Range<usize>, Style)]) -> Flat {
+fn flatten(spans: &[(Range<usize>, Style)], lit: &[usize]) -> Flat {
     let mut cuts: Vec<usize> = spans.iter().flat_map(|(r, _)| [r.start, r.end]).collect();
     cuts.sort_unstable();
     cuts.dedup();
@@ -671,8 +680,13 @@ fn flatten(spans: &[(Range<usize>, Style)]) -> Flat {
         let mut any = false;
         for (r, s) in spans {
             if r.start <= a && b <= r.end {
-                any = true;
-                st = st.highlight(style_of(s));
+                match s {
+                    Style::Place(p) if !lit.contains(p) => {}
+                    s => {
+                        any = true;
+                        st = st.highlight(style_of(s));
+                    }
+                }
             }
         }
         if any {
@@ -694,6 +708,7 @@ fn style_of(s: &Style) -> HighlightStyle {
         Style::Bold => HighlightStyle { font_weight: Some(FontWeight::BOLD), ..Default::default() },
         Style::Italic => HighlightStyle { font_style: Some(FontStyle::Italic), ..Default::default() },
         Style::Code => HighlightStyle { color: Some(Theme::syntax(Highlight::String)), background_color: Some(Theme::hover_row()), ..Default::default() },
+        Style::Place(_) => HighlightStyle { background_color: Some(Theme::selection()), ..Default::default() },
         Style::Strike => HighlightStyle { strikethrough: Some(StrikethroughStyle { thickness: px(1.), color: None }), ..Default::default() },
         Style::Link(_) => HighlightStyle {
             color: Some(Theme::accent()),
@@ -703,8 +718,35 @@ fn style_of(s: &Style) -> HighlightStyle {
     }
 }
 
+/// Clicks on a page whose text knows its places ([`markdown::html::parse_marked`]).
+#[derive(Clone)]
+pub struct Places {
+    /// The places to show as chosen.
+    pub lit: Rc<Vec<usize>>,
+    /// A place, and the link there.
+    pub on_click: OnPlace,
+}
+
+/// The parts of a text by the place each was written at, cut at the edges of links.
+fn placed(spans: &[(Range<usize>, Style)]) -> Vec<(Range<usize>, usize, Option<String>)> {
+    let links: Vec<(&Range<usize>, &String)> = spans.iter().filter_map(|(r, s)| if let Style::Link(u) = s { Some((r, u)) } else { None }).collect();
+    let mut out = Vec::new();
+    for (r, s) in spans {
+        let Style::Place(place) = s else { continue };
+        let mut cuts: Vec<usize> = links.iter().flat_map(|(l, _)| [l.start, l.end]).filter(|c| r.contains(c)).chain([r.start, r.end]).collect();
+        cuts.sort_unstable();
+        cuts.dedup();
+        for w in cuts.windows(2) {
+            let link = links.iter().find(|(l, _)| l.start <= w[0] && w[1] <= l.end).map(|(_, u)| u.to_string());
+            out.push((w[0]..w[1], *place, link));
+        }
+    }
+    out
+}
+
 /// Draws one top-level block and what is inside it.
 struct Render<'a> {
+    places: Option<Places>,
     images: &'a Images,
     code: &'a CodeSpans,
     /// None where diagrams are shown as their source.
@@ -726,8 +768,16 @@ impl Render<'_> {
     }
 
     fn rich(&mut self, r: &Rich) -> AnyElement {
-        let (hl, links) = flatten(&r.spans);
+        let lit = self.places.as_ref().map(|p| p.lit.clone()).unwrap_or_default();
+        let (hl, links) = flatten(&r.spans, &lit);
         let styled = StyledText::new(SharedString::from(r.text.clone())).with_highlights(hl);
+        if let Some(on_click) = self.places.as_ref().map(|p| p.on_click.clone()) {
+            let parts = placed(&r.spans);
+            if !parts.is_empty() {
+                let ranges = parts.iter().map(|(r, ..)| r.clone()).collect();
+                return InteractiveText::new(self.id(), styled).on_click(ranges, move |i, window, cx| on_click(parts[i].1, parts[i].2.as_deref(), window, cx)).into_any_element();
+            }
+        }
         if links.is_empty() {
             return styled.into_any_element();
         }
@@ -839,7 +889,12 @@ impl Render<'_> {
                 }
                 let hl = spans.into_iter().map(|(r, k)| (r, HighlightStyle { color: Some(Theme::syntax(k)), ..Default::default() })).collect::<Vec<_>>();
                 let id = self.id();
+                let place = self.places.clone().filter(|_| b.line > 0);
+                let lit = place.as_ref().is_some_and(|p| p.lit.contains(&b.line));
+                let line = b.line;
                 let source = div()
+                    .when(lit, |d| d.border_1().border_color(Theme::accent()))
+                    .when_some(place, |d, p| d.on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| (p.on_click)(line, None, window, cx)))
                     .id(id)
                     .w_full()
                     .overflow_x_scroll()
@@ -998,7 +1053,7 @@ mod tests {
     #[test]
     fn flatten_splits_overlaps() {
         let spans = vec![(0..10, Style::Link("u".into())), (2..5, Style::Bold)];
-        let (hl, links) = flatten(&spans);
+        let (hl, links) = flatten(&spans, &[]);
         assert_eq!(hl.iter().map(|(r, _)| r.clone()).collect::<Vec<_>>(), [0..2, 2..5, 5..10]);
         assert_eq!(hl[1].1.font_weight, Some(FontWeight::BOLD));
         assert!(hl[1].1.underline.is_some());

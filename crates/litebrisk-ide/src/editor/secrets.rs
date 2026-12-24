@@ -595,6 +595,10 @@ impl Editor {
 
     /// The secrets of a line to draw blurred, fully or partly (none when off or all revealed).
     pub(super) fn secrets_of(&self, line: usize, text: &str) -> Vec<Shown> {
+        if self.is_secret {
+            let n = text.trim_end_matches(['\n', '\r']).chars().count();
+            return if n == 0 { Vec::new() } else { vec![Shown { cols: 0..n, clear: vec![0.; n] }] };
+        }
         if !self.secrets_on() {
             return Vec::new();
         }

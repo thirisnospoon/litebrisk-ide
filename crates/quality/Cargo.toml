@@ -6,6 +6,7 @@ license.workspace = true
 
 [dependencies]
 tree-sitter.workspace = true
+configs.workspace = true
 i18n.workspace = true
 index.workspace = true
 platform.workspace = true

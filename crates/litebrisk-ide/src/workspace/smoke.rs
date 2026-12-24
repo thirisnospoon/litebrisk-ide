@@ -125,6 +125,7 @@ mod vision;
 mod w7;
 mod w7_2;
 mod web;
+mod webapi;
 mod web_css;
 mod webnav;
 mod whitespace;
@@ -553,6 +554,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_WEB").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.web_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_WEBAPI").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.webapi_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_BEFORE").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.before_smoke(window, cx));

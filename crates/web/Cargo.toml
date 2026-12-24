@@ -7,6 +7,9 @@ description = "Django, FastAPI and Flask awareness: URL routes, templates and th
 
 [dependencies]
 aho-corasick = "1"
+i18n.workspace = true
 project.workspace = true
+# Already in the binary; keeps the order of an example's fields.
+serde_json = { version = "1", features = ["preserve_order"] }
 tree-sitter.workspace = true
 tree-sitter-python.workspace = true

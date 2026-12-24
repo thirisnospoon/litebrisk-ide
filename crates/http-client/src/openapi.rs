@@ -6,6 +6,11 @@
 //! A schema is untrusted: `$ref`s to other files are followed inside the project only, those of
 //! a schema read from a server only to the same server, and a schema in a file never makes a
 //! network request. Recursive schemas end where they repeat.
+//!
+//! The same schema as a page to read and try is in [`describe`], as a TypeScript client in [`ts`].
+
+pub mod describe;
+pub mod ts;
 
 use crate::client::{Cancel, Prepared, Url, DEFAULT_CONNECT_TIMEOUT, DEFAULT_TIMEOUT};
 use crate::encode::percent;
@@ -316,7 +321,7 @@ fn file_name(p: &Path) -> String {
 }
 
 /// One line without control characters: text of a schema must not add lines to the file.
-fn one_line(s: &str) -> String {
+pub(crate) fn one_line(s: &str) -> String {
     s.split(|c: char| c.is_control() || c.is_whitespace()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ")
 }
 
@@ -342,7 +347,7 @@ fn scalar(v: &Value) -> String {
 }
 
 /// A value inside a URL: only what would end or split it is encoded, so it stays readable.
-fn url_value(s: &str) -> String {
+pub(crate) fn url_value(s: &str) -> String {
     let mut out = String::new();
     for c in one_line(s).chars() {
         match c {
@@ -497,7 +502,19 @@ impl Schema {
     /// The text of a `.http` file with the operations numbered `chosen`, sending to `base`.
     pub fn requests(&self, chosen: &[usize], base: &str) -> String {
         let mut secrets = BTreeSet::new();
-        let texts: Vec<String> = chosen.iter().filter_map(|&i| self.request(self.operations.get(i)?, &mut secrets)).collect();
+        let texts: Vec<String> = chosen.iter().filter_map(|&i| self.request(self.operations.get(i)?, None, &mut secrets)).collect();
+        self.file(&texts, &secrets, base)
+    }
+
+    /// The text of a `.http` file with the one operation `ix` and the values of `fill`, and the
+    /// names of its secrets, which an environment has to have.
+    pub fn request_with(&self, ix: usize, base: &str, fill: &Fill) -> Option<(String, Vec<String>)> {
+        let mut secrets = BTreeSet::new();
+        let text = self.request(self.operations.get(ix)?, Some(fill), &mut secrets)?;
+        Some((self.file(&[text], &secrets, base), secrets.into_iter().collect()))
+    }
+
+    fn file(&self, texts: &[String], secrets: &BTreeSet<String>, base: &str) -> String {
         let mut out = String::new();
         if !self.title.is_empty() {
             out.push_str(&format!("# {}\n", self.title));
@@ -511,10 +528,9 @@ impl Schema {
         out
     }
 
-    fn request(&self, o: &Operation, secrets: &mut BTreeSet<String>) -> Option<String> {
-        let (path, item, op) = self.operation(o)?;
-        let mut r = Request::default();
-        // An operation's parameter replaces that of its path with the same name and place.
+    /// The parameters of an operation. Its own replace those of its path with the same name and
+    /// place.
+    fn params<'a>(&'a self, item: Node<'a>, op: Node<'a>) -> Vec<Node<'a>> {
         let mut params: Vec<Node> = Vec::new();
         for list in [item.get("parameters"), op.get("parameters")].into_iter().flatten() {
             for p in list.items().filter_map(|p| self.deref(p)) {
@@ -522,29 +538,113 @@ impl Schema {
                 params.push(p);
             }
         }
-        self.authorize(op, &mut r, secrets);
+        params
+    }
+
+    /// The bodies an operation takes, the one a request is made with first.
+    fn bodies<'a>(&'a self, op: Node<'a>, params: &[Node<'a>]) -> Vec<Body<'a>> {
+        if let Some(content) = self.child(op, "requestBody").and_then(|b| b.get("content")) {
+            let rank = |t: &str| match t {
+                t if t.contains("json") => 0,
+                "application/x-www-form-urlencoded" => 1,
+                "multipart/form-data" => 2,
+                _ => 3,
+            };
+            let mut all: Vec<Body> = content.entries().map(|(t, c)| Body { media: one_line(t), schema: c.get("schema"), content: Some(c), form: Vec::new() }).collect();
+            all.sort_by_key(|b| rank(&b.media));
+            return all;
+        }
+        let schema = params.iter().find(|p| p.text("in") == "body").and_then(|p| p.get("schema"));
+        let form: Vec<Node> = params.iter().filter(|p| p.text("in") == "formData").copied().collect();
+        if schema.is_none() && form.is_empty() {
+            return Vec::new();
+        }
+        let consumes = op.get("consumes").or_else(|| self.root().get("consumes"));
+        let types: Vec<&str> = consumes.into_iter().flat_map(|c| c.items()).filter_map(|t| t.v.as_str()).collect();
+        let media = if schema.is_some() {
+            types.iter().find(|t| t.contains("json")).or(types.first()).copied().unwrap_or("application/json")
+        } else if form.iter().any(|p| p.text("type") == "file") || types.first() == Some(&"multipart/form-data") {
+            "multipart/form-data"
+        } else {
+            "application/x-www-form-urlencoded"
+        };
+        vec![Body { media: one_line(media), schema, content: None, form }]
+    }
+
+    /// Fills the body of a request with an example.
+    fn put_body(&self, r: &mut Request, b: &Body) {
+        if b.form.is_empty() {
+            return self.body(r, &b.media, b.schema, b.content.and_then(|c| self.example(c)));
+        }
+        let fields = b.form.iter().map(|p| (one_line(p.text("name")), self.param_sample(*p).0, p.text("type") == "file"));
+        if b.media == "multipart/form-data" {
+            r.multipart(fields);
+        } else {
+            r.urlencoded(fields.map(|(k, v, _)| (k, v)));
+        }
+    }
+
+    /// Several values of a query parameter are sent as `a=1&a=2`, not as `a=1,2`.
+    fn repeats(&self, p: Node) -> bool {
+        match p.v.get("explode").and_then(Value::as_bool) {
+            Some(e) => e,
+            None if p.v.get("schema").is_none() && p.v.get("content").is_none() => p.text("collectionFormat") == "multi",
+            None => matches!(p.text("style"), "" | "form"),
+        }
+    }
+
+    /// The type of a parameter, without `null`.
+    fn param_type(&self, p: Node) -> String {
+        let s = self.deref(p.get("schema").unwrap_or(p)).map(|s| self.present(s));
+        s.map(|s| self.type_of(s)).unwrap_or_default().to_string()
+    }
+
+    /// The text of a form field as a value of the parameter.
+    fn typed_text(&self, p: Node, text: &str) -> Value {
+        let given = serde_json::from_str::<Value>(text).ok();
+        match self.param_type(p).as_str() {
+            "array" => given.filter(Value::is_array).unwrap_or_else(|| text.split(',').map(|t| Value::from(t.trim())).collect()),
+            "object" => given.filter(Value::is_object).unwrap_or_else(|| Value::from(text)),
+            _ => Value::from(text),
+        }
+    }
+
+    fn request(&self, o: &Operation, fill: Option<&Fill>, secrets: &mut BTreeSet<String>) -> Option<String> {
+        let (path, item, op) = self.operation(o)?;
+        let mut r = Request::default();
+        let params = self.params(item, op);
+        r.vars.extend(["baseUrl", "token", "username", "password"].map(|n| (n.to_string(), None)));
+        if fill.is_none_or(|f| f.authorize) {
+            self.authorize(op, &mut r, secrets);
+        }
         let mut url_path = one_line(path);
-        let mut form: Vec<(String, Value, bool)> = Vec::new();
-        let mut body = None;
-        for p in params {
+        let filled = |p: Node, name: &str| {
+            let given = |f: &Fill| f.params.iter().find(|(place, n, _)| place == p.text("in") && n == name).map(|(.., v)| v.trim().to_string());
+            fill.map(|f| given(f).filter(|v| !v.is_empty()))
+        };
+        for &p in &params {
             let name = one_line(p.text("name"));
             match p.text("in") {
                 "path" => {
-                    let var = r.var("path", &name, &url_value(&scalar(&self.param_sample(p).0)));
+                    let value = filled(p, &name).flatten().unwrap_or_else(|| scalar(&self.param_sample(p).0));
+                    let var = r.var("path", &name, &url_value(&value));
                     url_path = url_path.replace(&format!("{{{name}}}"), &format!("{{{{{var}}}}}"));
                 }
-                "body" => body = p.get("schema"),
-                "formData" => form.push((name, self.param_sample(p).0, p.text("type") == "file")),
                 place @ ("query" | "header" | "cookie") => {
                     if place == "header" && ["accept", "content-type", "authorization"].iter().any(|h| name.eq_ignore_ascii_case(h)) {
                         continue;
                     }
-                    let (value, chosen) = self.param_sample(p);
-                    if !p.flag("required") && !chosen {
+                    let (value, chosen) = match filled(p, &name) {
+                        Some(Some(text)) => (self.typed_text(p, &text), true),
+                        Some(None) => (Value::Null, false),
+                        None => self.param_sample(p),
+                    };
+                    if !chosen && (fill.is_some() || !p.flag("required")) {
                         r.optional.push(name);
                         continue;
                     }
                     let pairs = match value {
+                        Value::Array(a) if a.len() > 1 && place == "query" && self.repeats(p) => a.into_iter().map(|v| (name.clone(), v)).collect(),
                         Value::Object(m) if p.text("style") == "deepObject" => m.into_iter().map(|(k, v)| (format!("{name}[{k}]"), v)).collect(),
                         Value::Object(m) => m.into_iter().collect(),
                         v => vec![(name, v)],
@@ -572,36 +672,34 @@ impl Schema {
         if let Some(t) = self.accept(op) {
             r.headers.push(("Accept".into(), t));
         }
-        let content = self.child(op, "requestBody").and_then(|b| b.get("content")).and_then(|c| {
-            let rank = |t: &str| match t {
-                t if t.contains("json") => 0,
-                "application/x-www-form-urlencoded" => 1,
-                "multipart/form-data" => 2,
-                _ => 3,
-            };
-            c.entries().min_by_key(|(t, _)| rank(t))
-        });
-        if let Some((media, content)) = content {
-            self.body(&mut r, &one_line(media), content.get("schema"), self.example(content));
-        } else if body.is_some() || !form.is_empty() {
-            let consumes = op.get("consumes").or_else(|| self.root().get("consumes"));
-            let types: Vec<&str> = consumes.into_iter().flat_map(|c| c.items()).filter_map(|t| t.v.as_str()).collect();
-            if body.is_some() {
-                let media = types.iter().find(|t| t.contains("json")).or(types.first()).copied().unwrap_or("application/json");
-                self.body(&mut r, &one_line(media), body, None);
-            } else if form.iter().any(|(_, _, file)| *file) || types.first() == Some(&"multipart/form-data") {
-                r.multipart(form);
-            } else {
-                r.urlencoded(form.into_iter().map(|(k, v, _)| (k, v)));
+        let bodies = self.bodies(op, &params);
+        match fill.map(|f| f.body.as_ref()) {
+            None => {
+                if let Some(b) = bodies.first() {
+                    self.put_body(&mut r, b);
+                }
             }
+            Some(Some((media, text))) => {
+                let raw = media == "multipart/form-data" || bodies.iter().any(|b| b.media == *media && self.is_file_body(b));
+                match bodies.iter().find(|b| b.media == *media) {
+                    // It knows the boundary and the type a `*/*` is sent as.
+                    Some(b) => self.put_body(&mut r, b),
+                    None => r.body = Some((one_line(media), String::new())),
+                }
+                if let Some((_, t)) = &mut r.body {
+                    *t = if raw { text.replace("\r\n", "\n") } else { plain_body(text) };
+                }
+            }
+            Some(None) => {}
         }
         let server = [op, item].into_iter().find_map(|n| self.server(n));
-        Some(r.write(o, &url_path, server.as_deref().unwrap_or("{{baseUrl}}")))
+        let what = if o.summary.is_empty() { format!("{} {}", o.method, o.path) } else { o.summary.clone() };
+        let title = format!("{what}{}", if o.deprecated { " (deprecated)" } else { "" });
+        Some(r.write(&title, &o.method, &format!("{}{url_path}", server.as_deref().unwrap_or("{{baseUrl}}"))))
     }
 
     /// What the operation needs to be let in: the first of its alternatives.
     fn authorize(&self, op: Node, r: &mut Request, secrets: &mut BTreeSet<String>) {
-        r.vars.extend(["baseUrl", "token", "username", "password"].map(|n| (n.to_string(), None)));
         let Some(first) = op.get("security").or_else(|| self.root().get("security")).and_then(|s| s.items().next()) else { return };
         let schemes = self.child(self.root(), "securityDefinitions").or_else(|| self.child(self.child(self.root(), "components")?, "securitySchemes"));
         for (name, _) in first.entries() {
@@ -718,12 +816,12 @@ impl Schema {
 
     /// A value the schema `n` allows; None when only its own repetition would do.
     fn sample(&self, n: Node) -> Option<Value> {
-        self.make(n, &mut Vec::new(), &mut 0)
+        self.make(n, &mut Making::default())
     }
 
-    fn make(&self, n: Node, inside: &mut Vec<*const Value>, made: &mut usize) -> Option<Value> {
-        *made += 1;
-        if *made > MAX_SAMPLE {
+    fn make(&self, n: Node, making: &mut Making) -> Option<Value> {
+        making.made += 1;
+        if making.made > MAX_SAMPLE {
             return None;
         }
         // In 3.1 words may stand next to `$ref`.
@@ -732,16 +830,16 @@ impl Schema {
         }
         let n = self.deref(n)?;
         let id: *const Value = n.v;
-        if inside.contains(&id) || inside.len() > MAX_HOPS {
+        if making.inside.contains(&id) || making.inside.len() > MAX_HOPS {
             return None;
         }
-        inside.push(id);
-        let v = self.make_plain(n, inside, made);
-        inside.pop();
+        making.inside.push(id);
+        let v = self.make_plain(n, making);
+        making.inside.pop();
         v
     }
 
-    fn make_plain(&self, n: Node, inside: &mut Vec<*const Value>, made: &mut usize) -> Option<Value> {
+    fn make_plain(&self, n: Node, making: &mut Making) -> Option<Value> {
         let first = |k: &str| n.v.get(k).and_then(Value::as_array).and_then(|a| a.first());
         let given = n.v.get("example").or_else(|| first("examples")).or_else(|| n.v.get("default").filter(|v| !v.is_null()));
         if let Some(v) = given.or_else(|| n.v.get("const")).or_else(|| first("enum")) {
@@ -751,49 +849,70 @@ impl Schema {
             let mut merged = Map::new();
             let mut other = None;
             for part in all.items() {
-                match self.make(part, inside, made) {
+                match self.make(part, making) {
                     Some(Value::Object(m)) => merged.extend(m),
                     Some(v) => other = other.or(Some(v)),
                     None => {}
                 }
             }
-            if let Some(Value::Object(m)) = n.get("properties").and_then(|_| self.typed(n, "object", inside, made)) {
+            if let Some(Value::Object(m)) = n.get("properties").and_then(|_| self.typed(n, "object", making)) {
                 merged.extend(m);
             }
             return if merged.is_empty() { other.or(Some(Value::Object(merged))) } else { Some(Value::Object(merged)) };
         }
         if let Some(any) = n.get("oneOf").or_else(|| n.get("anyOf")) {
-            let mut v = any.items().filter(|o| o.text("type") != "null").find_map(|o| self.make(o, inside, made));
-            if let (Some(Value::Object(m)), Some(Value::Object(own))) = (&mut v, n.get("properties").and_then(|_| self.typed(n, "object", inside, made))) {
+            let mut v = any.items().filter(|o| o.text("type") != "null").find_map(|o| self.make(o, making));
+            if let (Some(Value::Object(m)), Some(Value::Object(own))) = (&mut v, n.get("properties").and_then(|_| self.typed(n, "object", making))) {
                 m.extend(own);
             }
             return v;
         }
-        let ty = match n.v.get("type") {
+        self.typed(n, self.type_of(n), making)
+    }
+
+    /// The one schema of `anyOf` or `oneOf` next to `null`, which is how 3.1 says "may be null".
+    fn present<'a>(&'a self, n: Node<'a>) -> Node<'a> {
+        let mut some = n.get("anyOf").or_else(|| n.get("oneOf")).into_iter().flat_map(|a| a.items()).filter(|o| o.text("type") != "null");
+        match (some.next(), some.next()) {
+            (Some(one), None) => self.deref(one).unwrap_or(n),
+            _ => n,
+        }
+    }
+
+    /// The type of a schema, without `null`; empty when it does not say.
+    fn type_of<'a>(&self, n: Node<'a>) -> &'a str {
+        match n.v.get("type") {
             Some(Value::String(t)) => t.as_str(),
             Some(Value::Array(a)) => a.iter().filter_map(Value::as_str).find(|t| *t != "null").unwrap_or("null"),
             _ if n.v.get("properties").is_some() || n.v.get("additionalProperties").is_some() => "object",
             _ if n.v.get("items").is_some() => "array",
             _ => "",
-        };
-        self.typed(n, ty, inside, made)
+        }
     }
 
-    fn typed(&self, n: Node, ty: &str, inside: &mut Vec<*const Value>, made: &mut usize) -> Option<Value> {
+    /// The body is sent from a file: neither text nor a form.
+    fn is_file_body(&self, b: &Body) -> bool {
+        let mut r = Request::default();
+        self.put_body(&mut r, b);
+        r.body.is_some_and(|(_, t)| t.starts_with("< "))
+    }
+
+    fn typed(&self, n: Node, ty: &str, making: &mut Making) -> Option<Value> {
         let count = |k: &str| n.v.get(k).and_then(Value::as_u64).map(|c| c as usize);
         Some(match ty {
             "object" => {
+                let hidden = if making.answer { "writeOnly" } else { "readOnly" };
                 let mut m = Map::new();
                 for (k, p) in n.get("properties").into_iter().flat_map(|p| p.entries()) {
-                    if p.flag("readOnly") || self.deref(p).is_some_and(|p| p.flag("readOnly")) {
+                    if p.flag(hidden) || self.deref(p).is_some_and(|p| p.flag(hidden)) {
                         continue;
                     }
-                    if let Some(v) = self.make(p, inside, made) {
+                    if let Some(v) = self.make(p, making) {
                         m.insert(k.to_string(), v);
                     }
                 }
                 if let Some(more) = n.get("additionalProperties").filter(|a| a.v.is_object() && m.is_empty()) {
-                    if let Some(v) = self.make(more, inside, made) {
+                    if let Some(v) = self.make(more, making) {
                         m.insert("key".into(), v);
                     }
                 }
@@ -803,8 +922,8 @@ impl Schema {
                 let items = n.get("items").or_else(|| n.get("prefixItems"));
                 let mut v = Vec::new();
                 match items {
-                    Some(i) if i.v.is_array() => v.extend(i.items().filter_map(|i| self.make(i, inside, made))),
-                    Some(i) => v.extend(self.make(i, inside, made)),
+                    Some(i) if i.v.is_array() => v.extend(i.items().filter_map(|i| self.make(i, making))),
+                    Some(i) => v.extend(self.make(i, making)),
                     None => {}
                 }
                 if let Some(one) = v.first().cloned().filter(|_| v.len() == 1) {
@@ -909,23 +1028,56 @@ fn xml(out: &mut String, name: &str, value: &Value, depth: usize) {
     }
 }
 
+/// The state of an example being made.
+#[derive(Default)]
+struct Making {
+    /// The schemas around the value, to end where one repeats.
+    inside: Vec<*const Value>,
+    /// Values made so far.
+    made: usize,
+    /// For an answer; else for a request.
+    answer: bool,
+}
+
+/// What was filled in for one request.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Fill {
+    /// Place, name and value. A parameter without a value is left out; in a path it gets an
+    /// example.
+    pub params: Vec<(String, String, String)>,
+    /// The media type and the text, as a `.http` file has it.
+    pub body: Option<(String, String)>,
+    /// Send what the operation needs to be let in.
+    pub authorize: bool,
+}
+
+/// A body an operation takes.
+struct Body<'a> {
+    media: String,
+    schema: Option<Node<'a>>,
+    /// The media type object, which has the examples.
+    content: Option<Node<'a>>,
+    /// The `formData` parameters of Swagger 2.0.
+    form: Vec<Node<'a>>,
+}
+
 /// The parts of a request being made.
 #[derive(Default)]
-struct Request {
+pub(crate) struct Request {
     /// Names used, with the value of those the request sets itself.
     vars: Vec<(String, Option<String>)>,
-    query: Vec<(String, String)>,
-    headers: Vec<(String, String)>,
+    pub query: Vec<(String, String)>,
+    pub headers: Vec<(String, String)>,
     cookies: Vec<(String, String)>,
     /// Parameters left out.
-    optional: Vec<String>,
+    pub optional: Vec<String>,
     /// Content type and text.
-    body: Option<(String, String)>,
+    pub body: Option<(String, String)>,
 }
 
 impl Request {
     /// A variable for a parameter; its name says the place when it is taken.
-    fn var(&mut self, place: &str, name: &str, value: &str) -> String {
+    pub fn var(&mut self, place: &str, name: &str, value: &str) -> String {
         let mut n = var_name(name);
         while self.vars.iter().any(|(v, _)| *v == n) {
             n = format!("{place}_{n}");
@@ -934,13 +1086,13 @@ impl Request {
         n
     }
 
-    fn urlencoded(&mut self, fields: impl IntoIterator<Item = (String, Value)>) {
+    pub fn urlencoded(&mut self, fields: impl IntoIterator<Item = (String, Value)>) {
         let text = fields.into_iter().map(|(k, v)| format!("{}={}", percent(&k), percent(&scalar(&v)))).collect::<Vec<_>>().join("&");
         self.body = Some(("application/x-www-form-urlencoded".into(), text));
     }
 
     /// Fields with whether they are files.
-    fn multipart(&mut self, fields: impl IntoIterator<Item = (String, Value, bool)>) {
+    pub fn multipart(&mut self, fields: impl IntoIterator<Item = (String, Value, bool)>) {
         let mut t = String::new();
         for (k, v, file) in fields {
             let k = one_line(&k).replace('"', "%22");
@@ -955,9 +1107,9 @@ impl Request {
         self.body = Some(("multipart/form-data; boundary=boundary".into(), t));
     }
 
-    fn write(self, o: &Operation, path: &str, base: &str) -> String {
-        let what = if o.summary.is_empty() { format!("{} {}", o.method, o.path) } else { o.summary.clone() };
-        let mut s = format!("### {what}{}\n", if o.deprecated { " (deprecated)" } else { "" });
+    /// `url` is the address without the query.
+    pub fn write(self, title: &str, method: &str, url: &str) -> String {
+        let mut s = format!("### {title}\n");
         if !self.optional.is_empty() {
             s.push_str(&format!("# Optional parameters: {}\n", self.optional.join(", ")));
         }
@@ -965,7 +1117,7 @@ impl Request {
             s.push_str(&format!("@{n} = {v}\n"));
         }
         let query = self.query.iter().map(|(k, v)| format!("{}={v}", url_value(k))).collect::<Vec<_>>().join("&");
-        s.push_str(&format!("{} {base}{path}{}{query}\n", o.method, if query.is_empty() { "" } else { "?" }));
+        s.push_str(&format!("{method} {url}{}{query}\n", if query.is_empty() { "" } else { "?" }));
         for (k, v) in &self.headers {
             s.push_str(&format!("{k}: {v}\n"));
         }

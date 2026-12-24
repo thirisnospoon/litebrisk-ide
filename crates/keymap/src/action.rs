@@ -116,6 +116,7 @@ actions! {
     ImportCycles => "Cyclic Dependencies…", "Code Quality";
     CollectTypes => "Collect Types from a Run", "Code Quality";
     UpgradePython => "Upgrade to a Newer Python…", "Code Quality";
+    CheckDeployment => "Check Before Deployment…", "Code Quality";
     SlowImports => "Slow Imports", "Code Quality";
     FindMemoryLeaks => "Find Memory Leaks", "Run";
     CompareSpeed => "Compare Speed…", "Code Quality";
@@ -451,6 +452,12 @@ actions! {
     CheckUnderLoad => "Check under Load…", "HTTP Client";
     ShowServerRequests => "Requests of the Server", "HTTP Client";
     ShareSiteByLink => "Show Site by a Link…", "HTTP Client";
+    ApiPage => "API Page", "HTTP Client";
+    GenerateTsClient => "Generate TypeScript Client…", "HTTP Client";
+    UpdateTsClient => "Update TypeScript Client", "HTTP Client";
+    ReceiveWebhooks => "Receive Webhooks", "HTTP Client";
+    LivePage => "Reload Browser on Save", "HTTP Client";
+    CreateEntity => "Schemas, Routes and Tests…", "Code";
 
     // Deployment
     BrowseRemoteHost => "Browse Remote Host", "Deployment";
