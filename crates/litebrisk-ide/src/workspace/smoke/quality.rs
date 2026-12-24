@@ -82,7 +82,7 @@ impl Workspace {
             };
             wait(&this, cx, 20, |t, cx| t.interpreter(cx).is_some()).await;
 
-            // Inspect Code: the four reports.
+            // Inspect Code: its reports.
             for report in Report::ALL {
                 let _ = this.update_in(cx, |t, window, cx| t.open_report(report, window, cx));
                 let started = std::time::Instant::now();
@@ -95,6 +95,8 @@ impl Workspace {
                     Report::Typed => has("Project") && has("core.py"),
                     Report::Complexity => rows.get(1).is_some_and(|r| r.starts_with("tangled")),
                     Report::Upgrade => has("telnetlib") && has("UP045") && has("UP035") && has("shop/core.py"),
+                    // smoke-codework makes some.
+                    Report::Cycles => rows.is_empty(),
                 };
                 check(done && good, &format!("{report:?} finds what is there in {took} ms: {:?}", &rows[..rows.len().min(12)]));
                 if hold == report.id().trim_start_matches("pr-") {

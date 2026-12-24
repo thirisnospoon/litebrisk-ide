@@ -84,6 +84,8 @@ actions! {
     Replace => "Replace…", "Find";
     FindInFiles => "Find in Files", "Find";
     ReplaceInFiles => "Replace in Files", "Find";
+    SearchStructurally => "Search Structurally…", "Find";
+    ReplaceStructurally => "Replace Structurally…", "Find";
     FindNext => "Find Next Occurrence", "Find";
     FindPrevious => "Find Previous Occurrence", "Find";
 
@@ -109,6 +111,8 @@ actions! {
     FindUnusedCode => "Unused Code…", "Code Quality";
     TypeCoverage => "Typed Code…", "Code Quality";
     CodeComplexity => "Complexity…", "Code Quality";
+    ImportCycles => "Cyclic Dependencies…", "Code Quality";
+    CollectTypes => "Collect Types from a Run", "Code Quality";
     UpgradePython => "Upgrade to a Newer Python…", "Code Quality";
     SlowImports => "Slow Imports", "Code Quality";
     CompareSpeed => "Compare Speed…", "Code Quality";
@@ -273,6 +277,9 @@ actions! {
     ShowWhitespaces => "Show Whitespaces", "Active Editor";
     ToggleSoftWrap => "Soft-Wrap", "Active Editor";
     ToggleVimMode => "Vim Mode", "Active Editor";
+    ToggleFocusMode => "Focus Mode", "Active Editor";
+    PinFragment => "Pin Fragment", "Active Editor";
+    ExplainCode => "Explain This Code", "Active Editor";
     ToggleCsvTable => "CSV as Table", "Active Editor";
     ToggleTranslationsTable => "Translations as Table", "Active Editor";
     ToggleTemplatePreview => "Template Preview", "Active Editor";

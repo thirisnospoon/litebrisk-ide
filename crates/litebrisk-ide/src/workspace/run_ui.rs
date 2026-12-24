@@ -130,6 +130,7 @@ impl Workspace {
                 }
                 this.coverage_finished(name, window, cx);
                 this.profile_finished(name, window, cx);
+                this.types_finished(name, window, cx);
                 this.status = match (tests, code) {
                     (Some(t), _) => t.summary.clone(),
                     (None, Some(c)) => trf("'{name}' finished with exit code {code}", &[("name", name), ("code", &c.to_string())]),

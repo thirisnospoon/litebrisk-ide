@@ -251,14 +251,6 @@ impl Workspace {
         out
     }
 
-    /// The file as it is, and whether that is an open editor's text.
-    fn raw_text(&self, path: &Path, cx: &gpui::App) -> Option<(String, bool)> {
-        match self.editors().find(|e| e.read(cx).path.as_deref() == Some(path)) {
-            Some(e) => Some((e.read(cx).text_string(), true)),
-            None => Some((std::fs::read_to_string(path).ok()?, false)),
-        }
-    }
-
     pub(super) fn preview_upgrade(&mut self, rel: String, window: &mut Window, cx: &mut Context<Self>) {
         let (Some(ruff), Some(plan)) = (self.ruff(cx), self.quality.upgrade.plan()) else { return };
         let (root, path) = (self.root.clone(), self.root.join(&rel));

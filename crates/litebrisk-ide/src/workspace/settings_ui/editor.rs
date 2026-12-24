@@ -76,6 +76,7 @@ pub(super) const PAGES: &[Page] = &[
                 "",
                 &[
                     check("show_whitespaces", mark("Show whitespaces"), mark("(· for spaces, → for tabs)"), |s| &mut s.show_whitespaces),
+                    check("focus_mode", mark("Focus mode"), mark("(everything but the function or class around the caret is dimmed)"), |s| &mut s.focus_mode),
                     check("rainbow_brackets", mark("Color brackets by nesting depth"), "", |s| &mut s.rainbow_brackets).words("rainbow"),
                     check("comment_marks", mark("Color marked comments"), mark("(that begin with !, ?, TODO or FIXME)"), |s| &mut s.comment_marks),
                     check("color_swatches", mark("Show a swatch by color literals"), mark("(a click opens the color picker)"), |s| &mut s.color_swatches),

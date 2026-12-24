@@ -1,9 +1,11 @@
 //! Code › Inspect Code…: the reports on the whole project next to its problems — unused code,
-//! how much is typed, complex functions, a newer Python. Each is worked out in the background
+//! how much is typed, complex functions, import cycles, a newer Python. Each is worked out in the background
 //! when its tab is first opened or ↻ is clicked, from the files and the unsaved text of open
 //! editors, by the `quality` crate; the findings are rows of a [`ReportList`].
 
 mod complexity;
+mod cycles;
+mod seen;
 mod typed;
 mod unused;
 mod upgrade;
@@ -12,6 +14,8 @@ use super::lsp_ui::NavPos;
 use super::problems_ui::ProblemsTab;
 use super::report_list::{Line, ReportEvent, ReportList};
 use super::{BottomTool, Workspace};
+use super::refactor_ui::plural;
+use crate::diff_view::DiffView;
 use crate::editor::Editor;
 use crate::theme::{ui_px, Theme};
 use crate::ui_kit;
@@ -21,7 +25,7 @@ use gpui::{div, px, AnyElement, Context, Entity, FocusHandle, Subscription, Wind
 use i18n::{mark, tr, trf};
 use quality::Project;
 use std::collections::{HashMap, HashSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
@@ -30,17 +34,21 @@ pub(super) enum Report {
     Unused,
     Typed,
     Complexity,
+    Cycles,
     Upgrade,
 }
 
+pub(super) use seen::Watched;
+
 impl Report {
-    pub(super) const ALL: [Report; 4] = [Report::Unused, Report::Typed, Report::Complexity, Report::Upgrade];
+    pub(super) const ALL: [Report; 5] = [Report::Unused, Report::Typed, Report::Complexity, Report::Cycles, Report::Upgrade];
 
     pub(super) fn title(self) -> &'static str {
         match self {
             Report::Unused => mark("Unused Code"),
             Report::Typed => mark("Typed Code"),
             Report::Complexity => mark("Complexity"),
+            Report::Cycles => mark("Import Cycles"),
             Report::Upgrade => mark("Newer Python"),
         }
     }
@@ -50,6 +58,7 @@ impl Report {
             Report::Unused => "pr-unused",
             Report::Typed => "pr-typed",
             Report::Complexity => "pr-complexity",
+            Report::Cycles => "pr-cycles",
             Report::Upgrade => "pr-upgrade",
         }
     }
@@ -60,6 +69,14 @@ impl Report {
 enum Row {
     /// Only a group.
     Group,
+    /// A group inside another, by its key.
+    Fold(String),
+    /// Only words.
+    Note,
+    /// A function with types from a run, by index.
+    Seen(usize),
+    /// An import of a cycle: the cycle and its step.
+    Import(usize, usize),
     /// By index into [`unused::Found::items`].
     Unused(usize),
     ForgetUsed,
@@ -95,6 +112,7 @@ pub(super) struct Quality {
     unused: unused::Found,
     typed: typed::Found,
     complexity: complexity::Found,
+    cycles: Vec<quality::cycles::Cycle>,
     upgrade: upgrade::Found,
 }
 
@@ -143,6 +161,14 @@ fn place_of(text: &str, name: &str, line: usize, col: usize) -> (usize, usize) {
     // Of several with one name the nearest.
     let found = (0..facts.defs.len()).filter(|&i| facts.qualified(i) == name).min_by_key(|&i| facts.defs[i].line.abs_diff(line));
     found.map_or((line, col), |i| (facts.defs[i].line, facts.defs[i].col))
+}
+
+/// What `rewrite_files` does with the new texts.
+enum Goal {
+    /// Shows the first as a diff.
+    Preview,
+    /// Writes them, in their editors when open; the message begins with the text.
+    Write(Option<String>),
 }
 
 impl Workspace {
@@ -206,7 +232,11 @@ impl Workspace {
         }
         match r {
             Report::Unused => self.report(r, cancel, unused::find, |q| &mut q.unused, window, cx),
-            Report::Typed => self.report(r, cancel, typed::find, |q| &mut q.typed, window, cx),
+            Report::Typed => {
+                let (minor, flipped) = (self.python_minor(cx), self.quality.typed.offers.flipped());
+                self.report(r, cancel, move |s| typed::find(s, minor, flipped), |q| &mut q.typed, window, cx);
+            }
+            Report::Cycles => self.report(r, cancel, cycles::find, |q| &mut q.cycles, window, cx),
             Report::Complexity => {
                 let sort = self.quality.complexity.sort;
                 self.report(r, cancel, move |s| complexity::find(s, sort), |q| &mut q.complexity, window, cx);
@@ -259,6 +289,7 @@ impl Workspace {
             Report::Unused => unused::rows(q),
             Report::Typed => typed::rows(q),
             Report::Complexity => complexity::rows(q),
+            Report::Cycles => cycles::rows(q),
             Report::Upgrade => upgrade::rows(q),
         };
         let (lines, rows): (Vec<Line>, Vec<Row>) = rows.into_iter().unzip();
@@ -298,10 +329,12 @@ impl Workspace {
                 self.quality_rows(r, cx);
             }
             ReportEvent::Check(i) => {
-                if let Some(Row::Rewrites(g)) = row(i) {
-                    self.quality.upgrade.toggle(g);
-                    self.quality_rows(r, cx);
+                match row(i) {
+                    Some(Row::Rewrites(g)) => self.quality.upgrade.toggle(g),
+                    Some(Row::Seen(o)) => self.quality.typed.offers.toggle(o),
+                    _ => return,
                 }
+                self.quality_rows(r, cx);
             }
             ReportEvent::Open(i) => match row(i) {
                 Some(Row::Unused(u)) => {
@@ -311,6 +344,14 @@ impl Workspace {
                 Some(Row::Func(rel, f)) => {
                     let Some(f) = self.quality.typed.report.functions.get(&rel).and_then(|v| v.get(f)).cloned() else { return };
                     self.open_finding(&rel, &f.name, f.line, f.col, window, cx);
+                }
+                Some(Row::Seen(o)) => {
+                    let Some(o) = self.quality.typed.offers.get(o).cloned() else { return };
+                    self.open_finding(&o.file, &o.name, o.line, o.col, window, cx);
+                }
+                Some(Row::Import(c, s)) => {
+                    let Some((path, line)) = self.cycle_step(c, s).map(|s| (self.root.join(&s.from), s.lines.first().map_or(0, |l| l.0))) else { return };
+                    self.navigate_to(NavPos { path, line, col: 0 }, window, cx);
                 }
                 Some(Row::Score(s)) => {
                     let Some((rel, s)) = self.quality.complexity.scores.get(s).cloned() else { return };
@@ -325,6 +366,8 @@ impl Workspace {
                 Some(Row::Unused(u)) => self.mark_used(u, cx),
                 Some(Row::ForgetUsed) => self.forget_used(window, cx),
                 Some(Row::Func(rel, f)) => self.infer_types(rel, f, window, cx),
+                Some(Row::Seen(o)) => self.annotate_seen(Some(o), window, cx),
+                Some(Row::Import(c, s)) => self.move_import(c, s, *button == 0, window, cx),
                 Some(Row::Rewritten(rel)) => self.preview_upgrade(rel, window, cx),
                 _ => {}
             },
@@ -335,12 +378,77 @@ impl Workspace {
     fn fold_key(&self, row: &Row, i: usize, cx: &gpui::App) -> Option<String> {
         Some(match row {
             Row::Path(rel) => rel.clone(),
+            Row::Fold(key) => key.clone(),
             Row::Score(s) => complexity::key(self.quality.complexity.scores.get(*s)?),
             Row::Rewrites(g) => self.quality.upgrade.groups.get(*g)?.key(),
             // A group is known by its title.
             Row::Group => self.quality.list.as_ref()?.read(cx).heading(i)?,
             _ => return None,
         })
+    }
+
+    /// The file as it is, and whether that is an open editor's text.
+    fn raw_text(&self, path: &Path, cx: &gpui::App) -> Option<(String, bool)> {
+        match self.editors().find(|e| e.read(cx).path.as_deref() == Some(path)) {
+            Some(e) => Some((e.read(cx).text_string(), true)),
+            None => Some((std::fs::read_to_string(path).ok()?, false)),
+        }
+    }
+
+    /// `change` of the text of each file (by its path in the project, with a test for the
+    /// project's own modules), worked out in the background. The report is worked out again
+    /// after it is written.
+    fn rewrite_files(
+        &mut self,
+        files: Vec<String>,
+        r: Report,
+        goal: Goal,
+        change: impl Fn(&str, &str, &dyn Fn(&str) -> bool) -> Option<String> + Send + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let open: HashMap<PathBuf, String> = self.editors().filter_map(|e| Some((e.read(cx).path.clone()?, e.read(cx).text_string()))).collect();
+        let root = self.root.clone();
+        let task = cx.background_executor().spawn(async move {
+            let own = |top: &str| super::problems_ui::is_first_party(&root, top);
+            let mut out = Vec::new();
+            let mut left = Vec::new();
+            for rel in files {
+                let path = root.join(&rel);
+                let is_open = open.contains_key(&path);
+                let text = open.get(&path).cloned().or_else(|| std::fs::read_to_string(&path).ok());
+                match text.and_then(|t| Some((change(&rel, &t, &own)?, t))) {
+                    Some((new, t)) => out.push((path, t, new, is_open)),
+                    None => left.push(rel),
+                }
+            }
+            (out, left)
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let (out, left) = task.await;
+            let _ = this.update_in(cx, |this, window, cx| {
+                if matches!(goal, Goal::Preview) {
+                    let Some((path, before, after, _)) = out.into_iter().next() else {
+                        return this.show_toast(tr("The file changed meanwhile; look again").into(), true, cx);
+                    };
+                    let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                    let view = cx.new(|cx| DiffView::new(format!("{name} ({})", tr("Preview")), Some(path), tr("Now").into(), &before, tr("After").into(), &after, cx));
+                    return this.open_diff(view, window, cx);
+                }
+                let wanted = out.len() + left.len();
+                let done = this.apply_ruff_outputs(out, cx);
+                let mut msg = plural(done, mark("{n} file changed"), mark("{n} files changed"));
+                if done < wanted {
+                    msg = format!("{msg}. {}", plural(wanted - done, mark("{n} file changed meanwhile and was left alone"), mark("{n} files changed meanwhile and were left alone")));
+                }
+                if let Goal::Write(Some(said)) = goal {
+                    msg = format!("{said}. {msg}");
+                }
+                this.show_toast(msg, done < wanted, cx);
+                this.run_report(r, window, cx);
+            });
+        })
+        .detach();
     }
 
     /// The definition `name` of a file, found again in its text as it is now.
@@ -363,7 +471,8 @@ impl Workspace {
             (Report::Upgrade, _) => (upgrade::summary(q), self.upgrade_controls(cx)),
             (_, Some(State::Ready)) => match r {
                 Report::Unused => (unused::summary(q), Vec::new()),
-                Report::Typed => (typed::summary(q), Vec::new()),
+                Report::Typed => (typed::summary(q), self.seen_controls(cx)),
+                Report::Cycles => (cycles::summary(q), Vec::new()),
                 _ => (complexity::summary(q), self.complexity_controls(cx)),
             },
             _ => (String::new(), Vec::new()),
@@ -384,6 +493,7 @@ impl Workspace {
             Some(State::Ready) if !self.quality.rows.is_empty() => {
                 div().flex_1().min_h_0().children(self.quality.list.clone()).into_any_element()
             }
+            Some(State::Ready) if r == Report::Cycles => ui_kit::empty_state("circle-check", tr("No Python files import each other in a circle").to_string()).into_any_element(),
             Some(State::Ready) => ui_kit::empty_state("circle-check", tr("Nothing found").to_string()).into_any_element(),
             Some(State::Failed(e)) => ui_kit::empty_state("triangle-alert", e.clone()).into_any_element(),
             Some(State::Running(_)) | None => div()
@@ -398,6 +508,25 @@ impl Workspace {
                 .into_any_element(),
         };
         div().flex_1().min_h_0().flex().flex_col().child(bar).child(body).into_any_element()
+    }
+
+    #[cfg(feature = "smoke")]
+    pub(super) fn seen_shown(&self) -> Vec<(String, u64, bool)> {
+        self.quality.typed.offers.shown()
+    }
+
+    #[cfg(feature = "smoke")]
+    pub(super) fn add_seen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.annotate_seen(None, window, cx);
+    }
+
+    /// Move Import on the first import of `file` in the first circle.
+    #[cfg(feature = "smoke")]
+    pub(super) fn move_first_import(&mut self, file: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let step = self.quality.cycles.first().and_then(|c| c.steps.iter().position(|s| s.from == file));
+        if let Some(s) = step {
+            self.move_import(0, s, false, window, cx);
+        }
     }
 
     #[cfg(feature = "smoke")]

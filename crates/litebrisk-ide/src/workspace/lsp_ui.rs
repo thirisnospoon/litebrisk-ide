@@ -852,7 +852,7 @@ impl Workspace {
             return;
         }
         let Some((ty, path, p)) = self.code_at(&ed, mouse.map(|m| m.0), cx) else {
-            if mouse.is_none() {
+            if mouse.is_none() && !self.explain_in(&ed, cx) {
                 self.no_ty(tr("Quick Documentation"));
             }
             return;
@@ -890,6 +890,9 @@ impl Workspace {
                     });
                 }
                 Ok(None) if mouse.is_none() => {
+                    if this.explain_in(&ed, cx) {
+                        return;
+                    }
                     this.status = tr("No documentation found").into();
                     cx.notify();
                 }

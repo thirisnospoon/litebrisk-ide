@@ -1,6 +1,6 @@
 //! Inspect Code › Typed Code: the share of functions with type annotations by folder and
 //! file, the ones that help most first, how it changed over time, and annotations worked out
-//! for one function from its defaults, its calls and ty.
+//! for one function from what a run saw, else from its defaults, its calls and ty.
 
 use super::{Quality, Report, Row, Source};
 use crate::workspace::problems_ui::hint_type;
@@ -10,6 +10,7 @@ use crate::workspace::Workspace;
 use gpui::{Context, Window};
 use i18n::{mark, tr, trf};
 use quality::typed::{self, Snapshot};
+use std::collections::HashSet;
 use std::time::Duration;
 
 /// Files read for the calls of one function at most.
@@ -19,15 +20,18 @@ const MAX_CALLERS: usize = 300;
 pub(super) struct Found {
     pub report: typed::Report,
     history: Vec<Snapshot>,
+    /// Annotations from the types runs saw.
+    pub offers: super::seen::Offers,
 }
 
-pub(super) fn find(s: &Source) -> Result<Found, String> {
-    let report = typed::measure(&s.project()?);
+pub(super) fn find(s: &Source, minor: u32, flipped: HashSet<(String, String)>) -> Result<Found, String> {
+    let project = s.project()?;
+    let report = typed::measure(&project);
     let (typed, total) = report.total();
     let now = Snapshot { day: typed::today(), typed, total };
     // Without its history the report is still right.
     let history = if total == 0 { Vec::new() } else { typed::record(&s.root, now).unwrap_or_else(|_| vec![now]) };
-    Ok(Found { report, history })
+    Ok(Found { report, history, offers: super::seen::find(s, &project, minor, flipped) })
 }
 
 fn percent(typed: usize, total: usize) -> usize {
@@ -58,6 +62,7 @@ pub(super) fn summary(q: &Quality) -> String {
 pub(super) fn rows(q: &Quality) -> Vec<(Line, Row)> {
     let r = &q.typed.report;
     let mut out = Vec::new();
+    super::seen::rows(q, &mut out);
     // Entries deeper than this are under a closed folder.
     let mut hidden = usize::MAX;
     for e in &r.entries {
@@ -86,10 +91,13 @@ impl Workspace {
     pub(super) fn infer_types(&mut self, rel: String, i: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(f) = self.quality.typed.report.functions.get(&rel).and_then(|v| v.get(i)).cloned() else { return };
         let Some(ed) = self.open_finding(&rel, &f.name, f.line, f.col, window, cx) else { return };
+        if self.infer_from_runs(&rel, &f.name, window, cx) {
+            return;
+        }
         let (line, text) = (ed.read(cx).caret_line_col().0, ed.read(cx).text_string());
         // `X | None` needs Python 3.10, or annotations that are never worked out.
-        let modern = self.interpreter(cx).is_none_or(|i| i.version.split('.').nth(1).and_then(|m| m.parse::<u32>().ok()).is_none_or(|m| m >= 10));
-        let unions = modern || text.contains("from __future__ import annotations");
+        let minor = self.python_minor(cx);
+        let unions = minor >= 10 || text.contains("from __future__ import annotations");
         // What ty says the function returns.
         let hint = ed.update(cx, |e, _| e.intentions_at_caret()).2;
         let hint = hint.filter(|h| matches!(h, syntax::HintTarget::Return { .. }));

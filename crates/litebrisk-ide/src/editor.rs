@@ -26,6 +26,7 @@ mod long_line;
 pub mod run_marks;
 pub mod run_notes;
 mod scope;
+mod focus_mode;
 mod select;
 mod structure;
 mod vcs_popup;
@@ -153,6 +154,8 @@ pub struct Editor {
     motion: motion::Motion,
     /// Headers of the enclosing blocks pinned at the top (editor/sticky.rs).
     sticky: sticky::Sticky,
+    /// Focus Mode: the lines that are not dimmed.
+    bright: Option<(usize, usize)>,
     /// The caret's block for the brighter indent guide (editor/guides.rs).
     guides: guides::Guides,
     /// Error stripe marks on the vertical scrollbar (editor/stripe.rs).
@@ -620,6 +623,7 @@ impl Editor {
             scroll_x: 0.0,
             motion: Default::default(),
             sticky: Default::default(),
+            bright: None,
             guides: Default::default(),
             stripe: Default::default(),
             map: Default::default(),
@@ -752,6 +756,7 @@ impl Editor {
             scroll_x: 0.0,
             motion: Default::default(),
             sticky: Default::default(),
+            bright: None,
             guides: Default::default(),
             stripe: Default::default(),
             map: Default::default(),
@@ -1082,6 +1087,10 @@ impl Editor {
     /// Go to Declaration and Find Usages have something to go by: code, or the names of a `.env`.
     pub fn has_declarations(&self) -> bool {
         self.read_error.is_none() && (self.syntax.is_some() || self.path.as_deref().is_some_and(run::envfile::is_env_file))
+    }
+
+    pub fn lang(&self) -> Option<Lang> {
+        self.syntax.as_ref().map(|s| s.lang())
     }
 
     pub fn is_python(&self) -> bool {
@@ -2654,6 +2663,7 @@ impl Element for EditorElement {
             {
                 let _s = crate::stall::span("ed.update_sticky");
                 ed.update_sticky();
+                ed.update_focus_mode();
             }
             {
                 let _s = crate::stall::span("ed.update_guides");
@@ -3531,6 +3541,17 @@ impl Element for EditorElement {
                 thumbs.push(fill(Bounds::new(point(text_left + px(left), bounds.bottom() - px(t + 1.)), size(px(w), px(t))), color).corner_radii(px(t / 2.)));
             }
         }
+        // Focus Mode: what is above and below the function the caret is in. A fold can hide its
+        // last lines; row_of gives the row after the fold for them.
+        let dimmed: Vec<Bounds<Pixels>> = ed.bright.map_or(Vec::new(), |(first, last)| {
+            let end = y_of(last) + if ed.line_hidden(last) { px(0.) } else { lh * n_rows(last) as f32 };
+            let right = bounds.right() - px(bar_w);
+            [(bounds.top(), y_of(first).min(bounds.bottom())), (end.max(bounds.top()), bounds.bottom())]
+                .into_iter()
+                .filter(|(top, bottom)| bottom > top)
+                .map(|(top, bottom)| Bounds::from_corners(point(text_left - px(2.), top), point(right, bottom)))
+                .collect()
+        });
         let dragging = ed.selecting || ed.drag.is_some() || ed.exec_dragging();
         let ed_sticky_h = ed.sticky_height();
         let caret_xy = {
@@ -3656,6 +3677,9 @@ impl Element for EditorElement {
             }
             for (x0, x1, y, color) in waves {
                 squiggle::paint_wave(window, x0, x1, y, color);
+            }
+            for b in dimmed {
+                window.paint_quad(fill(b, Theme::editor_bg().opacity(focus_mode::DIM)));
             }
             // Gutter (painted over text so horizontal overflow never covers line numbers).
             if !is_field {

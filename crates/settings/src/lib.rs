@@ -62,6 +62,8 @@ pub struct Settings {
     pub project_colors: bool,
     /// Editor › General › Sticky Lines: "Show sticky lines".
     pub sticky_lines: bool,
+    /// Editor › Appearance: all but the function or class around the caret is dimmed.
+    pub focus_mode: bool,
     /// Editor › Vim: the editors take Vim's commands.
     pub vim_mode: bool,
     /// `y`, `d` and `p` without a register name use the system clipboard.
@@ -436,6 +438,7 @@ impl Default for Settings {
             caret_blinking: true,
             smooth_caret: false,
             sticky_lines: true,
+            focus_mode: false,
             taskbar_flash: true,
             taskbar_progress: true,
             taskbar_recent: true,
@@ -585,6 +588,7 @@ static SMOOTH_SCROLLING: AtomicBool = AtomicBool::new(true);
 static CARET_BLINKING: AtomicBool = AtomicBool::new(true);
 static SMOOTH_CARET: AtomicBool = AtomicBool::new(false);
 static STICKY_LINES: AtomicBool = AtomicBool::new(true);
+static FOCUS_MODE: AtomicBool = AtomicBool::new(false);
 static TASKBAR_FLASH: AtomicBool = AtomicBool::new(true);
 static TASKBAR_PROGRESS: AtomicBool = AtomicBool::new(true);
 static TASKBAR_RECENT: AtomicBool = AtomicBool::new(true);
@@ -695,6 +699,7 @@ fn read(p: &Path) -> Settings {
             s.caret_blinking = flag("caret_blinking").unwrap_or(s.caret_blinking);
             s.smooth_caret = flag("smooth_caret").unwrap_or(s.smooth_caret);
             s.sticky_lines = flag("sticky_lines").unwrap_or(s.sticky_lines);
+            s.focus_mode = flag("focus_mode").unwrap_or(s.focus_mode);
             s.taskbar_flash = flag("taskbar_flash").unwrap_or(s.taskbar_flash);
             s.taskbar_progress = flag("taskbar_progress").unwrap_or(s.taskbar_progress);
             s.taskbar_recent = flag("taskbar_recent").unwrap_or(s.taskbar_recent);
@@ -873,6 +878,7 @@ pub fn apply(s: &Settings) {
     CARET_BLINKING.store(s.caret_blinking, Ordering::Relaxed);
     SMOOTH_CARET.store(s.smooth_caret, Ordering::Relaxed);
     STICKY_LINES.store(s.sticky_lines, Ordering::Relaxed);
+    FOCUS_MODE.store(s.focus_mode, Ordering::Relaxed);
     TASKBAR_FLASH.store(s.taskbar_flash, Ordering::Relaxed);
     TASKBAR_PROGRESS.store(s.taskbar_progress, Ordering::Relaxed);
     TASKBAR_RECENT.store(s.taskbar_recent, Ordering::Relaxed);
@@ -967,6 +973,7 @@ pub fn to_json(s: &Settings) -> serde_json::Value {
         "caret_blinking": s.caret_blinking,
         "smooth_caret": s.smooth_caret,
         "sticky_lines": s.sticky_lines,
+        "focus_mode": s.focus_mode,
         "taskbar_flash": s.taskbar_flash,
         "taskbar_progress": s.taskbar_progress,
         "taskbar_recent": s.taskbar_recent,
@@ -1196,6 +1203,10 @@ pub fn vim_mode() -> bool {
 
 pub fn sticky_lines() -> bool {
     STICKY_LINES.load(Ordering::Relaxed)
+}
+
+pub fn focus_mode() -> bool {
+    FOCUS_MODE.load(Ordering::Relaxed)
 }
 
 pub fn taskbar_flash() -> bool {
@@ -1498,6 +1509,7 @@ mod tests {
             caret_blinking: false,
             smooth_caret: true,
             sticky_lines: false,
+            focus_mode: true,
             taskbar_flash: false,
             taskbar_progress: false,
             taskbar_recent: false,
@@ -1628,6 +1640,7 @@ mod tests {
             "caret_blinking": true,
             "smooth_caret": false,
             "sticky_lines": true,
+            "focus_mode": false,
             "taskbar_flash": true,
             "taskbar_progress": true,
             "taskbar_recent": true,

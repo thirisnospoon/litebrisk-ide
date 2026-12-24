@@ -347,6 +347,13 @@ impl Editor {
         (syntax::intentions_at(tree, &text, byte), syntax::create_function(tree, &text, byte), syntax::hint_target(tree, &text, byte))
     }
 
+    /// What the dense code at the caret does.
+    pub fn explanation_at_caret(&mut self) -> Option<syntax::explain::Explanation> {
+        let byte = self.buffer.rope().char_to_byte(self.buffer.primary().head);
+        let text = self.text().to_string();
+        syntax::explain::explain(self.python_tree()?, &text, byte)
+    }
+
     /// A byte offset of the text as a line and character column.
     pub fn byte_pos(&self, byte: usize) -> lint::Pos {
         let rope = self.buffer.rope();

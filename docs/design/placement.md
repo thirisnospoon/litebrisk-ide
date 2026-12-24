@@ -148,6 +148,12 @@ Code as Picture, the order of the tool window buttons.
 | Compare the speed of two variants | `Alt+Enter` on two selections; Python Console | none |
 | Slow imports | a tab of the Profiler | none |
 | Unused code, untyped code | Code › Inspect Code…, groups of the result | same |
+| Search and replace by structure | Edit › Find › Search Structurally…, Replace Structurally…; results in Find | same |
+| Import cycles | Code › Analyze Code › Cyclic Dependencies…, a tab of Inspect Code; from the project diagram | similar |
+| Types from a run | the Typed Code tab of Inspect Code; Find Action | none |
+| Explain dense code | `Alt+Enter` on it; Quick Documentation when there is none | none |
+| Pinned fragment | `Alt+Enter` on a selection; a strip above the editors | none |
+| Focus Mode | View › Active Editor; Settings › Editor › General › Appearance | none |
 | Upgrade to a newer Python | Code › Inspect Code…, with Fix All; `Alt+Enter` | similar |
 | Issues | Tools › Tasks & Contexts › Open Task…; the list next to Pull Requests | same start |
 | GitHub Actions | its own tab next to Pull Requests; a mark at the commit in the log and in the branch widget | none |

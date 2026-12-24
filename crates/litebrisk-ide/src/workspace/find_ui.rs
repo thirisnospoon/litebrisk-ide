@@ -5,6 +5,7 @@
 use super::*;
 use crate::theme::ui_px;
 use search::{Match, Options, Query, Results};
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
@@ -32,6 +33,8 @@ pub struct FindWindow {
     pub focus: FocusHandle,
     /// Find Usages: each match's index in `tree::USAGE_GROUPS`; empty for a text search.
     group_of: Vec<u8>,
+    /// Search Structurally: what was looked for, and what replaces it.
+    pub(super) structural: Option<super::structural_ui::Hits>,
     /// Folded nodes: `(group, file)`, `(group, usize::MAX)` for a whole group.
     collapsed: std::collections::HashSet<(u8, usize)>,
 }
@@ -85,16 +88,18 @@ struct Replacing {
 
 /// What Replace All in Files did.
 #[derive(Debug, Default, PartialEq)]
-struct ReplaceOutcome {
-    occurrences: usize,
-    files: usize,
+pub(super) struct ReplaceOutcome {
+    pub(super) occurrences: usize,
+    pub(super) files: usize,
     /// Files that could not be read or written (or, open in an editor, saved).
-    failed: Vec<String>,
+    pub(super) failed: Vec<String>,
     /// Files left alone because the replace was cancelled first.
-    skipped: usize,
+    pub(super) skipped: usize,
     /// Files changed (by a save in an editor, or another program) between the read and the
     /// write: left as they are, not overwritten.
-    changed: Vec<String>,
+    pub(super) changed: Vec<String>,
+    /// Matches a replacement by structure leaves alone, by the reason.
+    pub(super) left: BTreeMap<&'static str, usize>,
 }
 
 impl ReplaceOutcome {
@@ -104,10 +109,13 @@ impl ReplaceOutcome {
         self.failed.extend(o.failed);
         self.skipped += o.skipped;
         self.changed.extend(o.changed);
+        for (why, n) in o.left {
+            *self.left.entry(why).or_default() += n;
+        }
     }
 
     /// The summary, and whether it reports a problem.
-    fn message(&self) -> (String, bool) {
+    pub(super) fn message(&self) -> (String, bool) {
         let files = files_text;
         let occurrences = if self.occurrences == 1 { tr("1 occurrence").to_string() } else { trf("{n} occurrences", &[("n", &self.occurrences.to_string())]) };
         let mut msg = trf("Replaced {occurrences} in {files}", &[("occurrences", &occurrences), ("files", &files(self.files))]);
@@ -128,7 +136,10 @@ impl ReplaceOutcome {
         if !self.changed.is_empty() {
             msg.push_str(&trf("; changed meanwhile, left alone: {files}", &[("files", &names(&self.changed))]));
         }
-        (msg, self.skipped > 0 || !self.failed.is_empty() || !self.changed.is_empty())
+        for (why, n) in &self.left {
+            msg.push_str(&trf("; {matches} left alone: {why}", &[("matches", &matches_text(*n, false)), ("why", tr(why))]));
+        }
+        (msg, !self.left.is_empty() || self.skipped > 0 || !self.failed.is_empty() || !self.changed.is_empty())
     }
 }
 
@@ -151,15 +162,32 @@ fn matches_text(n: usize, usages: bool) -> String {
     }
 }
 
-/// Replace `q` by `with` in each file of `targets` (path, name to report), reading and
+/// What a replacement makes of one file's text.
+#[derive(Default)]
+pub(super) struct Change {
+    /// None when it stays as it is.
+    pub text: Option<String>,
+    pub occurrences: usize,
+    /// It is not the text the matches were found in.
+    pub stale: bool,
+    pub left: Vec<&'static str>,
+}
+
+impl Change {
+    fn of_query(q: &Query, with: &str, text: &str) -> Change {
+        let (new, n) = q.replace(text, with);
+        Change { text: (n > 0).then_some(new), occurrences: n, ..Default::default() }
+    }
+}
+
+/// Changes each file of `targets` (path, name to report; `change` gets its index), reading and
 /// writing it directly. `before` keeps a file's old text (in Local History) before it is
 /// written. Checks `cancel` between files and counts the files handled in `done`. A file
 /// whose time or size changed after it was read (an editor saved it meanwhile) is not
 /// written: the replacement would undo that save.
 fn replace_in_files(
     targets: &[(PathBuf, String)],
-    q: &Query,
-    with: &str,
+    change: impl Fn(usize, &str) -> Change,
     cancel: &AtomicBool,
     done: &AtomicUsize,
     before: impl Fn(&Path, &str),
@@ -173,13 +201,18 @@ fn replace_in_files(
         let read_at = file_stamp(path);
         match search::read_text(path) {
             Some(text) => {
-                let (new, n) = q.replace(&text, with);
-                if n > 0 {
+                let c = change(i, &text);
+                for why in c.left {
+                    *out.left.entry(why).or_default() += 1;
+                }
+                if c.stale {
+                    out.changed.push(name.clone());
+                } else if let Some(new) = c.text {
                     before(path, &text);
                     if read_at.is_none() || file_stamp(path) != read_at {
                         out.changed.push(name.clone());
                     } else if crate::editor::write_atomic(path, new.as_bytes()).is_ok() {
-                        out.occurrences += n;
+                        out.occurrences += c.occurrences;
                         out.files += 1;
                     } else {
                         out.failed.push(name.clone());
@@ -208,6 +241,19 @@ impl Find {
 }
 
 impl FindWindow {
+    pub(super) fn files(&self) -> &Arc<FileList> {
+        &self.files
+    }
+
+    /// The match of the selected row, or all of its file.
+    pub(super) fn selected_matches(&self) -> Vec<usize> {
+        match self.rows.get(self.selected) {
+            Some(WRow::Match(i)) => vec![*i],
+            Some(WRow::File(_, file, _)) => (0..self.results.matches.len()).filter(|i| self.results.matches[*i].file == *file).collect(),
+            _ => Vec::new(),
+        }
+    }
+
     #[cfg(feature = "smoke")]
     pub fn rows_len(&self) -> usize {
         self.rows.len()
@@ -470,15 +516,26 @@ impl Workspace {
     }
 
     fn open_in_find_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        // A new search or usages list replaces a Refactoring Preview.
-        self.nav.pending = None;
         let f = &self.find;
         let Some(files) = f.files.clone() else { return };
         if f.results.matches.is_empty() {
             return;
         }
-        let results = f.results.clone();
         let title = trf("“{query}” in Project", &[("query", &f.opts.query)]);
+        self.show_in_find_window(title, files, f.results.clone(), None, window, cx);
+    }
+
+    pub(super) fn show_in_find_window(
+        &mut self,
+        title: String,
+        files: Arc<FileList>,
+        results: Arc<Results>,
+        structural: Option<super::structural_ui::Hits>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // A new search or usages list replaces a Refactoring Preview.
+        self.nav.pending = None;
         let focus = cx.focus_handle();
         let mut w = FindWindow {
             title,
@@ -490,6 +547,7 @@ impl Workspace {
             bar: Default::default(),
             focus: focus.clone(),
             group_of: Vec::new(),
+            structural,
             collapsed: Default::default(),
         };
         w.rebuild_rows();
@@ -691,8 +749,23 @@ impl Workspace {
         }
         self.find.open = false;
         self.focus_editor(window, cx);
+        self.replace_closed(closed, move |_, text| Change::of_query(&q, &with, text), out, |_, _, _| {}, window, cx);
+    }
+
+    /// Changes files without an editor in the background, with the progress in the status bar;
+    /// `out` is what the open ones gave. `then` runs when all is written.
+    pub(super) fn replace_closed(
+        &mut self,
+        closed: Vec<(PathBuf, String)>,
+        change: impl Fn(usize, &str) -> Change + Send + 'static,
+        mut out: ReplaceOutcome,
+        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if closed.is_empty() {
-            return self.replace_finished(out, cx);
+            self.replace_finished(out, cx);
+            return then(self, window, cx);
         }
         let job = Replacing { done: Arc::new(AtomicUsize::new(0)), total: closed.len(), cancel: Arc::new(AtomicBool::new(false)) };
         let (done, cancel) = (job.done.clone(), job.cancel.clone());
@@ -701,20 +774,21 @@ impl Workspace {
         let bg = cx.background_executor().clone();
         let work = bg.spawn(async move {
             // Closed files have no undo: Local History keeps the old text.
-            let bg_out = replace_in_files(&closed, &q, &with, &cancel, &done, |p, t| history::record(p, t, history::Label::BeforeRefactor));
+            let bg_out = replace_in_files(&closed, change, &cancel, &done, |p, t| history::record(p, t, history::Label::BeforeRefactor));
             out.add(bg_out);
             out
         });
-        cx.spawn(async move |this, cx| {
+        cx.spawn_in(window, async move |this, cx| {
             // Progress in the status bar while the files are written.
             let mut work = std::pin::pin!(work);
             loop {
                 let tick = bg.timer(Duration::from_millis(150));
                 match futures::future::select(work.as_mut(), std::pin::pin!(tick)).await {
                     futures::future::Either::Left((out, _)) => {
-                        let _ = this.update(cx, |this, cx| {
+                        let _ = this.update_in(cx, |this, window, cx| {
                             this.find.replacing = None;
                             this.replace_finished(out, cx);
+                            then(this, window, cx);
                         });
                         return;
                     }
@@ -1336,6 +1410,7 @@ impl Workspace {
                     .child(crate::ui_kit::tool_title(tr("Find")).pr(px(0.)))
                     .child(div().text_color(Theme::text_muted()).child(header))
                     .child(div().flex_1())
+                    .children(self.render_structural_buttons(cx))
                     .when(self.nav.pending.is_some(), |d| {
                         let button = |id: &'static str, label: &'static str, primary: bool| {
                             div()
@@ -1364,6 +1439,9 @@ impl Workspace {
                     })
                     .child(crate::ui_kit::header_action("fw-rerun").child(crate::icons::ui_icon("rotate-cw", 14., Theme::text_muted())).on_click(cx.listener(
                         |this, _, window, cx| {
+                            if this.reopen_structural(window, cx) {
+                                return;
+                            }
                             this.find.open = true;
                             this.find.seed_selected = false;
                             window.focus(&this.focus);
@@ -1385,6 +1463,10 @@ mod tests {
         Query::new(&Options { query: q.into(), case_sensitive: true, ..Options::default() }).unwrap()
     }
 
+    fn renamed(_: usize, text: &str) -> Change {
+        Change::of_query(&query("old"), "new", text)
+    }
+
     #[test]
     fn replace_in_files_reports_partial_failures_and_keeps_old_text() {
         let dir = std::env::temp_dir().join(format!("litebrisk-replace-{}", std::process::id()));
@@ -1397,8 +1479,8 @@ mod tests {
             [&a, &b, &gone].iter().map(|p| (p.to_path_buf(), p.file_name().unwrap().to_string_lossy().into_owned())).collect();
         let (cancel, done) = (AtomicBool::new(false), AtomicUsize::new(0));
         let kept = std::cell::RefCell::new(Vec::new());
-        let out = replace_in_files(&targets, &query("old"), "new", &cancel, &done, |p, t| kept.borrow_mut().push((p.to_path_buf(), t.to_string())));
-        assert_eq!(out, ReplaceOutcome { occurrences: 2, files: 1, failed: vec!["gone.py".into()], skipped: 0, changed: vec![] });
+        let out = replace_in_files(&targets, renamed, &cancel, &done, |p, t| kept.borrow_mut().push((p.to_path_buf(), t.to_string())));
+        assert_eq!(out, ReplaceOutcome { occurrences: 2, files: 1, failed: vec!["gone.py".into()], ..Default::default() });
         assert_eq!(done.load(Ordering::Relaxed), 3);
         // Line endings as they were; the old text went to Local History first.
         assert_eq!(std::fs::read_to_string(&a).unwrap(), "new = 1\r\nprint(new)\r\n");
@@ -1422,12 +1504,12 @@ mod tests {
             .collect();
         let (cancel, done) = (AtomicBool::new(false), AtomicUsize::new(0));
         // Cancel arrives while the second file is written.
-        let out = replace_in_files(&targets, &query("old"), "new", &cancel, &done, |p, _| {
+        let out = replace_in_files(&targets, renamed, &cancel, &done, |p, _| {
             if p.ends_with("f1.txt") {
                 cancel.store(true, Ordering::Relaxed);
             }
         });
-        assert_eq!(out, ReplaceOutcome { occurrences: 2, files: 2, failed: vec![], skipped: 2, changed: vec![] });
+        assert_eq!(out, ReplaceOutcome { occurrences: 2, files: 2, failed: vec![], skipped: 2, ..Default::default() });
         let texts: Vec<String> = targets.iter().map(|(p, _)| std::fs::read_to_string(p).unwrap()).collect();
         assert_eq!(texts, ["new", "new", "old", "old"]);
         let (msg, problem) = out.message();
@@ -1446,12 +1528,12 @@ mod tests {
         let targets: Vec<(PathBuf, String)> = [&a, &b].iter().map(|p| (p.to_path_buf(), p.file_name().unwrap().to_string_lossy().into_owned())).collect();
         let (cancel, done) = (AtomicBool::new(false), AtomicUsize::new(0));
         // An editor saves `a` after the worker read it.
-        let out = replace_in_files(&targets, &query("old"), "new", &cancel, &done, |p, _| {
+        let out = replace_in_files(&targets, renamed, &cancel, &done, |p, _| {
             if p.ends_with("a.py") {
                 std::fs::write(p, "old = 1  # saved in the editor\n").unwrap();
             }
         });
-        assert_eq!(out, ReplaceOutcome { occurrences: 1, files: 1, failed: vec![], skipped: 0, changed: vec!["a.py".into()] });
+        assert_eq!(out, ReplaceOutcome { occurrences: 1, files: 1, failed: vec![], skipped: 0, changed: vec!["a.py".into()], ..Default::default() });
         assert_eq!(std::fs::read_to_string(&a).unwrap(), "old = 1  # saved in the editor\n");
         assert_eq!(std::fs::read_to_string(&b).unwrap(), "new = 2\n");
         let (msg, problem) = out.message();
