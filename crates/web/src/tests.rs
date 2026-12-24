@@ -375,6 +375,87 @@ fn routers_of_rest_framework() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// The addresses of a project as `/a/ GET,POST ns:name`.
+fn listed(idx: &Index) -> Vec<String> {
+    idx.routes.iter().map(|r| format!("{} {} {}", r.path, r.methods.join(","), r.name.clone().unwrap_or("-".into()))).collect()
+}
+
+#[test]
+fn lists_of_addresses_in_include() {
+    let root = project(
+        "urllists",
+        &[
+            ("site/settings.py", "ROOT_URLCONF = \"site.urls\"\n"),
+            (
+                "site/urls.py",
+                "from django.urls import include, path\nfrom rest_framework.routers import SimpleRouter\nfrom blog import urls as blog_urls\nfrom blog.urls import feeds\n\nrouter = SimpleRouter()\nrouter.register(\"notes\", Notes, basename=\"note\")\n\napi = [\n    path(\"a/\", a, name=\"a\"),\n    path(\"deep/\", include([path(\"b/\", b)] + router.urls)),\n]\nlanguages = [path(\"lang/\", lang)]\nurlpatterns = [\n    path(\"v1/\", include(api)),\n    path(\"v2/\", include((api, \"two\"))),\n    path(\"blog/\", include(blog_urls)),\n    path(\"feeds/\", include(feeds)),\n    path(\"loop/\", include(loop)),\n    *router.urls,\n]\nloop = [path(\"x/\", include(loop)), path(\"y/\", y)]\nurlpatterns += wrapped(languages)\n",
+            ),
+            ("blog/__init__.py", ""),
+            ("blog/urls.py", "app_name = \"blog\"\nfeeds = [path(\"rss/\", rss)]\nurlpatterns = [path(\"\", index, name=\"index\")]\n"),
+        ],
+    );
+    assert_eq!(
+        listed(&Index::scan(&root)),
+        [
+            "/blog/  blog:index",
+            "/feeds/rss/  -",
+            "/lang/  -",
+            "/loop/y/  -",
+            "/notes/  note-list",
+            "/v1/a/  a",
+            "/v1/deep/b/  -",
+            "/v1/deep/notes/  note-list",
+            "/v2/a/  two:a",
+            "/v2/deep/b/  -",
+            "/v2/deep/notes/  two:note-list",
+        ]
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn methods_of_rest_framework() {
+    let root = project(
+        "drfmethods",
+        &[
+            (
+                "shop/urls.py",
+                "from rest_framework.routers import DefaultRouter, SimpleRouter\nfrom . import views\n\nother = SimpleRouter()\nother.register(\"pages\", views.Pages, basename=\"page\")\nrouter = DefaultRouter()\nrouter.registry.extend(other.registry)\nurlpatterns = [\n    path(\"map/\", views.Pages.as_view({\"get\": \"list\", \"delete\": \"clear\"})),\n    path(\"named/\", views.Pages.as_view(actions={\"post\": \"create\"})),\n    path(\"narrow/\", views.Narrow.as_view()),\n] + router.urls\n",
+            ),
+            (
+                "shop/views.py",
+                "from rest_framework import viewsets\nfrom rest_framework.decorators import action\nfrom rest_framework.views import APIView\n\n\nclass Pages(viewsets.ViewSet):\n    http_method_names = [\"get\", \"post\", \"delete\"]\n\n    def list(self, request): ...\n\n    @action([\"post\", \"patch\"], True, \"put-on\")\n    def cover(self, request, pk=None): ...\n\n    @cover.mapping.delete\n    def uncover(self, request, pk=None): ...\n\n    @action(detail=False, methods=[\"put\"])\n    def never(self, request): ...\n\n\nclass Page(APIView):\n    def get(self, request): ...\n\n    def post(self, request): ...\n\n\nclass Narrow(Page):\n    http_method_names = [\"get\"]\n",
+            ),
+        ],
+    );
+    assert_eq!(
+        listed(&Index::scan(&root)),
+        ["/ GET api-root", "/map/ GET,DELETE -", "/named/ POST -", "/narrow/ GET -", "/pages/ GET page-list", "/pages/<pk>/put-on/ POST,DELETE page-cover"]
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn serializers_of_rest_framework() {
+    let root = project(
+        "drfserializers",
+        &[
+            ("shop/urls.py", "from rest_framework.routers import SimpleRouter\nfrom .views import Items\nrouter = SimpleRouter()\nrouter.register(\"items\", Items, \"item\")\nurlpatterns = router.urls\n"),
+            ("shop/views.py", "from rest_framework import viewsets\nfrom rest_framework.decorators import action\nfrom .serializers import Order, Short\n\n\nclass Items(viewsets.ModelViewSet):\n    serializer_class = Short\n\n    @action(detail=False, methods=[\"post\"], serializer_class=Order)\n    def order(self, request): ...\n"),
+            (
+                "shop/serializers.py",
+                "from rest_framework import serializers\nfrom .models import Item, Size\n\n\nclass Full(serializers.ModelSerializer):\n    label = serializers.StringRelatedField()\n    class Meta:\n        model = Item\n        fields = \"__all__\"\n        extra_kwargs = {\"count\": {\"read_only\": True}, \"name\": {\"required\": False}}\n\n\nclass Short(Full):\n    class Meta(Full.Meta):\n        fields = None\n        exclude = [\"note\"]\n\n\nclass Order(serializers.Serializer):\n    pick = serializers.ChoiceField(choices=[(\"a\", \"First, one\"), (\"b\", \"Second\")])\n    size = serializers.ChoiceField(choices=Size.choices)\n    many = serializers.MultipleChoiceField(choices=[\"x\", \"y\"])\n    numbers = serializers.ListField(child=serializers.IntegerField())\n    words = serializers.DictField(child=serializers.CharField())\n    ip = serializers.IPAddressField()\n    amount = serializers.IntegerField(min_value=5)\n    secret = serializers.CharField(min_length=8)\n",
+            ),
+            ("shop/models.py", "from django.db import models\n\n\nclass Size(models.TextChoices):\n    S = \"s\", \"Small\"\n\n\nclass Item(models.Model):\n    name = models.CharField(max_length=80)\n    count = models.IntegerField()\n    note = models.TextField()\n    ip = models.GenericIPAddressField()\n"),
+        ],
+    );
+    let idx = Index::scan(&root);
+    let of = |path: &str| idx.example(idx.routes.iter().find(|r| r.path == path).unwrap(), "POST").json.unwrap().to_string();
+    assert_eq!(of("/items/"), r#"{"name":"string","ip":"127.0.0.1"}"#);
+    assert_eq!(of("/items/order/"), r#"{"pick":"a","size":"s","many":["x"],"numbers":[1],"words":{"key":"string"},"ip":"127.0.0.1","amount":5,"secret":"stringst"}"#);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 const SHOP: &[(&str, &str)] = &[
     (
         "app/main.py",
