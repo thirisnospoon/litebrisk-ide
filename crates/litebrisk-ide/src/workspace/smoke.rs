@@ -59,6 +59,7 @@ mod pycon;
 mod pyproj;
 mod refactor;
 mod reformat;
+mod requests;
 mod run_errors;
 mod run_help;
 mod run_term;
@@ -466,6 +467,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_HTTPCLIENT").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.httpclient_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_REQUESTS").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.requests_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_NET").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.net_smoke(window, cx));

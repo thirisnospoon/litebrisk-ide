@@ -143,6 +143,8 @@ pub(super) enum Kind {
     Result(bool),
     Problem,
     Note,
+    /// What the line sent to the database.
+    Sql,
     /// How long a function took, after Profile.
     Time,
     Blame,
@@ -345,6 +347,11 @@ impl Editor {
         self.line_end_texts.borrow().iter().find(|t| t.kind == Kind::Time && t.bounds.contains(&p)).map(|t| t.line)
     }
 
+    /// The line whose queries are under `p`.
+    pub(super) fn sql_at_point(&self, p: Point<Pixels>) -> Option<usize> {
+        self.line_end_texts.borrow().iter().find(|t| t.kind == Kind::Sql && t.bounds.contains(&p)).map(|t| t.line)
+    }
+
     /// The pointer moved; true over the author of the caret's line.
     pub(super) fn blame_hover(&mut self, p: Option<Point<Pixels>>, cx: &mut Context<Self>) -> bool {
         let hover = p.is_some_and(|p| self.blame_at_point(p));
@@ -371,7 +378,7 @@ impl Editor {
         let (mut painted, mut shaped) = (Vec::new(), Vec::new());
         for Place { line, end, right } in places {
             // One text a line, the most important one: a problem, a failed
-            // test, the pipeline, a value, a bookmark, a time, the author.
+            // test, the pipeline, a value, a bookmark, its queries, a time, the author.
             let result = self.line_result(line);
             let (text, color, hover, kind) = if let Some((severity, text)) = self.shown_problem(line, result.is_some()) {
                 (text, Theme::line_problem(severity), false, Kind::Problem)
@@ -386,6 +393,8 @@ impl Editor {
                 continue;
             } else if let Some(text) = self.bookmark_note(line) {
                 (text, Theme::line_blame(), false, Kind::Note)
+            } else if let Some((color, text)) = self.sql_hint(line).filter(|_| self.inline_value(line).is_none()) {
+                (text, color, false, Kind::Sql)
             } else if let Some(time) = self.profile_hint(line).filter(|_| self.inline_value(line).is_none()) {
                 (time.clone(), Theme::line_blame(), false, Kind::Time)
             } else if let Some(author) = self.caret_blame.author.as_ref().filter(|_| line == caret_line) {

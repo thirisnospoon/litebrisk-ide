@@ -234,7 +234,7 @@ impl Editor {
             let text = self.buffer.line(line);
             self.cron_tip(line, &text).filter(|_| h.byte == text.len()).or(h.full)
         });
-        let tip = of_hint.or_else(|| self.profile_details_at(p)).map(|text| (p, text));
+        let tip = of_hint.or_else(|| self.profile_details_at(p)).or_else(|| self.sql_details_at(p)).map(|text| (p, text));
         let changed = tip.as_ref().map(|t| &t.1) != self.inlays.tip.as_ref().map(|t| &t.1);
         self.inlays.tip = tip;
         changed || hand

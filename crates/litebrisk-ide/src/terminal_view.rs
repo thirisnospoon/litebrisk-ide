@@ -152,6 +152,8 @@ pub enum RunEvent {
     AutoTestToggled(bool, String),
     /// The Rerun button: the workspace saves files first, then calls [`TerminalPanel::rerun`].
     RerunRequested,
+    /// The Requests button of a server's run, by its configuration.
+    ShowRequests(String),
     /// The Stop button, after it stopped the run.
     StopClicked,
     /// The ⋮ button was clicked there.
@@ -290,6 +292,8 @@ pub struct TerminalPanel {
     drawn_tab: Option<u64>,
     /// The running test tabs and the revision of their trees at the last [`RunEvent::TestsRunning`].
     reported_tests: Vec<(u64, u64)>,
+    /// The configurations whose servers have told of themselves.
+    pub requests_of: std::collections::HashSet<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -507,6 +511,7 @@ impl TerminalPanel {
             bar: Default::default(),
             drawn_tab: None,
             reported_tests: Vec::new(),
+            requests_of: Default::default(),
         }
     }
 
@@ -1498,6 +1503,13 @@ impl TerminalPanel {
                 d.child(button("run-open-browser", "browser", Theme::accent()).tooltip(tip(tr("Open in Browser").into())).on_click(open(s.url.clone()))).when(s.docs, |d| {
                     d.child(button("run-api-docs", "api-docs", Theme::accent()).tooltip(tip(tr("API Docs").into())).on_click(open(run::server::api_docs(&s.url))))
                 })
+            })
+            .when_some(self.active_requests(), |d, name| {
+                d.child(
+                    button("run-requests", "endpoints", Theme::accent())
+                        .tooltip(tip(tr("Requests").into()))
+                        .on_click(cx.listener(move |_, _, _, cx| cx.emit(RunEvent::ShowRequests(name.clone())))),
+                )
             })
             // Above the rest: a low window cuts the end of the toolbar off.
             .child(

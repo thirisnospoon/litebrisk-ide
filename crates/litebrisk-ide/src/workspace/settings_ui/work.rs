@@ -82,6 +82,10 @@ pub(super) const PAGES: &[Page] = &[
                     check("thread_stacks", mark("Let running Python programs show their threads"), mark("(a small hook waits in the programs started here)"), |s| {
                         &mut s.thread_stacks
                     }),
+                    check("server_requests", mark("List the requests of running servers"), mark("(FastAPI, Django, Flask: time, SQL and path of each, in Services)"), |s| {
+                        &mut s.server_requests
+                    })
+                    .words("http sql queries n+1 middleware sign in"),
                 ],
             ),
             group(

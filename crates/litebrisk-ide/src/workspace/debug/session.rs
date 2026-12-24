@@ -185,6 +185,7 @@ impl Workspace {
         let mut cmd = run::build(&self.root, &cfg, &python);
         if remote.is_none() {
             self.plots_for(&mut cmd, cx);
+            self.requests_for(&cfg, &mut cmd, window, cx);
         }
         let mut launch = launch_for(&cmd);
         if let Some(r) = &remote {
@@ -208,6 +209,17 @@ impl Workspace {
             d.start(Adapter::Python(python), remote, name, intro, ("launch", dap::launch_args(&launch)), Some(then), cx);
         });
         cx.notify();
+    }
+
+    /// The session a configuration is being debugged in.
+    pub(in crate::workspace) fn live_debug_of(&self, name: &str, cx: &gpui::App) -> Option<Entity<DebugModel>> {
+        let of = |d: &DebugModel| d.is_live() && d.last.as_ref().is_some_and(|l| l.name == name);
+        self.debugs.list.iter().find(|d| of(d.read(cx))).cloned()
+    }
+
+    /// [`Self::live_debug_of`] when the program answers its requests itself, as `cfg` has it.
+    pub(in crate::workspace) fn debugged_without_reloader(&self, cfg: &RunConfig, cx: &gpui::App) -> Option<Entity<DebugModel>> {
+        self.live_debug_of(&cfg.name, cx).filter(|d| d.read(cx).last.as_ref().is_some_and(|l| l.parameters == cfg.parameters))
     }
 
     /// The tab a configuration is debugged in, which remembers it for Rerun.
@@ -599,7 +611,7 @@ impl DebugModel {
         .detach();
     }
 
-    pub(super) fn stop(&mut self, cx: &mut Context<Self>) {
+    pub(in crate::workspace) fn stop(&mut self, cx: &mut Context<Self>) {
         let detached = self.cell.is_none() && self.session.as_ref().is_some_and(|s| s.attached && s.state != State::Ended);
         self.disconnect(self.cell.clone(), cx);
         self.info(if detached { tr("Detached: the process keeps running") } else { tr("Stopped") });

@@ -351,6 +351,7 @@ impl Workspace {
         let store = history_dir(&self.root);
         self.http_load_history(cx);
         self.bottom = Some(BottomTool::Services);
+        let sign_ins = self.sign_ins(cx);
         cx.spawn(async move |this, cx| {
             for ix in ixs {
                 let r = &file.requests[ix];
@@ -371,7 +372,7 @@ impl Workspace {
                 }) else {
                     return;
                 };
-                let (file2, dir2, env2, cancel2) = (file.clone(), dir.clone(), env.clone(), cancel.clone());
+                let (file2, dir2, env2, cancel2, sign_ins) = (file.clone(), dir.clone(), env.clone(), cancel.clone(), sign_ins.clone());
                 // A ticking "Sending… 1.2 s" while it waits.
                 let tick = {
                     let view = view.downgrade();
@@ -403,10 +404,12 @@ impl Workspace {
                                 s.url = file2.requests[ix].url.clone();
                                 s.error = Some(e);
                             }
-                            Ok(p) => {
+                            Ok(mut p) => {
                                 s.url = p.url.clone();
                                 s.request_headers = p.headers.clone();
-                                match http_client::send(&p, &cancel2) {
+                                // After the headers were taken: the ticket is not kept.
+                                let signed = sign_ins.iter().try_fold(false, |done, one| if done { Ok(true) } else { one.apply(&mut p) });
+                                match signed.and_then(|_| http_client::send(&p, &cancel2)) {
                                     Ok(resp) => {
                                         s.status = Some(resp.status);
                                         s.reason = resp.reason.clone();

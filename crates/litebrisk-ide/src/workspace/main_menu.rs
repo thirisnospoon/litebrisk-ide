@@ -520,7 +520,7 @@ const NOT_IN_MENUS: &[(&str, &[Action])] = &[
     ("two selections, or the Python Console", &[A::CompareSpeed]),
     ("a test's context menu", &[A::RepeatTest]),
     ("Settings", &[A::ToggleTestFailures, A::ToggleDocCommands, A::ToggleExplainErrors, A::ToggleServerLinks, A::ToggleSoundWhenDone, A::ThemeFromPicture, A::Inspections]),
-    ("the Run window", &[A::ShareError, A::OpenRunServer, A::ShowThreads, A::ShareSiteByLink]),
+    ("the Run window", &[A::ShareError, A::OpenRunServer, A::ShowThreads, A::ShareSiteByLink, A::ShowServerRequests]),
     ("the .http file and Services", &[A::CopyRequestAsCurl, A::CompareWithPreviousAnswer, A::CreateMockFromAnswer]),
     ("the Project view", &[A::CopyElement, A::DeleteElement, A::OpenSelected, A::RecentProjects, A::ShowProjectDiagram]),
     ("Python Console and Python Packages", &[A::RerunPythonConsole, A::StopPythonConsole, A::ClearPythonConsole, A::RefreshPythonPackages, A::InstallPythonPackage, A::UninstallPythonPackage]),
