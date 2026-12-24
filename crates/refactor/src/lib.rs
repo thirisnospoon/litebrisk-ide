@@ -7,6 +7,7 @@
 mod calls;
 mod classes;
 mod fixtures;
+mod lookups;
 mod moving;
 mod project;
 mod rename;
@@ -18,7 +19,7 @@ mod write;
 pub use calls::{CallSite, FuncId, Group};
 pub use classes::{ClassId, Family};
 pub use moving::{relocate, Move, Relocation};
-pub use project::{Module, Narrow, Project, Thing};
+pub use project::{is_template, Module, Narrow, Project, Thing};
 pub use rename::{apply, changes, conflicts, edits, is_name, Change, Conflict, Edits};
 pub use signature::{check as check_parameters, Left, SignatureChange};
 pub use target::{in_place, Found, Relatives, Target};

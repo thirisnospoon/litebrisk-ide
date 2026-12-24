@@ -141,7 +141,7 @@ pub fn changes(p: &Project, edits: &Edits) -> Result<Vec<Change>, PathBuf> {
         if after == *m.text {
             continue;
         }
-        let whole = syntax::parse_full(syntax::Lang::Python, &after, None).is_some_and(|t| !t.root_node().has_error());
+        let whole = file >= p.len() || syntax::parse_full(syntax::Lang::Python, &after, None).is_some_and(|t| !t.root_node().has_error());
         if !whole && !m.tree.root_node().has_error() {
             return Err(p.path(file));
         }

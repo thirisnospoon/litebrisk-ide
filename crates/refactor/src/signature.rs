@@ -6,7 +6,7 @@ use crate::calls::{node_at, CallSite, FuncId, Group};
 use crate::project::{Module, Project};
 use crate::rename::{apply, Change};
 use crate::target::own_parameters;
-use crate::uses::{Finder, Role, Why};
+use crate::uses::{in_libraries, Finder, Role, Why};
 use std::collections::BTreeMap;
 use std::ops::Range;
 use std::path::PathBuf;
@@ -252,6 +252,12 @@ impl Finder<'_> {
             e.extend(calls);
         }
         self.passed_on(g, &calls, &mut out).await;
+        if let Some(family) = g.family.as_ref().filter(|_| !own_parameters(&g.name) && !sig::still_fits(&old, &new.params)) {
+            let (has, unknown) = in_libraries(self, family, &g.name).await;
+            let name = m.leaf(f.at).map_or(f.at..f.at, |n| n.byte_range());
+            out.left.extend(has.iter().map(|c| left(&m, p, name.clone(), format!("overrides '{c}.{}' of a library, which calls it with the old parameters", g.name))));
+            out.left.extend(unknown.iter().map(|b| left(&m, p, name.clone(), format!("nothing is known about the base '{b}': it may call it with the old parameters"))));
+        }
         for (file, mut e) in edits {
             let Some(m) = p.module(file) else { continue };
             // One inside another is part of its text: a default value with a call in it.

@@ -251,8 +251,38 @@ fn bound_from(n: Node) -> usize {
     cur.end_byte()
 }
 
+/// The identifiers `name`. A few are looked up where the text has them, which spares most
+/// files a walk over the whole tree; for many the walk is cheaper.
+fn identifiers<'t>(root: Node<'t>, text: &str, name: &str) -> Vec<Node<'t>> {
+    const FEW: usize = 100;
+    if name.is_empty() {
+        return Vec::new();
+    }
+    let places: Vec<usize> = text.match_indices(name).map(|m| m.0).take(FEW + 1).collect();
+    if places.len() <= FEW {
+        let whole = |i: usize| {
+            let n = root.descendant_for_byte_range(i, i + name.len())?;
+            // `type`, `match` and `print` as names have a keyword inside.
+            let n = n.parent().filter(|p| !n.is_named() && p.kind() == "identifier").unwrap_or(n);
+            (n.kind() == "identifier" && n.byte_range() == (i..i + name.len())).then_some(n)
+        };
+        return places.into_iter().filter_map(whole).collect();
+    }
+    let mut out = Vec::new();
+    let mut stack = vec![root];
+    while let Some(n) = stack.pop() {
+        if n.kind() == "identifier" {
+            out.extend((text.get(n.byte_range()) == Some(name)).then_some(n));
+            continue;
+        }
+        let mut c = n.walk();
+        stack.extend(n.named_children(&mut c));
+    }
+    out
+}
+
 /// Every variable of the file called `name`, each with its uses: attributes and keyword
-/// argument names are not variables. One walk of the tree, whatever the number of uses.
+/// argument names are not variables.
 pub fn variables(tree: &Tree, text: &str, name: &str) -> Vec<Variable> {
     use std::collections::HashMap;
     #[derive(Default, Clone, Copy)]
@@ -266,30 +296,21 @@ pub fn variables(tree: &Tree, text: &str, name: &str) -> Vec<Variable> {
     let root = tree.root_node();
     let mut uses: Vec<(Node, Node, bool)> = Vec::new();
     let mut facts: HashMap<usize, Facts> = HashMap::new();
-    let mut stack = vec![root];
-    while let Some(n) = stack.pop() {
-        if n.kind() == "identifier" {
-            if text.get(n.byte_range()) != Some(name) || is_member(n) {
-                continue;
+    for n in identifiers(root, text, name).into_iter().filter(|n| !is_member(*n)) {
+        let binds = is_binding(n) || declares_type(n) || is_deleted(n);
+        let scope = scope_of_use(n, text, binds);
+        let f = facts.entry(scope.id()).or_default();
+        match n.parent().map(|p| p.kind()) {
+            Some("global_statement") => f.global = true,
+            Some("nonlocal_statement") => f.nonlocal = true,
+            _ if binds => {
+                let from = bound_from(n);
+                f.from = if f.binds { f.from.min(from) } else { from };
+                f.binds = true;
             }
-            let binds = is_binding(n) || declares_type(n) || is_deleted(n);
-            let scope = scope_of_use(n, text, binds);
-            let f = facts.entry(scope.id()).or_default();
-            match n.parent().map(|p| p.kind()) {
-                Some("global_statement") => f.global = true,
-                Some("nonlocal_statement") => f.nonlocal = true,
-                _ if binds => {
-                    let from = bound_from(n);
-                    f.from = if f.binds { f.from.min(from) } else { from };
-                    f.binds = true;
-                }
-                _ => {}
-            }
-            uses.push((n, scope, binds));
-            continue;
+            _ => {}
         }
-        let mut c = n.walk();
-        stack.extend(n.named_children(&mut c));
+        uses.push((n, scope, binds));
     }
     let of = |s: Node| facts.get(&s.id()).copied().unwrap_or_default();
     // The scope a name used in `start` is bound in; `root` when nothing binds it.
@@ -409,6 +430,20 @@ pub fn occurrences_of(lang: Lang, tree: &Tree, text: &str, byte: usize, limit: u
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_name_that_is_everywhere_is_found_the_same() {
+        let src = "type = 1\nclass match:\n    type: type = type\n    def f(self, type=type):\n        return f'{type}', self.type, g(type=type), 'type'\nбtype = type_ = type\nmatch.type; print(type)\ndef broken(type:\n";
+        // In comments the name counts as text only, and there are enough of them for the walk.
+        let long = format!("{src}{}", "# type match\n".repeat(200));
+        for name in ["type", "match", "self", "print", "бtype", "none"] {
+            let of = |t: &str| {
+                let all = variables(&crate::parse_full(Lang::Python, t, None).unwrap(), t, name);
+                all.into_iter().map(|v| (v.kind, v.uses.into_iter().map(|u| (u.range, u.binds)).collect::<Vec<_>>())).collect::<Vec<_>>()
+            };
+            assert_eq!(of(src), of(&long), "{name}");
+        }
+    }
 
     fn refs(src: &str, at: &str, nth: usize) -> Option<(Vec<usize>, bool)> {
         let mut t = SyntaxTree::new(Lang::Python);

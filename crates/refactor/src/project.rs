@@ -24,8 +24,10 @@ pub type Narrow = Box<dyn Fn(&str) -> Option<HashSet<String>> + Send + Sync>;
 
 pub struct Project {
     root: PathBuf,
-    /// Paths relative to the root with `/`.
+    /// Paths relative to the root with `/`: Python files, then templates.
     files: Vec<String>,
+    /// How many of them are Python files.
+    code: usize,
     /// `pkg/mod` and `pkg` (its `__init__`) with their files: the code first, then its stub.
     modules: HashMap<String, Vec<usize>>,
     /// Every folder that has a Python file somewhere in it.
@@ -101,6 +103,12 @@ impl Cache {
     }
 }
 
+/// Whether a file, by its path in the project, is a template of Django or Jinja.
+pub fn is_template(path: &str) -> bool {
+    let ext = path.rsplit_once('.').map_or("", |e| e.1);
+    matches!(ext, "html" | "htm" | "djhtml" | "jinja" | "jinja2" | "j2") || matches!(ext, "txt" | "xml") && path.split('/').any(|d| d == "templates")
+}
+
 /// One parsed file.
 pub struct Module {
     pub file: usize,
@@ -112,8 +120,8 @@ pub struct Module {
 }
 
 impl Module {
-    fn new(file: usize, text: Arc<str>) -> Option<Module> {
-        let tree = syntax::parse_full(syntax::Lang::Python, &text, None)?;
+    fn new(file: usize, text: Arc<str>, lang: syntax::Lang) -> Option<Module> {
+        let tree = syntax::parse_full(lang, &text, None)?;
         Some(Module { file, text, tree, lines: OnceLock::new(), vars: Mutex::default(), stars: OnceLock::new() })
     }
 
@@ -235,11 +243,13 @@ pub(crate) fn normal(bytes: Vec<u8>) -> Option<String> {
 }
 
 impl Project {
-    /// `files`: the project's files relative to `root`, with `/`; others than Python are
-    /// skipped. `roots`: folders imports start from, besides the root and `src`. `open`: the
+    /// `files`: the project's files relative to `root`, with `/`; others than Python and
+    /// templates are skipped. `roots`: folders imports start from, besides the root and `src`. `open`: the
     /// texts of open documents.
     pub fn new(root: &Path, files: &[String], roots: &[String], open: Vec<(PathBuf, String)>, narrow: Option<Narrow>, cancel: Arc<AtomicBool>) -> Project {
-        let files: Vec<String> = files.iter().filter(|f| f.ends_with(".py") || f.ends_with(".pyi")).cloned().collect();
+        let templates = files.iter().filter(|f| is_template(f));
+        let mut files: Vec<String> = files.iter().filter(|f| f.ends_with(".py") || f.ends_with(".pyi")).cloned().collect();
+        let code = files.len();
         let mut modules: HashMap<String, Vec<usize>> = HashMap::new();
         let mut folders = HashSet::new();
         for (i, f) in files.iter().enumerate() {
@@ -252,6 +262,7 @@ impl Project {
                 dir = d;
             }
         }
+        files.extend(templates.cloned());
         for v in modules.values_mut() {
             v.sort_by_key(|&i| files[i].ends_with(".pyi"));
         }
@@ -266,6 +277,7 @@ impl Project {
         Project {
             root: root.to_path_buf(),
             files,
+            code,
             modules,
             folders,
             roots: all,
@@ -297,12 +309,13 @@ impl Project {
         self.files.iter().position(|f| *f == rel).or_else(|| self.files.iter().position(|f| cfg!(windows) && f.eq_ignore_ascii_case(&rel)))
     }
 
+    /// The number of Python files: their indices come first.
     pub fn len(&self) -> usize {
-        self.files.len()
+        self.code
     }
 
     pub fn is_empty(&self) -> bool {
-        self.files.is_empty()
+        self.code == 0
     }
 
     pub fn is_open(&self, file: usize) -> bool {
@@ -320,16 +333,15 @@ impl Project {
         v.into_iter().map(|f| self.path(f)).collect()
     }
 
-    /// The text of a file; `None` when it cannot be read, or has none of the words (when any
-    /// are given).
-    fn text(&self, file: usize, words: &[&str]) -> Option<Arc<str>> {
+    /// The text of a file; `None` when it cannot be read or is not `wanted`.
+    fn text(&self, file: usize, wanted: &dyn Fn(&[u8]) -> bool) -> Option<Arc<str>> {
         if let Some(t) = self.open.get(&file) {
-            return has_any(t.as_bytes(), words).then(|| t.clone());
+            return wanted(t.as_bytes()).then(|| t.clone());
         }
         let path = self.path(file);
         let large = std::fs::metadata(&path).ok()?.len() > MAX_FILE;
         let bytes = std::fs::read(&path).ok()?;
-        if !has_any(&bytes, words) {
+        if !wanted(&bytes) {
             return None;
         }
         let text = if large { None } else { normal(bytes) };
@@ -341,15 +353,16 @@ impl Project {
 
     /// The parsed file; `None` when it cannot be read.
     pub fn module(&self, file: usize) -> Option<Arc<Module>> {
-        self.module_with(file, &[])
+        self.module_if(file, &|_| true)
     }
 
-    fn module_with(&self, file: usize, words: &[&str]) -> Option<Arc<Module>> {
+    fn module_if(&self, file: usize, wanted: &dyn Fn(&[u8]) -> bool) -> Option<Arc<Module>> {
         let known = lock(&self.cache).get(file);
         if let Some(m) = known {
-            return has_any(m.text.as_bytes(), words).then_some(m);
+            return wanted(m.text.as_bytes()).then_some(m);
         }
-        let m = Arc::new(Module::new(file, self.text(file, words)?)?);
+        let lang = if file < self.code { syntax::Lang::Python } else { syntax::Lang::Html };
+        let m = Arc::new(Module::new(file, self.text(file, wanted)?, lang)?);
         lock(&self.cache).insert(file, m.clone());
         Some(m)
     }
@@ -357,16 +370,32 @@ impl Project {
     /// Runs `f` on every file with one of the words, on several threads; the results are in the
     /// order of the files. Stops early when cancelled.
     pub fn scan<T: Send>(&self, words: &[&str], f: impl Fn(&Module) -> Vec<T> + Sync) -> Vec<T> {
-        let mut files: Vec<usize> = Vec::new();
-        for w in words {
-            match self.narrow.as_ref().and_then(|n| n(w)) {
-                Some(some) => files.extend((0..self.files.len()).filter(|&i| self.is_open(i) || some.contains(&self.files[i]))),
-                None => files = (0..self.files.len()).collect(),
-            }
-        }
+        let mut files: Vec<usize> = words.iter().flat_map(|w| self.may_have(w, 0..self.code)).collect();
         files.sort_unstable();
         files.dedup();
-        self.each(&files, |i| Some(f(&*self.module_with(i, words)?)))
+        self.each(&files, |i| Some(f(&*self.module_if(i, &|t| has_any(t, words))?)))
+    }
+
+    /// The same for files with the text also inside of longer words.
+    pub(crate) fn scan_part<T: Send>(&self, part: &str, f: impl Fn(&Module) -> Vec<T> + Sync) -> Vec<T> {
+        self.scan_in(0..self.code, part, f)
+    }
+
+    /// The same for the templates.
+    pub(crate) fn scan_templates<T: Send>(&self, part: &str, f: impl Fn(&Module) -> Vec<T> + Sync) -> Vec<T> {
+        self.scan_in(self.code..self.files.len(), part, f)
+    }
+
+    fn scan_in<T: Send>(&self, files: Range<usize>, part: &str, f: impl Fn(&Module) -> Vec<T> + Sync) -> Vec<T> {
+        let has = |t: &[u8]| memchr::memmem::find(t, part.as_bytes()).is_some();
+        self.each(&self.may_have(part, files), |i| Some(f(&*self.module_if(i, &has)?)))
+    }
+
+    fn may_have(&self, text: &str, files: Range<usize>) -> Vec<usize> {
+        match self.narrow.as_ref().and_then(|n| n(text)) {
+            Some(some) => files.filter(|&i| self.is_open(i) || some.contains(&self.files[i])).collect(),
+            None => files.collect(),
+        }
     }
 
     pub(crate) fn each<T: Send>(&self, files: &[usize], f: impl Fn(usize) -> Option<Vec<T>> + Sync) -> Vec<T> {

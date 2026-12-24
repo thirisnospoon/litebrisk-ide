@@ -140,7 +140,10 @@ fn corpus() {
     let (mut failures, mut renamed, mut changed, mut calls, mut left) = (Vec::new(), 0, 0, 0, 0);
     let mut slowest = (Duration::ZERO, String::new());
     let (mut took, mut runs) = (Duration::ZERO, 0);
-    for (f, at) in all {
+    for (i, (f, at)) in all.into_iter().enumerate() {
+        if i % 50 == 49 {
+            println!("{} definitions, {:.0?}", i + 1, t.elapsed());
+        }
         let finder = Finder { project: &p, types: None };
         let m = p.module(f).unwrap();
         let place = format!("{}:{}", p.rel(f), m.pos(at).line + 1);
@@ -178,11 +181,16 @@ fn corpus() {
                 }
             }
         }
-        // A new parameter in front of the others.
+        // A new parameter in front of the first one with a default, and the ones before it the
+        // other way round: every call with arguments has to change.
         let Some(d) = definition_at(&m.tree, &m.text, at).filter(|d| !d.class && d.name_range.start == at) else { continue };
         let me = d.method && d.params.first().is_some_and(|p| matches!(p.name.as_str(), "self" | "cls")) as usize == 1;
         let mut list: Vec<String> = d.params.iter().map(|p| p.text.clone()).collect();
-        list.insert(me as usize, "zz_new".into());
+        let slash = d.params.iter().rposition(|p| p.name == "/").map_or(0, |i| i + 1);
+        let first = (me as usize).max(slash);
+        let required = d.params[first.min(d.params.len())..].iter().take_while(|p| p.kind == ParamKind::Plain && !p.default).count();
+        list[first..first + required].reverse();
+        list.insert(first + required, "zz_new=None".into());
         let Ok(new) = parse_signature(&list.join(", ")) else { continue };
         let id = FuncId { file: f, at };
         let t = Instant::now();
@@ -195,21 +203,22 @@ fn corpus() {
             Ok(done) => {
                 changed += 1;
                 calls += done.calls;
-                left += done.left.len();
+                // What is said about bases outside of the project is not about calls.
+                let untouched = done.left.iter().filter(|l| !l.why.contains(" base '")).count();
+                left += untouched;
                 // The calls in the new text fit the new list.
                 let after = c.project(&done.changes);
                 let shift = |c: &Change| c.path == p.path(f);
-                let grown = done.changes.iter().find(|c| shift(c)).map_or(0, |c| c.after.len() - c.before.len());
+                let grown = done.changes.iter().find(|c| shift(c)).map_or(0, |c| c.after.len().abs_diff(c.before.len()));
                 let Some(am) = after.module(f) else { continue };
-                // Calls in front of the definition may have grown.
-                let Some(now) = (at..=at + grown).find(|&b| am.text.is_char_boundary(b) && definition_at(&am.tree, &am.text, b).is_some_and(|d| d.name == old && d.name_range.start == b && d.params.iter().any(|p| p.name == "zz_new"))) else {
+                // Calls in front of the definition may have another length, and the list one line.
+                let Some(now) = (at.saturating_sub(grown)..=at + grown).find(|&b| am.text.is_char_boundary(b) && definition_at(&am.tree, &am.text, b).is_some_and(|d| d.name == old && d.name_range.start == b && d.params.iter().any(|p| p.name == "zz_new"))) else {
                     failures.push(format!("signature of {old} at {place}: not found again"));
                     continue;
                 };
                 let id = FuncId { file: f, at: now };
                 let finder = Finder { project: &after, types: None };
                 let Some((group, _)) = finder.signature_group(id, true) else { continue };
-                let untouched = done.left.len();
                 let mut wrong = Vec::new();
                 for call in block_on(finder.calls(&group)).into_iter().filter(|c| c.why.is_none() && !c.partial) {
                     let Some(m) = after.module(call.file) else { continue };

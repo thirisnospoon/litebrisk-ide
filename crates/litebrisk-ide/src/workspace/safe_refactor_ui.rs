@@ -135,6 +135,7 @@ pub(super) fn why_text(why: Why) -> &'static str {
         Why::OtherTypes => tr("can be something else too"),
         Why::Shape => tr("fits by its members only"),
         Why::String => tr("a string"),
+        Why::Lookup => tr("a library can look it up by its name"),
         Why::Text => tr("a comment or documentation"),
         Why::Through => tr("through something else"),
     }
@@ -171,17 +172,17 @@ struct Ready {
 }
 
 impl Workspace {
-    /// The texts of open Python files, with ty told about each.
+    /// The texts of open Python files, with ty told about each, and of open templates.
     pub(super) fn refactor_scope(&mut self, cx: &mut Context<Self>) -> Scope {
         let open: Vec<(PathBuf, u64, String)> = self
             .editors()
             .filter_map(|e| {
                 let e = e.read(cx);
-                let path = e.path.clone().filter(|p| is_code(p) && e.is_python())?;
+                let path = e.path.clone().filter(|p| is_code(p) && e.is_python() || refactor::is_template(&p.to_string_lossy().replace('\\', "/")))?;
                 Some((path, e.buffer.version(), e.text_string()))
             })
             .collect();
-        for (p, v, t) in &open {
+        for (p, v, t) in open.iter().filter(|o| is_code(&o.0)) {
             self.ty_sync(p, *v, t);
         }
         Scope {
@@ -750,6 +751,7 @@ impl Workspace {
                         return None;
                     }
                     let mut uses = finder.find(&target, true).await.uses;
+                    let definitions: HashSet<(usize, usize)> = uses.iter().filter(|u| u.role == Role::Definition).map(|u| (u.file, u.range.start)).collect();
                     uses.retain(|u| u.role != Role::Definition && u.why != Some(Why::Text));
                     // What only the types lead to: an attribute under another name's object.
                     for l in match &types {
@@ -758,7 +760,9 @@ impl Workspace {
                     } {
                         let Some((f, m)) = project.file(&l.path).and_then(|f| Some((f, project.module(f)?))) else { continue };
                         let (Some(a), Some(b)) = (m.byte(l.start), m.byte(l.end)) else { continue };
-                        uses.push(Use::sure(f, a..b, Role::Use));
+                        if !definitions.contains(&(f, a)) {
+                            uses.push(Use::sure(f, a..b, Role::Use));
+                        }
                     }
                     let uses = refactor::tidy(uses);
                     Some((target.name().to_string(), places(&project, &uses, None)))

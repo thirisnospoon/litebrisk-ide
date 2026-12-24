@@ -144,6 +144,12 @@ LITEBRISK_IDE_CORPUS=C:\Python314\Lib cargo test --release -p refactor --test co
 
 `LITEBRISK_IDE_CORPUS_LIMIT` is the number of definitions to take (200).
 
+Another ignored test runs a small project on the real Django, Django REST framework and pandas before and after a rename of a model's field and method, with every offered place ticked, and compares what it prints. It writes only to its own temporary folder:
+
+```text
+LITEBRISK_IDE_TEST_DJANGO=C:\venv\Scripts\python.exe LITEBRISK_IDE_TEST_TY=C:\tools\ty.exe cargo test -p refactor --test django -- --ignored --nocapture
+```
+
 ### `LITEBRISK_IDE_SMOKE_TEMPLATES=1`
 
 Writes `tpl.py`, `tpl.toml`, `tpl.yaml`, `tpl.json`, `tpl.css`. With real key presses, checks live templates on `Tab`, `Ctrl+J`, Surround With, `Ctrl+/` and `Ctrl+Shift+/`.

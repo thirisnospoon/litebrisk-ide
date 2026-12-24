@@ -228,10 +228,12 @@ impl Project {
                     let Some(args) = m.class_node(c.at).and_then(|n| n.child_by_field_name("superclasses")) else { continue };
                     let used = m.src(args);
                     if names.iter().any(|w| crate::project::has_word(used.as_bytes(), w)) {
+                        // Kept for the loop below: here several threads work them out.
+                        self.bases(c);
                         v.push((Some(c), String::new()));
                     }
                 }
-                v.extend(other_names(m, &names).into_iter().map(|n| (None, n)));
+                v.extend(self.other_names(m, &names, &found).into_iter().map(|n| (None, n)));
                 v
             });
             let mut next = Vec::new();
@@ -253,6 +255,33 @@ impl Project {
                 }
             }
             level = next;
+        }
+        out
+    }
+
+    /// Names the file gives to one of `classes`, written as one of `names`:
+    /// `from m import Base as Root`, `Root = Base`. What the name means is looked at: a short
+    /// one (`C`, `cls`) is something else in most files, and has more names there.
+    fn other_names(&self, m: &Module, names: &[&str], classes: &HashSet<ClassId>) -> Vec<String> {
+        let mut out = Vec::new();
+        for name in names {
+            for i in memchr::memmem::find_iter(m.text.as_bytes(), name.as_bytes()) {
+                let Some(n) = m.leaf(i).filter(|n| n.kind() == "identifier" && n.start_byte() == i && m.src(*n) == *name) else { continue };
+                let mut cur = n;
+                while let Some(p) = cur.parent().filter(|p| matches!(p.kind(), "attribute" | "dotted_name")) {
+                    cur = p;
+                }
+                let Some(p) = cur.parent() else { continue };
+                let other = match p.kind() {
+                    "aliased_import" => p.child_by_field_name("alias"),
+                    "assignment" if p.child_by_field_name("right").is_some_and(|r| r.id() == cur.id()) => p.child_by_field_name("left").filter(|l| l.kind() == "identifier"),
+                    _ => None,
+                };
+                let Some(other) = other.filter(|o| m.src(*o) != *name) else { continue };
+                if self.eval(m, other).iter().any(|t| matches!(t, Thing::Class(c) if classes.contains(c))) {
+                    out.push(m.src(other).to_string());
+                }
+            }
         }
         out
     }
@@ -400,26 +429,4 @@ pub(crate) fn is_target(a: Node) -> bool {
         }
     }
     false
-}
-
-/// Names the file gives to one of `names`: `from m import Base as Root`, `Root = Base`.
-fn other_names(m: &Module, names: &[&str]) -> Vec<String> {
-    let mut out = Vec::new();
-    for name in names {
-        for i in memchr::memmem::find_iter(m.text.as_bytes(), name.as_bytes()) {
-            let Some(n) = m.leaf(i).filter(|n| n.kind() == "identifier" && n.start_byte() == i && m.src(*n) == *name) else { continue };
-            let mut cur = n;
-            while let Some(p) = cur.parent().filter(|p| matches!(p.kind(), "attribute" | "dotted_name")) {
-                cur = p;
-            }
-            let Some(p) = cur.parent() else { continue };
-            let other = match p.kind() {
-                "aliased_import" => p.child_by_field_name("alias"),
-                "assignment" if p.child_by_field_name("right").is_some_and(|r| r.id() == cur.id()) => p.child_by_field_name("left").filter(|l| l.kind() == "identifier"),
-                _ => None,
-            };
-            out.extend(other.map(|o| m.src(o).to_string()).filter(|o| o != name));
-        }
-    }
-    out
 }

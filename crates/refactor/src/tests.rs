@@ -558,6 +558,14 @@ fn types_decide_about_attributes() {
 }
 
 #[test]
+fn bases_under_other_names() {
+    let t = Tmp::new("aliases", "== a.py\nclass C:\n    def go(self): ...\n== b.py\nfrom a import C as Root\nTop = Root\n== c.py\nimport b\nK = b.Top\nclass D(K):\n    def go(self): ...\n== d.py\nclass C: ...\nE = C\nclass F(E):\n    def go(self): ...\n");
+    let r = rename(&t, "a.py", "go(self)", "run");
+    assert!(r.after("c.py").contains("def run(self)"), "{}", r.after("c.py"));
+    assert_eq!(r.after("d.py"), "");
+}
+
+#[test]
 fn a_method_of_a_library_is_named() {
     let t = Tmp::new("library", "== a.py\nfrom lib import Base\nclass A(Base):\n    def run(self): ...\n    def mine(self): ...\n");
     let lib = std::env::temp_dir().join(format!("litebrisk-refactor-lib-{}.py", std::process::id()));
@@ -570,6 +578,34 @@ fn a_method_of_a_library_is_named() {
     // Without a type checker nothing is known about the base, and that is said.
     assert_eq!(rename_with(&p, None, "a.py", "run(self)", "go", true).relatives.unknown, ["Base"]);
     let _ = std::fs::remove_file(lib);
+}
+
+#[test]
+fn a_library_looks_names_up() {
+    let t = Tmp::new(
+        "lookups",
+        "== m.py\nfrom django.db import models\nclass P(models.Model):\n    name = models.CharField(name='name')\n    class Meta:\n        ordering = ['-name']\n== q.py\nfrom m import P\nfrom django.db.models import Q\nP.objects.all().filter(name__in=[1]).order_by('-name')\ndef own(name): ...\nown(name=1)\ndef f(qs, b):\n    qs.filter(boss__name=1, surname=2)\n    Q(name=1)\n    b.get_name_display()\n    return '__name__', 'the name'\nP.objects.get(pk=1).friends.filter(name=1)\n== s.py\nfrom rest_framework import serializers\nfrom m import P\nclass S(serializers.ModelSerializer):\n    name = 1\n    class Meta:\n        model = P\n        fields = ['name']\nclass T(serializers.ModelSerializer):\n    class Meta:\n        model = P\n        fields = ['name']\n== migrations/one.py\nX = ('name', 1)\n== t/a.html\nname {{ p.name }} {% if p.name_id %} x.name {{ p.names }}\n== plain.py\nclass C:\n    name = 1\nf(name='name')\n",
+    );
+    let r = rename(&t, "m.py", "name = models", "title");
+    let q = r.after("q.py");
+    assert!(q.contains("filter(title__in=[1]).order_by('-title')") && q.contains("own(name=1)") && q.contains("friends.filter(name=1)"), "{q}");
+    assert!(r.after("m.py").contains("ordering = ['-title']"));
+    assert_eq!(r.after("s.py").matches("title").count(), 1);
+    let of = |f: &str| r.maybe.iter().filter(|m| m.0.starts_with(f) && m.1 == Why::Lookup).map(|m| m.0.clone()).collect::<Vec<_>>();
+    assert_eq!(of("q.py"), ["q.py:7", "q.py:8", "q.py:9", "q.py:11"]);
+    assert_eq!(of("s.py"), ["s.py:4", "s.py:7"]);
+    assert_eq!((of("t/a.html").len(), of("migrations").len()), (2, 0));
+    // A class without a library behind it has none of this.
+    assert!(rename(&t, "plain.py", "name = 1", "title").maybe.iter().all(|m| m.1 != Why::Lookup));
+}
+
+#[test]
+fn a_signature_a_library_calls() {
+    let t = Tmp::new("library-signature", "== a.py\nfrom lib import Base\nclass A(Base):\n    def run(self, a): ...\n    def __init__(self, a): ...\n");
+    let warned = |mark: &str, new: &str| change(&t, "a.py", mark, new).unwrap().0.left.iter().any(|l| l.why.contains("base 'Base'"));
+    assert!(warned("run(self", "self, b, a"));
+    assert!(!warned("run(self", "self, a, b=1"));
+    assert!(!warned("__init__(self", "self, b, a"));
 }
 
 #[test]

@@ -101,7 +101,6 @@ impl Workspace {
             let original = |f: &str| FILES.iter().find(|x| x.0 == f).map_or("", |x| x.1);
 
             use crate::workspace::lsp_ui::TyState;
-            wait(&this, cx, &|t, _| t.files.as_ref().is_some_and(|f| f.files.iter().any(|f| f == "twice.py"))).await;
             // ty starts with the first Python file.
             act(&this, cx, "main.py", "d = Dog()", 0, 0, None);
             wait(&this, cx, &|t, _| t.lsp.state != TyState::Unknown && t.lsp.state != TyState::Starting).await;
@@ -156,6 +155,7 @@ impl Workspace {
             let r = rows(&this, cx);
             let possible = r.iter().position(|r| r.contains("Possible usages"));
             check(possible.is_some_and(|i| r[i..].iter().any(|r| r.contains("it.speak"))), "possible usages are a group of their own", format!("{r:#?}"));
+            check(!r.iter().any(|r| r.contains("def speak")), "a definition is not a usage", format!("{r:#?}"));
             if hold == "usages" {
                 return;
             }

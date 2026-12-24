@@ -523,7 +523,7 @@ pub fn hand_edited(old: &str, new: &str) -> Option<NewSignature> {
 }
 
 /// Every call of a function with the parameters `old` means the same with `new`.
-fn still_fits(old: &[Param], new: &[Param]) -> bool {
+pub fn still_fits(old: &[Param], new: &[Param]) -> bool {
     let of = |l: &[Param], k: ParamKind| l.iter().filter(|p| p.kind == k).cloned().collect::<Vec<_>>();
     let optional = |before: &Param, after: &Param| after.default || !before.default;
     let (op, np) = (of(old, ParamKind::Plain), of(new, ParamKind::Plain));

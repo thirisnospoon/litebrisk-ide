@@ -93,6 +93,8 @@ pub enum Why {
     Shape,
     /// A string a name can be looked up by: `getattr(x, "name")`, `patch("a.b.name")`.
     String,
+    /// A library can look it up by its name: `filter(name=…)`, `"-name"`, a template.
+    Lookup,
     /// A docstring or comment.
     Text,
     /// The call goes through something else (`**kwargs`, a decorator).
@@ -182,7 +184,7 @@ pub(crate) fn content<'a>(m: &'a Module, string: Node) -> &'a str {
 }
 
 /// A string that is a statement of its own.
-fn is_docstring(n: Node) -> bool {
+pub(crate) fn is_docstring(n: Node) -> bool {
     n.kind() == "comment" || n.parent().is_some_and(|p| p.kind() == "expression_statement")
 }
 
@@ -197,7 +199,7 @@ pub(crate) fn argument_of(n: Node) -> Option<Node> {
 
 /// The string is part of `__all__ = […]`, `__all__ += […]`, `__all__.extend([…])`,
 /// `__all__.append("…")`, or another of the class's or module's lists of names.
-fn in_list_of_names(m: &Module, string: Node, lists: &[&str]) -> bool {
+pub(crate) fn in_list_of_names(m: &Module, string: Node, lists: &[&str]) -> bool {
     let mut cur = string;
     while let Some(p) = cur.parent() {
         match p.kind() {
@@ -394,6 +396,7 @@ impl Finder<'_> {
             }
         }
         self.judge(ask, &ours, &mut out).await;
+        out.extend(self.lookups(family));
         tidy(out)
     }
 
@@ -561,10 +564,13 @@ impl Finder<'_> {
             let bound = vars.iter().filter(|v| v.kind == ScopeKind::Module).flat_map(|v| &v.uses).filter(|u| u.binds).map(|u| u.range.clone());
             ours.insert(file, bound.collect());
         }
+        // An object can only be the module where the file has the module's name.
+        let modules: HashSet<&str> = spaces.iter().map(|f| p.module_of(*f).rsplit('/').next().unwrap_or("")).collect();
         // `Err`: the type has to be asked for.
         let found: Vec<Result<Use, (usize, Range<usize>)>> = p.scan(&[name], |m| {
             let mut v = Vec::new();
             let here = spaces.contains(&m.file);
+            let named = modules.iter().any(|w| w.is_empty() || has_word(m.text.as_bytes(), w));
             for var in m.variables(name).iter() {
                 v.extend(self.variable_uses(m, var, name, here && var.kind == ScopeKind::Module, home.contains(&m.file), &from_ours).into_iter().map(Ok));
             }
@@ -575,7 +581,7 @@ impl Finder<'_> {
                     let ours = |t: &Thing| matches!(t, Thing::Module(s) if p.files_of(s).iter().any(|f| spaces.contains(f)));
                     if things.iter().any(ours) {
                         v.push(Ok(Use::sure(m.file, r, Role::Use)));
-                    } else if o.kind() == "identifier" && things.contains(&Thing::Unknown) && self.may_be_module(m, o) {
+                    } else if named && o.kind() == "identifier" && things.contains(&Thing::Unknown) && self.may_be_module(m, o) {
                         v.push(Err((m.file, r)));
                     }
                 } else if let Some((dots, module, alias)) = imported(m, n) {
