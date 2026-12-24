@@ -4,6 +4,7 @@
 mod config;
 pub mod console;
 pub mod coverage;
+pub mod coverage_folders;
 pub mod devcontainer;
 pub mod django;
 pub mod env;
