@@ -26,6 +26,7 @@ pub mod pyproj;
 pub mod pytest;
 pub mod regex_try;
 pub mod qr;
+pub mod requests;
 pub mod run_anything;
 pub mod server;
 pub mod share;

@@ -1,0 +1,140 @@
+A small site on the stand-in for Django: `manage.py runserver <port>`.
+=== manage.py
+import os
+import sys
+from socketserver import ThreadingMixIn
+from wsgiref.simple_server import WSGIServer, make_server
+
+if __name__ == "__main__":
+    os.environ.setdefault("DJANGO_SETTINGS_MODULE", "shop.settings")
+    from django.core.handlers.wsgi import WSGIHandler
+
+    from shop.data import create
+
+    class Server(ThreadingMixIn, WSGIServer):
+        daemon_threads = True
+
+    create()
+    port = int(sys.argv[2])
+    with make_server("127.0.0.1", port, WSGIHandler(), Server) as server:
+        print("Starting development server at http://127.0.0.1:%d/" % port, flush=True)
+        server.serve_forever()
+=== shop/__init__.py
+=== shop/settings.py
+import os
+
+DEBUG = os.environ.get("SHOP_DEBUG", "1") == "1"
+ROOT_URLCONF = "shop.urls"
+INSTALLED_APPS = ["django.contrib.auth"]
+DATABASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shop.sqlite3")
+MIDDLEWARE = [
+    "shop.middleware.Timing",
+    "django.middleware.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "shop.middleware.closed",
+]
+=== shop/data.py
+from django.db import connection
+
+
+def create():
+    cursor = connection.cursor()
+    cursor.execute("DROP TABLE IF EXISTS book")
+    cursor.execute("DROP TABLE IF EXISTS author")
+    cursor.execute("DROP TABLE IF EXISTS auth_user")
+    cursor.execute("CREATE TABLE author (id INTEGER, name TEXT)")
+    cursor.execute("CREATE TABLE book (id INTEGER, title TEXT, author_id INTEGER)")
+    cursor.execute("CREATE TABLE auth_user (id INTEGER, username TEXT, is_superuser INTEGER, is_staff INTEGER)")
+    cursor.executemany("INSERT INTO author VALUES (%s, %s)", [(i, "Author %d" % i) for i in range(1, 8)])
+    cursor.executemany("INSERT INTO book VALUES (%s, %s, %s)", [(i, "Book %d" % i, i) for i in range(1, 8)])
+    cursor.executemany("INSERT INTO auth_user VALUES (%s, %s, %s, %s)", [(1, "admin", 1, 1), (2, "олена", 0, 0)])
+    connection.connection.commit()
+=== shop/models.py
+from django.db.models import Model
+
+
+class Author(Model):
+    table = "author"
+    columns = ("id", "name")
+
+
+class Book(Model):
+    table = "book"
+    columns = ("id", "title", "author_id")
+
+    @property
+    def author(self):
+        return Author.objects.get(pk=self.author_id)
+=== shop/middleware.py
+import time
+
+from django.http import HttpResponse
+
+
+class Timing:
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        time.sleep(0.005)
+        return self.get_response(request)
+
+
+def closed(get_response):
+    def middleware(request):
+        if request.path == "/closed":
+            return HttpResponse("closed", status=403)
+        return get_response(request)
+
+    return middleware
+=== shop/forms.py
+from django import forms
+
+
+class BookForm(forms.Form):
+    title = forms.CharField(max_length=5)
+    pages = forms.IntegerField()
+    password = forms.CharField(max_length=4, required=False)
+=== shop/views.py
+from django.http import HttpResponse
+from django.views import View
+from shop.forms import BookForm
+from shop.models import Author, Book
+
+
+def books(request):
+    lines = []
+    for book in Book.objects:
+        lines.append(book.title + " by " + book.author.name)
+    return HttpResponse("\n".join(lines))
+
+
+def me(request):
+    return HttpResponse(request.user.get_username() if request.user.is_authenticated else "nobody")
+
+
+class AddBook(View):
+    def post(self, request):
+        form = BookForm(request.POST)
+        if not form.is_valid():
+            return HttpResponse("bad", status=400)
+        return HttpResponse("added as " + ("nobody" if not request.user.is_authenticated else request.user.get_username()))
+
+
+def broken(request):
+    raise RuntimeError("broken")
+
+
+def author(request, pk):
+    return HttpResponse(Author.objects.get(pk=pk).name)
+=== shop/urls.py
+from django.urls import path
+from shop import views
+
+urlpatterns = [
+    path("books", views.books),
+    path("me", views.me),
+    path("add", views.AddBook.as_view()),
+    path("broken", views.broken),
+    path("authors/<int:pk>", views.author),
+]

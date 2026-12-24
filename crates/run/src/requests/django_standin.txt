@@ -1,0 +1,406 @@
+The parts of Django that watch.py stands in, small: for tests on a machine without Django.
+The names, the order of the calls and the signatures are Django 5's.
+=== django/__init__.py
+=== django/conf.py
+import importlib
+import os
+
+
+class Settings:
+    def __getattr__(self, name):
+        return getattr(importlib.import_module(os.environ["DJANGO_SETTINGS_MODULE"]), name)
+
+
+settings = Settings()
+=== django/apps.py
+from django.conf import settings
+
+
+class Apps:
+    def is_installed(self, name):
+        return name in settings.INSTALLED_APPS
+
+
+apps = Apps()
+=== django/utils/__init__.py
+=== django/utils/module_loading.py
+import importlib
+
+
+def import_string(path):
+    module, _, name = path.rpartition(".")
+    return getattr(importlib.import_module(module), name)
+=== django/utils/deprecation.py
+from inspect import iscoroutinefunction
+
+
+class MiddlewareMixin:
+    sync_capable = True
+    async_capable = True
+
+    def __init__(self, get_response):
+        if get_response is None:
+            raise ValueError("get_response must be provided.")
+        self.get_response = get_response
+        self.async_mode = iscoroutinefunction(get_response)
+
+    def __call__(self, request):
+        response = None
+        if hasattr(self, "process_request"):
+            response = self.process_request(request)
+        response = response or self.get_response(request)
+        if hasattr(self, "process_response"):
+            response = self.process_response(request, response)
+        return response
+=== django/core/__init__.py
+=== django/core/handlers/__init__.py
+=== django/core/handlers/base.py
+from functools import wraps
+from inspect import iscoroutinefunction
+
+from django.conf import settings
+from django.urls import resolve
+from django.utils.module_loading import import_string
+
+
+class MiddlewareNotUsed(Exception):
+    pass
+
+
+def convert_exception_to_response(get_response):
+    @wraps(get_response)
+    def inner(request):
+        from django.http import Http404, HttpResponse
+
+        try:
+            return get_response(request)
+        except Http404:
+            return HttpResponse("Not Found", status=404)
+        except Exception:
+            import traceback
+
+            traceback.print_exc()
+            return HttpResponse("Server Error", status=500)
+
+    return inner
+
+
+class BaseHandler:
+    _middleware_chain = None
+
+    def load_middleware(self, is_async=False):
+        self._view_middleware = []
+        handler = convert_exception_to_response(self._get_response)
+        for middleware_path in reversed(settings.MIDDLEWARE):
+            middleware = import_string(middleware_path)
+            if not getattr(middleware, "sync_capable", True) and not getattr(middleware, "async_capable", False):
+                raise RuntimeError("Middleware %s must have at least one capability" % middleware_path)
+            try:
+                mw_instance = middleware(handler)
+            except MiddlewareNotUsed:
+                continue
+            if mw_instance is None:
+                raise RuntimeError("Middleware factory %s returned None." % middleware_path)
+            if hasattr(mw_instance, "process_view"):
+                self._view_middleware.insert(0, mw_instance.process_view)
+            handler = convert_exception_to_response(mw_instance)
+        self._middleware_chain = handler
+
+    def get_response(self, request):
+        return self._middleware_chain(request)
+
+    def _get_response(self, request):
+        callback, callback_args, callback_kwargs = self.resolve_request(request)
+        for method in self._view_middleware:
+            response = method(request, callback, callback_args, callback_kwargs)
+            if response:
+                return response
+        return callback(request, *callback_args, **callback_kwargs)
+
+    def resolve_request(self, request):
+        resolver_match = resolve(request.path_info)
+        request.resolver_match = resolver_match
+        return resolver_match
+=== django/core/handlers/wsgi.py
+from django.core.handlers import base
+from django.http import HttpRequest
+
+
+class WSGIHandler(base.BaseHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.load_middleware()
+
+    def __call__(self, environ, start_response):
+        response = self.get_response(HttpRequest(environ))
+        start_response("%d %s" % (response.status_code, "OK"), list(response.headers.items()))
+        return response
+=== django/http.py
+from urllib.parse import parse_qs
+
+
+class Http404(Exception):
+    pass
+
+
+class HttpRequest:
+    def __init__(self, environ):
+        self.META = self.environ = environ
+        self.method = environ["REQUEST_METHOD"]
+        self.path = self.path_info = environ["PATH_INFO"].encode("latin-1").decode()
+        self.GET = {k: v[-1] for k, v in parse_qs(environ["QUERY_STRING"]).items()}
+
+    @property
+    def body(self):
+        if not hasattr(self, "_body"):
+            self._body = self.environ["wsgi.input"].read(int(self.environ.get("CONTENT_LENGTH") or 0))
+        return self._body
+
+    @property
+    def POST(self):
+        return {k: v[-1] for k, v in parse_qs(self.body.decode(), keep_blank_values=True).items()}
+
+
+class HttpResponse:
+    def __init__(self, content="", status=200):
+        self.content = content.encode()
+        self.status_code = status
+        self.headers = {"Content-Type": "text/html; charset=utf-8", "Content-Length": str(len(self.content))}
+
+    def __iter__(self):
+        return iter([self.content])
+=== django/urls.py
+import importlib
+import re
+
+from django.conf import settings
+
+
+class ResolverMatch:
+    def __init__(self, func, args, kwargs, route):
+        self.func, self.args, self.kwargs, self.route = func, args, kwargs, route
+
+    def __getitem__(self, index):
+        return (self.func, self.args, self.kwargs)[index]
+
+
+def path(route, view):
+    return route, view
+
+
+def resolve(path):
+    from django.http import Http404
+
+    for route, view in importlib.import_module(settings.ROOT_URLCONF).urlpatterns:
+        m = re.fullmatch(re.sub(r"<int:(\w+)>", r"(?P<\1>[0-9]+)", route), path.lstrip("/"))
+        if m:
+            return ResolverMatch(view, (), {k: int(v) for k, v in m.groupdict().items()}, route)
+    raise Http404(path)
+=== django/views.py
+from django.http import HttpResponse
+
+
+class View:
+    @classmethod
+    def as_view(cls, **initkwargs):
+        def view(request, *args, **kwargs):
+            self = cls(**initkwargs)
+            return getattr(self, request.method.lower(), self.not_allowed)(request, *args, **kwargs)
+
+        view.view_class = cls
+        return view
+
+    def not_allowed(self, request, *args, **kwargs):
+        return HttpResponse(status=405)
+=== django/db/__init__.py
+import sqlite3
+import threading
+
+from django.conf import settings
+from django.db.backends.utils import CursorWrapper
+
+
+class Connections(threading.local):
+    connection = None
+
+    def cursor(self):
+        if self.connection is None:
+            self.connection = sqlite3.connect(settings.DATABASE)
+        return CursorWrapper(self.connection.cursor(), self.connection)
+
+    def close_all(self):
+        if self.connection is not None:
+            self.connection.close()
+            self.connection = None
+
+
+connections = connection = Connections()
+=== django/db/backends/__init__.py
+=== django/db/backends/utils.py
+class CursorWrapper:
+    def __init__(self, cursor, db):
+        self.cursor = cursor
+        self.db = db
+
+    def __getattr__(self, attr):
+        return getattr(self.cursor, attr)
+
+    def __iter__(self):
+        return iter(self.cursor)
+
+    def execute(self, sql, params=None):
+        return self.cursor.execute(sql.replace("%s", "?"), params or ())
+
+    def executemany(self, sql, param_list):
+        return self.cursor.executemany(sql.replace("%s", "?"), param_list)
+=== django/db/models.py
+from django.db import connection
+
+
+class Query:
+    """Enough of a manager and a query set."""
+
+    def __init__(self, model, where="1 = 1", params=()):
+        self.model, self.where, self.params = model, where, params
+
+    def __get__(self, instance, owner):
+        return Query(owner)
+
+    def order_by(self, name):
+        return self
+
+    def filter(self, **by):
+        ((name, value),) = by.items()
+        if name.endswith("__icontains"):
+            return Query(self.model, name[: -len("__icontains")] + " LIKE %s", ("%" + value + "%",))
+        return Query(self.model, ("id" if name == "pk" else name) + " = %s", (value,))
+
+    def get(self, **by):
+        found = list(self.filter(**by))
+        if not found:
+            raise LookupError("%s matching query does not exist." % self.model.__name__)
+        return found[0]
+
+    def __getitem__(self, cut):
+        return list(self)[cut]
+
+    def __iter__(self):
+        cursor = connection.cursor()
+        cursor.execute("SELECT %s FROM %s WHERE %s ORDER BY id" % (", ".join(self.model.columns), self.model.table, self.where), self.params)
+        for row in cursor.fetchall():
+            o = self.model()
+            o.__dict__.update(zip(self.model.columns, row))
+            o.pk = o.id
+            yield o
+
+
+class Model:
+    objects = _default_manager = Query(None)
+=== django/forms/__init__.py
+from django.forms.forms import CharField, Form, IntegerField, ValidationError  # noqa: F401
+=== django/forms/forms.py
+class ValidationError(Exception):
+    def __init__(self, message, code=None, params=None):
+        super().__init__(message, code, params)
+        self.message, self.code, self.params = message, code, params
+
+    @property
+    def messages(self):
+        return [self.message % self.params if self.params else self.message]
+
+
+class CharField:
+    def __init__(self, max_length=None, required=True):
+        self.max_length, self.required = max_length, required
+
+    def clean(self, value):
+        if value in (None, "") and self.required:
+            raise ValidationError("This field is required.", code="required")
+        if value and self.max_length and len(value) > self.max_length:
+            params = {"limit_value": self.max_length, "show_value": len(value)}
+            raise ValidationError("Ensure this value has at most %(limit_value)d characters (it has %(show_value)d).", "max_length", params)
+        return value
+
+
+class IntegerField(CharField):
+    def clean(self, value):
+        super().clean(value)
+        try:
+            return int(value)
+        except ValueError:
+            raise ValidationError("Enter a whole number.", code="invalid")
+
+
+class ErrorDict(dict):
+    def as_data(self):
+        return self
+
+
+class BaseForm:
+    def __init__(self, data=None):
+        self.data, self.is_bound, self._errors = data or {}, data is not None, None
+        self.declared_fields = {k: v for k, v in type(self).__dict__.items() if isinstance(v, CharField)}
+
+    def add_prefix(self, name):
+        return name
+
+    @property
+    def errors(self):
+        if self._errors is None:
+            self.full_clean()
+        return self._errors
+
+    def is_valid(self):
+        return self.is_bound and not self.errors
+
+    def full_clean(self):
+        self._errors, self.cleaned_data = ErrorDict(), {}
+        for name, field in self.declared_fields.items():
+            try:
+                self.cleaned_data[name] = field.clean(self.data.get(name))
+            except ValidationError as e:
+                self._errors[name] = [e]
+
+
+class Form(BaseForm):
+    pass
+=== django/contrib/__init__.py
+=== django/contrib/auth/__init__.py
+def get_user_model():
+    from django.contrib.auth.models import User
+
+    return User
+=== django/contrib/auth/models.py
+from django.db.models import Model
+
+
+class User(Model):
+    USERNAME_FIELD = "username"
+    table = "auth_user"
+    columns = ("id", "username", "is_superuser", "is_staff")
+    is_authenticated = True
+
+    def get_username(self):
+        return self.username
+
+
+class AnonymousUser:
+    is_authenticated = False
+=== django/contrib/auth/middleware.py
+from django.contrib.auth.models import AnonymousUser
+from django.utils.deprecation import MiddlewareMixin
+
+
+class AuthenticationMiddleware(MiddlewareMixin):
+    def process_request(self, request):
+        request.user = AnonymousUser()
+=== django/middleware.py
+from django.http import HttpResponse
+from django.utils.deprecation import MiddlewareMixin
+
+
+class CsrfViewMiddleware(MiddlewareMixin):
+    def process_view(self, request, callback, callback_args, callback_kwargs):
+        if getattr(request, "_dont_enforce_csrf_checks", False) or request.method == "GET" or "HTTP_X_CSRFTOKEN" in request.META:
+            return None
+        return HttpResponse("CSRF verification failed. Request aborted.", status=403)
