@@ -140,6 +140,12 @@ fn no_mistake(d: &Diagnostic, lines: &[&str]) -> bool {
     match d.code.as_str() {
         // `-> Iterator[T]` under `@contextmanager` is what the standard library documented for years.
         "deprecated" => d.message.contains("contextmanager") && d.message.contains("Iterator["),
+        // What ty could not work out may well have the attribute; None never does.
+        "missing-union-attribute" => {
+            let union = d.message.rsplit(" in union `").next().unwrap_or("");
+            let unknown = union.split(" | ").any(|t| t.trim_matches(['(', '`']).split(" & ").next() == Some("Unknown"));
+            unknown && !d.message.contains(" on `None`") && !d.message.contains(", `None`")
+        }
         "no-matching-overload" => between(lines, d.start, d.end).is_some_and(|call| by_own_values(&call)),
         _ => false,
     }
@@ -264,6 +270,14 @@ mod tests {
         }
         assert_eq!(count("deprecated", "The overload of `asynccontextmanager` is deprecated: … `-> AsyncIterator[Foo]`", "a"), 0);
         assert_eq!(count("deprecated", "The function `old` is deprecated: use new", "a"), 1);
+        for (message, n) in [
+            ("Attribute `dropna` is not defined on `ndarray[Unknown, Unknown]` in union `NDFrame | Unknown | ndarray[Unknown, Unknown]`", 0),
+            ("Attribute `strip` is not defined on `bool` in union `(bool & ~AlwaysFalsy) | (Unknown & ~AlwaysFalsy)`", 0),
+            ("Attribute `strip` is not defined on `None` in union `Unknown | None`", 1),
+            ("Attribute `popleft` is not defined on `list[Unknown]` in union `list[Unknown] | deque[Unknown]`", 1),
+        ] {
+            assert_eq!(count("missing-union-attribute", message, "a"), n, "{message}");
+        }
         // A place the text no longer has.
         assert_eq!(shown(vec![at("no-matching-overload", "", (7, 0), (9, 1))], "", true).len(), 1);
     }
