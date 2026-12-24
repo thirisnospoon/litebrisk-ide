@@ -255,6 +255,8 @@ pub(super) struct Problems {
     pub scroll: UniformListScrollHandle,
     /// The tabs, which may be wider than the window.
     tab_scroll: gpui::ScrollHandle,
+    /// The tab last scrolled into view.
+    tab_seen: std::cell::Cell<ProblemsTab>,
     /// Last whole-project check; `None` until the Project tab is first opened. Set through
     /// `set_project`, which also groups it into `project_rows`.
     pub project: Option<Result<Vec<Diagnostic>, String>>,
@@ -294,6 +296,7 @@ impl Problems {
             selected: 0,
             scroll: UniformListScrollHandle::new(),
             tab_scroll: gpui::ScrollHandle::new(),
+            tab_seen: std::cell::Cell::new(ProblemsTab::File),
             project: None,
             project_rows: Default::default(),
             project_running: false,
@@ -835,11 +838,7 @@ impl Workspace {
         window.focus(&self.problems.focus.clone());
         match tab {
             ProblemsTab::Project if self.problems.project.is_none() => self.check_project(cx),
-            ProblemsTab::Report(r) => {
-                let before = Report::ALL.iter().position(|x| *x == r).unwrap_or(0);
-                self.problems.tab_scroll.scroll_to_item(FIXED_TABS + before);
-                self.show_report(r, window, cx);
-            }
+            ProblemsTab::Report(r) => self.show_report(r, window, cx),
             _ => {}
         }
         if tab == ProblemsTab::Vulnerable {
@@ -894,6 +893,19 @@ impl Workspace {
             Some(n) => format!("{}  {n}", tr("Vulnerable Dependencies")),
             None => tr("Vulnerable Dependencies").into(),
         };
+        if self.problems.tab_seen.get() != tab {
+            let scroll = &self.problems.tab_scroll;
+            let report = Report::ALL.iter().position(|r| tab == ProblemsTab::Report(*r));
+            if let Some(i) = report {
+                scroll.scroll_to_item(FIXED_TABS + i);
+            }
+            // GPUI scrolls by the last layout: until that one has the reports, once more.
+            if report.is_none() || scroll.children_count() > FIXED_TABS {
+                self.problems.tab_seen.set(tab);
+            } else {
+                cx.notify();
+            }
+        }
         let tabs = div()
             .id("pr-tabs")
             .min_w_0()
