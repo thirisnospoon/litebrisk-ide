@@ -4,19 +4,19 @@ How the numbers in the README were measured, and what they leave out.
 
 ## Litebrisk IDE on its own
 
-Measured with `cargo xtask budget` on 0.8.0 (release build), Windows 11 Pro,
+Measured with `cargo xtask budget` on 0.8.1 (release build), Windows 11 Pro,
 AMD Ryzen 7 7735HS, 28 GB RAM, opening the bundled `examples\demo_project`. Every
 launch uses a fresh settings folder. Numbers are working sets unless noted.
 
-| Metric | 0.8.0 | Limit checked before each release |
+| Metric | 0.8.1 | Limit checked before each release |
 |---|---|---|
-| `litebrisk-ide.exe` size | 34.1 MB | 36 MB |
-| Portable zip (with ty, ruff, debugpy) | 44 MB | 44 MB |
-| Startup, process start to first frame with the project open | 0.27 s | 0.4 s |
-| IDE process, idle, 5 s after start | 76 MB (85 MB private) | 110 MB |
+| `litebrisk-ide.exe` size | 39.1 MB | 40 MB (36 MB before 0.8.1) |
+| Portable zip (with ty, ruff, debugpy) | 43.5 MB | 44 MB |
+| Startup, process start to first frame with the project open | 0.33 s | 0.4 s |
+| IDE process, idle, 5 s after start | 81 MB (91 MB private) | 110 MB |
 | IDE process after opening and closing 50 tabs | 95 MB | 200 MB |
-| ty language server, peak during that session (separate process) | 95 MB | not checked |
-| ruff, peak during that session (separate process) | 13 MB | not checked |
+| ty language server, peak during that session (separate process) | 97 MB | not checked |
+| ruff, peak during that session (separate process) | 16 MB | not checked |
 | Medium project with ty and TypeScript's server, everything together (measured on 0.7.3) | about 300 MB | 400 MB |
 | Typing in a 5,000-line file with the language servers busy, key to frame (p95) | about 9 ms | 16 ms |
 
@@ -26,8 +26,9 @@ What these numbers do and do not say:
   navigation), ruff (inspections, formatting) and TypeScript's server run as child
   processes. Their memory grows with the size of your project; most figures above are
   for a small project. Language servers stop when idle and start again when needed.
-- Of the 0.27 s to the first frame, half is GPUI bringing up the window and the GPU
-  (`app_run`, about 130 ms).
+- Of the 0.33 s to the first frame, two thirds are GPUI bringing up the window and the GPU
+  (`app_run`, about 220 ms). That part varies from day to day: 0.8.0 took 0.27 s when it was
+  released and 0.32 to 0.36 s on the day 0.8.1 was measured, no different from 0.8.1.
 - A key is drawn right after it is handled instead of on the next refresh tick, so it
   reaches the screen at the next refresh.
 - A 10-minute session of opening files, running, searching and Git shows no growth in

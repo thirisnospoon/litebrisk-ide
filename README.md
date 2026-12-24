@@ -92,6 +92,9 @@ A few things to try first:
   type.
 - **Huge files.** Files of hundreds of megabytes open at once and can be edited, searched and
   formatted.
+- **Requests of your server.** Start a FastAPI, Django or Flask project and see each request, its SQL
+  beside the line that sent it, and repeat one under the debugger.
+- **JSON and XML as a tree.** Find, compare and edit values, also in files of hundreds of megabytes.
 - **Undo Git Action.** Takes back a commit, merge, rebase or reset, and says beforehand what
   undoing it will do.
 - **Run Tests for Changes.** Picks the tests your uncommitted changes can affect, and says why.
@@ -102,12 +105,12 @@ And the everyday tools:
 |---|---|
 | **Editor** | Multiple carets, live templates, spell check, Local History, Vim mode, 27 color themes, an interface in ten languages |
 | **Code insight** | Completion with auto-import, Go to Declaration, Find Usages, inlay types and quick fixes, through ty and ruff |
-| **Refactoring** | Rename, Extract, Inline, Change Signature, Pull Members Up, Safe Delete and more |
+| **Refactoring** | Rename and Change Signature that follow overrides, fixtures and Django fields; Extract, Inline, Move, Safe Delete, search and replace by structure |
 | **Run and debug** | Run configurations, also imported from `.idea`; conditional breakpoints, Smart Step Into, inline values, cProfile |
 | **Tests** | pytest and unittest in a tree, coverage, history, auto-test on save; Vitest and Jest too |
 | **Git** | Partial commits, a log with a graph, three-way merge, interactive rebase, GitHub pull requests and Actions, GitLab merge requests |
 | **Databases** | PostgreSQL, MySQL, SQLite, ClickHouse, Redis, MongoDB, SQL Server and DuckDB, with a console, a data editor and query plans |
-| **Web** | Django, FastAPI and Flask routes, Django and Jinja2 templates, an HTTP client, JavaScript, TypeScript and Vue |
+| **Web** | Django, FastAPI and Flask routes, Django models and templates, an API page for OpenAPI, an HTTP client, webhooks, JavaScript, TypeScript and Vue |
 | **Environments** | venv, uv, Poetry and Conda; interpreters over SSH, in WSL and in Docker; dev containers |
 | **Notebooks and data** | Jupyter with plots and a debugger, CSV as a table, Parquet, Excel |
 
@@ -161,16 +164,18 @@ and goes further in most of these rows. If they are your daily work, it earns it
 
 ## Performance and memory usage
 
-Measured on 0.8.0 with a small project (Windows 11, Ryzen 7 7735HS):
+Measured on 0.8.1 with a small project (Windows 11, Ryzen 7 7735HS):
 
-| | 0.8.0 | Limit |
+| | 0.8.1 | Limit |
 |---|---|---|
-| Process start to first frame, project open | 0.27 s | 0.4 s |
-| IDE process when idle | 76 MB | 110 MB |
+| Process start to first frame, project open | 0.33 s | 0.4 s |
+| IDE process when idle | 81 MB | 110 MB |
 | IDE process after opening and closing 50 tabs | 95 MB | 200 MB |
-| Size of the executable | 34.1 MB | 36 MB |
+| Size of the executable | 39.1 MB | 40 MB |
 
 The limits are checked before every release, so if the IDE gets fatter, we notice before you do.
+(We did: the limit for the executable was 36 MB until 0.8.1 brought sixty features. The download
+stayed the same size.)
 Language servers run as separate processes, stop when idle and start again when needed. With a
 medium project, ty and TypeScript's server running, everything together took about 300 MB
 (measured on 0.7.3). More numbers, and how the comparison with PyCharm was made, are in
@@ -226,8 +231,9 @@ through the [Monobank jar](https://send.monobank.ua/jar/9awV7RDgFa).
 
 ## Roadmap
 
-- **Next, in 0.8.1:** a viewer for JSON and XML, an API page for web projects, and deeper Python
-  refactoring.
+- **Now:** no new features for a while, but fewer bugs, a deeper understanding of Python code and
+  better behaviour on large projects, on the way to 1.0. Features you
+  [ask for](https://github.com/thirisnospoon/litebrisk-ide/issues) are the exception.
 - **Planned:** a macOS build; a local PostgreSQL with one click; Docker containers without Docker
   Desktop or WSL ([design](docs/design/containers.md)).
 - **Not started:** plugins.
