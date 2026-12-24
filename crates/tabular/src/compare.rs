@@ -210,8 +210,8 @@ pub fn compare(a: Side, b: Side, columns: Vec<Column>, key: &[usize], by_value: 
     }
     let mut added: HashMap<Option<usize>, Vec<u32>> = HashMap::new();
     let mut behind = None;
-    for r in 0..nb {
-        match row_of[r] {
+    for (r, before) in row_of.into_iter().enumerate() {
+        match before {
             Some(x) => behind = Some(x),
             None => added.entry(behind).or_default().push(r as u32),
         }
