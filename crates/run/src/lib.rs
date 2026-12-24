@@ -29,6 +29,7 @@ pub mod pyproj;
 pub mod pytest;
 pub mod regex_try;
 pub mod qr;
+pub mod release;
 pub mod run_anything;
 pub mod server;
 pub mod script_form;
