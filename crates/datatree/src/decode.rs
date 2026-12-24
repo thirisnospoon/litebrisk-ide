@@ -109,7 +109,7 @@ pub fn looks_like_time(key: &str, number: &str) -> Option<String> {
     // An id may have ten digits too: only a name tells.
     let lower = key.to_lowercase();
     let word = |w: &&str| lower == **w || lower.ends_with(&format!("_{w}")) || lower.ends_with(&format!("-{w}")) || lower.starts_with(&format!("{w}_"));
-    let named = ["at", "on", "ts", "exp", "iat", "nbf", "since", "until", "created", "updated", "modified", "expires", "last", "start", "end", "begin", "from", "to"].iter().any(|w| word(w))
+    let named = ["at", "on", "ts", "exp", "iat", "nbf", "since", "until", "created", "updated", "modified", "expires", "last", "start", "end", "begin", "from", "to"].iter().any(word)
         || ["time", "date", "stamp"].iter().any(|w| lower.contains(w))
         || (key.ends_with("At") && key.len() > 2);
     (usual && named).then(|| date(nanos)).flatten()
@@ -340,7 +340,7 @@ pub fn color(s: &str) -> Option<u32> {
     let h = s.strip_prefix('#').filter(|h| h.bytes().all(|b| b.is_ascii_hexdigit()))?;
     let n = u32::from_str_radix(h, 16).ok()?;
     match h.len() {
-        3 => Some((n >> 8 & 0xF) * 0x1100_0000 | (n >> 4 & 0xF) * 0x11_0000 | (n & 0xF) * 0x1100 | 0xFF),
+        3 => Some((((n >> 8) & 0xF) * 0x1100_0000) | (((n >> 4) & 0xF) * 0x11_0000) | ((n & 0xF) * 0x1100) | 0xFF),
         6 => Some(n << 8 | 0xFF),
         8 => Some(n),
         _ => None,

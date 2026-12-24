@@ -149,7 +149,7 @@ pub fn at(tree: &Tree, list: &Node, row: usize, column: &str) -> Option<(Node, O
         (index, item) = (i, n);
     }
     debug_assert_eq!(item.index, index);
-    let cell = cells(tree, &item).into_iter().filter(|(name, _)| name == column).last().map(|c| c.1);
+    let cell = cells(tree, &item).into_iter().rfind(|(name, _)| name == column).map(|c| c.1);
     Some((item, cell))
 }
 

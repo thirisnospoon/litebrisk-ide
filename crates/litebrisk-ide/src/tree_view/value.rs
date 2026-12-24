@@ -101,7 +101,7 @@ impl Facts {
             self.lines.extend(parts.into_iter().skip(1).map(|(k, v)| (tr(k), v)));
         }
         if let Ok(j) = decode::jwt(&t) {
-            self.lines.extend(j.times().into_iter().map(|(k, d)| (k, d)));
+            self.lines.extend(j.times());
             self.lines.push((tr("Signature"), tr("not checked").into()));
             self.readable = Some((tr("Parts of the token"), j.text()));
         } else if t.starts_with(['{', '[']) {
@@ -215,7 +215,8 @@ impl TreeView {
     }
 
     #[cfg(feature = "smoke")]
-    pub fn smoke_facts(&self) -> Option<(String, Vec<(&'static str, String)>, bool)> {
-        self.facts.as_ref().map(|f| (f.text.clone(), f.lines.clone(), f.picture.is_some()))
+    /// The lines beside the value, and whether it is shown as a picture.
+    pub fn smoke_facts(&self) -> Option<(String, bool)> {
+        self.facts.as_ref().map(|f| (format!("{:?}", f.lines), f.picture.is_some()))
     }
 }

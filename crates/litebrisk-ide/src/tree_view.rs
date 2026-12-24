@@ -1270,8 +1270,7 @@ fn open_first(tree: &Tree, rows: &mut Rows) {
         rows.open_all(tree, None, usize::MAX);
         return;
     }
-    let mut row = 0;
-    for _ in 0..4 {
+    for row in 0..4 {
         let Some(p) = rows.place(row) else { return };
         let single = rows.node(tree, p).filter(|n| n.opens() && rows.len() - row <= 12);
         let Some(_) = single else { return };
@@ -1279,7 +1278,6 @@ fn open_first(tree: &Tree, rows: &mut Rows) {
         if rows.place(row + 1).and_then(|p| rows.node(tree, p)).is_none_or(|n| n.index != 0 || n.count > 60) {
             return;
         }
-        row += 1;
     }
 }
 

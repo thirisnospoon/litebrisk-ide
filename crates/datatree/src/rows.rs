@@ -32,9 +32,12 @@ pub struct Place {
 
 pub struct Rows {
     open: Vec<Open>,
-    pages: HashMap<(usize, usize), (u64, Arc<[Node]>)>,
+    pages: HashMap<(usize, usize), Kept>,
     clock: u64,
 }
+
+/// When a page was last used, and its nodes.
+type Kept = (u64, Arc<[Node]>);
 
 impl Rows {
     /// The children of `top` are the first rows; a `top` without any is a row itself.

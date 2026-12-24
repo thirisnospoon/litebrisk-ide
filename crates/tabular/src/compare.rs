@@ -363,7 +363,7 @@ mod tests {
         let (a, b) = (Side { table: &a, header: true }, Side { table: &b, header: true });
         let c = compare(a, b, columns(a, b), &[0], false, &AtomicBool::new(false)).unwrap();
         assert_eq!(c.counts, Counts { same: 1, changed: 1, added: 1, removed: 1, repeated: 3 });
-        assert_eq!(c.text(a, b, true, 2).2, true);
+        assert!(c.text(a, b, true, 2).2);
         assert_eq!(compare(a, b, columns(a, b), &[0], false, &AtomicBool::new(true)), None);
     }
 

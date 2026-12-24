@@ -137,7 +137,7 @@ impl Inside {
         self.count += 1;
         if kind != Kind::Attribute {
             self.others += 1;
-            self.text = Some(span).filter(|_| self.others == 1 && matches!(kind, Kind::Text | Kind::CData));
+            self.text = (self.others == 1 && matches!(kind, Kind::Text | Kind::CData)).then_some(span);
         }
     }
 

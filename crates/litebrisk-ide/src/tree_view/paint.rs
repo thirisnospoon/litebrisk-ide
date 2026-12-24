@@ -159,7 +159,7 @@ impl TreeView {
                 .flex()
                 .items_center()
                 .pr(px(8.))
-                .when(on, |d| d.bg(if focused { Theme::selection_row() } else { Theme::current_line() }))
+                .when(on, |d| d.bg(Theme::selection_row().opacity(if focused { 1. } else { 0.55 })))
                 .when(!on, |d| d.hover(|s| s.bg(Theme::hover_row())))
                 .children(guides)
                 .child(

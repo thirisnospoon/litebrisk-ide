@@ -218,7 +218,7 @@ pub fn child(tree: &Tree, parent: &Node, step: &Step) -> Option<Node> {
     let at = |i: usize| (i < parent.count).then(|| tree.page(parent, i / PAGE).into_iter().nth(i % PAGE)).flatten();
     let all = || (0..parent.count.div_ceil(PAGE)).flat_map(|p| tree.page(parent, p));
     // Of a repeated key the last one counts, as for a reader of the file.
-    let keyed = |k: &str| all().filter(|c| c.key.is_some() && tree.key(c).as_deref() == Some(k)).last();
+    let keyed = |k: &str| all().rfind(|c| c.key.is_some() && tree.key(c).as_deref() == Some(k));
     match step {
         Step::Key(k) => keyed(k),
         Step::Index(i) | Step::Other(i) => at(*i),

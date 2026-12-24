@@ -29,7 +29,7 @@ fn orders() -> String {
             city[i % 4],
             20 + i * 7 % 300,
             status[i % 4],
-            i % 5 == 0
+            i.is_multiple_of(5)
         )
     };
     let rows: Vec<String> = (0..60).map(one).collect();
@@ -158,7 +158,7 @@ impl Workspace {
                 press(&this, cx, "space");
                 cx.background_executor().timer(Duration::from_millis(300)).await;
                 let facts = this.update(cx, |t, cx| t.active_tree(cx).and_then(|v| v.read(cx).smoke_facts())).ok().flatten();
-                check(facts.as_ref().is_some_and(|f| f.2), &format!("a picture in Base64: {:?}", facts.map(|f| f.1)));
+                check(facts.as_ref().is_some_and(|f| f.1), &format!("a picture in Base64: {:?}", facts.map(|f| f.0)));
                 press(&this, cx, "space");
                 go(&this, cx, "$.orders[3].customer.city").await;
                 // The value alone changes, and one Undo brings it back.
@@ -304,7 +304,9 @@ impl Workspace {
                     let at = |cx: &mut AsyncWindowContext, what: &str| {
                         let at = CHAIN.find(what).unwrap_or(0);
                         let _ = this.update_in(cx, |t, window, cx| {
-                            t.active_editor().cloned().map(|e| e.update(cx, |e, cx| e.go_to_byte(at, cx)));
+                            if let Some(e) = t.active_editor().cloned() {
+                                e.update(cx, |e, cx| e.go_to_byte(at, cx));
+                            }
                             t.focus_editor(window, cx);
                         });
                     };
