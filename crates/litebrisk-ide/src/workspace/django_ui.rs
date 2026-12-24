@@ -105,7 +105,7 @@ impl Workspace {
         let e = ed.read(cx);
         let path = e.path.clone().filter(|_| e.is_python() && !e.is_big())?;
         let (rope, start) = (e.buffer.rope(), e.word_start_before_caret());
-        if start == 0 || rope.char(start - 1) != '.' {
+        if start == 0 || rope.char(start - 1) != '.' || e.in_text() {
             return None;
         }
         let (text, dot) = (e.text_string(), rope.char_to_byte(start));

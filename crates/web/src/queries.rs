@@ -698,25 +698,9 @@ pub struct Attribute {
     pub call: bool,
 }
 
-/// Whether `n` is the text of a string that nobody closed: then it is parsed as code.
-fn in_open_string(n: Node) -> bool {
-    let mut at = Some(n);
-    while let Some(k) = at {
-        let mut before = k.prev_sibling();
-        while let Some(b) = before.filter(|b| b.kind() != "string_end") {
-            if b.kind() == "string_start" {
-                return true;
-            }
-            before = b.prev_sibling();
-        }
-        at = k.parent();
-    }
-    false
-}
-
 impl Index {
     /// What the model, the object or the query set before the dot that ends at byte `dot` has:
-    /// the names Django makes too. Empty when it is none of these.
+    /// the names Django makes too. Empty when it is none of these. The dot is one of code, not of a string.
     pub fn names_after(&self, file: &Path, src: &str, dot: usize) -> Vec<Attribute> {
         let mut out: Vec<Attribute> = Vec::new();
         let Some(before) = src.get(..dot).and_then(|s| s.strip_suffix('.')).filter(|_| !self.django.is_empty()) else { return out };
@@ -731,9 +715,6 @@ impl Index {
         let Some(mut node) = node else { return out };
         while let Some(p) = node.parent().filter(is_value) {
             node = p;
-        }
-        if in_open_string(node) {
-            return out;
         }
         let mut add = |label: &str, detail: String, call: bool| {
             if !label.is_empty() && !out.iter().any(|i| i.item.label == label) {
@@ -1185,7 +1166,7 @@ mod tests {
         ] {
             assert!(of(code).iter().any(|n| n == want), "{code}: {:?}", of(code));
         }
-        for none in ["¦", ".¦", "x.¦", "x = f'see Post.¦", "Post¦", "'Post.¦", "Post.objects.count().¦", "p.title.¦", "Post.objects..¦"] {
+        for none in ["¦", ".¦", "x.¦", "Post¦", "Post.objects.count().¦", "p.title.¦", "Post.objects..¦"] {
             assert!(of(none).is_empty(), "{none}: {:?}", of(none));
         }
     }

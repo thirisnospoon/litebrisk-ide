@@ -224,6 +224,8 @@ impl Workspace {
             check(l.is_empty(), format!("nothing in a comment: {}", brief(&l)));
             let l = typed(&this, cx, "wanted = 3\n", "    wanted = 0x1f", "").await;
             check(l.is_empty(), format!("nothing in a number: {}", brief(&l)));
+            let l = typed(&this, cx, "wanted = 3\n", "    wanted > 1.if", "if").await;
+            check(l == ["if"], format!("only the postfix template after a number: {}", brief(&l)));
             open(&this, cx, &root.join("empty.py")).await;
             let l = typed(&this, cx, "", "pri", "print").await;
             check(has(&l, &["print"]), format!("in an empty file: {}", brief(&l)));

@@ -1179,6 +1179,10 @@ impl Workspace {
 
     /// ty's names for the caret, then those of the file.
     pub(super) fn complete_code(&mut self, ed: Entity<Editor>, explicit: bool, cx: &mut Context<Self>) {
+        if ed.read(cx).after_number() {
+            self.nav.completion_gen += 1;
+            return ed.update(cx, |e, cx| e.show_completion_list(Vec::new(), e.word_start_before_caret(), false, cx));
+        }
         let Some((ty, path, p)) = self.code_at(&ed, None, cx) else {
             // No ty (yet): words of the file, keywords and builtins.
             self.nav.completion_gen += 1;

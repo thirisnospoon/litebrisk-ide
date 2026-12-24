@@ -296,13 +296,28 @@ impl Editor {
     /// can stand, but anything when asked for (`explicit`).
     pub fn guesses(&self, explicit: bool) -> Vec<CompletionItem> {
         let start = self.word_start_before_caret();
-        let (line, col) = self.caret_line_col();
-        let before: String = self.buffer.line(line).chars().take(col).collect();
+        let before = self.line_before_caret();
         let after_dot = start > 0 && self.buffer.rope().char(start - 1) == '.';
         if !explicit && (!takes_words(&before) || self.in_long_string(start)) || in_number(&before) {
             return Vec::new();
         }
         self.word_list(start, after_dot)
+    }
+
+    fn line_before_caret(&self) -> String {
+        let (line, col) = self.caret_line_col();
+        self.buffer.line(line).chars().take(col).collect()
+    }
+
+    /// Whether the caret is in a comment or in a string of its line, not in an f-string's braces.
+    pub fn in_text(&self) -> bool {
+        in_text(&self.line_before_caret())
+    }
+
+    /// Whether the caret is in a Python number or after its dot, where only a postfix template
+    /// can follow: ty takes the letters of `1.if` for a name of their own.
+    pub fn after_number(&self) -> bool {
+        self.is_python() && in_number(&self.line_before_caret())
     }
 
     /// Whether char `at` is in a string that begins on a line above.
