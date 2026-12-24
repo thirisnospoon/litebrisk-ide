@@ -268,7 +268,12 @@ fn django(file: &Rc<PyFile>, line: usize, route: &Route, method: &str, sources: 
     let name = file.classes.iter().filter(|c| c.at.0 <= line).max_by_key(|c| c.at.0).filter(|c| c.at.0 == line || c.defs.iter().any(|d| d.at.0 == line))?.name.clone();
     let view = sources.class(file, &name)?;
     let (family, _) = sources.family(&view);
-    let (of, serializer) = family.iter().find_map(|f| Some((f.file.clone(), f.class().value("serializer_class")?.to_string())))?;
+    // `@action(serializer_class=...)` goes before that of the class.
+    let action = view.class().defs.iter().find(|d| d.at.0 == line).and_then(|d| {
+        d.decorators.iter().filter_map(|t| call(t)).find(|(n, _)| n == "action").and_then(|(_, args)| arg(&args, "serializer_class").map(str::to_string))
+    });
+    let of_class = || family.iter().find_map(|f| Some((f.file.clone(), f.class().value("serializer_class")?.to_string())));
+    let (of, serializer) = action.map(|s| (view.file.clone(), s)).or_else(of_class)?;
     let found = sources.class(&of, &serializer)?;
     let m = model(&found, sources).filter(|m| m.kind == Kind::Serializer)?;
     e.json = Some(object(&m, &found.file, sources, 0));

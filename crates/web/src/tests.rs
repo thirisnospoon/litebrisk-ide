@@ -435,6 +435,27 @@ fn methods_of_rest_framework() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+#[test]
+fn serializers_of_rest_framework() {
+    let root = project(
+        "drfserializers",
+        &[
+            ("shop/urls.py", "from rest_framework.routers import SimpleRouter\nfrom .views import Items\nrouter = SimpleRouter()\nrouter.register(\"items\", Items, \"item\")\nurlpatterns = router.urls\n"),
+            ("shop/views.py", "from rest_framework import viewsets\nfrom rest_framework.decorators import action\nfrom .serializers import Order, Short\n\n\nclass Items(viewsets.ModelViewSet):\n    serializer_class = Short\n\n    @action(detail=False, methods=[\"post\"], serializer_class=Order)\n    def order(self, request): ...\n"),
+            (
+                "shop/serializers.py",
+                "from rest_framework import serializers\nfrom .models import Item, Size\n\n\nclass Full(serializers.ModelSerializer):\n    label = serializers.StringRelatedField()\n    class Meta:\n        model = Item\n        fields = \"__all__\"\n        extra_kwargs = {\"count\": {\"read_only\": True}, \"name\": {\"required\": False}}\n\n\nclass Short(Full):\n    class Meta(Full.Meta):\n        fields = None\n        exclude = [\"note\"]\n\n\nclass Order(serializers.Serializer):\n    pick = serializers.ChoiceField(choices=[(\"a\", \"First, one\"), (\"b\", \"Second\")])\n    size = serializers.ChoiceField(choices=Size.choices)\n    many = serializers.MultipleChoiceField(choices=[\"x\", \"y\"])\n    numbers = serializers.ListField(child=serializers.IntegerField())\n    words = serializers.DictField(child=serializers.CharField())\n    ip = serializers.IPAddressField()\n    amount = serializers.IntegerField(min_value=5)\n    secret = serializers.CharField(min_length=8)\n",
+            ),
+            ("shop/models.py", "from django.db import models\n\n\nclass Size(models.TextChoices):\n    S = \"s\", \"Small\"\n\n\nclass Item(models.Model):\n    name = models.CharField(max_length=80)\n    count = models.IntegerField()\n    note = models.TextField()\n    ip = models.GenericIPAddressField()\n"),
+        ],
+    );
+    let idx = Index::scan(&root);
+    let of = |path: &str| idx.example(idx.routes.iter().find(|r| r.path == path).unwrap(), "POST").json.unwrap().to_string();
+    assert_eq!(of("/items/"), r#"{"name":"string","ip":"127.0.0.1"}"#);
+    assert_eq!(of("/items/order/"), r#"{"pick":"a","size":"s","many":["x"],"numbers":[1],"words":{"key":"string"},"ip":"127.0.0.1","amount":5,"secret":"stringst"}"#);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 const SHOP: &[(&str, &str)] = &[
     (
         "app/main.py",

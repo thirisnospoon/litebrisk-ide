@@ -73,7 +73,8 @@ pub struct Field {
     /// Set by the database or the framework, not by who makes the object.
     pub made: bool,
     pub max_length: Option<u32>,
-    /// The first of its own `examples`, as written.
+    /// A value it takes where the usual one of its type may not do, as written: the first of
+    /// its own `examples`.
     pub example: Option<String>,
     /// `users.id`, or the class for Django.
     pub foreign: Option<String>,
@@ -153,11 +154,14 @@ pub(crate) fn model(found: &Found, sources: &mut Sources) -> Option<Model> {
             fields.insert(0, Field { primary: true, made: true, has_default: true, ..plain("id", Type::Int) });
         }
     } else if kind == Kind::Serializer {
-        let model_of = c.meta("model").map(str::to_string).and_then(|m| sources.class(&found.file, &m)).and_then(|m| model(&m, sources));
+        let model_of = meta_of(&family, "model").and_then(|(file, m)| sources.class(&file, &m)).and_then(|m| model(&m, sources));
         if let Some(m) = model_of {
-            let names = c.meta("fields").and_then(|v| ts::expression(v, |n, s| if n.kind() == "string" { Vec::new() } else { ts::string_list(n, s) })).unwrap_or_default();
-            let read_only = c.meta("read_only_fields").and_then(|v| ts::expression(v, ts::string_list)).unwrap_or_default();
-            let mut all: Vec<Field> = m.fields.into_iter().filter(|f| names.is_empty() || names.contains(&f.name)).collect();
+            let list = |name: &str| meta_of(&family, name).and_then(|(_, v)| ts::expression(&v, ts::string_list)).unwrap_or_default();
+            // `fields = "__all__"` has no names in it.
+            let (names, exclude) = (list("fields"), list("exclude"));
+            let mut read_only = list("read_only_fields");
+            read_only.extend(meta_of(&family, "extra_kwargs").map(|(_, v)| read_only_in(&v)).unwrap_or_default());
+            let mut all: Vec<Field> = m.fields.into_iter().filter(|f| (names.is_empty() || names.contains(&f.name)) && !exclude.contains(&f.name)).collect();
             for f in &mut all {
                 f.made |= read_only.contains(&f.name);
             }
@@ -175,6 +179,40 @@ pub(crate) fn model(found: &Found, sources: &mut Sources) -> Option<Model> {
         _ => c.value("__tablename__"),
     };
     Some(Model { name: c.name.clone(), kind, at: found.file.loc(c.at), table: table.and_then(ts::literal_string), fields })
+}
+
+/// A value of a serializer's `Meta` with the file it is in: the nearest `Meta` hides the
+/// others unless it is made from one.
+fn meta_of(family: &[Found], name: &str) -> Option<(Rc<PyFile>, String)> {
+    for f in family {
+        let c = f.class();
+        let Some(bases) = &c.meta_bases else { continue };
+        if let Some(v) = c.meta(name) {
+            return Some((f.file.clone(), v.to_string()));
+        }
+        if bases.is_empty() {
+            return None;
+        }
+    }
+    None
+}
+
+/// The fields `extra_kwargs = {"count": {"read_only": True}}` makes read-only.
+fn read_only_in(extra: &str) -> Vec<String> {
+    ts::expression(extra, |dict, s| {
+        let mut c = dict.walk();
+        let pairs = dict.named_children(&mut c).filter_map(|p| Some((p.child_by_field_name("key")?, p.child_by_field_name("value")?)));
+        let read_only = pairs.filter(|(_, v)| {
+            let mut c = v.walk();
+            let found = v.named_children(&mut c).any(|p| {
+                let of = |k: &str| p.child_by_field_name(k);
+                of("key").and_then(|k| ts::string_value(k, s)).as_deref() == Some("read_only") && of("value").is_some_and(|v| v.kind() == "true")
+            });
+            found
+        });
+        read_only.filter_map(|(k, _)| ts::string_value(k, s)).collect()
+    })
+    .unwrap_or_default()
 }
 
 fn plain(name: &str, ty: Type) -> Field {
@@ -489,6 +527,9 @@ fn django_field(name: &str, (ty, args): &(String, Args), file: &Rc<PyFile>, sour
         t if t.ends_with("Field") => Type::Other(t.into()),
         _ => return None,
     };
+    if ty == "GenericIPAddressField" {
+        f.example = Some(IP.into());
+    }
     if let Some(c) = arg(args, "choices") {
         let of = c.strip_suffix(".choices").unwrap_or(c);
         if let (Type::Choice(v), _) = class_type(of, file, sources) {
@@ -507,20 +548,48 @@ fn django_field(name: &str, (ty, args): &(String, Args), file: &Rc<PyFile>, sour
     Some(f)
 }
 
+const IP: &str = "\"127.0.0.1\"";
+
+/// The type of a serializer's field with `choices`: `["a", "b"]`, `[("a", "First")]`,
+/// `Size.choices`.
+fn choices(args: &Args, file: &Rc<PyFile>, sources: &mut Sources) -> Type {
+    let Some(list) = args.0.first().map(String::as_str).or_else(|| arg(args, "choices")) else { return Type::Str };
+    if let Some(of) = list.strip_suffix(".choices") {
+        return match class_type(of, file, sources).0 {
+            Type::Choice(v) => Type::Choice(v),
+            _ => Type::Str,
+        };
+    }
+    let values: Vec<String> = ts::expression(list, |n, s| {
+        let mut c = n.walk();
+        let first = |e: tree_sitter::Node| ts::text(if e.kind() == "tuple" { e.named_child(0).unwrap_or(e) } else { e }, s).to_string();
+        n.named_children(&mut c).map(first).filter(|v| is_plain(v)).collect()
+    })
+    .unwrap_or_default();
+    if values.is_empty() { Type::Str } else { Type::Choice(values) }
+}
+
+/// The type of `child=serializers.IntegerField()`.
+fn child_type(args: &Args, file: &Rc<PyFile>, sources: &mut Sources) -> Option<Type> {
+    let made = call(arg(args, "child")?)?;
+    match made.0.as_str() {
+        "ChoiceField" => Some(choices(&made.1, file, sources)),
+        t if t.ends_with("Serializer") => Some(Type::Class(t.into())),
+        _ => django_field("", &made, file, sources).map(|f| f.ty),
+    }
+}
+
 fn serializer_field(name: &str, (ty, args): &(String, Args), file: &Rc<PyFile>, sources: &mut Sources) -> Option<Field> {
     let many = arg(args, "many") == Some("True");
     let mut f = match ty.as_str() {
-        "SerializerMethodField" | "ReadOnlyField" | "HiddenField" => Field { made: true, ..plain(name, Type::Str) },
+        "SerializerMethodField" | "ReadOnlyField" | "HiddenField" | "StringRelatedField" | "HyperlinkedIdentityField" => Field { made: true, ..plain(name, Type::Str) },
         "PrimaryKeyRelatedField" => plain(name, Type::Int),
-        "SlugRelatedField" | "StringRelatedField" | "HyperlinkedRelatedField" | "HyperlinkedIdentityField" | "RegexField" | "IPAddressField" => plain(name, Type::Str),
-        "ListField" | "MultipleChoiceField" => plain(name, Type::List(Box::new(Type::Str))),
-        "DictField" => plain(name, Type::Json),
-        "ChoiceField" => {
-            let list = args.0.first().map(String::as_str).or_else(|| arg(args, "choices")).unwrap_or("");
-            let inner = list.trim_matches(['[', ']', '(', ')']);
-            let values: Vec<String> = split(inner, ',').iter().map(|v| choice(v)).filter(|v| is_plain(v)).collect();
-            plain(name, if values.is_empty() { Type::Str } else { Type::Choice(values) })
-        }
+        "SlugRelatedField" | "HyperlinkedRelatedField" | "RegexField" => plain(name, Type::Str),
+        "IPAddressField" => Field { example: Some(IP.into()), ..plain(name, Type::Str) },
+        "ListField" => plain(name, Type::List(Box::new(child_type(args, file, sources).unwrap_or(Type::Str)))),
+        "MultipleChoiceField" => plain(name, Type::List(Box::new(choices(args, file, sources)))),
+        "DictField" => plain(name, child_type(args, file, sources).map_or(Type::Json, |t| Type::Dict(Box::new(t)))),
+        "ChoiceField" => plain(name, choices(args, file, sources)),
         t if t.ends_with("Serializer") => plain(name, Type::Class(t.into())),
         _ => django_field(name, &(ty.clone(), args.clone()), file, sources)?,
     };
@@ -530,5 +599,12 @@ fn serializer_field(name: &str, (ty, args): &(String, Args), file: &Rc<PyFile>, 
     f.optional = arg(args, "allow_null") == Some("True");
     f.made |= arg(args, "read_only") == Some("True");
     f.has_default |= f.made || arg(args, "required") == Some("False");
+    // The usual values are 1 and "string".
+    if let Some(least) = arg(args, "min_value").filter(|v| v.parse::<f64>().is_ok_and(|n| n > 1.5)) {
+        f.example = Some(least.into());
+    }
+    if let Some(least) = arg(args, "min_length").and_then(|v| v.parse::<usize>().ok()).filter(|n| f.ty == Type::Str && (7..=256).contains(n)) {
+        f.example = Some(format!("\"{}\"", "string".chars().cycle().take(least).collect::<String>()));
+    }
     Some(f)
 }

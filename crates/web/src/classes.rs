@@ -44,6 +44,8 @@ pub(crate) struct Class {
     pub defs: Vec<Def>,
     /// `class Meta:` inside it.
     pub meta: Vec<Assign>,
+    /// What that `Meta` is made from; None without one.
+    pub meta_bases: Option<Vec<String>>,
 }
 
 impl Class {
@@ -176,6 +178,9 @@ fn class(n: Node, s: &str) -> Option<Class> {
             }
             "class_definition" if st.child_by_field_name("name").is_some_and(|n| ts::text(n, s) == "Meta") => {
                 let Some(b) = st.child_by_field_name("body") else { continue };
+                let mut cc = st.walk();
+                let bases = st.child_by_field_name("superclasses").map(|l| l.named_children(&mut cc).map(|b| ts::text(b, s).to_string()).collect());
+                out.meta_bases = Some(bases.unwrap_or_default());
                 let mut cc = b.walk();
                 out.meta = b.named_children(&mut cc).filter(|x| x.kind() == "expression_statement").filter_map(|x| assign(x, s)).collect();
             }
