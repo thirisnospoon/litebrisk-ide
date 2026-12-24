@@ -21,6 +21,8 @@ mod expressions;
 mod intentions;
 mod js_scope;
 mod names;
+pub mod pattern;
+pub mod explain;
 mod refactor;
 pub mod read_data;
 pub mod regex_call;

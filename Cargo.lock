@@ -5858,7 +5858,9 @@ dependencies = [
 name = "syntax"
 version = "0.8.0"
 dependencies = [
+ "i18n",
  "memchr",
+ "regex",
  "streaming-iterator",
  "tree-sitter",
  "tree-sitter-bash",

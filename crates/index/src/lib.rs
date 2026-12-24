@@ -14,6 +14,7 @@
 //! - [`usages`]: approximate usage counts of Python definitions, for the editor's "N usages".
 //! - [`imports`]: the modules of the project and of the packages an unresolved name can be
 //!   imported from, ranked for Alt+Enter.
+//! - [`structural`]: search by structure (`syntax::pattern`) through the project's Python files.
 //!
 //! An index file that is missing, damaged or from an older format is not an error: it is
 //! built again, as on the first open.
@@ -22,6 +23,7 @@ pub mod env;
 pub mod import_graph;
 pub mod imports;
 mod store;
+pub mod structural;
 mod symbols;
 mod trigram;
 pub mod usages;
