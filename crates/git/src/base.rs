@@ -7,15 +7,20 @@ impl Repo {
     /// name) and the commit both have in common. None on that branch itself, without commits
     /// of its own.
     pub fn base_branch(&self) -> Option<(String, String)> {
-        let default = self.git(&["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]).ok().map(|s| s.trim().to_string());
         let head = self.git(&["rev-parse", "--verify", "--quiet", "HEAD"]).ok()?;
-        let usual = ["origin/main", "origin/master", "main", "master", "develop"];
-        let name = default
-            .into_iter()
-            .chain(usual.map(str::to_string))
-            .find(|b| self.git(&["rev-parse", "--verify", "--quiet", "--end-of-options", &format!("{b}^{{commit}}")]).is_ok())?;
+        let name = self.main_branch()?;
         let base = self.git(&["merge-base", "--end-of-options", &name, "HEAD"]).ok()?.trim().to_string();
         (base != head.trim()).then_some((name, base))
+    }
+
+    /// The branch others are made from and go into: the remote's default one, else a usual name.
+    pub(crate) fn main_branch(&self) -> Option<String> {
+        let default = self.git(&["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"]).ok().map(|s| s.trim().to_string());
+        let usual = ["origin/main", "origin/master", "main", "master", "develop"];
+        default
+            .into_iter()
+            .chain(usual.map(str::to_string))
+            .find(|b| self.git(&["rev-parse", "--verify", "--quiet", "--end-of-options", &format!("{b}^{{commit}}")]).is_ok())
     }
 
     /// The files that differ between commit `rev` and the working tree, untracked ones

@@ -281,6 +281,14 @@ impl Git {
         self.hunks.get(&c.path).is_some_and(|s| !s.borrow().is_empty())
     }
 
+    /// The files a commit takes, and what is left out of some of them: those are committed as
+    /// HEAD plus their included changes.
+    pub(super) fn chosen_changes(&self) -> (Vec<FileChange>, Vec<(String, HashSet<String>)>) {
+        let files: Vec<FileChange> = self.rows().into_iter().filter(|c| self.included(c)).collect();
+        let partial = files.iter().filter(|c| partial_kind(c.status) && self.partial(c)).map(|c| (c.path.clone(), self.hunks[&c.path].borrow().clone())).collect();
+        (files, partial)
+    }
+
     /// The row checkbox: checked, unchecked, or partial.
     fn check_state(&self, c: &FileChange) -> Option<bool> {
         let on = self.included(c);
@@ -933,6 +941,7 @@ impl Workspace {
                 self.refresh_git(cx);
                 self.open_popup(PopupKind::Branches);
                 self.refresh_popup_in(cx);
+                self.note_leftovers(cx);
             }
             A::ShowDiff => {
                 let ctx = self.contexts(window, cx);
@@ -1178,11 +1187,8 @@ impl Workspace {
         }
         let Some(g) = self.git(cx) else { return };
         let msg = g.message.read(cx).text_string();
-        let files: Vec<FileChange> = g.rows().into_iter().filter(|c| g.included(c)).collect();
+        let (files, partial) = g.chosen_changes();
         let amend = g.amend;
-        // Files with changes left out: committed as HEAD plus their included changes.
-        let partial: Vec<(String, HashSet<String>)> =
-            files.iter().filter(|c| partial_kind(c.status) && g.partial(c)).map(|c| (c.path.clone(), g.hunks[&c.path].borrow().clone())).collect();
         if files.is_empty() && !amend {
             return self.show_toast(tr("No changes selected for commit").into(), true, cx);
         }
@@ -1316,6 +1322,11 @@ impl Workspace {
                 let mut v = Vec::new();
                 if ql.is_empty() {
                     v.push(PopupItem { label: tr("New Branch…").into(), detail: String::new(), hint: String::new(), target: Target::NewBranch });
+                }
+                let forgotten = tr("Forgotten Work…");
+                if forgotten.to_lowercase().contains(&ql) {
+                    let detail = self.flow.leftovers.words.clone();
+                    v.push(PopupItem { label: forgotten.into(), detail, hint: String::new(), target: Target::Action(Action::ForgottenWork) });
                 }
                 for b in g.branches.iter().filter(|b| b.name.to_lowercase().contains(&ql)) {
                     // "origin/<same name>" says nothing new: just the remote.

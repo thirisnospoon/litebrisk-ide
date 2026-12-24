@@ -156,6 +156,10 @@ impl Workspace {
             let on = s.branch.as_ref().map(|b| trf("on {branch}", &[("branch", b)])).unwrap_or_default();
             rows.push(row(("back-changes", 0), "diff", text, on).on_click(cx.listener(|this, _, w, cx| this.show_commit(w, cx))).into_any_element());
         }
+        if !s.forgotten.is_empty() {
+            let row = row(("back-forgotten", 0), "history", tr("Forgotten work").into(), s.forgotten.clone());
+            rows.push(row.on_click(cx.listener(|this, _, _, cx| this.open_leftovers(cx))).into_any_element());
+        }
         if let Some(f) = &s.failed {
             let text = if f.count == 1 { tr("1 test failed in the last run").to_string() } else { trf("{n} tests failed in the last run", &[("n", &f.count.to_string())]) };
             rows.push(row(("back-tests", 0), "circle-x", text, f.first.clone()).on_click(cx.listener(|this, _, w, cx| this.show_last_failed(w, cx))).into_any_element());

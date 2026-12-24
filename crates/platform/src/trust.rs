@@ -41,24 +41,31 @@ fn key(p: &Path) -> String {
 }
 
 /// One trusted folder. A plain entry trusts the folder and everything under it; an exact
-/// one only the folder itself (migrated recent projects, and broad folders such as home).
-#[derive(Clone, Debug, PartialEq)]
+/// one only the folder itself (migrated recent projects, and broad folders such as home). A
+/// denied one is not trusted although a folder above it is (a stranger's code in a copy
+/// beside the project), until it is trusted by itself.
+#[derive(Clone, Debug, Default, PartialEq)]
 struct Entry {
     key: String,
     exact: bool,
+    denied: bool,
 }
 
 /// The store is a JSON array: a string is a folder trusted with its subfolders,
-/// `{"path": ..., "exact": true}` a folder trusted alone.
+/// `{"path": ..., "exact": true}` a folder trusted alone, `{"untrusted": ...}` one that
+/// is not trusted with the folder above it (a version that does not know it skips it).
 fn load(file: &Path) -> Option<Vec<Entry>> {
     let v: serde_json::Value = serde_json::from_slice(&std::fs::read(file).ok()?).ok()?;
     Some(
         v.as_array()?
             .iter()
             .filter_map(|e| match e {
-                serde_json::Value::String(s) => Some(Entry { key: s.clone(), exact: false }),
+                serde_json::Value::String(s) => Some(Entry { key: s.clone(), ..Default::default() }),
                 serde_json::Value::Object(o) => {
-                    Some(Entry { key: o.get("path")?.as_str()?.to_string(), exact: o.get("exact").and_then(serde_json::Value::as_bool).unwrap_or(false) })
+                    if let Some(k) = o.get("untrusted").and_then(serde_json::Value::as_str) {
+                        return Some(Entry { key: k.to_string(), denied: true, ..Default::default() });
+                    }
+                    Some(Entry { key: o.get("path")?.as_str()?.to_string(), exact: o.get("exact").and_then(serde_json::Value::as_bool).unwrap_or(false), denied: false })
                 }
                 _ => None,
             })
@@ -67,8 +74,14 @@ fn load(file: &Path) -> Option<Vec<Entry>> {
 }
 
 fn save(file: &Path, list: &[Entry]) -> std::io::Result<()> {
-    let json: Vec<serde_json::Value> =
-        list.iter().map(|e| if e.exact { serde_json::json!({ "path": e.key, "exact": true }) } else { serde_json::Value::String(e.key.clone()) }).collect();
+    let json: Vec<serde_json::Value> = list
+        .iter()
+        .map(|e| match e {
+            Entry { denied: true, .. } => serde_json::json!({ "untrusted": e.key }),
+            Entry { exact: true, .. } => serde_json::json!({ "path": e.key, "exact": true }),
+            _ => serde_json::Value::String(e.key.clone()),
+        })
+        .collect();
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -117,7 +130,23 @@ fn under(k: &str, dir: &str) -> bool {
 /// whatever the store says.
 fn trusted_in(file: &Path, root: &Path, special: &[String]) -> bool {
     let k = key(root);
-    load(file).unwrap_or_default().iter().any(|e| k == e.key || (!e.exact && !broad(&e.key, special) && under(&k, &e.key)))
+    let list = load(file).unwrap_or_default();
+    // Of the folders above a denied one none counts.
+    let denied = list.iter().filter(|e| e.denied && under(&k, &e.key)).map(|e| e.key.len()).max().unwrap_or(0);
+    list.iter().filter(|e| !e.denied && e.key.len() > denied).any(|e| k == e.key || (!e.exact && !broad(&e.key, special) && under(&k, &e.key)))
+}
+
+/// Forgets what was decided for `root` and the folders in it; `deny`: and does not trust it,
+/// whatever is above it.
+fn reset_in(file: &Path, root: &Path, deny: bool) -> std::io::Result<()> {
+    let k = key(root);
+    let mut list = load(file).unwrap_or_default();
+    let before = list.clone();
+    list.retain(|e| !under(&e.key, &k));
+    if deny {
+        list.push(Entry { key: k, denied: true, ..Default::default() });
+    }
+    if list == before { Ok(()) } else { save(file, &list) }
 }
 
 /// Adds folders to the list in `file`, each with whether it is trusted alone.
@@ -130,8 +159,8 @@ fn add_in(file: &Path, roots: &[(&Path, bool)]) -> std::io::Result<()> {
         }
         match list.iter_mut().find(|e| e.key == k) {
             // Trusting a folder with its subfolders widens an exact entry.
-            Some(e) => e.exact &= *exact,
-            None => list.push(Entry { key: k, exact: *exact }),
+            Some(e) => *e = Entry { exact: *exact && (e.exact || e.denied), denied: false, key: k },
+            None => list.push(Entry { key: k, exact: *exact, ..Default::default() }),
         }
     }
     save(file, &list)
@@ -146,6 +175,17 @@ pub fn is_trusted(root: &Path) -> bool {
 pub fn trust(root: &Path) -> std::io::Result<()> {
     let exact = broad(&key(root), &special_folders());
     add_in(&store(), &[(root, exact)])
+}
+
+/// `root` holds code that came from someone else: it is not trusted even if a folder above it
+/// is, and even if a folder of that name was trusted before. [`trust`] lifts it.
+pub fn deny(root: &Path) -> std::io::Result<()> {
+    reset_in(&store(), root, true)
+}
+
+/// Forgets `root`, which is no more: a later folder of that name is asked about.
+pub fn forget(root: &Path) -> std::io::Result<()> {
+    reset_in(&store(), root, false)
 }
 
 /// The first time a version with trust runs, the projects the user already worked in are
@@ -214,7 +254,28 @@ mod tests {
         // Trusting it with its subfolders widens it.
         add_in(&file, &[(Path::new("/work/app"), false)]).unwrap();
         assert!(trusted_in(&file, Path::new("/work/app/sub"), &[]));
-        assert_eq!(load(&file).unwrap(), vec![Entry { key: "/work/app".into(), exact: false }]);
+        assert_eq!(load(&file).unwrap(), vec![Entry { key: "/work/app".into(), ..Default::default() }]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_denied_folder_under_a_trusted_one() {
+        let dir = temp("denied");
+        let file = dir.join("trusted.json");
+        let copy = Path::new("/work/app-pr-7");
+        add_in(&file, &[(Path::new("/work"), false), (copy, false), (Path::new("/work/app-pr-7/sub"), true)]).unwrap();
+        reset_in(&file, copy, true).unwrap();
+        assert!(!trusted_in(&file, copy, &[]));
+        assert!(!trusted_in(&file, Path::new("/work/app-pr-7/sub"), &[]));
+        assert!(trusted_in(&file, Path::new("/work/app-pr-70"), &[]));
+        // Trusted by the user after all.
+        add_in(&file, &[(copy, false)]).unwrap();
+        assert!(trusted_in(&file, Path::new("/work/app-pr-7/sub"), &[]));
+        reset_in(&file, copy, true).unwrap();
+        assert!(!trusted_in(&file, copy, &[]));
+        // Forgotten with the folder.
+        reset_in(&file, copy, false).unwrap();
+        assert_eq!(load(&file).unwrap(), vec![Entry { key: "/work".into(), ..Default::default() }]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

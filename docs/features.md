@@ -93,7 +93,7 @@ This page lists what works today. Litebrisk IDE uses a PyCharm-compatible keymap
   - The last step adds run configurations for what it finds: Django, FastAPI, Flask, a script with `if __name__ == "__main__"`, tests. Existing configurations stay.
   - The dialog shows each step's state and the whole output (Copy Output). A step can be unticked. Hide leaves the work running, Cancel stops the running tool and removes an environment that was half made. After a failed step the ones that can still be done are done, and Try Again does only what is left.
   - Tools → Set Up Project… opens the same dialog at any time, also for a project that has an environment (its dependencies are installed into it). Settings → Appearance & Behavior → System Settings switches the offer off. In restricted mode nothing is offered.
-- Where you left off: after a break of four hours or more, a card on the empty editor area lists the files edited last (from Local History), uncommitted changes, a merge or rebase that is not finished, the tests that failed in the last run, and TODOs in lines not committed yet. A click opens each. It is gathered in the background after the start; a file you open covers it, the cross closes it, Don't show this again (or Settings → Appearance & Behavior → System Settings) switches it off.
+- Where you left off: after a break of four hours or more, a card on the empty editor area lists the files edited last (from Local History), uncommitted changes, a merge or rebase that is not finished, the tests that failed in the last run, TODOs in lines not committed yet, and forgotten work. A click opens each. It is gathered in the background after the start; a file you open covers it, the cross closes it, Don't show this again (or Settings → Appearance & Behavior → System Settings) switches it off.
 - Remove from Recent Projects: right click on a project in the Projects popup.
 - Every project has a color: its badge (the first two letters) in the title bar and in the Projects popup, so windows of different projects are easy to tell apart. The color comes from the project's path and stays the same. Right click on the badge or the project name (or Project Color in the menu of a recent project or of the project's root folder) picks another of the eight colors; Reset Color goes back. Picked colors are kept in `projectColors.json` in the settings folder, not in the project. Settings → Appearance & Behavior → Appearance turns them off.
 - Started without an argument, Litebrisk IDE opens the last project.
@@ -444,6 +444,7 @@ Code → Inspect Code… (and Find Action) has a tab for each. A tab is worked o
   - Safe Delete… checks the definition once more with ty before it goes. A variable is deleted only when working its value out calls nothing. This Is Used hides a finding for good (`<state>/`, not in Git); Forget the Marks brings them back.
 - Typed Code: the share of functions with annotations by package and file. Under a file its functions, those used most first. Infer and Add Annotations adds what ty and the calls in the project tell about one function. The change over the last month is in the line above.
 - Complexity: every function with its cognitive and cyclomatic complexity, sortable; unfolding one shows which lines add to it and why. As an inspection it is off by default: Settings → Editor → Inlay Hints → "Mark complex functions", with the limit, warns on a function over it and shows a quiet hint above it.
+- Hot Spots: files changed and repaired often in the last 3 months, year or whole history, against their size or, for Python, their complexity. Fixes are told by words in commit messages, so they are a guess, and a high place says where work goes, not that the file or anyone is bad; the report says so too. Each row has History and Who Knows. Lock files and changelogs are left out.
 - Newer Python: choose the version (3.9 to 3.14). Modules and names the standard library no longer has there and deprecated ones come first, then ruff's `UP` rewrites in three groups: the same behavior (chosen), may change what the code does (not chosen), by hand. Preview shows a file's changes as a diff; Apply makes the chosen ones, one undo step per file. "Raise requires-python" also updates `pyproject.toml`. `Alt+Enter` on such a problem opens this tab.
 
 ### Formatting
@@ -1062,6 +1063,25 @@ A line has one text after its end: a problem goes before a value, a value before
 - Remove says first which uncommitted files, and which commits no branch has, would be lost; the branch stays. The main worktree, the one of this window and locked ones have no Remove. Forget Missing drops the ones whose folders are gone.
 - The Branches popup says in which folder a branch is checked out; choosing it opens that worktree, as Git has a branch in one place only.
 
+### Split a change into commits
+
+- Git › Uncommitted Changes › Split into Commits… divides what is checked in the Commit window; Split Commit… in the menu of a commit in the Git log divides one that is not pushed. The commits are proposed by rules, without AI: code with its test, a rename with the lines that use the name, changes of white space only, dependencies with their lock file, settings, translations and documents apart.
+- Drag a change to another commit (`Ctrl`+click marks several), to New Commit, or out: what is out stays a local change. The message of the selected commit is edited on the right, over the lines of the selected change.
+- After every step the sum is compared with the original, file by file. Commit works only while they are the same.
+- Hooks run for each commit when local changes are divided. If one fails, or you cancel, the branch and what was staged are put back, and the groups stay for another try. Afterwards Undo Git Action takes all of the commits back at once.
+- Limitations: a merge commit, a commit that is on a remote, and binary or renamed files in parts cannot be divided. The commits between are not built or tested, so one of them alone may not work. Files that a hook itself has changed stay as the hook left them. Splitting a commit makes the ones after it anew and runs no hooks.
+
+### Who knows this
+
+- Git › Who Knows This… in the context menu of a file or a folder, or for the selected lines: whose the present text is, who made the commits of the last year, and when each touched it last. It reads the local history only, and closing the window stops it.
+- `.mailmap` joins the addresses of one person. An address is shown, in part, only where two people have the same name.
+- Limitation: of a large folder only the longest files are read for the text, and the window says how many.
+
+### Forgotten work
+
+- Git › Forgotten Work…, also a row of the Branches popup that says what there is: a merge or rebase not finished, commits that are on no remote, old branches (merged ones after a week, others after two months), stashes after two weeks, worktrees and copies of pull requests. The "Where you left off" card has one line about it; nothing else reminds.
+- Deleting a branch asks first and names the commits that are nowhere else; dropping a stash names its files. Undo Git Action brings both back.
+
 ### Which commit broke it
 
 - Right click a commit in the Git log: It Is Broken Here, then on an older one It Worked Here: Find What Broke It… (or Find the Commit That Broke It… in Find Action, with any commit, tag or branch). The commits between are checked out one after another, half of them ruled out each time.
@@ -1088,6 +1108,9 @@ A line has one text after its end: a problem goes before a value, a value before
   - Files: changed files with `+`/`−` counts. The selected file's diff has review comments under the lines they are on; outdated ones come at the end.
   - Checks: failed first, then running, passed and skipped. A click opens the check's page.
 - New Pull Request (`+` in the header, or Git › Create Pull Request…) comes from the current branch. The title and description come from the last commit and the base is the default branch; Draft is optional. `Ctrl+Enter` creates the pull request and `Esc` cancels. If the branch is not pushed, has unpushed commits or is the base itself, the form says so and stays disabled.
+- Open in New Window puts the pull request in a folder next to the project and opens it in a window of its own; your branch and changes stay as they are. That window is in restricted mode, also when the folder around is trusted: no hooks, Git filters or submodules run while it is made, and nothing of it runs until you trust it there, for example to run its tests. Opened again, it is brought up to date unless you changed something in it. When the request is closed, the window offers Remove Copy, which names what of yours would be lost.
+  - Limitation: files kept in Git LFS are their short pointers there.
+- Draft Description in the New Pull Request form writes one from the commits, the changed files, the tests, the issues named in the branch or the messages, and the repository's template, without AI. It fills an empty field, or one that holds only what the IDE filled in; typed text stays. GitLab too.
 - Writing, all through `gh`. Comment, Review and Merge sit at the right end of the tab row, and they open a bar at the bottom of the right side. Every write is first shown there as a question ("Post this comment on #7?", "Squash and merge #7 and delete its branch?") and goes to GitHub only after Send. `Ctrl+Enter` asks the question and then sends; `Esc` goes back one step. If gh fails, its error (with GitHub's reason, e.g. "Validation Failed (HTTP 422) · could not be resolved") stays in the bar in red.
   - Comment: a comment in the conversation.
   - Click a line in the Files diff to comment on it. Add single comment posts it now. Add to review keeps it as a pending comment, shown under the line in the warning colour, until the review is submitted.

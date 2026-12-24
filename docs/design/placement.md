@@ -172,6 +172,12 @@ Code as Picture, the order of the tool window buttons.
 | Tabs per branch | automatic; Settings › Version Control | same |
 | Stop before a dangerous commit | Commit window, Before Commit | none |
 | Undo a Git action | Git menu; notification after the action | none |
+| Split a commit | Git › Uncommitted Changes › Split into Commits…; a commit's menu in the log › Split Commit… | none |
+| A pull request in its own window | next to Checkout in Pull Requests; its copy also in Forgotten Work | none |
+| Who knows this file | Git menu of the context menu of a file, a folder or the selected lines | none |
+| Hot spots | Code › Analyze Code; a tab of Inspect Code | none |
+| Draft of a pull request's description | a button over the description in the New Pull Request form | none |
+| Forgotten work | Branches popup and Git menu; a line of Where you left off | none |
 | What changed since yesterday | Where you left off; a filter of the Git log | none |
 | Run when the project opens | Settings › Tools › Startup Tasks | same |
 | Shortcut trainer | one balloon after the third click; can be switched off | none |

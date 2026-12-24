@@ -9,11 +9,15 @@ mod bisect;
 mod blame;
 mod branch_ops;
 mod clone;
+mod describe;
 pub mod commit_graph;
 mod diff;
+mod experts;
 pub mod github;
 mod graph;
 mod hooks;
+mod hotspots;
+mod leftovers;
 mod link;
 mod locate;
 mod log_ops;
@@ -25,7 +29,10 @@ mod permalink;
 mod rebase;
 mod remote;
 mod restrict;
+mod review_copy;
 mod shelf;
+mod split;
+mod split_rules;
 mod stash;
 mod versions;
 mod undo;
@@ -36,9 +43,13 @@ pub use bisect::{Bisect, BisectEnd, BisectResult, Verdict};
 pub use blame::{parse_blame, BlameLine};
 pub use clone::{clone_error, clone_repo, clone_target_problem, parse_progress, repo_name, CloneProgress};
 pub use commit_graph::{CommitGraph, GraphCommit};
+pub use describe::Description;
 pub use diff::{align, foldable, inline_diff, line_changes, line_ops, unified, AlignedRow, LineChange, LineChangeKind, RowKind, UnifiedRow};
+pub use experts::{Expert, Experts, Subject};
 pub use graph::{layout, GraphRow, Segment};
 pub use hooks::{CommitError, CommitRun, Contents, HookFailure};
+pub use hotspots::{says_fix, HotFile, HotFiles};
+pub use leftovers::{Leftovers, OldBranch, Unpushed};
 pub use link::{repo_link, RepoLink};
 pub use log_ops::ResetMode;
 pub use log_query::LogQuery;
@@ -48,6 +59,9 @@ pub use news::{News, NewsCommit};
 pub use partial::{compose, hunk_key, hunk_state, hunks, is_binary, line_excluded, line_key, set_hunk, toggle_line, valid_keys};
 pub use rebase::{combined_message, rebase_todo, RebaseAction, RebaseCommit, RebaseOutcome, RebaseRange, RebaseState, RebaseStep};
 pub use remote::Outgoing;
+pub use review_copy::ReviewCopy;
+pub use split::{Split, SplitCheck, SplitFile, SplitPart, SplitSource};
+pub use split_rules::{SplitGroup, SplitKind};
 pub use stash::StashEntry;
 pub use versions::FileVersion;
 pub use undo::{ActionKind, GitAction, UndoCheck};
@@ -343,9 +357,22 @@ impl Repo {
 
     /// [`Repo::git`] for a command that may take long: setting `cancel` kills it.
     fn git_until(&self, args: &[&str], cancel: &AtomicBool) -> Result<String> {
+        self.git_input_until(args, None, cancel)
+    }
+
+    /// [`Repo::git_until`] with input on stdin.
+    fn git_input_until(&self, args: &[&str], stdin: Option<&[u8]>, cancel: &AtomicBool) -> Result<String> {
         self.allowed(args)?;
-        let child = git_cmd().arg("-C").arg(&self.root).args(args).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+        let mut c = git_cmd();
+        c.arg("-C").arg(&self.root).args(args).stdout(Stdio::piped()).stderr(Stdio::piped());
+        if stdin.is_some() {
+            c.stdin(Stdio::piped());
+        }
+        let mut child = c.spawn()?;
         platform::process::adopt(&child);
+        if let (Some(data), Some(pipe)) = (stdin, child.stdin.take()) {
+            platform::process::feed_stdin(pipe, data.to_vec());
+        }
         let out = output_until(child, cancel)?;
         if !out.status.success() {
             return Err(GitError(String::from_utf8_lossy(&out.stderr).trim().to_string()));
@@ -701,5 +728,7 @@ fn parse_status(out: &str) -> Status {
 
 #[cfg(test)]
 mod flow_tests;
+#[cfg(test)]
+mod split_tests;
 #[cfg(test)]
 mod tests;
