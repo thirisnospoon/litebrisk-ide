@@ -559,7 +559,10 @@ fn walk_urls(
                 let handler_at = target.as_ref().and_then(|(f, n)| find_def(f, n));
                 let methods = target.filter(|_| handler_at.is_some()).map(|t| {
                     let Walk { methods, sources, .. } = &mut *walk;
-                    methods.entry(t).or_insert_with_key(|(f, n)| drf::view_methods(f, n, sources)).clone()
+                    match drf::mapped_methods(handler) {
+                        Some(mapped) => drf::view_methods(&t.0, &t.1, Some(mapped), sources),
+                        None => methods.entry(t).or_insert_with_key(|(f, n)| drf::view_methods(f, n, None, sources)).clone(),
+                    }
                 });
                 out.push(Route {
                     framework: Framework::Django,

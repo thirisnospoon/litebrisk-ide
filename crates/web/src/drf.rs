@@ -85,6 +85,12 @@ fn text_attribute(family: &[Found], name: &str) -> Option<String> {
     ts::literal_string(&attribute(family, name)?)
 }
 
+/// `http_method_names`, when the project's classes set it.
+fn allowed_methods(family: &[Found]) -> Option<Vec<String>> {
+    let names = ts::expression(&attribute(family, "http_method_names")?, ts::string_list)?;
+    Some(names.iter().map(|m| m.to_ascii_uppercase()).collect())
+}
+
 /// `@action(detail=True, methods=["post"], url_path="buy", url_name="buy")`.
 struct Extra {
     func: String,
@@ -106,10 +112,11 @@ fn extra_actions(family: &[Found]) -> Vec<Extra> {
             seen.push(&d.name);
             let Some(text) = d.decorators.iter().find(|t| t.split('(').next().is_some_and(|n| n.rsplit('.').next() == Some("action"))) else { continue };
             let read = ts::expression(text, |call, s| {
-                let (_, kw) = ts::args(call);
-                let string = |k: &str| ts::kwarg(&kw, k, s).and_then(|v| ts::string_value(v, s));
-                let methods = ts::kwarg(&kw, "methods", s).map(|v| ts::string_list(v, s)).unwrap_or_default();
-                (ts::kwarg(&kw, "detail", s).is_some_and(|v| v.kind() == "true"), methods, string("url_path"), string("url_name"))
+                let (args, kw) = ts::args(call);
+                let arg = |i: usize, k: &str| args.get(i).copied().or_else(|| ts::kwarg(&kw, k, s));
+                let string = |i: usize, k: &str| arg(i, k).and_then(|v| ts::string_value(v, s));
+                let methods = arg(0, "methods").map(|v| ts::string_list(v, s)).unwrap_or_default();
+                (arg(1, "detail").is_some_and(|v| v.kind() == "true"), methods, string(2, "url_path"), string(3, "url_name"))
             });
             let Some((detail, methods, path, name)) = read else { continue };
             let mut methods: Vec<String> = methods.iter().map(|m| m.to_ascii_uppercase()).collect();
@@ -125,6 +132,23 @@ fn extra_actions(family: &[Found]) -> Vec<Extra> {
                 at: f.file.loc(d.at),
             });
         }
+    }
+    // `@buy.mapping.delete`: another method of the same address.
+    for d in family.iter().flat_map(|f| &f.class().defs) {
+        for text in &d.decorators {
+            let Some((func, method)) = text.split_once(".mapping.") else { continue };
+            let method = method.to_ascii_uppercase();
+            if let Some(e) = out.iter_mut().find(|e| e.func == func).filter(|e| !e.methods.contains(&method)) {
+                e.methods.push(method);
+            }
+        }
+    }
+    if let Some(allowed) = allowed_methods(family) {
+        for e in &mut out {
+            e.methods.retain(|m| allowed.contains(m));
+        }
+        // An address that answers nothing.
+        out.retain(|e| !e.methods.is_empty());
     }
     out
 }
@@ -157,7 +181,7 @@ pub(crate) fn router_routes(router: Router, registers: &[(Rc<PyFile>, &Register)
             let model = q.split(".objects").next().filter(|m| m.len() < q.len())?;
             Some(model.rsplit('.').next()?.trim().to_lowercase())
         });
-        let allowed: Option<Vec<String>> = attribute(&family, "http_method_names").and_then(|v| ts::expression(&v, ts::string_list)).map(|l| l.iter().map(|m| m.to_ascii_uppercase()).collect());
+        let allowed = allowed_methods(&family);
         let has = |action: &str| family.iter().any(|f| f.class().defs.iter().any(|d| d.name == action)) || outside.iter().any(|b| actions_of(b).contains(&action));
         let may = |m: &str| allowed.as_ref().is_none_or(|a| a.iter().any(|x| x == m));
         let methods = |of: &[(&str, &str)]| -> Vec<String> { of.iter().filter(|(a, m)| has(a) && may(m)).map(|(_, m)| m.to_string()).collect() };
@@ -212,15 +236,35 @@ fn methods_of(base: &str) -> &'static [&'static str] {
 
 const ORDER: &[&str] = &["GET", "POST", "PUT", "PATCH", "DELETE"];
 
-/// The methods the view `name` of a file answers; empty when the source does not say, which
-/// for Django means any.
-pub(crate) fn view_methods(path: &Path, name: &str, sources: &mut Sources) -> Vec<String> {
+/// The methods in `ItemViewSet.as_view({"get": "list"})`.
+pub(crate) fn mapped_methods(view: &str) -> Option<Vec<String>> {
+    ts::expression(view, |call, s| {
+        if call.kind() != "call" || ts::call_name(call, s) != Some("as_view") {
+            return None;
+        }
+        let (args, kw) = ts::args(call);
+        let map = args.first().copied().or_else(|| ts::kwarg(&kw, "actions", s)).filter(|m| m.kind() == "dictionary")?;
+        let mut c = map.walk();
+        let keys = map.named_children(&mut c).filter_map(|p| ts::string_value(p.child_by_field_name("key")?, s));
+        Some(keys.map(|m| m.to_ascii_uppercase()).collect())
+    })
+    .flatten()
+}
+
+/// The methods the view `name` of a file answers, `mapped` being those its `as_view` names;
+/// empty when the source does not say, which for Django means any.
+pub(crate) fn view_methods(path: &Path, name: &str, mapped: Option<Vec<String>>, sources: &mut Sources) -> Vec<String> {
     let Some(file) = sources.file(path) else { return Vec::new() };
     if file.class(name).is_some() {
         let Some(c) = sources.class(&file, name) else { return Vec::new() };
         let (family, outside) = sources.family(&c);
         let own = |m: &str| family.iter().any(|f| f.class().defs.iter().any(|d| d.name == m.to_ascii_lowercase()));
-        return ORDER.iter().filter(|m| own(m) || outside.iter().any(|b| methods_of(b).contains(m))).map(|m| m.to_string()).collect();
+        let allowed = allowed_methods(&family);
+        let answers = |m: &str| match &mapped {
+            Some(l) => l.iter().any(|x| x == m),
+            None => own(m) || outside.iter().any(|b| methods_of(b).contains(&m)),
+        };
+        return ORDER.iter().filter(|m| answers(m) && allowed.as_ref().is_none_or(|a| a.iter().any(|x| x == *m))).map(|m| m.to_string()).collect();
     }
     // `@api_view(["GET", "POST"])`, `@require_http_methods(["GET"])`, `@require_POST`.
     let Some(tree) = ts::parse(&file.src) else { return Vec::new() };

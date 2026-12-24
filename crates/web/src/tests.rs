@@ -413,6 +413,28 @@ fn lists_of_addresses_in_include() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+#[test]
+fn methods_of_rest_framework() {
+    let root = project(
+        "drfmethods",
+        &[
+            (
+                "shop/urls.py",
+                "from rest_framework.routers import DefaultRouter, SimpleRouter\nfrom . import views\n\nother = SimpleRouter()\nother.register(\"pages\", views.Pages, basename=\"page\")\nrouter = DefaultRouter()\nrouter.registry.extend(other.registry)\nurlpatterns = [\n    path(\"map/\", views.Pages.as_view({\"get\": \"list\", \"delete\": \"clear\"})),\n    path(\"named/\", views.Pages.as_view(actions={\"post\": \"create\"})),\n    path(\"narrow/\", views.Narrow.as_view()),\n] + router.urls\n",
+            ),
+            (
+                "shop/views.py",
+                "from rest_framework import viewsets\nfrom rest_framework.decorators import action\nfrom rest_framework.views import APIView\n\n\nclass Pages(viewsets.ViewSet):\n    http_method_names = [\"get\", \"post\", \"delete\"]\n\n    def list(self, request): ...\n\n    @action([\"post\", \"patch\"], True, \"put-on\")\n    def cover(self, request, pk=None): ...\n\n    @cover.mapping.delete\n    def uncover(self, request, pk=None): ...\n\n    @action(detail=False, methods=[\"put\"])\n    def never(self, request): ...\n\n\nclass Page(APIView):\n    def get(self, request): ...\n\n    def post(self, request): ...\n\n\nclass Narrow(Page):\n    http_method_names = [\"get\"]\n",
+            ),
+        ],
+    );
+    assert_eq!(
+        listed(&Index::scan(&root)),
+        ["/ GET api-root", "/map/ GET,DELETE -", "/named/ POST -", "/narrow/ GET -", "/pages/ GET page-list", "/pages/<pk>/put-on/ POST,DELETE page-cover"]
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 const SHOP: &[(&str, &str)] = &[
     (
         "app/main.py",
