@@ -4,7 +4,8 @@
 //! ([`history`]). Highlighting of the file is in [`highlight`], curl commands in [`curl`].
 //!
 //! Next to it: WebSocket sessions ([`ws`]), requests made from an OpenAPI schema ([`openapi`],
-//! with [`yaml`]), a mock server ([`mock`]) and a small load check ([`load`]).
+//! with [`yaml`]), a mock server ([`mock`]), a receiver of webhooks ([`webhook`]), pages that
+//! reload themselves in the browser ([`live_page`]) and a small load check ([`load`]).
 
 pub mod body;
 pub mod client;
@@ -13,16 +14,19 @@ pub mod encode;
 pub mod generate;
 pub mod highlight;
 pub mod history;
+pub mod live_page;
 pub mod load;
+mod local;
 pub mod mock;
 pub mod openapi;
 pub mod parse;
 pub mod vars;
+pub mod webhook;
 pub mod ws;
 pub mod yaml;
 
 pub use client::{send, Cancel, Prepared, Response};
-pub use parse::{parse, HttpFile, Request};
+pub use parse::{parse, FileVar, HttpFile, Request};
 pub use vars::Envs;
 
 use std::path::{Path, PathBuf};

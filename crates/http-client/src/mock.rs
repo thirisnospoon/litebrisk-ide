@@ -20,23 +20,22 @@
 //! `< file` puts in a file of the project as it is. The file is read again when it changes.
 
 use crate::body::{self, Kind};
-use crate::client::{header, is_credential, read_chunked, read_line, Url, MAX_HEADER_LINES};
+use crate::client::{header, is_credential, Url};
 use crate::history::{Saved, MAX_SAVED_BODY};
+pub use crate::local::Server;
+use crate::local::{header_line, read_request, reason_of, status_line, write_answer, Asked, READ_TIMEOUT};
 use crate::parse::{self, BodyPart, FileVar, METHODS};
 use crate::vars::{now_ms, Envs, Scope};
 use std::cmp::Reverse;
-use std::io::{BufReader, Read, Write};
-use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
+use std::net::TcpStream;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
 const MAX_DELAY: Duration = Duration::from_secs(60);
-/// A request is read within this.
-const READ_TIMEOUT: Duration = Duration::from_secs(15);
-const MAX_CONNECTIONS: usize = 64;
-const MAX_REQUEST: usize = 16 << 20;
+/// The largest file of an answer.
+const MAX_FILE: u64 = 16 << 20;
 /// What [`Hit`] keeps of a request's body.
 const MAX_KEPT: usize = 64 << 10;
 
@@ -65,44 +64,6 @@ pub struct MockFile {
     pub routes: Vec<Route>,
     /// Lines (from 0) that could not be read, with why; their routes are left out.
     pub problems: Vec<(usize, String)>,
-}
-
-fn status_line(t: &str) -> Option<(u16, String)> {
-    let t = if t.starts_with("HTTP/") { t.split_once(' ')?.1.trim() } else { t };
-    let (code, reason) = t.split_once(' ').unwrap_or((t, ""));
-    let code = code.parse().ok().filter(|c| code.len() == 3 && (200..=599).contains(c))?;
-    let reason = reason.trim();
-    Some((code, if reason.is_empty() { reason_of(code).into() } else { reason.into() }))
-}
-
-fn reason_of(code: u16) -> &'static str {
-    match code {
-        200 => "OK",
-        201 => "Created",
-        202 => "Accepted",
-        204 => "No Content",
-        301 => "Moved Permanently",
-        302 => "Found",
-        304 => "Not Modified",
-        400 => "Bad Request",
-        401 => "Unauthorized",
-        403 => "Forbidden",
-        404 => "Not Found",
-        405 => "Method Not Allowed",
-        409 => "Conflict",
-        422 => "Unprocessable Content",
-        429 => "Too Many Requests",
-        500 => "Internal Server Error",
-        502 => "Bad Gateway",
-        503 => "Service Unavailable",
-        _ => "",
-    }
-}
-
-fn header_line(l: &str) -> Option<(String, String)> {
-    let (k, v) = l.split_once(':')?;
-    let name = |c: char| c.is_ascii_alphanumeric() || "!#$%&'*+-.^_`|~".contains(c);
-    (!k.is_empty() && k.chars().all(name)).then(|| (k.to_string(), v.trim().to_string()))
 }
 
 fn delay_of(t: &str) -> Option<Duration> {
@@ -292,20 +253,6 @@ pub struct Hit {
     pub took: Duration,
 }
 
-/// A running server. Dropping it stops it.
-pub struct Server {
-    pub port: u16,
-    stop: Arc<AtomicBool>,
-}
-
-impl Drop for Server {
-    fn drop(&mut self) {
-        self.stop.store(true, Ordering::SeqCst);
-        // Wakes the thread that waits for connections.
-        let _ = TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, self.port)), Duration::from_millis(500));
-    }
-}
-
 /// The time and size of a file.
 type Stamp = Option<(SystemTime, u64)>;
 
@@ -314,8 +261,6 @@ struct Shared {
     root: PathBuf,
     /// The routes, and the time and size of the file they were read from.
     file: Mutex<(Stamp, Arc<MockFile>)>,
-    stop: Arc<AtomicBool>,
-    open: AtomicUsize,
     on: Box<dyn Fn(Hit) + Send + Sync>,
 }
 
@@ -342,90 +287,8 @@ pub fn start(path: &Path, root: &Path, on: impl Fn(Hit) + Send + Sync + 'static)
         Some(p) => p.parse::<u16>().map_err(|_| format!("@port = {p} is not a port"))?,
         None => 0,
     };
-    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, port)).map_err(|e| format!("Cannot listen on 127.0.0.1:{port} (another program may use the port): {e}"))?;
-    let port = listener.local_addr().map_err(|e| e.to_string())?.port();
-    let stop = Arc::new(AtomicBool::new(false));
-    let shared = Arc::new(Shared {
-        path: path.into(),
-        root: root.into(),
-        file: Mutex::new((None, Arc::new(file))),
-        stop: stop.clone(),
-        open: AtomicUsize::new(0),
-        on: Box::new(on),
-    });
-    std::thread::spawn(move || {
-        for s in listener.incoming() {
-            if shared.stop.load(Ordering::SeqCst) {
-                break;
-            }
-            let Ok(s) = s else {
-                // Out of sockets, for one: do not spin.
-                std::thread::sleep(Duration::from_millis(50));
-                continue;
-            };
-            if shared.open.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
-                shared.open.fetch_sub(1, Ordering::SeqCst);
-                continue;
-            }
-            let shared = shared.clone();
-            std::thread::spawn(move || {
-                serve(s, &shared);
-                shared.open.fetch_sub(1, Ordering::SeqCst);
-            });
-        }
-    });
-    Ok(Server { port, stop })
-}
-
-struct Asked {
-    method: String,
-    target: String,
-    headers: Vec<(String, String)>,
-    body: Vec<u8>,
-}
-
-fn read_request(s: &TcpStream) -> std::io::Result<Option<Asked>> {
-    let bad = |e: &str| std::io::Error::new(std::io::ErrorKind::InvalidData, e.to_string());
-    let mut r = BufReader::new(s);
-    let mut line = String::new();
-    if read_line(&mut r, &mut line)? == 0 {
-        return Ok(None);
-    }
-    let mut words = line.split_whitespace();
-    let (Some(method), Some(target), Some(v)) = (words.next(), words.next(), words.next()) else { return Err(bad("not an HTTP request")) };
-    if !v.starts_with("HTTP/1") {
-        return Err(bad("not an HTTP/1 request"));
-    }
-    // `GET http://127.0.0.1:8090/x`, as sent to a proxy.
-    let target = if target.starts_with('/') { target.to_string() } else { Url::parse(target).map(|u| u.target).map_err(|e| bad(&e))? };
-    let mut asked = Asked { method: method.into(), target, headers: Vec::new(), body: Vec::new() };
-    loop {
-        let mut l = String::new();
-        let n = read_line(&mut r, &mut l)?;
-        let l = l.trim_end();
-        if n == 0 || l.is_empty() {
-            break;
-        }
-        if asked.headers.len() >= MAX_HEADER_LINES {
-            return Err(bad("too many headers"));
-        }
-        if let Some((k, v)) = l.split_once(':') {
-            asked.headers.push((k.trim().into(), v.trim().into()));
-        }
-    }
-    if header(&asked.headers, "expect").is_some_and(|e| e.eq_ignore_ascii_case("100-continue")) {
-        (&mut &*s).write_all(b"HTTP/1.1 100 Continue\r\n\r\n")?;
-    }
-    if header(&asked.headers, "transfer-encoding").is_some_and(|t| t.to_ascii_lowercase().contains("chunked")) {
-        asked.body = read_chunked(&mut r, &mut false, MAX_REQUEST)?;
-    } else if let Some(n) = header(&asked.headers, "content-length") {
-        let n: usize = n.parse().map_err(|_| bad("a bad Content-Length"))?;
-        if n > MAX_REQUEST {
-            return Err(bad("the request is too large"));
-        }
-        r.take(n as u64).read_to_end(&mut asked.body)?;
-    }
-    Ok(Some(asked))
+    let shared = Shared { path: path.into(), root: root.into(), file: Mutex::new((None, Arc::new(file))), on: Box::new(on) };
+    crate::local::listen(port, move |s, stop| serve(s, &shared, stop))
 }
 
 struct Answer {
@@ -472,7 +335,7 @@ fn answer(f: &MockFile, asked: &Asked, dir: &Path, root: &Path) -> (Answer, Dura
     for p in &route.body {
         match p {
             BodyPart::Text(t) => body.extend_from_slice(scope(&escaped).substitute_known(t).as_bytes()),
-            BodyPart::File(name) => match crate::read_inside(&dir.join(name), root, MAX_REQUEST as u64) {
+            BodyPart::File(name) => match crate::read_inside(&dir.join(name), root, MAX_FILE) {
                 Ok((_, bytes)) => body.extend(bytes),
                 Err(e) => return (Answer { line: Some(route.line), ..plain(500, Vec::new(), format!("{e}\n"), Some(e)) }, Duration::ZERO),
             },
@@ -481,7 +344,7 @@ fn answer(f: &MockFile, asked: &Asked, dir: &Path, root: &Path) -> (Answer, Dura
     (Answer { status: route.status, reason: route.reason.clone(), headers, body, line: Some(route.line), note: None }, route.delay)
 }
 
-fn serve(mut s: TcpStream, shared: &Shared) {
+fn serve(mut s: TcpStream, shared: &Shared, stop: &AtomicBool) {
     let begun = Instant::now();
     let at = now_ms();
     let _ = s.set_read_timeout(Some(READ_TIMEOUT));
@@ -491,7 +354,7 @@ fn serve(mut s: TcpStream, shared: &Shared) {
         // A browser opens connections it may not use.
         Ok(None) => return,
         Err(e) => {
-            let _ = write!(s, "HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            let _ = write_answer(&mut s, "", 400, reason_of(400), &[], &[]);
             let hit = Hit {
                 at,
                 method: String::new(),
@@ -509,23 +372,12 @@ fn serve(mut s: TcpStream, shared: &Shared) {
     let dir = shared.path.parent().unwrap_or(&shared.root);
     let (mut a, delay) = answer(&shared.current(), &asked, dir, &shared.root);
     while begun.elapsed() < delay {
-        if shared.stop.load(Ordering::SeqCst) {
+        if stop.load(Ordering::SeqCst) {
             return;
         }
         std::thread::sleep((delay - begun.elapsed().min(delay)).min(Duration::from_millis(50)));
     }
-    let mut head = format!("HTTP/1.1 {} {}\r\n", a.status, a.reason);
-    // The server says these itself.
-    for (k, v) in a.headers.iter().filter(|(k, _)| !["content-length", "transfer-encoding", "connection"].iter().any(|o| k.eq_ignore_ascii_case(o))) {
-        head.push_str(&format!("{k}: {v}\r\n"));
-    }
-    let empty = matches!(a.status, 204 | 304);
-    if !empty {
-        head.push_str(&format!("Content-Length: {}\r\n", a.body.len()));
-    }
-    head.push_str("Connection: close\r\n\r\n");
-    let body: &[u8] = if empty || asked.method == "HEAD" { &[] } else { &a.body };
-    if let Err(e) = s.write_all(head.as_bytes()).and_then(|_| s.write_all(body)).and_then(|_| s.flush()) {
+    if let Err(e) = write_answer(&mut s, &asked.method, a.status, &a.reason, &a.headers, &a.body) {
         a.note = Some(format!("The answer was not taken: {e}"));
     }
     let mut kept = asked.body;
@@ -578,6 +430,8 @@ pub fn from_answer(s: &Saved, side_file: &str) -> Result<Made, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write as _;
+    use std::net::{Ipv4Addr, TcpListener};
     use crate::{send, Cancel, Prepared, Response};
     use std::sync::mpsc;
 

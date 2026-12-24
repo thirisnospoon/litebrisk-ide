@@ -7,6 +7,7 @@
 //! replaced by [`MASK`]. What a server puts into its answer's body is saved as it came.
 
 use crate::client::is_credential;
+use crate::{Cancel, Envs, HttpFile};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
@@ -42,6 +43,31 @@ pub struct Saved {
     pub headers: Vec<(String, String)>,
     /// Empty in the index; the body as text (lossy for binary bodies) when loaded.
     pub body: Vec<u8>,
+}
+
+impl Saved {
+    /// Sends request `ix` of `file` and tells how it went; `id` is the time it is sent at.
+    pub fn exchange(id: u64, file: &HttpFile, ix: usize, envs: &Envs, env: Option<&str>, dir: &Path, cancel: &Cancel) -> Saved {
+        let r = &file.requests[ix];
+        let mut s = Saved { id, line: r.line, title: r.title(), method: r.method.clone(), url: r.url.clone(), ..Default::default() };
+        let sent = crate::prepare(file, ix, envs, env, dir).and_then(|p| {
+            s.url = p.url.clone();
+            s.request_headers = p.headers.clone();
+            crate::send(&p, cancel)
+        });
+        match sent {
+            Ok(resp) => {
+                s.status = Some(resp.status);
+                s.reason = resp.reason;
+                s.elapsed_ms = resp.elapsed.as_millis() as u64;
+                s.size = resp.body.len();
+                s.headers = resp.headers;
+                s.body = resp.body;
+            }
+            Err(e) => s.error = Some(e),
+        }
+        s
+    }
 }
 
 fn pairs(v: &[(String, String)]) -> Value {
