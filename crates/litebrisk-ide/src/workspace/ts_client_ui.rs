@@ -276,7 +276,7 @@ mod tests {
 
     #[test]
     fn files_a_client_may_go_to() {
-        for (name, yes) in [("web/src/api.ts", true), ("api.d.ts", false), ("../a.ts", false), ("C:/a.ts", false), (".ts", false), ("a.tsx", false), ("клієнт api.ts", true)] {
+        for (name, yes) in [("web/src/api.ts", true), ("api.d.ts", false), ("../a.ts", false), ("C:/a.ts", !cfg!(windows)), (".ts", false), ("a.tsx", false), ("клієнт api.ts", true)] {
             assert_eq!(is_target(name), yes, "{name}");
         }
         let of = |files: &[&str]| usual_file(&files.iter().map(|f| f.to_string()).collect::<Vec<_>>());

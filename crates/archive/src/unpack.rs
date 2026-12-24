@@ -44,10 +44,12 @@ fn place(dir: &Path, name: &str) -> Result<PathBuf, Error> {
     Ok(to)
 }
 
+/// The file's mode as the archive has it; its owner can always read it, or it could be neither
+/// opened nor searched.
 #[cfg(unix)]
 fn set_mode(to: &Path, mode: u32) -> Result<(), Error> {
     use std::os::unix::fs::PermissionsExt;
-    Ok(std::fs::set_permissions(to, std::fs::Permissions::from_mode(mode & 0o777))?)
+    Ok(std::fs::set_permissions(to, std::fs::Permissions::from_mode(mode & 0o777 | 0o400))?)
 }
 
 fn unpack_zip(path: &Path, dir: &Path, limit: u64) -> Result<(), Error> {
