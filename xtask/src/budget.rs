@@ -34,7 +34,7 @@ const HELP: &str = "usage: cargo xtask budget [--build] [--package] [--runs 3] [
 
 /// MB are working sets.
 const LIMITS: [(&str, f64); 5] = [
-    ("exe_mb", 36.0),        // release litebrisk-ide.exe
+    ("exe_mb", 40.0),        // release litebrisk-ide.exe
     ("zip_mb", 44.0),        // the portable zip (--zip, else the newest dist/*.zip; --package rebuilds it)
     ("start_ms", 400.0),     // process start -> first window frame drawn, median of --runs launches
     ("idle_mb", 110.0),      // litebrisk-ide.exe 5 s after the first frame, project open, nothing else

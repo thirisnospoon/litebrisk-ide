@@ -101,6 +101,7 @@ pub fn package(root: &Path, no_build: bool) -> Result<PathBuf, String> {
     crate::fetch::debugpy(root)?;
     let lib = dir.join("lib");
     copy_dir(&root.join("vendor").join("debugpy-lib"), &lib)?;
+    drop_build_leftovers(&lib.join("debugpy"))?;
     // Code insight: ty and ruff in lib/, used when neither the project interpreter nor PATH
     // has them.
     crate::fetch::tools(root)?;
@@ -132,6 +133,15 @@ pub fn package(root: &Path, no_build: bool) -> Result<PathBuf, String> {
     };
     crate::sign_update(&archive, &version)?;
     Ok(archive)
+}
+
+/// Takes out what debugpy's wheel has from its own build and never reads: debug symbols and the C
+/// that Cython made. They were a twelfth of the zip.
+fn drop_build_leftovers(debugpy: &Path) -> Result<(), String> {
+    let mut list = Vec::new();
+    files(debugpy, "", &mut list)?;
+    let unused = |p: &PathBuf| p.extension().is_some_and(|e| e == "pdb" || e == "c");
+    list.iter().map(|(_, p)| p).filter(|p| unused(p)).try_for_each(|p| remove_file(p))
 }
 
 fn remove_file(p: &Path) -> Result<(), String> {
@@ -194,7 +204,7 @@ fn files(dir: &Path, prefix: &str, out: &mut Vec<(String, PathBuf)>) -> Result<(
     Ok(())
 }
 
-/// `dir` as `zip`, its files under `top/`, deflated.
+/// `dir` as `zip`, its files under `top/`, deflated as far as it goes.
 fn write_zip(dir: &Path, top: &str, zip: &Path) -> Result<(), String> {
     let mut list = Vec::new();
     files(dir, &format!("{top}/"), &mut list)?;
@@ -202,7 +212,7 @@ fn write_zip(dir: &Path, top: &str, zip: &Path) -> Result<(), String> {
     let mut w = zip::ZipWriter::new(file);
     for (name, path) in list {
         let data = std::fs::read(&path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
-        let mut options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+        let mut options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated).compression_level(Some(9));
         if let Some(t) = std::fs::metadata(&path).ok().and_then(|m| m.modified().ok()).and_then(dos_time) {
             options = options.last_modified_time(t);
         }
