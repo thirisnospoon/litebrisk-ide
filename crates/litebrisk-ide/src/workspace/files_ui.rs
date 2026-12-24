@@ -436,7 +436,7 @@ impl Workspace {
                 this.tours_changed(cx);
                 this.env_recheck_open(cx);
                 this.symbols.stale = true;
-                this.ensure_symbols(cx);
+                this.index_in_background(cx);
                 cx.notify();
             });
         })

@@ -100,6 +100,8 @@ pub struct Settings {
     /// mode) instead of a plain bar, and the map's width.
     pub scrollbar_map: bool,
     pub scrollbar_map_width: MapWidth,
+    /// Fewer background checks, no animations: on battery, always, never.
+    pub power_saving: PowerSaving,
     /// Editor › General › Soft Wraps: "Soft-wrap these files" (`;`-separated masks).
     pub soft_wrap_files: String,
     /// "Use original line's indent for wrapped parts", plus this many columns.
@@ -375,6 +377,45 @@ impl InspectionLevel {
     }
 }
 
+/// When less is done in the background.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum PowerSaving {
+    #[default]
+    OnBattery,
+    On,
+    Off,
+}
+
+impl PowerSaving {
+    pub const ALL: [PowerSaving; 3] = [PowerSaving::OnBattery, PowerSaving::On, PowerSaving::Off];
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            PowerSaving::OnBattery => "on_battery",
+            PowerSaving::On => "on",
+            PowerSaving::Off => "off",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|w| w.as_str() == s)
+    }
+
+    pub fn saves(self, on_battery: bool) -> bool {
+        self == PowerSaving::On || (self == PowerSaving::OnBattery && on_battery)
+    }
+
+    /// The value that turns saving over: back to the automatic one where that does it.
+    pub fn turned(self, on_battery: bool) -> Self {
+        let wanted = !self.saves(on_battery);
+        match wanted {
+            _ if PowerSaving::OnBattery.saves(on_battery) == wanted => PowerSaving::OnBattery,
+            true => PowerSaving::On,
+            false => PowerSaving::Off,
+        }
+    }
+}
+
 /// How wide the scrollbar's map is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum MapWidth {
@@ -463,6 +504,7 @@ impl Default for Settings {
             picture_signature: true,
             scrollbar_map: false,
             scrollbar_map_width: MapWidth::Medium,
+            power_saving: PowerSaving::OnBattery,
             animations: true,
             check_updates: true,
             biome_everywhere: false,
@@ -598,6 +640,10 @@ static MARKDOWN_TABLES: AtomicBool = AtomicBool::new(true);
 /// 0: a plain bar; otherwise the map's width in px.
 static SCROLLBAR_MAP: AtomicU32 = AtomicU32::new(0);
 static ANIMATIONS: AtomicBool = AtomicBool::new(true);
+/// Whether power is saved on battery and on the mains (the setting), and which of them it is.
+static SAVES_ON_BATTERY: AtomicBool = AtomicBool::new(true);
+static SAVES_ON_MAINS: AtomicBool = AtomicBool::new(false);
+static ON_BATTERY: AtomicBool = AtomicBool::new(false);
 /// The font size in use (the setting, or a zoomed size: Alt+Shift+. / Ctrl+wheel).
 static FONT_SIZE: AtomicU32 = AtomicU32::new(0);
 /// The font size of Presentation Mode while it is on, else 0. Apart from `FONT_SIZE`, so
@@ -805,6 +851,9 @@ fn read(p: &Path) -> Settings {
             if let Some(w) = v.get("scrollbar_map_width").and_then(|t| t.as_str()).and_then(MapWidth::parse) {
                 s.scrollbar_map_width = w;
             }
+            if let Some(p) = v.get("power_saving").and_then(|t| t.as_str()).and_then(PowerSaving::parse) {
+                s.power_saving = p;
+            }
             if let Some(t) = v.get("soft_wrap_files").and_then(|t| t.as_str()) {
                 s.soft_wrap_files = t.to_string();
             }
@@ -885,6 +934,8 @@ pub fn apply(s: &Settings) {
     MARKDOWN_TABLES.store(s.markdown_tables, Ordering::Relaxed);
     SCROLLBAR_MAP.store(if s.scrollbar_map { s.scrollbar_map_width.px() } else { 0 }, Ordering::Relaxed);
     ANIMATIONS.store(s.animations, Ordering::Relaxed);
+    SAVES_ON_BATTERY.store(s.power_saving.saves(true), Ordering::Relaxed);
+    SAVES_ON_MAINS.store(s.power_saving.saves(false), Ordering::Relaxed);
     // An editor zoom (Alt+Shift+. / Ctrl+wheel) lasts until the font size setting itself
     // changes: editing another setting, or Cancel after not touching the size, keeps it.
     let size_changed = CURRENT.read().ok().and_then(|c| c.as_ref().map(|c| c.font_size)) != Some(s.font_size);
@@ -989,6 +1040,7 @@ pub fn to_json(s: &Settings) -> serde_json::Value {
         "picture_signature": s.picture_signature,
         "scrollbar": if s.scrollbar_map { "map" } else { "bar" },
         "scrollbar_map_width": s.scrollbar_map_width.as_str(),
+        "power_saving": s.power_saving.as_str(),
         "animations": s.animations,
         "check_updates": s.check_updates,
         "biome_everywhere": s.biome_everywhere,
@@ -1160,7 +1212,21 @@ pub fn smooth_caret() -> bool {
 }
 
 pub fn animations() -> bool {
-    ANIMATIONS.load(Ordering::Relaxed)
+    ANIMATIONS.load(Ordering::Relaxed) && !power_saving()
+}
+
+/// Whether to do less in the background now.
+pub fn power_saving() -> bool {
+    if on_battery() { &SAVES_ON_BATTERY } else { &SAVES_ON_MAINS }.load(Ordering::Relaxed)
+}
+
+pub fn on_battery() -> bool {
+    ON_BATTERY.load(Ordering::Relaxed)
+}
+
+/// Told by the system (`platform::power`).
+pub fn set_on_battery(yes: bool) {
+    ON_BATTERY.store(yes, Ordering::Relaxed);
 }
 
 pub fn show_whitespaces() -> bool {
@@ -1236,7 +1302,8 @@ pub fn celebrate_tests() -> bool {
 
 /// Code Vision: "N usages" above Python definitions.
 pub fn code_vision_usages() -> bool {
-    CODE_VISION_USAGES.load(Ordering::Relaxed)
+    // Counting reads the files of the project.
+    CODE_VISION_USAGES.load(Ordering::Relaxed) && !power_saving()
 }
 
 /// Over which cognitive complexity a function gets a hint; `None` when the hints are off.
@@ -1520,6 +1587,7 @@ mod tests {
             picture_signature: false,
             scrollbar_map: true,
             scrollbar_map_width: MapWidth::Wide,
+            power_saving: PowerSaving::Off,
             soft_wrap_files: "*.md".into(),
             soft_wrap_indent: false,
             soft_wrap_extra_indent: 4,
@@ -1592,6 +1660,20 @@ mod tests {
     }
 
     #[test]
+    fn power_saving_turns_over() {
+        use PowerSaving::*;
+        for p in PowerSaving::ALL {
+            assert_eq!(PowerSaving::parse(p.as_str()), Some(p));
+            for battery in [false, true] {
+                assert_ne!(p.turned(battery).saves(battery), p.saves(battery));
+            }
+        }
+        // Turned on and off again it is automatic, as it was.
+        assert_eq!((OnBattery.turned(false), On.turned(false)), (On, OnBattery));
+        assert_eq!((OnBattery.turned(true), Off.turned(true)), (Off, OnBattery));
+    }
+
+    #[test]
     fn round_trip() {
         let p = file("round-trip");
         save_at(&p, &changed(), &mut None).unwrap();
@@ -1650,6 +1732,7 @@ mod tests {
             "picture_signature": true,
             "scrollbar": "bar",
             "scrollbar_map_width": "medium",
+            "power_saving": "on_battery",
             "animations": true,
             "check_updates": true,
             "biome_everywhere": false,

@@ -47,6 +47,7 @@ markdown.workspace = true
 mermaid.workspace = true
 tabular.workspace = true
 office.workspace = true
+archive.workspace = true
 translations.workspace = true
 notebook.workspace = true
 http-client.workspace = true

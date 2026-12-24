@@ -463,6 +463,8 @@ impl Workspace {
                 window.focus(&this.problems.focus.clone());
                 cx.notify();
             }
+            EditorEvent::SaveAsAdministrator => this.save_as_administrator(ed.clone(), cx),
+            EditorEvent::ChooseEncoding => this.open_encoding(window, cx),
             EditorEvent::ShowContextActions => this.show_intentions(window, cx),
             EditorEvent::ContextMenu(at) => this.open_editor_menu(ed.clone(), *at, cx),
             EditorEvent::BreakpointsChanged => this.breakpoints_changed(ed.clone(), cx),
@@ -491,12 +493,16 @@ impl Workspace {
     }
 
     pub(super) fn schedule_lint(&mut self, ed: Entity<Editor>, delay: Duration, cx: &mut Context<Self>) {
+        if self.light {
+            return;
+        }
         // Forget closed editors so the map does not grow with every tab ever opened.
         let open: std::collections::HashSet<_> = self.editors().map(|e| e.entity_id()).collect();
         self.problems.lint_gen.retain(|id, _| open.contains(id) || *id == ed.entity_id());
         let gen = self.problems.lint_gen.entry(ed.entity_id()).or_default();
         *gen += 1;
         let my = *gen;
+        let delay = super::power_ui::lint_delay(delay);
         let root = self.root.clone();
         let ruff = self.ruff(cx);
         let bg = cx.background_executor().clone();

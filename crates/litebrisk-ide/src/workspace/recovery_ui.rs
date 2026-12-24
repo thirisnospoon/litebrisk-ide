@@ -42,6 +42,8 @@ impl Workspace {
         let root = self.root.clone();
         cx.spawn_in(window, async move |this, cx| {
             let mut kept: HashMap<PathBuf, u64> = HashMap::new();
+            // Said once until a copy is written again.
+            let mut said = false;
             loop {
                 bg.timer(EVERY).await;
                 let Ok((write, remove, epoch)) = this.update(cx, |this, cx| this.recovery_changes(&kept, cx)) else { break };
@@ -52,19 +54,32 @@ impl Workspace {
                     kept.remove(p);
                 }
                 let (dir, root) = (dir.clone(), root.clone());
-                let written = bg
+                let (written, failed) = bg
                     .spawn(async move {
                         for p in &remove {
                             crate::recovery::remove_in(&dir, p);
                         }
                         // Not written after a save or a close: the next round takes the text again.
-                        write
-                            .into_iter()
-                            .filter(|(p, _, text)| crate::recovery::write_in(&dir, &root, p, text, epoch).unwrap_or(false))
-                            .map(|(p, v, _)| (p, v))
-                            .collect::<Vec<_>>()
+                        let (mut written, mut failed) = (Vec::new(), None);
+                        for (p, version, text) in write {
+                            match crate::recovery::write_in(&dir, &root, &p, &text, epoch) {
+                                Ok(true) => written.push((p, version)),
+                                Ok(false) => {}
+                                Err(e) => failed = Some(e.to_string()),
+                            }
+                        }
+                        (written, failed)
                     })
                     .await;
+                match failed {
+                    Some(e) if !said => {
+                        said = true;
+                        let text = trf("Unsaved text cannot be kept for a crash: {error}. Save your files.", &[("error", &e)]);
+                        let _ = this.update(cx, |this, cx| this.show_toast(text, true, cx));
+                    }
+                    Some(_) => {}
+                    None => said &= written.is_empty(),
+                }
                 kept.extend(written);
             }
         })
@@ -139,6 +154,7 @@ impl Workspace {
                     this.status = text.clone();
                     this.show_toast(text, crashed, cx);
                 }
+                this.restore_notes(window, cx);
             });
         })
         .detach();

@@ -4,6 +4,7 @@
 
 pub mod anchor;
 pub mod encoding;
+pub mod guess;
 pub mod lines;
 mod smart;
 mod sum;

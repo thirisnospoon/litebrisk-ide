@@ -2,7 +2,7 @@
 //! the parts of the settings folder a user may want on another machine, packed in one zip.
 //!
 //! Only files that hold no secrets are parts: saved database passwords, GitHub tokens, recent
-//! projects, window layout, Local History and indexes never go into the zip. Data sources live
+//! projects, the place of the window, Local History and indexes never go into the zip. Data sources live
 //! in each project (`.litebrisk-ide/dataSources.json`), not in the settings folder.
 
 use std::io::{Read, Write};
@@ -25,6 +25,7 @@ pub const PARTS: &[Part] = &[
     Part { id: "keymap", label: i18n::mark("Keymap (keymap.json)"), path: "keymap.json", dir: false, restart: false },
     Part { id: "themes", label: i18n::mark("Your themes"), path: crate::user_themes::DIR, dir: true, restart: false },
     Part { id: "file-templates", label: i18n::mark("File templates"), path: "fileTemplates", dir: true, restart: false },
+    Part { id: "layouts", label: i18n::mark("Window layouts"), path: "tool-layouts.json", dir: false, restart: false },
     Part { id: "replace-sets", label: i18n::mark("Replace Sets"), path: "replace_sets.json", dir: false, restart: false },
     Part { id: "dictionary", label: i18n::mark("Spelling dictionary"), path: "dictionary.txt", dir: false, restart: true },
 ];
@@ -70,30 +71,46 @@ pub fn available(config: &Path) -> Vec<&'static Part> {
     PARTS.iter().filter(|p| !files_of(config, p).is_empty()).collect()
 }
 
-/// Writes the parts `ids` of `config` to the zip `out`. Returns the number of files written.
-pub fn export(config: &Path, ids: &[&str], out: &Path) -> Result<usize, String> {
+/// What an export wrote.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Exported {
+    pub files: usize,
+    /// Files left out because they hold a password, key or token.
+    pub left_out: Vec<String>,
+}
+
+/// Writes the parts `ids` of `config` to the zip `out`. `has_secret` looks at each file (its
+/// name in the zip, its text): one with a secret in it, a file template with a token say, is
+/// left out and named.
+pub fn export(config: &Path, ids: &[&str], out: &Path, has_secret: impl Fn(&Path, &str) -> bool) -> Result<Exported, String> {
     let parts: Vec<&Part> = ids.iter().filter_map(|id| part(id)).collect();
     if parts.is_empty() {
         return Err("nothing selected to export".into());
     }
     let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
     let opts = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
-    let mut n = 0;
+    let mut done = Exported::default();
     let mut written = Vec::new();
     for p in &parts {
-        let files = files_of(config, p);
-        if files.is_empty() {
-            continue;
-        }
-        for rel in files {
+        let before = done.files;
+        for rel in files_of(config, p) {
             let bytes = std::fs::read(config.join(&rel)).map_err(|e| format!("cannot read {rel}: {e}"))?;
+            if has_secret(Path::new(&rel), &String::from_utf8_lossy(&bytes)) {
+                done.left_out.push(rel);
+                continue;
+            }
             zip.start_file(rel.as_str(), opts).map_err(|e| e.to_string())?;
             zip.write_all(&bytes).map_err(|e| e.to_string())?;
-            n += 1;
+            done.files += 1;
         }
-        written.push(p.id);
+        if done.files > before {
+            written.push(p.id);
+        }
     }
-    if n == 0 {
+    if done.files == 0 {
+        if !done.left_out.is_empty() {
+            return Err(format!("{} holds a password or token and is not exported", done.left_out.join(", ")));
+        }
         return Err("the selected settings are not there to export".into());
     }
     let manifest = serde_json::json!({ "format": 1, "litebrisk-ide": env!("CARGO_PKG_VERSION"), "parts": written });
@@ -104,7 +121,7 @@ pub fn export(config: &Path, ids: &[&str], out: &Path) -> Result<usize, String> 
         std::fs::create_dir_all(d).map_err(|e| format!("cannot create {}: {e}", d.display()))?;
     }
     platform::fs::write_atomic(out, &bytes).map_err(|e| format!("cannot write {}: {e}", out.display()))?;
-    Ok(n)
+    Ok(done)
 }
 
 /// A file of a settings zip: its part and where it goes, relative to the settings folder.
@@ -249,7 +266,7 @@ mod tests {
         assert_eq!(ids, ["settings", "keymap", "file-templates"]);
 
         let zip = src.join("out/settings.zip");
-        assert_eq!(export(&src, &["settings", "file-templates", "dictionary"], &zip).unwrap(), 3);
+        assert_eq!(export(&src, &["settings", "file-templates", "dictionary"], &zip, |_, _| false).unwrap().files, 3);
         let parts: Vec<&str> = contents(&zip).unwrap().iter().map(|p| p.id).collect();
         assert_eq!(parts, ["settings", "file-templates"]);
 
@@ -274,6 +291,27 @@ mod tests {
         for d in [src, dst, dst2] {
             let _ = std::fs::remove_dir_all(d);
         }
+    }
+
+    #[test]
+    fn a_file_with_a_secret_stays_here() {
+        let src = temp("secret");
+        std::fs::create_dir_all(src.join("fileTemplates")).unwrap();
+        std::fs::write(src.join("fileTemplates/a.py"), "TOKEN = 'x'").unwrap();
+        let zip = src.join("s.zip");
+        let secret = |_: &Path, t: &str| t.contains("TOKEN");
+        assert!(export(&src, &["file-templates"], &zip, secret).unwrap_err().contains("fileTemplates/a.py"));
+        assert!(!zip.exists());
+        std::fs::write(src.join("tool-layouts.json"), "{}").unwrap();
+        // Never offered, whatever is in the settings folder.
+        for f in ["credentials.json", "docker.json", "bookmarks.json", "recentProjects.json", "debug_console_history.json"] {
+            std::fs::write(src.join(f), "secret").unwrap();
+        }
+        assert_eq!(available(&src).iter().map(|p| p.id).collect::<Vec<_>>(), ["file-templates", "layouts"]);
+        let done = export(&src, &["file-templates", "layouts"], &zip, secret).unwrap();
+        assert_eq!(done, Exported { files: 1, left_out: vec!["fileTemplates/a.py".into()] });
+        assert_eq!(contents(&zip).unwrap().iter().map(|p| p.id).collect::<Vec<_>>(), ["layouts"]);
+        let _ = std::fs::remove_dir_all(src);
     }
 
     #[test]

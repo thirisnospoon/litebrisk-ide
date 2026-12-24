@@ -98,7 +98,7 @@ impl Workspace {
             Request::CloseFold => A::CollapseRegion,
             Request::OpenFolds => A::ExpandAll,
             Request::CloseFolds => A::CollapseAll,
-            Request::Undo(_) if self.undo_refactor(window, cx) => return,
+            Request::Undo(_) if self.undo_replace_here(window, cx) || self.undo_refactor(window, cx) => return,
             Request::Undo(n) | Request::Redo(n) => {
                 let redo = matches!(r, Request::Redo(_));
                 if !ed.is_some_and(|ed| ed.update(cx, |ed, cx| ed.vim_undo(n, redo, cx))) {

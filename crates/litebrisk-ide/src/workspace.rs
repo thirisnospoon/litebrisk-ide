@@ -128,6 +128,7 @@ mod notebook_lsp_ui;
 mod notebook_ui;
 mod open_ui;
 mod picture_ui;
+mod power_ui;
 mod places_ui;
 mod plots_ui;
 mod problems_ui;
@@ -139,6 +140,14 @@ pub(crate) mod project_ui;
 mod python_env;
 mod requirements_ui;
 mod quickfix_ui;
+mod archive_ui;
+mod clean_shot_ui;
+mod comfort;
+pub(crate) mod light_ui;
+mod notes_ui;
+mod elevate_ui;
+mod encoding_ui;
+mod recent_actions_ui;
 mod recovery_ui;
 mod refactor_ui;
 mod review_copy_ui;
@@ -422,6 +431,8 @@ pub enum Tab {
     Graph(Entity<crate::graph_view::GraphView>),
     /// Browse Remote Host: the files of the project's server.
     Remote(Entity<crate::remote_view::RemoteView>),
+    /// An archive as a folder.
+    Archive(Entity<crate::archive_view::ArchiveView>),
 }
 
 impl Tab {
@@ -440,6 +451,7 @@ impl Tab {
             Tab::Hex(v) => v.entity_id(),
             Tab::Graph(v) => v.entity_id(),
             Tab::Remote(v) => v.entity_id(),
+            Tab::Archive(v) => v.entity_id(),
         }
     }
 
@@ -461,6 +473,7 @@ impl Tab {
             Tab::Hex(v) => v.read(cx).focus_handle(cx),
             Tab::Graph(v) => v.read(cx).focus_handle(cx),
             Tab::Remote(v) => v.read(cx).focus_handle(cx),
+            Tab::Archive(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -856,6 +869,10 @@ pub struct Workspace {
     /// The layout the name popup renames; none: it names a new one.
     layout_renamed: Option<String>,
     look: look::Look,
+    recent_actions: recent_actions_ui::RecentActions,
+    comfort: comfort::Comfort,
+    /// The window of single files, without a project (`light_ui`).
+    light: bool,
     /// The Export / Import Settings dialog.
     transfer: Option<settings_transfer_ui::Transfer>,
     /// What can be done about the last run that failed.
@@ -933,12 +950,13 @@ fn title_button(id: &'static str, icon: &'static str, color: gpui::Hsla, tip: &'
 impl Workspace {
     pub fn new(root: PathBuf, window: &mut Window, cx: &mut Context<Self>) -> Self {
         // Before anything of the project starts (interpreter discovery, Git, linters).
-        let trust_balloon = platform::trust::restricted();
+        let light = root == light_ui::light_root();
+        let trust_balloon = platform::trust::restricted() && !light;
         budget_probe::mark("workspace_new");
         // The size and state of the window for the next start (see window_state.rs).
         cx.observe_window_bounds(window, |_, window, _| crate::window_state::remember(window)).detach();
         // Read from the files: in a worktree `.git` is one that points elsewhere.
-        let repo = git::Repo::find(&root);
+        let repo = if light { None } else { git::Repo::find(&root) };
         let branch = repo.as_ref().and_then(|r| r.head_name());
         let (runs, choice, imported_runs) = run_ui::Runs::new(&root);
         let env = Self::new_env(&root, choice, window, cx);
@@ -948,11 +966,14 @@ impl Workspace {
                 this.show_toast(trf("Imported {n} run configuration(s) from .idea", &[("n", &imported_runs.to_string())]), false, cx)
             });
         }
-        cx.defer_in(window, |this: &mut Self, _, cx| {
+        cx.defer_in(window, move |this: &mut Self, _, cx| {
+            if light {
+                return;
+            }
             this.remember_pyproject(cx);
             this.start_interpreter_discovery(cx);
             // The symbol index saved last time: Search Everywhere works before the walk ends.
-            this.ensure_symbols(cx);
+            this.index_in_background(cx);
         });
         if std::env::var_os("LITEBRISK_IDE_BUDGET").is_some() {
             cx.defer_in(window, |this: &mut Self, window, cx| this.budget_probe(window, cx));
@@ -973,7 +994,7 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 this.files = Some(Arc::new(list));
                 this.env_recheck_open(cx);
-                this.ensure_symbols(cx);
+                this.index_in_background(cx);
                 // The Endpoints stripe button shows only in a web project; the scan reads
                 // the Python files of this list.
                 this.scan_web_from(this.files.clone(), None, cx);
@@ -1022,7 +1043,9 @@ impl Workspace {
             v
         });
         budget_probe::mark("git");
-        cx.defer_in(window, |this: &mut Self, _, cx| this.start_git(cx));
+        if !light {
+            cx.defer_in(window, |this: &mut Self, _, cx| this.start_git(cx));
+        }
         // The Tools menu has their submenu in a project that has them.
         cx.defer_in(window, |this: &mut Self, _, cx| this.migrations_look(cx));
 
@@ -1032,12 +1055,18 @@ impl Workspace {
         budget_probe::mark("bookmarks_debug");
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_disk_poll(window, cx));
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_recovery(window, cx));
-        if !crate::smoke::active() {
+        if !crate::smoke::active() || crate::smoke::on("LITEBRISK_IDE_SMOKE_UNTITLED") {
             cx.defer_in(window, |this: &mut Self, window, cx| this.recover_on_start(window, cx));
+        } else {
+            cx.defer_in(window, |this: &mut Self, window, cx| this.restore_notes(window, cx));
         }
         cx.defer_in(window, |this: &mut Self, window, cx| this.start_memory_trim(window, cx));
+        cx.defer_in(window, |this: &mut Self, _, cx| this.watch_power(cx));
         cx.defer_in(window, |this: &mut Self, _, cx| this.update_on_start(cx));
-        cx.defer_in(window, |this: &mut Self, window, cx| {
+        cx.defer_in(window, move |this: &mut Self, window, cx| {
+            if light {
+                return;
+            }
             this.support_on_start(cx);
             this.load_shortcut_hints(cx);
             this.startup_tasks(window, cx);
@@ -1188,7 +1217,7 @@ impl Workspace {
             splits: Default::default(),
             dir_stamps: Default::default(),
             window_active: true,
-            left: Some(LeftTool::Project),
+            left: (!light).then_some(LeftTool::Project),
             bottom: None,
             popup: None,
             terminal: None,
@@ -1213,6 +1242,9 @@ impl Workspace {
             zen: None,
             layout_renamed: None,
             look: Default::default(),
+            recent_actions: Default::default(),
+            comfort: Default::default(),
+            light,
             hub: Default::default(),
             transfer: None,
             run_help: Default::default(),
@@ -1318,6 +1350,7 @@ impl Workspace {
         let folders = match self.active.and_then(|i| self.tabs.get(i)) {
             Some(Tab::Folders(v)) => vec![v.read(cx).filter_field().clone()],
             Some(Tab::Remote(v)) => v.read(cx).fields().map(Entity::clone).to_vec(),
+            Some(Tab::Archive(v)) => vec![v.read(cx).field().clone()],
             _ => Vec::new(),
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
@@ -1474,7 +1507,8 @@ impl Workspace {
             self.enforce_tab_limit(window, cx);
         }
         self.focus_editor(window, cx);
-        window.set_window_title(&format!("{} – {} - Litebrisk IDE", self.project_name(), path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        window.set_window_title(&if self.light { format!("{name} - Litebrisk IDE") } else { format!("{} – {name} - Litebrisk IDE", self.project_name()) });
         cx.notify();
     }
 
@@ -1527,7 +1561,10 @@ impl Workspace {
         if let Tab::Editor(e) = self.tabs[i].clone() {
             if let Some(p) = e.read(cx).path.clone() {
                 self.ty_close(&p);
-                self.remember_closed(p);
+                let kept = if notes_ui::is_note(&p) { self.note_closed(p) } else { Some(p) };
+                if let Some(p) = kept {
+                    self.remember_closed(p);
+                }
             }
             self.stash_bookmarks(&e, cx);
             self.stash_breakpoints(&e, cx);
@@ -1764,7 +1801,7 @@ impl Workspace {
             }
             self.menu = None;
         }
-        if self.look_key(e, window, cx) {
+        if self.look_key(e, window, cx) || self.comfort_key(e, window, cx) {
             cx.stop_propagation();
             return;
         }
@@ -2077,6 +2114,11 @@ impl Workspace {
         if crate::stall::enabled() {
             crate::stall::note(format!("action {action:?}"));
         }
+        self.recent_actions.note(action);
+        if self.light_refuses(action) {
+            cx.notify();
+            return;
+        }
         if self.big_action(action, window, cx) {
             cx.notify();
             return;
@@ -2130,6 +2172,7 @@ impl Workspace {
             A::FirstRunSetup => self.open_first_run(window, cx),
             A::SupportProject => self.open_support(),
             A::FindAction => self.open_popup(PopupKind::FindAction),
+            A::RepeatLastAction => self.repeat_last_action(window, cx),
             A::RecentFiles => self.open_popup(PopupKind::RecentFiles),
             A::GotoLine if self.active.is_some() => self.open_popup(PopupKind::GotoLine),
             A::InsertSequence => self.open_sequence(window, cx),
@@ -2395,6 +2438,11 @@ impl Workspace {
                 self.focus_editor(window, cx);
             }
             A::FocusEditor => self.focus_editor(window, cx),
+            A::NewUntitled => self.new_untitled(window, cx),
+            A::SaveAs => self.save_as(window, cx),
+            A::OpenFolderAsProject => self.open_folder_as_project(cx),
+            // Saving gives a file without a name one.
+            A::SaveAll if self.active_note(cx).is_some() => self.save_as(window, cx),
             A::SaveAll => {
                 self.save_all(cx);
                 self.save_big(cx);
@@ -2459,8 +2507,12 @@ impl Workspace {
             A::MyProductivity => self.open_my_day(window, cx),
             A::ThemeFromPicture => self.open_picture_theme(None, window, cx),
             A::ExportSettings => self.export_settings(cx),
+            A::UndoReplaceInFiles => self.undo_replace_in_files(cx),
+            A::FileEncoding => self.open_encoding(window, cx),
             A::ImportSettings => self.import_settings(cx),
             A::CopyCodeAsPicture => self.open_picture(window, cx),
+            A::CleanScreenshot => self.open_clean_shot(window, cx),
+            A::PowerSaveMode => self.toggle_power_saving(cx),
             A::CopyPath => self.copy_current_path(window, cx),
             A::ReloadFromDisk => self.reload_all_from_disk(window, cx),
             A::ProjectStructure => {
@@ -2472,7 +2524,7 @@ impl Workspace {
             A::ToggleExplainErrors => self.toggle_setting(action, |s| &mut s.explain_errors, window),
             A::ToggleServerLinks => self.toggle_setting(action, |s| &mut s.server_links, window),
             A::ToggleSoundWhenDone => self.toggle_setting(action, |s| &mut s.sound_when_done, window),
-            A::Undo if self.undo_refactor(window, cx) => {}
+            A::Undo if self.undo_replace_here(window, cx) || self.undo_refactor(window, cx) => {}
             _ => {
                 // Edit › Lines means the file in its Find field too: the query for Keep / Delete
                 // Lines Matching Find is typed there.
@@ -2619,14 +2671,18 @@ impl Workspace {
                 action_score(&shown, &ql).max(action_score(&english, &ql)).map(|s| (s, a))
             })
             .collect();
-        scored.sort_by_key(|s| std::cmp::Reverse(s.0));
+        scored.sort_by_key(|s| std::cmp::Reverse((s.0, self.recent_actions.rank(s.1))));
         let km = self.resolver.keymap();
         // An action and the tool window of the same name ("Run") are one row; the second's
         // shortcut joins the first's.
         let mut out: Vec<PopupItem> = Vec::new();
         for (_, a) in scored {
             let info = a.info();
-            let (title, group) = (i18n::tr(self.action_title(a)), i18n::tr(info.group));
+            let title = i18n::tr(self.action_title(a));
+            // Without a query the list begins with the last actions, marked as such.
+            let recent = ql.is_empty() && self.recent_actions.rank(a) > 0;
+            let group = if recent { trf("Recent · {group}", &[("group", tr(info.group))]) } else { tr(info.group).to_string() };
+            let group = group.as_str();
             let hint = km.shortcut_label(a).unwrap_or_default();
             if let Some(same) = out.iter_mut().find(|i| i.label == title) {
                 if !hint.is_empty() && !same.hint.contains(&hint) {
@@ -3115,7 +3171,8 @@ impl Workspace {
                         }),
                     ),
             )
-            .child(self.title_badge().id("tb-badge").on_mouse_down(MouseButton::Right, cx.listener(Self::title_badge_menu)))
+            .when(self.light, |d| d.children(self.light_button(cx)))
+            .when(!self.light, |d| d.child(self.title_badge().id("tb-badge").on_mouse_down(MouseButton::Right, cx.listener(Self::title_badge_menu)))
             .child(chip("tb-project", None, project).on_mouse_down(MouseButton::Right, cx.listener(Self::title_badge_menu)).on_click(cx.listener(
                 |this, _, _, cx| {
                     this.open_popup(PopupKind::Projects);
@@ -3123,8 +3180,9 @@ impl Workspace {
                 },
             )))
             .child(chip("tb-branch", Some("git-branch"), branch).on_click(cx.listener(|this, _, w, cx| this.dispatch_clicked(Action::Branches, w, cx))))
-            .children(self.branch_mark(cx))
+            .children(self.branch_mark(cx)))
             .child(drag().flex_1())
+            .when(!self.light, |d| d
             .child(chip("tb-config", None, config).on_click(cx.listener(|this, _, _, cx| {
                 this.reload_runs(cx);
                 this.open_popup(PopupKind::RunConfigs(false));
@@ -3136,6 +3194,7 @@ impl Workspace {
                 title_button("tb-search", "search", Theme::text_muted(), "Search Everywhere  Double Shift")
                     .on_click(cx.listener(|this, _, w, cx| this.dispatch_clicked(Action::SearchEverywhere, w, cx))),
             )
+)
             .children(self.render_update_pill(cx).map(|p| div().pl(px(6.)).child(p)))
             .when(caption, |d| d.child(drag().w(px(10.))).child(caption_buttons(maximized)))
     }
@@ -3447,6 +3506,7 @@ impl Workspace {
                     Tab::Data(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
                     Tab::Folders(v) => (v.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
                     Tab::Remote(v) => (v.read(cx).title.clone(), "▤", Theme::hues().blue, None, false),
+                    Tab::Archive(v) => (v.read(cx).title.clone(), "ft:archive", Theme::text_muted(), None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
                     Tab::Graph(v) => (v.read(cx).title.clone(), "⊟", Theme::hues().blue, None, false),
                     Tab::Image(_) | Tab::Document(_) => {
@@ -3748,9 +3808,10 @@ impl Workspace {
             .children(big.into_iter().flatten().map(item))
             .children(self.schema_widget(cx).map(|w| w.px(px(8.))))
             .when(!pos.is_empty(), |d| {
-                d.when(!selected.is_empty(), |d| d.child(item(selected))).child(item(pos)).child(item(eol.into())).child(item(enc)).child(item(indent)).when(lang != "Python", |d| d.child(item(lang.into())))
+                d.when(!selected.is_empty(), |d| d.child(item(selected))).child(item(pos)).child(item(eol.into())).child(item(enc).id("sb-enc").cursor_pointer().on_click(cx.listener(|this, _, window, cx| this.open_encoding(window, cx)))).child(item(indent)).when(lang != "Python", |d| d.child(item(lang.into())))
             })
-            .child(
+            // A file without a project has no interpreter, and none is looked for.
+            .when(!self.light, |d| d.child(
                 div()
                     .id("sb-interpreter")
                     .px(px(8.))
@@ -3762,7 +3823,7 @@ impl Workspace {
                         this.open_env_popup(PopupKind::Interpreters, cx);
                         cx.notify();
                     })),
-            )
+            ))
             .children(self.memory_figure(cx).map(|m| {
                 div()
                     .id("sb-memory")
@@ -4375,7 +4436,7 @@ impl Render for Workspace {
                     .flex()
                     .min_h_0()
                     .when(floating, |d| d.pb(px(crate::ui_kit::ISLAND_GAP)))
-                    .when(!self.zen_on(), |d| d.child(self.render_left_stripe(cx)))
+                    .when(!self.zen_on() && !self.light, |d| d.child(self.render_left_stripe(cx)))
                     .when(floating, |d| d.child(island_gap()))
                     // The gaps next to the editor are splitters (see `splitter_ui`).
                     .when_some(left, |d, panel| {
@@ -4419,7 +4480,7 @@ impl Render for Workspace {
                         d.child(split_r).child(if floating { crate::ui_kit::island(p) } else { p })
                     })
                     .when(floating, |d| d.child(island_gap()))
-                    .when(!self.zen_on(), |d| d.child(self.render_right_stripe(cx))),
+                    .when(!self.zen_on() && !self.light, |d| d.child(self.render_right_stripe(cx))),
             )
             .children(self.split_cursor())
             .when(!self.zen_bars_hidden(), |d| d.child(self.render_status(cx)))
@@ -4466,6 +4527,7 @@ impl Render for Workspace {
             .children(self.render_memory_list(cx).map(|e| fade_in("memory-list-in", e, Enter::Popup)))
             .children(self.render_first_run(cx).map(|e| fade_in("first-run-in", e, Enter::Dialog)))
             .children(self.render_look(window, cx))
+            .children(self.render_comfort(window, cx))
             .children(self.render_menu(viewport, cx).map(|e| fade_in("menu-in", e, Enter::Menu)))
             .children(crate::stall::frame_probe())
     }

@@ -4,6 +4,7 @@
 use super::*;
 
 mod actions;
+mod adminsave;
 mod ansi;
 mod autoimport;
 mod autotest;
@@ -18,6 +19,13 @@ mod browse;
 mod changes;
 mod debug_many;
 mod edit;
+mod encoding;
+mod archive;
+mod clean_shot;
+mod power;
+mod lightedit;
+mod replace_files;
+mod untitled;
 mod edit2;
 mod fastapi;
 mod docs;
@@ -157,6 +165,30 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_LOOK").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.look_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_ENCODING").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.encoding_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_REPLACEFILES").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.replace_files_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_UNTITLED").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.untitled_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_LIGHTEDIT").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.lightedit_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_POWER").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.power_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_CLEANSHOT").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.clean_shot_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_ARCHIVE").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.archive_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_ADMINSAVE").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.adminsave_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_ZEN").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.zen_smoke(window, cx));

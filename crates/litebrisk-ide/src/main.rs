@@ -8,7 +8,9 @@
 #[cfg(feature = "smoke")]
 mod alloc_count;
 mod ago;
+mod archive_view;
 mod big_view;
+mod clean_shot;
 mod cli;
 mod code_picture;
 mod commit_guard;
@@ -73,6 +75,10 @@ use workspace::Workspace;
 
 fn main() {
     platform::process::harden_dll_search();
+    // Before anything is read: this process may have administrator rights.
+    if let Some(code) = platform::elevate::run_as_helper(&std::env::args_os().skip(1).collect::<Vec<_>>()) {
+        std::process::exit(code);
+    }
     #[cfg(feature = "smoke")]
     if let Some(code) = fake_gh::run() {
         std::process::exit(code);
@@ -109,16 +115,29 @@ fn main() {
     // Absolute, without the Windows verbatim prefix so paths display normally (a share stays
     // `\\server\share`, not the relative `UNC\server\share`).
     let clean = |p: PathBuf| platform::fs::canonicalize(&p);
-    let arg = std::env::args().nth(1).map(PathBuf::from).map(clean);
+    let light_root = workspace::light_ui::light_root();
+    let arg = std::env::args_os().nth(1).map(PathBuf::from).map(clean);
+    // The file to open in the project of the first argument.
+    let within = std::env::args_os().nth(2).map(PathBuf::from).map(clean).filter(|f| f.is_file());
     // "Edit with Litebrisk IDE" and `litebrisk-ide file.py`: a window that already has the project takes it.
     if let Some(a) = arg.as_ref().filter(|_| !smoke::active()) {
-        if platform::instance::hand_over(a) {
+        // The project's window is there already: it takes the file named after it, too.
+        if within.as_ref().is_some_and(|f| platform::instance::hand_over(f)) || platform::instance::hand_over(a) {
+            return;
+        }
+        // A file of no open project goes to the light window.
+        if a.is_file() && platform::instance::hand_over_to(&light_root, a) {
             return;
         }
     }
     let (root, initial_file) = match arg {
-        Some(f) if f.is_file() => (platform::instance::project_root_of(&f), Some(f)),
-        Some(d) => (d, None),
+        Some(f) if f.is_file() => {
+            if let Err(e) = std::fs::create_dir_all(&light_root) {
+                eprintln!("cannot create {}: {e}", light_root.display());
+            }
+            (light_root.clone(), Some(f))
+        }
+        Some(d) => (d, within),
         // Without an argument, reopen the last project; the current directory
         // otherwise, unless it is the home or install folder.
         None => {
@@ -152,12 +171,17 @@ fn main() {
     platform::process::leave_current_dir();
     // Before anything below writes to the settings folder.
     let first_run = workspace::first_run_ui::wanted();
-    // Before the project joins the recent list, which the first trust check trusts.
-    project::tidy_folder(&root);
-    workspace::decide_trust(&root);
-    workspace::project_ui::remember_project(&root);
-    // Read while the window is being set up: Search Everywhere works as the project opens.
-    workspace::project_ui::prefetch_symbols(&root);
+    if root == light_root {
+        // One file from anywhere: nothing it names may run.
+        platform::trust::set_restricted(true);
+    } else {
+        // Before the project joins the recent list, which the first trust check trusts.
+        project::tidy_folder(&root);
+        workspace::decide_trust(&root);
+        workspace::project_ui::remember_project(&root);
+        // Read while the window is being set up: Search Everywhere works as the project opens.
+        workspace::project_ui::prefetch_symbols(&root);
+    }
     // Smokes never reach the network: pip gets no index of its own, PyPI names only from a file.
     run::env::set_offline(smoke::active());
     settings::load();
@@ -230,9 +254,7 @@ fn main() {
                 while let Some(r) = rx.next().await {
                     let _ = handle.update(cx, |ws, window, cx| {
                         if let platform::instance::Request::Open(p) = &r {
-                            if p.is_file() {
-                                ws.open_file(p, window, cx);
-                            }
+                            ws.open_handed(p, window, cx);
                         }
                         window.activate_window();
                     });

@@ -188,6 +188,42 @@ Writes `ws.py` and `tabs.mk`. Turns on Show Whitespaces through the action, as F
 
 Writes `palette.py`. Prints the number of search matches, the block indent guide and the caret marks. `=hold` leaves a three-line selection, search matches and the guide of the caret's block on screen. `=caret` leaves the caret at a bracket with its match highlighted.
 
+### `LITEBRISK_IDE_SMOKE_ARCHIVE=1|hold`
+
+Folder: empty. Writes a wheel, a zip with a `..` name and a file that unpacks to 200 MB, an empty and a broken zip, and a `.tar.gz` made by the system's `tar`, in a folder with a space and Cyrillic.
+
+Checks: the tree; an entry opens read-only with its language; names found while typing, text inside with `Enter`, and the line opened; one entry written out; the `..` name is only shown and Extract All refuses it; the large entry is refused; the empty and the broken file say so. `=hold` stays at the tree. The formats, limits and names are covered by the unit tests of `crates/archive`.
+
+### `LITEBRISK_IDE_SMOKE_ENCODING=1|hold`
+
+Folder: empty. Writes files in KOI8-R, Shift_JIS and the system's own encoding.
+
+Checks: the banner over a file read wrongly; the dialog with the likely encodings first; Reload; typing and saving in the encoding; Convert to UTF-8 and to one that lacks a character; the choice kept for the next opening; a file changed under the dialog.
+
+### `LITEBRISK_IDE_SMOKE_ADMINSAVE=1|hold`
+
+Folder: empty. Makes a file the user may not write (access list on Windows, mode elsewhere). Never asks for rights: the second process runs with those of the smoke.
+
+Checks: a refused save shows the banner and keeps the text; the second process is refused by the system too; with the rights given back the same button saves; a file changed meanwhile is not overwritten. The system's own question (UAC, `pkexec`) is not covered: try it by hand on a file such as `hosts`.
+
+### `LITEBRISK_IDE_SMOKE_UNTITLED=write|crash|after`
+
+Three starts on one folder with one settings folder, in this order.
+
+Checks: untitled files kept without a question at exit, an empty one dropped, one closed with text in Scratches, one saved under a name; `crash` types and ends the process at once; `after` finds the text.
+
+### `LITEBRISK_IDE_SMOKE_LIGHTEDIT=1|hold`
+
+Started on a file, not on a folder.
+
+Checks: the light window has no tree, index, interpreter, language server and Git; typing and saving; actions about a project say why they do nothing; a second file handed over; nothing else changed in the folder.
+
+### `LITEBRISK_IDE_SMOKE_CLEANSHOT=1|hold`
+
+Folder: an empty Git repository (`git init`, `git config user.name "Olena Koval"`). Writes a file with that name, a path, an e-mail and a token.
+
+Checks: the picture of the window is made from its own drawing; where names, paths, e-mails and secrets were there is only the color of the cover; a click takes a cover away, a drag adds one, a kind is turned off, the picture is cut to the editor. The clipboard and the save dialog are not touched.
+
 ## Mouse and scrollbars
 
 These send real Windows mouse messages.
@@ -224,13 +260,19 @@ Clicks the Search Everywhere tabs and outside the popup, prints the classes and 
 
 Folder: empty. Writes `a.py` and `b.py`.
 
-Checks keys and menu entries that go through the keymap: `Enter` and `F4` on a file in the Project view open it, `Shift+F6`, `F5`, `F6` and `Delete` there start Rename, Copy, Move and Delete (not on the project root), `Alt+Insert` with no row selected and File → New… show the New menu, Copy Path (`Ctrl+Shift+C`) in the editor puts the file's path on the clipboard, Reload All from Disk (`Ctrl+Alt+Y`) picks up an outside edit before the disk poll does, and Tools lists Python Console and Python Packages. Then a right click below the last row of the Project view (a real Windows mouse message) opens the project root's menu, with the shortcuts from the keymap. Exits with code 1 on a failure.
+Checks keys and menu entries that go through the keymap: `Enter` and `F4` on a file in the Project view open it, `Shift+F6`, `F5`, `F6` and `Delete` there start Rename, Copy, Move and Delete (not on the project root), `Alt+Insert` with no row selected and File → New… show the New menu, Copy Path (`Ctrl+Shift+C`) in the editor puts the file's path on the clipboard, Reload All from Disk (`Ctrl+Alt+Y`) picks up an outside edit before the disk poll does, and Tools lists Python Console and Python Packages. Repeat Last Action does the last action again, and Find Action begins with it. Then a right click below the last row of the Project view (a real Windows mouse message) opens the project root's menu, with the shortcuts from the keymap. Exits with code 1 on a failure.
 
 ## Navigation and search
 
 ### `LITEBRISK_IDE_SMOKE_FIND=<text>`
 
 Searches the project for the text, prints the time to stderr (debug build) and opens the Find tool window.
+
+### `LITEBRISK_IDE_SMOKE_REPLACEFILES=1|hold`
+
+Folder: empty. Writes files with LF and CRLF, one that is not UTF-8, and changes one after the search.
+
+Checks: the preview of each change with a regular expression; one line and a whole file unticked; Replace All in open and closed files; the files left alone are named; one `Ctrl+Z` for all; Undo Replace in Files when a file was changed since.
 
 ## Code insight
 
@@ -490,7 +532,7 @@ Checks: JSON on one line is loaded, offered for formatting, formatted as one und
 
 Folder: empty. Writes a 40×20 `pic.png` and a `pack.zip` of two files.
 
-Checks: the picture opens in an image tab (no editor tab) that reads its size as 40 × 20; opening the archive adds no tab and offers Extract to “pack”, Open in System App and Cancel; Extract makes `pack/` with both files and the Project tree shows it; a second Extract would go to `pack (2)`. `=image` or `=archive` stays open on that step for `scripts/ui-shot.ps1`. PDF and office files are not opened here (that would start their system app); `file_open` unit tests cover which kind a file is.
+Checks: the picture opens in an image tab (no editor tab) that reads its size as 40 × 20; the archive opens as a tree, and its Extract All offers Extract to “pack”, Open in System App and Cancel; Extract makes `pack/` with both files and the Project tree shows it; a second Extract would go to `pack (2)`. `=image` or `=archive` stays open on that step for `scripts/ui-shot.ps1`. PDF and office files are not opened here (that would start their system app); `file_open` unit tests cover which kind a file is.
 
 ### `LITEBRISK_IDE_SMOKE_DOCS=1`
 
@@ -949,6 +991,12 @@ Folder: empty. Writes `app.py`, `pkg/`, `notes.md` and an ignored `build/`.
 
 Checks the TODO list, adding a TODO and saving, `Enter` navigation and collapsing. `=hold` leaves the window open.
 
+### `LITEBRISK_IDE_SMOKE_POWER=1`
+
+Folder: empty. The battery is told by hand; a smoke never follows the real one.
+
+Checks: on battery animations and usage counts stop and the pauses grow; a new file is listed but read only when a search needs it; the action turns the mode off and back to automatic; on the mains the index catches up.
+
 ## Memory
 
 ### `LITEBRISK_IDE_SMOKE_MEMBUDGET=1`
@@ -1007,7 +1055,7 @@ Folder: empty, with a Python interpreter. Writes `test_auto.py`, runs it as a un
 
 ### `LITEBRISK_IDE_SMOKE_SETTINGSZIP=1|export|import`
 
-Folder: empty; set `APPDATA` to an empty temporary folder. Writes settings, a keymap, a file template and a dictionary, opens Export Settings… (checks the parts offered) and writes the zip. Then changes the settings, deletes the keymap and the templates, imports the zip and checks that everything is back, that the replaced `settings.json` was kept as `settings.json.bak` and that the dialog asks for a restart for the dictionary. Exits with code 1 on a failure. `=export` / `=import` leave that dialog open, for screenshots.
+Folder: empty; set `APPDATA` to an empty temporary folder. Writes settings, a keymap, a tool window layout, two file templates (one with a token) and a dictionary, opens Export Settings… (checks the parts offered) and writes the zip. Then changes the settings, deletes the keymap and the templates, imports the zip and checks that everything is back except the template with the token, which stays out of the zip, that the replaced `settings.json` was kept as `settings.json.bak` and that the dialog asks for a restart for the dictionary. Exits with code 1 on a failure. `=export` / `=import` leave that dialog open, for screenshots.
 
 ### `LITEBRISK_IDE_SMOKE_LOOK=1|theme|presentation|myday|slider`
 

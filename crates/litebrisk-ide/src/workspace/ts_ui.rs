@@ -50,7 +50,7 @@ impl Workspace {
             }
             return;
         }
-        if self.lsp.ts.state != TyState::Unknown || !self.lsp.servers.may_start(TS) {
+        if self.lsp.ts.state != TyState::Unknown || self.light || !self.lsp.servers.may_start(TS) {
             return;
         }
         let Some(tsc) = typescript::find(&self.root) else {

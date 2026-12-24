@@ -8,6 +8,7 @@ use search::{Match, Options, Query, Results};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
+mod replace;
 mod tree;
 
 const LIMIT: usize = 10_000;
@@ -72,6 +73,13 @@ pub struct Find {
     dir: Option<String>,
     /// Replace All writing files without an editor in the background.
     replacing: Option<Replacing>,
+    /// The query of `results`, for what each match becomes.
+    query: Option<Arc<Query>>,
+    /// Replace in Files: the matches of `results` the user unticked.
+    unticked: std::collections::HashSet<usize>,
+    /// Replace in Files: text files the search leaves out and why, while the popup is open.
+    pub(super) unsearched: Vec<String>,
+    last_replace: Option<replace::LastReplace>,
 }
 
 /// A running Replace All in Files: the files without an editor, handled off the UI thread.
@@ -81,55 +89,6 @@ struct Replacing {
     total: usize,
     /// Set by Cancel: the files not reached yet are left alone.
     cancel: Arc<AtomicBool>,
-}
-
-/// What Replace All in Files did.
-#[derive(Debug, Default, PartialEq)]
-struct ReplaceOutcome {
-    occurrences: usize,
-    files: usize,
-    /// Files that could not be read or written (or, open in an editor, saved).
-    failed: Vec<String>,
-    /// Files left alone because the replace was cancelled first.
-    skipped: usize,
-    /// Files changed (by a save in an editor, or another program) between the read and the
-    /// write: left as they are, not overwritten.
-    changed: Vec<String>,
-}
-
-impl ReplaceOutcome {
-    fn add(&mut self, o: ReplaceOutcome) {
-        self.occurrences += o.occurrences;
-        self.files += o.files;
-        self.failed.extend(o.failed);
-        self.skipped += o.skipped;
-        self.changed.extend(o.changed);
-    }
-
-    /// The summary, and whether it reports a problem.
-    fn message(&self) -> (String, bool) {
-        let files = files_text;
-        let occurrences = if self.occurrences == 1 { tr("1 occurrence").to_string() } else { trf("{n} occurrences", &[("n", &self.occurrences.to_string())]) };
-        let mut msg = trf("Replaced {occurrences} in {files}", &[("occurrences", &occurrences), ("files", &files(self.files))]);
-        if self.skipped > 0 {
-            msg.push_str(&trf("; cancelled, {files} left unchanged", &[("files", &files(self.skipped))]));
-        }
-        let names = |files: &[String]| {
-            const SHOWN: usize = 5;
-            let mut names = files.iter().take(SHOWN).cloned().collect::<Vec<_>>().join(", ");
-            if files.len() > SHOWN {
-                names.push_str(&trf(" and {n} more", &[("n", &(files.len() - SHOWN).to_string())]));
-            }
-            names
-        };
-        if !self.failed.is_empty() {
-            msg.push_str(&trf("; could not change: {files}", &[("files", &names(&self.failed))]));
-        }
-        if !self.changed.is_empty() {
-            msg.push_str(&trf("; changed meanwhile, left alone: {files}", &[("files", &names(&self.changed))]));
-        }
-        (msg, self.skipped > 0 || !self.failed.is_empty() || !self.changed.is_empty())
-    }
 }
 
 /// "1 file" or "{n} files", in the interface language.
@@ -149,55 +108,6 @@ fn matches_text(n: usize, usages: bool) -> String {
         (_, false) => trf("{n} matches", &[("n", &n.to_string())]),
         (_, true) => trf("{n} usages", &[("n", &n.to_string())]),
     }
-}
-
-/// Replace `q` by `with` in each file of `targets` (path, name to report), reading and
-/// writing it directly. `before` keeps a file's old text (in Local History) before it is
-/// written. Checks `cancel` between files and counts the files handled in `done`. A file
-/// whose time or size changed after it was read (an editor saved it meanwhile) is not
-/// written: the replacement would undo that save.
-fn replace_in_files(
-    targets: &[(PathBuf, String)],
-    q: &Query,
-    with: &str,
-    cancel: &AtomicBool,
-    done: &AtomicUsize,
-    before: impl Fn(&Path, &str),
-) -> ReplaceOutcome {
-    let mut out = ReplaceOutcome::default();
-    for (i, (path, name)) in targets.iter().enumerate() {
-        if cancel.load(Ordering::Relaxed) {
-            out.skipped = targets.len() - i;
-            break;
-        }
-        let read_at = file_stamp(path);
-        match search::read_text(path) {
-            Some(text) => {
-                let (new, n) = q.replace(&text, with);
-                if n > 0 {
-                    before(path, &text);
-                    if read_at.is_none() || file_stamp(path) != read_at {
-                        out.changed.push(name.clone());
-                    } else if crate::editor::write_atomic(path, new.as_bytes()).is_ok() {
-                        out.occurrences += n;
-                        out.files += 1;
-                    } else {
-                        out.failed.push(name.clone());
-                    }
-                }
-            }
-            // It had matches when searched: since gone, or no longer text.
-            None => out.failed.push(name.clone()),
-        }
-        done.fetch_add(1, Ordering::Relaxed);
-    }
-    out
-}
-
-/// A file's modification time and size.
-fn file_stamp(p: &Path) -> Option<(std::time::SystemTime, u64)> {
-    let m = std::fs::metadata(p).ok()?;
-    Some((m.modified().ok()?, m.len()))
 }
 
 impl Find {
@@ -245,6 +155,10 @@ impl Find {
             dir: None,
             window: None,
             replacing: None,
+            query: None,
+            unticked: Default::default(),
+            unsearched: Vec::new(),
+            last_replace: None,
         }
     }
 
@@ -300,6 +214,11 @@ fn split_rel(rel: &str) -> (&str, &str) {
 
 /// A result line: leading whitespace trimmed, the match highlighted.
 fn match_line(m: &Match) -> gpui::Div {
+    match_line_as(m, None)
+}
+
+/// [`match_line`], and after the match what it becomes.
+fn match_line_as(m: &Match, new: Option<String>) -> gpui::Div {
     let trimmed = m.text.len() - m.text.trim_start().len();
     let cut = trimmed.min(m.hl.start);
     let t = &m.text[cut..];
@@ -312,7 +231,8 @@ fn match_line(m: &Match) -> gpui::Div {
         .overflow_hidden()
         .whitespace_nowrap()
         .child(t[..s].to_string())
-        .child(div().bg(Theme::search_hit()).rounded(px(2.)).child(t[s..e].to_string()))
+        .child(div().map(|d| if new.is_some() { d.bg(Theme::diff_deleted_word_bg()).line_through() } else { d.bg(Theme::search_hit()) }).rounded(px(2.)).child(t[s..e].to_string()))
+        .children(new.filter(|n| !n.is_empty()).map(|n| div().bg(Theme::diff_added_word_bg()).rounded(px(2.)).child(n.replace('\n', "⏎"))))
         .child(t[e..].to_string())
 }
 
@@ -330,6 +250,7 @@ impl Workspace {
         if self.find.open && self.find.replace_mode != replace {
             self.find.replace_mode = replace;
             self.find.field = if replace { Field::Replace } else { Field::Query };
+            self.schedule_search(cx);
             cx.notify();
             return;
         }
@@ -370,12 +291,14 @@ impl Workspace {
         f.cancel.store(true, Ordering::Relaxed);
         f.gen += 1;
         f.confirm_replace = false;
-        let gen = f.gen;
+        f.unsearched.clear();
+        let (gen, replace_mode) = (f.gen, f.replace_mode);
         if f.opts.query.is_empty() {
             f.results = Arc::new(Results::default());
             f.error = None;
             f.searching = false;
             f.preview = None;
+            f.unticked.clear();
             return;
         }
         let Some(files) = self.files.clone() else {
@@ -402,7 +325,7 @@ impl Workspace {
                 return;
             }
             let q = match Query::new(&opts) {
-                Ok(q) => q,
+                Ok(q) => Arc::new(q),
                 Err(e) => {
                     let _ = this.update(cx, |this, cx| {
                         if this.find.gen == gen {
@@ -415,11 +338,11 @@ impl Workspace {
                 }
             };
             let started = Instant::now();
-            let (f2, c2) = (files.clone(), cancel.clone());
+            let (f2, c2, q2) = (files.clone(), cancel.clone(), q.clone());
             let res = bg
                 .spawn(async move {
                     // The trigram index narrows the files to read; the results are the scan's.
-                    narrow.and_then(|n| n.search(&f2, &opts, &q, LIMIT, &c2)).unwrap_or_else(|| search::search(&f2.root, &f2.files, &q, LIMIT, &c2))
+                    narrow.and_then(|n| n.search(&f2, &opts, &q2, LIMIT, &c2)).unwrap_or_else(|| search::search(&f2.root, &f2.files, &q2, LIMIT, &c2))
                 })
                 .await;
             if cancel.load(Ordering::Relaxed) {
@@ -432,8 +355,13 @@ impl Workspace {
                 }
                 crate::stall::note("find: apply results");
                 let f = &mut this.find;
+                // Searched again because other files changed: the ticks hold.
+                if f.results.matches != res.matches || f.files.as_ref().is_none_or(|old| old.files != files.files) {
+                    f.unticked.clear();
+                }
                 f.results = Arc::new(res);
-                f.files = Some(files);
+                f.files = Some(files.clone());
+                f.query = Some(q.clone());
                 f.error = None;
                 f.searching = false;
                 f.took = took;
@@ -441,6 +369,24 @@ impl Workspace {
                 f.scroll.scroll_to_item(0, gpui::ScrollStrategy::Top);
                 this.load_preview();
                 cx.notify();
+            });
+            if !replace_mode {
+                return;
+            }
+            let left = bg
+                .spawn(async move {
+                    let left = search::unsearched(&files.root, &files.files, &q, LIMIT, &cancel);
+                    left.into_iter().map(|(i, why)| format!("{} ({})", files.files[i], match why {
+                        search::Unsearched::TooLarge => tr("too large"),
+                        search::Unsearched::NotUtf8 => tr("not UTF-8"),
+                    })).collect::<Vec<_>>()
+                })
+                .await;
+            let _ = this.update(cx, |this, cx| {
+                if this.find.gen == gen {
+                    this.find.unsearched = left;
+                    cx.notify();
+                }
             });
         })
         .detach();
@@ -510,7 +456,15 @@ impl Workspace {
         self.find.results.matches.iter().map(|m| format!("{}:{}", files.map(|f| f.files[m.file].clone()).unwrap_or_default(), m.line + 1)).collect()
     }
 
-    /// The files and texts of the Find window's results, for smokes.
+    /// The rows of Replace in Files: ticked, the match, what it becomes.
+    #[cfg(feature = "smoke")]
+    pub(super) fn smoke_replace_rows(&self) -> Vec<(bool, String, Option<String>)> {
+        let f = &self.find;
+        let new = |m| f.query.as_ref().and_then(|q| q.shown_as(m, &f.replace));
+        f.results.matches.iter().enumerate().map(|(i, m)| (!f.unticked.contains(&i), m.text[m.hl.clone()].to_string(), new(m))).collect()
+    }
+
+    /// The files and texts of the Find window's results.
     #[cfg(feature = "smoke")]
     pub(super) fn smoke_find_texts(&self) -> Vec<(String, String)> {
         let files = self.find.files.as_ref();
@@ -636,109 +590,6 @@ impl Workspace {
         true
     }
 
-    fn replace_all(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let f = &self.find;
-        let Some(files) = f.files.clone() else { return };
-        if f.results.matches.is_empty() {
-            return;
-        }
-        if f.results.truncated {
-            return self.show_toast(trf("More than {n} matches: narrow the search before replacing", &[("n", &LIMIT.to_string())]), true, cx);
-        }
-        let mut targets: Vec<usize> = f.results.matches.iter().map(|m| m.file).collect();
-        targets.dedup();
-        if !f.confirm_replace {
-            self.find.confirm_replace = true;
-            cx.notify();
-            return;
-        }
-        let q = match Query::new(&f.effective_opts()) {
-            Ok(q) => q,
-            Err(e) => return self.show_toast(e, true, cx),
-        };
-        if self.find.replacing.is_some() {
-            return self.show_toast(tr("Replace All is still running: wait for it, or cancel it in the status bar").into(), true, cx);
-        }
-        let with = f.replace.clone();
-        let mut out = ReplaceOutcome::default();
-        // Open documents are changed through the editor, on this thread, so the replacement
-        // can be undone; there are few of them. The rest is read and written in the background.
-        let open_editors = self.file_editors(cx);
-        let mut closed = Vec::new();
-        for fi in targets {
-            let path = files.root.join(&files.files[fi]);
-            let name = files.files[fi].clone();
-            let Some(ed) = open_editors.iter().find(|e| e.read(cx).path.as_deref() == Some(path.as_path())) else {
-                closed.push((path, name));
-                continue;
-            };
-            ed.update(cx, |e, cx| {
-                let (new, n) = q.replace(&e.buffer.text(), &with);
-                if n == 0 {
-                    return;
-                }
-                e.buffer.set_text(&new);
-                cx.notify();
-                // Not written (changed on disk, or an error): the edit stays in the editor, and
-                // the file is reported rather than counted as done.
-                if matches!(e.save(), Ok(true)) {
-                    out.occurrences += n;
-                    out.files += 1;
-                } else {
-                    out.failed.push(name);
-                }
-            });
-        }
-        self.find.open = false;
-        self.focus_editor(window, cx);
-        if closed.is_empty() {
-            return self.replace_finished(out, cx);
-        }
-        let job = Replacing { done: Arc::new(AtomicUsize::new(0)), total: closed.len(), cancel: Arc::new(AtomicBool::new(false)) };
-        let (done, cancel) = (job.done.clone(), job.cancel.clone());
-        self.find.replacing = Some(job);
-        self.status = tr("Replacing in files…").into();
-        let bg = cx.background_executor().clone();
-        let work = bg.spawn(async move {
-            // Closed files have no undo: Local History keeps the old text.
-            let bg_out = replace_in_files(&closed, &q, &with, &cancel, &done, |p, t| history::record(p, t, history::Label::BeforeRefactor));
-            out.add(bg_out);
-            out
-        });
-        cx.spawn(async move |this, cx| {
-            // Progress in the status bar while the files are written.
-            let mut work = std::pin::pin!(work);
-            loop {
-                let tick = bg.timer(Duration::from_millis(150));
-                match futures::future::select(work.as_mut(), std::pin::pin!(tick)).await {
-                    futures::future::Either::Left((out, _)) => {
-                        let _ = this.update(cx, |this, cx| {
-                            this.find.replacing = None;
-                            this.replace_finished(out, cx);
-                        });
-                        return;
-                    }
-                    futures::future::Either::Right(_) => {
-                        if this.update(cx, |_, cx| cx.notify()).is_err() {
-                            return;
-                        }
-                    }
-                }
-            }
-        })
-        .detach();
-        cx.notify();
-    }
-
-    fn replace_finished(&mut self, out: ReplaceOutcome, cx: &mut Context<Self>) {
-        let (msg, error) = out.message();
-        self.status = msg.clone();
-        self.show_toast(msg, error, cx);
-        self.refresh_git(cx);
-        self.schedule_search(cx);
-        cx.notify();
-    }
-
     /// Replace All in Files while it runs in the background: "Replacing 12 / 340" and Cancel,
     /// for the status bar.
     pub(super) fn render_replace_progress(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
@@ -827,6 +678,7 @@ impl Workspace {
                 research = true;
             }
             "a" if m.alt && self.find.replace_mode => return self.replace_all(window, cx),
+            "e" if m.alt && self.find.replace_mode => self.find.toggle_tick(self.find.selected, m.shift),
             "f" | "r" if m.control && m.shift => {
                 let replace = k.key == "r";
                 return self.open_find(replace, window, cx);
@@ -1033,6 +885,9 @@ impl Workspace {
                     .map(|i| {
                         let m = &f.results.matches[i];
                         let (name, _) = split_rel(f.rel(m));
+                        let ticked = !f.unticked.contains(&i);
+                        // What the match becomes; "…" where one line does not tell.
+                        let new = (f.replace_mode && ticked).then(|| f.query.as_ref().and_then(|q| q.shown_as(m, &f.replace)).unwrap_or_else(|| "…".into()));
                         div()
                             .id(("fr", i))
                             .h(ui_px(ROW_H))
@@ -1057,7 +912,14 @@ impl Workspace {
                                 }
                                 cx.notify();
                             }))
-                            .child(match_line(m).flex_1().font_family(mono_font()).text_size(ui_px(12.5)))
+                            .when(f.replace_mode, |d| {
+                                d.child(crate::ui_kit::checkbox(("fr-tick", i), ticked, false, "", "").on_click(cx.listener(move |this, e: &ClickEvent, _, cx| {
+                                    this.find.toggle_tick(i, e.modifiers().shift);
+                                    cx.stop_propagation();
+                                    cx.notify();
+                                })))
+                            })
+                            .child(match_line_as(m, new).flex_1().font_family(mono_font()).text_size(ui_px(12.5)).when(!ticked && f.replace_mode, |d| d.text_color(Theme::text_dim())))
                             .child(
                                 div()
                                     .flex_shrink_0()
@@ -1112,7 +974,10 @@ impl Workspace {
 
         let replace_bar = f.replace_mode.then(|| {
             let label = if f.confirm_replace {
-                trf("Confirm: replace {n} in {files} files", &[("n", &n.to_string()), ("files", &f.results.files_with_matches.to_string())])
+                {
+                    let (n, files) = f.ticked();
+                    trf("Confirm: replace {n} in {files}", &[("n", &n.to_string()), ("files", &files_text(files))])
+                }
             } else {
                 format!("{}  Alt+A", tr("Replace All"))
             };
@@ -1176,6 +1041,16 @@ impl Workspace {
                         .children(replace_bar)
                         .child(div().h(ui_px(6.)))
                         .child(list)
+                        .when(f.replace_mode && !f.unsearched.is_empty(), |d| {
+                            d.child(
+                                div()
+                                    .px(px(14.))
+                                    .py(px(4.))
+                                    .text_size(ui_px(12.))
+                                    .text_color(Theme::warning())
+                                    .child(trf("Not searched, so not changed: {files}", &[("files", &replace::some_names(&f.unsearched))])),
+                            )
+                        })
                         .children(preview)
                         .child(
                             div()
@@ -1191,6 +1066,7 @@ impl Workspace {
                                 .child(format!("Enter — {}", tr("open")))
                                 .child(format!("Ctrl+Enter — {}", tr("open in Find window")))
                                 .child(format!("Tab — {}", tr("next field")))
+                                .when(f.replace_mode, |d| d.child(format!("Alt+E — {}", tr("tick or untick"))).child(format!("Alt+Shift+E — {}", tr("the whole file"))))
                                 .child(format!("Esc — {}", tr("close"))),
                         ),
                 )
@@ -1374,88 +1250,5 @@ impl Workspace {
             )
             .child(list)
             .into_any_element()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn query(q: &str) -> Query {
-        Query::new(&Options { query: q.into(), case_sensitive: true, ..Options::default() }).unwrap()
-    }
-
-    #[test]
-    fn replace_in_files_reports_partial_failures_and_keeps_old_text() {
-        let dir = std::env::temp_dir().join(format!("litebrisk-replace-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let (a, b, gone) = (dir.join("a.py"), dir.join("b.py"), dir.join("gone.py"));
-        std::fs::write(&a, "old = 1\r\nprint(old)\r\n").unwrap();
-        std::fs::write(&b, "nothing here\n").unwrap();
-        let targets: Vec<(PathBuf, String)> =
-            [&a, &b, &gone].iter().map(|p| (p.to_path_buf(), p.file_name().unwrap().to_string_lossy().into_owned())).collect();
-        let (cancel, done) = (AtomicBool::new(false), AtomicUsize::new(0));
-        let kept = std::cell::RefCell::new(Vec::new());
-        let out = replace_in_files(&targets, &query("old"), "new", &cancel, &done, |p, t| kept.borrow_mut().push((p.to_path_buf(), t.to_string())));
-        assert_eq!(out, ReplaceOutcome { occurrences: 2, files: 1, failed: vec!["gone.py".into()], skipped: 0, changed: vec![] });
-        assert_eq!(done.load(Ordering::Relaxed), 3);
-        // Line endings as they were; the old text went to Local History first.
-        assert_eq!(std::fs::read_to_string(&a).unwrap(), "new = 1\r\nprint(new)\r\n");
-        assert_eq!(kept.into_inner(), vec![(a.clone(), "old = 1\r\nprint(old)\r\n".to_string())]);
-        let (msg, problem) = out.message();
-        assert!(problem && msg.contains("could not change: gone.py"), "{msg}");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn cancelled_replace_leaves_the_rest_alone() {
-        let dir = std::env::temp_dir().join(format!("litebrisk-replace-cancel-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let targets: Vec<(PathBuf, String)> = (0..4)
-            .map(|i| {
-                let p = dir.join(format!("f{i}.txt"));
-                std::fs::write(&p, "old").unwrap();
-                (p, format!("f{i}.txt"))
-            })
-            .collect();
-        let (cancel, done) = (AtomicBool::new(false), AtomicUsize::new(0));
-        // Cancel arrives while the second file is written.
-        let out = replace_in_files(&targets, &query("old"), "new", &cancel, &done, |p, _| {
-            if p.ends_with("f1.txt") {
-                cancel.store(true, Ordering::Relaxed);
-            }
-        });
-        assert_eq!(out, ReplaceOutcome { occurrences: 2, files: 2, failed: vec![], skipped: 2, changed: vec![] });
-        let texts: Vec<String> = targets.iter().map(|(p, _)| std::fs::read_to_string(p).unwrap()).collect();
-        assert_eq!(texts, ["new", "new", "old", "old"]);
-        let (msg, problem) = out.message();
-        assert!(problem && msg.contains("cancelled, 2 files left unchanged"), "{msg}");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn a_file_saved_between_read_and_write_is_left_alone() {
-        let dir = std::env::temp_dir().join(format!("litebrisk-replace-raced-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let (a, b) = (dir.join("a.py"), dir.join("b.py"));
-        std::fs::write(&a, "old = 1\n").unwrap();
-        std::fs::write(&b, "old = 2\n").unwrap();
-        let targets: Vec<(PathBuf, String)> = [&a, &b].iter().map(|p| (p.to_path_buf(), p.file_name().unwrap().to_string_lossy().into_owned())).collect();
-        let (cancel, done) = (AtomicBool::new(false), AtomicUsize::new(0));
-        // An editor saves `a` after the worker read it.
-        let out = replace_in_files(&targets, &query("old"), "new", &cancel, &done, |p, _| {
-            if p.ends_with("a.py") {
-                std::fs::write(p, "old = 1  # saved in the editor\n").unwrap();
-            }
-        });
-        assert_eq!(out, ReplaceOutcome { occurrences: 1, files: 1, failed: vec![], skipped: 0, changed: vec!["a.py".into()] });
-        assert_eq!(std::fs::read_to_string(&a).unwrap(), "old = 1  # saved in the editor\n");
-        assert_eq!(std::fs::read_to_string(&b).unwrap(), "new = 2\n");
-        let (msg, problem) = out.message();
-        assert!(problem && msg.contains("changed meanwhile, left alone: a.py"), "{msg}");
-        let _ = std::fs::remove_dir_all(&dir);
     }
 }

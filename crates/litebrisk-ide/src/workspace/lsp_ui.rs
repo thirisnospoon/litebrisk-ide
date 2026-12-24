@@ -105,7 +105,7 @@ impl Workspace {
             }
             return;
         }
-        if self.lsp.state != TyState::Unknown || !self.lsp.servers.may_start(TY) {
+        if self.lsp.state != TyState::Unknown || self.light || !self.lsp.servers.may_start(TY) {
             return;
         }
         // The project interpreter is known before every Python on the machine has been probed
@@ -786,6 +786,8 @@ impl Workspace {
             E::Live(cmd) => self.live_cmd(&ed, cmd, cx),
             E::ShowProblems
             | E::ShowContextActions
+            | E::SaveAsAdministrator
+            | E::ChooseEncoding
             | E::ContextMenu(_)
             | E::BreakpointsChanged
             | E::EditBreakpoint(_)

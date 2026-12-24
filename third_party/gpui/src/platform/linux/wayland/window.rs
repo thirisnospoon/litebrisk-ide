@@ -1027,6 +1027,11 @@ impl PlatformWindow for WaylandWindow {
         state.surface.commit();
     }
 
+    // litebrisk
+    fn picture(&self, scene: &Scene) -> anyhow::Result<image::RgbImage> {
+        self.borrow_mut().renderer.picture(scene)
+    }
+
     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {
         let state = self.borrow();
         state.renderer.sprite_atlas().clone()

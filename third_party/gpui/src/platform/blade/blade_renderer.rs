@@ -657,7 +657,73 @@ impl BladeRenderer {
             self.surface.acquire_frame()
         };
         self.command_encoder.init_texture(frame.texture());
+        self.encode(scene, frame.texture_view());
+        self.command_encoder.present(frame);
+        self.submit();
+    }
 
+    /// litebrisk: the scene as pixels, drawn into a texture of its own.
+    pub fn picture(&mut self, scene: &Scene) -> anyhow::Result<image::RgbImage> {
+        let size = self.surface_config.size;
+        let format = self.surface.info().format;
+        let red_first = match format {
+            gpu::TextureFormat::Rgba8Unorm | gpu::TextureFormat::Rgba8UnormSrgb => true,
+            gpu::TextureFormat::Bgra8Unorm | gpu::TextureFormat::Bgra8UnormSrgb => false,
+            other => anyhow::bail!("no picture of a window in the format {other:?}"),
+        };
+        self.wait_for_gpu();
+        let (texture, view) =
+            create_path_intermediate_texture(&self.gpu, format, size.width, size.height);
+        // Rows start at multiples of 256 bytes, which every GPU can copy to.
+        let row = (size.width * 4).next_multiple_of(256);
+        let buffer = self.gpu.create_buffer(gpu::BufferDesc {
+            name: "picture",
+            size: u64::from(row) * u64::from(size.height),
+            memory: gpu::Memory::Shared,
+        });
+        self.command_encoder.start();
+        self.atlas.before_frame(&mut self.command_encoder);
+        self.command_encoder.init_texture(texture);
+        self.encode(scene, view);
+        {
+            use gpu::traits::TransferEncoder as _;
+            self.command_encoder
+                .transfer("picture")
+                .copy_texture_to_buffer(texture.into(), buffer.into(), row, size);
+        }
+        self.submit();
+        // `submit` waits for the frame before; this one has to be ready too.
+        let done = match &self.last_sync_point {
+            Some(point) => self.gpu.wait_for(point, MAX_FRAME_TIME_MS),
+            None => true,
+        };
+        let mut out = image::RgbImage::new(size.width, size.height);
+        if done {
+            for (y, to) in out.chunks_exact_mut(size.width as usize * 3).enumerate() {
+                let from = unsafe {
+                    std::slice::from_raw_parts(
+                        buffer.data().add(y * row as usize),
+                        size.width as usize * 4,
+                    )
+                };
+                for (to, p) in to.chunks_exact_mut(3).zip(from.chunks_exact(4)) {
+                    to.copy_from_slice(&if red_first {
+                        [p[0], p[1], p[2]]
+                    } else {
+                        [p[2], p[1], p[0]]
+                    });
+                }
+            }
+        }
+        self.wait_for_gpu();
+        self.gpu.destroy_buffer(buffer);
+        self.gpu.destroy_texture_view(view);
+        self.gpu.destroy_texture(texture);
+        anyhow::ensure!(done, "the GPU did not answer");
+        Ok(out)
+    }
+
+    fn encode(&mut self, scene: &Scene, target: gpu::TextureView) {
         let globals = GlobalParams {
             viewport_size: [
                 self.surface_config.size.width as f32,
@@ -674,7 +740,7 @@ impl BladeRenderer {
             "main",
             gpu::RenderTargetSet {
                 colors: &[gpu::RenderTarget {
-                    view: frame.texture_view(),
+                    view: target,
                     init_op: gpu::InitOp::Clear(gpu::TextureColor::TransparentBlack),
                     finish_op: gpu::FinishOp::Store,
                 }],
@@ -724,7 +790,7 @@ impl BladeRenderer {
                         "main",
                         gpu::RenderTargetSet {
                             colors: &[gpu::RenderTarget {
-                                view: frame.texture_view(),
+                                view: target,
                                 init_op: gpu::InitOp::Load,
                                 finish_op: gpu::FinishOp::Store,
                             }],
@@ -912,9 +978,9 @@ impl BladeRenderer {
                 }
             }
         }
-        drop(pass);
+    }
 
-        self.command_encoder.present(frame);
+    fn submit(&mut self) {
         let sync_point = self.gpu.submit(&mut self.command_encoder);
 
         profiling::scope!("finish");

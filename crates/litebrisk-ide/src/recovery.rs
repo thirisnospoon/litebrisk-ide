@@ -95,7 +95,11 @@ pub fn write_in(dir: &Path, root: &Path, path: &Path, text: &str, epoch: u64) ->
     let snap = Snapshot { path: path.to_path_buf(), text: text.to_string(), at: now(), root: root.to_path_buf(), pid };
     let file = file_for(dir, pid, path);
     let tmp = file.with_extension(format!("{}.tmp", TMP.fetch_add(1, Ordering::Relaxed)));
-    std::fs::write(&tmp, serde_json::to_vec(&snap).map_err(std::io::Error::other)?)?;
+    if let Err(e) = std::fs::write(&tmp, serde_json::to_vec(&snap).map_err(std::io::Error::other)?) {
+        // A full disk leaves a part of it.
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e);
+    }
     let mut guard = epochs();
     if *epoch_of(&mut guard, dir) != epoch {
         drop(guard);

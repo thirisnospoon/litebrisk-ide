@@ -3,7 +3,7 @@
 use super::super::PopupKind;
 use super::page::{check, group, page, row, Control, Page};
 use i18n::{mark, tr};
-use settings::ShownShortcuts;
+use settings::{PowerSaving, ShownShortcuts};
 
 pub(super) const PAGES: &[Page] = &[
     page("behavior", mark("Appearance & Behavior"), 0, &[]),
@@ -119,6 +119,19 @@ pub(super) const PAGES: &[Page] = &[
                     check("my_day", mark("Count lines, tests, commits and time"), mark("(for Help › My Productivity; kept only on this computer)"), |s| &mut s.my_day)
                         .words("statistics"),
                 ],
+            ),
+            group(
+                mark("Power"),
+                &[row(
+                    "power_saving",
+                    mark("Save power"),
+                    Control::Choice {
+                        names: || vec![tr("Automatic on battery").into(), tr("On").into(), tr("Off").into()],
+                        at: |s| PowerSaving::ALL.iter().position(|p| *p == s.power_saving).unwrap_or(0),
+                        set: |s, i| s.power_saving = PowerSaving::ALL[i],
+                    },
+                )
+                .words("battery laptop slow animations indexing")],
             ),
             group(
                 mark("Projects"),

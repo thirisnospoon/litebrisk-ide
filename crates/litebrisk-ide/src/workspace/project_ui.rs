@@ -113,7 +113,7 @@ pub(super) struct SymRef<'a> {
 /// The symbol index ([`index::SymbolIndex`]): read back from Litebrisk IDE's cache when the
 /// project opens, then built again over the project's files (parsing only what changed) and
 /// saved. Its files are those of `Symbols::files`, in the same order.
-pub(super) struct SymIndex(index::SymbolIndex);
+pub(super) struct SymIndex(pub(super) index::SymbolIndex);
 
 impl SymIndex {
     #[cfg(feature = "smoke")]
@@ -673,15 +673,17 @@ impl Workspace {
         };
         // The new window keeps this one's current folder, not the project: Windows looks
         // for DLLs and programs started by bare name in a process's current folder.
+        let project = project_folder(p);
         let spawned = std::process::Command::new(exe)
-            .arg(p)
+            .arg(&project)
+            // Named beside its folder: a file alone would get a light window.
+            .args(p.is_file().then_some(p))
             .stdin(std::process::Stdio::null())
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
             .spawn();
         match spawned {
             Ok(_) => {
-                let project = project_folder(p);
                 remember_project(&project);
                 if !new_window {
                     cx.quit();

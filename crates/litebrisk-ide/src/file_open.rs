@@ -1,7 +1,7 @@
 //! Files that are not text: what opening one does, and Extract for archives. Pictures open
 //! in an image tab, office documents in a read-only view (`document_view.rs`) or, like PDF, in
 //! the system's app for them,
-//! and an archive asks to be extracted next to itself. Nothing here adds to the binary: the
+//! and an archive as a folder (`archive_view.rs`), or it asks to be extracted next to itself. Nothing here adds to the binary: the
 //! picture decoders come with gpui, `zip` with the settings export, and other archives go
 //! through the system's `tar` (bsdtar on Windows 10 and later: tar, gzip, bzip2, xz, 7z, rar).
 
@@ -59,8 +59,11 @@ pub fn extract_dir(archive: &Path) -> PathBuf {
 /// that would land outside `dir` (`..`, absolute paths) are refused by both ways.
 pub fn extract(archive: &Path, dir: &Path) -> Result<usize, String> {
     std::fs::create_dir_all(dir).map_err(|e| i18n::trf("Cannot create {path}: {error}", &[("path", &dir.display().to_string()), ("error", &e.to_string())]))?;
-    let zip = archive.extension().is_some_and(|e| ["zip", "whl", "jar"].iter().any(|z| e.eq_ignore_ascii_case(z)));
-    let result = if zip { extract_zip(archive, dir).or_else(|e| extract_tar(archive, dir).map_err(|_| e)) } else { extract_tar(archive, dir) };
+    let result = match archive::unpack(archive, dir, MAX_UNPACKED) {
+        // Packed by a method the system's program may know.
+        Err(archive::Error::Unsupported(_)) => extract_tar(archive, dir),
+        r => r.map_err(|e| crate::archive_view::say(&e)),
+    };
     match result {
         Ok(()) => Ok(count_files(dir)),
         Err(e) => {
@@ -73,11 +76,8 @@ pub fn extract(archive: &Path, dir: &Path) -> Result<usize, String> {
     }
 }
 
-fn extract_zip(archive: &Path, dir: &Path) -> Result<(), String> {
-    let f = std::fs::File::open(archive).map_err(|e| e.to_string())?;
-    let mut z = zip::ZipArchive::new(f).map_err(|e| e.to_string())?;
-    z.extract(dir).map_err(|e| e.to_string())
-}
+/// An archive that unpacks to more than this is no project and no package.
+const MAX_UNPACKED: u64 = 32 << 30;
 
 fn extract_tar(archive: &Path, dir: &Path) -> Result<(), String> {
     // Windows' own bsdtar, not a GNU tar from Git or MSYS ahead of it on PATH: that one
@@ -88,7 +88,12 @@ fn extract_tar(archive: &Path, dir: &Path) -> Result<(), String> {
         PathBuf::from("tar")
     };
     let mut cmd = platform::process::command(&tar);
-    cmd.arg("-xf").arg(archive).arg("-C").arg(dir);
+    if cfg!(windows) {
+        // It opens no path with letters of another alphabet: it gets the archive as its input.
+        cmd.args(["-xf", "-"]).stdin(std::fs::File::open(archive).map_err(|e| e.to_string())?).current_dir(dir);
+    } else {
+        cmd.arg("-xf").arg(archive).arg("-C").arg(dir);
+    }
     let out = cmd.output().map_err(|e| i18n::trf("Cannot run {program}: {error}", &[("program", &tar.display().to_string()), ("error", &e.to_string())]))?;
     if out.status.success() {
         return Ok(());

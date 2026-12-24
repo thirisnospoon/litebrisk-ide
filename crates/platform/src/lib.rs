@@ -9,6 +9,7 @@ pub mod clock;
 #[cfg(windows)]
 mod com;
 pub mod dirs;
+pub mod elevate;
 pub mod fonts;
 pub mod fs;
 pub mod install;
@@ -18,6 +19,7 @@ pub mod locale;
 pub mod odbc;
 pub mod os;
 pub mod port;
+pub mod power;
 pub mod process;
 pub mod python;
 pub mod screen;

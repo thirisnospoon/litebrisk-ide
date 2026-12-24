@@ -43,6 +43,14 @@ fn labels(ids: &[&str]) -> String {
     ids.iter().filter_map(|id| transfer::part(id)).map(|p| tr(p.label)).collect::<Vec<_>>().join(", ")
 }
 
+/// Whether a file of the settings folder holds what Hide Secrets would hide, whether that is
+/// switched on or not.
+fn has_secret(name: &Path, text: &str) -> bool {
+    use crate::editor::secrets;
+    let pem = text.contains("PRIVATE KEY-----");
+    pem || text.lines().any(|l| !secrets::scan_part(l, secrets::env_like(Some(name)), false).is_empty())
+}
+
 impl Workspace {
     pub(super) fn transfer_open(&self) -> bool {
         self.transfer.is_some()
@@ -100,13 +108,17 @@ impl Workspace {
     /// Writes the zip (the dialog closes on success).
     pub(super) fn export_settings_to(&mut self, ids: &[&str], to: &Path, cx: &mut Context<Self>) {
         let to = if to.extension().is_none() { to.with_extension("zip") } else { to.to_path_buf() };
-        match transfer::export(&db::config_dir(), ids, &to) {
-            Ok(n) => {
+        match transfer::export(&db::config_dir(), ids, &to, has_secret) {
+            Ok(transfer::Exported { files: n, left_out }) => {
                 self.transfer = None;
                 let args = [("parts", labels(ids)), ("n", n.to_string()), ("path", to.display().to_string())];
                 let args: Vec<(&str, &str)> = args.iter().map(|(k, v)| (*k, v.as_str())).collect();
                 self.status = if n == 1 { trf("Exported {parts} ({n} file) to {path}", &args) } else { trf("Exported {parts} ({n} files) to {path}", &args) };
-                self.show_toast(trf("Settings exported to {path}", &[("path", &to.display().to_string())]), false, cx);
+                let mut msg = trf("Settings exported to {path}", &[("path", &to.display().to_string())]);
+                if !left_out.is_empty() {
+                    msg = format!("{msg}. {}", trf("Left out, with a password or token inside: {files}", &[("files", &left_out.join(", "))]));
+                }
+                self.show_toast(msg, !left_out.is_empty(), cx);
             }
             Err(e) => self.show_toast(trf("Cannot export settings: {e}", &[("e", &e.to_string())]), true, cx),
         }

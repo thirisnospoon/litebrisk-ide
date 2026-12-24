@@ -2,10 +2,11 @@
 //! `--version`, `--help`, and on Linux `--install` / `--uninstall` (Windows has the setup).
 //! Anything else is a file or folder to open.
 
-const HELP: &str = "usage: litebrisk-ide [FILE | FOLDER]
+const HELP: &str = "usage: litebrisk-ide [FILE | FOLDER [FILE]]
 
-Opens FOLDER as a project, or FILE in the project around it. Without an argument the last
-project opens again.
+Opens FOLDER as a project (and FILE in it), or FILE alone: in the window whose project holds
+it, else in a light window with an editor only. Without an argument the last project opens
+again.
 
 options:
   --install     install this copy for the current user (Linux): the program goes to

@@ -1484,6 +1484,11 @@ impl PlatformWindow for X11Window {
         inner.renderer.draw(scene);
     }
 
+    // litebrisk
+    fn picture(&self, scene: &Scene) -> anyhow::Result<image::RgbImage> {
+        self.0.state.borrow_mut().renderer.picture(scene)
+    }
+
     fn sprite_atlas(&self) -> Arc<dyn PlatformAtlas> {
         let inner = self.0.state.borrow();
         inner.renderer.sprite_atlas().clone()

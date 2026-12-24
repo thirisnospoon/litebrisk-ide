@@ -31,9 +31,11 @@ impl Workspace {
         let _ = std::fs::create_dir_all(cfg.join("fileTemplates"));
         let _ = std::fs::write(cfg.join("fileTemplates").join("Python Script.py"), "# ${NAME}\n");
         let _ = std::fs::write(cfg.join("dictionary.txt"), "litebrisk\n");
+        let _ = std::fs::write(cfg.join("tool-layouts.json"), "{\"layouts\": []}");
+        let _ = std::fs::write(cfg.join("fileTemplates").join("Token.py"), "API_TOKEN = \"ghp_aB3dE5fG7hI9jK1lM3nO5pQ7rS9tU1vW3xY5\"\n");
         self.dispatch(keymap::Action::ExportSettings, window, cx);
         let offered: Vec<&str> = self.transfer.as_ref().map(|t| t.part_ids()).unwrap_or_default();
-        check(offered == ["settings", "keymap", "file-templates", "dictionary"], format!("export offers {offered:?}"));
+        check(offered == ["settings", "keymap", "file-templates", "layouts", "dictionary"], format!("export offers {offered:?}"));
         if which == "export" {
             return;
         }
@@ -59,6 +61,7 @@ impl Workspace {
         let now = settings::current();
         check(now.theme == "nord" && (now.font_size - 15.0).abs() < 0.01, format!("settings back: theme={} font {}", now.theme, now.font_size));
         check(cfg.join("keymap.json").is_file() && cfg.join("fileTemplates").join("Python Script.py").is_file(), "keymap and file template back".into());
+        check(!cfg.join("fileTemplates").join("Token.py").exists(), "the template with a token stayed behind".into());
         check(cfg.join("settings.json.bak").is_file(), "the replaced settings.json kept as settings.json.bak".into());
         let done = self.transfer.as_ref().and_then(|t| t.done_message()).unwrap_or_default();
         check(done.0.contains("after a restart") && done.1, format!("result {done:?}"));

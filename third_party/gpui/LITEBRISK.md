@@ -90,6 +90,11 @@ nothing while another program (clipboard history, a remote desktop) was reading 
 `open_clipboard` in `src/platform/windows/clipboard.rs` tries again for up to 0.1 s. Marked
 `litebrisk:`.
 
+A picture of a window: `Window::picture` draws the window anew, reads the pixels back from the
+renderer (`picture` in `directx_renderer.rs` and `blade_renderer.rs`) and lists the texts it
+painted (`PaintedText` in `src/text_system/line.rs`), so the IDE makes Clean Screenshot without
+reading the screen. Marked `litebrisk:`.
+
 Text measured twice: `TextLayout::layout` in `src/elements/text.rs` cut its text runs to the
 shortened text of one width and used them again for another. With a character of several bytes
 at the old end (`”`, Cyrillic) the program ended. It cuts a copy now. Marked `litebrisk:`.
