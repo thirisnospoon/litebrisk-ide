@@ -2,6 +2,7 @@
 //! left out. What was replaced is kept as small [`Change`]s, enough to take it back.
 
 use crate::{Match, Query};
+use std::ops::Range;
 
 /// A match by its place: line, char column in it.
 pub type Place = (usize, usize);
@@ -14,6 +15,19 @@ pub struct Change {
     old: String,
 }
 
+/// `text` with each range of `edits` (in the order of the text, none inside another) replaced.
+pub fn replaced(text: &str, edits: &[(Range<usize>, String)]) -> (String, Vec<Change>) {
+    let (mut out, mut changes, mut from) = (String::with_capacity(text.len()), Vec::with_capacity(edits.len()), 0);
+    for (range, new) in edits {
+        out.push_str(&text[from..range.start]);
+        changes.push(Change { at: out.len(), len: new.len(), old: text[range.clone()].to_string() });
+        out.push_str(new);
+        from = range.end;
+    }
+    out.push_str(&text[from..]);
+    (out, changes)
+}
+
 impl Query {
     /// Replaces the matches of `text` for which `shown` says true. None when the matches of
     /// `text` are not exactly those of `shown`: it is another text than the one shown.
@@ -23,16 +37,9 @@ impl Query {
         if found.len() != shown.len() || found.iter().zip(shown).any(|(m, (place, _))| (m.line, m.col.start) != *place) {
             return None;
         }
-        let (mut out, mut changes, mut from) = (String::with_capacity(text.len()), Vec::new(), 0);
-        for (range, _) in self.ranges(text, shown.len()).into_iter().zip(shown).filter(|(_, (_, take))| *take) {
-            out.push_str(&text[from..range.start]);
-            let new = self.expand(text, range.clone(), with);
-            changes.push(Change { at: out.len(), len: new.len(), old: text[range.clone()].to_string() });
-            out.push_str(&new);
-            from = range.end;
-        }
-        out.push_str(&text[from..]);
-        Some((out, changes))
+        let ticked = self.ranges(text, shown.len()).into_iter().zip(shown).filter(|(_, (_, take))| *take);
+        let edits: Vec<_> = ticked.map(|(range, _)| (range.clone(), self.expand(text, range, with))).collect();
+        Some(replaced(text, &edits))
     }
 
     /// What the match `m` becomes, from the line kept with it. None when that takes more than
@@ -48,7 +55,7 @@ impl Query {
     }
 }
 
-/// `text`, which [`Query::replace_shown`] made with `changes`, as it was before.
+/// `text`, which [`replaced`] made with `changes`, as it was before.
 pub fn undo(text: &str, changes: &[Change]) -> Option<String> {
     let (mut out, mut from) = (String::with_capacity(text.len()), 0);
     for c in changes {

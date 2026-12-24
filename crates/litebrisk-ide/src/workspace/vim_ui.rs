@@ -146,6 +146,13 @@ impl Workspace {
         self.keep_settings(&s, window);
     }
 
+    pub(super) fn toggle_focus_mode(&mut self, window: &mut Window) {
+        let mut s = settings::current();
+        s.focus_mode = !s.focus_mode;
+        self.status = if s.focus_mode { tr("Focus mode is on") } else { tr("Focus mode is off") }.into();
+        self.keep_settings(&s, window);
+    }
+
     /// `:e name`: a file of the project, or any by its full path.
     fn vim_open(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
         let path = self.root.join(name);

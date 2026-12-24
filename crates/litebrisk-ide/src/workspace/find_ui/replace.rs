@@ -4,14 +4,45 @@
 
 use super::*;
 use search::replace::{undo, Change, Place};
+use std::collections::BTreeMap;
 use std::hash::{BuildHasher as _, RandomState};
 
 /// A file to change: its path, the name to report, and its matches as they were shown, with
 /// whether each is ticked.
-pub(super) struct Target {
+pub(super) struct Shown {
     path: PathBuf,
     name: String,
     shown: Vec<(Place, bool)>,
+}
+
+/// A file without an editor to change; `index` is its place among all the files.
+struct Target {
+    index: usize,
+    path: PathBuf,
+    name: String,
+}
+
+/// What a replacement makes of one file's text.
+#[derive(Default)]
+pub(in crate::workspace) struct Rewritten {
+    /// None when it stays as it is.
+    pub text: Option<String>,
+    /// How to take `text` back.
+    pub changes: Vec<Change>,
+    pub occurrences: usize,
+    /// It is not the text the matches were found in.
+    pub stale: bool,
+    /// Matches left alone, each by its reason.
+    pub left: Vec<&'static str>,
+}
+
+impl Rewritten {
+    fn of_query(q: &Query, with: &str, text: &str, shown: &[(Place, bool)]) -> Rewritten {
+        match q.replace_shown(text, with, shown) {
+            Some((new, changes)) => Rewritten { text: Some(new), occurrences: changes.len(), changes, ..Default::default() },
+            None => Rewritten { stale: true, ..Default::default() },
+        }
+    }
 }
 
 /// What a replacement did to one file, to take it back.
@@ -32,7 +63,7 @@ pub(super) struct LastReplace {
 
 /// What Replace All in Files did.
 #[derive(Debug, Default, PartialEq)]
-struct ReplaceOutcome {
+pub(in crate::workspace) struct ReplaceOutcome {
     occurrences: usize,
     files: usize,
     /// Files that could not be read or written (or, open in an editor, saved).
@@ -41,7 +72,9 @@ struct ReplaceOutcome {
     skipped: usize,
     /// Files that are not as they were shown, or changed (by a save in an editor, or another
     /// program) between the read and the write: left as they are, not overwritten.
-    changed: Vec<String>,
+    pub(in crate::workspace) changed: Vec<String>,
+    /// Matches a replacement by structure leaves alone, by the reason.
+    left: BTreeMap<&'static str, usize>,
     /// How to take it back.
     done: Vec<Done>,
 }
@@ -54,10 +87,19 @@ impl ReplaceOutcome {
         self.skipped += o.skipped;
         self.changed.extend(o.changed);
         self.done.extend(o.done);
+        for (why, n) in o.left {
+            *self.left.entry(why).or_default() += n;
+        }
+    }
+
+    pub(in crate::workspace) fn leave(&mut self, reasons: Vec<&'static str>) {
+        for why in reasons {
+            *self.left.entry(why).or_default() += 1;
+        }
     }
 
     /// The summary, and whether it reports a problem.
-    fn message(&self) -> (String, bool) {
+    pub(in crate::workspace) fn message(&self) -> (String, bool) {
         let files = files_text;
         let occurrences = if self.occurrences == 1 { tr("1 occurrence").to_string() } else { trf("{n} occurrences", &[("n", &self.occurrences.to_string())]) };
         let mut msg = trf("Replaced {occurrences} in {files}", &[("occurrences", &occurrences), ("files", &files(self.files))]);
@@ -70,19 +112,20 @@ impl ReplaceOutcome {
         if !self.changed.is_empty() {
             msg.push_str(&trf("; changed meanwhile, left alone: {files}", &[("files", &some_names(&self.changed))]));
         }
-        (msg, self.skipped > 0 || !self.failed.is_empty() || !self.changed.is_empty())
+        for (why, n) in &self.left {
+            msg.push_str(&trf("; {matches} left alone: {why}", &[("matches", &matches_text(*n, false)), ("why", tr(why))]));
+        }
+        (msg, !self.left.is_empty() || self.skipped > 0 || !self.failed.is_empty() || !self.changed.is_empty())
     }
 }
 
-/// Replaces the ticked matches of `q` by `with` in each file of `targets`, reading and writing
-/// it directly. `before` keeps a file's old text (in Local History) before it is written.
+/// Changes each file of `targets`, reading and writing it directly. `before` keeps a file's old text (in Local History) before it is written.
 /// Checks `cancel` between files and counts the files handled in `done`. A file whose matches
 /// are not the ones shown is not written, nor one whose time or size changed after it was
 /// read (an editor saved it meanwhile): the replacement would undo that save.
 fn replace_in_files(
     targets: &[Target],
-    q: &Query,
-    with: &str,
+    change: impl Fn(usize, &str) -> Rewritten,
     cancel: &AtomicBool,
     done: &AtomicUsize,
     hasher: &RandomState,
@@ -96,21 +139,24 @@ fn replace_in_files(
         }
         let read_at = file_stamp(&t.path);
         match search::read_text(&t.path) {
-            Some(text) => match q.replace_shown(&text, with, &t.shown) {
-                Some((new, changes)) => {
+            Some(text) => {
+                let new = change(t.index, &text);
+                out.leave(new.left);
+                if new.stale {
+                    out.changed.push(t.name.clone());
+                } else if let Some(made) = new.text {
                     before(&t.path, &text);
                     if read_at.is_none() || file_stamp(&t.path) != read_at {
                         out.changed.push(t.name.clone());
-                    } else if crate::editor::write_atomic(&t.path, new.as_bytes()).is_ok() {
-                        out.occurrences += changes.len();
+                    } else if crate::editor::write_atomic(&t.path, made.as_bytes()).is_ok() {
+                        out.occurrences += new.occurrences;
                         out.files += 1;
-                        out.done.push(Done { path: t.path.clone(), name: t.name.clone(), changes, left: hasher.hash_one(&new) });
+                        out.done.push(Done { path: t.path.clone(), name: t.name.clone(), changes: new.changes, left: hasher.hash_one(&made) });
                     } else {
                         out.failed.push(t.name.clone());
                     }
                 }
-                None => out.changed.push(t.name.clone()),
-            },
+            }
             // It had matches when searched: since gone, or no longer text.
             None => out.failed.push(t.name.clone()),
         }
@@ -181,12 +227,12 @@ impl Find {
     }
 
     /// The matches shown, by file, without the files that have none ticked.
-    fn targets(&self, files: &FileList) -> Vec<Target> {
-        let mut v: Vec<(usize, Target)> = Vec::new();
+    fn targets(&self, files: &FileList) -> Vec<Shown> {
+        let mut v: Vec<(usize, Shown)> = Vec::new();
         for (i, m) in self.results.matches.iter().enumerate() {
             if v.last().is_none_or(|(f, _)| *f != m.file) {
                 let name = files.files[m.file].clone();
-                v.push((m.file, Target { path: files.root.join(&name), name, shown: Vec::new() }));
+                v.push((m.file, Shown { path: files.root.join(&name), name, shown: Vec::new() }));
             }
             if let Some((_, t)) = v.last_mut() {
                 t.shown.push(((m.line, m.col.start), !self.unticked.contains(&i)));
@@ -220,39 +266,58 @@ impl Workspace {
             return self.show_toast(tr("Replace All is still running: wait for it, or cancel it in the status bar").into(), true, cx);
         }
         let with = f.replace.clone();
+        let (shown, files): (Vec<_>, Vec<_>) = targets.into_iter().map(|t| (t.shown, (t.path, t.name))).unzip();
+        self.find.open = false;
+        self.focus_editor(window, cx);
+        self.replace_everywhere(files, move |i, text| Rewritten::of_query(&q, &with, text, &shown[i]), |_, _, _| {}, window, cx);
+    }
+
+    /// Changes `files` (path, name to report; `change` gets the file's index and its text): the
+    /// open ones through their editors, the rest in the background, with the progress in the
+    /// status bar. `then` runs when all is written. One Undo takes it back.
+    pub(in crate::workspace) fn replace_everywhere(
+        &mut self,
+        files: Vec<(PathBuf, String)>,
+        change: impl Fn(usize, &str) -> Rewritten + Send + 'static,
+        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let hasher = RandomState::new();
         let mut out = ReplaceOutcome::default();
         // Open documents are changed through the editor, on this thread, so the replacement
         // can be undone; there are few of them. The rest is read and written in the background.
         let open_editors = self.file_editors(cx);
         let mut closed = Vec::new();
-        for t in targets {
-            let Some(ed) = open_editors.iter().find(|e| e.read(cx).path.as_deref() == Some(t.path.as_path())) else {
-                closed.push(t);
+        for (index, (path, name)) in files.into_iter().enumerate() {
+            let Some(ed) = open_editors.iter().find(|e| e.read(cx).path.as_deref() == Some(path.as_path())) else {
+                closed.push(Target { index, path, name });
                 continue;
             };
             ed.update(cx, |e, cx| {
-                let Some((new, changes)) = q.replace_shown(&e.buffer.text(), &with, &t.shown) else {
-                    out.changed.push(t.name);
+                let new = change(index, &e.buffer.text());
+                out.leave(new.left);
+                if new.stale {
+                    out.changed.push(name);
                     return;
-                };
-                e.buffer.set_text(&new);
+                }
+                let Some(text) = new.text else { return };
+                e.buffer.set_text(&text);
                 cx.notify();
                 // Not written (changed on disk, or an error): the edit stays in the editor, and
                 // the file is reported rather than counted as done.
                 if matches!(e.save(), Ok(true)) {
-                    out.occurrences += changes.len();
+                    out.occurrences += new.occurrences;
                     out.files += 1;
                 } else {
-                    out.failed.push(t.name.clone());
+                    out.failed.push(name.clone());
                 }
-                out.done.push(Done { path: t.path, name: t.name, changes, left: hasher.hash_one(e.buffer.text()) });
+                out.done.push(Done { path, name, changes: new.changes, left: hasher.hash_one(e.buffer.text()) });
             });
         }
-        self.find.open = false;
-        self.focus_editor(window, cx);
         if closed.is_empty() {
-            return self.replace_finished(out, hasher, cx);
+            self.replace_finished(out, hasher, cx);
+            return then(self, window, cx);
         }
         let job = Replacing { done: Arc::new(AtomicUsize::new(0)), total: closed.len(), cancel: Arc::new(AtomicBool::new(false)) };
         let (done, cancel) = (job.done.clone(), job.cancel.clone());
@@ -261,20 +326,21 @@ impl Workspace {
         let bg = cx.background_executor().clone();
         let work = bg.spawn(async move {
             // Closed files have no undo of their own: Local History keeps the old text too.
-            let bg_out = replace_in_files(&closed, &q, &with, &cancel, &done, &hasher, |p, t| history::record(p, t, history::Label::BeforeRefactor));
+            let bg_out = replace_in_files(&closed, change, &cancel, &done, &hasher, |p, t| history::record(p, t, history::Label::BeforeRefactor));
             out.add(bg_out);
             (out, hasher)
         });
-        cx.spawn(async move |this, cx| {
+        cx.spawn_in(window, async move |this, cx| {
             // Progress in the status bar while the files are written.
             let mut work = std::pin::pin!(work);
             loop {
                 let tick = bg.timer(Duration::from_millis(150));
                 match futures::future::select(work.as_mut(), std::pin::pin!(tick)).await {
                     futures::future::Either::Left(((out, hasher), _)) => {
-                        let _ = this.update(cx, |this, cx| {
+                        let _ = this.update_in(cx, |this, window, cx| {
                             this.find.replacing = None;
                             this.replace_finished(out, hasher, cx);
+                            then(this, window, cx);
                         });
                         return;
                     }
@@ -401,18 +467,20 @@ mod tests {
     }
 
     /// Every match of "old" in the files as they are now, ticked.
-    fn targets(d: &Dir, names: &[&str]) -> Vec<Target> {
+    fn targets(d: &Dir, names: &[&str]) -> Vec<Shown> {
         let one = |name: &&str| {
             let (path, mut found) = (d.0.join(name), Vec::new());
             query("old").find_in(0, &std::fs::read_to_string(&path).unwrap_or_default(), &mut found, usize::MAX);
-            Target { path, name: name.to_string(), shown: found.iter().map(|m| ((m.line, m.col.start), true)).collect() }
+            Shown { path, name: name.to_string(), shown: found.iter().map(|m| ((m.line, m.col.start), true)).collect() }
         };
         names.iter().map(one).collect()
     }
 
-    fn run(t: &[Target], before: impl Fn(&Path, &str, &AtomicBool)) -> (ReplaceOutcome, RandomState) {
+    fn run(t: &[Shown], before: impl Fn(&Path, &str, &AtomicBool)) -> (ReplaceOutcome, RandomState) {
         let (cancel, done, hasher) = (AtomicBool::new(false), AtomicUsize::new(0), RandomState::new());
-        let out = replace_in_files(t, &query("old"), "new", &cancel, &done, &hasher, |p, text| before(p, text, &cancel));
+        let files: Vec<_> = t.iter().enumerate().map(|(index, t)| Target { index, path: t.path.clone(), name: t.name.clone() }).collect();
+        let change = |i: usize, text: &str| Rewritten::of_query(&query("old"), "new", text, &t[i].shown);
+        let out = replace_in_files(&files, change, &cancel, &done, &hasher, |p, text| before(p, text, &cancel));
         assert_eq!(done.load(Ordering::Relaxed) + out.skipped, t.len());
         (out, hasher)
     }

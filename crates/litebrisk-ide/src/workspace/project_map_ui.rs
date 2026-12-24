@@ -46,7 +46,8 @@ impl Drop for ProjectMap {
 
 fn data(graph: &ImportGraph, folder: &str, files: bool) -> Data {
     let level = if files { graph.files_level(folder) } else { graph.folder_level(folder) };
-    // An import only for types is gone when the program runs: it closes no cycle.
+    // An import for types or inside a function does not run when the file is imported: it
+    // closes no cycle.
     let edges: Vec<(usize, usize)> = level.links.iter().filter(|l| !l.3).map(|l| (l.0, l.1)).collect();
     let cycle = cycles(level.nodes.len(), &edges);
     let skip = if folder.is_empty() { 0 } else { folder.len() + 1 };
@@ -73,7 +74,7 @@ fn data(graph: &ImportGraph, folder: &str, files: bool) -> Data {
     let links: Vec<Link> = level
         .links
         .iter()
-        .map(|&(from, to, _, typing)| Link { from, to, alert: !typing && cycle[from].is_some() && cycle[from] == cycle[to], dotted: typing, ..Default::default() })
+        .map(|&(from, to, _, late)| Link { from, to, alert: !late && cycle[from].is_some() && cycle[from] == cycle[to], dotted: late, ..Default::default() })
         .collect();
     let loops = cycle.iter().flatten().max().map_or(0, |m| m + 1);
     let count: usize = level.links.iter().map(|l| l.2).sum();
@@ -199,6 +200,10 @@ impl Workspace {
         }
         tools.push(Tool { id: "map-folders", label: tr("Folders"), on: !m.files });
         tools.push(Tool { id: "map-files", label: tr("Files"), on: m.files });
+        // The import lines behind the red arrows, and which one to move.
+        if data.items.iter().any(|i| i.alert) {
+            tools.push(Tool { id: "map-cycles", label: tr("Import Cycles"), on: false });
+        }
         tools.push(Tool { id: "map-refresh", label: tr("Refresh"), on: false });
         let place = m.folder.clone();
         view.update(cx, |v, cx| {
@@ -221,6 +226,10 @@ impl Workspace {
             GraphEvent::Toast(text, error) => return self.show_toast(text.clone(), *error, cx),
             GraphEvent::Tool("map-up") => m.folder = above(&m.graph, &m.folder).unwrap_or_default(),
             GraphEvent::Tool("map-refresh") => return self.read_map(cx),
+            GraphEvent::Tool("map-cycles") => {
+                self.open_report(super::quality_ui::Report::Cycles, window, cx);
+                return self.run_report(super::quality_ui::Report::Cycles, window, cx);
+            }
             GraphEvent::Tool(id) => m.files = *id == "map-files",
         }
         self.draw_map(true, cx);
@@ -235,7 +244,7 @@ mod tests {
     #[test]
     fn folders_files_and_cycles() {
         let files = ["app/a.py", "app/b.py", "app/x/c.py", "lib/d.py", "main.py"].map(String::from).to_vec();
-        let i = |from, to, typing| Import { from, to, typing };
+        let i = |from, to, late| Import { from, to, late };
         let g = ImportGraph { files, imports: vec![i(0, 1, false), i(1, 0, false), i(2, 3, false), i(3, 2, true), i(4, 0, false)] };
         let d = data(&g, "", false);
         assert_eq!(d.items.iter().map(|i| (i.title.as_str(), i.rows.len(), i.alert)).collect::<Vec<_>>(), [("app/", 1, false), ("lib/", 1, false), ("main.py", 0, false)]);

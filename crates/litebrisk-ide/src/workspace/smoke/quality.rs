@@ -96,6 +96,8 @@ impl Workspace {
                     Report::Complexity => rows.get(1).is_some_and(|r| r.starts_with("tangled")),
                     Report::HotSpots => has("core.py") && has("a guess"),
                     Report::Upgrade => has("telnetlib") && has("UP045") && has("UP035") && has("shop/core.py"),
+                    // smoke-codework makes some.
+                    Report::Cycles => rows.is_empty(),
                 };
                 check(done && good, &format!("{report:?} finds what is there in {took} ms: {:?}", &rows[..rows.len().min(12)]));
                 if hold == report.id().trim_start_matches("pr-") {

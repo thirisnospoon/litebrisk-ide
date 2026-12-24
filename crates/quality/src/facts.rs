@@ -84,6 +84,8 @@ pub struct Import {
     pub owner: u32,
     /// In a `try`, or under an `if` (`TYPE_CHECKING`, a version check).
     pub guarded: bool,
+    /// Under `if TYPE_CHECKING:`: only type checkers read it.
+    pub typing: bool,
     /// Several names in one statement.
     pub shared: bool,
 }
@@ -237,6 +239,8 @@ struct Reader<'a> {
     binding: Vec<(usize, bool)>,
     /// The depth of the innermost `try` or `if` around a statement.
     guards: Vec<usize>,
+    /// The depth of the `if TYPE_CHECKING:` a statement is in.
+    typing: Option<usize>,
     decorated: Vec<Decorated>,
     /// Definitions whose code is being hashed.
     hashes: Vec<(usize, u32, u64)>,
@@ -258,6 +262,7 @@ impl<'a> Reader<'a> {
             statements: Vec::new(),
             binding: Vec::new(),
             guards: Vec::new(),
+            typing: None,
             decorated: Vec::new(),
             hashes: Vec::new(),
         }
@@ -358,6 +363,7 @@ impl<'a> Reader<'a> {
         while self.guards.last().is_some_and(|&g| g >= depth) {
             self.guards.pop();
         }
+        self.typing = self.typing.filter(|&d| d < depth);
         while self.hashes.last().is_some_and(|h| h.0 == n.id()) {
             if let Some((_, def, h)) = self.hashes.pop() {
                 self.facts.defs[def as usize].code = h;
@@ -404,11 +410,17 @@ impl<'a> Reader<'a> {
             "try_statement" => self.guards.push(depth),
             "if_statement" => {
                 self.guards.push(depth);
+                let condition = n.child_by_field_name("condition").map_or("", |c| self.src(c));
+                if self.typing.is_none() && (condition == "TYPE_CHECKING" || condition.ends_with(".TYPE_CHECKING") && !condition.contains(' ')) {
+                    self.typing = Some(depth);
+                }
                 if self.scopes.is_empty() && self.statements.is_empty() && self.is_main(n) {
                     let i = self.define("", Kind::Main, n, n);
                     self.statements.push((n.id(), i));
                 }
             }
+            // What runs when nobody checks types.
+            "else_clause" | "elif_clause" if self.typing.is_some_and(|d| d + 1 == depth) => self.typing = None,
             "expression_statement" => {
                 let only = n.named_child(0);
                 if n.named_child_count() == 1 && only.is_some_and(|c| c.kind() == "string") {
@@ -635,6 +647,7 @@ impl<'a> Reader<'a> {
                 range: n.byte_range(),
                 owner,
                 guarded,
+                typing: self.typing.is_some(),
                 shared,
             });
         }

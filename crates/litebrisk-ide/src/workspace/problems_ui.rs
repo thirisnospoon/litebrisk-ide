@@ -102,6 +102,10 @@ pub(super) enum Intent {
     Report(Report),
     /// Compare the speed of the two selections or functions.
     CompareSpeed,
+    /// Keep the selected code in the strip above the editor.
+    PinFragment,
+    /// Explain the dense code at the caret.
+    ExplainCode,
     /// Write or update the documentation string of what is named at this byte.
     Docstring(usize),
     /// Whether schemas may be loaded from this site.
@@ -252,6 +256,10 @@ pub(super) fn value_type(hover: &str) -> Option<String> {
 
 pub(super) struct Problems {
     pub tab: ProblemsTab,
+    /// The tabs do not all fit on a small screen.
+    tabs: gpui::ScrollHandle,
+    /// The tab the strip was last scrolled to, and how wide the window and the strip were.
+    tab_seen: std::cell::Cell<Option<(ProblemsTab, gpui::Pixels, gpui::Pixels)>>,
     pub focus: FocusHandle,
     pub selected: usize,
     pub scroll: UniformListScrollHandle,
@@ -287,6 +295,8 @@ impl Problems {
     pub fn new(cx: &mut gpui::App) -> Self {
         Problems {
             tab: ProblemsTab::File,
+            tabs: gpui::ScrollHandle::new(),
+            tab_seen: Default::default(),
             focus: cx.focus_handle(),
             selected: 0,
             scroll: UniformListScrollHandle::new(),
@@ -398,6 +408,11 @@ fn icon(s: Severity) -> (&'static str, gpui::Hsla) {
         Severity::Unused => ("⚠", Theme::text_muted()),
         Severity::Typo => ("✎", Theme::typo()),
     }
+}
+
+/// Whether the top module `top` lies in the project.
+pub(super) fn is_first_party(root: &Path, top: &str) -> bool {
+    [root.to_path_buf(), root.join("src")].iter().any(|d| d.join(top).is_dir() || d.join(format!("{top}.py")).is_file())
 }
 
 impl Workspace {
@@ -848,7 +863,7 @@ impl Workspace {
         cx.notify();
     }
 
-    pub(super) fn render_problems(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
+    pub(super) fn render_problems(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui::AnyElement {
         let rows = self.rows(cx);
         let n = rows.len();
         let file_name = self.active_editor().and_then(|e| e.read(cx).path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()));
@@ -867,6 +882,8 @@ impl Workspace {
         let tab_button = |id: &'static str, label: String, t: ProblemsTab, cx: &mut Context<Self>| {
             div()
                 .id(id)
+                .flex_none()
+                .whitespace_nowrap()
                 .px(px(8.))
                 .py(px(3.))
                 .rounded(px(5.))
@@ -892,17 +909,43 @@ impl Workspace {
             Some(n) => format!("{}  {n}", tr("Vulnerable Dependencies")),
             None => tr("Vulnerable Dependencies").into(),
         };
+        // The chosen tab stays in view when the window gets narrower. The strip's width is that of
+        // the last frame (none before the first), so one more frame follows a change.
+        let seen = Some((tab, window.viewport_size().width, self.problems.tabs.bounds().size.width));
+        if self.problems.tab_seen.replace(seen) != seen {
+            let at = match tab {
+                ProblemsTab::File => Some(0),
+                ProblemsTab::Project => Some(1),
+                ProblemsTab::Vulnerable => Some(2),
+                ProblemsTab::Report(r) => Report::ALL.iter().position(|x| *x == r).map(|i| 3 + i),
+                ProblemsTab::Duplicates => None,
+            };
+            if let Some(i) = at {
+                self.problems.tabs.scroll_to_item(i);
+            }
+            cx.on_next_frame(window, |_, _, cx| cx.notify());
+        }
         let header = crate::ui_kit::tool_header()
             .gap(px(2.))
             .child(crate::ui_kit::tool_title(tr("Problems")))
-            .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
-            .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
-            .child(tab_button("pr-vulns", vulns_label, ProblemsTab::Vulnerable, cx))
+            .child(
+                div()
+                    .id("pr-tabs")
+                    .min_w_0()
+                    .flex()
+                    .items_center()
+                    .gap(px(2.))
+                    .overflow_x_scroll()
+                    .track_scroll(&self.problems.tabs)
+                    .child(tab_button("pr-file", file_label, ProblemsTab::File, cx))
+                    .child(tab_button("pr-project", project_label, ProblemsTab::Project, cx))
+                    .child(tab_button("pr-vulns", vulns_label, ProblemsTab::Vulnerable, cx))
+                    // Inspect Code's reports, out of the way of the open file's problems.
+                    .when(!matches!(tab, ProblemsTab::File | ProblemsTab::Vulnerable), |d| {
+                        d.children(Report::ALL.map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx)))
+                    }),
+            )
             .when(tab == ProblemsTab::Vulnerable, |d| d.child(self.vulns_header(cx)))
-            // Inspect Code's reports, out of the way of the open file's problems.
-            .when(!matches!(tab, ProblemsTab::File | ProblemsTab::Vulnerable), |d| {
-                d.children(Report::ALL.map(|r| tab_button(r.id(), tr(r.title()).into(), ProblemsTab::Report(r), cx)))
-            })
             .when(matches!(tab, ProblemsTab::Project | ProblemsTab::Report(_)), |d| {
                 let running = match tab {
                     ProblemsTab::Report(r) => self.report_running(r),
@@ -911,6 +954,7 @@ impl Workspace {
                 d.child(
                     div()
                         .id("pr-refresh")
+                        .flex_none()
                         .px(px(8.))
                         .py(px(2.))
                         .rounded(px(5.))
@@ -1100,6 +1144,10 @@ impl Workspace {
         if let Some(p) = self.focused_editor(window, cx).and_then(|ed| ed.read(cx).path.clone()) {
             conv.extend(super::big_ui::json_items(&p));
         }
+        // Python has more items of its own below, this one among them.
+        if let Some(ed) = self.focused_editor(window, cx).filter(|e| !e.read(cx).is_python()) {
+            conv.extend(self.pin_item(&ed, cx));
+        }
         if (!typos.is_empty() || !conv.is_empty()) && !self.focused_editor(window, cx).is_some_and(|e| e.read(cx).is_python()) {
             return self.open_intentions(&[], Vec::new(), typos, conv);
         }
@@ -1128,6 +1176,8 @@ impl Workspace {
         back.extend(self.value_item(&ed, cx));
         back.extend(self.chain_item(&ed, cx));
         back.extend(self.speed_item(&ed, cx));
+        back.extend(self.explain_item(&ed, cx));
+        back.extend(self.pin_item(&ed, cx));
         // Old syntax here: the rest of the project likely has it too.
         if probs.iter().any(|d| d.code.starts_with("UP")) {
             let target = Target::Intention(Box::new(Intent::Report(Report::Upgrade)));
@@ -1348,7 +1398,7 @@ impl Workspace {
 
     /// Whether `top` is one of the project's own top-level packages or modules.
     pub(super) fn first_party(&self, top: &str) -> bool {
-        [self.root.clone(), self.root.join("src")].iter().any(|d| d.join(top).is_dir() || d.join(format!("{top}.py")).is_file())
+        is_first_party(&self.root, top)
     }
 
     /// A code action that only inserts one whole `import` / `from` line into the open file:
@@ -1450,6 +1500,8 @@ impl Workspace {
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
             Intent::CompareSpeed => self.compare_speed(window, cx),
+            Intent::PinFragment => self.pin_fragment(window, cx),
+            Intent::ExplainCode => self.explain_code(window, cx),
             Intent::SavePatch(_)
             | Intent::ApplyPatchFrom(_)
             | Intent::ShowValue(_)

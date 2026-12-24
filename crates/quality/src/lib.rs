@@ -1,15 +1,19 @@
 //! Looking at the quality of a Python project, UI-free: the tests a change can affect, code
 //! nobody uses, how much is typed, complexity, the time imports take, what a newer Python
-//! changes, and a fair comparison of the speed of two pieces of code.
+//! changes, imports that go in a circle, annotations from the types a run saw, and a fair
+//! comparison of the speed of two pieces of code.
 
 pub mod affected;
 pub mod complexity;
 pub mod contexts;
+pub mod cycles;
 pub mod exec;
 pub mod facts;
 pub mod imports;
 pub mod inspections;
 pub mod project;
+mod rewrite;
+pub mod seen;
 pub mod speed;
 pub mod typed;
 pub mod unused;

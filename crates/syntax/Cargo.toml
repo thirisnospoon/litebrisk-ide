@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+i18n.workspace = true
 tree-sitter.workspace = true
 tree-sitter-python.workspace = true
 streaming-iterator.workspace = true
@@ -19,3 +20,5 @@ tree-sitter-md = "0.5.4"
 tree-sitter-bash = "0.25.1"
 # Already in the binary (regex, ignore): newline counts for the edit passed to the parser.
 memchr = "2"
+# In the binary as well: conditions of a search by structure.
+regex = "1"

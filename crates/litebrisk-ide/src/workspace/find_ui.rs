@@ -9,6 +9,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 mod replace;
+pub(super) use replace::{ReplaceOutcome, Rewritten};
 mod tree;
 
 const LIMIT: usize = 10_000;
@@ -33,6 +34,8 @@ pub struct FindWindow {
     pub focus: FocusHandle,
     /// Find Usages: each match's index in `tree::USAGE_GROUPS`; empty for a text search.
     group_of: Vec<u8>,
+    /// Search Structurally: what was looked for, and what replaces it.
+    pub(super) structural: Option<super::structural_ui::Hits>,
     /// Folded nodes: `(group, file)`, `(group, usize::MAX)` for a whole group.
     collapsed: std::collections::HashSet<(u8, usize)>,
 }
@@ -118,6 +121,19 @@ impl Find {
 }
 
 impl FindWindow {
+    pub(super) fn files(&self) -> &Arc<FileList> {
+        &self.files
+    }
+
+    /// The match of the selected row, or all of its file.
+    pub(super) fn selected_matches(&self) -> Vec<usize> {
+        match self.rows.get(self.selected) {
+            Some(WRow::Match(i)) => vec![*i],
+            Some(WRow::File(_, file, _)) => (0..self.results.matches.len()).filter(|i| self.results.matches[*i].file == *file).collect(),
+            _ => Vec::new(),
+        }
+    }
+
     #[cfg(feature = "smoke")]
     pub fn rows_len(&self) -> usize {
         self.rows.len()
@@ -416,15 +432,26 @@ impl Workspace {
     }
 
     fn open_in_find_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        // A new search or usages list replaces a Refactoring Preview.
-        self.nav.pending = None;
         let f = &self.find;
         let Some(files) = f.files.clone() else { return };
         if f.results.matches.is_empty() {
             return;
         }
-        let results = f.results.clone();
         let title = trf("“{query}” in Project", &[("query", &f.opts.query)]);
+        self.show_in_find_window(title, files, f.results.clone(), None, window, cx);
+    }
+
+    pub(super) fn show_in_find_window(
+        &mut self,
+        title: String,
+        files: Arc<FileList>,
+        results: Arc<Results>,
+        structural: Option<super::structural_ui::Hits>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // A new search or usages list replaces a Refactoring Preview.
+        self.nav.pending = None;
         let focus = cx.focus_handle();
         let mut w = FindWindow {
             title,
@@ -436,6 +463,7 @@ impl Workspace {
             bar: Default::default(),
             focus: focus.clone(),
             group_of: Vec::new(),
+            structural,
             collapsed: Default::default(),
         };
         w.rebuild_rows();
@@ -1212,6 +1240,7 @@ impl Workspace {
                     .child(crate::ui_kit::tool_title(tr("Find")).pr(px(0.)))
                     .child(div().text_color(Theme::text_muted()).child(header))
                     .child(div().flex_1())
+                    .children(self.render_structural_buttons(cx))
                     .when(self.nav.pending.is_some(), |d| {
                         let button = |id: &'static str, label: &'static str, primary: bool| {
                             div()
@@ -1240,6 +1269,9 @@ impl Workspace {
                     })
                     .child(crate::ui_kit::header_action("fw-rerun").child(crate::icons::ui_icon("rotate-cw", 14., Theme::text_muted())).on_click(cx.listener(
                         |this, _, window, cx| {
+                            if this.reopen_structural(window, cx) {
+                                return;
+                            }
                             this.find.open = true;
                             this.find.seed_selected = false;
                             window.focus(&this.focus);

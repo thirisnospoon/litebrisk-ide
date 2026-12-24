@@ -20,6 +20,8 @@ fn our_id(pycharm: &str) -> Option<&'static str> {
         "ExpressionTypeInfo" => "TypeInfo",
         "FindInPath" => "FindInFiles",
         "ReplaceInPath" => "ReplaceInFiles",
+        "StructuralSearchPlugin.StructuralSearchAction" => "SearchStructurally",
+        "StructuralSearchPlugin.StructuralReplaceAction" => "ReplaceStructurally",
         "SmartTypeCompletion" => "SmartCompletion",
         "EditorCompleteStatement" => "CompleteStatement",
         "CommentByLineComment" => "CommentLine",

@@ -11,6 +11,8 @@ use std::time::Duration;
 /// Rows the completion list shows at once.
 const VISIBLE: usize = 12;
 const ROW_H: f32 = 22.0;
+/// Quick Documentation is this high at most.
+const DOC_H: f32 = 360.;
 /// Mouse rest before documentation shows on hover.
 const HOVER_DELAY: Duration = Duration::from_millis(500);
 
@@ -806,12 +808,20 @@ impl Editor {
                         .id("quick-doc")
                         .absolute()
                         .left(rel.x.max(px(4.)))
-                        .map(|d| match above(p.y, 360.) {
-                            Some(b) => d.bottom(b),
-                            None => d.top(rel.y),
+                        .map(|d| match above(p.y, DOC_H) {
+                            Some(b) => d.bottom(b).max_h(px(DOC_H)),
+                            None if self.fit_height => d.top(rel.y).max_h(px(DOC_H)),
+                            None => {
+                                // A small editor over an open tool window: where there is more room.
+                                let (over, under) = (p.y - origin.y, l.bounds.size.height - rel.y);
+                                if under >= over || under >= px(DOC_H) {
+                                    d.top(rel.y).max_h(px(DOC_H).min(under - px(4.)).max(px(line_height() * 3.)))
+                                } else {
+                                    d.bottom(l.bounds.size.height - over + px(2.)).max_h(px(DOC_H).min(over - px(4.)))
+                                }
+                            }
                         })
                         .max_w(px(620.))
-                        .max_h(px(360.))
                         .overflow_y_scroll()
                         .rounded(px(6.))
                         .border_1()

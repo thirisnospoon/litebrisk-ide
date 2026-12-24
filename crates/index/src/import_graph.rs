@@ -16,9 +16,9 @@ pub struct Import {
     /// Indexes into [`ImportGraph::files`].
     pub from: u32,
     pub to: u32,
-    /// Only under `if TYPE_CHECKING:` or as `import type`: gone when the program runs, so it
-    /// closes no cycle.
-    pub typing: bool,
+    /// Only under `if TYPE_CHECKING:`, as `import type` or inside functions: it does not run
+    /// while the file is imported, so it closes no cycle.
+    pub late: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -63,14 +63,14 @@ pub fn import_graph(list: &FileList, roots: &[String], cancel: &AtomicBool) -> I
                         }
                         let Ok(bytes) = std::fs::read(&path) else { continue };
                         let text = String::from_utf8_lossy(&bytes);
-                        let mut add = |to: Option<u32>, typing: bool| out.extend(to.filter(|t| *t != i as u32).map(|to| Import { from: i as u32, to, typing }));
+                        let mut add = |to: Option<u32>, late: bool| out.extend(to.filter(|t| *t != i as u32).map(|to| Import { from: i as u32, to, late }));
                         if is_python(f) {
                             for m in python_imports(&text) {
-                                modules.targets(f, &m).into_iter().for_each(|t| add(Some(t), m.typing));
+                                modules.targets(f, &m).into_iter().for_each(|t| add(Some(t), m.late));
                             }
                         } else {
-                            for (spec, typing) in script_imports(&text) {
-                                add(script_target(&spec, &path, &list.root, &modules), typing);
+                            for (spec, late) in script_imports(&text) {
+                                add(script_target(&spec, &path, &list.root, &modules), late);
                             }
                         }
                     }
@@ -212,36 +212,40 @@ struct PyImport {
     module: String,
     /// What `from … import` names; empty for `import …`.
     names: Vec<String>,
-    typing: bool,
+    late: bool,
 }
 
 /// The import statements of a Python source, also those inside functions. Strings and
 /// comments are skipped: a docstring may show an import.
 fn python_imports(text: &str) -> Vec<PyImport> {
     let mut out = Vec::new();
-    // The indent of an `if TYPE_CHECKING:` that is open.
-    let mut typing: Option<usize> = None;
+    // The indent of an `if TYPE_CHECKING:` or a function that is open.
+    let mut later: Option<usize> = None;
     for line in LogicalLines::new(text) {
         let indent = line.len() - line.trim_start().len();
         let code = line.trim();
         if code.is_empty() {
             continue;
         }
-        if typing.is_some_and(|t| indent <= t) {
-            typing = None;
+        if later.is_some_and(|t| indent <= t) {
+            later = None;
         }
         if code.starts_with("if ") && code.contains("TYPE_CHECKING") && !code.contains(" not ") && code.ends_with(':') {
-            typing = Some(indent);
+            later.get_or_insert(indent);
             continue;
         }
-        let typed = typing.is_some();
+        if later.is_none() && (code.starts_with("def ") || code.starts_with("async def ")) {
+            later = Some(indent);
+            continue;
+        }
+        let late = later.is_some();
         // `try: import a`, `a = 1; import b`.
         for part in code.split(';').map(|p| p.trim().trim_start_matches("try:").trim_start_matches("else:").trim()) {
             let ident = |s: &&str| !s.is_empty() && s.chars().all(|c| c == '_' || c == '.' || c.is_alphanumeric());
             let first = |s: &str| s.split_whitespace().next().unwrap_or("").to_string();
             if let Some(rest) = part.strip_prefix("import ") {
                 for m in rest.split(',').map(first).filter(|m| ident(&m.as_str())) {
-                    out.push(PyImport { module: m, typing: typed, ..Default::default() });
+                    out.push(PyImport { module: m, late, ..Default::default() });
                 }
             } else if let Some((module, names)) = part.strip_prefix("from ").or_else(|| part.strip_prefix("from.").map(|_| &part[4..])).and_then(split_import) {
                 let module = module.trim();
@@ -252,7 +256,7 @@ fn python_imports(text: &str) -> Vec<PyImport> {
                 }
                 let names: Vec<String> = names.trim().trim_matches(['(', ')']).split(',').map(first).filter(|n| ident(&n.as_str()) || n == "*").collect();
                 if !names.is_empty() {
-                    out.push(PyImport { dots, module: name.to_string(), names, typing: typed });
+                    out.push(PyImport { dots, module: name.to_string(), names, late });
                 }
             }
         }
@@ -345,9 +349,9 @@ fn script_imports(text: &str) -> Vec<(String, bool)> {
                     j += if b[j] == b'\\' { 2 } else { 1 };
                 }
                 let j = j.min(b.len());
-                if let (Some(spec), Some(typing)) = (text.get(i + 1..j), imported(&b[..i])) {
+                if let (Some(spec), Some(late)) = (text.get(i + 1..j), imported(&b[..i])) {
                     if !spec.is_empty() && spec.len() < 300 && !spec.contains("${") {
-                        out.push((spec.to_string(), typing));
+                        out.push((spec.to_string(), late));
                     }
                 }
                 i = j + 1;
@@ -523,7 +527,7 @@ impl ImportGraph {
                 let (a, b) = (id(a), id(b));
                 if a != b {
                     let l = links.entry((a, b)).or_insert((0, true));
-                    *l = (l.0 + 1, l.1 && i.typing);
+                    *l = (l.0 + 1, l.1 && i.late);
                 }
             }
         }
@@ -538,7 +542,7 @@ mod tests {
     fn py(text: &str) -> Vec<String> {
         python_imports(text)
             .into_iter()
-            .map(|i| format!("{}{}{}{}", ".".repeat(i.dots), i.module, if i.names.is_empty() { String::new() } else { format!(":{}", i.names.join(",")) }, if i.typing { "?" } else { "" }))
+            .map(|i| format!("{}{}{}{}", ".".repeat(i.dots), i.module, if i.names.is_empty() { String::new() } else { format!(":{}", i.names.join(",")) }, if i.late { "?" } else { "" }))
             .collect()
     }
 
@@ -550,6 +554,7 @@ mod tests {
         // In strings, comments and names that only look like it.
         assert_eq!(py("'''\nimport no\n'''\n# import no\nx = \"import no\"\nimportant = 1\nfrom_x = 2\nimport_module('no')\nyield from importer\n"), Vec::<String>::new());
         assert_eq!(py("if TYPE_CHECKING:\n    import a\n    from b import c\nimport d\nif not TYPE_CHECKING:\n    import e\n"), ["a?", "b:c?", "d", "e"]);
+        assert_eq!(py("def f():\n    import a\nclass K:\n    import b\n    async def g(self,\n  x):\n        if x:\n            import c\n    import d\nimport e\n"), ["a?", "b", "c?", "d", "e"]);
         // Unfinished text.
         for t in ["from", "from x", "from x import", "from x import (", "import", "import (", "'''", "\\", "from . import"] {
             py(t);
@@ -578,7 +583,7 @@ mod tests {
     }
 
     fn pairs(g: &ImportGraph) -> Vec<String> {
-        g.imports.iter().map(|i| format!("{} -> {}{}", g.files[i.from as usize], g.files[i.to as usize], if i.typing { " ?" } else { "" })).collect()
+        g.imports.iter().map(|i| format!("{} -> {}{}", g.files[i.from as usize], g.files[i.to as usize], if i.late { " ?" } else { "" })).collect()
     }
 
     #[test]

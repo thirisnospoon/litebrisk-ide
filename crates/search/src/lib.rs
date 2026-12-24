@@ -47,6 +47,21 @@ pub struct Match {
     pub hl: Range<usize>,
 }
 
+impl Match {
+    /// The match at the bytes `range` of `text`, which begins on `line`: shown on that line.
+    pub fn at(file: usize, line: usize, text: &str, range: Range<usize>) -> Match {
+        let bytes = text.as_bytes();
+        let ls = memchr::memrchr(b'\n', &bytes[..range.start]).map_or(0, |i| i + 1);
+        let le = memchr::memchr(b'\n', &bytes[range.start..]).map_or(text.len(), |i| range.start + i);
+        let full = text[ls..le].trim_end_matches('\r');
+        let s = (range.start - ls).min(full.len());
+        let e = (range.end.min(ls + full.len()) - ls).max(s);
+        let c0 = full[..s].chars().count();
+        let (shown, hl) = window(full, s, e);
+        Match { file, line, col: c0..c0 + full[s..e].chars().count(), text: shown, hl }
+    }
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct Results {
     pub matches: Vec<Match>,

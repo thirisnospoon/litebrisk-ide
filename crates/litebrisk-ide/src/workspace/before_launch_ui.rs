@@ -19,6 +19,8 @@ pub enum Then {
     Coverage(PathBuf),
     Profile,
     Memory,
+    /// Collect Types from a Run.
+    Types,
     /// Rerun: the tab's own command (coverage / profile wrapping included).
     /// A Rerun of Run tab `.1`.
     Rerun(run::Command, u64),
@@ -163,6 +165,7 @@ impl Workspace {
             Then::Coverage(python) => self.start_coverage_run(cfg, python, window, cx),
             Then::Profile => self.profile_config(cfg, window, cx),
             Then::Memory => self.run_for_memory(cfg, window, cx),
+            Then::Types => self.collect_types_of(cfg, window, cx),
             Then::Rerun(cmd, tab) => self.run_command_in(cfg, cmd, Some(tab), window, cx),
         }
     }

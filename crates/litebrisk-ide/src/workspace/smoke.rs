@@ -89,6 +89,7 @@ mod djtemplates;
 mod live;
 mod remote;
 mod quality;
+mod codework;
 mod graphs;
 mod script_cells;
 mod sql;
@@ -389,6 +390,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_QUALITY").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.quality_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_CODEWORK").is_some() {
+        cx.defer_in(window, |this: &mut Workspace, window, cx| this.codework_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_CELLS").is_some() {
         cx.defer_in(window, |this: &mut Workspace, window, cx| this.script_cells_smoke(window, cx));

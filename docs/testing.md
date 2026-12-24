@@ -790,7 +790,13 @@ Debugs a Compound of two programs with one shared breakpoint: the second stop do
 
 Folder: empty. Makes a small shop project (CRLF, a Cyrillic file and function name) in a new Git repository and commits there: never on a real project. Needs Git, ruff and a Python with pytest.
 
-Checks: the four reports of Inspect Code find what is there and nothing that is used; the upgrade changes an open file as one undo step; Slow Imports advises on a slow unused import and on one that only a function uses; Compare Speed finds the faster of two functions, and does not run without code or in an untrusted project; Run Tests for Changes chooses the one test that uses a changed function; a test that fails every third time, repeated, gets the mark. `=unused`, `=typed`, `=complexity`, `=upgrade`, `=imports`, `=speed`, `=tests` and `=unreliable` stay open there for `scripts/ui-shot.ps1`.
+Checks: the reports of Inspect Code find what is there and nothing that is used; the upgrade changes an open file as one undo step; Slow Imports advises on a slow unused import and on one that only a function uses; Compare Speed finds the faster of two functions, and does not run without code or in an untrusted project; Run Tests for Changes chooses the one test that uses a changed function; a test that fails every third time, repeated, gets the mark. `=unused`, `=typed`, `=complexity`, `=upgrade`, `=imports`, `=speed`, `=tests` and `=unreliable` stay open there for `scripts/ui-shot.ps1`.
+
+### `LITEBRISK_IDE_SMOKE_CODEWORK=1`
+
+Folder: empty. Makes a small project with CRLF, empty, broken and non-ASCII files. Needs a Python.
+
+Checks: Search Structurally refuses what is no code or would match everything, finds `open()` outside of `with` only, and Replace Structurally changes open files in one undo step and closed ones on disk, leaves a file that changed since the search or has errors alone and lists what is left; Inspect Code shows a circle of imports and Move Import takes it apart; types of a run are offered with their number of calls, none of the values is written down, and only the chosen annotations are added; Explain This Code speaks about a comprehension and not about a plain line; Pin Fragment follows edits, is found again in a file changed while it was closed, and says when its code is gone; Focus Mode keeps the function with its decorators bright, or the class, or everything. `=dialog`, `=hits`, `=cycles`, `=types`, `=explain`, `=pin` and `=focus` stay open there for `scripts/ui-shot.ps1`.
 
 ### `LITEBRISK_IDE_SMOKE_CODETOOLS=1`
 

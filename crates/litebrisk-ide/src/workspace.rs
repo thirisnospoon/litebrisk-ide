@@ -55,6 +55,9 @@ mod git_worktrees_ui;
 mod js_ui;
 mod json_classes_ui;
 mod compare_speed_ui;
+mod structural_ui;
+mod pin_ui;
+mod explain_ui;
 mod quality_ui;
 mod report_list;
 mod slow_imports_ui;
@@ -737,6 +740,7 @@ pub struct Workspace {
     doc_card: Option<doc_commands_ui::DocCard>,
     doc_tab: Option<u64>,
     speed: Option<compare_speed_ui::SpeedDialog>,
+    structural: Option<structural_ui::StructuralDialog>,
     quality: quality_ui::Quality,
     /// The picker of a clicked color swatch.
     color_picker: Option<color_picker_ui::ColorPicker>,
@@ -830,6 +834,8 @@ pub struct Workspace {
     prof_pending: Option<profile_ui::Pending>,
     call_graph: Option<call_graph_ui::CallGraph>,
     log_source: Option<gpui::Task<()>>,
+    types_run: Option<quality_ui::Watched>,
+    fragment: Option<pin_ui::Pinned>,
     /// Before launch steps in progress.
     before: Option<before_launch_ui::Chain>,
     /// Members of a Compound whose Before launch steps wait for their turn.
@@ -1180,6 +1186,7 @@ impl Workspace {
             doc_card: None,
             doc_tab: None,
             speed: None,
+            structural: None,
             quality: Default::default(),
             color_picker: None,
             regex: None,
@@ -1242,6 +1249,8 @@ impl Workspace {
             prof_pending: None,
             call_graph: None,
             log_source: None,
+            types_run: None,
+            fragment: None,
             before: None,
             before_members: Default::default(),
             before_passed: None,
@@ -1388,6 +1397,7 @@ impl Workspace {
         let pulls = self.pulls.fields(cx);
         let json = self.json_classes.as_ref().map(|d| d.fields()).into_iter().flatten();
         let speed = self.speed.as_ref().map(|d| d.fields()).into_iter().flatten();
+        let structural = self.structural.as_ref().map(|d| d.fields()).into_iter().flatten();
         // Without its fields here a dialog's Backspace does nothing and its Ctrl+V goes to the open file.
         let sequence = self.seq.as_ref().map(|d| d.fields()).into_iter().flatten();
         let clone = self.clone_dialog.as_ref().map(|d| d.fields().map(Entity::clone)).into_iter().flatten();
@@ -1405,7 +1415,7 @@ impl Workspace {
             Some(Tab::Archive(v)) => vec![v.read(cx).field().clone()],
             _ => Vec::new(),
         };
-        let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
+        let dialogs = json.chain(speed).chain(structural).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
         let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
         let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field())).chain(self.inspections_field());
         git_fields.chain(console).chain(table).chain(translations).chain(tree).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
@@ -1997,6 +2007,7 @@ impl Workspace {
         if self.sequence_key(e, window, cx)
             || self.json_classes_key(e, window, cx)
             || self.speed_key(e, window, cx)
+            || self.structural_key(e, window, cx)
             || self.color_picker_key(e, window, cx)
             || self.regex_key(e, window, cx)
             || self.debug_code_key(e, window, cx)
@@ -2289,6 +2300,8 @@ impl Workspace {
             A::TypeCoverage => self.open_report(quality_ui::Report::Typed, window, cx),
             A::CodeComplexity => self.open_report(quality_ui::Report::Complexity, window, cx),
             A::HotSpots => self.open_report(quality_ui::Report::HotSpots, window, cx),
+            A::ImportCycles => self.open_report(quality_ui::Report::Cycles, window, cx),
+            A::CollectTypes => self.collect_types(window, cx),
             A::UpgradePython => self.open_report(quality_ui::Report::Upgrade, window, cx),
             A::ToggleDebugWindow => self.toggle_bottom(BottomTool::Debug, window, cx),
             A::ToggleProblemsWindow => self.toggle_problems(window, cx),
@@ -2476,6 +2489,8 @@ impl Workspace {
             }
             A::FindInFiles => self.open_find(false, window, cx),
             A::ReplaceInFiles => self.open_find(true, window, cx),
+            A::SearchStructurally => self.open_structural(false, window, cx),
+            A::ReplaceStructurally => self.open_structural(true, window, cx),
             A::HideAllToolWindows => {
                 if self.left.is_some() || self.bottom.is_some() || self.db.open || self.plots.open {
                     self.left = None;
@@ -2586,6 +2601,9 @@ impl Workspace {
                 self.open_settings_page("project.structure", window);
             }
             A::ToggleVimMode => self.toggle_vim_mode(window),
+            A::ToggleFocusMode => self.toggle_focus_mode(window),
+            A::PinFragment => self.pin_fragment(window, cx),
+            A::ExplainCode => self.explain_code(window, cx),
             A::ToggleTestFailures => self.toggle_setting(action, |s| &mut s.test_failures, window),
             A::ToggleDocCommands => self.toggle_setting(action, |s| &mut s.doc_commands, window),
             A::ToggleExplainErrors => self.toggle_setting(action, |s| &mut s.explain_errors, window),
@@ -4486,7 +4504,7 @@ impl Render for Workspace {
             (BottomTool::Run, _) if self.runs.panel.is_some() => self.runs.panel.clone().unwrap().into_any_element(),
             (BottomTool::Git, _) => self.render_git_log(cx),
             (BottomTool::Find, _) => self.render_find_window(cx),
-            (BottomTool::Problems, _) => self.render_problems(cx),
+            (BottomTool::Problems, _) => self.render_problems(window, cx),
             (BottomTool::Debug, _) => self.render_debug(cx),
             (BottomTool::Services, _) => self.render_services(cx),
             (BottomTool::PythonConsole, _) => self.render_python_console(window, cx),
@@ -4499,7 +4517,9 @@ impl Render for Workspace {
             _ => Self::render_placeholder(b.title(), b.stage()),
         });
         drop(bottom_span);
+        self.attach_pinned(cx);
         let center = self.render_editor_area(cx);
+        let pinned = self.render_pinned(f32::from(viewport.height), cx);
         let floating = crate::theme::floating();
 
         div()
@@ -4544,7 +4564,7 @@ impl Render for Workspace {
                             .child(self.hide_column(ToolSide::Left, cx));
                         d.child(if floating { crate::ui_kit::island(p) } else { p }).child(split_l)
                     })
-                    .child(div().flex_1().min_w_0().flex().flex_col().child(center).when_some(bottom, |d, panel| {
+                    .child(div().flex_1().min_w_0().flex().flex_col().children(pinned).child(center).when_some(bottom, |d, panel| {
                         let p = div()
                             .h(px(bottom_h))
                             .flex_shrink_0()
@@ -4582,6 +4602,7 @@ impl Render for Workspace {
             .children(self.render_share_error(cx).map(|e| fade_in("share-error-in", e, Enter::Dialog)))
             .children(self.render_doc_commands(window.viewport_size(), cx))
             .children(self.render_speed(window, cx).map(|e| fade_in("compare-speed-in", e, Enter::Dialog)))
+            .children(self.render_structural(window, cx).map(|e| fade_in("structural-in", e, Enter::Dialog)))
             .children(self.render_color_picker(window, cx).map(|e| fade_in("color-picker-in", e, Enter::Popup)))
             .children(self.render_regex(window, cx).map(|e| fade_in("regex-in", e, Enter::Dialog)))
             .children(self.render_debug_code(cx).map(|e| fade_in("debug-code-in", e, Enter::Dialog)))
