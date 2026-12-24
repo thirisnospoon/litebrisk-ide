@@ -14,6 +14,9 @@ msgstr "导航"
 msgid "Find Action"
 msgstr "查找操作"
 
+msgid "Repeat Last Action"
+msgstr "重复上一个操作"
+
 msgid "Go to Class"
 msgstr "转到类"
 
@@ -155,6 +158,12 @@ msgstr "在文件中查找"
 msgid "Replace in Files"
 msgstr "在文件中替换"
 
+msgid "Search Structurally…"
+msgstr "结构化搜索…"
+
+msgid "Replace Structurally…"
+msgstr "结构化替换…"
+
 msgid "Find Next Occurrence"
 msgstr "查找下一个"
 
@@ -227,11 +236,29 @@ msgstr "类型注解…"
 msgid "Complexity…"
 msgstr "复杂度…"
 
+msgid "Hot Spots…"
+msgstr "热点…"
+
+msgid "Cyclic Dependencies…"
+msgstr "循环依赖…"
+
+msgid "Collect Types from a Run"
+msgstr "从运行中收集类型"
+
 msgid "Upgrade to a Newer Python…"
 msgstr "升级到更新的 Python…"
 
+msgid "Check Before Deployment…"
+msgstr "部署前检查…"
+
 msgid "Slow Imports"
 msgstr "慢速导入"
+
+msgid "Find Memory Leaks"
+msgstr "查找内存泄漏"
+
+msgid "Run"
+msgstr "运行"
 
 msgid "Compare Speed…"
 msgstr "比较速度…"
@@ -289,6 +316,12 @@ msgstr "重命名"
 
 msgid "Change Signature"
 msgstr "更改签名"
+
+msgid "Convert to Python Package"
+msgstr "转换为 Python 包"
+
+msgid "Convert to Python Module"
+msgstr "转换为 Python 模块"
 
 msgid "Extract Variable"
 msgstr "提取变量"
@@ -376,6 +409,9 @@ msgstr "插入序列…"
 
 msgid "Convert Selection…"
 msgstr "转换所选内容…"
+
+msgid "Convert Data Format…"
+msgstr "转换数据格式…"
 
 msgid "Move Line Up"
 msgstr "上移行"
@@ -707,6 +743,27 @@ msgstr "切换演示模式"
 msgid "Show Pressed Shortcuts"
 msgstr "显示按下的快捷键"
 
+msgid "Untitled File"
+msgstr "无标题文件"
+
+msgid "Save As…"
+msgstr "另存为…"
+
+msgid "Open Folder as Project"
+msgstr "将文件夹作为项目打开"
+
+msgid "Undo Replace in Files"
+msgstr "撤销“在文件中替换”"
+
+msgid "File Encoding…"
+msgstr "文件编码…"
+
+msgid "Power Save Mode"
+msgstr "省电模式"
+
+msgid "Clean Screenshot…"
+msgstr "干净截图…"
+
 msgid "Export Settings…"
 msgstr "导出设置…"
 
@@ -724,6 +781,21 @@ msgstr "软换行"
 
 msgid "Vim Mode"
 msgstr "Vim 模式"
+
+msgid "JSON or XML as Tree"
+msgstr "以树形查看 JSON 或 XML"
+
+msgid "Copy Path of the Value"
+msgstr "复制值的路径"
+
+msgid "Focus Mode"
+msgstr "专注模式"
+
+msgid "Pin Fragment"
+msgstr "固定代码片段"
+
+msgid "Explain This Code"
+msgstr "解释这段代码"
 
 msgid "CSV as Table"
 msgstr "以表格显示 CSV"
@@ -748,9 +820,6 @@ msgstr "在 Markdown 文件中显示运行标记"
 
 msgid "Explain Errors in Plain Words"
 msgstr "用通俗的话解释错误"
-
-msgid "Run"
-msgstr "运行"
 
 msgid "Offer to Open Servers in the Browser"
 msgstr "提议在浏览器中打开服务器"
@@ -806,14 +875,44 @@ msgstr "重新运行并在失败处停止"
 msgid "Run Anything"
 msgstr "运行任何内容"
 
+msgid "Build an Executable…"
+msgstr "构建可执行文件…"
+
+msgid "Release a Version…"
+msgstr "发布版本…"
+
+msgid "Run with a Form…"
+msgstr "用表单运行…"
+
 msgid "Run Tests for Changes…"
 msgstr "运行与更改相关的测试…"
+
+msgid "Slow Tests"
+msgstr "慢速测试"
+
+msgid "Start Everything Together…"
+msgstr "一起启动全部…"
+
+msgid "Run Tests on Several Pythons…"
+msgstr "在多个 Python 版本上运行测试…"
 
 msgid "Analyze Stack Trace…"
 msgstr "分析堆栈跟踪…"
 
+msgid "Call Graph of the Last Profile"
+msgstr "上次性能分析的调用图"
+
+msgid "Save Error Snapshot…"
+msgstr "保存错误快照…"
+
+msgid "Find the Code That Wrote This Line"
+msgstr "查找写出此行的代码"
+
 msgid "Share Error…"
 msgstr "分享错误…"
+
+msgid "Create Test from This Crash"
+msgstr "根据此崩溃创建测试"
 
 msgid "Open in Browser"
 msgstr "在浏览器中打开"
@@ -832,6 +931,9 @@ msgstr "编辑配置"
 
 msgid "Toggle Line Breakpoint"
 msgstr "切换行断点"
+
+msgid "Print Until the Program Ends…"
+msgstr "打印直到程序结束…"
 
 msgid "View Breakpoints"
 msgstr "查看断点"
@@ -877,6 +979,9 @@ msgstr "计算表达式"
 
 msgid "Show Value Beside the Line"
 msgstr "在行旁显示值"
+
+msgid "Show Chain Steps"
+msgstr "显示链式调用步骤"
 
 msgid "Pause Program"
 msgstr "暂停程序"
@@ -952,6 +1057,15 @@ msgstr "撤销 Git 操作…"
 
 msgid "Worktrees…"
 msgstr "工作树…"
+
+msgid "Forgotten Work…"
+msgstr "被遗忘的工作…"
+
+msgid "Split into Commits…"
+msgstr "拆分为多个提交…"
+
+msgid "Who Knows This…"
+msgstr "谁了解这段代码…"
 
 msgid "Find the Commit That Broke It…"
 msgstr "查找引入问题的提交…"
@@ -1103,6 +1217,9 @@ msgstr "比较文件"
 msgid "Compare"
 msgstr "比较"
 
+msgid "Compare Tables…"
+msgstr "比较表格…"
+
 msgid "Compare Directories…"
 msgstr "比较目录…"
 
@@ -1136,8 +1253,29 @@ msgstr "启动或停止模拟服务器"
 msgid "Check under Load…"
 msgstr "负载测试…"
 
+msgid "Requests of the Server"
+msgstr "服务器的请求"
+
 msgid "Show Site by a Link…"
 msgstr "通过链接展示网站…"
+
+msgid "API Page"
+msgstr "API 页面"
+
+msgid "Generate TypeScript Client…"
+msgstr "生成 TypeScript 客户端…"
+
+msgid "Update TypeScript Client"
+msgstr "更新 TypeScript 客户端"
+
+msgid "Receive Webhooks"
+msgstr "接收 Webhook"
+
+msgid "Reload Browser on Save"
+msgstr "保存时重新加载浏览器"
+
+msgid "Schemas, Routes and Tests…"
+msgstr "架构、路由和测试…"
 
 msgid "Browse Remote Host"
 msgstr "浏览远程主机"
@@ -1538,6 +1676,12 @@ msgstr "查找已结束"
 msgid "The test does not pass on the good commit either, so it cannot tell which commit broke it"
 msgstr "测试在正常的提交上也未通过，因此无法判断是哪个提交引入了问题"
 
+msgid "There is no branch {branch} here to compare with: fetch first"
+msgstr "这里没有可供比较的分支 {branch}：请先获取"
+
+msgid "The branch has no commits of its own to describe"
+msgstr "该分支没有可供描述的自有提交"
+
 msgid "Open"
 msgstr "打开"
 
@@ -1730,6 +1874,72 @@ msgstr "修正"
 msgid "Drop"
 msgstr "丢弃"
 
+msgid "The folder is not empty"
+msgstr "文件夹不为空"
+
+msgid "Cannot save the trusted projects list: {e}"
+msgstr "无法保存受信任项目列表：{e}"
+
+msgid "Git cannot read this worktree"
+msgstr "Git 无法读取此工作树"
+
+msgid "Finish or abort the {operation} first"
+msgstr "请先完成或中止 {operation}"
+
+msgid "Finish or stop what is in progress first (a rebase or a search for a commit)"
+msgstr "请先完成或停止正在进行的操作（变基或查找提交）"
+
+msgid "The repository has no commit yet"
+msgstr "仓库还没有任何提交"
+
+msgid "Resolve the conflicts first"
+msgstr "请先解决冲突"
+
+msgid "There are no changes to split"
+msgstr "没有可拆分的更改"
+
+msgid "The commit is not in the history of the current branch"
+msgstr "该提交不在当前分支的历史记录中"
+
+msgid "The commit is on a remote already: splitting it would change history others may have"
+msgstr "该提交已在远程上：拆分它会改变其他人可能已有的历史记录"
+
+msgid "There is a merge commit at or after this commit: it cannot be split"
+msgstr "此提交处或之后存在合并提交：无法拆分"
+
+msgid "{n} commits come after this one: too many to write again"
+msgstr "此提交之后还有 {n} 个提交：需要重写的太多"
+
+msgid "A change is in two commits"
+msgstr "有一处更改出现在两个提交中"
+
+msgid "A commit has no changes"
+msgstr "有一个提交没有更改"
+
+msgid "A commit has no message"
+msgstr "有一个提交没有提交说明"
+
+msgid "The repository or the files changed since this window was opened. Open it again"
+msgstr "打开此窗口后，仓库或文件已发生变化。请重新打开"
+
+msgid "The commits together are not the original change, so nothing was committed"
+msgstr "这些提交合起来与原始更改不一致，因此未提交任何内容"
+
+msgid "Every change of the commit has to be in one of the new commits"
+msgstr "该提交的每处更改都必须归入某个新提交"
+
+msgid "A Git hook changed what is committed, so the commits would not add up to the original"
+msgstr "Git 钩子改动了提交内容，因此这些提交合起来与原始内容不一致"
+
+msgid "Splitting failed ({error}), and the branch could not be put back to {commit}: {undo}"
+msgstr "拆分失败（{error}），且无法将分支恢复到 {commit}：{undo}"
+
+msgid "Made {n} commits"
+msgstr "已创建 {n} 个提交"
+
+msgid "The commit is split into {n}"
+msgstr "该提交已拆分为 {n} 个"
+
 msgid "Commit “{subject}”"
 msgstr "提交“{subject}”"
 
@@ -1760,17 +1970,35 @@ msgstr "从 {from} 切换到 {to}"
 msgid "Deleted branch {branch}"
 msgstr "删除分支 {branch}"
 
+msgid "Dropped stash “{subject}”"
+msgstr "已丢弃储藏“{subject}”"
+
+msgid "Split the changes into {n} commits"
+msgstr "将更改拆分为 {n} 个提交"
+
+msgid "Split a commit into {n}"
+msgstr "将提交拆分为 {n} 个"
+
 msgid "The commit goes away, its changes become local changes again"
 msgstr "该提交会消失，其更改重新成为本地更改"
 
 msgid "The commit is again as it was before; what was added to it becomes local changes"
 msgstr "该提交会恢复原样；后来加入的内容成为本地更改"
 
+msgid "The commits go away, their changes become local changes again"
+msgstr "这些提交将被移除，其更改重新变为本地更改"
+
+msgid "The commit is whole again"
+msgstr "该提交恢复完整"
+
 msgid "Switches back to {branch}"
 msgstr "切换回 {branch}"
 
 msgid "Creates branch {branch} again at {commit}"
 msgstr "在 {commit} 处重新创建分支 {branch}"
+
+msgid "Puts the stash back"
+msgstr "放回该储藏"
 
 msgid "The branch goes back to {commit}; local changes stay"
 msgstr "分支回到 {commit}；本地更改保留"
@@ -1790,14 +2018,14 @@ msgstr "已切换回 {branch}"
 msgid "Branch {branch} is back"
 msgstr "分支 {branch} 已恢复"
 
-msgid "Finish or abort the {operation} first"
-msgstr "请先完成或中止 {operation}"
-
-msgid "Finish or stop what is in progress first (a rebase or a search for a commit)"
-msgstr "请先完成或停止正在进行的操作（变基或查找提交）"
+msgid "Stash “{subject}” is back"
+msgstr "储藏“{subject}”已恢复"
 
 msgid "Something else happened in the repository since: open the list again"
 msgstr "此后仓库又有了其他操作：请重新打开列表"
+
+msgid "The commits are undone: their changes are local changes again"
+msgstr "提交已撤销：其更改重新成为本地更改"
 
 msgid "The commit is undone: its changes are local changes again"
 msgstr "已撤销提交：其更改重新成为本地更改"
@@ -1811,14 +2039,8 @@ msgstr "{files} 中的本地更改妨碍了此操作。请先提交或储藏，�
 msgid "A worktree of this repository is recorded on a network drive: worktrees are not listed"
 msgstr "此仓库有一个工作树位于网络驱动器上：不列出工作树"
 
-msgid "The folder is not empty"
-msgstr "文件夹不为空"
-
 msgid "Invalid branch name"
 msgstr "分支名称无效"
-
-msgid "Git cannot read this worktree"
-msgstr "Git 无法读取此工作树"
 
 msgid "GitHub's limit of calls is used up. The window goes on by itself when there are new ones."
 msgstr "GitHub 的调用次数已用完。额度恢复后，此窗口会自动继续。"
@@ -2015,11 +2237,38 @@ msgstr "除以零"
 msgid "Cast to a type the value cannot have"
 msgstr "转换为值不可能具有的类型"
 
+msgid "Attribute that one of the possible types lacks"
+msgstr "某个可能的类型缺少该属性"
+
+msgid "Override that takes other arguments than the base class"
+msgstr "重写方法的参数与基类不同"
+
+msgid "Parameter renamed in an override"
+msgstr "重写时参数被重命名"
+
+msgid "Attribute with a narrower type than in the base class"
+msgstr "属性类型比基类中的更窄"
+
+msgid "Function without a body that promises a value"
+msgstr "函数没有函数体，却声明了返回值"
+
+msgid "Submodule that may not be imported yet"
+msgstr "子模块可能尚未导入"
+
+msgid "Condition that is always true or always false"
+msgstr "条件恒为真或恒为假"
+
+msgid "Iterable tested for being empty by its truth"
+msgstr "用可迭代对象的真值判断其是否为空"
+
 msgid "Class leaves abstract methods open"
 msgstr "类未实现抽象方法"
 
 msgid "Attribute first set outside '__init__'"
 msgstr "属性首次在“__init__”之外设置"
+
+msgid "Django query names a field that the model lacks"
+msgstr "Django 查询引用了模型中不存在的字段"
 
 msgid "'except' that an earlier one makes unreachable"
 msgstr "因前面的“except”而无法到达的“except”"
@@ -2086,6 +2335,168 @@ msgstr "1 年前"
 
 msgid "{n} years ago"
 msgstr "{n} 年前"
+
+msgid "API"
+msgstr "API"
+
+msgid "Without a tag"
+msgstr "无标签"
+
+msgid "No environment"
+msgstr "无环境"
+
+msgid "Server address"
+msgstr "服务器地址"
+
+msgid "Generate a TypeScript client…"
+msgstr "生成 TypeScript 客户端…"
+
+msgid "Read the schema again"
+msgstr "重新读取架构"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "Update…"
+msgstr "更新…"
+
+msgid "The API has changed since {file} was made"
+msgstr "自生成 {file} 以来 API 已更改"
+
+msgid "Filter by path, method or tag"
+msgstr "按路径、方法或标签筛选"
+
+msgid "Nothing found"
+msgstr "未找到任何内容"
+
+msgid "Deprecated"
+msgstr "已弃用"
+
+msgid "Fill in {names}"
+msgstr "请填写 {names}"
+
+msgid "Send Request"
+msgstr "发送请求"
+
+msgid "Copy as .http"
+msgstr "复制为 .http"
+
+msgid "Copied the request"
+msgstr "已复制请求"
+
+msgid "Add to requests.http"
+msgstr "添加到 requests.http"
+
+msgid "Authorization"
+msgstr "授权"
+
+msgid "From the environment"
+msgstr "来自环境"
+
+msgid "Parameters"
+msgstr "参数"
+
+msgid "Request body"
+msgstr "请求正文"
+
+msgid "Request body (optional)"
+msgstr "请求正文（可选）"
+
+msgid "Sent without authorization: {names} is not set in the environment or above"
+msgstr "未带授权发送：环境或上方均未设置 {names}"
+
+msgid "Answers"
+msgstr "响应"
+
+msgid "path"
+msgstr "路径"
+
+msgid "query"
+msgstr "查询"
+
+msgid "header"
+msgstr "标头"
+
+msgid "cookie"
+msgstr "cookie"
+
+msgid "one of {values}"
+msgstr "{values} 之一"
+
+msgid "Schema"
+msgstr "架构"
+
+msgid "Example"
+msgstr "示例"
+
+msgid "{n} more: fold a field to see what is below it"
+msgstr "还有 {n} 项：折叠某个字段即可看到其下方内容"
+
+msgid "Try Again"
+msgstr "重试"
+
+msgid "Reading the schema…"
+msgstr "正在读取 Schema…"
+
+msgid "The schema has no operations"
+msgstr "Schema 中没有操作"
+
+msgid "Select an operation to read about it and to try it"
+msgstr "选择一个操作以查看说明并试用"
+
+msgid "The operation is not in the schema any more"
+msgstr "该操作已不在架构中"
+
+msgid "The request could not be made"
+msgstr "无法发出请求"
+
+msgid "It is protected with a password: open it in the system's app"
+msgstr "它受密码保护：请用系统应用打开"
+
+msgid "It unpacks to more than is safe to read"
+msgstr "解压后的大小超出可安全读取的范围"
+
+msgid "It is damaged: {why}"
+msgstr "它已损坏：{why}"
+
+msgid "It is packed in a way that is not read here: {why}"
+msgstr "此处无法读取它的打包方式：{why}"
+
+msgid "Reading the archive…"
+msgstr "正在读取压缩包…"
+
+msgid "Looking in the files…"
+msgstr "正在文件中查找…"
+
+msgid "Lines found: {n}"
+msgstr "找到的行数：{n}"
+
+msgid "The first {n} lines found"
+msgstr "找到的前 {n} 行"
+
+msgid "Large, locked or damaged files were left out"
+msgstr "已跳过过大、加锁或损坏的文件"
+
+msgid "The archive is damaged ({why}): this is what could be read"
+msgstr "压缩包已损坏（{why}）：以下是能读取到的内容"
+
+msgid "{n} more entries are not shown"
+msgstr "还有 {n} 个条目未显示"
+
+msgid "link"
+msgstr "链接"
+
+msgid "Find a name; Enter looks inside the files"
+msgstr "查找名称；按 Enter 在文件内容中查找"
+
+msgid "Extract File…"
+msgstr "解压文件…"
+
+msgid "Extract All…"
+msgstr "全部解压…"
+
+msgid "The archive is empty"
+msgstr "压缩包是空的"
 
 msgid "This view is read-only"
 msgstr "此视图为只读"
@@ -2192,6 +2603,9 @@ msgstr "未格式化：{error}"
 msgid "Save the file first: the Log view reads it from the disk"
 msgstr "请先保存文件：日志视图从磁盘读取"
 
+msgid "The text has changed: try again"
+msgstr "文本已更改：请重试"
+
 msgid "Cannot read the file: {error}"
 msgstr "无法读取文件：{error}"
 
@@ -2234,11 +2648,65 @@ msgstr "关闭"
 msgid "Table"
 msgstr "表格"
 
-msgid "Text"
-msgstr "文本"
+msgid "Tree"
+msgstr "树形"
 
 msgid "Log"
 msgstr "日志"
+
+msgid "Not run: {name}() may change something"
+msgstr "未运行：{name}() 可能会修改内容"
+
+msgid "Not run: it changes the table in place"
+msgstr "未运行：它会原地修改表格"
+
+msgid "Not run: it sets a name or waits"
+msgstr "未运行：它会设置名称或需要等待"
+
+msgid "{n} ms"
+msgstr "{n} 毫秒"
+
+msgid "{n} s"
+msgstr "{n} 秒"
+
+msgid "Steps: {name}"
+msgstr "步骤：{name}"
+
+msgid "{rows} rows × {columns} columns"
+msgstr "{rows} 行 × {columns} 列"
+
+msgid "{n} groups"
+msgstr "{n} 个分组"
+
+msgid "Running…"
+msgstr "正在运行…"
+
+msgid "This step did not run"
+msgstr "此步骤未运行"
+
+msgid "How many rows each group has"
+msgstr "每个分组的行数"
+
+msgid "How many rows each group has; the first {n} groups"
+msgstr "每个分组的行数；前 {n} 个分组"
+
+msgid "The first {n} rows are shown"
+msgstr "显示前 {n} 行"
+
+msgid "Running in {place}…"
+msgstr "正在 {place} 中运行…"
+
+msgid "{place}, {time} in all"
+msgstr "{place}，共 {time}"
+
+msgid "Run All Steps"
+msgstr "运行所有步骤"
+
+msgid "Also the steps that may write something or call your functions"
+msgstr "同时运行可能写入内容或调用你的函数的步骤"
+
+msgid "Run Again"
+msgstr "重新运行"
 
 msgid "Looks like a key, token or password"
 msgstr "看起来像密钥、令牌或密码"
@@ -2519,11 +2987,11 @@ msgstr "在系统应用中打开"
 msgid "There is no text in this document"
 msgstr "此文档中没有文本"
 
-msgid "Try Again"
-msgstr "重试"
-
 msgid "Click to show the diff of this commit"
 msgstr "点击查看此提交的差异"
+
+msgid "prints {message} until the program ends"
+msgstr "打印 {message}，直到程序结束"
 
 msgid "Line {line} in {file}"
 msgstr "{file} 中的第 {line} 行"
@@ -2536,6 +3004,9 @@ msgstr "命中次数：{count}"
 
 msgid "Logs: {message} (does not stop)"
 msgstr "日志：{message}（不会停止）"
+
+msgid "Until the program ends"
+msgstr "直到程序结束"
 
 msgid "Breakpoints are muted"
 msgstr "断点已静音"
@@ -2579,11 +3050,50 @@ msgstr "转义为 JSON 字符串"
 msgid "Unescape JSON String"
 msgstr "取消转义 JSON 字符串"
 
+msgid "HTML Entities Encode"
+msgstr "HTML 实体编码"
+
+msgid "HTML Entities Decode"
+msgstr "HTML 实体解码"
+
+msgid "Hex Encode"
+msgstr "十六进制编码"
+
+msgid "Hex Decode"
+msgstr "十六进制解码"
+
+msgid "Show the Parts of a JWT"
+msgstr "显示 JWT 的各部分"
+
+msgid "Show What a UUID Says"
+msgstr "显示 UUID 包含的信息"
+
+msgid "Unix Time to Date"
+msgstr "Unix 时间转日期"
+
+msgid "Date to Unix Time"
+msgstr "日期转 Unix 时间"
+
 msgid "Copy MD5"
 msgstr "复制 MD5"
 
+msgid "Copy SHA-1"
+msgstr "复制 SHA-1"
+
 msgid "Copy SHA-256"
 msgstr "复制 SHA-256"
+
+msgid "Copy SHA-512"
+msgstr "复制 SHA-512"
+
+msgid "expires {date}"
+msgstr "{date} 过期"
+
+msgid "never expires"
+msgstr "永不过期"
+
+msgid "signature not checked"
+msgstr "未验证签名"
 
 msgid "The decoded bytes are not UTF-8 text"
 msgstr "解码后的字节不是 UTF-8 文本"
@@ -2591,8 +3101,11 @@ msgstr "解码后的字节不是 UTF-8 文本"
 msgid "Not a JSON string: {error}"
 msgstr "不是 JSON 字符串：{error}"
 
-msgid "Not valid Base64"
-msgstr "不是有效的 Base64"
+msgid "Not a Unix time: a number of seconds, milliseconds or less"
+msgstr "不是 Unix 时间：应为以秒、毫秒或更小单位表示的数字"
+
+msgid "Not a date like 2025-12-23 12:00:00 or 2025-12-23T12:00:00Z"
+msgstr "不是类似 2025-12-23 12:00:00 或 2025-12-23T12:00:00Z 的日期"
 
 msgid "Bad escape at {pos}: not %XX"
 msgstr "位置 {pos} 处的转义有误：不是 %XX"
@@ -2636,11 +3149,11 @@ msgstr "总和 {n}"
 msgid "File too large to open as text ({mb} MB)"
 msgstr "文件过大，无法以文本方式打开（{mb} MB）"
 
-msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
-msgstr "包含不是有效 {encoding} 的字节：已以只读方式打开，因此保存不会更改这些字节"
-
 msgid "Binary file: not shown as text"
 msgstr "二进制文件：不以文本显示"
+
+msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
+msgstr "包含不是有效 {encoding} 的字节：已以只读方式打开，因此保存不会更改这些字节"
 
 msgid "{error}; saved as UTF-8"
 msgstr "{error}；已保存为 UTF-8"
@@ -2672,14 +3185,41 @@ msgstr "放弃"
 msgid "Cannot save the file: {error}. Your text is still here."
 msgstr "无法保存文件：{error}。您的文本仍在此处。"
 
+msgid "You may not write this file: {error}. Your text is still here."
+msgstr "你无权写入此文件：{error}。你的文本仍在此处。"
+
+msgid "Save as Administrator…"
+msgstr "以管理员身份保存…"
+
 msgid "The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text."
 msgstr "文件在磁盘上已更改，无法显示：{reason}。此编辑器保留之前的文本。"
 
 msgid "Retry"
 msgstr "重试"
 
+msgid "Choose Encoding…"
+msgstr "选择编码…"
+
 msgid "Read-only: {error}"
 msgstr "只读：{error}"
+
+msgid "Read as {encoding}, this file looks more like {better}."
+msgstr "当前按 {encoding} 读取，但此文件更像是 {better}。"
+
+msgid "It Is Right"
+msgstr "编码无误"
+
+msgid "Save the file first"
+msgstr "请先保存文件"
+
+msgid "The file has bytes that mean nothing in {encoding}"
+msgstr "文件中有些字节在 {encoding} 中没有意义"
+
+msgid "The file changed on disk: reload it first"
+msgstr "文件在磁盘上已更改：请先重新加载"
+
+msgid "The choice is not kept: {error}"
+msgstr "无法记住该选择：{error}"
 
 msgid "Extract Method works in Python files"
 msgstr "“提取方法”适用于 Python 文件"
@@ -2728,6 +3268,9 @@ msgstr "您，尚未提交"
 
 msgid "{author}, {when}: {message}"
 msgstr "{author}，{when}：{message}"
+
+msgid "Update calls"
+msgstr "更新调用"
 
 msgid "The text changed while the lines were processed: nothing done"
 msgstr "处理各行时文本已更改：未执行任何操作"
@@ -2789,9 +3332,6 @@ msgstr "替换集“{name}”：{error}"
 msgid "Running line {line}…"
 msgstr "正在运行第 {line} 行…"
 
-msgid "Running…"
-msgstr "正在运行…"
-
 msgid "Ran in {ms} ms"
 msgstr "运行耗时 {ms} 毫秒"
 
@@ -2801,14 +3341,26 @@ msgstr "第 {line} 行有语法错误"
 msgid "Live results: this code really runs as you type"
 msgstr "实时结果：输入时会真正运行此代码"
 
-msgid "Run Again"
-msgstr "重新运行"
-
 msgid "Live results: run this file as you type and show what its lines give"
 msgstr "实时结果：输入时运行此文件，并显示各行的结果"
 
 msgid "Live"
 msgstr "实时"
+
+msgid "{n} queries · {time} · the same one {same} times (N+1)"
+msgstr "{n} 条查询 · {time} · 同一查询执行 {same} 次 (N+1)"
+
+msgid "1 query · {time}"
+msgstr "1 条查询 · {time}"
+
+msgid "{n} queries · {time}"
+msgstr "{n} 条查询 · {time}"
+
+msgid "One query per item: load the related rows together, with select_related or prefetch_related in Django, joinedload or selectinload in SQLAlchemy. Click for the queries"
+msgstr "每个元素执行一次查询：请一次加载相关行，在 Django 中使用 select_related 或 prefetch_related，在 SQLAlchemy 中使用 joinedload 或 selectinload。点击查看查询"
+
+msgid "Sent to the database by this line in its last request. Click for the queries"
+msgstr "此行在其最近一次请求中发送到数据库的内容。点击查看查询"
 
 msgid "Added lines"
 msgstr "新增的行"
@@ -3188,9 +3740,6 @@ msgstr "此输出是交互式的：只能在笔记本中查看"
 msgid "No environment files"
 msgstr "没有环境文件"
 
-msgid "No environment"
-msgstr "无环境"
-
 msgid "Run All Requests"
 msgstr "运行所有请求"
 
@@ -3223,6 +3772,9 @@ msgstr "复制响应正文"
 
 msgid "Copied the response body"
 msgstr "已复制响应正文"
+
+msgid "Show the answer as a tree"
+msgstr "以树形显示响应"
 
 msgid "Compare with earlier answers, make a mock"
 msgstr "与之前的响应比较、创建模拟"
@@ -3347,6 +3899,36 @@ msgstr "显示源代码：图表过大，无法绘制"
 msgid "Shown as source: the diagram is empty"
 msgstr "显示源代码：图表为空"
 
+msgid "Live page"
+msgstr "实时页面"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Pages of {url}"
+msgstr "{url} 的页面"
+
+msgid "Copy the address"
+msgstr "复制地址"
+
+msgid "Copied {url}"
+msgstr "已复制 {url}"
+
+msgid "Start again"
+msgstr "重新开始"
+
+msgid "Open {url} in the browser: its pages load again when a template, a style or a script is saved."
+msgstr "在浏览器中打开 {url}：保存模板、样式或脚本时，其页面会重新加载。"
+
+msgid "Open pages: {tabs}. Loaded again: {n}."
+msgstr "打开的页面：{tabs}。已重新加载：{n}。"
+
+msgid "The site itself is not changed; its other addresses do not load again."
+msgstr "站点本身不会更改；它的其他地址不会重新加载。"
+
+msgid "Not running"
+msgstr "未运行"
+
 msgid "{time} s: {n} answers, {failed} failed, median {median}, longest {longest}"
 msgstr "第 {time} 秒：{n} 个响应，{failed} 个失败，中位数 {median}，最长 {longest}"
 
@@ -3380,17 +3962,8 @@ msgstr "文件中没有路由"
 msgid "{title} (request)"
 msgstr "{title}（请求）"
 
-msgid "Stopped"
-msgstr "已停止"
-
 msgid "Mock server of {file}"
 msgstr "{file} 的模拟服务器"
-
-msgid "Copy the address"
-msgstr "复制地址"
-
-msgid "Copied {url}"
-msgstr "已复制 {url}"
 
 msgid "Open the file"
 msgstr "打开文件"
@@ -3407,8 +3980,80 @@ msgstr "第 {n} 行：{problem}"
 msgid "No requests to {url} yet"
 msgstr "尚无发往 {url} 的请求"
 
-msgid "Not running"
-msgstr "未运行"
+msgid "{n} SQL"
+msgstr "{n} 条 SQL"
+
+msgid "Received: {value}"
+msgstr "收到：{value}"
+
+msgid "middleware"
+msgstr "中间件"
+
+msgid "dependency"
+msgstr "依赖项"
+
+msgid "before request"
+msgstr "请求前"
+
+msgid "stopped here"
+msgstr "在此处终止"
+
+msgid "the same query again and again (N+1)"
+msgstr "同一查询反复执行 (N+1)"
+
+msgid "SQL: {n}, {time}"
+msgstr "SQL：{n} 条，{time}"
+
+msgid "Signed in as the user with id {id}"
+msgstr "已以 id 为 {id} 的用户身份登录"
+
+msgid "Not signed in: the server is not in its debug mode"
+msgstr "未登录：服务器未处于调试模式"
+
+msgid "Not signed in: the server does not know this user"
+msgstr "未登录：服务器不认识该用户"
+
+msgid "The program did not ask who the user is"
+msgstr "程序未询问用户身份"
+
+msgid "Repeat"
+msgstr "重发"
+
+msgid "Repeat Under Debugger"
+msgstr "在调试器中重发"
+
+msgid "Refused input"
+msgstr "被拒绝的输入"
+
+msgid "Path of the request"
+msgstr "请求路径"
+
+msgid "Requests"
+msgstr "请求"
+
+msgid "{name}: {n}"
+msgstr "{name}：{n}"
+
+msgid "Signed in as {name}"
+msgstr "已以 {name} 身份登录"
+
+msgid "Sign in as…"
+msgstr "登录身份…"
+
+msgid "The user the IDE's requests to this server are sent as"
+msgstr "IDE 向此服务器发送请求时使用的用户"
+
+msgid "running"
+msgstr "运行中"
+
+msgid "Requests to '{name}'"
+msgstr "发给“{name}”的请求"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "No requests yet. Open a page of the site, or send a request from an .http file."
+msgstr "还没有请求。请打开站点的某个页面，或从 .http 文件发送请求。"
 
 msgid "{program} ended"
 msgstr "{program} 已结束"
@@ -3439,6 +4084,39 @@ msgstr "{program} 正在打开链接"
 
 msgid "The link is closed"
 msgstr "链接已关闭"
+
+msgid "… the body has {size}; only its start was kept"
+msgstr "… 正文大小为 {size}；仅保留了开头部分"
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Sending…"
+msgstr "正在发送…"
+
+msgid "Your server: http://127.0.0.1:8000"
+msgstr "你的服务器：http://127.0.0.1:8000"
+
+msgid "Copy to .http"
+msgstr "复制为 .http"
+
+msgid "The answer to every request: the status, headers, an empty line, the body"
+msgstr "对每个请求的响应：状态、标头、一个空行、正文"
+
+msgid "Everything sent to this address"
+msgstr "发送到此地址的所有内容"
+
+msgid "Share by a link, for services on the internet"
+msgstr "通过链接分享，供互联网上的服务使用"
+
+msgid "Set the answer"
+msgstr "设置响应"
+
+msgid "Clear the list"
+msgstr "清空列表"
+
+msgid "Start again at the same address"
+msgstr "在同一地址重新启动"
 
 msgid "Connected"
 msgstr "已连接"
@@ -3719,6 +4397,42 @@ msgstr "它已转到 {host}，而该主机未经同意"
 msgid "Too many redirects"
 msgstr "重定向次数过多"
 
+msgid "No differences in {n} row(s)"
+msgstr "{n} 行中没有差异"
+
+msgid "{changed} changed, {added} added, {removed} removed, {same} the same"
+msgstr "{changed} 项更改，{added} 项新增，{removed} 项移除，{same} 项相同"
+
+msgid "Only in {table}: {columns}"
+msgstr "仅在 {table} 中：{columns}"
+
+msgid "{table}: only its first {n} rows are compared"
+msgstr "{table}：仅比较其前 {n} 行"
+
+msgid "{n} row(s) repeat a key: they are paired in their order"
+msgstr "{n} 行的键重复：按出现顺序配对"
+
+msgid "order of the rows"
+msgstr "行的顺序"
+
+msgid "The columns a row is found by in the other table"
+msgstr "用于在另一个表中定位行的列"
+
+msgid "Rows by"
+msgstr "行匹配依据"
+
+msgid "Equal rows"
+msgstr "相同的行"
+
+msgid "Show the rows that are the same too"
+msgstr "同时显示相同的行"
+
+msgid "Numbers by value"
+msgstr "数字按值比较"
+
+msgid "1, 1.0 and 1e0 are the same"
+msgstr "1、1.0 和 1e0 视为相同"
+
 msgid "Sample data: {error}"
 msgstr "示例数据：{error}"
 
@@ -3757,6 +4471,9 @@ msgstr "示例数据中没有：{names}"
 
 msgid "Only the start of the page is drawn"
 msgstr "仅绘制页面的开头部分"
+
+msgid "Click a text to open its line in the template; {keys}+Click follows a link."
+msgstr "点击文本可打开它在模板中的行；{keys}+点击跟随链接。"
 
 msgid "Styles, scripts, pictures and layout are not drawn here; the browser shows them, except the site's own static files."
 msgstr "此处不绘制样式、脚本、图片和布局；浏览器会显示它们，但网站自身的静态文件除外。"
@@ -3875,6 +4592,9 @@ msgstr "未找到任何测试。"
 msgid "Run Again and Stop Here"
 msgstr "重新运行并在此处停止"
 
+msgid "What Changed Since It Passed"
+msgstr "自上次通过以来的更改"
+
 msgid "Unreliable: failed in {failed} of {n} runs on the same code"
 msgstr "不稳定：同一代码运行 {n} 次，失败 {failed} 次"
 
@@ -3919,6 +4639,42 @@ msgstr "运行此节点 (Ctrl+Shift+F10)"
 
 msgid "No test runs yet"
 msgstr "尚无测试运行记录"
+
+msgid "its output is in its own tab: it runs in an emulated terminal"
+msgstr "其输出位于单独的标签页中：它在仿真终端中运行"
+
+msgid "ended with exit code {code}"
+msgstr "已结束，退出代码 {code}"
+
+msgid "stopped"
+msgstr "已停止"
+
+msgid "waiting: {what}"
+msgstr "正在等待：{what}"
+
+msgid "not started yet"
+msgstr "尚未启动"
+
+msgid "not started"
+msgstr "未启动"
+
+msgid "done"
+msgstr "已完成"
+
+msgid "exit code {code}"
+msgstr "退出代码 {code}"
+
+msgid "Click hides its lines, Ctrl+click shows only them"
+msgstr "单击隐藏其输出行，Ctrl+单击仅显示它"
+
+msgid "Click shows its lines"
+msgstr "单击显示其输出行"
+
+msgid "Start '{name}' again"
+msgstr "重新启动“{name}”"
+
+msgid "Stop '{name}'"
+msgstr "停止“{name}”"
 
 msgid "Stack Trace"
 msgstr "堆栈跟踪"
@@ -4037,6 +4793,207 @@ msgstr "Enter：编辑"
 msgid "Show in the Text"
 msgstr "在文本中显示"
 
+msgid "no value"
+msgstr "无值"
+
+msgid "{kind} picture, {size}"
+msgstr "{kind} 图片，{size}"
+
+msgid "text"
+msgstr "文本"
+
+msgid "comment"
+msgstr "注释"
+
+msgid "Open in the Browser"
+msgstr "在浏览器中打开"
+
+msgid "There is no value in this text"
+msgstr "此文本中没有值"
+
+msgid "Text and Tree"
+msgstr "文本和树形"
+
+msgid "Reading the text…"
+msgstr "正在读取文本…"
+
+msgid "{values} values, {levels} levels, {size}"
+msgstr "{values} 个值，{levels} 层，{size}"
+
+msgid "Enter: go to the path"
+msgstr "Enter：转到该路径"
+
+msgid "{i} of {n}"
+msgstr "第 {i} 个，共 {n} 个"
+
+msgid "{n} found"
+msgstr "找到 {n} 个"
+
+msgid "Find a key, a value or a path"
+msgstr "查找键、值或路径"
+
+msgid "Values"
+msgstr "值"
+
+msgid "Previous"
+msgstr "上一个"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "Copy the Path"
+msgstr "复制路径"
+
+msgid "{n} errors in the text"
+msgstr "文本中有 {n} 处错误"
+
+msgid "The same values as in {name}"
+msgstr "与 {name} 中的值相同"
+
+msgid "{n} differences from {name}"
+msgstr "与 {name} 有 {n} 处差异"
+
+msgid "A list of objects can be a table: there is none here"
+msgstr "对象列表可以显示为表格：此处没有"
+
+msgid "This text cannot be shown as a tree: {error}"
+msgstr "此文本无法以树形显示：{error}"
+
+msgid "Document"
+msgstr "文档"
+
+msgid "Object"
+msgstr "对象"
+
+msgid "List"
+msgstr "列表"
+
+msgid "Number"
+msgstr "数字"
+
+msgid "True or false"
+msgstr "真或假"
+
+msgid "Null"
+msgstr "Null"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Missing"
+msgstr "缺失"
+
+msgid "Element"
+msgstr "元素"
+
+msgid "Attribute"
+msgstr "属性"
+
+msgid "Instruction"
+msgstr "指令"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Inside"
+msgstr "包含项数"
+
+msgid "Characters"
+msgstr "字符数"
+
+msgid "Size"
+msgstr "字号"
+
+msgid "Picture"
+msgstr "图片"
+
+msgid "As a date"
+msgstr "作为日期"
+
+msgid "Unix time"
+msgstr "Unix 时间"
+
+msgid "Signature"
+msgstr "署名"
+
+msgid "not checked"
+msgstr "未验证"
+
+msgid "Parts of the token"
+msgstr "令牌的组成部分"
+
+msgid "JSON in the text"
+msgstr "文本中的 JSON"
+
+msgid "Value"
+msgstr "值"
+
+msgid "The text has changed"
+msgstr "文本已更改"
+
+msgid "Opened the first {n}: there are more"
+msgstr "已打开前 {n} 个：还有更多"
+
+msgid "There is no {name} here"
+msgstr "此处没有 {name}"
+
+msgid "This text is only for reading"
+msgstr "此文本为只读"
+
+msgid "This value is too long to edit here: change it in the text"
+msgstr "该值过长，无法在此编辑：请在文本中修改"
+
+msgid "The value is larger than {size}: it was not copied"
+msgstr "该值大于 {size}：未复制"
+
+msgid "Copied the value"
+msgstr "已复制该值"
+
+msgid "Copied {text}"
+msgstr "已复制 {text}"
+
+msgid "{n} columns more are not shown"
+msgstr "还有 {n} 列未显示"
+
+msgid "This item has no such key"
+msgstr "此项没有这个键"
+
+msgid "Cannot read {name}: {error}"
+msgstr "无法读取 {name}：{error}"
+
+msgid "{n} comments are left out"
+msgstr "省略了 {n} 条注释"
+
+msgid "{n} nulls are left out: TOML has none"
+msgstr "省略了 {n} 个 null：TOML 没有 null"
+
+msgid "{n} tags are left out"
+msgstr "省略了 {n} 个标记"
+
+msgid "{n} aliases are written out as copies"
+msgstr "{n} 个别名被展开写成副本"
+
+msgid "{n} more documents are left out: only the first one is converted"
+msgstr "省略了另外 {n} 个文档：仅转换第一个"
+
+msgid "{n} repeated keys: the last value stays"
+msgstr "{n} 个重复的键：保留最后一个值"
+
+msgid "{n} dates become text"
+msgstr "{n} 个日期变为文本"
+
+msgid "{n} numbers are longer than the format holds"
+msgstr "{n} 个数字超出目标格式的精度"
+
+msgid "{n} infinite numbers or NaN become text"
+msgstr "{n} 个无穷大或 NaN 变为文本"
+
+msgid "{n} elements mix text with elements: their order is lost"
+msgstr "{n} 个元素混合了文本和子元素：其顺序将丢失"
+
+msgid "{n} instructions and declarations are left out"
+msgstr "省略了 {n} 条指令和声明"
+
 msgid "Version {version}"
 msgstr "版本 {version}"
 
@@ -4057,6 +5014,42 @@ msgstr "在 GitHub 上加星"
 
 msgid "Close"
 msgstr "关闭"
+
+msgid "Added a request to {file}"
+msgstr "已向 {file} 添加请求"
+
+msgid "Cannot save the preview mode: {error}"
+msgstr "无法保存预览模式：{error}"
+
+msgid "{file} is not an OpenAPI schema"
+msgstr "{file} 不是 OpenAPI 架构"
+
+msgid "{url} (running)"
+msgstr "{url}（运行中）"
+
+msgid "Other Address or File…"
+msgstr "其他地址或文件…"
+
+msgid "Reading {file}…"
+msgstr "正在读取 {file}…"
+
+msgid "It is not text: Extract File… writes it to a file"
+msgstr "它不是文本：使用“解压文件…”可将其写入文件"
+
+msgid "{file} is read from the archive and cannot be changed there"
+msgstr "{file} 是从压缩包中读取的，无法在其中修改"
+
+msgid "Cannot open {file}: {error}"
+msgstr "无法打开 {file}：{error}"
+
+msgid "Extracting {file}…"
+msgstr "正在解压 {file}…"
+
+msgid "Extracted {file}"
+msgstr "已解压 {file}"
+
+msgid "Cannot extract {file}: {error}"
+msgstr "无法解压 {file}：{error}"
 
 msgid "Auto-test is on for '{name}': saving a file runs it again"
 msgstr "“{name}”的自动测试已开启：保存文件时将重新运行"
@@ -4084,9 +5077,6 @@ msgstr "启动前：“{tab}”已停止，“{name}”未启动"
 
 msgid "Saved {n} file(s)"
 msgstr "已保存 {n} 个文件"
-
-msgid "Cannot save the preview mode: {error}"
-msgstr "无法保存预览模式：{error}"
 
 msgid "Saving the large files first"
 msgstr "正在先保存大文件"
@@ -4220,9 +5210,6 @@ msgstr "搜索 (Ctrl+F)"
 msgid "Export to Markdown…"
 msgstr "导出为 Markdown…"
 
-msgid "Nothing found"
-msgstr "未找到任何内容"
-
 msgid "No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."
 msgstr "没有书签。按 F11 在光标所在行设置书签，按 Ctrl+F11 并输入字母或数字可设置带助记符的书签。"
 
@@ -4240,6 +5227,114 @@ msgstr "app/views.py"
 
 msgid "The tabs of the branch were not saved: {error}"
 msgstr "未能保存该分支的标签页：{error}"
+
+msgid "Built-in"
+msgstr "内置"
+
+msgid "1 call"
+msgstr "1 次调用"
+
+msgid "{n} calls"
+msgstr "{n} 处调用"
+
+msgid "called by {name}"
+msgstr "被 {name} 调用"
+
+msgid "called by {name} and {n} more"
+msgstr "被 {name} 及另外 {n} 处调用"
+
+msgid "Functions: {n}, calls between them: {m}"
+msgstr "函数：{n}，函数间调用：{m}"
+
+msgid "those with the most time of {n}"
+msgstr "{n} 个函数中耗时最多者"
+
+msgid "calls"
+msgstr "调用次数"
+
+msgid "called by"
+msgstr "调用方"
+
+msgid "The run called no function of the project"
+msgstr "本次运行未调用项目中的任何函数"
+
+msgid "The call graph is drawn from a profile: Run › Profile first"
+msgstr "调用图根据性能分析数据绘制：请先执行“运行 › 性能分析”"
+
+msgid "Calls: {name}"
+msgstr "调用次数：{name}"
+
+msgid "Project Only"
+msgstr "仅项目"
+
+msgid "With Libraries"
+msgstr "包含库"
+
+msgid "A built-in function has no Python source"
+msgstr "内置函数没有 Python 源代码"
+
+msgid "Notebook's kernel"
+msgstr "笔记本的内核"
+
+msgid "Debugger"
+msgstr "调试器"
+
+msgid "Steps are shown for Python code"
+msgstr "仅支持显示 Python 代码的步骤"
+
+msgid "There is no chain of calls on a table at the caret"
+msgstr "光标处没有对表格的链式调用"
+
+msgid "The kernel is not running: run a cell first"
+msgstr "内核未运行：请先运行一个单元格"
+
+msgid "Steps need live values: stop the debugger at this code, or run it in the Python Console"
+msgstr "步骤需要实时的值：让调试器停在这段代码处，或在 Python 控制台中运行它"
+
+msgid "The values are not there any more"
+msgstr "这些值已经不存在了"
+
+msgid "The steps gave no answer"
+msgstr "步骤没有返回结果"
+
+msgid "{file} changed meanwhile; nothing was written"
+msgstr "{file} 在此期间已更改；未写入任何内容"
+
+msgid "No such file yet"
+msgstr "该文件尚不存在"
+
+msgid "After"
+msgstr "之后"
+
+msgid "{n} file is as it was"
+msgstr "{n} 个文件保持原样"
+
+msgid "{n} files are as they were"
+msgstr "{n} 个文件保持原样"
+
+msgid "new"
+msgstr "新建"
+
+msgid "changed"
+msgstr "已更改"
+
+msgid "Writing…"
+msgstr "正在写入…"
+
+msgid "Nothing is written yet · Space tick · ↑↓ file · Enter apply · Esc cancel"
+msgstr "尚未写入任何内容 · Space 勾选 · ↑↓ 文件 · Enter 应用 · Esc 取消"
+
+msgid "Created {n} file"
+msgstr "已创建 {n} 个文件"
+
+msgid "Created {n} files"
+msgstr "已创建 {n} 个文件"
+
+msgid "Changed {n} file"
+msgstr "已更改 {n} 个文件"
+
+msgid "Changed {n} files"
+msgstr "已更改 {n} 个文件"
 
 msgid "{action}: put the caret in a class"
 msgstr "{action}：请将光标放在类中"
@@ -4345,6 +5440,36 @@ msgstr "检查：{warnings}"
 
 msgid "could not write: {files}"
 msgstr "无法写入：{files}"
+
+msgid "Cannot make the screenshot: {error}"
+msgstr "无法截图：{error}"
+
+msgid "Screenshot copied to the clipboard"
+msgstr "截图已复制到剪贴板"
+
+msgid "Screenshot saved to {file}"
+msgstr "截图已保存到 {file}"
+
+msgid "Cannot save the screenshot: {error}"
+msgstr "无法保存截图：{error}"
+
+msgid "Paths"
+msgstr "路径"
+
+msgid "E-mails"
+msgstr "电子邮件地址"
+
+msgid "Secrets"
+msgstr "机密内容"
+
+msgid "Only the editor"
+msgstr "仅编辑器"
+
+msgid "Look it over before you share it: not every name can be known. Click a cover to take it away, drag to add one."
+msgstr "分享前请仔细检查：无法识别出所有名称。点击遮盖块可将其移除，拖动可添加。"
+
+msgid "Clean Screenshot"
+msgstr "干净截图"
 
 msgid "In the clipboard: {link}"
 msgstr "剪贴板中有：{link}"
@@ -4664,6 +5789,9 @@ msgstr "比较目录"
 msgid "Compare With…"
 msgstr "比较对象…"
 
+msgid "Compare as Tables"
+msgstr "以表格比较"
+
 msgid "'{key}' is outdated"
 msgstr "“{key}”已过时"
 
@@ -4808,6 +5936,9 @@ msgstr "Enter 运行 · Shift+Enter 换行 · ↑/↓ 历史记录"
 msgid "Variables appear after a command defines them"
 msgstr "命令定义变量后才会显示"
 
+msgid "not loaded"
+msgstr "未加载"
+
 msgid "Nothing to run with coverage: open a Python file or select a configuration"
 msgstr "没有可用覆盖率运行的内容：请打开 Python 文件或选择一个配置"
 
@@ -4847,6 +5978,9 @@ msgstr "隐藏覆盖率（边栏标记和此报告）"
 msgid "'{name}': {percent}% of lines covered"
 msgstr "“{name}”：{percent}% 的行已覆盖"
 
+msgid "files the run did not load, not counted: {n}"
+msgstr "本次运行未加载、未计入的文件：{n}"
+
 msgid "% Lines"
 msgstr "行 %"
 
@@ -4855,6 +5989,12 @@ msgstr "已覆盖 / 总计"
 
 msgid "No project files were executed"
 msgstr "未执行任何项目文件"
+
+msgid "not loaded: {n}"
+msgstr "未加载：{n}"
+
+msgid "The Run window shows no failed call of the project that a test can make"
+msgstr "“运行”窗口中没有可据以生成测试的项目调用失败"
 
 msgid "Cannot find declaration of '{name}'"
 msgstr "找不到“{name}”的声明"
@@ -4928,9 +6068,6 @@ msgstr "参照"
 msgid "What to change"
 msgstr "要更改的"
 
-msgid "Schema"
-msgstr "架构"
-
 msgid "The structure of all tables"
 msgstr "所有表的结构"
 
@@ -4999,6 +6136,54 @@ msgstr "正在取消…"
 
 msgid "{what} {percent}%"
 msgstr "{what} {percent}%"
+
+msgid "{n} key(s)"
+msgstr "{n} 个键"
+
+msgid "{n} document(s)"
+msgstr "{n} 个文档"
+
+msgid "{n} row(s)"
+msgstr "{n} 行"
+
+msgid "counting…"
+msgstr "正在计数…"
+
+msgid "the number of rows is not known"
+msgstr "行数未知"
+
+msgid "What it changes: {rows}"
+msgstr "它将更改：{rows}"
+
+msgid "Change data in production: {source}"
+msgstr "更改生产环境中的数据：{source}"
+
+msgid "Run in Production"
+msgstr "在生产环境中运行"
+
+msgid "This changes the production database {place}."
+msgstr "这将更改生产数据库 {place}。"
+
+msgid "Rows changed: {n}"
+msgstr "已更改行数：{n}"
+
+msgid "Production, read-only"
+msgstr "生产环境，只读"
+
+msgid "Production"
+msgstr "生产环境"
+
+msgid "Read-only"
+msgstr "只读"
+
+msgid "{name} looks like a production database. Marked as one, it has a red frame and asks before every change."
+msgstr "{name} 看起来是生产数据库。标记为生产数据库后，它会带红色边框，并在每次更改前询问。"
+
+msgid "Mark as Production"
+msgstr "标记为生产环境"
+
+msgid "It Is Not"
+msgstr "不是生产库"
 
 msgid "This statement was too long to keep, or a secret in it was hidden: insert it and complete it first"
 msgstr "此语句过长未能完整保留，或其中的机密内容已隐藏：请先插入并补全"
@@ -5234,6 +6419,12 @@ msgstr "登录方式："
 msgid "User defined in:"
 msgstr "用户定义于："
 
+msgid "Used for:"
+msgstr "用途："
+
+msgid "Changes:"
+msgstr "更改："
+
 msgid "Installed:"
 msgstr "已安装："
 
@@ -5296,6 +6487,9 @@ msgstr "已更改 {n} 行"
 
 msgid "Nothing was changed: {e}"
 msgstr "未更改任何内容：{e}"
+
+msgid "The query has no rows"
+msgstr "查询没有返回行"
 
 msgid "Exporting to {path}…"
 msgstr "正在导出到 {path}…"
@@ -5360,6 +6554,12 @@ msgstr "已根据粘贴的 URL 填写"
 msgid "connecting…"
 msgstr "正在连接…"
 
+msgid "production"
+msgstr "生产"
+
+msgid "read-only"
+msgstr "只读"
+
 msgid "No data sources"
 msgstr "没有数据源"
 
@@ -5374,6 +6574,21 @@ msgstr "用户名和密码"
 
 msgid "As the Windows user"
 msgstr "以 Windows 用户身份"
+
+msgid "Development"
+msgstr "开发环境"
+
+msgid "Production: ask before every change"
+msgstr "生产环境：每次更改前询问"
+
+msgid "Refused, also by the server"
+msgstr "拒绝，服务器端同样拒绝"
+
+msgid "Refused, by the IDE only"
+msgstr "拒绝，仅由 IDE 拒绝"
+
+msgid "Allowed"
+msgstr "允许"
 
 msgid "no drivers, no data sources"
 msgstr "没有驱动程序，没有数据源"
@@ -5474,6 +6689,12 @@ msgstr "始终停止（无条件）"
 msgid "Stop when: {condition}"
 msgstr "满足条件时停止：{condition}"
 
+msgid "Print until the program ends: {message}"
+msgstr "打印直到程序结束：{message}"
+
+msgid "now or in the next run; the file stays as it is"
+msgstr "本次或下次运行时生效；文件保持不变"
+
 msgid "Log instead of stopping: {message}"
 msgstr "记录日志而不停止：{message}"
 
@@ -5552,11 +6773,17 @@ msgstr "抛出时（即使已被处理）"
 msgid "On termination (uncaught)"
 msgstr "终止时（未捕获）"
 
+msgid "Ignore library files"
+msgstr "忽略库文件"
+
 msgid "A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy."
 msgstr "内置名称 (ValueError) 或可导入类的完整名称 (mypkg.errors.MyError)；其子类也会停止。debugpy 找不到在所运行脚本中定义的类。"
 
 msgid "Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\")."
 msgstr "在任何抛出异常的位置停止，即使有 try 块处理它（debugpy 过滤器“raised”）。"
+
+msgid "Stop only on exceptions the project's own code raises. One that a library raises still stops the program when nothing handles it and \"On uncaught exceptions\" is on."
+msgstr "仅在项目自身代码引发异常时停止。库引发的异常如果无人处理且已启用“未捕获的异常时”，仍会使程序停止。"
 
 msgid "Stop where an exception nothing handles is raised (debugpy filter \"uncaught\")."
 msgstr "在抛出无人处理的异常处停止（debugpy 过滤器“uncaught”）。"
@@ -5744,8 +6971,8 @@ msgstr "“{name}”没有可运行的配置"
 msgid "Debugging '{name}': {n} configurations"
 msgstr "正在调试“{name}”：{n} 个配置"
 
-msgid "Debugging '{name}': {n} configurations, {m} more (npm, Node.js) run without the debugger"
-msgstr "正在调试“{name}”：{n} 个配置，另有 {m} 个（npm、Node.js）在没有调试器的情况下运行"
+msgid "Debugging '{name}': {n} configurations, {m} more (npm, Node.js, Docker) run without the debugger"
+msgstr "正在调试“{name}”：{n} 个配置，另有 {m} 个（npm、Node.js、Docker）不带调试器运行"
 
 msgid "No session"
 msgstr "没有会话"
@@ -5755,6 +6982,42 @@ msgstr "全部停止"
 
 msgid "Close Finished"
 msgstr "关闭已结束的"
+
+msgid "Printed in the debugger console until the program ends"
+msgstr "在调试器控制台中打印，直到程序结束"
+
+msgid "Printed in the next run, until it ends"
+msgstr "在下次运行中打印，直到运行结束"
+
+msgid "The values of {name} are recorded until this call of {function} returns; the program stops there."
+msgstr "记录 {name} 的值，直到对 {function} 的本次调用返回；程序将在该处停止。"
+
+msgid "The values of {name} are recorded until the program ends; it stops before that."
+msgstr "记录 {name} 的值，直到程序结束；程序会在结束前停止。"
+
+msgid "Each new value takes about 3 microseconds more."
+msgstr "每个新值大约多花 3 微秒。"
+
+msgid "Cannot record {name}: {reason}"
+msgstr "无法记录 {name}：{reason}"
+
+msgid "Values recorded"
+msgstr "已记录值"
+
+msgid "{name} takes no more values"
+msgstr "{name} 不再接收新值"
+
+msgid "{name}: {n} values, the last {kept} are kept"
+msgstr "{name}：{n} 个值，保留最后 {kept} 个"
+
+msgid "{name}: {n} values"
+msgstr "{name}：{n} 个值"
+
+msgid "One row for each time it became another value, with the line that did it. A line that gives it the same value again adds none."
+msgstr "每次变为新值时记录一行，并注明执行该操作的代码行。再次赋予相同值的行不会新增记录。"
+
+msgid "Values of {name}"
+msgstr "{name} 的值"
 
 msgid "Checked before each line of {function} only: the rest of the program runs at its own speed."
 msgstr "仅在 {function} 的每一行之前检查：程序的其余部分以正常速度运行。"
@@ -5786,11 +7049,11 @@ msgstr "它不是此函数或其模块的变量"
 msgid "other tools in the program, such as a profiler, take all places for it"
 msgstr "程序中的其他工具（例如性能分析器）占用了所有可用位置"
 
-msgid "Cannot stop when {name} changes: {reason}"
-msgstr "无法在 {name} 更改时停止：{reason}"
-
 msgid "The program stops when {name} changes."
 msgstr "{name} 更改时程序会停止。"
+
+msgid "Cannot stop when {name} changes: {reason}"
+msgstr "无法在 {name} 更改时停止：{reason}"
 
 msgid "{function} returned: {name} is no longer watched"
 msgstr "{function} 已返回：不再监视 {name}"
@@ -5807,11 +7070,17 @@ msgstr "值已更改"
 msgid "Show the Line"
 msgstr "显示该行"
 
+msgid "Show Values"
+msgstr "显示值"
+
 msgid "Set Value…"
 msgstr "设置值…"
 
 msgid "Copy Value"
 msgstr "复制值"
+
+msgid "Copy as Python Code"
+msgstr "复制为 Python 代码"
 
 msgid "Copy as Expression"
 msgstr "复制为表达式"
@@ -5819,11 +7088,23 @@ msgstr "复制为表达式"
 msgid "View Value"
 msgstr "查看值"
 
+msgid "View Value as Tree"
+msgstr "以树形查看值"
+
 msgid "Remove Watch"
 msgstr "移除监视"
 
 msgid "Stop When Value Changes"
 msgstr "值更改时停止"
+
+msgid "Show Recorded Values"
+msgstr "显示已记录的值"
+
+msgid "Stop Recording Values"
+msgstr "停止记录值"
+
+msgid "Record Values"
+msgstr "记录值"
 
 msgid "Thread {id}"
 msgstr "线程 {id}"
@@ -5842,6 +7123,15 @@ msgstr "已复制 {name} 的值"
 
 msgid "unexpected reply"
 msgstr "意外的回复"
+
+msgid "Copied {expression} as Python code"
+msgstr "已将 {expression} 复制为 Python 代码"
+
+msgid "Copied {expression} as Python code. {n} values in it have no code: they are left as TODO names, with comments on what stood there."
+msgstr "已将 {expression} 复制为 Python 代码。其中 {n} 个值无法用代码表示：它们保留为 TODO 名称，并在注释中说明原内容。"
+
+msgid "Cannot copy {expression} as Python code: {error}"
+msgstr "无法将 {expression} 复制为 Python 代码：{error}"
 
 msgid "Copied {expression}"
 msgstr "已复制 {expression}"
@@ -5932,9 +7222,6 @@ msgstr "计算表达式  Alt+F8"
 
 msgid "View Breakpoints  Ctrl+Shift+F8"
 msgstr "查看断点  Ctrl+Shift+F8"
-
-msgid "Debugger"
-msgstr "调试器"
 
 msgid "Console"
 msgstr "控制台"
@@ -6173,6 +7460,15 @@ msgstr "已从磁盘重新加载所有文件"
 msgid "{file} was deleted on disk; its tab was closed"
 msgstr "{file} 在磁盘上已被删除；其标签页已关闭"
 
+msgid "'{model}' has no field '{name}'"
+msgstr "“{model}”没有字段“{name}”"
+
+msgid "The field has no lookup '{name}'"
+msgstr "该字段没有查找方式“{name}”"
+
+msgid "types of Django's models"
+msgstr "Django 模型的类型"
+
 msgid "This is for PowerShell, which the Terminal does not have here"
 msgstr "这适用于 PowerShell，而此处的终端没有它"
 
@@ -6299,9 +7595,6 @@ msgstr "标签"
 msgid "ID"
 msgstr "ID"
 
-msgid "Size"
-msgstr "字号"
-
 msgid "Created"
 msgstr "创建时间"
 
@@ -6395,6 +7688,87 @@ msgstr "重新查找"
 msgid "The file is no longer there: look for duplicates again"
 msgstr "文件已不存在：请重新查找重复代码"
 
+msgid "Waiting for administrator rights to save {file}…"
+msgstr "正在等待管理员权限以保存 {file}…"
+
+msgid "{file} is saved with administrator rights"
+msgstr "{file} 已使用管理员权限保存"
+
+msgid "the administrator rights were not given"
+msgstr "未授予管理员权限"
+
+msgid "the system has no way to ask for administrator rights"
+msgstr "系统无法请求管理员权限"
+
+msgid "it changed on disk"
+msgstr "它在磁盘上已更改"
+
+msgid "the path leads to another file or a link"
+msgstr "该路径指向另一个文件或链接"
+
+msgid "the text to write was changed by another program"
+msgstr "待写入的文本被另一个程序更改了"
+
+msgid "it cannot be written even with administrator rights"
+msgstr "即使使用管理员权限也无法写入"
+
+msgid "{file} is not saved: {why}. Your text is still here."
+msgstr "{file} 未保存：{why}。你的文本仍在此处。"
+
+msgid "Open a text file to see its encoding"
+msgstr "打开文本文件以查看其编码"
+
+msgid "{file} is saved in {encoding} now"
+msgstr "{file} 现在以 {encoding} 保存"
+
+msgid "{file} is read as {encoding}"
+msgstr "{file} 按 {encoding} 读取"
+
+msgid "now"
+msgstr "当前"
+
+msgid "likely"
+msgstr "可能"
+
+msgid "Reload reads the file again in this encoding. Convert keeps the text and saves the file in it."
+msgstr "“重新加载”按此编码重新读取文件。“转换”保留文本并以此编码保存文件。"
+
+msgid "Encoding of {file}"
+msgstr "{file} 的编码"
+
+msgid "Convert"
+msgstr "转换"
+
+msgid "Reload"
+msgstr "重新加载"
+
+msgid "manage.py was not found"
+msgstr "找不到 manage.py"
+
+msgid "manage.py names no settings module"
+msgstr "manage.py 未指定设置模块"
+
+msgid "it did not end in {n} seconds"
+msgstr "{n} 秒内未结束"
+
+msgid "Put the caret in a model of Django, SQLAlchemy or SQLModel"
+msgstr "请将光标放在 Django、SQLAlchemy 或 SQLModel 的模型中"
+
+msgid "the project is in restricted mode"
+msgstr "项目处于受限模式"
+
+msgid "Reading the project for {name}…"
+msgstr "正在读取项目以处理 {name}…"
+
+msgid "The model has its migration already"
+msgstr "该模型已有对应的迁移"
+
+msgid "No migration was made: {error}"
+msgstr "未生成迁移：{error}"
+
+msgid "Schemas, Routes and Tests for {name}"
+msgstr "{name} 的架构、路由和测试"
+
 msgid "Line {line}: the variable itself goes to {call}. Check that an Enum may arrive there"
 msgstr "第 {line} 行：变量本身会传给 {call}。请确认那里可以接收 Enum"
 
@@ -6431,9 +7805,6 @@ msgstr "转换为 Enum"
 msgid "Class name"
 msgstr "类名"
 
-msgid "Convert"
-msgstr "转换"
-
 msgid "'{name}' is not in the project's .env files"
 msgstr "项目的 .env 文件中没有“{name}”"
 
@@ -6463,6 +7834,219 @@ msgstr "没有可重命名的内容"
 
 msgid "The run configuration '{config}' sets '{name}' too: rename it there"
 msgstr "运行配置“{config}”也设置了“{name}”：请在那里重命名"
+
+msgid "the rest is not in the snapshot"
+msgstr "其余内容不在快照中"
+
+msgid "The source of this function was not found when the snapshot was made"
+msgstr "生成快照时未找到此函数的源代码"
+
+msgid "No variables"
+msgstr "没有变量"
+
+msgid "This is all that goes into the file. Secrets that are recognized are hidden; look it through before you share it."
+msgstr "这就是写入文件的全部内容。已识别的机密内容会被隐藏；分享前请仔细检查。"
+
+msgid "Show as Text"
+msgstr "以文本显示"
+
+msgid "Save…"
+msgstr "保存…"
+
+msgid "A snapshot is made while the debugger is paused on an exception"
+msgstr "快照在调试器因异常暂停时生成"
+
+msgid "Reading the state of the program…"
+msgstr "正在读取程序状态…"
+
+msgid "The program went on before its state was read"
+msgstr "在读取状态之前程序已继续运行"
+
+msgid "The snapshot is not saved yet"
+msgstr "快照尚未保存"
+
+msgid "Error Snapshot"
+msgstr "错误快照"
+
+msgid "{file} is not in this project"
+msgstr "{file} 不在此项目中"
+
+msgid "it is too big for an error snapshot"
+msgstr "对错误快照来说它过大"
+
+msgid "it is not an error snapshot"
+msgstr "它不是错误快照"
+
+msgid "a newer version of Litebrisk IDE made it"
+msgstr "它由更新版本的 Litebrisk IDE 生成"
+
+msgid "Cannot open {file}: {e}"
+msgstr "无法打开 {file}：{e}"
+
+msgid "Choose the script to start"
+msgstr "选择要启动的脚本"
+
+msgid "There is no file or folder {path}"
+msgstr "不存在文件或文件夹 {path}"
+
+msgid "Windows needs an .ico file for the icon"
+msgstr "Windows 需要 .ico 文件作为图标"
+
+msgid "The name has characters a file name cannot have"
+msgstr "名称中含有文件名不允许的字符"
+
+msgid "The program needs the module {module}, which PyInstaller did not see: it is imported by name while the program runs. Add it to the modules and build again."
+msgstr "程序需要 PyInstaller 未发现的模块 {module}：它是在程序运行时按名称导入的。请将它添加到模块列表并重新构建。"
+
+msgid "The module {module} was asked for and is not installed in the project's environment. Install it, or take it out of the modules if its name is wrong."
+msgstr "请求的模块 {module} 未安装在项目环境中。请安装它；如果名称有误，请将其从模块列表中移除。"
+
+msgid "The program did not find {path}. Add it to the files and folders. In the program, build its path from the folder of the script (Path(__file__).parent), not from the current folder."
+msgstr "程序找不到 {path}。请将它添加到文件和文件夹中。在程序中，应基于脚本所在文件夹 (Path(__file__).parent) 构造其路径，而不是当前文件夹。"
+
+msgid "PyInstaller did not find {path}, which was to be added."
+msgstr "PyInstaller 找不到本应添加的 {path}。"
+
+msgid "The antivirus stopped the build or removed the result. It often takes programs packed into one file for a threat: build a folder instead of one file, or allow the dist folder in the antivirus."
+msgstr "杀毒软件中止了构建或删除了结果。它常把打包成单个文件的程序视为威胁：请构建为文件夹而非单个文件，或在杀毒软件中放行 dist 文件夹。"
+
+msgid "The old result cannot be replaced: it is running, or its folder is open in another program."
+msgstr "无法替换旧结果：它正在运行，或其文件夹在另一个程序中打开着。"
+
+msgid "{path} cannot be replaced: it is running, or its folder is open in another program."
+msgstr "无法替换 {path}：它正在运行，或其文件夹在另一个程序中打开着。"
+
+msgid "The icon cannot be used. Windows needs an .ico file; other pictures are turned into one only when Pillow is installed."
+msgstr "无法使用该图标。Windows 需要 .ico 文件；仅当安装了 Pillow 时，其他图片才会转换为 .ico。"
+
+msgid "This Python was built without a shared library, and PyInstaller needs one. Use the Python of the system or of uv, or build yours with --enable-shared."
+msgstr "此 Python 构建时未包含共享库，而 PyInstaller 需要它。请使用系统或 uv 的 Python，或使用 --enable-shared 自行构建。"
+
+msgid "PyInstaller went too deep into the imports. Large libraries that the program does not use can be left out with --exclude-module in the parameters of the run configuration."
+msgstr "PyInstaller 在导入链中递归过深。可以在运行配置的参数中使用 --exclude-module 排除程序不使用的大型库。"
+
+msgid "The disk is full."
+msgstr "磁盘已满。"
+
+msgid "Cannot remember the choices: {error}"
+msgstr "无法记住这些选择：{error}"
+
+msgid "The project's interpreter is on another machine: choose a local one to build an executable for this computer"
+msgstr "项目的解释器位于另一台计算机上：要为此计算机构建可执行文件，请选择本地解释器"
+
+msgid "Choose"
+msgstr "选择"
+
+msgid "One file"
+msgstr "单个文件"
+
+msgid "Folder"
+msgstr "文件夹"
+
+msgid "easy to hand over; unpacks itself on every start"
+msgstr "便于分发；每次启动时自行解压"
+
+msgid "starts at once; the whole folder is handed over"
+msgstr "立即启动；分发整个文件夹"
+
+msgid "no console: its prints and errors are not seen"
+msgstr "无控制台：看不到打印输出和错误"
+
+msgid "a program for the terminal, or one still being tested"
+msgstr "终端程序，或仍在测试中的程序"
+
+msgid "Build an Executable"
+msgstr "构建可执行文件"
+
+msgid "Script:"
+msgstr "脚本："
+
+msgid "main.py (relative to the project)"
+msgstr "main.py（相对于项目）"
+
+msgid "as the script"
+msgstr "与脚本相同"
+
+msgid "Result:"
+msgstr "结果："
+
+msgid "Kind:"
+msgstr "种类："
+
+msgid "Icon:"
+msgstr "图标："
+
+msgid "none (.ico)"
+msgstr "无 (.ico)"
+
+msgid "none"
+msgstr "无"
+
+msgid "Files and folders:"
+msgstr "文件和文件夹："
+
+msgid "assets;config.json (what the program reads)"
+msgstr "assets;config.json（程序读取的内容）"
+
+msgid "Also these modules:"
+msgstr "同时包含这些模块："
+
+msgid "only when the program misses one: package.plugin"
+msgstr "仅当程序缺少某个模块时填写：package.plugin"
+
+msgid "PyInstaller makes {path}"
+msgstr "PyInstaller 将生成 {path}"
+
+msgid "Build"
+msgstr "构建"
+
+msgid "The Program Failed"
+msgstr "程序运行失败"
+
+msgid "The Executable Is Ready"
+msgstr "可执行文件已就绪"
+
+msgid "The Build Failed"
+msgstr "构建失败"
+
+msgid "{path} ended with exit code {code}."
+msgstr "{path} 已结束，退出代码 {code}。"
+
+msgid "PyInstaller did not make the program. Its output is in the Run window."
+msgstr "PyInstaller 未能生成程序。其输出位于“运行”窗口中。"
+
+msgid "A program without a console shows no error. Build it with a console to see what is wrong."
+msgstr "无控制台的程序不显示错误。请带控制台构建，以查看问题所在。"
+
+msgid "Its output is in the Run window: the last lines say why."
+msgstr "其输出位于“运行”窗口中：最后几行说明了原因。"
+
+msgid "No usual reason is recognized: look for the first line with ERROR."
+msgstr "未识别出常见原因：请查找第一条含 ERROR 的行。"
+
+msgid "On another computer Windows may warn about an unknown publisher: the file has no signature."
+msgstr "在其他计算机上，Windows 可能会警告发布者未知：该文件没有签名。"
+
+msgid "Show in Explorer"
+msgstr "在资源管理器中显示"
+
+msgid "Show in Files"
+msgstr "在文件管理器中显示"
+
+msgid "Change the Choices…"
+msgstr "更改选项…"
+
+msgid "Add and Build Again"
+msgstr "添加并重新构建"
+
+msgid "Explain: {what}"
+msgstr "解释：{what}"
+
+msgid "Python code can be explained: put the caret in it"
+msgstr "可以解释 Python 代码：请将光标放在其中"
+
+msgid "Nothing here needs an explanation Litebrisk IDE has"
+msgstr "此处没有 Litebrisk IDE 能解释的内容"
 
 msgid "{browser} did not finish in {n} seconds"
 msgstr "{browser} 未能在 {n} 秒内完成"
@@ -6665,14 +8249,35 @@ msgstr "已在 {files} 中替换 {occurrences}"
 msgid "; cancelled, {files} left unchanged"
 msgstr "；已取消，{files}保持不变"
 
-msgid " and {n} more"
-msgstr "，另有 {n} 项"
-
 msgid "; could not change: {files}"
 msgstr "；无法更改：{files}"
 
 msgid "; changed meanwhile, left alone: {files}"
 msgstr "；期间已更改，未处理：{files}"
+
+msgid "; {matches} left alone: {why}"
+msgstr "；{matches} 保持不变：{why}"
+
+msgid " and {n} more"
+msgstr "，另有 {n} 项"
+
+msgid "More than {n} matches: narrow the search before replacing"
+msgstr "匹配项超过 {n} 个：请缩小搜索范围后再替换"
+
+msgid "Nothing is ticked"
+msgstr "未勾选任何项"
+
+msgid "Replace All is still running: wait for it, or cancel it in the status bar"
+msgstr "“全部替换”仍在运行：请等待其完成，或在状态栏中取消"
+
+msgid "Replacing in files…"
+msgstr "正在文件中替换…"
+
+msgid "Replace in Files is undone in {files}"
+msgstr "已在 {files} 中撤销“在文件中替换”"
+
+msgid "; changed since, left alone: {files}"
+msgstr "；之后已更改、保持不变：{files}"
 
 msgid "1 file"
 msgstr "1 个文件"
@@ -6680,17 +8285,14 @@ msgstr "1 个文件"
 msgid "Indexing…"
 msgstr "正在建立索引…"
 
+msgid "too large"
+msgstr "过大"
+
+msgid "not UTF-8"
+msgstr "非 UTF-8"
+
 msgid "“{query}” in Project"
 msgstr "项目中的“{query}”"
-
-msgid "More than {n} matches: narrow the search before replacing"
-msgstr "匹配项超过 {n} 个：请缩小搜索范围后再替换"
-
-msgid "Replace All is still running: wait for it, or cancel it in the status bar"
-msgstr "“全部替换”仍在运行：请等待其完成，或在状态栏中取消"
-
-msgid "Replacing in files…"
-msgstr "正在文件中替换…"
 
 msgid "Cancelling Replace All…"
 msgstr "正在取消“全部替换”…"
@@ -6719,14 +8321,17 @@ msgstr "在项目中"
 msgid "Directory: {dir}"
 msgstr "目录：{dir}"
 
-msgid "Confirm: replace {n} in {files} files"
-msgstr "确认：在 {files} 个文件中替换 {n}"
+msgid "Confirm: replace {n} in {files}"
+msgstr "确认：在 {files} 中替换 {n} 处"
 
 msgid "Replace with"
 msgstr "替换为"
 
 msgid "Text to find"
 msgstr "要查找的文本"
+
+msgid "Not searched, so not changed: {files}"
+msgstr "未搜索，因此未更改：{files}"
 
 msgid "open"
 msgstr "打开"
@@ -6736,6 +8341,12 @@ msgstr "在“查找”窗口中打开"
 
 msgid "next field"
 msgstr "下一字段"
+
+msgid "tick or untick"
+msgstr "勾选或取消勾选"
+
+msgid "the whole file"
+msgstr "整个文件"
 
 msgid "close"
 msgstr "关闭"
@@ -6754,6 +8365,9 @@ msgstr "代码中的用法"
 
 msgid "Usages in comments and strings"
 msgstr "注释和字符串中的用法"
+
+msgid "Possible usages"
+msgstr "可能的用法"
 
 msgid "Do Refactor"
 msgstr "执行重构"
@@ -6958,6 +8572,9 @@ msgstr "来自类字段"
 
 msgid "Property '{name}'"
 msgstr "属性“{name}”"
+
+msgid "for the API, with a preview"
+msgstr "用于 API，带预览"
 
 msgid "Generate"
 msgstr "生成"
@@ -7187,6 +8804,45 @@ msgstr "双击"
 msgid "Show Diff with Working Tree"
 msgstr "显示与工作树的差异"
 
+msgid "Open a file to see who knows it"
+msgstr "打开文件以查看谁了解它"
+
+msgid "The file is not in the project's Git repository"
+msgstr "该文件不在项目的 Git 仓库中"
+
+msgid "Who Knows Lines {from}–{to} of {file}"
+msgstr "谁了解 {file} 的第 {from}–{to} 行"
+
+msgid "Who Knows {file}"
+msgstr "谁了解 {file}"
+
+msgid "Reading the history…"
+msgstr "正在读取历史记录…"
+
+msgid "Nobody yet: this is in no commit"
+msgstr "暂时没有：它尚未出现在任何提交中"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Current text"
+msgstr "现有文本"
+
+msgid "Commits in a year"
+msgstr "一年内的提交"
+
+msgid "Last touched"
+msgstr "最后修改"
+
+msgid "The text of the {n} longest of {all} files was read"
+msgstr "读取了全部 {all} 个文件中最长的 {n} 个的文本"
+
+msgid "Lines not committed yet: {n}"
+msgstr "尚未提交的行数：{n}"
+
+msgid "From the local history only. A .mailmap file joins the addresses of one person."
+msgstr "仅来自本地历史记录。.mailmap 文件可合并同一人的多个地址。"
+
 msgid "Show History for Selection (lines {from}–{to})"
 msgstr "显示所选内容的历史记录（第 {from}–{to} 行）"
 
@@ -7295,6 +8951,153 @@ msgstr "已提交 {n} 个文件：{subject}（{commit}）"
 msgid "{n} files committed: {subject} ({commit})"
 msgstr "已提交 {n} 个文件：{subject}（{commit}）"
 
+msgid "1 operation not finished"
+msgstr "1 个未完成的操作"
+
+msgid "1 branch not pushed"
+msgstr "1 个未推送的分支"
+
+msgid "{n} branches not pushed"
+msgstr "{n} 个未推送的分支"
+
+msgid "1 old branch"
+msgstr "1 个旧分支"
+
+msgid "{n} old branches"
+msgstr "{n} 个旧分支"
+
+msgid "1 old stash"
+msgstr "1 个旧储藏"
+
+msgid "{n} old stashes"
+msgstr "{n} 个旧储藏"
+
+msgid "1 worktree"
+msgstr "1 个工作树"
+
+msgid "{n} worktrees"
+msgstr "{n} 个工作树"
+
+msgid "Cannot tell what would be lost: {error}"
+msgstr "无法判断会丢失什么：{error}"
+
+msgid "Clean Up"
+msgstr "清理"
+
+msgid "Forgotten Work"
+msgstr "被遗忘的工作"
+
+msgid "Looking through the repository…"
+msgstr "正在检查仓库…"
+
+msgid "Nothing is forgotten here: no old branches or stashes, and nothing unfinished"
+msgstr "这里没有被遗忘的内容：没有旧分支或储藏，也没有未完成的操作"
+
+msgid "Old: merged branches after a week, others after two months, stashes after two weeks."
+msgstr "“旧”的标准：已合并的分支超过一周，其他分支超过两个月，储藏超过两周。"
+
+msgid "Not finished"
+msgstr "未完成"
+
+msgid "A {operation} is not finished"
+msgstr "有未完成的 {operation}"
+
+msgid "commit it, or abort it in a terminal"
+msgstr "请提交它，或在终端中中止"
+
+msgid "of {branch}"
+msgstr "{branch} 的"
+
+msgid "Continue or Abort…"
+msgstr "继续或中止…"
+
+msgid "A rebase is not finished"
+msgstr "有一个变基未完成"
+
+msgid "Commits that are on no remote"
+msgstr "不在任何远程上的提交"
+
+msgid "1 commit"
+msgstr "1 个提交"
+
+msgid "{n} commits"
+msgstr "{n} 个提交"
+
+msgid "Delete All Merged…"
+msgstr "删除所有已合并的分支…"
+
+msgid "Old branches"
+msgstr "旧分支"
+
+msgid "merged"
+msgstr "已合并"
+
+msgid "its commits are on another branch too"
+msgstr "其提交也在另一个分支上"
+
+msgid "1 commit that is nowhere else"
+msgstr "1 个别处没有的提交"
+
+msgid "{n} commits that are nowhere else"
+msgstr "{n} 个别处没有的提交"
+
+msgid "Old stashes"
+msgstr "旧储藏"
+
+msgid "Drop…"
+msgstr "丢弃…"
+
+msgid "Stashes…"
+msgstr "储藏…"
+
+msgid "Copies of pull requests"
+msgstr "拉取请求的副本"
+
+msgid "Remove…"
+msgstr "移除…"
+
+msgid "Worktrees"
+msgstr "工作树"
+
+msgid "its folder is gone"
+msgstr "其文件夹已不存在"
+
+msgid "This commit is on no other branch and goes with it:"
+msgstr "此提交不在任何其他分支上，将随之一起删除："
+
+msgid "These {n} commits are on no other branch and go with it:"
+msgstr "这 {n} 个提交不在任何其他分支上，将随之一起删除："
+
+msgid "Delete the branch {branch}?"
+msgstr "删除分支 {branch}？"
+
+msgid "Delete Anyway"
+msgstr "仍要删除"
+
+msgid "Delete {n} merged branches? Their commits are in the main or the current branch."
+msgstr "删除 {n} 个已合并的分支？它们的提交位于主分支或当前分支中。"
+
+msgid "Drop the stash “{subject}”?"
+msgstr "丢弃储藏“{subject}”？"
+
+msgid "Changes in these files go with it:"
+msgstr "这些文件中的更改将随之一起丢失："
+
+msgid "Git › Undo Git Action brings it back, until Git cleans up what nothing points to (weeks later)."
+msgstr "“Git › 撤销 Git 操作”可将其找回，直到 Git 清理无任何引用指向的内容（数周后）。"
+
+msgid "{branch} has new commits since: look at it again"
+msgstr "{branch} 之后有了新提交：请重新查看"
+
+msgid "Deleted the branch {branch}"
+msgstr "已删除分支 {branch}"
+
+msgid "Deleted {n} branches"
+msgstr "已删除 {n} 个分支"
+
+msgid "Dropped the stash “{subject}”"
+msgstr "已丢弃储藏“{subject}”"
+
 msgid "All branches"
 msgstr "所有分支"
 
@@ -7340,9 +9143,6 @@ msgstr "日期"
 msgid "Paths: {paths}"
 msgstr "路径：{paths}"
 
-msgid "Paths"
-msgstr "路径"
-
 msgid "Cherry-Pick"
 msgstr "Cherry-Pick"
 
@@ -7360,6 +9160,9 @@ msgstr "撤销提交"
 
 msgid "Interactively Rebase from Here…"
 msgstr "从此处交互式变基…"
+
+msgid "Split Commit…"
+msgstr "拆分提交…"
 
 msgid "It Is Broken Here"
 msgstr "此处有问题"
@@ -7556,6 +9359,123 @@ msgstr "您有未提交的更改。它们将在变基前被储藏，并在变基
 msgid "P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel"
 msgstr "P R E S F D 设置操作 · Alt+↑↓ 移动 · Tab 消息 · Ctrl+Enter 开始 · Esc 取消"
 
+msgid "spacing and blank lines only"
+msgstr "仅空格和空行"
+
+msgid "dependencies with their lock file"
+msgstr "依赖项及其锁定文件"
+
+msgid "a rename with its uses"
+msgstr "重命名及其引用处"
+
+msgid "files that belong together"
+msgstr "应归在一起的文件"
+
+msgid "settings"
+msgstr "设置"
+
+msgid "translations"
+msgstr "翻译"
+
+msgid "documentation"
+msgstr "文档"
+
+msgid "{file} (new)"
+msgstr "{file}（新增）"
+
+msgid "{file} (deleted)"
+msgstr "{file}（已删除）"
+
+msgid "{file} (was {old})"
+msgstr "{file}（原为 {old}）"
+
+msgid "{file} (whole file)"
+msgstr "{file}（整个文件）"
+
+msgid "binary"
+msgstr "二进制"
+
+msgid "Check the changes to split in the Commit window first"
+msgstr "请先在“提交”窗口中勾选要拆分的更改"
+
+msgid "Cannot split it: {error}"
+msgstr "无法拆分：{error}"
+
+msgid "The commits together are not the original change"
+msgstr "这些提交合起来与原始更改不一致"
+
+msgid "Commit {n} has no message"
+msgstr "提交 {n} 没有提交说明"
+
+msgid "Not committed yet. This should not be in a commit: {what}"
+msgstr "尚未提交。以下内容不应出现在提交中：{what}"
+
+msgid "the {hook} hook stopped it, and the branch is as it was. {output}"
+msgstr "{hook} 钩子阻止了它，分支保持原样。{output}"
+
+msgid "Split into Commits"
+msgstr "拆分为多个提交"
+
+msgid "Split Commit"
+msgstr "拆分提交"
+
+msgid "Reading the changes…"
+msgstr "正在读取更改…"
+
+msgid "Adding the commits up…"
+msgstr "正在核对各提交之和…"
+
+msgid "{n} of {all} changes are in the commits: together they are the original exactly"
+msgstr "全部 {all} 处更改中有 {n} 处在提交中：它们合起来与原始内容完全一致"
+
+msgid "{n} of {all} changes are in the commits, the others stay local: together they are the original exactly"
+msgstr "全部 {all} 处更改中有 {n} 处在提交中，其余保留为本地更改：合起来与原始内容完全一致"
+
+msgid "Committing…"
+msgstr "正在提交…"
+
+msgid "Make the Commits"
+msgstr "创建提交"
+
+msgid "Proposed by simple rules, from the first commit to the last. Drag a change to the commit it belongs to; Ctrl+click takes several."
+msgstr "按简单规则给出的建议，按从第一个到最后一个提交排列。将更改拖到它所属的提交上；Ctrl+单击可多选。"
+
+msgid "Message of commit {n}"
+msgstr "提交 {n} 的提交说明"
+
+msgid "New Commit"
+msgstr "新建提交"
+
+msgid "Join with the One Above"
+msgstr "与上一个合并"
+
+msgid "The commits after it are written again with the same content: {n}"
+msgstr "其后的提交将以相同内容重写：{n}"
+
+msgid "There are signed commits among them: the new ones will not be signed"
+msgstr "其中有已签名的提交：新提交不会签名"
+
+msgid "Alt+↑↓ move · N new commit · J join · Tab message · Ctrl+Enter commit · Esc close"
+msgstr "Alt+↑↓ 移动 · N 新建提交 · J 合并 · Tab 提交说明 · Ctrl+Enter 提交 · Esc 关闭"
+
+msgid "(no message)"
+msgstr "（无提交说明）"
+
+msgid "Stays as local changes"
+msgstr "保留为本地更改"
+
+msgid "{n} changes"
+msgstr "{n} 处更改"
+
+msgid "Select a change to see it"
+msgstr "选择一处更改以查看"
+
+msgid "A binary file, or not UTF-8 text: it goes whole"
+msgstr "二进制文件或非 UTF-8 文本：整体处理"
+
+msgid "… and {n} more lines"
+msgstr "… 以及另外 {n} 行"
+
 msgid "No local changes to stash"
 msgstr "没有可储藏的本地更改"
 
@@ -7624,9 +9544,6 @@ msgstr "Enter 创建 · Alt+U 未跟踪 · Esc 取消"
 
 msgid "Create Stash"
 msgstr "创建储藏"
-
-msgid "new"
-msgstr "新建"
 
 msgid "Apply, keep"
 msgstr "应用并保留"
@@ -7829,9 +9746,6 @@ msgstr "已更改 {n} 个文件"
 msgid "{n} files changed"
 msgstr "已更改 {n} 个文件"
 
-msgid "{n} commits"
-msgstr "{n} 个提交"
-
 msgid "Tag {name}"
 msgstr "标签 {name}"
 
@@ -7928,9 +9842,6 @@ msgstr "已清除文件夹不存在的工作树记录"
 msgid "Prune"
 msgstr "清理"
 
-msgid "Worktrees"
-msgstr "工作树"
-
 msgid "Remove the folder {path}?"
 msgstr "移除文件夹 {path}？"
 
@@ -7946,9 +9857,6 @@ msgstr "仍然移除"
 msgid "bare repository"
 msgstr "裸仓库"
 
-msgid "its folder is gone"
-msgstr "其文件夹已不存在"
-
 msgid "this window"
 msgstr "此窗口"
 
@@ -7960,9 +9868,6 @@ msgstr "已锁定：{reason}"
 
 msgid "main"
 msgstr "主工作树"
-
-msgid "Remove…"
-msgstr "移除…"
 
 msgid "A new branch, or one that exists already"
 msgstr "新分支，或已存在的分支"
@@ -8080,9 +9985,6 @@ msgstr "“{name}”的父类型"
 
 msgid "Subtypes of '{name}'"
 msgstr "“{name}”的子类型"
-
-msgid "none"
-msgstr "无"
 
 msgid "Local History: open a file first"
 msgstr "本地历史记录：请先打开一个文件"
@@ -8233,9 +10135,6 @@ msgstr "{branch} 上的 {workflow}：{state} ({time})"
 
 msgid "Enter a title"
 msgstr "请输入标题"
-
-msgid "Sending…"
-msgstr "正在发送…"
 
 msgid "Creates the branch and remembers the open files, so that Open Task brings them back. Nothing is sent"
 msgstr "创建分支并记住打开的文件，以便“打开任务”恢复它们。不会发送任何内容"
@@ -8675,6 +10574,12 @@ msgstr "{env} 中未安装 {package}。是否安装并连接到 {source}？"
 msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
 msgstr "代码分析已关闭：{env} 中未安装 ty。要安装它以获得类型、导航和快速修复吗？"
 
+msgid "{package} is not installed in {env}. Install it and build '{name}'?"
+msgstr "{env} 中未安装 {package}。是否安装并构建“{name}”？"
+
+msgid "{package} is not installed in {env}. Install it to release the package?"
+msgstr "{env} 中未安装 {package}。是否安装以发布该软件包？"
+
 msgid "{package} is not installed in {env}. Install it to run the project's hooks?"
 msgstr "{env} 中未安装 {package}。是否安装以运行项目的钩子？"
 
@@ -8744,9 +10649,6 @@ msgstr "重置所有快捷键"
 msgid "{n} changed action(s) back to the defaults"
 msgstr "{n} 个已更改的操作已恢复为默认值"
 
-msgid "changed"
-msgstr "已更改"
-
 msgid "Add Keyboard Shortcut…"
 msgstr "添加键盘快捷键…"
 
@@ -8804,6 +10706,75 @@ msgstr "已被 {actions} 使用；按 Enter 将从它们那里夺取。"
 msgid "Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."
 msgstr "最多两次按键 (Ctrl+K, Ctrl+C)。Enter 应用，Esc 取消，第三次按键将重新开始。"
 
+msgid "new file"
+msgstr "新文件"
+
+msgid "deleted"
+msgstr "已删除"
+
+msgid "changed, and changed again since the test failed"
+msgstr "已更改，且在测试失败后又有更改"
+
+msgid "changed; the text it had is neither in Git nor in Local History"
+msgstr "已更改；原有文本既不在 Git 中，也不在本地历史记录中"
+
+msgid "only removed lines, or lines in another order"
+msgstr "仅删除了行，或行的顺序不同"
+
+msgid "{n} changed line"
+msgstr "{n} 行已更改"
+
+msgid "{n} changed lines"
+msgstr "{n} 行已更改"
+
+msgid "{n} more"
+msgstr "另有 {n} 项"
+
+msgid "Changed code this test uses"
+msgstr "此测试用到的已更改代码"
+
+msgid "Other changed files"
+msgstr "其他已更改的文件"
+
+msgid "Python"
+msgstr "Python"
+
+msgid "Packages"
+msgstr "软件包"
+
+msgid "installed since: {version}"
+msgstr "之后安装了：{version}"
+
+msgid "not installed any more: {version}"
+msgstr "已不再安装：{version}"
+
+msgid "Environment variables"
+msgstr "环境变量"
+
+msgid "set since"
+msgstr "之后新设置"
+
+msgid "not set any more"
+msgstr "已不再设置"
+
+msgid "another value"
+msgstr "值不同"
+
+msgid "The files, the packages, the environment variables and Python are the same. The test can depend on time, on the order of the tests, on the network or on something else outside the project."
+msgstr "文件、软件包、环境变量和 Python 均相同。测试结果可能取决于时间、测试顺序、网络或项目之外的其他因素。"
+
+msgid "passed {passed}, failed {failed}"
+msgstr "通过 {passed}，失败 {failed}"
+
+msgid "Comparing with the last good run…"
+msgstr "正在与上次成功的运行比较…"
+
+msgid "Since It Passed: {name}"
+msgstr "自上次通过以来：{name}"
+
+msgid "This test has not passed here since Litebrisk IDE keeps its runs, or a file changed while it ran"
+msgstr "自 Litebrisk IDE 保存其运行记录以来，此测试在此处尚未通过过，或运行期间有文件发生了变化"
+
 msgid "Default Layout"
 msgstr "默认布局"
 
@@ -8840,6 +10811,15 @@ msgstr "无法读取布局：{error}"
 msgid "Layout: {name}"
 msgstr "布局：{name}"
 
+msgid "{action} needs a project: Open Folder as Project starts it"
+msgstr "{action}需要项目：“将文件夹作为项目打开”可创建项目"
+
+msgid "Open a file of the folder first"
+msgstr "请先打开该文件夹中的文件"
+
+msgid "Open {folder} as Project"
+msgstr "将 {folder} 作为项目打开"
+
 msgid "Done, no value"
 msgstr "已完成，无值"
 
@@ -8854,9 +10834,6 @@ msgstr "在笔记本的内核中运行"
 
 msgid "runs it in the Python Console"
 msgstr "在 Python 控制台中运行"
-
-msgid "The kernel is not running: run a cell first"
-msgstr "内核未运行：请先运行一个单元格"
 
 msgid "Stopped here"
 msgstr "在此处停止"
@@ -8896,6 +10873,24 @@ msgstr "没有 ty 时，重命名仅适用于局部变量和参数；“{name}�
 
 msgid "Rename '{name}': type the new name ({n} occurrence(s) in the function), Esc when done"
 msgstr "重命名“{name}”：输入新名称（函数中有 {n} 处），完成后按 Esc"
+
+msgid "Copy Path"
+msgstr "复制路径"
+
+msgid "Put the caret on a line of a log first, or select one in the Run window"
+msgstr "请先将光标放在某一日志行上，或在“运行”窗口中选择一行"
+
+msgid "Looking for the code that wrote the line…"
+msgstr "正在查找写出该行的代码…"
+
+msgid "Places that can have written the line: {n}"
+msgstr "可能写出该行的位置：{n}"
+
+msgid "No logging or print call of the project has a message that fits this line"
+msgstr "项目中没有任何 logging 或 print 调用的消息与此行匹配"
+
+msgid "Code That Can Have Written the Line"
+msgstr "可能写出该行的代码"
 
 msgid "Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter"
 msgstr "代码洞察已关闭：未找到 ty。补全提供文件中的单词；如需类型、导航和快速修复，请在项目解释器中运行 `pip install ty`"
@@ -8948,15 +10943,6 @@ msgstr "类型：{type}"
 msgid "No type information here"
 msgstr "此处没有类型信息"
 
-msgid "Extract Method: {error}"
-msgstr "提取方法：{error}"
-
-msgid "{action}: no expression here"
-msgstr "{action}：此处没有表达式"
-
-msgid "Expressions"
-msgstr "表达式"
-
 msgid "Replace this occurrence only"
 msgstr "仅替换此处"
 
@@ -8965,6 +10951,15 @@ msgstr "替换全部 {n} 处"
 
 msgid "Multiple occurrences found"
 msgstr "发现多处匹配"
+
+msgid "{action}: no expression here"
+msgstr "{action}：此处没有表达式"
+
+msgid "Expressions"
+msgstr "表达式"
+
+msgid "Extract Method: {error}"
+msgstr "提取方法：{error}"
 
 msgid "Inline: {error}"
 msgstr "内联：{error}"
@@ -9044,12 +11039,6 @@ msgstr "重命名无法写入：{files}"
 msgid "Undo {action}: {n} file(s)"
 msgstr "撤销{action}：{n} 个文件"
 
-msgid "updated {count} import reference(s) in {files} file(s)"
-msgstr "已在 {files} 个文件中更新 {count} 处导入引用"
-
-msgid "Could not update imports: {files}"
-msgstr "无法更新导入：{files}"
-
 msgid "The code changed where the import goes; it was not added"
 msgstr "导入位置的代码已更改；未添加"
 
@@ -9061,6 +11050,9 @@ msgstr "管理 IDE 设置"
 
 msgid "Put Label…"
 msgstr "添加标签…"
+
+msgid "File Properties"
+msgstr "文件属性"
 
 msgid "Export"
 msgstr "导出"
@@ -9176,6 +11168,63 @@ msgstr "删除列"
 msgid "Put the caret in a table of a Markdown file"
 msgstr "请将光标放在 Markdown 文件的表格中"
 
+msgid "Lines that allocated what is still there"
+msgstr "分配了仍然存在的内存的代码行"
+
+msgid "Types with more objects"
+msgstr "对象增多的类型"
+
+msgid "The program does not answer: it has ended, or its Python is older than 3.7"
+msgstr "程序没有响应：它已结束，或其 Python 版本低于 3.7"
+
+msgid "The program has ended"
+msgstr "程序已结束"
+
+msgid "The program did not answer: {e}"
+msgstr "程序没有响应：{e}"
+
+msgid "Open a Python file or select a configuration"
+msgstr "请打开 Python 文件或选择一个配置"
+
+msgid "The search works for one program with a local interpreter"
+msgstr "该查找仅适用于使用本地解释器的单个程序"
+
+msgid "This is another program than the one of the first snapshot: take the first one again"
+msgstr "这不是生成第一个快照的那个程序：请重新生成第一个快照"
+
+msgid "The program that is paused in the debugger"
+msgstr "在调试器中暂停的程序"
+
+msgid "{what}: {size} allocated since the first snapshot are still there"
+msgstr "{what}：第一个快照以来分配的 {size} 仍然存在"
+
+msgid "too many objects: strings and numbers are not counted"
+msgstr "对象过多：未统计字符串和数字"
+
+msgid "Start Over"
+msgstr "重新开始"
+
+msgid "Run for the Search"
+msgstr "运行以查找"
+
+msgid "Looking at the objects of the program…"
+msgstr "正在检查程序中的对象…"
+
+msgid "Nothing grew since the first snapshot"
+msgstr "自第一个快照以来没有任何增长"
+
+msgid "Now let the program do what you suspect, best a few times, then click Compare. New allocations are traced from here on: the program is slower until it ends, several times where it creates many objects."
+msgstr "现在让程序执行你怀疑的操作，最好重复几次，然后点击“比较”。从现在起会跟踪新的内存分配：程序结束前会变慢，在创建大量对象处会慢数倍。"
+
+msgid "Take First Snapshot"
+msgstr "拍摄第一个快照"
+
+msgid "Take the first snapshot when the program has started and rests, then let it do what you suspect and compare."
+msgstr "待程序启动并空闲后拍摄第一个快照，然后让它执行你怀疑的操作，再进行比较。"
+
+msgid "Shows what a program holds more and more of. Run the selected configuration for the search, or pause it in the debugger."
+msgstr "显示程序持有量不断增多的内容。运行所选配置进行查找，或在调试器中暂停它。"
+
 msgid "Language servers"
 msgstr "语言服务器"
 
@@ -9253,9 +11302,6 @@ msgstr "调试“{name}”"
 
 msgid "Open In"
 msgstr "打开方式"
-
-msgid "Copy Path"
-msgstr "复制路径"
 
 msgid "Copied {path}"
 msgstr "已复制 {path}"
@@ -9335,9 +11381,6 @@ msgstr "-- 没有 SQL：此操作在 Python 中完成"
 msgid "-- The SQL cannot be shown: {e}"
 msgstr "-- 无法显示 SQL：{e}"
 
-msgid "Name"
-msgstr "名称"
-
 msgid "what it changes"
 msgstr "更改了什么"
 
@@ -9404,6 +11447,81 @@ msgstr "全部应用…"
 msgid "Enter: open · Ctrl+Enter: apply or roll back · Insert: new · Ctrl+F5: read again"
 msgstr "Enter：打开 · Ctrl+Enter：应用或回滚 · Insert：新建 · Ctrl+F5：重新读取"
 
+msgid "Looking for imports to update…"
+msgstr "正在查找需要更新的导入…"
+
+msgid "; {strings} still name it"
+msgstr "；仍有 {strings} 引用它"
+
+msgid "{n} string"
+msgstr "{n} 个字符串"
+
+msgid "{n} strings"
+msgstr "{n} 个字符串"
+
+msgid "Could not update imports: {files}"
+msgstr "无法更新导入：{files}"
+
+msgid "; imports updated in {files}"
+msgstr "；已更新 {files} 中的导入"
+
+msgid "Convert to Python Package: choose a Python file that is not a package"
+msgstr "转换为 Python 包：请选择一个不是包的 Python 文件"
+
+msgid "Convert to Python Module: choose a package"
+msgstr "转换为 Python 模块：请选择一个包"
+
+msgid "Convert to Python Module: the package has other files than __init__.py"
+msgstr "转换为 Python 模块：该包除 __init__.py 外还有其他文件"
+
+msgid "Convert: choose a Python file or a package of the project"
+msgstr "转换：请选择项目中的 Python 文件或包"
+
+msgid "The target module: a .py file in the project"
+msgstr "目标模块：项目中的 .py 文件"
+
+msgid "'{name}' is already in {path}"
+msgstr "“{name}”已在 {path} 中"
+
+msgid "Not a module of the project"
+msgstr "不是项目的模块"
+
+msgid "existing module, imports updated"
+msgstr "现有模块，导入已更新"
+
+msgid "new module, imports updated"
+msgstr "新模块，导入已更新"
+
+msgid "Move class '{name}' to {path}"
+msgstr "将类“{name}”移动到 {path}"
+
+msgid "Move function '{name}' to {path}"
+msgstr "将函数“{name}”移动到 {path}"
+
+msgid "Moving '{name}'…"
+msgstr "正在移动“{name}”…"
+
+msgid "the file changed; start again"
+msgstr "文件已更改；请重新开始"
+
+msgid "Move: {e}"
+msgstr "移动：{e}"
+
+msgid "Moved '{name}' to {module}"
+msgstr "已将“{name}”移动到 {module}"
+
+msgid "The two modules import each other now"
+msgstr "这两个模块现在会相互导入"
+
+msgid "Refactoring Preview: these places stay as they are when '{name}' moves"
+msgstr "重构预览：移动“{name}”时，这些位置将保持原样"
+
+msgid "Move of '{name}'"
+msgstr "移动“{name}”"
+
+msgid "Move: put the caret on a top-level function or class"
+msgstr "移动：请将光标放在顶层函数或类上"
+
 msgid "Lines written"
 msgstr "编写的行数"
 
@@ -9458,23 +11576,14 @@ msgstr "（关闭：不统计任何内容）"
 msgid "Clear Everything?"
 msgstr "清除全部？"
 
-msgid "Clear"
-msgstr "清除"
-
 msgid "{what}, last 4 weeks"
 msgstr "{what}，最近 4 周"
 
 msgid "Total: {n}"
 msgstr "总计：{n}"
 
-msgid "The schema has no operations"
-msgstr "Schema 中没有操作"
-
 msgid "Added {n} requests to {file}"
 msgstr "已向 {file} 添加 {n} 个请求"
-
-msgid "Reading the schema…"
-msgstr "正在读取 Schema…"
 
 msgid "OpenAPI 2.0, 3.0 or 3.1, JSON or YAML: a file of the project, or your running server"
 msgstr "OpenAPI 2.0、3.0 或 3.1，JSON 或 YAML：项目中的文件，或您正在运行的服务器"
@@ -9490,9 +11599,6 @@ msgstr "从 OpenAPI Schema 生成请求"
 
 msgid "openapi.yaml or http://127.0.0.1:8000"
 msgstr "openapi.yaml 或 http://127.0.0.1:8000"
-
-msgid "Filter by path, method or tag"
-msgstr "按路径、方法或标签筛选"
 
 msgid "Choose All"
 msgstr "全选"
@@ -9569,6 +11675,9 @@ msgstr "请打开 {ext} 文件以启动其模拟服务器"
 msgid "Put the caret on a request of an .http file"
 msgstr "请将光标放在 .http 文件的请求上"
 
+msgid "Run your server first: its pages are what the browser loads again"
+msgstr "请先运行你的服务器：浏览器重新加载的是它的页面"
+
 msgid "Run your server first: its address in the Run window is what the link leads to"
 msgstr "请先运行您的服务器：链接指向的就是它在“运行”窗口中的地址"
 
@@ -9577,9 +11686,6 @@ msgstr "请先发送光标处的请求，或在“服务”中选择一个响应
 
 msgid "Connect"
 msgstr "连接"
-
-msgid "Send Request"
-msgstr "发送请求"
 
 msgid "Compare with"
 msgstr "比较对象"
@@ -9622,6 +11728,9 @@ msgstr "复制地址"
 
 msgid "Only a site of this computer can be shown by a link"
 msgstr "只有此计算机上的网站才能通过链接展示"
+
+msgid "Only an http site of this computer can be loaded again on save"
+msgstr "只有本机上的 http 站点可以在保存时重新加载"
 
 msgid "Python {version} (uv downloads it)"
 msgstr "Python {version}（由 uv 下载）"
@@ -9716,6 +11825,21 @@ msgstr "受限模式：信任此项目后才能运行其笔记本。"
 msgid "Notebooks run with a local interpreter; the project interpreter is on an SSH host."
 msgstr "笔记本使用本地解释器运行；项目解释器位于 SSH 主机上。"
 
+msgid "Cannot create a file: {error}"
+msgstr "无法创建文件：{error}"
+
+msgid "The text is kept as {name} in Scratches and Consoles"
+msgstr "文本以 {name} 保留在“临时文件和控制台”中"
+
+msgid "Open a text file to save it under another name"
+msgstr "请打开文本文件，才能以其他名称保存"
+
+msgid "That file is open in a tab: close it first"
+msgstr "该文件已在标签页中打开：请先关闭"
+
+msgid "Saved as {file}"
+msgstr "已另存为 {file}"
+
 msgid "{file} opened in its system app"
 msgstr "已在系统应用中打开 {file}"
 
@@ -9725,17 +11849,11 @@ msgstr "解压到“{folder}”"
 msgid "a new folder next to the archive ({size})"
 msgstr "压缩包旁的新文件夹（{size}）"
 
-msgid "Extracting {file}…"
-msgstr "正在解压 {file}…"
-
 msgid "Extracted {n} file to {folder}"
 msgstr "已将 {n} 个文件解压到 {folder}"
 
 msgid "Extracted {n} files to {folder}"
 msgstr "已将 {n} 个文件解压到 {folder}"
-
-msgid "Cannot extract {file}: {error}"
-msgstr "无法解压 {file}：{error}"
 
 msgid "Uninstalling {package} {version}…"
 msgstr "正在卸载 {package} {version}…"
@@ -9797,6 +11915,12 @@ msgstr "软件包名称"
 msgid "Uninstall"
 msgstr "卸载"
 
+msgid "What Changes…"
+msgstr "有何变化…"
+
+msgid "Download the newer version to read what it breaks in this project; nothing is installed"
+msgstr "下载新版本以查看它会破坏本项目中的哪些内容；不会安装任何东西"
+
 msgid "Check Requirements"
 msgstr "检查依赖"
 
@@ -9829,9 +11953,6 @@ msgstr "软件包 ({n})"
 
 msgid "My theme"
 msgstr "我的主题"
-
-msgid "Choose"
-msgstr "选择"
 
 msgid "Give the theme a name"
 msgstr "请为主题命名"
@@ -9905,8 +12026,17 @@ msgstr "文件名"
 msgid "Line numbers"
 msgstr "行号"
 
-msgid "Signature"
-msgstr "署名"
+msgid "Pin the selected code above the editor"
+msgstr "将所选代码固定在编辑器上方"
+
+msgid "Select the code to pin, or put the caret in a function"
+msgstr "请选择要固定的代码，或将光标放在函数中"
+
+msgid "Pin {n} lines at most: a split shows more"
+msgstr "最多固定 {n} 行：分屏可显示更多"
+
+msgid "no longer in the file"
+msgstr "已不在文件中"
 
 msgid "No edit locations"
 msgstr "没有编辑位置"
@@ -9926,11 +12056,32 @@ msgstr "无法保存图表：{error}"
 msgid "Plot copied to the clipboard"
 msgstr "图表已复制到剪贴板"
 
-msgid "{i} of {n}"
-msgstr "第 {i} 个，共 {n} 个"
-
 msgid "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."
 msgstr "matplotlib 图表会显示在此处：请运行或调试调用 plt.show() 的脚本。可在“设置 → 工具 → Python 图表”中关闭。"
+
+msgid "Power Save Mode is on: fewer background checks"
+msgstr "省电模式已开启：减少后台检查"
+
+msgid "Power Save Mode is off"
+msgstr "省电模式已关闭"
+
+msgid "Cannot draft a description: {error}"
+msgstr "无法起草描述：{error}"
+
+msgid "From the commits, the changed files, the issues they name and the repository's template"
+msgstr "根据提交、已更改的文件、其中提到的议题以及仓库模板生成"
+
+msgid "Description"
+msgstr "描述"
+
+msgid "Reading the commits…"
+msgstr "正在读取提交…"
+
+msgid "Draft Description"
+msgstr "起草描述"
+
+msgid "Your text stays: empty the field to draft it"
+msgstr "保留你的文本：清空该字段后可自动起草"
 
 msgid "Signed in to {host} as {name}"
 msgstr "已以 {name} 身份登录 {host}"
@@ -10147,6 +12298,18 @@ msgstr "检出拉取请求的分支 (gh pr checkout)"
 
 msgid "Check out the merge request's branch"
 msgstr "检出合并请求的分支"
+
+msgid "It is closed, and its copy is still in {path}"
+msgstr "它已关闭，其副本仍位于 {path}"
+
+msgid "Remove Copy…"
+msgstr "移除副本…"
+
+msgid "Open in New Window"
+msgstr "在新窗口中打开"
+
+msgid "In a folder of its own and in restricted mode. Your branch and changes stay as they are."
+msgstr "位于独立文件夹中并处于受限模式。你的分支和更改保持原样。"
 
 msgid "Copy Link"
 msgstr "复制链接"
@@ -10379,6 +12542,12 @@ msgstr "已重新格式化文件{by}"
 msgid "Reformat Code{by}: {error}; the file was not changed"
 msgstr "重新格式化代码{by}：{error}；文件未更改"
 
+msgid "Functions"
+msgstr "函数"
+
+msgid "Memory Leaks"
+msgstr "内存泄漏"
+
 msgid "Nothing to profile: open a Python file or select a configuration"
 msgstr "没有可分析性能的内容：请打开 Python 文件或选择一个配置"
 
@@ -10409,9 +12578,6 @@ msgstr "“{name}”的性能分析：{e}"
 msgid "{func} has no Python source"
 msgstr "{func} 没有 Python 源代码"
 
-msgid "Functions"
-msgstr "函数"
-
 msgid "No profile yet: Run › Profile"
 msgstr "尚无性能分析数据：请使用“运行 › 性能分析”"
 
@@ -10420,6 +12586,9 @@ msgstr "再次分析"
 
 msgid "Hide the profile (the times in the editor and this table)"
 msgstr "隐藏性能分析（编辑器中的耗时和此表格）"
+
+msgid "Call Graph"
+msgstr "调用图"
 
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "“{name}”：{n} 个函数，共 {ms} 毫秒（时间单位为毫秒）"
@@ -10459,6 +12628,9 @@ msgstr "此处没有 Python、JavaScript 或 TypeScript 文件"
 
 msgid "Folders"
 msgstr "文件夹"
+
+msgid "Import Cycles"
+msgstr "导入循环"
 
 msgid "An environment is being created already: wait for it to finish"
 msgstr "已在创建环境：请等待其完成"
@@ -10607,6 +12779,171 @@ msgstr "复杂度 {n}"
 msgid "Sort by"
 msgstr "排序依据"
 
+msgid "{n} cycle"
+msgstr "{n} 个循环"
+
+msgid "{n} cycles"
+msgstr "{n} 个循环"
+
+msgid "annotations only"
+msgstr "仅注解"
+
+msgid "functions only"
+msgstr "仅函数"
+
+msgid "cheapest to move"
+msgstr "移动代价最小"
+
+msgid "cheapest to move; other circles remain"
+msgstr "移动代价最小；其他循环仍然存在"
+
+msgid "and {n} more imports of it"
+msgstr "及另外 {n} 处对它的导入"
+
+msgid "Preview"
+msgstr "预览"
+
+msgid "Move Import"
+msgstr "移动导入"
+
+msgid "one of the circles between {n} files"
+msgstr "{n} 个文件之间的某个循环"
+
+msgid "No import here can wait: each is needed while its file is imported. Move what the files share to a third one."
+msgstr "这里没有可以延后的导入：每个导入在其文件被导入时都需要。请将这些文件共享的内容移到第三个文件中。"
+
+msgid "Other imports between these files"
+msgstr "这些文件之间的其他导入"
+
+msgid "manage.py check did not end in {n} seconds"
+msgstr "manage.py check 在 {n} 秒内未结束"
+
+msgid "{n} finding"
+msgstr "{n} 个发现"
+
+msgid "{n} findings"
+msgstr "{n} 个发现"
+
+msgid "{findings}, {n} to mend first"
+msgstr "{findings}，其中 {n} 个需优先修复"
+
+msgid "Fix"
+msgstr "修复"
+
+msgid "Django's own checks did not run: {error}"
+msgstr "Django 自带检查未运行：{error}"
+
+msgid "Cannot open {file}"
+msgstr "无法打开 {file}"
+
+msgid "{file} changed meanwhile: check it again"
+msgstr "{file} 在此期间已更改：请重新检查"
+
+msgid "Files changed: {files}, commits: {commits}"
+msgstr "更改的文件：{files}，提交：{commits}"
+
+msgid "; commits with too many files to count: {n}"
+msgstr "；文件过多而未统计的提交：{n}"
+
+msgid "High in the list: much work goes into a large file, so a better structure or more tests may pay off there first."
+msgstr "排名靠前：大文件承载了大量改动，因此改进结构或增加测试可能优先见效。"
+
+msgid "It does not say that the file, or anyone who works on it, is bad. A new feature makes a file hot as well as trouble does."
+msgstr "这并不表示该文件或处理它的人有问题。新功能和故障同样会使文件成为热点。"
+
+msgid "Fixes are told only by words in commit messages (fix, bug, regression), so they are a guess."
+msgstr "修复仅根据提交说明中的词语（fix、bug、regression）判断，因此只是推测。"
+
+msgid "Fixes"
+msgstr "修复"
+
+msgid "People"
+msgstr "人员"
+
+msgid "Complexity"
+msgstr "复杂度"
+
+msgid "History"
+msgstr "历史记录"
+
+msgid "Who Knows"
+msgstr "谁了解"
+
+msgid "3 months"
+msgstr "3 个月"
+
+msgid "A year"
+msgstr "一年"
+
+msgid "All time"
+msgstr "全部时间"
+
+msgid "Period"
+msgstr "时间范围"
+
+msgid "Changes against"
+msgstr "对照指标"
+
+msgid "Annotations from the types runs saw"
+msgstr "根据运行中观察到的类型添加注解"
+
+msgid "seen in 1 call only"
+msgstr "仅在 1 次调用中观察到"
+
+msgid "seen in {n} calls"
+msgstr "在 {n} 次调用中观察到"
+
+msgid "@{name} may read the annotations"
+msgstr "@{name} 可能会读取注解"
+
+msgid "Forget Types"
+msgstr "忘记类型"
+
+msgid "Add Annotations"
+msgstr "添加注解"
+
+msgid "Nothing to run: select a configuration, or open a Python file or a test"
+msgstr "没有可运行的内容：请选择配置，或打开 Python 文件或测试"
+
+msgid "'{name}' is a Compound: collect types from its configurations one at a time"
+msgstr "“{name}”是复合配置：请逐个从其中的配置收集类型"
+
+msgid "Collecting types"
+msgstr "正在收集类型"
+
+msgid "Types are collected with a local interpreter only"
+msgstr "仅支持使用本地解释器收集类型"
+
+msgid "Cannot collect types: {e}"
+msgstr "无法收集类型：{e}"
+
+msgid "Collecting types from '{name}'"
+msgstr "正在从“{name}”收集类型"
+
+msgid "The run left no types: it was stopped, or it did not end by itself"
+msgstr "本次运行未留下类型：它被停止，或未自行结束"
+
+msgid "Cannot read the types of the run: {e}"
+msgstr "无法读取本次运行的类型：{e}"
+
+msgid "Types of 1 function collected"
+msgstr "已收集 1 个函数的类型"
+
+msgid "Types of {n} functions collected"
+msgstr "已收集 {n} 个函数的类型"
+
+msgid "The run was long: only its beginning was looked at"
+msgstr "运行时间很长：仅检查了开头部分"
+
+msgid "Cannot forget the types: {e}"
+msgstr "无法忘记类型：{e}"
+
+msgid "Types of '{name}' as seen in 1 call only: check them"
+msgstr "“{name}”的类型仅在 1 次调用中观察到：请检查"
+
+msgid "Types of '{name}' as seen in {n} calls"
+msgstr "“{name}”的类型在 {n} 次调用中观察到"
+
 msgid "the same as {n} days ago"
 msgstr "与 {n} 天前相同"
 
@@ -10688,6 +13025,69 @@ msgstr "“{name}”：计算它的值可能有副作用，因此请手动删除
 msgid "Cannot save the mark: {error}"
 msgstr "无法保存标记：{error}"
 
+msgid "No Python interpreter"
+msgstr "没有 Python 解释器"
+
+msgid "{package} is not installed: there is no version to compare with"
+msgstr "未安装 {package}：没有可比较的版本"
+
+msgid "The installed {package} has no Python code to compare"
+msgstr "已安装的 {package} 没有可比较的 Python 代码"
+
+msgid "{package} {version} has no Python code to compare"
+msgstr "{package} {version} 没有可比较的 Python 代码"
+
+msgid "{n} use in this project compared"
+msgstr "已比较本项目中的 {n} 处使用"
+
+msgid "{n} uses in this project compared"
+msgstr "已比较本项目中的 {n} 处使用"
+
+msgid "nothing seen that breaks"
+msgstr "未发现破坏性变化"
+
+msgid "{n} place breaks"
+msgstr "{n} 处将出错"
+
+msgid "{n} places break"
+msgstr "{n} 处将出错"
+
+msgid "Breaks in this project"
+msgstr "本项目中会出错的位置"
+
+msgid "Works, and may do something else"
+msgstr "可以运行，但行为可能不同"
+
+msgid "Works, with a warning that it goes away"
+msgstr "可以运行，但会警告该功能即将移除"
+
+msgid "New requirements"
+msgstr "新的依赖要求"
+
+msgid "Objects whose class is not seen in the code, what functions do inside, and names made at run time are not compared: the tests tell more"
+msgstr "不比较代码中看不出类的对象、函数内部行为以及运行时生成的名称：这些需要靠测试发现"
+
+msgid "{n} compiled module has no stub: its names are not known"
+msgstr "{n} 个编译模块没有存根：其中的名称未知"
+
+msgid "{n} compiled modules have no stubs: their names are not known"
+msgstr "{n} 个编译模块没有存根：其中的名称未知"
+
+msgid "Not seen by this check"
+msgstr "本项检查无法发现的内容"
+
+msgid "Removed from the package"
+msgstr "已从软件包中移除"
+
+msgid "Other parameters"
+msgstr "参数不同"
+
+msgid "New in the package"
+msgstr "软件包中的新增内容"
+
+msgid "Changelog"
+msgstr "更新日志"
+
 msgid "Newer ways to write the same"
 msgstr "相同功能的较新写法"
 
@@ -10727,14 +13127,8 @@ msgstr "{n} 处"
 msgid "Files that will change"
 msgstr "将更改的文件"
 
-msgid "Preview"
-msgstr "预览"
-
 msgid "Raise requires-python"
 msgstr "提高 requires-python"
-
-msgid "Cannot open {file}"
-msgstr "无法打开 {file}"
 
 msgid "For Python 3.{n}"
 msgstr "面向 Python 3.{n}"
@@ -10760,11 +13154,20 @@ msgstr "未使用的代码"
 msgid "Typed Code"
 msgstr "类型注解"
 
-msgid "Complexity"
-msgstr "复杂度"
+msgid "Hot Spots"
+msgstr "热点"
 
 msgid "Newer Python"
 msgstr "更新的 Python"
+
+msgid "What Changes"
+msgstr "有何变化"
+
+msgid "The file changed meanwhile; look again"
+msgstr "文件在此期间已更改；请重新查看"
+
+msgid "No Python files import each other in a circle"
+msgstr "没有 Python 文件相互循环导入"
 
 msgid "Reading the project…"
 msgstr "正在读取项目…"
@@ -10804,6 +13207,12 @@ msgstr "创建属性“{name}”"
 
 msgid "No Python interpreter: set one for the project to install packages"
 msgstr "没有 Python 解释器：请为项目设置一个以安装软件包"
+
+msgid "No action to repeat yet"
+msgstr "暂无可重复的操作"
+
+msgid "Unsaved text cannot be kept for a crash: {error}. Save your files."
+msgstr "无法为应对崩溃而保留未保存的文本：{error}。请保存文件。"
 
 msgid "Litebrisk IDE closed unexpectedly last time. The report is in {path}"
 msgstr "Litebrisk IDE 上次意外关闭。报告位于 {path}"
@@ -10870,84 +13279,6 @@ msgstr "重命名 {renames} 并更新调用"
 
 msgid "Change Signature: the file changed; start again"
 msgstr "更改签名：文件已更改；请重新开始"
-
-msgid "Change Signature: {e}"
-msgstr "更改签名：{e}"
-
-msgid "Changing the signature of '{name}'…"
-msgstr "正在更改“{name}”的签名…"
-
-msgid "Changed the signature of '{name}': {calls} updated"
-msgstr "已更改“{name}”的签名：已更新 {calls}"
-
-msgid "{n} call"
-msgstr "{n} 处调用"
-
-msgid "{n} calls"
-msgstr "{n} 处调用"
-
-msgid ", {params} renamed"
-msgstr "，已重命名 {params}"
-
-msgid "{n} parameter"
-msgstr "{n} 个参数"
-
-msgid "{n} parameters"
-msgstr "{n} 个参数"
-
-msgid "; not updated: {calls}"
-msgstr "；未更新：{calls}"
-
-msgid "; could not write: {files}"
-msgstr "；无法写入：{files}"
-
-msgid "Move: put the caret on a top-level function or class"
-msgstr "移动：请将光标放在顶层函数或类上"
-
-msgid "The target module: a .py file in the project"
-msgstr "目标模块：项目中的 .py 文件"
-
-msgid "'{name}' is already in {path}"
-msgstr "“{name}”已在 {path} 中"
-
-msgid "Not a module of the project"
-msgstr "不是项目的模块"
-
-msgid "existing module, imports updated"
-msgstr "现有模块，导入已更新"
-
-msgid "new module, imports updated"
-msgstr "新模块，导入已更新"
-
-msgid "Move class '{name}' to {path}"
-msgstr "将类“{name}”移动到 {path}"
-
-msgid "Move function '{name}' to {path}"
-msgstr "将函数“{name}”移动到 {path}"
-
-msgid "Move: the file changed; start again"
-msgstr "移动：文件已更改；请重新开始"
-
-msgid "Moving '{name}'…"
-msgstr "正在移动“{name}”…"
-
-msgid "Move: cannot create {path}: {e}"
-msgstr "移动：无法创建 {path}：{e}"
-
-msgid "Moved '{name}' to {module}"
-msgstr "已将“{name}”移动到 {module}"
-
-msgid ", {imports} updated"
-msgstr "，已更新 {imports}"
-
-msgid "{n} import"
-msgstr "{n} 处导入"
-
-msgid "{n} imports"
-msgstr "{n} 处导入"
-
-msgid "; check the usages in {files} (not a from-import)"
-msgstr "；请检查 {files} 中的用法（不是 from 导入）"
 
 msgid "{title} works in Python files"
 msgstr "{title}适用于 Python 文件"
@@ -11036,6 +13367,135 @@ msgstr "空"
 msgid "took no part"
 msgstr "未参与匹配"
 
+msgid "Write the version"
+msgstr "写入版本号"
+
+msgid "Tag"
+msgstr "标签"
+
+msgid "Build the package"
+msgstr "构建软件包"
+
+msgid "Publish"
+msgstr "发布"
+
+msgid "This project is not a package: pyproject.toml, setup.cfg or setup.py with a name is needed"
+msgstr "此项目不是软件包：需要带名称的 pyproject.toml、setup.cfg 或 setup.py"
+
+msgid "This project is not in a Git repository"
+msgstr "此项目不在 Git 仓库中"
+
+msgid "{tool} is not found on this computer"
+msgstr "此计算机上找不到 {tool}"
+
+msgid "Nothing to commit: no file of the release is changed"
+msgstr "没有可提交的内容：发布未更改任何文件"
+
+msgid "The build ended, and dist has no file of version {version}"
+msgstr "构建已结束，但 dist 中没有版本 {version} 的文件"
+
+msgid "dist has no file of version {version}: build it first"
+msgstr "dist 中没有版本 {version} 的文件：请先构建"
+
+msgid "Not a version of a Python package: 1.2.3, 2.0.0rc1"
+msgstr "不是 Python 软件包版本号：1.2.3、2.0.0rc1"
+
+msgid "Not newer than {version}"
+msgstr "不比 {version} 新"
+
+msgid "PyPI does not take versions with a + part"
+msgstr "PyPI 不接受带 + 部分的版本号"
+
+msgid "the project is not in a Git repository"
+msgstr "项目不在 Git 仓库中"
+
+msgid "the project has no Python interpreter"
+msgstr "项目没有 Python 解释器"
+
+msgid "{package} is not installed in the project's environment"
+msgstr "项目环境中未安装 {package}"
+
+msgid "the version comes from the git tag"
+msgstr "版本号来自 git 标签"
+
+msgid "no version is found in the project's files"
+msgstr "项目文件中找不到版本号"
+
+msgid "the repository has no remote"
+msgstr "仓库没有远程"
+
+msgid "The token is not saved: {error}"
+msgstr "令牌未保存：{error}"
+
+msgid "now {version}"
+msgstr "当前为 {version}"
+
+msgid "New version:"
+msgstr "新版本号："
+
+msgid "{n} changed files are not in the commit, but the build takes the project as it is"
+msgstr "{n} 个已更改的文件不在提交中，但构建按项目现状进行"
+
+msgid "The release is done"
+msgstr "发布完成"
+
+msgid "Release"
+msgstr "发布"
+
+msgid "Release a Version of {package}"
+msgstr "发布 {package} 的版本"
+
+msgid "Install…"
+msgstr "安装…"
+
+msgid "left out"
+msgstr "省略"
+
+msgid "{file}, from the commits since {tag}"
+msgstr "{file}，根据 {tag} 以来的提交生成"
+
+msgid "{file}, from the commits"
+msgstr "{file}，根据提交生成"
+
+msgid "what a user of the package gets"
+msgstr "软件包用户获得的内容"
+
+msgid "the branch and the tag"
+msgstr "分支和标签"
+
+msgid "Publish {package} {version} to {index}? A version that is published stays: it can be hidden, but not replaced."
+msgstr "将 {package} {version} 发布到 {index}？已发布的版本会一直保留：可以隐藏，但无法替换。"
+
+msgid "Push the commit and the tag? Others can see them then."
+msgstr "推送提交和标签？推送后其他人即可看到。"
+
+msgid "Leave It Out"
+msgstr "不推送"
+
+msgid "type or paste the token"
+msgstr "输入或粘贴令牌"
+
+msgid "The token is in the system's password storage"
+msgstr "令牌保存在系统的密码存储中"
+
+msgid "Change…"
+msgstr "更改…"
+
+msgid "Set a Token…"
+msgstr "设置令牌…"
+
+msgid "No token here: uv uses its own keyring settings"
+msgstr "此处不需要令牌：uv 使用其自身的 keyring 设置"
+
+msgid "No token here: Poetry uses the one it keeps itself (poetry config pypi-token)"
+msgstr "此处不需要令牌：Poetry 使用它自己保存的令牌（poetry config pypi-token）"
+
+msgid "No token here: hatch uses the one it keeps itself"
+msgstr "此处不需要令牌：hatch 使用它自己保存的令牌"
+
+msgid "No token here: twine uses its keyring or .pypirc"
+msgstr "此处不需要令牌：twine 使用其 keyring 或 .pypirc"
+
 msgid "New File…"
 msgstr "新建文件…"
 
@@ -11111,6 +13571,69 @@ msgstr "其中有文件夹无法读取"
 msgid "To delete on {place}: {n}."
 msgstr "要从 {place} 删除：{n}。"
 
+msgid "Cannot sign in as {name}: {why}"
+msgstr "无法以 {name} 身份登录：{why}"
+
+msgid "Start a FastAPI, Django or Flask server first: its requests are listed in Services"
+msgstr "请先启动 FastAPI、Django 或 Flask 服务器：其请求会列在“服务”中"
+
+msgid "The body of this request was not kept whole, so it cannot be sent again"
+msgstr "此请求的正文未完整保留，因此无法重新发送"
+
+msgid "The address of the server is not known, so the request cannot be sent again"
+msgstr "服务器地址未知，因此无法重新发送请求"
+
+msgid "This request did not get to a handler: there is no line to stop at"
+msgstr "此请求未到达处理程序：没有可停下的行"
+
+msgid "The server is not running"
+msgstr "服务器未在运行"
+
+msgid "Send {request} again"
+msgstr "重新发送 {request}？"
+
+msgid "it may change data: what it did the first time is done once more"
+msgstr "它可能会更改数据：第一次执行的操作会再执行一次"
+
+msgid "The program is stopped in the debugger: resume it first"
+msgstr "程序停在调试器中：请先恢复运行"
+
+msgid "The handler of this request is not in the project any more: there is no line to stop at"
+msgstr "此请求的处理程序已不在项目中：没有可停下的行"
+
+msgid "'{name}' did not start to listen on port {port}, so the request was not sent"
+msgstr "“{name}”未在端口 {port} 上开始监听，因此未发送请求"
+
+msgid "The request was answered without a stop in its handler: another process may have answered it, or something before the handler"
+msgstr "请求已得到响应，但未在其处理程序中停下：可能是另一个进程或处理程序之前的某个环节作出了响应"
+
+msgid "Cannot sign in as a user: {why}"
+msgstr "无法以用户身份登录：{why}"
+
+msgid "Nobody"
+msgstr "无用户"
+
+msgid "requests are sent as they are"
+msgstr "请求按原样发送"
+
+msgid "superuser"
+msgstr "超级用户"
+
+msgid "staff"
+msgstr "工作人员"
+
+msgid "Look for '{name}' among all users"
+msgstr "在所有用户中查找“{name}”"
+
+msgid "Type the id of a user"
+msgstr "输入用户的 id"
+
+msgid "Flask-Login has no list of users"
+msgstr "Flask-Login 没有用户列表"
+
+msgid "The user with id {id}"
+msgstr "id 为 {id} 的用户"
+
 msgid "Imported, but not in the requirements"
 msgstr "已导入，但不在依赖中"
 
@@ -11167,6 +13690,30 @@ msgstr "{place} 中的 import {module} · 未安装 · 将写入 {file}"
 
 msgid "Add"
 msgstr "添加"
+
+msgid "Opened {number} in {path}"
+msgstr "已在 {path} 中打开 {number}"
+
+msgid "The copy has changes of yours, so it stays at the commit it was at"
+msgstr "副本中有你的更改，因此它停留在原来的提交上"
+
+msgid "Opened the copy as it was, it could not be brought up to date: {error}"
+msgstr "已按原状打开副本，无法将其更新到最新：{error}"
+
+msgid "Cannot check the copy for work of yours: {error}"
+msgstr "无法检查副本中是否有你的工作：{error}"
+
+msgid "The copy has changed meanwhile: look at it again"
+msgstr "副本在此期间已更改：请重新查看"
+
+msgid "Removed the copy {path}"
+msgstr "已移除副本 {path}"
+
+msgid "Remove Copy"
+msgstr "移除副本"
+
+msgid "Close its window first. Files Git ignores there, such as a virtual environment, go with it."
+msgstr "请先关闭其窗口。其中被 Git 忽略的文件（如虚拟环境）也会一并删除。"
 
 msgid "run configuration"
 msgstr "运行配置"
@@ -11225,6 +13772,9 @@ msgstr "Jest"
 msgid "JavaScript Debug"
 msgstr "JavaScript 调试"
 
+msgid "Docker Compose"
+msgstr "Docker Compose"
+
 msgid "Script"
 msgstr "脚本"
 
@@ -11279,11 +13829,11 @@ msgstr "jest src/math.test.js（项目的 jest）"
 msgid "a page in Chrome or Edge, with breakpoints"
 msgstr "在 Chrome 或 Edge 中打开页面，支持断点"
 
+msgid "docker compose up db redis"
+msgstr "docker compose up db redis"
+
 msgid "Run:"
 msgstr "运行："
-
-msgid "Script:"
-msgstr "脚本："
 
 msgid "Module:"
 msgstr "模块："
@@ -11309,8 +13859,17 @@ msgstr "JavaScript 文件："
 msgid "Tests:"
 msgstr "测试："
 
+msgid "Compose file:"
+msgstr "Compose 文件："
+
 msgid "Keywords (-k):"
 msgstr "关键字 (-k)："
+
+msgid "Services:"
+msgstr "服务："
+
+msgid "Wait for:"
+msgstr "等待："
 
 msgid "Arguments:"
 msgstr "参数："
@@ -11365,6 +13924,15 @@ msgstr "项目文件："
 
 msgid "Temporary:"
 msgstr "临时："
+
+msgid "'{name}': '{part}' is not one of: name: port 5432, name: exit, name: healthy, name: prints text"
+msgstr "“{name}”：“{part}”不是以下形式之一：name: port 5432、name: exit、name: healthy、name: prints text"
+
+msgid "'{name}' waits for '{member}', which it does not start"
+msgstr "“{name}”等待“{member}”，但并不启动它"
+
+msgid "'{name}': only a Docker Compose configuration can be waited for as healthy, and '{member}' is not one"
+msgstr "“{name}”：只有 Docker Compose 配置可以等待其变为 healthy，而“{member}”不是"
 
 msgid "Name is empty"
 msgstr "名称为空"
@@ -11438,9 +14006,6 @@ msgstr "否"
 msgid "Save configuration"
 msgstr "保存配置"
 
-msgid "main.py (relative to the project)"
-msgstr "main.py（相对于项目）"
-
 msgid "tests, tests/test_x.py::test_y (empty: everything)"
 msgstr "tests、tests/test_x.py::test_y（留空：全部）"
 
@@ -11473,6 +14038,15 @@ msgstr "src、src/math.test.ts::math::adds（留空：全部）"
 
 msgid "http://localhost:5173 (the dev server's page)"
 msgstr "http://localhost:5173（开发服务器的页面）"
+
+msgid "compose.yaml (relative to the project)"
+msgstr "compose.yaml（相对于项目）"
+
+msgid "db redis (empty: every service)"
+msgstr "db redis（留空：所有服务）"
+
+msgid "db: port 5432;migrate: exit;web: healthy;api: prints ready"
+msgstr "db: port 5432;migrate: exit;web: healthy;api: prints ready"
 
 msgid "dev, build, test (a key of \"scripts\")"
 msgstr "dev、build、test（“scripts”中的键）"
@@ -11539,6 +14113,12 @@ msgstr "项目默认：{interpreter}"
 
 msgid "e.g. slow and not network"
 msgstr "例如 slow and not network"
+
+msgid "Form…"
+msgstr "表单…"
+
+msgid "Fill in the script's arguments (Alt+Enter)"
+msgstr "填写脚本的参数 (Alt+Enter)"
 
 msgid "Run/Debug Configurations"
 msgstr "运行/调试配置"
@@ -11612,6 +14192,9 @@ msgstr "“{name}”已终止"
 msgid "No failed tests to rerun"
 msgstr "没有可重新运行的失败测试"
 
+msgid "There is no configuration '{name}' any more"
+msgstr "配置“{name}”已不存在"
+
 msgid "Still looking for Python interpreters, try again in a moment"
 msgstr "仍在查找 Python 解释器，请稍后再试"
 
@@ -11663,6 +14246,9 @@ msgstr "保存“{name}”配置"
 msgid "keep it: temporary ones are replaced after five newer"
 msgstr "保留它：临时配置会在出现五个更新的之后被替换"
 
+msgid "the server, databases, Celery and frontend of this project"
+msgstr "本项目的服务器、数据库、Celery 和前端"
+
 msgid "Edit Configurations…"
 msgstr "编辑配置…"
 
@@ -11690,6 +14276,150 @@ msgstr "已保存运行配置“{name}”"
 msgid "Interpreter: {name}"
 msgstr "解释器：{name}"
 
+msgid "the type is not known"
+msgstr "类型未知"
+
+msgid "can be something else too"
+msgstr "也可能是其他类型"
+
+msgid "fits by its members only"
+msgstr "仅成员相符"
+
+msgid "a string"
+msgstr "字符串"
+
+msgid "a library can look it up by its name"
+msgstr "库可能按名称查找它"
+
+msgid "a comment or documentation"
+msgstr "注释或文档"
+
+msgid "through something else"
+msgstr "通过其他对象"
+
+msgid "Rename: looking at the name…"
+msgstr "重命名：正在分析该名称…"
+
+msgid "'{name}' is defined in a library: it cannot be renamed here"
+msgstr "“{name}”在库中定义：此处无法重命名"
+
+msgid "Rename: looking for '{name}'…"
+msgstr "重命名：正在查找“{name}”…"
+
+msgid "Rename: the file changed; try again"
+msgstr "重命名：文件已更改；请重试"
+
+msgid "Not everything is certain: look through the list, then Do Refactor"
+msgstr "并非所有结果都能确定：请检查列表，然后执行重构"
+
+msgid "Rename anyway"
+msgstr "仍要重命名"
+
+msgid "{library} calls it by the old name"
+msgstr "{library} 以旧名称调用它"
+
+msgid "so that it still overrides them"
+msgstr "以便它们仍能重写它"
+
+msgid "Rename all: {names}"
+msgstr "全部重命名：{names}"
+
+msgid "Rename only here"
+msgstr "仅重命名此处"
+
+msgid "and what overrides it"
+msgstr "以及重写它的项"
+
+msgid "Rename: the name is defined in a base, too"
+msgstr "重命名：该名称在基类中也有定义"
+
+msgid "Rename: the name is a library's, too"
+msgstr "重命名：该名称在库中也存在"
+
+msgid "Rename: {path} would not be valid Python afterwards; nothing was changed"
+msgstr "重命名：之后 {path} 将不是有效的 Python；未更改任何内容"
+
+msgid "Changing the signature of '{name}'…"
+msgstr "正在更改“{name}”的签名…"
+
+msgid "Change Signature: {e}"
+msgstr "更改签名：{e}"
+
+msgid "Change all: {names}"
+msgstr "全部更改：{names}"
+
+msgid "Change only here and what overrides it"
+msgstr "仅更改此处以及重写它的项"
+
+msgid "Change Signature: the method overrides another"
+msgstr "更改签名：该方法重写了另一个方法"
+
+msgid "{n} call"
+msgstr "{n} 处调用"
+
+msgid "Changed the signature of '{name}': {calls} updated"
+msgstr "已更改“{name}”的签名：已更新 {calls}"
+
+msgid ", {n} definitions"
+msgstr "，{n} 处定义"
+
+msgid "Refactoring Preview: these places stay as they are when the signature of '{name}' changes"
+msgstr "重构预览：更改“{name}”的签名时，这些位置将保持原样"
+
+msgid "Change Signature of '{name}'"
+msgstr "更改“{name}”的签名"
+
+msgid "Update calls of '{name}' to the new signature"
+msgstr "将对“{name}”的调用更新为新签名"
+
+msgid "{path} changed meanwhile: nothing was changed, try again"
+msgstr "{path} 在此期间已更改：未做任何修改，请重试"
+
+msgid "Could not write {path}: {error}"
+msgstr "无法写入 {path}：{error}"
+
+msgid "; the other files are as they were"
+msgstr "；其他文件保持原样"
+
+msgid "; changed already: {files}"
+msgstr "；已发生更改：{files}"
+
+msgid "{n} possible"
+msgstr "{n} 处可能"
+
+msgid "{n} usage(s) of '{name}', {maybe}"
+msgstr "“{name}”的 {n} 处用法，{maybe}"
+
+msgid "{names} and {n} more"
+msgstr "{names} 以及另外 {n} 个"
+
+msgid "{class} already has '{name}' ({place})"
+msgstr "{class} 已有“{name}”（{place}）"
+
+msgid "The module already has '{name}' ({place})"
+msgstr "模块已有“{name}”（{place}）"
+
+msgid "The function already has '{name}' ({place})"
+msgstr "函数已有“{name}”（{place}）"
+
+msgid "'{name}' means something else at {place}"
+msgstr "在 {place} 处，“{name}”指的是别的对象"
+
+msgid "…and {n} more"
+msgstr "…以及另外 {n} 项"
+
+msgid "{library} of a library calls it by the old name"
+msgstr "某个库中的 {library} 以旧名称调用它"
+
+msgid "Nothing is known about {bases}: it may have the name too"
+msgstr "对 {bases} 一无所知：它也可能含有该名称"
+
+msgid "{calls} pass **mapping, which can have the old name in it"
+msgstr "{calls} 传递了 **mapping，其中可能包含旧名称"
+
+msgid "Not looked into (not UTF-8 text, or too large): {files}"
+msgstr "未检查（非 UTF-8 文本或过大）：{files}"
+
 msgid "Plain text"
 msgstr "纯文本"
 
@@ -11711,14 +14441,92 @@ msgstr "已创建临时文件 {name}"
 msgid "No cells in this file: start one with a # %% line"
 msgstr "此文件中没有单元格：用 # %% 行开始一个单元格"
 
-msgid "running"
-msgstr "运行中"
+msgid "yes"
+msgstr "是"
+
+msgid "Required"
+msgstr "必填"
+
+msgid "Not a whole number"
+msgstr "不是整数"
+
+msgid "Not one of the choices"
+msgstr "不是可选项之一"
+
+msgid "Needs {n} values separated by spaces"
+msgstr "需要 {n} 个以空格分隔的值"
+
+msgid "{n} values separated by spaces"
+msgstr "{n} 个以空格分隔的值"
+
+msgid "values separated by spaces"
+msgstr "以空格分隔的值"
+
+msgid "whole number"
+msgstr "整数"
+
+msgid "number"
+msgstr "数字"
+
+msgid "folder"
+msgstr "文件夹"
+
+msgid "made while the script runs"
+msgstr "在脚本运行时生成"
+
+msgid "options added by a decorator of the project"
+msgstr "由项目的装饰器添加的选项"
+
+msgid "options of a group inside another one"
+msgstr "嵌套在另一个分组内的分组选项"
+
+msgid "Run with a form…"
+msgstr "用表单运行…"
+
+msgid "the script's arguments as fields"
+msgstr "将脚本参数显示为字段"
+
+msgid "Open the script first"
+msgstr "请先打开脚本"
+
+msgid "The script of this configuration is not found"
+msgstr "找不到此配置的脚本"
+
+msgid "No arguments of argparse, click or typer found in this file"
+msgstr "此文件中未找到 argparse、click 或 typer 的参数"
+
+msgid "Saved '{name}'"
+msgstr "已保存“{name}”"
+
+msgid "no command"
+msgstr "无命令"
+
+msgid "Other arguments"
+msgstr "其他参数"
+
+msgid "added at the end as they are"
+msgstr "按原样追加到末尾"
+
+msgid "line {n}: {what}"
+msgstr "第 {n} 行：{what}"
+
+msgid "Not in the form, because the script is only read: {places}"
+msgstr "以下内容未列入表单，因为脚本只是被读取：{places}"
+
+msgid "Tab next field · Page Up and Page Down the command"
+msgstr "Tab 下一字段 · Page Up 和 Page Down 切换命令"
+
+msgid "Tab next field · Space changes a choice"
+msgstr "Tab 下一字段 · Space 切换选项"
+
+msgid "Run with a Form"
+msgstr "用表单运行"
+
+msgid "add it"
+msgstr "添加"
 
 msgid "exit code 0"
 msgstr "退出代码 0"
-
-msgid "exit code {code}"
-msgstr "退出代码 {code}"
 
 msgid "terminated"
 msgstr "已终止"
@@ -11755,6 +14563,9 @@ msgstr "已将 {parts}（{n} 个文件）导出到 {path}"
 
 msgid "Settings exported to {path}"
 msgstr "设置已导出到 {path}"
+
+msgid "Left out, with a password or token inside: {files}"
+msgstr "已省略含有密码或令牌的项：{files}"
 
 msgid "Cannot export settings: {e}"
 msgstr "无法导出设置：{e}"
@@ -11879,6 +14690,18 @@ msgstr "统计行数、测试、提交和时间"
 msgid "(for Help › My Productivity; kept only on this computer)"
 msgstr "（用于“帮助 › 我的效率”；仅保存在此计算机上）"
 
+msgid "Power"
+msgstr "电源"
+
+msgid "Save power"
+msgstr "节能"
+
+msgid "Automatic on battery"
+msgstr "使用电池时自动开启"
+
+msgid "On"
+msgstr "开启"
+
 msgid "Projects"
 msgstr "项目"
 
@@ -11971,6 +14794,12 @@ msgstr "显示空白字符"
 
 msgid "(· for spaces, → for tabs)"
 msgstr "（· 表示空格，→ 表示制表符）"
+
+msgid "Focus mode"
+msgstr "专注模式"
+
+msgid "(everything but the function or class around the caret is dimmed)"
+msgstr "（除光标所在的函数或类外，其余内容变暗）"
 
 msgid "Color brackets by nesting depth"
 msgstr "按嵌套层级为括号着色"
@@ -12115,6 +14944,12 @@ msgstr "标记与文档字符串不符的参数"
 
 msgid "(documented ones that are gone, and ones left out)"
 msgstr "（文档中有但已不存在的，以及文档中遗漏的）"
+
+msgid "Respect comments for other type checkers"
+msgstr "遵循针对其他类型检查器的注释"
+
+msgid "(# type: ignore[code], # pyright: ignore, # mypy: ignore-errors: such lines show no problem from ty)"
+msgstr "（# type: ignore[code]、# pyright: ignore、# mypy: ignore-errors：这些行不显示来自 ty 的问题）"
 
 msgid "Check the code of notebook cells"
 msgstr "检查笔记本单元格中的代码"
@@ -12296,9 +15131,6 @@ msgstr "Python 解释器"
 msgid "Interpreter"
 msgstr "解释器"
 
-msgid "Change…"
-msgstr "更改…"
-
 msgid "Build, Execution, Deployment"
 msgstr "构建、执行、部署"
 
@@ -12334,6 +15166,18 @@ msgstr "允许运行中的 Python 程序显示其线程"
 
 msgid "(a small hook waits in the programs started here)"
 msgstr "（在此处启动的程序中会有一个小钩子待命）"
+
+msgid "Offer a test after an exception"
+msgstr "发生异常后提供创建测试"
+
+msgid "(keeps the arguments of the failed call with the run, without secrets)"
+msgstr "（随运行记录保留失败调用的参数，不含机密内容）"
+
+msgid "List the requests of running servers"
+msgstr "列出运行中服务器的请求"
+
+msgid "(FastAPI, Django, Flask: time, SQL and path of each, in Services)"
+msgstr "（FastAPI、Django、Flask：在“服务”中显示每个请求的耗时、SQL 和路径）"
 
 msgid "Tests"
 msgstr "测试"
@@ -12533,6 +15377,39 @@ msgstr "点击 ↻ 以测量所选配置或当前文件的导入"
 msgid "Importing '{name}'…"
 msgstr "正在导入“{name}”…"
 
+msgid "scope '{scope}', set up {n}×"
+msgstr "作用域“{scope}”，初始化 {n}×"
+
+msgid "comes with a package"
+msgstr "随某个软件包提供"
+
+msgid "With scope '{scope}' set up {times}× instead of {now}×: up to {time} less, if no test changes it"
+msgstr "若作用域为“{scope}”，初始化 {times}× 而非现在的 {now}×：如果没有测试修改它，最多节省 {time}"
+
+msgid "pytest refuses that while it asks for '{fixture}', which is made more often"
+msgstr "pytest 会拒绝，因为它请求了创建更频繁的“{fixture}”"
+
+msgid "the slowest {n} of {all}"
+msgstr "{all} 个中最慢的 {n} 个"
+
+msgid "Fixtures"
+msgstr "夹具"
+
+msgid "Import of test modules"
+msgstr "导入测试模块"
+
+msgid "'{name}': {all}  ·  setup {setup}, tests {call}, teardown {teardown}, import {import}"
+msgstr "“{name}”：{all}  ·  setup {setup}，测试 {call}，teardown {teardown}，导入 {import}"
+
+msgid "setup, test, teardown, all"
+msgstr "setup、测试、teardown、合计"
+
+msgid "this runner does not tell setup and teardown apart"
+msgstr "此运行器不区分 setup 和 teardown"
+
+msgid "Run tests first, then open their tab in the Run window and choose Slow Tests in its ⋮ menu"
+msgstr "请先运行测试，然后在“运行”窗口中打开其标签页，并在其 ⋮ 菜单中选择“慢速测试”"
+
 msgid "Typo: In word '{word}'"
 msgstr "拼写错误：在单词“{word}”中"
 
@@ -12571,6 +15448,9 @@ msgstr "正在将项目上传到 {host}…"
 
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "{what}暂不适用于 npm 和 Node.js 配置：请改为运行“{name}”"
+
+msgid "{what} is for programs, not for containers: run '{name}' instead"
+msgstr "{what}适用于程序而非容器：请改为运行“{name}”"
 
 msgid "cannot upload the test runner: {error}"
 msgstr "无法上传测试运行器：{error}"
@@ -12713,6 +15593,114 @@ msgstr "没有后台任务"
 msgid "Memory used by Litebrisk IDE and what it started"
 msgstr "Litebrisk IDE 及其启动的程序所用的内存"
 
+msgid "open() without with"
+msgstr "未使用 with 的 open()"
+
+msgid "Comparison with None"
+msgstr "与 None 比较"
+
+msgid "Exception that is ignored"
+msgstr "被忽略的异常"
+
+msgid "get() with None"
+msgstr "带 None 的 get()"
+
+msgid "Type compared with =="
+msgstr "用 == 比较类型"
+
+msgid "Length compared with 0"
+msgstr "长度与 0 比较"
+
+msgid "Default value that is shared"
+msgstr "共享的默认值"
+
+msgid "Request without a timeout"
+msgstr "没有超时的请求"
+
+msgid "print() to a logger"
+msgstr "将 print() 改为 logger"
+
+msgid "Loop over indexes"
+msgstr "按索引循环"
+
+msgid "Write the code to look for"
+msgstr "编写要查找的代码"
+
+msgid "The pattern is too long"
+msgstr "模式过长"
+
+msgid "Line {n} is not Python code"
+msgstr "第 {n} 行不是 Python 代码"
+
+msgid "This would match any code: add something to look for"
+msgstr "这会匹配任何代码：请添加要查找的内容"
+
+msgid "Two placeholders with * or + at most may stand in one list"
+msgstr "一个列表中最多只能有两个带 * 或 + 的占位符"
+
+msgid "This condition is not understood: {line}"
+msgstr "无法理解此条件：{line}"
+
+msgid "it is a part of an expression"
+msgstr "它是某个表达式的一部分"
+
+msgid "other code is on the same line"
+msgstr "同一行上还有其他代码"
+
+msgid "a comment inside it would be lost"
+msgstr "其中的注释会丢失"
+
+msgid "the file has syntax errors"
+msgstr "文件存在语法错误"
+
+msgid "the code would not be correct"
+msgstr "代码将不正确"
+
+msgid "Replacement"
+msgstr "替换内容"
+
+msgid "This one is only for searching: what is right instead depends on the code"
+msgstr "此项仅用于查找：正确写法取决于具体代码"
+
+msgid "Nothing found in {n} Python files"
+msgstr "在 {n} 个 Python 文件中未找到任何内容"
+
+msgid "Structure “{query}” in Project"
+msgstr "项目中的结构“{query}”"
+
+msgid "Replace Selected"
+msgstr "替换所选项"
+
+msgid "After Replace All"
+msgstr "全部替换之后"
+
+msgid "Files read: {n}"
+msgstr "已读取文件：{n}"
+
+msgid "$x$ is any one thing, $x*$ any number of them, $x+$ one or more; the same name is the same code"
+msgstr "$x$ 表示任意一项，$x*$ 表示任意数量的项，$x+$ 表示一项或多项；相同名称代表相同代码"
+
+msgid "Replace Structurally"
+msgstr "结构化替换"
+
+msgid "Search Structurally"
+msgstr "结构化搜索"
+
+msgid "Python code to find"
+msgstr "要查找的 Python 代码"
+
+msgid "Conditions, one on a line"
+msgstr "条件，每行一个"
+
+msgid "Replace with (nothing: delete the statement)"
+msgstr "替换为（留空：删除该语句）"
+
+msgid "Templates"
+msgstr "模板"
+
+msgid "Ctrl+Enter find · Ctrl+Tab next field · Esc close"
+msgstr "Ctrl+Enter 查找 · Ctrl+Tab 下一字段 · Esc 关闭"
+
 msgid "helps other developers find it"
 msgstr "帮助其他开发者发现它"
 
@@ -12736,6 +15724,42 @@ msgstr "它是免费的，由一个人开发。在 GitHub 上加星能帮助其�
 
 msgid "No Thanks"
 msgstr "不用了，谢谢"
+
+msgid "{name} is too large to compare"
+msgstr "{name} 过大，无法比较"
+
+msgid "{source}: results"
+msgstr "{source}：结果"
+
+msgid "A CSV or TSV file…"
+msgstr "CSV 或 TSV 文件…"
+
+msgid "The old one"
+msgstr "旧表"
+
+msgid "The new one"
+msgstr "新表"
+
+msgid "Choose two different tables"
+msgstr "请选择两个不同的表格"
+
+msgid "Choose two files"
+msgstr "请选择两个文件"
+
+msgid "Compare Tables"
+msgstr "比较表格"
+
+msgid "CSV files, query results, tables of a database and DataFrames that are open."
+msgstr "已打开的 CSV 文件、查询结果、数据库表和 DataFrame。"
+
+msgid "Reading the tables…"
+msgstr "正在读取表格…"
+
+msgid "The order of the rows"
+msgstr "行的顺序"
+
+msgid "The table is not there any more"
+msgstr "该表格已不存在"
 
 msgid "Open another file to split the editor"
 msgstr "请打开另一个文件以拆分编辑器"
@@ -12772,9 +15796,6 @@ msgstr "此处没有可解包或移除的内容"
 
 msgid "Choose the statement to unwrap/remove"
 msgstr "选择要解包/移除的语句"
-
-msgid "{n} more"
-msgstr "另有 {n} 项"
 
 msgid "since {branch}"
 msgstr "自 {branch} 以来"
@@ -12823,6 +15844,90 @@ msgstr "与更改相关的测试"
 
 msgid "Tests for Changes"
 msgstr "与更改相关的测试"
+
+msgid "Not the same everywhere"
+msgstr "各处结果不一致"
+
+msgid "Fail everywhere"
+msgstr "全部失败"
+
+msgid "The same everywhere"
+msgstr "各处结果一致"
+
+msgid "the project's environment"
+msgstr "项目环境"
+
+msgid "made for these runs"
+msgstr "为这些运行创建"
+
+msgid "skipped"
+msgstr "已跳过"
+
+msgid "not finished"
+msgstr "未完成"
+
+msgid "no such test"
+msgstr "没有该测试"
+
+msgid "Put the caret on a pytest or unittest test first"
+msgstr "请先将光标放在 pytest 或 unittest 测试上"
+
+msgid "Tests on several Pythons: {n} are not the same everywhere"
+msgstr "多个 Python 版本上的测试：{n} 个结果不一致"
+
+msgid "no pytest"
+msgstr "没有 pytest"
+
+msgid "Make an Environment…"
+msgstr "创建环境…"
+
+msgid "Not on this computer:"
+msgstr "此计算机上没有："
+
+msgid "Get {version}…"
+msgstr "获取 {version}…"
+
+msgid "In the tox configuration, not made yet: {names}. `tox run --notest` makes them"
+msgstr "tox 配置中尚未创建的环境：{names}。运行 `tox run --notest` 可创建它们"
+
+msgid "Looking for interpreters…"
+msgstr "正在查找解释器…"
+
+msgid "Run Tests on Several Pythons"
+msgstr "在多个 Python 版本上运行测试"
+
+msgid "One after another · ↑ ↓ Space choose · Enter run"
+msgstr "依次运行 · ↑ ↓ Space 选择 · Enter 运行"
+
+msgid "Run Tests"
+msgstr "运行测试"
+
+msgid "Make an Environment"
+msgstr "创建环境"
+
+msgid "An environment with Python {version} is made outside the project. These commands run, and they download packages:"
+msgstr "将在项目之外创建一个使用 Python {version} 的环境。会运行以下命令，并下载软件包："
+
+msgid "Make"
+msgstr "创建"
+
+msgid "Every test has the same outcome on every version"
+msgstr "每个测试在所有版本上的结果都相同"
+
+msgid "Not the same everywhere: {n}"
+msgstr "结果不一致：{n}"
+
+msgid "{version}: no tests ran. {error}"
+msgstr "{version}：没有运行任何测试。{error}"
+
+msgid "Tests on Several Pythons"
+msgstr "多个 Python 版本上的测试"
+
+msgid "→ what failed · F4 or Ctrl+click opens the test · Esc hides the table, the runs go on"
+msgstr "→ 失败原因 · F4 或 Ctrl+单击打开测试 · Esc 隐藏表格，运行继续"
+
+msgid "Other Versions…"
+msgstr "其他版本…"
 
 msgid "until it fails"
 msgstr "直到失败"
@@ -12887,14 +15992,44 @@ msgstr "到剪贴板"
 msgid "Convert Selection"
 msgstr "转换所选内容"
 
+msgid "Convert Data Format works in an editor"
+msgstr "“转换数据格式”需在编辑器中使用"
+
+msgid "Open a JSON, XML, YAML or TOML file, or select such a text"
+msgstr "请打开 JSON、XML、YAML 或 TOML 文件，或选择此类文本"
+
+msgid "Texts up to {n} MB are converted"
+msgstr "最多可转换 {n} MB 的文本"
+
+msgid "The selection is not JSON, XML, YAML or TOML"
+msgstr "所选内容不是 JSON、XML、YAML 或 TOML"
+
+msgid "Convert Data Format"
+msgstr "转换数据格式"
+
+msgid "The file has no name yet: save it first"
+msgstr "文件尚未命名：请先保存"
+
+msgid "{action}: done"
+msgstr "{action}：完成"
+
+msgid "Convert to {format}"
+msgstr "转换为 {format}"
+
 msgid "Convert Selection works in an editor"
 msgstr "“转换所选内容”适用于编辑器"
+
+msgid "JWT (signature not checked)"
+msgstr "JWT（未验证签名）"
 
 msgid "{what} copied: {value}…"
 msgstr "已复制{what}：{value}…"
 
-msgid "{action}: done"
-msgstr "{action}：完成"
+msgid "nothing is lost"
+msgstr "不会丢失任何内容"
+
+msgid "There are too many files with this name"
+msgstr "同名文件过多"
 
 msgid "Your themes"
 msgstr "您的主题"
@@ -12920,14 +16055,53 @@ msgstr "重新扫描项目"
 msgid "No TODO or FIXME comments in the project"
 msgstr "项目中没有 TODO 或 FIXME 注释"
 
+msgid "port {port}"
+msgstr "端口 {port}"
+
+msgid "a healthy container"
+msgstr "状态健康的容器"
+
+msgid "the line \"{text}\""
+msgstr "行“{text}”"
+
+msgid "'{name}': cannot read what to wait for: {part}"
+msgstr "“{name}”：无法读取要等待的内容：{part}"
+
+msgid "the next programs wait for {what}"
+msgstr "后续程序等待 {what}"
+
+msgid "ended before it was ready ({what}): the programs after it do not start"
+msgstr "在就绪之前已结束（{what}）：其后的程序不会启动"
+
+msgid "did not start: the programs after it do not start either"
+msgstr "未启动：其后的程序也不会启动"
+
+msgid "its container is unhealthy: the programs after it do not start"
+msgstr "其容器状态不健康：其后的程序不会启动"
+
+msgid "the container runs; it has no health check to wait for"
+msgstr "容器已运行；它没有可等待的健康检查"
+
+msgid "only a Docker Compose configuration can be waited for as healthy"
+msgstr "只有 Docker Compose 配置可以等待其变为 healthy"
+
+msgid "ready after {seconds} s"
+msgstr "{seconds} 秒后就绪"
+
+msgid "The containers of '{name}' may still run: {error}"
+msgstr "“{name}”的容器可能仍在运行：{error}"
+
+msgid "Fewer than two programs are found by themselves. Add a Compound in Edit Configurations and name what it starts"
+msgstr "自动找到的程序少于两个。请在“编辑配置”中添加复合配置，并指定它要启动的内容"
+
+msgid "Fewer than two programs are found: a server, a Compose file, Celery or a package.json with a dev script"
+msgstr "找到的程序少于两个：服务器、Compose 文件、Celery 或带 dev 脚本的 package.json"
+
 msgid "Hide {name}"
 msgstr "隐藏 {name}"
 
 msgid "Cannot save settings: {error}"
 msgstr "无法保存设置：{error}"
-
-msgid "Next"
-msgstr "下一步"
 
 msgid "Next Tour"
 msgstr "下一个导览"
@@ -13037,11 +16211,74 @@ msgstr "文件此后已更改：请在文本中撤销"
 msgid "Open a translation file (gettext, JSON, YAML, ARB, .properties) to see all languages as a table"
 msgstr "请打开翻译文件（gettext、JSON、YAML、ARB、.properties）以表格形式查看所有语言"
 
+msgid "Value of a cell"
+msgstr "单元格的值"
+
+msgid "Open a JSON, XML, YAML or TOML file to see it as a tree"
+msgstr "打开 JSON、XML、YAML 或 TOML 文件以树形查看"
+
+msgid "Open a JSON, XML, YAML or TOML file to copy the path of a value"
+msgstr "打开 JSON、XML、YAML 或 TOML 文件以复制值的路径"
+
+msgid "Enter edits a value here; everything else is in the text"
+msgstr "按 Enter 可在此编辑值；其他内容请在文本中编辑"
+
+msgid "Path"
+msgstr "路径"
+
+msgid "JSON Pointer"
+msgstr "JSON Pointer"
+
+msgid "Python Expression"
+msgstr "Python 表达式"
+
+msgid "Edit Value"
+msgstr "编辑值"
+
+msgid "Rename Key"
+msgstr "重命名键"
+
+msgid "Duplicate"
+msgstr "创建副本"
+
+msgid "Copy Path As"
+msgstr "路径复制为"
+
+msgid "Expand All Inside"
+msgstr "展开内部全部"
+
+msgid "Show as Table"
+msgstr "以表格显示"
+
+msgid "Value Panel"
+msgstr "值面板"
+
+msgid "Compare Values With File…"
+msgstr "与文件比较值…"
+
+msgid "Choose a JSON, XML, YAML or TOML file"
+msgstr "选择 JSON、XML、YAML 或 TOML 文件"
+
+msgid "Copy XPath"
+msgstr "复制 XPath"
+
+msgid "Copy JSON Pointer"
+msgstr "复制 JSON Pointer"
+
+msgid "Copy Python Expression"
+msgstr "复制 Python 表达式"
+
+msgid "Go to Path…"
+msgstr "转到路径…"
+
+msgid "Go to {path}"
+msgstr "转到 {path}"
+
+msgid "This is neither JSON nor XML"
+msgstr "这既不是 JSON 也不是 XML"
+
 msgid "Restricted mode: trust this project to run its code"
 msgstr "受限模式：信任此项目后才能运行其代码"
-
-msgid "Cannot save the trusted projects list: {e}"
-msgstr "无法保存受信任项目列表：{e}"
 
 msgid "Project trusted: its tools, interpreters and run configurations are used from now on"
 msgstr "项目已信任：此后将使用其工具、解释器和运行配置"
@@ -13057,6 +16294,27 @@ msgstr "信任项目"
 
 msgid "Stay Restricted"
 msgstr "保持受限"
+
+msgid "The file is there and is not a client made here: choose another name"
+msgstr "该文件已存在且不是在此生成的客户端：请换一个名称"
+
+msgid "Cannot remember the client's file: {error}"
+msgstr "无法记住客户端文件：{error}"
+
+msgid "{file} is up to date"
+msgstr "{file} 已是最新"
+
+msgid "Generate TypeScript Client"
+msgstr "生成 TypeScript 客户端"
+
+msgid "The file must be a .ts file inside the project"
+msgstr "文件必须是项目内的 .ts 文件"
+
+msgid "Types and fetch functions without dependencies. The change is shown before it is written."
+msgstr "类型和 fetch 函数，无任何依赖。写入前会显示更改。"
+
+msgid "TypeScript Client"
+msgstr "TypeScript 客户端"
 
 msgid "TypeScript: {error}"
 msgstr "TypeScript：{error}"
@@ -13202,6 +16460,12 @@ msgstr "向软件包索引查询"
 msgid "Package versions"
 msgstr "软件包版本"
 
+msgid "What changes for this project in {name} {version}"
+msgstr "{name} {version} 对本项目带来的变化"
+
+msgid "downloads it to read it"
+msgstr "将下载它以读取内容"
+
 msgid "Update all {n} dependencies with newer versions"
 msgstr "更新全部 {n} 个有新版本的依赖项"
 
@@ -13219,6 +16483,12 @@ msgstr "Vim 模式已开启"
 
 msgid "Vim mode is off"
 msgstr "Vim 模式已关闭"
+
+msgid "Focus mode is on"
+msgstr "专注模式已开启"
+
+msgid "Focus mode is off"
+msgstr "专注模式已关闭"
 
 msgid "There is no file {file}"
 msgstr "没有文件 {file}"
@@ -13364,6 +16634,12 @@ msgstr "找不到模块“{name}”"
 msgid "Module '{name}'"
 msgstr "模块“{name}”"
 
+msgid "Cannot find '{name}' in the models"
+msgstr "在模型中找不到“{name}”"
+
+msgid "'{name}'"
+msgstr "“{name}”"
+
 msgid "Cannot find static file '{name}'"
 msgstr "找不到静态文件“{name}”"
 
@@ -13376,9 +16652,6 @@ msgstr "此处没有使用任何模板"
 msgid "No views or templates use {file}"
 msgstr "没有视图或模板使用 {file}"
 
-msgid "Templates"
-msgstr "模板"
-
 msgid "Related to {file}"
 msgstr "与 {file} 相关"
 
@@ -13388,14 +16661,17 @@ msgstr "1 个端点"
 msgid "{n} endpoints"
 msgstr "{n} 个端点"
 
+msgid "Read and try the project's API by its OpenAPI schema"
+msgstr "根据 OpenAPI 架构查阅并试用项目的 API"
+
 msgid "No Django, FastAPI or Flask routes found in the project"
 msgstr "项目中未找到 Django、FastAPI 或 Flask 路由"
 
+msgid "No endpoint passes the filter"
+msgstr "没有端点符合筛选条件"
+
 msgid "Not shown again: Settings › Appearance & Behavior › System Settings brings it back"
 msgstr "不再显示：可在“设置 › 外观与行为 › 系统设置”中恢复"
-
-msgid "A {operation} is not finished"
-msgstr "有未完成的 {operation}"
 
 msgid "open the Commit window"
 msgstr "打开“提交”窗口"
@@ -13408,6 +16684,9 @@ msgstr "{n} 处未提交的更改"
 
 msgid "on {branch}"
 msgstr "在 {branch} 上"
+
+msgid "Forgotten work"
+msgstr "被遗忘的工作"
 
 msgid "1 test failed in the last run"
 msgstr "上次运行中有 1 个测试失败"
@@ -13535,6 +16814,9 @@ msgstr "{action}{shortcut} — 尚未实现"
 msgid "Settings › {page}"
 msgstr "设置 › {page}"
 
+msgid "Recent · {group}"
+msgstr "最近 · {group}"
+
 msgid "Go to line {line}, column {column}"
 msgstr "转到第 {line} 行，第 {column} 列"
 
@@ -13561,6 +16843,9 @@ msgstr "输入操作名称"
 
 msgid "Type to filter"
 msgstr "输入以筛选"
+
+msgid "[Line] [:column], or a path: $.items[3].name"
+msgstr "[行] [:列]，或路径：$.items[3].name"
 
 msgid "[Line] [:column]"
 msgstr "[行] [:列]"
@@ -13597,6 +16882,12 @@ msgstr "来自 ~/.ssh/config 的主机，或 user@host[:port]"
 
 msgid "Docker Desktop, Podman, or a host with Docker over ssh"
 msgstr "Docker Desktop、Podman，或通过 ssh 连接的 Docker 主机"
+
+msgid "Sign In as a User"
+msgstr "以用户身份登录"
+
+msgid "User of the site"
+msgstr "站点用户"
 
 msgid "Add Docker Interpreter"
 msgstr "添加 Docker 解释器"
@@ -13748,6 +17039,60 @@ msgstr "没有代码导入 {file}，但 {other} 使用运行时生成的名称�
 msgid "ran the changed code in the last run with coverage"
 msgstr "在上次统计覆盖率的运行中执行了已更改的代码"
 
+msgid "'{name}' can be given by position only"
+msgstr "“{name}”只能按位置传递"
+
+msgid "the parameter '{name}' is gone"
+msgstr "参数“{name}”已移除"
+
+msgid "'{name}' can be given by name only"
+msgstr "“{name}”只能按名称传递"
+
+msgid "takes {n} arguments by position, {given} are given"
+msgstr "按位置接受 {n} 个参数，实际传入 {given} 个"
+
+msgid "'{name}' has to be given"
+msgstr "必须传入“{name}”"
+
+msgid "argument {n} is '{new}' now, it was '{old}'"
+msgstr "第 {n} 个参数现在是“{new}”，原来是“{old}”"
+
+msgid "'{name}' is {new} when it is not given, it was {old}"
+msgstr "未传入时“{name}”现在为 {new}，原来为 {old}"
+
+msgid "may warn that it goes away"
+msgstr "可能会警告它即将移除"
+
+msgid "may warn that it goes away: {text}"
+msgstr "可能会警告它即将移除：{text}"
+
+msgid "is a property now: it is not called"
+msgstr "现在是属性：不应调用"
+
+msgid "is a method now: it has to be called"
+msgstr "现在是方法：必须调用"
+
+msgid "is async now: it has to be awaited"
+msgstr "现在是 async：必须使用 await"
+
+msgid "is not async any more: it cannot be awaited"
+msgstr "不再是 async：无法使用 await"
+
+msgid "overridden here; it is called with {new} now, it was {old}"
+msgstr "在此处被重写；现在以 {new} 调用它，原来为 {old}"
+
+msgid "there is {path} now"
+msgstr "现在位于 {path}"
+
+msgid "perhaps it is '{name}' now"
+msgstr "现在可能是“{name}”"
+
+msgid "is gone from the base class: nothing calls it"
+msgstr "已从基类中移除：不再有代码调用它"
+
+msgid "is gone"
+msgstr "已移除"
+
 msgid "a condition"
 msgstr "条件"
 
@@ -13780,6 +17125,135 @@ msgstr "推导式中的条件"
 
 msgid "a combined condition"
 msgstr "组合条件"
+
+msgid "Debug Mode"
+msgstr "调试模式"
+
+msgid "Secret Keys"
+msgstr "密钥"
+
+msgid "Hosts and Origins"
+msgstr "主机和来源"
+
+msgid "Docker Files"
+msgstr "Docker 文件"
+
+msgid "Django's Own Checks"
+msgstr "Django 自带检查"
+
+msgid "{name} is made with debug=True: errors show the source to who asks"
+msgstr "{name} 以 debug=True 创建：错误信息会向请求者暴露源代码"
+
+msgid "Fine for a start by hand; a server should run it with gunicorn or uvicorn instead."
+msgstr "手动启动没有问题；服务器上应改用 gunicorn 或 uvicorn 运行。"
+
+msgid "The application starts with debug=True, which lets who reaches it run code"
+msgstr "应用以 debug=True 启动，任何能访问它的人都可以运行代码"
+
+msgid "The application starts with reload=True, which is for development"
+msgstr "应用以 reload=True 启动，这仅用于开发"
+
+msgid "CORS lets every site in, with the user's cookies"
+msgstr "CORS 允许任何站点携带用户的 cookie 访问"
+
+msgid "Name the sites that may ask."
+msgstr "请指定允许访问的站点。"
+
+msgid "CORS lets every site in"
+msgstr "CORS 允许任何站点访问"
+
+msgid "Fine for a public API without a login; else name the sites that may ask."
+msgstr "对于无需登录的公共 API 没有问题；否则请指定允许访问的站点。"
+
+msgid "Read it from the environment, without a default."
+msgstr "从环境中读取，且不设默认值。"
+
+msgid "{name} is empty"
+msgstr "{name} 为空"
+
+msgid "{name} is the one startproject made, marked as insecure"
+msgstr "{name} 是 startproject 生成的值，已标记为 insecure"
+
+msgid "{name} is a stand-in that anybody can guess"
+msgstr "{name} 是任何人都能猜到的占位值"
+
+msgid "{name} is written in the source: who can read the code has it"
+msgstr "{name} 写在源代码中：能阅读代码的人就能获得它"
+
+msgid "{name} has a default in the source: without the variable the application starts with a known key"
+msgstr "{name} 在源代码中有默认值：缺少该变量时，应用会使用已知的密钥启动"
+
+msgid "Without a default it does not start, and the mistake is seen."
+msgstr "不设默认值时应用无法启动，错误就能被发现。"
+
+msgid "{name} is on unless something turns it off"
+msgstr "除非显式关闭，否则 {name} 处于开启状态"
+
+msgid "DEBUG is on: errors show the source and the settings to who asks"
+msgstr "DEBUG 已开启：错误信息会向请求者暴露源代码和设置"
+
+msgid "Read it from the environment, off by default."
+msgstr "从环境中读取，默认关闭。"
+
+msgid "DEBUG is on unless the environment turns it off"
+msgstr "除非环境将其关闭，否则 DEBUG 处于开启状态"
+
+msgid "Make it off by default: a variable that was forgotten then does no harm."
+msgstr "默认应为关闭：这样即使忘记设置变量也不会造成危害。"
+
+msgid "ALLOWED_HOSTS lets every name in"
+msgstr "ALLOWED_HOSTS 允许任何主机名"
+
+msgid "Name the hosts of the site."
+msgstr "请指定站点的主机名。"
+
+msgid "ALLOWED_HOSTS is empty: with DEBUG off every request is refused"
+msgstr "ALLOWED_HOSTS 为空：DEBUG 关闭时所有请求都会被拒绝"
+
+msgid "ALLOWED_HOSTS is not set: with DEBUG off every request is refused"
+msgstr "未设置 ALLOWED_HOSTS：DEBUG 关闭时所有请求都会被拒绝"
+
+msgid "SECRET_KEY is not set"
+msgstr "未设置 SECRET_KEY"
+
+msgid "{app} has models and no migrations: its tables will not be made"
+msgstr "{app} 有模型但没有迁移：其数据表不会被创建"
+
+msgid "Run makemigrations."
+msgstr "请运行 makemigrations。"
+
+msgid "runserver is Django's development server"
+msgstr "runserver 是 Django 的开发服务器"
+
+msgid "--reload watches the files, for development"
+msgstr "--reload 会监视文件，仅用于开发"
+
+msgid "flask run is a development server"
+msgstr "flask run 是开发服务器"
+
+msgid "fastapi dev is a development server"
+msgstr "fastapi dev 是开发服务器"
+
+msgid "It starts with a debugger that others can attach to"
+msgstr "它启动时带有可供他人连接的调试器"
+
+msgid "Start it with gunicorn or uvicorn without --reload."
+msgstr "请使用 gunicorn，或不带 --reload 的 uvicorn 启动。"
+
+msgid "{name} turns debug mode on in the image"
+msgstr "{name} 在镜像中开启了调试模式"
+
+msgid "{name} turns debug mode on in {service}"
+msgstr "{name} 在 {service} 中开启了调试模式"
+
+msgid "manage.py check --deploy did not run: {error}"
+msgstr "manage.py check --deploy 未运行：{error}"
+
+msgid "The models changed after the last migration: {file} would be made"
+msgstr "模型在上次迁移后有更改：将生成 {file}"
+
+msgid "makemigrations --check did not run: {error}"
+msgstr "makemigrations --check 未运行：{error}"
 
 msgid "not used in the file"
 msgstr "在文件中未使用"
@@ -13831,6 +17305,9 @@ msgstr "不再显示"
 
 msgid "{package} is needed by {packages}: uninstall them first"
 msgstr "{packages} 需要 {package}：请先卸载它们"
+
+msgid "The project uses another package index: Litebrisk IDE does not ask it"
+msgstr "项目使用其他软件包索引：Litebrisk IDE 不会查询它"
 
 msgid "`{path}` is a folder, and the program opens it as a file."
 msgstr "`{path}` 是文件夹，而程序把它当作文件打开。"
@@ -14075,6 +17552,120 @@ msgstr "{n} 次运行中失败 {failed} 次 ({share}%)"
 msgid "{times} × {what} (first in run {run})"
 msgstr "{times} × {what}（首次出现于第 {run} 次运行）"
 
+msgid "{file} has changed: start again"
+msgstr "{file} 已更改：请重新开始"
+
+msgid "the server is not running, or it was not started from this window"
+msgstr "服务器未在运行，或不是从此窗口启动的"
+
+msgid "the server is not in its debug mode (DEBUG = True in Django, --debug in Flask)"
+msgstr "服务器未处于调试模式（Django 中的 DEBUG = True，Flask 中的 --debug）"
+
+msgid "the site has neither Django's own users nor Flask-Login"
+msgstr "站点既没有 Django 自带的用户系统，也没有 Flask-Login"
+
+msgid "FastAPI has no users of its own: each project checks them in its own way"
+msgstr "FastAPI 没有自带的用户系统：每个项目都以自己的方式检查用户"
+
+msgid "the server does not answer (is it stopped by the debugger?)"
+msgstr "服务器没有响应（是否被调试器暂停了？）"
+
+msgid "Nothing came, and a value is required."
+msgstr "未收到任何内容，但该值为必填。"
+
+msgid "It came empty, and a value is required."
+msgstr "收到的内容为空，但该值为必填。"
+
+msgid "It came as null, and a value is required."
+msgstr "收到的是 null，但该值为必填。"
+
+msgid "A whole number was expected."
+msgstr "应为整数。"
+
+msgid "A number was expected."
+msgstr "应为数字。"
+
+msgid "An ordinary number was expected, not infinity or NaN."
+msgstr "应为普通数字，不能是无穷大或 NaN。"
+
+msgid "True or false was expected."
+msgstr "应为 True 或 False。"
+
+msgid "Text was expected."
+msgstr "应为文本。"
+
+msgid "Text of at least {n} characters was expected."
+msgstr "应为至少 {n} 个字符的文本。"
+
+msgid "Text of at most {n} characters was expected."
+msgstr "应为最多 {n} 个字符的文本。"
+
+msgid "Text that matches the pattern `{n}` was expected."
+msgstr "应为匹配模式 `{n}` 的文本。"
+
+msgid "A value greater than {n} was expected."
+msgstr "应为大于 {n} 的值。"
+
+msgid "A value of at least {n} was expected."
+msgstr "应为不小于 {n} 的值。"
+
+msgid "A value less than {n} was expected."
+msgstr "应为小于 {n} 的值。"
+
+msgid "A value of at most {n} was expected."
+msgstr "应为不大于 {n} 的值。"
+
+msgid "A multiple of {n} was expected."
+msgstr "应为 {n} 的倍数。"
+
+msgid "One of these was expected: {n}."
+msgstr "应为以下之一：{n}。"
+
+msgid "One of the listed choices was expected."
+msgstr "应为所列选项之一。"
+
+msgid "The body is not valid JSON."
+msgstr "正文不是有效的 JSON。"
+
+msgid "A date was expected, such as 2026-01-31."
+msgstr "应为日期，例如 2026-01-31。"
+
+msgid "A date with a time was expected, such as 2026-01-31T12:30:00."
+msgstr "应为带时间的日期，例如 2026-01-31T12:30:00。"
+
+msgid "A time was expected, such as 12:30:00."
+msgstr "应为时间，例如 12:30:00。"
+
+msgid "A time with its time zone was expected, such as 12:30:00+02:00."
+msgstr "应为带时区的时间，例如 12:30:00+02:00。"
+
+msgid "A UUID was expected."
+msgstr "应为 UUID。"
+
+msgid "A full URL was expected, such as https://example.com."
+msgstr "应为完整 URL，例如 https://example.com。"
+
+msgid "A list was expected."
+msgstr "应为列表。"
+
+msgid "An object with fields was expected."
+msgstr "应为带字段的对象。"
+
+msgid "At least {n} items were expected."
+msgstr "应至少有 {n} 项。"
+
+msgid "At most {n} items were expected."
+msgstr "应最多有 {n} 项。"
+
+msgid "The model has no such field, and it takes no others."
+msgstr "模型没有此字段，且不接受其他字段。"
+
+msgid "Another record has this value already."
+msgstr "另一条记录已使用此值。"
+
+msgid "No record has this id."
+msgstr "没有记录具有此 id。"
+
 msgid "pytest with the project interpreter"
 msgstr "使用项目解释器运行 pytest"
 
@@ -14294,8 +17885,428 @@ msgstr "快捷键映射 (keymap.json)"
 msgid "File templates"
 msgstr "文件模板"
 
+msgid "Window layouts"
+msgstr "窗口布局"
+
 msgid "Replace Sets"
 msgstr "替换集"
 
 msgid "Spelling dictionary"
 msgstr "拼写词典"
+
+msgid "The same in longer code:"
+msgstr "用较长代码表示的等价写法："
+
+msgid "Replaces a part of {items} with the items of what is on the right"
+msgstr "用右侧内容中的元素替换 {items} 的一部分"
+
+msgid "Deletes a part of {items}"
+msgstr "删除 {items} 的一部分"
+
+msgid "Takes all of {items}: a list gives a new list with the same items"
+msgstr "取 {items} 的全部元素：列表会得到一个包含相同元素的新列表"
+
+msgid "Takes a part of {items}; the first item has the index 0"
+msgstr "取 {items} 的一部分；第一个元素的索引为 0"
+
+msgid "Starts at item {n} from the end"
+msgstr "从倒数第 {n} 个元素开始"
+
+msgid "Starts at the index {n}"
+msgstr "从索引 {n} 开始"
+
+msgid "Starts at the index {i}; a negative one counts from the end"
+msgstr "从索引 {i} 开始；负数表示从末尾倒数"
+
+msgid "Starts at the last item"
+msgstr "从最后一个元素开始"
+
+msgid "Stops before item {n} from the end"
+msgstr "在倒数第 {n} 个元素之前停止"
+
+msgid "Stops before it comes to item {n} from the end"
+msgstr "在到达倒数第 {n} 个元素之前停止"
+
+msgid "Stops before the index {n}: that item is not taken"
+msgstr "在索引 {n} 之前停止：不取该元素"
+
+msgid "Stops before the index {i}: that item is not taken; a negative one counts from the end"
+msgstr "在索引 {i} 之前停止：不取该元素；负数表示从末尾倒数"
+
+msgid "Goes to the first item"
+msgstr "一直到第一个元素"
+
+msgid "Goes to the end"
+msgstr "一直到末尾"
+
+msgid "Takes every item"
+msgstr "取每一个元素"
+
+msgid "Goes backwards: the items come in the reverse order"
+msgstr "反向遍历：元素按相反顺序取出"
+
+msgid "Goes backwards and takes every item number {n}"
+msgstr "反向遍历，每 {n} 个元素取一个"
+
+msgid "Takes only every item number {n}, beginning with the first"
+msgstr "从第一个开始，每 {n} 个元素取一个"
+
+msgid "Moves by {step} items each time; a negative step goes backwards"
+msgstr "每次移动 {step} 个元素；负步长表示反向"
+
+msgid "Slice"
+msgstr "切片"
+
+msgid "Takes {x} from {items}, one after another"
+msgstr "从 {items} 中逐个取出 {x}"
+
+msgid "For each of those takes {x} from {items}, one after another"
+msgstr "对其中的每一项，再从 {items} 中逐个取出 {x}"
+
+msgid "Waits for each {x} that {items} gives"
+msgstr "依次等待 {items} 给出的每个 {x}"
+
+msgid "Goes on only when {test} is true"
+msgstr "仅当 {test} 为真时继续"
+
+msgid "List comprehension"
+msgstr "列表推导式"
+
+msgid "Set comprehension"
+msgstr "集合推导式"
+
+msgid "Dict comprehension"
+msgstr "字典推导式"
+
+msgid "Generator expression"
+msgstr "生成器表达式"
+
+msgid "Adds {value} to a new list"
+msgstr "将 {value} 添加到新列表"
+
+msgid "Adds {value} to a new set, which keeps equal values once"
+msgstr "将 {value} 添加到新集合，相等的值只保留一个"
+
+msgid "Stores {value} under the key {key} in a new dict; the last one wins when a key repeats"
+msgstr "将 {value} 以键 {key} 存入新字典；键重复时以最后一个为准"
+
+msgid "Gives {value}. Nothing is worked out until somebody asks for the next value, and it can be gone through only once"
+msgstr "给出 {value}。只有在请求下一个值时才进行计算，且只能遍历一次"
+
+msgid "Calls {call}: what it returns is the decorator"
+msgstr "调用 {call}：其返回值就是装饰器"
+
+msgid "Makes the class {name}"
+msgstr "创建类 {name}"
+
+msgid "Makes the function {name}; its body does not run yet"
+msgstr "创建函数 {name}；其函数体尚未运行"
+
+msgid "Passes it to {decorator}; what comes back is {name} from now on"
+msgstr "将它传给 {decorator}；此后返回的结果就是 {name}"
+
+msgid "Passes that to {decorator}, and again what comes back is {name}"
+msgstr "将结果再传给 {decorator}，返回的结果同样成为 {name}"
+
+msgid "Decorators"
+msgstr "装饰器"
+
+msgid "Decorator"
+msgstr "装饰器"
+
+msgid "There have to be exactly {n} items, else it is a ValueError"
+msgstr "元素必须恰好为 {n} 个，否则引发 ValueError"
+
+msgid "There have to be {n} items at least, else it is a ValueError"
+msgstr "元素必须至少为 {n} 个，否则引发 ValueError"
+
+msgid "{name} gets a list of all the rest, empty when nothing is left"
+msgstr "{name} 得到其余所有元素组成的列表，没有剩余时为空"
+
+msgid "{name} gets a list of all that come before them, empty when there are none"
+msgstr "{name} 得到它们之前所有元素组成的列表，没有时为空"
+
+msgid "{name} gets a list of all between them, empty when there are none"
+msgstr "{name} 得到它们之间所有元素组成的列表，没有时为空"
+
+msgid "Item {n} is itself unpacked into {name}"
+msgstr "第 {n} 个元素本身会被解包到 {name}"
+
+msgid "{name} gets the last item"
+msgstr "{name} 得到最后一个元素"
+
+msgid "{name} gets item {n} from the end"
+msgstr "{name} 得到倒数第 {n} 个元素"
+
+msgid "{name} gets item {n}"
+msgstr "{name} 得到第 {n} 个元素"
+
+msgid "Works out all of {right} first, so names on both sides can change places"
+msgstr "先算出 {right} 的全部内容，因此两侧的名称可以互换"
+
+msgid "Works out {right} and goes through its items"
+msgstr "计算 {right} 并遍历其元素"
+
+msgid "Unpacking"
+msgstr "解包"
+
+msgid "Takes the next item from {items} each time and unpacks it"
+msgstr "每次从 {items} 取下一个元素并将其解包"
+
+msgid "Makes a function without a name that takes {parameters}"
+msgstr "创建一个接受 {parameters} 的匿名函数"
+
+msgid "Makes a function without a name that takes nothing"
+msgstr "创建一个不接受参数的匿名函数"
+
+msgid "Each call works out {value} and returns it; until then nothing of it runs"
+msgstr "每次调用时计算 {value} 并返回；在此之前其中任何内容都不会运行"
+
+msgid "Lambda"
+msgstr "Lambda"
+
+msgid "Checks {pair}"
+msgstr "检查 {pair}"
+
+msgid "Only when that is true, checks {pair}"
+msgstr "仅当上述为真时，才检查 {pair}"
+
+msgid "The result is true when all are. {middle} is worked out once"
+msgstr "全部为真时结果为真。{middle} 只计算一次"
+
+msgid "The result is true when all are"
+msgstr "全部为真时结果为真"
+
+msgid "Chained comparison"
+msgstr "链式比较"
+
+msgid "Format of a value in a string"
+msgstr "字符串中值的格式"
+
+msgid "the code {value} itself and = before it"
+msgstr "在值前加上代码 {value} 本身和 ="
+
+msgid "as repr() writes it, a text in quotes"
+msgstr "按 repr() 的写法，文本带引号"
+
+msgid "as str() writes it"
+msgstr "按 str() 的写法"
+
+msgid "as ascii() writes it: other letters become codes"
+msgstr "按 ascii() 的写法：其他字母变为编码"
+
+msgid "in the format `{spec}`, which the value reads itself"
+msgstr "使用格式 `{spec}`，由值自身解释"
+
+msgid "Works out {value} and stores it as {name}"
+msgstr "计算 {value} 并存为 {name}"
+
+msgid "The same value takes the place of the brackets, so {name} can be used right after"
+msgstr "同一个值会取代括号部分，因此可以紧接着使用 {name}"
+
+msgid "Assignment inside an expression"
+msgstr "表达式内赋值"
+
+msgid "{name} collects the positional arguments that are left over, as a tuple"
+msgstr "{name} 以元组形式收集剩余的位置参数"
+
+msgid "{name} collects the keyword arguments that no other parameter takes, as a dict"
+msgstr "{name} 以字典形式收集其他参数未接收的关键字参数"
+
+msgid "What comes after `*` can be given only by name"
+msgstr "`*` 之后的参数只能按名称传递"
+
+msgid "What comes before `/` can be given only by position"
+msgstr "`/` 之前的参数只能按位置传递"
+
+msgid "What comes after {name} can be given only by name"
+msgstr "{name} 之后的参数只能按名称传递"
+
+msgid "The items of {items} become separate positional arguments"
+msgstr "{items} 中的元素成为单独的位置参数"
+
+msgid "The keys of {items} become the names of arguments, with their values"
+msgstr "{items} 的键成为参数名称，对应值作为参数值"
+
+msgid "Calls {function} with all of them"
+msgstr "用所有这些调用 {function}"
+
+msgid "Arguments from a collection"
+msgstr "来自集合的参数"
+
+msgid "Puts in all items of {items}"
+msgstr "放入 {items} 的所有元素"
+
+msgid "Puts in all keys and values of {items}"
+msgstr "放入 {items} 的所有键和值"
+
+msgid "Puts in {item}"
+msgstr "放入 {item}"
+
+msgid "New list"
+msgstr "新列表"
+
+msgid "New tuple"
+msgstr "新元组"
+
+msgid "New set"
+msgstr "新集合"
+
+msgid "When a key repeats, the last value wins"
+msgstr "键重复时，以最后一个值为准"
+
+msgid "New dict"
+msgstr "新字典"
+
+msgid "Gives each item of {items} to whoever goes through this generator, one after another"
+msgstr "将 {items} 的每个元素逐个交给遍历此生成器的一方"
+
+msgid "What is sent into this generator goes to {items}"
+msgstr "发送给此生成器的内容会传给 {items}"
+
+msgid "Goes on when {items} ends; when that is a generator, the expression has the value it returned"
+msgstr "{items} 结束后继续执行；若它是生成器，该表达式的值即为其返回值"
+
+msgid "yield from"
+msgstr "yield from"
+
+msgid "{n} digits after the point"
+msgstr "小数点后 {n} 位"
+
+msgid "in the form 1.5e+03 with {n} digits after the point"
+msgstr "形如 1.5e+03，小数点后 {n} 位"
+
+msgid "{n} significant digits"
+msgstr "{n} 位有效数字"
+
+msgid "times 100 and with a percent sign"
+msgstr "乘以 100 并带百分号"
+
+msgid "a whole number"
+msgstr "整数"
+
+msgid "in the hexadecimal system"
+msgstr "十六进制"
+
+msgid "in the octal system"
+msgstr "八进制"
+
+msgid "in the binary system"
+msgstr "二进制"
+
+msgid "the character with this number"
+msgstr "该数字对应的字符"
+
+msgid "a number the way the system's language writes it"
+msgstr "按系统语言习惯书写的数字"
+
+msgid "a text"
+msgstr "文本"
+
+msgid "{n} characters of the text at most"
+msgstr "文本最多 {n} 个字符"
+
+msgid "{n} characters at most of a text, or {n} significant digits of a number"
+msgstr "文本最多 {n} 个字符，或数字保留 {n} 位有效数字"
+
+msgid "with its prefix, like 0x"
+msgstr "带前缀，如 0x"
+
+msgid "a comma between the thousands"
+msgstr "千位之间用逗号分隔"
+
+msgid "an underscore between groups of digits"
+msgstr "数字分组之间用下划线分隔"
+
+msgid "a plus before a number that is not negative"
+msgstr "非负数前加加号"
+
+msgid "a space before a number that is not negative"
+msgstr "非负数前加空格"
+
+msgid "at the left of a field of {n} characters"
+msgstr "在宽 {n} 个字符的字段中左对齐"
+
+msgid "at the right of a field of {n} characters"
+msgstr "在宽 {n} 个字符的字段中右对齐"
+
+msgid "in the middle of a field of {n} characters"
+msgstr "在宽 {n} 个字符的字段中居中"
+
+msgid "{n} characters wide at least"
+msgstr "宽度至少 {n} 个字符"
+
+msgid "filled up with `{fill}`"
+msgstr "用 `{fill}` 填充"
+
+msgid "filled up with zeros"
+msgstr "用零填充"
+
+msgid "No Alembic migrations in the project: no migration is made"
+msgstr "项目中没有 Alembic 迁移：不生成迁移"
+
+msgid "The table name of {name} is not in its class: make the migration with Alembic"
+msgstr "{name} 的表名不在其类中：请使用 Alembic 生成迁移"
+
+msgid "The table {table} has a migration already: {file}"
+msgstr "表 {table} 已有迁移：{file}"
+
+msgid "The migrations have several heads: merge them, then make the migration with Alembic"
+msgstr "迁移有多个 head：请先合并它们，再使用 Alembic 生成迁移"
+
+msgid "The column {name} has a type that is not known here: make the migration with Alembic"
+msgstr "列 {name} 的类型在此处未知：请使用 Alembic 生成迁移"
+
+msgid "__table_args__ of the model is not in the migration: add it there"
+msgstr "模型的 __table_args__ 未包含在迁移中：请在迁移中添加"
+
+msgid "The project's own urls.py was not found: include {module} there yourself"
+msgstr "未找到项目自身的 urls.py：请自行在其中 include {module}"
+
+msgid "The app of the model was not found"
+msgstr "找不到该模型所属的应用"
+
+msgid "Files are not taken as JSON, so these fields are left out: {names}"
+msgstr "JSON 不接收文件，因此省略以下字段：{names}"
+
+msgid "The test only reads: {name} needs other objects or files to be made"
+msgstr "该测试仅读取：{name} 需要先创建其他对象或文件"
+
+msgid "EmailStr needs the package email-validator"
+msgstr "EmailStr 需要 email-validator 软件包"
+
+msgid "The application (FastAPI(...)) was not found: include the new router yourself"
+msgstr "找不到应用 (FastAPI(...))：请自行包含新的路由器"
+
+msgid "{file} is there already"
+msgstr "{file} 已存在"
+
+msgid "The application (FastAPI(...)) was not found: no test is made"
+msgstr "找不到应用 (FastAPI(...))：未生成测试"
+
+msgid "The new test needs the package aiosqlite"
+msgstr "新测试需要 aiosqlite 软件包"
+
+msgid "The new test uses the fixture client of conftest.py"
+msgstr "新测试使用 conftest.py 中的夹具 client"
+
+msgid "For SQLAlchemy and SQLModel the routes are made for FastAPI, which the project does not use"
+msgstr "对于 SQLAlchemy 和 SQLModel，路由按 FastAPI 生成，而本项目未使用它"
+
+msgid "The function that gives routes a database session (get_db, get_session) was not found"
+msgstr "找不到为路由提供数据库会话的函数（get_db、get_session）"
+
+msgid "{name} is not in the file"
+msgstr "文件中没有 {name}"
+
+msgid "{name} is not a model of Django, SQLAlchemy or SQLModel"
+msgstr "{name} 不是 Django、SQLAlchemy 或 SQLModel 的模型"
+
+msgid "Cannot read {file}: it stays as it is"
+msgstr "无法读取 {file}：保持原样"
+
+msgid "{name} needs one primary key"
+msgstr "{name} 需要一个单一主键"
+
+msgid "The new routes check no permissions: add the checks your other routes have"
+msgstr "新路由不检查任何权限：请添加与其他路由相同的检查"

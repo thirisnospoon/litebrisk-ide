@@ -113,7 +113,7 @@ impl Workspace {
                     .text_size(ui_px(12.))
                     .text_color(Theme::text_dim())
                     .child(div().flex_1().child(tr("Name")))
-                    .child(cell(130.).child(tr("Present text")))
+                    .child(cell(130.).child(tr("Current text")))
                     .child(cell(130.).child(tr("Commits in a year")))
                     .child(cell(110.).child(tr("Last touched")));
                 let rows = x.people.iter().take(SHOWN).enumerate().map(|(i, p)| {

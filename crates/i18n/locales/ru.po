@@ -14,6 +14,9 @@ msgstr "Навигация"
 msgid "Find Action"
 msgstr "Найти действие"
 
+msgid "Repeat Last Action"
+msgstr "Повторить последнее действие"
+
 msgid "Go to Class"
 msgstr "Перейти к классу"
 
@@ -155,6 +158,12 @@ msgstr "Найти в файлах"
 msgid "Replace in Files"
 msgstr "Заменить в файлах"
 
+msgid "Search Structurally…"
+msgstr "Структурный поиск…"
+
+msgid "Replace Structurally…"
+msgstr "Структурная замена…"
+
 msgid "Find Next Occurrence"
 msgstr "Найти следующее вхождение"
 
@@ -227,11 +236,29 @@ msgstr "Типизация кода…"
 msgid "Complexity…"
 msgstr "Сложность…"
 
+msgid "Hot Spots…"
+msgstr "Горячие точки…"
+
+msgid "Cyclic Dependencies…"
+msgstr "Циклические зависимости…"
+
+msgid "Collect Types from a Run"
+msgstr "Собрать типы из запуска"
+
 msgid "Upgrade to a Newer Python…"
 msgstr "Перейти на новую версию Python…"
 
+msgid "Check Before Deployment…"
+msgstr "Проверить перед развёртыванием…"
+
 msgid "Slow Imports"
 msgstr "Медленные импорты"
+
+msgid "Find Memory Leaks"
+msgstr "Найти утечки памяти"
+
+msgid "Run"
+msgstr "Запуск"
 
 msgid "Compare Speed…"
 msgstr "Сравнить скорость…"
@@ -289,6 +316,12 @@ msgstr "Переименовать"
 
 msgid "Change Signature"
 msgstr "Изменить сигнатуру"
+
+msgid "Convert to Python Package"
+msgstr "Преобразовать в пакет Python"
+
+msgid "Convert to Python Module"
+msgstr "Преобразовать в модуль Python"
 
 msgid "Extract Variable"
 msgstr "Извлечь переменную"
@@ -376,6 +409,9 @@ msgstr "Вставить последовательность…"
 
 msgid "Convert Selection…"
 msgstr "Преобразовать выделение…"
+
+msgid "Convert Data Format…"
+msgstr "Преобразовать формат данных…"
 
 msgid "Move Line Up"
 msgstr "Переместить строку вверх"
@@ -707,6 +743,27 @@ msgstr "Переключить режим презентации"
 msgid "Show Pressed Shortcuts"
 msgstr "Показывать нажатые сочетания клавиш"
 
+msgid "Untitled File"
+msgstr "Файл без имени"
+
+msgid "Save As…"
+msgstr "Сохранить как…"
+
+msgid "Open Folder as Project"
+msgstr "Открыть папку как проект"
+
+msgid "Undo Replace in Files"
+msgstr "Отменить замену в файлах"
+
+msgid "File Encoding…"
+msgstr "Кодировка файла…"
+
+msgid "Power Save Mode"
+msgstr "Режим энергосбережения"
+
+msgid "Clean Screenshot…"
+msgstr "Чистый снимок экрана…"
+
 msgid "Export Settings…"
 msgstr "Экспортировать настройки…"
 
@@ -724,6 +781,21 @@ msgstr "Перенос строк"
 
 msgid "Vim Mode"
 msgstr "Режим Vim"
+
+msgid "JSON or XML as Tree"
+msgstr "JSON или XML в виде дерева"
+
+msgid "Copy Path of the Value"
+msgstr "Копировать путь значения"
+
+msgid "Focus Mode"
+msgstr "Режим концентрации"
+
+msgid "Pin Fragment"
+msgstr "Закрепить фрагмент"
+
+msgid "Explain This Code"
+msgstr "Объяснить этот код"
 
 msgid "CSV as Table"
 msgstr "CSV как таблица"
@@ -748,9 +820,6 @@ msgstr "Показывать значки запуска в файлах Markdow
 
 msgid "Explain Errors in Plain Words"
 msgstr "Объяснять ошибки простыми словами"
-
-msgid "Run"
-msgstr "Запуск"
 
 msgid "Offer to Open Servers in the Browser"
 msgstr "Предлагать открывать серверы в браузере"
@@ -806,14 +875,44 @@ msgstr "Запустить снова и остановиться на сбое"
 msgid "Run Anything"
 msgstr "Запустить что угодно"
 
+msgid "Build an Executable…"
+msgstr "Собрать исполняемый файл…"
+
+msgid "Release a Version…"
+msgstr "Выпустить версию…"
+
+msgid "Run with a Form…"
+msgstr "Запустить с формой…"
+
 msgid "Run Tests for Changes…"
 msgstr "Запустить тесты для изменений…"
+
+msgid "Slow Tests"
+msgstr "Медленные тесты"
+
+msgid "Start Everything Together…"
+msgstr "Запустить всё вместе…"
+
+msgid "Run Tests on Several Pythons…"
+msgstr "Запустить тесты на нескольких Python…"
 
 msgid "Analyze Stack Trace…"
 msgstr "Анализировать трассировку стека…"
 
+msgid "Call Graph of the Last Profile"
+msgstr "Граф вызовов последнего профиля"
+
+msgid "Save Error Snapshot…"
+msgstr "Сохранить снимок ошибки…"
+
+msgid "Find the Code That Wrote This Line"
+msgstr "Найти код, написавший эту строку"
+
 msgid "Share Error…"
 msgstr "Поделиться ошибкой…"
+
+msgid "Create Test from This Crash"
+msgstr "Создать тест из этого сбоя"
 
 msgid "Open in Browser"
 msgstr "Открыть в браузере"
@@ -832,6 +931,9 @@ msgstr "Изменить конфигурации"
 
 msgid "Toggle Line Breakpoint"
 msgstr "Переключить точку останова на строке"
+
+msgid "Print Until the Program Ends…"
+msgstr "Печатать до конца программы…"
 
 msgid "View Breakpoints"
 msgstr "Показать точки останова"
@@ -877,6 +979,9 @@ msgstr "Вычислить выражение"
 
 msgid "Show Value Beside the Line"
 msgstr "Показать значение рядом со строкой"
+
+msgid "Show Chain Steps"
+msgstr "Показать шаги цепочки"
 
 msgid "Pause Program"
 msgstr "Приостановить выполнение"
@@ -952,6 +1057,15 @@ msgstr "Отменить действие Git…"
 
 msgid "Worktrees…"
 msgstr "Рабочие деревья…"
+
+msgid "Forgotten Work…"
+msgstr "Забытая работа…"
+
+msgid "Split into Commits…"
+msgstr "Разделить на коммиты…"
+
+msgid "Who Knows This…"
+msgstr "Кто знает этот код…"
 
 msgid "Find the Commit That Broke It…"
 msgstr "Найти коммит, который всё сломал…"
@@ -1103,6 +1217,9 @@ msgstr "Сравнить файлы"
 msgid "Compare"
 msgstr "Сравнить"
 
+msgid "Compare Tables…"
+msgstr "Сравнить таблицы…"
+
 msgid "Compare Directories…"
 msgstr "Сравнить каталоги…"
 
@@ -1136,8 +1253,29 @@ msgstr "Запустить или остановить мок-сервер"
 msgid "Check under Load…"
 msgstr "Проверить под нагрузкой…"
 
+msgid "Requests of the Server"
+msgstr "Запросы к серверу"
+
 msgid "Show Site by a Link…"
 msgstr "Показать сайт по ссылке…"
+
+msgid "API Page"
+msgstr "Страница API"
+
+msgid "Generate TypeScript Client…"
+msgstr "Сгенерировать клиент TypeScript…"
+
+msgid "Update TypeScript Client"
+msgstr "Обновить клиент TypeScript"
+
+msgid "Receive Webhooks"
+msgstr "Принимать вебхуки"
+
+msgid "Reload Browser on Save"
+msgstr "Перезагружать браузер при сохранении"
+
+msgid "Schemas, Routes and Tests…"
+msgstr "Схемы, маршруты и тесты…"
 
 msgid "Browse Remote Host"
 msgstr "Просмотреть удалённый хост"
@@ -1538,6 +1676,12 @@ msgstr "Поиск завершён"
 msgid "The test does not pass on the good commit either, so it cannot tell which commit broke it"
 msgstr "Тест не проходит и на рабочем коммите, поэтому по нему нельзя понять, какой коммит всё сломал"
 
+msgid "There is no branch {branch} here to compare with: fetch first"
+msgstr "Здесь нет ветки {branch} для сравнения: сначала выполните fetch"
+
+msgid "The branch has no commits of its own to describe"
+msgstr "В ветке нет собственных коммитов, которые можно описать"
+
 msgid "Open"
 msgstr "Открытые"
 
@@ -1730,6 +1874,72 @@ msgstr "Fixup"
 msgid "Drop"
 msgstr "Drop"
 
+msgid "The folder is not empty"
+msgstr "Папка не пуста"
+
+msgid "Cannot save the trusted projects list: {e}"
+msgstr "Не удалось сохранить список доверенных проектов: {e}"
+
+msgid "Git cannot read this worktree"
+msgstr "Git не может прочитать это рабочее дерево"
+
+msgid "Finish or abort the {operation} first"
+msgstr "Сначала завершите или прервите {operation}"
+
+msgid "Finish or stop what is in progress first (a rebase or a search for a commit)"
+msgstr "Сначала завершите или остановите текущую операцию (Rebase или поиск коммита)"
+
+msgid "The repository has no commit yet"
+msgstr "В репозитории ещё нет коммитов"
+
+msgid "Resolve the conflicts first"
+msgstr "Сначала разрешите конфликты"
+
+msgid "There are no changes to split"
+msgstr "Нет изменений для разделения"
+
+msgid "The commit is not in the history of the current branch"
+msgstr "Коммита нет в истории текущей ветки"
+
+msgid "The commit is on a remote already: splitting it would change history others may have"
+msgstr "Коммит уже есть на удалённом репозитории: разделение изменило бы историю, которая может быть у других"
+
+msgid "There is a merge commit at or after this commit: it cannot be split"
+msgstr "На этом коммите или после него есть коммит слияния: разделить нельзя"
+
+msgid "{n} commits come after this one: too many to write again"
+msgstr "После этого коммита идут другие ({n}): слишком много, чтобы записывать их заново"
+
+msgid "A change is in two commits"
+msgstr "Одно изменение попало в два коммита"
+
+msgid "A commit has no changes"
+msgstr "В одном из коммитов нет изменений"
+
+msgid "A commit has no message"
+msgstr "У одного из коммитов нет сообщения"
+
+msgid "The repository or the files changed since this window was opened. Open it again"
+msgstr "Репозиторий или файлы изменились после открытия этого окна. Откройте его снова"
+
+msgid "The commits together are not the original change, so nothing was committed"
+msgstr "Вместе коммиты не равны исходному изменению, поэтому ничего не закоммичено"
+
+msgid "Every change of the commit has to be in one of the new commits"
+msgstr "Каждое изменение коммита должно быть в одном из новых коммитов"
+
+msgid "A Git hook changed what is committed, so the commits would not add up to the original"
+msgstr "Хук Git изменил содержимое коммита, поэтому коммиты в сумме не дали бы исходный"
+
+msgid "Splitting failed ({error}), and the branch could not be put back to {commit}: {undo}"
+msgstr "Разделить не удалось ({error}), а вернуть ветку на {commit} не получилось: {undo}"
+
+msgid "Made {n} commits"
+msgstr "Создано коммитов: {n}"
+
+msgid "The commit is split into {n}"
+msgstr "Коммит разделён на {n}"
+
 msgid "Commit “{subject}”"
 msgstr "Коммит «{subject}»"
 
@@ -1760,17 +1970,35 @@ msgstr "Переключение с {from} на {to}"
 msgid "Deleted branch {branch}"
 msgstr "Удалена ветка {branch}"
 
+msgid "Dropped stash “{subject}”"
+msgstr "Stash «{subject}» удалён"
+
+msgid "Split the changes into {n} commits"
+msgstr "Разделить изменения на коммиты ({n})"
+
+msgid "Split a commit into {n}"
+msgstr "Разделить коммит на {n}"
+
 msgid "The commit goes away, its changes become local changes again"
 msgstr "Коммит исчезнет, его изменения снова станут локальными"
 
 msgid "The commit is again as it was before; what was added to it becomes local changes"
 msgstr "Коммит станет таким, каким был; всё добавленное в него станет локальными изменениями"
 
+msgid "The commits go away, their changes become local changes again"
+msgstr "Коммиты исчезнут, их изменения снова станут локальными"
+
+msgid "The commit is whole again"
+msgstr "Коммит снова целый"
+
 msgid "Switches back to {branch}"
 msgstr "Вернёт вас на {branch}"
 
 msgid "Creates branch {branch} again at {commit}"
 msgstr "Снова создаст ветку {branch} на {commit}"
+
+msgid "Puts the stash back"
+msgstr "Возвращает stash"
 
 msgid "The branch goes back to {commit}; local changes stay"
 msgstr "Ветка вернётся к {commit}; локальные изменения останутся"
@@ -1790,14 +2018,14 @@ msgstr "Выполнен возврат на {branch}"
 msgid "Branch {branch} is back"
 msgstr "Ветка {branch} восстановлена"
 
-msgid "Finish or abort the {operation} first"
-msgstr "Сначала завершите или прервите {operation}"
-
-msgid "Finish or stop what is in progress first (a rebase or a search for a commit)"
-msgstr "Сначала завершите или остановите текущую операцию (Rebase или поиск коммита)"
+msgid "Stash “{subject}” is back"
+msgstr "Stash «{subject}» возвращён"
 
 msgid "Something else happened in the repository since: open the list again"
 msgstr "За это время в репозитории произошло что-то ещё: откройте список заново"
+
+msgid "The commits are undone: their changes are local changes again"
+msgstr "Коммиты отменены: их изменения снова локальные"
 
 msgid "The commit is undone: its changes are local changes again"
 msgstr "Коммит отменён: его изменения снова локальные"
@@ -1811,14 +2039,8 @@ msgstr "Мешают локальные изменения в {files}. Зако�
 msgid "A worktree of this repository is recorded on a network drive: worktrees are not listed"
 msgstr "Одно из рабочих деревьев репозитория записано на сетевом диске: список рабочих деревьев не показывается"
 
-msgid "The folder is not empty"
-msgstr "Папка не пуста"
-
 msgid "Invalid branch name"
 msgstr "Недопустимое имя ветки"
-
-msgid "Git cannot read this worktree"
-msgstr "Git не может прочитать это рабочее дерево"
 
 msgid "GitHub's limit of calls is used up. The window goes on by itself when there are new ones."
 msgstr "Лимит обращений к GitHub исчерпан. Окно продолжит работу само, когда появятся новые."
@@ -2015,11 +2237,38 @@ msgstr "Деление на ноль"
 msgid "Cast to a type the value cannot have"
 msgstr "Приведение к типу, которого у значения быть не может"
 
+msgid "Attribute that one of the possible types lacks"
+msgstr "Атрибут, которого нет у одного из возможных типов"
+
+msgid "Override that takes other arguments than the base class"
+msgstr "Переопределение с другими аргументами, чем в базовом классе"
+
+msgid "Parameter renamed in an override"
+msgstr "Параметр переименован в переопределении"
+
+msgid "Attribute with a narrower type than in the base class"
+msgstr "Атрибут с более узким типом, чем в базовом классе"
+
+msgid "Function without a body that promises a value"
+msgstr "Функция без тела, обещающая значение"
+
+msgid "Submodule that may not be imported yet"
+msgstr "Подмодуль, который может быть ещё не импортирован"
+
+msgid "Condition that is always true or always false"
+msgstr "Условие, которое всегда истинно или всегда ложно"
+
+msgid "Iterable tested for being empty by its truth"
+msgstr "Проверка итерируемого объекта на пустоту по его истинности"
+
 msgid "Class leaves abstract methods open"
 msgstr "Класс не реализует абстрактные методы"
 
 msgid "Attribute first set outside '__init__'"
 msgstr "Атрибут впервые задан вне «__init__»"
+
+msgid "Django query names a field that the model lacks"
+msgstr "Запрос Django называет поле, которого нет в модели"
 
 msgid "'except' that an earlier one makes unreachable"
 msgstr "«except», недостижимый из-за предыдущего"
@@ -2086,6 +2335,168 @@ msgstr "1 год назад"
 
 msgid "{n} years ago"
 msgstr "{n} г. назад"
+
+msgid "API"
+msgstr "API"
+
+msgid "Without a tag"
+msgstr "Без тега"
+
+msgid "No environment"
+msgstr "Нет окружения"
+
+msgid "Server address"
+msgstr "Адрес сервера"
+
+msgid "Generate a TypeScript client…"
+msgstr "Сгенерировать клиент TypeScript…"
+
+msgid "Read the schema again"
+msgstr "Прочитать схему снова"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "Update…"
+msgstr "Обновить…"
+
+msgid "The API has changed since {file} was made"
+msgstr "API изменился с тех пор, как был создан {file}"
+
+msgid "Filter by path, method or tag"
+msgstr "Фильтр по пути, методу или тегу"
+
+msgid "Nothing found"
+msgstr "Ничего не найдено"
+
+msgid "Deprecated"
+msgstr "Устарело"
+
+msgid "Fill in {names}"
+msgstr "Заполните {names}"
+
+msgid "Send Request"
+msgstr "Отправить запрос"
+
+msgid "Copy as .http"
+msgstr "Копировать как .http"
+
+msgid "Copied the request"
+msgstr "Запрос скопирован"
+
+msgid "Add to requests.http"
+msgstr "Добавить в requests.http"
+
+msgid "Authorization"
+msgstr "Авторизация"
+
+msgid "From the environment"
+msgstr "Из окружения"
+
+msgid "Parameters"
+msgstr "Параметры"
+
+msgid "Request body"
+msgstr "Тело запроса"
+
+msgid "Request body (optional)"
+msgstr "Тело запроса (необязательно)"
+
+msgid "Sent without authorization: {names} is not set in the environment or above"
+msgstr "Отправлено без авторизации: {names} не задано ни в окружении, ни выше"
+
+msgid "Answers"
+msgstr "Ответы"
+
+msgid "path"
+msgstr "путь"
+
+msgid "query"
+msgstr "запрос"
+
+msgid "header"
+msgstr "заголовок"
+
+msgid "cookie"
+msgstr "cookie"
+
+msgid "one of {values}"
+msgstr "одно из: {values}"
+
+msgid "Schema"
+msgstr "Схема"
+
+msgid "Example"
+msgstr "Пример"
+
+msgid "{n} more: fold a field to see what is below it"
+msgstr "Ещё {n}: сверните поле, чтобы увидеть, что под ним"
+
+msgid "Try Again"
+msgstr "Повторить"
+
+msgid "Reading the schema…"
+msgstr "Чтение схемы…"
+
+msgid "The schema has no operations"
+msgstr "В схеме нет операций"
+
+msgid "Select an operation to read about it and to try it"
+msgstr "Выберите операцию, чтобы прочитать о ней и опробовать её"
+
+msgid "The operation is not in the schema any more"
+msgstr "Этой операции в схеме больше нет"
+
+msgid "The request could not be made"
+msgstr "Не удалось выполнить запрос"
+
+msgid "It is protected with a password: open it in the system's app"
+msgstr "Защищено паролем: откройте в системном приложении"
+
+msgid "It unpacks to more than is safe to read"
+msgstr "Распаковывается в объём больше безопасного для чтения"
+
+msgid "It is damaged: {why}"
+msgstr "Повреждено: {why}"
+
+msgid "It is packed in a way that is not read here: {why}"
+msgstr "Упаковано способом, который здесь не читается: {why}"
+
+msgid "Reading the archive…"
+msgstr "Чтение архива…"
+
+msgid "Looking in the files…"
+msgstr "Поиск в файлах…"
+
+msgid "Lines found: {n}"
+msgstr "Найдено строк: {n}"
+
+msgid "The first {n} lines found"
+msgstr "Первые найденные строки: {n}"
+
+msgid "Large, locked or damaged files were left out"
+msgstr "Большие, заблокированные и повреждённые файлы пропущены"
+
+msgid "The archive is damaged ({why}): this is what could be read"
+msgstr "Архив повреждён ({why}): показано то, что удалось прочитать"
+
+msgid "{n} more entries are not shown"
+msgstr "Не показано записей: {n}"
+
+msgid "link"
+msgstr "ссылка"
+
+msgid "Find a name; Enter looks inside the files"
+msgstr "Найти имя; Enter ищет внутри файлов"
+
+msgid "Extract File…"
+msgstr "Извлечь файл…"
+
+msgid "Extract All…"
+msgstr "Извлечь всё…"
+
+msgid "The archive is empty"
+msgstr "Архив пуст"
 
 msgid "This view is read-only"
 msgstr "Этот вид доступен только для чтения"
@@ -2192,6 +2603,9 @@ msgstr "Не отформатировано: {error}"
 msgid "Save the file first: the Log view reads it from the disk"
 msgstr "Сначала сохраните файл: просмотр журнала читает его с диска"
 
+msgid "The text has changed: try again"
+msgstr "Текст изменился: попробуйте ещё раз"
+
 msgid "Cannot read the file: {error}"
 msgstr "Не удалось прочитать файл: {error}"
 
@@ -2234,11 +2648,65 @@ msgstr "Закрыть"
 msgid "Table"
 msgstr "Таблица"
 
-msgid "Text"
-msgstr "Текст"
+msgid "Tree"
+msgstr "Дерево"
 
 msgid "Log"
 msgstr "Журнал"
+
+msgid "Not run: {name}() may change something"
+msgstr "Не выполнено: {name}() может что-то изменить"
+
+msgid "Not run: it changes the table in place"
+msgstr "Не выполнено: изменяет таблицу на месте"
+
+msgid "Not run: it sets a name or waits"
+msgstr "Не выполнено: задаёт имя или ожидает"
+
+msgid "{n} ms"
+msgstr "{n} мс"
+
+msgid "{n} s"
+msgstr "{n} с"
+
+msgid "Steps: {name}"
+msgstr "Шаги: {name}"
+
+msgid "{rows} rows × {columns} columns"
+msgstr "{rows} строк × {columns} колонок"
+
+msgid "{n} groups"
+msgstr "Групп: {n}"
+
+msgid "Running…"
+msgstr "Выполняется…"
+
+msgid "This step did not run"
+msgstr "Этот шаг не выполнялся"
+
+msgid "How many rows each group has"
+msgstr "Сколько строк в каждой группе"
+
+msgid "How many rows each group has; the first {n} groups"
+msgstr "Сколько строк в каждой группе; первые группы: {n}"
+
+msgid "The first {n} rows are shown"
+msgstr "Показаны первые строки: {n}"
+
+msgid "Running in {place}…"
+msgstr "Выполняется: {place}…"
+
+msgid "{place}, {time} in all"
+msgstr "{place}, всего {time}"
+
+msgid "Run All Steps"
+msgstr "Выполнить все шаги"
+
+msgid "Also the steps that may write something or call your functions"
+msgstr "Включая шаги, которые могут что-то записать или вызвать ваши функции"
+
+msgid "Run Again"
+msgstr "Запустить снова"
 
 msgid "Looks like a key, token or password"
 msgstr "Похоже на ключ, токен или пароль"
@@ -2519,11 +2987,11 @@ msgstr "Открыть в системном приложении"
 msgid "There is no text in this document"
 msgstr "В этом документе нет текста"
 
-msgid "Try Again"
-msgstr "Повторить"
-
 msgid "Click to show the diff of this commit"
 msgstr "Нажмите, чтобы увидеть различия этого коммита"
+
+msgid "prints {message} until the program ends"
+msgstr "печатает {message} до конца программы"
 
 msgid "Line {line} in {file}"
 msgstr "Строка {line} в {file}"
@@ -2536,6 +3004,9 @@ msgstr "Число срабатываний: {count}"
 
 msgid "Logs: {message} (does not stop)"
 msgstr "Журнал: {message} (без остановки)"
+
+msgid "Until the program ends"
+msgstr "До конца программы"
 
 msgid "Breakpoints are muted"
 msgstr "Точки останова отключены"
@@ -2579,11 +3050,50 @@ msgstr "Экранировать как строку JSON"
 msgid "Unescape JSON String"
 msgstr "Снять экранирование строки JSON"
 
+msgid "HTML Entities Encode"
+msgstr "Кодировать в HTML-сущности"
+
+msgid "HTML Entities Decode"
+msgstr "Декодировать HTML-сущности"
+
+msgid "Hex Encode"
+msgstr "Кодировать в Hex"
+
+msgid "Hex Decode"
+msgstr "Декодировать из Hex"
+
+msgid "Show the Parts of a JWT"
+msgstr "Показать части JWT"
+
+msgid "Show What a UUID Says"
+msgstr "Показать, что говорит UUID"
+
+msgid "Unix Time to Date"
+msgstr "Unix-время в дату"
+
+msgid "Date to Unix Time"
+msgstr "Дату в Unix-время"
+
 msgid "Copy MD5"
 msgstr "Копировать MD5"
 
+msgid "Copy SHA-1"
+msgstr "Копировать SHA-1"
+
 msgid "Copy SHA-256"
 msgstr "Копировать SHA-256"
+
+msgid "Copy SHA-512"
+msgstr "Копировать SHA-512"
+
+msgid "expires {date}"
+msgstr "истекает {date}"
+
+msgid "never expires"
+msgstr "не истекает"
+
+msgid "signature not checked"
+msgstr "подпись не проверена"
 
 msgid "The decoded bytes are not UTF-8 text"
 msgstr "Декодированные байты не являются текстом UTF-8"
@@ -2591,8 +3101,11 @@ msgstr "Декодированные байты не являются текст
 msgid "Not a JSON string: {error}"
 msgstr "Не строка JSON: {error}"
 
-msgid "Not valid Base64"
-msgstr "Недопустимый Base64"
+msgid "Not a Unix time: a number of seconds, milliseconds or less"
+msgstr "Не Unix-время: число секунд, миллисекунд или меньших единиц"
+
+msgid "Not a date like 2025-12-23 12:00:00 or 2025-12-23T12:00:00Z"
+msgstr "Не дата вида 2025-12-23 12:00:00 или 2025-12-23T12:00:00Z"
 
 msgid "Bad escape at {pos}: not %XX"
 msgstr "Неверная последовательность в позиции {pos}: ожидается %XX"
@@ -2636,11 +3149,11 @@ msgstr "сумма: {n}"
 msgid "File too large to open as text ({mb} MB)"
 msgstr "Файл слишком велик для открытия как текст ({mb} МБ)"
 
-msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
-msgstr "Содержит байты, недопустимые для {encoding}: открыто только для чтения, чтобы сохранение их не изменило"
-
 msgid "Binary file: not shown as text"
 msgstr "Двоичный файл: не отображается как текст"
+
+msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
+msgstr "Содержит байты, недопустимые для {encoding}: открыто только для чтения, чтобы сохранение их не изменило"
 
 msgid "{error}; saved as UTF-8"
 msgstr "{error}; сохранено как UTF-8"
@@ -2672,14 +3185,41 @@ msgstr "Отбросить"
 msgid "Cannot save the file: {error}. Your text is still here."
 msgstr "Не удалось сохранить файл: {error}. Ваш текст остался здесь."
 
+msgid "You may not write this file: {error}. Your text is still here."
+msgstr "Нет прав на запись этого файла: {error}. Ваш текст остался здесь."
+
+msgid "Save as Administrator…"
+msgstr "Сохранить от имени администратора…"
+
 msgid "The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text."
 msgstr "Файл изменён на диске и не может быть показан: {reason}. Этот редактор сохраняет прежний текст."
 
 msgid "Retry"
 msgstr "Повторить"
 
+msgid "Choose Encoding…"
+msgstr "Выбрать кодировку…"
+
 msgid "Read-only: {error}"
 msgstr "Только чтение: {error}"
+
+msgid "Read as {encoding}, this file looks more like {better}."
+msgstr "Прочитанный в {encoding}, этот файл больше похож на {better}."
+
+msgid "It Is Right"
+msgstr "Всё верно"
+
+msgid "Save the file first"
+msgstr "Сначала сохраните файл"
+
+msgid "The file has bytes that mean nothing in {encoding}"
+msgstr "В файле есть байты, не имеющие смысла в {encoding}"
+
+msgid "The file changed on disk: reload it first"
+msgstr "Файл изменился на диске: сначала перезагрузите его"
+
+msgid "The choice is not kept: {error}"
+msgstr "Выбор не сохранён: {error}"
 
 msgid "Extract Method works in Python files"
 msgstr "Извлечение метода работает в файлах Python"
@@ -2728,6 +3268,9 @@ msgstr "Вы, ещё не закоммичено"
 
 msgid "{author}, {when}: {message}"
 msgstr "{author}, {when}: {message}"
+
+msgid "Update calls"
+msgstr "Обновить вызовы"
 
 msgid "The text changed while the lines were processed: nothing done"
 msgstr "Текст изменился во время обработки строк: ничего не сделано"
@@ -2789,9 +3332,6 @@ msgstr "Набор замен «{name}»: {error}"
 msgid "Running line {line}…"
 msgstr "Выполняется строка {line}…"
 
-msgid "Running…"
-msgstr "Выполняется…"
-
 msgid "Ran in {ms} ms"
 msgstr "Выполнено за {ms} мс"
 
@@ -2801,14 +3341,26 @@ msgstr "Синтаксическая ошибка в строке {line}"
 msgid "Live results: this code really runs as you type"
 msgstr "Живые результаты: этот код действительно выполняется при вводе"
 
-msgid "Run Again"
-msgstr "Запустить снова"
-
 msgid "Live results: run this file as you type and show what its lines give"
 msgstr "Живые результаты: выполнять файл при вводе и показывать, что дают его строки"
 
 msgid "Live"
 msgstr "Вживую"
+
+msgid "{n} queries · {time} · the same one {same} times (N+1)"
+msgstr "Запросов: {n} · {time} · одинаковых: {same} (N+1)"
+
+msgid "1 query · {time}"
+msgstr "1 запрос · {time}"
+
+msgid "{n} queries · {time}"
+msgstr "Запросов: {n} · {time}"
+
+msgid "One query per item: load the related rows together, with select_related or prefetch_related in Django, joinedload or selectinload in SQLAlchemy. Click for the queries"
+msgstr "По запросу на каждый элемент: загружайте связанные строки вместе — select_related или prefetch_related в Django, joinedload или selectinload в SQLAlchemy. Щёлкните, чтобы увидеть запросы"
+
+msgid "Sent to the database by this line in its last request. Click for the queries"
+msgstr "Отправлено в базу данных этой строкой в её последнем запросе. Щёлкните, чтобы увидеть запросы"
 
 msgid "Added lines"
 msgstr "Добавленные строки"
@@ -3188,9 +3740,6 @@ msgstr "Этот вывод интерактивный: он виден толь
 msgid "No environment files"
 msgstr "Нет файлов окружений"
 
-msgid "No environment"
-msgstr "Нет окружения"
-
 msgid "Run All Requests"
 msgstr "Выполнить все запросы"
 
@@ -3223,6 +3772,9 @@ msgstr "Копировать тело ответа"
 
 msgid "Copied the response body"
 msgstr "Тело ответа скопировано"
+
+msgid "Show the answer as a tree"
+msgstr "Показать ответ деревом"
 
 msgid "Compare with earlier answers, make a mock"
 msgstr "Сравнить с прежними ответами, создать мок"
@@ -3347,6 +3899,36 @@ msgstr "Показан исходный текст: диаграмма слиш�
 msgid "Shown as source: the diagram is empty"
 msgstr "Показан исходный текст: диаграмма пуста"
 
+msgid "Live page"
+msgstr "Живая страница"
+
+msgid "Stopped"
+msgstr "Остановлено"
+
+msgid "Pages of {url}"
+msgstr "Страницы {url}"
+
+msgid "Copy the address"
+msgstr "Копировать адрес"
+
+msgid "Copied {url}"
+msgstr "Скопировано: {url}"
+
+msgid "Start again"
+msgstr "Начать заново"
+
+msgid "Open {url} in the browser: its pages load again when a template, a style or a script is saved."
+msgstr "Откройте {url} в браузере: его страницы перезагружаются при сохранении шаблона, стиля или скрипта."
+
+msgid "Open pages: {tabs}. Loaded again: {n}."
+msgstr "Открытых страниц: {tabs}. Перезагрузок: {n}."
+
+msgid "The site itself is not changed; its other addresses do not load again."
+msgstr "Сам сайт не изменяется; по другим его адресам перезагрузки нет."
+
+msgid "Not running"
+msgstr "Не запущено"
+
 msgid "{time} s: {n} answers, {failed} failed, median {median}, longest {longest}"
 msgstr "{time} с: ответов {n}, ошибок {failed}, медиана {median}, максимум {longest}"
 
@@ -3380,17 +3962,8 @@ msgstr "В файле нет маршрутов"
 msgid "{title} (request)"
 msgstr "{title} (запрос)"
 
-msgid "Stopped"
-msgstr "Остановлено"
-
 msgid "Mock server of {file}"
 msgstr "Мок-сервер из {file}"
-
-msgid "Copy the address"
-msgstr "Копировать адрес"
-
-msgid "Copied {url}"
-msgstr "Скопировано: {url}"
 
 msgid "Open the file"
 msgstr "Открыть файл"
@@ -3407,8 +3980,80 @@ msgstr "Строка {n}: {problem}"
 msgid "No requests to {url} yet"
 msgstr "Запросов к {url} пока не было"
 
-msgid "Not running"
-msgstr "Не запущено"
+msgid "{n} SQL"
+msgstr "SQL: {n}"
+
+msgid "Received: {value}"
+msgstr "Пришло: {value}"
+
+msgid "middleware"
+msgstr "middleware"
+
+msgid "dependency"
+msgstr "зависимость"
+
+msgid "before request"
+msgstr "перед запросом"
+
+msgid "stopped here"
+msgstr "остановлено здесь"
+
+msgid "the same query again and again (N+1)"
+msgstr "один и тот же запрос снова и снова (N+1)"
+
+msgid "SQL: {n}, {time}"
+msgstr "SQL: {n}, {time}"
+
+msgid "Signed in as the user with id {id}"
+msgstr "Выполнен вход пользователем с id {id}"
+
+msgid "Not signed in: the server is not in its debug mode"
+msgstr "Вход не выполнен: сервер не в режиме отладки"
+
+msgid "Not signed in: the server does not know this user"
+msgstr "Вход не выполнен: сервер не знает этого пользователя"
+
+msgid "The program did not ask who the user is"
+msgstr "Программа не спрашивала, кто пользователь"
+
+msgid "Repeat"
+msgstr "Повторить"
+
+msgid "Repeat Under Debugger"
+msgstr "Повторить под отладчиком"
+
+msgid "Refused input"
+msgstr "Отклонённый ввод"
+
+msgid "Path of the request"
+msgstr "Путь запроса"
+
+msgid "Requests"
+msgstr "Запросы"
+
+msgid "{name}: {n}"
+msgstr "{name}: {n}"
+
+msgid "Signed in as {name}"
+msgstr "Вход выполнен: {name}"
+
+msgid "Sign in as…"
+msgstr "Войти как…"
+
+msgid "The user the IDE's requests to this server are sent as"
+msgstr "Пользователь, от имени которого IDE отправляет запросы этому серверу"
+
+msgid "running"
+msgstr "выполняется"
+
+msgid "Requests to '{name}'"
+msgstr "Запросы к «{name}»"
+
+msgid "Clear"
+msgstr "Очистить"
+
+msgid "No requests yet. Open a page of the site, or send a request from an .http file."
+msgstr "Запросов пока нет. Откройте страницу сайта или отправьте запрос из файла .http."
 
 msgid "{program} ended"
 msgstr "Программа {program} завершилась"
@@ -3439,6 +4084,39 @@ msgstr "{program} открывает ссылку"
 
 msgid "The link is closed"
 msgstr "Ссылка закрыта"
+
+msgid "… the body has {size}; only its start was kept"
+msgstr "… размер тела {size}; сохранено только начало"
+
+msgid "Webhook"
+msgstr "Вебхук"
+
+msgid "Sending…"
+msgstr "Отправка…"
+
+msgid "Your server: http://127.0.0.1:8000"
+msgstr "Ваш сервер: http://127.0.0.1:8000"
+
+msgid "Copy to .http"
+msgstr "Копировать в .http"
+
+msgid "The answer to every request: the status, headers, an empty line, the body"
+msgstr "Ответ на каждый запрос: статус, заголовки, пустая строка, тело"
+
+msgid "Everything sent to this address"
+msgstr "Всё, что отправлено на этот адрес"
+
+msgid "Share by a link, for services on the internet"
+msgstr "Открыть по ссылке для сервисов из интернета"
+
+msgid "Set the answer"
+msgstr "Задать ответ"
+
+msgid "Clear the list"
+msgstr "Очистить список"
+
+msgid "Start again at the same address"
+msgstr "Начать заново на том же адресе"
 
 msgid "Connected"
 msgstr "Подключено"
@@ -3719,6 +4397,42 @@ msgstr "Схема переехала на {host}, а на этот адрес �
 msgid "Too many redirects"
 msgstr "Слишком много перенаправлений"
 
+msgid "No differences in {n} row(s)"
+msgstr "Различий нет, строк: {n}"
+
+msgid "{changed} changed, {added} added, {removed} removed, {same} the same"
+msgstr "Изменено: {changed}, добавлено: {added}, удалено: {removed}, без изменений: {same}"
+
+msgid "Only in {table}: {columns}"
+msgstr "Только в {table}: {columns}"
+
+msgid "{table}: only its first {n} rows are compared"
+msgstr "{table}: сравниваются только первые строки: {n}"
+
+msgid "{n} row(s) repeat a key: they are paired in their order"
+msgstr "Строк с повторяющимся ключом: {n}; они сопоставляются по порядку"
+
+msgid "order of the rows"
+msgstr "порядок строк"
+
+msgid "The columns a row is found by in the other table"
+msgstr "Колонки, по которым строка отыскивается в другой таблице"
+
+msgid "Rows by"
+msgstr "Строки по"
+
+msgid "Equal rows"
+msgstr "Одинаковые строки"
+
+msgid "Show the rows that are the same too"
+msgstr "Показывать и совпадающие строки"
+
+msgid "Numbers by value"
+msgstr "Числа по значению"
+
+msgid "1, 1.0 and 1e0 are the same"
+msgstr "1, 1.0 и 1e0 равны"
+
 msgid "Sample data: {error}"
 msgstr "Тестовые данные: {error}"
 
@@ -3757,6 +4471,9 @@ msgstr "Нет в тестовых данных: {names}"
 
 msgid "Only the start of the page is drawn"
 msgstr "Показано только начало страницы"
+
+msgid "Click a text to open its line in the template; {keys}+Click follows a link."
+msgstr "Щёлкните текст, чтобы открыть его строку в шаблоне; {keys}+щелчок переходит по ссылке."
 
 msgid "Styles, scripts, pictures and layout are not drawn here; the browser shows them, except the site's own static files."
 msgstr "Стили, скрипты, картинки и вёрстка здесь не показываются; их покажет браузер, кроме собственных статических файлов сайта."
@@ -3875,6 +4592,9 @@ msgstr "Тесты не найдены."
 msgid "Run Again and Stop Here"
 msgstr "Запустить снова и остановиться здесь"
 
+msgid "What Changed Since It Passed"
+msgstr "Что изменилось с последнего успеха"
+
 msgid "Unreliable: failed in {failed} of {n} runs on the same code"
 msgstr "Нестабильный: сбоев {failed} из {n} запусков на одном и том же коде"
 
@@ -3919,6 +4639,42 @@ msgstr "Запустить этот узел (Ctrl+Shift+F10)"
 
 msgid "No test runs yet"
 msgstr "Запусков тестов пока нет"
+
+msgid "its output is in its own tab: it runs in an emulated terminal"
+msgstr "вывод в отдельной вкладке: выполняется в эмулируемом терминале"
+
+msgid "ended with exit code {code}"
+msgstr "завершено с кодом выхода {code}"
+
+msgid "stopped"
+msgstr "остановлено"
+
+msgid "waiting: {what}"
+msgstr "ожидание: {what}"
+
+msgid "not started yet"
+msgstr "ещё не запущено"
+
+msgid "not started"
+msgstr "не запущено"
+
+msgid "done"
+msgstr "готово"
+
+msgid "exit code {code}"
+msgstr "код выхода {code}"
+
+msgid "Click hides its lines, Ctrl+click shows only them"
+msgstr "Щелчок скрывает его строки, Ctrl+щелчок показывает только их"
+
+msgid "Click shows its lines"
+msgstr "Щелчок показывает его строки"
+
+msgid "Start '{name}' again"
+msgstr "Запустить «{name}» снова"
+
+msgid "Stop '{name}'"
+msgstr "Остановить «{name}»"
 
 msgid "Stack Trace"
 msgstr "Трассировка стека"
@@ -4037,6 +4793,207 @@ msgstr "Enter — изменить"
 msgid "Show in the Text"
 msgstr "Показать в тексте"
 
+msgid "no value"
+msgstr "нет значения"
+
+msgid "{kind} picture, {size}"
+msgstr "изображение {kind}, {size}"
+
+msgid "text"
+msgstr "текст"
+
+msgid "comment"
+msgstr "комментарий"
+
+msgid "Open in the Browser"
+msgstr "Открыть в браузере"
+
+msgid "There is no value in this text"
+msgstr "В этом тексте нет значения"
+
+msgid "Text and Tree"
+msgstr "Текст и дерево"
+
+msgid "Reading the text…"
+msgstr "Чтение текста…"
+
+msgid "{values} values, {levels} levels, {size}"
+msgstr "Значений: {values}, уровней: {levels}, {size}"
+
+msgid "Enter: go to the path"
+msgstr "Enter: перейти по пути"
+
+msgid "{i} of {n}"
+msgstr "{i} из {n}"
+
+msgid "{n} found"
+msgstr "Найдено: {n}"
+
+msgid "Find a key, a value or a path"
+msgstr "Найти ключ, значение или путь"
+
+msgid "Values"
+msgstr "Значения"
+
+msgid "Previous"
+msgstr "Предыдущее"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "Copy the Path"
+msgstr "Копировать путь"
+
+msgid "{n} errors in the text"
+msgstr "Ошибок в тексте: {n}"
+
+msgid "The same values as in {name}"
+msgstr "Те же значения, что в {name}"
+
+msgid "{n} differences from {name}"
+msgstr "Отличий от {name}: {n}"
+
+msgid "A list of objects can be a table: there is none here"
+msgstr "Таблицей может быть список объектов: здесь его нет"
+
+msgid "This text cannot be shown as a tree: {error}"
+msgstr "Этот текст нельзя показать деревом: {error}"
+
+msgid "Document"
+msgstr "Документ"
+
+msgid "Object"
+msgstr "Объект"
+
+msgid "List"
+msgstr "Список"
+
+msgid "Number"
+msgstr "Число"
+
+msgid "True or false"
+msgstr "Истина или ложь"
+
+msgid "Null"
+msgstr "Null"
+
+msgid "Other"
+msgstr "Другое"
+
+msgid "Missing"
+msgstr "Отсутствует"
+
+msgid "Element"
+msgstr "Элемент"
+
+msgid "Attribute"
+msgstr "Атрибут"
+
+msgid "Instruction"
+msgstr "Инструкция"
+
+msgid "Type"
+msgstr "Тип"
+
+msgid "Inside"
+msgstr "Внутри"
+
+msgid "Characters"
+msgstr "Символов"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Picture"
+msgstr "Изображение"
+
+msgid "As a date"
+msgstr "Как дата"
+
+msgid "Unix time"
+msgstr "Unix-время"
+
+msgid "Signature"
+msgstr "Подпись"
+
+msgid "not checked"
+msgstr "не проверена"
+
+msgid "Parts of the token"
+msgstr "Части токена"
+
+msgid "JSON in the text"
+msgstr "JSON в тексте"
+
+msgid "Value"
+msgstr "Значение"
+
+msgid "The text has changed"
+msgstr "Текст изменился"
+
+msgid "Opened the first {n}: there are more"
+msgstr "Открыты первые {n}: есть ещё"
+
+msgid "There is no {name} here"
+msgstr "Здесь нет {name}"
+
+msgid "This text is only for reading"
+msgstr "Этот текст только для чтения"
+
+msgid "This value is too long to edit here: change it in the text"
+msgstr "Значение слишком длинное для правки здесь: измените его в тексте"
+
+msgid "The value is larger than {size}: it was not copied"
+msgstr "Значение больше {size}: оно не скопировано"
+
+msgid "Copied the value"
+msgstr "Значение скопировано"
+
+msgid "Copied {text}"
+msgstr "Скопировано: {text}"
+
+msgid "{n} columns more are not shown"
+msgstr "Не показано колонок: {n}"
+
+msgid "This item has no such key"
+msgstr "У этого элемента нет такого ключа"
+
+msgid "Cannot read {name}: {error}"
+msgstr "Не удалось прочитать {name}: {error}"
+
+msgid "{n} comments are left out"
+msgstr "Пропущено комментариев: {n}"
+
+msgid "{n} nulls are left out: TOML has none"
+msgstr "Пропущено значений null: {n}; в TOML их нет"
+
+msgid "{n} tags are left out"
+msgstr "Пропущено тегов: {n}"
+
+msgid "{n} aliases are written out as copies"
+msgstr "Псевдонимы развёрнуты в копии: {n}"
+
+msgid "{n} more documents are left out: only the first one is converted"
+msgstr "Пропущено документов: {n}; преобразуется только первый"
+
+msgid "{n} repeated keys: the last value stays"
+msgstr "Повторяющихся ключей: {n}; остаётся последнее значение"
+
+msgid "{n} dates become text"
+msgstr "Дат, ставших текстом: {n}"
+
+msgid "{n} numbers are longer than the format holds"
+msgstr "Чисел длиннее, чем вмещает формат: {n}"
+
+msgid "{n} infinite numbers or NaN become text"
+msgstr "Бесконечных чисел и NaN, ставших текстом: {n}"
+
+msgid "{n} elements mix text with elements: their order is lost"
+msgstr "Элементов, где текст смешан с элементами: {n}; их порядок теряется"
+
+msgid "{n} instructions and declarations are left out"
+msgstr "Пропущено инструкций и объявлений: {n}"
+
 msgid "Version {version}"
 msgstr "Версия {version}"
 
@@ -4057,6 +5014,42 @@ msgstr "Поставить звезду на GitHub"
 
 msgid "Close"
 msgstr "Закрыть"
+
+msgid "Added a request to {file}"
+msgstr "Запрос добавлен в {file}"
+
+msgid "Cannot save the preview mode: {error}"
+msgstr "Не удалось сохранить режим просмотра: {error}"
+
+msgid "{file} is not an OpenAPI schema"
+msgstr "{file} не является схемой OpenAPI"
+
+msgid "{url} (running)"
+msgstr "{url} (работает)"
+
+msgid "Other Address or File…"
+msgstr "Другой адрес или файл…"
+
+msgid "Reading {file}…"
+msgstr "Чтение {file}…"
+
+msgid "It is not text: Extract File… writes it to a file"
+msgstr "Это не текст: «Извлечь файл…» запишет его в файл"
+
+msgid "{file} is read from the archive and cannot be changed there"
+msgstr "{file} прочитан из архива, изменить его там нельзя"
+
+msgid "Cannot open {file}: {error}"
+msgstr "Не удалось открыть {file}: {error}"
+
+msgid "Extracting {file}…"
+msgstr "Извлечение {file}…"
+
+msgid "Extracted {file}"
+msgstr "Извлечён {file}"
+
+msgid "Cannot extract {file}: {error}"
+msgstr "Не удалось извлечь {file}: {error}"
 
 msgid "Auto-test is on for '{name}': saving a file runs it again"
 msgstr "Автотесты для «{name}» включены: сохранение файла запускает их снова"
@@ -4084,9 +5077,6 @@ msgstr "Перед запуском: «{tab}» был остановлен, «{n
 
 msgid "Saved {n} file(s)"
 msgstr "Сохранено файлов: {n}"
-
-msgid "Cannot save the preview mode: {error}"
-msgstr "Не удалось сохранить режим просмотра: {error}"
 
 msgid "Saving the large files first"
 msgstr "Сначала сохраняются большие файлы"
@@ -4220,9 +5210,6 @@ msgstr "Поиск (Ctrl+F)"
 msgid "Export to Markdown…"
 msgstr "Экспортировать в Markdown…"
 
-msgid "Nothing found"
-msgstr "Ничего не найдено"
-
 msgid "No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."
 msgstr "Закладок нет. F11 ставит закладку на строке с курсором, Ctrl+F11 — с буквой или цифрой."
 
@@ -4240,6 +5227,114 @@ msgstr "app/views.py"
 
 msgid "The tabs of the branch were not saved: {error}"
 msgstr "Не удалось сохранить вкладки ветки: {error}"
+
+msgid "Built-in"
+msgstr "Встроенное"
+
+msgid "1 call"
+msgstr "1 вызов"
+
+msgid "{n} calls"
+msgstr "вызовов: {n}"
+
+msgid "called by {name}"
+msgstr "вызывается из {name}"
+
+msgid "called by {name} and {n} more"
+msgstr "вызывается из {name} и ещё {n}"
+
+msgid "Functions: {n}, calls between them: {m}"
+msgstr "Функций: {n}, вызовов между ними: {m}"
+
+msgid "those with the most time of {n}"
+msgstr "самые затратные по времени из {n}"
+
+msgid "calls"
+msgstr "вызывает"
+
+msgid "called by"
+msgstr "вызывается из"
+
+msgid "The run called no function of the project"
+msgstr "Запуск не вызывал ни одной функции проекта"
+
+msgid "The call graph is drawn from a profile: Run › Profile first"
+msgstr "Граф вызовов строится по профилю: сначала Запуск › Профилирование"
+
+msgid "Calls: {name}"
+msgstr "Вызовы: {name}"
+
+msgid "Project Only"
+msgstr "Только проект"
+
+msgid "With Libraries"
+msgstr "С библиотеками"
+
+msgid "A built-in function has no Python source"
+msgstr "У встроенной функции нет исходного кода на Python"
+
+msgid "Notebook's kernel"
+msgstr "Ядро ноутбука"
+
+msgid "Debugger"
+msgstr "Отладчик"
+
+msgid "Steps are shown for Python code"
+msgstr "Шаги показываются для кода Python"
+
+msgid "There is no chain of calls on a table at the caret"
+msgstr "У курсора нет цепочки вызовов над таблицей"
+
+msgid "The kernel is not running: run a cell first"
+msgstr "Ядро не запущено: сначала выполните ячейку"
+
+msgid "Steps need live values: stop the debugger at this code, or run it in the Python Console"
+msgstr "Для шагов нужны живые значения: остановите отладчик на этом коде или выполните его в консоли Python"
+
+msgid "The values are not there any more"
+msgstr "Значений там больше нет"
+
+msgid "The steps gave no answer"
+msgstr "Шаги не дали ответа"
+
+msgid "{file} changed meanwhile; nothing was written"
+msgstr "{file} тем временем изменился; ничего не записано"
+
+msgid "No such file yet"
+msgstr "Такого файла ещё нет"
+
+msgid "After"
+msgstr "После"
+
+msgid "{n} file is as it was"
+msgstr "Файлов, оставшихся как были: {n}"
+
+msgid "{n} files are as they were"
+msgstr "Файлов, оставшихся как были: {n}"
+
+msgid "new"
+msgstr "новый"
+
+msgid "changed"
+msgstr "изменено"
+
+msgid "Writing…"
+msgstr "Запись…"
+
+msgid "Nothing is written yet · Space tick · ↑↓ file · Enter apply · Esc cancel"
+msgstr "Пока ничего не записано · Space отметить · ↑↓ файл · Enter применить · Esc отмена"
+
+msgid "Created {n} file"
+msgstr "Создан {n} файл"
+
+msgid "Created {n} files"
+msgstr "Создано файлов: {n}"
+
+msgid "Changed {n} file"
+msgstr "Изменён {n} файл"
+
+msgid "Changed {n} files"
+msgstr "Изменено файлов: {n}"
 
 msgid "{action}: put the caret in a class"
 msgstr "{action}: поставьте курсор в класс"
@@ -4345,6 +5440,36 @@ msgstr "проверьте: {warnings}"
 
 msgid "could not write: {files}"
 msgstr "не удалось записать: {files}"
+
+msgid "Cannot make the screenshot: {error}"
+msgstr "Не удалось сделать снимок экрана: {error}"
+
+msgid "Screenshot copied to the clipboard"
+msgstr "Снимок экрана скопирован в буфер обмена"
+
+msgid "Screenshot saved to {file}"
+msgstr "Снимок экрана сохранён в {file}"
+
+msgid "Cannot save the screenshot: {error}"
+msgstr "Не удалось сохранить снимок экрана: {error}"
+
+msgid "Paths"
+msgstr "Пути"
+
+msgid "E-mails"
+msgstr "Адреса почты"
+
+msgid "Secrets"
+msgstr "Секреты"
+
+msgid "Only the editor"
+msgstr "Только редактор"
+
+msgid "Look it over before you share it: not every name can be known. Click a cover to take it away, drag to add one."
+msgstr "Проверьте перед отправкой: не каждое имя можно распознать. Щёлкните плашку, чтобы убрать её, потяните мышью, чтобы добавить."
+
+msgid "Clean Screenshot"
+msgstr "Чистый снимок экрана"
 
 msgid "In the clipboard: {link}"
 msgstr "В буфере обмена: {link}"
@@ -4664,6 +5789,9 @@ msgstr "Сравнить каталоги"
 msgid "Compare With…"
 msgstr "Сравнить с…"
 
+msgid "Compare as Tables"
+msgstr "Сравнить как таблицы"
+
 msgid "'{key}' is outdated"
 msgstr "Ключ «{key}» устарел"
 
@@ -4808,6 +5936,9 @@ msgstr "Enter — выполнить · Shift+Enter — новая строка 
 msgid "Variables appear after a command defines them"
 msgstr "Переменные появятся после того, как команда их определит"
 
+msgid "not loaded"
+msgstr "не загружен"
+
 msgid "Nothing to run with coverage: open a Python file or select a configuration"
 msgstr "Нечего запускать с покрытием: откройте файл Python или выберите конфигурацию"
 
@@ -4847,6 +5978,9 @@ msgstr "Скрыть покрытие (отметки на полях и это�
 msgid "'{name}': {percent}% of lines covered"
 msgstr "«{name}»: покрыто {percent}% строк"
 
+msgid "files the run did not load, not counted: {n}"
+msgstr "файлы, не загруженные при запуске, не учтены: {n}"
+
 msgid "% Lines"
 msgstr "% строк"
 
@@ -4855,6 +5989,12 @@ msgstr "Покрыто / Всего"
 
 msgid "No project files were executed"
 msgstr "Ни один файл проекта не выполнялся"
+
+msgid "not loaded: {n}"
+msgstr "не загружено: {n}"
+
+msgid "The Run window shows no failed call of the project that a test can make"
+msgstr "В окне запуска нет неудачного вызова из проекта, из которого можно сделать тест"
 
 msgid "Cannot find declaration of '{name}'"
 msgstr "Не удалось найти объявление «{name}»"
@@ -4928,9 +6068,6 @@ msgstr "Образец"
 msgid "What to change"
 msgstr "Что изменить"
 
-msgid "Schema"
-msgstr "Схема"
-
 msgid "The structure of all tables"
 msgstr "Структура всех таблиц"
 
@@ -4999,6 +6136,54 @@ msgstr "Отмена…"
 
 msgid "{what} {percent}%"
 msgstr "{what} {percent}%"
+
+msgid "{n} key(s)"
+msgstr "Ключей: {n}"
+
+msgid "{n} document(s)"
+msgstr "Документов: {n}"
+
+msgid "{n} row(s)"
+msgstr "Строк: {n}"
+
+msgid "counting…"
+msgstr "подсчёт…"
+
+msgid "the number of rows is not known"
+msgstr "число строк неизвестно"
+
+msgid "What it changes: {rows}"
+msgstr "Что изменится: {rows}"
+
+msgid "Change data in production: {source}"
+msgstr "Изменение данных в продакшене: {source}"
+
+msgid "Run in Production"
+msgstr "Выполнить в продакшене"
+
+msgid "This changes the production database {place}."
+msgstr "Это изменит продакшен-базу данных {place}."
+
+msgid "Rows changed: {n}"
+msgstr "Изменено строк: {n}"
+
+msgid "Production, read-only"
+msgstr "Продакшен, только чтение"
+
+msgid "Production"
+msgstr "Продакшен"
+
+msgid "Read-only"
+msgstr "Только чтение"
+
+msgid "{name} looks like a production database. Marked as one, it has a red frame and asks before every change."
+msgstr "{name} похожа на продакшен-базу данных. Если отметить её так, у неё будет красная рамка и вопрос перед каждым изменением."
+
+msgid "Mark as Production"
+msgstr "Отметить как продакшен"
+
+msgid "It Is Not"
+msgstr "Это не так"
 
 msgid "This statement was too long to keep, or a secret in it was hidden: insert it and complete it first"
 msgstr "Эта инструкция не сохранена целиком: она слишком длинная или в ней скрыт секрет. Вставьте её и сначала дополните"
@@ -5234,6 +6419,12 @@ msgstr "Вход:"
 msgid "User defined in:"
 msgstr "Пользователь задан в:"
 
+msgid "Used for:"
+msgstr "Назначение:"
+
+msgid "Changes:"
+msgstr "Изменения:"
+
 msgid "Installed:"
 msgstr "Установлено:"
 
@@ -5296,6 +6487,9 @@ msgstr "Изменено строк: {n}"
 
 msgid "Nothing was changed: {e}"
 msgstr "Ничего не изменено: {e}"
+
+msgid "The query has no rows"
+msgstr "В запросе нет строк"
 
 msgid "Exporting to {path}…"
 msgstr "Экспорт в {path}…"
@@ -5360,6 +6554,12 @@ msgstr "Заполнено из вставленного URL"
 msgid "connecting…"
 msgstr "подключение…"
 
+msgid "production"
+msgstr "продакшен"
+
+msgid "read-only"
+msgstr "только чтение"
+
 msgid "No data sources"
 msgstr "Нет источников данных"
 
@@ -5374,6 +6574,21 @@ msgstr "Имя пользователя и пароль"
 
 msgid "As the Windows user"
 msgstr "Как пользователь Windows"
+
+msgid "Development"
+msgstr "Разработка"
+
+msgid "Production: ask before every change"
+msgstr "Продакшен: спрашивать перед каждым изменением"
+
+msgid "Refused, also by the server"
+msgstr "Запрещены, в том числе сервером"
+
+msgid "Refused, by the IDE only"
+msgstr "Запрещены, только со стороны IDE"
+
+msgid "Allowed"
+msgstr "Разрешены"
 
 msgid "no drivers, no data sources"
 msgstr "нет ни драйверов, ни источников данных"
@@ -5474,6 +6689,12 @@ msgstr "Всегда останавливаться (без условия)"
 msgid "Stop when: {condition}"
 msgstr "Останавливаться, когда: {condition}"
 
+msgid "Print until the program ends: {message}"
+msgstr "Печатать до конца программы: {message}"
+
+msgid "now or in the next run; the file stays as it is"
+msgstr "сейчас или при следующем запуске; файл не меняется"
+
 msgid "Log instead of stopping: {message}"
 msgstr "Записывать в журнал вместо остановки: {message}"
 
@@ -5552,11 +6773,17 @@ msgstr "При возникновении (даже обработанных)"
 msgid "On termination (uncaught)"
 msgstr "При завершении (необработанные)"
 
+msgid "Ignore library files"
+msgstr "Пропускать файлы библиотек"
+
 msgid "A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy."
 msgstr "Встроенное имя (ValueError) или полное имя импортируемого класса (mypkg.errors.MyError); подклассы тоже останавливают выполнение. Класс, определённый в запускаемом скрипте, debugpy найти не может."
 
 msgid "Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\")."
 msgstr "Останавливаться везде, где возникает исключение, даже если его обрабатывает блок try (фильтр debugpy «raised»)."
+
+msgid "Stop only on exceptions the project's own code raises. One that a library raises still stops the program when nothing handles it and \"On uncaught exceptions\" is on."
+msgstr "Останавливаться только на исключениях, которые возбуждает код самого проекта. Исключение из библиотеки всё равно остановит программу, если его никто не обрабатывает и включено \"При необработанных исключениях\"."
 
 msgid "Stop where an exception nothing handles is raised (debugpy filter \"uncaught\")."
 msgstr "Останавливаться там, где возникает исключение, которое никто не обрабатывает (фильтр debugpy «uncaught»)."
@@ -5744,8 +6971,8 @@ msgstr "У «{name}» нет конфигураций для запуска"
 msgid "Debugging '{name}': {n} configurations"
 msgstr "Отладка «{name}»: конфигураций — {n}"
 
-msgid "Debugging '{name}': {n} configurations, {m} more (npm, Node.js) run without the debugger"
-msgstr "Отладка «{name}»: конфигураций — {n}, ещё {m} (npm, Node.js) выполняются без отладчика"
+msgid "Debugging '{name}': {n} configurations, {m} more (npm, Node.js, Docker) run without the debugger"
+msgstr "Отладка «{name}»: конфигураций: {n}, ещё {m} (npm, Node.js, Docker) запускаются без отладчика"
 
 msgid "No session"
 msgstr "Нет сеанса"
@@ -5755,6 +6982,42 @@ msgstr "Остановить все"
 
 msgid "Close Finished"
 msgstr "Закрыть завершённые"
+
+msgid "Printed in the debugger console until the program ends"
+msgstr "Печатается в консоли отладчика до конца программы"
+
+msgid "Printed in the next run, until it ends"
+msgstr "Будет печататься при следующем запуске до его конца"
+
+msgid "The values of {name} are recorded until this call of {function} returns; the program stops there."
+msgstr "Значения {name} записываются, пока этот вызов {function} не вернётся; там программа остановится."
+
+msgid "The values of {name} are recorded until the program ends; it stops before that."
+msgstr "Значения {name} записываются до конца программы; перед этим она остановится."
+
+msgid "Each new value takes about 3 microseconds more."
+msgstr "Каждое новое значение занимает примерно на 3 микросекунды дольше."
+
+msgid "Cannot record {name}: {reason}"
+msgstr "Не удалось записывать {name}: {reason}"
+
+msgid "Values recorded"
+msgstr "Записанные значения"
+
+msgid "{name} takes no more values"
+msgstr "{name} больше не получает значений"
+
+msgid "{name}: {n} values, the last {kept} are kept"
+msgstr "{name}: значений: {n}, сохранены последние {kept}"
+
+msgid "{name}: {n} values"
+msgstr "{name}: значений: {n}"
+
+msgid "One row for each time it became another value, with the line that did it. A line that gives it the same value again adds none."
+msgstr "По строке на каждый раз, когда значение становилось другим, со строкой кода, которая это сделала. Повторное присваивание того же значения ничего не добавляет."
+
+msgid "Values of {name}"
+msgstr "Значения {name}"
 
 msgid "Checked before each line of {function} only: the rest of the program runs at its own speed."
 msgstr "Проверяется перед каждой строкой только в {function}: остальная программа работает с обычной скоростью."
@@ -5786,11 +7049,11 @@ msgstr "это не переменная этой функции или её м�
 msgid "other tools in the program, such as a profiler, take all places for it"
 msgstr "все места для этого заняты другими инструментами программы, например профилировщиком"
 
-msgid "Cannot stop when {name} changes: {reason}"
-msgstr "Не удаётся остановиться при изменении {name}: {reason}"
-
 msgid "The program stops when {name} changes."
 msgstr "Программа остановится, когда изменится {name}."
+
+msgid "Cannot stop when {name} changes: {reason}"
+msgstr "Не удаётся остановиться при изменении {name}: {reason}"
 
 msgid "{function} returned: {name} is no longer watched"
 msgstr "{function} завершилась: наблюдение за {name} прекращено"
@@ -5807,11 +7070,17 @@ msgstr "Значение изменилось"
 msgid "Show the Line"
 msgstr "Показать строку"
 
+msgid "Show Values"
+msgstr "Показать значения"
+
 msgid "Set Value…"
 msgstr "Задать значение…"
 
 msgid "Copy Value"
 msgstr "Копировать значение"
+
+msgid "Copy as Python Code"
+msgstr "Копировать как код Python"
 
 msgid "Copy as Expression"
 msgstr "Копировать как выражение"
@@ -5819,11 +7088,23 @@ msgstr "Копировать как выражение"
 msgid "View Value"
 msgstr "Просмотреть значение"
 
+msgid "View Value as Tree"
+msgstr "Показать значение деревом"
+
 msgid "Remove Watch"
 msgstr "Удалить наблюдаемое"
 
 msgid "Stop When Value Changes"
 msgstr "Останавливаться при изменении значения"
+
+msgid "Show Recorded Values"
+msgstr "Показать записанные значения"
+
+msgid "Stop Recording Values"
+msgstr "Прекратить запись значений"
+
+msgid "Record Values"
+msgstr "Записывать значения"
 
 msgid "Thread {id}"
 msgstr "Поток {id}"
@@ -5842,6 +7123,15 @@ msgstr "Значение {name} скопировано"
 
 msgid "unexpected reply"
 msgstr "неожиданный ответ"
+
+msgid "Copied {expression} as Python code"
+msgstr "{expression} скопировано как код Python"
+
+msgid "Copied {expression} as Python code. {n} values in it have no code: they are left as TODO names, with comments on what stood there."
+msgstr "{expression} скопировано как код Python. Значений без кода: {n}; они оставлены как имена TODO с комментариями о том, что там стояло."
+
+msgid "Cannot copy {expression} as Python code: {error}"
+msgstr "Не удалось скопировать {expression} как код Python: {error}"
 
 msgid "Copied {expression}"
 msgstr "Скопировано: {expression}"
@@ -5932,9 +7222,6 @@ msgstr "Вычислить выражение  Alt+F8"
 
 msgid "View Breakpoints  Ctrl+Shift+F8"
 msgstr "Показать точки останова  Ctrl+Shift+F8"
-
-msgid "Debugger"
-msgstr "Отладчик"
 
 msgid "Console"
 msgstr "Консоль"
@@ -6173,6 +7460,15 @@ msgstr "Все файлы перезагружены с диска"
 msgid "{file} was deleted on disk; its tab was closed"
 msgstr "{file} удалён на диске; его вкладка закрыта"
 
+msgid "'{model}' has no field '{name}'"
+msgstr "У «{model}» нет поля «{name}»"
+
+msgid "The field has no lookup '{name}'"
+msgstr "У поля нет lookup «{name}»"
+
+msgid "types of Django's models"
+msgstr "типы моделей Django"
+
 msgid "This is for PowerShell, which the Terminal does not have here"
 msgstr "Это для PowerShell, которого здесь нет в терминале"
 
@@ -6299,9 +7595,6 @@ msgstr "Теги"
 msgid "ID"
 msgstr "ID"
 
-msgid "Size"
-msgstr "Размер"
-
 msgid "Created"
 msgstr "Создан"
 
@@ -6395,6 +7688,87 @@ msgstr "Искать снова"
 msgid "The file is no longer there: look for duplicates again"
 msgstr "Файла там больше нет: поищите дубликаты ещё раз"
 
+msgid "Waiting for administrator rights to save {file}…"
+msgstr "Ожидание прав администратора для сохранения {file}…"
+
+msgid "{file} is saved with administrator rights"
+msgstr "{file} сохранён с правами администратора"
+
+msgid "the administrator rights were not given"
+msgstr "права администратора не были выданы"
+
+msgid "the system has no way to ask for administrator rights"
+msgstr "в системе нет способа запросить права администратора"
+
+msgid "it changed on disk"
+msgstr "он изменился на диске"
+
+msgid "the path leads to another file or a link"
+msgstr "путь ведёт к другому файлу или ссылке"
+
+msgid "the text to write was changed by another program"
+msgstr "другая программа изменила текст, который нужно записать"
+
+msgid "it cannot be written even with administrator rights"
+msgstr "его не записать даже с правами администратора"
+
+msgid "{file} is not saved: {why}. Your text is still here."
+msgstr "{file} не сохранён: {why}. Ваш текст остался здесь."
+
+msgid "Open a text file to see its encoding"
+msgstr "Откройте текстовый файл, чтобы увидеть его кодировку"
+
+msgid "{file} is saved in {encoding} now"
+msgstr "{file} теперь сохранён в {encoding}"
+
+msgid "{file} is read as {encoding}"
+msgstr "{file} читается как {encoding}"
+
+msgid "now"
+msgstr "сейчас"
+
+msgid "likely"
+msgstr "вероятно"
+
+msgid "Reload reads the file again in this encoding. Convert keeps the text and saves the file in it."
+msgstr "«Перезагрузить» читает файл заново в этой кодировке. «Преобразовать» сохраняет текст и записывает файл в ней."
+
+msgid "Encoding of {file}"
+msgstr "Кодировка {file}"
+
+msgid "Convert"
+msgstr "Преобразовать"
+
+msgid "Reload"
+msgstr "Перезагрузить"
+
+msgid "manage.py was not found"
+msgstr "manage.py не найден"
+
+msgid "manage.py names no settings module"
+msgstr "в manage.py не указан модуль настроек"
+
+msgid "it did not end in {n} seconds"
+msgstr "не завершилось за {n} секунд"
+
+msgid "Put the caret in a model of Django, SQLAlchemy or SQLModel"
+msgstr "Поставьте курсор в модель Django, SQLAlchemy или SQLModel"
+
+msgid "the project is in restricted mode"
+msgstr "проект в ограниченном режиме"
+
+msgid "Reading the project for {name}…"
+msgstr "Чтение проекта для {name}…"
+
+msgid "The model has its migration already"
+msgstr "У модели уже есть миграция"
+
+msgid "No migration was made: {error}"
+msgstr "Миграция не создана: {error}"
+
+msgid "Schemas, Routes and Tests for {name}"
+msgstr "Схемы, маршруты и тесты для {name}"
+
 msgid "Line {line}: the variable itself goes to {call}. Check that an Enum may arrive there"
 msgstr "Строка {line}: сама переменная передаётся в {call}. Проверьте, что туда можно передать Enum"
 
@@ -6431,9 +7805,6 @@ msgstr "Преобразовать в Enum"
 msgid "Class name"
 msgstr "Имя класса"
 
-msgid "Convert"
-msgstr "Преобразовать"
-
 msgid "'{name}' is not in the project's .env files"
 msgstr "«{name}» нет в файлах .env проекта"
 
@@ -6463,6 +7834,219 @@ msgstr "Нечего переименовывать"
 
 msgid "The run configuration '{config}' sets '{name}' too: rename it there"
 msgstr "Конфигурация запуска «{config}» тоже задаёт «{name}»: переименуйте там"
+
+msgid "the rest is not in the snapshot"
+msgstr "остального в снимке нет"
+
+msgid "The source of this function was not found when the snapshot was made"
+msgstr "Исходный код этой функции не был найден, когда делался снимок"
+
+msgid "No variables"
+msgstr "Переменных нет"
+
+msgid "This is all that goes into the file. Secrets that are recognized are hidden; look it through before you share it."
+msgstr "Это всё, что попадёт в файл. Распознанные секреты скрыты; просмотрите его перед тем, как делиться."
+
+msgid "Show as Text"
+msgstr "Показать как текст"
+
+msgid "Save…"
+msgstr "Сохранить…"
+
+msgid "A snapshot is made while the debugger is paused on an exception"
+msgstr "Снимок делается, когда отладчик остановлен на исключении"
+
+msgid "Reading the state of the program…"
+msgstr "Чтение состояния программы…"
+
+msgid "The program went on before its state was read"
+msgstr "Программа продолжила работу раньше, чем было прочитано её состояние"
+
+msgid "The snapshot is not saved yet"
+msgstr "Снимок ещё не сохранён"
+
+msgid "Error Snapshot"
+msgstr "Снимок ошибки"
+
+msgid "{file} is not in this project"
+msgstr "{file} не входит в этот проект"
+
+msgid "it is too big for an error snapshot"
+msgstr "он слишком велик для снимка ошибки"
+
+msgid "it is not an error snapshot"
+msgstr "это не снимок ошибки"
+
+msgid "a newer version of Litebrisk IDE made it"
+msgstr "его создала более новая версия Litebrisk IDE"
+
+msgid "Cannot open {file}: {e}"
+msgstr "Не удалось открыть {file}: {e}"
+
+msgid "Choose the script to start"
+msgstr "Выберите скрипт для запуска"
+
+msgid "There is no file or folder {path}"
+msgstr "Нет файла или папки {path}"
+
+msgid "Windows needs an .ico file for the icon"
+msgstr "Windows требуется файл .ico для значка"
+
+msgid "The name has characters a file name cannot have"
+msgstr "В имени есть символы, недопустимые в имени файла"
+
+msgid "The program needs the module {module}, which PyInstaller did not see: it is imported by name while the program runs. Add it to the modules and build again."
+msgstr "Программе нужен модуль {module}, который PyInstaller не увидел: он импортируется по имени во время работы. Добавьте его в модули и соберите снова."
+
+msgid "The module {module} was asked for and is not installed in the project's environment. Install it, or take it out of the modules if its name is wrong."
+msgstr "Модуль {module} запрошен и не установлен в окружении проекта. Установите его или уберите из модулей, если имя неверно."
+
+msgid "The program did not find {path}. Add it to the files and folders. In the program, build its path from the folder of the script (Path(__file__).parent), not from the current folder."
+msgstr "Программа не нашла {path}. Добавьте это в файлы и папки. В программе стройте путь от папки скрипта (Path(__file__).parent), а не от текущей папки."
+
+msgid "PyInstaller did not find {path}, which was to be added."
+msgstr "PyInstaller не нашёл {path}, который нужно было добавить."
+
+msgid "The antivirus stopped the build or removed the result. It often takes programs packed into one file for a threat: build a folder instead of one file, or allow the dist folder in the antivirus."
+msgstr "Антивирус остановил сборку или удалил результат. Он часто принимает программы, упакованные в один файл, за угрозу: соберите папку вместо одного файла или разрешите папку dist в антивирусе."
+
+msgid "The old result cannot be replaced: it is running, or its folder is open in another program."
+msgstr "Старый результат нельзя заменить: он запущен или его папка открыта в другой программе."
+
+msgid "{path} cannot be replaced: it is running, or its folder is open in another program."
+msgstr "{path} нельзя заменить: он запущен или его папка открыта в другой программе."
+
+msgid "The icon cannot be used. Windows needs an .ico file; other pictures are turned into one only when Pillow is installed."
+msgstr "Значок нельзя использовать. Windows требуется файл .ico; другие изображения преобразуются в него, только когда установлен Pillow."
+
+msgid "This Python was built without a shared library, and PyInstaller needs one. Use the Python of the system or of uv, or build yours with --enable-shared."
+msgstr "Этот Python собран без разделяемой библиотеки, а PyInstaller она нужна. Возьмите Python системы или uv либо соберите свой с --enable-shared."
+
+msgid "PyInstaller went too deep into the imports. Large libraries that the program does not use can be left out with --exclude-module in the parameters of the run configuration."
+msgstr "PyInstaller зашёл слишком глубоко в импорты. Крупные библиотеки, которыми программа не пользуется, можно исключить через --exclude-module в параметрах конфигурации запуска."
+
+msgid "The disk is full."
+msgstr "Диск заполнен."
+
+msgid "Cannot remember the choices: {error}"
+msgstr "Не удалось запомнить выбор: {error}"
+
+msgid "The project's interpreter is on another machine: choose a local one to build an executable for this computer"
+msgstr "Интерпретатор проекта находится на другой машине: выберите локальный, чтобы собрать исполняемый файл для этого компьютера"
+
+msgid "Choose"
+msgstr "Выбрать"
+
+msgid "One file"
+msgstr "Один файл"
+
+msgid "Folder"
+msgstr "Папка"
+
+msgid "easy to hand over; unpacks itself on every start"
+msgstr "легко передать; распаковывается при каждом старте"
+
+msgid "starts at once; the whole folder is handed over"
+msgstr "запускается сразу; передаётся вся папка"
+
+msgid "no console: its prints and errors are not seen"
+msgstr "без консоли: вывод и ошибки не видны"
+
+msgid "a program for the terminal, or one still being tested"
+msgstr "программа для терминала или ещё тестируемая"
+
+msgid "Build an Executable"
+msgstr "Сборка исполняемого файла"
+
+msgid "Script:"
+msgstr "Скрипт:"
+
+msgid "main.py (relative to the project)"
+msgstr "main.py (относительно проекта)"
+
+msgid "as the script"
+msgstr "как у скрипта"
+
+msgid "Result:"
+msgstr "Результат:"
+
+msgid "Kind:"
+msgstr "Вид:"
+
+msgid "Icon:"
+msgstr "Значок:"
+
+msgid "none (.ico)"
+msgstr "нет (.ico)"
+
+msgid "none"
+msgstr "нет"
+
+msgid "Files and folders:"
+msgstr "Файлы и папки:"
+
+msgid "assets;config.json (what the program reads)"
+msgstr "assets;config.json (то, что читает программа)"
+
+msgid "Also these modules:"
+msgstr "Также эти модули:"
+
+msgid "only when the program misses one: package.plugin"
+msgstr "только если программа не находит модуль: package.plugin"
+
+msgid "PyInstaller makes {path}"
+msgstr "PyInstaller создаст {path}"
+
+msgid "Build"
+msgstr "Собрать"
+
+msgid "The Program Failed"
+msgstr "Программа завершилась с ошибкой"
+
+msgid "The Executable Is Ready"
+msgstr "Исполняемый файл готов"
+
+msgid "The Build Failed"
+msgstr "Сборка не удалась"
+
+msgid "{path} ended with exit code {code}."
+msgstr "{path} завершился с кодом выхода {code}."
+
+msgid "PyInstaller did not make the program. Its output is in the Run window."
+msgstr "PyInstaller не создал программу. Его вывод — в окне запуска."
+
+msgid "A program without a console shows no error. Build it with a console to see what is wrong."
+msgstr "Программа без консоли не показывает ошибок. Соберите её с консолью, чтобы увидеть, что не так."
+
+msgid "Its output is in the Run window: the last lines say why."
+msgstr "Вывод — в окне запуска: причина в последних строках."
+
+msgid "No usual reason is recognized: look for the first line with ERROR."
+msgstr "Обычная причина не распознана: найдите первую строку с ERROR."
+
+msgid "On another computer Windows may warn about an unknown publisher: the file has no signature."
+msgstr "На другом компьютере Windows может предупредить о неизвестном издателе: у файла нет подписи."
+
+msgid "Show in Explorer"
+msgstr "Показать в проводнике"
+
+msgid "Show in Files"
+msgstr "Показать в файловом менеджере"
+
+msgid "Change the Choices…"
+msgstr "Изменить выбор…"
+
+msgid "Add and Build Again"
+msgstr "Добавить и собрать снова"
+
+msgid "Explain: {what}"
+msgstr "Объяснить: {what}"
+
+msgid "Python code can be explained: put the caret in it"
+msgstr "Объяснить можно код Python: поставьте в него курсор"
+
+msgid "Nothing here needs an explanation Litebrisk IDE has"
+msgstr "Здесь нет ничего, для чего у Litebrisk IDE есть объяснение"
 
 msgid "{browser} did not finish in {n} seconds"
 msgstr "{browser} не успел закончить за {n} с"
@@ -6665,14 +8249,35 @@ msgstr "Заменено: {occurrences} в {files}"
 msgid "; cancelled, {files} left unchanged"
 msgstr "; отменено, файлов без изменений: {files}"
 
-msgid " and {n} more"
-msgstr " и ещё {n}"
-
 msgid "; could not change: {files}"
 msgstr "; не удалось изменить: {files}"
 
 msgid "; changed meanwhile, left alone: {files}"
 msgstr "; изменены за это время, не тронуты: {files}"
+
+msgid "; {matches} left alone: {why}"
+msgstr "; не тронуто: {matches} — {why}"
+
+msgid " and {n} more"
+msgstr " и ещё {n}"
+
+msgid "More than {n} matches: narrow the search before replacing"
+msgstr "Больше {n} совпадений: сузьте поиск перед заменой"
+
+msgid "Nothing is ticked"
+msgstr "Ничего не отмечено"
+
+msgid "Replace All is still running: wait for it, or cancel it in the status bar"
+msgstr "Замена всех ещё выполняется: дождитесь её или отмените в строке состояния"
+
+msgid "Replacing in files…"
+msgstr "Замена в файлах…"
+
+msgid "Replace in Files is undone in {files}"
+msgstr "Замена в файлах отменена в {files}"
+
+msgid "; changed since, left alone: {files}"
+msgstr "; изменены позже и не тронуты: {files}"
 
 msgid "1 file"
 msgstr "1 файл"
@@ -6680,17 +8285,14 @@ msgstr "1 файл"
 msgid "Indexing…"
 msgstr "Индексация…"
 
+msgid "too large"
+msgstr "слишком большой"
+
+msgid "not UTF-8"
+msgstr "не UTF-8"
+
 msgid "“{query}” in Project"
 msgstr "«{query}» в проекте"
-
-msgid "More than {n} matches: narrow the search before replacing"
-msgstr "Больше {n} совпадений: сузьте поиск перед заменой"
-
-msgid "Replace All is still running: wait for it, or cancel it in the status bar"
-msgstr "Замена всех ещё выполняется: дождитесь её или отмените в строке состояния"
-
-msgid "Replacing in files…"
-msgstr "Замена в файлах…"
 
 msgid "Cancelling Replace All…"
 msgstr "Отмена замены всех…"
@@ -6719,14 +8321,17 @@ msgstr "В проекте"
 msgid "Directory: {dir}"
 msgstr "Каталог: {dir}"
 
-msgid "Confirm: replace {n} in {files} files"
-msgstr "Подтвердите: заменить {n} в файлах: {files}"
+msgid "Confirm: replace {n} in {files}"
+msgstr "Подтвердить: заменить {n} в {files}"
 
 msgid "Replace with"
 msgstr "Заменить на"
 
 msgid "Text to find"
 msgstr "Искомый текст"
+
+msgid "Not searched, so not changed: {files}"
+msgstr "Не просмотрены и потому не изменены: {files}"
 
 msgid "open"
 msgstr "открыть"
@@ -6736,6 +8341,12 @@ msgstr "открыть в окне поиска"
 
 msgid "next field"
 msgstr "следующее поле"
+
+msgid "tick or untick"
+msgstr "отметить или снять отметку"
+
+msgid "the whole file"
+msgstr "весь файл"
 
 msgid "close"
 msgstr "закрыть"
@@ -6754,6 +8365,9 @@ msgstr "Использования в коде"
 
 msgid "Usages in comments and strings"
 msgstr "Использования в комментариях и строках"
+
+msgid "Possible usages"
+msgstr "Возможные использования"
 
 msgid "Do Refactor"
 msgstr "Выполнить рефакторинг"
@@ -6958,6 +8572,9 @@ msgstr "из полей класса"
 
 msgid "Property '{name}'"
 msgstr "Свойство «{name}»"
+
+msgid "for the API, with a preview"
+msgstr "для API, с предпросмотром"
 
 msgid "Generate"
 msgstr "Сгенерировать"
@@ -7187,6 +8804,45 @@ msgstr "Двойной щелчок"
 msgid "Show Diff with Working Tree"
 msgstr "Показать различия с рабочим деревом"
 
+msgid "Open a file to see who knows it"
+msgstr "Откройте файл, чтобы увидеть, кто его знает"
+
+msgid "The file is not in the project's Git repository"
+msgstr "Файла нет в репозитории Git проекта"
+
+msgid "Who Knows Lines {from}–{to} of {file}"
+msgstr "Кто знает строки {from}–{to} в {file}"
+
+msgid "Who Knows {file}"
+msgstr "Кто знает {file}"
+
+msgid "Reading the history…"
+msgstr "Чтение истории…"
+
+msgid "Nobody yet: this is in no commit"
+msgstr "Пока никто: этого нет ни в одном коммите"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Current text"
+msgstr "Нынешний текст"
+
+msgid "Commits in a year"
+msgstr "Коммитов за год"
+
+msgid "Last touched"
+msgstr "Последнее изменение"
+
+msgid "The text of the {n} longest of {all} files was read"
+msgstr "Прочитан текст самых длинных файлов: {n} из {all}"
+
+msgid "Lines not committed yet: {n}"
+msgstr "Ещё не закоммиченных строк: {n}"
+
+msgid "From the local history only. A .mailmap file joins the addresses of one person."
+msgstr "Только по локальной истории. Файл .mailmap объединяет адреса одного человека."
+
 msgid "Show History for Selection (lines {from}–{to})"
 msgstr "Показать историю выделения (строки {from}–{to})"
 
@@ -7295,6 +8951,153 @@ msgstr "Файлов закоммичено: {n}: {subject} ({commit})"
 msgid "{n} files committed: {subject} ({commit})"
 msgstr "Файлов закоммичено: {n}: {subject} ({commit})"
 
+msgid "1 operation not finished"
+msgstr "1 операция не завершена"
+
+msgid "1 branch not pushed"
+msgstr "1 ветка не отправлена"
+
+msgid "{n} branches not pushed"
+msgstr "Неотправленных веток: {n}"
+
+msgid "1 old branch"
+msgstr "1 старая ветка"
+
+msgid "{n} old branches"
+msgstr "Старых веток: {n}"
+
+msgid "1 old stash"
+msgstr "1 старый stash"
+
+msgid "{n} old stashes"
+msgstr "Старых stash: {n}"
+
+msgid "1 worktree"
+msgstr "1 рабочее дерево"
+
+msgid "{n} worktrees"
+msgstr "Рабочих деревьев: {n}"
+
+msgid "Cannot tell what would be lost: {error}"
+msgstr "Нельзя определить, что будет потеряно: {error}"
+
+msgid "Clean Up"
+msgstr "Очистить"
+
+msgid "Forgotten Work"
+msgstr "Забытая работа"
+
+msgid "Looking through the repository…"
+msgstr "Просмотр репозитория…"
+
+msgid "Nothing is forgotten here: no old branches or stashes, and nothing unfinished"
+msgstr "Здесь ничего не забыто: нет старых веток и stash и нет незавершённого"
+
+msgid "Old: merged branches after a week, others after two months, stashes after two weeks."
+msgstr "Старые: влитые ветки через неделю, остальные через два месяца, stash через две недели."
+
+msgid "Not finished"
+msgstr "Не завершено"
+
+msgid "A {operation} is not finished"
+msgstr "Не завершено: {operation}"
+
+msgid "commit it, or abort it in a terminal"
+msgstr "закоммитьте или прервите в терминале"
+
+msgid "of {branch}"
+msgstr "ветки {branch}"
+
+msgid "Continue or Abort…"
+msgstr "Продолжить или прервать…"
+
+msgid "A rebase is not finished"
+msgstr "Rebase не завершён"
+
+msgid "Commits that are on no remote"
+msgstr "Коммиты, которых нет ни на одном удалённом репозитории"
+
+msgid "1 commit"
+msgstr "1 коммит"
+
+msgid "{n} commits"
+msgstr "Коммитов: {n}"
+
+msgid "Delete All Merged…"
+msgstr "Удалить все влитые…"
+
+msgid "Old branches"
+msgstr "Старые ветки"
+
+msgid "merged"
+msgstr "влита"
+
+msgid "its commits are on another branch too"
+msgstr "её коммиты есть и в другой ветке"
+
+msgid "1 commit that is nowhere else"
+msgstr "1 коммит, которого больше нигде нет"
+
+msgid "{n} commits that are nowhere else"
+msgstr "Коммитов, которых больше нигде нет: {n}"
+
+msgid "Old stashes"
+msgstr "Старые stash"
+
+msgid "Drop…"
+msgstr "Удалить…"
+
+msgid "Stashes…"
+msgstr "Stash…"
+
+msgid "Copies of pull requests"
+msgstr "Копии пул-реквестов"
+
+msgid "Remove…"
+msgstr "Удалить…"
+
+msgid "Worktrees"
+msgstr "Рабочие деревья"
+
+msgid "its folder is gone"
+msgstr "папки больше нет"
+
+msgid "This commit is on no other branch and goes with it:"
+msgstr "Этого коммита нет ни в одной другой ветке, и он исчезнет вместе с ней:"
+
+msgid "These {n} commits are on no other branch and go with it:"
+msgstr "Этих коммитов ({n}) нет ни в одной другой ветке, и они исчезнут вместе с ней:"
+
+msgid "Delete the branch {branch}?"
+msgstr "Удалить ветку {branch}?"
+
+msgid "Delete Anyway"
+msgstr "Всё равно удалить"
+
+msgid "Delete {n} merged branches? Their commits are in the main or the current branch."
+msgstr "Удалить влитые ветки ({n})? Их коммиты есть в основной или текущей ветке."
+
+msgid "Drop the stash “{subject}”?"
+msgstr "Удалить stash «{subject}»?"
+
+msgid "Changes in these files go with it:"
+msgstr "Вместе с ним исчезнут изменения в этих файлах:"
+
+msgid "Git › Undo Git Action brings it back, until Git cleans up what nothing points to (weeks later)."
+msgstr "Git › Отменить действие Git вернёт это, пока Git не очистил то, на что ничего не ссылается (через несколько недель)."
+
+msgid "{branch} has new commits since: look at it again"
+msgstr "В {branch} с тех пор появились новые коммиты: посмотрите на неё снова"
+
+msgid "Deleted the branch {branch}"
+msgstr "Ветка {branch} удалена"
+
+msgid "Deleted {n} branches"
+msgstr "Удалено веток: {n}"
+
+msgid "Dropped the stash “{subject}”"
+msgstr "Stash «{subject}» удалён"
+
 msgid "All branches"
 msgstr "Все ветки"
 
@@ -7340,9 +9143,6 @@ msgstr "Дата"
 msgid "Paths: {paths}"
 msgstr "Пути: {paths}"
 
-msgid "Paths"
-msgstr "Пути"
-
 msgid "Cherry-Pick"
 msgstr "Cherry-Pick"
 
@@ -7360,6 +9160,9 @@ msgstr "Отменить коммит"
 
 msgid "Interactively Rebase from Here…"
 msgstr "Интерактивный Rebase отсюда…"
+
+msgid "Split Commit…"
+msgstr "Разделить коммит…"
 
 msgid "It Is Broken Here"
 msgstr "Здесь сломано"
@@ -7556,6 +9359,123 @@ msgstr "Есть незакоммиченные изменения. Они бу�
 msgid "P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel"
 msgstr "P R E S F D — задать действие · Alt+↑↓ — переместить · Tab — сообщение · Ctrl+Enter — начать · Esc — отмена"
 
+msgid "spacing and blank lines only"
+msgstr "только пробелы и пустые строки"
+
+msgid "dependencies with their lock file"
+msgstr "зависимости вместе с lock-файлом"
+
+msgid "a rename with its uses"
+msgstr "переименование вместе с использованиями"
+
+msgid "files that belong together"
+msgstr "файлы, которые связаны друг с другом"
+
+msgid "settings"
+msgstr "настройки"
+
+msgid "translations"
+msgstr "переводы"
+
+msgid "documentation"
+msgstr "документация"
+
+msgid "{file} (new)"
+msgstr "{file} (новый)"
+
+msgid "{file} (deleted)"
+msgstr "{file} (удалён)"
+
+msgid "{file} (was {old})"
+msgstr "{file} (был {old})"
+
+msgid "{file} (whole file)"
+msgstr "{file} (весь файл)"
+
+msgid "binary"
+msgstr "двоичный"
+
+msgid "Check the changes to split in the Commit window first"
+msgstr "Сначала отметьте изменения для разделения в окне коммита"
+
+msgid "Cannot split it: {error}"
+msgstr "Не удалось разделить: {error}"
+
+msgid "The commits together are not the original change"
+msgstr "Вместе коммиты не равны исходному изменению"
+
+msgid "Commit {n} has no message"
+msgstr "У коммита {n} нет сообщения"
+
+msgid "Not committed yet. This should not be in a commit: {what}"
+msgstr "Ещё не закоммичено. Этого не должно быть в коммите: {what}"
+
+msgid "the {hook} hook stopped it, and the branch is as it was. {output}"
+msgstr "хук {hook} остановил операцию, ветка осталась как была. {output}"
+
+msgid "Split into Commits"
+msgstr "Разделение на коммиты"
+
+msgid "Split Commit"
+msgstr "Разделение коммита"
+
+msgid "Reading the changes…"
+msgstr "Чтение изменений…"
+
+msgid "Adding the commits up…"
+msgstr "Сложение коммитов…"
+
+msgid "{n} of {all} changes are in the commits: together they are the original exactly"
+msgstr "В коммитах изменений: {n} из {all}; вместе они в точности равны исходному"
+
+msgid "{n} of {all} changes are in the commits, the others stay local: together they are the original exactly"
+msgstr "В коммитах изменений: {n} из {all}, остальные остаются локальными; вместе они в точности равны исходному"
+
+msgid "Committing…"
+msgstr "Выполняется коммит…"
+
+msgid "Make the Commits"
+msgstr "Создать коммиты"
+
+msgid "Proposed by simple rules, from the first commit to the last. Drag a change to the commit it belongs to; Ctrl+click takes several."
+msgstr "Предложено по простым правилам, от первого коммита к последнему. Перетащите изменение в нужный коммит; Ctrl+щелчок выбирает несколько."
+
+msgid "Message of commit {n}"
+msgstr "Сообщение коммита {n}"
+
+msgid "New Commit"
+msgstr "Новый коммит"
+
+msgid "Join with the One Above"
+msgstr "Объединить с верхним"
+
+msgid "The commits after it are written again with the same content: {n}"
+msgstr "Коммиты после него записываются заново с тем же содержимым: {n}"
+
+msgid "There are signed commits among them: the new ones will not be signed"
+msgstr "Среди них есть подписанные коммиты: новые не будут подписаны"
+
+msgid "Alt+↑↓ move · N new commit · J join · Tab message · Ctrl+Enter commit · Esc close"
+msgstr "Alt+↑↓ переместить · N новый коммит · J объединить · Tab сообщение · Ctrl+Enter коммит · Esc закрыть"
+
+msgid "(no message)"
+msgstr "(нет сообщения)"
+
+msgid "Stays as local changes"
+msgstr "Остаётся локальными изменениями"
+
+msgid "{n} changes"
+msgstr "Изменений: {n}"
+
+msgid "Select a change to see it"
+msgstr "Выберите изменение, чтобы увидеть его"
+
+msgid "A binary file, or not UTF-8 text: it goes whole"
+msgstr "Двоичный файл или текст не в UTF-8: переносится целиком"
+
+msgid "… and {n} more lines"
+msgstr "… и ещё строк: {n}"
+
 msgid "No local changes to stash"
 msgstr "Нет локальных изменений для сохранения в stash"
 
@@ -7624,9 +9544,6 @@ msgstr "Enter — создать · Alt+U — неотслеживаемые · 
 
 msgid "Create Stash"
 msgstr "Создать stash"
-
-msgid "new"
-msgstr "новый"
 
 msgid "Apply, keep"
 msgstr "Применить, оставить"
@@ -7829,9 +9746,6 @@ msgstr "Изменён {n} файл"
 msgid "{n} files changed"
 msgstr "Изменено файлов: {n}"
 
-msgid "{n} commits"
-msgstr "Коммитов: {n}"
-
 msgid "Tag {name}"
 msgstr "Тег {name}"
 
@@ -7928,9 +9842,6 @@ msgstr "Рабочие деревья с исчезнувшими папками
 msgid "Prune"
 msgstr "Очистка списка"
 
-msgid "Worktrees"
-msgstr "Рабочие деревья"
-
 msgid "Remove the folder {path}?"
 msgstr "Удалить папку {path}?"
 
@@ -7946,9 +9857,6 @@ msgstr "Всё равно удалить"
 msgid "bare repository"
 msgstr "bare-репозиторий"
 
-msgid "its folder is gone"
-msgstr "папки больше нет"
-
 msgid "this window"
 msgstr "это окно"
 
@@ -7960,9 +9868,6 @@ msgstr "заблокировано: {reason}"
 
 msgid "main"
 msgstr "основное"
-
-msgid "Remove…"
-msgstr "Удалить…"
 
 msgid "A new branch, or one that exists already"
 msgstr "Новая ветка или уже существующая"
@@ -8080,9 +9985,6 @@ msgstr "Супертипы «{name}»"
 
 msgid "Subtypes of '{name}'"
 msgstr "Подтипы «{name}»"
-
-msgid "none"
-msgstr "нет"
 
 msgid "Local History: open a file first"
 msgstr "Локальная история: сначала откройте файл"
@@ -8233,9 +10135,6 @@ msgstr "{workflow} в {branch}: {state} ({time})"
 
 msgid "Enter a title"
 msgstr "Введите заголовок"
-
-msgid "Sending…"
-msgstr "Отправка…"
 
 msgid "Creates the branch and remembers the open files, so that Open Task brings them back. Nothing is sent"
 msgstr "Создаёт ветку и запоминает открытые файлы, чтобы «Открыть задачу» вернула их. Ничего не отправляется"
@@ -8675,6 +10574,12 @@ msgstr "{package} не установлен в {env}. Установить ег�
 msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
 msgstr "Анализ кода выключен: ty не установлен в {env}. Установить его для типов, навигации и быстрых исправлений?"
 
+msgid "{package} is not installed in {env}. Install it and build '{name}'?"
+msgstr "{package} не установлен в {env}. Установить и собрать «{name}»?"
+
+msgid "{package} is not installed in {env}. Install it to release the package?"
+msgstr "{package} не установлен в {env}. Установить, чтобы выпустить пакет?"
+
 msgid "{package} is not installed in {env}. Install it to run the project's hooks?"
 msgstr "{package} не установлен в {env}. Установить его, чтобы запускать хуки проекта?"
 
@@ -8744,9 +10649,6 @@ msgstr "Сбросить все сочетания клавиш"
 msgid "{n} changed action(s) back to the defaults"
 msgstr "Изменённых действий возвращено к значениям по умолчанию: {n}"
 
-msgid "changed"
-msgstr "изменено"
-
 msgid "Add Keyboard Shortcut…"
 msgstr "Добавить сочетание клавиш…"
 
@@ -8804,6 +10706,75 @@ msgstr "Уже используется для: {actions}; Enter заберёт 
 msgid "Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."
 msgstr "До двух нажатий (Ctrl+K, Ctrl+C). Enter применяет, Esc отменяет, третье нажатие начинает заново."
 
+msgid "new file"
+msgstr "новый файл"
+
+msgid "deleted"
+msgstr "удалён"
+
+msgid "changed, and changed again since the test failed"
+msgstr "изменён, и снова изменён после падения теста"
+
+msgid "changed; the text it had is neither in Git nor in Local History"
+msgstr "изменён; прежнего текста нет ни в Git, ни в локальной истории"
+
+msgid "only removed lines, or lines in another order"
+msgstr "только удалённые строки или строки в другом порядке"
+
+msgid "{n} changed line"
+msgstr "Изменена {n} строка"
+
+msgid "{n} changed lines"
+msgstr "Изменено строк: {n}"
+
+msgid "{n} more"
+msgstr "ещё {n}"
+
+msgid "Changed code this test uses"
+msgstr "Изменённый код, который использует этот тест"
+
+msgid "Other changed files"
+msgstr "Другие изменённые файлы"
+
+msgid "Python"
+msgstr "Python"
+
+msgid "Packages"
+msgstr "Пакеты"
+
+msgid "installed since: {version}"
+msgstr "с тех пор установлено: {version}"
+
+msgid "not installed any more: {version}"
+msgstr "больше не установлено: {version}"
+
+msgid "Environment variables"
+msgstr "Переменные окружения"
+
+msgid "set since"
+msgstr "задана с тех пор"
+
+msgid "not set any more"
+msgstr "больше не задана"
+
+msgid "another value"
+msgstr "другое значение"
+
+msgid "The files, the packages, the environment variables and Python are the same. The test can depend on time, on the order of the tests, on the network or on something else outside the project."
+msgstr "Файлы, пакеты, переменные окружения и Python те же. Тест может зависеть от времени, порядка тестов, сети или чего-то ещё вне проекта."
+
+msgid "passed {passed}, failed {failed}"
+msgstr "успех {passed}, сбой {failed}"
+
+msgid "Comparing with the last good run…"
+msgstr "Сравнение с последним успешным запуском…"
+
+msgid "Since It Passed: {name}"
+msgstr "С последнего успеха: {name}"
+
+msgid "This test has not passed here since Litebrisk IDE keeps its runs, or a file changed while it ran"
+msgstr "Этот тест ещё не проходил здесь за то время, что Litebrisk IDE хранит запуски, или файл изменился во время его выполнения"
+
 msgid "Default Layout"
 msgstr "Раскладка по умолчанию"
 
@@ -8840,6 +10811,15 @@ msgstr "Не удалось прочитать раскладки: {error}"
 msgid "Layout: {name}"
 msgstr "Раскладка: {name}"
 
+msgid "{action} needs a project: Open Folder as Project starts it"
+msgstr "Действию «{action}» нужен проект: «Открыть папку как проект» создаст его"
+
+msgid "Open a file of the folder first"
+msgstr "Сначала откройте файл из этой папки"
+
+msgid "Open {folder} as Project"
+msgstr "Открыть {folder} как проект"
+
 msgid "Done, no value"
 msgstr "Готово, значения нет"
 
@@ -8854,9 +10834,6 @@ msgstr "выполняет в ядре ноутбука"
 
 msgid "runs it in the Python Console"
 msgstr "выполняет в консоли Python"
-
-msgid "The kernel is not running: run a cell first"
-msgstr "Ядро не запущено: сначала выполните ячейку"
 
 msgid "Stopped here"
 msgstr "Остановлено здесь"
@@ -8896,6 +10873,24 @@ msgstr "Переименование без ty работает для лока�
 
 msgid "Rename '{name}': type the new name ({n} occurrence(s) in the function), Esc when done"
 msgstr "Переименование «{name}»: введите новое имя (вхождений в функции: {n}), по завершении нажмите Esc"
+
+msgid "Copy Path"
+msgstr "Копировать путь"
+
+msgid "Put the caret on a line of a log first, or select one in the Run window"
+msgstr "Сначала поставьте курсор на строку журнала или выделите её в окне запуска"
+
+msgid "Looking for the code that wrote the line…"
+msgstr "Поиск кода, написавшего строку…"
+
+msgid "Places that can have written the line: {n}"
+msgstr "Места, которые могли написать эту строку: {n}"
+
+msgid "No logging or print call of the project has a message that fits this line"
+msgstr "Ни у одного вызова logging или print в проекте нет сообщения, подходящего под эту строку"
+
+msgid "Code That Can Have Written the Line"
+msgstr "Код, который мог написать строку"
 
 msgid "Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter"
 msgstr "Анализ кода отключён: ty не найден. Автодополнение предлагает слова из файла; для типов, навигации и быстрых исправлений выполните `pip install ty` в интерпретаторе проекта"
@@ -8948,15 +10943,6 @@ msgstr "Тип: {type}"
 msgid "No type information here"
 msgstr "Здесь нет сведений о типе"
 
-msgid "Extract Method: {error}"
-msgstr "Извлечь метод: {error}"
-
-msgid "{action}: no expression here"
-msgstr "{action}: здесь нет выражения"
-
-msgid "Expressions"
-msgstr "Выражения"
-
 msgid "Replace this occurrence only"
 msgstr "Заменить только это вхождение"
 
@@ -8965,6 +10951,15 @@ msgstr "Заменить все вхождения: {n}"
 
 msgid "Multiple occurrences found"
 msgstr "Найдено несколько вхождений"
+
+msgid "{action}: no expression here"
+msgstr "{action}: здесь нет выражения"
+
+msgid "Expressions"
+msgstr "Выражения"
+
+msgid "Extract Method: {error}"
+msgstr "Извлечь метод: {error}"
 
 msgid "Inline: {error}"
 msgstr "Встроить: {error}"
@@ -9044,12 +11039,6 @@ msgstr "Переименование не смогло записать: {files}
 msgid "Undo {action}: {n} file(s)"
 msgstr "Отменить {action}: файлов — {n}"
 
-msgid "updated {count} import reference(s) in {files} file(s)"
-msgstr "обновлено ссылок на импорт: {count}, файлов: {files}"
-
-msgid "Could not update imports: {files}"
-msgstr "Не удалось обновить импорты: {files}"
-
 msgid "The code changed where the import goes; it was not added"
 msgstr "Код изменился в месте вставки импорта; импорт не добавлен"
 
@@ -9061,6 +11050,9 @@ msgstr "Управление настройками IDE"
 
 msgid "Put Label…"
 msgstr "Поставить метку…"
+
+msgid "File Properties"
+msgstr "Свойства файла"
 
 msgid "Export"
 msgstr "Экспортировать"
@@ -9176,6 +11168,63 @@ msgstr "Удалить колонку"
 msgid "Put the caret in a table of a Markdown file"
 msgstr "Поставьте курсор в таблицу файла Markdown"
 
+msgid "Lines that allocated what is still there"
+msgstr "Строки, выделившие то, что всё ещё в памяти"
+
+msgid "Types with more objects"
+msgstr "Типы, объектов которых стало больше"
+
+msgid "The program does not answer: it has ended, or its Python is older than 3.7"
+msgstr "Программа не отвечает: она завершилась или её Python старше 3.7"
+
+msgid "The program has ended"
+msgstr "Программа завершилась"
+
+msgid "The program did not answer: {e}"
+msgstr "Программа не ответила: {e}"
+
+msgid "Open a Python file or select a configuration"
+msgstr "Откройте файл Python или выберите конфигурацию"
+
+msgid "The search works for one program with a local interpreter"
+msgstr "Поиск работает для одной программы с локальным интерпретатором"
+
+msgid "This is another program than the one of the first snapshot: take the first one again"
+msgstr "Это не та программа, что в первом снимке: сделайте первый снимок заново"
+
+msgid "The program that is paused in the debugger"
+msgstr "Программа, приостановленная в отладчике"
+
+msgid "{what}: {size} allocated since the first snapshot are still there"
+msgstr "{what}: {size}, выделенные после первого снимка, всё ещё в памяти"
+
+msgid "too many objects: strings and numbers are not counted"
+msgstr "слишком много объектов: строки и числа не считаются"
+
+msgid "Start Over"
+msgstr "Начать сначала"
+
+msgid "Run for the Search"
+msgstr "Запустить для поиска"
+
+msgid "Looking at the objects of the program…"
+msgstr "Просмотр объектов программы…"
+
+msgid "Nothing grew since the first snapshot"
+msgstr "С первого снимка ничего не выросло"
+
+msgid "Now let the program do what you suspect, best a few times, then click Compare. New allocations are traced from here on: the program is slower until it ends, several times where it creates many objects."
+msgstr "Теперь дайте программе сделать то, что вызывает подозрение, лучше несколько раз, затем нажмите «Сравнить». С этого момента отслеживаются новые выделения памяти: программа работает медленнее до своего завершения, в несколько раз там, где создаётся много объектов."
+
+msgid "Take First Snapshot"
+msgstr "Сделать первый снимок"
+
+msgid "Take the first snapshot when the program has started and rests, then let it do what you suspect and compare."
+msgstr "Сделайте первый снимок, когда программа запустилась и бездействует, затем дайте ей сделать подозрительное действие и сравните."
+
+msgid "Shows what a program holds more and more of. Run the selected configuration for the search, or pause it in the debugger."
+msgstr "Показывает, чего программа удерживает всё больше и больше. Запустите выбранную конфигурацию для поиска или приостановите её в отладчике."
+
 msgid "Language servers"
 msgstr "Языковые серверы"
 
@@ -9253,9 +11302,6 @@ msgstr "Отладить «{name}»"
 
 msgid "Open In"
 msgstr "Открыть в"
-
-msgid "Copy Path"
-msgstr "Копировать путь"
 
 msgid "Copied {path}"
 msgstr "Скопировано: {path}"
@@ -9335,9 +11381,6 @@ msgstr "-- Без SQL: это делается в Python"
 msgid "-- The SQL cannot be shown: {e}"
 msgstr "-- Не удалось показать SQL: {e}"
 
-msgid "Name"
-msgstr "Имя"
-
 msgid "what it changes"
 msgstr "что она изменяет"
 
@@ -9404,6 +11447,81 @@ msgstr "Применить все…"
 msgid "Enter: open · Ctrl+Enter: apply or roll back · Insert: new · Ctrl+F5: read again"
 msgstr "Enter — открыть · Ctrl+Enter — применить или откатить · Insert — новая · Ctrl+F5 — прочитать снова"
 
+msgid "Looking for imports to update…"
+msgstr "Поиск импортов для обновления…"
+
+msgid "; {strings} still name it"
+msgstr "; его всё ещё называют {strings}"
+
+msgid "{n} string"
+msgstr "{n} строка"
+
+msgid "{n} strings"
+msgstr "Строк: {n}"
+
+msgid "Could not update imports: {files}"
+msgstr "Не удалось обновить импорты: {files}"
+
+msgid "; imports updated in {files}"
+msgstr "; импорты обновлены в {files}"
+
+msgid "Convert to Python Package: choose a Python file that is not a package"
+msgstr "Преобразование в пакет Python: выберите файл Python, не являющийся пакетом"
+
+msgid "Convert to Python Module: choose a package"
+msgstr "Преобразование в модуль Python: выберите пакет"
+
+msgid "Convert to Python Module: the package has other files than __init__.py"
+msgstr "Преобразование в модуль Python: в пакете есть другие файлы кроме __init__.py"
+
+msgid "Convert: choose a Python file or a package of the project"
+msgstr "Преобразование: выберите файл Python или пакет проекта"
+
+msgid "The target module: a .py file in the project"
+msgstr "Целевой модуль: файл .py в проекте"
+
+msgid "'{name}' is already in {path}"
+msgstr "«{name}» уже есть в {path}"
+
+msgid "Not a module of the project"
+msgstr "Не модуль проекта"
+
+msgid "existing module, imports updated"
+msgstr "существующий модуль, импорты обновлены"
+
+msgid "new module, imports updated"
+msgstr "новый модуль, импорты обновлены"
+
+msgid "Move class '{name}' to {path}"
+msgstr "Переместить класс «{name}» в {path}"
+
+msgid "Move function '{name}' to {path}"
+msgstr "Переместить функцию «{name}» в {path}"
+
+msgid "Moving '{name}'…"
+msgstr "Перемещение «{name}»…"
+
+msgid "the file changed; start again"
+msgstr "файл изменился; начните заново"
+
+msgid "Move: {e}"
+msgstr "Перемещение: {e}"
+
+msgid "Moved '{name}' to {module}"
+msgstr "«{name}» перемещён в {module}"
+
+msgid "The two modules import each other now"
+msgstr "Теперь эти два модуля импортируют друг друга"
+
+msgid "Refactoring Preview: these places stay as they are when '{name}' moves"
+msgstr "Предпросмотр рефакторинга: эти места останутся как есть при перемещении «{name}»"
+
+msgid "Move of '{name}'"
+msgstr "Перемещение «{name}»"
+
+msgid "Move: put the caret on a top-level function or class"
+msgstr "Переместить: поставьте курсор на функцию или класс верхнего уровня"
+
 msgid "Lines written"
 msgstr "Написано строк"
 
@@ -9458,23 +11576,14 @@ msgstr "(выкл.: ничего не считается)"
 msgid "Clear Everything?"
 msgstr "Очистить всё?"
 
-msgid "Clear"
-msgstr "Очистить"
-
 msgid "{what}, last 4 weeks"
 msgstr "{what}, последние 4 недели"
 
 msgid "Total: {n}"
 msgstr "Всего: {n}"
 
-msgid "The schema has no operations"
-msgstr "В схеме нет операций"
-
 msgid "Added {n} requests to {file}"
 msgstr "Добавлено запросов в {file}: {n}"
-
-msgid "Reading the schema…"
-msgstr "Чтение схемы…"
 
 msgid "OpenAPI 2.0, 3.0 or 3.1, JSON or YAML: a file of the project, or your running server"
 msgstr "OpenAPI 2.0, 3.0 или 3.1, JSON или YAML: файл проекта или ваш работающий сервер"
@@ -9490,9 +11599,6 @@ msgstr "Запросы из схемы OpenAPI"
 
 msgid "openapi.yaml or http://127.0.0.1:8000"
 msgstr "openapi.yaml или http://127.0.0.1:8000"
-
-msgid "Filter by path, method or tag"
-msgstr "Фильтр по пути, методу или тегу"
 
 msgid "Choose All"
 msgstr "Выбрать все"
@@ -9569,6 +11675,9 @@ msgstr "Откройте файл {ext}, чтобы запустить его м
 msgid "Put the caret on a request of an .http file"
 msgstr "Поставьте курсор на запрос в файле .http"
 
+msgid "Run your server first: its pages are what the browser loads again"
+msgstr "Сначала запустите свой сервер: браузер перезагружает именно его страницы"
+
 msgid "Run your server first: its address in the Run window is what the link leads to"
 msgstr "Сначала запустите свой сервер: ссылка ведёт на его адрес из окна запуска"
 
@@ -9577,9 +11686,6 @@ msgstr "Сначала отправьте запрос у курсора или 
 
 msgid "Connect"
 msgstr "Подключить"
-
-msgid "Send Request"
-msgstr "Отправить запрос"
 
 msgid "Compare with"
 msgstr "Сравнить с"
@@ -9622,6 +11728,9 @@ msgstr "Копировать адрес"
 
 msgid "Only a site of this computer can be shown by a link"
 msgstr "По ссылке можно показать только сайт на этом компьютере"
+
+msgid "Only an http site of this computer can be loaded again on save"
+msgstr "Перезагружать при сохранении можно только http-сайт этого компьютера"
 
 msgid "Python {version} (uv downloads it)"
 msgstr "Python {version} (скачает uv)"
@@ -9716,6 +11825,21 @@ msgstr "Ограниченный режим: доверьте этому про�
 msgid "Notebooks run with a local interpreter; the project interpreter is on an SSH host."
 msgstr "Ноутбуки выполняются локальным интерпретатором; интерпретатор проекта находится на хосте SSH."
 
+msgid "Cannot create a file: {error}"
+msgstr "Не удалось создать файл: {error}"
+
+msgid "The text is kept as {name} in Scratches and Consoles"
+msgstr "Текст сохраняется как {name} во временных файлах и консолях"
+
+msgid "Open a text file to save it under another name"
+msgstr "Откройте текстовый файл, чтобы сохранить его под другим именем"
+
+msgid "That file is open in a tab: close it first"
+msgstr "Этот файл открыт во вкладке: сначала закройте его"
+
+msgid "Saved as {file}"
+msgstr "Сохранено как {file}"
+
 msgid "{file} opened in its system app"
 msgstr "{file} открыт в системном приложении"
 
@@ -9725,17 +11849,11 @@ msgstr "Извлечь в «{folder}»"
 msgid "a new folder next to the archive ({size})"
 msgstr "новая папка рядом с архивом ({size})"
 
-msgid "Extracting {file}…"
-msgstr "Извлечение {file}…"
-
 msgid "Extracted {n} file to {folder}"
 msgstr "Извлечено файлов в {folder}: {n}"
 
 msgid "Extracted {n} files to {folder}"
 msgstr "Извлечено файлов в {folder}: {n}"
-
-msgid "Cannot extract {file}: {error}"
-msgstr "Не удалось извлечь {file}: {error}"
 
 msgid "Uninstalling {package} {version}…"
 msgstr "Удаление {package} {version}…"
@@ -9797,6 +11915,12 @@ msgstr "Имя пакета"
 msgid "Uninstall"
 msgstr "Удалить"
 
+msgid "What Changes…"
+msgstr "Что изменится…"
+
+msgid "Download the newer version to read what it breaks in this project; nothing is installed"
+msgstr "Скачайте новую версию, чтобы узнать, что она сломает в этом проекте; ничего не устанавливается"
+
 msgid "Check Requirements"
 msgstr "Проверить зависимости"
 
@@ -9829,9 +11953,6 @@ msgstr "Пакет ({n})"
 
 msgid "My theme"
 msgstr "Моя тема"
-
-msgid "Choose"
-msgstr "Выбрать"
 
 msgid "Give the theme a name"
 msgstr "Дайте теме имя"
@@ -9905,8 +12026,17 @@ msgstr "Имя файла"
 msgid "Line numbers"
 msgstr "Номера строк"
 
-msgid "Signature"
-msgstr "Подпись"
+msgid "Pin the selected code above the editor"
+msgstr "Закрепить выделенный код над редактором"
+
+msgid "Select the code to pin, or put the caret in a function"
+msgstr "Выделите код для закрепления или поставьте курсор в функцию"
+
+msgid "Pin {n} lines at most: a split shows more"
+msgstr "Закрепить можно не более {n} строк: разделение окна покажет больше"
+
+msgid "no longer in the file"
+msgstr "больше нет в файле"
 
 msgid "No edit locations"
 msgstr "Нет мест правок"
@@ -9926,11 +12056,32 @@ msgstr "Не удалось сохранить график: {error}"
 msgid "Plot copied to the clipboard"
 msgstr "График скопирован в буфер обмена"
 
-msgid "{i} of {n}"
-msgstr "{i} из {n}"
-
 msgid "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."
 msgstr "Здесь появляются графики matplotlib: запустите или отладьте скрипт, вызывающий plt.show(). Отключить можно в Настройки → Инструменты → Графики Python."
+
+msgid "Power Save Mode is on: fewer background checks"
+msgstr "Режим энергосбережения включён: фоновых проверок меньше"
+
+msgid "Power Save Mode is off"
+msgstr "Режим энергосбережения выключен"
+
+msgid "Cannot draft a description: {error}"
+msgstr "Не удалось составить описание: {error}"
+
+msgid "From the commits, the changed files, the issues they name and the repository's template"
+msgstr "Из коммитов, изменённых файлов, названных в них задач и шаблона репозитория"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Reading the commits…"
+msgstr "Чтение коммитов…"
+
+msgid "Draft Description"
+msgstr "Составить описание"
+
+msgid "Your text stays: empty the field to draft it"
+msgstr "Ваш текст остаётся: очистите поле, чтобы составить описание"
 
 msgid "Signed in to {host} as {name}"
 msgstr "Выполнен вход на {host} как {name}"
@@ -10147,6 +12298,18 @@ msgstr "Переключиться на ветку пул-реквеста (gh p
 
 msgid "Check out the merge request's branch"
 msgstr "Переключиться на ветку мерж-реквеста"
+
+msgid "It is closed, and its copy is still in {path}"
+msgstr "Он закрыт, а его копия всё ещё в {path}"
+
+msgid "Remove Copy…"
+msgstr "Удалить копию…"
+
+msgid "Open in New Window"
+msgstr "Открыть в новом окне"
+
+msgid "In a folder of its own and in restricted mode. Your branch and changes stay as they are."
+msgstr "В отдельной папке и в ограниченном режиме. Ваша ветка и изменения остаются как есть."
 
 msgid "Copy Link"
 msgstr "Копировать ссылку"
@@ -10379,6 +12542,12 @@ msgstr "Файл переформатирован{by}"
 msgid "Reformat Code{by}: {error}; the file was not changed"
 msgstr "Переформатировать код{by}: {error}; файл не изменён"
 
+msgid "Functions"
+msgstr "Функции"
+
+msgid "Memory Leaks"
+msgstr "Утечки памяти"
+
 msgid "Nothing to profile: open a Python file or select a configuration"
 msgstr "Нечего профилировать: откройте файл Python или выберите конфигурацию"
 
@@ -10409,9 +12578,6 @@ msgstr "Профиль «{name}»: {e}"
 msgid "{func} has no Python source"
 msgstr "У {func} нет исходного кода Python"
 
-msgid "Functions"
-msgstr "Функции"
-
 msgid "No profile yet: Run › Profile"
 msgstr "Профиля пока нет: Запуск › Профилирование"
 
@@ -10420,6 +12586,9 @@ msgstr "Профилировать снова"
 
 msgid "Hide the profile (the times in the editor and this table)"
 msgstr "Скрыть профиль (время в редакторе и эту таблицу)"
+
+msgid "Call Graph"
+msgstr "Граф вызовов"
 
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "«{name}»: функций — {n}, всего {ms} мс (время в мс)"
@@ -10459,6 +12628,9 @@ msgstr "Здесь нет файлов Python, JavaScript или TypeScript"
 
 msgid "Folders"
 msgstr "Папки"
+
+msgid "Import Cycles"
+msgstr "Циклы импортов"
 
 msgid "An environment is being created already: wait for it to finish"
 msgstr "Окружение уже создаётся: дождитесь завершения"
@@ -10607,6 +12779,171 @@ msgstr "сложность {n}"
 msgid "Sort by"
 msgstr "Сортировать по"
 
+msgid "{n} cycle"
+msgstr "{n} цикл"
+
+msgid "{n} cycles"
+msgstr "Циклов: {n}"
+
+msgid "annotations only"
+msgstr "только аннотации"
+
+msgid "functions only"
+msgstr "только функции"
+
+msgid "cheapest to move"
+msgstr "дешевле всего переместить"
+
+msgid "cheapest to move; other circles remain"
+msgstr "дешевле всего переместить; другие круги остаются"
+
+msgid "and {n} more imports of it"
+msgstr "и ещё импортов этого: {n}"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Move Import"
+msgstr "Переместить импорт"
+
+msgid "one of the circles between {n} files"
+msgstr "один из кругов между файлами ({n})"
+
+msgid "No import here can wait: each is needed while its file is imported. Move what the files share to a third one."
+msgstr "Ни один импорт здесь не может подождать: каждый нужен во время импорта своего файла. Вынесите общее для файлов в третий."
+
+msgid "Other imports between these files"
+msgstr "Другие импорты между этими файлами"
+
+msgid "manage.py check did not end in {n} seconds"
+msgstr "manage.py check не завершился за {n} секунд"
+
+msgid "{n} finding"
+msgstr "{n} замечание"
+
+msgid "{n} findings"
+msgstr "Замечаний: {n}"
+
+msgid "{findings}, {n} to mend first"
+msgstr "{findings}, сначала исправить: {n}"
+
+msgid "Fix"
+msgstr "Исправить"
+
+msgid "Django's own checks did not run: {error}"
+msgstr "Собственные проверки Django не выполнялись: {error}"
+
+msgid "Cannot open {file}"
+msgstr "Не удалось открыть {file}"
+
+msgid "{file} changed meanwhile: check it again"
+msgstr "{file} тем временем изменился: проверьте снова"
+
+msgid "Files changed: {files}, commits: {commits}"
+msgstr "Изменено файлов: {files}, коммитов: {commits}"
+
+msgid "; commits with too many files to count: {n}"
+msgstr "; коммитов, где слишком много файлов для подсчёта: {n}"
+
+msgid "High in the list: much work goes into a large file, so a better structure or more tests may pay off there first."
+msgstr "Вверху списка: в большой файл вкладывается много труда, поэтому лучшая структура или больше тестов там могут окупиться в первую очередь."
+
+msgid "It does not say that the file, or anyone who works on it, is bad. A new feature makes a file hot as well as trouble does."
+msgstr "Это не значит, что файл или кто-то, кто над ним работает, плох. Новая функция делает файл горячим так же, как и неполадки."
+
+msgid "Fixes are told only by words in commit messages (fix, bug, regression), so they are a guess."
+msgstr "Исправления определяются только по словам в сообщениях коммитов (fix, bug, regression), поэтому это догадка."
+
+msgid "Fixes"
+msgstr "Исправления"
+
+msgid "People"
+msgstr "Люди"
+
+msgid "Complexity"
+msgstr "Сложность"
+
+msgid "History"
+msgstr "История"
+
+msgid "Who Knows"
+msgstr "Кто знает"
+
+msgid "3 months"
+msgstr "3 месяца"
+
+msgid "A year"
+msgstr "Год"
+
+msgid "All time"
+msgstr "Всё время"
+
+msgid "Period"
+msgstr "Период"
+
+msgid "Changes against"
+msgstr "Изменения относительно"
+
+msgid "Annotations from the types runs saw"
+msgstr "Аннотации по типам, увиденным при запусках"
+
+msgid "seen in 1 call only"
+msgstr "замечено только в 1 вызове"
+
+msgid "seen in {n} calls"
+msgstr "замечено в вызовах: {n}"
+
+msgid "@{name} may read the annotations"
+msgstr "@{name} может читать аннотации"
+
+msgid "Forget Types"
+msgstr "Забыть типы"
+
+msgid "Add Annotations"
+msgstr "Добавить аннотации"
+
+msgid "Nothing to run: select a configuration, or open a Python file or a test"
+msgstr "Нечего запускать: выберите конфигурацию или откройте файл Python или тест"
+
+msgid "'{name}' is a Compound: collect types from its configurations one at a time"
+msgstr "«{name}» — составная конфигурация: собирайте типы из её конфигураций по одной"
+
+msgid "Collecting types"
+msgstr "Сбор типов"
+
+msgid "Types are collected with a local interpreter only"
+msgstr "Типы собираются только локальным интерпретатором"
+
+msgid "Cannot collect types: {e}"
+msgstr "Не удалось собрать типы: {e}"
+
+msgid "Collecting types from '{name}'"
+msgstr "Сбор типов из «{name}»"
+
+msgid "The run left no types: it was stopped, or it did not end by itself"
+msgstr "Запуск не оставил типов: его остановили или он завершился не сам"
+
+msgid "Cannot read the types of the run: {e}"
+msgstr "Не удалось прочитать типы из запуска: {e}"
+
+msgid "Types of 1 function collected"
+msgstr "Собраны типы 1 функции"
+
+msgid "Types of {n} functions collected"
+msgstr "Собраны типы функций: {n}"
+
+msgid "The run was long: only its beginning was looked at"
+msgstr "Запуск был долгим: просмотрено только его начало"
+
+msgid "Cannot forget the types: {e}"
+msgstr "Не удалось забыть типы: {e}"
+
+msgid "Types of '{name}' as seen in 1 call only: check them"
+msgstr "Типы «{name}», замеченные только в 1 вызове: проверьте их"
+
+msgid "Types of '{name}' as seen in {n} calls"
+msgstr "Типы «{name}», замеченные в вызовах: {n}"
+
 msgid "the same as {n} days ago"
 msgstr "как {n} дн. назад"
 
@@ -10688,6 +13025,69 @@ msgstr "«{name}»: вычисление значения может что-то
 msgid "Cannot save the mark: {error}"
 msgstr "Не удалось сохранить отметку: {error}"
 
+msgid "No Python interpreter"
+msgstr "Нет интерпретатора Python"
+
+msgid "{package} is not installed: there is no version to compare with"
+msgstr "{package} не установлен: сравнивать не с какой версией"
+
+msgid "The installed {package} has no Python code to compare"
+msgstr "В установленном {package} нет кода Python для сравнения"
+
+msgid "{package} {version} has no Python code to compare"
+msgstr "В {package} {version} нет кода Python для сравнения"
+
+msgid "{n} use in this project compared"
+msgstr "Сравнено {n} использование в этом проекте"
+
+msgid "{n} uses in this project compared"
+msgstr "Сравнено использований в этом проекте: {n}"
+
+msgid "nothing seen that breaks"
+msgstr "ничего ломающего не замечено"
+
+msgid "{n} place breaks"
+msgstr "Ломается {n} место"
+
+msgid "{n} places break"
+msgstr "Ломающихся мест: {n}"
+
+msgid "Breaks in this project"
+msgstr "Ломается в этом проекте"
+
+msgid "Works, and may do something else"
+msgstr "Работает, но может делать что-то другое"
+
+msgid "Works, with a warning that it goes away"
+msgstr "Работает, с предупреждением, что это уберут"
+
+msgid "New requirements"
+msgstr "Новые требования"
+
+msgid "Objects whose class is not seen in the code, what functions do inside, and names made at run time are not compared: the tests tell more"
+msgstr "Объекты, класс которых не виден в коде, то, что функции делают внутри, и имена, создаваемые во время выполнения, не сравниваются: больше скажут тесты"
+
+msgid "{n} compiled module has no stub: its names are not known"
+msgstr "У {n} скомпилированного модуля нет stub-файла: его имена неизвестны"
+
+msgid "{n} compiled modules have no stubs: their names are not known"
+msgstr "Скомпилированных модулей без stub-файлов: {n}; их имена неизвестны"
+
+msgid "Not seen by this check"
+msgstr "Эта проверка не видит"
+
+msgid "Removed from the package"
+msgstr "Удалено из пакета"
+
+msgid "Other parameters"
+msgstr "Другие параметры"
+
+msgid "New in the package"
+msgstr "Новое в пакете"
+
+msgid "Changelog"
+msgstr "Список изменений"
+
 msgid "Newer ways to write the same"
 msgstr "Более современная запись того же самого"
 
@@ -10727,14 +13127,8 @@ msgstr "мест: {n}"
 msgid "Files that will change"
 msgstr "Файлы, которые изменятся"
 
-msgid "Preview"
-msgstr "Предпросмотр"
-
 msgid "Raise requires-python"
 msgstr "Поднять requires-python"
-
-msgid "Cannot open {file}"
-msgstr "Не удалось открыть {file}"
 
 msgid "For Python 3.{n}"
 msgstr "Для Python 3.{n}"
@@ -10760,11 +13154,20 @@ msgstr "Неиспользуемый код"
 msgid "Typed Code"
 msgstr "Типизация кода"
 
-msgid "Complexity"
-msgstr "Сложность"
+msgid "Hot Spots"
+msgstr "Горячие точки"
 
 msgid "Newer Python"
 msgstr "Новый Python"
+
+msgid "What Changes"
+msgstr "Что изменится"
+
+msgid "The file changed meanwhile; look again"
+msgstr "Файл тем временем изменился; посмотрите снова"
+
+msgid "No Python files import each other in a circle"
+msgstr "Никакие файлы Python не импортируют друг друга по кругу"
 
 msgid "Reading the project…"
 msgstr "Чтение проекта…"
@@ -10804,6 +13207,12 @@ msgstr "Создать атрибут «{name}»"
 
 msgid "No Python interpreter: set one for the project to install packages"
 msgstr "Нет интерпретатора Python: задайте его для проекта, чтобы устанавливать пакеты"
+
+msgid "No action to repeat yet"
+msgstr "Пока нечего повторять"
+
+msgid "Unsaved text cannot be kept for a crash: {error}. Save your files."
+msgstr "Несохранённый текст нельзя сохранить на случай сбоя: {error}. Сохраните файлы."
 
 msgid "Litebrisk IDE closed unexpectedly last time. The report is in {path}"
 msgstr "В прошлый раз Litebrisk IDE неожиданно закрылась. Отчёт находится в {path}"
@@ -10870,84 +13279,6 @@ msgstr "переименовать {renames} и обновить вызовы"
 
 msgid "Change Signature: the file changed; start again"
 msgstr "Изменить сигнатуру: файл изменился; начните заново"
-
-msgid "Change Signature: {e}"
-msgstr "Изменить сигнатуру: {e}"
-
-msgid "Changing the signature of '{name}'…"
-msgstr "Изменение сигнатуры «{name}»…"
-
-msgid "Changed the signature of '{name}': {calls} updated"
-msgstr "Сигнатура «{name}» изменена: обновлено {calls}"
-
-msgid "{n} call"
-msgstr "вызовов: {n}"
-
-msgid "{n} calls"
-msgstr "вызовов: {n}"
-
-msgid ", {params} renamed"
-msgstr ", переименовано: {params}"
-
-msgid "{n} parameter"
-msgstr "параметров: {n}"
-
-msgid "{n} parameters"
-msgstr "параметров: {n}"
-
-msgid "; not updated: {calls}"
-msgstr "; не обновлено: {calls}"
-
-msgid "; could not write: {files}"
-msgstr "; не удалось записать: {files}"
-
-msgid "Move: put the caret on a top-level function or class"
-msgstr "Переместить: поставьте курсор на функцию или класс верхнего уровня"
-
-msgid "The target module: a .py file in the project"
-msgstr "Целевой модуль: файл .py в проекте"
-
-msgid "'{name}' is already in {path}"
-msgstr "«{name}» уже есть в {path}"
-
-msgid "Not a module of the project"
-msgstr "Не модуль проекта"
-
-msgid "existing module, imports updated"
-msgstr "существующий модуль, импорты обновлены"
-
-msgid "new module, imports updated"
-msgstr "новый модуль, импорты обновлены"
-
-msgid "Move class '{name}' to {path}"
-msgstr "Переместить класс «{name}» в {path}"
-
-msgid "Move function '{name}' to {path}"
-msgstr "Переместить функцию «{name}» в {path}"
-
-msgid "Move: the file changed; start again"
-msgstr "Переместить: файл изменился; начните заново"
-
-msgid "Moving '{name}'…"
-msgstr "Перемещение «{name}»…"
-
-msgid "Move: cannot create {path}: {e}"
-msgstr "Переместить: не удалось создать {path}: {e}"
-
-msgid "Moved '{name}' to {module}"
-msgstr "«{name}» перемещён в {module}"
-
-msgid ", {imports} updated"
-msgstr ", обновлено: {imports}"
-
-msgid "{n} import"
-msgstr "импортов: {n}"
-
-msgid "{n} imports"
-msgstr "импортов: {n}"
-
-msgid "; check the usages in {files} (not a from-import)"
-msgstr "; проверьте использования в {files} (не from-импорт)"
 
 msgid "{title} works in Python files"
 msgstr "{title} работает в файлах Python"
@@ -11036,6 +13367,135 @@ msgstr "пусто"
 msgid "took no part"
 msgstr "не участвовала"
 
+msgid "Write the version"
+msgstr "Записать версию"
+
+msgid "Tag"
+msgstr "Тег"
+
+msgid "Build the package"
+msgstr "Собрать пакет"
+
+msgid "Publish"
+msgstr "Опубликовать"
+
+msgid "This project is not a package: pyproject.toml, setup.cfg or setup.py with a name is needed"
+msgstr "Этот проект не является пакетом: нужен pyproject.toml, setup.cfg или setup.py с именем"
+
+msgid "This project is not in a Git repository"
+msgstr "Этот проект не в репозитории Git"
+
+msgid "{tool} is not found on this computer"
+msgstr "{tool} не найден на этом компьютере"
+
+msgid "Nothing to commit: no file of the release is changed"
+msgstr "Нечего коммитить: ни один файл выпуска не изменён"
+
+msgid "The build ended, and dist has no file of version {version}"
+msgstr "Сборка завершилась, а в dist нет файла версии {version}"
+
+msgid "dist has no file of version {version}: build it first"
+msgstr "В dist нет файла версии {version}: сначала соберите его"
+
+msgid "Not a version of a Python package: 1.2.3, 2.0.0rc1"
+msgstr "Не версия пакета Python: 1.2.3, 2.0.0rc1"
+
+msgid "Not newer than {version}"
+msgstr "Не новее, чем {version}"
+
+msgid "PyPI does not take versions with a + part"
+msgstr "PyPI не принимает версии с частью после +"
+
+msgid "the project is not in a Git repository"
+msgstr "проект не в репозитории Git"
+
+msgid "the project has no Python interpreter"
+msgstr "у проекта нет интерпретатора Python"
+
+msgid "{package} is not installed in the project's environment"
+msgstr "{package} не установлен в окружении проекта"
+
+msgid "the version comes from the git tag"
+msgstr "версия берётся из тега git"
+
+msgid "no version is found in the project's files"
+msgstr "в файлах проекта не найдена версия"
+
+msgid "the repository has no remote"
+msgstr "у репозитория нет удалённого репозитория"
+
+msgid "The token is not saved: {error}"
+msgstr "Токен не сохранён: {error}"
+
+msgid "now {version}"
+msgstr "сейчас {version}"
+
+msgid "New version:"
+msgstr "Новая версия:"
+
+msgid "{n} changed files are not in the commit, but the build takes the project as it is"
+msgstr "Изменённых файлов вне коммита: {n}, но сборка берёт проект как есть"
+
+msgid "The release is done"
+msgstr "Выпуск выполнен"
+
+msgid "Release"
+msgstr "Выпустить"
+
+msgid "Release a Version of {package}"
+msgstr "Выпуск версии {package}"
+
+msgid "Install…"
+msgstr "Установить…"
+
+msgid "left out"
+msgstr "пропущено"
+
+msgid "{file}, from the commits since {tag}"
+msgstr "{file}, из коммитов после {tag}"
+
+msgid "{file}, from the commits"
+msgstr "{file}, из коммитов"
+
+msgid "what a user of the package gets"
+msgstr "то, что получит пользователь пакета"
+
+msgid "the branch and the tag"
+msgstr "ветку и тег"
+
+msgid "Publish {package} {version} to {index}? A version that is published stays: it can be hidden, but not replaced."
+msgstr "Опубликовать {package} {version} в {index}? Опубликованная версия остаётся: её можно скрыть, но не заменить."
+
+msgid "Push the commit and the tag? Others can see them then."
+msgstr "Отправить коммит и тег? После этого их увидят другие."
+
+msgid "Leave It Out"
+msgstr "Не делать"
+
+msgid "type or paste the token"
+msgstr "введите или вставьте токен"
+
+msgid "The token is in the system's password storage"
+msgstr "Токен в системном хранилище паролей"
+
+msgid "Change…"
+msgstr "Изменить…"
+
+msgid "Set a Token…"
+msgstr "Задать токен…"
+
+msgid "No token here: uv uses its own keyring settings"
+msgstr "Токен здесь не нужен: uv использует свои настройки keyring"
+
+msgid "No token here: Poetry uses the one it keeps itself (poetry config pypi-token)"
+msgstr "Токен здесь не нужен: Poetry использует тот, что хранит сам (poetry config pypi-token)"
+
+msgid "No token here: hatch uses the one it keeps itself"
+msgstr "Токен здесь не нужен: hatch использует тот, что хранит сам"
+
+msgid "No token here: twine uses its keyring or .pypirc"
+msgstr "Токен здесь не нужен: twine использует свой keyring или .pypirc"
+
 msgid "New File…"
 msgstr "Новый файл…"
 
@@ -11111,6 +13571,69 @@ msgstr "Внутри есть папка, которую не удалось п�
 msgid "To delete on {place}: {n}."
 msgstr "Для удаления на {place}: {n}."
 
+msgid "Cannot sign in as {name}: {why}"
+msgstr "Не удалось войти как {name}: {why}"
+
+msgid "Start a FastAPI, Django or Flask server first: its requests are listed in Services"
+msgstr "Сначала запустите сервер FastAPI, Django или Flask: его запросы перечисляются в «Службах»"
+
+msgid "The body of this request was not kept whole, so it cannot be sent again"
+msgstr "Тело этого запроса не сохранено целиком, поэтому отправить его снова нельзя"
+
+msgid "The address of the server is not known, so the request cannot be sent again"
+msgstr "Адрес сервера неизвестен, поэтому отправить запрос снова нельзя"
+
+msgid "This request did not get to a handler: there is no line to stop at"
+msgstr "Этот запрос не дошёл до обработчика: нет строки для остановки"
+
+msgid "The server is not running"
+msgstr "Сервер не запущен"
+
+msgid "Send {request} again"
+msgstr "Отправить {request} снова"
+
+msgid "it may change data: what it did the first time is done once more"
+msgstr "он может изменить данные: то, что он сделал в первый раз, будет сделано ещё раз"
+
+msgid "The program is stopped in the debugger: resume it first"
+msgstr "Программа остановлена в отладчике: сначала продолжите выполнение"
+
+msgid "The handler of this request is not in the project any more: there is no line to stop at"
+msgstr "Обработчика этого запроса больше нет в проекте: нет строки для остановки"
+
+msgid "'{name}' did not start to listen on port {port}, so the request was not sent"
+msgstr "«{name}» не начал слушать порт {port}, поэтому запрос не отправлен"
+
+msgid "The request was answered without a stop in its handler: another process may have answered it, or something before the handler"
+msgstr "Ответ на запрос получен без остановки в обработчике: возможно, ответил другой процесс или что-то до обработчика"
+
+msgid "Cannot sign in as a user: {why}"
+msgstr "Не удалось войти как пользователь: {why}"
+
+msgid "Nobody"
+msgstr "Никто"
+
+msgid "requests are sent as they are"
+msgstr "запросы отправляются как есть"
+
+msgid "superuser"
+msgstr "суперпользователь"
+
+msgid "staff"
+msgstr "персонал"
+
+msgid "Look for '{name}' among all users"
+msgstr "Искать «{name}» среди всех пользователей"
+
+msgid "Type the id of a user"
+msgstr "Введите id пользователя"
+
+msgid "Flask-Login has no list of users"
+msgstr "У Flask-Login нет списка пользователей"
+
+msgid "The user with id {id}"
+msgstr "Пользователь с id {id}"
+
 msgid "Imported, but not in the requirements"
 msgstr "Импортируются, но не указаны в зависимостях"
 
@@ -11167,6 +13690,30 @@ msgstr "import {module} в {place} · не установлен · попадё�
 
 msgid "Add"
 msgstr "Добавить"
+
+msgid "Opened {number} in {path}"
+msgstr "Открыт {number} в {path}"
+
+msgid "The copy has changes of yours, so it stays at the commit it was at"
+msgstr "В копии есть ваши изменения, поэтому она остаётся на прежнем коммите"
+
+msgid "Opened the copy as it was, it could not be brought up to date: {error}"
+msgstr "Копия открыта как была, обновить её не удалось: {error}"
+
+msgid "Cannot check the copy for work of yours: {error}"
+msgstr "Не удалось проверить, есть ли в копии ваша работа: {error}"
+
+msgid "The copy has changed meanwhile: look at it again"
+msgstr "Копия тем временем изменилась: посмотрите на неё снова"
+
+msgid "Removed the copy {path}"
+msgstr "Копия {path} удалена"
+
+msgid "Remove Copy"
+msgstr "Удалить копию"
+
+msgid "Close its window first. Files Git ignores there, such as a virtual environment, go with it."
+msgstr "Сначала закройте её окно. Файлы, которые Git там игнорирует, например виртуальное окружение, исчезнут вместе с ней."
 
 msgid "run configuration"
 msgstr "конфигурация запуска"
@@ -11225,6 +13772,9 @@ msgstr "Jest"
 msgid "JavaScript Debug"
 msgstr "Отладка JavaScript"
 
+msgid "Docker Compose"
+msgstr "Docker Compose"
+
 msgid "Script"
 msgstr "Скрипт"
 
@@ -11279,11 +13829,11 @@ msgstr "jest src/math.test.js (jest проекта)"
 msgid "a page in Chrome or Edge, with breakpoints"
 msgstr "страница в Chrome или Edge, с точками останова"
 
+msgid "docker compose up db redis"
+msgstr "docker compose up db redis"
+
 msgid "Run:"
 msgstr "Запуск:"
-
-msgid "Script:"
-msgstr "Скрипт:"
 
 msgid "Module:"
 msgstr "Модуль:"
@@ -11309,8 +13859,17 @@ msgstr "Файл JavaScript:"
 msgid "Tests:"
 msgstr "Тесты:"
 
+msgid "Compose file:"
+msgstr "Файл Compose:"
+
 msgid "Keywords (-k):"
 msgstr "Ключевые слова (-k):"
+
+msgid "Services:"
+msgstr "Службы:"
+
+msgid "Wait for:"
+msgstr "Ждать:"
 
 msgid "Arguments:"
 msgstr "Аргументы:"
@@ -11365,6 +13924,15 @@ msgstr "Файл проекта:"
 
 msgid "Temporary:"
 msgstr "Временная:"
+
+msgid "'{name}': '{part}' is not one of: name: port 5432, name: exit, name: healthy, name: prints text"
+msgstr "«{name}»: «{part}» — не одно из: имя: port 5432, имя: exit, имя: healthy, имя: prints текст"
+
+msgid "'{name}' waits for '{member}', which it does not start"
+msgstr "«{name}» ждёт «{member}», но не запускает его"
+
+msgid "'{name}': only a Docker Compose configuration can be waited for as healthy, and '{member}' is not one"
+msgstr "«{name}»: ждать состояния healthy можно только у конфигурации Docker Compose, а «{member}» таковой не является"
 
 msgid "Name is empty"
 msgstr "Имя пусто"
@@ -11438,9 +14006,6 @@ msgstr "нет"
 msgid "Save configuration"
 msgstr "Сохранить конфигурацию"
 
-msgid "main.py (relative to the project)"
-msgstr "main.py (относительно проекта)"
-
 msgid "tests, tests/test_x.py::test_y (empty: everything)"
 msgstr "tests, tests/test_x.py::test_y (пусто: все)"
 
@@ -11473,6 +14038,15 @@ msgstr "src, src/math.test.ts::math::adds (пусто: все)"
 
 msgid "http://localhost:5173 (the dev server's page)"
 msgstr "http://localhost:5173 (страница сервера разработки)"
+
+msgid "compose.yaml (relative to the project)"
+msgstr "compose.yaml (относительно проекта)"
+
+msgid "db redis (empty: every service)"
+msgstr "db redis (пусто: все службы)"
+
+msgid "db: port 5432;migrate: exit;web: healthy;api: prints ready"
+msgstr "db: port 5432;migrate: exit;web: healthy;api: prints ready"
 
 msgid "dev, build, test (a key of \"scripts\")"
 msgstr "dev, build, test (ключ из \"scripts\")"
@@ -11539,6 +14113,12 @@ msgstr "по умолчанию для проекта: {interpreter}"
 
 msgid "e.g. slow and not network"
 msgstr "например slow and not network"
+
+msgid "Form…"
+msgstr "Форма…"
+
+msgid "Fill in the script's arguments (Alt+Enter)"
+msgstr "Заполнить аргументы скрипта (Alt+Enter)"
 
 msgid "Run/Debug Configurations"
 msgstr "Конфигурации запуска/отладки"
@@ -11612,6 +14192,9 @@ msgstr "«{name}» прерван"
 msgid "No failed tests to rerun"
 msgstr "Нет упавших тестов для перезапуска"
 
+msgid "There is no configuration '{name}' any more"
+msgstr "Конфигурации «{name}» больше нет"
+
 msgid "Still looking for Python interpreters, try again in a moment"
 msgstr "Поиск интерпретаторов Python ещё идёт, повторите через мгновение"
 
@@ -11663,6 +14246,9 @@ msgstr "Сохранить конфигурацию «{name}»"
 msgid "keep it: temporary ones are replaced after five newer"
 msgstr "сохранить: временные заменяются после пяти более новых"
 
+msgid "the server, databases, Celery and frontend of this project"
+msgstr "сервер, базы данных, Celery и фронтенд этого проекта"
+
 msgid "Edit Configurations…"
 msgstr "Изменить конфигурации…"
 
@@ -11690,6 +14276,150 @@ msgstr "Конфигурация запуска «{name}» сохранена"
 msgid "Interpreter: {name}"
 msgstr "Интерпретатор: {name}"
 
+msgid "the type is not known"
+msgstr "тип неизвестен"
+
+msgid "can be something else too"
+msgstr "может быть и чем-то другим"
+
+msgid "fits by its members only"
+msgstr "подходит только по своим членам"
+
+msgid "a string"
+msgstr "строка"
+
+msgid "a library can look it up by its name"
+msgstr "библиотека может искать это по имени"
+
+msgid "a comment or documentation"
+msgstr "комментарий или документация"
+
+msgid "through something else"
+msgstr "через что-то другое"
+
+msgid "Rename: looking at the name…"
+msgstr "Переименование: изучается имя…"
+
+msgid "'{name}' is defined in a library: it cannot be renamed here"
+msgstr "«{name}» определено в библиотеке: здесь его переименовать нельзя"
+
+msgid "Rename: looking for '{name}'…"
+msgstr "Переименование: поиск «{name}»…"
+
+msgid "Rename: the file changed; try again"
+msgstr "Переименование: файл изменился; попробуйте ещё раз"
+
+msgid "Not everything is certain: look through the list, then Do Refactor"
+msgstr "Не всё однозначно: просмотрите список, затем «Выполнить рефакторинг»"
+
+msgid "Rename anyway"
+msgstr "Всё равно переименовать"
+
+msgid "{library} calls it by the old name"
+msgstr "{library} вызывает по старому имени"
+
+msgid "so that it still overrides them"
+msgstr "чтобы они по-прежнему переопределяли его"
+
+msgid "Rename all: {names}"
+msgstr "Переименовать все: {names}"
+
+msgid "Rename only here"
+msgstr "Переименовать только здесь"
+
+msgid "and what overrides it"
+msgstr "и то, что его переопределяет"
+
+msgid "Rename: the name is defined in a base, too"
+msgstr "Переименование: имя определено и в базовом классе"
+
+msgid "Rename: the name is a library's, too"
+msgstr "Переименование: это имя есть и у библиотеки"
+
+msgid "Rename: {path} would not be valid Python afterwards; nothing was changed"
+msgstr "Переименование: после него {path} перестал бы быть корректным Python; ничего не изменено"
+
+msgid "Changing the signature of '{name}'…"
+msgstr "Изменение сигнатуры «{name}»…"
+
+msgid "Change Signature: {e}"
+msgstr "Изменить сигнатуру: {e}"
+
+msgid "Change all: {names}"
+msgstr "Изменить все: {names}"
+
+msgid "Change only here and what overrides it"
+msgstr "Изменить только здесь и в переопределениях"
+
+msgid "Change Signature: the method overrides another"
+msgstr "Изменить сигнатуру: метод переопределяет другой"
+
+msgid "{n} call"
+msgstr "вызовов: {n}"
+
+msgid "Changed the signature of '{name}': {calls} updated"
+msgstr "Сигнатура «{name}» изменена: обновлено {calls}"
+
+msgid ", {n} definitions"
+msgstr ", определений: {n}"
+
+msgid "Refactoring Preview: these places stay as they are when the signature of '{name}' changes"
+msgstr "Предпросмотр рефакторинга: эти места останутся как есть при изменении сигнатуры «{name}»"
+
+msgid "Change Signature of '{name}'"
+msgstr "Изменение сигнатуры «{name}»"
+
+msgid "Update calls of '{name}' to the new signature"
+msgstr "Обновить вызовы «{name}» под новую сигнатуру"
+
+msgid "{path} changed meanwhile: nothing was changed, try again"
+msgstr "{path} тем временем изменился: ничего не изменено, попробуйте ещё раз"
+
+msgid "Could not write {path}: {error}"
+msgstr "Не удалось записать {path}: {error}"
+
+msgid "; the other files are as they were"
+msgstr "; остальные файлы остались как были"
+
+msgid "; changed already: {files}"
+msgstr "; уже изменены: {files}"
+
+msgid "{n} possible"
+msgstr "возможных: {n}"
+
+msgid "{n} usage(s) of '{name}', {maybe}"
+msgstr "Использований «{name}»: {n}, {maybe}"
+
+msgid "{names} and {n} more"
+msgstr "{names} и ещё {n}"
+
+msgid "{class} already has '{name}' ({place})"
+msgstr "В {class} уже есть «{name}» ({place})"
+
+msgid "The module already has '{name}' ({place})"
+msgstr "В модуле уже есть «{name}» ({place})"
+
+msgid "The function already has '{name}' ({place})"
+msgstr "В функции уже есть «{name}» ({place})"
+
+msgid "'{name}' means something else at {place}"
+msgstr "«{name}» в {place} означает другое"
+
+msgid "…and {n} more"
+msgstr "…и ещё {n}"
+
+msgid "{library} of a library calls it by the old name"
+msgstr "{library} из библиотеки вызывает по старому имени"
+
+msgid "Nothing is known about {bases}: it may have the name too"
+msgstr "О {bases} ничего не известно: там это имя тоже может быть"
+
+msgid "{calls} pass **mapping, which can have the old name in it"
+msgstr "Вызовы ({calls}) передают **mapping, где может быть старое имя"
+
+msgid "Not looked into (not UTF-8 text, or too large): {files}"
+msgstr "Не просмотрены (текст не в UTF-8 или слишком большие): {files}"
+
 msgid "Plain text"
 msgstr "Простой текст"
 
@@ -11711,14 +14441,92 @@ msgstr "Создан временный файл {name}"
 msgid "No cells in this file: start one with a # %% line"
 msgstr "В этом файле нет ячеек: начните ячейку строкой # %%"
 
-msgid "running"
-msgstr "выполняется"
+msgid "yes"
+msgstr "да"
+
+msgid "Required"
+msgstr "Обязательно"
+
+msgid "Not a whole number"
+msgstr "Не целое число"
+
+msgid "Not one of the choices"
+msgstr "Не из предложенных вариантов"
+
+msgid "Needs {n} values separated by spaces"
+msgstr "Нужно значений через пробел: {n}"
+
+msgid "{n} values separated by spaces"
+msgstr "значений через пробел: {n}"
+
+msgid "values separated by spaces"
+msgstr "значения через пробел"
+
+msgid "whole number"
+msgstr "целое число"
+
+msgid "number"
+msgstr "число"
+
+msgid "folder"
+msgstr "папка"
+
+msgid "made while the script runs"
+msgstr "создаётся во время работы скрипта"
+
+msgid "options added by a decorator of the project"
+msgstr "параметры, добавленные декоратором проекта"
+
+msgid "options of a group inside another one"
+msgstr "параметры группы внутри другой группы"
+
+msgid "Run with a form…"
+msgstr "Запустить с формой…"
+
+msgid "the script's arguments as fields"
+msgstr "аргументы скрипта в виде полей"
+
+msgid "Open the script first"
+msgstr "Сначала откройте скрипт"
+
+msgid "The script of this configuration is not found"
+msgstr "Скрипт этой конфигурации не найден"
+
+msgid "No arguments of argparse, click or typer found in this file"
+msgstr "В этом файле не найдены аргументы argparse, click или typer"
+
+msgid "Saved '{name}'"
+msgstr "«{name}» сохранено"
+
+msgid "no command"
+msgstr "без команды"
+
+msgid "Other arguments"
+msgstr "Другие аргументы"
+
+msgid "added at the end as they are"
+msgstr "добавляются в конец как есть"
+
+msgid "line {n}: {what}"
+msgstr "строка {n}: {what}"
+
+msgid "Not in the form, because the script is only read: {places}"
+msgstr "Нет в форме, так как скрипт только читается: {places}"
+
+msgid "Tab next field · Page Up and Page Down the command"
+msgstr "Tab следующее поле · Page Up и Page Down команда"
+
+msgid "Tab next field · Space changes a choice"
+msgstr "Tab следующее поле · Space меняет выбор"
+
+msgid "Run with a Form"
+msgstr "Запуск с формой"
+
+msgid "add it"
+msgstr "добавить"
 
 msgid "exit code 0"
 msgstr "код выхода 0"
-
-msgid "exit code {code}"
-msgstr "код выхода {code}"
 
 msgid "terminated"
 msgstr "прерван"
@@ -11755,6 +14563,9 @@ msgstr "Экспортировано: {parts} (файлов: {n}) в {path}"
 
 msgid "Settings exported to {path}"
 msgstr "Настройки экспортированы в {path}"
+
+msgid "Left out, with a password or token inside: {files}"
+msgstr "Пропущены, так как внутри пароль или токен: {files}"
 
 msgid "Cannot export settings: {e}"
 msgstr "Не удалось экспортировать настройки: {e}"
@@ -11879,6 +14690,18 @@ msgstr "Считать строки, тесты, коммиты и время"
 msgid "(for Help › My Productivity; kept only on this computer)"
 msgstr "(для Справка › Моя продуктивность; хранится только на этом компьютере)"
 
+msgid "Power"
+msgstr "Энергопотребление"
+
+msgid "Save power"
+msgstr "Экономить энергию"
+
+msgid "Automatic on battery"
+msgstr "Автоматически при работе от батареи"
+
+msgid "On"
+msgstr "Включено"
+
 msgid "Projects"
 msgstr "Проекты"
 
@@ -11971,6 +14794,12 @@ msgstr "Показывать пробельные символы"
 
 msgid "(· for spaces, → for tabs)"
 msgstr "(· для пробелов, → для табуляций)"
+
+msgid "Focus mode"
+msgstr "Режим концентрации"
+
+msgid "(everything but the function or class around the caret is dimmed)"
+msgstr "(затемняется всё, кроме функции или класса вокруг курсора)"
 
 msgid "Color brackets by nesting depth"
 msgstr "Раскрашивать скобки по глубине вложенности"
@@ -12115,6 +14944,12 @@ msgstr "Отмечать параметры, не совпадающие с до
 
 msgid "(documented ones that are gone, and ones left out)"
 msgstr "(описанные, но удалённые, и пропущенные в описании)"
+
+msgid "Respect comments for other type checkers"
+msgstr "Учитывать комментарии для других проверок типов"
+
+msgid "(# type: ignore[code], # pyright: ignore, # mypy: ignore-errors: such lines show no problem from ty)"
+msgstr "(# type: ignore[code], # pyright: ignore, # mypy: ignore-errors: такие строки не показывают проблем от ty)"
 
 msgid "Check the code of notebook cells"
 msgstr "Проверять код в ячейках ноутбуков"
@@ -12296,9 +15131,6 @@ msgstr "Интерпретатор Python"
 msgid "Interpreter"
 msgstr "Интерпретатор"
 
-msgid "Change…"
-msgstr "Изменить…"
-
 msgid "Build, Execution, Deployment"
 msgstr "Сборка, выполнение, развёртывание"
 
@@ -12334,6 +15166,18 @@ msgstr "Разрешить работающим программам Python по
 
 msgid "(a small hook waits in the programs started here)"
 msgstr "(в запущенных отсюда программах ждёт небольшой хук)"
+
+msgid "Offer a test after an exception"
+msgstr "Предлагать тест после исключения"
+
+msgid "(keeps the arguments of the failed call with the run, without secrets)"
+msgstr "(сохраняет вместе с запуском аргументы неудачного вызова, без секретов)"
+
+msgid "List the requests of running servers"
+msgstr "Перечислять запросы запущенных серверов"
+
+msgid "(FastAPI, Django, Flask: time, SQL and path of each, in Services)"
+msgstr "(FastAPI, Django, Flask: время, SQL и путь каждого — в «Службах»)"
 
 msgid "Tests"
 msgstr "Тесты"
@@ -12533,6 +15377,39 @@ msgstr "Нажмите ↻, чтобы измерить импорты выбр�
 msgid "Importing '{name}'…"
 msgstr "Импорт «{name}»…"
 
+msgid "scope '{scope}', set up {n}×"
+msgstr "scope '{scope}', setup выполнен {n}×"
+
+msgid "comes with a package"
+msgstr "поставляется с пакетом"
+
+msgid "With scope '{scope}' set up {times}× instead of {now}×: up to {time} less, if no test changes it"
+msgstr "При scope '{scope}' setup выполнится {times}× вместо {now}×: экономия до {time}, если ни один тест это не изменяет"
+
+msgid "pytest refuses that while it asks for '{fixture}', which is made more often"
+msgstr "pytest откажет в этом, пока фикстура запрашивает «{fixture}», создаваемую чаще"
+
+msgid "the slowest {n} of {all}"
+msgstr "самые медленные {n} из {all}"
+
+msgid "Fixtures"
+msgstr "Фикстуры"
+
+msgid "Import of test modules"
+msgstr "Импорт тестовых модулей"
+
+msgid "'{name}': {all}  ·  setup {setup}, tests {call}, teardown {teardown}, import {import}"
+msgstr "«{name}»: {all}  ·  setup {setup}, тесты {call}, teardown {teardown}, импорт {import}"
+
+msgid "setup, test, teardown, all"
+msgstr "setup, тест, teardown, всё"
+
+msgid "this runner does not tell setup and teardown apart"
+msgstr "этот исполнитель тестов не различает setup и teardown"
+
+msgid "Run tests first, then open their tab in the Run window and choose Slow Tests in its ⋮ menu"
+msgstr "Сначала запустите тесты, затем откройте их вкладку в окне запуска и выберите «Медленные тесты» в её меню ⋮"
+
 msgid "Typo: In word '{word}'"
 msgstr "Опечатка: в слове «{word}»"
 
@@ -12571,6 +15448,9 @@ msgstr "Загрузка проекта на {host}…"
 
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "{what} пока недоступно для конфигураций npm и Node.js: запустите вместо этого «{name}»"
+
+msgid "{what} is for programs, not for containers: run '{name}' instead"
+msgstr "{what} предназначено для программ, а не для контейнеров: запустите «{name}»"
 
 msgid "cannot upload the test runner: {error}"
 msgstr "не удалось загрузить средство запуска тестов: {error}"
@@ -12713,6 +15593,114 @@ msgstr "Нет фоновых задач"
 msgid "Memory used by Litebrisk IDE and what it started"
 msgstr "Память, занятая Litebrisk IDE и всем, что она запустила"
 
+msgid "open() without with"
+msgstr "open() без with"
+
+msgid "Comparison with None"
+msgstr "Сравнение с None"
+
+msgid "Exception that is ignored"
+msgstr "Игнорируемое исключение"
+
+msgid "get() with None"
+msgstr "get() с None"
+
+msgid "Type compared with =="
+msgstr "Сравнение типа через =="
+
+msgid "Length compared with 0"
+msgstr "Сравнение длины с 0"
+
+msgid "Default value that is shared"
+msgstr "Общее значение по умолчанию"
+
+msgid "Request without a timeout"
+msgstr "Запрос без таймаута"
+
+msgid "print() to a logger"
+msgstr "print() в logger"
+
+msgid "Loop over indexes"
+msgstr "Цикл по индексам"
+
+msgid "Write the code to look for"
+msgstr "Напишите код для поиска"
+
+msgid "The pattern is too long"
+msgstr "Шаблон слишком длинный"
+
+msgid "Line {n} is not Python code"
+msgstr "Строка {n} не является кодом Python"
+
+msgid "This would match any code: add something to look for"
+msgstr "Это совпадёт с любым кодом: добавьте, что искать"
+
+msgid "Two placeholders with * or + at most may stand in one list"
+msgstr "В одном списке может быть не более двух заполнителей с * или +"
+
+msgid "This condition is not understood: {line}"
+msgstr "Это условие не понятно: {line}"
+
+msgid "it is a part of an expression"
+msgstr "это часть выражения"
+
+msgid "other code is on the same line"
+msgstr "на той же строке есть другой код"
+
+msgid "a comment inside it would be lost"
+msgstr "пропал бы комментарий внутри"
+
+msgid "the file has syntax errors"
+msgstr "в файле есть синтаксические ошибки"
+
+msgid "the code would not be correct"
+msgstr "код стал бы некорректным"
+
+msgid "Replacement"
+msgstr "Замена"
+
+msgid "This one is only for searching: what is right instead depends on the code"
+msgstr "Это только для поиска: что будет правильным вместо этого, зависит от кода"
+
+msgid "Nothing found in {n} Python files"
+msgstr "Ничего не найдено в файлах Python: {n}"
+
+msgid "Structure “{query}” in Project"
+msgstr "Структура «{query}» в проекте"
+
+msgid "Replace Selected"
+msgstr "Заменить выбранное"
+
+msgid "After Replace All"
+msgstr "После замены всего"
+
+msgid "Files read: {n}"
+msgstr "Прочитано файлов: {n}"
+
+msgid "$x$ is any one thing, $x*$ any number of them, $x+$ one or more; the same name is the same code"
+msgstr "$x$ — что-то одно, $x*$ — любое их число, $x+$ — один и более; одно имя означает один и тот же код"
+
+msgid "Replace Structurally"
+msgstr "Структурная замена"
+
+msgid "Search Structurally"
+msgstr "Структурный поиск"
+
+msgid "Python code to find"
+msgstr "Код Python для поиска"
+
+msgid "Conditions, one on a line"
+msgstr "Условия, по одному на строке"
+
+msgid "Replace with (nothing: delete the statement)"
+msgstr "Заменить на (пусто: удалить инструкцию)"
+
+msgid "Templates"
+msgstr "Шаблоны"
+
+msgid "Ctrl+Enter find · Ctrl+Tab next field · Esc close"
+msgstr "Ctrl+Enter найти · Ctrl+Tab следующее поле · Esc закрыть"
+
 msgid "helps other developers find it"
 msgstr "помогает другим разработчикам найти проект"
 
@@ -12736,6 +15724,42 @@ msgstr "Она бесплатна, и её делает один человек.
 
 msgid "No Thanks"
 msgstr "Нет, спасибо"
+
+msgid "{name} is too large to compare"
+msgstr "{name} слишком велик для сравнения"
+
+msgid "{source}: results"
+msgstr "{source}: результаты"
+
+msgid "A CSV or TSV file…"
+msgstr "Файл CSV или TSV…"
+
+msgid "The old one"
+msgstr "Старая"
+
+msgid "The new one"
+msgstr "Новая"
+
+msgid "Choose two different tables"
+msgstr "Выберите две разные таблицы"
+
+msgid "Choose two files"
+msgstr "Выберите два файла"
+
+msgid "Compare Tables"
+msgstr "Сравнение таблиц"
+
+msgid "CSV files, query results, tables of a database and DataFrames that are open."
+msgstr "Открытые файлы CSV, результаты запросов, таблицы базы данных и DataFrame."
+
+msgid "Reading the tables…"
+msgstr "Чтение таблиц…"
+
+msgid "The order of the rows"
+msgstr "Порядок строк"
+
+msgid "The table is not there any more"
+msgstr "Этой таблицы там больше нет"
 
 msgid "Open another file to split the editor"
 msgstr "Откройте другой файл, чтобы разделить редактор"
@@ -12772,9 +15796,6 @@ msgstr "Здесь нечего убирать или снимать обрам�
 
 msgid "Choose the statement to unwrap/remove"
 msgstr "Выберите инструкцию, обрамление которой нужно убрать"
-
-msgid "{n} more"
-msgstr "ещё {n}"
 
 msgid "since {branch}"
 msgstr "после {branch}"
@@ -12823,6 +15844,90 @@ msgstr "Тесты для изменений"
 
 msgid "Tests for Changes"
 msgstr "Тесты для изменений"
+
+msgid "Not the same everywhere"
+msgstr "Не везде одинаково"
+
+msgid "Fail everywhere"
+msgstr "Везде падают"
+
+msgid "The same everywhere"
+msgstr "Везде одинаково"
+
+msgid "the project's environment"
+msgstr "окружение проекта"
+
+msgid "made for these runs"
+msgstr "создано для этих запусков"
+
+msgid "skipped"
+msgstr "пропущен"
+
+msgid "not finished"
+msgstr "не завершён"
+
+msgid "no such test"
+msgstr "нет такого теста"
+
+msgid "Put the caret on a pytest or unittest test first"
+msgstr "Сначала поставьте курсор на тест pytest или unittest"
+
+msgid "Tests on several Pythons: {n} are not the same everywhere"
+msgstr "Тесты на нескольких Python: не везде одинаково: {n}"
+
+msgid "no pytest"
+msgstr "нет pytest"
+
+msgid "Make an Environment…"
+msgstr "Создать окружение…"
+
+msgid "Not on this computer:"
+msgstr "Нет на этом компьютере:"
+
+msgid "Get {version}…"
+msgstr "Получить {version}…"
+
+msgid "In the tox configuration, not made yet: {names}. `tox run --notest` makes them"
+msgstr "Есть в конфигурации tox, но ещё не созданы: {names}. Их создаёт `tox run --notest`"
+
+msgid "Looking for interpreters…"
+msgstr "Поиск интерпретаторов…"
+
+msgid "Run Tests on Several Pythons"
+msgstr "Запуск тестов на нескольких Python"
+
+msgid "One after another · ↑ ↓ Space choose · Enter run"
+msgstr "Один за другим · ↑ ↓ Space выбор · Enter запуск"
+
+msgid "Run Tests"
+msgstr "Запустить тесты"
+
+msgid "Make an Environment"
+msgstr "Создание окружения"
+
+msgid "An environment with Python {version} is made outside the project. These commands run, and they download packages:"
+msgstr "Окружение с Python {version} создаётся вне проекта. Будут выполнены эти команды, они скачивают пакеты:"
+
+msgid "Make"
+msgstr "Создать"
+
+msgid "Every test has the same outcome on every version"
+msgstr "У каждого теста одинаковый результат на всех версиях"
+
+msgid "Not the same everywhere: {n}"
+msgstr "Не везде одинаково: {n}"
+
+msgid "{version}: no tests ran. {error}"
+msgstr "{version}: тесты не выполнялись. {error}"
+
+msgid "Tests on Several Pythons"
+msgstr "Тесты на нескольких Python"
+
+msgid "→ what failed · F4 or Ctrl+click opens the test · Esc hides the table, the runs go on"
+msgstr "→ что упало · F4 или Ctrl+щелчок открывает тест · Esc скрывает таблицу, запуски продолжаются"
+
+msgid "Other Versions…"
+msgstr "Другие версии…"
 
 msgid "until it fails"
 msgstr "до сбоя"
@@ -12887,14 +15992,44 @@ msgstr "в буфер обмена"
 msgid "Convert Selection"
 msgstr "Преобразовать выделение"
 
+msgid "Convert Data Format works in an editor"
+msgstr "Преобразование формата данных работает в редакторе"
+
+msgid "Open a JSON, XML, YAML or TOML file, or select such a text"
+msgstr "Откройте файл JSON, XML, YAML или TOML или выделите такой текст"
+
+msgid "Texts up to {n} MB are converted"
+msgstr "Преобразуются тексты до {n} МБ"
+
+msgid "The selection is not JSON, XML, YAML or TOML"
+msgstr "Выделенное не является JSON, XML, YAML или TOML"
+
+msgid "Convert Data Format"
+msgstr "Преобразование формата данных"
+
+msgid "The file has no name yet: save it first"
+msgstr "У файла ещё нет имени: сначала сохраните его"
+
+msgid "{action}: done"
+msgstr "{action}: готово"
+
+msgid "Convert to {format}"
+msgstr "Преобразовать в {format}"
+
 msgid "Convert Selection works in an editor"
 msgstr "Преобразование выделения работает в редакторе"
+
+msgid "JWT (signature not checked)"
+msgstr "JWT (подпись не проверена)"
 
 msgid "{what} copied: {value}…"
 msgstr "{what} скопировано: {value}…"
 
-msgid "{action}: done"
-msgstr "{action}: готово"
+msgid "nothing is lost"
+msgstr "ничего не теряется"
+
+msgid "There are too many files with this name"
+msgstr "Файлов с таким именем слишком много"
 
 msgid "Your themes"
 msgstr "Ваши темы"
@@ -12920,14 +16055,53 @@ msgstr "Пересканировать проект"
 msgid "No TODO or FIXME comments in the project"
 msgstr "В проекте нет комментариев TODO или FIXME"
 
+msgid "port {port}"
+msgstr "порт {port}"
+
+msgid "a healthy container"
+msgstr "контейнер в состоянии healthy"
+
+msgid "the line \"{text}\""
+msgstr "строка \"{text}\""
+
+msgid "'{name}': cannot read what to wait for: {part}"
+msgstr "«{name}»: не удалось понять, чего ждать: {part}"
+
+msgid "the next programs wait for {what}"
+msgstr "следующие программы ждут: {what}"
+
+msgid "ended before it was ready ({what}): the programs after it do not start"
+msgstr "завершилось раньше, чем стало готово ({what}): программы после него не запускаются"
+
+msgid "did not start: the programs after it do not start either"
+msgstr "не запустилось: программы после него тоже не запускаются"
+
+msgid "its container is unhealthy: the programs after it do not start"
+msgstr "его контейнер в состоянии unhealthy: программы после него не запускаются"
+
+msgid "the container runs; it has no health check to wait for"
+msgstr "контейнер работает; у него нет проверки состояния, которой можно ждать"
+
+msgid "only a Docker Compose configuration can be waited for as healthy"
+msgstr "ждать состояния healthy можно только у конфигурации Docker Compose"
+
+msgid "ready after {seconds} s"
+msgstr "готово через {seconds} с"
+
+msgid "The containers of '{name}' may still run: {error}"
+msgstr "Контейнеры «{name}», возможно, всё ещё работают: {error}"
+
+msgid "Fewer than two programs are found by themselves. Add a Compound in Edit Configurations and name what it starts"
+msgstr "Сами находятся меньше двух программ. Добавьте составную конфигурацию в «Изменить конфигурации» и укажите, что она запускает"
+
+msgid "Fewer than two programs are found: a server, a Compose file, Celery or a package.json with a dev script"
+msgstr "Найдено меньше двух программ: сервер, файл Compose, Celery или package.json со скриптом dev"
+
 msgid "Hide {name}"
 msgstr "Скрыть «{name}»"
 
 msgid "Cannot save settings: {error}"
 msgstr "Не удалось сохранить настройки: {error}"
-
-msgid "Next"
-msgstr "Далее"
 
 msgid "Next Tour"
 msgstr "Следующий тур"
@@ -13037,11 +16211,74 @@ msgstr "Файл с тех пор изменился: отмените это в
 msgid "Open a translation file (gettext, JSON, YAML, ARB, .properties) to see all languages as a table"
 msgstr "Откройте файл перевода (gettext, JSON, YAML, ARB, .properties), чтобы увидеть все языки в виде таблицы"
 
+msgid "Value of a cell"
+msgstr "Значение ячейки"
+
+msgid "Open a JSON, XML, YAML or TOML file to see it as a tree"
+msgstr "Откройте файл JSON, XML, YAML или TOML, чтобы увидеть его деревом"
+
+msgid "Open a JSON, XML, YAML or TOML file to copy the path of a value"
+msgstr "Откройте файл JSON, XML, YAML или TOML, чтобы скопировать путь значения"
+
+msgid "Enter edits a value here; everything else is in the text"
+msgstr "Enter изменяет здесь значение; всё остальное — в тексте"
+
+msgid "Path"
+msgstr "Путь"
+
+msgid "JSON Pointer"
+msgstr "JSON Pointer"
+
+msgid "Python Expression"
+msgstr "Выражение Python"
+
+msgid "Edit Value"
+msgstr "Изменить значение"
+
+msgid "Rename Key"
+msgstr "Переименовать ключ"
+
+msgid "Duplicate"
+msgstr "Дублировать"
+
+msgid "Copy Path As"
+msgstr "Копировать путь как"
+
+msgid "Expand All Inside"
+msgstr "Развернуть всё внутри"
+
+msgid "Show as Table"
+msgstr "Показать как таблицу"
+
+msgid "Value Panel"
+msgstr "Панель значения"
+
+msgid "Compare Values With File…"
+msgstr "Сравнить значения с файлом…"
+
+msgid "Choose a JSON, XML, YAML or TOML file"
+msgstr "Выберите файл JSON, XML, YAML или TOML"
+
+msgid "Copy XPath"
+msgstr "Копировать XPath"
+
+msgid "Copy JSON Pointer"
+msgstr "Копировать JSON Pointer"
+
+msgid "Copy Python Expression"
+msgstr "Копировать выражение Python"
+
+msgid "Go to Path…"
+msgstr "Перейти по пути…"
+
+msgid "Go to {path}"
+msgstr "Перейти к {path}"
+
+msgid "This is neither JSON nor XML"
+msgstr "Это не JSON и не XML"
+
 msgid "Restricted mode: trust this project to run its code"
 msgstr "Ограниченный режим: доверьте этому проекту запуск его кода"
-
-msgid "Cannot save the trusted projects list: {e}"
-msgstr "Не удалось сохранить список доверенных проектов: {e}"
 
 msgid "Project trusted: its tools, interpreters and run configurations are used from now on"
 msgstr "Проект доверенный: его инструменты, интерпретаторы и конфигурации запуска теперь используются"
@@ -13057,6 +16294,27 @@ msgstr "Доверять проекту"
 
 msgid "Stay Restricted"
 msgstr "Остаться в ограниченном режиме"
+
+msgid "The file is there and is not a client made here: choose another name"
+msgstr "Этот файл уже есть и не является созданным здесь клиентом: выберите другое имя"
+
+msgid "Cannot remember the client's file: {error}"
+msgstr "Не удалось запомнить файл клиента: {error}"
+
+msgid "{file} is up to date"
+msgstr "{file} актуален"
+
+msgid "Generate TypeScript Client"
+msgstr "Генерация клиента TypeScript"
+
+msgid "The file must be a .ts file inside the project"
+msgstr "Файл должен быть файлом .ts внутри проекта"
+
+msgid "Types and fetch functions without dependencies. The change is shown before it is written."
+msgstr "Типы и функции fetch без зависимостей. Изменение показывается до записи."
+
+msgid "TypeScript Client"
+msgstr "Клиент TypeScript"
 
 msgid "TypeScript: {error}"
 msgstr "TypeScript: {error}"
@@ -13202,6 +16460,12 @@ msgstr "запрашивает индекс пакетов"
 msgid "Package versions"
 msgstr "Версии пакетов"
 
+msgid "What changes for this project in {name} {version}"
+msgstr "Что изменится для этого проекта в {name} {version}"
+
+msgid "downloads it to read it"
+msgstr "скачивает его, чтобы прочитать"
+
 msgid "Update all {n} dependencies with newer versions"
 msgstr "Обновить все зависимости с новыми версиями: {n}"
 
@@ -13219,6 +16483,12 @@ msgstr "Режим Vim включён"
 
 msgid "Vim mode is off"
 msgstr "Режим Vim выключен"
+
+msgid "Focus mode is on"
+msgstr "Режим концентрации включён"
+
+msgid "Focus mode is off"
+msgstr "Режим концентрации выключен"
 
 msgid "There is no file {file}"
 msgstr "Файла {file} нет"
@@ -13364,6 +16634,12 @@ msgstr "Не удалось найти модуль «{name}»"
 msgid "Module '{name}'"
 msgstr "Модуль «{name}»"
 
+msgid "Cannot find '{name}' in the models"
+msgstr "«{name}» не найдено в моделях"
+
+msgid "'{name}'"
+msgstr "«{name}»"
+
 msgid "Cannot find static file '{name}'"
 msgstr "Не удалось найти статический файл «{name}»"
 
@@ -13376,9 +16652,6 @@ msgstr "Здесь не используются шаблоны"
 msgid "No views or templates use {file}"
 msgstr "Ни представления, ни шаблоны не используют {file}"
 
-msgid "Templates"
-msgstr "Шаблоны"
-
 msgid "Related to {file}"
 msgstr "Связано с {file}"
 
@@ -13388,14 +16661,17 @@ msgstr "1 эндпоинт"
 msgid "{n} endpoints"
 msgstr "Эндпоинтов: {n}"
 
+msgid "Read and try the project's API by its OpenAPI schema"
+msgstr "Читать и пробовать API проекта по его схеме OpenAPI"
+
 msgid "No Django, FastAPI or Flask routes found in the project"
 msgstr "В проекте не найдено маршрутов Django, FastAPI или Flask"
 
+msgid "No endpoint passes the filter"
+msgstr "Ни один эндпоинт не проходит фильтр"
+
 msgid "Not shown again: Settings › Appearance & Behavior › System Settings brings it back"
 msgstr "Больше не показывается: вернуть можно в Настройки › Внешний вид и поведение › Системные настройки"
-
-msgid "A {operation} is not finished"
-msgstr "Не завершено: {operation}"
 
 msgid "open the Commit window"
 msgstr "открыть окно коммита"
@@ -13408,6 +16684,9 @@ msgstr "Незакоммиченных изменений: {n}"
 
 msgid "on {branch}"
 msgstr "в {branch}"
+
+msgid "Forgotten work"
+msgstr "Забытая работа"
 
 msgid "1 test failed in the last run"
 msgstr "В последнем запуске упал 1 тест"
@@ -13535,6 +16814,9 @@ msgstr "{action}{shortcut} — пока не реализовано"
 msgid "Settings › {page}"
 msgstr "Настройки › {page}"
 
+msgid "Recent · {group}"
+msgstr "Недавние · {group}"
+
 msgid "Go to line {line}, column {column}"
 msgstr "Перейти к строке {line}, столбцу {column}"
 
@@ -13561,6 +16843,9 @@ msgstr "Введите название действия"
 
 msgid "Type to filter"
 msgstr "Введите для фильтрации"
+
+msgid "[Line] [:column], or a path: $.items[3].name"
+msgstr "[Строка] [:колонка] или путь: $.items[3].name"
 
 msgid "[Line] [:column]"
 msgstr "[Строка] [:столбец]"
@@ -13597,6 +16882,12 @@ msgstr "Хост из ~/.ssh/config или user@host[:port]"
 
 msgid "Docker Desktop, Podman, or a host with Docker over ssh"
 msgstr "Docker Desktop, Podman или хост с Docker по ssh"
+
+msgid "Sign In as a User"
+msgstr "Вход от имени пользователя"
+
+msgid "User of the site"
+msgstr "Пользователь сайта"
 
 msgid "Add Docker Interpreter"
 msgstr "Добавить интерпретатор Docker"
@@ -13748,6 +17039,60 @@ msgstr "никто не импортирует {file}, но {other} импорт
 msgid "ran the changed code in the last run with coverage"
 msgstr "выполнял изменённый код в последнем запуске с покрытием"
 
+msgid "'{name}' can be given by position only"
+msgstr "«{name}» можно передать только позиционно"
+
+msgid "the parameter '{name}' is gone"
+msgstr "параметра «{name}» больше нет"
+
+msgid "'{name}' can be given by name only"
+msgstr "«{name}» можно передать только по имени"
+
+msgid "takes {n} arguments by position, {given} are given"
+msgstr "принимает позиционных аргументов: {n}, передано: {given}"
+
+msgid "'{name}' has to be given"
+msgstr "«{name}» нужно обязательно передать"
+
+msgid "argument {n} is '{new}' now, it was '{old}'"
+msgstr "аргумент {n} теперь «{new}», был «{old}»"
+
+msgid "'{name}' is {new} when it is not given, it was {old}"
+msgstr "«{name}», если не передан, равен {new}, раньше был {old}"
+
+msgid "may warn that it goes away"
+msgstr "может предупреждать, что это уберут"
+
+msgid "may warn that it goes away: {text}"
+msgstr "может предупреждать, что это уберут: {text}"
+
+msgid "is a property now: it is not called"
+msgstr "теперь свойство: его не вызывают"
+
+msgid "is a method now: it has to be called"
+msgstr "теперь метод: его нужно вызывать"
+
+msgid "is async now: it has to be awaited"
+msgstr "теперь async: его нужно ждать через await"
+
+msgid "is not async any more: it cannot be awaited"
+msgstr "больше не async: await к нему неприменим"
+
+msgid "overridden here; it is called with {new} now, it was {old}"
+msgstr "переопределён здесь; теперь вызывается с {new}, было {old}"
+
+msgid "there is {path} now"
+msgstr "теперь есть {path}"
+
+msgid "perhaps it is '{name}' now"
+msgstr "возможно, теперь это «{name}»"
+
+msgid "is gone from the base class: nothing calls it"
+msgstr "удалён из базового класса: его никто не вызывает"
+
+msgid "is gone"
+msgstr "удалено"
+
 msgid "a condition"
 msgstr "условие"
 
@@ -13780,6 +17125,135 @@ msgstr "условие во включении (comprehension)"
 
 msgid "a combined condition"
 msgstr "составное условие"
+
+msgid "Debug Mode"
+msgstr "Режим отладки"
+
+msgid "Secret Keys"
+msgstr "Секретные ключи"
+
+msgid "Hosts and Origins"
+msgstr "Хосты и источники"
+
+msgid "Docker Files"
+msgstr "Файлы Docker"
+
+msgid "Django's Own Checks"
+msgstr "Собственные проверки Django"
+
+msgid "{name} is made with debug=True: errors show the source to who asks"
+msgstr "{name} создаётся с debug=True: ошибки показывают исходный код любому, кто обратится"
+
+msgid "Fine for a start by hand; a server should run it with gunicorn or uvicorn instead."
+msgstr "Годится для запуска вручную; на сервере его следует запускать через gunicorn или uvicorn."
+
+msgid "The application starts with debug=True, which lets who reaches it run code"
+msgstr "Приложение запускается с debug=True, что позволяет выполнять код любому, кто до него доберётся"
+
+msgid "The application starts with reload=True, which is for development"
+msgstr "Приложение запускается с reload=True, что предназначено для разработки"
+
+msgid "CORS lets every site in, with the user's cookies"
+msgstr "CORS пускает любой сайт вместе с cookie пользователя"
+
+msgid "Name the sites that may ask."
+msgstr "Перечислите сайты, которым можно обращаться."
+
+msgid "CORS lets every site in"
+msgstr "CORS пускает любой сайт"
+
+msgid "Fine for a public API without a login; else name the sites that may ask."
+msgstr "Годится для публичного API без входа; иначе перечислите сайты, которым можно обращаться."
+
+msgid "Read it from the environment, without a default."
+msgstr "Читайте его из окружения, без значения по умолчанию."
+
+msgid "{name} is empty"
+msgstr "{name} пуст"
+
+msgid "{name} is the one startproject made, marked as insecure"
+msgstr "{name} — тот, что создал startproject, помеченный как небезопасный"
+
+msgid "{name} is a stand-in that anybody can guess"
+msgstr "{name} — заглушка, которую может угадать кто угодно"
+
+msgid "{name} is written in the source: who can read the code has it"
+msgstr "{name} записан в исходном коде: он есть у всех, кто может читать код"
+
+msgid "{name} has a default in the source: without the variable the application starts with a known key"
+msgstr "У {name} есть значение по умолчанию в коде: без переменной приложение запустится с известным ключом"
+
+msgid "Without a default it does not start, and the mistake is seen."
+msgstr "Без значения по умолчанию оно не запустится, и ошибка будет замечена."
+
+msgid "{name} is on unless something turns it off"
+msgstr "{name} включён, пока что-то его не выключит"
+
+msgid "DEBUG is on: errors show the source and the settings to who asks"
+msgstr "DEBUG включён: ошибки показывают исходный код и настройки любому, кто обратится"
+
+msgid "Read it from the environment, off by default."
+msgstr "Читайте его из окружения, по умолчанию выключенным."
+
+msgid "DEBUG is on unless the environment turns it off"
+msgstr "DEBUG включён, пока окружение его не выключит"
+
+msgid "Make it off by default: a variable that was forgotten then does no harm."
+msgstr "Сделайте его выключенным по умолчанию: тогда забытая переменная не навредит."
+
+msgid "ALLOWED_HOSTS lets every name in"
+msgstr "ALLOWED_HOSTS пускает любое имя"
+
+msgid "Name the hosts of the site."
+msgstr "Перечислите хосты сайта."
+
+msgid "ALLOWED_HOSTS is empty: with DEBUG off every request is refused"
+msgstr "ALLOWED_HOSTS пуст: при выключенном DEBUG отклоняется каждый запрос"
+
+msgid "ALLOWED_HOSTS is not set: with DEBUG off every request is refused"
+msgstr "ALLOWED_HOSTS не задан: при выключенном DEBUG отклоняется каждый запрос"
+
+msgid "SECRET_KEY is not set"
+msgstr "SECRET_KEY не задан"
+
+msgid "{app} has models and no migrations: its tables will not be made"
+msgstr "У {app} есть модели и нет миграций: его таблицы не будут созданы"
+
+msgid "Run makemigrations."
+msgstr "Выполните makemigrations."
+
+msgid "runserver is Django's development server"
+msgstr "runserver — сервер разработки Django"
+
+msgid "--reload watches the files, for development"
+msgstr "--reload следит за файлами и нужен для разработки"
+
+msgid "flask run is a development server"
+msgstr "flask run — сервер для разработки"
+
+msgid "fastapi dev is a development server"
+msgstr "fastapi dev — сервер для разработки"
+
+msgid "It starts with a debugger that others can attach to"
+msgstr "Запускается с отладчиком, к которому могут подключиться другие"
+
+msgid "Start it with gunicorn or uvicorn without --reload."
+msgstr "Запускайте через gunicorn или uvicorn без --reload."
+
+msgid "{name} turns debug mode on in the image"
+msgstr "{name} включает режим отладки в образе"
+
+msgid "{name} turns debug mode on in {service}"
+msgstr "{name} включает режим отладки в {service}"
+
+msgid "manage.py check --deploy did not run: {error}"
+msgstr "manage.py check --deploy не выполнялся: {error}"
+
+msgid "The models changed after the last migration: {file} would be made"
+msgstr "Модели изменены после последней миграции: был бы создан {file}"
+
+msgid "makemigrations --check did not run: {error}"
+msgstr "makemigrations --check не выполнялся: {error}"
 
 msgid "not used in the file"
 msgstr "не используется в файле"
@@ -13831,6 +17305,9 @@ msgstr "Не показывать"
 
 msgid "{package} is needed by {packages}: uninstall them first"
 msgstr "{package} нужен для {packages}: сначала удалите их"
+
+msgid "The project uses another package index: Litebrisk IDE does not ask it"
+msgstr "Проект использует другой индекс пакетов: Litebrisk IDE не обращается к нему"
 
 msgid "`{path}` is a folder, and the program opens it as a file."
 msgstr "`{path}` — это папка, а программа открывает её как файл."
@@ -14075,6 +17552,120 @@ msgstr "Сбоев: {failed} из {n} запусков ({share}%)"
 msgid "{times} × {what} (first in run {run})"
 msgstr "{times} × {what} (впервые в запуске {run})"
 
+msgid "{file} has changed: start again"
+msgstr "{file} изменился: начните заново"
+
+msgid "the server is not running, or it was not started from this window"
+msgstr "сервер не запущен или был запущен не из этого окна"
+
+msgid "the server is not in its debug mode (DEBUG = True in Django, --debug in Flask)"
+msgstr "сервер не в режиме отладки (DEBUG = True в Django, --debug во Flask)"
+
+msgid "the site has neither Django's own users nor Flask-Login"
+msgstr "у сайта нет ни собственных пользователей Django, ни Flask-Login"
+
+msgid "FastAPI has no users of its own: each project checks them in its own way"
+msgstr "у FastAPI нет своих пользователей: каждый проект проверяет их по-своему"
+
+msgid "the server does not answer (is it stopped by the debugger?)"
+msgstr "сервер не отвечает (не остановлен ли он отладчиком?)"
+
+msgid "Nothing came, and a value is required."
+msgstr "Ничего не пришло, а значение обязательно."
+
+msgid "It came empty, and a value is required."
+msgstr "Пришло пустое значение, а значение обязательно."
+
+msgid "It came as null, and a value is required."
+msgstr "Пришло null, а значение обязательно."
+
+msgid "A whole number was expected."
+msgstr "Ожидалось целое число."
+
+msgid "A number was expected."
+msgstr "Ожидалось число."
+
+msgid "An ordinary number was expected, not infinity or NaN."
+msgstr "Ожидалось обычное число, а не бесконечность или NaN."
+
+msgid "True or false was expected."
+msgstr "Ожидалась истина или ложь."
+
+msgid "Text was expected."
+msgstr "Ожидался текст."
+
+msgid "Text of at least {n} characters was expected."
+msgstr "Ожидался текст минимальной длины в символах: {n}."
+
+msgid "Text of at most {n} characters was expected."
+msgstr "Ожидался текст максимальной длины в символах: {n}."
+
+msgid "Text that matches the pattern `{n}` was expected."
+msgstr "Ожидался текст, соответствующий шаблону `{n}`."
+
+msgid "A value greater than {n} was expected."
+msgstr "Ожидалось значение больше {n}."
+
+msgid "A value of at least {n} was expected."
+msgstr "Ожидалось значение не меньше {n}."
+
+msgid "A value less than {n} was expected."
+msgstr "Ожидалось значение меньше {n}."
+
+msgid "A value of at most {n} was expected."
+msgstr "Ожидалось значение не больше {n}."
+
+msgid "A multiple of {n} was expected."
+msgstr "Ожидалось число, кратное {n}."
+
+msgid "One of these was expected: {n}."
+msgstr "Ожидалось одно из: {n}."
+
+msgid "One of the listed choices was expected."
+msgstr "Ожидался один из перечисленных вариантов."
+
+msgid "The body is not valid JSON."
+msgstr "Тело не является корректным JSON."
+
+msgid "A date was expected, such as 2026-01-31."
+msgstr "Ожидалась дата, например 2026-01-31."
+
+msgid "A date with a time was expected, such as 2026-01-31T12:30:00."
+msgstr "Ожидались дата и время, например 2026-01-31T12:30:00."
+
+msgid "A time was expected, such as 12:30:00."
+msgstr "Ожидалось время, например 12:30:00."
+
+msgid "A time with its time zone was expected, such as 12:30:00+02:00."
+msgstr "Ожидалось время с часовым поясом, например 12:30:00+02:00."
+
+msgid "A UUID was expected."
+msgstr "Ожидался UUID."
+
+msgid "A full URL was expected, such as https://example.com."
+msgstr "Ожидался полный URL, например https://example.com."
+
+msgid "A list was expected."
+msgstr "Ожидался список."
+
+msgid "An object with fields was expected."
+msgstr "Ожидался объект с полями."
+
+msgid "At least {n} items were expected."
+msgstr "Ожидалось минимальное число элементов: {n}."
+
+msgid "At most {n} items were expected."
+msgstr "Ожидалось максимальное число элементов: {n}."
+
+msgid "The model has no such field, and it takes no others."
+msgstr "В модели нет такого поля, а других она не принимает."
+
+msgid "Another record has this value already."
+msgstr "Это значение уже есть у другой записи."
+
+msgid "No record has this id."
+msgstr "Записи с таким id нет."
+
 msgid "pytest with the project interpreter"
 msgstr "pytest с интерпретатором проекта"
 
@@ -14294,8 +17885,428 @@ msgstr "Раскладка клавиш (keymap.json)"
 msgid "File templates"
 msgstr "Шаблоны файлов"
 
+msgid "Window layouts"
+msgstr "Расположения окон"
+
 msgid "Replace Sets"
 msgstr "Наборы замен"
 
 msgid "Spelling dictionary"
 msgstr "Словарь орфографии"
+
+msgid "The same in longer code:"
+msgstr "То же самое более длинным кодом:"
+
+msgid "Replaces a part of {items} with the items of what is on the right"
+msgstr "Заменяет часть {items} элементами того, что стоит справа"
+
+msgid "Deletes a part of {items}"
+msgstr "Удаляет часть {items}"
+
+msgid "Takes all of {items}: a list gives a new list with the same items"
+msgstr "Берёт весь {items}: список даёт новый список с теми же элементами"
+
+msgid "Takes a part of {items}; the first item has the index 0"
+msgstr "Берёт часть {items}; у первого элемента индекс 0"
+
+msgid "Starts at item {n} from the end"
+msgstr "Начинает с элемента {n} с конца"
+
+msgid "Starts at the index {n}"
+msgstr "Начинает с индекса {n}"
+
+msgid "Starts at the index {i}; a negative one counts from the end"
+msgstr "Начинает с индекса {i}; отрицательный отсчитывается с конца"
+
+msgid "Starts at the last item"
+msgstr "Начинает с последнего элемента"
+
+msgid "Stops before item {n} from the end"
+msgstr "Останавливается перед элементом {n} с конца"
+
+msgid "Stops before it comes to item {n} from the end"
+msgstr "Останавливается, не дойдя до элемента {n} с конца"
+
+msgid "Stops before the index {n}: that item is not taken"
+msgstr "Останавливается перед индексом {n}: этот элемент не берётся"
+
+msgid "Stops before the index {i}: that item is not taken; a negative one counts from the end"
+msgstr "Останавливается перед индексом {i}: этот элемент не берётся; отрицательный отсчитывается с конца"
+
+msgid "Goes to the first item"
+msgstr "Идёт до первого элемента"
+
+msgid "Goes to the end"
+msgstr "Идёт до конца"
+
+msgid "Takes every item"
+msgstr "Берёт каждый элемент"
+
+msgid "Goes backwards: the items come in the reverse order"
+msgstr "Идёт назад: элементы берутся в обратном порядке"
+
+msgid "Goes backwards and takes every item number {n}"
+msgstr "Идёт назад и берёт каждый элемент с шагом {n}"
+
+msgid "Takes only every item number {n}, beginning with the first"
+msgstr "Берёт только каждый элемент с шагом {n}, начиная с первого"
+
+msgid "Moves by {step} items each time; a negative step goes backwards"
+msgstr "Каждый раз сдвигается на {step} элементов; отрицательный шаг идёт назад"
+
+msgid "Slice"
+msgstr "Срез"
+
+msgid "Takes {x} from {items}, one after another"
+msgstr "Берёт {x} из {items} по одному"
+
+msgid "For each of those takes {x} from {items}, one after another"
+msgstr "Для каждого из них берёт {x} из {items} по одному"
+
+msgid "Waits for each {x} that {items} gives"
+msgstr "Ждёт каждый {x}, который даёт {items}"
+
+msgid "Goes on only when {test} is true"
+msgstr "Продолжает, только когда {test} истинно"
+
+msgid "List comprehension"
+msgstr "Генератор списка"
+
+msgid "Set comprehension"
+msgstr "Генератор множества"
+
+msgid "Dict comprehension"
+msgstr "Генератор словаря"
+
+msgid "Generator expression"
+msgstr "Выражение-генератор"
+
+msgid "Adds {value} to a new list"
+msgstr "Добавляет {value} в новый список"
+
+msgid "Adds {value} to a new set, which keeps equal values once"
+msgstr "Добавляет {value} в новое множество, где равные значения хранятся один раз"
+
+msgid "Stores {value} under the key {key} in a new dict; the last one wins when a key repeats"
+msgstr "Сохраняет {value} под ключом {key} в новом словаре; при повторе ключа побеждает последнее"
+
+msgid "Gives {value}. Nothing is worked out until somebody asks for the next value, and it can be gone through only once"
+msgstr "Даёт {value}. Ничего не вычисляется, пока не запросят следующее значение, и пройти по нему можно только один раз"
+
+msgid "Calls {call}: what it returns is the decorator"
+msgstr "Вызывает {call}: то, что он вернёт, и есть декоратор"
+
+msgid "Makes the class {name}"
+msgstr "Создаёт класс {name}"
+
+msgid "Makes the function {name}; its body does not run yet"
+msgstr "Создаёт функцию {name}; её тело пока не выполняется"
+
+msgid "Passes it to {decorator}; what comes back is {name} from now on"
+msgstr "Передаёт это в {decorator}; то, что вернётся, с этого момента называется {name}"
+
+msgid "Passes that to {decorator}, and again what comes back is {name}"
+msgstr "Передаёт это в {decorator}, и то, что вернётся, снова называется {name}"
+
+msgid "Decorators"
+msgstr "Декораторы"
+
+msgid "Decorator"
+msgstr "Декоратор"
+
+msgid "There have to be exactly {n} items, else it is a ValueError"
+msgstr "Элементов должно быть ровно {n}, иначе возникнет ValueError"
+
+msgid "There have to be {n} items at least, else it is a ValueError"
+msgstr "Элементов должно быть не меньше {n}, иначе возникнет ValueError"
+
+msgid "{name} gets a list of all the rest, empty when nothing is left"
+msgstr "{name} получает список всех остальных, пустой, когда ничего не осталось"
+
+msgid "{name} gets a list of all that come before them, empty when there are none"
+msgstr "{name} получает список всех, что идут перед ними, пустой, когда таких нет"
+
+msgid "{name} gets a list of all between them, empty when there are none"
+msgstr "{name} получает список всех между ними, пустой, когда таких нет"
+
+msgid "Item {n} is itself unpacked into {name}"
+msgstr "Элемент {n} сам распаковывается в {name}"
+
+msgid "{name} gets the last item"
+msgstr "{name} получает последний элемент"
+
+msgid "{name} gets item {n} from the end"
+msgstr "{name} получает элемент {n} с конца"
+
+msgid "{name} gets item {n}"
+msgstr "{name} получает элемент {n}"
+
+msgid "Works out all of {right} first, so names on both sides can change places"
+msgstr "Сначала вычисляет всё {right}, поэтому имена с обеих сторон можно менять местами"
+
+msgid "Works out {right} and goes through its items"
+msgstr "Вычисляет {right} и проходит по его элементам"
+
+msgid "Unpacking"
+msgstr "Распаковка"
+
+msgid "Takes the next item from {items} each time and unpacks it"
+msgstr "Каждый раз берёт следующий элемент из {items} и распаковывает его"
+
+msgid "Makes a function without a name that takes {parameters}"
+msgstr "Создаёт функцию без имени, принимающую {parameters}"
+
+msgid "Makes a function without a name that takes nothing"
+msgstr "Создаёт функцию без имени, которая ничего не принимает"
+
+msgid "Each call works out {value} and returns it; until then nothing of it runs"
+msgstr "Каждый вызов вычисляет {value} и возвращает его; до этого ничего из этого не выполняется"
+
+msgid "Lambda"
+msgstr "Лямбда"
+
+msgid "Checks {pair}"
+msgstr "Проверяет {pair}"
+
+msgid "Only when that is true, checks {pair}"
+msgstr "Только когда это истинно, проверяет {pair}"
+
+msgid "The result is true when all are. {middle} is worked out once"
+msgstr "Результат истинен, когда истинны все. {middle} вычисляется один раз"
+
+msgid "The result is true when all are"
+msgstr "Результат истинен, когда истинны все"
+
+msgid "Chained comparison"
+msgstr "Цепочка сравнений"
+
+msgid "Format of a value in a string"
+msgstr "Формат значения в строке"
+
+msgid "the code {value} itself and = before it"
+msgstr "сам код {value} и = перед ним"
+
+msgid "as repr() writes it, a text in quotes"
+msgstr "как записывает repr(), текст в кавычках"
+
+msgid "as str() writes it"
+msgstr "как записывает str()"
+
+msgid "as ascii() writes it: other letters become codes"
+msgstr "как записывает ascii(): прочие буквы становятся кодами"
+
+msgid "in the format `{spec}`, which the value reads itself"
+msgstr "в формате `{spec}`, который значение читает само"
+
+msgid "Works out {value} and stores it as {name}"
+msgstr "Вычисляет {value} и сохраняет как {name}"
+
+msgid "The same value takes the place of the brackets, so {name} can be used right after"
+msgstr "То же значение встаёт на место скобок, поэтому {name} можно использовать сразу после"
+
+msgid "Assignment inside an expression"
+msgstr "Присваивание внутри выражения"
+
+msgid "{name} collects the positional arguments that are left over, as a tuple"
+msgstr "{name} собирает оставшиеся позиционные аргументы в кортеж"
+
+msgid "{name} collects the keyword arguments that no other parameter takes, as a dict"
+msgstr "{name} собирает в словарь именованные аргументы, которые не принял ни один другой параметр"
+
+msgid "What comes after `*` can be given only by name"
+msgstr "То, что идёт после `*`, можно передать только по имени"
+
+msgid "What comes before `/` can be given only by position"
+msgstr "То, что идёт перед `/`, можно передать только позиционно"
+
+msgid "What comes after {name} can be given only by name"
+msgstr "То, что идёт после {name}, можно передать только по имени"
+
+msgid "The items of {items} become separate positional arguments"
+msgstr "Элементы {items} становятся отдельными позиционными аргументами"
+
+msgid "The keys of {items} become the names of arguments, with their values"
+msgstr "Ключи {items} становятся именами аргументов со своими значениями"
+
+msgid "Calls {function} with all of them"
+msgstr "Вызывает {function} со всеми ними"
+
+msgid "Arguments from a collection"
+msgstr "Аргументы из коллекции"
+
+msgid "Puts in all items of {items}"
+msgstr "Вставляет все элементы {items}"
+
+msgid "Puts in all keys and values of {items}"
+msgstr "Вставляет все ключи и значения {items}"
+
+msgid "Puts in {item}"
+msgstr "Вставляет {item}"
+
+msgid "New list"
+msgstr "Новый список"
+
+msgid "New tuple"
+msgstr "Новый кортеж"
+
+msgid "New set"
+msgstr "Новое множество"
+
+msgid "When a key repeats, the last value wins"
+msgstr "При повторе ключа побеждает последнее значение"
+
+msgid "New dict"
+msgstr "Новый словарь"
+
+msgid "Gives each item of {items} to whoever goes through this generator, one after another"
+msgstr "Отдаёт элементы {items} по одному тому, кто проходит по этому генератору"
+
+msgid "What is sent into this generator goes to {items}"
+msgstr "Отправленное в этот генератор передаётся в {items}"
+
+msgid "Goes on when {items} ends; when that is a generator, the expression has the value it returned"
+msgstr "Продолжает, когда {items} закончится; если это генератор, выражение получает возвращённое им значение"
+
+msgid "yield from"
+msgstr "yield from"
+
+msgid "{n} digits after the point"
+msgstr "знаков после точки: {n}"
+
+msgid "in the form 1.5e+03 with {n} digits after the point"
+msgstr "в виде 1.5e+03, знаков после точки: {n}"
+
+msgid "{n} significant digits"
+msgstr "значащих цифр: {n}"
+
+msgid "times 100 and with a percent sign"
+msgstr "умноженное на 100 и со знаком процента"
+
+msgid "a whole number"
+msgstr "целое число"
+
+msgid "in the hexadecimal system"
+msgstr "в шестнадцатеричной системе"
+
+msgid "in the octal system"
+msgstr "в восьмеричной системе"
+
+msgid "in the binary system"
+msgstr "в двоичной системе"
+
+msgid "the character with this number"
+msgstr "символ с этим номером"
+
+msgid "a number the way the system's language writes it"
+msgstr "число так, как его пишут на языке системы"
+
+msgid "a text"
+msgstr "текст"
+
+msgid "{n} characters of the text at most"
+msgstr "не более символов текста: {n}"
+
+msgid "{n} characters at most of a text, or {n} significant digits of a number"
+msgstr "не более {n} символов текста или {n} значащих цифр числа"
+
+msgid "with its prefix, like 0x"
+msgstr "с префиксом, например 0x"
+
+msgid "a comma between the thousands"
+msgstr "запятая между тысячами"
+
+msgid "an underscore between groups of digits"
+msgstr "подчёркивание между группами цифр"
+
+msgid "a plus before a number that is not negative"
+msgstr "плюс перед неотрицательным числом"
+
+msgid "a space before a number that is not negative"
+msgstr "пробел перед неотрицательным числом"
+
+msgid "at the left of a field of {n} characters"
+msgstr "по левому краю поля шириной в символах: {n}"
+
+msgid "at the right of a field of {n} characters"
+msgstr "по правому краю поля шириной в символах: {n}"
+
+msgid "in the middle of a field of {n} characters"
+msgstr "по центру поля шириной в символах: {n}"
+
+msgid "{n} characters wide at least"
+msgstr "шириной в символах не меньше {n}"
+
+msgid "filled up with `{fill}`"
+msgstr "дополняется символом `{fill}`"
+
+msgid "filled up with zeros"
+msgstr "дополняется нулями"
+
+msgid "No Alembic migrations in the project: no migration is made"
+msgstr "В проекте нет миграций Alembic: миграция не создаётся"
+
+msgid "The table name of {name} is not in its class: make the migration with Alembic"
+msgstr "Имя таблицы {name} не указано в классе: создайте миграцию через Alembic"
+
+msgid "The table {table} has a migration already: {file}"
+msgstr "У таблицы {table} уже есть миграция: {file}"
+
+msgid "The migrations have several heads: merge them, then make the migration with Alembic"
+msgstr "У миграций несколько head-ревизий: объедините их, затем создайте миграцию через Alembic"
+
+msgid "The column {name} has a type that is not known here: make the migration with Alembic"
+msgstr "У колонки {name} тип, неизвестный здесь: создайте миграцию через Alembic"
+
+msgid "__table_args__ of the model is not in the migration: add it there"
+msgstr "__table_args__ модели нет в миграции: добавьте его туда"
+
+msgid "The project's own urls.py was not found: include {module} there yourself"
+msgstr "Собственный urls.py проекта не найден: подключите там {module} сами"
+
+msgid "The app of the model was not found"
+msgstr "Приложение модели не найдено"
+
+msgid "Files are not taken as JSON, so these fields are left out: {names}"
+msgstr "Файлы не принимаются как JSON, поэтому эти поля пропущены: {names}"
+
+msgid "The test only reads: {name} needs other objects or files to be made"
+msgstr "Тест только читает: для {name} нужно создать другие объекты или файлы"
+
+msgid "EmailStr needs the package email-validator"
+msgstr "Для EmailStr нужен пакет email-validator"
+
+msgid "The application (FastAPI(...)) was not found: include the new router yourself"
+msgstr "Приложение (FastAPI(...)) не найдено: подключите новый router сами"
+
+msgid "{file} is there already"
+msgstr "{file} уже существует"
+
+msgid "The application (FastAPI(...)) was not found: no test is made"
+msgstr "Приложение (FastAPI(...)) не найдено: тест не создаётся"
+
+msgid "The new test needs the package aiosqlite"
+msgstr "Новому тесту нужен пакет aiosqlite"
+
+msgid "The new test uses the fixture client of conftest.py"
+msgstr "Новый тест использует фикстуру client из conftest.py"
+
+msgid "For SQLAlchemy and SQLModel the routes are made for FastAPI, which the project does not use"
+msgstr "Для SQLAlchemy и SQLModel маршруты создаются под FastAPI, а проект его не использует"
+
+msgid "The function that gives routes a database session (get_db, get_session) was not found"
+msgstr "Не найдена функция, дающая маршрутам сессию базы данных (get_db, get_session)"
+
+msgid "{name} is not in the file"
+msgstr "{name} нет в файле"
+
+msgid "{name} is not a model of Django, SQLAlchemy or SQLModel"
+msgstr "{name} не является моделью Django, SQLAlchemy или SQLModel"
+
+msgid "Cannot read {file}: it stays as it is"
+msgstr "Не удалось прочитать {file}: он остаётся как есть"
+
+msgid "{name} needs one primary key"
+msgstr "{name} нужен один первичный ключ"
+
+msgid "The new routes check no permissions: add the checks your other routes have"
+msgstr "Новые маршруты не проверяют права: добавьте проверки, как у других ваших маршрутов"

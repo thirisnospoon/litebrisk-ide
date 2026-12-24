@@ -238,7 +238,7 @@ impl RequestsView {
             (part, false) => format!("{part}: {path}"),
         };
         let why = requests::sentence(p).map(|s| s.text()).unwrap_or_else(|| shown::message(p));
-        let came = shown::got(p).map(|got| trf("Came: {value}", &[("value", &preview(&got))]));
+        let came = shown::got(p).map(|got| trf("Received: {value}", &[("value", &preview(&got))]));
         div()
             .py(px(2.))
             .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(field))

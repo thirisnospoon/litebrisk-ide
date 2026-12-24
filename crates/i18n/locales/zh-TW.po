@@ -14,6 +14,9 @@ msgstr "導覽"
 msgid "Find Action"
 msgstr "尋找動作"
 
+msgid "Repeat Last Action"
+msgstr "重複上一個動作"
+
 msgid "Go to Class"
 msgstr "前往類別"
 
@@ -155,6 +158,12 @@ msgstr "在檔案中尋找"
 msgid "Replace in Files"
 msgstr "在檔案中取代"
 
+msgid "Search Structurally…"
+msgstr "結構化搜尋…"
+
+msgid "Replace Structurally…"
+msgstr "結構化取代…"
+
 msgid "Find Next Occurrence"
 msgstr "尋找下一個相符項"
 
@@ -227,11 +236,29 @@ msgstr "型別註解…"
 msgid "Complexity…"
 msgstr "複雜度…"
 
+msgid "Hot Spots…"
+msgstr "熱點…"
+
+msgid "Cyclic Dependencies…"
+msgstr "循環相依性…"
+
+msgid "Collect Types from a Run"
+msgstr "從執行中收集型別"
+
 msgid "Upgrade to a Newer Python…"
 msgstr "升級至較新的 Python…"
 
+msgid "Check Before Deployment…"
+msgstr "部署前檢查…"
+
 msgid "Slow Imports"
 msgstr "緩慢的匯入"
+
+msgid "Find Memory Leaks"
+msgstr "尋找記憶體洩漏"
+
+msgid "Run"
+msgstr "執行"
 
 msgid "Compare Speed…"
 msgstr "比較速度…"
@@ -289,6 +316,12 @@ msgstr "重新命名"
 
 msgid "Change Signature"
 msgstr "變更簽章"
+
+msgid "Convert to Python Package"
+msgstr "轉換為 Python 套件"
+
+msgid "Convert to Python Module"
+msgstr "轉換為 Python 模組"
 
 msgid "Extract Variable"
 msgstr "擷取變數"
@@ -376,6 +409,9 @@ msgstr "插入序列…"
 
 msgid "Convert Selection…"
 msgstr "轉換選取範圍…"
+
+msgid "Convert Data Format…"
+msgstr "轉換資料格式…"
 
 msgid "Move Line Up"
 msgstr "上移一行"
@@ -707,6 +743,27 @@ msgstr "切換簡報模式"
 msgid "Show Pressed Shortcuts"
 msgstr "顯示按下的快速鍵"
 
+msgid "Untitled File"
+msgstr "未命名檔案"
+
+msgid "Save As…"
+msgstr "另存新檔…"
+
+msgid "Open Folder as Project"
+msgstr "將資料夾當作專案開啟"
+
+msgid "Undo Replace in Files"
+msgstr "復原「在檔案中取代」"
+
+msgid "File Encoding…"
+msgstr "檔案編碼…"
+
+msgid "Power Save Mode"
+msgstr "省電模式"
+
+msgid "Clean Screenshot…"
+msgstr "乾淨螢幕擷取畫面…"
+
 msgid "Export Settings…"
 msgstr "匯出設定…"
 
@@ -724,6 +781,21 @@ msgstr "自動換行"
 
 msgid "Vim Mode"
 msgstr "Vim 模式"
+
+msgid "JSON or XML as Tree"
+msgstr "以樹狀檢視 JSON 或 XML"
+
+msgid "Copy Path of the Value"
+msgstr "複製值的路徑"
+
+msgid "Focus Mode"
+msgstr "專注模式"
+
+msgid "Pin Fragment"
+msgstr "釘選程式碼片段"
+
+msgid "Explain This Code"
+msgstr "解說這段程式碼"
 
 msgid "CSV as Table"
 msgstr "以表格顯示 CSV"
@@ -748,9 +820,6 @@ msgstr "在 Markdown 檔案中顯示執行標記"
 
 msgid "Explain Errors in Plain Words"
 msgstr "用白話解釋錯誤"
-
-msgid "Run"
-msgstr "執行"
 
 msgid "Offer to Open Servers in the Browser"
 msgstr "提議在瀏覽器中開啟伺服器"
@@ -806,14 +875,44 @@ msgstr "重新執行並在失敗處停止"
 msgid "Run Anything"
 msgstr "執行任何項目"
 
+msgid "Build an Executable…"
+msgstr "建置執行檔…"
+
+msgid "Release a Version…"
+msgstr "發佈版本…"
+
+msgid "Run with a Form…"
+msgstr "以表單執行…"
+
 msgid "Run Tests for Changes…"
 msgstr "執行與變更相關的測試…"
+
+msgid "Slow Tests"
+msgstr "緩慢的測試"
+
+msgid "Start Everything Together…"
+msgstr "一起啟動全部…"
+
+msgid "Run Tests on Several Pythons…"
+msgstr "在多個 Python 版本上執行測試…"
 
 msgid "Analyze Stack Trace…"
 msgstr "分析堆疊追蹤…"
 
+msgid "Call Graph of the Last Profile"
+msgstr "上次分析的呼叫圖"
+
+msgid "Save Error Snapshot…"
+msgstr "儲存錯誤快照…"
+
+msgid "Find the Code That Wrote This Line"
+msgstr "尋找寫出這一行的程式碼"
+
 msgid "Share Error…"
 msgstr "分享錯誤…"
+
+msgid "Create Test from This Crash"
+msgstr "從這次當機建立測試"
 
 msgid "Open in Browser"
 msgstr "在瀏覽器中開啟"
@@ -832,6 +931,9 @@ msgstr "編輯組態"
 
 msgid "Toggle Line Breakpoint"
 msgstr "切換行中斷點"
+
+msgid "Print Until the Program Ends…"
+msgstr "持續列印直到程式結束…"
 
 msgid "View Breakpoints"
 msgstr "檢視中斷點"
@@ -877,6 +979,9 @@ msgstr "評估運算式"
 
 msgid "Show Value Beside the Line"
 msgstr "在行旁顯示值"
+
+msgid "Show Chain Steps"
+msgstr "顯示鏈式呼叫的步驟"
 
 msgid "Pause Program"
 msgstr "暫停程式"
@@ -952,6 +1057,15 @@ msgstr "復原 Git 動作…"
 
 msgid "Worktrees…"
 msgstr "工作樹…"
+
+msgid "Forgotten Work…"
+msgstr "遺忘的工作…"
+
+msgid "Split into Commits…"
+msgstr "分割成多個提交…"
+
+msgid "Who Knows This…"
+msgstr "誰熟悉這段程式碼…"
 
 msgid "Find the Commit That Broke It…"
 msgstr "找出造成問題的提交…"
@@ -1103,6 +1217,9 @@ msgstr "比較檔案"
 msgid "Compare"
 msgstr "比較"
 
+msgid "Compare Tables…"
+msgstr "比較表格…"
+
 msgid "Compare Directories…"
 msgstr "比較目錄…"
 
@@ -1136,8 +1253,29 @@ msgstr "啟動或停止模擬伺服器"
 msgid "Check under Load…"
 msgstr "負載測試…"
 
+msgid "Requests of the Server"
+msgstr "伺服器的要求"
+
 msgid "Show Site by a Link…"
 msgstr "以連結展示網站…"
+
+msgid "API Page"
+msgstr "API 頁面"
+
+msgid "Generate TypeScript Client…"
+msgstr "產生 TypeScript 用戶端…"
+
+msgid "Update TypeScript Client"
+msgstr "更新 TypeScript 用戶端"
+
+msgid "Receive Webhooks"
+msgstr "接收 Webhook"
+
+msgid "Reload Browser on Save"
+msgstr "儲存時重新載入瀏覽器"
+
+msgid "Schemas, Routes and Tests…"
+msgstr "結構描述、路由與測試…"
 
 msgid "Browse Remote Host"
 msgstr "瀏覽遠端主機"
@@ -1538,6 +1676,12 @@ msgstr "搜尋已結束"
 msgid "The test does not pass on the good commit either, so it cannot tell which commit broke it"
 msgstr "測試在正常的提交上也未通過，因此無法判斷是哪個提交造成問題"
 
+msgid "There is no branch {branch} here to compare with: fetch first"
+msgstr "這裡沒有可比較的分支 {branch}：請先提取"
+
+msgid "The branch has no commits of its own to describe"
+msgstr "此分支沒有可描述的自有提交"
+
 msgid "Open"
 msgstr "開啟"
 
@@ -1730,6 +1874,72 @@ msgstr "修正"
 msgid "Drop"
 msgstr "捨棄"
 
+msgid "The folder is not empty"
+msgstr "資料夾不是空的"
+
+msgid "Cannot save the trusted projects list: {e}"
+msgstr "無法儲存受信任的專案清單:{e}"
+
+msgid "Git cannot read this worktree"
+msgstr "Git 無法讀取此工作樹"
+
+msgid "Finish or abort the {operation} first"
+msgstr "請先完成或中止 {operation}"
+
+msgid "Finish or stop what is in progress first (a rebase or a search for a commit)"
+msgstr "請先完成或停止進行中的動作（重定基底或搜尋提交）"
+
+msgid "The repository has no commit yet"
+msgstr "儲存庫尚無任何提交"
+
+msgid "Resolve the conflicts first"
+msgstr "請先解決衝突"
+
+msgid "There are no changes to split"
+msgstr "沒有可分割的變更"
+
+msgid "The commit is not in the history of the current branch"
+msgstr "此提交不在目前分支的歷程記錄中"
+
+msgid "The commit is on a remote already: splitting it would change history others may have"
+msgstr "此提交已在遠端上：分割它會改寫他人可能已取得的歷程記錄"
+
+msgid "There is a merge commit at or after this commit: it cannot be split"
+msgstr "此提交或之後有合併提交：無法分割"
+
+msgid "{n} commits come after this one: too many to write again"
+msgstr "此提交之後還有 {n} 個提交：需要重寫的太多"
+
+msgid "A change is in two commits"
+msgstr "有一項變更出現在兩個提交中"
+
+msgid "A commit has no changes"
+msgstr "有一個提交沒有任何變更"
+
+msgid "A commit has no message"
+msgstr "有一個提交沒有提交訊息"
+
+msgid "The repository or the files changed since this window was opened. Open it again"
+msgstr "開啟此視窗後，儲存庫或檔案已變更。請重新開啟"
+
+msgid "The commits together are not the original change, so nothing was committed"
+msgstr "這些提交合起來與原始變更不一致，因此沒有提交任何內容"
+
+msgid "Every change of the commit has to be in one of the new commits"
+msgstr "該提交的每一項變更都必須放入某個新提交"
+
+msgid "A Git hook changed what is committed, so the commits would not add up to the original"
+msgstr "Git 掛鉤改動了提交內容，因此這些提交合起來會與原始內容不一致"
+
+msgid "Splitting failed ({error}), and the branch could not be put back to {commit}: {undo}"
+msgstr "分割失敗（{error}），且無法將分支還原至 {commit}：{undo}"
+
+msgid "Made {n} commits"
+msgstr "已建立 {n} 個提交"
+
+msgid "The commit is split into {n}"
+msgstr "此提交已分割成 {n} 個"
+
 msgid "Commit “{subject}”"
 msgstr "提交「{subject}」"
 
@@ -1760,17 +1970,35 @@ msgstr "從 {from} 切換至 {to}"
 msgid "Deleted branch {branch}"
 msgstr "刪除分支 {branch}"
 
+msgid "Dropped stash “{subject}”"
+msgstr "已捨棄儲藏「{subject}」"
+
+msgid "Split the changes into {n} commits"
+msgstr "將變更分割成 {n} 個提交"
+
+msgid "Split a commit into {n}"
+msgstr "將提交分割成 {n} 個"
+
 msgid "The commit goes away, its changes become local changes again"
 msgstr "此提交會消失，其變更會重新成為本機變更"
 
 msgid "The commit is again as it was before; what was added to it becomes local changes"
 msgstr "此提交會恢復原樣；後來加入的內容會成為本機變更"
 
+msgid "The commits go away, their changes become local changes again"
+msgstr "這些提交會移除，其變更重新成為本機變更"
+
+msgid "The commit is whole again"
+msgstr "此提交恢復完整"
+
 msgid "Switches back to {branch}"
 msgstr "切換回 {branch}"
 
 msgid "Creates branch {branch} again at {commit}"
 msgstr "在 {commit} 重新建立分支 {branch}"
+
+msgid "Puts the stash back"
+msgstr "將儲藏放回"
 
 msgid "The branch goes back to {commit}; local changes stay"
 msgstr "分支回到 {commit}；本機變更會保留"
@@ -1790,14 +2018,14 @@ msgstr "已切換回 {branch}"
 msgid "Branch {branch} is back"
 msgstr "分支 {branch} 已恢復"
 
-msgid "Finish or abort the {operation} first"
-msgstr "請先完成或中止 {operation}"
-
-msgid "Finish or stop what is in progress first (a rebase or a search for a commit)"
-msgstr "請先完成或停止進行中的動作（重定基底或搜尋提交）"
+msgid "Stash “{subject}” is back"
+msgstr "儲藏「{subject}」已回復"
 
 msgid "Something else happened in the repository since: open the list again"
 msgstr "此後儲存庫又有了其他動作：請重新開啟清單"
+
+msgid "The commits are undone: their changes are local changes again"
+msgstr "提交已復原：其變更重新成為本機變更"
 
 msgid "The commit is undone: its changes are local changes again"
 msgstr "已復原提交：其變更重新成為本機變更"
@@ -1811,14 +2039,8 @@ msgstr "{files} 中的本機變更妨礙了此動作。請先提交或儲藏，�
 msgid "A worktree of this repository is recorded on a network drive: worktrees are not listed"
 msgstr "此儲存庫有工作樹位於網路磁碟機上：不列出工作樹"
 
-msgid "The folder is not empty"
-msgstr "資料夾不是空的"
-
 msgid "Invalid branch name"
 msgstr "分支名稱無效"
-
-msgid "Git cannot read this worktree"
-msgstr "Git 無法讀取此工作樹"
 
 msgid "GitHub's limit of calls is used up. The window goes on by itself when there are new ones."
 msgstr "GitHub 的呼叫次數已用完。額度恢復後，此視窗會自動繼續。"
@@ -2015,11 +2237,38 @@ msgstr "除以零"
 msgid "Cast to a type the value cannot have"
 msgstr "轉換為值不可能具有的型別"
 
+msgid "Attribute that one of the possible types lacks"
+msgstr "某個可能的型別缺少的屬性"
+
+msgid "Override that takes other arguments than the base class"
+msgstr "覆寫的方法接受的引數與基底類別不同"
+
+msgid "Parameter renamed in an override"
+msgstr "覆寫時參數被重新命名"
+
+msgid "Attribute with a narrower type than in the base class"
+msgstr "屬性型別比基底類別中的更窄"
+
+msgid "Function without a body that promises a value"
+msgstr "函式沒有本體，卻宣告會傳回值"
+
+msgid "Submodule that may not be imported yet"
+msgstr "子模組可能尚未匯入"
+
+msgid "Condition that is always true or always false"
+msgstr "條件永遠為真或永遠為假"
+
+msgid "Iterable tested for being empty by its truth"
+msgstr "以可疊代物件的真值判斷是否為空"
+
 msgid "Class leaves abstract methods open"
 msgstr "類別未實作抽象方法"
 
 msgid "Attribute first set outside '__init__'"
 msgstr "屬性首次在「__init__」之外設定"
+
+msgid "Django query names a field that the model lacks"
+msgstr "Django 查詢指名了模型沒有的欄位"
 
 msgid "'except' that an earlier one makes unreachable"
 msgstr "因前面的「except」而無法到達的「except」"
@@ -2086,6 +2335,168 @@ msgstr "1 年前"
 
 msgid "{n} years ago"
 msgstr "{n} 年前"
+
+msgid "API"
+msgstr "API"
+
+msgid "Without a tag"
+msgstr "沒有標籤"
+
+msgid "No environment"
+msgstr "沒有環境"
+
+msgid "Server address"
+msgstr "伺服器位址"
+
+msgid "Generate a TypeScript client…"
+msgstr "產生 TypeScript 用戶端…"
+
+msgid "Read the schema again"
+msgstr "重新讀取結構描述"
+
+msgid "Text"
+msgstr "文字"
+
+msgid "Update…"
+msgstr "更新…"
+
+msgid "The API has changed since {file} was made"
+msgstr "{file} 產生之後 API 已變更"
+
+msgid "Filter by path, method or tag"
+msgstr "依路徑、方法或標籤篩選"
+
+msgid "Nothing found"
+msgstr "找不到任何項目"
+
+msgid "Deprecated"
+msgstr "已淘汰"
+
+msgid "Fill in {names}"
+msgstr "請填入 {names}"
+
+msgid "Send Request"
+msgstr "傳送要求"
+
+msgid "Copy as .http"
+msgstr "複製為 .http"
+
+msgid "Copied the request"
+msgstr "已複製要求"
+
+msgid "Add to requests.http"
+msgstr "加入 requests.http"
+
+msgid "Authorization"
+msgstr "授權"
+
+msgid "From the environment"
+msgstr "來自環境"
+
+msgid "Parameters"
+msgstr "參數"
+
+msgid "Request body"
+msgstr "要求本文"
+
+msgid "Request body (optional)"
+msgstr "要求本文（選填）"
+
+msgid "Sent without authorization: {names} is not set in the environment or above"
+msgstr "未附授權即送出：環境與上方皆未設定 {names}"
+
+msgid "Answers"
+msgstr "回應"
+
+msgid "path"
+msgstr "路徑"
+
+msgid "query"
+msgstr "查詢"
+
+msgid "header"
+msgstr "標頭"
+
+msgid "cookie"
+msgstr "cookie"
+
+msgid "one of {values}"
+msgstr "{values} 其中之一"
+
+msgid "Schema"
+msgstr "結構描述"
+
+msgid "Example"
+msgstr "範例"
+
+msgid "{n} more: fold a field to see what is below it"
+msgstr "還有 {n} 項：摺疊欄位即可看到下方內容"
+
+msgid "Try Again"
+msgstr "再試一次"
+
+msgid "Reading the schema…"
+msgstr "正在讀取 Schema…"
+
+msgid "The schema has no operations"
+msgstr "Schema 中沒有操作"
+
+msgid "Select an operation to read about it and to try it"
+msgstr "選取作業以閱讀說明並試用"
+
+msgid "The operation is not in the schema any more"
+msgstr "此作業已不在結構描述中"
+
+msgid "The request could not be made"
+msgstr "無法發出要求"
+
+msgid "It is protected with a password: open it in the system's app"
+msgstr "它受密碼保護：請用系統的應用程式開啟"
+
+msgid "It unpacks to more than is safe to read"
+msgstr "解壓縮後的大小超過可安全讀取的範圍"
+
+msgid "It is damaged: {why}"
+msgstr "它已損毀：{why}"
+
+msgid "It is packed in a way that is not read here: {why}"
+msgstr "此處無法讀取它的封裝方式：{why}"
+
+msgid "Reading the archive…"
+msgstr "正在讀取壓縮檔…"
+
+msgid "Looking in the files…"
+msgstr "正在檔案內容中尋找…"
+
+msgid "Lines found: {n}"
+msgstr "找到的行數：{n}"
+
+msgid "The first {n} lines found"
+msgstr "找到的前 {n} 行"
+
+msgid "Large, locked or damaged files were left out"
+msgstr "已略過過大、鎖定或損毀的檔案"
+
+msgid "The archive is damaged ({why}): this is what could be read"
+msgstr "壓縮檔已損毀（{why}）：以下是能讀取的內容"
+
+msgid "{n} more entries are not shown"
+msgstr "還有 {n} 個項目未顯示"
+
+msgid "link"
+msgstr "連結"
+
+msgid "Find a name; Enter looks inside the files"
+msgstr "尋找名稱；按 Enter 搜尋檔案內容"
+
+msgid "Extract File…"
+msgstr "解壓縮檔案…"
+
+msgid "Extract All…"
+msgstr "全部解壓縮…"
+
+msgid "The archive is empty"
+msgstr "壓縮檔是空的"
 
 msgid "This view is read-only"
 msgstr "此檢視為唯讀"
@@ -2192,6 +2603,9 @@ msgstr "未格式化：{error}"
 msgid "Save the file first: the Log view reads it from the disk"
 msgstr "請先儲存檔案：記錄檢視會從磁碟讀取"
 
+msgid "The text has changed: try again"
+msgstr "文字已變更：請再試一次"
+
 msgid "Cannot read the file: {error}"
 msgstr "無法讀取檔案：{error}"
 
@@ -2234,11 +2648,65 @@ msgstr "關閉"
 msgid "Table"
 msgstr "表格"
 
-msgid "Text"
-msgstr "文字"
+msgid "Tree"
+msgstr "樹狀"
 
 msgid "Log"
 msgstr "記錄"
+
+msgid "Not run: {name}() may change something"
+msgstr "未執行：{name}() 可能會變更內容"
+
+msgid "Not run: it changes the table in place"
+msgstr "未執行：它會就地變更表格"
+
+msgid "Not run: it sets a name or waits"
+msgstr "未執行：它會設定名稱或需要等待"
+
+msgid "{n} ms"
+msgstr "{n} 毫秒"
+
+msgid "{n} s"
+msgstr "{n} 秒"
+
+msgid "Steps: {name}"
+msgstr "步驟：{name}"
+
+msgid "{rows} rows × {columns} columns"
+msgstr "{rows} 列 × {columns} 欄"
+
+msgid "{n} groups"
+msgstr "{n} 個群組"
+
+msgid "Running…"
+msgstr "執行中…"
+
+msgid "This step did not run"
+msgstr "此步驟未執行"
+
+msgid "How many rows each group has"
+msgstr "每個群組的列數"
+
+msgid "How many rows each group has; the first {n} groups"
+msgstr "每個群組的列數；前 {n} 個群組"
+
+msgid "The first {n} rows are shown"
+msgstr "顯示前 {n} 列"
+
+msgid "Running in {place}…"
+msgstr "正在 {place} 中執行…"
+
+msgid "{place}, {time} in all"
+msgstr "{place}，共 {time}"
+
+msgid "Run All Steps"
+msgstr "執行所有步驟"
+
+msgid "Also the steps that may write something or call your functions"
+msgstr "也執行可能寫入內容或呼叫你的函式的步驟"
+
+msgid "Run Again"
+msgstr "重新執行"
 
 msgid "Looks like a key, token or password"
 msgstr "看起來像金鑰、權杖或密碼"
@@ -2519,11 +2987,11 @@ msgstr "以系統應用程式開啟"
 msgid "There is no text in this document"
 msgstr "此文件中沒有文字"
 
-msgid "Try Again"
-msgstr "再試一次"
-
 msgid "Click to show the diff of this commit"
 msgstr "按一下以顯示此提交的差異"
+
+msgid "prints {message} until the program ends"
+msgstr "持續列印 {message} 直到程式結束"
 
 msgid "Line {line} in {file}"
 msgstr "{file} 第 {line} 行"
@@ -2536,6 +3004,9 @@ msgstr "命中次數:{count}"
 
 msgid "Logs: {message} (does not stop)"
 msgstr "記錄:{message}(不會停止)"
+
+msgid "Until the program ends"
+msgstr "直到程式結束"
 
 msgid "Breakpoints are muted"
 msgstr "中斷點已靜音"
@@ -2579,11 +3050,50 @@ msgstr "逸出為 JSON 字串"
 msgid "Unescape JSON String"
 msgstr "取消逸出 JSON 字串"
 
+msgid "HTML Entities Encode"
+msgstr "HTML 實體編碼"
+
+msgid "HTML Entities Decode"
+msgstr "HTML 實體解碼"
+
+msgid "Hex Encode"
+msgstr "十六進位編碼"
+
+msgid "Hex Decode"
+msgstr "十六進位解碼"
+
+msgid "Show the Parts of a JWT"
+msgstr "顯示 JWT 的各部分"
+
+msgid "Show What a UUID Says"
+msgstr "顯示 UUID 所含資訊"
+
+msgid "Unix Time to Date"
+msgstr "Unix 時間轉日期"
+
+msgid "Date to Unix Time"
+msgstr "日期轉 Unix 時間"
+
 msgid "Copy MD5"
 msgstr "複製 MD5"
 
+msgid "Copy SHA-1"
+msgstr "複製 SHA-1"
+
 msgid "Copy SHA-256"
 msgstr "複製 SHA-256"
+
+msgid "Copy SHA-512"
+msgstr "複製 SHA-512"
+
+msgid "expires {date}"
+msgstr "{date} 到期"
+
+msgid "never expires"
+msgstr "永不到期"
+
+msgid "signature not checked"
+msgstr "未驗證簽章"
 
 msgid "The decoded bytes are not UTF-8 text"
 msgstr "解碼後的位元組不是 UTF-8 文字"
@@ -2591,8 +3101,11 @@ msgstr "解碼後的位元組不是 UTF-8 文字"
 msgid "Not a JSON string: {error}"
 msgstr "不是 JSON 字串:{error}"
 
-msgid "Not valid Base64"
-msgstr "不是有效的 Base64"
+msgid "Not a Unix time: a number of seconds, milliseconds or less"
+msgstr "不是 Unix 時間：應為以秒、毫秒或更小單位表示的數字"
+
+msgid "Not a date like 2025-12-23 12:00:00 or 2025-12-23T12:00:00Z"
+msgstr "不是像 2025-12-23 12:00:00 或 2025-12-23T12:00:00Z 的日期"
 
 msgid "Bad escape at {pos}: not %XX"
 msgstr "位置 {pos} 的逸出無效:不是 %XX"
@@ -2636,11 +3149,11 @@ msgstr "總和 {n}"
 msgid "File too large to open as text ({mb} MB)"
 msgstr "檔案太大,無法以文字開啟 ({mb} MB)"
 
-msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
-msgstr "包含不是有效 {encoding} 的位元組:已以唯讀開啟,以免儲存時變更這些位元組"
-
 msgid "Binary file: not shown as text"
 msgstr "二進位檔案:不以文字顯示"
+
+msgid "Contains bytes that are not valid {encoding}: opened read-only so saving cannot change them"
+msgstr "包含不是有效 {encoding} 的位元組:已以唯讀開啟,以免儲存時變更這些位元組"
 
 msgid "{error}; saved as UTF-8"
 msgstr "{error};已儲存為 UTF-8"
@@ -2672,14 +3185,41 @@ msgstr "捨棄"
 msgid "Cannot save the file: {error}. Your text is still here."
 msgstr "無法儲存檔案:{error}。您的文字仍保留在此。"
 
+msgid "You may not write this file: {error}. Your text is still here."
+msgstr "你無法寫入此檔案：{error}。你的文字仍保留在這裡。"
+
+msgid "Save as Administrator…"
+msgstr "以系統管理員身分儲存…"
+
 msgid "The file was changed on disk and cannot be shown: {reason}. This editor keeps the previous text."
 msgstr "檔案已在磁碟上變更,且無法顯示:{reason}。此編輯器保留先前的文字。"
 
 msgid "Retry"
 msgstr "重試"
 
+msgid "Choose Encoding…"
+msgstr "選擇編碼…"
+
 msgid "Read-only: {error}"
 msgstr "唯讀:{error}"
+
+msgid "Read as {encoding}, this file looks more like {better}."
+msgstr "目前以 {encoding} 讀取，但此檔案看起來比較像 {better}。"
+
+msgid "It Is Right"
+msgstr "編碼正確"
+
+msgid "Save the file first"
+msgstr "請先儲存檔案"
+
+msgid "The file has bytes that mean nothing in {encoding}"
+msgstr "檔案中有些位元組在 {encoding} 中沒有意義"
+
+msgid "The file changed on disk: reload it first"
+msgstr "磁碟上的檔案已變更：請先重新載入"
+
+msgid "The choice is not kept: {error}"
+msgstr "無法記住此選擇：{error}"
 
 msgid "Extract Method works in Python files"
 msgstr "「擷取方法」適用於 Python 檔案"
@@ -2728,6 +3268,9 @@ msgstr "您,尚未提交"
 
 msgid "{author}, {when}: {message}"
 msgstr "{author},{when}:{message}"
+
+msgid "Update calls"
+msgstr "更新呼叫"
 
 msgid "The text changed while the lines were processed: nothing done"
 msgstr "處理各行時文字已變更:未執行任何動作"
@@ -2789,9 +3332,6 @@ msgstr "取代集合「{name}」:{error}"
 msgid "Running line {line}…"
 msgstr "正在執行第 {line} 行…"
 
-msgid "Running…"
-msgstr "執行中…"
-
 msgid "Ran in {ms} ms"
 msgstr "執行耗時 {ms} 毫秒"
 
@@ -2801,14 +3341,26 @@ msgstr "第 {line} 行有語法錯誤"
 msgid "Live results: this code really runs as you type"
 msgstr "即時結果：輸入時會真的執行此程式碼"
 
-msgid "Run Again"
-msgstr "重新執行"
-
 msgid "Live results: run this file as you type and show what its lines give"
 msgstr "即時結果：輸入時執行此檔案，並顯示各行的結果"
 
 msgid "Live"
 msgstr "即時"
+
+msgid "{n} queries · {time} · the same one {same} times (N+1)"
+msgstr "{n} 次查詢 · {time} · 相同查詢執行 {same} 次 (N+1)"
+
+msgid "1 query · {time}"
+msgstr "1 次查詢 · {time}"
+
+msgid "{n} queries · {time}"
+msgstr "{n} 次查詢 · {time}"
+
+msgid "One query per item: load the related rows together, with select_related or prefetch_related in Django, joinedload or selectinload in SQLAlchemy. Click for the queries"
+msgstr "每個項目各查詢一次：請一次載入相關資料列，在 Django 使用 select_related 或 prefetch_related，在 SQLAlchemy 使用 joinedload 或 selectinload。按一下查看查詢"
+
+msgid "Sent to the database by this line in its last request. Click for the queries"
+msgstr "這一行在最近一次要求中送往資料庫的內容。按一下查看查詢"
 
 msgid "Added lines"
 msgstr "新增的行"
@@ -3188,9 +3740,6 @@ msgstr "此輸出為互動式：只能在筆記本中檢視"
 msgid "No environment files"
 msgstr "沒有環境檔案"
 
-msgid "No environment"
-msgstr "沒有環境"
-
 msgid "Run All Requests"
 msgstr "執行所有要求"
 
@@ -3223,6 +3772,9 @@ msgstr "複製回應本文"
 
 msgid "Copied the response body"
 msgstr "已複製回應本文"
+
+msgid "Show the answer as a tree"
+msgstr "以樹狀顯示回應"
 
 msgid "Compare with earlier answers, make a mock"
 msgstr "與先前的回應比較、建立模擬"
@@ -3347,6 +3899,36 @@ msgstr "顯示原始碼：圖表過大，無法繪製"
 msgid "Shown as source: the diagram is empty"
 msgstr "顯示原始碼：圖表為空"
 
+msgid "Live page"
+msgstr "即時頁面"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Pages of {url}"
+msgstr "{url} 的頁面"
+
+msgid "Copy the address"
+msgstr "複製位址"
+
+msgid "Copied {url}"
+msgstr "已複製 {url}"
+
+msgid "Start again"
+msgstr "重新開始"
+
+msgid "Open {url} in the browser: its pages load again when a template, a style or a script is saved."
+msgstr "在瀏覽器中開啟 {url}：儲存範本、樣式或指令碼時，頁面會重新載入。"
+
+msgid "Open pages: {tabs}. Loaded again: {n}."
+msgstr "已開啟的頁面：{tabs}。已重新載入：{n}。"
+
+msgid "The site itself is not changed; its other addresses do not load again."
+msgstr "網站本身不會變更；它的其他位址不會重新載入。"
+
+msgid "Not running"
+msgstr "未執行"
+
 msgid "{time} s: {n} answers, {failed} failed, median {median}, longest {longest}"
 msgstr "第 {time} 秒：{n} 個回應，{failed} 個失敗，中位數 {median}，最長 {longest}"
 
@@ -3380,17 +3962,8 @@ msgstr "檔案中沒有路由"
 msgid "{title} (request)"
 msgstr "{title}（要求）"
 
-msgid "Stopped"
-msgstr "已停止"
-
 msgid "Mock server of {file}"
 msgstr "{file} 的模擬伺服器"
-
-msgid "Copy the address"
-msgstr "複製位址"
-
-msgid "Copied {url}"
-msgstr "已複製 {url}"
 
 msgid "Open the file"
 msgstr "開啟檔案"
@@ -3407,8 +3980,80 @@ msgstr "第 {n} 行：{problem}"
 msgid "No requests to {url} yet"
 msgstr "尚無傳送至 {url} 的要求"
 
-msgid "Not running"
-msgstr "未執行"
+msgid "{n} SQL"
+msgstr "{n} 個 SQL"
+
+msgid "Received: {value}"
+msgstr "收到：{value}"
+
+msgid "middleware"
+msgstr "中介軟體"
+
+msgid "dependency"
+msgstr "相依項目"
+
+msgid "before request"
+msgstr "要求之前"
+
+msgid "stopped here"
+msgstr "在此停止"
+
+msgid "the same query again and again (N+1)"
+msgstr "相同查詢一再執行 (N+1)"
+
+msgid "SQL: {n}, {time}"
+msgstr "SQL：{n} 個，{time}"
+
+msgid "Signed in as the user with id {id}"
+msgstr "已以 id 為 {id} 的使用者登入"
+
+msgid "Not signed in: the server is not in its debug mode"
+msgstr "未登入：伺服器未處於偵錯模式"
+
+msgid "Not signed in: the server does not know this user"
+msgstr "未登入：伺服器不認得此使用者"
+
+msgid "The program did not ask who the user is"
+msgstr "程式沒有詢問使用者是誰"
+
+msgid "Repeat"
+msgstr "重送"
+
+msgid "Repeat Under Debugger"
+msgstr "在偵錯工具中重送"
+
+msgid "Refused input"
+msgstr "遭拒的輸入"
+
+msgid "Path of the request"
+msgstr "要求路徑"
+
+msgid "Requests"
+msgstr "要求"
+
+msgid "{name}: {n}"
+msgstr "{name}：{n}"
+
+msgid "Signed in as {name}"
+msgstr "已以 {name} 登入"
+
+msgid "Sign in as…"
+msgstr "登入身分…"
+
+msgid "The user the IDE's requests to this server are sent as"
+msgstr "IDE 向此伺服器送出要求時使用的使用者"
+
+msgid "running"
+msgstr "執行中"
+
+msgid "Requests to '{name}'"
+msgstr "送往「{name}」的要求"
+
+msgid "Clear"
+msgstr "清除"
+
+msgid "No requests yet. Open a page of the site, or send a request from an .http file."
+msgstr "尚無要求。請開啟網站的某個頁面，或從 .http 檔案傳送要求。"
 
 msgid "{program} ended"
 msgstr "{program} 已結束"
@@ -3439,6 +4084,39 @@ msgstr "{program} 正在開啟連結"
 
 msgid "The link is closed"
 msgstr "連結已關閉"
+
+msgid "… the body has {size}; only its start was kept"
+msgstr "… 本文大小為 {size}；只保留了開頭部分"
+
+msgid "Webhook"
+msgstr "Webhook"
+
+msgid "Sending…"
+msgstr "傳送中…"
+
+msgid "Your server: http://127.0.0.1:8000"
+msgstr "你的伺服器：http://127.0.0.1:8000"
+
+msgid "Copy to .http"
+msgstr "複製為 .http"
+
+msgid "The answer to every request: the status, headers, an empty line, the body"
+msgstr "對每個要求的回應：狀態、標頭、一個空行、本文"
+
+msgid "Everything sent to this address"
+msgstr "送到此位址的所有內容"
+
+msgid "Share by a link, for services on the internet"
+msgstr "以連結分享，供網際網路上的服務使用"
+
+msgid "Set the answer"
+msgstr "設定回應"
+
+msgid "Clear the list"
+msgstr "清除清單"
+
+msgid "Start again at the same address"
+msgstr "在同一位址重新啟動"
 
 msgid "Connected"
 msgstr "已連線"
@@ -3719,6 +4397,42 @@ msgstr "它已轉到 {host}，而該主機未經同意"
 msgid "Too many redirects"
 msgstr "重新導向次數過多"
 
+msgid "No differences in {n} row(s)"
+msgstr "{n} 列中沒有差異"
+
+msgid "{changed} changed, {added} added, {removed} removed, {same} the same"
+msgstr "{changed} 項變更、{added} 項新增、{removed} 項移除、{same} 項相同"
+
+msgid "Only in {table}: {columns}"
+msgstr "只在 {table}：{columns}"
+
+msgid "{table}: only its first {n} rows are compared"
+msgstr "{table}：只比較前 {n} 列"
+
+msgid "{n} row(s) repeat a key: they are paired in their order"
+msgstr "{n} 列的鍵重複：依出現順序配對"
+
+msgid "order of the rows"
+msgstr "列的順序"
+
+msgid "The columns a row is found by in the other table"
+msgstr "用來在另一個表格中找到對應列的欄"
+
+msgid "Rows by"
+msgstr "列的比對依據"
+
+msgid "Equal rows"
+msgstr "相同的列"
+
+msgid "Show the rows that are the same too"
+msgstr "一併顯示相同的列"
+
+msgid "Numbers by value"
+msgstr "依數值比較數字"
+
+msgid "1, 1.0 and 1e0 are the same"
+msgstr "1、1.0 與 1e0 視為相同"
+
 msgid "Sample data: {error}"
 msgstr "範例資料：{error}"
 
@@ -3757,6 +4471,9 @@ msgstr "範例資料中沒有：{names}"
 
 msgid "Only the start of the page is drawn"
 msgstr "僅繪製頁面的開頭部分"
+
+msgid "Click a text to open its line in the template; {keys}+Click follows a link."
+msgstr "按一下文字可開啟它在範本中的那一行；{keys}+按一下可前往連結。"
 
 msgid "Styles, scripts, pictures and layout are not drawn here; the browser shows them, except the site's own static files."
 msgstr "此處不繪製樣式、指令碼、圖片與版面；瀏覽器會顯示它們，但網站自己的靜態檔案除外。"
@@ -3875,6 +4592,9 @@ msgstr "找不到任何測試。"
 msgid "Run Again and Stop Here"
 msgstr "重新執行並在此處停止"
 
+msgid "What Changed Since It Passed"
+msgstr "上次通過後的變更"
+
 msgid "Unreliable: failed in {failed} of {n} runs on the same code"
 msgstr "不穩定：相同程式碼執行 {n} 次，失敗 {failed} 次"
 
@@ -3919,6 +4639,42 @@ msgstr "執行此節點 (Ctrl+Shift+F10)"
 
 msgid "No test runs yet"
 msgstr "尚無測試執行紀錄"
+
+msgid "its output is in its own tab: it runs in an emulated terminal"
+msgstr "其輸出位於獨立的索引標籤：它在模擬終端機中執行"
+
+msgid "ended with exit code {code}"
+msgstr "已結束，結束代碼 {code}"
+
+msgid "stopped"
+msgstr "已停止"
+
+msgid "waiting: {what}"
+msgstr "正在等待：{what}"
+
+msgid "not started yet"
+msgstr "尚未啟動"
+
+msgid "not started"
+msgstr "未啟動"
+
+msgid "done"
+msgstr "已完成"
+
+msgid "exit code {code}"
+msgstr "結束代碼 {code}"
+
+msgid "Click hides its lines, Ctrl+click shows only them"
+msgstr "按一下隱藏它的輸出行，Ctrl+按一下只顯示它"
+
+msgid "Click shows its lines"
+msgstr "按一下顯示它的輸出行"
+
+msgid "Start '{name}' again"
+msgstr "重新啟動「{name}」"
+
+msgid "Stop '{name}'"
+msgstr "停止「{name}」"
 
 msgid "Stack Trace"
 msgstr "堆疊追蹤"
@@ -4037,6 +4793,207 @@ msgstr "Enter：編輯"
 msgid "Show in the Text"
 msgstr "在文字中顯示"
 
+msgid "no value"
+msgstr "沒有值"
+
+msgid "{kind} picture, {size}"
+msgstr "{kind} 圖片，{size}"
+
+msgid "text"
+msgstr "文字"
+
+msgid "comment"
+msgstr "註解"
+
+msgid "Open in the Browser"
+msgstr "在瀏覽器中開啟"
+
+msgid "There is no value in this text"
+msgstr "此文字中沒有值"
+
+msgid "Text and Tree"
+msgstr "文字與樹狀"
+
+msgid "Reading the text…"
+msgstr "正在讀取文字…"
+
+msgid "{values} values, {levels} levels, {size}"
+msgstr "{values} 個值、{levels} 層、{size}"
+
+msgid "Enter: go to the path"
+msgstr "Enter：前往該路徑"
+
+msgid "{i} of {n}"
+msgstr "第 {i} 張,共 {n} 張"
+
+msgid "{n} found"
+msgstr "找到 {n} 個"
+
+msgid "Find a key, a value or a path"
+msgstr "尋找鍵、值或路徑"
+
+msgid "Values"
+msgstr "值"
+
+msgid "Previous"
+msgstr "上一個"
+
+msgid "Next"
+msgstr "下一步"
+
+msgid "Copy the Path"
+msgstr "複製路徑"
+
+msgid "{n} errors in the text"
+msgstr "文字中有 {n} 個錯誤"
+
+msgid "The same values as in {name}"
+msgstr "與 {name} 中的值相同"
+
+msgid "{n} differences from {name}"
+msgstr "與 {name} 有 {n} 處差異"
+
+msgid "A list of objects can be a table: there is none here"
+msgstr "物件清單可以顯示為表格：這裡沒有"
+
+msgid "This text cannot be shown as a tree: {error}"
+msgstr "此文字無法以樹狀顯示：{error}"
+
+msgid "Document"
+msgstr "文件"
+
+msgid "Object"
+msgstr "物件"
+
+msgid "List"
+msgstr "清單"
+
+msgid "Number"
+msgstr "數字"
+
+msgid "True or false"
+msgstr "真或假"
+
+msgid "Null"
+msgstr "Null"
+
+msgid "Other"
+msgstr "其他"
+
+msgid "Missing"
+msgstr "缺少"
+
+msgid "Element"
+msgstr "元素"
+
+msgid "Attribute"
+msgstr "屬性"
+
+msgid "Instruction"
+msgstr "處理指示"
+
+msgid "Type"
+msgstr "型別"
+
+msgid "Inside"
+msgstr "內含項目數"
+
+msgid "Characters"
+msgstr "字元數"
+
+msgid "Size"
+msgstr "大小"
+
+msgid "Picture"
+msgstr "圖片"
+
+msgid "As a date"
+msgstr "以日期表示"
+
+msgid "Unix time"
+msgstr "Unix 時間"
+
+msgid "Signature"
+msgstr "署名"
+
+msgid "not checked"
+msgstr "未驗證"
+
+msgid "Parts of the token"
+msgstr "權杖的組成部分"
+
+msgid "JSON in the text"
+msgstr "文字中的 JSON"
+
+msgid "Value"
+msgstr "值"
+
+msgid "The text has changed"
+msgstr "文字已變更"
+
+msgid "Opened the first {n}: there are more"
+msgstr "已開啟前 {n} 個：還有更多"
+
+msgid "There is no {name} here"
+msgstr "這裡沒有 {name}"
+
+msgid "This text is only for reading"
+msgstr "此文字為唯讀"
+
+msgid "This value is too long to edit here: change it in the text"
+msgstr "此值太長，無法在這裡編輯：請在文字中修改"
+
+msgid "The value is larger than {size}: it was not copied"
+msgstr "此值大於 {size}：未複製"
+
+msgid "Copied the value"
+msgstr "已複製值"
+
+msgid "Copied {text}"
+msgstr "已複製 {text}"
+
+msgid "{n} columns more are not shown"
+msgstr "還有 {n} 欄未顯示"
+
+msgid "This item has no such key"
+msgstr "此項目沒有這個鍵"
+
+msgid "Cannot read {name}: {error}"
+msgstr "無法讀取 {name}：{error}"
+
+msgid "{n} comments are left out"
+msgstr "省略了 {n} 則註解"
+
+msgid "{n} nulls are left out: TOML has none"
+msgstr "省略了 {n} 個 null：TOML 沒有 null"
+
+msgid "{n} tags are left out"
+msgstr "省略了 {n} 個標記"
+
+msgid "{n} aliases are written out as copies"
+msgstr "{n} 個別名展開寫成複本"
+
+msgid "{n} more documents are left out: only the first one is converted"
+msgstr "省略了另外 {n} 份文件：只轉換第一份"
+
+msgid "{n} repeated keys: the last value stays"
+msgstr "{n} 個重複的鍵：保留最後一個值"
+
+msgid "{n} dates become text"
+msgstr "{n} 個日期變為文字"
+
+msgid "{n} numbers are longer than the format holds"
+msgstr "{n} 個數字超出目標格式可容納的長度"
+
+msgid "{n} infinite numbers or NaN become text"
+msgstr "{n} 個無限大或 NaN 變為文字"
+
+msgid "{n} elements mix text with elements: their order is lost"
+msgstr "{n} 個元素混合了文字與子元素：其順序會遺失"
+
+msgid "{n} instructions and declarations are left out"
+msgstr "省略了 {n} 個處理指示與宣告"
+
 msgid "Version {version}"
 msgstr "版本 {version}"
 
@@ -4057,6 +5014,42 @@ msgstr "在 GitHub 上加星"
 
 msgid "Close"
 msgstr "關閉"
+
+msgid "Added a request to {file}"
+msgstr "已將要求加入 {file}"
+
+msgid "Cannot save the preview mode: {error}"
+msgstr "無法儲存預覽模式:{error}"
+
+msgid "{file} is not an OpenAPI schema"
+msgstr "{file} 不是 OpenAPI 結構描述"
+
+msgid "{url} (running)"
+msgstr "{url}（執行中）"
+
+msgid "Other Address or File…"
+msgstr "其他位址或檔案…"
+
+msgid "Reading {file}…"
+msgstr "正在讀取 {file}…"
+
+msgid "It is not text: Extract File… writes it to a file"
+msgstr "它不是文字：「解壓縮檔案…」可將它寫成檔案"
+
+msgid "{file} is read from the archive and cannot be changed there"
+msgstr "{file} 是從壓縮檔讀取的，無法在其中變更"
+
+msgid "Cannot open {file}: {error}"
+msgstr "無法開啟 {file}：{error}"
+
+msgid "Extracting {file}…"
+msgstr "正在解壓縮 {file}…"
+
+msgid "Extracted {file}"
+msgstr "已解壓縮 {file}"
+
+msgid "Cannot extract {file}: {error}"
+msgstr "無法解壓縮 {file}:{error}"
 
 msgid "Auto-test is on for '{name}': saving a file runs it again"
 msgstr "已為「{name}」開啟自動測試:儲存檔案時會重新執行"
@@ -4084,9 +5077,6 @@ msgstr "啟動前:「{tab}」已停止,因此未啟動「{name}」"
 
 msgid "Saved {n} file(s)"
 msgstr "已儲存 {n} 個檔案"
-
-msgid "Cannot save the preview mode: {error}"
-msgstr "無法儲存預覽模式:{error}"
 
 msgid "Saving the large files first"
 msgstr "正在先儲存大型檔案"
@@ -4220,9 +5210,6 @@ msgstr "搜尋 (Ctrl+F)"
 msgid "Export to Markdown…"
 msgstr "匯出為 Markdown…"
 
-msgid "Nothing found"
-msgstr "找不到任何項目"
-
 msgid "No bookmarks. F11 sets one on the caret line, Ctrl+F11 with a letter or digit."
 msgstr "沒有書籤。按 F11 會在插入點所在行設定書籤,按 Ctrl+F11 並輸入字母或數字可設定助記書籤。"
 
@@ -4240,6 +5227,114 @@ msgstr "app/views.py"
 
 msgid "The tabs of the branch were not saved: {error}"
 msgstr "未能儲存該分支的索引標籤：{error}"
+
+msgid "Built-in"
+msgstr "內建"
+
+msgid "1 call"
+msgstr "1 次呼叫"
+
+msgid "{n} calls"
+msgstr "{n} 處呼叫"
+
+msgid "called by {name}"
+msgstr "由 {name} 呼叫"
+
+msgid "called by {name} and {n} more"
+msgstr "由 {name} 及另外 {n} 處呼叫"
+
+msgid "Functions: {n}, calls between them: {m}"
+msgstr "函式：{n}，函式間的呼叫：{m}"
+
+msgid "those with the most time of {n}"
+msgstr "{n} 個函式中耗時最多者"
+
+msgid "calls"
+msgstr "呼叫次數"
+
+msgid "called by"
+msgstr "呼叫端"
+
+msgid "The run called no function of the project"
+msgstr "此次執行沒有呼叫專案中的任何函式"
+
+msgid "The call graph is drawn from a profile: Run › Profile first"
+msgstr "呼叫圖依分析資料繪製：請先使用「執行 › 分析」"
+
+msgid "Calls: {name}"
+msgstr "呼叫次數：{name}"
+
+msgid "Project Only"
+msgstr "僅專案"
+
+msgid "With Libraries"
+msgstr "包含程式庫"
+
+msgid "A built-in function has no Python source"
+msgstr "內建函式沒有 Python 原始碼"
+
+msgid "Notebook's kernel"
+msgstr "筆記本的核心"
+
+msgid "Debugger"
+msgstr "偵錯工具"
+
+msgid "Steps are shown for Python code"
+msgstr "僅能顯示 Python 程式碼的步驟"
+
+msgid "There is no chain of calls on a table at the caret"
+msgstr "插入點處沒有對表格的鏈式呼叫"
+
+msgid "The kernel is not running: run a cell first"
+msgstr "核心未執行：請先執行一個儲存格"
+
+msgid "Steps need live values: stop the debugger at this code, or run it in the Python Console"
+msgstr "步驟需要即時的值：請讓偵錯工具停在這段程式碼，或在 Python 主控台中執行它"
+
+msgid "The values are not there any more"
+msgstr "這些值已經不在了"
+
+msgid "The steps gave no answer"
+msgstr "步驟沒有傳回任何結果"
+
+msgid "{file} changed meanwhile; nothing was written"
+msgstr "{file} 在此期間已變更；未寫入任何內容"
+
+msgid "No such file yet"
+msgstr "尚無此檔案"
+
+msgid "After"
+msgstr "之後"
+
+msgid "{n} file is as it was"
+msgstr "{n} 個檔案維持原狀"
+
+msgid "{n} files are as they were"
+msgstr "{n} 個檔案維持原狀"
+
+msgid "new"
+msgstr "新增"
+
+msgid "changed"
+msgstr "已變更"
+
+msgid "Writing…"
+msgstr "正在寫入…"
+
+msgid "Nothing is written yet · Space tick · ↑↓ file · Enter apply · Esc cancel"
+msgstr "尚未寫入任何內容 · Space 勾選 · ↑↓ 檔案 · Enter 套用 · Esc 取消"
+
+msgid "Created {n} file"
+msgstr "已建立 {n} 個檔案"
+
+msgid "Created {n} files"
+msgstr "已建立 {n} 個檔案"
+
+msgid "Changed {n} file"
+msgstr "已變更 {n} 個檔案"
+
+msgid "Changed {n} files"
+msgstr "已變更 {n} 個檔案"
 
 msgid "{action}: put the caret in a class"
 msgstr "{action}:請將插入點放在類別內"
@@ -4345,6 +5440,36 @@ msgstr "檢查:{warnings}"
 
 msgid "could not write: {files}"
 msgstr "無法寫入:{files}"
+
+msgid "Cannot make the screenshot: {error}"
+msgstr "無法擷取螢幕畫面：{error}"
+
+msgid "Screenshot copied to the clipboard"
+msgstr "螢幕擷取畫面已複製到剪貼簿"
+
+msgid "Screenshot saved to {file}"
+msgstr "螢幕擷取畫面已儲存至 {file}"
+
+msgid "Cannot save the screenshot: {error}"
+msgstr "無法儲存螢幕擷取畫面：{error}"
+
+msgid "Paths"
+msgstr "路徑"
+
+msgid "E-mails"
+msgstr "電子郵件地址"
+
+msgid "Secrets"
+msgstr "機密內容"
+
+msgid "Only the editor"
+msgstr "僅編輯器"
+
+msgid "Look it over before you share it: not every name can be known. Click a cover to take it away, drag to add one."
+msgstr "分享前請仔細檢查：無法辨識出所有名稱。按一下遮蓋區塊可移除，拖曳可新增。"
+
+msgid "Clean Screenshot"
+msgstr "乾淨螢幕擷取畫面"
 
 msgid "In the clipboard: {link}"
 msgstr "剪貼簿中有：{link}"
@@ -4664,6 +5789,9 @@ msgstr "比較目錄"
 msgid "Compare With…"
 msgstr "比較對象…"
 
+msgid "Compare as Tables"
+msgstr "以表格比較"
+
 msgid "'{key}' is outdated"
 msgstr "「{key}」已過時"
 
@@ -4808,6 +5936,9 @@ msgstr "Enter 執行 · Shift+Enter 換行 · ↑/↓ 歷程記錄"
 msgid "Variables appear after a command defines them"
 msgstr "命令定義變數後才會顯示"
 
+msgid "not loaded"
+msgstr "未載入"
+
 msgid "Nothing to run with coverage: open a Python file or select a configuration"
 msgstr "沒有可用涵蓋率執行的項目:請開啟 Python 檔案或選取組態"
 
@@ -4847,6 +5978,9 @@ msgstr "隱藏涵蓋率 (邊欄標記與此報告)"
 msgid "'{name}': {percent}% of lines covered"
 msgstr "「{name}」:{percent}% 的行已涵蓋"
 
+msgid "files the run did not load, not counted: {n}"
+msgstr "此次執行未載入、未列入計算的檔案：{n}"
+
 msgid "% Lines"
 msgstr "行 %"
 
@@ -4855,6 +5989,12 @@ msgstr "已涵蓋 / 總計"
 
 msgid "No project files were executed"
 msgstr "未執行任何專案檔案"
+
+msgid "not loaded: {n}"
+msgstr "未載入：{n}"
+
+msgid "The Run window shows no failed call of the project that a test can make"
+msgstr "執行視窗中沒有可用來產生測試的專案失敗呼叫"
 
 msgid "Cannot find declaration of '{name}'"
 msgstr "找不到「{name}」的宣告"
@@ -4928,9 +6068,6 @@ msgstr "比照"
 msgid "What to change"
 msgstr "要變更的"
 
-msgid "Schema"
-msgstr "結構描述"
-
 msgid "The structure of all tables"
 msgstr "所有資料表的結構"
 
@@ -4999,6 +6136,54 @@ msgstr "取消中…"
 
 msgid "{what} {percent}%"
 msgstr "{what} {percent}%"
+
+msgid "{n} key(s)"
+msgstr "{n} 個鍵"
+
+msgid "{n} document(s)"
+msgstr "{n} 份文件"
+
+msgid "{n} row(s)"
+msgstr "{n} 列"
+
+msgid "counting…"
+msgstr "正在計數…"
+
+msgid "the number of rows is not known"
+msgstr "列數未知"
+
+msgid "What it changes: {rows}"
+msgstr "它會變更：{rows}"
+
+msgid "Change data in production: {source}"
+msgstr "變更正式環境中的資料：{source}"
+
+msgid "Run in Production"
+msgstr "在正式環境中執行"
+
+msgid "This changes the production database {place}."
+msgstr "這會變更正式環境資料庫 {place}。"
+
+msgid "Rows changed: {n}"
+msgstr "已變更的列數：{n}"
+
+msgid "Production, read-only"
+msgstr "正式環境，唯讀"
+
+msgid "Production"
+msgstr "正式環境"
+
+msgid "Read-only"
+msgstr "唯讀"
+
+msgid "{name} looks like a production database. Marked as one, it has a red frame and asks before every change."
+msgstr "{name} 看起來是正式環境資料庫。標記之後，它會加上紅色外框，且每次變更前都會詢問。"
+
+msgid "Mark as Production"
+msgstr "標記為正式環境"
+
+msgid "It Is Not"
+msgstr "它不是"
 
 msgid "This statement was too long to keep, or a secret in it was hidden: insert it and complete it first"
 msgstr "此陳述式太長，未能完整保留，或其中的機密內容已隱藏：請先插入並補齊"
@@ -5234,6 +6419,12 @@ msgstr "登入方式："
 msgid "User defined in:"
 msgstr "使用者定義於："
 
+msgid "Used for:"
+msgstr "用途："
+
+msgid "Changes:"
+msgstr "變更："
+
 msgid "Installed:"
 msgstr "已安裝："
 
@@ -5296,6 +6487,9 @@ msgstr "已變更 {n} 列"
 
 msgid "Nothing was changed: {e}"
 msgstr "未變更任何內容:{e}"
+
+msgid "The query has no rows"
+msgstr "查詢沒有傳回任何列"
 
 msgid "Exporting to {path}…"
 msgstr "正在匯出至 {path}…"
@@ -5360,6 +6554,12 @@ msgstr "已從貼上的 URL 填入"
 msgid "connecting…"
 msgstr "連線中…"
 
+msgid "production"
+msgstr "正式"
+
+msgid "read-only"
+msgstr "唯讀"
+
 msgid "No data sources"
 msgstr "沒有資料來源"
 
@@ -5374,6 +6574,21 @@ msgstr "使用者名稱與密碼"
 
 msgid "As the Windows user"
 msgstr "以 Windows 使用者身分"
+
+msgid "Development"
+msgstr "開發環境"
+
+msgid "Production: ask before every change"
+msgstr "正式環境：每次變更前詢問"
+
+msgid "Refused, also by the server"
+msgstr "拒絕，伺服器端也拒絕"
+
+msgid "Refused, by the IDE only"
+msgstr "拒絕，僅由 IDE 拒絕"
+
+msgid "Allowed"
+msgstr "允許"
 
 msgid "no drivers, no data sources"
 msgstr "沒有驅動程式，沒有資料來源"
@@ -5474,6 +6689,12 @@ msgstr "一律停止 (無條件)"
 msgid "Stop when: {condition}"
 msgstr "停止條件:{condition}"
 
+msgid "Print until the program ends: {message}"
+msgstr "持續列印直到程式結束：{message}"
+
+msgid "now or in the next run; the file stays as it is"
+msgstr "本次或下次執行時生效；檔案維持原狀"
+
 msgid "Log instead of stopping: {message}"
 msgstr "改為記錄而不停止:{message}"
 
@@ -5552,11 +6773,17 @@ msgstr "擲出時 (即使已處理)"
 msgid "On termination (uncaught)"
 msgstr "終止時 (未攔截)"
 
+msgid "Ignore library files"
+msgstr "忽略程式庫檔案"
+
 msgid "A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy."
 msgstr "內建名稱 (ValueError) 或可匯入類別的完整名稱 (mypkg.errors.MyError);其子類別也會停止。debugpy 找不到在所執行指令碼中定義的類別。"
 
 msgid "Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\")."
 msgstr "只要擲出例外就停止,即使 try 區塊會處理它 (debugpy 篩選器 \"raised\")。"
+
+msgid "Stop only on exceptions the project's own code raises. One that a library raises still stops the program when nothing handles it and \"On uncaught exceptions\" is on."
+msgstr "僅在專案本身的程式碼引發例外時停止。程式庫引發的例外若無人處理，且「發生未攔截的例外時」已開啟，仍會讓程式停止。"
 
 msgid "Stop where an exception nothing handles is raised (debugpy filter \"uncaught\")."
 msgstr "在擲出無人處理的例外之處停止 (debugpy 篩選器 \"uncaught\")。"
@@ -5744,8 +6971,8 @@ msgstr "「{name}」沒有可執行的組態"
 msgid "Debugging '{name}': {n} configurations"
 msgstr "正在偵錯「{name}」：{n} 個組態"
 
-msgid "Debugging '{name}': {n} configurations, {m} more (npm, Node.js) run without the debugger"
-msgstr "正在偵錯「{name}」：{n} 個組態，另有 {m} 個（npm、Node.js）在沒有偵錯工具的情況下執行"
+msgid "Debugging '{name}': {n} configurations, {m} more (npm, Node.js, Docker) run without the debugger"
+msgstr "正在偵錯「{name}」：{n} 個組態，另有 {m} 個（npm、Node.js、Docker）不使用偵錯工具執行"
 
 msgid "No session"
 msgstr "沒有工作階段"
@@ -5755,6 +6982,42 @@ msgstr "全部停止"
 
 msgid "Close Finished"
 msgstr "關閉已結束的"
+
+msgid "Printed in the debugger console until the program ends"
+msgstr "列印到偵錯工具主控台，直到程式結束"
+
+msgid "Printed in the next run, until it ends"
+msgstr "在下次執行中列印，直到執行結束"
+
+msgid "The values of {name} are recorded until this call of {function} returns; the program stops there."
+msgstr "記錄 {name} 的值，直到這次對 {function} 的呼叫傳回為止；程式會停在該處。"
+
+msgid "The values of {name} are recorded until the program ends; it stops before that."
+msgstr "記錄 {name} 的值，直到程式結束；程式會在結束前停下。"
+
+msgid "Each new value takes about 3 microseconds more."
+msgstr "每個新值大約多花 3 微秒。"
+
+msgid "Cannot record {name}: {reason}"
+msgstr "無法記錄 {name}：{reason}"
+
+msgid "Values recorded"
+msgstr "已記錄的值"
+
+msgid "{name} takes no more values"
+msgstr "{name} 不再接收新值"
+
+msgid "{name}: {n} values, the last {kept} are kept"
+msgstr "{name}：{n} 個值，保留最後 {kept} 個"
+
+msgid "{name}: {n} values"
+msgstr "{name}：{n} 個值"
+
+msgid "One row for each time it became another value, with the line that did it. A line that gives it the same value again adds none."
+msgstr "每次變成不同的值時記錄一列，並註明是哪一行造成的。再次指派相同值的行不會新增紀錄。"
+
+msgid "Values of {name}"
+msgstr "{name} 的值"
 
 msgid "Checked before each line of {function} only: the rest of the program runs at its own speed."
 msgstr "僅在 {function} 的每一行之前檢查：程式的其餘部分以正常速度執行。"
@@ -5786,11 +7049,11 @@ msgstr "它不是此函式或其模組的變數"
 msgid "other tools in the program, such as a profiler, take all places for it"
 msgstr "程式中的其他工具（例如分析器）占用了所有可用位置"
 
-msgid "Cannot stop when {name} changes: {reason}"
-msgstr "無法在 {name} 變更時停止：{reason}"
-
 msgid "The program stops when {name} changes."
 msgstr "{name} 變更時程式會停止。"
+
+msgid "Cannot stop when {name} changes: {reason}"
+msgstr "無法在 {name} 變更時停止：{reason}"
 
 msgid "{function} returned: {name} is no longer watched"
 msgstr "{function} 已傳回：不再監看 {name}"
@@ -5807,11 +7070,17 @@ msgstr "值已變更"
 msgid "Show the Line"
 msgstr "顯示該行"
 
+msgid "Show Values"
+msgstr "顯示值"
+
 msgid "Set Value…"
 msgstr "設定值…"
 
 msgid "Copy Value"
 msgstr "複製值"
+
+msgid "Copy as Python Code"
+msgstr "複製為 Python 程式碼"
 
 msgid "Copy as Expression"
 msgstr "複製為運算式"
@@ -5819,11 +7088,23 @@ msgstr "複製為運算式"
 msgid "View Value"
 msgstr "檢視值"
 
+msgid "View Value as Tree"
+msgstr "以樹狀檢視值"
+
 msgid "Remove Watch"
 msgstr "移除監看"
 
 msgid "Stop When Value Changes"
 msgstr "值變更時停止"
+
+msgid "Show Recorded Values"
+msgstr "顯示已記錄的值"
+
+msgid "Stop Recording Values"
+msgstr "停止記錄值"
+
+msgid "Record Values"
+msgstr "記錄值"
 
 msgid "Thread {id}"
 msgstr "執行緒 {id}"
@@ -5842,6 +7123,15 @@ msgstr "已複製 {name} 的值"
 
 msgid "unexpected reply"
 msgstr "非預期的回應"
+
+msgid "Copied {expression} as Python code"
+msgstr "已將 {expression} 複製為 Python 程式碼"
+
+msgid "Copied {expression} as Python code. {n} values in it have no code: they are left as TODO names, with comments on what stood there."
+msgstr "已將 {expression} 複製為 Python 程式碼。其中 {n} 個值無法以程式碼表示：它們保留為 TODO 名稱，並以註解說明原本的內容。"
+
+msgid "Cannot copy {expression} as Python code: {error}"
+msgstr "無法將 {expression} 複製為 Python 程式碼：{error}"
 
 msgid "Copied {expression}"
 msgstr "已複製 {expression}"
@@ -5932,9 +7222,6 @@ msgstr "評估運算式  Alt+F8"
 
 msgid "View Breakpoints  Ctrl+Shift+F8"
 msgstr "檢視中斷點  Ctrl+Shift+F8"
-
-msgid "Debugger"
-msgstr "偵錯工具"
 
 msgid "Console"
 msgstr "主控台"
@@ -6173,6 +7460,15 @@ msgstr "已從磁碟重新載入所有檔案"
 msgid "{file} was deleted on disk; its tab was closed"
 msgstr "{file} 已在磁碟上刪除;其索引標籤已關閉"
 
+msgid "'{model}' has no field '{name}'"
+msgstr "「{model}」沒有欄位「{name}」"
+
+msgid "The field has no lookup '{name}'"
+msgstr "此欄位沒有查詢方式「{name}」"
+
+msgid "types of Django's models"
+msgstr "Django 模型的型別"
+
 msgid "This is for PowerShell, which the Terminal does not have here"
 msgstr "這適用於 PowerShell，而此處的終端機沒有它"
 
@@ -6299,9 +7595,6 @@ msgstr "標籤"
 msgid "ID"
 msgstr "ID"
 
-msgid "Size"
-msgstr "大小"
-
 msgid "Created"
 msgstr "建立時間"
 
@@ -6395,6 +7688,87 @@ msgstr "重新尋找"
 msgid "The file is no longer there: look for duplicates again"
 msgstr "檔案已不存在：請重新尋找重複程式碼"
 
+msgid "Waiting for administrator rights to save {file}…"
+msgstr "正在等待系統管理員權限以儲存 {file}…"
+
+msgid "{file} is saved with administrator rights"
+msgstr "{file} 已使用系統管理員權限儲存"
+
+msgid "the administrator rights were not given"
+msgstr "未授予系統管理員權限"
+
+msgid "the system has no way to ask for administrator rights"
+msgstr "系統無法要求系統管理員權限"
+
+msgid "it changed on disk"
+msgstr "它在磁碟上已變更"
+
+msgid "the path leads to another file or a link"
+msgstr "該路徑指向另一個檔案或連結"
+
+msgid "the text to write was changed by another program"
+msgstr "要寫入的文字被其他程式變更了"
+
+msgid "it cannot be written even with administrator rights"
+msgstr "即使使用系統管理員權限也無法寫入"
+
+msgid "{file} is not saved: {why}. Your text is still here."
+msgstr "{file} 未儲存：{why}。你的文字仍保留在這裡。"
+
+msgid "Open a text file to see its encoding"
+msgstr "開啟文字檔即可查看其編碼"
+
+msgid "{file} is saved in {encoding} now"
+msgstr "{file} 現在以 {encoding} 儲存"
+
+msgid "{file} is read as {encoding}"
+msgstr "{file} 以 {encoding} 讀取"
+
+msgid "now"
+msgstr "目前"
+
+msgid "likely"
+msgstr "可能"
+
+msgid "Reload reads the file again in this encoding. Convert keeps the text and saves the file in it."
+msgstr "「重新載入」以此編碼重新讀取檔案。「轉換」保留文字，並以此編碼儲存檔案。"
+
+msgid "Encoding of {file}"
+msgstr "{file} 的編碼"
+
+msgid "Convert"
+msgstr "轉換"
+
+msgid "Reload"
+msgstr "重新載入"
+
+msgid "manage.py was not found"
+msgstr "找不到 manage.py"
+
+msgid "manage.py names no settings module"
+msgstr "manage.py 未指定設定模組"
+
+msgid "it did not end in {n} seconds"
+msgstr "{n} 秒內未結束"
+
+msgid "Put the caret in a model of Django, SQLAlchemy or SQLModel"
+msgstr "請將插入點放在 Django、SQLAlchemy 或 SQLModel 的模型中"
+
+msgid "the project is in restricted mode"
+msgstr "專案處於受限模式"
+
+msgid "Reading the project for {name}…"
+msgstr "正在讀取專案以處理 {name}…"
+
+msgid "The model has its migration already"
+msgstr "此模型已有遷移"
+
+msgid "No migration was made: {error}"
+msgstr "未產生遷移：{error}"
+
+msgid "Schemas, Routes and Tests for {name}"
+msgstr "{name} 的結構描述、路由與測試"
+
 msgid "Line {line}: the variable itself goes to {call}. Check that an Enum may arrive there"
 msgstr "第 {line} 行：變數本身會傳給 {call}。請確認那裡可以接收 Enum"
 
@@ -6431,9 +7805,6 @@ msgstr "轉換為 Enum"
 msgid "Class name"
 msgstr "類別名稱"
 
-msgid "Convert"
-msgstr "轉換"
-
 msgid "'{name}' is not in the project's .env files"
 msgstr "專案的 .env 檔案中沒有「{name}」"
 
@@ -6463,6 +7834,219 @@ msgstr "沒有可重新命名的項目"
 
 msgid "The run configuration '{config}' sets '{name}' too: rename it there"
 msgstr "執行組態「{config}」也設定了「{name}」：請在那裡重新命名"
+
+msgid "the rest is not in the snapshot"
+msgstr "其餘內容不在快照中"
+
+msgid "The source of this function was not found when the snapshot was made"
+msgstr "建立快照時找不到此函式的原始碼"
+
+msgid "No variables"
+msgstr "沒有變數"
+
+msgid "This is all that goes into the file. Secrets that are recognized are hidden; look it through before you share it."
+msgstr "這就是寫入檔案的全部內容。能辨識的機密內容會隱藏；分享前請仔細檢查。"
+
+msgid "Show as Text"
+msgstr "以文字顯示"
+
+msgid "Save…"
+msgstr "儲存…"
+
+msgid "A snapshot is made while the debugger is paused on an exception"
+msgstr "快照會在偵錯工具因例外而暫停時建立"
+
+msgid "Reading the state of the program…"
+msgstr "正在讀取程式狀態…"
+
+msgid "The program went on before its state was read"
+msgstr "讀取狀態之前，程式已繼續執行"
+
+msgid "The snapshot is not saved yet"
+msgstr "快照尚未儲存"
+
+msgid "Error Snapshot"
+msgstr "錯誤快照"
+
+msgid "{file} is not in this project"
+msgstr "{file} 不在此專案中"
+
+msgid "it is too big for an error snapshot"
+msgstr "以錯誤快照來說它太大了"
+
+msgid "it is not an error snapshot"
+msgstr "它不是錯誤快照"
+
+msgid "a newer version of Litebrisk IDE made it"
+msgstr "它是由較新版本的 Litebrisk IDE 建立的"
+
+msgid "Cannot open {file}: {e}"
+msgstr "無法開啟 {file}：{e}"
+
+msgid "Choose the script to start"
+msgstr "選擇要啟動的指令碼"
+
+msgid "There is no file or folder {path}"
+msgstr "沒有檔案或資料夾 {path}"
+
+msgid "Windows needs an .ico file for the icon"
+msgstr "Windows 需要 .ico 檔案作為圖示"
+
+msgid "The name has characters a file name cannot have"
+msgstr "名稱含有檔名不允許的字元"
+
+msgid "The program needs the module {module}, which PyInstaller did not see: it is imported by name while the program runs. Add it to the modules and build again."
+msgstr "程式需要 PyInstaller 沒有發現的模組 {module}：它是在程式執行時依名稱匯入的。請將它加入模組後重新建置。"
+
+msgid "The module {module} was asked for and is not installed in the project's environment. Install it, or take it out of the modules if its name is wrong."
+msgstr "要求的模組 {module} 未安裝在專案環境中。請安裝它；如果名稱有誤，請從模組中移除。"
+
+msgid "The program did not find {path}. Add it to the files and folders. In the program, build its path from the folder of the script (Path(__file__).parent), not from the current folder."
+msgstr "程式找不到 {path}。請將它加入檔案與資料夾。在程式中，請以指令碼所在資料夾 (Path(__file__).parent) 組成路徑，而非目前資料夾。"
+
+msgid "PyInstaller did not find {path}, which was to be added."
+msgstr "PyInstaller 找不到原本要加入的 {path}。"
+
+msgid "The antivirus stopped the build or removed the result. It often takes programs packed into one file for a threat: build a folder instead of one file, or allow the dist folder in the antivirus."
+msgstr "防毒軟體中止了建置或移除了結果。它常把封裝成單一檔案的程式視為威脅：請改為建置成資料夾而非單一檔案，或在防毒軟體中允許 dist 資料夾。"
+
+msgid "The old result cannot be replaced: it is running, or its folder is open in another program."
+msgstr "無法取代舊的結果：它正在執行，或其資料夾在其他程式中開啟。"
+
+msgid "{path} cannot be replaced: it is running, or its folder is open in another program."
+msgstr "無法取代 {path}：它正在執行，或其資料夾在其他程式中開啟。"
+
+msgid "The icon cannot be used. Windows needs an .ico file; other pictures are turned into one only when Pillow is installed."
+msgstr "無法使用此圖示。Windows 需要 .ico 檔案；只有安裝了 Pillow 時，其他圖片才會轉換成 .ico。"
+
+msgid "This Python was built without a shared library, and PyInstaller needs one. Use the Python of the system or of uv, or build yours with --enable-shared."
+msgstr "此 Python 建置時未包含共用程式庫，而 PyInstaller 需要它。請使用系統或 uv 的 Python，或以 --enable-shared 自行建置。"
+
+msgid "PyInstaller went too deep into the imports. Large libraries that the program does not use can be left out with --exclude-module in the parameters of the run configuration."
+msgstr "PyInstaller 在匯入鏈中遞迴過深。可在執行組態的參數中使用 --exclude-module 排除程式未使用的大型程式庫。"
+
+msgid "The disk is full."
+msgstr "磁碟已滿。"
+
+msgid "Cannot remember the choices: {error}"
+msgstr "無法記住這些選擇：{error}"
+
+msgid "The project's interpreter is on another machine: choose a local one to build an executable for this computer"
+msgstr "專案的直譯器位於另一台電腦上：要為這台電腦建置執行檔，請選擇本機直譯器"
+
+msgid "Choose"
+msgstr "選擇"
+
+msgid "One file"
+msgstr "單一檔案"
+
+msgid "Folder"
+msgstr "資料夾"
+
+msgid "easy to hand over; unpacks itself on every start"
+msgstr "方便交付；每次啟動時自行解壓縮"
+
+msgid "starts at once; the whole folder is handed over"
+msgstr "立即啟動；交付整個資料夾"
+
+msgid "no console: its prints and errors are not seen"
+msgstr "沒有主控台：看不到它列印的內容與錯誤"
+
+msgid "a program for the terminal, or one still being tested"
+msgstr "終端機程式，或仍在測試中的程式"
+
+msgid "Build an Executable"
+msgstr "建置執行檔"
+
+msgid "Script:"
+msgstr "指令碼:"
+
+msgid "main.py (relative to the project)"
+msgstr "main.py (相對於專案)"
+
+msgid "as the script"
+msgstr "與指令碼相同"
+
+msgid "Result:"
+msgstr "產出："
+
+msgid "Kind:"
+msgstr "類型："
+
+msgid "Icon:"
+msgstr "圖示："
+
+msgid "none (.ico)"
+msgstr "無 (.ico)"
+
+msgid "none"
+msgstr "無"
+
+msgid "Files and folders:"
+msgstr "檔案與資料夾："
+
+msgid "assets;config.json (what the program reads)"
+msgstr "assets;config.json（程式會讀取的內容）"
+
+msgid "Also these modules:"
+msgstr "另外包含這些模組："
+
+msgid "only when the program misses one: package.plugin"
+msgstr "只在程式缺少模組時填寫：package.plugin"
+
+msgid "PyInstaller makes {path}"
+msgstr "PyInstaller 會產生 {path}"
+
+msgid "Build"
+msgstr "建置"
+
+msgid "The Program Failed"
+msgstr "程式執行失敗"
+
+msgid "The Executable Is Ready"
+msgstr "執行檔已就緒"
+
+msgid "The Build Failed"
+msgstr "建置失敗"
+
+msgid "{path} ended with exit code {code}."
+msgstr "{path} 已結束，結束代碼 {code}。"
+
+msgid "PyInstaller did not make the program. Its output is in the Run window."
+msgstr "PyInstaller 沒有產生程式。其輸出在執行視窗中。"
+
+msgid "A program without a console shows no error. Build it with a console to see what is wrong."
+msgstr "沒有主控台的程式不會顯示錯誤。請建置含主控台的版本以查看問題所在。"
+
+msgid "Its output is in the Run window: the last lines say why."
+msgstr "其輸出在執行視窗中：最後幾行說明了原因。"
+
+msgid "No usual reason is recognized: look for the first line with ERROR."
+msgstr "無法辨識出常見原因：請尋找第一個含 ERROR 的行。"
+
+msgid "On another computer Windows may warn about an unknown publisher: the file has no signature."
+msgstr "在其他電腦上，Windows 可能會警告發行者不明：此檔案沒有簽章。"
+
+msgid "Show in Explorer"
+msgstr "在檔案總管中顯示"
+
+msgid "Show in Files"
+msgstr "在檔案管理員中顯示"
+
+msgid "Change the Choices…"
+msgstr "變更選擇…"
+
+msgid "Add and Build Again"
+msgstr "加入並重新建置"
+
+msgid "Explain: {what}"
+msgstr "解說：{what}"
+
+msgid "Python code can be explained: put the caret in it"
+msgstr "可以解說 Python 程式碼：請將插入點放在其中"
+
+msgid "Nothing here needs an explanation Litebrisk IDE has"
+msgstr "這裡沒有 Litebrisk IDE 能解說的內容"
 
 msgid "{browser} did not finish in {n} seconds"
 msgstr "{browser} 未能在 {n} 秒內完成"
@@ -6665,14 +8249,35 @@ msgstr "已在 {files}中取代 {occurrences}"
 msgid "; cancelled, {files} left unchanged"
 msgstr ";已取消,{files}保持不變"
 
-msgid " and {n} more"
-msgstr ",以及另外 {n} 項"
-
 msgid "; could not change: {files}"
 msgstr ";無法變更:{files}"
 
 msgid "; changed meanwhile, left alone: {files}"
 msgstr ";期間已被變更,未處理:{files}"
+
+msgid "; {matches} left alone: {why}"
+msgstr "；{matches} 維持不變：{why}"
+
+msgid " and {n} more"
+msgstr ",以及另外 {n} 項"
+
+msgid "More than {n} matches: narrow the search before replacing"
+msgstr "超過 {n} 個相符項:請先縮小搜尋範圍再取代"
+
+msgid "Nothing is ticked"
+msgstr "未勾選任何項目"
+
+msgid "Replace All is still running: wait for it, or cancel it in the status bar"
+msgstr "「全部取代」仍在執行:請等待完成,或在狀態列中取消"
+
+msgid "Replacing in files…"
+msgstr "正在取代檔案中的內容…"
+
+msgid "Replace in Files is undone in {files}"
+msgstr "已在 {files} 中復原「在檔案中取代」"
+
+msgid "; changed since, left alone: {files}"
+msgstr "；之後已變更、維持不變：{files}"
 
 msgid "1 file"
 msgstr "1 個檔案"
@@ -6680,17 +8285,14 @@ msgstr "1 個檔案"
 msgid "Indexing…"
 msgstr "正在建立索引…"
 
+msgid "too large"
+msgstr "太大"
+
+msgid "not UTF-8"
+msgstr "非 UTF-8"
+
 msgid "“{query}” in Project"
 msgstr "專案中的「{query}」"
-
-msgid "More than {n} matches: narrow the search before replacing"
-msgstr "超過 {n} 個相符項:請先縮小搜尋範圍再取代"
-
-msgid "Replace All is still running: wait for it, or cancel it in the status bar"
-msgstr "「全部取代」仍在執行:請等待完成,或在狀態列中取消"
-
-msgid "Replacing in files…"
-msgstr "正在取代檔案中的內容…"
 
 msgid "Cancelling Replace All…"
 msgstr "正在取消「全部取代」…"
@@ -6719,14 +8321,17 @@ msgstr "在專案中"
 msgid "Directory: {dir}"
 msgstr "目錄:{dir}"
 
-msgid "Confirm: replace {n} in {files} files"
-msgstr "確認:取代 {files} 個檔案中的 {n}"
+msgid "Confirm: replace {n} in {files}"
+msgstr "確認：在 {files} 中取代 {n} 處"
 
 msgid "Replace with"
 msgstr "取代為"
 
 msgid "Text to find"
 msgstr "要尋找的文字"
+
+msgid "Not searched, so not changed: {files}"
+msgstr "未搜尋，因此未變更：{files}"
 
 msgid "open"
 msgstr "開啟"
@@ -6736,6 +8341,12 @@ msgstr "在尋找視窗中開啟"
 
 msgid "next field"
 msgstr "下一個欄位"
+
+msgid "tick or untick"
+msgstr "勾選或取消勾選"
+
+msgid "the whole file"
+msgstr "整個檔案"
 
 msgid "close"
 msgstr "關閉"
@@ -6754,6 +8365,9 @@ msgstr "程式碼中的用法"
 
 msgid "Usages in comments and strings"
 msgstr "註解與字串中的用法"
+
+msgid "Possible usages"
+msgstr "可能的用法"
 
 msgid "Do Refactor"
 msgstr "執行重構"
@@ -6958,6 +8572,9 @@ msgstr "從類別欄位"
 
 msgid "Property '{name}'"
 msgstr "屬性「{name}」"
+
+msgid "for the API, with a preview"
+msgstr "供 API 使用，附預覽"
 
 msgid "Generate"
 msgstr "產生"
@@ -7187,6 +8804,45 @@ msgstr "按兩下"
 msgid "Show Diff with Working Tree"
 msgstr "顯示與工作樹的差異"
 
+msgid "Open a file to see who knows it"
+msgstr "開啟檔案以查看誰熟悉它"
+
+msgid "The file is not in the project's Git repository"
+msgstr "此檔案不在專案的 Git 儲存庫中"
+
+msgid "Who Knows Lines {from}–{to} of {file}"
+msgstr "誰熟悉 {file} 的第 {from}–{to} 行"
+
+msgid "Who Knows {file}"
+msgstr "誰熟悉 {file}"
+
+msgid "Reading the history…"
+msgstr "正在讀取歷程記錄…"
+
+msgid "Nobody yet: this is in no commit"
+msgstr "目前沒有人：它尚未出現在任何提交中"
+
+msgid "Name"
+msgstr "名稱"
+
+msgid "Current text"
+msgstr "現有文字"
+
+msgid "Commits in a year"
+msgstr "一年內的提交"
+
+msgid "Last touched"
+msgstr "最後變更"
+
+msgid "The text of the {n} longest of {all} files was read"
+msgstr "已讀取全部 {all} 個檔案中最長的 {n} 個的文字"
+
+msgid "Lines not committed yet: {n}"
+msgstr "尚未提交的行數：{n}"
+
+msgid "From the local history only. A .mailmap file joins the addresses of one person."
+msgstr "僅依據本機歷程記錄。.mailmap 檔案可合併同一人的多個地址。"
+
 msgid "Show History for Selection (lines {from}–{to})"
 msgstr "顯示選取範圍的歷程記錄（第 {from}–{to} 行）"
 
@@ -7295,6 +8951,153 @@ msgstr "已提交 {n} 個檔案:{subject} ({commit})"
 msgid "{n} files committed: {subject} ({commit})"
 msgstr "已提交 {n} 個檔案:{subject} ({commit})"
 
+msgid "1 operation not finished"
+msgstr "1 個未完成的作業"
+
+msgid "1 branch not pushed"
+msgstr "1 個未推送的分支"
+
+msgid "{n} branches not pushed"
+msgstr "{n} 個未推送的分支"
+
+msgid "1 old branch"
+msgstr "1 個舊分支"
+
+msgid "{n} old branches"
+msgstr "{n} 個舊分支"
+
+msgid "1 old stash"
+msgstr "1 個舊儲藏"
+
+msgid "{n} old stashes"
+msgstr "{n} 個舊儲藏"
+
+msgid "1 worktree"
+msgstr "1 個工作樹"
+
+msgid "{n} worktrees"
+msgstr "{n} 個工作樹"
+
+msgid "Cannot tell what would be lost: {error}"
+msgstr "無法判斷會遺失什麼：{error}"
+
+msgid "Clean Up"
+msgstr "清理"
+
+msgid "Forgotten Work"
+msgstr "遺忘的工作"
+
+msgid "Looking through the repository…"
+msgstr "正在檢查儲存庫…"
+
+msgid "Nothing is forgotten here: no old branches or stashes, and nothing unfinished"
+msgstr "這裡沒有遺忘的內容：沒有舊分支或儲藏，也沒有未完成的事項"
+
+msgid "Old: merged branches after a week, others after two months, stashes after two weeks."
+msgstr "「舊」的標準：已合併的分支超過一週、其他分支超過兩個月、儲藏超過兩週。"
+
+msgid "Not finished"
+msgstr "未完成"
+
+msgid "A {operation} is not finished"
+msgstr "有未完成的 {operation}"
+
+msgid "commit it, or abort it in a terminal"
+msgstr "請提交它，或在終端機中中止"
+
+msgid "of {branch}"
+msgstr "屬於 {branch}"
+
+msgid "Continue or Abort…"
+msgstr "繼續或中止…"
+
+msgid "A rebase is not finished"
+msgstr "有一個重定基底尚未完成"
+
+msgid "Commits that are on no remote"
+msgstr "不在任何遠端上的提交"
+
+msgid "1 commit"
+msgstr "1 個提交"
+
+msgid "{n} commits"
+msgstr "{n} 個提交"
+
+msgid "Delete All Merged…"
+msgstr "刪除所有已合併的分支…"
+
+msgid "Old branches"
+msgstr "舊分支"
+
+msgid "merged"
+msgstr "已合併"
+
+msgid "its commits are on another branch too"
+msgstr "其提交也在另一個分支上"
+
+msgid "1 commit that is nowhere else"
+msgstr "1 個別處沒有的提交"
+
+msgid "{n} commits that are nowhere else"
+msgstr "{n} 個別處沒有的提交"
+
+msgid "Old stashes"
+msgstr "舊儲藏"
+
+msgid "Drop…"
+msgstr "捨棄…"
+
+msgid "Stashes…"
+msgstr "儲藏…"
+
+msgid "Copies of pull requests"
+msgstr "提取要求的複本"
+
+msgid "Remove…"
+msgstr "移除…"
+
+msgid "Worktrees"
+msgstr "工作樹"
+
+msgid "its folder is gone"
+msgstr "其資料夾已不存在"
+
+msgid "This commit is on no other branch and goes with it:"
+msgstr "此提交不在任何其他分支上，會一併刪除："
+
+msgid "These {n} commits are on no other branch and go with it:"
+msgstr "這 {n} 個提交不在任何其他分支上，會一併刪除："
+
+msgid "Delete the branch {branch}?"
+msgstr "要刪除分支 {branch} 嗎？"
+
+msgid "Delete Anyway"
+msgstr "仍要刪除"
+
+msgid "Delete {n} merged branches? Their commits are in the main or the current branch."
+msgstr "要刪除 {n} 個已合併的分支嗎？它們的提交位於主分支或目前分支中。"
+
+msgid "Drop the stash “{subject}”?"
+msgstr "要捨棄儲藏「{subject}」嗎？"
+
+msgid "Changes in these files go with it:"
+msgstr "這些檔案中的變更會一併遺失："
+
+msgid "Git › Undo Git Action brings it back, until Git cleans up what nothing points to (weeks later)."
+msgstr "「Git › 復原 Git 動作」可將它找回，直到 Git 清除沒有任何參照指向的內容（數週後）。"
+
+msgid "{branch} has new commits since: look at it again"
+msgstr "{branch} 之後有新的提交：請再查看一次"
+
+msgid "Deleted the branch {branch}"
+msgstr "已刪除分支 {branch}"
+
+msgid "Deleted {n} branches"
+msgstr "已刪除 {n} 個分支"
+
+msgid "Dropped the stash “{subject}”"
+msgstr "已捨棄儲藏「{subject}」"
+
 msgid "All branches"
 msgstr "所有分支"
 
@@ -7340,9 +9143,6 @@ msgstr "日期"
 msgid "Paths: {paths}"
 msgstr "路徑:{paths}"
 
-msgid "Paths"
-msgstr "路徑"
-
 msgid "Cherry-Pick"
 msgstr "揀選"
 
@@ -7360,6 +9160,9 @@ msgstr "復原提交"
 
 msgid "Interactively Rebase from Here…"
 msgstr "從此處開始互動式重定基底…"
+
+msgid "Split Commit…"
+msgstr "分割提交…"
 
 msgid "It Is Broken Here"
 msgstr "此處有問題"
@@ -7556,6 +9359,123 @@ msgstr "您有未提交的變更。它們會在重定基底前儲藏,並在完�
 msgid "P R E S F D set the action · Alt+↑↓ move · Tab message · Ctrl+Enter start · Esc cancel"
 msgstr "P R E S F D 設定動作 · Alt+↑↓ 移動 · Tab 訊息 · Ctrl+Enter 開始 · Esc 取消"
 
+msgid "spacing and blank lines only"
+msgstr "僅空白字元與空行"
+
+msgid "dependencies with their lock file"
+msgstr "相依性及其鎖定檔"
+
+msgid "a rename with its uses"
+msgstr "重新命名及其使用處"
+
+msgid "files that belong together"
+msgstr "應放在一起的檔案"
+
+msgid "settings"
+msgstr "設定"
+
+msgid "translations"
+msgstr "翻譯"
+
+msgid "documentation"
+msgstr "說明文件"
+
+msgid "{file} (new)"
+msgstr "{file}（新增）"
+
+msgid "{file} (deleted)"
+msgstr "{file}（已刪除）"
+
+msgid "{file} (was {old})"
+msgstr "{file}（原為 {old}）"
+
+msgid "{file} (whole file)"
+msgstr "{file}（整個檔案）"
+
+msgid "binary"
+msgstr "二進位"
+
+msgid "Check the changes to split in the Commit window first"
+msgstr "請先在提交視窗中勾選要分割的變更"
+
+msgid "Cannot split it: {error}"
+msgstr "無法分割：{error}"
+
+msgid "The commits together are not the original change"
+msgstr "這些提交合起來與原始變更不一致"
+
+msgid "Commit {n} has no message"
+msgstr "提交 {n} 沒有提交訊息"
+
+msgid "Not committed yet. This should not be in a commit: {what}"
+msgstr "尚未提交。以下內容不應出現在提交中：{what}"
+
+msgid "the {hook} hook stopped it, and the branch is as it was. {output}"
+msgstr "{hook} 掛鉤阻止了作業，分支維持原狀。{output}"
+
+msgid "Split into Commits"
+msgstr "分割成多個提交"
+
+msgid "Split Commit"
+msgstr "分割提交"
+
+msgid "Reading the changes…"
+msgstr "正在讀取變更…"
+
+msgid "Adding the commits up…"
+msgstr "正在核對各提交的總和…"
+
+msgid "{n} of {all} changes are in the commits: together they are the original exactly"
+msgstr "全部 {all} 項變更中有 {n} 項在提交中：它們合起來與原始內容完全一致"
+
+msgid "{n} of {all} changes are in the commits, the others stay local: together they are the original exactly"
+msgstr "全部 {all} 項變更中有 {n} 項在提交中，其餘保留為本機變更：合起來與原始內容完全一致"
+
+msgid "Committing…"
+msgstr "正在提交…"
+
+msgid "Make the Commits"
+msgstr "建立提交"
+
+msgid "Proposed by simple rules, from the first commit to the last. Drag a change to the commit it belongs to; Ctrl+click takes several."
+msgstr "依簡單規則提出的建議，由第一個提交排到最後一個。將變更拖曳到所屬的提交上；Ctrl+按一下可多選。"
+
+msgid "Message of commit {n}"
+msgstr "提交 {n} 的訊息"
+
+msgid "New Commit"
+msgstr "新增提交"
+
+msgid "Join with the One Above"
+msgstr "與上一個合併"
+
+msgid "The commits after it are written again with the same content: {n}"
+msgstr "其後的提交會以相同內容重寫：{n}"
+
+msgid "There are signed commits among them: the new ones will not be signed"
+msgstr "其中有已簽署的提交：新的提交不會簽署"
+
+msgid "Alt+↑↓ move · N new commit · J join · Tab message · Ctrl+Enter commit · Esc close"
+msgstr "Alt+↑↓ 移動 · N 新增提交 · J 合併 · Tab 訊息 · Ctrl+Enter 提交 · Esc 關閉"
+
+msgid "(no message)"
+msgstr "（沒有訊息）"
+
+msgid "Stays as local changes"
+msgstr "保留為本機變更"
+
+msgid "{n} changes"
+msgstr "{n} 項變更"
+
+msgid "Select a change to see it"
+msgstr "選取一項變更以查看"
+
+msgid "A binary file, or not UTF-8 text: it goes whole"
+msgstr "二進位檔案或非 UTF-8 文字：整個處理"
+
+msgid "… and {n} more lines"
+msgstr "… 以及另外 {n} 行"
+
 msgid "No local changes to stash"
 msgstr "沒有可儲藏的本機變更"
 
@@ -7624,9 +9544,6 @@ msgstr "Enter 建立 · Alt+U 未追蹤 · Esc 取消"
 
 msgid "Create Stash"
 msgstr "建立儲藏"
-
-msgid "new"
-msgstr "新增"
 
 msgid "Apply, keep"
 msgstr "套用並保留"
@@ -7829,9 +9746,6 @@ msgstr "已變更 {n} 個檔案"
 msgid "{n} files changed"
 msgstr "已變更 {n} 個檔案"
 
-msgid "{n} commits"
-msgstr "{n} 個提交"
-
 msgid "Tag {name}"
 msgstr "標籤 {name}"
 
@@ -7928,9 +9842,6 @@ msgstr "已清除資料夾不存在的工作樹紀錄"
 msgid "Prune"
 msgstr "清理"
 
-msgid "Worktrees"
-msgstr "工作樹"
-
 msgid "Remove the folder {path}?"
 msgstr "要移除資料夾 {path} 嗎？"
 
@@ -7946,9 +9857,6 @@ msgstr "仍要移除"
 msgid "bare repository"
 msgstr "裸儲存庫"
 
-msgid "its folder is gone"
-msgstr "其資料夾已不存在"
-
 msgid "this window"
 msgstr "此視窗"
 
@@ -7960,9 +9868,6 @@ msgstr "已鎖定：{reason}"
 
 msgid "main"
 msgstr "主工作樹"
-
-msgid "Remove…"
-msgstr "移除…"
 
 msgid "A new branch, or one that exists already"
 msgstr "新分支，或已存在的分支"
@@ -8080,9 +9985,6 @@ msgstr "「{name}」的父型別"
 
 msgid "Subtypes of '{name}'"
 msgstr "「{name}」的子型別"
-
-msgid "none"
-msgstr "無"
 
 msgid "Local History: open a file first"
 msgstr "本機歷程記錄:請先開啟檔案"
@@ -8233,9 +10135,6 @@ msgstr "{branch} 上的 {workflow}：{state} ({time})"
 
 msgid "Enter a title"
 msgstr "請輸入標題"
-
-msgid "Sending…"
-msgstr "傳送中…"
 
 msgid "Creates the branch and remembers the open files, so that Open Task brings them back. Nothing is sent"
 msgstr "建立分支並記住開啟的檔案，以便「開啟工作」還原它們。不會傳送任何內容"
@@ -8675,6 +10574,12 @@ msgstr "{env} 中未安裝 {package}。要安裝並連線至 {source} 嗎？"
 msgid "Code insight is off: ty is not installed in {env}. Install it for types, navigation and quick fixes?"
 msgstr "程式碼分析已關閉：{env} 中未安裝 ty。要安裝它以取得型別、導覽和快速修正嗎？"
 
+msgid "{package} is not installed in {env}. Install it and build '{name}'?"
+msgstr "{env} 中未安裝 {package}。要安裝它並建置「{name}」嗎？"
+
+msgid "{package} is not installed in {env}. Install it to release the package?"
+msgstr "{env} 中未安裝 {package}。要安裝它以發佈套件嗎？"
+
 msgid "{package} is not installed in {env}. Install it to run the project's hooks?"
 msgstr "{env} 中未安裝 {package}。要安裝以執行專案的掛鉤嗎？"
 
@@ -8744,9 +10649,6 @@ msgstr "重設所有快速鍵"
 msgid "{n} changed action(s) back to the defaults"
 msgstr "已將 {n} 個變更過的動作還原為預設值"
 
-msgid "changed"
-msgstr "已變更"
-
 msgid "Add Keyboard Shortcut…"
 msgstr "新增鍵盤快速鍵…"
 
@@ -8804,6 +10706,75 @@ msgstr "已被 {actions} 使用;按 Enter 會從它們身上取走。"
 msgid "Up to two keystrokes (Ctrl+K, Ctrl+C). Enter applies, Esc cancels, a third keystroke starts over."
 msgstr "最多兩個按鍵 (Ctrl+K, Ctrl+C)。按 Enter 套用,按 Esc 取消,按第三個按鍵會重新開始。"
 
+msgid "new file"
+msgstr "新檔案"
+
+msgid "deleted"
+msgstr "已刪除"
+
+msgid "changed, and changed again since the test failed"
+msgstr "已變更，且在測試失敗後又有變更"
+
+msgid "changed; the text it had is neither in Git nor in Local History"
+msgstr "已變更；原有文字既不在 Git 中，也不在本機歷程記錄中"
+
+msgid "only removed lines, or lines in another order"
+msgstr "僅移除了行，或行的順序不同"
+
+msgid "{n} changed line"
+msgstr "{n} 行已變更"
+
+msgid "{n} changed lines"
+msgstr "{n} 行已變更"
+
+msgid "{n} more"
+msgstr "另外 {n} 項"
+
+msgid "Changed code this test uses"
+msgstr "此測試用到的已變更程式碼"
+
+msgid "Other changed files"
+msgstr "其他已變更的檔案"
+
+msgid "Python"
+msgstr "Python"
+
+msgid "Packages"
+msgstr "套件"
+
+msgid "installed since: {version}"
+msgstr "之後安裝了：{version}"
+
+msgid "not installed any more: {version}"
+msgstr "已不再安裝：{version}"
+
+msgid "Environment variables"
+msgstr "環境變數"
+
+msgid "set since"
+msgstr "之後才設定"
+
+msgid "not set any more"
+msgstr "已不再設定"
+
+msgid "another value"
+msgstr "值不同"
+
+msgid "The files, the packages, the environment variables and Python are the same. The test can depend on time, on the order of the tests, on the network or on something else outside the project."
+msgstr "檔案、套件、環境變數與 Python 都相同。測試結果可能取決於時間、測試順序、網路或專案以外的其他因素。"
+
+msgid "passed {passed}, failed {failed}"
+msgstr "通過 {passed}，失敗 {failed}"
+
+msgid "Comparing with the last good run…"
+msgstr "正在與上次成功的執行比較…"
+
+msgid "Since It Passed: {name}"
+msgstr "上次通過後：{name}"
+
+msgid "This test has not passed here since Litebrisk IDE keeps its runs, or a file changed while it ran"
+msgstr "自 Litebrisk IDE 保存執行紀錄以來，此測試在這裡尚未通過，或執行期間有檔案變更"
+
 msgid "Default Layout"
 msgstr "預設版面配置"
 
@@ -8840,6 +10811,15 @@ msgstr "無法讀取版面配置：{error}"
 msgid "Layout: {name}"
 msgstr "版面配置：{name}"
 
+msgid "{action} needs a project: Open Folder as Project starts it"
+msgstr "{action}需要專案：「將資料夾當作專案開啟」即可建立"
+
+msgid "Open a file of the folder first"
+msgstr "請先開啟該資料夾中的檔案"
+
+msgid "Open {folder} as Project"
+msgstr "將 {folder} 當作專案開啟"
+
 msgid "Done, no value"
 msgstr "已完成，沒有值"
 
@@ -8854,9 +10834,6 @@ msgstr "在筆記本的核心中執行"
 
 msgid "runs it in the Python Console"
 msgstr "在 Python 主控台中執行"
-
-msgid "The kernel is not running: run a cell first"
-msgstr "核心未執行：請先執行一個儲存格"
 
 msgid "Stopped here"
 msgstr "在此處停止"
@@ -8896,6 +10873,24 @@ msgstr "未使用 ty 的重新命名適用於區域變數與參數;「{name}」�
 
 msgid "Rename '{name}': type the new name ({n} occurrence(s) in the function), Esc when done"
 msgstr "重新命名「{name}」:輸入新名稱 (函式中有 {n} 處),完成後按 Esc"
+
+msgid "Copy Path"
+msgstr "複製路徑"
+
+msgid "Put the caret on a line of a log first, or select one in the Run window"
+msgstr "請先將插入點放在記錄檔的某一行，或在執行視窗中選取一行"
+
+msgid "Looking for the code that wrote the line…"
+msgstr "正在尋找寫出該行的程式碼…"
+
+msgid "Places that can have written the line: {n}"
+msgstr "可能寫出該行的位置：{n}"
+
+msgid "No logging or print call of the project has a message that fits this line"
+msgstr "專案中沒有任何 logging 或 print 呼叫的訊息符合這一行"
+
+msgid "Code That Can Have Written the Line"
+msgstr "可能寫出該行的程式碼"
 
 msgid "Code insight is off: ty not found. Completion offers words from the file; for types, navigation and quick fixes run `pip install ty` in the project interpreter"
 msgstr "程式碼洞察已關閉:找不到 ty。自動完成會提供檔案中的字詞;如需型別、導覽與快速修正,請在專案直譯器中執行 `pip install ty`"
@@ -8948,15 +10943,6 @@ msgstr "型別:{type}"
 msgid "No type information here"
 msgstr "此處沒有型別資訊"
 
-msgid "Extract Method: {error}"
-msgstr "擷取方法:{error}"
-
-msgid "{action}: no expression here"
-msgstr "{action}:此處沒有運算式"
-
-msgid "Expressions"
-msgstr "運算式"
-
 msgid "Replace this occurrence only"
 msgstr "僅取代此處的相符項"
 
@@ -8965,6 +10951,15 @@ msgstr "取代全部 {n} 處相符項"
 
 msgid "Multiple occurrences found"
 msgstr "找到多處相符項"
+
+msgid "{action}: no expression here"
+msgstr "{action}:此處沒有運算式"
+
+msgid "Expressions"
+msgstr "運算式"
+
+msgid "Extract Method: {error}"
+msgstr "擷取方法:{error}"
 
 msgid "Inline: {error}"
 msgstr "內嵌:{error}"
@@ -9044,12 +11039,6 @@ msgstr "重新命名無法寫入:{files}"
 msgid "Undo {action}: {n} file(s)"
 msgstr "復原{action}:{n} 個檔案"
 
-msgid "updated {count} import reference(s) in {files} file(s)"
-msgstr "已更新 {files} 個檔案中的 {count} 個匯入參照"
-
-msgid "Could not update imports: {files}"
-msgstr "無法更新匯入:{files}"
-
 msgid "The code changed where the import goes; it was not added"
 msgstr "匯入位置的程式碼已變更;未新增匯入"
 
@@ -9061,6 +11050,9 @@ msgstr "管理 IDE 設定"
 
 msgid "Put Label…"
 msgstr "加上標籤…"
+
+msgid "File Properties"
+msgstr "檔案內容"
 
 msgid "Export"
 msgstr "匯出"
@@ -9176,6 +11168,63 @@ msgstr "刪除欄"
 msgid "Put the caret in a table of a Markdown file"
 msgstr "請將插入點放在 Markdown 檔案的表格中"
 
+msgid "Lines that allocated what is still there"
+msgstr "配置了目前仍存在之記憶體的程式行"
+
+msgid "Types with more objects"
+msgstr "物件增加的型別"
+
+msgid "The program does not answer: it has ended, or its Python is older than 3.7"
+msgstr "程式沒有回應：它已結束，或其 Python 版本低於 3.7"
+
+msgid "The program has ended"
+msgstr "程式已結束"
+
+msgid "The program did not answer: {e}"
+msgstr "程式沒有回應：{e}"
+
+msgid "Open a Python file or select a configuration"
+msgstr "請開啟 Python 檔案或選取組態"
+
+msgid "The search works for one program with a local interpreter"
+msgstr "此搜尋僅適用於使用本機直譯器的單一程式"
+
+msgid "This is another program than the one of the first snapshot: take the first one again"
+msgstr "這與建立第一個快照的程式不同：請重新建立第一個快照"
+
+msgid "The program that is paused in the debugger"
+msgstr "在偵錯工具中暫停的程式"
+
+msgid "{what}: {size} allocated since the first snapshot are still there"
+msgstr "{what}：第一個快照之後配置的 {size} 仍然存在"
+
+msgid "too many objects: strings and numbers are not counted"
+msgstr "物件太多：未計算字串與數字"
+
+msgid "Start Over"
+msgstr "重新開始"
+
+msgid "Run for the Search"
+msgstr "執行以進行搜尋"
+
+msgid "Looking at the objects of the program…"
+msgstr "正在檢查程式中的物件…"
+
+msgid "Nothing grew since the first snapshot"
+msgstr "第一個快照之後沒有任何增長"
+
+msgid "Now let the program do what you suspect, best a few times, then click Compare. New allocations are traced from here on: the program is slower until it ends, several times where it creates many objects."
+msgstr "現在讓程式執行你懷疑的操作，最好重複幾次，然後按一下「比較」。從現在起會追蹤新的記憶體配置：程式在結束前會變慢，在建立大量物件處會慢好幾倍。"
+
+msgid "Take First Snapshot"
+msgstr "建立第一個快照"
+
+msgid "Take the first snapshot when the program has started and rests, then let it do what you suspect and compare."
+msgstr "在程式啟動完成並閒置時建立第一個快照，接著讓它執行你懷疑的操作，再進行比較。"
+
+msgid "Shows what a program holds more and more of. Run the selected configuration for the search, or pause it in the debugger."
+msgstr "顯示程式持有量不斷增加的內容。執行選取的組態來搜尋，或在偵錯工具中暫停它。"
+
 msgid "Language servers"
 msgstr "語言伺服器"
 
@@ -9253,9 +11302,6 @@ msgstr "偵錯「{name}」"
 
 msgid "Open In"
 msgstr "開啟於"
-
-msgid "Copy Path"
-msgstr "複製路徑"
 
 msgid "Copied {path}"
 msgstr "已複製 {path}"
@@ -9335,9 +11381,6 @@ msgstr "-- 沒有 SQL：此動作在 Python 中完成"
 msgid "-- The SQL cannot be shown: {e}"
 msgstr "-- 無法顯示 SQL：{e}"
 
-msgid "Name"
-msgstr "名稱"
-
 msgid "what it changes"
 msgstr "變更了什麼"
 
@@ -9404,6 +11447,81 @@ msgstr "全部套用…"
 msgid "Enter: open · Ctrl+Enter: apply or roll back · Insert: new · Ctrl+F5: read again"
 msgstr "Enter：開啟 · Ctrl+Enter：套用或回復 · Insert：新增 · Ctrl+F5：重新讀取"
 
+msgid "Looking for imports to update…"
+msgstr "正在尋找需要更新的匯入…"
+
+msgid "; {strings} still name it"
+msgstr "；仍有 {strings} 指名它"
+
+msgid "{n} string"
+msgstr "{n} 個字串"
+
+msgid "{n} strings"
+msgstr "{n} 個字串"
+
+msgid "Could not update imports: {files}"
+msgstr "無法更新匯入:{files}"
+
+msgid "; imports updated in {files}"
+msgstr "；已更新 {files} 中的匯入"
+
+msgid "Convert to Python Package: choose a Python file that is not a package"
+msgstr "轉換為 Python 套件：請選擇不是套件的 Python 檔案"
+
+msgid "Convert to Python Module: choose a package"
+msgstr "轉換為 Python 模組：請選擇套件"
+
+msgid "Convert to Python Module: the package has other files than __init__.py"
+msgstr "轉換為 Python 模組：此套件除了 __init__.py 還有其他檔案"
+
+msgid "Convert: choose a Python file or a package of the project"
+msgstr "轉換：請選擇專案中的 Python 檔案或套件"
+
+msgid "The target module: a .py file in the project"
+msgstr "目標模組:專案中的 .py 檔案"
+
+msgid "'{name}' is already in {path}"
+msgstr "「{name}」已在 {path} 中"
+
+msgid "Not a module of the project"
+msgstr "不是專案的模組"
+
+msgid "existing module, imports updated"
+msgstr "既有模組,已更新匯入"
+
+msgid "new module, imports updated"
+msgstr "新模組,已更新匯入"
+
+msgid "Move class '{name}' to {path}"
+msgstr "將類別「{name}」移至 {path}"
+
+msgid "Move function '{name}' to {path}"
+msgstr "將函式「{name}」移至 {path}"
+
+msgid "Moving '{name}'…"
+msgstr "正在移動「{name}」…"
+
+msgid "the file changed; start again"
+msgstr "檔案已變更；請重新開始"
+
+msgid "Move: {e}"
+msgstr "移動：{e}"
+
+msgid "Moved '{name}' to {module}"
+msgstr "已將「{name}」移至 {module}"
+
+msgid "The two modules import each other now"
+msgstr "這兩個模組現在會互相匯入"
+
+msgid "Refactoring Preview: these places stay as they are when '{name}' moves"
+msgstr "重構預覽：移動「{name}」時，這些位置維持原狀"
+
+msgid "Move of '{name}'"
+msgstr "移動「{name}」"
+
+msgid "Move: put the caret on a top-level function or class"
+msgstr "移動:請將插入點放在頂層函式或類別上"
+
 msgid "Lines written"
 msgstr "撰寫的行數"
 
@@ -9458,23 +11576,14 @@ msgstr "（關閉：不統計任何項目）"
 msgid "Clear Everything?"
 msgstr "要全部清除嗎？"
 
-msgid "Clear"
-msgstr "清除"
-
 msgid "{what}, last 4 weeks"
 msgstr "{what}，最近 4 週"
 
 msgid "Total: {n}"
 msgstr "總計：{n}"
 
-msgid "The schema has no operations"
-msgstr "Schema 中沒有操作"
-
 msgid "Added {n} requests to {file}"
 msgstr "已將 {n} 個要求加入 {file}"
-
-msgid "Reading the schema…"
-msgstr "正在讀取 Schema…"
 
 msgid "OpenAPI 2.0, 3.0 or 3.1, JSON or YAML: a file of the project, or your running server"
 msgstr "OpenAPI 2.0、3.0 或 3.1，JSON 或 YAML：專案中的檔案，或您執行中的伺服器"
@@ -9490,9 +11599,6 @@ msgstr "從 OpenAPI Schema 產生要求"
 
 msgid "openapi.yaml or http://127.0.0.1:8000"
 msgstr "openapi.yaml 或 http://127.0.0.1:8000"
-
-msgid "Filter by path, method or tag"
-msgstr "依路徑、方法或標籤篩選"
 
 msgid "Choose All"
 msgstr "全選"
@@ -9569,6 +11675,9 @@ msgstr "請開啟 {ext} 檔案以啟動其模擬伺服器"
 msgid "Put the caret on a request of an .http file"
 msgstr "請將插入點放在 .http 檔案的要求上"
 
+msgid "Run your server first: its pages are what the browser loads again"
+msgstr "請先執行你的伺服器：瀏覽器重新載入的是它的頁面"
+
 msgid "Run your server first: its address in the Run window is what the link leads to"
 msgstr "請先執行您的伺服器：連結指向的就是它在執行視窗中的位址"
 
@@ -9577,9 +11686,6 @@ msgstr "請先傳送插入點處的要求，或在「服務」中選取一個回
 
 msgid "Connect"
 msgstr "連線"
-
-msgid "Send Request"
-msgstr "傳送要求"
 
 msgid "Compare with"
 msgstr "比較對象"
@@ -9622,6 +11728,9 @@ msgstr "複製位址"
 
 msgid "Only a site of this computer can be shown by a link"
 msgstr "只有這台電腦上的網站才能以連結展示"
+
+msgid "Only an http site of this computer can be loaded again on save"
+msgstr "只有本機上的 http 網站能在儲存時重新載入"
 
 msgid "Python {version} (uv downloads it)"
 msgstr "Python {version}（由 uv 下載）"
@@ -9716,6 +11825,21 @@ msgstr "受限模式:請信任此專案以執行其筆記本。"
 msgid "Notebooks run with a local interpreter; the project interpreter is on an SSH host."
 msgstr "筆記本使用本機直譯器執行;專案直譯器位於 SSH 主機上。"
 
+msgid "Cannot create a file: {error}"
+msgstr "無法建立檔案：{error}"
+
+msgid "The text is kept as {name} in Scratches and Consoles"
+msgstr "文字以 {name} 保留在「草稿與主控台」中"
+
+msgid "Open a text file to save it under another name"
+msgstr "請開啟文字檔，才能以其他名稱儲存"
+
+msgid "That file is open in a tab: close it first"
+msgstr "該檔案已在索引標籤中開啟：請先關閉"
+
+msgid "Saved as {file}"
+msgstr "已另存為 {file}"
+
 msgid "{file} opened in its system app"
 msgstr "已用系統應用程式開啟 {file}"
 
@@ -9725,17 +11849,11 @@ msgstr "解壓縮至「{folder}」"
 msgid "a new folder next to the archive ({size})"
 msgstr "封存檔旁的新資料夾 ({size})"
 
-msgid "Extracting {file}…"
-msgstr "正在解壓縮 {file}…"
-
 msgid "Extracted {n} file to {folder}"
 msgstr "已將 {n} 個檔案解壓縮至 {folder}"
 
 msgid "Extracted {n} files to {folder}"
 msgstr "已將 {n} 個檔案解壓縮至 {folder}"
-
-msgid "Cannot extract {file}: {error}"
-msgstr "無法解壓縮 {file}:{error}"
 
 msgid "Uninstalling {package} {version}…"
 msgstr "正在解除安裝 {package} {version}…"
@@ -9797,6 +11915,12 @@ msgstr "套件名稱"
 msgid "Uninstall"
 msgstr "解除安裝"
 
+msgid "What Changes…"
+msgstr "有哪些變化…"
+
+msgid "Download the newer version to read what it breaks in this project; nothing is installed"
+msgstr "下載較新版本，查看它會讓此專案的哪些部分出錯；不會安裝任何東西"
+
 msgid "Check Requirements"
 msgstr "檢查需求套件"
 
@@ -9829,9 +11953,6 @@ msgstr "套件 ({n})"
 
 msgid "My theme"
 msgstr "我的佈景主題"
-
-msgid "Choose"
-msgstr "選擇"
 
 msgid "Give the theme a name"
 msgstr "請為佈景主題命名"
@@ -9905,8 +12026,17 @@ msgstr "檔案名稱"
 msgid "Line numbers"
 msgstr "行號"
 
-msgid "Signature"
-msgstr "署名"
+msgid "Pin the selected code above the editor"
+msgstr "將選取的程式碼釘選在編輯器上方"
+
+msgid "Select the code to pin, or put the caret in a function"
+msgstr "請選取要釘選的程式碼，或將插入點放在函式中"
+
+msgid "Pin {n} lines at most: a split shows more"
+msgstr "最多釘選 {n} 行：分割視窗可顯示更多"
+
+msgid "no longer in the file"
+msgstr "已不在檔案中"
 
 msgid "No edit locations"
 msgstr "沒有編輯位置"
@@ -9926,11 +12056,32 @@ msgstr "無法儲存圖表:{error}"
 msgid "Plot copied to the clipboard"
 msgstr "圖表已複製到剪貼簿"
 
-msgid "{i} of {n}"
-msgstr "第 {i} 張,共 {n} 張"
-
 msgid "Plots from matplotlib appear here: run or debug a script that calls plt.show(). Settings → Tools → Python Plots turns it off."
 msgstr "matplotlib 的圖表會顯示在此:請執行或偵錯呼叫 plt.show() 的指令碼。可在「設定 → 工具 → Python 圖表」中關閉。"
+
+msgid "Power Save Mode is on: fewer background checks"
+msgstr "省電模式已開啟：減少背景檢查"
+
+msgid "Power Save Mode is off"
+msgstr "省電模式已關閉"
+
+msgid "Cannot draft a description: {error}"
+msgstr "無法草擬描述：{error}"
+
+msgid "From the commits, the changed files, the issues they name and the repository's template"
+msgstr "依據提交、變更的檔案、其中提及的議題與儲存庫的範本"
+
+msgid "Description"
+msgstr "描述"
+
+msgid "Reading the commits…"
+msgstr "正在讀取提交…"
+
+msgid "Draft Description"
+msgstr "草擬描述"
+
+msgid "Your text stays: empty the field to draft it"
+msgstr "保留你的文字：清空欄位即可草擬"
 
 msgid "Signed in to {host} as {name}"
 msgstr "已以 {name} 身分登入 {host}"
@@ -10147,6 +12298,18 @@ msgstr "簽出提取要求的分支 (gh pr checkout)"
 
 msgid "Check out the merge request's branch"
 msgstr "簽出合併請求的分支"
+
+msgid "It is closed, and its copy is still in {path}"
+msgstr "它已關閉，其複本仍在 {path}"
+
+msgid "Remove Copy…"
+msgstr "移除複本…"
+
+msgid "Open in New Window"
+msgstr "在新視窗中開啟"
+
+msgid "In a folder of its own and in restricted mode. Your branch and changes stay as they are."
+msgstr "位於獨立資料夾並處於受限模式。你的分支與變更維持原狀。"
 
 msgid "Copy Link"
 msgstr "複製連結"
@@ -10379,6 +12542,12 @@ msgstr "已重新格式化檔案{by}"
 msgid "Reformat Code{by}: {error}; the file was not changed"
 msgstr "重新格式化程式碼{by}:{error};檔案未變更"
 
+msgid "Functions"
+msgstr "函式"
+
+msgid "Memory Leaks"
+msgstr "記憶體洩漏"
+
 msgid "Nothing to profile: open a Python file or select a configuration"
 msgstr "沒有可分析的項目:請開啟 Python 檔案或選取組態"
 
@@ -10409,9 +12578,6 @@ msgstr "「{name}」的分析:{e}"
 msgid "{func} has no Python source"
 msgstr "{func} 沒有 Python 原始碼"
 
-msgid "Functions"
-msgstr "函式"
-
 msgid "No profile yet: Run › Profile"
 msgstr "尚無分析資料:請使用「執行 › 分析」"
 
@@ -10420,6 +12586,9 @@ msgstr "再次分析"
 
 msgid "Hide the profile (the times in the editor and this table)"
 msgstr "隱藏分析（編輯器中的時間與此表格）"
+
+msgid "Call Graph"
+msgstr "呼叫圖"
 
 msgid "'{name}': {n} functions, {ms} ms total (times in ms)"
 msgstr "「{name}」:{n} 個函式,共 {ms} 毫秒 (時間單位為毫秒)"
@@ -10459,6 +12628,9 @@ msgstr "此處沒有 Python、JavaScript 或 TypeScript 檔案"
 
 msgid "Folders"
 msgstr "資料夾"
+
+msgid "Import Cycles"
+msgstr "匯入循環"
 
 msgid "An environment is being created already: wait for it to finish"
 msgstr "已在建立環境：請等待其完成"
@@ -10607,6 +12779,171 @@ msgstr "複雜度 {n}"
 msgid "Sort by"
 msgstr "排序依據"
 
+msgid "{n} cycle"
+msgstr "{n} 個循環"
+
+msgid "{n} cycles"
+msgstr "{n} 個循環"
+
+msgid "annotations only"
+msgstr "僅註解"
+
+msgid "functions only"
+msgstr "僅函式"
+
+msgid "cheapest to move"
+msgstr "移動代價最小"
+
+msgid "cheapest to move; other circles remain"
+msgstr "移動代價最小；其他循環仍存在"
+
+msgid "and {n} more imports of it"
+msgstr "以及另外 {n} 處對它的匯入"
+
+msgid "Preview"
+msgstr "預覽"
+
+msgid "Move Import"
+msgstr "移動匯入"
+
+msgid "one of the circles between {n} files"
+msgstr "{n} 個檔案之間的其中一個循環"
+
+msgid "No import here can wait: each is needed while its file is imported. Move what the files share to a third one."
+msgstr "這裡沒有可以延後的匯入：每個匯入在其檔案被匯入時都需要。請將這些檔案共用的部分移到第三個檔案。"
+
+msgid "Other imports between these files"
+msgstr "這些檔案之間的其他匯入"
+
+msgid "manage.py check did not end in {n} seconds"
+msgstr "manage.py check 在 {n} 秒內未結束"
+
+msgid "{n} finding"
+msgstr "{n} 項發現"
+
+msgid "{n} findings"
+msgstr "{n} 項發現"
+
+msgid "{findings}, {n} to mend first"
+msgstr "{findings}，其中 {n} 項應優先修正"
+
+msgid "Fix"
+msgstr "修正"
+
+msgid "Django's own checks did not run: {error}"
+msgstr "Django 本身的檢查未執行：{error}"
+
+msgid "Cannot open {file}"
+msgstr "無法開啟 {file}"
+
+msgid "{file} changed meanwhile: check it again"
+msgstr "{file} 在此期間已變更：請重新檢查"
+
+msgid "Files changed: {files}, commits: {commits}"
+msgstr "變更的檔案：{files}，提交：{commits}"
+
+msgid "; commits with too many files to count: {n}"
+msgstr "；因檔案過多而未計算的提交：{n}"
+
+msgid "High in the list: much work goes into a large file, so a better structure or more tests may pay off there first."
+msgstr "排名在前：大型檔案承受了大量改動，因此改善結構或增加測試，可能最先在這裡見效。"
+
+msgid "It does not say that the file, or anyone who works on it, is bad. A new feature makes a file hot as well as trouble does."
+msgstr "這並不表示此檔案或處理它的人不好。新功能和問題一樣會讓檔案成為熱點。"
+
+msgid "Fixes are told only by words in commit messages (fix, bug, regression), so they are a guess."
+msgstr "修正僅依提交訊息中的字詞（fix、bug、regression）判斷，因此只是推測。"
+
+msgid "Fixes"
+msgstr "修正次數"
+
+msgid "People"
+msgstr "人員"
+
+msgid "Complexity"
+msgstr "複雜度"
+
+msgid "History"
+msgstr "歷程記錄"
+
+msgid "Who Knows"
+msgstr "誰熟悉"
+
+msgid "3 months"
+msgstr "3 個月"
+
+msgid "A year"
+msgstr "一年"
+
+msgid "All time"
+msgstr "全部時間"
+
+msgid "Period"
+msgstr "期間"
+
+msgid "Changes against"
+msgstr "變更對照"
+
+msgid "Annotations from the types runs saw"
+msgstr "依執行中觀察到的型別加入註解"
+
+msgid "seen in 1 call only"
+msgstr "僅在 1 次呼叫中觀察到"
+
+msgid "seen in {n} calls"
+msgstr "在 {n} 次呼叫中觀察到"
+
+msgid "@{name} may read the annotations"
+msgstr "@{name} 可能會讀取註解"
+
+msgid "Forget Types"
+msgstr "清除型別"
+
+msgid "Add Annotations"
+msgstr "加入註解"
+
+msgid "Nothing to run: select a configuration, or open a Python file or a test"
+msgstr "沒有可執行的內容：請選取組態，或開啟 Python 檔案或測試"
+
+msgid "'{name}' is a Compound: collect types from its configurations one at a time"
+msgstr "「{name}」是複合組態：請逐一從其中的組態收集型別"
+
+msgid "Collecting types"
+msgstr "正在收集型別"
+
+msgid "Types are collected with a local interpreter only"
+msgstr "僅能使用本機直譯器收集型別"
+
+msgid "Cannot collect types: {e}"
+msgstr "無法收集型別：{e}"
+
+msgid "Collecting types from '{name}'"
+msgstr "正在從「{name}」收集型別"
+
+msgid "The run left no types: it was stopped, or it did not end by itself"
+msgstr "此次執行沒有留下型別：它遭到停止，或沒有自行結束"
+
+msgid "Cannot read the types of the run: {e}"
+msgstr "無法讀取此次執行的型別：{e}"
+
+msgid "Types of 1 function collected"
+msgstr "已收集 1 個函式的型別"
+
+msgid "Types of {n} functions collected"
+msgstr "已收集 {n} 個函式的型別"
+
+msgid "The run was long: only its beginning was looked at"
+msgstr "執行時間很長：只查看了開頭部分"
+
+msgid "Cannot forget the types: {e}"
+msgstr "無法清除型別：{e}"
+
+msgid "Types of '{name}' as seen in 1 call only: check them"
+msgstr "「{name}」的型別僅在 1 次呼叫中觀察到：請檢查"
+
+msgid "Types of '{name}' as seen in {n} calls"
+msgstr "「{name}」的型別在 {n} 次呼叫中觀察到"
+
 msgid "the same as {n} days ago"
 msgstr "與 {n} 天前相同"
 
@@ -10688,6 +13025,69 @@ msgstr "「{name}」：計算它的值可能有副作用，因此請手動刪除
 msgid "Cannot save the mark: {error}"
 msgstr "無法儲存標記：{error}"
 
+msgid "No Python interpreter"
+msgstr "沒有 Python 直譯器"
+
+msgid "{package} is not installed: there is no version to compare with"
+msgstr "未安裝 {package}：沒有可比較的版本"
+
+msgid "The installed {package} has no Python code to compare"
+msgstr "已安裝的 {package} 沒有可比較的 Python 程式碼"
+
+msgid "{package} {version} has no Python code to compare"
+msgstr "{package} {version} 沒有可比較的 Python 程式碼"
+
+msgid "{n} use in this project compared"
+msgstr "已比較此專案中的 {n} 處使用"
+
+msgid "{n} uses in this project compared"
+msgstr "已比較此專案中的 {n} 處使用"
+
+msgid "nothing seen that breaks"
+msgstr "未發現破壞性變更"
+
+msgid "{n} place breaks"
+msgstr "{n} 處會出錯"
+
+msgid "{n} places break"
+msgstr "{n} 處會出錯"
+
+msgid "Breaks in this project"
+msgstr "此專案中會出錯的地方"
+
+msgid "Works, and may do something else"
+msgstr "可以運作，但行為可能不同"
+
+msgid "Works, with a warning that it goes away"
+msgstr "可以運作，但會警告此功能即將移除"
+
+msgid "New requirements"
+msgstr "新的相依需求"
+
+msgid "Objects whose class is not seen in the code, what functions do inside, and names made at run time are not compared: the tests tell more"
+msgstr "不比較程式碼中看不出類別的物件、函式內部的行為，以及執行時才產生的名稱：這些要靠測試發現"
+
+msgid "{n} compiled module has no stub: its names are not known"
+msgstr "{n} 個編譯模組沒有虛設常式檔：其名稱未知"
+
+msgid "{n} compiled modules have no stubs: their names are not known"
+msgstr "{n} 個編譯模組沒有虛設常式檔：其名稱未知"
+
+msgid "Not seen by this check"
+msgstr "此檢查看不到的部分"
+
+msgid "Removed from the package"
+msgstr "已從套件中移除"
+
+msgid "Other parameters"
+msgstr "參數不同"
+
+msgid "New in the package"
+msgstr "套件中新增的內容"
+
+msgid "Changelog"
+msgstr "變更記錄"
+
 msgid "Newer ways to write the same"
 msgstr "相同功能的較新寫法"
 
@@ -10727,14 +13127,8 @@ msgstr "{n} 處"
 msgid "Files that will change"
 msgstr "將變更的檔案"
 
-msgid "Preview"
-msgstr "預覽"
-
 msgid "Raise requires-python"
 msgstr "提高 requires-python"
-
-msgid "Cannot open {file}"
-msgstr "無法開啟 {file}"
 
 msgid "For Python 3.{n}"
 msgstr "適用於 Python 3.{n}"
@@ -10760,11 +13154,20 @@ msgstr "未使用的程式碼"
 msgid "Typed Code"
 msgstr "型別註解"
 
-msgid "Complexity"
-msgstr "複雜度"
+msgid "Hot Spots"
+msgstr "熱點"
 
 msgid "Newer Python"
 msgstr "較新的 Python"
+
+msgid "What Changes"
+msgstr "有哪些變化"
+
+msgid "The file changed meanwhile; look again"
+msgstr "檔案在此期間已變更；請再查看一次"
+
+msgid "No Python files import each other in a circle"
+msgstr "沒有 Python 檔案互相循環匯入"
 
 msgid "Reading the project…"
 msgstr "正在讀取專案…"
@@ -10804,6 +13207,12 @@ msgstr "建立屬性「{name}」"
 
 msgid "No Python interpreter: set one for the project to install packages"
 msgstr "沒有 Python 直譯器:請為專案設定一個,才能安裝套件"
+
+msgid "No action to repeat yet"
+msgstr "尚無可重複的動作"
+
+msgid "Unsaved text cannot be kept for a crash: {error}. Save your files."
+msgstr "無法保存未儲存的文字以防當機：{error}。請儲存你的檔案。"
 
 msgid "Litebrisk IDE closed unexpectedly last time. The report is in {path}"
 msgstr "Litebrisk IDE 上次意外關閉。報告位於 {path}"
@@ -10870,84 +13279,6 @@ msgstr "重新命名 {renames} 並更新呼叫處"
 
 msgid "Change Signature: the file changed; start again"
 msgstr "變更簽章:檔案已變更;請重新開始"
-
-msgid "Change Signature: {e}"
-msgstr "變更簽章:{e}"
-
-msgid "Changing the signature of '{name}'…"
-msgstr "正在變更「{name}」的簽章…"
-
-msgid "Changed the signature of '{name}': {calls} updated"
-msgstr "已變更「{name}」的簽章:已更新 {calls}"
-
-msgid "{n} call"
-msgstr "{n} 處呼叫"
-
-msgid "{n} calls"
-msgstr "{n} 處呼叫"
-
-msgid ", {params} renamed"
-msgstr ",已重新命名 {params}"
-
-msgid "{n} parameter"
-msgstr "{n} 個參數"
-
-msgid "{n} parameters"
-msgstr "{n} 個參數"
-
-msgid "; not updated: {calls}"
-msgstr ";未更新:{calls}"
-
-msgid "; could not write: {files}"
-msgstr ";無法寫入:{files}"
-
-msgid "Move: put the caret on a top-level function or class"
-msgstr "移動:請將插入點放在頂層函式或類別上"
-
-msgid "The target module: a .py file in the project"
-msgstr "目標模組:專案中的 .py 檔案"
-
-msgid "'{name}' is already in {path}"
-msgstr "「{name}」已在 {path} 中"
-
-msgid "Not a module of the project"
-msgstr "不是專案的模組"
-
-msgid "existing module, imports updated"
-msgstr "既有模組,已更新匯入"
-
-msgid "new module, imports updated"
-msgstr "新模組,已更新匯入"
-
-msgid "Move class '{name}' to {path}"
-msgstr "將類別「{name}」移至 {path}"
-
-msgid "Move function '{name}' to {path}"
-msgstr "將函式「{name}」移至 {path}"
-
-msgid "Move: the file changed; start again"
-msgstr "移動:檔案已變更;請重新開始"
-
-msgid "Moving '{name}'…"
-msgstr "正在移動「{name}」…"
-
-msgid "Move: cannot create {path}: {e}"
-msgstr "移動:無法建立 {path}:{e}"
-
-msgid "Moved '{name}' to {module}"
-msgstr "已將「{name}」移至 {module}"
-
-msgid ", {imports} updated"
-msgstr ",已更新 {imports}"
-
-msgid "{n} import"
-msgstr "{n} 項匯入"
-
-msgid "{n} imports"
-msgstr "{n} 項匯入"
-
-msgid "; check the usages in {files} (not a from-import)"
-msgstr ";請檢查 {files}中的用法 (不是 from 匯入)"
 
 msgid "{title} works in Python files"
 msgstr "{title}適用於 Python 檔案"
@@ -11036,6 +13367,135 @@ msgstr "空"
 msgid "took no part"
 msgstr "未參與比對"
 
+msgid "Write the version"
+msgstr "寫入版本號碼"
+
+msgid "Tag"
+msgstr "標籤"
+
+msgid "Build the package"
+msgstr "建置套件"
+
+msgid "Publish"
+msgstr "發佈"
+
+msgid "This project is not a package: pyproject.toml, setup.cfg or setup.py with a name is needed"
+msgstr "此專案不是套件：需要含有名稱的 pyproject.toml、setup.cfg 或 setup.py"
+
+msgid "This project is not in a Git repository"
+msgstr "此專案不在 Git 儲存庫中"
+
+msgid "{tool} is not found on this computer"
+msgstr "這台電腦上找不到 {tool}"
+
+msgid "Nothing to commit: no file of the release is changed"
+msgstr "沒有可提交的內容：此版本未變更任何檔案"
+
+msgid "The build ended, and dist has no file of version {version}"
+msgstr "建置已結束，但 dist 中沒有版本 {version} 的檔案"
+
+msgid "dist has no file of version {version}: build it first"
+msgstr "dist 中沒有版本 {version} 的檔案：請先建置"
+
+msgid "Not a version of a Python package: 1.2.3, 2.0.0rc1"
+msgstr "不是 Python 套件的版本號碼：1.2.3、2.0.0rc1"
+
+msgid "Not newer than {version}"
+msgstr "未比 {version} 新"
+
+msgid "PyPI does not take versions with a + part"
+msgstr "PyPI 不接受含 + 部分的版本號碼"
+
+msgid "the project is not in a Git repository"
+msgstr "專案不在 Git 儲存庫中"
+
+msgid "the project has no Python interpreter"
+msgstr "專案沒有 Python 直譯器"
+
+msgid "{package} is not installed in the project's environment"
+msgstr "專案環境中未安裝 {package}"
+
+msgid "the version comes from the git tag"
+msgstr "版本號碼來自 git 標籤"
+
+msgid "no version is found in the project's files"
+msgstr "專案檔案中找不到版本號碼"
+
+msgid "the repository has no remote"
+msgstr "儲存庫沒有遠端"
+
+msgid "The token is not saved: {error}"
+msgstr "權杖未儲存：{error}"
+
+msgid "now {version}"
+msgstr "目前為 {version}"
+
+msgid "New version:"
+msgstr "新版本號碼："
+
+msgid "{n} changed files are not in the commit, but the build takes the project as it is"
+msgstr "有 {n} 個已變更的檔案不在提交中，但建置會依專案現況進行"
+
+msgid "The release is done"
+msgstr "版本發佈完成"
+
+msgid "Release"
+msgstr "發佈"
+
+msgid "Release a Version of {package}"
+msgstr "發佈 {package} 的版本"
+
+msgid "Install…"
+msgstr "安裝…"
+
+msgid "left out"
+msgstr "略過"
+
+msgid "{file}, from the commits since {tag}"
+msgstr "{file}，依 {tag} 之後的提交產生"
+
+msgid "{file}, from the commits"
+msgstr "{file}，依提交產生"
+
+msgid "what a user of the package gets"
+msgstr "套件使用者會取得的內容"
+
+msgid "the branch and the tag"
+msgstr "分支與標籤"
+
+msgid "Publish {package} {version} to {index}? A version that is published stays: it can be hidden, but not replaced."
+msgstr "要將 {package} {version} 發佈到 {index} 嗎？已發佈的版本會一直保留：可以隱藏，但無法取代。"
+
+msgid "Push the commit and the tag? Others can see them then."
+msgstr "要推送提交與標籤嗎？之後其他人就能看到。"
+
+msgid "Leave It Out"
+msgstr "不推送"
+
+msgid "type or paste the token"
+msgstr "輸入或貼上權杖"
+
+msgid "The token is in the system's password storage"
+msgstr "權杖存放在系統的密碼儲存區"
+
+msgid "Change…"
+msgstr "變更…"
+
+msgid "Set a Token…"
+msgstr "設定權杖…"
+
+msgid "No token here: uv uses its own keyring settings"
+msgstr "這裡不需要權杖：uv 使用自己的 keyring 設定"
+
+msgid "No token here: Poetry uses the one it keeps itself (poetry config pypi-token)"
+msgstr "這裡不需要權杖：Poetry 使用它自己保存的權杖（poetry config pypi-token）"
+
+msgid "No token here: hatch uses the one it keeps itself"
+msgstr "這裡不需要權杖：hatch 使用它自己保存的權杖"
+
+msgid "No token here: twine uses its keyring or .pypirc"
+msgstr "這裡不需要權杖：twine 使用其 keyring 或 .pypirc"
+
 msgid "New File…"
 msgstr "新增檔案…"
 
@@ -11111,6 +13571,69 @@ msgstr "其中有資料夾無法讀取"
 msgid "To delete on {place}: {n}."
 msgstr "要從 {place} 刪除：{n}。"
 
+msgid "Cannot sign in as {name}: {why}"
+msgstr "無法以 {name} 登入：{why}"
+
+msgid "Start a FastAPI, Django or Flask server first: its requests are listed in Services"
+msgstr "請先啟動 FastAPI、Django 或 Flask 伺服器：其要求會列在「服務」中"
+
+msgid "The body of this request was not kept whole, so it cannot be sent again"
+msgstr "此要求的本文未完整保留，因此無法重送"
+
+msgid "The address of the server is not known, so the request cannot be sent again"
+msgstr "不知道伺服器的位址，因此無法重送要求"
+
+msgid "This request did not get to a handler: there is no line to stop at"
+msgstr "此要求沒有到達處理常式：沒有可停下的行"
+
+msgid "The server is not running"
+msgstr "伺服器未在執行"
+
+msgid "Send {request} again"
+msgstr "要重送 {request} 嗎？"
+
+msgid "it may change data: what it did the first time is done once more"
+msgstr "它可能會變更資料：第一次做過的事會再做一次"
+
+msgid "The program is stopped in the debugger: resume it first"
+msgstr "程式停在偵錯工具中：請先讓它繼續執行"
+
+msgid "The handler of this request is not in the project any more: there is no line to stop at"
+msgstr "此要求的處理常式已不在專案中：沒有可停下的行"
+
+msgid "'{name}' did not start to listen on port {port}, so the request was not sent"
+msgstr "「{name}」沒有在連接埠 {port} 開始接聽，因此未傳送要求"
+
+msgid "The request was answered without a stop in its handler: another process may have answered it, or something before the handler"
+msgstr "要求已獲回應，但沒有停在其處理常式中：可能是另一個處理序，或處理常式之前的某個環節回應了它"
+
+msgid "Cannot sign in as a user: {why}"
+msgstr "無法以使用者身分登入：{why}"
+
+msgid "Nobody"
+msgstr "不使用任何人"
+
+msgid "requests are sent as they are"
+msgstr "要求維持原樣傳送"
+
+msgid "superuser"
+msgstr "超級使用者"
+
+msgid "staff"
+msgstr "工作人員"
+
+msgid "Look for '{name}' among all users"
+msgstr "在所有使用者中尋找「{name}」"
+
+msgid "Type the id of a user"
+msgstr "輸入使用者的 id"
+
+msgid "Flask-Login has no list of users"
+msgstr "Flask-Login 沒有使用者清單"
+
+msgid "The user with id {id}"
+msgstr "id 為 {id} 的使用者"
+
 msgid "Imported, but not in the requirements"
 msgstr "已匯入，但不在需求套件中"
 
@@ -11167,6 +13690,30 @@ msgstr "{place} 中的 import {module} · 未安裝 · 將寫入 {file}"
 
 msgid "Add"
 msgstr "加入"
+
+msgid "Opened {number} in {path}"
+msgstr "已在 {path} 中開啟 {number}"
+
+msgid "The copy has changes of yours, so it stays at the commit it was at"
+msgstr "此複本中有你的變更，因此停留在原本的提交"
+
+msgid "Opened the copy as it was, it could not be brought up to date: {error}"
+msgstr "已依原狀開啟複本，無法更新至最新：{error}"
+
+msgid "Cannot check the copy for work of yours: {error}"
+msgstr "無法檢查複本中是否有你的工作：{error}"
+
+msgid "The copy has changed meanwhile: look at it again"
+msgstr "複本在此期間已變更：請再查看一次"
+
+msgid "Removed the copy {path}"
+msgstr "已移除複本 {path}"
+
+msgid "Remove Copy"
+msgstr "移除複本"
+
+msgid "Close its window first. Files Git ignores there, such as a virtual environment, go with it."
+msgstr "請先關閉它的視窗。其中被 Git 忽略的檔案（例如虛擬環境）會一併刪除。"
 
 msgid "run configuration"
 msgstr "執行組態"
@@ -11225,6 +13772,9 @@ msgstr "Jest"
 msgid "JavaScript Debug"
 msgstr "JavaScript 偵錯"
 
+msgid "Docker Compose"
+msgstr "Docker Compose"
+
 msgid "Script"
 msgstr "指令碼"
 
@@ -11279,11 +13829,11 @@ msgstr "jest src/math.test.js (專案的 jest)"
 msgid "a page in Chrome or Edge, with breakpoints"
 msgstr "在 Chrome 或 Edge 中開啟頁面,並支援中斷點"
 
+msgid "docker compose up db redis"
+msgstr "docker compose up db redis"
+
 msgid "Run:"
 msgstr "執行:"
-
-msgid "Script:"
-msgstr "指令碼:"
 
 msgid "Module:"
 msgstr "模組:"
@@ -11309,8 +13859,17 @@ msgstr "JavaScript 檔案:"
 msgid "Tests:"
 msgstr "測試:"
 
+msgid "Compose file:"
+msgstr "Compose 檔案："
+
 msgid "Keywords (-k):"
 msgstr "關鍵字 (-k):"
+
+msgid "Services:"
+msgstr "服務："
+
+msgid "Wait for:"
+msgstr "等待："
 
 msgid "Arguments:"
 msgstr "引數:"
@@ -11365,6 +13924,15 @@ msgstr "專案檔案:"
 
 msgid "Temporary:"
 msgstr "暫時:"
+
+msgid "'{name}': '{part}' is not one of: name: port 5432, name: exit, name: healthy, name: prints text"
+msgstr "「{name}」：「{part}」不是下列形式之一：name: port 5432、name: exit、name: healthy、name: prints text"
+
+msgid "'{name}' waits for '{member}', which it does not start"
+msgstr "「{name}」等待「{member}」，但沒有啟動它"
+
+msgid "'{name}': only a Docker Compose configuration can be waited for as healthy, and '{member}' is not one"
+msgstr "「{name}」：只有 Docker Compose 組態能等待其變為 healthy，而「{member}」不是"
 
 msgid "Name is empty"
 msgstr "名稱為空"
@@ -11438,9 +14006,6 @@ msgstr "否"
 msgid "Save configuration"
 msgstr "儲存組態"
 
-msgid "main.py (relative to the project)"
-msgstr "main.py (相對於專案)"
-
 msgid "tests, tests/test_x.py::test_y (empty: everything)"
 msgstr "tests、tests/test_x.py::test_y (留空:全部)"
 
@@ -11473,6 +14038,15 @@ msgstr "src、src/math.test.ts::math::adds (留空:全部)"
 
 msgid "http://localhost:5173 (the dev server's page)"
 msgstr "http://localhost:5173 (開發伺服器的頁面)"
+
+msgid "compose.yaml (relative to the project)"
+msgstr "compose.yaml（相對於專案）"
+
+msgid "db redis (empty: every service)"
+msgstr "db redis（留空：所有服務）"
+
+msgid "db: port 5432;migrate: exit;web: healthy;api: prints ready"
+msgstr "db: port 5432;migrate: exit;web: healthy;api: prints ready"
 
 msgid "dev, build, test (a key of \"scripts\")"
 msgstr "dev、build、test (\"scripts\" 的鍵)"
@@ -11539,6 +14113,12 @@ msgstr "專案預設:{interpreter}"
 
 msgid "e.g. slow and not network"
 msgstr "例如 slow and not network"
+
+msgid "Form…"
+msgstr "表單…"
+
+msgid "Fill in the script's arguments (Alt+Enter)"
+msgstr "填寫指令碼的引數 (Alt+Enter)"
 
 msgid "Run/Debug Configurations"
 msgstr "執行/偵錯組態"
@@ -11612,6 +14192,9 @@ msgstr "「{name}」已終止"
 msgid "No failed tests to rerun"
 msgstr "沒有可重新執行的失敗測試"
 
+msgid "There is no configuration '{name}' any more"
+msgstr "組態「{name}」已不存在"
+
 msgid "Still looking for Python interpreters, try again in a moment"
 msgstr "仍在尋找 Python 直譯器,請稍後再試"
 
@@ -11663,6 +14246,9 @@ msgstr "儲存「{name}」組態"
 msgid "keep it: temporary ones are replaced after five newer"
 msgstr "保留它:暫時組態會在出現五個較新的組態後被取代"
 
+msgid "the server, databases, Celery and frontend of this project"
+msgstr "此專案的伺服器、資料庫、Celery 與前端"
+
 msgid "Edit Configurations…"
 msgstr "編輯組態…"
 
@@ -11690,6 +14276,150 @@ msgstr "已儲存執行組態「{name}」"
 msgid "Interpreter: {name}"
 msgstr "直譯器:{name}"
 
+msgid "the type is not known"
+msgstr "型別未知"
+
+msgid "can be something else too"
+msgstr "也可能是其他型別"
+
+msgid "fits by its members only"
+msgstr "僅成員相符"
+
+msgid "a string"
+msgstr "字串"
+
+msgid "a library can look it up by its name"
+msgstr "程式庫可能依名稱查找它"
+
+msgid "a comment or documentation"
+msgstr "註解或說明文件"
+
+msgid "through something else"
+msgstr "透過其他物件"
+
+msgid "Rename: looking at the name…"
+msgstr "重新命名：正在查看名稱…"
+
+msgid "'{name}' is defined in a library: it cannot be renamed here"
+msgstr "「{name}」定義於程式庫中：無法在這裡重新命名"
+
+msgid "Rename: looking for '{name}'…"
+msgstr "重新命名：正在尋找「{name}」…"
+
+msgid "Rename: the file changed; try again"
+msgstr "重新命名：檔案已變更；請再試一次"
+
+msgid "Not everything is certain: look through the list, then Do Refactor"
+msgstr "並非全部都能確定：請檢查清單，然後執行重構"
+
+msgid "Rename anyway"
+msgstr "仍要重新命名"
+
+msgid "{library} calls it by the old name"
+msgstr "{library} 以舊名稱呼叫它"
+
+msgid "so that it still overrides them"
+msgstr "讓它們仍能覆寫它"
+
+msgid "Rename all: {names}"
+msgstr "全部重新命名：{names}"
+
+msgid "Rename only here"
+msgstr "僅重新命名這裡"
+
+msgid "and what overrides it"
+msgstr "以及覆寫它的項目"
+
+msgid "Rename: the name is defined in a base, too"
+msgstr "重新命名：基底類別中也定義了此名稱"
+
+msgid "Rename: the name is a library's, too"
+msgstr "重新命名：程式庫中也有此名稱"
+
+msgid "Rename: {path} would not be valid Python afterwards; nothing was changed"
+msgstr "重新命名：之後 {path} 會變成無效的 Python；未變更任何內容"
+
+msgid "Changing the signature of '{name}'…"
+msgstr "正在變更「{name}」的簽章…"
+
+msgid "Change Signature: {e}"
+msgstr "變更簽章:{e}"
+
+msgid "Change all: {names}"
+msgstr "全部變更：{names}"
+
+msgid "Change only here and what overrides it"
+msgstr "僅變更這裡與覆寫它的項目"
+
+msgid "Change Signature: the method overrides another"
+msgstr "變更簽章：此方法覆寫了另一個方法"
+
+msgid "{n} call"
+msgstr "{n} 處呼叫"
+
+msgid "Changed the signature of '{name}': {calls} updated"
+msgstr "已變更「{name}」的簽章:已更新 {calls}"
+
+msgid ", {n} definitions"
+msgstr "，{n} 個定義"
+
+msgid "Refactoring Preview: these places stay as they are when the signature of '{name}' changes"
+msgstr "重構預覽：變更「{name}」的簽章時，這些位置維持原狀"
+
+msgid "Change Signature of '{name}'"
+msgstr "變更「{name}」的簽章"
+
+msgid "Update calls of '{name}' to the new signature"
+msgstr "將對「{name}」的呼叫更新為新簽章"
+
+msgid "{path} changed meanwhile: nothing was changed, try again"
+msgstr "{path} 在此期間已變更：未做任何修改，請再試一次"
+
+msgid "Could not write {path}: {error}"
+msgstr "無法寫入 {path}：{error}"
+
+msgid "; the other files are as they were"
+msgstr "；其他檔案維持原狀"
+
+msgid "; changed already: {files}"
+msgstr "；已經變更：{files}"
+
+msgid "{n} possible"
+msgstr "{n} 處可能"
+
+msgid "{n} usage(s) of '{name}', {maybe}"
+msgstr "「{name}」有 {n} 個用法，{maybe}"
+
+msgid "{names} and {n} more"
+msgstr "{names} 以及另外 {n} 個"
+
+msgid "{class} already has '{name}' ({place})"
+msgstr "{class} 已有「{name}」（{place}）"
+
+msgid "The module already has '{name}' ({place})"
+msgstr "模組已有「{name}」（{place}）"
+
+msgid "The function already has '{name}' ({place})"
+msgstr "函式已有「{name}」（{place}）"
+
+msgid "'{name}' means something else at {place}"
+msgstr "在 {place}，「{name}」指的是別的東西"
+
+msgid "…and {n} more"
+msgstr "…以及另外 {n} 項"
+
+msgid "{library} of a library calls it by the old name"
+msgstr "某個程式庫中的 {library} 以舊名稱呼叫它"
+
+msgid "Nothing is known about {bases}: it may have the name too"
+msgstr "對 {bases} 一無所知：它也可能有此名稱"
+
+msgid "{calls} pass **mapping, which can have the old name in it"
+msgstr "{calls} 傳入了 **mapping，其中可能含有舊名稱"
+
+msgid "Not looked into (not UTF-8 text, or too large): {files}"
+msgstr "未檢查（非 UTF-8 文字或太大）：{files}"
+
 msgid "Plain text"
 msgstr "純文字"
 
@@ -11711,14 +14441,92 @@ msgstr "已建立草稿檔案 {name}"
 msgid "No cells in this file: start one with a # %% line"
 msgstr "此檔案中沒有儲存格：以 # %% 行開始一個儲存格"
 
-msgid "running"
-msgstr "執行中"
+msgid "yes"
+msgstr "是"
+
+msgid "Required"
+msgstr "必填"
+
+msgid "Not a whole number"
+msgstr "不是整數"
+
+msgid "Not one of the choices"
+msgstr "不在可選項目中"
+
+msgid "Needs {n} values separated by spaces"
+msgstr "需要 {n} 個以空格分隔的值"
+
+msgid "{n} values separated by spaces"
+msgstr "{n} 個以空格分隔的值"
+
+msgid "values separated by spaces"
+msgstr "以空格分隔的值"
+
+msgid "whole number"
+msgstr "整數"
+
+msgid "number"
+msgstr "數字"
+
+msgid "folder"
+msgstr "資料夾"
+
+msgid "made while the script runs"
+msgstr "於指令碼執行時產生"
+
+msgid "options added by a decorator of the project"
+msgstr "由專案的裝飾器加入的選項"
+
+msgid "options of a group inside another one"
+msgstr "位於另一個群組內的群組選項"
+
+msgid "Run with a form…"
+msgstr "以表單執行…"
+
+msgid "the script's arguments as fields"
+msgstr "將指令碼的引數顯示為欄位"
+
+msgid "Open the script first"
+msgstr "請先開啟指令碼"
+
+msgid "The script of this configuration is not found"
+msgstr "找不到此組態的指令碼"
+
+msgid "No arguments of argparse, click or typer found in this file"
+msgstr "此檔案中找不到 argparse、click 或 typer 的引數"
+
+msgid "Saved '{name}'"
+msgstr "已儲存「{name}」"
+
+msgid "no command"
+msgstr "沒有命令"
+
+msgid "Other arguments"
+msgstr "其他引數"
+
+msgid "added at the end as they are"
+msgstr "原樣附加在結尾"
+
+msgid "line {n}: {what}"
+msgstr "第 {n} 行：{what}"
+
+msgid "Not in the form, because the script is only read: {places}"
+msgstr "以下未列入表單，因為指令碼只是被讀取：{places}"
+
+msgid "Tab next field · Page Up and Page Down the command"
+msgstr "Tab 下一個欄位 · Page Up 與 Page Down 切換命令"
+
+msgid "Tab next field · Space changes a choice"
+msgstr "Tab 下一個欄位 · Space 切換選項"
+
+msgid "Run with a Form"
+msgstr "以表單執行"
+
+msgid "add it"
+msgstr "加入它"
 
 msgid "exit code 0"
 msgstr "結束代碼 0"
-
-msgid "exit code {code}"
-msgstr "結束代碼 {code}"
 
 msgid "terminated"
 msgstr "已終止"
@@ -11755,6 +14563,9 @@ msgstr "已將 {parts} ({n} 個檔案) 匯出至 {path}"
 
 msgid "Settings exported to {path}"
 msgstr "設定已匯出至 {path}"
+
+msgid "Left out, with a password or token inside: {files}"
+msgstr "已略過，內含密碼或權杖：{files}"
 
 msgid "Cannot export settings: {e}"
 msgstr "無法匯出設定:{e}"
@@ -11879,6 +14690,18 @@ msgstr "統計行數、測試、提交與時間"
 msgid "(for Help › My Productivity; kept only on this computer)"
 msgstr "（用於「說明 › 我的生產力」；僅保存在這台電腦上）"
 
+msgid "Power"
+msgstr "電源"
+
+msgid "Save power"
+msgstr "節省電力"
+
+msgid "Automatic on battery"
+msgstr "使用電池時自動啟用"
+
+msgid "On"
+msgstr "開啟"
+
 msgid "Projects"
 msgstr "專案"
 
@@ -11971,6 +14794,12 @@ msgstr "顯示空白字元"
 
 msgid "(· for spaces, → for tabs)"
 msgstr "(空格以 · 表示,Tab 以 → 表示)"
+
+msgid "Focus mode"
+msgstr "專注模式"
+
+msgid "(everything but the function or class around the caret is dimmed)"
+msgstr "（除插入點所在的函式或類別外，其餘內容都會調暗）"
 
 msgid "Color brackets by nesting depth"
 msgstr "依巢狀層級為括號上色"
@@ -12115,6 +14944,12 @@ msgstr "標記與 docstring 不符的參數"
 
 msgid "(documented ones that are gone, and ones left out)"
 msgstr "（文件中有但已不存在的，以及文件中遺漏的）"
+
+msgid "Respect comments for other type checkers"
+msgstr "遵循給其他型別檢查器的註解"
+
+msgid "(# type: ignore[code], # pyright: ignore, # mypy: ignore-errors: such lines show no problem from ty)"
+msgstr "（# type: ignore[code]、# pyright: ignore、# mypy: ignore-errors：這類行不顯示來自 ty 的問題）"
 
 msgid "Check the code of notebook cells"
 msgstr "檢查筆記本儲存格中的程式碼"
@@ -12296,9 +15131,6 @@ msgstr "Python 直譯器"
 msgid "Interpreter"
 msgstr "直譯器"
 
-msgid "Change…"
-msgstr "變更…"
-
 msgid "Build, Execution, Deployment"
 msgstr "建置、執行、部署"
 
@@ -12334,6 +15166,18 @@ msgstr "允許執行中的 Python 程式顯示其執行緒"
 
 msgid "(a small hook waits in the programs started here)"
 msgstr "（在此處啟動的程式中會有一個小型掛鉤待命）"
+
+msgid "Offer a test after an exception"
+msgstr "發生例外後提供建立測試"
+
+msgid "(keeps the arguments of the failed call with the run, without secrets)"
+msgstr "（隨執行紀錄保留失敗呼叫的引數，不含機密內容）"
+
+msgid "List the requests of running servers"
+msgstr "列出執行中伺服器的要求"
+
+msgid "(FastAPI, Django, Flask: time, SQL and path of each, in Services)"
+msgstr "（FastAPI、Django、Flask：在「服務」中顯示每個要求的時間、SQL 與路徑）"
 
 msgid "Tests"
 msgstr "測試"
@@ -12533,6 +15377,39 @@ msgstr "按一下 ↻ 以測量所選組態或目前檔案的匯入"
 msgid "Importing '{name}'…"
 msgstr "正在匯入「{name}」…"
 
+msgid "scope '{scope}', set up {n}×"
+msgstr "範圍「{scope}」，設定 {n}×"
+
+msgid "comes with a package"
+msgstr "隨某個套件提供"
+
+msgid "With scope '{scope}' set up {times}× instead of {now}×: up to {time} less, if no test changes it"
+msgstr "若範圍為「{scope}」，會設定 {times}× 而非現在的 {now}×：若沒有測試變更它，最多可省下 {time}"
+
+msgid "pytest refuses that while it asks for '{fixture}', which is made more often"
+msgstr "pytest 會拒絕，因為它要求了建立次數更頻繁的「{fixture}」"
+
+msgid "the slowest {n} of {all}"
+msgstr "{all} 個中最慢的 {n} 個"
+
+msgid "Fixtures"
+msgstr "Fixture"
+
+msgid "Import of test modules"
+msgstr "匯入測試模組"
+
+msgid "'{name}': {all}  ·  setup {setup}, tests {call}, teardown {teardown}, import {import}"
+msgstr "「{name}」：{all}  ·  setup {setup}、測試 {call}、teardown {teardown}、匯入 {import}"
+
+msgid "setup, test, teardown, all"
+msgstr "setup、測試、teardown、全部"
+
+msgid "this runner does not tell setup and teardown apart"
+msgstr "此執行器不區分 setup 與 teardown"
+
+msgid "Run tests first, then open their tab in the Run window and choose Slow Tests in its ⋮ menu"
+msgstr "請先執行測試，再於執行視窗中開啟其索引標籤，並從 ⋮ 功能表選擇「緩慢的測試」"
+
 msgid "Typo: In word '{word}'"
 msgstr "拼字錯誤:單字「{word}」中"
 
@@ -12571,6 +15448,9 @@ msgstr "正在將專案上傳至 {host}…"
 
 msgid "{what} is not available for npm and Node.js configurations yet: run '{name}' instead"
 msgstr "npm 與 Node.js 組態尚不支援{what}:請改為執行「{name}」"
+
+msgid "{what} is for programs, not for containers: run '{name}' instead"
+msgstr "{what}適用於程式而非容器：請改為執行「{name}」"
 
 msgid "cannot upload the test runner: {error}"
 msgstr "無法上傳測試執行器:{error}"
@@ -12713,6 +15593,114 @@ msgstr "沒有背景工作"
 msgid "Memory used by Litebrisk IDE and what it started"
 msgstr "Litebrisk IDE 及其啟動的程式所用的記憶體"
 
+msgid "open() without with"
+msgstr "未使用 with 的 open()"
+
+msgid "Comparison with None"
+msgstr "與 None 比較"
+
+msgid "Exception that is ignored"
+msgstr "遭忽略的例外"
+
+msgid "get() with None"
+msgstr "帶有 None 的 get()"
+
+msgid "Type compared with =="
+msgstr "以 == 比較型別"
+
+msgid "Length compared with 0"
+msgstr "長度與 0 比較"
+
+msgid "Default value that is shared"
+msgstr "共用的預設值"
+
+msgid "Request without a timeout"
+msgstr "沒有逾時限制的要求"
+
+msgid "print() to a logger"
+msgstr "將 print() 改為 logger"
+
+msgid "Loop over indexes"
+msgstr "以索引執行迴圈"
+
+msgid "Write the code to look for"
+msgstr "撰寫要尋找的程式碼"
+
+msgid "The pattern is too long"
+msgstr "模式太長"
+
+msgid "Line {n} is not Python code"
+msgstr "第 {n} 行不是 Python 程式碼"
+
+msgid "This would match any code: add something to look for"
+msgstr "這會符合任何程式碼：請加入要尋找的內容"
+
+msgid "Two placeholders with * or + at most may stand in one list"
+msgstr "一個清單中最多只能有兩個帶 * 或 + 的預留位置"
+
+msgid "This condition is not understood: {line}"
+msgstr "無法理解此條件：{line}"
+
+msgid "it is a part of an expression"
+msgstr "它是某個運算式的一部分"
+
+msgid "other code is on the same line"
+msgstr "同一行還有其他程式碼"
+
+msgid "a comment inside it would be lost"
+msgstr "其中的註解會遺失"
+
+msgid "the file has syntax errors"
+msgstr "檔案有語法錯誤"
+
+msgid "the code would not be correct"
+msgstr "程式碼會不正確"
+
+msgid "Replacement"
+msgstr "取代內容"
+
+msgid "This one is only for searching: what is right instead depends on the code"
+msgstr "此項僅供搜尋：正確寫法取決於程式碼"
+
+msgid "Nothing found in {n} Python files"
+msgstr "在 {n} 個 Python 檔案中找不到任何項目"
+
+msgid "Structure “{query}” in Project"
+msgstr "專案中的結構「{query}」"
+
+msgid "Replace Selected"
+msgstr "取代選取項目"
+
+msgid "After Replace All"
+msgstr "全部取代之後"
+
+msgid "Files read: {n}"
+msgstr "已讀取的檔案：{n}"
+
+msgid "$x$ is any one thing, $x*$ any number of them, $x+$ one or more; the same name is the same code"
+msgstr "$x$ 代表任一項，$x*$ 代表任意數量的項，$x+$ 代表一項或多項；相同名稱代表相同程式碼"
+
+msgid "Replace Structurally"
+msgstr "結構化取代"
+
+msgid "Search Structurally"
+msgstr "結構化搜尋"
+
+msgid "Python code to find"
+msgstr "要尋找的 Python 程式碼"
+
+msgid "Conditions, one on a line"
+msgstr "條件，每行一個"
+
+msgid "Replace with (nothing: delete the statement)"
+msgstr "取代為（留空：刪除該陳述式）"
+
+msgid "Templates"
+msgstr "範本"
+
+msgid "Ctrl+Enter find · Ctrl+Tab next field · Esc close"
+msgstr "Ctrl+Enter 尋找 · Ctrl+Tab 下一個欄位 · Esc 關閉"
+
 msgid "helps other developers find it"
 msgstr "幫助其他開發者發現它"
 
@@ -12736,6 +15724,42 @@ msgstr "它是免費的，由一個人開發。在 GitHub 上加星能幫助其�
 
 msgid "No Thanks"
 msgstr "不用了，謝謝"
+
+msgid "{name} is too large to compare"
+msgstr "{name} 太大，無法比較"
+
+msgid "{source}: results"
+msgstr "{source}：結果"
+
+msgid "A CSV or TSV file…"
+msgstr "CSV 或 TSV 檔案…"
+
+msgid "The old one"
+msgstr "舊的"
+
+msgid "The new one"
+msgstr "新的"
+
+msgid "Choose two different tables"
+msgstr "請選擇兩個不同的表格"
+
+msgid "Choose two files"
+msgstr "請選擇兩個檔案"
+
+msgid "Compare Tables"
+msgstr "比較表格"
+
+msgid "CSV files, query results, tables of a database and DataFrames that are open."
+msgstr "已開啟的 CSV 檔案、查詢結果、資料庫的資料表與 DataFrame。"
+
+msgid "Reading the tables…"
+msgstr "正在讀取表格…"
+
+msgid "The order of the rows"
+msgstr "列的順序"
+
+msgid "The table is not there any more"
+msgstr "該表格已不存在"
 
 msgid "Open another file to split the editor"
 msgstr "請開啟另一個檔案以分割編輯器"
@@ -12772,9 +15796,6 @@ msgstr "此處沒有可解除包覆或移除的項目"
 
 msgid "Choose the statement to unwrap/remove"
 msgstr "選擇要解除包覆/移除的陳述式"
-
-msgid "{n} more"
-msgstr "另外 {n} 項"
 
 msgid "since {branch}"
 msgstr "自 {branch} 以來"
@@ -12823,6 +15844,90 @@ msgstr "與變更相關的測試"
 
 msgid "Tests for Changes"
 msgstr "與變更相關的測試"
+
+msgid "Not the same everywhere"
+msgstr "各版本結果不一致"
+
+msgid "Fail everywhere"
+msgstr "全部失敗"
+
+msgid "The same everywhere"
+msgstr "各版本結果一致"
+
+msgid "the project's environment"
+msgstr "專案的環境"
+
+msgid "made for these runs"
+msgstr "為這些執行建立"
+
+msgid "skipped"
+msgstr "已略過"
+
+msgid "not finished"
+msgstr "未完成"
+
+msgid "no such test"
+msgstr "沒有此測試"
+
+msgid "Put the caret on a pytest or unittest test first"
+msgstr "請先將插入點放在 pytest 或 unittest 測試上"
+
+msgid "Tests on several Pythons: {n} are not the same everywhere"
+msgstr "多個 Python 版本上的測試：{n} 個結果不一致"
+
+msgid "no pytest"
+msgstr "沒有 pytest"
+
+msgid "Make an Environment…"
+msgstr "建立環境…"
+
+msgid "Not on this computer:"
+msgstr "這台電腦上沒有："
+
+msgid "Get {version}…"
+msgstr "取得 {version}…"
+
+msgid "In the tox configuration, not made yet: {names}. `tox run --notest` makes them"
+msgstr "tox 組態中尚未建立的環境：{names}。執行 `tox run --notest` 即可建立"
+
+msgid "Looking for interpreters…"
+msgstr "正在尋找直譯器…"
+
+msgid "Run Tests on Several Pythons"
+msgstr "在多個 Python 版本上執行測試"
+
+msgid "One after another · ↑ ↓ Space choose · Enter run"
+msgstr "逐一執行 · ↑ ↓ Space 選擇 · Enter 執行"
+
+msgid "Run Tests"
+msgstr "執行測試"
+
+msgid "Make an Environment"
+msgstr "建立環境"
+
+msgid "An environment with Python {version} is made outside the project. These commands run, and they download packages:"
+msgstr "將在專案之外建立使用 Python {version} 的環境。會執行下列命令，並下載套件："
+
+msgid "Make"
+msgstr "建立"
+
+msgid "Every test has the same outcome on every version"
+msgstr "每個測試在所有版本上的結果都相同"
+
+msgid "Not the same everywhere: {n}"
+msgstr "結果不一致：{n}"
+
+msgid "{version}: no tests ran. {error}"
+msgstr "{version}：沒有執行任何測試。{error}"
+
+msgid "Tests on Several Pythons"
+msgstr "多個 Python 版本上的測試"
+
+msgid "→ what failed · F4 or Ctrl+click opens the test · Esc hides the table, the runs go on"
+msgstr "→ 失敗原因 · F4 或 Ctrl+按一下開啟測試 · Esc 隱藏表格，執行會繼續"
+
+msgid "Other Versions…"
+msgstr "其他版本…"
 
 msgid "until it fails"
 msgstr "直到失敗"
@@ -12887,14 +15992,44 @@ msgstr "至剪貼簿"
 msgid "Convert Selection"
 msgstr "轉換選取範圍"
 
+msgid "Convert Data Format works in an editor"
+msgstr "「轉換資料格式」需在編輯器中使用"
+
+msgid "Open a JSON, XML, YAML or TOML file, or select such a text"
+msgstr "請開啟 JSON、XML、YAML 或 TOML 檔案，或選取這類文字"
+
+msgid "Texts up to {n} MB are converted"
+msgstr "最多可轉換 {n} MB 的文字"
+
+msgid "The selection is not JSON, XML, YAML or TOML"
+msgstr "選取範圍不是 JSON、XML、YAML 或 TOML"
+
+msgid "Convert Data Format"
+msgstr "轉換資料格式"
+
+msgid "The file has no name yet: save it first"
+msgstr "檔案尚未命名：請先儲存"
+
+msgid "{action}: done"
+msgstr "{action}:完成"
+
+msgid "Convert to {format}"
+msgstr "轉換為 {format}"
+
 msgid "Convert Selection works in an editor"
 msgstr "「轉換選取範圍」適用於編輯器"
+
+msgid "JWT (signature not checked)"
+msgstr "JWT（未驗證簽章）"
 
 msgid "{what} copied: {value}…"
 msgstr "已複製{what}:{value}…"
 
-msgid "{action}: done"
-msgstr "{action}:完成"
+msgid "nothing is lost"
+msgstr "不會遺失任何內容"
+
+msgid "There are too many files with this name"
+msgstr "同名的檔案太多"
 
 msgid "Your themes"
 msgstr "您的佈景主題"
@@ -12920,14 +16055,53 @@ msgstr "重新掃描專案"
 msgid "No TODO or FIXME comments in the project"
 msgstr "專案中沒有 TODO 或 FIXME 註解"
 
+msgid "port {port}"
+msgstr "連接埠 {port}"
+
+msgid "a healthy container"
+msgstr "狀態良好的容器"
+
+msgid "the line \"{text}\""
+msgstr "出現「{text}」的行"
+
+msgid "'{name}': cannot read what to wait for: {part}"
+msgstr "「{name}」：無法讀取要等待的條件：{part}"
+
+msgid "the next programs wait for {what}"
+msgstr "後續程式等待 {what}"
+
+msgid "ended before it was ready ({what}): the programs after it do not start"
+msgstr "在就緒前就結束了（{what}）：之後的程式不會啟動"
+
+msgid "did not start: the programs after it do not start either"
+msgstr "未啟動：之後的程式也不會啟動"
+
+msgid "its container is unhealthy: the programs after it do not start"
+msgstr "其容器狀態不良：之後的程式不會啟動"
+
+msgid "the container runs; it has no health check to wait for"
+msgstr "容器正在執行；它沒有可等待的健康狀態檢查"
+
+msgid "only a Docker Compose configuration can be waited for as healthy"
+msgstr "只有 Docker Compose 組態能等待其變為 healthy"
+
+msgid "ready after {seconds} s"
+msgstr "{seconds} 秒後就緒"
+
+msgid "The containers of '{name}' may still run: {error}"
+msgstr "「{name}」的容器可能仍在執行：{error}"
+
+msgid "Fewer than two programs are found by themselves. Add a Compound in Edit Configurations and name what it starts"
+msgstr "自動找到的程式少於兩個。請在「編輯組態」中新增複合組態，並指定它要啟動的項目"
+
+msgid "Fewer than two programs are found: a server, a Compose file, Celery or a package.json with a dev script"
+msgstr "找到的程式少於兩個：伺服器、Compose 檔案、Celery 或含 dev 指令碼的 package.json"
+
 msgid "Hide {name}"
 msgstr "隱藏 {name}"
 
 msgid "Cannot save settings: {error}"
 msgstr "無法儲存設定：{error}"
-
-msgid "Next"
-msgstr "下一步"
 
 msgid "Next Tour"
 msgstr "下一個導覽"
@@ -13037,11 +16211,74 @@ msgstr "檔案此後已變更：請在文字中復原"
 msgid "Open a translation file (gettext, JSON, YAML, ARB, .properties) to see all languages as a table"
 msgstr "請開啟翻譯檔案（gettext、JSON、YAML、ARB、.properties）以表格檢視所有語言"
 
+msgid "Value of a cell"
+msgstr "儲存格的值"
+
+msgid "Open a JSON, XML, YAML or TOML file to see it as a tree"
+msgstr "開啟 JSON、XML、YAML 或 TOML 檔案即可以樹狀檢視"
+
+msgid "Open a JSON, XML, YAML or TOML file to copy the path of a value"
+msgstr "開啟 JSON、XML、YAML 或 TOML 檔案即可複製值的路徑"
+
+msgid "Enter edits a value here; everything else is in the text"
+msgstr "按 Enter 可在這裡編輯值；其他內容請在文字中編輯"
+
+msgid "Path"
+msgstr "路徑"
+
+msgid "JSON Pointer"
+msgstr "JSON Pointer"
+
+msgid "Python Expression"
+msgstr "Python 運算式"
+
+msgid "Edit Value"
+msgstr "編輯值"
+
+msgid "Rename Key"
+msgstr "重新命名鍵"
+
+msgid "Duplicate"
+msgstr "建立複本"
+
+msgid "Copy Path As"
+msgstr "路徑複製為"
+
+msgid "Expand All Inside"
+msgstr "展開內部全部"
+
+msgid "Show as Table"
+msgstr "以表格顯示"
+
+msgid "Value Panel"
+msgstr "值面板"
+
+msgid "Compare Values With File…"
+msgstr "與檔案比較值…"
+
+msgid "Choose a JSON, XML, YAML or TOML file"
+msgstr "選擇 JSON、XML、YAML 或 TOML 檔案"
+
+msgid "Copy XPath"
+msgstr "複製 XPath"
+
+msgid "Copy JSON Pointer"
+msgstr "複製 JSON Pointer"
+
+msgid "Copy Python Expression"
+msgstr "複製 Python 運算式"
+
+msgid "Go to Path…"
+msgstr "前往路徑…"
+
+msgid "Go to {path}"
+msgstr "前往 {path}"
+
+msgid "This is neither JSON nor XML"
+msgstr "這不是 JSON，也不是 XML"
+
 msgid "Restricted mode: trust this project to run its code"
 msgstr "受限模式:請信任此專案以執行其程式碼"
-
-msgid "Cannot save the trusted projects list: {e}"
-msgstr "無法儲存受信任的專案清單:{e}"
 
 msgid "Project trusted: its tools, interpreters and run configurations are used from now on"
 msgstr "專案已受信任:從現在起會使用其工具、直譯器與執行組態"
@@ -13057,6 +16294,27 @@ msgstr "信任專案"
 
 msgid "Stay Restricted"
 msgstr "維持受限"
+
+msgid "The file is there and is not a client made here: choose another name"
+msgstr "該檔案已存在，且不是在這裡產生的用戶端：請改用其他名稱"
+
+msgid "Cannot remember the client's file: {error}"
+msgstr "無法記住用戶端的檔案：{error}"
+
+msgid "{file} is up to date"
+msgstr "{file} 已是最新"
+
+msgid "Generate TypeScript Client"
+msgstr "產生 TypeScript 用戶端"
+
+msgid "The file must be a .ts file inside the project"
+msgstr "檔案必須是專案內的 .ts 檔案"
+
+msgid "Types and fetch functions without dependencies. The change is shown before it is written."
+msgstr "型別與 fetch 函式，不含任何相依性。寫入前會顯示變更。"
+
+msgid "TypeScript Client"
+msgstr "TypeScript 用戶端"
 
 msgid "TypeScript: {error}"
 msgstr "TypeScript:{error}"
@@ -13202,6 +16460,12 @@ msgstr "向套件索引查詢"
 msgid "Package versions"
 msgstr "套件版本"
 
+msgid "What changes for this project in {name} {version}"
+msgstr "{name} {version} 對此專案帶來的變化"
+
+msgid "downloads it to read it"
+msgstr "會下載以讀取內容"
+
 msgid "Update all {n} dependencies with newer versions"
 msgstr "更新全部 {n} 個有新版本的相依套件"
 
@@ -13219,6 +16483,12 @@ msgstr "Vim 模式已開啟"
 
 msgid "Vim mode is off"
 msgstr "Vim 模式已關閉"
+
+msgid "Focus mode is on"
+msgstr "專注模式已開啟"
+
+msgid "Focus mode is off"
+msgstr "專注模式已關閉"
 
 msgid "There is no file {file}"
 msgstr "沒有檔案 {file}"
@@ -13364,6 +16634,12 @@ msgstr "找不到模組「{name}」"
 msgid "Module '{name}'"
 msgstr "模組「{name}」"
 
+msgid "Cannot find '{name}' in the models"
+msgstr "在模型中找不到「{name}」"
+
+msgid "'{name}'"
+msgstr "「{name}」"
+
 msgid "Cannot find static file '{name}'"
 msgstr "找不到靜態檔案「{name}」"
 
@@ -13376,9 +16652,6 @@ msgstr "此處沒有使用範本"
 msgid "No views or templates use {file}"
 msgstr "沒有檢視或範本使用 {file}"
 
-msgid "Templates"
-msgstr "範本"
-
 msgid "Related to {file}"
 msgstr "與 {file} 相關"
 
@@ -13388,14 +16661,17 @@ msgstr "1 個端點"
 msgid "{n} endpoints"
 msgstr "{n} 個端點"
 
+msgid "Read and try the project's API by its OpenAPI schema"
+msgstr "依 OpenAPI 結構描述閱讀並試用專案的 API"
+
 msgid "No Django, FastAPI or Flask routes found in the project"
 msgstr "專案中找不到 Django、FastAPI 或 Flask 的路由"
 
+msgid "No endpoint passes the filter"
+msgstr "沒有端點符合篩選條件"
+
 msgid "Not shown again: Settings › Appearance & Behavior › System Settings brings it back"
 msgstr "不再顯示：可在「設定 › 外觀與行為 › 系統設定」中恢復"
-
-msgid "A {operation} is not finished"
-msgstr "有未完成的 {operation}"
 
 msgid "open the Commit window"
 msgstr "開啟提交視窗"
@@ -13408,6 +16684,9 @@ msgstr "{n} 項未提交的變更"
 
 msgid "on {branch}"
 msgstr "在 {branch} 上"
+
+msgid "Forgotten work"
+msgstr "遺忘的工作"
 
 msgid "1 test failed in the last run"
 msgstr "上次執行中有 1 個測試失敗"
@@ -13535,6 +16814,9 @@ msgstr "{action}{shortcut} — 尚未實作"
 msgid "Settings › {page}"
 msgstr "設定 › {page}"
 
+msgid "Recent · {group}"
+msgstr "最近 · {group}"
+
 msgid "Go to line {line}, column {column}"
 msgstr "前往第 {line} 行、第 {column} 欄"
 
@@ -13561,6 +16843,9 @@ msgstr "輸入動作名稱"
 
 msgid "Type to filter"
 msgstr "輸入以篩選"
+
+msgid "[Line] [:column], or a path: $.items[3].name"
+msgstr "[行] [:欄]，或路徑：$.items[3].name"
 
 msgid "[Line] [:column]"
 msgstr "[行] [:欄]"
@@ -13597,6 +16882,12 @@ msgstr "來自 ~/.ssh/config 的主機,或 user@host[:port]"
 
 msgid "Docker Desktop, Podman, or a host with Docker over ssh"
 msgstr "Docker Desktop、Podman,或透過 ssh 連線、具有 Docker 的主機"
+
+msgid "Sign In as a User"
+msgstr "以使用者身分登入"
+
+msgid "User of the site"
+msgstr "網站的使用者"
 
 msgid "Add Docker Interpreter"
 msgstr "新增 Docker 直譯器"
@@ -13748,6 +17039,60 @@ msgstr "沒有程式碼匯入 {file}，但 {other} 以執行時產生的名稱�
 msgid "ran the changed code in the last run with coverage"
 msgstr "上次以涵蓋率執行時，執行過已變更的程式碼"
 
+msgid "'{name}' can be given by position only"
+msgstr "「{name}」只能依位置傳入"
+
+msgid "the parameter '{name}' is gone"
+msgstr "參數「{name}」已移除"
+
+msgid "'{name}' can be given by name only"
+msgstr "「{name}」只能依名稱傳入"
+
+msgid "takes {n} arguments by position, {given} are given"
+msgstr "依位置接受 {n} 個引數，實際傳入 {given} 個"
+
+msgid "'{name}' has to be given"
+msgstr "必須傳入「{name}」"
+
+msgid "argument {n} is '{new}' now, it was '{old}'"
+msgstr "第 {n} 個引數現在是「{new}」，原本是「{old}」"
+
+msgid "'{name}' is {new} when it is not given, it was {old}"
+msgstr "未傳入時「{name}」現在為 {new}，原本為 {old}"
+
+msgid "may warn that it goes away"
+msgstr "可能會警告它即將移除"
+
+msgid "may warn that it goes away: {text}"
+msgstr "可能會警告它即將移除：{text}"
+
+msgid "is a property now: it is not called"
+msgstr "現在是屬性：不可呼叫"
+
+msgid "is a method now: it has to be called"
+msgstr "現在是方法：必須呼叫"
+
+msgid "is async now: it has to be awaited"
+msgstr "現在是 async：必須使用 await"
+
+msgid "is not async any more: it cannot be awaited"
+msgstr "不再是 async：無法使用 await"
+
+msgid "overridden here; it is called with {new} now, it was {old}"
+msgstr "在此覆寫；現在以 {new} 呼叫它，原本為 {old}"
+
+msgid "there is {path} now"
+msgstr "現在位於 {path}"
+
+msgid "perhaps it is '{name}' now"
+msgstr "現在可能是「{name}」"
+
+msgid "is gone from the base class: nothing calls it"
+msgstr "已從基底類別移除：不會再有程式呼叫它"
+
+msgid "is gone"
+msgstr "已移除"
+
 msgid "a condition"
 msgstr "條件"
 
@@ -13780,6 +17125,135 @@ msgstr "綜合運算中的條件"
 
 msgid "a combined condition"
 msgstr "組合條件"
+
+msgid "Debug Mode"
+msgstr "偵錯模式"
+
+msgid "Secret Keys"
+msgstr "秘密金鑰"
+
+msgid "Hosts and Origins"
+msgstr "主機與來源"
+
+msgid "Docker Files"
+msgstr "Docker 檔案"
+
+msgid "Django's Own Checks"
+msgstr "Django 本身的檢查"
+
+msgid "{name} is made with debug=True: errors show the source to who asks"
+msgstr "{name} 以 debug=True 建立：錯誤訊息會向提出要求者顯示原始碼"
+
+msgid "Fine for a start by hand; a server should run it with gunicorn or uvicorn instead."
+msgstr "手動啟動沒有問題；伺服器上應改用 gunicorn 或 uvicorn 執行。"
+
+msgid "The application starts with debug=True, which lets who reaches it run code"
+msgstr "應用程式以 debug=True 啟動，任何能連到它的人都能執行程式碼"
+
+msgid "The application starts with reload=True, which is for development"
+msgstr "應用程式以 reload=True 啟動，這僅供開發使用"
+
+msgid "CORS lets every site in, with the user's cookies"
+msgstr "CORS 允許所有網站帶著使用者的 cookie 存取"
+
+msgid "Name the sites that may ask."
+msgstr "請指定可以存取的網站。"
+
+msgid "CORS lets every site in"
+msgstr "CORS 允許所有網站存取"
+
+msgid "Fine for a public API without a login; else name the sites that may ask."
+msgstr "對不需登入的公開 API 沒有問題；否則請指定可以存取的網站。"
+
+msgid "Read it from the environment, without a default."
+msgstr "從環境讀取，且不設預設值。"
+
+msgid "{name} is empty"
+msgstr "{name} 是空的"
+
+msgid "{name} is the one startproject made, marked as insecure"
+msgstr "{name} 是 startproject 產生的值，已標示為 insecure"
+
+msgid "{name} is a stand-in that anybody can guess"
+msgstr "{name} 是任何人都猜得到的替代值"
+
+msgid "{name} is written in the source: who can read the code has it"
+msgstr "{name} 寫在原始碼中：能讀到程式碼的人就能取得它"
+
+msgid "{name} has a default in the source: without the variable the application starts with a known key"
+msgstr "{name} 在原始碼中有預設值：少了該變數時，應用程式會使用已知的金鑰啟動"
+
+msgid "Without a default it does not start, and the mistake is seen."
+msgstr "沒有預設值時應用程式無法啟動，錯誤就會被發現。"
+
+msgid "{name} is on unless something turns it off"
+msgstr "除非另行關閉，否則 {name} 為開啟狀態"
+
+msgid "DEBUG is on: errors show the source and the settings to who asks"
+msgstr "DEBUG 已開啟：錯誤訊息會向提出要求者顯示原始碼與設定"
+
+msgid "Read it from the environment, off by default."
+msgstr "從環境讀取，預設關閉。"
+
+msgid "DEBUG is on unless the environment turns it off"
+msgstr "除非環境將它關閉，否則 DEBUG 為開啟狀態"
+
+msgid "Make it off by default: a variable that was forgotten then does no harm."
+msgstr "請預設為關閉：這樣即使忘了設定變數也不會造成危害。"
+
+msgid "ALLOWED_HOSTS lets every name in"
+msgstr "ALLOWED_HOSTS 允許任何主機名稱"
+
+msgid "Name the hosts of the site."
+msgstr "請指定網站的主機名稱。"
+
+msgid "ALLOWED_HOSTS is empty: with DEBUG off every request is refused"
+msgstr "ALLOWED_HOSTS 是空的：DEBUG 關閉時所有要求都會遭拒"
+
+msgid "ALLOWED_HOSTS is not set: with DEBUG off every request is refused"
+msgstr "未設定 ALLOWED_HOSTS：DEBUG 關閉時所有要求都會遭拒"
+
+msgid "SECRET_KEY is not set"
+msgstr "未設定 SECRET_KEY"
+
+msgid "{app} has models and no migrations: its tables will not be made"
+msgstr "{app} 有模型但沒有遷移：它的資料表不會建立"
+
+msgid "Run makemigrations."
+msgstr "請執行 makemigrations。"
+
+msgid "runserver is Django's development server"
+msgstr "runserver 是 Django 的開發伺服器"
+
+msgid "--reload watches the files, for development"
+msgstr "--reload 會監看檔案，僅供開發使用"
+
+msgid "flask run is a development server"
+msgstr "flask run 是開發伺服器"
+
+msgid "fastapi dev is a development server"
+msgstr "fastapi dev 是開發伺服器"
+
+msgid "It starts with a debugger that others can attach to"
+msgstr "它啟動時附帶他人可以連接的偵錯工具"
+
+msgid "Start it with gunicorn or uvicorn without --reload."
+msgstr "請以 gunicorn，或不加 --reload 的 uvicorn 啟動。"
+
+msgid "{name} turns debug mode on in the image"
+msgstr "{name} 在映像中開啟了偵錯模式"
+
+msgid "{name} turns debug mode on in {service}"
+msgstr "{name} 在 {service} 中開啟了偵錯模式"
+
+msgid "manage.py check --deploy did not run: {error}"
+msgstr "manage.py check --deploy 未執行：{error}"
+
+msgid "The models changed after the last migration: {file} would be made"
+msgstr "上次遷移之後模型已變更：會產生 {file}"
+
+msgid "makemigrations --check did not run: {error}"
+msgstr "makemigrations --check 未執行：{error}"
 
 msgid "not used in the file"
 msgstr "在檔案中未使用"
@@ -13831,6 +17305,9 @@ msgstr "不要顯示"
 
 msgid "{package} is needed by {packages}: uninstall them first"
 msgstr "{packages} 需要 {package}：請先解除安裝它們"
+
+msgid "The project uses another package index: Litebrisk IDE does not ask it"
+msgstr "專案使用其他套件索引：Litebrisk IDE 不會查詢它"
 
 msgid "`{path}` is a folder, and the program opens it as a file."
 msgstr "`{path}` 是資料夾，而程式把它當成檔案開啟。"
@@ -14075,6 +17552,120 @@ msgstr "{n} 次執行中失敗 {failed} 次 ({share}%)"
 msgid "{times} × {what} (first in run {run})"
 msgstr "{times} × {what}（首次出現於第 {run} 次執行）"
 
+msgid "{file} has changed: start again"
+msgstr "{file} 已變更：請重新開始"
+
+msgid "the server is not running, or it was not started from this window"
+msgstr "伺服器未在執行，或不是從此視窗啟動的"
+
+msgid "the server is not in its debug mode (DEBUG = True in Django, --debug in Flask)"
+msgstr "伺服器未處於偵錯模式（Django 的 DEBUG = True，Flask 的 --debug）"
+
+msgid "the site has neither Django's own users nor Flask-Login"
+msgstr "網站既沒有 Django 內建的使用者，也沒有 Flask-Login"
+
+msgid "FastAPI has no users of its own: each project checks them in its own way"
+msgstr "FastAPI 沒有內建的使用者機制：每個專案以自己的方式檢查使用者"
+
+msgid "the server does not answer (is it stopped by the debugger?)"
+msgstr "伺服器沒有回應（是否被偵錯工具暫停了？）"
+
+msgid "Nothing came, and a value is required."
+msgstr "沒有收到任何內容，但此值為必填。"
+
+msgid "It came empty, and a value is required."
+msgstr "收到的是空值，但此值為必填。"
+
+msgid "It came as null, and a value is required."
+msgstr "收到的是 null，但此值為必填。"
+
+msgid "A whole number was expected."
+msgstr "應為整數。"
+
+msgid "A number was expected."
+msgstr "應為數字。"
+
+msgid "An ordinary number was expected, not infinity or NaN."
+msgstr "應為一般數字，不可為無限大或 NaN。"
+
+msgid "True or false was expected."
+msgstr "應為 True 或 False。"
+
+msgid "Text was expected."
+msgstr "應為文字。"
+
+msgid "Text of at least {n} characters was expected."
+msgstr "應為至少 {n} 個字元的文字。"
+
+msgid "Text of at most {n} characters was expected."
+msgstr "應為最多 {n} 個字元的文字。"
+
+msgid "Text that matches the pattern `{n}` was expected."
+msgstr "應為符合模式 `{n}` 的文字。"
+
+msgid "A value greater than {n} was expected."
+msgstr "應為大於 {n} 的值。"
+
+msgid "A value of at least {n} was expected."
+msgstr "應為至少 {n} 的值。"
+
+msgid "A value less than {n} was expected."
+msgstr "應為小於 {n} 的值。"
+
+msgid "A value of at most {n} was expected."
+msgstr "應為最多 {n} 的值。"
+
+msgid "A multiple of {n} was expected."
+msgstr "應為 {n} 的倍數。"
+
+msgid "One of these was expected: {n}."
+msgstr "應為下列其中之一：{n}。"
+
+msgid "One of the listed choices was expected."
+msgstr "應為所列選項之一。"
+
+msgid "The body is not valid JSON."
+msgstr "本文不是有效的 JSON。"
+
+msgid "A date was expected, such as 2026-01-31."
+msgstr "應為日期，例如 2026-01-31。"
+
+msgid "A date with a time was expected, such as 2026-01-31T12:30:00."
+msgstr "應為含時間的日期，例如 2026-01-31T12:30:00。"
+
+msgid "A time was expected, such as 12:30:00."
+msgstr "應為時間，例如 12:30:00。"
+
+msgid "A time with its time zone was expected, such as 12:30:00+02:00."
+msgstr "應為含時區的時間，例如 12:30:00+02:00。"
+
+msgid "A UUID was expected."
+msgstr "應為 UUID。"
+
+msgid "A full URL was expected, such as https://example.com."
+msgstr "應為完整的 URL，例如 https://example.com。"
+
+msgid "A list was expected."
+msgstr "應為清單。"
+
+msgid "An object with fields was expected."
+msgstr "應為含欄位的物件。"
+
+msgid "At least {n} items were expected."
+msgstr "應至少有 {n} 個項目。"
+
+msgid "At most {n} items were expected."
+msgstr "應最多有 {n} 個項目。"
+
+msgid "The model has no such field, and it takes no others."
+msgstr "模型沒有此欄位，且不接受其他欄位。"
+
+msgid "Another record has this value already."
+msgstr "另一筆紀錄已使用此值。"
+
+msgid "No record has this id."
+msgstr "沒有紀錄具有此 id。"
+
 msgid "pytest with the project interpreter"
 msgstr "使用專案直譯器的 pytest"
 
@@ -14294,8 +17885,428 @@ msgstr "按鍵對應 (keymap.json)"
 msgid "File templates"
 msgstr "檔案範本"
 
+msgid "Window layouts"
+msgstr "視窗版面配置"
+
 msgid "Replace Sets"
 msgstr "取代集合"
 
 msgid "Spelling dictionary"
 msgstr "拼字字典"
+
+msgid "The same in longer code:"
+msgstr "以較長的程式碼寫出相同效果："
+
+msgid "Replaces a part of {items} with the items of what is on the right"
+msgstr "以右側內容的項目取代 {items} 的一部分"
+
+msgid "Deletes a part of {items}"
+msgstr "刪除 {items} 的一部分"
+
+msgid "Takes all of {items}: a list gives a new list with the same items"
+msgstr "取 {items} 的全部項目：串列會得到含相同項目的新串列"
+
+msgid "Takes a part of {items}; the first item has the index 0"
+msgstr "取 {items} 的一部分；第一個項目的索引為 0"
+
+msgid "Starts at item {n} from the end"
+msgstr "從倒數第 {n} 個項目開始"
+
+msgid "Starts at the index {n}"
+msgstr "從索引 {n} 開始"
+
+msgid "Starts at the index {i}; a negative one counts from the end"
+msgstr "從索引 {i} 開始；負數表示從尾端倒數"
+
+msgid "Starts at the last item"
+msgstr "從最後一個項目開始"
+
+msgid "Stops before item {n} from the end"
+msgstr "在倒數第 {n} 個項目之前停止"
+
+msgid "Stops before it comes to item {n} from the end"
+msgstr "在到達倒數第 {n} 個項目之前停止"
+
+msgid "Stops before the index {n}: that item is not taken"
+msgstr "在索引 {n} 之前停止：不取該項目"
+
+msgid "Stops before the index {i}: that item is not taken; a negative one counts from the end"
+msgstr "在索引 {i} 之前停止：不取該項目；負數表示從尾端倒數"
+
+msgid "Goes to the first item"
+msgstr "一直到第一個項目"
+
+msgid "Goes to the end"
+msgstr "一直到結尾"
+
+msgid "Takes every item"
+msgstr "取每一個項目"
+
+msgid "Goes backwards: the items come in the reverse order"
+msgstr "反向進行：項目以相反順序取出"
+
+msgid "Goes backwards and takes every item number {n}"
+msgstr "反向進行，每 {n} 個項目取一個"
+
+msgid "Takes only every item number {n}, beginning with the first"
+msgstr "從第一個開始，每 {n} 個項目只取一個"
+
+msgid "Moves by {step} items each time; a negative step goes backwards"
+msgstr "每次移動 {step} 個項目；負的間隔值表示反向"
+
+msgid "Slice"
+msgstr "切片"
+
+msgid "Takes {x} from {items}, one after another"
+msgstr "從 {items} 中逐一取出 {x}"
+
+msgid "For each of those takes {x} from {items}, one after another"
+msgstr "對其中每一項，再從 {items} 中逐一取出 {x}"
+
+msgid "Waits for each {x} that {items} gives"
+msgstr "逐一等待 {items} 提供的每個 {x}"
+
+msgid "Goes on only when {test} is true"
+msgstr "只有當 {test} 為真時才繼續"
+
+msgid "List comprehension"
+msgstr "串列綜合運算"
+
+msgid "Set comprehension"
+msgstr "集合綜合運算"
+
+msgid "Dict comprehension"
+msgstr "字典綜合運算"
+
+msgid "Generator expression"
+msgstr "產生器運算式"
+
+msgid "Adds {value} to a new list"
+msgstr "將 {value} 加入新串列"
+
+msgid "Adds {value} to a new set, which keeps equal values once"
+msgstr "將 {value} 加入新集合，相等的值只保留一個"
+
+msgid "Stores {value} under the key {key} in a new dict; the last one wins when a key repeats"
+msgstr "將 {value} 以鍵 {key} 存入新字典；鍵重複時以最後一個為準"
+
+msgid "Gives {value}. Nothing is worked out until somebody asks for the next value, and it can be gone through only once"
+msgstr "產出 {value}。要到有人索取下一個值時才會計算，且只能走訪一次"
+
+msgid "Calls {call}: what it returns is the decorator"
+msgstr "呼叫 {call}：其傳回值就是裝飾器"
+
+msgid "Makes the class {name}"
+msgstr "建立類別 {name}"
+
+msgid "Makes the function {name}; its body does not run yet"
+msgstr "建立函式 {name}；其本體尚未執行"
+
+msgid "Passes it to {decorator}; what comes back is {name} from now on"
+msgstr "將它傳給 {decorator}；之後傳回的結果就是 {name}"
+
+msgid "Passes that to {decorator}, and again what comes back is {name}"
+msgstr "再將結果傳給 {decorator}，傳回的結果同樣成為 {name}"
+
+msgid "Decorators"
+msgstr "裝飾器"
+
+msgid "Decorator"
+msgstr "裝飾器"
+
+msgid "There have to be exactly {n} items, else it is a ValueError"
+msgstr "項目必須剛好 {n} 個，否則引發 ValueError"
+
+msgid "There have to be {n} items at least, else it is a ValueError"
+msgstr "項目必須至少 {n} 個，否則引發 ValueError"
+
+msgid "{name} gets a list of all the rest, empty when nothing is left"
+msgstr "{name} 取得其餘所有項目組成的串列，沒有剩餘時為空"
+
+msgid "{name} gets a list of all that come before them, empty when there are none"
+msgstr "{name} 取得它們之前所有項目組成的串列，沒有時為空"
+
+msgid "{name} gets a list of all between them, empty when there are none"
+msgstr "{name} 取得它們之間所有項目組成的串列，沒有時為空"
+
+msgid "Item {n} is itself unpacked into {name}"
+msgstr "第 {n} 個項目本身會解包到 {name}"
+
+msgid "{name} gets the last item"
+msgstr "{name} 取得最後一個項目"
+
+msgid "{name} gets item {n} from the end"
+msgstr "{name} 取得倒數第 {n} 個項目"
+
+msgid "{name} gets item {n}"
+msgstr "{name} 取得第 {n} 個項目"
+
+msgid "Works out all of {right} first, so names on both sides can change places"
+msgstr "先算出 {right} 的全部內容，因此兩側的名稱可以互換"
+
+msgid "Works out {right} and goes through its items"
+msgstr "計算 {right} 並走訪其項目"
+
+msgid "Unpacking"
+msgstr "解包"
+
+msgid "Takes the next item from {items} each time and unpacks it"
+msgstr "每次從 {items} 取下一個項目並解包"
+
+msgid "Makes a function without a name that takes {parameters}"
+msgstr "建立接受 {parameters} 的匿名函式"
+
+msgid "Makes a function without a name that takes nothing"
+msgstr "建立不接受任何參數的匿名函式"
+
+msgid "Each call works out {value} and returns it; until then nothing of it runs"
+msgstr "每次呼叫時計算 {value} 並傳回；在此之前其中任何部分都不會執行"
+
+msgid "Lambda"
+msgstr "Lambda"
+
+msgid "Checks {pair}"
+msgstr "檢查 {pair}"
+
+msgid "Only when that is true, checks {pair}"
+msgstr "只有上述為真時，才檢查 {pair}"
+
+msgid "The result is true when all are. {middle} is worked out once"
+msgstr "全部為真時結果為真。{middle} 只計算一次"
+
+msgid "The result is true when all are"
+msgstr "全部為真時結果為真"
+
+msgid "Chained comparison"
+msgstr "鏈式比較"
+
+msgid "Format of a value in a string"
+msgstr "字串中值的格式"
+
+msgid "the code {value} itself and = before it"
+msgstr "在值前面加上程式碼 {value} 本身與 ="
+
+msgid "as repr() writes it, a text in quotes"
+msgstr "依 repr() 的寫法，文字會加引號"
+
+msgid "as str() writes it"
+msgstr "依 str() 的寫法"
+
+msgid "as ascii() writes it: other letters become codes"
+msgstr "依 ascii() 的寫法：其他字母會變成代碼"
+
+msgid "in the format `{spec}`, which the value reads itself"
+msgstr "使用格式 `{spec}`，由值本身解讀"
+
+msgid "Works out {value} and stores it as {name}"
+msgstr "計算 {value} 並存為 {name}"
+
+msgid "The same value takes the place of the brackets, so {name} can be used right after"
+msgstr "同一個值會取代括號部分，因此可以緊接著使用 {name}"
+
+msgid "Assignment inside an expression"
+msgstr "運算式內的指派"
+
+msgid "{name} collects the positional arguments that are left over, as a tuple"
+msgstr "{name} 以 tuple 收集剩下的位置引數"
+
+msgid "{name} collects the keyword arguments that no other parameter takes, as a dict"
+msgstr "{name} 以字典收集其他參數未接收的關鍵字引數"
+
+msgid "What comes after `*` can be given only by name"
+msgstr "`*` 之後的引數只能依名稱傳入"
+
+msgid "What comes before `/` can be given only by position"
+msgstr "`/` 之前的引數只能依位置傳入"
+
+msgid "What comes after {name} can be given only by name"
+msgstr "{name} 之後的引數只能依名稱傳入"
+
+msgid "The items of {items} become separate positional arguments"
+msgstr "{items} 的項目成為個別的位置引數"
+
+msgid "The keys of {items} become the names of arguments, with their values"
+msgstr "{items} 的鍵成為引數名稱，對應的值即引數值"
+
+msgid "Calls {function} with all of them"
+msgstr "以上述全部呼叫 {function}"
+
+msgid "Arguments from a collection"
+msgstr "來自集合物件的引數"
+
+msgid "Puts in all items of {items}"
+msgstr "放入 {items} 的所有項目"
+
+msgid "Puts in all keys and values of {items}"
+msgstr "放入 {items} 的所有鍵和值"
+
+msgid "Puts in {item}"
+msgstr "放入 {item}"
+
+msgid "New list"
+msgstr "新串列"
+
+msgid "New tuple"
+msgstr "新 tuple"
+
+msgid "New set"
+msgstr "新集合"
+
+msgid "When a key repeats, the last value wins"
+msgstr "鍵重複時，以最後一個值為準"
+
+msgid "New dict"
+msgstr "新字典"
+
+msgid "Gives each item of {items} to whoever goes through this generator, one after another"
+msgstr "將 {items} 的每個項目逐一交給走訪此產生器的一方"
+
+msgid "What is sent into this generator goes to {items}"
+msgstr "送進此產生器的內容會轉給 {items}"
+
+msgid "Goes on when {items} ends; when that is a generator, the expression has the value it returned"
+msgstr "{items} 結束後繼續執行；若它是產生器，此運算式的值就是其傳回值"
+
+msgid "yield from"
+msgstr "yield from"
+
+msgid "{n} digits after the point"
+msgstr "小數點後 {n} 位"
+
+msgid "in the form 1.5e+03 with {n} digits after the point"
+msgstr "以 1.5e+03 的形式，小數點後 {n} 位"
+
+msgid "{n} significant digits"
+msgstr "{n} 位有效數字"
+
+msgid "times 100 and with a percent sign"
+msgstr "乘以 100 並加上百分號"
+
+msgid "a whole number"
+msgstr "整數"
+
+msgid "in the hexadecimal system"
+msgstr "十六進位"
+
+msgid "in the octal system"
+msgstr "八進位"
+
+msgid "in the binary system"
+msgstr "二進位"
+
+msgid "the character with this number"
+msgstr "此數字所代表的字元"
+
+msgid "a number the way the system's language writes it"
+msgstr "依系統語言習慣書寫的數字"
+
+msgid "a text"
+msgstr "文字"
+
+msgid "{n} characters of the text at most"
+msgstr "文字最多 {n} 個字元"
+
+msgid "{n} characters at most of a text, or {n} significant digits of a number"
+msgstr "文字最多 {n} 個字元，或數字保留 {n} 位有效數字"
+
+msgid "with its prefix, like 0x"
+msgstr "加上前置字元，例如 0x"
+
+msgid "a comma between the thousands"
+msgstr "千位之間以逗號分隔"
+
+msgid "an underscore between groups of digits"
+msgstr "數字群組之間以底線分隔"
+
+msgid "a plus before a number that is not negative"
+msgstr "非負數前加上加號"
+
+msgid "a space before a number that is not negative"
+msgstr "非負數前加上空格"
+
+msgid "at the left of a field of {n} characters"
+msgstr "在寬 {n} 個字元的欄位中靠左"
+
+msgid "at the right of a field of {n} characters"
+msgstr "在寬 {n} 個字元的欄位中靠右"
+
+msgid "in the middle of a field of {n} characters"
+msgstr "在寬 {n} 個字元的欄位中置中"
+
+msgid "{n} characters wide at least"
+msgstr "寬度至少 {n} 個字元"
+
+msgid "filled up with `{fill}`"
+msgstr "以 `{fill}` 填滿"
+
+msgid "filled up with zeros"
+msgstr "以零填滿"
+
+msgid "No Alembic migrations in the project: no migration is made"
+msgstr "專案中沒有 Alembic 遷移：不產生遷移"
+
+msgid "The table name of {name} is not in its class: make the migration with Alembic"
+msgstr "{name} 的資料表名稱不在其類別中：請使用 Alembic 產生遷移"
+
+msgid "The table {table} has a migration already: {file}"
+msgstr "資料表 {table} 已有遷移：{file}"
+
+msgid "The migrations have several heads: merge them, then make the migration with Alembic"
+msgstr "遷移有多個 head：請先合併，再使用 Alembic 產生遷移"
+
+msgid "The column {name} has a type that is not known here: make the migration with Alembic"
+msgstr "欄 {name} 的型別在這裡無法得知：請使用 Alembic 產生遷移"
+
+msgid "__table_args__ of the model is not in the migration: add it there"
+msgstr "模型的 __table_args__ 不在遷移中：請在遷移中加入"
+
+msgid "The project's own urls.py was not found: include {module} there yourself"
+msgstr "找不到專案本身的 urls.py：請自行在其中 include {module}"
+
+msgid "The app of the model was not found"
+msgstr "找不到此模型所屬的應用程式"
+
+msgid "Files are not taken as JSON, so these fields are left out: {names}"
+msgstr "JSON 不接受檔案，因此略過這些欄位：{names}"
+
+msgid "The test only reads: {name} needs other objects or files to be made"
+msgstr "此測試僅讀取：{name} 需要先建立其他物件或檔案"
+
+msgid "EmailStr needs the package email-validator"
+msgstr "EmailStr 需要 email-validator 套件"
+
+msgid "The application (FastAPI(...)) was not found: include the new router yourself"
+msgstr "找不到應用程式 (FastAPI(...))：請自行納入新的路由器"
+
+msgid "{file} is there already"
+msgstr "{file} 已經存在"
+
+msgid "The application (FastAPI(...)) was not found: no test is made"
+msgstr "找不到應用程式 (FastAPI(...))：未產生測試"
+
+msgid "The new test needs the package aiosqlite"
+msgstr "新的測試需要 aiosqlite 套件"
+
+msgid "The new test uses the fixture client of conftest.py"
+msgstr "新的測試使用 conftest.py 中的 fixture client"
+
+msgid "For SQLAlchemy and SQLModel the routes are made for FastAPI, which the project does not use"
+msgstr "SQLAlchemy 與 SQLModel 的路由是針對 FastAPI 產生的，而此專案未使用它"
+
+msgid "The function that gives routes a database session (get_db, get_session) was not found"
+msgstr "找不到為路由提供資料庫工作階段的函式（get_db、get_session）"
+
+msgid "{name} is not in the file"
+msgstr "檔案中沒有 {name}"
+
+msgid "{name} is not a model of Django, SQLAlchemy or SQLModel"
+msgstr "{name} 不是 Django、SQLAlchemy 或 SQLModel 的模型"
+
+msgid "Cannot read {file}: it stays as it is"
+msgstr "無法讀取 {file}：維持原狀"
+
+msgid "{name} needs one primary key"
+msgstr "{name} 需要一個單一主索引鍵"
+
+msgid "The new routes check no permissions: add the checks your other routes have"
+msgstr "新路由不會檢查任何權限：請加入其他路由所用的相同檢查"

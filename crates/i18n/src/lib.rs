@@ -14,7 +14,7 @@ pub use po::parse;
 
 use std::collections::HashMap;
 use std::io::Read;
-use std::sync::RwLock;
+use std::sync::{OnceLock, RwLock};
 
 /// The languages offered in Settings: code and name in that language.
 pub const LANGUAGES: &[(&str, &str)] = &[
@@ -31,8 +31,8 @@ pub const LANGUAGES: &[(&str, &str)] = &[
     ("pt-BR", "Português (Brasil)"),
 ];
 
-// `CATALOGS: &[(&str, &[u8])]`: each language besides English with its translated strings,
-// deflated (`build.rs`).
+// `ENGLISH: &[u8]`, the strings that have a translation, and `CATALOGS: &[(&str, &[u8])]`, each
+// language besides English with its texts for them in the same order; deflated (`build.rs`).
 include!(concat!(env!("OUT_DIR"), "/catalogs.rs"));
 
 struct Current {
@@ -59,15 +59,19 @@ pub fn set_language(code: &str) {
     }
 }
 
-/// The strings of a packed catalog. They live as long as the program: switching back and forth
-/// leaks a catalog per switch, a few hundred KB at most.
+/// The strings of a packed catalog that are translated. They live as long as the program:
+/// switching back and forth leaks a catalog per switch, a few hundred KB at most.
 fn unpack(packed: &[u8]) -> HashMap<&'static str, &'static str> {
+    static IDS: OnceLock<&'static str> = OnceLock::new();
+    let ids = IDS.get_or_init(|| inflate(ENGLISH));
+    ids.split_terminator('\0').zip(inflate(packed).split_terminator('\0')).filter(|(_, text)| !text.is_empty()).collect()
+}
+
+fn inflate(packed: &[u8]) -> &'static str {
     let mut text = String::new();
     // Written by `build.rs` into this binary: it can only be broken if the binary is.
     flate2::read::DeflateDecoder::new(packed).read_to_string(&mut text).expect("a built-in catalog");
-    let text: &'static str = Box::leak(text.into_boxed_str());
-    let mut strings = text.split_terminator('\0');
-    std::iter::from_fn(|| Some((strings.next()?, strings.next()?))).collect()
+    Box::leak(text.into_boxed_str())
 }
 
 /// The language in use ("en" for English).
