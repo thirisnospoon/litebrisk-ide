@@ -1,9 +1,11 @@
 //! Code › Inspect Code…: the reports on the whole project next to its problems — unused code,
-//! how much is typed, complex functions, a newer Python. Each is worked out in the background
-//! when its tab is first opened or ↻ is clicked, from the files and the unsaved text of open
-//! editors, by the `quality` crate; the findings are rows of a [`ReportList`].
+//! how much is typed, complex functions, a newer Python, what to mend before
+//! deployment. Each is worked out in the background when its tab is first opened or ↻ is
+//! clicked, from the files and the unsaved text of open editors, by the `quality` crate; the
+//! findings are rows of a [`ReportList`].
 
 mod complexity;
+mod deploy;
 mod typed;
 mod unused;
 mod upgrade;
@@ -31,10 +33,11 @@ pub(super) enum Report {
     Typed,
     Complexity,
     Upgrade,
+    Deploy,
 }
 
 impl Report {
-    pub(super) const ALL: [Report; 4] = [Report::Unused, Report::Typed, Report::Complexity, Report::Upgrade];
+    pub(super) const ALL: [Report; 5] = [Report::Unused, Report::Typed, Report::Complexity, Report::Upgrade, Report::Deploy];
 
     pub(super) fn title(self) -> &'static str {
         match self {
@@ -42,6 +45,7 @@ impl Report {
             Report::Typed => mark("Typed Code"),
             Report::Complexity => mark("Complexity"),
             Report::Upgrade => mark("Newer Python"),
+            Report::Deploy => mark("Deployment"),
         }
     }
 
@@ -51,6 +55,7 @@ impl Report {
             Report::Typed => "pr-typed",
             Report::Complexity => "pr-complexity",
             Report::Upgrade => "pr-upgrade",
+            Report::Deploy => "pr-deploy",
         }
     }
 }
@@ -73,6 +78,8 @@ enum Row {
     Rewrites(usize),
     /// A file the chosen rewrites change.
     Rewritten(String),
+    /// By index into the findings of [`deploy::Found`].
+    Deploy(usize),
 }
 
 enum State {
@@ -96,6 +103,7 @@ pub(super) struct Quality {
     typed: typed::Found,
     complexity: complexity::Found,
     upgrade: upgrade::Found,
+    deploy: deploy::Found,
 }
 
 impl Drop for Quality {
@@ -215,6 +223,10 @@ impl Workspace {
                 let (ruff, before) = (self.ruff(cx), self.quality.upgrade.choice());
                 self.report(r, cancel, move |s| upgrade::find(s, ruff, before), |q| &mut q.upgrade, window, cx);
             }
+            Report::Deploy => {
+                let python = self.deploy_python(cx);
+                self.report(r, cancel, move |s| deploy::find(s, python), |q| &mut q.deploy, window, cx);
+            }
         }
         cx.notify();
     }
@@ -260,6 +272,7 @@ impl Workspace {
             Report::Typed => typed::rows(q),
             Report::Complexity => complexity::rows(q),
             Report::Upgrade => upgrade::rows(q),
+            Report::Deploy => deploy::rows(q),
         };
         let (lines, rows): (Vec<Line>, Vec<Row>) = rows.into_iter().unzip();
         let Some(list) = self.quality.list.clone() else { return };
@@ -316,6 +329,7 @@ impl Workspace {
                     let Some((rel, s)) = self.quality.complexity.scores.get(s).cloned() else { return };
                     self.open_finding(&rel, &s.name, s.line, s.col, window, cx);
                 }
+                Some(Row::Deploy(i)) => self.open_deploy_finding(i, window, cx),
                 Some(Row::Place { rel, line, col }) => self.navigate_to(NavPos { path: self.root.join(rel), line, col }, window, cx),
                 Some(Row::Path(rel) | Row::Rewritten(rel)) if self.root.join(&rel).is_file() => self.open_file(&self.root.join(rel), window, cx),
                 _ => {}
@@ -326,6 +340,7 @@ impl Workspace {
                 Some(Row::ForgetUsed) => self.forget_used(window, cx),
                 Some(Row::Func(rel, f)) => self.infer_types(rel, f, window, cx),
                 Some(Row::Rewritten(rel)) => self.preview_upgrade(rel, window, cx),
+                Some(Row::Deploy(i)) => self.fix_deploy_finding(i, window, cx),
                 _ => {}
             },
         }
@@ -364,6 +379,7 @@ impl Workspace {
             (_, Some(State::Ready)) => match r {
                 Report::Unused => (unused::summary(q), Vec::new()),
                 Report::Typed => (typed::summary(q), Vec::new()),
+                Report::Deploy => (deploy::summary(q), Vec::new()),
                 _ => (complexity::summary(q), self.complexity_controls(cx)),
             },
             _ => (String::new(), Vec::new()),

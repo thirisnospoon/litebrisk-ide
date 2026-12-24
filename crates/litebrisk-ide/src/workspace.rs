@@ -83,6 +83,7 @@ pub(crate) use companion_ui::is_markdown_path;
 pub(crate) use env_usages_ui::env_wanted;
 pub(crate) use git_ui::{checkbox, fmt_time};
 pub(crate) use trust_ui::decide as decide_trust;
+pub(crate) use web_ui::method_color;
 mod about_ui;
 pub(crate) mod first_run_ui;
 mod theme_ui;
@@ -90,12 +91,15 @@ mod support_ui;
 mod auto_test_ui;
 mod branch_tabs_ui;
 mod before_launch_ui;
+mod api_ui;
 mod balloons;
+mod changes_ui;
 mod big_ui;
 mod biome_ui;
 mod class_refactor_ui;
 mod code_vision_ui;
 mod coverage_ui;
+mod entity_ui;
 mod env_ui;
 mod export_ui;
 pub(crate) mod config_ui;
@@ -170,6 +174,7 @@ mod tool_strips_ui;
 mod trace_ui;
 mod translations_ui;
 mod trust_ui;
+mod ts_client_ui;
 mod ts_ui;
 mod update_ui;
 mod vcs_model;
@@ -418,6 +423,8 @@ pub enum Tab {
     Graph(Entity<crate::graph_view::GraphView>),
     /// Browse Remote Host: the files of the project's server.
     Remote(Entity<crate::remote_view::RemoteView>),
+    /// The page of an API whose schema is not a file of the project.
+    Api(Entity<crate::api_view::ApiView>),
 }
 
 impl Tab {
@@ -436,6 +443,7 @@ impl Tab {
             Tab::Hex(v) => v.entity_id(),
             Tab::Graph(v) => v.entity_id(),
             Tab::Remote(v) => v.entity_id(),
+            Tab::Api(v) => v.entity_id(),
         }
     }
 
@@ -457,6 +465,7 @@ impl Tab {
             Tab::Hex(v) => v.read(cx).focus_handle(cx),
             Tab::Graph(v) => v.read(cx).focus_handle(cx),
             Tab::Remote(v) => v.read(cx).focus_handle(cx),
+            Tab::Api(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -676,6 +685,8 @@ pub struct Workspace {
     /// Edit › Insert Sequence… while open.
     seq: Option<text_tools_ui::SeqDialog>,
     json_classes: Option<json_classes_ui::JsonDialog>,
+    ts_client: Option<ts_client_ui::TsDialog>,
+    changes: changes_ui::Changes,
     /// Run › Share Error… while open.
     share_dialog: Option<share_error_ui::ShareDialog>,
     /// The commands of a Markdown file whose ▶ was clicked, and the Terminal tab that ran the last one.
@@ -1097,6 +1108,8 @@ impl Workspace {
             new_project: None,
             seq: None,
             json_classes: None,
+            ts_client: None,
+            changes: Default::default(),
             share_dialog: None,
             doc_card: None,
             doc_tab: None,
@@ -1318,7 +1331,9 @@ impl Workspace {
         };
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
         let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
-        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field())).chain(self.inspections_field());
+        let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field())).chain(self.inspections_field()).chain(self.endpoints.field(cx));
+        let api = self.active_api(cx).map(|v| v.read(cx).fields(cx)).into_iter().flatten();
+        let dialogs = dialogs.chain(self.ts_client.as_ref().map(|d| d.fields()).into_iter().flatten()).chain(api);
         git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
@@ -1401,6 +1416,7 @@ impl Workspace {
         self.env_files_saved(&saved_paths, cx);
         self.tours_saved(&saved_paths, cx);
         self.mock_files_saved(&saved_paths, cx);
+        self.live_pages_saved(&saved_paths, cx);
         self.text_files_saved(&saved_paths, cx);
         self.deploy_files_saved(&saved_paths, cx);
         self.remote_files_saved(&saved_paths, cx);
@@ -1899,6 +1915,8 @@ impl Workspace {
         }
         if self.sequence_key(e, window, cx)
             || self.json_classes_key(e, window, cx)
+            || self.changes_key(e, window, cx)
+            || self.ts_client_key(e, window, cx)
             || self.speed_key(e, window, cx)
             || self.color_picker_key(e, window, cx)
             || self.regex_key(e, window, cx)
@@ -1914,6 +1932,7 @@ impl Workspace {
             || self.endpoints_key(e, window, cx)
             || self.active_table(cx).is_some_and(|v| v.update(cx, |v, cx| v.filter_key(&e.keystroke, window, cx)))
             || self.translations_key(e, window, cx)
+            || self.api_key(e, window, cx)
             || self.active_graph().cloned().is_some_and(|v| v.update(cx, |v, cx| v.key(&e.keystroke, window, cx)))
         {
             cx.stop_propagation();
@@ -2131,6 +2150,7 @@ impl Workspace {
             A::InsertSequence => self.open_sequence(window, cx),
             A::CheckRegex => self.open_regex(window, cx),
             A::PasteJsonAsClasses => self.open_json_classes(window, cx),
+            A::CreateEntity => self.create_entity(window, cx),
             A::ConvertSelection => self.open_convert(window, cx),
             A::ToggleProjectWindow => self.toggle_left(LeftTool::Project, window, cx),
             A::ToggleCommitWindow => {
@@ -2178,6 +2198,7 @@ impl Workspace {
             A::TypeCoverage => self.open_report(quality_ui::Report::Typed, window, cx),
             A::CodeComplexity => self.open_report(quality_ui::Report::Complexity, window, cx),
             A::UpgradePython => self.open_report(quality_ui::Report::Upgrade, window, cx),
+            A::CheckDeployment => self.open_report(quality_ui::Report::Deploy, window, cx),
             A::ToggleDebugWindow => self.toggle_bottom(BottomTool::Debug, window, cx),
             A::ToggleProblemsWindow => self.toggle_problems(window, cx),
             A::NextError | A::PreviousError => self.goto_problem(action == A::NextError, window, cx),
@@ -3444,6 +3465,7 @@ impl Workspace {
                     Tab::Remote(v) => (v.read(cx).title.clone(), "▤", Theme::hues().blue, None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
                     Tab::Graph(v) => (v.read(cx).title.clone(), "⊟", Theme::hues().blue, None, false),
+                    Tab::Api(v) => (v.read(cx).title(), "⊞", Theme::hues().blue, None, false),
                     Tab::Image(_) | Tab::Document(_) => {
                         let title = match t {
                             Tab::Image(v) => v.read(cx).title.clone(),
@@ -4423,6 +4445,8 @@ impl Render for Workspace {
             .children(self.render_balloon(help_lift, cx))
             .children(self.render_sequence(window, cx).map(|e| fade_in("seq-in", e, Enter::Popup)))
             .children(self.render_json_classes(window, cx).map(|e| fade_in("json-classes-in", e, Enter::Dialog)))
+            .children(self.render_ts_client(window, cx).map(|e| fade_in("ts-client-in", e, Enter::Dialog)))
+            .children(self.render_changes(cx).map(|e| fade_in("changes-in", e, Enter::Dialog)))
             .children(self.render_share_error(cx).map(|e| fade_in("share-error-in", e, Enter::Dialog)))
             .children(self.render_doc_commands(window.viewport_size(), cx))
             .children(self.render_speed(window, cx).map(|e| fade_in("compare-speed-in", e, Enter::Dialog)))

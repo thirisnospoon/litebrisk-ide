@@ -110,6 +110,7 @@ actions! {
     TypeCoverage => "Typed Code…", "Code Quality";
     CodeComplexity => "Complexity…", "Code Quality";
     UpgradePython => "Upgrade to a Newer Python…", "Code Quality";
+    CheckDeployment => "Check Before Deployment…", "Code Quality";
     SlowImports => "Slow Imports", "Code Quality";
     CompareSpeed => "Compare Speed…", "Code Quality";
     RepeatTest => "Run Test Repeatedly…", "Code Quality";
@@ -414,6 +415,12 @@ actions! {
     StartMockServer => "Start or Stop Mock Server", "HTTP Client";
     CheckUnderLoad => "Check under Load…", "HTTP Client";
     ShareSiteByLink => "Show Site by a Link…", "HTTP Client";
+    ApiPage => "API Page", "HTTP Client";
+    GenerateTsClient => "Generate TypeScript Client…", "HTTP Client";
+    UpdateTsClient => "Update TypeScript Client", "HTTP Client";
+    ReceiveWebhooks => "Receive Webhooks", "HTTP Client";
+    LivePage => "Reload Browser on Save", "HTTP Client";
+    CreateEntity => "Schemas, Routes and Tests…", "Code";
 
     // Deployment
     BrowseRemoteHost => "Browse Remote Host", "Deployment";

@@ -8,6 +8,7 @@
 #[cfg(feature = "smoke")]
 mod alloc_count;
 mod ago;
+mod api_view;
 mod big_view;
 mod cli;
 mod code_picture;

@@ -237,6 +237,7 @@ pub fn glyph_icon(g: &str) -> Option<&'static str> {
         "◆" => "diamond",
         "⌕" => "search",
         "⊟" => "diagram",
+        "⊞" => "tw-api-docs",
         "↶" => "undo-2",
         "⇆" => "arrow-left-right",
         "⏻" => "power",

@@ -1,10 +1,12 @@
 //! The views of what the HTTP Client keeps running in Services: a WebSocket session, a mock
-//! server, a load check and a link to the local site. Each is a [`NetTool`]; the rows and the
+//! server, a load check, a link to the local site, a webhook receiver and a live page. Each is a [`NetTool`]; the rows and the
 //! starting of them are in workspace/net_ui.rs.
 
+pub mod live;
 pub mod load;
 pub mod mock;
 pub mod tunnel;
+pub mod webhook;
 pub mod ws;
 
 use crate::editor::Editor;

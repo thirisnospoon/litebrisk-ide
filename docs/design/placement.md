@@ -164,6 +164,13 @@ Code as Picture, the order of the tool window buttons.
 | Compare databases | two data sources selected, `Ctrl+D` | same |
 | Sample data | table context menu › Import/Export | none |
 | Answers' history, mock server, load | gutter menu of the request in `.http`; Services | history is the same |
+| Page of an API | view switch of a schema's tab; button of Endpoints; Tools › HTTP Client | OpenAPI preview, same place |
+| Webhook receiver | Tools › HTTP Client; Services | none |
+| TypeScript client | page of an API; Tools › HTTP Client | similar |
+| Check before deployment | Code › Analyze Code; a tab of Inspect Code… | none |
+| Browser reloads on save | template preview; address menu in the Run window; Services | reload on save, similar |
+| From a text of the page to its template line | click in the template preview, the caret back | none |
+| Schemas, routes, tests for a model | Generate (`Alt+Insert`) in the model | none |
 | Show the site by a link | context menu of the address in the Run window | none |
 | Usages of an environment variable | `Alt+F7`, `Ctrl+B` in `.env` | same |
 | Inspections, their levels | Settings › Editor › Inspections; `Alt+Enter` on a finding | same |

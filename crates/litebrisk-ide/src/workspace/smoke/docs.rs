@@ -322,6 +322,21 @@ impl Workspace {
             let outcome = |t: &mut Workspace, _: &mut Window, cx: &mut Context<Workspace>| t.active_template()?.read(cx).outcome();
             let s = until(this, cx, "a template", outcome).await;
             check(s.as_ref().is_ok_and(|s| s.contains("<h1>title</h1>") && s.contains("<li>name</li><li>name</li>") && s.contains("filter:money")), "a template with made data", s);
+            // The caret's line is found in the page, and a text of the page finds its line.
+            let _ = this.update(cx, |t, cx| {
+                if let Some(e) = t.active_editor().cloned() {
+                    e.update(cx, |e, cx| e.go_to_line(2, cx));
+                }
+            });
+            let lit = until(this, cx, "the caret in the page", |t, _, cx| t.active_template().map(|v| v.read(cx).smoke_lit()).filter(|l| l == &[3])).await;
+            check(lit == [3], "the text of the caret's line is shown in the page", lit);
+            let _ = this.update_in(cx, |t, window, cx| {
+                if let Some(v) = t.active_template() {
+                    v.update(cx, |v, cx| v.smoke_click(2, window, cx));
+                }
+            });
+            let line = until(this, cx, "the line of a click", |t, _, cx| t.active_editor().map(|e| e.read(cx).caret_line_col().0 + 1).filter(|l| *l == 2)).await;
+            check(line == 2, "a click in the page opens the line in the template", line);
             if hold == "template" {
                 return;
             }

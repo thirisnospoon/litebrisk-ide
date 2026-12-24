@@ -6,13 +6,15 @@
 
 use crate::editor::Editor;
 use crate::helper_python::{self, Failure, Python};
-use crate::markdown_view::{OnLink, Prepared};
+use crate::markdown_view::{OnLink, Places, Prepared};
 use crate::theme::{ui_font, ui_px, Theme};
 use crate::ui_kit::{self, OneLine as _};
+use crate::workspace::Tip;
 use gpui::prelude::*;
 use gpui::{div, list, px, AnyElement, App, Context, Entity, FocusHandle, ListAlignment, ListState, Task, WeakEntity, Window};
 use i18n::{tr, trf};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -56,6 +58,8 @@ pub enum TemplateEvent {
     Open(PathBuf, usize),
     OpenLink(String),
     Browser(Arc<str>),
+    /// Open the page of the running site, and load it again on every save.
+    Live,
 }
 
 impl gpui::EventEmitter<TemplateEvent> for TemplateView {}
@@ -101,6 +105,10 @@ struct Rendered {
     cut: bool,
     missing: Vec<String>,
     notes: Vec<String>,
+    /// The template and the line (from 1) of each place of the page; the first is none.
+    places: Vec<(PathBuf, usize)>,
+    /// The places of the template itself by their line, with the block each is in.
+    own: BTreeMap<usize, Vec<(usize, usize)>>,
 }
 
 /// All that a render needs, taken on the UI thread.
@@ -127,6 +135,8 @@ pub struct TemplateView {
     waiting: Option<Task<()>>,
     work: Option<Task<()>>,
     cancel: Arc<AtomicBool>,
+    /// The places shown as chosen: those of the caret's line.
+    lit: Rc<Vec<usize>>,
     list: ListState,
     bar: crate::scrollbar::BarState,
     focus: FocusHandle,
@@ -164,7 +174,7 @@ fn folders(root: &Path, path: &Path) -> Vec<PathBuf> {
 }
 
 /// Renders in the background. Err: what to tell, and where.
-fn render(mut job: Job, cancel: &AtomicBool) -> Result<Rendered, Fault> {
+fn render(mut job: Job, cancel: &AtomicBool) -> Result<(Rendered, markdown::Document), Fault> {
     let plain = |text: String| Fault { text, place: None };
     let data: Value = serde_json::from_str(if job.data.trim().is_empty() { "{}" } else { &job.data }).map_err(|e| plain(trf("Sample data: {error}", &[("error", &e.to_string())])))?;
     if !data.is_object() {
@@ -199,13 +209,46 @@ fn render(mut job: Job, cancel: &AtomicBool) -> Result<Rendered, Fault> {
         let place = v.get("line").and_then(Value::as_u64).map(|l| (v.get("file").and_then(Value::as_str).map_or(job.path.clone(), PathBuf::from), l as usize));
         return Err(Fault { text: e.to_string(), place });
     }
-    let strings = |key: &str| v.get(key).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect();
-    let html: Arc<str> = v.get("html").and_then(Value::as_str).unwrap_or_default().into();
-    Ok(Rendered { html, cut: false, missing: strings("missing"), notes: strings("notes") })
+    let strings = |key: &str| -> Vec<String> { v.get(key).and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(str::to_string).collect() };
+    let marked = v.get("html").and_then(Value::as_str).unwrap_or_default();
+    let (doc, at, cut) = document(&job.path, marked);
+    let files: Vec<PathBuf> = strings("files").into_iter().map(PathBuf::from).collect();
+    let places: Vec<(PathBuf, usize)> = at.into_iter().map(|(f, line)| (files.get(f).cloned().unwrap_or_default(), line)).collect();
+    let mut own: BTreeMap<usize, Vec<(usize, usize)>> = BTreeMap::new();
+    for (place, block) in places_drawn(&doc) {
+        if let Some((_, line)) = places.get(place).filter(|(p, _)| *p == job.path) {
+            own.entry(*line).or_default().push((place, block));
+        }
+    }
+    let html = markdown::html::without_marks(marked).into();
+    Ok((Rendered { html, cut, missing: strings("missing"), notes: strings("notes"), places, own }, doc))
 }
 
-/// The page to draw: HTML by its structure, any other text as it is.
-fn document(path: &Path, html: &str) -> (markdown::Document, bool) {
+/// The place each text of the page has, with its block.
+fn places_drawn(doc: &markdown::Document) -> Vec<(usize, usize)> {
+    use markdown::{BlockKind, Piece, Rich, Style};
+    let mut out = Vec::new();
+    for (ix, b) in doc.blocks.iter().enumerate() {
+        let mut stack = vec![b];
+        while let Some(b) = stack.pop() {
+            let mut rich = |r: &Rich| out.extend(r.spans.iter().filter_map(|(_, s)| if let Style::Place(p) = s { Some((*p, ix)) } else { None }));
+            match &b.kind {
+                BlockKind::Heading { text, .. } => rich(text),
+                BlockKind::Paragraph(p) => p.iter().for_each(|p| if let Piece::Text(r) = p { rich(r) }),
+                BlockKind::Table { head, rows, .. } => head.iter().chain(rows.iter().flatten()).for_each(rich),
+                BlockKind::Quote(bs) => stack.extend(bs),
+                BlockKind::List { items, .. } => stack.extend(items.iter().flat_map(|i| &i.blocks)),
+                BlockKind::Code { .. } if b.line > 0 => out.push((b.line, ix)),
+                BlockKind::Code { .. } | BlockKind::Rule => {}
+            }
+        }
+    }
+    out
+}
+
+/// The page to draw, and the file and line of each place in it: HTML by its structure, any
+/// other text as it is.
+fn document(path: &Path, html: &str) -> (markdown::Document, Vec<(usize, usize)>, bool) {
     let mut end = html.len().min(MAX_DRAWN);
     while !html.is_char_boundary(end) {
         end -= 1;
@@ -213,14 +256,14 @@ fn document(path: &Path, html: &str) -> (markdown::Document, bool) {
     let named = if is_jinja_name(path) { path.with_extension("") } else { path.to_path_buf() };
     let kind = extension(&named);
     let shown = &html[..end];
-    let doc = match kind.as_str() {
-        "" | "html" | "htm" => markdown::html::parse(shown),
+    let (doc, places) = match kind.as_str() {
+        "" | "html" | "htm" => markdown::html::parse_marked(shown),
         _ => {
             let code = markdown::BlockKind::Code { lang: kind, text: shown.to_string() };
-            markdown::Document::new(vec![markdown::Block { line: 0, kind: code }])
+            (markdown::Document::new(vec![markdown::Block { line: 0, kind: code }]), Vec::new())
         }
     };
-    (doc, end < html.len())
+    (doc, places, end < html.len())
 }
 
 /// A note of the script in words.
@@ -240,7 +283,10 @@ impl TemplateView {
         let made = data.is_none().then(|| crate::template_sample::sample(&editor.read(cx).text_string()));
         let text = data.or(made.clone()).unwrap_or_default();
         let data = cx.new(|cx| Editor::scratch(&text, cx));
-        let subs = [cx.observe(editor, |this: &mut Self, _, cx| this.changed(cx)), cx.observe(&data, |this: &mut Self, _, cx| this.changed(cx))];
+        let subs = [cx.observe(editor, |this: &mut Self, _, cx| {
+            this.changed(cx);
+            this.follow_caret(cx);
+        }), cx.observe(&data, |this: &mut Self, _, cx| this.changed(cx))];
         let mut v = TemplateView {
             editor: editor.downgrade(),
             path,
@@ -254,6 +300,7 @@ impl TemplateView {
             waiting: None,
             work: None,
             cancel: Arc::default(),
+            lit: Rc::default(),
             list: ListState::new(0, ListAlignment::Top, px(600.)),
             bar: Default::default(),
             focus: cx.focus_handle(),
@@ -336,14 +383,9 @@ impl TemplateView {
                 return cx.notify();
             }
         };
-        let (path, cancel) = (self.path.clone(), self.cancel.clone());
-        let job = Job { python, root, path: path.clone(), text: ed.read(cx).text_string(), data: self.data.read(cx).text_string() };
-        let job = cx.background_executor().spawn(async move {
-            render(job, &cancel).map(|r| {
-                let (doc, cut) = document(&path, &r.html);
-                (Rendered { cut, ..r }, doc)
-            })
-        });
+        let cancel = self.cancel.clone();
+        let job = Job { python, root, path: self.path.clone(), text: ed.read(cx).text_string(), data: self.data.read(cx).text_string() };
+        let job = cx.background_executor().spawn(async move { render(job, &cancel) });
         self.work = Some(cx.spawn(async move |this, cx| {
             let made = job.await;
             let _ = this.update(cx, |v, cx| {
@@ -358,6 +400,7 @@ impl TemplateView {
                         }
                         v.shown = Some((r, Rc::new(page)));
                         v.fault = None;
+                        v.lit = v.at_caret(cx).map(|(places, _)| places).unwrap_or_default().into();
                     }
                     // What was rendered before stays in view under the error.
                     Err(f) => v.fault = Some(f),
@@ -366,6 +409,37 @@ impl TemplateView {
             });
         }));
         cx.notify();
+    }
+
+    /// The places written on the caret's line, or on the last line above it that has some, and
+    /// the block of the first.
+    fn at_caret(&self, cx: &App) -> Option<(Vec<usize>, usize)> {
+        let line = self.editor()?.read(cx).caret_line_col().0 + 1;
+        let (_, all) = self.shown.as_ref()?.0.own.range(..=line).next_back()?;
+        Some((all.iter().map(|(p, _)| *p).collect(), all.iter().map(|(_, b)| *b).min()?))
+    }
+
+    /// Shows in the page what is written at the caret.
+    fn follow_caret(&mut self, cx: &mut Context<Self>) {
+        if self.mode != Mode::Split {
+            return;
+        }
+        let Some((places, block)) = self.at_caret(cx).filter(|(p, _)| *p != *self.lit) else { return };
+        self.lit = places.into();
+        self.list.scroll_to_reveal_item(block);
+        cx.notify();
+    }
+
+    /// A click on the page: the line its text is written on; with Ctrl the link there.
+    fn clicked(&mut self, place: usize, link: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(url) = link.filter(|_| window.modifiers().secondary()) {
+            return cx.emit(TemplateEvent::OpenLink(url));
+        }
+        let Some((path, line)) = self.shown.as_ref().and_then(|(r, _)| r.places.get(place)).filter(|(_, l)| *l > 0).cloned() else { return };
+        if path == self.path && self.mode == Mode::Preview {
+            self.set_mode(Mode::Split, window, cx);
+        }
+        cx.emit(TemplateEvent::Open(path, line));
     }
 
     fn make_data(&mut self, cx: &mut Context<Self>) {
@@ -432,8 +506,14 @@ impl TemplateView {
             let url = url.to_string();
             let _ = weak.update(cx, |_, cx| cx.emit(TemplateEvent::OpenLink(url)));
         });
+        let weak = cx.entity().downgrade();
+        let on_click = move |place: usize, link: Option<&str>, window: &mut Window, cx: &mut App| {
+            let link = link.map(str::to_string);
+            let _ = weak.update(cx, |v, cx| v.clicked(place, link, window, cx));
+        };
+        let places = Places { lit: self.lit.clone(), on_click: Rc::new(on_click) };
         let body = list(self.list.clone(), move |ix, _, _| {
-            div().w_full().px(px(20.)).pb(px(10.)).when(ix == 0, |d| d.pt(px(14.))).children(p.render_block(ix, on_link.clone())).into_any_element()
+            div().w_full().px(px(20.)).pb(px(10.)).when(ix == 0, |d| d.pt(px(14.))).children(p.render_placed(ix, on_link.clone(), Some(places.clone()))).into_any_element()
         });
         div()
             .relative()
@@ -464,6 +544,7 @@ impl TemplateView {
                 lines.push(tr("Only the start of the page is drawn").into());
             }
         }
+        lines.push(trf("Click a text to open its line in the template; {keys}+Click follows a link.", &[("keys", if cfg!(target_os = "macos") { "Cmd" } else { "Ctrl" })]));
         lines.push(tr("Styles, scripts, pictures and layout are not drawn here; the browser shows them, except the site's own static files.").into());
         div()
             .flex_shrink_0()
@@ -499,6 +580,12 @@ impl TemplateView {
                     cx.emit(TemplateEvent::Browser(h.clone()));
                 }
             })))
+            .child(
+                ui_kit::header_action("template-live")
+                    .tooltip(|_, cx| cx.new(|_| Tip(tr("Reload Browser on Save").into())).into())
+                    .child(crate::icons::ui_icon("tw-browser", 14., Theme::text_muted()))
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(TemplateEvent::Live))),
+            )
             .child(div().flex_1().min_w_0().one_line().text_color(Theme::text_muted()).child(if busy { tr("Rendering…") } else { "" }))
             .child(self.mode_buttons(cx));
         let data = self.data_open.then(|| {
@@ -555,6 +642,22 @@ impl TemplateView {
         }
     }
 
+    /// The lines of the template whose texts are shown as chosen.
+    #[cfg(feature = "smoke")]
+    pub fn smoke_lit(&self) -> Vec<usize> {
+        let mut lines: Vec<usize> = self.shown.iter().flat_map(|(r, _)| self.lit.iter().filter_map(|p| Some(r.places.get(*p)?.1))).collect();
+        lines.dedup();
+        lines
+    }
+
+    /// A click on the first text written on `line`.
+    #[cfg(feature = "smoke")]
+    pub fn smoke_click(&mut self, line: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((place, _)) = self.shown.as_ref().and_then(|(r, _)| r.own.get(&line)?.first().copied()) {
+            self.clicked(place, None, window, cx);
+        }
+    }
+
     #[cfg(feature = "smoke")]
     pub fn smoke_data(&mut self, text: &str, cx: &mut Context<Self>) {
         self.data.update(cx, |d, cx| {
@@ -603,9 +706,17 @@ mod tests {
 
     #[test]
     fn other_formats_are_shown_as_text() {
-        let (doc, cut) = document(Path::new("a.yaml.j2"), "a: <b>1</b>\n");
+        let (doc, _, cut) = document(Path::new("a.yaml.j2"), "a: <b>1</b>\n");
         assert!(matches!(&doc.blocks[0].kind, markdown::BlockKind::Code { lang, text } if lang == "yaml" && text == "a: <b>1</b>\n") && !cut);
         assert!(!matches!(document(Path::new("a.html.j2"), "<p>x</p>").0.blocks[0].kind, markdown::BlockKind::Code { .. }));
-        assert!(document(Path::new("a.html"), &"я".repeat(MAX_DRAWN)).1);
+        assert!(document(Path::new("a.html"), &"я".repeat(MAX_DRAWN)).2);
+    }
+
+    #[test]
+    fn places_are_known_with_their_blocks() {
+        let (doc, places, _) = document(Path::new("a.html"), "<h1 data-litebrisk-at=0:1>A</h1><ul data-litebrisk-at=0:2><li data-litebrisk-at=0:3>b<li data-litebrisk-at=1:9>c</ul><pre data-litebrisk-at=0:5>d</pre>");
+        let mut drawn: Vec<_> = places_drawn(&doc).into_iter().map(|(p, b)| (places[p], b)).collect();
+        drawn.sort();
+        assert_eq!(drawn, [((0, 1), 0), ((0, 3), 1), ((0, 5), 2), ((1, 9), 1)]);
     }
 }

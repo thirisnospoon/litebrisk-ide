@@ -534,6 +534,12 @@ Folder: empty. Needs fastapi, uvicorn and flask.
 
 Checks app detection in the dialog, runs `api/main.py` as FastAPI and `webapp.py` as Flask on ports 18765 and 18766, checks the HTTP response at the address printed in the output and opening the link. Then runs `site/manage.py` as Django server on port 18767 and Django tests with the label `polls`, against a stub `django` package the smoke writes next to it (Django itself is not needed). Stops the servers at the end. `=dialog` leaves the dialog open, `=dialog-add` the template list.
 
+### `LITEBRISK_IDE_SMOKE_WEBAPI=1`
+
+Folder: empty. Only `127.0.0.1` is contacted and no Python package is needed. A small server of its own gives an OpenAPI schema, wants a token and remembers what it was sent. Checks the Endpoints window by file and method with the routes of a `DefaultRouter`, a request with data for a Pydantic model, the page of an API (a file with a non-ASCII name and the server), the TypeScript client with its preview and update, received webhooks (answer, repeat, copy to `.http`), a page that loads again on save, the Deployment report, and Schemas, Routes and Tests with a file that changed meanwhile and one Undo. It prints `smoke-webapi:` lines and exits 1 on a failure. `=endpoints`, `=file`, `=page`, `=answer`, `=client`, `=old`, `=changes`, `=hook`, `=live`, `=deploy`, `=entity` and `=balloon` stop with that on the screen. The browser is not opened.
+
+What a real framework or compiler has to confirm: `cargo test -p web` with `LITEBRISK_IDE_ENTITY_OUT=<folder>` keeps the generated projects, whose tests can be run with `pytest` or `manage.py test`; `cargo test -p http-client` with `LITEBRISK_IDE_TS_OUT=<folder>` keeps the clients for `tsc --strict --noEmit`.
+
 ### `LITEBRISK_IDE_SMOKE_TOUR=1`
 
 Not a check: opens the main windows and popups one by one (editor, Search Everywhere, Settings, Commit, Git log, Run, the Python tool windows, Run Configurations, Find in Files, Debug, the light theme) and prints `tour: <n> <name>` for each, for UI review screenshots. With `LITEBRISK_IDE_TOUR_SYNC=<dir>` it writes `<n>.ready` there and waits for `<n>.done` (up to 15 s) before the next step, so a screenshot script can keep up. Run it on a git copy of `examples/demo_project` with `app/main.py`.

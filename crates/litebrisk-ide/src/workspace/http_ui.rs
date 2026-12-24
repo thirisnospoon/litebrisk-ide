@@ -60,6 +60,9 @@ pub fn is_request_file(p: &Path) -> bool {
     http_client::is_http_path(p) && !http_client::mock::is_mock_path(p)
 }
 
+/// Takes the environment chosen in a menu.
+pub(super) type SetEnv = Rc<dyn Fn(&mut Workspace, Option<String>, &mut Context<Workspace>)>;
+
 impl Http {
     fn new_id(&mut self) -> u64 {
         self.last_id = http_client::vars::now_ms().max(self.last_id + 1);
@@ -140,16 +143,20 @@ impl Workspace {
             let f = frame.read(cx);
             (f.env.clone(), f.env_names.clone())
         };
-        let pick = |label: String, env: Option<String>, frame: Entity<HttpFrame>, path: PathBuf| MenuEntry::Item {
-            label,
-            shortcut: String::new(),
-            enabled: true,
-            run: Rc::new(move |this: &mut Workspace, _, cx| this.http_set_env(&frame, &path, env.clone(), cx)),
+        let set = path.clone();
+        self.env_menu(&path, current, names, Rc::new(move |this, env, cx| this.http_set_env(&frame, &set, env, cx)), pos, cx);
+    }
+
+    /// The environments requests of the file `path` may be sent with; `set` takes the chosen one.
+    pub(super) fn env_menu(&mut self, path: &Path, current: Option<String>, names: Vec<String>, set: SetEnv, pos: Point<Pixels>, cx: &mut Context<Self>) {
+        let pick = |label: String, env: Option<String>| {
+            let set = set.clone();
+            MenuEntry::Item { label, shortcut: String::new(), enabled: true, run: Rc::new(move |this: &mut Workspace, _, cx| set(this, env.clone(), cx)) }
         };
         let mark = |on: bool, s: &str| if on { format!("✓ {s}") } else { format!("   {s}") };
-        let mut v = vec![pick(mark(current.is_none(), tr("No environment")), None, frame.clone(), path.clone())];
+        let mut v = vec![pick(mark(current.is_none(), tr("No environment")), None)];
         for n in names {
-            v.push(pick(mark(current.as_deref() == Some(n.as_str()), &n), Some(n.clone()), frame.clone(), path.clone()));
+            v.push(pick(mark(current.as_deref() == Some(n.as_str()), &n), Some(n)));
         }
         v.push(MenuEntry::Separator);
         let dir = path.parent().map(Path::to_path_buf).unwrap_or_else(|| self.root.clone());
@@ -182,6 +189,11 @@ impl Workspace {
             f.env = env.clone();
             cx.notify();
         });
+        self.http_keep_env(path, env);
+    }
+
+    /// Remembers the environment for the requests of the file `path`.
+    pub(super) fn http_keep_env(&mut self, path: &Path, env: Option<String>) {
         let rel = self.rel(path);
         let envs = self.http_envs();
         match env {
@@ -391,35 +403,7 @@ impl Workspace {
                     .background_executor()
                     .spawn(async move {
                         let envs = Envs::load(&dir2);
-                        let mut s = Saved {
-                            id,
-                            line: file2.requests[ix].line,
-                            title: file2.requests[ix].title(),
-                            method: file2.requests[ix].method.clone(),
-                            ..Default::default()
-                        };
-                        match http_client::prepare(&file2, ix, &envs, env2.as_deref(), &dir2) {
-                            Err(e) => {
-                                s.url = file2.requests[ix].url.clone();
-                                s.error = Some(e);
-                            }
-                            Ok(p) => {
-                                s.url = p.url.clone();
-                                s.request_headers = p.headers.clone();
-                                match http_client::send(&p, &cancel2) {
-                                    Ok(resp) => {
-                                        s.status = Some(resp.status);
-                                        s.reason = resp.reason.clone();
-                                        s.elapsed_ms = resp.elapsed.as_millis() as u64;
-                                        s.size = resp.body.len();
-                                        s.headers = resp.headers;
-                                        s.body = resp.body;
-                                    }
-                                    Err(e) => s.error = Some(e),
-                                }
-                            }
-                        }
-                        s
+                        Saved::exchange(id, &file2, ix, &envs, env2.as_deref(), &dir2, &cancel2)
                     })
                     .await;
                 drop(tick);
@@ -552,17 +536,32 @@ impl Workspace {
     }
 
     /// Endpoints › Generate HTTP Request: the route's request at the end of `requests.http`
-    /// in the project root, opened at it.
-    pub(super) fn http_generate(&mut self, method: &str, route: &str, framework: web::Framework, window: &mut Window, cx: &mut Context<Self>) {
-        let base = match framework {
+    /// in the project root, opened at it. Its values are examples made from the handler.
+    pub(super) fn http_generate(&mut self, method: &str, route: &web::Route, window: &mut Window, cx: &mut Context<Self>) {
+        let (method, route, index) = (method.to_string(), route.clone(), self.web.index.clone());
+        let example = cx.background_executor().spawn({
+            let (method, route) = (method.clone(), route.clone());
+            async move { index.map(|i| i.example(&route, &method)).unwrap_or_default() }
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let example = example.await;
+            let _ = this.update_in(cx, |this, window, cx| this.http_add_example(&method, &route, example, window, cx));
+        })
+        .detach();
+    }
+
+    fn http_add_example(&mut self, method: &str, route: &web::Route, example: web::Example, window: &mut Window, cx: &mut Context<Self>) {
+        let base = match route.framework {
             web::Framework::Flask => "http://127.0.0.1:5000",
             _ => "http://127.0.0.1:8000",
         };
-        let text = http_client::generate::request_text(method, base, route);
+        let web::Example { path, query, optional, headers, form, json } = example;
+        let values = http_client::generate::Values { path, query, optional, headers, form, json };
+        let text = http_client::generate::request_text(method, base, &route.path, &values);
         if !self.http_append("requests.http", "", &text, window, cx) {
             return;
         }
-        let request = format!("{} {route}", if method.is_empty() { "GET" } else { method });
+        let request = format!("{} {}", if method.is_empty() { "GET" } else { method }, route.path);
         self.status = trf("Added {request} to {file}", &[("request", &request), ("file", "requests.http")]);
     }
 

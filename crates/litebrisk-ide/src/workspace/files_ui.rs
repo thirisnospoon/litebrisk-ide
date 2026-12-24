@@ -374,7 +374,7 @@ impl Workspace {
         }
     }
 
-    fn close_tabs_under(&mut self, base: &Path, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn close_tabs_under(&mut self, base: &Path, window: &mut Window, cx: &mut Context<Self>) {
         let doomed: Vec<_> = self.editors().filter(|e| e.read(cx).path.as_deref().is_some_and(|p| under(p, base))).cloned().collect();
         for e in doomed {
             // Nothing to save: the file is gone.

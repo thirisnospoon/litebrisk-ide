@@ -8,7 +8,7 @@ use crate::editor::run_marks::scope_key;
 use crate::editor::run_marks::RunTarget;
 use crate::editor::Editor;
 use gpui::{Context, Entity, Pixels, Point, Window};
-use i18n::trf;
+use i18n::{tr, trf};
 use keymap::Action;
 use run::{RunConfig, TestStatus};
 use std::collections::HashMap;
@@ -122,9 +122,12 @@ impl Workspace {
         }
         if mark.target == RunTarget::Schema {
             let from = self.rel(&path);
+            let page = from.clone();
+            let show = Rc::new(move |this: &mut Workspace, w: &mut Window, cx: &mut Context<Workspace>| this.open_api(&page, w, cx));
+            let page = Entry::Item { label: tr(keymap::Action::ApiPage.info().title).into(), shortcut: String::new(), enabled: true, run: show };
             let label = trf("Make Requests from {file}…", &[("file", &from)]);
             let run = Rc::new(move |this: &mut Workspace, w: &mut Window, cx: &mut Context<Workspace>| this.open_openapi(Some(from.clone()), w, cx));
-            self.open_menu(at, vec![Entry::Item { label, shortcut: String::new(), enabled: true, run }], cx);
+            self.open_menu(at, vec![page, Entry::Item { label, shortcut: String::new(), enabled: true, run }], cx);
             return;
         }
         if mark.target == RunTarget::Cell {

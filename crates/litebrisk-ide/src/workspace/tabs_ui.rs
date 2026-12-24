@@ -295,6 +295,7 @@ impl Workspace {
             Some(Tab::Hex(v)) => v.clone().into_any_element(),
             Some(Tab::Graph(v)) => v.clone().into_any_element(),
             Some(Tab::Remote(v)) => v.clone().into_any_element(),
+            Some(Tab::Api(v)) => v.clone().into_any_element(),
             None => self.render_welcome(cx).into_any_element(),
         }
     }
@@ -446,6 +447,7 @@ impl Workspace {
                 Tab::Folders(v) => (v.read(cx).title.clone(), None),
                 Tab::Graph(v) => (v.read(cx).title.clone(), None),
                 Tab::Remote(v) => (v.read(cx).title.clone(), None),
+                Tab::Api(v) => (v.read(cx).title(), None),
                 Tab::Image(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Document(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Notebook(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
@@ -669,6 +671,7 @@ fn same_tab(a: &Tab, b: &Tab) -> bool {
         (Tab::Hex(x), Tab::Hex(y)) => x == y,
         (Tab::Graph(x), Tab::Graph(y)) => x == y,
         (Tab::Remote(x), Tab::Remote(y)) => x == y,
+        (Tab::Api(x), Tab::Api(y)) => x == y,
         _ => false,
     }
 }

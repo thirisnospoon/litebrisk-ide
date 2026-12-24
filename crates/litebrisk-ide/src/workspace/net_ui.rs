@@ -13,9 +13,11 @@ use super::{BottomTool, Workspace};
 use crate::diff_view::DiffView;
 use crate::editor::run_marks::RunTarget;
 use crate::editor::Editor;
+use crate::net_view::live::{is_page_part, LiveView};
 use crate::net_view::load::LoadView;
 use crate::net_view::mock::MockView;
 use crate::net_view::tunnel::TunnelView;
+use crate::net_view::webhook::{WebhookEvent, WebhookView};
 use crate::net_view::ws::WsView;
 use crate::net_view::{clock, NetEvent, NetTool, State};
 use crate::theme::{ui_px, Theme};
@@ -24,6 +26,7 @@ use gpui::prelude::*;
 use gpui::{div, px, AnyView, App, Context, Entity, KeyDownEvent, Pixels, Point, Subscription, Task, Window};
 use http_client::history::{self, Saved};
 use http_client::load::Target;
+use http_client::webhook::Received;
 use http_client::ws::Outgoing;
 use http_client::{body, mock, Envs, HttpFile, Prepared};
 use i18n::{tr, trf};
@@ -36,6 +39,8 @@ use std::rc::Rc;
 const KEEP_ENDED: usize = 10;
 /// The file new routes go to, in the project root.
 const MOCK_FILE: &str = "server.mock.http";
+/// The file received webhooks are copied to.
+const WEBHOOKS_FILE: &str = "webhooks.http";
 /// Longer texts are not compared: lining them up would hold the window.
 const MAX_COMPARED: usize = 2 << 20;
 
@@ -45,6 +50,8 @@ pub enum Tool {
     Mock(Entity<MockView>),
     Load(Entity<LoadView>),
     Tunnel(Entity<TunnelView>),
+    Webhook(Entity<WebhookView>),
+    Live(Entity<LiveView>),
 }
 
 /// What Services asks of every kind of tool.
@@ -95,6 +102,8 @@ impl Tool {
             Tool::Mock(v) => v,
             Tool::Load(v) => v,
             Tool::Tunnel(v) => v,
+            Tool::Webhook(v) => v,
+            Tool::Live(v) => v,
         }
     }
 }
@@ -312,6 +321,17 @@ impl Workspace {
             Action::CheckUnderLoad => match self.request_here(cx) {
                 Some((path, file, ix)) => self.open_load(path, file, ix, window, cx),
                 None => self.show_toast(tr("Put the caret on a request of an .http file").into(), false, cx),
+            },
+            Action::ApiPage => self.api_page_action(window, cx),
+            Action::GenerateTsClient => {
+                let from = self.active_api(cx).map(|v| v.read(cx).from.clone());
+                self.open_ts_client(from, false, window, cx);
+            }
+            Action::UpdateTsClient => self.update_ts_client(window, cx),
+            Action::ReceiveWebhooks => self.receive_webhooks(window, cx),
+            Action::LivePage => match self.site_of_run(cx) {
+                Some((url, _)) => self.open_live_page(&url, cx),
+                None => self.show_toast(tr("Run your server first: its pages are what the browser loads again").into(), false, cx),
             },
             Action::ShareSiteByLink => match self.site_of_run(cx) {
                 Some((url, tab)) => self.open_share(&url, Some(tab), window, cx),
@@ -652,7 +672,7 @@ impl Workspace {
     // --- The site by a link -------------------------------------------------------------
 
     /// The address the active run printed last, and its tab.
-    fn site_of_run(&self, cx: &App) -> Option<(String, u64)> {
+    pub(super) fn site_of_run(&self, cx: &App) -> Option<(String, u64)> {
         let panel = self.runs.panel.as_ref()?.read(cx);
         let tab = panel.runs_info().into_iter().find(|r| r.active && r.running)?.id;
         let text = panel.active_text()?;
@@ -662,11 +682,12 @@ impl Workspace {
 
     /// The menu of an address in the Run window.
     pub(super) fn address_menu(&mut self, url: String, tab: u64, pos: Point<Pixels>, cx: &mut Context<Self>) {
-        let (open, copy, share) = (url.clone(), url.clone(), url.clone());
+        let (open, copy, share, live) = (url.clone(), url.clone(), url.clone(), url.clone());
         let entries = vec![
             entry(tr("Open in Browser").into(), true, move |this, _, cx| this.open_web_link(&open, cx)),
             entry(tr("Copy Address").into(), true, move |_, _, cx| cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.clone()))),
             MenuEntry::Separator,
+            entry(tr(Action::LivePage.info().title).into(), Site::of(&url).is_some_and(|s| !s.tls), move |this, _, cx| this.open_live_page(&live, cx)),
             entry(tr(Action::ShareSiteByLink.info().title).into(), Site::of(&url).is_some(), move |this, w, cx| this.open_share(&share, Some(tab), w, cx)),
         ];
         self.open_menu(pos, entries, cx);
@@ -685,6 +706,108 @@ impl Workspace {
             let _ = this.update_in(cx, |this, window, cx| this.show_share_dialog(site, tab, programs, window, cx));
         })
         .detach();
+    }
+
+    // --- Webhooks and the live page ----------------------------------------------------
+
+    /// The receiver that runs, or a new one.
+    fn receive_webhooks(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let known = self.net.rows.iter().find_map(|r| match &r.tool {
+            Tool::Webhook(v) if v.read(cx).running() => Some(r.id),
+            _ => None,
+        });
+        if let Some(id) = known {
+            return self.net_show(id, cx);
+        }
+        let to = self.site_of_run(cx).and_then(|(url, _)| Site::of(&url)).map_or_else(|| "http://127.0.0.1:8000".into(), |s| s.url());
+        let view = cx.new(|cx| WebhookView::new(&to, cx));
+        let events = cx.subscribe_in(&view, window, |this, view, ev: &WebhookEvent, window, cx| match ev {
+            WebhookEvent::Keep(r) => {
+                let to = view.read(cx).to.read(cx).text_string();
+                this.keep_webhook(r, to.trim(), window, cx);
+            }
+            WebhookEvent::Share(url) => this.open_share(url, None, window, cx),
+        });
+        self.net_add(view.clone(), Tool::Webhook(view), Some(events), cx);
+    }
+
+    /// Writes a received request to the project's file of them, to the user's server.
+    fn keep_webhook(&mut self, r: &Received, to: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let side = format!("webhook-{}.bin", r.at);
+        let made = match r.written(if to.is_empty() { "http://127.0.0.1:8000" } else { to }, &side) {
+            Ok(w) => w,
+            Err(e) => return self.show_toast(e, true, cx),
+        };
+        let path = self.root.join(&side);
+        let task = cx.background_executor().spawn(async move { made.file.map_or(Ok(()), |b| platform::fs::write_atomic(&path, &b)).map(|()| made.text) });
+        cx.spawn_in(window, async move |this, cx| {
+            let text = task.await;
+            let _ = this.update_in(cx, |this, window, cx| match text {
+                Ok(text) => {
+                    if this.http_append(WEBHOOKS_FILE, "", &text, window, cx) {
+                        this.status = trf("Added a request to {file}", &[("file", WEBHOOKS_FILE)]);
+                    }
+                }
+                Err(e) => this.show_toast(format!("{side}: {e}"), true, cx),
+            });
+        })
+        .detach();
+    }
+
+    /// Opens the site at `url` in the browser through an address whose pages load again when
+    /// their files are saved: the page of the template on screen, when a route without
+    /// parameters shows it.
+    pub(super) fn open_live_page(&mut self, url: &str, cx: &mut Context<Self>) {
+        let Some(site) = Site::of(url).filter(|s| !s.tls) else {
+            return self.show_toast(tr("Only an http site of this computer can be loaded again on save").into(), true, cx);
+        };
+        let view = self.live_page_of(site, cx);
+        let base = view.read(cx).url.clone();
+        if !view.read(cx).running() {
+            return;
+        }
+        let template = self.active_template().and_then(|v| v.read(cx).editor()).and_then(|e| e.read(cx).path.clone());
+        let index = self.web.index.clone();
+        let task = cx.background_executor().spawn(async move { index.zip(template).and_then(|(i, t)| i.page_of(&t).map(|r| r.path.clone())).unwrap_or_else(|| "/".into()) });
+        cx.spawn(async move |this, cx| {
+            let page = task.await;
+            let _ = this.update(cx, |this, cx| {
+                let url = format!("{base}{page}");
+                this.status = match crate::links::open_url(cx, &url) {
+                    Ok(()) => trf("Opening {url}", &[("url", &url)]),
+                    Err(e) => e,
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    /// The live page of a site, shown in Services: the one that runs, or a new one.
+    pub(super) fn live_page_of(&mut self, site: Site, cx: &mut Context<Self>) -> Entity<LiveView> {
+        let known = self.net.rows.iter().find_map(|r| match &r.tool {
+            Tool::Live(v) if v.read(cx).running() && (&v.read(cx).host, v.read(cx).port) == (&site.host, site.port) => Some((r.id, v.clone())),
+            _ => None,
+        });
+        if let Some((id, v)) = known {
+            self.net_show(id, cx);
+            return v;
+        }
+        let v = cx.new(|cx| LiveView::new(site.host, site.port, cx));
+        self.net_add(v.clone(), Tool::Live(v.clone()), None, cx);
+        v
+    }
+
+    /// Files were saved: the pages made from them load again.
+    pub(super) fn live_pages_saved(&mut self, saved: &[PathBuf], cx: &mut Context<Self>) {
+        if !saved.iter().any(|p| is_page_part(p)) {
+            return;
+        }
+        for r in &self.net.rows {
+            if let Tool::Live(v) = &r.tool {
+                v.update(cx, |v, cx| v.saved(cx));
+            }
+        }
     }
 
     pub(super) fn share_start(&mut self, program: Program, exe: PathBuf, site: Site, ssh: SshTo, tab: Option<u64>, cx: &mut Context<Self>) {

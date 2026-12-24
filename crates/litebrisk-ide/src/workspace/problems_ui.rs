@@ -43,6 +43,8 @@ pub(super) enum Intent {
     Surround(usize),
     /// Generate / Override: insert this member into the class at the caret.
     Member(String),
+    /// Generate: schemas, routes and tests for the model at the caret.
+    CreateEntity,
     /// Generate: open Override Methods (`false`) or Implement Methods (`true`).
     Overrides(bool),
     /// Ctrl+Shift+Delete: unwrap or remove the enclosing statement.
@@ -1435,6 +1437,7 @@ impl Workspace {
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
             Intent::CompareSpeed => self.compare_speed(window, cx),
+            Intent::CreateEntity => self.create_entity(window, cx),
             Intent::SavePatch(_)
             | Intent::ApplyPatchFrom(_)
             | Intent::ShowValue(_)

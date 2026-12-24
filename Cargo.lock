@@ -4473,6 +4473,7 @@ checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 name = "quality"
 version = "0.8.0"
 dependencies = [
+ "configs",
  "i18n",
  "index",
  "platform",
@@ -7042,7 +7043,9 @@ name = "web"
 version = "0.8.0"
 dependencies = [
  "aho-corasick",
+ "i18n",
  "project",
+ "serde_json",
  "tree-sitter",
  "tree-sitter-python",
 ]

@@ -84,6 +84,9 @@ impl Workspace {
                     Err(e) => e,
                 }
             }
+            TemplateEvent::Live => {
+                self.net_action(keymap::Action::LivePage, window, cx);
+            }
             TemplateEvent::Browser(html) => {
                 let opened = super::export_ui::temp_page(html).and_then(|p| crate::links::open_report(cx, &p));
                 self.status = opened.map_or_else(|e| e, |()| tr("The page is open in your browser").into());

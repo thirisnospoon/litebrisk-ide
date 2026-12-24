@@ -18,8 +18,9 @@ use super::{BottomTool, Workspace};
 use crate::editor::Editor;
 use crate::theme::{mono_font, ui_px, Theme};
 use gpui::prelude::*;
-use gpui::{div, px, uniform_list, Context, Entity, EventEmitter, FocusHandle, KeyDownEvent, ScrollStrategy, UniformListScrollHandle, Window};
+use gpui::{div, px, uniform_list, Context, Entity, EventEmitter, FocusHandle, Focusable as _, KeyDownEvent, ScrollStrategy, UniformListScrollHandle, Window};
 use i18n::{tr, trf};
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use web::{Index, Loc, Ref};
@@ -217,14 +218,14 @@ impl Workspace {
             });
             let methods = if r.methods.is_empty() { vec![String::new()] } else { r.methods.clone() };
             for m in methods {
-                let (p, fw) = (r.path.clone(), r.framework);
+                let route = r.clone();
                 let label =
                     if r.methods.len() > 1 { trf("Generate HTTP Request ({method})", &[("method", &m)]) } else { tr("Generate HTTP Request").to_string() };
                 sub.push(Entry::Item {
                     label,
                     shortcut: String::new(),
                     enabled: true,
-                    run: Rc::new(move |this: &mut Workspace, window, cx| this.http_generate(&m, &p, fw, window, cx)),
+                    run: Rc::new(move |this: &mut Workspace, window, cx| this.http_generate(&m, &route, window, cx)),
                 });
             }
             let shown = r.clone();
@@ -265,14 +266,7 @@ impl Workspace {
         if self.bottom != Some(BottomTool::Endpoints) {
             self.toggle_bottom(BottomTool::Endpoints, window, cx);
         }
-        let at = (r.path.clone(), r.methods.clone(), r.at.clone());
-        model.update(cx, |m, cx| {
-            if let Some(i) = m.index.as_ref().and_then(|idx| idx.routes.iter().position(|x| x.path == at.0 && x.methods == at.1 && x.at == at.2)) {
-                m.selected = i;
-                m.scroll.scroll_to_item(i, ScrollStrategy::Center);
-            }
-            cx.notify();
-        });
+        model.update(cx, |m, cx| m.show(r, cx));
     }
 
     /// The editor, its file, text and caret (or `at`) as a byte offset.
@@ -498,8 +492,18 @@ impl Endpoints {
     #[cfg(feature = "smoke")]
     pub fn select(&self, i: usize, cx: &mut gpui::App) {
         if let Some(m) = &self.model {
-            m.update(cx, |m, _| m.selected = i);
+            m.update(cx, |m, _| m.select_route(i));
         }
+    }
+
+    #[cfg(feature = "smoke")]
+    pub fn smoke_model(&self) -> Option<Entity<EndpointsModel>> {
+        self.model.clone()
+    }
+
+    /// The filter, while the window is on screen.
+    pub(super) fn field(&self, cx: &gpui::App) -> Option<Entity<Editor>> {
+        self.model.as_ref().map(|m| m.read(cx).filter.clone())
     }
 }
 
@@ -513,6 +517,8 @@ pub enum EndpointsEvent {
     FocusEditor,
     /// Right click on a route: its menu at this point.
     Menu(Box<web::Route>, gpui::Point<gpui::Pixels>),
+    /// The page of the whole API: where to take it from, at this point.
+    Api(gpui::Point<gpui::Pixels>),
 }
 
 /// What a key in the Endpoints window did.
@@ -524,14 +530,62 @@ pub enum EndpointsKey {
     Then(EndpointsEvent),
 }
 
-/// The routes of the project's last web index, and the window that lists them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+enum Line {
+    /// A file that declares routes, and how many of them are shown.
+    File(PathBuf, usize),
+    /// By its number in the index.
+    Route(usize),
+}
+
+/// The routes of the project's last web index, and the window that lists them by the file
+/// that declares them.
 pub struct EndpointsModel {
     root: PathBuf,
     focus: FocusHandle,
     /// `None` until the first scan ends.
     index: Option<Arc<Index>>,
+    filter: Entity<Editor>,
+    /// Only routes of this method.
+    method: Option<String>,
+    /// Files whose routes are hidden.
+    folded: HashSet<PathBuf>,
+    lines: Vec<Line>,
+    /// A line.
     selected: usize,
     scroll: UniformListScrollHandle,
+}
+
+/// Whether a route answers `method`; one that does not say answers any.
+fn answers(r: &web::Route, method: &str) -> bool {
+    r.methods.is_empty() || r.methods.iter().any(|m| m == method)
+}
+
+/// The lines for the routes that pass the filters: `words` are looked for in the path, the
+/// name and the handler. Files come in the order of their first route.
+fn endpoint_lines(routes: &[web::Route], words: &str, method: Option<&str>, folded: &HashSet<PathBuf>) -> Vec<Line> {
+    let words: Vec<String> = words.split_whitespace().map(str::to_lowercase).collect();
+    let mut files: Vec<(&PathBuf, Vec<usize>)> = Vec::new();
+    let mut of: HashMap<&PathBuf, usize> = HashMap::new();
+    for (i, r) in routes.iter().enumerate() {
+        let text = || format!("{} {} {} {}", r.methods.join(" "), r.path, r.name.as_deref().unwrap_or(""), r.handler).to_lowercase();
+        if method.is_some_and(|m| !answers(r, m)) || !words.is_empty() && { let t = text(); !words.iter().all(|w| t.contains(w.as_str())) } {
+            continue;
+        }
+        let at = *of.entry(&r.at.path).or_insert_with(|| {
+            files.push((&r.at.path, Vec::new()));
+            files.len() - 1
+        });
+        files[at].1.push(i);
+    }
+    let mut out = Vec::new();
+    for (path, routes) in files {
+        out.push(Line::File(path.clone(), routes.len()));
+        if !folded.contains(path) {
+            out.extend(routes.into_iter().map(Line::Route));
+        }
+    }
+    out
 }
 
 impl EventEmitter<EndpointsEvent> for EndpointsModel {}
@@ -539,34 +593,166 @@ impl EventEmitter<EndpointsEvent> for EndpointsModel {}
 impl EndpointsModel {
     /// The window for the project at `root`, with the index scanned so far; `focus` is the
     /// tool window's.
-    pub fn new(root: PathBuf, focus: FocusHandle, index: Option<Arc<Index>>) -> Self {
-        Self { root, focus, index, selected: 0, scroll: UniformListScrollHandle::new() }
+    pub fn new(root: PathBuf, focus: FocusHandle, index: Option<Arc<Index>>, cx: &mut Context<Self>) -> Self {
+        let filter = cx.new(|cx| {
+            let mut e = Editor::scratch("", cx);
+            e.is_field = true;
+            e.buffer.auto_pairs = false;
+            e
+        });
+        cx.observe(&filter, |this: &mut Self, _, cx| this.list(cx)).detach();
+        let mut m = Self { root, focus, index, filter, method: None, folded: HashSet::new(), lines: Vec::new(), selected: 0, scroll: UniformListScrollHandle::new() };
+        m.list(cx);
+        m
     }
 
     pub fn set_index(&mut self, idx: Arc<Index>, cx: &mut Context<Self>) {
-        self.selected = self.selected.min(idx.routes.len().saturating_sub(1));
+        // Another scan gives other numbers.
+        let was = self.route().cloned();
         self.index = Some(idx);
+        if self.method.as_ref().is_some_and(|m| !self.methods().contains(m)) {
+            self.method = None;
+        }
+        self.list(cx);
+        if let Some(i) = was.and_then(|r| self.number_of(&r)) {
+            self.select_route(i);
+        }
         cx.notify();
     }
 
-    fn count(&self) -> usize {
-        self.index.as_ref().map(|x| x.routes.len()).unwrap_or(0)
+    fn routes(&self) -> &[web::Route] {
+        self.index.as_ref().map_or(&[], |x| &x.routes)
     }
 
-    /// Selects route `i` and returns where its view is.
+    fn number_of(&self, r: &web::Route) -> Option<usize> {
+        let all = self.routes();
+        let same = |x: &&web::Route| x.path == r.path && x.methods == r.methods && x.at.path == r.at.path;
+        all.iter().position(|x| same(&x) && x.at == r.at).or_else(|| all.iter().position(|x| same(&x)))
+    }
+
+    /// The selected route.
+    fn route(&self) -> Option<&web::Route> {
+        match self.lines.get(self.selected)? {
+            Line::Route(i) => self.routes().get(*i),
+            Line::File(..) => None,
+        }
+    }
+
+    /// The methods the project's routes answer, the usual ones first.
+    fn methods(&self) -> Vec<String> {
+        const USUAL: [&str; 5] = ["GET", "POST", "PUT", "PATCH", "DELETE"];
+        let mut all: Vec<String> = self.routes().iter().flat_map(|r| r.methods.iter().cloned()).collect::<std::collections::BTreeSet<_>>().into_iter().collect();
+        all.sort_by_key(|m| USUAL.iter().position(|u| u == m).unwrap_or(USUAL.len()));
+        all
+    }
+
+    /// Makes the lines again, with the same one selected.
+    fn list(&mut self, cx: &mut Context<Self>) {
+        let words = self.filter.read(cx).text_string();
+        let lines = endpoint_lines(self.routes(), &words, self.method.as_deref(), &self.folded);
+        if lines == self.lines {
+            return;
+        }
+        let was = self.lines.get(self.selected).cloned();
+        self.lines = lines;
+        let first = self.lines.iter().position(|l| matches!(l, Line::Route(_))).unwrap_or(0);
+        self.selected = match was {
+            Some(Line::File(p, _)) => self.lines.iter().position(|l| matches!(l, Line::File(x, _) if *x == p)),
+            Some(l) => self.lines.iter().position(|x| *x == l),
+            None => None,
+        }
+        .unwrap_or(first);
+        cx.notify();
+    }
+
+    /// Selects route `i` when it is listed.
+    fn select_route(&mut self, i: usize) {
+        if let Some(at) = self.lines.iter().position(|l| *l == Line::Route(i)) {
+            self.selected = at;
+        }
+    }
+
+    /// Selects a route, whatever hides it.
+    fn show(&mut self, r: &web::Route, cx: &mut Context<Self>) {
+        let Some(i) = self.number_of(r) else { return };
+        self.folded.remove(&r.at.path);
+        self.list(cx);
+        if !self.lines.contains(&Line::Route(i)) {
+            self.method = None;
+            self.filter.update(cx, |e, cx| {
+                let all = 0..e.buffer.len_chars();
+                e.buffer.replace_ranges(vec![(all, String::new())]);
+                cx.notify();
+            });
+            self.list(cx);
+        }
+        self.select_route(i);
+        self.scroll.scroll_to_item(self.selected, ScrollStrategy::Center);
+        cx.notify();
+    }
+
+    fn fold(&mut self, path: PathBuf, fold: bool, cx: &mut Context<Self>) {
+        if fold {
+            self.folded.insert(path.clone());
+        } else {
+            self.folded.remove(&path);
+        }
+        self.list(cx);
+        if let Some(i) = self.lines.iter().position(|l| matches!(l, Line::File(p, _) if *p == path)) {
+            self.selected = i;
+        }
+        cx.notify();
+    }
+
+    /// Selects a line: a route says where its view is, a file folds or unfolds.
     fn activate(&mut self, i: usize, cx: &mut Context<Self>) -> Option<EndpointsEvent> {
-        let r = self.index.as_ref()?.routes.get(i)?;
-        let l = r.handler_at.clone().unwrap_or_else(|| r.at.clone());
         self.selected = i;
         cx.notify();
-        Some(EndpointsEvent::Open(l))
+        match self.lines.get(i)?.clone() {
+            Line::File(p, _) => {
+                let fold = !self.folded.contains(&p);
+                self.fold(p, fold, cx);
+                None
+            }
+            Line::Route(_) => self.route().map(|r| EndpointsEvent::Open(r.handler_at.clone().unwrap_or_else(|| r.at.clone()))),
+        }
+    }
+
+    /// What is listed, for the smokes: `urls.py 2`, `GET /items`.
+    #[cfg(feature = "smoke")]
+    pub fn smoke_lines(&self) -> Vec<String> {
+        let line = |l: &Line| match l {
+            Line::File(p, n) => format!("{} {n}", p.strip_prefix(&self.root).unwrap_or(p).to_string_lossy().replace('\\', "/")),
+            Line::Route(i) => route_label(&self.routes()[*i]),
+        };
+        self.lines.iter().map(line).collect()
+    }
+
+    #[cfg(feature = "smoke")]
+    pub fn smoke_filter(&mut self, words: &str, method: Option<&str>, cx: &mut Context<Self>) {
+        self.method = method.map(str::to_string);
+        self.filter.update(cx, |e, cx| {
+            let all = 0..e.buffer.len_chars();
+            e.buffer.replace_ranges(vec![(all, words.into())]);
+            cx.notify();
+        });
+        self.list(cx);
     }
 
     /// A key pressed with the window focused and no modifier held.
     pub fn key(&mut self, key: &str, cx: &mut Context<Self>) -> EndpointsKey {
-        let n = self.count();
+        let n = self.lines.len();
         let sel = self.selected;
         match key {
+            "left" | "right" if n > 0 => {
+                let path = match &self.lines[sel.min(n - 1)] {
+                    Line::File(p, _) => Some(p.clone()),
+                    Line::Route(_) => self.route().map(|r| r.at.path.clone()),
+                };
+                if let Some(p) = path {
+                    self.fold(p, key == "left", cx);
+                }
+            }
             "up" | "down" if n > 0 => {
                 self.selected = if key == "up" { sel.saturating_sub(1) } else { (sel + 1).min(n - 1) };
                 self.scroll.scroll_to_item(self.selected, ScrollStrategy::Top);
@@ -584,53 +770,62 @@ impl EndpointsModel {
     }
 
     fn row(&self, i: usize, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        let r = self.index.as_ref()?.routes.get(i)?;
+        let line = self.lines.get(i)?;
         let sel = self.selected == i;
         let rel = |p: &Path| p.strip_prefix(&self.root).unwrap_or(p).to_string_lossy().replace('\\', "/");
-        let methods = if r.methods.is_empty() { "ANY".to_string() } else { r.methods.join(" ") };
-        let color = match r.methods.first().map(String::as_str) {
-            Some("GET") | None => Theme::syntax(syntax::Highlight::String),
-            Some("POST") => Theme::syntax(syntax::Highlight::Keyword),
-            Some("DELETE") => Theme::error(),
-            _ => Theme::syntax(syntax::Highlight::Number),
+        let row = div()
+            .id(("endpoint-row", i))
+            .w_full()
+            .h(ui_px(22.))
+            .flex()
+            .items_center()
+            .gap(px(10.))
+            .pl(px(12.))
+            .whitespace_nowrap()
+            .overflow_hidden()
+            .cursor_pointer()
+            .when(sel, |d| d.bg(Theme::selection_row()))
+            .when(!sel, |d| d.hover(|s| s.bg(Theme::hover_row())))
+            .on_mouse_down(
+                gpui::MouseButton::Left,
+                cx.listener(move |this, _, w, cx| {
+                    w.focus(&this.focus);
+                    if let Some(ev) = this.activate(i, cx) {
+                        cx.emit(ev);
+                    }
+                }),
+            );
+        let r = match line {
+            Line::Route(at) => self.routes().get(*at)?,
+            Line::File(path, n) => {
+                let icon = if self.folded.contains(path) { "chevron-right" } else { "chevron-down" };
+                return Some(
+                    row.gap(px(6.))
+                        .child(crate::icons::ui_icon(icon, 12., Theme::text_muted()))
+                        .child(div().font_weight(gpui::FontWeight::SEMIBOLD).text_color(Theme::text()).child(rel(path)))
+                        .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(n.to_string()))
+                        .into_any_element(),
+                );
+            }
         };
+        let methods = if r.methods.is_empty() { "ANY".to_string() } else { r.methods.join(" ") };
+        let color = method_color(r.methods.first().map_or("", String::as_str));
         let place = r.handler_at.as_ref().unwrap_or(&r.at);
         let detail = format!("{}  {}:{}", r.name.clone().unwrap_or_else(|| r.handler.clone()), rel(&place.path), place.line + 1);
         Some(
-            div()
-                .id(("endpoint-row", i))
-                .w_full()
-                .h(ui_px(22.))
-                .flex()
-                .items_center()
-                .gap(px(10.))
-                .pl(px(12.))
-                .whitespace_nowrap()
-                .overflow_hidden()
-                .cursor_pointer()
-                .when(sel, |d| d.bg(Theme::selection_row()))
-                .when(!sel, |d| d.hover(|s| s.bg(Theme::hover_row())))
-                .on_mouse_down(
-                    gpui::MouseButton::Left,
-                    cx.listener(move |this, _, w, cx| {
-                        w.focus(&this.focus);
-                        if let Some(ev) = this.activate(i, cx) {
-                            cx.emit(ev);
-                        }
-                    }),
-                )
+            row.pl(px(30.))
                 .on_mouse_down(
                     gpui::MouseButton::Right,
                     cx.listener(move |this, e: &gpui::MouseDownEvent, w, cx| {
                         w.focus(&this.focus);
                         this.selected = i;
-                        if let Some(r) = this.index.as_ref().and_then(|x| x.routes.get(i)) {
+                        if let Some(r) = this.route() {
                             cx.emit(EndpointsEvent::Menu(Box::new(r.clone()), e.position));
                         }
                         cx.notify();
                     }),
                 )
-                .child(div().w(px(84.)).flex_shrink_0().text_size(ui_px(11.5)).font_family(mono_font()).text_color(color).child(methods))
+                .child(div().min_w(ui_px(84.)).flex_shrink_0().text_size(ui_px(11.5)).font_family(mono_font()).text_color(color).child(methods))
                 .child(div().font_family(mono_font()).text_color(Theme::text()).child(r.path.clone()))
                 .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(detail))
                 .into_any_element(),
@@ -638,9 +833,19 @@ impl EndpointsModel {
     }
 }
 
+/// The color of a request method.
+pub(crate) fn method_color(method: &str) -> gpui::Hsla {
+    match method {
+        "GET" | "" => Theme::syntax(syntax::Highlight::String),
+        "POST" => Theme::syntax(syntax::Highlight::Keyword),
+        "DELETE" => Theme::error(),
+        _ => Theme::syntax(syntax::Highlight::Number),
+    }
+}
+
 impl Render for EndpointsModel {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let n = self.count();
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let n = self.routes().len();
         let summary = match &self.index {
             None => tr("Scanning…").to_string(),
             Some(idx) => {
@@ -650,6 +855,17 @@ impl Render for EndpointsModel {
                 format!("{count}{}", if fws.is_empty() { String::new() } else { format!(" · {}", fws.join(", ")) })
             }
         };
+        let focused = self.filter.read(cx).focus_handle(cx).is_focused(window);
+        let methods = self.methods();
+        let chips = methods.iter().filter(|_| methods.len() > 1).map(|m| {
+            let (m, on) = (m.clone(), self.method.as_ref() == Some(m));
+            crate::ui_kit::chip(gpui::SharedString::from(format!("endpoints-{m}")), m.clone(), on, false).h(ui_px(22.)).px(px(7.)).flex_shrink_0().text_size(ui_px(11.5)).on_click(cx.listener(move |this, _, _, cx| {
+                this.method = (this.method.as_ref() != Some(&m)).then(|| m.clone());
+                this.list(cx);
+                cx.notify();
+            }))
+        });
+        let chips: Vec<_> = chips.collect();
         let toolbar = div()
             .flex()
             .flex_shrink_0()
@@ -677,7 +893,17 @@ impl Render for EndpointsModel {
                     .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Rescan the project").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(EndpointsEvent::Rescan))),
             )
-            .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(summary));
+            .when(n > 0, |d| {
+                d.child(crate::ui_kit::editor_field(&self.filter, tr("Filter"), focused, false, crate::ui_kit::COMPACT_H, cx).w(ui_px(170.)))
+                    .children(chips)
+            })
+            .child(div().flex_1().min_w_0().truncate().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(summary))
+            .child(
+                crate::ui_kit::header_action("endpoints-api")
+                    .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Read and try the project's API by its OpenAPI schema").into())).into())
+                    .child(crate::icons::ui_icon("tw-api-docs", 14., Theme::text_muted()))
+                    .on_click(cx.listener(|_, e: &gpui::ClickEvent, _, cx| cx.emit(EndpointsEvent::Api(e.position())))),
+            );
         let empty = n == 0 && self.index.is_some();
         let list = div()
             .id("endpoints-list")
@@ -688,11 +914,12 @@ impl Render for EndpointsModel {
             .flex_col()
             .text_size(ui_px(13.))
             .when(empty, |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child(tr("No Django, FastAPI or Flask routes found in the project"))))
-            .when(n > 0, |d| {
+            .when(n > 0 && self.lines.is_empty(), |d| d.child(div().p(px(10.)).text_color(Theme::text_dim()).child(tr("No endpoint passes the filter"))))
+            .when(!self.lines.is_empty(), |d| {
                 d.child(
                     uniform_list(
                         "endpoint-rows",
-                        n,
+                        self.lines.len(),
                         cx.processor(|this, range: std::ops::Range<usize>, _window, cx| range.filter_map(|i| this.row(i, cx)).collect()),
                     )
                     .flex_1()
@@ -709,7 +936,7 @@ impl Workspace {
         if let Some(m) = &self.endpoints.model {
             return m.clone();
         }
-        let m = cx.new(|_| EndpointsModel::new(self.root.clone(), self.endpoints.focus.clone(), self.web.index.clone()));
+        let m = cx.new(|cx| EndpointsModel::new(self.root.clone(), self.endpoints.focus.clone(), self.web.index.clone(), cx));
         cx.subscribe_in(&m, window, |this, _, ev, window, cx| this.on_endpoints_event(ev, window, cx)).detach();
         self.endpoints.model = Some(m.clone());
         m
@@ -724,6 +951,7 @@ impl Workspace {
             }
             EndpointsEvent::FocusEditor => self.focus_editor(window, cx),
             EndpointsEvent::Menu(r, at) => self.endpoint_menu(r, *at, cx),
+            EndpointsEvent::Api(at) => self.api_sources_menu(*at, cx),
         }
         cx.notify();
     }
@@ -742,13 +970,13 @@ impl Workspace {
         // A route with several methods gets one entry per method.
         let methods = if r.methods.is_empty() { vec![String::new()] } else { r.methods.clone() };
         for m in methods {
-            let (path, fw) = (r.path.clone(), r.framework);
+            let route = r.clone();
             let label = if r.methods.len() > 1 { trf("Generate HTTP Request ({method})", &[("method", &m)]) } else { tr("Generate HTTP Request").to_string() };
             entries.push(Entry::Item {
                 label,
                 shortcut: String::new(),
                 enabled: true,
-                run: Rc::new(move |this: &mut Workspace, window, cx| this.http_generate(&m, &path, fw, window, cx)),
+                run: Rc::new(move |this: &mut Workspace, window, cx| this.http_generate(&m, &route, window, cx)),
             });
         }
         entries.push(Entry::Separator);
@@ -806,5 +1034,37 @@ pub(super) fn route_label(r: &web::Route) -> String {
         r.path.clone()
     } else {
         format!("{} {}", r.methods.join(", "), r.path)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn endpoints_are_listed_by_file() {
+        let route = |file: &str, methods: &[&str], path: &str| web::Route {
+            framework: web::Framework::FastApi,
+            methods: methods.iter().map(|m| m.to_string()).collect(),
+            path: path.into(),
+            name: None,
+            handler: "handler".into(),
+            at: web::Loc { path: file.into(), line: 0, col: 0 },
+            handler_at: None,
+        };
+        let all = [route("b.py", &["GET"], "/items"), route("a.py", &["POST"], "/users"), route("b.py", &["PUT", "PATCH"], "/items/{id}"), route("a.py", &[], "/any")];
+        let shown = |words: &str, method: Option<&str>, folded: &[&str]| -> String {
+            let folded = folded.iter().map(PathBuf::from).collect();
+            let line = |l: &Line| match l {
+                Line::File(p, n) => format!("{}:{n}", p.display()),
+                Line::Route(i) => i.to_string(),
+            };
+            endpoint_lines(&all, words, method, &folded).iter().map(line).collect::<Vec<_>>().join(" ")
+        };
+        assert_eq!(shown("", None, &[]), "b.py:2 0 2 a.py:2 1 3");
+        assert_eq!(shown("", None, &["b.py"]), "b.py:2 a.py:2 1 3");
+        assert_eq!(shown("ITEMS", None, &[]), "b.py:2 0 2");
+        assert_eq!(shown("", Some("PATCH"), &[]), "b.py:1 2 a.py:1 3", "a route that does not say answers any");
+        assert_eq!(shown("nothing", None, &[]), "");
     }
 }
