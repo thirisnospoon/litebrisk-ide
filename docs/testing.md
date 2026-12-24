@@ -685,7 +685,7 @@ Empty folder. Writes a FastAPI app with a router, `requests.http` and a test, th
 
 Folder: empty. Writes a small Django project (`mysite`, app `polls` with templates).
 
-Checks `Ctrl+B` on a template name in a view (expected `detail.html`), `Ctrl+Click` on `{% extends 'base.html' %}` (`base.html`) and on `{% url 'polls:detail' %}` (`urls.py:8`), Go to Related from `detail.html` to its view (`views.py:9`) and back, the Endpoints list (`/polls/`, `/polls/<int:pk>/`) and `Enter` on an endpoint (`views.py:8`, `def detail`). `=hold` leaves the window open.
+Checks `Ctrl+B` on a template name in a view (expected `detail.html`), `Ctrl+Click` on `{% extends 'base.html' %}` (`base.html`) and on `{% url 'polls:detail' %}` (`urls.py:8`), Go to Related from `detail.html` to its view (`views.py:9`) and back, the Endpoints list (`/polls/`, `/polls/<int:pk>/`) and `Enter` on an endpoint (`views.py:8`, `def detail`). Exits with code 1 when one of them leads elsewhere. `=hold` leaves the window open.
 
 ### `LITEBRISK_IDE_SMOKE_COVERAGE=1`
 

@@ -47,6 +47,10 @@ pub fn reference_at(text: &str, byte: usize) -> Option<String> {
 /// [`reference_at`] with the string's byte range (quotes excluded).
 pub fn reference_range_at(text: &str, byte: usize) -> Option<(String, std::ops::Range<usize>)> {
     let (s, r) = string_at(text, byte)?;
+    // `href="{% url 'detail' %}"`: a template's tag, not a file.
+    if s.contains("{%") || s.contains("{{") {
+        return None;
+    }
     if s.contains("://") || s.starts_with('#') || s.starts_with("data:") || s.starts_with("mailto:") {
         return None;
     }
@@ -464,6 +468,9 @@ mod tests {
         assert_eq!(reference_at(t, at("/logo")).as_deref(), Some("/logo.png"));
         assert_eq!(reference_at(t, at("img/bg")).as_deref(), Some("img/bg.png"));
         assert_eq!(reference_at(t, at("just")), None);
+        for t in ["<a href=\"{% url 'polls:detail' 1 %}\">", "<img src='{{ polls_logo }}'>"] {
+            assert_eq!(reference_at(t, t.find("polls").unwrap()), None, "{t}");
+        }
     }
 
     #[test]

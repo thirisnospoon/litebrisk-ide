@@ -58,6 +58,12 @@ impl Workspace {
                     Some(before.chars().count())
                 })
             };
+            let bad = std::cell::Cell::new(false);
+            let check = |step: &str, got: Option<String>, want: &str| {
+                let ok = got.as_deref() == Some(want);
+                bad.set(bad.get() || !ok);
+                eprintln!("smoke-web: {} {step} -> {got:?}", if ok { "ok" } else { "FAIL" });
+            };
             pause(800).await;
             let _ = this.update_in(cx, |this, window, cx| {
                 open_at(this, "polls/views.py", "\"polls/detail.html", window, cx);
@@ -65,7 +71,7 @@ impl Workspace {
             });
             pause(1500).await;
             let _ = this.update_in(cx, |this, window, cx| {
-                eprintln!("smoke-web: Ctrl+B on the template name -> {:?}", here(this, cx));
+                check("Ctrl+B on the template name", here(this, cx), "detail.html:1:1");
                 // Ctrl+Click on {% extends 'base.html' %} in the template just opened.
                 if let Some(pos) = open_at(this, "polls/templates/polls/detail.html", "'base.html", window, cx) {
                     let ed = this.active_editor().unwrap().clone();
@@ -74,7 +80,7 @@ impl Workspace {
             });
             pause(600).await;
             let _ = this.update_in(cx, |this, window, cx| {
-                eprintln!("smoke-web: Ctrl+Click on extends -> {:?}", here(this, cx));
+                check("Ctrl+Click on extends", here(this, cx), "base.html:1:1");
                 if let Some(pos) = open_at(this, "polls/templates/polls/index.html", "'polls:detail", window, cx) {
                     let ed = this.active_editor().unwrap().clone();
                     ed.update(cx, |_, cx| cx.emit(EditorEvent::CtrlClick(pos)));
@@ -82,20 +88,20 @@ impl Workspace {
             });
             pause(600).await;
             let _ = this.update_in(cx, |this, window, cx| {
-                eprintln!("smoke-web: Ctrl+Click on {{% url 'polls:detail' %}} -> {:?}", here(this, cx));
+                check("Ctrl+Click on {% url 'polls:detail' %}", here(this, cx), "urls.py:8:5");
                 open_at(this, "polls/templates/polls/detail.html", "{#", window, cx);
                 this.dispatch(Action::GotoRelated, window, cx);
             });
             pause(600).await;
             let _ = this.update_in(cx, |this, window, cx| {
-                eprintln!("smoke-web: Go to Related from detail.html -> {:?}", here(this, cx));
+                check("Go to Related from detail.html", here(this, cx), "views.py:9:29");
                 // From the view back to its template.
                 open_at(this, "polls/views.py", "{\"pk\"", window, cx);
                 this.dispatch(Action::GotoRelated, window, cx);
             });
             pause(600).await;
             let _ = this.update_in(cx, |this, window, cx| {
-                eprintln!("smoke-web: Go to Related from the view -> {:?}", here(this, cx));
+                check("Go to Related from the view", here(this, cx), "detail.html:1:1");
                 this.dispatch(Action::ToggleEndpointsWindow, window, cx);
             });
             pause(800).await;
@@ -110,8 +116,11 @@ impl Workspace {
                 this.endpoints.select(1, cx);
                 window.focus(&this.endpoints.focus);
                 this.smoke_press("enter", window, cx);
-                eprintln!("smoke-web: Enter on the second endpoint -> {:?}", here(this, cx));
+                check("Enter on the second endpoint", here(this, cx), "views.py:8:5");
                 if std::env::var("LITEBRISK_IDE_SMOKE_WEBNAV").as_deref() != Ok("hold") {
+                    if bad.get() {
+                        std::process::exit(1);
+                    }
                     cx.quit();
                 }
             });
