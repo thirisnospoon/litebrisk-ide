@@ -24,7 +24,7 @@ const TESTS: &str = "import unittest\n\n\nclass TestShop(unittest.TestCase):\n  
 const SERVE: &str = "import http.server\ns = http.server.ThreadingHTTPServer(('127.0.0.1', 0), http.server.SimpleHTTPRequestHandler)\nopen('port.txt', 'w').write(str(s.server_port))\ns.serve_forever()\n";
 const SLOW: &str = "import time\n\n\ndef wait(s):\n    time.sleep(s)\n\n\nclass Job:\n    @staticmethod\n    def run():\n        wait(0.3)\n\n\nJob.run()\n";
 
-async fn wait(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext, until: impl Fn(&Workspace, &gpui::App) -> bool) -> bool {
+pub(super) async fn wait(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext, until: impl Fn(&Workspace, &gpui::App) -> bool) -> bool {
     for _ in 0..400 {
         if this.update(cx, |t, cx| until(t, cx)).unwrap_or(false) {
             return true;
@@ -34,7 +34,7 @@ async fn wait(this: &WeakEntity<Workspace>, cx: &mut AsyncWindowContext, until: 
     false
 }
 
-fn paused(d: &Entity<DebugModel>, cx: &gpui::App) -> bool {
+pub(super) fn paused(d: &Entity<DebugModel>, cx: &gpui::App) -> bool {
     let d = d.read(cx);
     matches!(d.state(), Some(State::Paused(_))) && !d.frames.is_empty()
 }

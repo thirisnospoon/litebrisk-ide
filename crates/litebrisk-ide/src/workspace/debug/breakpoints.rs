@@ -37,7 +37,7 @@ impl Workspace {
         let mut list = Vec::new();
         for (p, bps) in self.all_breakpoints(cx) {
             let rel = p.strip_prefix(&self.root).unwrap_or(&p).to_string_lossy().replace('\\', "/");
-            for (line, b) in bps {
+            for (line, b) in bps.into_iter().filter_map(|(line, b)| Some((line, b.ended(None)?))) {
                 list.push(json!({"path": rel, "line": line, "condition": b.condition, "log": b.log, "hits": b.hits, "enabled": b.enabled}));
             }
         }
@@ -181,6 +181,7 @@ impl Workspace {
     pub(in crate::workspace) fn edit_breakpoint(&mut self, ed: Entity<Editor>, line: usize, cx: &mut Context<Self>) {
         let cond = ed.read(cx).breakpoint_list().into_iter().find(|(l, _)| *l == line).and_then(|(_, b)| b.condition).unwrap_or_default();
         self.debug_edit = Some((ed, line));
+        self.debugs.prints.first = false;
         self.open_popup(PopupKind::BreakpointCondition);
         if let Some(p) = self.popup.as_mut() {
             p.query = cond;
@@ -198,6 +199,13 @@ impl Workspace {
             target: Target::BpCondition(q.to_string()),
         }];
         if !q.is_empty() {
+            let print = PopupItem {
+                label: trf("Print until the program ends: {message}", &[("message", q)]),
+                detail: tr("now or in the next run; the file stays as it is").into(),
+                hint: String::new(),
+                target: Target::BpPrint(q.to_string()),
+            };
+            v.insert(if self.debugs.prints.first { 0 } else { v.len() }, print);
             v.push(PopupItem {
                 label: trf("Log instead of stopping: {message}", &[("message", q)]),
                 detail: tr("{expr} is replaced by its value").into(),
@@ -219,10 +227,12 @@ impl Workspace {
                     |b| {
                         b.log = Some(m);
                         b.condition = None;
+                        b.temporary = None;
                     },
                     cx,
                 )
             }),
+            Target::BpPrint(typed) => self.print_until_end(&ed, line, &typed, cx),
             Target::BpRemove if ed.read(cx).breakpoint_list().iter().any(|(l, _)| *l == line) => {
                 ed.update(cx, |e, cx| e.toggle_breakpoint(line, cx));
             }
@@ -304,11 +314,21 @@ impl Workspace {
     pub(in crate::workspace) fn set_exception_breakpoints(&mut self, raised: bool, uncaught: bool, cx: &mut Context<Self>) {
         self.debugs.breakpoints.as_mut(cx).exc_raised = raised;
         self.debugs.breakpoints.as_mut(cx).exc_uncaught = uncaught;
-        save_exc(&self.root, raised, uncaught, &self.debugs.breakpoints.read(cx).exc_classes);
+        self.exception_breakpoints_changed(cx);
+    }
+
+    fn exception_breakpoints_changed(&mut self, cx: &mut Context<Self>) {
+        save_exc(&self.root, self.debugs.breakpoints.read(cx));
         for d in self.debugs.list.clone() {
             d.update(cx, |d, cx| d.send_exception_breakpoints(cx));
         }
         cx.notify();
+    }
+
+    /// Ignore library files of "On raised exceptions".
+    pub(in crate::workspace) fn set_ignore_libraries(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.debugs.breakpoints.as_mut(cx).exc_ignore_libraries = on;
+        self.exception_breakpoints_changed(cx);
     }
 
     /// A class exception breakpoint changed: save and tell a running debugger.
@@ -696,6 +716,7 @@ impl Workspace {
                     .child(flag("bp-class-enabled", c.enabled, i18n::mark("Enabled"), |c| c.enabled = !c.enabled))
                     .child(flag("bp-class-raise", c.raised, i18n::mark("On raise (even when handled)"), |c| c.raised = !c.raised))
                     .child(flag("bp-class-uncaught", c.uncaught, i18n::mark("On termination (uncaught)"), |c| c.uncaught = !c.uncaught))
+                    .child(flag("bp-class-libraries", c.ignore_libraries, i18n::mark("Ignore library files"), |c| c.ignore_libraries = !c.ignore_libraries))
                     .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(tr("A built-in name (ValueError) or the full name of an importable class (mypkg.errors.MyError); its subclasses stop too. A class defined in the script being run cannot be found by debugpy.")))
                     .into_any_element()
             }
@@ -709,6 +730,21 @@ impl Workspace {
                         .text_color(Theme::text_muted())
                         .child(tr("Stop wherever an exception is raised, even if a try block handles it (debugpy filter \"raised\").")),
                 )
+                .child({
+                    let on = self.debugs.breakpoints.read(cx).exc_ignore_libraries;
+                    div()
+                        .id("bp-raised-libraries")
+                        .flex()
+                        .items_center()
+                        .gap(px(8.))
+                        .cursor_pointer()
+                        .child(check(on))
+                        .child(tr("Ignore library files"))
+                        .on_click(cx.listener(move |this, _, _, cx| this.set_ignore_libraries(!on, cx)))
+                })
+                .child(div().text_size(ui_px(12.)).text_color(Theme::text_dim()).child(tr(
+                    "Stop only on exceptions the project's own code raises. One that a library raises still stops the program when nothing handles it and \"On uncaught exceptions\" is on.",
+                )))
                 .into_any_element(),
             Some(BpRow::Uncaught) => div()
                 .flex()

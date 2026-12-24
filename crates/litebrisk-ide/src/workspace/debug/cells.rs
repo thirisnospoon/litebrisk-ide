@@ -8,7 +8,7 @@ use i18n::{tr, trf};
 
 impl Workspace {
     /// The cell that ran as `path`.
-    pub(super) fn cell_of(&self, path: &Path, cx: &gpui::App) -> Option<(Entity<NotebookView>, Entity<Editor>)> {
+    pub(in crate::workspace) fn cell_of(&self, path: &Path, cx: &gpui::App) -> Option<(Entity<NotebookView>, Entity<Editor>)> {
         self.notebooks().find_map(|nb| nb.read(cx).debugged_cells().find(|(p, ..)| *p == path).map(|(_, _, e)| (nb.clone(), e.clone())))
     }
 

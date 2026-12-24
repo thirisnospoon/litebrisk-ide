@@ -145,6 +145,55 @@ fn debug_a_script() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Stopped on an exception a library raised: where it was raised, and a snapshot of the state.
+#[test]
+fn a_snapshot_of_a_failure() {
+    let Some(py) = python() else { return platform::skip_test("python", "a_snapshot_of_a_failure") };
+    let Ok(cmd) = adapter_command(&py) else { return platform::skip_test("debugpy", "a_snapshot_of_a_failure") };
+    let dir = std::env::temp_dir().join(format!("litebrisk dap ї-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let script = dir.join("prog.py");
+    std::fs::write(&script, "import json\n\ndef total(rows, password):\n    deep = {'a': {'b': {'c': {'d': {'e': 1}}}}}\n    many = list(range(5000))\n    json.loads('{bad')\n\ntotal(['чай', None], 'hunter-two')\n").unwrap();
+    let (client, mut events) = Client::start(&cmd.program, &cmd.args, &dir, &[]).expect("adapter");
+    let (etx, erx) = std_mpsc::channel();
+    std::thread::spawn(move || while block_on(events.next()).is_some_and(|e| etx.send(e).is_ok()) {});
+    let wait_for = |name: &str| -> Value {
+        loop {
+            match erx.recv_timeout(Duration::from_secs(90)).unwrap_or_else(|_| panic!("timed out waiting for {name}")) {
+                Event::Dap { event, body } if event == name => return body,
+                Event::AdapterExited => panic!("adapter exited waiting for {name}"),
+                _ => {}
+            }
+        }
+    };
+    let ask = |what: &str, args: Value| block_on(client.request(what, args)).unwrap().unwrap();
+    ask("initialize", initialize_args());
+    let launch = client.request("launch", launch_args(&Launch { python: py, target: script.to_string_lossy().into(), cwd: dir.clone(), just_my_code: true, ..Default::default() }));
+    wait_for("initialized");
+    ask("setExceptionBreakpoints", exceptions::exception_args(false, true, true, &[]));
+    ask("configurationDone", json!({}));
+    block_on(launch).unwrap().unwrap();
+    let stopped = wait_for("stopped");
+    let frames = parse_frames(&ask("stackTrace", json!({"threadId": stopped["threadId"]})));
+    let reply = ask("evaluate", json!({"expression": exceptions::RAISED, "frameId": frames[0].id, "context": "clipboard"}));
+    let raised = exceptions::raised(reply["result"].as_str().unwrap()).unwrap();
+    assert!(raised.file.ends_with("decoder.py") && raised.classes.contains(&"ValueError".to_string()), "{raised:?}");
+
+    let shot = block_on(snapshot::collect(&client, &frames, &|p| std::fs::read_to_string(p).ok()));
+    let total = &shot[0];
+    assert_eq!((total.name.as_str(), total.source[total.line - total.first].trim()), ("total", "json.loads('{bad')"));
+    let var = |name: &str| total.variables.iter().find(|v| v.name == name).unwrap_or_else(|| panic!("{name}: {:?}", total.variables));
+    assert!(var("rows").items.iter().any(|v| v.value.contains("чай")), "{:?}", var("rows"));
+    assert!(var("many").more && var("many").items.len() < 200);
+    let mut s = snapshot::Snapshot::new("prog".into(), "now".into(), "3".into(), "JSONDecodeError".into(), shot);
+    s.hide(&snapshot::Hide { name: &|n| n == "password", text: &|t| (t.to_string(), Vec::new()), paths: &|t| t.to_string() });
+    let json = s.to_json().unwrap();
+    assert!(!json.contains("hunter-two"), "{json}");
+    assert_eq!(snapshot::Snapshot::parse(&json).unwrap(), s);
+    let _ = block_on(client.request("disconnect", json!({"terminateDebuggee": true})));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn python_processes_filter() {
     let ps = "12\tC:\\Py\\python.exe app.py --x\n13\t\"C:\\Program Files\\Py\\pythonw.exe\" gui.pyw\n14\tpython -m debugpy.adapter\n15\tnode server.js\n16\t/usr/bin/python3 worker.py\nbad line\n17\tpython own.py\n";

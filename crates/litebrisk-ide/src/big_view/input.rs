@@ -307,6 +307,26 @@ impl BigView {
         cx.notify();
     }
 
+    /// The caret goes to a line that is not selected, as in the editor.
+    pub(super) fn on_right_click(&mut self, e: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        window.focus(&self.focus);
+        let Some(at) = self.place_at(e.position) else { return };
+        if !self.selection().range().contains(&at) {
+            self.select(Selection::caret(at));
+        }
+        cx.emit(BigEvent::Menu(e.position));
+        cx.notify();
+    }
+
+    /// The text of the caret's line, less the end of one that is very long.
+    pub fn caret_line_text(&self) -> Option<String> {
+        const LONGEST: usize = 64 << 10;
+        let s = self.source()?;
+        let head = self.selection().head;
+        let start = s.line_start(head);
+        Some(s.text(start..s.line_end(head).min(start + LONGEST)))
+    }
+
     // --- The clipboard ------------------------------------------------------------------------
 
     /// The selected text, or the caret's line; only the shown lines of a filtered log.

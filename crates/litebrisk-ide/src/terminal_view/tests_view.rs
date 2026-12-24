@@ -59,6 +59,8 @@ pub struct TestsOutcome {
     pub failures: Vec<super::TestFailure>,
     /// How often each test passed and failed, by node id.
     pub outcomes: Vec<(String, usize, usize)>,
+    /// The variables of the run on top of those of the IDE.
+    pub env: std::collections::HashMap<String, String>,
 }
 
 /// The runs of a repeated test become one result, the worst of them.
@@ -233,7 +235,7 @@ impl TestsView {
         if let Some(i) = first {
             self.select(i);
         }
-        TestsOutcome { summary, failed, count, results, failures: Vec::new(), outcomes }
+        TestsOutcome { summary, failed, count, results, failures: Vec::new(), outcomes, env: Default::default() }
     }
 
     /// Select a node, expanding its parents and scrolling it into view.
@@ -810,5 +812,6 @@ impl TerminalPanel {
             .text_size(px(super::FONT_SIZE))
             .children(lines)
             .children(self.render_repeat_link(t, cx))
+            .children(self.render_compare_link(t, cx))
     }
 }

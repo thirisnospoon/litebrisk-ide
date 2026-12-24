@@ -4,6 +4,7 @@
 mod bookmarks_ui;
 mod bookmarks_window;
 pub(crate) mod budget_probe;
+mod call_graph_ui;
 mod clipboard_link_ui;
 mod clone_ui;
 mod commit_checks_ui;
@@ -77,6 +78,7 @@ mod web_ui;
 // Markdown preview, HTTP Client and Compare Files.
 mod companion_ui;
 mod compare_ui;
+mod crash_test_ui;
 mod deploy_ui;
 mod file_job_ui;
 mod folder_compare_ui;
@@ -100,6 +102,9 @@ mod class_refactor_ui;
 mod code_vision_ui;
 mod coverage_ui;
 mod env_ui;
+mod last_good_ui;
+mod memory_search_ui;
+mod error_snapshot_ui;
 mod export_ui;
 pub(crate) mod config_ui;
 mod docstring_ui;
@@ -117,6 +122,7 @@ mod install_offer_ui;
 mod line_value_ui;
 mod live_ui;
 mod local_refs;
+mod log_source_ui;
 mod lsp_ui;
 mod main_menu;
 mod md_table_ui;
@@ -127,6 +133,7 @@ mod migrations_ui;
 mod notebook_lsp_ui;
 mod notebook_ui;
 mod open_ui;
+mod page_ui;
 mod picture_ui;
 mod power_ui;
 mod places_ui;
@@ -433,6 +440,8 @@ pub enum Tab {
     Remote(Entity<crate::remote_view::RemoteView>),
     /// An archive as a folder.
     Archive(Entity<crate::archive_view::ArchiveView>),
+    /// A report, an error snapshot.
+    Page(page_ui::Page),
 }
 
 impl Tab {
@@ -452,6 +461,7 @@ impl Tab {
             Tab::Graph(v) => v.entity_id(),
             Tab::Remote(v) => v.entity_id(),
             Tab::Archive(v) => v.entity_id(),
+            Tab::Page(p) => p.view.entity_id(),
         }
     }
 
@@ -474,6 +484,7 @@ impl Tab {
             Tab::Graph(v) => v.read(cx).focus_handle(cx),
             Tab::Remote(v) => v.read(cx).focus_handle(cx),
             Tab::Archive(v) => v.read(cx).focus_handle(cx),
+            Tab::Page(p) => p.focus.clone(),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -614,6 +625,7 @@ enum Target {
     BpCondition(String),
     /// Make the edited breakpoint a logpoint with this message.
     BpLog(String),
+    BpPrint(String),
     BpRemove,
     /// Compare With…: the file to compare the first one with.
     CompareWith(PathBuf),
@@ -784,6 +796,8 @@ pub struct Workspace {
     profile: profile_ui::Profiler,
     /// A profiled run whose stats come when its tab finishes.
     prof_pending: Option<profile_ui::Pending>,
+    call_graph: Option<call_graph_ui::CallGraph>,
+    log_source: Option<gpui::Task<()>>,
     /// Before launch steps in progress.
     before: Option<before_launch_ui::Chain>,
     /// Members of a Compound whose Before launch steps wait for their turn.
@@ -1191,6 +1205,8 @@ impl Workspace {
             balloons: Default::default(),
             profile: profile_ui::Profiler::new(cx),
             prof_pending: None,
+            call_graph: None,
+            log_source: None,
             before: None,
             before_members: Default::default(),
             before_passed: None,
@@ -2214,12 +2230,17 @@ impl Workspace {
             A::ToggleRunWindow | A::Run | A::RunContext | A::Rerun | A::RepeatFailure | A::SelectRunConfiguration | A::EditRunConfigurations => {
                 self.run_action(action, window, cx)
             }
+            A::ShowCallGraph => self.show_call_graph(window, cx),
+            A::SaveErrorSnapshot => self.take_error_snapshot(window, cx),
+            A::FindLogSource => self.find_source_of_line(window, cx),
             A::ShareError => self.share_error(window, cx),
+            A::CreateCrashTest => self.create_crash_test(window, cx),
             A::OpenRunServer => self.open_run_server(cx),
             A::AnalyzeStackTrace => self.analyze_stack_trace(window, cx),
             A::TestChanges => self.tests_for_changes(Default::default(), window, cx),
             A::RepeatTest => self.repeat_test(window, cx),
             A::SlowImports => self.slow_imports(window, cx),
+            A::FindMemoryLeaks => self.memory_search(window, cx),
             A::CompareSpeed => self.compare_speed(window, cx),
             A::FindUnusedCode => self.open_report(quality_ui::Report::Unused, window, cx),
             A::TypeCoverage => self.open_report(quality_ui::Report::Typed, window, cx),
@@ -2354,6 +2375,7 @@ impl Workspace {
             A::RecentLocations => self.recent_locations(cx),
             A::LastEditLocation => self.last_edit_location(window, cx),
             A::ToggleBreakpoint
+            | A::PrintUntilEnd
             | A::ViewBreakpoints
             | A::Debug
             | A::DebugContext
@@ -3010,7 +3032,7 @@ impl Workspace {
                         self.navigate_to(lsp_ui::NavPos { path, line, col }, window, cx);
                         self.focus_editor(window, cx);
                     }
-                    Some(t @ (Target::BpCondition(_) | Target::BpLog(_) | Target::BpRemove)) => self.pick_condition(t, window, cx),
+                    Some(t @ (Target::BpCondition(_) | Target::BpLog(_) | Target::BpPrint(_) | Target::BpRemove)) => self.pick_condition(t, window, cx),
                     Some(Target::Clip(i)) => {
                         self.focus_editor(window, cx);
                         if let (Some(t), Some(ed)) = (crate::editor::clipboard_history().get(i).cloned(), self.active_editor().cloned()) {
@@ -3507,6 +3529,7 @@ impl Workspace {
                     Tab::Folders(v) => (v.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
                     Tab::Remote(v) => (v.read(cx).title.clone(), "▤", Theme::hues().blue, None, false),
                     Tab::Archive(v) => (v.read(cx).title.clone(), "ft:archive", Theme::text_muted(), None, false),
+                    Tab::Page(p) => (p.title.to_string(), p.icon, Theme::hues().sand, None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
                     Tab::Graph(v) => (v.read(cx).title.clone(), "⊟", Theme::hues().blue, None, false),
                     Tab::Image(_) | Tab::Document(_) => {
@@ -4132,7 +4155,7 @@ impl Workspace {
             Target::NewScratch(_) => ("✎", Theme::text_muted()),
             Target::Place(..) => ("◷", Theme::text_muted()),
             Target::BpCondition(_) | Target::BpRemove => ("●", Theme::breakpoint()),
-            Target::BpLog(_) => ("●", Theme::warning()),
+            Target::BpLog(_) | Target::BpPrint(_) => ("●", Theme::warning()),
         };
         let branch_target = match &it.target {
             Target::Branch(b) => Some(b.clone()),

@@ -14,13 +14,15 @@ pub struct Breakpoint {
     pub hits: Option<String>,
     /// What the debugger said: None until a session reports, Some(false) = never stops.
     pub verified: Option<bool>,
+    /// "Print until the program ends": not stored, and gone with the program.
+    pub temporary: Option<Temporary>,
     /// Disabled in View Breakpoints: kept, drawn grey, not sent to the debugger.
     pub enabled: bool,
 }
 
 impl Breakpoint {
     pub fn new(condition: Option<String>) -> Self {
-        Self { condition, log: None, hits: None, verified: None, enabled: true }
+        Self { condition, log: None, hits: None, verified: None, temporary: None, enabled: true }
     }
 
     /// Logs instead of stopping.
@@ -28,10 +30,27 @@ impl Breakpoint {
         self.log.as_ref().is_some_and(|l| !l.trim().is_empty())
     }
 
+    /// It once `ids` (all without a list) of the temporary ones ended.
+    pub fn ended(self, ids: Option<&[u64]>) -> Option<Breakpoint> {
+        match self.temporary {
+            Some(t) if ids.is_none_or(|ids| ids.contains(&t.id)) => t.before.map(|b| *b),
+            _ => Some(self),
+        }
+    }
+
     /// Stops only sometimes: a condition or a hit count.
     pub fn is_conditional(&self) -> bool {
         [&self.condition, &self.hits].iter().any(|c| c.as_ref().is_some_and(|c| !c.trim().is_empty()))
     }
+}
+
+/// A breakpoint that prints until the program ends.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Temporary {
+    /// Tells it from others while its line moves.
+    pub id: u64,
+    /// The breakpoint its line had before.
+    pub before: Option<Box<Breakpoint>>,
 }
 
 #[derive(Default)]
@@ -139,6 +158,27 @@ impl Editor {
         cx.emit(EditorEvent::BreakpointsChanged);
         cx.notify();
         added
+    }
+
+    /// The temporary breakpoints among `ids` end, all of them without a list: their lines have
+    /// again what they had.
+    pub fn end_temporary(&mut self, ids: Option<&[u64]>, cx: &mut gpui::Context<Self>) {
+        self.sync_breakpoints();
+        let before = self.breakpoints.marks.clone();
+        self.breakpoints.marks = before.iter().filter_map(|(at, b)| Some((*at, b.clone().ended(ids)?))).collect();
+        if self.breakpoints.marks != before {
+            cx.emit(EditorEvent::BreakpointsChanged);
+            cx.notify();
+        }
+    }
+
+    /// What stands after a line that prints until the program ends.
+    pub(super) fn temporary_note(&self, line: usize) -> Option<gpui::SharedString> {
+        if self.breakpoints.marks.iter().all(|m| m.1.temporary.is_none()) {
+            return None;
+        }
+        let b = self.breakpoint_list().into_iter().find(|(l, b)| *l == line && b.temporary.is_some())?.1;
+        Some(trf("prints {message} until the program ends", &[("message", &b.log.unwrap_or_default())]).into())
     }
 
     /// The condition of the breakpoint on `line` (adds one if there is none).
@@ -278,6 +318,9 @@ impl Editor {
         }
         if let Some(l) = bp.log.as_ref().filter(|c| !c.trim().is_empty()) {
             v.push(trf("Logs: {message} (does not stop)", &[("message", l)]));
+        }
+        if bp.temporary.is_some() {
+            v.push(tr("Until the program ends").into());
         }
         if self.breakpoints_muted() {
             v.push(tr("Breakpoints are muted").into());

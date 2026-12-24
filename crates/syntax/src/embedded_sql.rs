@@ -438,7 +438,7 @@ fn percent_field(s: &str) -> Option<(usize, Option<String>)> {
 
 /// The escape at the start of `s`: its length and what it stands for (nothing for a line
 /// continued with a backslash). An unknown one stands for itself, as in Python.
-fn escape(s: &str) -> (usize, Option<char>) {
+pub(crate) fn escape(s: &str) -> (usize, Option<char>) {
     let mut it = s.chars();
     it.next();
     let hex = |n: usize| s.get(2..2 + n).and_then(|h| u32::from_str_radix(h, 16).ok()).and_then(char::from_u32);

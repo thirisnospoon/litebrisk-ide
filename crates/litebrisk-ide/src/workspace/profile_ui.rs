@@ -13,10 +13,11 @@ use gpui::prelude::*;
 use gpui::{div, px, App, Context, Entity, EventEmitter, FocusHandle, Window};
 use i18n::{mark, tr, trf};
 use keymap::Action;
-use run::profile::{self, Hint, Row, SortBy};
+use run::profile::{self, Hint, Profile, Row, SortBy};
 use run::RunKind;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::sync::Arc;
 use std::time::SystemTime;
 
 /// Rows shown at most (the slowest by the current sort come first).
@@ -27,9 +28,18 @@ const MAX_ROWS: usize = 1000;
 pub struct Profiler {
     pub focus: FocusHandle,
     model: Option<Entity<ProfileModel>>,
-    /// The Slow Imports tab is shown instead of the functions.
-    pub show_imports: bool,
+    pub view: ProfilerView,
     pub imports: super::slow_imports_ui::SlowImports,
+    pub memory: super::memory_search_ui::MemorySearch,
+}
+
+/// The tabs of the window.
+#[derive(Clone, Copy, Default, PartialEq)]
+pub(super) enum ProfilerView {
+    #[default]
+    Functions,
+    Imports,
+    Memory,
 }
 
 /// A tab of the Profiler's header.
@@ -50,7 +60,7 @@ pub(super) fn view_tab(id: &'static str, label: &'static str, on: bool) -> gpui:
 
 impl Profiler {
     pub fn new(cx: &mut Context<Workspace>) -> Self {
-        Self { focus: cx.focus_handle(), model: None, show_imports: false, imports: Default::default() }
+        Self { focus: cx.focus_handle(), model: None, view: Default::default(), imports: Default::default(), memory: Default::default() }
     }
 
     /// Whether there is a profile to show (the stripe button shows then).
@@ -74,6 +84,8 @@ pub enum ProfileEvent {
 
 /// One profiled run.
 struct Stats {
+    /// As measured, for the Call Graph; `rows` are its functions in the table's order.
+    profile: Arc<Profile>,
     rows: Vec<Row>,
     total: f64,
     /// The configuration that was profiled.
@@ -127,11 +139,11 @@ fn ms(s: f64) -> String {
     }
 }
 
-type Profiled = (Vec<Row>, f64, HashMap<String, Vec<Hint>>);
+type Profiled = (Arc<Profile>, HashMap<String, Vec<Hint>>);
 
-fn with_hints((rows, total): (Vec<Row>, f64)) -> Profiled {
-    let hints = profile::hints(&rows, total).into_iter().map(|(file, h)| (norm(file.as_ref()), h)).collect();
-    (rows, total, hints)
+fn with_hints(p: Profile) -> Profiled {
+    let hints = profile::hints(&p.rows, p.total).into_iter().map(|(file, h)| (norm(file.as_ref()), h)).collect();
+    (Arc::new(p), hints)
 }
 
 impl Workspace {
@@ -237,13 +249,15 @@ impl Workspace {
             let res = task.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 match res {
-                    Ok((rows, total, hints)) => {
+                    Ok((profile, hints)) => {
+                        let (rows, total) = (profile.rows.clone(), profile.total);
                         this.status =
                             trf("Profile of '{name}': {n} functions, {ms} ms", &[("name", &name), ("n", &rows.len().to_string()), ("ms", &ms(total))]);
                         let m = this.profile_model(window, cx);
-                        m.update(cx, |m, cx| m.set_stats(Stats { rows, total, name, hints, since }, cx));
+                        m.update(cx, |m, cx| m.set_stats(Stats { profile, rows, total, name, hints, since }, cx));
+                        this.redraw_call_graph(cx);
                         this.bottom = Some(BottomTool::Profiler);
-                        this.profile.show_imports = false;
+                        this.profile.view = ProfilerView::Functions;
                         this.push_all_profile_hints(cx);
                     }
                     Err(e) => this.show_toast(trf("Profile of '{name}': {e}", &[("name", &name), ("e", &e)]), true, cx),
@@ -252,6 +266,12 @@ impl Workspace {
             });
         })
         .detach();
+    }
+
+    /// The last profile and the name of its configuration.
+    pub(super) fn last_profile(&self, cx: &App) -> Option<(Arc<Profile>, String)> {
+        let s = self.profile.model.as_ref()?.read(cx).stats.as_ref()?;
+        Some((s.profile.clone(), s.name.clone()))
     }
 
     /// Show the last profile's times on an editor (or clear them).
@@ -315,17 +335,18 @@ impl Workspace {
     pub(super) fn toggle_profiler_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.profile_model(window, cx);
         self.toggle_bottom(BottomTool::Profiler, window, cx);
-        if self.bottom == Some(BottomTool::Profiler) && (self.profile.show_imports || self.profile.has_profile(cx)) {
+        if self.bottom == Some(BottomTool::Profiler) && (self.profile.view != ProfilerView::Functions || self.profile.has_profile(cx)) {
             window.focus(&self.profile.focus);
         }
         cx.notify();
     }
 
     pub(super) fn render_profiler(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui::AnyElement {
-        if self.profile.show_imports {
-            return self.render_slow_imports(cx);
+        match self.profile.view {
+            ProfilerView::Functions => self.profile_model(window, cx).into_any_element(),
+            ProfilerView::Imports => self.render_slow_imports(cx),
+            ProfilerView::Memory => self.render_memory(cx),
         }
-        self.profile_model(window, cx).into_any_element()
     }
 
     // --- Smoke --------------------------------------------------------------------------
@@ -489,9 +510,10 @@ impl ProfileModel {
 }
 
 /// The header's title and tabs.
-fn tabs(cx: &Context<ProfileModel>) -> [gpui::AnyElement; 3] {
+fn tabs(cx: &Context<ProfileModel>) -> [gpui::AnyElement; 4] {
+    let memory = view_tab("prof-memory", tr("Memory Leaks"), false).on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::FindMemoryLeaks))));
     let imports = view_tab("prof-imports", tr("Slow Imports"), false).on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::SlowImports))));
-    [crate::ui_kit::tool_title(tr("Profiler")).into_any_element(), view_tab("prof-functions", tr("Functions"), true).into_any_element(), imports.into_any_element()]
+    [crate::ui_kit::tool_title(tr("Profiler")).into_any_element(), view_tab("prof-functions", tr("Functions"), true).into_any_element(), imports.into_any_element(), memory.into_any_element()]
 }
 
 /// The window before the first profile.
@@ -576,7 +598,8 @@ impl Render for ProfileModel {
                     .tooltip(|_, cx| cx.new(|_| super::Tip(tr("Hide the profile (the times in the editor and this table)").into())).into())
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Clear))),
             )
-            .child(div().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(trf(
+            .child(view_tab("prof-graph", tr("Call Graph"), false).on_click(cx.listener(|_, _, _, cx| cx.emit(ProfileEvent::Dispatch(Action::ShowCallGraph)))))
+            .child(div().flex_1().min_w_0().one_line().text_size(ui_px(12.5)).text_color(Theme::text_muted()).child(trf(
                 "'{name}': {n} functions, {ms} ms total (times in ms)",
                 &[("name", &p.name), ("n", &p.rows.len().to_string()), ("ms", &ms(p.total))],
             )));

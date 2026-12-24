@@ -383,7 +383,17 @@ impl DebugModel {
                 .border_color(Theme::divider())
                 .text_color(Theme::error())
                 .child(div().font_weight(gpui::FontWeight::BOLD).child(tr("Exception")))
-                .child(div().whitespace_nowrap().overflow_hidden().child(e))
+                .child(div().flex_1().min_w_0().whitespace_nowrap().overflow_hidden().child(e))
+                .child(
+                    div()
+                        .id("dbg-snapshot")
+                        .flex_none()
+                        .text_color(Theme::accent())
+                        .cursor_pointer()
+                        .hover(|s| s.underline())
+                        .child(tr("Save Error Snapshot…"))
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(DebugEvent::Dispatch(Action::SaveErrorSnapshot)))),
+                )
         });
         div().size_full().flex().flex_col().children(banner).children(self.render_value_change(cx)).child(div().flex_1().min_h_0().flex().child(frames).child(vars)).into_any_element()
     }

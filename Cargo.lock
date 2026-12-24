@@ -1301,6 +1301,7 @@ dependencies = [
  "futures",
  "platform",
  "run",
+ "serde",
  "serde_json",
 ]
 

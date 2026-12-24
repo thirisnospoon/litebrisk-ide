@@ -60,7 +60,8 @@ impl Workspace {
     pub(super) fn error_entries(&self, cx: &gpui::App) -> Vec<Entry> {
         let error = self.runs.panel.as_ref().is_some_and(|p| p.read(cx).error_source(None).is_some());
         let share = error.then(|| self.action_entry(tr("Share Error…"), keymap::Action::ShareError, true, false));
-        share.into_iter().chain([self.action_entry(tr("Analyze Stack Trace…"), keymap::Action::AnalyzeStackTrace, true, false)]).collect()
+        let test = self.has_failed_call(cx).then(|| self.action_entry(tr("Create Test from This Crash"), keymap::Action::CreateCrashTest, true, false));
+        share.into_iter().chain(test).chain([self.action_entry(tr("Analyze Stack Trace…"), keymap::Action::AnalyzeStackTrace, true, false)]).collect()
     }
 
     /// The `⋮` menu of the Run window.

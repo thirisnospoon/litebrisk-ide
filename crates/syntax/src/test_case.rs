@@ -111,7 +111,7 @@ pub fn camel(s: &str) -> String {
 }
 
 /// `HTTPClient` → `http_client`.
-fn snake(s: &str) -> String {
+pub fn snake(s: &str) -> String {
     let c: Vec<char> = s.chars().collect();
     let mut out = String::new();
     for (i, ch) in c.iter().enumerate() {
@@ -223,17 +223,23 @@ fn body(subject: &Subject, f: &Method, object: &Object, style: Style, async_test
     Body { is_async: f.is_async && async_test, lines }
 }
 
-/// Adds `line` (an import) to `text` unless its name is there.
+/// Adds an import to `text` unless its name is there.
 fn add_import(text: &mut String, module: &str, name: Option<&str>, place: &dyn Fn(&str, &str) -> Edit) {
+    add_import_as(text, module, name, name.unwrap_or(module), place);
+}
+
+fn add_import_as(text: &mut String, module: &str, name: Option<&str>, used: &str, place: &dyn Fn(&str, &str) -> Edit) {
     let have = parse_full(Lang::Python, text, None).map(|t| imports(&t, text)).unwrap_or_default();
     let there = |i: &crate::signature::Import| match name {
-        Some(n) => i.from.as_deref() == Some(module) && i.names.iter().any(|(bound, what)| what == n && bound == n),
-        None => i.from.is_none() && i.names.iter().any(|(bound, what)| what == module && bound == module),
+        Some(n) => i.from.as_deref() == Some(module) && i.names.iter().any(|(bound, what)| what == n && bound == used),
+        None => i.from.is_none() && i.names.iter().any(|(bound, what)| what == module && bound == used),
     };
     if have.iter().any(there) {
         return;
     }
-    if let Some(n) = name {
+    let line = import_line(module, name, used);
+    let named = line.rsplit_once(" import ").map(|(_, n)| n);
+    if let Some(n) = named {
         // A plain one-line import of the module takes one more name.
         let plain = |i: &&crate::signature::Import| i.from.as_deref() == Some(module) && !i.text.trim_end().contains(['(', '#', '\\', ';', '*', '\n']);
         if let Some(i) = have.iter().find(plain) {
@@ -241,10 +247,6 @@ fn add_import(text: &mut String, module: &str, name: Option<&str>, place: &dyn F
             return text.insert_str(end, &format!(", {n}"));
         }
     }
-    let line = match name {
-        Some(n) => format!("from {module} import {n}"),
-        None => format!("import {module}"),
-    };
     let (range, new) = place(text, &line);
     let end = range.start + new.find(&line).unwrap_or(0) + line.len();
     text.replace_range(range, &new);
@@ -253,6 +255,14 @@ fn add_import(text: &mut String, module: &str, name: Option<&str>, place: &dyn F
     let code = end + rest.len() - rest.trim_start().len();
     if have.is_empty() && code < text.len() {
         text.replace_range(end..code, "\n\n\n");
+    }
+}
+
+fn import_line(module: &str, name: Option<&str>, used: &str) -> String {
+    let alias = if name.unwrap_or(module) == used { String::new() } else { format!(" as {used}") };
+    match name {
+        Some(n) => format!("from {module} import {n}{alias}"),
+        None => format!("import {module}{alias}"),
     }
 }
 
@@ -372,6 +382,65 @@ pub fn write(subject: &Subject, module: &str, style: Style, old: &str, place: &d
     Some(Written { text: text.replace(MARK, ""), select: from..from + len })
 }
 
+/// `from module import name as used`; without a name the module itself.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Named {
+    pub module: String,
+    pub name: Option<String>,
+    pub used: String,
+}
+
+/// A test called `name` with the lines of code `body`, at the end of the test module `old`
+/// (empty: a new one). `select` is the text of the body to type over; without one the test's
+/// name is selected. A test with the same body is not written again.
+pub fn write_body(name: &str, body: &[String], select: Option<&str>, needs: &[Named], unittest: bool, old: &str, place: &dyn Fn(&str, &str) -> Edit) -> Option<Written> {
+    let tree = parse_full(Lang::Python, old, None)?;
+    let bound = imports(&tree, old);
+    let indent = if unittest { "        " } else { "    " };
+    // The lines after the first of a call have the indentation of a function already.
+    let lines: String = body.iter().map(|l| if unittest { indented(&format!("    {l}\n"), "    ") } else { format!("    {l}\n") }).collect();
+    if let Some(at) = old.find(&lines) {
+        let def = old[..at].rfind("def ")? + 4;
+        let len = old[def..].find('(')?;
+        return Some(Written { text: old.to_string(), select: def..def + len });
+    }
+    // A name that means something else in this module is imported in the test alone.
+    let taken = |n: &Named| {
+        let other = |i: &crate::signature::Import| {
+            let same_module = i.from.as_deref() == n.name.as_ref().map(|_| n.module.as_str());
+            let what = n.name.as_deref().unwrap_or(&n.module);
+            i.names.iter().any(|(b, w)| *b == n.used && !(same_module && w == what))
+        };
+        bound.iter().any(other) || top_definition(&tree, old, &n.used).is_some()
+    };
+    let (inside, above): (Vec<&Named>, Vec<&Named>) = needs.iter().partition(|n| taken(n));
+    let class = |test: &str| camel(test);
+    let free = |test: &str| top_definition(&tree, old, &if unittest { class(test) } else { test.to_string() }).is_none();
+    let test = std::iter::once(name.to_string()).chain((2..).map(|i| format!("{name}_{i}"))).find(|t| free(t))?;
+    let mut block = String::new();
+    for n in inside {
+        block.push_str(&format!("{indent}{}\n", import_line(&n.module, n.name.as_deref(), &n.used)));
+    }
+    block.push_str(&lines);
+    let mut text = old.to_string();
+    append(&mut text, &match unittest {
+        true => format!("class {}(TestCase):\n    def {MARK}{test}{MARK}(self):\n{block}", class(&test)),
+        false => format!("def {MARK}{test}{MARK}():\n{block}"),
+    });
+    if unittest {
+        add_import(&mut text, "unittest", Some("TestCase"), place);
+    }
+    for n in above {
+        add_import_as(&mut text, &n.module, n.name.as_deref(), &n.used, place);
+    }
+    let from = text.find(MARK)?;
+    let len = text[from + 1..].find(MARK)?;
+    let text = text.replace(MARK, "");
+    let place = select.and_then(|s| Some((from + text[from..].rfind(s)?, s.len())));
+    let (from, len) = place.unwrap_or((from, len));
+    Some(Written { text, select: from..from + len })
+}
+
 fn indented(block: &str, indent: &str) -> String {
     block.split_inclusive('\n').map(|l| if l.trim().is_empty() { l.to_string() } else { format!("{indent}{l}") }).collect()
 }
@@ -394,6 +463,30 @@ mod tests {
         let w = write(&s, "pkg.shapes", style, old, &place).unwrap();
         assert!(!parse_full(Lang::Python, &w.text, None).unwrap().root_node().has_error(), "{}", w.text);
         format!("{}|{}|{}", &w.text[..w.select.start], &w.text[w.select.clone()], &w.text[w.select.end..])
+    }
+
+    #[test]
+    fn a_test_of_given_lines() {
+        let need = |module: &str, name: &str, used: &str| Named { module: module.into(), name: (!name.is_empty()).then(|| name.into()), used: used.into() };
+        let body = ["# why".to_string(), "total(\n        items=TODO_1,\n    )".to_string()];
+        let needs = [need("shop", "total", "total"), need("datetime", "date", "date_2")];
+        let write = |unittest: bool, old: &str| {
+            let w = write_body("test_total_type_error", &body, Some("TODO_1"), &needs, unittest, old, &place).unwrap();
+            assert!(!parse_full(Lang::Python, &w.text, None).unwrap().root_node().has_error(), "{}", w.text);
+            w
+        };
+        let new = write(false, "");
+        assert_eq!(new.text, "from shop import total\nfrom datetime import date as date_2\n\n\ndef test_total_type_error():\n    # why\n    total(\n        items=TODO_1,\n    )\n");
+        assert_eq!(&new.text[new.select.clone()], "TODO_1");
+        // The same again is only shown.
+        let again = write(false, &new.text);
+        assert_eq!((&again.text, &again.text[again.select.clone()]), (&new.text, "test_total_type_error"));
+        // `total` is another thing in this module, and the test's name is taken.
+        let other = write(false, "def total():\n    pass\n\n\ndef test_total_type_error():\n    pass\n").text;
+        assert!(other.contains("def test_total_type_error_2():\n    from shop import total\n    # why\n"), "{other}");
+        let class = write(true, "");
+        assert!(class.text.contains("class TestTotalTypeError(TestCase):\n    def test_total_type_error(self):\n        # why\n        total(\n            items=TODO_1,\n        )\n"), "{}", class.text);
+        assert_eq!(write(true, &class.text).text, class.text);
     }
 
     fn pytest(code: &str, old: &str) -> String {

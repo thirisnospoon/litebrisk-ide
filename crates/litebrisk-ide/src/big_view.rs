@@ -50,6 +50,8 @@ impl Mode {
 pub enum BigEvent {
     /// The view switch in the corner was used: [`BigView::set_mode`], or another tab.
     Mode(Mode),
+    /// A right click.
+    Menu(gpui::Point<gpui::Pixels>),
     /// Show a CSV file as a table.
     Table,
     /// A message for the status bar; `true`: an error, shown as a balloon too.

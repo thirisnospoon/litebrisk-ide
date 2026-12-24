@@ -458,6 +458,12 @@ pub fn select(mut project: Project, changes: &[Change], ran: &HashSet<String>) -
     out
 }
 
+/// Whether the code of the test `id` (a node id without parameters) depends on `change`.
+pub fn reaches(project: &Project, change: &Change, id: &str) -> bool {
+    let chosen = select(project.clone(), std::slice::from_ref(change), &HashSet::new()).tests;
+    chosen.iter().map(Chosen::node_id).any(|c| id.strip_prefix(&c).is_some_and(|rest| rest.is_empty() || rest.starts_with("::")))
+}
+
 /// The changed lines of a file as they were (0-based): what a coverage run of the old text
 /// recorded for them.
 pub fn changed_lines(c: &Change) -> HashSet<usize> {

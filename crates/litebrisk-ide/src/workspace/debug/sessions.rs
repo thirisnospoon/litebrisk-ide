@@ -18,6 +18,7 @@ pub struct Sessions {
     /// In the order of their tabs; never empty, `Workspace::debug` is one of them.
     pub list: Vec<Entity<DebugModel>>,
     pub breakpoints: Entity<Breakpoints>,
+    pub prints: super::temp_prints::Prints,
 }
 
 /// The window's first session (the Debug window needs one to show) and the breakpoints. The
@@ -27,7 +28,7 @@ pub(in crate::workspace) fn create(root: &Path, window: &Window, cx: &mut Contex
     // The workspace draws the Breakpoints dialog.
     cx.observe(&breakpoints, |_, _, cx| cx.notify()).detach();
     let debug = create_model(root, &breakpoints, window, cx);
-    (debug.clone(), Sessions { list: vec![debug], breakpoints })
+    (debug.clone(), Sessions { list: vec![debug], breakpoints, prints: Default::default() })
 }
 
 /// How a debug session starts, besides its configuration.

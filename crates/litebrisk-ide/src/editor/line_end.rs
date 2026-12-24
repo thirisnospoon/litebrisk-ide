@@ -1,4 +1,5 @@
-//! What stands after a line's code, one text a line: its most severe problem, else why a test
+//! What stands after a line's code, one text a line: the value it prints until the program ends
+//! (`breakpoints.rs`), else its most severe problem, else why a test
 //! failed there (`test_failures.rs`), else what a run of the project's pipeline said about it
 //! (`run_notes.rs`), else what the code gave (`results.rs`), else the description of its
 //! bookmark, else the time of a function after Profile, else on the caret's line who changed
@@ -373,7 +374,9 @@ impl Editor {
             // One text a line, the most important one: a problem, a failed
             // test, the pipeline, a value, a bookmark, a time, the author.
             let result = self.line_result(line);
-            let (text, color, hover, kind) = if let Some((severity, text)) = self.shown_problem(line, result.is_some()) {
+            let (text, color, hover, kind) = if let Some(text) = self.temporary_note(line) {
+                (text, Theme::warning(), false, Kind::Note)
+            } else if let Some((severity, text)) = self.shown_problem(line, result.is_some()) {
                 (text, Theme::line_problem(severity), false, Kind::Problem)
             } else if let Some(text) = self.failure_text(line) {
                 (text, Theme::line_problem(Severity::Error), false, Kind::Failure)

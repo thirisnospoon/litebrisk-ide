@@ -37,6 +37,16 @@ impl Row {
     }
 }
 
+/// A dump of the stats.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Profile {
+    pub rows: Vec<Row>,
+    /// Seconds.
+    pub total: f64,
+    /// (caller, called, how many times): places in `rows`.
+    pub calls: Vec<(usize, usize, u64)>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SortBy {
     Name,
@@ -136,7 +146,9 @@ pub fn wrap(cmd: &mut Command, cfg: &RunConfig, stats: &Path) {
 pub const DUMP: &str = "import json, pstats, sys\n\
 s = pstats.Stats(sys.argv[1])\n\
 rows = [[f, l, n, nc, cc, tt, ct] for (f, l, n), (cc, nc, tt, ct, _) in s.stats.items()]\n\
-json.dump({'total': s.total_tt, 'rows': rows}, sys.stdout if sys.argv[2] == '-' else open(sys.argv[2], 'w', encoding='utf-8'))\n";
+at = {k: i for i, k in enumerate(s.stats)}\n\
+calls = [[at[c], at[k], n[0]] for k, v in s.stats.items() for c, n in v[4].items() if c in at]\n\
+json.dump({'total': s.total_tt, 'rows': rows, 'calls': calls}, sys.stdout if sys.argv[2] == '-' else open(sys.argv[2], 'w', encoding='utf-8'))\n";
 
 /// The stats file of a run on an SSH interpreter, on the host.
 pub fn remote_stats_file(remote_root: &str) -> String {
@@ -151,39 +163,35 @@ pub fn remote_dump_script(python: &str, stats: &str) -> String {
 
 /// [`parse`] for a dump made on the host: functions in the project folder there point at the
 /// project's files.
-pub fn parse_remote(json: &str, root: &Path, remote_root: &str) -> Result<(Vec<Row>, f64), String> {
-    let (mut rows, total) = parse(json)?;
-    for r in &mut rows {
+pub fn parse_remote(json: &str, root: &Path, remote_root: &str) -> Result<Profile, String> {
+    let mut p = parse(json)?;
+    for r in &mut p.rows {
         if let Some(p) = crate::ssh::remote_to_local(root, remote_root, &r.file) {
             r.file = p.display().to_string();
         }
     }
-    Ok((rows, total))
+    Ok(p)
 }
 
-/// Rows and the total time of a dump.
-pub fn parse(json: &str) -> Result<(Vec<Row>, f64), String> {
+pub fn parse(json: &str) -> Result<Profile, String> {
     let v: serde_json::Value = serde_json::from_str(json).map_err(|e| format!("Bad profile dump: {e}"))?;
-    let rows = v["rows"]
-        .as_array()
-        .map(|a| {
-            a.iter()
-                .filter_map(|r| {
-                    let r = r.as_array()?;
-                    Some(Row {
-                        file: r.first()?.as_str()?.to_string(),
-                        line: r.get(1)?.as_u64()? as usize,
-                        func: r.get(2)?.as_str()?.to_string(),
-                        calls: r.get(3)?.as_u64()?,
-                        primitive: r.get(4)?.as_u64()?,
-                        own: r.get(5)?.as_f64()?,
-                        total: r.get(6)?.as_f64()?,
-                    })
-                })
-                .collect()
+    let list = |key: &str| v[key].as_array().map(Vec::as_slice).unwrap_or_default();
+    let row = |r: &serde_json::Value| {
+        Some(Row {
+            file: r[0].as_str()?.to_string(),
+            line: r[1].as_u64()? as usize,
+            func: r[2].as_str()?.to_string(),
+            calls: r[3].as_u64()?,
+            primitive: r[4].as_u64()?,
+            own: r[5].as_f64()?,
+            total: r[6].as_f64()?,
         })
-        .unwrap_or_default();
-    Ok((rows, v["total"].as_f64().unwrap_or(0.0)))
+    };
+    // The calls name rows by their places: a row that is not one spoils all of them.
+    let rows: Vec<Row> = list("rows").iter().map(row).collect::<Option<_>>().ok_or("Bad profile dump")?;
+    let place = |v: &serde_json::Value| v.as_u64().map(|n| n as usize).filter(|&n| n < rows.len());
+    let calls = list("calls").iter().filter_map(|c| Some((place(&c[0])?, place(&c[1])?, c[2].as_u64()?))).collect();
+    Ok(Profile { calls, total: v["total"].as_f64().unwrap_or(0.0), rows })
 }
 
 #[cfg(test)]
@@ -196,8 +204,10 @@ mod tests {
             ["/p/app.py", 3, "slow", 1, 1, 0.4, 0.45],
             ["~", 0, "<built-in method builtins.len>", 1000, 1000, 0.01, 0.01],
             ["/p/app.py", 10, "fib", 177, 1, 0.04, 0.04]
-        ]}"#;
-        let (mut rows, total) = parse(json).unwrap();
+        ], "calls": [[0, 2, 1], [2, 2, 176], [9, 0, 1]]}"#;
+        let Profile { mut rows, total, calls } = parse(json).unwrap();
+        assert_eq!(calls, [(0, 2, 1), (2, 2, 176)]);
+        assert!(parse("[]").unwrap().rows.is_empty() && parse("{").is_err() && parse(r#"{"rows": [[1]]}"#).is_err());
         assert_eq!((rows.len(), total), (3, 0.5));
         let root = Path::new("/p");
         sort(&mut rows, SortBy::Own, true, root);
@@ -252,7 +262,7 @@ mod tests {
             ["/usr/lib/python3.12/json/__init__.py", 1, "<module>", 1, 1, 0.0, 0.0]
         ]}"#;
         let root = std::env::temp_dir().join("app");
-        let (rows, _) = parse_remote(json, &root, "/home/u/litebrisk-projects/app").unwrap();
+        let rows = parse_remote(json, &root, "/home/u/litebrisk-projects/app").unwrap().rows;
         assert_eq!(rows[0].file, root.join("pkg").join("m.py").display().to_string());
         assert_eq!(rows[1].file, "/usr/lib/python3.12/json/__init__.py");
         assert_eq!(rows[0].name(&root), "f (pkg/m.py:3)");

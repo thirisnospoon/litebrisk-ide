@@ -82,6 +82,9 @@ pub(super) const PAGES: &[Page] = &[
                     check("thread_stacks", mark("Let running Python programs show their threads"), mark("(a small hook waits in the programs started here)"), |s| {
                         &mut s.thread_stacks
                     }),
+                    check("crash_tests", mark("Offer a test after an exception"), mark("(keeps the arguments of the failed call with the run, without secrets)"), |s| {
+                        &mut s.crash_tests
+                    }),
                 ],
             ),
             group(

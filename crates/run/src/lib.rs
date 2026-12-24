@@ -1,9 +1,12 @@
 //! Python run support, UI-free: interpreter discovery, run configurations
 //! (`run.json` in the state folder, imported from `.idea`), command lines and traceback links.
 
+pub mod call_graph;
 mod config;
+pub mod as_code;
 pub mod console;
 pub mod coverage;
+pub mod crash;
 pub mod devcontainer;
 pub mod django;
 pub mod env;
@@ -17,9 +20,12 @@ pub mod jstest;
 pub mod hooks;
 mod links;
 pub mod live;
+pub mod good_run;
+pub mod memory;
 pub mod migrations;
 pub mod node;
 pub mod plots;
+pub mod prints;
 pub mod profile;
 pub mod project_files;
 pub mod pyproj;

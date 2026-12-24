@@ -172,7 +172,7 @@ impl Workspace {
     /// Opens the tab; measures when there is nothing to show yet.
     pub(super) fn slow_imports(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.bottom = Some(BottomTool::Profiler);
-        self.profile.show_imports = true;
+        self.profile.view = super::profile_ui::ProfilerView::Imports;
         window.focus(&self.profile.focus);
         if matches!(self.profile.imports.state, State::None) {
             self.measure_imports(window, cx);
@@ -314,11 +314,12 @@ impl Workspace {
             .border_color(Theme::divider())
             .child(ui_kit::tool_title(tr("Profiler")))
             .child(super::profile_ui::view_tab("prof-functions", tr("Functions"), false).on_click(cx.listener(|this, _, window, cx| {
-                this.profile.show_imports = false;
+                this.profile.view = super::profile_ui::ProfilerView::Functions;
                 window.focus(&this.profile.focus);
                 cx.notify();
             })))
             .child(super::profile_ui::view_tab("prof-imports", tr("Slow Imports"), true))
+            .child(super::profile_ui::view_tab("prof-memory", tr("Memory Leaks"), false).on_click(cx.listener(|this, _, window, cx| this.memory_search(window, cx))))
             .child(
                 ui_kit::header_action("prof-imports-again")
                     .when(!running, |d| d.child(crate::icons::glyph("↻", 14., Theme::accent())))

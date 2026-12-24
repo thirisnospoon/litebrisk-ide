@@ -112,11 +112,17 @@ impl Workspace {
 
     /// A test run ended: its outcomes go to the history.
     pub(super) fn record_outcomes(&mut self, t: &TestsOutcome, took: Duration, cx: &mut Context<Self>) {
-        let Some(python) = self.interpreter(cx).map(|i| i.path).filter(|_| !t.outcomes.is_empty()) else { return };
+        let Some(python) = self.interpreter(cx).filter(|_| !t.outcomes.is_empty()) else { return };
         // A second to spare: the clock started after the process did.
         let started = SystemTime::now().checked_sub(took).unwrap_or(SystemTime::UNIX_EPOCH);
-        let (root, outcomes) = (self.root.clone(), t.outcomes.clone());
-        self.show_unreliable_tests(move || run::flaky::record(&root, &python, started, &outcomes), cx);
+        let (root, outcomes, env) = (self.root.clone(), t.outcomes.clone(), t.env.clone());
+        let repo = self.git(cx).map(|g| g.repo.clone());
+        let record = move || {
+            let commit = repo.and_then(|r| r.head_commit());
+            run::good_run::record(&root, (&python.path, &python.version), &env, commit, started, &outcomes)?;
+            run::flaky::record(&root, &python.path, started, &outcomes)
+        };
+        self.show_unreliable_tests(record, cx);
     }
 
     fn show_unreliable_tests(&mut self, read: impl FnOnce() -> std::io::Result<run::flaky::Marks> + Send + 'static, cx: &mut Context<Self>) {

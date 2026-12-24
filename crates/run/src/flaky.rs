@@ -75,7 +75,7 @@ fn now() -> u64 {
 /// A number that changes with the project's code: names, sizes and times of its Python and
 /// configuration files, and the interpreter. None when a file changed after `started`: then
 /// nobody knows which code the tests ran.
-fn fingerprint(root: &Path, files: &[String], python: &Path, started: SystemTime) -> Option<u64> {
+pub(crate) fn fingerprint(root: &Path, files: &[String], python: &Path, started: SystemTime) -> Option<u64> {
     let mut h = std::collections::hash_map::DefaultHasher::new();
     python.hash(&mut h);
     for f in files.iter().filter(|f| [".py", ".toml", ".cfg", ".ini", ".txt", ".lock", ".env"].iter().any(|e| f.ends_with(e))) {

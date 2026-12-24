@@ -1,35 +1,36 @@
-//! Stopping when a value changes. debugpy has nothing for it, so a small module (`changes.py`)
+//! Stopping when a value changes, and the history of a value. debugpy has nothing for it, so a small module (`changes.py`)
 //! is put into the program by evaluating an expression while it is paused, and looks at the
 //! watched values before each line of the user's code. It needs `sys.monitoring` (Python 3.12).
 
+use crate::inject::{self, literal};
 use crate::values::decode_hex_repr;
 use serde_json::Value;
 
 const MODULE: &str = include_str!("changes.py");
 const NAME: &str = "_litebrisk_ide_changes";
 
-/// The module, which is put into the program the first time.
 fn module() -> String {
-    let (name, code) = (literal(NAME), literal(MODULE));
-    format!(
-        "(lambda s, b: s.modules.get({name}) or (lambda m: (b.exec({code}, m.__dict__), s.modules.__setitem__(m.__name__, m), m)[2])\
-         (b.type(s)({name})))(__import__('sys'), __import__('builtins'))"
-    )
+    inject::module(NAME, MODULE)
 }
 
-/// A JSON string is a valid Python literal.
-fn literal(s: &str) -> String {
-    Value::from(s).to_string()
-}
-
-/// The module where it is in the program already, else nothing is done.
 fn call(what: &str) -> String {
-    format!("(lambda m: m and m.{what})(__import__('sys').modules.get({}))", literal(NAME))
+    inject::call(NAME, what)
 }
 
 /// Watches `expr` in the frame it is evaluated in; the reply is for [`added`].
 pub fn add(id: u64, expr: &str) -> String {
     format!("{}.add({id}, {})", module(), literal(expr))
+}
+
+/// Records the values `expr` takes and stops the program when its function returns (when the
+/// program ends, for a value that is not of one call); the reply is for [`added`].
+pub fn record(id: u64, expr: &str) -> String {
+    format!("{}.add({id}, {}, True)", module(), literal(expr))
+}
+
+/// What a recording has so far; the reply is for [`history_of`].
+pub fn history(id: u64) -> String {
+    call(&format!("history({id})"))
 }
 
 pub fn enable(id: u64, on: bool) -> String {
@@ -96,6 +97,44 @@ pub fn added(reply: &str) -> Result<Added, No> {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Recorded {
+    pub value: String,
+    /// The line that gave it this value, 1-based.
+    pub path: String,
+    pub line: usize,
+}
+
+impl Recorded {
+    pub fn number(&self) -> Option<f64> {
+        let text = match self.value.as_str() {
+            "True" => "1",
+            "False" => "0",
+            // Decimal('1.5'), np.float64(1.5)
+            v => v.split_once('(').and_then(|(_, rest)| rest.strip_suffix(')')).unwrap_or(v).trim_matches('\''),
+        };
+        // `parse` also takes words such as "inf"; those have no place on a graph.
+        text.parse().ok().filter(|n: &f64| n.is_finite())
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct History {
+    /// How many values there were: `values` has the last ones only.
+    pub total: usize,
+    pub values: Vec<Recorded>,
+}
+
+pub fn history_of(reply: &str) -> Option<History> {
+    let v = json(reply)?;
+    let files: Vec<&str> = v.get("files")?.as_array()?.iter().filter_map(Value::as_str).collect();
+    let values = v.get("values")?.as_array()?.iter().filter_map(|r| {
+        let file = r.get(0)?.as_u64()? as usize;
+        Some(Recorded { path: files.get(file)?.to_string(), line: r.get(1)?.as_u64()? as usize, value: r.get(2)?.as_str()?.to_string() })
+    });
+    Some(History { total: v.get("total")?.as_u64()? as usize, values: values.collect() })
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum News {
     Changed {
         id: u64,
@@ -147,6 +186,11 @@ mod tests {
         let changed = News::Changed { id: 1, old: "0".into(), new: "1".into(), path: "a.py".into(), line: 7, thread: None };
         assert_eq!(n, [changed, News::Ended(2)]);
         assert!(news("None").is_empty() && news("").is_empty());
+        let h = history_of(&hex(r#"{"total": 5, "files": ["a.py", "b.py"], "values": [[1, 3, "1.5"], [0, 4, "'x'"], [7, 1, "1"]]}"#)).unwrap();
+        assert_eq!((h.total, h.values.len(), h.values[0].path.as_str(), h.values[0].line), (5, 2, "b.py", 3));
+        assert_eq!(history_of(&hex("null")), None);
+        let number = |v: &str| Recorded { value: v.into(), path: String::new(), line: 1 }.number();
+        assert_eq!(["-2", "True", "Decimal('1.5')", "np.float64(2.5)", "'x'", "nan", "[1]", "(none)"].map(number), [Some(-2.), Some(1.), Some(1.5), Some(2.5), None, None, None, None]);
     }
 
     /// A stand-in for the debugger, and a program with the changes that have to be found.
@@ -228,5 +272,48 @@ print(json.dumps(out + take()))
             "2 ended",
         ];
         assert_eq!(list.iter().map(told).collect::<Vec<_>>(), expected);
+    }
+
+    #[test]
+    fn records_the_values_of_a_loop() {
+        let python = if platform::fs::IGNORES_CASE { "python" } else { "python3" };
+        let run = |code: &str| platform::process::command(python).args(["-X", "utf8", "-c", code]).output();
+        if !run("import sys; sys.monitoring").is_ok_and(|o| o.status.success()) {
+            return platform::skip_test("python 3.12", "records_the_values_of_a_loop");
+        }
+        let (head, _) = PROGRAM.split_once("code = '''").unwrap();
+        let program = format!(
+            r#"ADD = {}
+{head}
+def record(id, expr): return json.loads(bytes.fromhex(evaluate_expression(sys._getframe(1), f"{{ADD}}.add({{id}}, {{json.dumps(expr)}}, True)")))
+def history(id): return json.loads(bytes.fromhex(sys.modules["_litebrisk_ide_changes"].history(id)))
+code = '''
+class Box: pass
+box = Box(); box.n = 0
+def work():
+    x = 0
+    record(1, "x"); record(2, "box.n")
+    for i in range(3000):
+        x += 2
+        if i % 1000 == 0:
+            box.n = [i]
+    return x
+def main():
+    work()
+    box.n = "end"
+main()
+'''
+exec(compile(code, "prog", "exec"), {{"record": record}})
+for i in (1, 2):
+    h = history(i); print(h["total"], len(h["values"]), h["values"][0], h["values"][-1])
+print([n["id"] for n in out + take() if n.get("ended")], history(3))
+"#,
+            literal(&module())
+        );
+        let out = run(&program).unwrap();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        let text = String::from_utf8_lossy(&out.stdout);
+        let expected = ["3001 1000 [0, 8, '4002'] [0, 8, '6000']", "5 5 [0, 6, '0'] [0, 14, \"'end'\"]", "[1, 2] None"];
+        assert_eq!(text.lines().collect::<Vec<_>>(), expected);
     }
 }

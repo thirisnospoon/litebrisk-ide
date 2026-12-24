@@ -13,7 +13,7 @@ impl Workspace {
     /// Handles `path` if it is not text; false: open it in the editor.
     pub(super) fn open_non_text(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) -> bool {
         match file_open::kind(path) {
-            OpenKind::Text => false,
+            OpenKind::Text => self.open_snapshot(path, window, cx),
             OpenKind::Image => {
                 self.open_image(path, window, cx);
                 true

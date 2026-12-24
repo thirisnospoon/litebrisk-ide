@@ -5,7 +5,7 @@ use i18n::tr;
 
 impl DebugModel {
     /// Enter in the console's input line: evaluate in the selected frame.
-    pub(super) fn evaluate_input(&mut self, cx: &mut Context<Self>) {
+    pub(in crate::workspace) fn evaluate_input(&mut self, cx: &mut Context<Self>) {
         let expr = std::mem::take(&mut self.input);
         if expr.trim().is_empty() {
             return;

@@ -214,6 +214,7 @@ impl BigView {
             .relative()
             .cursor_text()
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
+            .on_mouse_down(MouseButton::Right, cx.listener(Self::on_right_click))
             .on_scroll_wheel(cx.listener(|v, e: &ScrollWheelEvent, window, cx| {
                 let d = e.delta.pixel_delta(px(line_height()));
                 if e.modifiers.control {

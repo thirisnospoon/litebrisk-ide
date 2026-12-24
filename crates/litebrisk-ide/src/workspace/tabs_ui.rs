@@ -296,6 +296,7 @@ impl Workspace {
             Some(Tab::Graph(v)) => v.clone().into_any_element(),
             Some(Tab::Remote(v)) => v.clone().into_any_element(),
             Some(Tab::Archive(v)) => v.clone().into_any_element(),
+            Some(Tab::Page(p)) => p.view.clone().into_any_element(),
             None => self.render_welcome(cx).into_any_element(),
         }
     }
@@ -448,6 +449,7 @@ impl Workspace {
                 Tab::Graph(v) => (v.read(cx).title.clone(), None),
                 Tab::Remote(v) => (v.read(cx).title.clone(), None),
                 Tab::Archive(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
+                Tab::Page(p) => (p.title.to_string(), None),
                 Tab::Image(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Document(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Notebook(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
@@ -672,6 +674,7 @@ fn same_tab(a: &Tab, b: &Tab) -> bool {
         (Tab::Graph(x), Tab::Graph(y)) => x == y,
         (Tab::Remote(x), Tab::Remote(y)) => x == y,
         (Tab::Archive(x), Tab::Archive(y)) => x == y,
+        (Tab::Page(x), Tab::Page(y)) => x.view == y.view,
         _ => false,
     }
 }

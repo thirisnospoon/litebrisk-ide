@@ -81,6 +81,7 @@ impl Workspace {
                     v.update(cx, |v, cx| v.set_mode(*m, cx));
                 }
             }
+            BigEvent::Menu(at) => self.open_big_menu(v, *at, cx),
             BigEvent::Table => self.show_table(v, window, cx),
             BigEvent::Status(s, error) => {
                 self.status = s.clone();
