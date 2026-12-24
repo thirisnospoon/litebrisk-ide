@@ -175,3 +175,8 @@ Code as Picture, the order of the tool window buttons.
 | What changed since yesterday | Where you left off; a filter of the Git log | none |
 | Run when the project opens | Settings › Tools › Startup Tasks | same |
 | Shortcut trainer | one balloon after the third click; can be switched off | none |
+| Requests of a running server | a row under the runs in Services; a button in the Run toolbar while the server is known | none |
+| Repeat a request, also under the debugger | context menu of the request and its details | none |
+| Refused input, path of a request | details of the request | none |
+| SQL of a line | one text after the line; the click shows the request | none |
+| Sign in as a user | the bar of the server's Requests | none |

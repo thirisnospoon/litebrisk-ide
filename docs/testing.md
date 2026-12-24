@@ -512,6 +512,14 @@ Folder: empty; a folder `fake-bin` with a pretended `cloudflared.cmd` is made be
 
 Checks the icon in a schema and none in other JSON, the requests made from a schema file and from the server's schema, a WebSocket session (messages of the file, one typed, one in full, close, connect again), the gutter menu of a request, two answers in the diff and no cookie in the saved ones, a mock route made of an answer and what its server says, a load check of 1500 requests, and a link through the pretended program. `=openapi`, `ws`, `menu`, `diff`, `mock`, `load-dialog`, `load`, `share`, `no-tunnel` or `link` stops there, for screenshots.
 
+### `LITEBRISK_IDE_SMOKE_REQUESTS=1`
+
+Folder: empty; a folder `packages` with a small stand-in for Django is made beside it. Needs a Python on this machine and no packages. Only `127.0.0.1` is contacted.
+
+Starts a site from a folder with a non-ASCII name and a space. Checks its row in Services, the way from a request to its handler, the queries after a line and that they follow an edit and go with a changed file, the refused values of a form without the password, the question before a POST is sent again, sending as a user from an `.http` file without keeping the ticket, a stop in the handler under the debugger, the refusal outside the debug mode, and the switch in Settings. `=list`, `sql`, `refused`, `confirm`, `users` or `debug` stops there, for screenshots.
+
+The stand-in is `crates/run/src/requests/django_standin.txt`; the tests of the `run` crate use it too.
+
 ### `LITEBRISK_IDE_SMOKE_ENVUSAGES=1`
 
 Folder: empty. Writes `.env`, `app.py`, `web.js` and `compose.yaml`.
