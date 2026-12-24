@@ -91,6 +91,7 @@ pub(crate) mod secrets;
 pub mod vim;
 mod web_link;
 mod word_complete;
+pub use word_complete::types_number;
 mod wrap;
 pub use centered::set_distraction_free;
 pub use disk::load as read_file_text;

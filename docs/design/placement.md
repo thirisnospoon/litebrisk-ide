@@ -232,3 +232,6 @@ Code as Picture, the order of the tool window buttons.
 | Coverage by folders | Coverage window; numbers in the Project window | same |
 | A form for a script | `Alt+Enter` and ▶ menu of the script; Form… beside Parameters in Edit Configurations | none |
 | Start everything together | Compound in Edit Configurations, field Wait for; the common log in the Run window; Docker Compose configuration | Compound; Docker Compose configuration |
+| Fields of Django's models | completion and `Ctrl+B` in queries and templates; a weak warning in the editor | same |
+| django-stubs | `Alt+Enter` on a finding they would answer | none |
+| Comments for other type checkers | Settings › Editor › Inspections | none |

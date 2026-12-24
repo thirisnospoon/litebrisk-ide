@@ -234,6 +234,13 @@ pub(super) const PAGES: &[Page] = &[
                 check("docstring_params", mark("Mark parameters that do not match the docstring"), mark("(documented ones that are gone, and ones left out)"), |s| {
                     &mut s.docstring_params
                 }),
+                check(
+                    "type_ignores",
+                    mark("Respect comments for other type checkers"),
+                    mark("(# type: ignore[code], # pyright: ignore, # mypy: ignore-errors: such lines show no problem from ty)"),
+                    |s| &mut s.type_ignores,
+                )
+                .words("mypy pyright suppress"),
                 check("notebook_problems", mark("Check the code of notebook cells"), mark("(problems from ty and Ruff, as in Python files)"), |s| &mut s.notebook_problems)
                     .words("jupyter"),
                 check(

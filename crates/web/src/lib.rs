@@ -9,11 +9,13 @@
 mod classes;
 mod complete;
 pub mod css;
+mod django;
 mod drf;
 pub mod entity;
 mod example;
 mod models;
 mod paths;
+mod queries;
 mod refs;
 mod scan;
 pub mod tailwind;
@@ -22,6 +24,8 @@ mod ts;
 pub use complete::{python_spot, template_spot, Item, Want};
 pub use example::Example;
 pub use models::{Field, Kind, Model, Type};
+pub use django::Models;
+pub use queries::{may_name_field, Attribute, Unknown};
 pub use paths::{http_file_request, python_request, route_matches, routes_for, search, url_path, Request};
 pub use refs::{looks_like_template, python_ref, template_ref, templates_in_scope, Ref};
 
@@ -85,6 +89,8 @@ pub struct Index {
     pub template_files: Vec<PathBuf>,
     /// `.http` / `.rest` files of the HTTP Client.
     pub http_files: Vec<PathBuf>,
+    /// Django's models; empty without Django.
+    pub django: Models,
 }
 
 impl Index {
@@ -109,6 +115,7 @@ impl Index {
         match r {
             Ref::Template(name) => self.template_dirs.iter().map(|d| d.join(name)).filter(|p| p.is_file()).map(at_start).collect(),
             Ref::Static(name) => self.static_dirs.iter().map(|d| d.join(name)).filter(|p| p.is_file()).map(at_start).collect(),
+            Ref::Attribute { chain, before } => self.template_attribute(from, before, chain).into_iter().collect(),
             Ref::Module(m) => scan::resolve_module(self, from, m).into_iter().map(at_start).collect(),
             Ref::Url(name) => {
                 let exact: Vec<&Route> = self.routes.iter().filter(|r| r.name.as_deref() == Some(name.as_str())).collect();

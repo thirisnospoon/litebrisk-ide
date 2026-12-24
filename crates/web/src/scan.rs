@@ -98,8 +98,8 @@ struct FileInfo {
     template_dirs: Vec<String>,
 }
 
-/// Words that make a Python file worth parsing (any case).
-const WEB_WORDS: [&str; 9] = ["defaultrouter", "simplerouter", "urlpatterns", "root_urlconf", "fastapi", "flask", "apirouter", "blueprint", "jinja2templates"];
+/// Words that make a Python file worth parsing (any case); the last one is for the models.
+const WEB_WORDS: [&str; 10] = ["defaultrouter", "simplerouter", "urlpatterns", "root_urlconf", "fastapi", "flask", "apirouter", "blueprint", "jinja2templates", "django"];
 
 pub fn scan(root: &Path) -> Index {
     scan_files(&project::FileList::scan(root))
@@ -127,16 +127,34 @@ pub fn scan_files(list: &project::FileList) -> Index {
         }
     }
     let mut infos: Vec<FileInfo> = Vec::new();
+    let mut models = crate::django::Builder::default();
     for p in &idx.py_files {
         if std::fs::metadata(p).map(|m| m.len() > MAX_PY).unwrap_or(true) {
             continue;
         }
         let Ok(bytes) = std::fs::read(p) else { continue };
         // One case-insensitive pass over the bytes; only files with a word are decoded.
-        if !words.is_match(&bytes) {
+        let (mut routes, mut django) = (false, false);
+        for m in words.find_iter(&bytes) {
+            let last = m.pattern().as_usize() == WEB_WORDS.len() - 1;
+            django |= last;
+            routes |= !last;
+            if routes && django {
+                break;
+            }
+        }
+        // A model without fields of its own may name Django nowhere.
+        django |= p.file_name().is_some_and(|n| n == "models.py") || p.parent().and_then(|d| d.file_name()).is_some_and(|d| d == "models");
+        if !routes && !django {
             continue;
         }
         let Ok(src) = String::from_utf8(bytes) else { continue };
+        if django {
+            models.add(p, &src);
+        }
+        if !routes {
+            continue;
+        }
         if let Some(info) = read_file(p, src) {
             infos.push(info);
         }
@@ -160,6 +178,7 @@ pub fn scan_files(list: &project::FileList) -> Index {
     routes.extend(decorator_routes(&idx, &infos));
     routes.sort_by(|a, b| (a.framework, &a.path, &a.methods).cmp(&(b.framework, &b.path, &b.methods)));
     idx.routes = routes;
+    idx.django = models.finish(&idx);
     idx
 }
 

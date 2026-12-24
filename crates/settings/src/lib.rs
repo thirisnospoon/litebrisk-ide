@@ -215,6 +215,9 @@ pub struct Settings {
     pub line_blame: bool,
     /// Check the code of notebook cells with ty and Ruff.
     pub notebook_problems: bool,
+    /// Comments for mypy and Pyright (`# type: ignore[code]`, `# pyright: ignore`,
+    /// `# mypy: ignore-errors`) silence ty too.
+    pub type_ignores: bool,
     /// Why a test failed, after the line of code it failed on.
     pub test_failures: bool,
     /// Tools › Run: the likely cause of a traceback in plain words, under it.
@@ -561,6 +564,7 @@ impl Default for Settings {
             line_problems: LineProblems::All,
             line_blame: true,
             notebook_problems: true,
+            type_ignores: true,
             test_failures: true,
             explain_errors: true,
             server_links: true,
@@ -613,6 +617,7 @@ static DOC_COMMANDS: AtomicBool = AtomicBool::new(true);
 static LINE_PROBLEMS: AtomicU32 = AtomicU32::new(LineProblems::All as u32);
 static LINE_BLAME: AtomicBool = AtomicBool::new(true);
 static NOTEBOOK_PROBLEMS: AtomicBool = AtomicBool::new(true);
+static TYPE_IGNORES: AtomicBool = AtomicBool::new(true);
 static REPEAT_FAILURE: AtomicBool = AtomicBool::new(true);
 static PROFILE_HINTS: AtomicBool = AtomicBool::new(true);
 static MEMORY_FIGURE: AtomicBool = AtomicBool::new(false);
@@ -827,6 +832,7 @@ fn read(p: &Path) -> Settings {
             s.comment_marks = flag("comment_marks").unwrap_or(s.comment_marks);
             s.line_blame = flag("line_blame").unwrap_or(s.line_blame);
             s.notebook_problems = flag("notebook_problems").unwrap_or(s.notebook_problems);
+            s.type_ignores = flag("type_ignores").unwrap_or(s.type_ignores);
             s.test_failures = flag("test_failures").unwrap_or(s.test_failures);
             s.explain_errors = flag("explain_errors").unwrap_or(s.explain_errors);
             s.server_links = flag("server_links").unwrap_or(s.server_links);
@@ -918,6 +924,7 @@ pub fn apply(s: &Settings) {
     LINE_PROBLEMS.store(s.line_problems as u32, Ordering::Relaxed);
     LINE_BLAME.store(s.line_blame, Ordering::Relaxed);
     NOTEBOOK_PROBLEMS.store(s.notebook_problems, Ordering::Relaxed);
+    TYPE_IGNORES.store(s.type_ignores, Ordering::Relaxed);
     REPEAT_FAILURE.store(s.repeat_failure, Ordering::Relaxed);
     PROFILE_HINTS.store(s.profile_hints, Ordering::Relaxed);
     MEMORY_FIGURE.store(s.memory_figure, Ordering::Relaxed);
@@ -1105,6 +1112,7 @@ pub fn to_json(s: &Settings) -> serde_json::Value {
         "line_problems": s.line_problems.as_str(),
         "line_blame": s.line_blame,
         "notebook_problems": s.notebook_problems,
+        "type_ignores": s.type_ignores,
         "test_failures": s.test_failures,
         "explain_errors": s.explain_errors,
         "server_links": s.server_links,
@@ -1414,6 +1422,11 @@ pub fn notebook_problems() -> bool {
     NOTEBOOK_PROBLEMS.load(Ordering::Relaxed)
 }
 
+/// Whether comments for mypy and Pyright silence ty too.
+pub fn type_ignores() -> bool {
+    TYPE_IGNORES.load(Ordering::Relaxed)
+}
+
 /// Who changed the caret's line last, after the code.
 pub fn line_blame() -> bool {
     LINE_BLAME.load(Ordering::Relaxed)
@@ -1664,6 +1677,7 @@ mod tests {
             line_problems: LineProblems::Caret,
             line_blame: false,
             notebook_problems: false,
+            type_ignores: false,
             test_failures: false,
             explain_errors: false,
             server_links: false,
@@ -1807,6 +1821,7 @@ mod tests {
             "line_problems": "all",
             "line_blame": true,
             "notebook_problems": true,
+            "type_ignores": true,
             "test_failures": true,
             "explain_errors": true,
             "server_links": true,

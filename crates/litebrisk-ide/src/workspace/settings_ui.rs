@@ -356,14 +356,14 @@ impl Workspace {
             if d.draft.taskbar_recent != d.orig.taskbar_recent {
                 self.update_taskbar_recent(cx);
             }
-            let checks = |s: &Settings| [s.env_names, s.package_versions, s.config_files, s.docstring_params, s.vulnerable_packages];
+            let checks = |s: &Settings| [s.env_names, s.package_versions, s.config_files, s.docstring_params, s.vulnerable_packages, s.type_ignores];
             if checks(&d.draft) != checks(&d.orig) {
                 self.relint_all(cx);
             }
             if (d.draft.complexity_hints, d.draft.complexity_limit) != (d.orig.complexity_hints, d.orig.complexity_limit) {
                 self.relint_all(cx);
             }
-            if d.draft.notebook_problems != d.orig.notebook_problems {
+            if (d.draft.notebook_problems, d.draft.type_ignores) != (d.orig.notebook_problems, d.orig.type_ignores) {
                 self.check_notebooks(cx);
             }
         } else {

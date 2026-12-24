@@ -20,7 +20,9 @@ mod db_plan_ui;
 mod db_sample_ui;
 mod db_ui;
 mod debug;
+mod def_complete_ui;
 mod disk_ui;
+mod django_ui;
 mod doc_commands_ui;
 mod docker_ui;
 mod document_ui;
@@ -823,6 +825,7 @@ pub struct Workspace {
     live: live_ui::LiveRuns,
     /// Notebooks' cells as the language server sees them (workspace/notebook_lsp_ui.rs).
     cell_code: notebook_lsp_ui::CellCode,
+    fixture_types: fixtures_ui::FixtureTypes,
     /// The "press the keys" box of Keymap.
     key_capture: Option<keymap_ui::KeyCapture>,
     /// The keymap generation the resolver was built from.
@@ -1255,6 +1258,7 @@ impl Workspace {
             chains: Vec::new(),
             live: Default::default(),
             cell_code: Default::default(),
+            fixture_types: Default::default(),
             key_capture: None,
             keymap_gen: crate::keymap_store::generation(),
             ra_history: Vec::new(),

@@ -3,6 +3,7 @@
 
 mod doubt;
 pub mod rules;
+pub mod typed;
 
 use platform::python::Layout;
 use rules::Profile;

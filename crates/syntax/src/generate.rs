@@ -313,6 +313,145 @@ pub fn gen_override(m: &Method, base: &str) -> String {
     format!("{decorators}{}def {}({}){returns}:\n    {body}", if m.is_async { "async " } else { "" }, m.name, m.params)
 }
 
+/// Methods Python calls by name that `object` does not have: name, parameters, what it
+/// returns, the first lines of the body.
+const SPECIAL: &[(&str, &str, &str, &str)] = &[
+    ("__len__", "self", "int", "raise NotImplementedError"),
+    ("__iter__", "self", "", "raise NotImplementedError"),
+    ("__next__", "self", "", "raise StopIteration"),
+    ("__contains__", "self, item", "bool", "raise NotImplementedError"),
+    ("__getitem__", "self, key", "", "raise KeyError(key)"),
+    ("__setitem__", "self, key, value", "None", "raise NotImplementedError"),
+    ("__delitem__", "self, key", "None", "raise NotImplementedError"),
+    ("__getattr__", "self, name", "", "raise AttributeError(name)"),
+    ("__call__", "self, *args, **kwargs", "", "raise NotImplementedError"),
+    ("__bool__", "self", "bool", "raise NotImplementedError"),
+    ("__int__", "self", "int", "raise NotImplementedError"),
+    ("__float__", "self", "float", "raise NotImplementedError"),
+    ("__bytes__", "self", "bytes", "raise NotImplementedError"),
+    ("__enter__", "self", "", "return self"),
+    ("__exit__", "self, exc_type, exc, traceback", "None", "pass"),
+    ("__aenter__", "self", "", "return self"),
+    ("__aexit__", "self, exc_type, exc, traceback", "None", "pass"),
+    ("__lt__", "self, other", "bool", "return NotImplemented"),
+    ("__le__", "self, other", "bool", "return NotImplemented"),
+    ("__gt__", "self, other", "bool", "return NotImplemented"),
+    ("__ge__", "self, other", "bool", "return NotImplemented"),
+    ("__add__", "self, other", "", "return NotImplemented"),
+    ("__sub__", "self, other", "", "return NotImplemented"),
+    ("__mul__", "self, other", "", "return NotImplemented"),
+    ("__post_init__", "self", "None", "pass"),
+];
+
+/// What completes `def ` in a class: the rest of the method, and what goes before the `def`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DefItem {
+    pub name: String,
+    /// The class the method is from; empty for one Python calls by name.
+    pub base: String,
+    /// `name(self, x) -> int:` and the body, indented for the class.
+    pub insert: String,
+    /// Decorators, without their indent.
+    pub above: Vec<String>,
+    /// The method is `async`, and the word is not there yet.
+    pub make_async: bool,
+}
+
+/// The class whose body has `def na` being typed on line `row`, without that line.
+pub fn class_for_def(text: &str, row: usize) -> Option<ClassInfo> {
+    let start: usize = text.split('\n').take(row).map(|l| l.len() + 1).sum();
+    let line = text.get(start..)?.split('\n').next()?;
+    let indent = &line[..line.len() - line.trim_start().len()];
+    // `def na` breaks the tree; `pass` does not.
+    let above = format!("{}{indent}pass", &text[..start]);
+    let below = &text[start + line.trim_end_matches('\r').len()..];
+    // What follows may be broken too: then the class is what stands above.
+    [format!("{above}{below}"), format!("{above}\n")].iter().find_map(|whole| {
+        let tree = crate::parse_full(crate::Lang::Python, whole, None)?;
+        class_at(&tree, whole, start + indent.len()).filter(|c| c.indent == indent && !indent.is_empty())
+    })
+}
+
+/// Whether every name of a type can be used in `text`.
+fn names_known(of_type: &str, text: &str) -> bool {
+    const BUILTIN: &[&str] =
+        &["None", "bool", "bytes", "bytearray", "complex", "dict", "float", "frozenset", "int", "list", "object", "set", "str", "tuple", "type", "Exception", "BaseException"];
+    let word = |c: char| c.is_alphanumeric() || c == '_';
+    let mut rest = of_type;
+    while let Some(at) = rest.find(word) {
+        let end = rest[at..].find(|c| !word(c)).map_or(rest.len(), |e| at + e);
+        let name = &rest[at..end];
+        let known = rest[..at].ends_with('.') || name.starts_with(|c: char| c.is_ascii_digit()) || BUILTIN.contains(&name);
+        if !known && !text.split(|c| !word(c)).any(|w| w == name) {
+            return false;
+        }
+        rest = &rest[end..];
+    }
+    true
+}
+
+/// `m` without the types whose names `text` does not have.
+fn with_known_types(m: &Method, text: &str) -> Method {
+    let param = |p: String| {
+        let Some((name, rest)) = p.split_once(':').filter(|(n, _)| !n.contains(['=', '('])) else { return p };
+        // A default after a type that may itself hold `=` only in quotes or brackets.
+        let mut depth = 0i32;
+        let eq = rest.char_indices().find(|(_, c)| {
+            depth += i32::from(matches!(c, '(' | '[' | '{')) - i32::from(matches!(c, ')' | ']' | '}'));
+            *c == '=' && depth == 0
+        });
+        let (of_type, default) = eq.map_or((rest, None), |(i, _)| (&rest[..i], Some(rest[i + 1..].trim())));
+        if names_known(of_type, text) {
+            return p;
+        }
+        default.map_or(name.trim().to_string(), |d| format!("{}={d}", name.trim()))
+    };
+    let params: Vec<String> = split_params(&m.params).into_iter().map(param).collect();
+    Method { params: params.join(", "), returns: m.returns.clone().filter(|r| names_known(r, text)), ..m.clone() }
+}
+
+/// What can follow `def ` in `c`: the methods of its bases (`found`, with the class each is
+/// from), then those Python calls by name. `is_async`: after `async def `.
+pub fn def_items(c: &ClassInfo, found: &[(Method, String)], text: &str, is_async: bool) -> Vec<DefItem> {
+    let unit = if c.indent.starts_with('\t') { "\t" } else { "    " };
+    let mut out: Vec<DefItem> = Vec::new();
+    let mut add = |name: &str, base: &str, asyncs: bool, code: String| {
+        if c.methods.iter().any(|m| m.name == name) || out.iter().any(|i| i.name == name) || is_async && !asyncs {
+            return;
+        }
+        let mut lines = code.lines();
+        let above: Vec<String> = lines.by_ref().take_while(|l| !l.starts_with("def ") && !l.starts_with("async def ")).map(str::to_string).collect();
+        let Some(def) = code.lines().nth(above.len()).and_then(|l| l.strip_prefix("async ").unwrap_or(l).strip_prefix("def ")) else { return };
+        let body = lines.map(|l| {
+            let deeper = (l.len() - l.trim_start().len()) / 4;
+            format!("\n{}{}{}", c.indent, unit.repeat(deeper), l.trim_start())
+        });
+        let insert = std::iter::once(def.to_string()).chain(body).collect();
+        out.push(DefItem { name: name.into(), base: base.into(), insert, above, make_async: asyncs && !is_async });
+    };
+    for (m, base) in found {
+        if !m.name.starts_with("__") || m.name.ends_with("__") {
+            add(&m.name, base, m.is_async, gen_override(&with_known_types(m, text), base));
+        }
+    }
+    for m in object_methods() {
+        let code = match m.name.as_str() {
+            // `object` takes nothing and does nothing.
+            "__init__" => "def __init__(self):\n    pass".to_string(),
+            "__repr__" if !data_fields(c).is_empty() => gen_repr(c),
+            "__eq__" if !data_fields(c).is_empty() => gen_eq(c),
+            _ => gen_override(&m, "object"),
+        };
+        add(&m.name, "object", false, code);
+    }
+    for (name, params, returns, body) in SPECIAL {
+        let asyncs = matches!(*name, "__aenter__" | "__aexit__");
+        let returns = if returns.is_empty() { String::new() } else { format!(" -> {returns}") };
+        add(name, "", asyncs, format!("def {name}({params}){returns}:\n    {body}"));
+    }
+    out
+}
+
 /// `object`'s methods, offered by Override Methods for every class (after the bases' own).
 pub fn object_methods() -> Vec<Method> {
     [
@@ -391,5 +530,40 @@ mod tests {
         assert_eq!(gen_override(&m, "Base"), "async def step(self, x):\n    pass");
         let new = object_methods().into_iter().find(|m| m.name == "__new__").unwrap();
         assert_eq!(gen_override(&new, "object"), "def __new__(cls, *args, **kwargs):\n    return super().__new__(cls, *args, **kwargs)");
+    }
+
+    #[test]
+    fn completing_a_def() {
+        let src = "import typing\n\nclass A(Base):\n    name: str\n\n    def one(self): ...\n\n    def \n\n    def two(self\n";
+        let c = class_for_def(src, 7).unwrap();
+        assert_eq!((c.name.as_str(), c.bases[0].0.as_str(), c.methods.iter().any(|m| m.name == "one")), ("A", "Base", true));
+        let m = |name: &str, params: &str, returns: Option<&str>, decorators: &[&str], is_async| {
+            (Method { name: name.into(), params: params.into(), returns: returns.map(Into::into), decorators: decorators.iter().map(|d| d.to_string()).collect(), is_async }, "Base".to_string())
+        };
+        let found = [
+            m("save", "self, a: int, b: Foreign[int] = 2, *, c: typing.Any = None", Some("Foreign"), &[], false),
+            m("one", "self", None, &[], false),
+            m("size", "self", Some("int"), &["@property"], false),
+            m("load", "self", None, &[], true),
+            m("__hidden", "self", None, &[], false),
+            m("__init__", "self, x", None, &[], false),
+        ];
+        let items = def_items(&c, &found, src, false);
+        let of = |name: &str| items.iter().find(|i| i.name == name).unwrap_or_else(|| panic!("{name}"));
+        assert_eq!(of("save").insert, "save(self, a: int, b=2, *, c: typing.Any = None):\n        return super().save(a, b, c=c)");
+        assert_eq!(of("__init__").insert, "__init__(self, x):\n        super().__init__(x)");
+        assert_eq!((of("size").above.as_slice(), of("load").make_async, of("load").insert.as_str()), (["@property".to_string()].as_slice(), true, "load(self):\n        return await super().load()"));
+        assert_eq!(of("__repr__").insert, "__repr__(self):\n        return f\"A(name={self.name!r})\"");
+        assert!(of("__eq__").insert.contains("\n            return NotImplemented\n"), "{}", of("__eq__").insert);
+        assert_eq!(of("__len__").insert, "__len__(self) -> int:\n        raise NotImplementedError");
+        assert!(!items.iter().any(|i| i.name == "one" || i.name == "__hidden"));
+        assert_eq!(def_items(&c, &found, src, true).iter().map(|i| i.name.as_str()).collect::<Vec<_>>(), ["load", "__aenter__", "__aexit__"]);
+
+        // Nowhere else: a function's body, the module, a row that is not there.
+        assert!(class_for_def("class A:\n    def f(self):\n        def \n", 2).is_none());
+        assert!(class_for_def("def \n", 0).is_none() && class_for_def("", 3).is_none());
+        // The only line of a class, with tabs, at the end of the file.
+        let c = class_for_def("class Б:\n\tdef ", 1).unwrap();
+        assert!(def_items(&c, &[], "", false).iter().any(|i| i.insert == "__init__(self):\n\t\tpass"));
     }
 }

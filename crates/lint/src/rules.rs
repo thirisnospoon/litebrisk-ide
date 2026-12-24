@@ -76,9 +76,18 @@ pub const INSPECTIONS: &[Inspection] = &[
     ruff("BLE001", mark("Every exception caught"), Weak),
     ty("possibly-unresolved-reference", mark("Name that may not be defined yet"), Weak),
     ty("division-by-zero", mark("Division by zero"), Warning),
-    ty("disjoint-cast", mark("Cast to a type the value cannot have"), Warning),
+    ty("disjoint-cast", mark("Cast to a type the value cannot have"), Weak),
+    ty("missing-union-attribute", mark("Attribute that one of the possible types lacks"), Warning),
+    ty("incompatible-method-override", mark("Override that takes other arguments than the base class"), Warning),
+    ty("lost-keyword-for-regular-parameter", mark("Parameter renamed in an override"), Weak),
+    ty("incompatible-mutable-override", mark("Attribute with a narrower type than in the base class"), Weak),
+    ty("invalid-implicit-return-in-function-with-stub-body", mark("Function without a body that promises a value"), Weak),
+    ty("possibly-missing-submodule", mark("Submodule that may not be imported yet"), Weak),
+    ty("redundant-condition", mark("Condition that is always true or always false"), Weak),
+    ty("truthiness-test-of-iterable", mark("Iterable tested for being empty by its truth"), Weak),
     own("abstract-methods", mark("Class leaves abstract methods open"), Weak),
     own("attribute-outside-init", mark("Attribute first set outside '__init__'"), Weak),
+    own("django-unknown-field", mark("Django query names a field that the model lacks"), Weak),
     own("except-order", mark("'except' that an earlier one makes unreachable"), Warning),
     own("fixture-not-requested", mark("Pytest fixture used without being a parameter"), Warning),
     own("loop-variable-reused", mark("Inner loop overwrites the variable of the outer one"), Warning),
@@ -100,6 +109,12 @@ const RUFF_EXTRA: &[&str] = &[
 
 /// ty's rules of [`INSPECTIONS`], off in ty itself.
 pub const TY_EXTRA: &[&str] = &["possibly-unresolved-reference", "division-by-zero", "disjoint-cast"];
+
+/// ty's rules of [`INSPECTIONS`] that it calls errors. In released libraries, which work, they
+/// are among the most frequent findings: a type is wider than the code knows, or a signature
+/// differs in a way no caller meets. ty is asked to warn, and the level is the one above.
+const TY_QUIETER: &[&str] =
+    &["missing-union-attribute", "incompatible-method-override", "lost-keyword-for-regular-parameter", "incompatible-mutable-override", "invalid-implicit-return-in-function-with-stub-body"];
 
 pub fn inspection(code: &str) -> Option<&'static Inspection> {
     INSPECTIONS.iter().find(|i| i.code == code)
@@ -223,12 +238,61 @@ pub(crate) fn ruff_extra(ruff: &Path, dir: &Path, profile: &Profile) -> Option<S
     (!codes.is_empty()).then(|| codes.join(","))
 }
 
-/// The additional ty rules for the project at `root`.
-pub fn ty_extra(root: &Path, profile: &Profile) -> Vec<&'static str> {
-    if is_configured(root, "ty") {
-        return Vec::new();
+/// How ty runs for a project that has no configuration of its own for it; with one, nothing
+/// here is asked for or hidden.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct TyOptions {
+    /// Whether the project leaves ty to Litebrisk IDE.
+    pub ours: bool,
+    /// Rules reported as warnings.
+    pub warn: Vec<&'static str>,
+    /// Functions without annotations: work out what they return, also for their callers.
+    pub infer_returns: bool,
+}
+
+impl TyOptions {
+    /// Runs `ty` once to ask its version.
+    pub fn of(ty: &Path, root: &Path, profile: &Profile) -> TyOptions {
+        if is_configured(root, "ty") {
+            return TyOptions::default();
+        }
+        let warn = TY_EXTRA.iter().chain(TY_QUIETER).copied().filter(|c| profile.is_on(c)).collect();
+        TyOptions { ours: true, warn, infer_returns: infers_returns(ty) }
     }
-    TY_EXTRA.iter().copied().filter(|c| profile.is_on(c)).collect()
+
+    /// The same for `ty check`.
+    pub fn args(&self) -> Vec<String> {
+        let mut args: Vec<String> = self.warn.iter().flat_map(|rule| ["--warn".into(), rule.to_string()]).collect();
+        if self.infer_returns {
+            args.extend(["--config".into(), "analysis.return-type-inference='always'".into()]);
+        }
+        args
+    }
+
+    /// `found` by ty in a file with `text`, as it is shown. `comments`: whether those for other
+    /// type checkers count.
+    pub fn shown(&self, found: Vec<Diagnostic>, text: &str, comments: bool) -> Vec<Diagnostic> {
+        if self.ours { crate::typed::shown(found, text, comments) } else { found }
+    }
+
+    /// The same for findings in many files.
+    pub fn shown_in_files(&self, found: Vec<Diagnostic>, comments: bool) -> Vec<Diagnostic> {
+        if self.ours { crate::typed::shown_in_files(found, comments) } else { found }
+    }
+}
+
+/// Whether this ty has the option for return types. One that does not know an option ignores
+/// all of them, so a project's older ty is not sent it.
+fn infers_returns(ty: &Path) -> bool {
+    let mut c = command(ty, ty.parent().unwrap_or(Path::new(".")));
+    c.arg("--version");
+    run(c, None).is_ok_and(|v| version(&v).is_some_and(|v| v >= [0, 0, 105]))
+}
+
+/// `ty 1.5.0 (0942e1bcb 2026-12-17)`.
+fn version(said: &str) -> Option<[u32; 3]> {
+    let mut parts = said.split_whitespace().nth(1)?.split(['.', '-', '+']).map(|p| p.trim_end_matches(|c: char| !c.is_ascii_digit()).parse().ok());
+    Some([parts.next()??, parts.next()??, parts.next()??])
 }
 
 /// `found` by ruff as it is shown. `text`: of the file, when they are all of one. `theirs`:
@@ -290,7 +354,7 @@ mod tests {
         for c in RUFF_EXTRA {
             assert_eq!(inspection(c).map(|i| i.tool), Some(Tool::Ruff), "{c}");
         }
-        assert!(TY_EXTRA.iter().all(|c| inspection(c).is_some_and(|i| i.tool == Tool::Ty)));
+        assert!(TY_EXTRA.iter().chain(TY_QUIETER).all(|c| inspection(c).is_some_and(|i| i.tool == Tool::Ty)));
         let codes: HashSet<_> = INSPECTIONS.iter().map(|i| i.code).collect();
         assert_eq!(codes.len(), INSPECTIONS.len());
     }
@@ -311,6 +375,28 @@ mod tests {
         std::fs::write(root.join("app").join(".ruff.toml"), "").unwrap();
         assert!(is_configured(&inner, "ruff") && has_config(&root.join("app"), "ruff") && !has_config(&root, "ruff"));
         assert_eq!(configured_below(&[Diagnostic { file: inner.join("a.py"), ..found("E711", Severity::Warning) }, Diagnostic { file: inner.join("b.py"), ..found("F401", Severity::Warning) }]), [inner.join("a.py")].into());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn options_of_ty() {
+        assert_eq!((version("ty 1.5.0 (0942e1bcb 2026-12-17)\n"), version("ty 0.0.105"), version("ty 1.6.0-beta.1")), (Some([1, 5, 0]), Some([0, 0, 105]), Some([1, 6, 0])));
+        assert_eq!((version(""), version("ty"), version("ty dev")), (None, None, None));
+        let o = TyOptions { ours: true, warn: vec!["disjoint-cast"], infer_returns: true };
+        assert_eq!(o.args(), ["--warn", "disjoint-cast", "--config", "analysis.return-type-inference='always'"]);
+        assert!(TyOptions::default().args().is_empty());
+
+        let root = std::env::temp_dir().join(format!("litebrisk-ty-options-{}", std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        std::fs::write(root.join("ty.toml"), "").unwrap();
+        assert_eq!(TyOptions::of(Path::new("no-such-ty"), &root, &Profile::default()), TyOptions::default());
+        std::fs::remove_file(root.join("ty.toml")).unwrap();
+        // The user's own configuration of this machine would count too.
+        if !is_configured(&root, "ty") {
+            let off = Profile([("disjoint-cast".to_string(), None)].into());
+            let o = TyOptions::of(Path::new("no-such-ty"), &root, &off);
+            assert!(o.ours && !o.infer_returns && o.warn.contains(&"missing-union-attribute") && !o.warn.contains(&"disjoint-cast"));
+        }
         let _ = std::fs::remove_dir_all(&root);
     }
 

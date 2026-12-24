@@ -104,41 +104,46 @@ pub(crate) fn imports(root: Node, s: &str) -> Imports {
     let mut out = Imports::new();
     let mut c = root.walk();
     for st in root.named_children(&mut c) {
-        let mut cc = st.walk();
-        match st.kind() {
-            "import_from_statement" => {
-                let Some(m) = st.child_by_field_name("module_name") else { continue };
-                let module = ts::text(m, s).to_string();
-                for n in st.children_by_field_name("name", &mut cc) {
-                    let (name, alias) = match n.kind() {
-                        "aliased_import" => (n.child_by_field_name("name"), n.child_by_field_name("alias")),
-                        _ => (Some(n), Some(n)),
-                    };
-                    if let (Some(name), Some(alias)) = (name, alias) {
-                        out.push((ts::text(alias, s).to_string(), module.clone(), Some(ts::text(name, s).to_string())));
-                    }
-                }
-            }
-            "import_statement" => {
-                for n in st.children_by_field_name("name", &mut cc) {
-                    if n.kind() == "aliased_import" {
-                        if let (Some(name), Some(alias)) = (n.child_by_field_name("name"), n.child_by_field_name("alias")) {
-                            out.push((ts::text(alias, s).to_string(), ts::text(name, s).to_string(), None));
-                        }
-                    } else {
-                        let full = ts::text(n, s).to_string();
-                        let first = full.split('.').next().unwrap_or("").to_string();
-                        out.push((first.clone(), first, None));
-                        if full.contains('.') {
-                            out.push((full.clone(), full, None));
-                        }
-                    }
-                }
-            }
-            _ => {}
-        }
+        import_names(st, s, &mut out);
     }
     out
+}
+
+/// What an import statement brings, added to `out`.
+pub(crate) fn import_names(st: Node, s: &str, out: &mut Imports) {
+    let mut c = st.walk();
+    match st.kind() {
+        "import_from_statement" => {
+            let Some(m) = st.child_by_field_name("module_name") else { return };
+            let module = ts::text(m, s).to_string();
+            for n in st.children_by_field_name("name", &mut c) {
+                let (name, alias) = match n.kind() {
+                    "aliased_import" => (n.child_by_field_name("name"), n.child_by_field_name("alias")),
+                    _ => (Some(n), Some(n)),
+                };
+                if let (Some(name), Some(alias)) = (name, alias) {
+                    out.push((ts::text(alias, s).to_string(), module.clone(), Some(ts::text(name, s).to_string())));
+                }
+            }
+        }
+        "import_statement" => {
+            for n in st.children_by_field_name("name", &mut c) {
+                if n.kind() == "aliased_import" {
+                    if let (Some(name), Some(alias)) = (n.child_by_field_name("name"), n.child_by_field_name("alias")) {
+                        out.push((ts::text(alias, s).to_string(), ts::text(name, s).to_string(), None));
+                    }
+                } else {
+                    let full = ts::text(n, s).to_string();
+                    let first = full.split('.').next().unwrap_or("").to_string();
+                    out.push((first.clone(), first, None));
+                    if full.contains('.') {
+                        out.push((full.clone(), full, None));
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
 }
 
 fn assign(st: Node, s: &str) -> Option<Assign> {

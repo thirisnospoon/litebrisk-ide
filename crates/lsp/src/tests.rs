@@ -261,7 +261,34 @@ fn real_ty_source_root() {
         futures::executor::block_on(t.diagnostics(&main)).unwrap().into_iter().map(|d| d.code).collect::<Vec<_>>()
     };
     assert_eq!(check(serde_json::Value::Null), ["import-not-found"]);
-    assert_eq!(check(ty_settings(&[root.join("backend")], &["data".into()], &["division-by-zero"])), ["invalid-assignment", "division-by-zero"]);
+    let options = lint::rules::TyOptions { ours: true, warn: vec!["division-by-zero"], infer_returns: true };
+    assert_eq!(check(ty_settings(&[root.join("backend")], &["data".into()], &options)), ["invalid-assignment", "division-by-zero"]);
+    assert_eq!(ty_settings(&[], &[], &Default::default()), serde_json::Value::Null);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+/// A function without annotations tells its callers what it returns.
+#[test]
+fn real_ty_infers_returns() {
+    let ty = std::env::var_os("LITEBRISK_IDE_TEST_TY").map(PathBuf::from).or_else(|| find_tool("ty", None));
+    let Some(ty) = ty else {
+        platform::skip_test("ty", "real_ty");
+        return;
+    };
+    let root = std::env::temp_dir().join(format!("litebrisk-lsp-returns-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(&root).unwrap();
+    let main = root.join("main.py");
+    let text = "class Cart:\n    total = 1\n\ndef cart():\n    return Cart()\n\ncart().\n";
+    std::fs::write(&main, text).unwrap();
+    let names = |options: &lint::rules::TyOptions| {
+        let t = Ty::start(&ty, &root, None, ty_settings(&[], &[], options)).unwrap();
+        t.did_open(&main, 1, text);
+        futures::executor::block_on(t.completion(&main, Pos { line: 6, col: 7 })).unwrap().into_iter().map(|c| c.label).collect::<Vec<_>>()
+    };
+    let options = lint::rules::TyOptions::of(&ty, &root, &Default::default());
+    assert!(options.infer_returns);
+    assert!(names(&options).contains(&"total".to_string()));
     let _ = std::fs::remove_dir_all(&root);
 }
 

@@ -16,6 +16,7 @@ mod embedded_sql;
 mod docstring;
 mod enums;
 pub mod fixtures;
+pub mod fixture_types;
 mod generate;
 pub mod html;
 pub mod inspections;
@@ -36,12 +37,13 @@ mod sql;
 mod structure;
 mod template_tags;
 pub mod test_case;
+pub mod unclosed;
 pub use decor::{CommentMark, Decorations};
 pub use embedded_sql::{sql_at, sql_strings, Hole, SqlString, SQL_HOLE};
 pub use docstring::{doc_edits, doc_problems, doc_target, remove_unknown_param, style_counts, DocEdits, DocProblem, DocStyle, DocTarget};
 pub use enums::{enum_elsewhere, enum_plan, line_at, EnumElsewhere, EnumPart, EnumPlan, EnumUse, EnumValue, ValueKind};
 pub use generate::{
-    class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
+    class_at, class_for_def, class_named, data_fields, def_items, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, DefItem, Field, Method,
 };
 pub use intentions::{create_class, create_function, hint_target, import_edit, intentions_at, HintTarget, Intention, Returned};
 pub use names::{add_self, create_method, name_arguments, similar_names};
