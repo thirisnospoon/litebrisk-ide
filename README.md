@@ -426,6 +426,7 @@ memory cap. Child processes live in one Windows Job Object (on Linux, in process
 | `text` | Rope buffer, undo, encodings, smart editing |
 | `syntax` | tree-sitter parsing, highlighting, folding, outline, intentions |
 | `lsp` | Language server client and manager: ty, TypeScript, Biome, Volar, ESLint |
+| `refactor` | Rename, Change Signature and Move over a project, and the places they are not sure of |
 | `lint` | ruff integration |
 | `format` | Reformat Code for files without a formatter in the project |
 | `dap` | Debug Adapter Protocol client for debugpy, and a DevTools protocol adapter for browsers and Node |

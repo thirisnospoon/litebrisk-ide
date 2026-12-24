@@ -2,6 +2,7 @@
 //! (Alt+3, or Ctrl+Enter from the popup). Searches run in the background, restart on every
 //! keystroke (debounced), and are cancelled when superseded.
 
+use super::safe_refactor_ui::Place;
 use super::*;
 use crate::theme::ui_px;
 use search::{Match, Options, Query, Results};
@@ -32,6 +33,12 @@ pub struct FindWindow {
     pub focus: FocusHandle,
     /// Find Usages: each match's index in `tree::USAGE_GROUPS`; empty for a text search.
     group_of: Vec<u8>,
+    /// Why each match is only a possible usage; empty when all are certain.
+    why: Vec<Option<String>>,
+    /// A refactoring's preview: whether each match is to be changed; empty without boxes.
+    ticked: Vec<bool>,
+    /// What a preview warns about, above the list.
+    notes: Vec<String>,
     /// Folded nodes: `(group, file)`, `(group, usize::MAX)` for a whole group.
     collapsed: std::collections::HashSet<(u8, usize)>,
 }
@@ -472,6 +479,7 @@ impl Workspace {
     fn open_in_find_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // A new search or usages list replaces a Refactoring Preview.
         self.nav.pending = None;
+        self.refactor.safe.plan = None;
         let f = &self.find;
         let Some(files) = f.files.clone() else { return };
         if f.results.matches.is_empty() {
@@ -490,6 +498,9 @@ impl Workspace {
             bar: Default::default(),
             focus: focus.clone(),
             group_of: Vec::new(),
+            why: Vec::new(),
+            ticked: Vec::new(),
+            notes: Vec::new(),
             collapsed: Default::default(),
         };
         w.rebuild_rows();
@@ -578,6 +589,57 @@ impl Workspace {
         n
     }
 
+    /// Places found by a refactoring in the Find tool window, in their order: the possible ones
+    /// as a group of their own, with boxes when they have them, `notes` above the list.
+    pub(super) fn show_places(&mut self, title: String, places: Vec<Place>, notes: Vec<String>, window: &mut Window, cx: &mut Context<Self>) -> usize {
+        if places.is_empty() {
+            return 0;
+        }
+        let (mut files, mut matches, mut groups, mut why, mut ticked) = (Vec::<String>::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
+        for p in places {
+            let text = p.text.replace('\t', "    ");
+            let text = if settings::hide_secrets() { crate::editor::masked(&text, Some(&p.path), false) } else { text };
+            // The columns are of the line with its tabs.
+            let shift = |col: usize| col + 3 * p.text.chars().take(col).filter(|c| *c == '\t').count();
+            let byte = |c: usize| text.char_indices().nth(shift(c)).map_or(text.len(), |(b, _)| b);
+            let hl = byte(p.cols.start)..byte(p.cols.end).max(byte(p.cols.start));
+            let rel = p.path.strip_prefix(&self.root).unwrap_or(&p.path).to_string_lossy().replace('\\', "/");
+            if files.last() != Some(&rel) {
+                files.push(rel);
+            }
+            let group = match p.why {
+                Some(refactor::Why::Text) => 3,
+                Some(_) => tree::POSSIBLE,
+                None => tree::usage_group(&text, shift(p.cols.start)..shift(p.cols.end)),
+            };
+            groups.push(group);
+            why.push(p.why.map(|w| p.note.unwrap_or_else(|| super::safe_refactor_ui::why_text(w).to_string())));
+            ticked.extend(p.ticked);
+            matches.push(Match { file: files.len() - 1, line: p.line, col: p.cols, text, hl });
+        }
+        let (n, n_files) = (matches.len(), files.len());
+        let list = Arc::new(FileList { root: self.root.clone(), files });
+        self.find.files = Some(list);
+        self.find.results = Arc::new(Results { matches, files_with_matches: n_files, files_searched: n_files, truncated: false });
+        self.find.opts.query = String::new();
+        self.open_in_find_window(window, cx);
+        if let Some(w) = self.find.window.as_mut() {
+            w.title = title;
+            w.group_of = groups;
+            w.why = why;
+            w.ticked = ticked;
+            w.notes = notes;
+            w.rebuild_rows();
+            w.selected = w.rows.iter().position(|r| matches!(r, WRow::Match(_))).unwrap_or(0);
+        }
+        n
+    }
+
+    /// The boxes of the preview in the Find window.
+    pub(super) fn ticked_places(&self) -> Vec<bool> {
+        self.find.window.as_ref().map(|w| w.ticked.clone()).unwrap_or_default()
+    }
+
     /// The Find window's tree as text and a key pressed in it, for smokes.
     #[cfg(feature = "smoke")]
     pub(super) fn find_window_rows(&self) -> Vec<String> {
@@ -613,6 +675,7 @@ impl Workspace {
             "down" => w.selected = (w.selected + 1).min(n.saturating_sub(1)),
             "left" => w.left(),
             "right" => w.right(),
+            "space" if !w.ticked.is_empty() => w.tick(w.selected),
             "enter" | "f4" => {
                 match w.rows.get(w.selected).copied() {
                     Some(WRow::Match(i)) => {
@@ -1205,6 +1268,7 @@ impl Workspace {
         let n = w.rows.len();
         let focus = w.focus.clone();
         let usages = !w.group_of.is_empty();
+        let notes = w.notes.clone();
         let header = format!(
             "{}   {}",
             w.title,
@@ -1254,6 +1318,22 @@ impl Workspace {
                                 }
                             }),
                         );
+                        let tick = w.tick_state(row).map(|on| {
+                            let mark = match on {
+                                Some(true) => "☑",
+                                Some(false) => "☐",
+                                None => "☒",
+                            };
+                            div().id(("fw-tick", i)).flex_shrink_0().text_color(Theme::text_muted()).child(mark).on_click(cx.listener(move |this, _, window, cx| {
+                                if let Some(w) = this.find.window.as_mut() {
+                                    w.selected = i;
+                                    window.focus(&w.focus.clone());
+                                    w.tick(i);
+                                }
+                                cx.stop_propagation();
+                                cx.notify();
+                            }))
+                        });
                         let usages = !w.group_of.is_empty();
                         let count_label = move |n: usize| matches_text(n, usages);
                         match row {
@@ -1261,12 +1341,14 @@ impl Workspace {
                                 .pl(px(indent))
                                 .on_click(node_click)
                                 .child(arrow)
+                                .children(tick)
                                 .child(div().font_weight(gpui::FontWeight::SEMIBOLD).child(match g {
                                     // `tree::USAGE_GROUPS`, translated.
                                     0 => tr("Import statements"),
                                     1 => tr("Value write"),
                                     2 => tr("Usages in code"),
-                                    _ => tr("Usages in comments and strings"),
+                                    3 => tr("Usages in comments and strings"),
+                                    _ => tr("Possible usages"),
                                 }))
                                 .child(div().text_color(Theme::text_muted()).text_size(ui_px(12.)).child(count_label(count))),
                             WRow::File(_, fi, count) => {
@@ -1275,6 +1357,7 @@ impl Workspace {
                                 base.pl(px(indent))
                                     .on_click(node_click)
                                     .child(arrow)
+                                    .children(tick)
                                     .child(div().flex().items_center().child(crate::icons::glyph(icon, 14., color)))
                                     .child(name.to_string())
                                     .child(div().text_color(Theme::text_dim()).text_size(ui_px(12.)).child(dir.to_string()))
@@ -1293,6 +1376,7 @@ impl Workspace {
                                         }
                                         cx.notify();
                                     }))
+                                    .children(tick)
                                     .child(
                                         div()
                                             .w(px(40.))
@@ -1305,6 +1389,9 @@ impl Workspace {
                                             .child((m.line + 1).to_string()),
                                     )
                                     .child(match_line(m).flex_1().font_family(mono_font()).text_size(ui_px(12.5)))
+                                    .children(w.why.get(mi).cloned().flatten().filter(|_| w.group_of.get(mi) == Some(&tree::POSSIBLE)).map(|why| {
+                                        div().flex_shrink_0().pr(px(14.)).text_color(Theme::text_dim()).text_size(ui_px(12.)).child(why)
+                                    }))
                             }
                         }
                     })
@@ -1336,7 +1423,7 @@ impl Workspace {
                     .child(crate::ui_kit::tool_title(tr("Find")).pr(px(0.)))
                     .child(div().text_color(Theme::text_muted()).child(header))
                     .child(div().flex_1())
-                    .when(self.nav.pending.is_some(), |d| {
+                    .when(self.nav.pending.is_some() || self.refactor.safe.plan.is_some(), |d| {
                         let button = |id: &'static str, label: &'static str, primary: bool| {
                             div()
                                 .id(id)
@@ -1356,6 +1443,7 @@ impl Workspace {
                         )
                         .child(button("fw-cancel-refactor", tr("Cancel"), false).on_click(cx.listener(|this, _, window, cx| {
                             this.nav.pending = None;
+                            this.refactor.safe.plan = None;
                             this.find.window = None;
                             this.bottom = None;
                             this.focus_editor(window, cx);
@@ -1372,6 +1460,23 @@ impl Workspace {
                         },
                     ))),
             )
+            .children((!notes.is_empty()).then(|| {
+                div()
+                    .flex_shrink_0()
+                    .px(px(12.))
+                    .py(px(4.))
+                    .border_b_1()
+                    .border_color(Theme::divider())
+                    .text_size(ui_px(12.5))
+                    .children(notes.into_iter().map(|n| {
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(6.))
+                            .child(crate::icons::ui_icon("triangle-alert", 13., Theme::warning()).flex_shrink_0())
+                            .child(div().min_w_0().child(n))
+                    }))
+            }))
             .child(list)
             .into_any_element()
     }

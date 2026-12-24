@@ -148,6 +148,11 @@ Code as Picture, the order of the tool window buttons.
 | Compare the speed of two variants | `Alt+Enter` on two selections; Python Console | none |
 | Slow imports | a tab of the Profiler | none |
 | Unused code, untyped code | Code › Inspect Code…, groups of the result | same |
+| Safe rename: question about the base, unticked uncertain places | `Shift+F6`; Refactoring Preview in the Find window | same |
+| Possible usages | a group of Find Usages | dynamic usages, same place |
+| Update calls after a signature edited by hand | behind the `def` line; `Alt+Enter` | `Alt+Enter`, gutter |
+| Module into a package and back | Refactor › Convert to Python Package / Module; Project context menu, where it applies | same |
+| Extract Method: the same code elsewhere | the popup of Extract Method | same |
 | Upgrade to a newer Python | Code › Inspect Code…, with Fix All; `Alt+Enter` | similar |
 | Issues | Tools › Tasks & Contexts › Open Task…; the list next to Pull Requests | same start |
 | GitHub Actions | its own tab next to Pull Requests; a mark at the commit in the log and in the branch widget | none |

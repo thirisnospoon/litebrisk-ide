@@ -3,8 +3,7 @@
 //! end of the function; Inline Function on a function of several statements (all calls,
 //! the `def` removed); Change Signature renaming a parameter (`value as amount`) in the body
 //! and in a keyword argument of a call; the class refactorings: Pull Members Up, Push Members
-//! Down, Extract Superclass and Copy Class (F5) on classes in the same file. Change Signature
-//! needs ty; without it the status says so. Exits with code 1 when a check fails.
+//! Down, Extract Superclass and Copy Class (F5) on classes in the same file. Exits with code 1 when a check fails.
 
 use crate::workspace::Workspace;
 use gpui::{AsyncWindowContext, Context, WeakEntity, Window};
@@ -120,16 +119,14 @@ impl Workspace {
                 eprintln!("smoke-refactor: Change Signature popup {items:?}");
                 this.smoke_press("enter", window, cx);
             });
-            wait(&this, cx, &|this, _| this.status.contains("signature") || this.status.contains("ty")).await;
+            wait(&this, cx, &|this, _| this.status.starts_with("Changed the signature")).await;
             pause(200).await;
             let status = this.update(cx, |this, _| this.status.clone()).unwrap_or_default();
             let t = text(&this, cx);
             eprintln!("smoke-refactor: Change Signature -> {status:?}");
-            if ty {
-                let renamed = t.contains("def scale(amount, k=2):\n    return amount * k\n") && t.contains("scale(amount=n), scale(3)");
-                eprintln!("smoke-refactor: rename parameter {}", if renamed { "ok" } else { "FAIL" });
-                ok &= renamed;
-            }
+            let renamed = t.contains("def scale(amount, k=2):\n    return amount * k\n") && t.contains("scale(amount=n), scale(3)");
+            eprintln!("smoke-refactor: rename parameter {}", if renamed { "ok" } else { "FAIL" });
+            ok &= renamed;
 
             // The class refactorings: caret at `at` in the text, the action, the popup's query
             // (None keeps the prefilled one), Enter on the first item.

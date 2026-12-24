@@ -138,6 +138,8 @@ mod requirements_ui;
 mod quickfix_ui;
 mod recovery_ui;
 mod refactor_ui;
+mod module_move_ui;
+mod safe_refactor_ui;
 mod run_anything_ui;
 mod run_config_ui;
 mod run_help_ui;

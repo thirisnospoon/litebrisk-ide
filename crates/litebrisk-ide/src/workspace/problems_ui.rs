@@ -61,8 +61,14 @@ pub(super) enum Intent {
     RenamePreview(String),
     /// The Rename popup's "Search in comments and strings" (the name typed so far).
     RenameText(String),
+    /// Rename of an override: with what it overrides (`true`), or only here.
+    AnswerRename(bool),
     /// Ctrl+Alt+V: extract the selection into a variable; `true`: every occurrence.
     ExtractVariable(bool),
+    /// `true`: with the same code elsewhere in the file.
+    ExtractMethod(bool),
+    /// Bring the calls after a signature that was edited by hand.
+    UpdateCalls,
     /// A language server quick fix (ty: import a name, qualify it): title and edits.
     Lsp(String, Vec<lsp::FileEdits>),
     /// Notes about newer versions of dependencies, from now on.
@@ -77,6 +83,8 @@ pub(super) enum Intent {
     ShowUsages(String, Vec<super::refactor_ui::Usage>),
     /// Change Signature with this parameter list.
     ChangeSignature(String),
+    /// Change Signature of an override: with what it overrides (`true`), or only here.
+    AnswerSignature(bool),
     /// Move the function or class to this module (a project path).
     MoveTo(String),
     /// A class refactoring with the popup's text and, for Pull Members Up, the base's index.
@@ -482,6 +490,8 @@ impl Workspace {
             EditorEvent::RerunTest(id) => this.rerun_failed_test(id, window, cx),
             EditorEvent::BlameWanted => this.line_blame_wanted(ed.clone(), cx),
             EditorEvent::PickColor(colors, at) => this.pick_color(ed.clone(), colors, *at, window, cx),
+            EditorEvent::SignatureEdited => this.signature_edited(ed.clone(), cx),
+            EditorEvent::UpdateCalls => this.update_calls(ed, window, cx),
             EditorEvent::DocstringOpened => this.docstring_opened(ed.clone(), cx),
             EditorEvent::ShowUsagesAtCaret => this.dispatch(keymap::Action::FindUsages, window, cx),
             ev => this.lsp_editor_event(ed.clone(), ev, window, cx),
@@ -1129,6 +1139,7 @@ impl Workspace {
         front.splice(at..at, created);
         front.splice(0..0, self.inspection_items(&probs));
         front.splice(0..0, typos);
+        front.splice(0..0, self.update_calls_item(&ed, cx));
         front.splice(0..0, self.sql_items(&ed, cx));
         let hint = hint.and_then(|h| self.ty_at_caret(&ed, cx).map(|(ty, path, _)| (h, ty, path)));
         if probs.is_empty() && front.is_empty() && back.is_empty() && hint.is_none() {
@@ -1396,6 +1407,8 @@ impl Workspace {
             Intent::ExtractVariable(all) => {
                 ed.update(cx, |e, cx| e.extract_variable(all, cx));
             }
+            Intent::ExtractMethod(all) => self.extract_method(&ed, all, cx),
+            Intent::UpdateCalls => self.update_calls(&ed, window, cx),
             Intent::ExtractConstant(all) => {
                 ed.update(cx, |e, cx| e.extract_constant(all, cx));
             }
@@ -1412,6 +1425,7 @@ impl Workspace {
             }
             Intent::RenamePreview(q) => self.rename_with(q, true, window, cx),
             Intent::RenameText(q) => self.toggle_rename_text(q),
+            Intent::AnswerRename(whole) => self.answer_rename(whole, window, cx),
             Intent::Lsp(title, mut edits) => {
                 // ty puts a new import right after the docstring; Litebrisk IDE puts it in its section.
                 if let Some(line) = self.import_insertion(&ed, &mut edits, cx) {
@@ -1432,6 +1446,7 @@ impl Workspace {
                 self.show_usages(title, usages, window, cx);
             }
             Intent::ChangeSignature(q) => self.apply_signature(q, window, cx),
+            Intent::AnswerSignature(whole) => self.answer_signature(whole, window, cx),
             Intent::MoveTo(q) => self.apply_move(q, window, cx),
             Intent::ClassRefactor(op, q, i) => self.apply_class_refactor(op, q, i, cx),
             Intent::CompareSpeed => self.compare_speed(window, cx),

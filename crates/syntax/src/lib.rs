@@ -22,6 +22,7 @@ mod intentions;
 mod js_scope;
 mod names;
 mod refactor;
+mod repeats;
 pub mod read_data;
 pub mod regex_call;
 mod scope;
@@ -33,7 +34,7 @@ mod template_tags;
 pub mod test_case;
 pub use decor::{CommentMark, Decorations};
 pub use embedded_sql::{sql_at, sql_strings, Hole, SqlString, SQL_HOLE};
-pub use docstring::{doc_edits, doc_problems, doc_target, remove_unknown_param, style_counts, DocEdits, DocProblem, DocStyle, DocTarget};
+pub use docstring::{doc_edits, doc_problems, doc_target, documented_param, follow_signature, remove_unknown_param, style_counts, DocEdits, DocProblem, DocStyle, DocTarget};
 pub use enums::{enum_elsewhere, enum_plan, line_at, EnumElsewhere, EnumPart, EnumPlan, EnumUse, EnumValue, ValueKind};
 pub use generate::{
     class_at, class_named, data_fields, gen_eq, gen_init, gen_override, gen_property, gen_repr, object_methods, property_candidates, ClassInfo, Field, Method,
@@ -41,7 +42,7 @@ pub use generate::{
 pub use intentions::{create_class, create_function, hint_target, import_edit, intentions_at, HintTarget, Intention, Returned};
 pub use names::{add_self, create_method, name_arguments, similar_names};
 pub use refactor::{constant_row, expressions_at, extract_method, inline_at, text_occurrences, Inline, MethodPlan};
-pub use scope::{name_refs_of, occurrences_of, NameRefs};
+pub use scope::{name_refs_of, occurrences_of, variables, NameRefs, NameUse, ScopeKind, Variable};
 pub use sql::{highlight_sql, SqlSync};
 pub use structure::{statement_move, unwrap_options, value_range, Unwrap};
 pub use tree_sitter::{Node, Tree};

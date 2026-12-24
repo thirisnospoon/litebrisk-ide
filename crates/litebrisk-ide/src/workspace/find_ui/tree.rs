@@ -1,12 +1,16 @@
 //! The Find tool window's results as a tree: for Find Usages first the usage
 //! groups ("Import statements", "Value write", "Usages in code", and for a rename preview
-//! "Usages in comments and strings"), then files, then lines.
+//! "Usages in comments and strings"; "Possible usages" for what is not certain), then files,
+//! then lines. In a refactoring's preview every node has a box: Space or a click on it.
 //! Groups and files fold with a click on the arrow, a double click, Enter, or Left / Right.
 
 use super::{FindWindow, WRow};
 
 /// Find Usages groups in the order the tree shows them.
-pub(super) const USAGE_GROUPS: [&str; 4] = ["Import statements", "Value write", "Usages in code", "Usages in comments and strings"];
+pub(super) const USAGE_GROUPS: [&str; 5] = ["Import statements", "Value write", "Usages in code", "Usages in comments and strings", "Possible usages"];
+
+/// The group of what only may be a usage.
+pub(super) const POSSIBLE: u8 = 4;
 
 /// Which of `USAGE_GROUPS` a usage on `line` at char columns `col` belongs to.
 pub(super) fn usage_group(line: &str, col: std::ops::Range<usize>) -> u8 {
@@ -82,6 +86,39 @@ impl FindWindow {
         self.selected = keep.and_then(|k| self.rows.iter().position(|r| *r == k)).unwrap_or(self.selected.min(self.rows.len().saturating_sub(1)));
     }
 
+    /// The matches a row stands for.
+    fn under(&self, r: WRow) -> Vec<usize> {
+        let of = |g: u8, i: usize| self.group_of.get(i).copied().unwrap_or(0) == g;
+        let all = 0..self.results.matches.len();
+        match r {
+            WRow::Group(g, _) => all.filter(|&i| of(g, i)).collect(),
+            WRow::File(g, f, _) => all.filter(|&i| of(g, i) && self.results.matches[i].file == f).collect(),
+            WRow::Match(i) => vec![i],
+        }
+    }
+
+    /// A row's box: ticked, not, or (`Some(None)`) some of what is under it. `None`: there are
+    /// no boxes.
+    pub(super) fn tick_state(&self, r: WRow) -> Option<Option<bool>> {
+        if self.ticked.is_empty() {
+            return None;
+        }
+        let under = self.under(r);
+        let on = under.iter().filter(|&&i| self.ticked.get(i) == Some(&true)).count();
+        Some(if on == 0 { Some(false) } else { (on == under.len()).then_some(true) })
+    }
+
+    /// Ticks everything under a row, or takes the ticks away when all are there.
+    pub(super) fn tick(&mut self, row: usize) {
+        let Some(r) = self.rows.get(row).copied() else { return };
+        let on = self.tick_state(r) != Some(Some(true));
+        for i in self.under(r) {
+            if let Some(t) = self.ticked.get_mut(i) {
+                *t = on;
+            }
+        }
+    }
+
     pub(super) fn is_collapsed(&self, r: WRow) -> bool {
         Self::node_key(r).is_some_and(|k| self.collapsed.contains(&k))
     }
@@ -137,6 +174,10 @@ impl FindWindow {
             .map(|&r| {
                 let pad = "  ".repeat(self.depth(r));
                 let arrow = if self.is_collapsed(r) { "▸ " } else { "▾ " };
+                let pad = match self.tick_state(r) {
+                    None => pad,
+                    Some(on) => format!("{pad}[{}] ", on.map_or("-", |on| if on { "x" } else { " " })),
+                };
                 match r {
                     WRow::Group(g, n) => format!("{pad}{arrow}{} ({n})", USAGE_GROUPS[g as usize]),
                     WRow::File(_, f, n) => format!("{pad}{arrow}{} ({n})", self.files.files[f]),

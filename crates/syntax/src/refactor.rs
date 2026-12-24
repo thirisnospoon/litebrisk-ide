@@ -2,6 +2,7 @@
 //! Extract Variable / Constant, where a constant goes, Extract Method and Inline. Results are
 //! byte-range edits on the text; the caller applies them as one undo step.
 
+use crate::repeats::{binds_surely, Fragment};
 use crate::scope::{is_binding, is_member, is_scope};
 use std::ops::Range;
 use tree_sitter::{Node, Tree};
@@ -9,7 +10,7 @@ use tree_sitter::{Node, Tree};
 /// A byte-range edit.
 pub type Edit = (Range<usize>, String);
 
-const EXPRS: &[&str] = &[
+pub(crate) const EXPRS: &[&str] = &[
     "identifier",
     "attribute",
     "call",
@@ -63,7 +64,7 @@ const ATOMS: &[&str] = &[
     "parenthesized_expression",
 ];
 
-fn src<'a>(n: Node, text: &'a str) -> &'a str {
+pub(crate) fn src<'a>(n: Node, text: &'a str) -> &'a str {
     text.get(n.byte_range()).unwrap_or("")
 }
 
@@ -123,7 +124,7 @@ pub fn constant_row(tree: &Tree) -> (usize, bool) {
 /// The identifiers of `n` in source order with whether each binds, not entering nested
 /// functions, lambdas or classes (their own name counts as a binding here). An explicit
 /// stack, not recursion: a generated file nested thousands deep must not overflow it.
-fn names<'t>(n: Node<'t>, out: &mut Vec<Node<'t>>) {
+pub(crate) fn names<'t>(n: Node<'t>, out: &mut Vec<Node<'t>>) {
     // Children are pushed in reverse so they pop in source order.
     fn push_children<'t>(n: Node<'t>, stack: &mut Vec<Node<'t>>) {
         let mut c = n.walk();
@@ -162,7 +163,7 @@ fn binding_of(n: Node) -> bool {
 }
 
 /// The function or module that `n` belongs to.
-fn scope_of(n: Node) -> Node {
+pub(crate) fn scope_of(n: Node) -> Node {
     let mut cur = n;
     while let Some(p) = cur.parent() {
         if p.kind() == "function_definition" {
@@ -194,6 +195,8 @@ pub struct MethodPlan {
     pub blank: usize,
     pub params: Vec<String>,
     pub returns: Vec<String>,
+    /// The same code elsewhere, with the call for each place (bytes).
+    pub repeats: Vec<Edit>,
 }
 
 /// Inside `n` (not in nested scopes) a node of one of `kinds`; loops stop break/continue.
@@ -301,21 +304,47 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
             names(*s, &mut inside);
         }
     }
+    // `total += x` reads what it sets.
+    let augments = |n: &Node| n.parent().is_some_and(|p| p.kind() == "augmented_assignment");
     let mut params: Vec<String> = Vec::new();
     let mut bound_inside: Vec<String> = Vec::new();
     for n in &inside {
         let s = name_of(n);
         if binding_of(*n) {
             if !bound_inside.contains(&s) {
+                if augments(n) && scope.kind() == "function_definition" && before.contains(&s) && !params.contains(&s) {
+                    params.push(s.clone());
+                }
                 bound_inside.push(s);
             }
         } else if !bound_inside.contains(&s) && !params.contains(&s) && (scope.kind() == "function_definition" && before.contains(&s)) {
             params.push(s);
         }
     }
-    let after: std::collections::HashSet<String> = all.iter().filter(|n| n.start_byte() >= end && !binding_of(**n)).map(name_of).collect();
+    // The loop around the selection: what stands before it runs after it, too.
+    let mut around = None;
+    let mut cur = stmts[0];
+    while let Some(p) = cur.parent().filter(|p| p.id() != scope.id()) {
+        if matches!(p.kind(), "for_statement" | "while_statement") {
+            around = Some(p.byte_range());
+        }
+        cur = p;
+    }
+    let mut after: std::collections::HashSet<String> = all
+        .iter()
+        .filter(|n| n.start_byte() >= end || n.start_byte() < start && around.as_ref().is_some_and(|l| l.contains(&n.start_byte())))
+        .filter(|n| !binding_of(**n) || augments(n))
+        .map(name_of)
+        .collect();
+    // Functions inside this one (or in the module) see its variables as well.
+    if expr.is_none() {
+        after.extend(bound_inside.iter().filter(|s| crate::repeats::seen_inside(tree, text, s, start..end)).cloned());
+    }
     // After a selection that always returns nothing runs, so nothing needs its variables.
     let returns: Vec<String> = if expr.is_some() || exits { Vec::new() } else { bound_inside.iter().filter(|s| after.contains(*s)).cloned().collect() };
+    // A variable that the selection may leave as it was has to come in with its value.
+    let kept: Vec<String> = returns.iter().filter(|r| before.contains(*r) && !params.contains(r) && !stmts.iter().any(|s| binds_surely(*s, r, text))).cloned().collect();
+    params.extend(kept.iter().cloned());
     // A method using `self` (or `cls`) stays a method.
     let class_method = scope.kind() == "function_definition"
         && scope.parent().is_some_and(|b| b.kind() == "block" && b.parent().is_some_and(|c| c.kind() == "class_definition"));
@@ -327,8 +356,16 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
     sig.extend(params.iter().cloned());
     let here = lines.get(rows_r.start).map(|l| indent_of(l)).unwrap_or("").to_string();
     let (def_indent, def_row, blank) = if scope.kind() == "function_definition" {
-        // After the enclosing function (or method).
-        let outer = if scope.parent().is_some_and(|p| p.kind() == "decorated_definition") { scope.parent().unwrap() } else { scope };
+        // After the enclosing function (or method); without `self` a method's class cannot
+        // hold it.
+        let mut outer = scope;
+        while let Some(p) = outer.parent() {
+            let leaves_class = class_method && receiver.is_none() && (p.kind() == "class_definition" || p.kind() == "block" && p.parent().is_some_and(|c| c.kind() == "class_definition"));
+            if p.kind() != "decorated_definition" && !leaves_class {
+                break;
+            }
+            outer = p;
+        }
         let ind = lines.get(outer.start_position().row).map(|l| indent_of(l)).unwrap_or("").to_string();
         let b = if ind.is_empty() { 2 } else { 1 };
         (ind, outer.end_position().row + 1, b)
@@ -336,6 +373,23 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
         // Module code: the function must exist before the call runs.
         (String::new(), top_level_row(root, start), 2)
     };
+    let repeats = Fragment {
+        tree,
+        text,
+        nodes: &stmts,
+        expression: expr.is_some(),
+        params: &params,
+        kept: &kept,
+        set: &bound_inside,
+        returns: &returns,
+        receiver: receiver.as_deref(),
+        exits,
+        falls_through: at_tail && !stmts.last().is_some_and(|s| always_returns(*s)),
+        def_row,
+        name,
+        is_async,
+    }
+    .repeats();
     let mut def = vec![format!("{def_indent}{}def {name}({}):", if is_async { "async " } else { "" }, sig.join(", "))];
     match expr {
         Some(e) => {
@@ -394,16 +448,16 @@ pub fn extract_method(tree: &Tree, text: &str, sel: Range<usize>, name: &str) ->
         (None, false, 0) => format!("{here}{call}"),
         (None, false, _) => format!("{here}{} = {call}", returns.join(", ")),
     };
-    Ok(MethodPlan { rows: rows_r, expr: expr.map(|e| e.byte_range()), call, def, def_row, blank, params, returns })
+    Ok(MethodPlan { rows: rows_r, expr: expr.map(|e| e.byte_range()), call, def, def_row, blank, params, returns, repeats })
 }
 
 /// The last statement of a block, comments aside.
-fn last_statement(block: Node) -> Option<Node> {
+pub(crate) fn last_statement(block: Node) -> Option<Node> {
     (0..block.named_child_count()).rev().filter_map(|i| block.named_child(i as _)).find(|c| c.kind() != "comment")
 }
 
 /// Every path through `n` ends in `return` or `raise`.
-fn always_returns(n: Node) -> bool {
+pub(crate) fn always_returns(n: Node) -> bool {
     let block_returns = |b: Option<Node>| b.and_then(last_statement).is_some_and(always_returns);
     match n.kind() {
         "return_statement" | "raise_statement" => true,

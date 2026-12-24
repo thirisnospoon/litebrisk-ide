@@ -25,6 +25,7 @@ members = [
     "crates/format",
     "crates/bigfile",
     "crates/lsp",
+    "crates/refactor",
     "crates/dap",
     "crates/docker",
     "crates/configs",
@@ -88,6 +89,7 @@ lint = { path = "crates/lint" }
 format = { path = "crates/format" }
 bigfile = { path = "crates/bigfile" }
 lsp = { path = "crates/lsp" }
+refactor = { path = "crates/refactor" }
 dap = { path = "crates/dap" }
 docker = { path = "crates/docker" }
 configs = { path = "crates/configs" }

@@ -131,6 +131,11 @@ impl Workspace {
         }
     }
 
+    /// The index as it was last built, for a job that brings its own copy up to date.
+    pub(super) fn built_index(&self) -> Option<Arc<TrigramIndex>> {
+        self.text_index.idx.clone()
+    }
+
     /// The index for a search over `self.files` (or a part of it), when it covers that list.
     pub(super) fn find_narrow(&self, cx: &gpui::App) -> Option<Narrow> {
         let t = &self.text_index;

@@ -77,6 +77,7 @@ mod live;
 mod remote;
 mod quality;
 mod graphs;
+mod safe_refactor;
 mod script_cells;
 mod sql;
 mod configs;
@@ -181,6 +182,9 @@ pub(super) fn schedule(window: &mut Window, cx: &mut Context<Workspace>) {
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_REFACTOR").is_some() {
         cx.defer_in(window, move |this: &mut Workspace, window, cx| this.refactorings_smoke(window, cx));
+    }
+    if std::env::var_os("LITEBRISK_IDE_SMOKE_SAFE_REFACTOR").is_some() {
+        cx.defer_in(window, move |this: &mut Workspace, window, cx| this.safe_refactor_smoke(window, cx));
     }
     if std::env::var_os("LITEBRISK_IDE_SMOKE_SCOPE").is_some() {
         cx.defer_in(window, move |this: &mut Workspace, window, cx| this.scope_smoke(window, cx));

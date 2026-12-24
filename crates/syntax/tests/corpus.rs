@@ -106,7 +106,7 @@ fn apply_plan(text: &str, plan: &MethodPlan) -> Result<String, String> {
     } else {
         (text.len()..text.len(), format!("\n{blank}{def}"))
     };
-    apply(text, vec![call, insert])
+    apply(text, [vec![call, insert], plan.repeats.clone()].concat())
 }
 
 #[derive(Default)]

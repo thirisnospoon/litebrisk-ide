@@ -12,7 +12,6 @@ use gpui::{Context, Entity, Window};
 use i18n::{mark, tr, trf};
 use keymap::Action;
 use lint::{Edit, Pos};
-use std::collections::BTreeMap;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use syntax::signature::{self as sig, Definition};
@@ -22,9 +21,14 @@ pub(super) struct Refactor {
     /// Change Signature: the function's file and definition, while the popup is open.
     sig: Option<(PathBuf, Definition)>,
     /// Move: the same for the function or class to move.
-    mv: Option<(PathBuf, Definition)>,
+    pub(super) mv: Option<(PathBuf, Definition)>,
+    /// Import updates for the file move in progress.
+    pub(super) moved: Option<super::module_move_ui::Moved>,
     /// A class refactoring's class, while its popup is open.
     pub(super) class: Option<super::class_refactor_ui::ClassJob>,
+    /// Rename: the byte of the name, for one `safe_refactor_ui` looks after.
+    pub(super) rename_at: Option<usize>,
+    pub(super) safe: super::safe_refactor_ui::SafeRefactor,
 }
 
 /// A usage for the Find window: file, line, columns.
@@ -117,7 +121,7 @@ impl Workspace {
     }
 
     /// The `def` or `class` at the caret, with its file and the editor's text.
-    fn definition_here(&self, ed: &Entity<Editor>, cx: &gpui::App) -> Option<(PathBuf, String, Definition)> {
+    pub(super) fn definition_here(&self, ed: &Entity<Editor>, cx: &gpui::App) -> Option<(PathBuf, String, Definition)> {
         let e = ed.read(cx);
         let path = e.path.clone()?;
         let text = e.text_string();
@@ -135,6 +139,8 @@ impl Workspace {
             Action::SafeDelete => self.safe_delete(window, cx),
             Action::ChangeSignature => self.change_signature(window, cx),
             Action::Move if self.python_editor(window, cx).is_some() && !self.tree_focus.is_focused(window) => self.move_symbol(window, cx),
+            Action::ConvertToPackage => self.convert_module(true, window, cx),
+            Action::ConvertToModule => self.convert_module(false, window, cx),
             Action::IntroduceParameter => self.introduce(false, window, cx),
             Action::IntroduceField => self.introduce(true, window, cx),
             Action::RefactorThis => self.refactor_this(window, cx),
@@ -165,6 +171,8 @@ impl Workspace {
             Action::IntroduceParameter,
             Action::IntroduceField,
             Action::Inline,
+            Action::ConvertToPackage,
+            Action::ConvertToModule,
         ];
         if self.python_editor(window, cx).is_none() {
             self.status = tr("Refactor This works in Python files").into();
@@ -279,7 +287,7 @@ impl Workspace {
         match sig::parse_signature(q) {
             Err(e) => vec![note(trf("Not a parameter list: {e}", &[("e", &e.to_string())]))],
             Ok(new) => {
-                match sig::rename_problems(&d.params, &new.renames).or_else(|| sig::signature_problems(&sig::renamed(&d.params, &new.renames), &new.params)) {
+                match sig::rename_problems(&d.params, &new.renames).or_else(|| sig::signature_problems(&sig::renamed(&d.params, &new.renames), &new.params)).or_else(|| refactor::check_parameters(&new.text).err()) {
                     Some(p) => vec![note(trf("Cannot change: {problem}", &[("problem", &p.to_string())]))],
                     None => {
                         let renames: Vec<String> = new.renames.iter().map(|(o, n)| format!("{o} → {n}")).collect();
@@ -301,302 +309,12 @@ impl Workspace {
 
     pub(super) fn apply_signature(&mut self, q: String, window: &mut Window, cx: &mut Context<Self>) {
         let Some((path, d)) = self.refactor.sig.take() else { return };
-        let (Ok(new), Some(params_range)) = (sig::parse_signature(&q), d.params_range.clone()) else { return };
-        let old_params = sig::renamed(&d.params, &new.renames);
-        let Some(ed) = self.editors().find(|e| e.read(cx).path.as_deref() == Some(path.as_path())).cloned() else { return };
-        let text = ed.read(cx).text_string();
-        if text.get(d.name_range.clone()) != Some(d.name.as_str()) {
+        let Ok(new) = sig::parse_signature(&q) else { return };
+        if self.file_text(&path, cx).is_none_or(|t| t.get(d.name_range.clone()) != Some(d.name.as_str())) {
             self.status = tr("Change Signature: the file changed; start again").into();
             return;
         }
-        // The parameters renamed in the body first: a recursive call's arguments then use the
-        // new names too.
-        let body = match parse(&text).map(|t| sig::rename_in_body(&t, &text, d.name_range.start, &new.renames)) {
-            Some(Ok(e)) => e,
-            Some(Err(e)) => {
-                self.status = trf("Change Signature: {e}", &[("e", &e.to_string())]);
-                return;
-            }
-            None => Vec::new(),
-        };
-        let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Change Signature")) };
-        let fut = ty.references(&path, pos_of(&text, d.name_range.start));
-        self.status = trf("Changing the signature of '{name}'…", &[("name", &d.name)]);
-        cx.spawn_in(window, async move |this, cx| {
-            let res = fut.await;
-            let _ = this.update_in(cx, |this, _, cx| {
-                let locs = match res {
-                    Ok(l) => l,
-                    Err(e) => {
-                        this.status = format!("ty: {e}");
-                        cx.notify();
-                        return;
-                    }
-                };
-                let mut by_file: BTreeMap<PathBuf, Vec<Pos>> = BTreeMap::new();
-                by_file.entry(path.clone()).or_default();
-                for l in locs {
-                    let key = if same_file(&l.path, &path) { path.clone() } else { l.path };
-                    by_file.entry(key).or_default().push(l.start);
-                }
-                let (mut files, mut calls, mut skipped) = (Vec::new(), 0, Vec::new());
-                for (file, at) in by_file {
-                    let Some(original) = this.file_text(&file, cx) else { continue };
-                    // In the function's own file the body renames come first; the usages
-                    // (function names, untouched by them) move by what precedes them.
-                    let own = file == path;
-                    let t = if own { apply_bytes(&original, body.clone()) } else { original.clone() };
-                    let shift = |b: usize| -> usize {
-                        let grow: isize = body.iter().filter(|(r, _)| own && r.end <= b).map(|(r, v)| v.len() as isize - r.len() as isize).sum();
-                        (b as isize + grow) as usize
-                    };
-                    let Some(tree) = parse(&t) else { continue };
-                    let mut edits = Vec::new();
-                    for p in at {
-                        let Some(call) = byte_of(&original, p).map(shift).and_then(|b| sig::call_at(&tree, &t, b)) else { continue };
-                        let call = sig::call_renamed(&call, &new.renames);
-                        let skip_self = d.method && call.through_attribute && d.params.first().is_some_and(|p| p.name == "self" || p.name == "cls");
-                        match sig::rewrite_args(&old_params, &new.params, &call, skip_self) {
-                            Ok(args) if t[call.args_range.clone()] != args => {
-                                calls += 1;
-                                edits.push((call.args_range.clone(), args));
-                            }
-                            Ok(_) => {}
-                            Err(e) => skipped.push(format!("{}:{} {e}", file.file_name().map(|f| f.to_string_lossy()).unwrap_or_default(), p.line + 1)),
-                        }
-                    }
-                    if own {
-                        edits.push((params_range.clone(), new.text.clone()));
-                    }
-                    if let Some(e) = diff_edit(&original, &apply_bytes(&t, edits)) {
-                        files.push((file, vec![e]));
-                    }
-                }
-                let (_, failed) = this.apply_file_edits(files, cx);
-                let mut s = trf(
-                    "Changed the signature of '{name}': {calls} updated",
-                    &[("name", &d.name), ("calls", &plural(calls, mark("{n} call"), mark("{n} calls")))],
-                );
-                if !new.renames.is_empty() {
-                    s.push_str(&trf(", {params} renamed", &[("params", &plural(new.renames.len(), mark("{n} parameter"), mark("{n} parameters")))]));
-                }
-                if !skipped.is_empty() {
-                    s.push_str(&trf("; not updated: {calls}", &[("calls", &skipped.join(", "))]));
-                }
-                if !failed.is_empty() {
-                    s.push_str(&trf("; could not write: {files}", &[("files", &failed.join("; "))]));
-                }
-                this.status = s;
-                cx.notify();
-            });
-        })
-        .detach();
-    }
-
-    // --- Move ---------------------------------------------------------------------------
-
-    /// The dotted module name of a project file (`pkg/util.py` → `pkg.util`; a `src/` layout
-    /// without `src/__init__.py` drops `src`).
-    pub(super) fn module_name(&self, path: &Path) -> Option<String> {
-        let rel = path.strip_prefix(&self.root).ok()?;
-        let mut parts: Vec<String> = rel.components().map(|c| c.as_os_str().to_string_lossy().to_string()).collect();
-        if parts.len() > 1 && parts[0] == "src" && !self.root.join("src").join("__init__.py").exists() {
-            parts.remove(0);
-        }
-        let last = parts.pop()?;
-        let stem = last.strip_suffix(".py").or_else(|| last.strip_suffix(".pyi"))?;
-        if stem != "__init__" {
-            parts.push(stem.to_string());
-        }
-        (!parts.is_empty()).then(|| parts.join("."))
-    }
-
-    fn move_symbol(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let here = self.python_editor(window, cx).and_then(|ed| self.definition_here(&ed, cx));
-        let Some((path, _, d)) = here.filter(|h| h.2.top_level) else {
-            self.status = tr("Move: put the caret on a top-level function or class").into();
-            return;
-        };
-        let rel = path.strip_prefix(&self.root).map(|r| r.to_string_lossy().replace('\\', "/")).unwrap_or_default();
-        self.refactor.mv = Some((path, d));
-        self.open_popup(PopupKind::MoveTo);
-        if let Some(pp) = self.popup.as_mut() {
-            pp.query = rel;
-        }
-        self.refresh_popup();
-    }
-
-    pub(super) fn move_items(&self, q: &str) -> Vec<PopupItem> {
-        let Some((src, d)) = &self.refactor.mv else { return Vec::new() };
-        let note = |label: String| PopupItem { label, detail: String::new(), hint: String::new(), target: Target::Note };
-        let q = q.trim().trim_start_matches(['/', '\\']).replace('\\', "/");
-        let target = self.root.join(&q);
-        if !q.ends_with(".py") {
-            return vec![note(tr("The target module: a .py file in the project").into())];
-        }
-        if same_file(&target, src) {
-            return vec![note(trf("'{name}' is already in {path}", &[("name", &d.name), ("path", &q)]))];
-        }
-        if self.module_name(&target).is_none() {
-            return vec![note(tr("Not a module of the project").into())];
-        }
-        let detail = if target.exists() { tr("existing module, imports updated") } else { tr("new module, imports updated") };
-        let label = if d.class { mark("Move class '{name}' to {path}") } else { mark("Move function '{name}' to {path}") };
-        vec![PopupItem {
-            label: trf(label, &[("name", &d.name), ("path", &q)]),
-            detail: detail.into(),
-            hint: "Enter".into(),
-            target: Target::Intention(Box::new(Intent::MoveTo(q))),
-        }]
-    }
-
-    pub(super) fn apply_move(&mut self, q: String, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((src, d)) = self.refactor.mv.take() else { return };
-        let target = self.root.join(&q);
-        let (Some(src_mod), Some(dst_mod)) = (self.module_name(&src), self.module_name(&target)) else { return };
-        let Some(ed) = self.editors().find(|e| e.read(cx).path.as_deref() == Some(src.as_path())).cloned() else { return };
-        let text = ed.read(cx).text_string();
-        if text.get(d.name_range.clone()) != Some(d.name.as_str()) {
-            self.status = tr("Move: the file changed; start again").into();
-            return;
-        }
-        let Some((ty, _, _)) = self.ty_at_caret(&ed, cx) else { return self.no_ty(tr("Move")) };
-        let fut = ty.references(&src, pos_of(&text, d.name_range.start));
-        self.status = trf("Moving '{name}'…", &[("name", &d.name)]);
-        cx.spawn_in(window, async move |this, cx| {
-            let res = fut.await;
-            let _ = this.update_in(cx, |this, _, cx| {
-                let locs = match res {
-                    Ok(l) => l,
-                    Err(e) => {
-                        this.status = format!("ty: {e}");
-                        cx.notify();
-                        return;
-                    }
-                };
-                this.finish_move(&src, &text, &d, &target, &src_mod, &dst_mod, locs, cx);
-                cx.notify();
-            });
-        })
-        .detach();
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn finish_move(
-        &mut self,
-        src: &Path,
-        text: &str,
-        d: &Definition,
-        target: &Path,
-        src_mod: &str,
-        dst_mod: &str,
-        locs: Vec<lsp::Location>,
-        cx: &mut Context<Self>,
-    ) {
-        let Some(tree) = parse(text) else { return };
-        let mut block = text[d.range.clone()].to_string();
-        if !block.ends_with('\n') {
-            block.push('\n');
-        }
-        // What the moved code needs: the source's imports of the names it uses, and the
-        // source's own top-level names (imported back from it).
-        let used = sig::names_in(&tree, text, d.range.clone());
-        let mut need: Vec<String> = sig::imports(&tree, text).into_iter().filter(|i| i.names.iter().any(|(b, _)| used.contains(b))).map(|i| i.text).collect();
-        let mut own: Vec<String> = sig::top_names(&tree, text).into_iter().filter(|n| *n != d.name && used.contains(n)).collect();
-        own.dedup();
-        if !own.is_empty() {
-            need.push(format!("from {src_mod} import {}\n", own.join(", ")));
-        }
-        // The target: its own import of the name goes, the imports and the code come in.
-        let existing = target.exists();
-        let ttext = if existing { self.file_text(target, cx).unwrap_or_default() } else { String::new() };
-        let ttree = parse(&ttext);
-        need.retain(|l| !ttext.lines().any(|t| t.trim_end() == l.trim_end()));
-        let mut tedits: Vec<(Range<usize>, String)> = Vec::new();
-        let mut row = 0;
-        if let Some(t) = &ttree {
-            row = sig::import_row_byte(t, &ttext);
-            if let Some(e) = sig::retarget_import(t, &ttext, src_mod, &d.name, None) {
-                // The import being replaced may be the last one: the new imports go in its place.
-                if e[0].0.end == row {
-                    row = e[0].0.start;
-                }
-                tedits.extend(e);
-            }
-        }
-        let imports: String = need.concat();
-        let body = if ttext.trim().is_empty() {
-            format!("{imports}{}{block}", if imports.is_empty() { "" } else { "\n\n" })
-        } else {
-            let sep = if ttext.ends_with("\n\n") {
-                "\n"
-            } else if ttext.ends_with('\n') {
-                "\n\n"
-            } else {
-                "\n\n\n"
-            };
-            format!("{sep}{block}")
-        };
-        if !ttext.trim().is_empty() && !imports.is_empty() {
-            let first = ttree.as_ref().is_none_or(|t| sig::imports(t, &ttext).is_empty());
-            tedits.push((row..row, with_gap(imports, first, &ttext[row..])));
-        }
-        tedits.push((ttext.len()..ttext.len(), body));
-        let new_target = apply_bytes(&ttext, tedits);
-        // The source: the code goes; an import of the name from its new home if still used.
-        let cut = sig::removal_range(text, d.range.clone());
-        let mut sedits = vec![(cut.clone(), String::new())];
-        let rest_uses = sig::names_in(&tree, text, 0..cut.start).contains(&d.name) || sig::names_in(&tree, text, cut.end..text.len()).contains(&d.name);
-        if rest_uses {
-            let at = sig::import_row_byte(&tree, text).min(cut.start);
-            let first = sig::imports(&tree, text).is_empty();
-            let after = if at == cut.start { &text[cut.end..] } else { &text[at..] };
-            sedits.push((at..at, with_gap(format!("from {dst_mod} import {}\n", d.name), first, after)));
-        }
-        let mut files: Vec<lsp::FileEdits> = Vec::new();
-        files.extend(diff_edit(text, &apply_bytes(text, sedits)).map(|e| (src.to_path_buf(), vec![e])));
-        // Other modules: `from <source> import name` now imports from the target.
-        let (mut updated, mut left) = (0, Vec::new());
-        let mut others: Vec<PathBuf> = locs.into_iter().map(|l| l.path).filter(|p| !same_file(p, src) && !same_file(p, target)).collect();
-        others.sort();
-        others.dedup();
-        for f in others {
-            let Some(t) = self.file_text(&f, cx) else { continue };
-            let edit = parse(&t).and_then(|tr| sig::retarget_import(&tr, &t, src_mod, &d.name, Some(dst_mod)));
-            match edit.and_then(|e| diff_edit(&t, &apply_bytes(&t, e))) {
-                Some(e) => {
-                    updated += 1;
-                    files.push((f, vec![e]));
-                }
-                None => left.push(f.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default()),
-            }
-        }
-        if existing {
-            files.extend(diff_edit(&ttext, &new_target).map(|e| (target.to_path_buf(), vec![e])));
-        } else {
-            // New folders are reported to ty too (a namespace package is a folder).
-            let mut created: Vec<PathBuf> = target.ancestors().skip(1).take_while(|d| !d.exists()).map(Path::to_path_buf).collect();
-            created.reverse();
-            let made = target.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|_| std::fs::write(target, &new_target));
-            if let Err(e) = made {
-                self.status = trf("Move: cannot create {path}: {e}", &[("path", &target.display().to_string()), ("e", &e.to_string())]);
-                return;
-            }
-            created.push(target.to_path_buf());
-            self.ty_files_rescanned(&created, &[]);
-        }
-        let (_, failed) = self.apply_file_edits(files, cx);
-        let mut s = trf("Moved '{name}' to {module}", &[("name", &d.name), ("module", dst_mod)]);
-        if updated > 0 {
-            s.push_str(&trf(", {imports} updated", &[("imports", &plural(updated, mark("{n} import"), mark("{n} imports")))]));
-        }
-        if !left.is_empty() {
-            s.push_str(&trf("; check the usages in {files} (not a from-import)", &[("files", &left.join(", "))]));
-        }
-        if !failed.is_empty() {
-            s.push_str(&trf("; could not write: {files}", &[("files", &failed.join("; "))]));
-        }
-        self.status = s;
+        self.safe_signature(path, d.name_range.start, d.name, new, window, cx);
     }
 
     // --- Introduce Parameter / Field ----------------------------------------------------

@@ -1214,6 +1214,68 @@ pub fn remove_unknown_param(tree: &Tree, text: &str, byte: usize) -> Option<(Str
     (!edits.is_empty()).then_some((p.name, edits))
 }
 
+/// Where the documentation string of the function whose name is at `at` tells about its
+/// parameter `name`; for `__init__` the class's own is looked at too.
+pub fn documented_param(tree: &Tree, text: &str, at: usize, name: &str) -> Vec<Range<usize>> {
+    let Some(def) = def_named(tree, at) else { return Vec::new() };
+    let outer = def.parent().filter(|p| p.kind() == "decorated_definition").unwrap_or(def);
+    let class = outer.parent().and_then(|b| b.parent()).filter(|c| c.kind() == "class_definition" && def.child_by_field_name("name").is_some_and(|n| src(n, text) == "__init__"));
+    let mut out = Vec::new();
+    for d in std::iter::once(def).chain(class) {
+        let Some(q) = quoted(d, text) else { continue };
+        let Some(style) = style_of(text, &q.content) else { continue };
+        let entries = parse_doc(text, &q.content, style).entries.into_iter().filter(|e| e.kind == Kind::Param);
+        out.extend(entries.flat_map(|e| e.names).filter(|(n, _)| n == name).map(|(_, r)| r));
+    }
+    out
+}
+
+/// The text with the documented parameters of the function at `at` brought in line with its
+/// signature: `dropped` ones are taken out, new ones added in their places. A documentation
+/// string that says nothing about parameters stays as it is; `None` when nothing changes.
+pub fn follow_signature(text: &str, at: usize, dropped: &[String]) -> Option<String> {
+    let parsed = |t: &str| crate::parse_full(crate::Lang::Python, t, None);
+    let tree = parsed(text)?;
+    let q = quoted(def_named(&tree, at)?, text)?;
+    let style = style_of(text, &q.content)?;
+    let doc = parse_doc(text, &q.content, style);
+    let documented: Vec<&Entry> = doc.entries.iter().filter(|e| e.kind == Kind::Param).collect();
+    if documented.is_empty() {
+        return None;
+    }
+    let gone = |e: &&&Entry| !e.names.is_empty() && e.names.iter().all(|(n, _)| dropped.contains(n));
+    let mut out = text.to_string();
+    let lines: Vec<Range<usize>> = if documented.iter().all(|e| gone(&e)) && !doc.sections.is_empty() {
+        // With the blank lines behind it: those before it stay.
+        let to_next = |end: usize| {
+            let rest = &text[end..q.content.end];
+            let blank: usize = rest.split_inclusive('\n').skip(1).take_while(|l| l.trim().is_empty() && l.ends_with('\n')).map(str::len).sum();
+            if blank > 0 && rest.starts_with('\n') { end + blank } else { end }
+        };
+        doc.sections.iter().filter(|s| s.kind == Kind::Param).map(|s| s.lines.start..to_next(s.lines.end)).collect()
+    } else {
+        documented.iter().filter(gone).map(|e| e.lines.clone()).collect()
+    };
+    for (r, t) in lines.iter().rev().map(|l| whole_lines(text, l)) {
+        out.replace_range(r, &t);
+    }
+    let tree = parsed(&out)?;
+    let def = def_named(&tree, at)?;
+    let q = quoted(def, &out)?;
+    let doc = parse_doc(&out, &q.content, style);
+    let base = crate::intentions::indent_at(&out, q.open.start);
+    let step = def.child_by_field_name("body").map(|b| unit(&out, def, b)).unwrap_or_default();
+    let m = Margin { base, step: &step };
+    let end = q.content.start + out[q.content.clone()].trim_end().len();
+    let mut up = Update { text: &out, doc: &doc, m: &m, end, edits: Vec::new(), added: BTreeMap::new() };
+    up.params(&params_of(def, &out));
+    let edits = up.finish(&q);
+    for (r, t) in edits.into_iter().rev() {
+        out.replace_range(r, &t);
+    }
+    (out != text).then_some(out)
+}
+
 /// How many documentation strings of a file are in Google's, NumPy's, reStructuredText's and
 /// Epytext's style.
 pub fn style_counts(tree: &Tree, text: &str) -> [usize; 4] {
@@ -1273,6 +1335,22 @@ mod tests {
         );
         assert!(doc(DocStyle::Epytext).contains("\n    @param b: \n    @type b: int\n"));
         assert_eq!(doc(DocStyle::Plain), "\n    \n    ");
+    }
+
+    #[test]
+    fn the_documentation_follows_a_changed_signature() {
+        let doc = "    \"\"\"Sums.\n\n    Args:\n        a: first\n            of all\n        b: second\n\n    Returns:\n        It.\n    \"\"\"\n";
+        let src = format!("def f(b, c: int = 0):\n{doc}");
+        let got = follow_signature(&src, 4, &["a".into()]).unwrap();
+        assert!(got.contains("    Args:\n        b: second\n        c (int, optional): Defaults to 0.\n\n    Returns:"), "{got}");
+        // Nothing is left to tell about, then something new.
+        let got = follow_signature(&format!("def f():\n{doc}"), 4, &["a".into(), "b".into()]).unwrap();
+        assert!(!got.contains("Args") && got.contains("Sums.\n\n    Returns:"), "{got}");
+        let got = follow_signature(&format!("def f(z):\n{doc}"), 4, &["a".into(), "b".into()]).unwrap();
+        assert!(got.contains("    Args:\n        z: \n"), "{got}");
+        assert_eq!(follow_signature("def f(z):\n    \"\"\"Only words.\"\"\"\n", 4, &["a".into()]), None);
+        let rest = "class A:\n    \"\"\"\n    :param a: x\n    \"\"\"\n    def __init__(self, a):\n        \"\"\"\n        :param a: x\n        :type a: int\n        \"\"\"\n";
+        assert_eq!(documented_param(&tree(rest), rest, rest.find("__init__").unwrap(), "a").len(), 3);
     }
 
     #[test]

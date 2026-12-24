@@ -176,6 +176,8 @@ pub struct Arg {
     pub value: String,
     /// `*x` or `**x`.
     pub splat: bool,
+    /// The comment after it.
+    pub comment: Option<String>,
 }
 
 /// A call of the name at a usage.
@@ -186,6 +188,28 @@ pub struct Call {
     pub args: Vec<Arg>,
     /// Called through an attribute (`obj.method(…)`): the receiver fills `self`.
     pub through_attribute: bool,
+    /// The arguments are on lines of their own, indented by this.
+    pub lines: Option<String>,
+}
+
+impl Param {
+    /// The text of the default value.
+    pub fn default_text(&self) -> Option<&str> {
+        let mut depth = 0i32;
+        let mut quote = None;
+        for (i, c) in self.text.char_indices() {
+            match (quote, c) {
+                (Some(q), c) if q == c => quote = None,
+                (Some(_), _) => {}
+                (None, '"' | '\'') => quote = Some(c),
+                (None, '(' | '[' | '{') => depth += 1,
+                (None, ')' | ']' | '}') => depth -= 1,
+                (None, '=') if depth == 0 => return Some(self.text[i + 1..].trim()),
+                _ => {}
+            }
+        }
+        None
+    }
 }
 
 /// The call whose callee is the name at `byte` (`f(…)`, `obj.f(…)`), if it is one.
@@ -200,65 +224,194 @@ pub fn call_at(tree: &Tree, text: &str, byte: usize) -> Option<Call> {
         through_attribute = true;
     }
     let call = n.parent().filter(|p| p.kind() == "call" && p.child_by_field_name("function") == Some(n))?;
+    call_of(call, text, through_attribute)
+}
+
+/// A call by its node.
+pub fn call_of(call: Node, text: &str, through_attribute: bool) -> Option<Call> {
     let list = call.child_by_field_name("arguments").filter(|a| a.kind() == "argument_list")?;
-    let mut args = Vec::new();
+    let mut args: Vec<Arg> = Vec::new();
     let mut w = list.walk();
     for a in list.named_children(&mut w) {
+        let arg = |keyword, value: &str, splat| Arg { keyword, value: value.to_string(), splat, comment: None };
         match a.kind() {
-            "comment" => continue,
-            "keyword_argument" => args.push(Arg {
-                keyword: a.child_by_field_name("name").map(|k| src(k, text).to_string()),
-                value: a.child_by_field_name("value").map(|v| src(v, text).to_string()).unwrap_or_default(),
-                splat: false,
-            }),
-            "list_splat" | "dictionary_splat" => args.push(Arg { keyword: None, value: src(a, text).to_string(), splat: true }),
-            _ => args.push(Arg { keyword: None, value: src(a, text).to_string(), splat: false }),
+            "comment" => {
+                // One before the first argument stays with it.
+                if let Some(last) = args.last_mut() {
+                    let c = last.comment.get_or_insert_default();
+                    c.push_str(if c.is_empty() { "" } else { " " });
+                    c.push_str(src(a, text));
+                }
+            }
+            "keyword_argument" => args.push(arg(
+                a.child_by_field_name("name").map(|k| src(k, text).to_string()),
+                a.child_by_field_name("value").map_or("", |v| src(v, text)),
+                false,
+            )),
+            "list_splat" | "dictionary_splat" => args.push(arg(None, src(a, text), true)),
+            _ => args.push(arg(None, src(a, text), false)),
         }
     }
-    Some(Call { args_range: list.start_byte() + 1..list.end_byte().saturating_sub(1).max(list.start_byte() + 1), args, through_attribute })
+    let lines = list.named_child(0).filter(|f| f.start_position().row > list.start_position().row).map(|f| {
+        let from = line_start(text, f.start_byte());
+        text[from..f.start_byte()].to_string()
+    });
+    Some(Call { args_range: list.start_byte() + 1..list.end_byte().saturating_sub(1).max(list.start_byte() + 1), args, through_attribute, lines })
+}
+
+/// Values that are the same wherever they are written.
+fn is_literal(value: &str) -> bool {
+    let v = value.trim_start_matches('-');
+    matches!(v, "None" | "True" | "False" | "..." | "()" | "[]" | "{}")
+        || v.starts_with(|c: char| c.is_ascii_digit()) && v.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-'))
+        || ['"', '\''].iter().any(|q| v.len() > 1 && v.strip_prefix(*q).and_then(|r| r.strip_suffix(*q)).is_some_and(|i| !i.contains(*q)))
 }
 
 /// Change Signature for one call: the arguments for the `new` parameters, given the `old`
 /// ones. Arguments follow their parameters (matched by name); one that can no longer go by
-/// position goes by keyword. A dropped parameter's argument is dropped. A new parameter must
-/// have a default (the call leaves it out).
+/// position goes by keyword. A dropped parameter's argument is dropped. A new parameter with
+/// a default is left out, except where later arguments go by position. The error says why a call cannot be changed safely.
 pub fn rewrite_args(old: &[Param], new: &[Param], call: &Call, skip_self: bool) -> Result<String, String> {
-    if call.args.iter().any(|a| a.splat) {
-        return Err("passes *args or **kwargs".into());
+    let list = |p: &[Param]| -> Vec<(Param, bool)> {
+        let slash = p.iter().position(|p| p.kind == ParamKind::Separator && p.name == "/");
+        let own = p.iter().enumerate().filter(|(_, p)| p.kind != ParamKind::Separator);
+        let mut first = skip_self;
+        own.filter(|(_, p)| !(p.kind == ParamKind::Plain && std::mem::take(&mut first))).map(|(i, p)| (p.clone(), slash.is_some_and(|s| i < s))).collect()
+    };
+    let (old, new) = (list(old), list(new));
+    let plain = |l: &[(Param, bool)]| l.iter().filter(|p| p.0.kind == ParamKind::Plain).map(|p| p.0.name.clone()).collect::<Vec<_>>();
+    let (slots, new_slots) = (plain(&old), plain(&new));
+    let has = |l: &[(Param, bool)], k: ParamKind| l.iter().any(|p| p.0.kind == k);
+    let mapping = call.args.iter().any(|a| a.splat && a.value.starts_with("**"));
+    // Names it may have: a parameter that is gone, or, where `**kwargs` took the rest, one
+    // that is new.
+    let known = |l: &[(Param, bool)], p: &Param| l.iter().any(|o| o.0.name == p.name || p.kind == ParamKind::Star || p.kind == o.0.kind && p.kind == ParamKind::DoubleStar);
+    let open = has(&old, ParamKind::DoubleStar);
+    if mapping && !(old.iter().all(|p| known(&new, &p.0)) && (!open || new.iter().all(|p| known(&old, &p.0)))) {
+        return Err("passes a **mapping that can have the old names".into());
     }
-    let positional: Vec<&Param> = old.iter().filter(|p| p.kind == ParamKind::Plain).skip(usize::from(skip_self)).collect();
-    // Parameter name → (value, given by position).
-    let mut given: Vec<(String, String, bool)> = Vec::new();
+    // Parameter name → its argument, and whether it was given by position.
+    let mut given: Vec<(&str, &Arg, bool)> = Vec::new();
+    // What goes to `*args`, and to `**kwargs`.
+    let (mut rest, mut extra): (Vec<&Arg>, Vec<&Arg>) = (Vec::new(), Vec::new());
     let mut pos = 0;
     for a in &call.args {
         match &a.keyword {
-            Some(k) => given.push((k.clone(), a.value.clone(), false)),
-            None => {
-                let p = positional.get(pos).ok_or("passes more arguments than the function takes")?;
-                given.push((p.name.clone(), a.value.clone(), true));
-                pos += 1;
-            }
-        }
-    }
-    let mut out: Vec<String> = Vec::new();
-    let mut by_position = true;
-    for (i, p) in new.iter().enumerate() {
-        if p.kind == ParamKind::Separator || (skip_self && i == 0) {
-            continue;
-        }
-        match given.iter().find(|g| g.0 == p.name) {
-            Some((name, value, was_pos)) => {
-                if by_position && *was_pos && p.kind == ParamKind::Plain {
-                    out.push(value.clone());
+            _ if a.splat && a.value.starts_with("**") => extra.push(a),
+            Some(k) if old.iter().any(|p| p.0.name == *k && !p.1 && matches!(p.0.kind, ParamKind::Plain | ParamKind::KeywordOnly)) => given.push((k, a, false)),
+            Some(k) if has(&old, ParamKind::DoubleStar) => {
+                if new.iter().any(|p| p.0.name == *k) {
+                    given.push((k, a, false));
                 } else {
-                    by_position = false;
-                    out.push(format!("{name}={value}"));
+                    extra.push(a);
                 }
             }
-            None => by_position = false,
+            Some(k) => return Err(format!("passes '{k}', which the function does not take")),
+            None if a.splat || !rest.is_empty() => {
+                // What the sequence holds goes on from here: the parameters it fills stay.
+                let (left, now) = (slots.get(pos..).unwrap_or(&[]), new_slots.get(pos..).unwrap_or(&[]));
+                let fits = now == left || now.starts_with(left) && !has(&old, ParamKind::Star);
+                if rest.is_empty() && !fits {
+                    return Err("passes *args where the parameters change".into());
+                }
+                rest.push(a);
+            }
+            None => match slots.get(pos) {
+                Some(p) => {
+                    given.push((p, a, true));
+                    pos += 1;
+                }
+                None if has(&old, ParamKind::Star) => rest.push(a),
+                None => return Err("passes more arguments than the function takes".into()),
+            },
         }
     }
-    Ok(out.join(", "))
+    let spread = rest.iter().any(|a| a.splat);
+    if !rest.is_empty() && !spread && !has(&new, ParamKind::Star) {
+        return Err("passes more arguments than the function takes".into());
+    }
+    if !extra.iter().all(|a| a.splat) && !has(&new, ParamKind::DoubleStar) {
+        return Err("passes names that go to **kwargs".into());
+    }
+    let mut out: Vec<(String, Option<&str>)> = Vec::new();
+    let mut by_position = true;
+    for (i, (p, position_only)) in new.iter().enumerate() {
+        let arg = given.iter().find(|g| g.0 == p.name);
+        match p.kind {
+            ParamKind::Separator | ParamKind::DoubleStar => {}
+            ParamKind::Star => {
+                if !rest.is_empty() && !by_position {
+                    return Err("passes values to *args after a parameter that is left out".into());
+                }
+                out.extend(rest.iter().map(|a| (a.value.clone(), a.comment.as_deref())));
+                by_position = false;
+            }
+            ParamKind::Plain | ParamKind::KeywordOnly => {
+                // The values for `*args` follow: nothing before them can be left out.
+                let before_rest = !rest.is_empty() && p.kind == ParamKind::Plain;
+                match arg {
+                    Some((_, a, was_position)) => {
+                        let can = by_position && p.kind == ParamKind::Plain;
+                        if can && (*was_position || *position_only || before_rest && !spread) {
+                            out.push((a.value.clone(), a.comment.as_deref()));
+                        } else if *position_only {
+                            return Err(format!("'{}' can only go by position", p.name));
+                        } else {
+                            by_position = false;
+                            out.push((format!("{}={}", p.name, a.value), a.comment.as_deref()));
+                        }
+                    }
+                    // `*values` may fill it.
+                    None if spread && p.kind == ParamKind::Plain => {
+                        let last = new[i + 1..].iter().all(|n| n.0.kind != ParamKind::Plain);
+                        let first = new[..i].iter().filter(|n| n.0.kind == ParamKind::Plain).count() == pos;
+                        if first && by_position {
+                            out.extend(rest.drain(..).map(|a| (a.value.clone(), a.comment.as_deref())));
+                        }
+                        by_position &= !last;
+                    }
+                    None => {
+                        let was = old.iter().find(|o| o.0.name == p.name).and_then(|o| o.0.default_text());
+                        match (p.default_text(), was) {
+                            (Some(d), _) if before_rest && by_position => {
+                                if !is_literal(d) {
+                                    return Err(format!("passes values to *args, and '{}' before them has no simple default", p.name));
+                                }
+                                out.push((d.to_string(), None));
+                            }
+                            (Some(_), _) => by_position = false,
+                            // It could be left out and has to be given now.
+                            (None, Some(d)) if is_literal(d) => {
+                                if by_position && p.kind == ParamKind::Plain {
+                                    out.push((d.to_string(), None));
+                                } else if *position_only {
+                                    return Err(format!("'{}' can only go by position", p.name));
+                                } else {
+                                    out.push((format!("{}={d}", p.name), None));
+                                }
+                            }
+                            (None, Some(_)) => return Err(format!("does not pass '{}', which has no default any more", p.name)),
+                            (None, None) if !old.iter().any(|o| o.0.name == p.name) => return Err(format!("needs a value for '{}'", p.name)),
+                            (None, None) => by_position = false,
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out.extend(rest.iter().filter(|_| spread && !has(&new, ParamKind::Star)).map(|a| (a.value.clone(), a.comment.as_deref())));
+    // Names by keyword after a sequence are fine; a value by position after a name is not.
+    out.extend(extra.iter().map(|a| (a.keyword.as_ref().map_or(a.value.clone(), |k| format!("{k}={}", a.value)), a.comment.as_deref())));
+    let commented = out.iter().any(|o| o.1.is_some());
+    Ok(match (&call.lines, commented) {
+        (Some(indent), _) if !out.is_empty() => {
+            let close = indent.strip_suffix("    ").or_else(|| indent.strip_suffix('\t')).unwrap_or("");
+            let lines: String = out.iter().map(|(a, c)| format!("\n{indent}{a},{}", c.map(|c| format!("  {c}")).unwrap_or_default())).collect();
+            format!("{lines}\n{close}")
+        }
+        (_, true) => return Err("has comments between its arguments".into()),
+        _ => out.into_iter().map(|o| o.0).collect::<Vec<_>>().join(", "),
+    })
 }
 
 /// The names given by keyword or position that the `new` parameters no longer take, for a
@@ -346,6 +499,45 @@ pub fn parse_signature(list: &str) -> Result<NewSignature, String> {
     let text = pieces.join(",");
     let params = parse_params(&text)?;
     Ok(NewSignature { text, params, renames })
+}
+
+/// What was done to a parameter list by hand, for bringing the calls after it. `None` when
+/// every call that fitted the old one fits the new one too, or one of them does not parse.
+pub fn hand_edited(old: &str, new: &str) -> Option<NewSignature> {
+    let (o, n) = (parse_params(old).ok()?, parse_params(new).ok()?);
+    let named = |l: &[Param]| l.iter().filter(|p| p.kind != ParamKind::Separator).cloned().collect::<Vec<_>>();
+    let (on, nn) = (named(&o), named(&n));
+    // Another name in the same place, and nothing else came or went: a rename.
+    let renames: Vec<(String, String)> = if on.len() == nn.len() {
+        let fresh = |a: &Param, b: &Param| a.kind == b.kind && a.name != b.name && !nn.iter().any(|x| x.name == a.name) && !on.iter().any(|x| x.name == b.name);
+        on.iter().zip(&nn).filter(|(a, b)| fresh(a, b)).map(|(a, b)| (a.name.clone(), b.name.clone())).collect()
+    } else {
+        Vec::new()
+    };
+    // `*args` and `**kwargs` have no name at the calls.
+    let starred = |name: &String| nn.iter().any(|p| p.name == *name && matches!(p.kind, ParamKind::Star | ParamKind::DoubleStar));
+    if renames.iter().all(|r| starred(&r.1)) && still_fits(&renamed(&o, &renames), &n) {
+        return None;
+    }
+    Some(NewSignature { text: new.to_string(), params: n, renames })
+}
+
+/// Every call of a function with the parameters `old` means the same with `new`.
+fn still_fits(old: &[Param], new: &[Param]) -> bool {
+    let of = |l: &[Param], k: ParamKind| l.iter().filter(|p| p.kind == k).cloned().collect::<Vec<_>>();
+    let optional = |before: &Param, after: &Param| after.default || !before.default;
+    let (op, np) = (of(old, ParamKind::Plain), of(new, ParamKind::Plain));
+    let (ok, nk) = (of(old, ParamKind::KeywordOnly), of(new, ParamKind::KeywordOnly));
+    let plain = op.len() <= np.len()
+        && op.iter().zip(&np).all(|(a, b)| a.name == b.name && optional(a, b))
+        && np[op.len()..].iter().all(|p| p.default || ok.iter().any(|o| o.name == p.name))
+        && (np.len() == op.len() || of(old, ParamKind::Star).is_empty() && of(old, ParamKind::DoubleStar).is_empty());
+    let keywords = ok.iter().all(|a| new.iter().any(|b| a.name == b.name && matches!(b.kind, ParamKind::KeywordOnly | ParamKind::Plain) && optional(a, b)))
+        && nk.iter().all(|p| p.default || ok.iter().any(|o| o.name == p.name));
+    let slash = |l: &[Param]| l.iter().position(|p| p.kind == ParamKind::Separator && p.name == "/");
+    let stars = |k: ParamKind| of(old, k).is_empty() || !of(new, k).is_empty();
+    // A name before `/` cannot be given as a keyword any more.
+    plain && keywords && stars(ParamKind::Star) && stars(ParamKind::DoubleStar) && slash(new).is_none_or(|n| slash(old).is_some_and(|o| n <= o))
 }
 
 /// The old parameters under their new names, for matching the call arguments.
@@ -466,25 +658,6 @@ pub fn names_in(tree: &Tree, text: &str, range: Range<usize>) -> std::collection
         stack.extend(n.children(&mut w));
     }
     out
-}
-
-/// Move: edits that make the module import `name` from `to` instead of `from`, where it
-/// imports it with `from <from> import …`. None when it does not.
-/// `to: None` drops the name from the import (the module that now defines it).
-pub fn retarget_import(tree: &Tree, text: &str, from: &str, name: &str, to: Option<&str>) -> Option<Vec<Edit>> {
-    let imp = imports(tree, text).into_iter().find(|i| i.from.as_deref() == Some(from) && i.names.iter().any(|(_, w)| w == name))?;
-    let ours = imp.names.iter().find(|(_, w)| w == name)?.clone();
-    let nl = if imp.text.ends_with('\n') { "\n" } else { "" };
-    let line = match to {
-        Some(to) if ours.0 == ours.1 => format!("from {to} import {name}{nl}"),
-        Some(to) => format!("from {to} import {name} as {}{nl}", ours.0),
-        None => String::new(),
-    };
-    if imp.names.len() == 1 {
-        return Some(vec![(imp.range, line)]);
-    }
-    let rest: Vec<String> = imp.names.iter().filter(|(_, w)| w != name).map(|(b, w)| if b == w { w.clone() } else { format!("{w} as {b}") }).collect();
-    Some(vec![(imp.range.clone(), format!("from {from} import {}\n{line}", rest.join(", ")))])
 }
 
 /// The names the module defines at the top level: functions, classes and assigned names.
@@ -680,6 +853,29 @@ pub fn removal_range(text: &str, range: Range<usize>) -> Range<usize> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_signature_edited_by_hand() {
+        let edited = |a: &str, b: &str| hand_edited(a, b).map(|n| n.renames);
+        for (a, b) in [
+            ("a, b", "a: int, b: str"),
+            ("a", "a, b=1"),
+            ("a", "a=1"),
+            ("a, *, k", "a, *, k, m=1"),
+            ("a, *, k", "a, k"),
+            ("a, *args", "a, *rest"),
+            ("a, b", "a, b, **kw"),
+            ("a", "a, *, b=("),
+            ("a, /", "a"),
+        ] {
+            assert_eq!(edited(a, b), None, "{a} -> {b}");
+        }
+        for (a, b) in [("a", "a, b"), ("a, b", "b, a"), ("a=1", "a"), ("a, *args", "a, b=1, *args"), ("a", "a, *, k"), ("a", "a, /"), ("a, b", "a"), ("a, k", "a, *, k")] {
+            assert_eq!(edited(a, b), Some(Vec::new()), "{a} -> {b}");
+        }
+        assert_eq!(edited("a, b", "a, c"), Some(vec![("b".into(), "c".into())]));
+        assert_eq!(edited("a, b=1", "a, ім_я=1"), Some(vec![("b".into(), "ім_я".into())]));
+    }
+
     fn tree(s: &str) -> Tree {
         crate::parse_full(crate::Lang::Python, s, None).unwrap()
     }
@@ -747,6 +943,42 @@ mod tests {
     }
 
     #[test]
+    fn rewrites_unusual_calls() {
+        let go = |old: &str, new: &str, call: &str| {
+            let s = format!("f({call})\n");
+            let t = tree(&s);
+            rewrite_args(&parse_params(old).unwrap(), &parse_params(new).unwrap(), &call_at(&t, &s, 0).unwrap(), false)
+        };
+        let ok = |old: &str, new: &str, call: &str| go(old, new, call).unwrap();
+        // `*args` keep their place behind a new parameter.
+        assert_eq!(ok("a, *args", "a, b=0, *args", "1, 2, 3"), "1, 0, 2, 3");
+        assert_eq!(ok("a, *args", "a, b=0, *args", "1"), "1");
+        assert!(go("a, *args", "a", "1, 2").is_err());
+        assert!(go("a", "a, b", "1").unwrap_err().contains("'b'"));
+        assert!(go("a, *args", "a, b=g(), *args", "1, 2").is_err());
+        // Keyword-only and back, positional-only.
+        assert_eq!(ok("a, b", "a, *, b", "1, 2"), "1, b=2");
+        assert_eq!(ok("a, *, b", "b, a", "1, b=2"), "b=2, a=1");
+        assert_eq!(ok("a, b", "a, b, /", "a=1, b=2"), "1, 2");
+        assert!(go("a, b=1, c=2", "b=1, c=2, a=0, /", "1").is_err());
+        // `**kwargs`: names that belong to them stay.
+        assert_eq!(ok("a, b=1, **kw", "a, **kw", "1, b=3, z=4"), "1, z=4");
+        assert_eq!(ok("a, **kw", "a, z=0, **kw", "1, y=3, z=4"), "1, z=4, y=3");
+        assert!(go("a", "a, b=1", "1, q=2").is_err());
+        // Sequences and mappings.
+        assert_eq!(ok("a, b, c", "b, a, c", "1, 2, *x"), "2, 1, *x");
+        assert_eq!(ok("a, b, c=1", "a, b, c=1, d=2", "*x"), "*x");
+        assert_eq!(ok("a, *r, k=1", "a, *r, k=1, m=2", "*x, k=3, **y").as_str(), "*x, k=3, **y");
+        assert!(go("a, b, c", "a, c, b", "1, *x").is_err() && go("a, b", "a", "**x").is_err());
+        // A default that is gone is written out.
+        assert_eq!(ok("a, b=2", "a, b", "1"), "1, 2");
+        assert!(go("a, b=g()", "a, b", "1").is_err());
+        // Lines and comments stay.
+        assert_eq!(ok("a, b", "b, a", "\n    1,  # one\n    b=2,\n"), "\n    b=2,\n    a=1,  # one\n");
+        assert!(go("a, b", "b, a", "1,  # one\n 2").is_err());
+    }
+
+    #[test]
     fn rewrites_calls() {
         let s = "def f(a, b, c=1):\n    pass\n\nf(1, 2, c=3)\nobj.g(5, b=6)\n";
         let t = tree(s);
@@ -776,13 +1008,6 @@ mod tests {
         let im = imports(&t, s);
         assert_eq!(im[0].names, vec![("os".to_string(), "os.path".to_string())]);
         assert_eq!(im[1].names[1], ("C".to_string(), "Circle".to_string()));
-        let e = retarget_import(&t, s, "shapes", "Circle", Some("round")).unwrap();
-        assert_eq!(e[0].1, "from shapes import Square\nfrom round import Circle as C\n");
-        let e = retarget_import(&t, s, "x", "y", Some("z")).unwrap();
-        assert_eq!(e[0].1, "from z import y\n");
-        assert!(retarget_import(&t, s, "shapes", "Big", Some("z")).is_none());
-        assert_eq!(retarget_import(&t, s, "shapes", "Square", None).unwrap()[0].1, "from shapes import Circle as C\n");
-        assert_eq!(retarget_import(&t, s, "x", "y", None).unwrap()[0].1, "");
         assert_eq!(&s[..import_row_byte(&t, s)], "\"\"\"Doc.\"\"\"\nimport os.path\nfrom shapes import Square, Circle as C\nfrom x import y\n");
         let names = names_in(&t, s, s.find("print").unwrap()..s.len());
         assert!(names.contains("Square") && !names.contains("os"));
