@@ -19,6 +19,7 @@ pub mod hooks;
 mod links;
 pub mod live;
 pub mod migrations;
+pub mod matrix;
 pub mod node;
 pub mod plots;
 pub mod profile;
