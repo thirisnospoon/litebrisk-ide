@@ -115,6 +115,7 @@ impl Workspace {
         });
         let finish = |this: &mut Self, idx: Index, cx: &mut Context<Self>| -> Arc<Index> {
             let idx = Arc::new(idx);
+            let first = this.web.index.as_ref().is_none_or(|i| i.django.is_empty());
             this.web.index = Some(idx.clone());
             this.web.scanning = false;
             this.endpoints.index_changed(&idx, cx);
@@ -125,6 +126,15 @@ impl Workspace {
             // The names in queries are checked against the models just read.
             if !idx.django.is_empty() {
                 this.own_check_all(cx);
+                // Without Django's stubs the models also say what of ty's findings is no mistake.
+                let checker = this.checker(cx);
+                let news = cx.background_executor().spawn(async move { checker.look_for_stubs() });
+                cx.spawn(async move |this, cx| {
+                    if news.await || first {
+                        let _ = this.update(cx, |this, cx| this.relint_all(cx));
+                    }
+                })
+                .detach();
             }
             idx
         };

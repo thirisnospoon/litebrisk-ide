@@ -72,6 +72,12 @@ impl Checker {
         Checker { inspector: Inspector::new(&root, roots), root, python, sources, libraries, dependencies: Mutex::new(None), models: Mutex::new(None), lacks_stubs: AtomicBool::new(false) }
     }
 
+    /// Whether Django's stubs are missing, and whether that is news. Blocks.
+    pub(super) fn look_for_stubs(&self) -> bool {
+        let lacks = lacks_stubs(&self.libraries);
+        self.lacks_stubs.swap(lacks, Ordering::Relaxed) != lacks
+    }
+
     /// The declared and installed packages, read again only after a change.
     fn dependencies(&self) -> Option<Arc<Dependencies>> {
         let python = self.python.as_deref()?;
@@ -114,7 +120,7 @@ impl Checker {
         }
         let models = self.models.lock().unwrap_or_else(|e| e.into_inner()).clone();
         if let Some(idx) = models {
-            self.lacks_stubs.store(lacks_stubs(&self.libraries), Ordering::Relaxed);
+            self.look_for_stubs();
             if profile.is_on(UNKNOWN_FIELD) {
                 out.extend(unknown_fields(&idx, file, tree, text, |b| lines.pos(b)));
             }

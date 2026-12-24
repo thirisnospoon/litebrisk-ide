@@ -555,6 +555,27 @@ impl Models {
         self.list.iter().all(|m| m.at.is_none())
     }
 
+    /// Whether a model called `class` has `name` only when Django runs: no class says it in the
+    /// source. `Self` is any of them.
+    pub fn made_by_django(&self, class: &str, name: &str) -> bool {
+        self.list.iter().filter(|m| class == "Self" || m.name == class).any(|m| match name {
+            "objects" => m.managers.is_empty() || m.managers.iter().any(|x| x.0 == "objects"),
+            "id" => m.field("id").is_some(),
+            "pk" | "_meta" | "_default_manager" | "_base_manager" | "DoesNotExist" | "MultipleObjectsReturned" => true,
+            _ => {
+                let choice = name.strip_prefix("get_").and_then(|n| n.strip_suffix("_display"));
+                let date = name.strip_prefix("get_next_by_").or_else(|| name.strip_prefix("get_previous_by_"));
+                let key = name.strip_suffix("_id").and_then(|n| m.field(n)).is_some_and(|f| f.relation == Relation::One);
+                key || choice.or(date).is_some_and(|n| m.field(n).is_some()) || m.fields.iter().any(|f| f.at.is_none() && f.accessor == name || f.accessor == name && matches!(f.relation, Relation::ReverseOne | Relation::ReverseMany))
+            }
+        })
+    }
+
+    /// Whether `class` is that of a field of some model: `CharField`, `ForeignKey`.
+    pub fn is_field_class(&self, class: &str) -> bool {
+        self.list.iter().flat_map(|m| &m.fields).any(|f| f.kind == class && !matches!(f.relation, Relation::ReverseOne | Relation::ReverseMany))
+    }
+
     /// `"shop.Product"`, or `"Product"` in the app `near`.
     fn by_label(&self, label: &str, near: &str) -> Option<usize> {
         let (app, name) = label.rsplit_once('.').unwrap_or((near, label));

@@ -20,6 +20,51 @@ const NEAR: usize = 4000;
 /// Where a query's name may be: the project's index, the file, its text, the byte asked about.
 type Place = (Arc<web::Index>, PathBuf, String, usize);
 
+/// The findings about the use of a value; those about a field's own declaration are others.
+const OF_VALUES: &[&str] = &[
+    "invalid-argument-type",
+    "invalid-assignment",
+    "invalid-return-type",
+    "missing-attribute",
+    "missing-union-attribute",
+    "no-matching-overload",
+    "not-callable",
+    "not-iterable",
+    "not-subscriptable",
+    "possibly-missing-attribute",
+    "unresolved-attribute",
+    "unsupported-operator",
+];
+
+/// `found` by ty without what is no mistake where Django's stubs are missing: it takes
+/// `book.title` for the `CharField` of the class, not for its text, and does not know the names
+/// Django gives a model (`objects`, `author_id`, the other sides of relations).
+pub(super) fn without_stubs(mut found: Vec<Diagnostic>, idx: &web::Index) -> Vec<Diagnostic> {
+    found.retain(|d| !comes_of_missing_stubs(&d.code, &d.message, &idx.django));
+    found
+}
+
+fn comes_of_missing_stubs(code: &str, message: &str, models: &web::Models) -> bool {
+    let quoted: Vec<&str> = message.split('`').skip(1).step_by(2).collect();
+    if code == "missing-argument" {
+        return quoted.last().is_some_and(|f| f.ends_with("QuerySet.as_manager") || f.ends_with(".as_manager"));
+    }
+    if !OF_VALUES.contains(&code) {
+        return false;
+    }
+    let words = |t: &&str| t.split(|c: char| !c.is_alphanumeric() && c != '_').map(str::to_string).collect::<Vec<_>>();
+    if quoted.iter().flat_map(words).any(|w| models.is_field_class(&w)) {
+        return true;
+    }
+    // "Object of type `Book` has no attribute `x`", "Attribute `x` is not defined on `Book` in…".
+    let (name, on) = match quoted.as_slice() {
+        [name, on @ ..] if message.starts_with("Attribute ") => (name, on),
+        [on @ .., name] => (name, on),
+        [] => return false,
+    };
+    code.ends_with("attribute") && on.iter().flat_map(words).any(|class| models.made_by_django(&class, name))
+}
+
 /// What Django gives every model and only its stubs tell a type checker.
 fn is_django_made(name: &str) -> bool {
     matches!(name, "objects" | "DoesNotExist" | "MultipleObjectsReturned" | "pk" | "id" | "_meta" | "_default_manager") || name.ends_with("_set") || name.ends_with("_id") || name.starts_with("get_") && name.ends_with("_display")
@@ -44,7 +89,29 @@ pub(super) fn unknown_fields(idx: &web::Index, file: &Path, tree: &syntax::Tree,
     idx.unknown_names(file, text, tree).into_iter().filter(|u| !syntax::inspections::silenced(text, UNKNOWN_FIELD, u.range.clone())).map(of).collect()
 }
 
+/// Kinds of completion items in the protocol.
+const FIELD: u32 = 5;
+const METHOD: u32 = 2;
+
+fn completion(i: web::Item, kind: u32) -> lsp::CompletionItem {
+    lsp::CompletionItem { insert: i.label.clone(), label: i.label, detail: i.detail, kind, sort: String::new(), range: None, resolve: None, extra: Vec::new(), doc: String::new() }
+}
+
 impl Workspace {
+    /// What the model, object or query set before the caret's word has, for a project without
+    /// Django's stubs, where ty does not know it. None when there is nothing to look for.
+    pub(super) fn names_of_models(&self, ed: &Entity<Editor>, cx: &gpui::App) -> Option<gpui::Task<Vec<lsp::CompletionItem>>> {
+        let idx = self.django_without_stubs()?;
+        let e = ed.read(cx);
+        let path = e.path.clone().filter(|_| e.is_python() && !e.is_big())?;
+        let (rope, start) = (e.buffer.rope(), e.word_start_before_caret());
+        if start == 0 || rope.char(start - 1) != '.' {
+            return None;
+        }
+        let (text, dot) = (e.text_string(), rope.char_to_byte(start));
+        Some(cx.background_executor().spawn(async move { idx.names_after(&path, &text, dot).into_iter().map(|a| completion(a.item, if a.call { METHOD } else { FIELD })).collect() }))
+    }
+
     /// The place `at` (or the caret) when a field may be named there; None at once in a
     /// project without Django's models.
     fn query_place(&self, ed: &Entity<Editor>, at: Option<usize>, cx: &gpui::App) -> Option<Place> {
@@ -96,17 +163,7 @@ impl Workspace {
                 let Some((typed, items)) = found.filter(|(_, items)| !items.is_empty()) else {
                     return this.complete_code(ed, explicit, cx);
                 };
-                let items = items.into_iter().map(|i| lsp::CompletionItem {
-                    insert: i.label.clone(),
-                    label: i.label,
-                    detail: i.detail,
-                    kind: 5,
-                    sort: String::new(),
-                    range: None,
-                    resolve: None,
-                    extra: Vec::new(),
-                    doc: String::new(),
-                });
+                let items = items.into_iter().map(|i| completion(i, FIELD));
                 let start = caret - typed;
                 let (word, open) = ed.update(cx, |e, cx| {
                     e.show_name_completion(items.collect(), start, cx);
@@ -167,18 +224,19 @@ impl Workspace {
         true
     }
 
-    /// Alt+Enter on what ty does not know of a model because Django's stubs are missing.
-    pub(super) fn stubs_item(&self, ed: &Entity<Editor>, probs: &[Diagnostic], cx: &gpui::App) -> Option<PopupItem> {
-        if !self.web.index.as_ref().is_some_and(|i| !i.django.is_empty()) || !self.lacks_django_stubs() {
-            return None;
-        }
+    /// The project's index when it has Django's models and the stubs are not installed.
+    pub(super) fn django_without_stubs(&self) -> Option<Arc<web::Index>> {
+        self.web.index.clone().filter(|i| !i.django.is_empty() && self.lacks_django_stubs())
+    }
+
+    /// Alt+Enter on a name that ty does not know because Django's stubs are missing.
+    pub(super) fn stubs_item(&self, ed: &Entity<Editor>, cx: &gpui::App) -> Option<PopupItem> {
+        self.django_without_stubs()?;
         let e = ed.read(cx);
-        let made = |d: &Diagnostic| {
-            let line = e.buffer.line(d.end.line.min(e.buffer.len_lines().saturating_sub(1))).to_string();
-            let before: String = line.chars().take(d.end.col).collect();
-            is_django_made(before.rsplit(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap_or(""))
-        };
-        probs.iter().any(|d| matches!(d.code.as_str(), "unresolved-attribute" | "missing-attribute" | "missing-union-attribute") && made(d)).then(|| PopupItem {
+        let word = e.buffer.word_range_at(e.buffer.primary().head);
+        let rope = e.buffer.rope();
+        let after_dot = e.is_python() && word.start > 0 && rope.char(word.start - 1) == '.';
+        (after_dot && is_django_made(&rope.slice(word).to_string())).then(|| PopupItem {
             label: trf("Install {package}", &[("package", "django-stubs")]),
             detail: tr("types of Django's models").into(),
             hint: String::new(),
@@ -195,6 +253,41 @@ mod tests {
     fn names_that_django_makes() {
         assert!(["objects", "DoesNotExist", "comment_set", "author_id", "get_state_display"].iter().all(|n| is_django_made(n)));
         assert!(["title", "get_absolute_url", ""].iter().all(|n| !is_django_made(n)));
+    }
+
+    #[test]
+    fn findings_that_missing_stubs_make() {
+        let root = std::env::temp_dir().join(format!("litebrisk-made-{}", std::process::id()));
+        std::fs::create_dir_all(root.join("shop")).unwrap();
+        std::fs::write(root.join("manage.py"), "import django\n").unwrap();
+        let text = "from django.db import models\n\n\nclass Author(models.Model):\n    name = models.CharField()\n\n\nclass Book(models.Model):\n    author = models.ForeignKey(Author, on_delete=models.CASCADE)\n    found = Found()\n    own = OwnManager()\n";
+        std::fs::write(root.join("shop/models.py"), text).unwrap();
+        let models = web::Index::scan(&root).django;
+        let _ = std::fs::remove_dir_all(&root);
+        for (code, message) in [
+            ("missing-attribute", "Class `Author` has no attribute `objects`"),
+            ("missing-attribute", "Object of type `Author` has no attribute `book_set`"),
+            ("missing-attribute", "Object of type `Book` has no attribute `author_id`"),
+            ("missing-attribute", "Object of type `Self@text` has no attribute `get_name_display`"),
+            ("missing-attribute", "Object of type `CharField` has no attribute `upper`"),
+            ("missing-union-attribute", "Attribute `pk` is not defined on `Book` in union `Book | int`"),
+            ("unsupported-operator", "Operator `+` is not supported between objects of type `CharField` and `Literal[\"x\"]`"),
+            ("missing-argument", "No argument provided for required parameter `cls` of function `QuerySet.as_manager`"),
+        ] {
+            assert!(comes_of_missing_stubs(code, message, &models), "{message}");
+        }
+        for (code, message) in [
+            ("missing-attribute", "Object of type `Author` has no attribute `nam`"),
+            ("missing-attribute", "Object of type `Author` has no attribute `name_id`"),
+            // It has a manager of its own, so none of this name.
+            ("missing-attribute", "Class `Book` has no attribute `objects`"),
+            ("missing-attribute", "Class `Other` has no attribute `objects`"),
+            ("unknown-argument", "Argument `max` does not match any known parameter of `CharField.__init__`"),
+            ("missing-argument", "No argument provided for required parameter `a` of function `f`"),
+            ("missing-attribute", ""),
+        ] {
+            assert!(!comes_of_missing_stubs(code, message, &models), "{message}");
+        }
     }
 
     #[test]

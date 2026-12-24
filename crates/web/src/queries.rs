@@ -683,7 +683,86 @@ fn may_query(src: &str, at: usize) -> bool {
     src.get(from..at).is_some_and(|s| s.contains('('))
 }
 
+/// What a query set and a manager have, for a project whose type checker does not know it.
+const OF_SET: &[&str] = &[
+    "all", "filter", "exclude", "get", "first", "last", "create", "count", "exists", "order_by", "values", "values_list", "annotate", "aggregate", "select_related", "prefetch_related", "update", "delete",
+    "get_or_create", "update_or_create", "bulk_create", "bulk_update", "distinct", "only", "defer", "reverse", "latest", "earliest", "in_bulk", "iterator", "union", "intersection", "difference", "dates",
+    "datetimes", "none", "using", "raw", "explain", "select_for_update", "contains", "alias", "aget", "acreate", "acount", "aexists", "afirst", "alast",
+];
+const OF_OBJECT: &[&str] = &["save", "delete", "refresh_from_db", "full_clean"];
+
+/// A name after a dot; `call` when it is a method.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Attribute {
+    pub item: Item,
+    pub call: bool,
+}
+
+/// Whether `n` is the text of a string that nobody closed: then it is parsed as code.
+fn in_open_string(n: Node) -> bool {
+    let mut at = Some(n);
+    while let Some(k) = at {
+        let mut before = k.prev_sibling();
+        while let Some(b) = before.filter(|b| b.kind() != "string_end") {
+            if b.kind() == "string_start" {
+                return true;
+            }
+            before = b.prev_sibling();
+        }
+        at = k.parent();
+    }
+    false
+}
+
 impl Index {
+    /// What the model, the object or the query set before the dot that ends at byte `dot` has:
+    /// the names Django makes too. Empty when it is none of these.
+    pub fn names_after(&self, file: &Path, src: &str, dot: usize) -> Vec<Attribute> {
+        let mut out: Vec<Attribute> = Vec::new();
+        let Some(before) = src.get(..dot).and_then(|s| s.strip_suffix('.')).filter(|_| !self.django.is_empty()) else { return out };
+        // The text up to the dot: whatever follows cannot break it.
+        let Some(tree) = ts::parse(before) else { return out };
+        let end = before.len();
+        let is_value = |n: &Node| n.end_byte() == end && matches!(n.kind(), "identifier" | "attribute" | "call" | "subscript" | "parenthesized_expression");
+        let mut node = tree.root_node().descendant_for_byte_range(end.saturating_sub(1), end);
+        while let Some(n) = node.filter(|n| !is_value(n)) {
+            node = n.parent().filter(|p| p.end_byte() == end);
+        }
+        let Some(mut node) = node else { return out };
+        while let Some(p) = node.parent().filter(is_value) {
+            node = p;
+        }
+        if in_open_string(node) {
+            return out;
+        }
+        let mut add = |label: &str, detail: String, call: bool| {
+            if !label.is_empty() && !out.iter().any(|i| i.item.label == label) {
+                out.push(Attribute { item: Item { label: label.into(), detail }, call });
+            }
+        };
+        match Code::new(self, file, before, &tree).value(node, before, end, 0) {
+            Some(Value::One(m)) => {
+                let of = &self.django.list[m];
+                of.fields.iter().for_each(|f| add(&f.accessor, detail(&self.django, f), false));
+                of.fields.iter().filter(|f| f.relation == Relation::One && f.at.is_some()).for_each(|f| add(&format!("{}_id", f.name), f.kind.clone(), false));
+                of.attrs.iter().filter(|a| !a.0.starts_with('_')).for_each(|(a, _)| add(a, of.name.clone(), false));
+                add("pk", String::new(), false);
+                OF_OBJECT.iter().for_each(|n| add(n, "Model".into(), true));
+            }
+            Some(Value::Set { model, .. }) => OF_SET.iter().for_each(|n| add(n, self.django.list[model].name.clone(), true)),
+            Some(Value::Class(m)) => {
+                let of = &self.django.list[m];
+                of.managers.iter().for_each(|(n, _)| add(n, of.name.clone(), false));
+                if of.managers.is_empty() {
+                    add("objects", of.name.clone(), false);
+                }
+                ["DoesNotExist", "MultipleObjectsReturned"].iter().for_each(|n| add(n, of.name.clone(), false));
+            }
+            None => {}
+        }
+        out
+    }
+
     /// The names of a model that fit at byte `at` of a Python file, and where the part of the
     /// name being written begins. None when no model's name is written there.
     pub fn query_names(&self, file: &Path, src: &str, at: usize) -> Option<(usize, Vec<Item>)> {
@@ -1084,6 +1163,31 @@ mod tests {
         let src = std::fs::read_to_string(&other).unwrap();
         let (_, v) = s.idx.query_names(&other, &src, src.find("self.filter(").unwrap() + 12).unwrap();
         assert!(v.iter().any(|i| i.label == "text"));
+    }
+
+    #[test]
+    fn names_after_a_dot() {
+        let s = site("after");
+        let of = |code: &str| {
+            let src = format!("{HEAD}{code}");
+            let at = src.find('¦').unwrap();
+            s.idx.names_after(&s.file(), &src.replace('¦', ""), at).into_iter().map(|a| a.item.label).collect::<Vec<_>>()
+        };
+        for (code, want) in [
+            ("Post.objects.¦", "filter"),
+            ("Post.objects.filter(title='a').¦exc", "exclude"),
+            ("print(Post.objects.order_by('title').¦", "values"),
+            ("Post.¦\nx = 1", "objects"),
+            ("p = Post.objects.first()\np.¦ti\ndef broken(", "title"),
+            ("def f(p: Post):\n    p.¦", "author_id"),
+            ("def f(p: Post):\n    return [p.parent.¦", "comment_set"),
+            ("for t in Post.objects.first().tags.all():\n    t.¦", "save"),
+        ] {
+            assert!(of(code).iter().any(|n| n == want), "{code}: {:?}", of(code));
+        }
+        for none in ["¦", ".¦", "x.¦", "x = f'see Post.¦", "Post¦", "'Post.¦", "Post.objects.count().¦", "p.title.¦", "Post.objects..¦"] {
+            assert!(of(none).is_empty(), "{none}: {:?}", of(none));
+        }
     }
 
     #[test]

@@ -18,7 +18,7 @@ mod ts;
 
 pub use complete::{python_spot, template_spot, Item, Want};
 pub use django::Models;
-pub use queries::{may_name_field, Unknown};
+pub use queries::{may_name_field, Attribute, Unknown};
 pub use paths::{http_file_request, python_request, route_matches, routes_for, search, url_path, Request};
 pub use refs::{looks_like_template, python_ref, template_ref, templates_in_scope, Ref};
 

@@ -464,7 +464,11 @@ impl Workspace {
 
     /// ty's findings in a Python file with `text`, as they are shown.
     pub(super) fn ty_shown(&self, found: Vec<lint::Diagnostic>, text: &str) -> Vec<lint::Diagnostic> {
-        super::inspections_ui::profile().apply(self.lsp.ty_options.shown(found, text, settings::type_ignores()))
+        let found = self.lsp.ty_options.shown(found, text, settings::type_ignores());
+        super::inspections_ui::profile().apply(match self.django_without_stubs() {
+            Some(idx) => super::django_ui::without_stubs(found, &idx),
+            None => found,
+        })
     }
 
     /// A tab closed: ty can drop the unsaved text and fall back to the file on disk.
@@ -1192,6 +1196,7 @@ impl Workspace {
         let my = self.nav.completion_gen;
         self.ask_kernel_names(&ed, cx);
         let fut = ty.completion_list(&path, p);
+        let of_models = self.names_of_models(&ed, cx);
         // ty's first answers can take seconds while it indexes: show the words of the file
         // meanwhile; ty's list replaces them when it comes.
         let timer = cx.background_executor().timer(std::time::Duration::from_millis(400));
@@ -1235,6 +1240,10 @@ impl Workspace {
                     }
                 }
             }
+            let of_models = match of_models {
+                Some(task) => task.await,
+                None => Vec::new(),
+            };
             let _ = this.update(cx, |this, cx| {
                 if this.nav.completion_gen != my {
                     return;
@@ -1244,7 +1253,9 @@ impl Workspace {
                     this.fixture_doc_completions(&path, &mut items);
                     (items, incomplete)
                 });
-                let (items, incomplete) = res.unwrap_or_default();
+                let (mut items, incomplete) = res.unwrap_or_default();
+                let more: Vec<_> = of_models.into_iter().filter(|m| !items.iter().any(|i| i.label == m.label)).collect();
+                items.extend(more);
                 // (nothing to show, ask again)
                 let (nothing, again) = ed.update(cx, |e, cx| {
                     // Still typing the same word?
