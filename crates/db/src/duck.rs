@@ -38,13 +38,13 @@ pub struct Duck {
 
 /// `root`: relative names in statements (`read_csv('data.csv')`) are from there. The caller
 /// checks that the project is trusted: its interpreter runs.
-pub fn connect(file: &Path, root: &Path, python: Option<&Python>) -> Result<Duck, String> {
+pub fn connect(file: &Path, root: &Path, python: Option<&Python>, read_only: bool) -> Result<Duck, String> {
     let python = python.ok_or("DuckDB needs a Python interpreter with the duckdb package: choose one for the project")?;
     if file.as_os_str().is_empty() || file == root {
         return Err("Choose a database file".into());
     }
     let mut cmd = platform::process::command(&python.exe);
-    cmd.args(["-X", "utf8", "-c", BRIDGE]).arg(file).envs(&python.env).current_dir(root);
+    cmd.args(["-X", "utf8", "-c", BRIDGE]).arg(file).args(read_only.then_some("read-only")).envs(&python.env).current_dir(root);
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     let mut child = cmd.spawn().map_err(|e| format!("{}: {e}", python.exe.display()))?;
     platform::process::adopt(&child);
@@ -221,7 +221,7 @@ mod tests {
         std::fs::write(dir.join("duckdb.py"), crate::fakes::DUCKDB).unwrap();
         let env = [("PYTHONPATH".to_string(), dir.to_string_lossy().into_owned())].into();
         let python = Python { exe: exe.clone(), env };
-        let mut c = connect(&dir.join("Ж x.duckdb"), &dir, Some(&python)).unwrap();
+        let mut c = connect(&dir.join("Ж x.duckdb"), &dir, Some(&python), false).unwrap();
         assert_eq!(c.server_version(), "DuckDB 0-fake");
         c.run("create table t(a, b)", 10).unwrap();
         assert_eq!(c.execute_params("insert into t values (?, ?)", &[Some("я\n\"'".into()), None]).unwrap(), 1);
@@ -238,9 +238,13 @@ mod tests {
         assert_eq!(c.run(long, 1).unwrap_err(), "Cancelled");
         assert_eq!(c.run("select 1", 1).unwrap().rows.len(), 1);
         drop(c);
+        let mut c = connect(&dir.join("Ж x.duckdb"), &dir, Some(&python), true).unwrap();
+        assert_eq!(c.run("select count(*) from t", 1).unwrap().rows, vec![vec![Some("2".into())]]);
+        assert!(c.run("delete from t", 1).unwrap_err().contains("readonly"));
+        drop(c);
         let none = Python { exe, env: Default::default() };
         // An interpreter that has the package would connect.
-        if let Err(e) = connect(&dir.join("y.duckdb"), &dir, Some(&none)) {
+        if let Err(e) = connect(&dir.join("y.duckdb"), &dir, Some(&none), false) {
             assert_eq!(e, NO_DUCKDB);
         }
         let _ = std::fs::remove_dir_all(&dir);

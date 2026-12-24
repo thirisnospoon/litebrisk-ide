@@ -44,14 +44,20 @@ pub struct Page {
     pub rows: Vec<Vec<String>>,
 }
 
-/// Parse an `evaluate` result of `_litebrisk_page`: a repr of a hex string of JSON.
-pub fn parse_reply(result: &str) -> Result<(Info, usize, Page), String> {
+/// The value a helper in the program answered with: a repr of a hex string of JSON.
+pub fn reply(result: &str) -> Result<Value, String> {
     let hex = result.trim().trim_matches(|c| c == '\'' || c == '"');
     let bytes = decode_hex(hex).ok_or_else(|| short(result))?;
     let v: Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
     if let Some(e) = v.get("error").and_then(Value::as_str) {
         return Err(e.to_string());
     }
+    Ok(v)
+}
+
+/// Parse an `evaluate` result of `_litebrisk_page`.
+pub fn parse_reply(result: &str) -> Result<(Info, usize, Page), String> {
+    let v = reply(result)?;
     let strs = |k: &str| -> Vec<String> {
         v.get(k).and_then(Value::as_array).map(|a| a.iter().map(|x| x.as_str().unwrap_or("").to_string()).collect()).unwrap_or_default()
     };
@@ -100,6 +106,11 @@ pub fn page_expression(expr: &str, a: usize, b: usize, sort: Option<(usize, bool
         lit(filter),
         lit(format),
     )
+}
+
+/// The expression that returns rows `a..b` of `expr` whole (`data_rows.py`).
+fn rows_expression(expr: &str, a: usize, b: usize) -> String {
+    format!("(lambda _o, _g={{}}: (exec(bytes.fromhex('{}').decode(), _g), _g['_litebrisk_rows'](_o, {a}, {b}))[1])(({expr}))", encode_hex(include_bytes!("data_rows.py")))
 }
 
 /// The types View as DataFrame / Array opens (debugpy's `type` of a variable).
@@ -273,6 +284,39 @@ impl DataView {
             });
         })
         .detach();
+    }
+
+    /// All rows without the filter, as tab-separated text with the names of the columns, for a
+    /// comparison. True: there are more than are read.
+    pub fn whole(&self, cx: &App) -> Task<Result<(String, bool), String>> {
+        const STEP: usize = 10_000;
+        const MOST: usize = 200_000;
+        const MOST_BYTES: usize = 128 << 20;
+        if let Some(why) = &self.stale {
+            return Task::ready(Err(why.clone()));
+        }
+        let (client, frame, expr) = (self.client.clone(), self.frame, self.expr.clone());
+        cx.background_executor().spawn(async move {
+            let mut text = String::new();
+            let mut at = 0;
+            loop {
+                let mut args = json!({"expression": rows_expression(&expr, at, at + STEP), "context": "clipboard"});
+                if let Some(f) = frame {
+                    args["frameId"] = json!(f);
+                }
+                let v = client.request("evaluate", args).await.map_err(|_| tr("The debug session ended").to_string())??;
+                let v = reply(v.get("result").and_then(Value::as_str).unwrap_or(""))?;
+                text.push_str(v.get("text").and_then(Value::as_str).unwrap_or(""));
+                let total = v.get("total").and_then(Value::as_u64).unwrap_or(0) as usize;
+                at += STEP;
+                if at >= total {
+                    return Ok((text, false));
+                }
+                if at >= MOST || text.len() > MOST_BYTES {
+                    return Ok((text, true));
+                }
+            }
+        })
     }
 
     /// Column widths from the header and the first loaded page.

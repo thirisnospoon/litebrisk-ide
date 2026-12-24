@@ -42,6 +42,9 @@ fn opts(ds: &DataSource, password: &str, ssl: Option<Ssl>, root_cert: Option<&Pa
     if let Some(ssl) = ssl {
         b = b.ssl_opts(Some(ssl_opts(ssl, root_cert)));
     }
+    if ds.read_only {
+        b = b.init(vec!["SET SESSION TRANSACTION READ ONLY"]);
+    }
     b.into()
 }
 

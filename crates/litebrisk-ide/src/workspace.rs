@@ -13,6 +13,7 @@ mod css_ui;
 mod db_diagram_ui;
 mod db_compare_ui;
 mod db_form_ui;
+mod db_guard_ui;
 mod db_history_ui;
 mod db_import_ui;
 mod db_plan_ui;
@@ -99,6 +100,7 @@ mod balloons;
 mod big_ui;
 mod biome_ui;
 mod class_refactor_ui;
+mod chain_ui;
 mod code_vision_ui;
 mod coverage_ui;
 mod env_ui;
@@ -189,6 +191,8 @@ mod terminal_env_ui;
 mod tool_strips_ui;
 mod trace_ui;
 mod translations_ui;
+mod table_compare_ui;
+mod tree_ui;
 mod trust_ui;
 mod ts_ui;
 mod update_ui;
@@ -442,6 +446,12 @@ pub enum Tab {
     Archive(Entity<crate::archive_view::ArchiveView>),
     /// A report, an error snapshot.
     Page(page_ui::Page),
+    /// An answer, a cell or a variable as a tree.
+    Tree(Entity<crate::tree_view::TreeView>),
+    /// A chain of calls on a table, step by step.
+    Chain(Entity<crate::chain_view::ChainView>),
+    /// Two tables compared.
+    Compare(Entity<crate::table_compare_view::CompareView>),
 }
 
 impl Tab {
@@ -462,6 +472,9 @@ impl Tab {
             Tab::Remote(v) => v.entity_id(),
             Tab::Archive(v) => v.entity_id(),
             Tab::Page(p) => p.view.entity_id(),
+            Tab::Tree(v) => v.entity_id(),
+            Tab::Compare(v) => v.entity_id(),
+            Tab::Chain(v) => v.entity_id(),
         }
     }
 
@@ -485,6 +498,9 @@ impl Tab {
             Tab::Remote(v) => v.read(cx).focus_handle(cx),
             Tab::Archive(v) => v.read(cx).focus_handle(cx),
             Tab::Page(p) => p.focus.clone(),
+            Tab::Tree(v) => v.read(cx).focus_handle(cx),
+            Tab::Compare(v) => v.read(cx).focus_handle(cx),
+            Tab::Chain(v) => v.read(cx).focus_handle(cx),
             // The merge window types into its result.
             Tab::Merge(m) => m.read(cx).editor().read(cx).focus_handle(cx),
         }
@@ -532,6 +548,8 @@ enum Target {
     /// A row of the Settings dialog.
     Setting(&'static str),
     Line(usize),
+    /// A value of JSON, XML, YAML or TOML.
+    DataPath(Vec<datatree::path::Step>),
     /// Go to Line:Column: line (None: the caret's), column, 0-based.
     LineCol(Option<usize>, usize),
     Branch(git::Branch),
@@ -764,6 +782,10 @@ pub struct Workspace {
     pyc: Option<console_ui::PyConsole>,
     /// Counts the values asked for beside the code (workspace/line_value_ui.rs).
     last_value: u64,
+    /// The format of the file that Go to Line was opened in, when it takes a path.
+    path_format: Option<datatree::Format>,
+    /// Steps of chains that a kernel works out.
+    chains: Vec<(u64, gpui::WeakEntity<crate::chain_view::ChainView>)>,
     /// Editors whose code runs as it is typed (workspace/live_ui.rs).
     live: live_ui::LiveRuns,
     /// Notebooks' cells as the language server sees them (workspace/notebook_lsp_ui.rs).
@@ -1189,6 +1211,8 @@ impl Workspace {
             debugs,
             pyc: None,
             last_value: 0,
+            path_format: None,
+            chains: Vec::new(),
             live: Default::default(),
             cell_code: Default::default(),
             key_capture: None,
@@ -1347,6 +1371,7 @@ impl Workspace {
         let console = self.pyc.as_ref().map(|p| p.input.clone());
         let table = self.active_table(cx).map(|v| v.read(cx).filter_field().clone());
         let translations = self.shown_translations(cx).map(|v| v.read(cx).fields()).into_iter().flatten();
+        let tree = self.shown_tree(cx).map(|v| v.read(cx).fields()).into_iter().flatten();
         let sample = self.active_template().and_then(|v| v.read(cx).data_field());
         let packages = self.packages.as_ref().map(|p| p.fields()).into_iter().flatten();
         let pulls = self.pulls.fields(cx);
@@ -1372,7 +1397,7 @@ impl Workspace {
         let dialogs = json.chain(speed).chain(sequence).chain(share).chain(clone).chain(project).chain(rebase).chain(self.look_fields()).chain(deploy).chain(folders).chain(self.sql_runs.fields()).chain(flow);
         let dialogs = dialogs.chain(self.hub_fields(cx)).chain(self.marks_window.fields()).chain(self.tours.fields(cx)).chain(color).chain(regex).chain(enums).chain(self.net_fields(cx));
         let dialogs = dialogs.chain(self.form_fields()).chain(self.query_history.as_ref().map(|h| h.field())).chain(self.inspections_field());
-        git_fields.chain(console).chain(table).chain(translations).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
+        git_fields.chain(console).chain(table).chain(translations).chain(tree).chain(sample).chain(packages).chain(pulls).chain(dialogs).find(|m| m.read(cx).focus_handle(cx).is_focused(window))
     }
 
     /// Save All before the window closes. False (stay open) when an editor still has edits
@@ -1623,6 +1648,10 @@ impl Workspace {
                 return;
             }
             if let Some(v) = self.shown_translations(cx) {
+                v.read(cx).focus(window, cx);
+                return;
+            }
+            if let Some(v) = self.shown_tree(cx) {
                 v.read(cx).focus(window, cx);
                 return;
             }
@@ -1971,6 +2000,7 @@ impl Workspace {
             || self.endpoints_key(e, window, cx)
             || self.active_table(cx).is_some_and(|v| v.update(cx, |v, cx| v.filter_key(&e.keystroke, window, cx)))
             || self.translations_key(e, window, cx)
+            || self.data_tree_key(e, window, cx)
             || self.active_graph().cloned().is_some_and(|v| v.update(cx, |v, cx| v.key(&e.keystroke, window, cx)))
         {
             cx.stop_propagation();
@@ -2161,6 +2191,7 @@ impl Workspace {
             || self.http_action(action, cx)
             || self.net_action(action, window, cx)
             || self.translations_action(action, window, cx)
+            || self.tree_action(action, window, cx)
         {
             cx.notify();
             return;
@@ -2190,11 +2221,12 @@ impl Workspace {
             A::FindAction => self.open_popup(PopupKind::FindAction),
             A::RepeatLastAction => self.repeat_last_action(window, cx),
             A::RecentFiles => self.open_popup(PopupKind::RecentFiles),
-            A::GotoLine if self.active.is_some() => self.open_popup(PopupKind::GotoLine),
+            A::GotoLine if self.active.is_some() => self.open_goto_line(cx),
             A::InsertSequence => self.open_sequence(window, cx),
             A::CheckRegex => self.open_regex(window, cx),
             A::PasteJsonAsClasses => self.open_json_classes(window, cx),
             A::ConvertSelection => self.open_convert(window, cx),
+            A::ConvertDataFormat => self.open_convert_format(window, cx),
             A::ToggleProjectWindow => self.toggle_left(LeftTool::Project, window, cx),
             A::ToggleCommitWindow => {
                 self.toggle_left(LeftTool::Commit, window, cx);
@@ -2268,6 +2300,7 @@ impl Workspace {
             A::RunCell => self.run_cell(cx),
             A::ExecuteSelection => self.execute_selection(cx),
             A::ShowLineValue => self.show_line_value(window, cx),
+            A::ShowChainSteps => self.show_chain_steps(window, cx),
             A::LiveResults => self.toggle_live(cx),
             A::TogglePythonPackages => self.toggle_python_packages(window, cx),
             A::ShowProjectDiagram => self.show_project_diagram(window, cx),
@@ -2356,6 +2389,7 @@ impl Workspace {
             A::ToggleCsvTable => self.toggle_csv_table(window, cx),
             A::MarkdownTableActions => self.table_actions(window, cx),
             A::ToggleTranslationsTable => self.toggle_translations(window, cx),
+            A::ToggleDataTree => self.toggle_tree(window, cx),
             A::ToggleTemplatePreview => self.toggle_template_preview(window, cx),
             A::Print | A::ExportToHtml | A::ExportToPdf | A::ExportNotebookToHtml | A::ExportNotebookToMarkdown | A::ExportNotebookToPython => {
                 self.export_action(action, window, cx)
@@ -2789,6 +2823,8 @@ impl Workspace {
                     .map(|p| self.file_item(p))
                     .collect()
             }
+            // A path in JSON, XML, YAML and TOML.
+            PopupKind::GotoLine if !self.path_items(&q).is_empty() => self.path_items(&q),
             PopupKind::GotoLine => {
                 // `line`, `line:column` or `:column`.
                 let mut parts = q.splitn(2, ':').map(|s| s.trim().parse::<usize>().ok());
@@ -2913,6 +2949,7 @@ impl Workspace {
                         self.dispatch(a, window, cx);
                     }
                     Some(Target::Setting(id)) => self.settings_show_row(id, window, cx),
+                    Some(Target::DataPath(steps)) => self.go_to_data_path(&steps, window, cx),
                     Some(Target::LineCol(l, c)) if self.big_go_to(l, c, cx) => self.focus_editor(window, cx),
                     Some(Target::Line(l)) if self.big_go_to(Some(l), 0, cx) => self.focus_editor(window, cx),
                     Some(Target::LineCol(l, c)) => {
@@ -3531,6 +3568,9 @@ impl Workspace {
                     Tab::Archive(v) => (v.read(cx).title.clone(), "ft:archive", Theme::text_muted(), None, false),
                     Tab::Page(p) => (p.title.to_string(), p.icon, Theme::hues().sand, None, false),
                     Tab::Merge(m) => (m.read(cx).title.clone(), "⇆", Theme::error(), None, false),
+                    Tab::Tree(v) => (v.read(cx).title.clone(), "{", Theme::hues().sand, None, false),
+                    Tab::Chain(v) => (v.read(cx).title.clone(), "▦", Theme::hues().sand, None, false),
+                    Tab::Compare(v) => (v.read(cx).title.clone(), "⇆", Theme::file_modified(), None, false),
                     Tab::Graph(v) => (v.read(cx).title.clone(), "⊟", Theme::hues().blue, None, false),
                     Tab::Image(_) | Tab::Document(_) => {
                         let title = match t {
@@ -3823,7 +3863,7 @@ impl Workspace {
             .when(!crate::theme::floating(), |d| d.border_t_1().border_color(Theme::border()))
             .text_size(ui_px(12.))
             .text_color(Theme::text_muted())
-            .when(!crate::theme::floating(), |d| d.child(div().child(crumbs)))
+            .when(!crate::theme::floating(), |d| d.child(div().child(crumbs)).children(self.classic_data_path(cx)))
             .child(div().flex_1())
             .children(self.render_replace_progress(cx))
             .child(div().px(px(8.)).min_w_0().child(self.status_message(cx)))
@@ -3869,6 +3909,7 @@ impl Workspace {
             PopupKind::SearchEverywhere(_) => ("", tr("Type / to see commands")),
             PopupKind::FindAction => (tr("Actions"), tr("Enter action name")),
             PopupKind::RecentFiles => (tr("Recent Files"), tr("Type to filter")),
+            PopupKind::GotoLine if self.active_tree(cx).is_some() => (tr("Go to Line:Column"), tr("[Line] [:column], or a path: $.items[3].name")),
             PopupKind::GotoLine => (tr("Go to Line:Column"), tr("[Line] [:column]")),
             PopupKind::Branches => (tr("Git Branches"), tr("Search branches")),
             PopupKind::NewBranch => (tr("Create New Branch"), tr("New branch name")),
@@ -4103,7 +4144,7 @@ impl Workspace {
             Target::Dir(_) => file_icon(&it.label, true),
             Target::Action(_) => ("⚡", Theme::hues().olive),
             Target::Setting(_) => ("⚙", Theme::text_muted()),
-            Target::Line(_) | Target::LineCol(..) => ("↧", Theme::text_muted()),
+            Target::Line(_) | Target::LineCol(..) | Target::DataPath(_) => ("↧", Theme::text_muted()),
             Target::Branch(b) if b.current => ("★", Theme::hues().orange),
             Target::Branch(b) if b.remote => ("☁", Theme::text_muted()),
             Target::Branch(_) => ("⎇", Theme::text_muted()),

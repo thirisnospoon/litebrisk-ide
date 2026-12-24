@@ -461,6 +461,10 @@ impl Workspace {
             ResponseEvent::Status(s) => self.status = s.clone(),
             ResponseEvent::Rerun(path, line) => self.http_rerun(path, *line, cx),
             ResponseEvent::Menu(id, at) => self.answer_menu(*id, *at, cx),
+            ResponseEvent::Tree(title, text) => {
+                let (title, text) = (title.clone(), text.clone());
+                self.with_window(cx, move |t, window, cx| t.open_value_tree(title, &text, window, cx));
+            }
         }
         cx.notify();
     }

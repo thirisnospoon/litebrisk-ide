@@ -85,7 +85,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn editor_of(&self, path: &Path, cx: &App) -> Option<Entity<Editor>> {
+    pub(super) fn editor_of(&self, path: &Path, cx: &App) -> Option<Entity<Editor>> {
         self.file_editors(cx).into_iter().find(|e| e.read(cx).path.as_deref() == Some(path) && e.read(cx).read_error.is_none())
     }
 

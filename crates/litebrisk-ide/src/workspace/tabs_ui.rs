@@ -278,7 +278,8 @@ impl Workspace {
     }
 
     fn pane_content(&self, tabs: &[Tab], active: Option<usize>, cx: &mut Context<Self>) -> gpui::AnyElement {
-        match active.and_then(|i| tabs.get(i)) {
+        let tab = active.and_then(|i| tabs.get(i));
+        let body = match tab {
             Some(Tab::Editor(e)) => match self.slider_over(e) {
                 Some(slider) => slider.into_any_element(),
                 None => self.log_frame(e, cx).unwrap_or_else(|| self.with_console_bar(e, self.editor_frame(e), cx)),
@@ -297,7 +298,14 @@ impl Workspace {
             Some(Tab::Remote(v)) => v.clone().into_any_element(),
             Some(Tab::Archive(v)) => v.clone().into_any_element(),
             Some(Tab::Page(p)) => p.view.clone().into_any_element(),
+            Some(Tab::Tree(v)) => v.clone().into_any_element(),
+            Some(Tab::Chain(v)) => v.clone().into_any_element(),
+            Some(Tab::Compare(v)) => v.clone().into_any_element(),
             None => self.render_welcome(cx).into_any_element(),
+        };
+        match tab {
+            Some(tab) => self.with_production_frame(tab, body, cx),
+            None => body,
         }
     }
 
@@ -393,6 +401,17 @@ impl Workspace {
                     .on_click(cx.listener(move |this, _, w, cx| this.open_crumb_popup(&ed, Some(k), w, cx))),
             );
         }
+        // In data the path of the value at the caret: `orders › 17 › name`.
+        let steps = self.data_crumbs(e, cx);
+        let skip = steps.len().saturating_sub(6);
+        let last = steps.len();
+        for (i, s) in steps.iter().enumerate().skip(skip) {
+            let text = if i == skip && skip > 0 { format!("… {}", datatree::path::label(s)) } else { datatree::path::label(s) };
+            row = row.child(crate::icons::ui_icon("chevron-right", 10., Theme::text_dim())).child(
+                crumb(1000 + i, text, if i + 1 == last { Theme::text() } else { Theme::text_muted() })
+                    .on_click(cx.listener(|this, e: &gpui::ClickEvent, _, cx| this.open_path_menu(e.position(), cx))),
+            );
+        }
         Some(row.into_any_element())
     }
 
@@ -450,6 +469,9 @@ impl Workspace {
                 Tab::Remote(v) => (v.read(cx).title.clone(), None),
                 Tab::Archive(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Page(p) => (p.title.to_string(), None),
+                Tab::Tree(v) => (v.read(cx).title.clone(), None),
+                Tab::Chain(v) => (v.read(cx).title.clone(), None),
+                Tab::Compare(v) => (v.read(cx).title.clone(), None),
                 Tab::Image(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Document(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
                 Tab::Notebook(v) => (v.read(cx).title.clone(), Some(v.read(cx).path.clone())),
@@ -675,6 +697,9 @@ fn same_tab(a: &Tab, b: &Tab) -> bool {
         (Tab::Remote(x), Tab::Remote(y)) => x == y,
         (Tab::Archive(x), Tab::Archive(y)) => x == y,
         (Tab::Page(x), Tab::Page(y)) => x.view == y.view,
+        (Tab::Tree(x), Tab::Tree(y)) => x == y,
+        (Tab::Chain(x), Tab::Chain(y)) => x == y,
+        (Tab::Compare(x), Tab::Compare(y)) => x == y,
         _ => false,
     }
 }

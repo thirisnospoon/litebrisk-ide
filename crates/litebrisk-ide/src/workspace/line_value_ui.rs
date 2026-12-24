@@ -19,6 +19,8 @@ use run::value::Answer;
 pub(super) struct ValueFor {
     pub editor: WeakEntity<Editor>,
     pub request: u64,
+    /// The steps of a chain wait for it, not a line.
+    pub chain: Option<WeakEntity<crate::chain_view::ChainView>>,
 }
 
 /// Code to evaluate: its text without shared indentation, its first line in the editor and
@@ -89,7 +91,7 @@ impl Workspace {
         };
         let notebook = self.notebook_of(&ed, cx);
         self.last_value += 1;
-        let to = ValueFor { editor: ed.downgrade(), request: self.last_value };
+        let to = ValueFor { editor: ed.downgrade(), request: self.last_value, chain: None };
         let running = LineResult { kind: ResultKind::Running, text: tr("Running…").into(), full: String::new() };
         ed.update(cx, |e, cx| e.show_result(after, to.request, running, cx));
         if let Some(nb) = notebook {
@@ -106,6 +108,9 @@ impl Workspace {
 
     /// The answer for `to`, or why there is none.
     pub(super) fn answer_value(&mut self, to: ValueFor, answer: Result<Answer, &str>, cx: &mut Context<Self>) {
+        if let Some(v) = &to.chain {
+            return super::chain_ui::show(v, to.request, answer, cx);
+        }
         let result = match answer {
             Ok(a) => result_of(a),
             Err(why) => LineResult { kind: ResultKind::Error, text: why.into(), full: String::new() },
@@ -123,10 +128,13 @@ impl Workspace {
 
     /// The kernel's answer to `request`, asked for in a cell of `nb`; None when it is gone.
     pub(super) fn kernel_value(&mut self, nb: &Entity<NotebookView>, request: u64, value: Option<&serde_json::Value>, cx: &mut Context<Self>) {
+        let answer = value.map(Answer::parse).ok_or(tr("The kernel stopped"));
+        if self.chains.iter().any(|c| c.0 == request) {
+            return self.chain_answer(request, answer, cx);
+        }
         // Not found: an edit or Esc came first.
         let Some((_, ed)) = nb.read(cx).code_cells().into_iter().find(|(_, e)| e.read(cx).waits_for_result(request)) else { return };
-        let answer = value.map(Answer::parse).ok_or(tr("The kernel stopped"));
-        self.answer_value(ValueFor { editor: ed.downgrade(), request }, answer, cx);
+        self.answer_value(ValueFor { editor: ed.downgrade(), request, chain: None }, answer, cx);
     }
 
     /// An edit or Esc removed a value that was still being worked out: its code stops.

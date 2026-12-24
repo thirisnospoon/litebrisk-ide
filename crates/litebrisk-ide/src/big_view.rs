@@ -12,6 +12,7 @@ pub(crate) mod secrets;
 
 use crate::editor::Editor;
 use crate::theme::{ui_px, Theme};
+use crate::tree_view::{TreeEvent, TreeView};
 use bigfile::doc::Selection;
 use bigfile::load::Stamp;
 use bigfile::{reformat, Doc, Job, Paged, Rows, Source};
@@ -33,6 +34,8 @@ const COPY_LIMIT: usize = 16 << 20;
 pub enum Mode {
     Text,
     Log,
+    /// JSON and XML as a tree or a table, over the loaded text.
+    Tree,
 }
 
 impl Mode {
@@ -40,6 +43,7 @@ impl Mode {
         match self {
             Mode::Text => "text",
             Mode::Log => "log",
+            Mode::Tree => "tree",
         }
     }
     pub fn from_key(k: &str) -> Option<Mode> {
@@ -59,6 +63,8 @@ pub enum BigEvent {
     Saved(PathBuf),
     /// Saving was asked for and did not work out: whoever waits for it should not go on.
     NotSaved,
+    /// The tree of the file was made.
+    Tree(Entity<TreeView>),
 }
 
 /// A background job in progress, shown with its share done and Cancel.
@@ -134,13 +140,17 @@ pub struct BigView {
     find: Option<find::FindBar>,
     last_find: search::Options,
     log: Option<log_bar::LogState>,
+    tree: Option<Entity<TreeView>>,
+    /// The text that the tree shows.
+    tree_of: Option<(u64, u64, usize)>,
 }
 
 impl EventEmitter<BigEvent> for BigView {}
 
 impl Focusable for BigView {
-    fn focus_handle(&self, _: &App) -> FocusHandle {
-        self.focus.clone()
+    fn focus_handle(&self, cx: &App) -> FocusHandle {
+        // Keys typed at the tree are not for the text behind it.
+        self.tree.as_ref().filter(|_| self.mode == Mode::Tree).map_or_else(|| self.focus.clone(), |t| t.focus_handle(cx))
     }
 }
 
@@ -177,6 +187,8 @@ impl BigView {
             find: None,
             last_find: search::Options::default(),
             log: None,
+            tree: None,
+            tree_of: None,
         };
         v.start(cx);
         v
@@ -426,6 +438,7 @@ impl BigView {
         if self.notice == Some(Notice::OneLineJson) {
             self.notice = None;
         }
+        self.show_tree(cx);
         self.recount(cx);
         self.refilter(cx);
         if let Some((line, column)) = self.wanted.take() {
@@ -703,6 +716,11 @@ impl BigView {
         if mode == self.mode {
             return true;
         }
+        if mode == Mode::Tree || self.mode == Mode::Tree {
+            self.mode = mode;
+            self.show_tree(cx);
+            return true;
+        }
         if self.dirty() {
             self.status(tr("Save the file first: the Log view reads it from the disk").into(), true, cx);
             return false;
@@ -713,6 +731,85 @@ impl BigView {
         }
         self.start(cx);
         true
+    }
+
+    pub fn has_tree(&self) -> bool {
+        datatree::Format::of(&self.path).is_some_and(datatree::Format::any_size)
+    }
+
+    pub fn tree(&self) -> Option<&Entity<TreeView>> {
+        self.tree.as_ref().filter(|_| self.mode == Mode::Tree)
+    }
+
+    /// Gives the tree the text as it is now, once it is loaded.
+    fn show_tree(&mut self, cx: &mut Context<Self>) {
+        cx.notify();
+        let Some(format) = datatree::Format::of(&self.path).filter(|_| self.mode == Mode::Tree) else { return };
+        let tree = match &self.tree {
+            Some(t) => t.clone(),
+            None => {
+                let t = cx.new(|cx| TreeView::for_source(None, format, true, cx));
+                cx.subscribe(&t, |v: &mut Self, _, e: &TreeEvent, cx| match e {
+                    TreeEvent::Edit(edits) => v.edit_from_tree(edits, cx),
+                    TreeEvent::Show(at) => {
+                        v.show_at(*at, cx);
+                        cx.emit(BigEvent::Mode(Mode::Text));
+                    }
+                    _ => {}
+                })
+                .detach();
+                cx.emit(BigEvent::Tree(t.clone()));
+                self.tree = Some(t.clone());
+                t
+            }
+        };
+        tree.update(cx, |t, _| t.back());
+        let version = self.version();
+        if self.loading.is_none() && self.tree_of != Some(version) {
+            if let Some(s) = self.source() {
+                self.tree_of = Some(version);
+                let writable = self.editable();
+                tree.update(cx, |t, cx| t.set_source(s, writable, cx));
+            }
+        }
+    }
+
+    /// The caret to a place in the text, which is shown there.
+    fn show_at(&mut self, at: usize, cx: &mut Context<Self>) {
+        self.select(Selection::caret(at));
+        self.reveal();
+        cx.notify();
+    }
+
+    /// Changes of values made in the tree, as one step.
+    fn edit_from_tree(&mut self, edits: &[datatree::edit::Edit], cx: &mut Context<Self>) {
+        if !self.editable() || self.tree_of != Some(self.version()) {
+            return self.status(tr("The text has changed: try again").into(), false, cx);
+        }
+        let Some(d) = &mut self.doc else { return };
+        let mut rope = d.rope().clone();
+        let mut edits: Vec<_> = edits.iter().collect();
+        edits.sort_by_key(|e| std::cmp::Reverse(e.0.start));
+        let replaced = edits.iter().map(|(r, t)| r.len() + t.len()).sum();
+        let mut caret = 0;
+        for (range, text) in edits {
+            let (a, b) = (rope.byte_to_char(range.start), rope.byte_to_char(range.end));
+            rope.remove(a..b);
+            rope.insert(a, text);
+            caret = range.start;
+        }
+        d.set_part(rope, replaced, Selection::caret(caret));
+        self.text_changed(cx);
+    }
+
+    /// Undo and Redo while the tree is shown.
+    pub fn undo_in_tree(&mut self, undo: bool, cx: &mut Context<Self>) {
+        if !self.editable() {
+            return;
+        }
+        if self.doc.as_mut().is_some_and(|d| if undo { d.undo() } else { d.redo() }) {
+            self.text_changed(cx);
+        }
     }
 
     // --- The line above the text --------------------------------------------------------------
@@ -819,6 +916,14 @@ impl BigView {
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(BigEvent::Table)));
             return Some(div().flex_none().child(table));
         }
+        if self.has_tree() {
+            let on = self.mode == Mode::Tree;
+            let button = |id: &'static str, icon: &'static str, tip: &'static str, on: bool, mode: Mode, cx: &mut Context<Self>| {
+                crate::ui_kit::view_button(id, icon, tip, on).on_click(cx.listener(move |_, _, _, cx| cx.emit(BigEvent::Mode(mode))))
+            };
+            let text = button("big-text", "align-justify", tr("Text"), !on, Mode::Text, cx);
+            return Some(crate::ui_kit::view_buttons().child(text).child(button("big-tree", "data-tree", tr("Tree"), on, Mode::Tree, cx)));
+        }
         let set = cx.listener(|_, m: &Mode, _, cx| cx.emit(BigEvent::Mode(*m)));
         (is_log_path(&self.path) && settings::log_view()).then(|| mode_buttons(self.mode, set))
     }
@@ -885,6 +990,11 @@ impl Drop for BigView {
 impl Render for BigView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // The Log view has a bar of its own, with the switch.
+        if let Some(tree) = self.tree().cloned() {
+            let note = self.error.is_some() || self.loading.is_some() || self.busy.is_some() || self.notice.as_ref().is_some_and(|n| *n != Notice::OneLineJson);
+            let note = note.then(|| self.render_note(cx).into_any_element());
+            return div().id("big-view").size_full().flex().flex_col().bg(Theme::editor_bg()).children(note).child(div().flex_1().min_h_0().child(tree));
+        }
         let note = (self.mode == Mode::Text || self.error.is_some()).then(|| self.render_note(cx).into_any_element());
         div()
             .id("big-view")

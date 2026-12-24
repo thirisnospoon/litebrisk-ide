@@ -207,7 +207,7 @@ impl Workspace {
     }
 
     /// Events of a list come without the window.
-    fn with_window(&self, cx: &mut Context<Self>, f: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static) {
+    pub(super) fn with_window(&self, cx: &mut Context<Self>, f: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static) {
         let this = cx.entity();
         let Some(w) = cx.active_window() else { return };
         cx.defer(move |cx| {

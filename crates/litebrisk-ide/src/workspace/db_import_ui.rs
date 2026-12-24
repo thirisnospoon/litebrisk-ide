@@ -163,6 +163,9 @@ impl Workspace {
             f.warning = Some(trf("{database} has no transactions: when an import ends half-way, the rows inserted until then stay.", &[("database", driver.title())]));
         }
         self.open_form(f, window, cx);
+        if let Some(di) = m.read(cx).index_of(&job.borrow().source) {
+            self.warn_of_production(di, cx);
+        }
         self.import_read(&job, cx);
     }
 

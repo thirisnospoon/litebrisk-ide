@@ -19,6 +19,7 @@ use crate::scrollbar::{scrollbar, BarState, Source, BAR};
 use crate::theme::{mono_font, ui_font, Theme};
 use crate::ui_kit;
 use db::{Driver, QueryOutput, RowChange, TableView};
+use tabular::compare::{Mark, Status};
 use gpui::prelude::*;
 use gpui::{
     div, px, uniform_list, App, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, Keystroke, MouseButton, MouseMoveEvent,
@@ -82,6 +83,8 @@ pub enum GridEvent {
 
 /// The rows of a CSV file.
 pub struct FileRows {
+    /// Of two compared tables: what each row is, by its place below the header.
+    pub marks: Option<Arc<Vec<Mark>>>,
     pub table: Arc<tabular::Table>,
     /// The rows to show, in order; None for all of them as they stand in the file.
     pub order: Option<Arc<Vec<u32>>>,
@@ -101,6 +104,10 @@ impl FileRows {
     /// The table's row that is shown in row `r`.
     pub fn row(&self, r: usize) -> usize {
         self.order.as_ref().map_or(r + self.header as usize, |o| o[r] as usize)
+    }
+
+    fn mark(&self, r: usize) -> Option<&Mark> {
+        self.marks.as_ref()?.get(self.row(r).checked_sub(self.header as usize)?)
     }
 
     /// A cell as it is drawn (smokes).
@@ -560,6 +567,15 @@ impl GridView {
     }
 
     /// Ctrl+C: the selected value, or the selected range as tab-separated values.
+    /// The selected cell, whole; None: NULL, or nothing is selected.
+    pub fn selected_text(&self) -> Option<String> {
+        let (r, c) = self.sel;
+        match &self.file {
+            Some(f) => (r < f.len()).then(|| f.table.fields(f.row(r)).nth(c).map(|x| f.table.value(x).into_owned()))?,
+            None => self.output()?.rows.get(r)?.get(c)?.clone(),
+        }
+    }
+
     pub fn copy(&self, cx: &mut App) -> bool {
         if let Some(f) = &self.file {
             self.copy_file(f, cx);
@@ -1183,6 +1199,8 @@ impl GridView {
                             None if added => "+".to_string(),
                             None => (offset + r + 1).to_string(),
                         };
+                        let mark = this.file.as_ref().and_then(|f| f.mark(r)).cloned();
+                        let status = mark.as_ref().map(|m| m.status);
                         let mut texts = this.file.as_ref().map(|f| f.cells(r, columns.clone()).into_iter());
                         div()
                             .id(("grid-row", r))
@@ -1190,7 +1208,8 @@ impl GridView {
                             .flex()
                             .when(r % 2 == 1, |d| d.bg(Theme::panel_alt()))
                             .when(deleted, |d| d.bg(Theme::diff_deleted_bg()).line_through())
-                            .when(added, |d| d.bg(Theme::diff_added_bg()))
+                            .when(added || status == Some(Status::Added), |d| d.bg(Theme::diff_added_bg()))
+                            .when(status == Some(Status::Removed), |d| d.bg(Theme::diff_deleted_bg()))
                             .child(
                                 div()
                                     .w(px(num_w))
@@ -1265,8 +1284,9 @@ impl GridView {
                                 }
                                 if let Some(texts) = &mut texts {
                                     let right = this.file.as_ref().is_some_and(|f| f.numeric[c]);
+                                    let changed = !selected && mark.as_ref().is_some_and(|m| m.changed.binary_search(&(c as u16)).is_ok());
                                     let text = texts.next().flatten().unwrap_or_default();
-                                    return cell.when(right, |d| d.justify_end()).child(one_line(&text, max));
+                                    return cell.when(right, |d| d.justify_end()).when(changed, |d| d.bg(Theme::diff_modified_bg())).child(one_line(&text, max));
                                 }
                                 let Some(out) = &out else { return cell };
                                 match this.cell(out, r, c) {

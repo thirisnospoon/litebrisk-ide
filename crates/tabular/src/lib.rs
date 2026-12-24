@@ -9,6 +9,7 @@
 
 mod arrange;
 mod columns;
+pub mod compare;
 
 pub use arrange::{Arrange, Sort};
 pub use columns::{scan, ColumnSync, Point};

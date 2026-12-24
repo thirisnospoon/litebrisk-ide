@@ -474,7 +474,7 @@ fn mysql_live() {
 }
 
 fn memory() -> Box<dyn Connection> {
-    Box::new(crate::sqlite::connect(Path::new(":memory:")).unwrap())
+    Box::new(crate::sqlite::connect(Path::new(":memory:"), false).unwrap())
 }
 
 #[test]

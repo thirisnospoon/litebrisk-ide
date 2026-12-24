@@ -12,7 +12,7 @@ pub struct Sqlite {
     conn: rusqlite::Connection,
 }
 
-pub fn connect(path: &Path) -> Result<Sqlite, String> {
+pub fn connect(path: &Path, read_only: bool) -> Result<Sqlite, String> {
     if path.as_os_str().is_empty() {
         return Err("No database file specified".into());
     }
@@ -21,7 +21,11 @@ pub fn connect(path: &Path) -> Result<Sqlite, String> {
             return Err(format!("Directory does not exist: {}", dir.display()));
         }
     }
-    let conn = rusqlite::Connection::open(path).map_err(|e| e.to_string())?;
+    let conn = match read_only {
+        true => rusqlite::Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX),
+        false => rusqlite::Connection::open(path),
+    };
+    let conn = conn.map_err(|e| e.to_string())?;
     conn.busy_timeout(std::time::Duration::from_secs(5)).map_err(|e| e.to_string())?;
     Ok(Sqlite { conn })
 }

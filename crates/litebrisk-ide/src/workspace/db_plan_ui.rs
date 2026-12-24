@@ -154,7 +154,8 @@ impl Workspace {
             f.code = shown;
             f.warning = Some(tr("Explain Analyze really runs the statement, and this one can change data.").into());
             f.careful = true;
-            return self.open_form(f, window, cx);
+            self.open_form(f, window, cx);
+            return self.warn_of_production(di, cx);
         }
         m.update(cx, |m, cx| m.connect(di, After::Explain { sql, analyze }, cx));
     }

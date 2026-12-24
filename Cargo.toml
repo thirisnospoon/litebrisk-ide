@@ -24,6 +24,7 @@ members = [
     "crates/lint",
     "crates/format",
     "crates/bigfile",
+    "crates/datatree",
     "crates/lsp",
     "crates/dap",
     "crates/docker",
@@ -88,6 +89,7 @@ i18n = { path = "crates/i18n" }
 lint = { path = "crates/lint" }
 format = { path = "crates/format" }
 bigfile = { path = "crates/bigfile" }
+datatree = { path = "crates/datatree" }
 lsp = { path = "crates/lsp" }
 dap = { path = "crates/dap" }
 docker = { path = "crates/docker" }

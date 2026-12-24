@@ -17,6 +17,7 @@ mod dialect;
 mod driver;
 mod duck;
 mod env;
+mod guard;
 #[cfg(any(test, feature = "fakes"))]
 pub mod fakes;
 pub mod import;
@@ -47,6 +48,7 @@ pub use config::{config_dir, load as load_sources, save as save_sources, CONFIG_
 pub use data::{apply_changes, change_sql, sql_literal, table_name, to_csv, to_inserts, to_json, to_tsv, RowChange, Statement};
 pub use driver::{Driver, Place, Quote, Spec};
 pub use duck::NO_DUCKDB;
+pub use guard::{affected, count_affected, changes, changing, counted, Affected, READ_ONLY};
 pub use env::{env_id, env_value, find_env_source, EnvSource, ENV_FILES, URL_VARS};
 pub use meta::{error_position, foreign_keys, line_col, run_page, table_ddl, table_details, Index, Key, KeyKind, TableDetails, TableView, Trigger};
 pub use mongo::{document_command, parse_filter};
@@ -140,6 +142,13 @@ pub struct DataSource {
     /// "Save: Forever" (true) or "Never" (false, asked once per session).
     #[serde(default = "yes")]
     pub save_password: bool,
+    /// Changes in it are asked about, and its consoles and tables have a red frame. `None`:
+    /// nobody has said ([`DataSource::looks_like_production`]).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub production: Option<bool>,
+    /// Nothing that changes data is sent to it.
+    #[serde(default, rename = "readOnly", skip_serializing_if = "std::ops::Not::not")]
+    pub read_only: bool,
 }
 
 fn yes() -> bool {
@@ -164,6 +173,8 @@ impl DataSource {
             ssl: spec.ssl.first().copied().unwrap_or_default(),
             ssl_root_cert: String::new(),
             save_password: true,
+            production: None,
+            read_only: false,
         }
     }
 
@@ -625,21 +636,23 @@ pub trait Connection: Send {
 }
 
 /// Open a connection. `project_root` resolves relative paths; `python` is the project's
-/// interpreter, for the driver that needs one.
+/// interpreter, for the driver that needs one. A read-only data source gives one that sends no
+/// changes, in a session that takes none where the database has such ([`Spec::read_only`]).
 pub fn connect(ds: &DataSource, password: &str, project_root: &Path, python: Option<&Python>) -> Result<Box<dyn Connection>, String> {
     let ca = ds.root_cert_path(project_root);
     let ca = ca.as_deref();
-    Ok(match ds.driver {
-        Driver::Sqlite => Box::new(sqlite::connect(&ds.file_path(project_root))?),
+    let c: Box<dyn Connection> = match ds.driver {
+        Driver::Sqlite => Box::new(sqlite::connect(&ds.file_path(project_root), ds.read_only)?),
         Driver::Postgres => Box::new(pg::connect(ds, password, ca)?),
         Driver::Mysql => Box::new(my::connect(ds, password, ca.map(Path::to_path_buf))?),
         Driver::SqlServer => Box::new(mssql::connect(ds, password)?),
         Driver::Odbc(_) => Box::new(odbc::connect(&ds.connection, password)?),
         Driver::Clickhouse => Box::new(clickhouse::connect(ds, password, ca)?),
-        Driver::DuckDb => Box::new(duck::connect(&ds.file_path(project_root), project_root, python)?),
+        Driver::DuckDb => Box::new(duck::connect(&ds.file_path(project_root), project_root, python, ds.read_only)?),
         Driver::Redis => Box::new(redis::connect(ds, password, ca)?),
         Driver::MongoDb => Box::new(mongo::connect(ds, password, ca)?),
-    })
+    };
+    Ok(if ds.read_only { Box::new(guard::ReadOnly(c)) } else { c })
 }
 
 /// The certificates of a CA file: every `BEGIN CERTIFICATE` block of a PEM file, or one DER
@@ -700,6 +713,9 @@ pub fn safe_to_rerun(stmt: &str, driver: Driver) -> bool {
         Driver::Redis => return redis::only_reads(stmt),
         Driver::MongoDb => return mongo::only_reads(stmt),
         _ => {}
+    }
+    if guard::runs_comments(stmt, driver) {
+        return false;
     }
     let code = split::code_only(stmt, driver).to_ascii_lowercase();
     let words: Vec<&str> = code.split(|c: char| !(c.is_alphanumeric() || c == '_')).filter(|w| !w.is_empty()).collect();

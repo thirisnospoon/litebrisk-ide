@@ -1,8 +1,9 @@
 //! Text tools in the spirit of Notepad++: Edit › Insert Sequence… and Edit › Convert
-//! Selection (Base64, URL, JSON, string escapes, hashes). The conversions are plain functions
+//! Selection (Base64, URL, JSON, string escapes, tokens, times, hashes). The conversions are plain functions
 //! on one piece of text; the editor runs them per caret as one undo step.
 
 use super::Editor;
+use datatree::decode::{self, hex};
 use gpui::Context;
 use i18n::{tr, trf};
 use std::fmt::Write as _;
@@ -20,12 +21,24 @@ pub enum Conversion {
     PythonUnescape,
     JsonEscape,
     JsonUnescape,
+    HtmlEncode,
+    HtmlDecode,
+    HexEncode,
+    HexDecode,
+    /// The parts of a JSON Web Token as JSON.
+    Jwt,
+    /// What a UUID says, as JSON.
+    Uuid,
+    UnixToDate,
+    DateToUnix,
     Md5,
+    Sha1,
     Sha256,
+    Sha512,
 }
 
 impl Conversion {
-    pub const ALL: [Conversion; 12] = [
+    pub const ALL: [Conversion; 22] = [
         Conversion::Base64Encode,
         Conversion::Base64Decode,
         Conversion::UrlEncode,
@@ -36,8 +49,18 @@ impl Conversion {
         Conversion::PythonUnescape,
         Conversion::JsonEscape,
         Conversion::JsonUnescape,
+        Conversion::HtmlEncode,
+        Conversion::HtmlDecode,
+        Conversion::HexEncode,
+        Conversion::HexDecode,
+        Conversion::Jwt,
+        Conversion::Uuid,
+        Conversion::UnixToDate,
+        Conversion::DateToUnix,
         Conversion::Md5,
+        Conversion::Sha1,
         Conversion::Sha256,
+        Conversion::Sha512,
     ];
 
     pub fn label(self) -> &'static str {
@@ -52,14 +75,54 @@ impl Conversion {
             Conversion::PythonUnescape => tr("Unescape Python String"),
             Conversion::JsonEscape => tr("Escape as JSON String"),
             Conversion::JsonUnescape => tr("Unescape JSON String"),
+            Conversion::HtmlEncode => tr("HTML Entities Encode"),
+            Conversion::HtmlDecode => tr("HTML Entities Decode"),
+            Conversion::HexEncode => tr("Hex Encode"),
+            Conversion::HexDecode => tr("Hex Decode"),
+            Conversion::Jwt => tr("Show the Parts of a JWT"),
+            Conversion::Uuid => tr("Show What a UUID Says"),
+            Conversion::UnixToDate => tr("Unix Time to Date"),
+            Conversion::DateToUnix => tr("Date to Unix Time"),
             Conversion::Md5 => tr("Copy MD5"),
+            Conversion::Sha1 => tr("Copy SHA-1"),
             Conversion::Sha256 => tr("Copy SHA-256"),
+            Conversion::Sha512 => tr("Copy SHA-512"),
         }
     }
 
     /// The hashes go to the clipboard and leave the text alone.
     pub fn copies(self) -> bool {
-        matches!(self, Conversion::Md5 | Conversion::Sha256)
+        matches!(self, Conversion::Md5 | Conversion::Sha1 | Conversion::Sha256 | Conversion::Sha512)
+    }
+
+    /// The result is JSON to look at, and does not replace the text.
+    pub fn shows(self) -> bool {
+        matches!(self, Conversion::Jwt | Conversion::Uuid)
+    }
+
+    /// Few texts are what these take: one that is, is probably selected for this.
+    pub fn recognizes(self) -> bool {
+        matches!(self, Conversion::Jwt | Conversion::Uuid | Conversion::UnixToDate | Conversion::DateToUnix)
+    }
+
+    /// The result on one line, for the list of conversions.
+    pub fn preview(self, s: &str) -> Result<String, String> {
+        let text = match self {
+            Conversion::Jwt => {
+                let j = decode::jwt(s).map_err(|e| tr(e).to_string())?;
+                let expires = j.times().into_iter().find(|t| t.0 == "exp").map(|t| trf("expires {date}", &[("date", &t.1)]));
+                let expires = expires.unwrap_or_else(|| tr("never expires").into());
+                return Ok(format!("{expires}, {}", tr("signature not checked")));
+            }
+            Conversion::Uuid => decode::uuid(s).map_err(|e| tr(e).to_string())?.into_iter().skip(1).map(|(_, v)| v).collect::<Vec<_>>().join(", "),
+            _ => self.apply(s)?,
+        };
+        const LONG: usize = 70;
+        let mut line: String = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        if line.chars().count() > LONG {
+            line = line.chars().take(LONG).chain(['…']).collect();
+        }
+        Ok(line)
     }
 
     /// Convert one piece of text; `Err` is a short reason and nothing should change.
@@ -67,7 +130,7 @@ impl Conversion {
         match self {
             Conversion::Base64Encode => Ok(http_client::encode::base64(s.as_bytes())),
             Conversion::Base64Decode => {
-                let bytes = base64_decode(s)?;
+                let bytes = decode::base64(s).map_err(|e| tr(e).to_string())?;
                 String::from_utf8(bytes).map_err(|_| tr("The decoded bytes are not UTF-8 text").into())
             }
             Conversion::UrlEncode => Ok(http_client::encode::percent(s)),
@@ -84,6 +147,35 @@ impl Conversion {
                 let t = s.strip_prefix('"').and_then(|t| t.strip_suffix('"')).unwrap_or(s);
                 serde_json::from_str::<String>(&format!("\"{t}\"")).map_err(|e| trf("Not a JSON string: {error}", &[("error", &short_json_error(&e))]))
             }
+            Conversion::HtmlEncode => Ok(decode::html_encode(s)),
+            Conversion::HtmlDecode => Ok(decode::html_decode(s)),
+            Conversion::HexEncode => Ok(hex(s.as_bytes())),
+            Conversion::HexDecode => {
+                let bytes = decode::from_hex(s).map_err(|e| tr(e).to_string())?;
+                String::from_utf8(bytes).map_err(|_| tr("The decoded bytes are not UTF-8 text").into())
+            }
+            Conversion::Jwt => {
+                let text = decode::jwt(s).map_err(|e| tr(e).to_string())?.text();
+                Ok(format::json::format(&text, format::json::Style::Pretty("  ".into())).unwrap_or(text))
+            }
+            Conversion::Uuid => {
+                let parts = decode::uuid(s).map_err(|e| tr(e).to_string())?;
+                let map: serde_json::Map<String, serde_json::Value> = parts.into_iter().map(|(k, v)| (k.to_string(), v.into())).collect();
+                serde_json::to_string_pretty(&map).map_err(|e| e.to_string())
+            }
+            Conversion::UnixToDate => decode::unix_time(s.trim()).and_then(decode::date).ok_or_else(|| tr("Not a Unix time: a number of seconds, milliseconds or less").into()),
+            Conversion::DateToUnix => {
+                let n = decode::parse_date(s.trim()).ok_or_else(|| tr("Not a date like 2025-12-23 12:00:00 or 2025-12-23T12:00:00Z").to_string())?;
+                Ok((n.div_euclid(1_000_000_000)).to_string())
+            }
+            Conversion::Sha1 => {
+                use sha1::Digest;
+                Ok(hex(&sha1::Sha1::digest(s.as_bytes())))
+            }
+            Conversion::Sha512 => {
+                use sha2::Digest;
+                Ok(hex(&sha2::Sha512::digest(s.as_bytes())))
+            }
             Conversion::Md5 => {
                 use md5::Digest;
                 Ok(hex(&md5::Md5::digest(s.as_bytes())))
@@ -94,54 +186,6 @@ impl Conversion {
             }
         }
     }
-}
-
-fn hex(bytes: &[u8]) -> String {
-    let mut out = String::with_capacity(bytes.len() * 2);
-    for b in bytes {
-        let _ = write!(out, "{b:02x}");
-    }
-    out
-}
-
-/// Standard or URL-safe Base64, padding optional, whitespace ignored.
-pub fn base64_decode(s: &str) -> Result<Vec<u8>, String> {
-    let bad = || tr("Not valid Base64").to_string();
-    let mut vals = Vec::with_capacity(s.len());
-    let mut pad = 0;
-    for c in s.bytes().filter(|c| !c.is_ascii_whitespace()) {
-        let v = match c {
-            b'A'..=b'Z' => c - b'A',
-            b'a'..=b'z' => c - b'a' + 26,
-            b'0'..=b'9' => c - b'0' + 52,
-            b'+' | b'-' => 62,
-            b'/' | b'_' => 63,
-            b'=' => {
-                pad += 1;
-                continue;
-            }
-            _ => return Err(bad()),
-        };
-        if pad > 0 {
-            return Err(bad());
-        }
-        vals.push(v as u32);
-    }
-    if vals.len() % 4 == 1 || pad > 2 || (pad > 0 && (vals.len() + pad) % 4 != 0) {
-        return Err(bad());
-    }
-    let mut out = Vec::with_capacity(vals.len() * 3 / 4);
-    for c in vals.chunks(4) {
-        let n = c.iter().enumerate().fold(0u32, |n, (i, v)| n | v << (18 - 6 * i));
-        out.push((n >> 16) as u8);
-        if c.len() > 2 {
-            out.push((n >> 8) as u8);
-        }
-        if c.len() > 3 {
-            out.push(n as u8);
-        }
-    }
-    Ok(out)
 }
 
 /// `%XX` and `+` (a space, as in a query string).
@@ -300,6 +344,20 @@ pub fn parse_number(s: &str, radix: Radix) -> Option<i64> {
     Some(if neg { -n } else { n })
 }
 
+/// What a selected text is: JSON or XML by its first character, the format of its file, or one
+/// that reads it as more than a single text.
+pub fn data_format(text: &str, file: Option<datatree::Format>) -> Option<datatree::Format> {
+    use datatree::{convert::convert, Format as F};
+    let reads = |f: F, to: F| convert(text, f, to).is_ok();
+    let first = match text.trim_start().as_bytes().first()? {
+        b'{' | b'[' if reads(F::Json, F::Yaml) => Some(F::Json),
+        b'<' => Some(F::Xml),
+        _ => None,
+    };
+    // What has keys can be TOML, or a list of what has them.
+    first.or(file).filter(|f| reads(*f, F::Json)).or_else(|| reads(F::Toml, F::Json).then_some(F::Toml)).or_else(|| (reads(F::Yaml, F::Toml) || text.trim_start().starts_with("- ") && reads(F::Yaml, F::Json)).then_some(F::Yaml))
+}
+
 impl Editor {
     /// Whether any caret has selected text (Convert Selection needs some).
     pub fn has_selected_text(&self) -> bool {
@@ -374,12 +432,35 @@ mod tests {
         }
         // Unpadded, URL-safe and wrapped input decodes too.
         assert_eq!(C::Base64Decode.apply("Zg").unwrap(), "f");
-        assert_eq!(base64_decode("-_8=").unwrap(), vec![0xfb, 0xff]);
         assert_eq!(C::Base64Decode.apply("Zm9v\nYmFy").unwrap(), "foobar");
         assert!(C::Base64Decode.apply("Zm9v!").is_err());
         assert!(C::Base64Decode.apply("Z").is_err());
         assert!(C::Base64Decode.apply("Zg==Zg").is_err());
         assert_eq!(C::Base64Decode.apply("/w==").unwrap_err(), "The decoded bytes are not UTF-8 text");
+    }
+
+    #[test]
+    fn times_tokens_and_ids() {
+        assert_eq!(C::UnixToDate.apply("1766491200").unwrap(), "2025-12-23 12:00:00 UTC");
+        assert_eq!(C::DateToUnix.apply("2025-12-23 12:00:00 UTC").unwrap(), "1766491200");
+        assert_eq!(C::DateToUnix.apply("1969-12-31T23:59:59Z").unwrap(), "-1");
+        assert!(C::UnixToDate.apply("soon").is_err() && C::DateToUnix.apply("2025-13-01").is_err());
+        let token = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ6b2UiLCJleHAiOjE3NjY0OTEyMDB9.c2ln";
+        assert_eq!(C::Jwt.preview(token).unwrap(), "expires 2025-12-23 12:00:00 UTC, signature not checked");
+        assert!(C::Jwt.apply(token).unwrap().contains("\"sub\": \"zoe\""));
+        assert!(C::Jwt.apply("a.b").is_err());
+        assert!(C::Uuid.apply("C232AB00-9414-11EC-B3C8-9F6BDECED846").unwrap().contains("2022-02-22 19:22:22 UTC"));
+    }
+
+    #[test]
+    fn bytes_and_entities() {
+        assert_eq!(C::HexEncode.apply("Hé").unwrap(), "48c3a9");
+        assert_eq!(C::HexDecode.apply("48 C3 A9").unwrap(), "Hé");
+        assert!(C::HexDecode.apply("ff").is_err());
+        assert_eq!(C::HtmlEncode.apply("<a & b>").unwrap(), "&lt;a &amp; b&gt;");
+        assert_eq!(C::HtmlDecode.apply("&lt;&eacute;&#8364;&gt;").unwrap(), "<é€>");
+        assert_eq!(C::Sha1.apply("abc").unwrap(), "a9993e364706816aba3e25717850c26c9cd0d89d");
+        assert!(C::Sha512.apply("abc").unwrap().starts_with("ddaf35a193617abacc417349ae204131"));
     }
 
     #[test]

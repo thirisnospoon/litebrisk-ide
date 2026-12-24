@@ -61,6 +61,7 @@ of `src/`.
 | `history` | 465 | 3 | platform, git | Local History: revisions of a file at every save and before risky edits (gzip, in the settings folder), folder history, labels, pruning. |
 | `hub` | 2,574 | 30 | git, i18n | Runs of pipelines and issues behind the `Service` trait, with GitHub through `gh`: the job graph, logs, annotations, trends, polling pace, the form of a workflow. |
 | `tours` | 418 | 7 | | Code tours (`.tours/*.tour`): reading and writing them, finding a step's line again. |
+| `datatree` | 3,600 | 17 | bigfile, format, syntax, configs, http-client | JSON, JSON Lines, XML, YAML and TOML as a tree that is read lazily from a text of any size: paths, search, edits as replacements of bytes, lists as tables, differences, conversion between the formats. |
 | `tabular` | 586 | 14 | | CSV and TSV text: finding the delimiter, an index of the rows, fields read by position, sort and filter, and which column each piece of the text is in. |
 | `archive` | 1004 | 8 | platform | What is in a zip or a tar, one entry of it and a search in it, without unpacking it to disk; unpacking a zip into a folder. Names are never paths and everything read is limited. |
 | `mermaid` | 2,969 | 14 | | Mermaid diagrams: parsers (flowcharts, sequence and state diagrams, pie charts) and the layout into shapes that the app paints; also the boxes of the database and project diagrams (`boxes.rs`) and the SVG export. |

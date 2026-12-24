@@ -513,11 +513,14 @@ impl NotebookView {
 
     // --- Asking the kernel without running a cell -----------------------------------------
 
+    pub fn kernel_up(&self) -> bool {
+        matches!(self.kstate, KState::Idle(_) | KState::Busy(_))
+    }
+
     /// Works out the value of `code` with the notebook's variables; [`NbEvent::Value`] brings
     /// it. False when no kernel is up.
     pub fn evaluate(&mut self, request: u64, code: &str) -> bool {
-        let up = matches!(self.kstate, KState::Idle(_) | KState::Busy(_));
-        let sent = up && self.kernel.as_mut().is_some_and(|k| k.evaluate(request, code, run::value::HELPER).is_ok());
+        let sent = self.kernel_up() && self.kernel.as_mut().is_some_and(|k| k.evaluate(request, code, run::value::HELPER).is_ok());
         if sent {
             self.evaluating.push(request);
             self.poll_now();

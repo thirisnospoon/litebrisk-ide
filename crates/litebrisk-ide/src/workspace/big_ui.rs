@@ -66,13 +66,25 @@ impl Workspace {
     fn add_big(&mut self, path: &Path, mode: Mode, window: &mut Window, cx: &mut Context<Self>) {
         let v = cx.new(|cx| BigView::open(path.to_path_buf(), mode, cx));
         cx.subscribe_in(&v, window, Self::big_event).detach();
-        self.add_tab(Tab::Big(v));
+        self.add_tab(Tab::Big(v.clone()));
+        if self.opens_as_tree(path) {
+            v.update(cx, |v, cx| v.set_mode(Mode::Tree, cx));
+        }
     }
 
-    fn big_event(&mut self, v: &Entity<BigView>, e: &BigEvent, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn big_event(&mut self, v: &Entity<BigView>, e: &BigEvent, window: &mut Window, cx: &mut Context<Self>) {
         match e {
             BigEvent::Mode(m) => {
                 let path = v.read(cx).path.clone();
+                if v.read(cx).has_tree() {
+                    let rel = self.rel(&path);
+                    if let Err(e) = self.tree_prefs().choose(&rel, m.key()) {
+                        self.status = trf("Cannot save the preview mode: {error}", &[("error", &e.to_string())]);
+                    }
+                    v.update(cx, |v, cx| v.set_mode(*m, cx));
+                    self.focus_editor(window, cx);
+                    return cx.notify();
+                }
                 self.choose_mode(&path, *m);
                 if !is_big(&path) && *m == Mode::Text {
                     // A file of a usual size has the editor for its text.
@@ -83,6 +95,10 @@ impl Workspace {
             }
             BigEvent::Menu(at) => self.open_big_menu(v, *at, cx),
             BigEvent::Table => self.show_table(v, window, cx),
+            BigEvent::Tree(t) => {
+                let path = v.read(cx).path.clone();
+                self.tree_of_big(t, &path, window, cx);
+            }
             BigEvent::Status(s, error) => {
                 self.status = s.clone();
                 if *error {

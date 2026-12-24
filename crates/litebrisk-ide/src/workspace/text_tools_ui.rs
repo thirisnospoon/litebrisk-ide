@@ -1,9 +1,12 @@
 //! Text tools: Edit › Insert Sequence… (numbers at every caret, previewed live as one undo
-//! step) and Edit › Convert Selection… (also in Alt+Enter on a selection).
+//! step), Edit › Convert Selection… (also in Alt+Enter on a selection) and Edit › Convert Data
+//! Format…, JSON, YAML, TOML and XML into each other.
 
 use super::problems_ui::Intent;
 use super::{PopupItem, PopupKind, Target, Workspace};
 use crate::editor::convert::{self, Conversion, Radix};
+use crate::tree_view::loss_label;
+use datatree::Format;
 use crate::editor::Editor;
 use crate::theme::{ui_px, Theme};
 use crate::ui_kit;
@@ -28,6 +31,9 @@ impl SeqDialog {
         self.fields.clone()
     }
 }
+
+/// Longer selections are converted without a preview.
+const PREVIEWED: usize = 64 << 10;
 
 const LABELS: [&str; 3] = [i18n::mark("Start"), i18n::mark("Step"), i18n::mark("Width")];
 
@@ -240,15 +246,115 @@ impl Workspace {
         if !ed.read(cx).has_selected_text() {
             return Vec::new();
         }
-        Conversion::ALL
+        let e = ed.read(cx);
+        let first = e.buffer.selections.iter().map(|s| s.range()).filter(|r| !r.is_empty()).min_by_key(|r| r.start).unwrap_or_default();
+        // A long text is not converted in every way for a line of preview.
+        let text = (first.len() <= PREVIEWED).then(|| e.buffer.slice(first));
+        let mut rows: Vec<(u8, PopupItem)> = Conversion::ALL
             .iter()
-            .map(|&c| PopupItem {
-                label: c.label().into(),
-                detail: if c.copies() { tr("to the clipboard").into() } else { tr("Convert Selection").into() },
-                hint: String::new(),
-                target: Target::Intention(Box::new(Intent::Convert(c))),
+            .map(|&c| {
+                let preview = text.as_ref().map(|t| c.preview(t));
+                // What the text looks like comes first, what it is not comes last.
+                let order = match &preview {
+                    Some(Ok(_)) if c.recognizes() => 0,
+                    Some(Err(_)) => 2,
+                    _ => 1,
+                };
+                let detail = match preview {
+                    Some(Ok(p)) => p,
+                    Some(Err(e)) => e,
+                    None if c.copies() => tr("to the clipboard").into(),
+                    None => tr("Convert Selection").into(),
+                };
+                (order, PopupItem { label: c.label().into(), detail, hint: String::new(), target: Target::Intention(Box::new(Intent::Convert(c))) })
             })
-            .collect()
+            .collect();
+        rows.sort_by_key(|r| r.0);
+        rows.into_iter().map(|r| r.1).collect()
+    }
+
+    /// Edit › Convert Data Format…: the selection, or the whole file into a new one beside it.
+    /// What would be lost is said on each row, before anything is written.
+    pub(super) fn open_convert_format(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(ed) = self.text_tool_target(window, cx) else {
+            self.status = tr("Convert Data Format works in an editor").into();
+            return;
+        };
+        let e = ed.read(cx);
+        let own = e.path.as_deref().and_then(Format::of);
+        let selected = e.has_selected_text();
+        let text = if selected { e.buffer.selected_text() } else { e.text_string() };
+        if !selected && own.is_none() {
+            self.show_toast(tr("Open a JSON, XML, YAML or TOML file, or select such a text").into(), false, cx);
+            return;
+        }
+        if text.len() > datatree::convert::MAX_BYTES {
+            self.show_toast(trf("Texts up to {n} MB are converted", &[("n", &(datatree::convert::MAX_BYTES >> 20).to_string())]), true, cx);
+            return;
+        }
+        let work = cx.background_executor().spawn(async move {
+            let from = if selected { convert::data_format(&text, own) } else { own }?;
+            let into = [Format::Json, Format::JsonLines, Format::Yaml, Format::Toml].into_iter().filter(|t| *t != from);
+            let results: Vec<_> = into.map(|to| (to, datatree::convert::convert(&text, from, to).map(|c| c.losses))).collect();
+            Some((from, results))
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let made = work.await;
+            let _ = this.update_in(cx, |t, window, cx| {
+                let Some((from, results)) = made else {
+                    t.show_toast(tr("The selection is not JSON, XML, YAML or TOML").into(), true, cx);
+                    return;
+                };
+                t.problems.intents = results.into_iter().map(|(to, r)| format_item(from, to, r)).collect();
+                t.problems.intents_title = Some(tr("Convert Data Format"));
+                ed.update(cx, |e, cx| window.focus(&e.focus_handle(cx)));
+                t.open_popup(PopupKind::Intentions);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    pub(super) fn convert_format(&mut self, from: Format, to: Format, ed: Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
+        let e = ed.read(cx);
+        let selected = e.has_selected_text();
+        let text = if selected { e.buffer.selected_text() } else { e.text_string() };
+        let (path, version) = (e.path.clone(), e.buffer.version());
+        let work = cx.background_executor().spawn(async move {
+            let made = datatree::convert::convert(&text, from, to)?;
+            if selected {
+                return Ok((made, None));
+            }
+            let base = path.ok_or_else(|| tr("The file has no name yet: save it first").to_string())?;
+            let new = write_beside(&base, extension(to), &made.text)?;
+            Ok::<_, String>((made, Some(new)))
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let made = work.await;
+            let _ = this.update_in(cx, |t, window, cx| {
+                match made {
+                    Ok((_, Some(path))) => {
+                        t.open_file(&path, window, cx);
+                        t.status = trf("Created {file}", &[("file", &path.file_name().unwrap_or_default().to_string_lossy())]);
+                    }
+                    Ok((made, None)) => {
+                        let done = ed.update(cx, |e, cx| {
+                            // Typing meanwhile: the selection may be another one.
+                            if e.buffer.version() != version || e.buffer.read_only {
+                                return false;
+                            }
+                            e.buffer.replace_selections(&vec![made.text.trim_end().to_string(); e.buffer.selections.len()], true);
+                            cx.notify();
+                            true
+                        });
+                        t.status = if done { trf("{action}: done", &[("action", &trf("Convert to {format}", &[("format", to.name())]))]) } else { tr("The text has changed: try again").into() };
+                    }
+                    Err(e) => t.show_toast(e, true, cx),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     /// Edit › Convert Selection…: the list of conversions.
@@ -269,14 +375,27 @@ impl Workspace {
     }
 
     /// Run one conversion on every selection of the active editor.
-    pub(super) fn run_conversion(&mut self, c: Conversion, ed: Entity<Editor>, cx: &mut Context<Self>) {
+    pub(super) fn run_conversion(&mut self, c: Conversion, ed: Entity<Editor>, window: &mut Window, cx: &mut Context<Self>) {
+        if c.shows() {
+            let text = ed.read(cx).buffer.selected_text();
+            match c.apply(&text) {
+                Ok(json) => {
+                    let title = if c == Conversion::Jwt { tr("JWT (signature not checked)") } else { "UUID" };
+                    self.open_value_tree(title.into(), &json, window, cx);
+                }
+                Err(e) => self.show_toast(e, true, cx),
+            }
+            return cx.notify();
+        }
         match ed.update(cx, |e, cx| e.convert_selections(c, cx)) {
             Ok(Some(hash)) => {
                 cx.write_to_clipboard(ClipboardItem::new_string(hash.clone()));
                 let short: String = hash.lines().next().unwrap_or_default().chars().take(16).collect();
                 let what = match c {
                     Conversion::Md5 => "MD5",
+                    Conversion::Sha1 => "SHA-1",
                     Conversion::Sha256 => "SHA-256",
+                    Conversion::Sha512 => "SHA-512",
                     _ => c.label(),
                 };
                 self.show_toast(trf("{what} copied: {value}…", &[("what", what), ("value", &short)]), false, cx);
@@ -363,7 +482,7 @@ impl Workspace {
             (Conversion::JsonMinify, ""),
         ] {
             select_ab(cx);
-            self.run_conversion(c, ed.clone(), cx);
+            self.run_conversion(c, ed.clone(), window, cx);
             let t = text(cx);
             let ok = if want.is_empty() {
                 t == "item a\nitem b\nitem c\n" && self.toast.as_ref().is_some_and(|(m, err)| *err && m.contains("Not valid JSON"))
@@ -378,7 +497,7 @@ impl Workspace {
             }
         }
         select_ab(cx);
-        self.run_conversion(Conversion::Md5, ed.clone(), cx);
+        self.run_conversion(Conversion::Md5, ed.clone(), window, cx);
         let clip = cx.read_from_clipboard().and_then(|c| c.text()).unwrap_or_default();
         check(
             "Copy MD5 (two lines, text unchanged)",
@@ -391,9 +510,50 @@ impl Workspace {
         check("Alt+Enter items on a selection", n == Conversion::ALL.len(), n.to_string());
         // Bad Base64 changes nothing.
         ed.update(cx, |e, _| e.buffer.selections = vec![Selection { anchor: 0, head: 6, goal_col: None }]);
-        self.run_conversion(Conversion::Base64Decode, ed.clone(), cx);
+        self.run_conversion(Conversion::Base64Decode, ed.clone(), window, cx);
         check("bad Base64", text(cx) == "item a\nitem b\nitem c\n", format!("{:?}", self.toast));
         eprintln!("smoke-text: done");
         cx.quit();
     }
+}
+
+/// A row of Convert Data Format: the format, and what it cannot hold.
+fn format_item(from: Format, to: Format, losses: Result<Vec<(datatree::convert::Loss, usize)>, String>) -> PopupItem {
+    let label = trf("Convert to {format}", &[("format", to.name())]);
+    match losses {
+        Ok(l) => {
+            let detail = match l.as_slice() {
+                [] => tr("nothing is lost").into(),
+                l => l.iter().map(|(l, n)| loss_label(*l, *n)).collect::<Vec<_>>().join("; "),
+            };
+            PopupItem { label, detail, hint: String::new(), target: Target::Intention(Box::new(Intent::ConvertFormat(from, to))) }
+        }
+        Err(e) => PopupItem { label, detail: e, hint: String::new(), target: Target::Note },
+    }
+}
+
+fn extension(f: Format) -> &'static str {
+    match f {
+        Format::Json => "json",
+        Format::JsonLines => "jsonl",
+        Format::Xml => "xml",
+        Format::Yaml => "yaml",
+        Format::Toml => "toml",
+    }
+}
+
+/// Writes a new file next to `base` with another extension; an existing one is never touched.
+fn write_beside(base: &std::path::Path, ext: &str, text: &str) -> Result<std::path::PathBuf, String> {
+    use std::io::Write as _;
+    let stem = base.file_stem().unwrap_or_default().to_string_lossy().into_owned();
+    for n in 1..1000 {
+        let name = if n == 1 { format!("{stem}.{ext}") } else { format!("{stem} {n}.{ext}") };
+        let path = base.with_file_name(name);
+        match std::fs::OpenOptions::new().write(true).create_new(true).open(&path) {
+            Ok(mut f) => return f.write_all(text.as_bytes()).map(|()| path).map_err(|e| e.to_string()),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    Err(tr("There are too many files with this name").into())
 }

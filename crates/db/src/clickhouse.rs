@@ -33,6 +33,8 @@ pub struct ClickHouse {
     link: Arc<Link>,
     session: String,
     version: String,
+    /// Sent with every statement: 2 lets settings be changed, but not this one.
+    read_only: bool,
 }
 
 pub fn connect(ds: &DataSource, password: &str, root_cert: Option<&Path>) -> Result<ClickHouse, String> {
@@ -57,7 +59,7 @@ pub fn connect(ds: &DataSource, password: &str, root_cert: Option<&Path>) -> Res
         tls: if secure { Some(crate::net::tls(ds.ssl, root_cert)?) } else { None },
         running: Mutex::new(None),
     };
-    let mut c = ClickHouse { link: Arc::new(link), session: crate::new_id(), version: String::new() };
+    let mut c = ClickHouse { link: Arc::new(link), session: crate::new_id(), version: String::new(), read_only: ds.read_only };
     c.version = c.run("SELECT version()", 1)?.rows.first().map(|r| cell(r, 0)).unwrap_or_default();
     Ok(c)
 }
@@ -112,6 +114,7 @@ impl ClickHouse {
         set(Some((id.clone(), cancel.clone())));
         // The answer is held back until it is whole, so an error in the middle is still an error.
         let query = format!("query_id={id}&session_id={}&session_timeout=3600&default_format={FORMAT}&wait_end_of_query=1", self.session);
+        let query = if self.read_only { query + "&readonly=2" } else { query };
         let r = self.link.request(&query, sent, TIMEOUT, &cancel);
         set(None);
         if cancel.is_cancelled() {
@@ -304,6 +307,11 @@ mod tests {
         // The password is in a header, never in the address.
         assert!(seen.iter().all(|r| r.header("x-clickhouse-key") == Some("s3cret") && r.header("x-clickhouse-user") == Some("reader") && !r.target.contains("s3cret")));
         assert!(seen.iter().any(|r| r.body.ends_with("LIMIT 3 OFFSET 40")));
+        assert!(seen.iter().all(|r| !r.target.contains("readonly")));
+        drop(seen);
+        let (port, seen) = http(answer);
+        connect(&DataSource { read_only: true, ..source(port) }, "", None).unwrap();
+        assert!(seen.lock().unwrap().iter().all(|r| r.target.contains("&readonly=2")));
     }
 
     #[test]

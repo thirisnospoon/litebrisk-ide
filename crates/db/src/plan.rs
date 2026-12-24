@@ -551,7 +551,7 @@ mod tests {
     fn sqlite_real() {
         let dir = std::env::temp_dir().join(format!("litebrisk-plan-{}", crate::new_id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let mut c = crate::sqlite::connect(&dir.join("a.db")).unwrap();
+        let mut c = crate::sqlite::connect(&dir.join("a.db"), false).unwrap();
         for q in ["create table big(id integer primary key, a int)", "create table small(id integer primary key, a int)", "insert into small values (1, 1)",
             "with recursive n(i) as (select 1 union all select i + 1 from n where i < 20000) insert into big select i, i from n"] {
             c.run(q, 1).unwrap();

@@ -21,6 +21,25 @@ pub trait OneLine: Styled + Sized {
 
 impl<T: Styled> OneLine for T {}
 
+/// Texts up to this many characters keep their width; longer ones take the room there is and
+/// are cut to it (an element that is as wide as its text cannot be cut with an ellipsis).
+const SHORT: usize = 40;
+
+pub fn as_wide_as(text: &str) -> gpui::Div {
+    match text.chars().nth(SHORT) {
+        None => div().flex_shrink_0().whitespace_nowrap(),
+        Some(_) => div().flex_1().min_w_0().one_line(),
+    }
+}
+
+/// At most `SHORT` characters of a name.
+pub fn shortened(s: &str) -> String {
+    match s.char_indices().nth(SHORT) {
+        None => s.to_string(),
+        Some((i, _)) => format!("{}…", &s[..i]),
+    }
+}
+
 /// Inputs and buttons in dialogs and tool window toolbars.
 pub const CONTROL_H: f32 = 28.;
 /// Inputs in thin bars (the editor's Find bar, the Git log filter).

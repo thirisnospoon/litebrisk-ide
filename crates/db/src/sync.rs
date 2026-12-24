@@ -440,7 +440,7 @@ mod tests {
     use super::*;
 
     fn db(script: &str) -> crate::sqlite::Sqlite {
-        let mut c = crate::sqlite::connect(&std::env::temp_dir().join(format!("litebrisk-sync-{}.db", crate::new_id()))).unwrap();
+        let mut c = crate::sqlite::connect(&std::env::temp_dir().join(format!("litebrisk-sync-{}.db", crate::new_id())), false).unwrap();
         let (_, e) = crate::execute(&mut c, script, 10);
         assert_eq!(e, None);
         c

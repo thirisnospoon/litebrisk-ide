@@ -51,6 +51,7 @@ icons![
     "tw-step-over",
     "tw-stop",
     "tw-structure",
+    "data-tree",
     "tw-terminal",
     "tw-todo",
     "tw-tours",

@@ -71,7 +71,7 @@ except Exception as e:
     answer({"error": "duckdb does not load: " + str(e)})
     sys.exit(0)
 try:
-    db = duckdb.connect(sys.argv[1])
+    db = duckdb.connect(sys.argv[1], read_only=len(sys.argv) > 2)
 except Exception as e:
     answer({"error": str(e)})
     sys.exit(0)

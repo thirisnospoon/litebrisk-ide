@@ -2,6 +2,7 @@
 //!
 //! Highlighting is computed only for the visible byte range, so cost does not grow with file size.
 
+pub mod chain;
 pub mod classes;
 pub mod colors;
 pub mod css;
@@ -374,6 +375,9 @@ impl<T: Clone> RangeCache<T> {
     }
 }
 
+/// How long the colors of a range may take; what is not reached by then has none.
+const COLORING: std::time::Duration = std::time::Duration::from_millis(250);
+
 /// A complete parse with its own parser (for a background thread), reusing `old` edited to
 /// `text` when given.
 pub fn parse_full(lang: Lang, text: &str, old: Option<&Tree>) -> Option<Tree> {
@@ -586,8 +590,13 @@ impl SyntaxTree {
         };
         let mut cursor = QueryCursor::new();
         cursor.set_byte_range(bytes.clone());
+        // For every node the cursor may look through all that follow it on its level: a broken
+        // text with 100,000 open brackets took 40 seconds.
+        let started = std::time::Instant::now();
+        let mut late = |_: &tree_sitter::QueryCursorState| started.elapsed() > COLORING;
+        let options = tree_sitter::QueryCursorOptions::new().progress_callback(&mut late);
         let mut raw: Vec<(Range<usize>, usize, Highlight)> = Vec::new();
-        let mut it = cursor.captures(&self.query, tree.root_node(), text.as_bytes());
+        let mut it = cursor.captures_with_options(&self.query, tree.root_node(), text.as_bytes(), options);
         while let Some((m, idx)) = it.next() {
             let cap = m.captures[*idx];
             if let Some(kind) = self.names[cap.index as usize] {
@@ -1086,6 +1095,16 @@ mod tests {
     use super::*;
 
     const SRC: &str = "import os\n\n@dataclass\nclass User:\n    def name(self) -> str:\n        # hi\n        return \"x\" + str(42)\n";
+
+    #[test]
+    fn colors_of_a_broken_text_do_not_take_forever() {
+        let src = "[".repeat(100_000);
+        let mut s = SyntaxTree::new(Lang::Json);
+        s.parse(&src);
+        let started = std::time::Instant::now();
+        s.highlights(&src, 0..src.len());
+        assert!(started.elapsed().as_secs() < 5, "{:?}", started.elapsed());
+    }
 
     #[test]
     fn builtin_types_in_annotations() {

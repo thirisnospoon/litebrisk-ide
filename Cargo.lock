@@ -1312,6 +1312,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
+name = "datatree"
+version = "0.8.0"
+dependencies = [
+ "bigfile",
+ "configs",
+ "format",
+ "http-client",
+ "memchr",
+ "serde_json",
+ "syntax",
+ "text",
+]
+
+[[package]]
 name = "db"
 version = "0.8.0"
 dependencies = [
@@ -3199,6 +3213,7 @@ dependencies = [
  "compare",
  "configs",
  "dap",
+ "datatree",
  "db",
  "deploy",
  "docker",
@@ -3233,6 +3248,7 @@ dependencies = [
  "serde",
  "serde_json",
  "settings",
+ "sha1",
  "sha2 0.10.9",
  "syntax",
  "tabular",

@@ -123,7 +123,7 @@ const MENUS: &[Menu] = &[
             Do(A::CopyPath),
             Do(A::Paste),
             Do(A::PasteFromHistory),
-            Sub(mark("Copy / Paste Special"), &[Do(A::CopyCodeAsPicture), Do(A::CleanScreenshot), Do(A::PasteJsonAsClasses)]),
+            Sub(mark("Copy / Paste Special"), &[Do(A::CopyCodeAsPicture), Do(A::CleanScreenshot), Do(A::CopyDataPath), Do(A::PasteJsonAsClasses)]),
             Line,
             Sub(
                 mark("Find"),
@@ -177,6 +177,7 @@ const MENUS: &[Menu] = &[
             ),
             Do(A::InsertSequence),
             Do(A::ConvertSelection),
+            Do(A::ConvertDataFormat),
         ],
     },
     Menu {
@@ -201,6 +202,7 @@ const MENUS: &[Menu] = &[
             Sub(
                 mark("Active Editor"),
                 &[
+                    Do(A::ToggleDataTree),
                     Do(A::ToggleCsvTable),
                     Do(A::ToggleLogView),
                     Do(A::ToggleTranslationsTable),
@@ -226,6 +228,7 @@ const MENUS: &[Menu] = &[
             Do(A::RecentLocations),
             Line,
             Do(A::CompareFiles),
+            Do(A::CompareTables),
             Do(A::CompareFolders),
             Do(A::CompareWithClipboard),
             Line,
@@ -371,6 +374,7 @@ const MENUS: &[Menu] = &[
                     Do(A::EvaluateExpression),
                     Do(A::AddToWatches),
                     Do(A::ShowLineValue),
+                    Do(A::ShowChainSteps),
                 ],
             ),
             Line,
@@ -596,7 +600,7 @@ impl Workspace {
     fn in_main_menu(&self, a: Action, cx: &App) -> bool {
         let git = self.git(cx);
         match a {
-            A::ToggleCsvTable | A::ToggleLogView | A::ToggleTranslationsTable | A::ToggleTemplatePreview | A::MarkdownTableActions => self.action_enabled(a, cx),
+            A::ToggleDataTree | A::CopyDataPath | A::ToggleCsvTable | A::ToggleLogView | A::ToggleTranslationsTable | A::ToggleTemplatePreview | A::MarkdownTableActions => self.action_enabled(a, cx),
             A::ExportNotebookToHtml | A::ExportNotebookToMarkdown | A::ExportNotebookToPython => self.action_enabled(a, cx),
             A::OpenTask | A::CreateIssue | A::ViewIssues | A::ViewActions => self.action_enabled(a, cx),
             A::ShowMigrations | A::AlembicTask | A::ManageTask => self.has_migrations() && self.action_enabled(a, cx),

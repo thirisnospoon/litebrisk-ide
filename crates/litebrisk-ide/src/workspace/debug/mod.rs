@@ -259,6 +259,8 @@ pub enum DebugEvent {
     OpenText(String, String),
     /// The values of this recording, in a tab.
     ShowHistory(u64),
+    /// View Value as Tree: the same, in the tree of JSON.
+    OpenTree(String, String),
     /// A link in the console: the file at a 1-based line, focused.
     OpenAt(PathBuf, usize),
     /// Not a value under the mouse: the editor's documentation hover.
@@ -365,6 +367,7 @@ impl Workspace {
                 }
             }
             DebugEvent::ViewData(expr, client, frame) => self.show_data_view(source, expr.clone(), client.clone(), *frame, window, cx),
+            DebugEvent::OpenTree(title, text) => self.open_value_tree(title.clone(), text, window, cx),
             DebugEvent::OpenText(title, text) => {
                 let ed = cx.new(|cx| {
                     let mut e = Editor::scratch(text, cx);

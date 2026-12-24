@@ -446,7 +446,7 @@ mod tests {
     use super::*;
 
     fn setup() -> (crate::sqlite::Sqlite, Vec<crate::Schema>) {
-        let mut c = crate::sqlite::connect(&std::env::temp_dir().join(format!("litebrisk-sample-{}.db", crate::new_id()))).unwrap();
+        let mut c = crate::sqlite::connect(&std::env::temp_dir().join(format!("litebrisk-sample-{}.db", crate::new_id())), false).unwrap();
         let script = "pragma foreign_keys = on; create table users(id integer primary key, email varchar(24) not null unique, age int, born date, vip boolean not null, note text);
             create table tags(code char(4) primary key, name text not null);
             create table user_tags(user_id int not null references users, tag char(4) not null references tags(code), primary key (user_id, tag));
