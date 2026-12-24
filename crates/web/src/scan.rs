@@ -2,10 +2,10 @@
 //! Python files that can declare routes, then the routes joined across files (Django
 //! `include()`, FastAPI `include_router`, Flask `register_blueprint`).
 
-use crate::classes::{self, resolve_target, Imports, Sources};
+use crate::classes::{self, join_module, resolve_target, Imports, Sources};
 use crate::drf::{self, Register, Router};
 use crate::{line_col, ts, Framework, Index, Loc, Route};
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 /// Python files over this size are not read (generated code, data).
@@ -35,9 +35,28 @@ enum UrlTarget {
     Include { module: String, namespace: Option<String> },
     /// `include(router.urls)`: the router as written.
     Router { expr: String, namespace: Option<String> },
+    /// `include([path(...)])`, `include(api_patterns)`, `urlpatterns = [...] + api_patterns`.
+    List { list: UrlList, namespace: Option<String> },
+}
+
+/// A list of addresses in a urls file.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum UrlList {
+    /// By its variable, as written where it is used.
+    Named(String),
+    /// Written inside the `include(...)` that starts at this byte.
+    Inside(usize),
+}
+
+impl UrlList {
+    fn main() -> UrlList {
+        UrlList::Named("urlpatterns".into())
+    }
 }
 
 struct UrlEntry {
+    /// The list it is in.
+    list: UrlList,
     route: String,
     target: UrlTarget,
     at: (usize, usize),
@@ -74,6 +93,8 @@ struct FileInfo {
     /// Routers of Django REST Framework by their variable, with where each is made.
     routers: HashMap<String, (Router, (usize, usize))>,
     registers: Vec<Register>,
+    /// `router.registry.extend(other.registry)`: both routers as written.
+    extends: Vec<(String, String)>,
     template_dirs: Vec<String>,
 }
 
@@ -158,8 +179,13 @@ fn read_file(path: &Path, src: String) -> Option<FileInfo> {
             continue;
         }
         let Some(a) = st.named_child(0) else { continue };
-        if matches!(a.kind(), "assignment" | "augmented_assignment") && a.child_by_field_name("left").is_some_and(|l| ts::text(l, s) == "urlpatterns") {
-            router_urls(a, s, &mut info.urls);
+        if info.has_urlpatterns && matches!(a.kind(), "assignment" | "augmented_assignment") {
+            if let (Some(left), Some(right)) = (a.child_by_field_name("left").filter(|l| l.kind() == "identifier"), a.child_by_field_name("right")) {
+                // Another name of the same list is not a use of it.
+                if a.kind() == "augmented_assignment" || right.kind() != "identifier" {
+                    parts_of_list(right, &UrlList::Named(ts::text(left, s).into()), s, &mut info.urls);
+                }
+            }
         }
         if a.kind() != "assignment" {
             continue;
@@ -208,7 +234,13 @@ fn read_file(path: &Path, src: String) -> Option<FileInfo> {
         "call" => {
             if has_urlpatterns {
                 info.urls.extend(url_entry(n, s));
+                if let Some(what) = included(n, s).map(|(what, _)| what) {
+                    if is_list(what) {
+                        parts_of_list(what, &UrlList::Inside(n.start_byte()), s, &mut info.urls);
+                    }
+                }
             }
+            info.extends.extend(registry_edge(n, s));
             info.registers.extend(Register::of(n, s));
             include_edge(n, s, &mut info.includes);
         }
@@ -219,21 +251,76 @@ fn read_file(path: &Path, src: String) -> Option<FileInfo> {
     Some(info)
 }
 
-/// `urlpatterns = router.urls`, `urlpatterns = [...] + router.urls`, `urlpatterns += router.urls`.
-fn router_urls(a: tree_sitter::Node, s: &str, out: &mut Vec<UrlEntry>) {
-    let Some(right) = a.child_by_field_name("right") else { return };
-    let mut stack = vec![right];
+/// The routers and other lists a list is made of: `router.urls`, `[...] + api_patterns`,
+/// `[*router.urls]`.
+fn parts_of_list(value: tree_sitter::Node, list: &UrlList, s: &str, out: &mut Vec<UrlEntry>) {
+    let mut stack = vec![value];
     while let Some(n) = stack.pop() {
-        match n.kind() {
-            "attribute" => {
-                if let Some(expr) = ts::text(n, s).strip_suffix(".urls") {
-                    out.push(UrlEntry { route: String::new(), target: UrlTarget::Router { expr: expr.into(), namespace: None }, at: pos(s, n) });
-                }
+        let target = match n.kind() {
+            "attribute" => ts::text(n, s).strip_suffix(".urls").map(|expr| UrlTarget::Router { expr: expr.into(), namespace: None }),
+            "identifier" => Some(UrlTarget::List { list: UrlList::Named(ts::text(n, s).into()), namespace: None }),
+            "binary_operator" => {
+                stack.extend(["left", "right"].iter().filter_map(|f| n.child_by_field_name(f)));
+                None
             }
-            "binary_operator" => stack.extend(["left", "right"].iter().filter_map(|f| n.child_by_field_name(f))),
-            _ => {}
+            "list" => {
+                let mut c = n.walk();
+                stack.extend(n.named_children(&mut c).filter(|e| e.kind() == "list_splat").filter_map(|e| e.named_child(0)));
+                None
+            }
+            _ => None,
+        };
+        if let Some(target) = target {
+            out.push(UrlEntry { list: list.clone(), route: String::new(), target, at: pos(s, n) });
         }
     }
+}
+
+fn is_list(n: tree_sitter::Node) -> bool {
+    matches!(n.kind(), "list" | "binary_operator")
+}
+
+/// What an `include(...)` includes and the application's name beside it:
+/// `include((router.urls, "shop"))`.
+fn included<'t>(call: tree_sitter::Node<'t>, s: &str) -> Option<(tree_sitter::Node<'t>, Option<String>)> {
+    if call.kind() != "call" || ts::call_name(call, s) != Some("include") {
+        return None;
+    }
+    let first = *ts::args(call).0.first()?;
+    Some(match first.kind() {
+        "tuple" => (first.named_child(0)?, first.named_child(1).and_then(|n| ts::string_value(n, s))),
+        _ => (first, None),
+    })
+}
+
+/// The list an address is written in.
+fn list_of(call: tree_sitter::Node, s: &str) -> UrlList {
+    let mut up = call.parent();
+    while let Some(p) = up {
+        match p.kind() {
+            "call" if ts::call_name(p, s) == Some("include") => return UrlList::Inside(p.start_byte()),
+            "assignment" | "augmented_assignment" => {
+                if let Some(l) = p.child_by_field_name("left").filter(|l| l.kind() == "identifier") {
+                    return UrlList::Named(ts::text(l, s).into());
+                }
+            }
+            // `api_patterns.append(path(...))`.
+            "call" if matches!(ts::call_name(p, s), Some("append" | "extend" | "insert")) => {
+                if let Some(o) = p.child_by_field_name("function").and_then(|f| f.child_by_field_name("object")).filter(|o| o.kind() == "identifier") {
+                    return UrlList::Named(ts::text(o, s).into());
+                }
+            }
+            _ => {}
+        }
+        up = p.parent();
+    }
+    UrlList::main()
+}
+
+fn registry_edge(call: tree_sitter::Node, s: &str) -> Option<(String, String)> {
+    let to = ts::text(call.child_by_field_name("function")?, s).strip_suffix(".registry.extend")?;
+    let other = ts::text(*ts::args(call).0.first()?, s).strip_suffix(".registry")?;
+    Some((to.into(), other.into()))
 }
 
 /// `path("polls/", include("polls.urls"))`, `path("<int:pk>/", views.detail, name="detail")`.
@@ -251,18 +338,14 @@ fn url_entry(call: tree_sitter::Node, s: &str) -> Option<UrlEntry> {
     };
     let target = if view.kind() == "call" && ts::call_name(view, s) == Some("include") {
         let (iargs, ikw) = ts::args(view);
-        let first = *iargs.first()?;
-        // `include((router.urls, "shop"))`: the second is the application's name.
-        let (what, app) = match first.kind() {
-            "tuple" => (first.named_child(0)?, first.named_child(1).and_then(|n| ts::string_value(n, s))),
-            _ => (first, None),
-        };
+        let (what, app) = included(view, s)?;
         let namespace = ts::kwarg(&ikw, "namespace", s).or(iargs.get(1).copied()).and_then(|v| ts::string_value(v, s)).or(app);
         match (ts::string_value(what, s), ts::text(what, s)) {
             (Some(module), _) => UrlTarget::Include { module, namespace },
+            _ if is_list(what) => UrlTarget::List { list: UrlList::Inside(view.start_byte()), namespace },
             (None, t) => match t.strip_suffix(".urls").filter(|_| what.kind() == "attribute") {
                 Some(expr) => UrlTarget::Router { expr: expr.into(), namespace },
-                None => UrlTarget::Include { module: t.to_string(), namespace },
+                None => UrlTarget::List { list: UrlList::Named(t.to_string()), namespace },
             },
         }
     } else {
@@ -271,7 +354,7 @@ fn url_entry(call: tree_sitter::Node, s: &str) -> Option<UrlEntry> {
             name: ts::kwarg(&kw, "name", s).and_then(|v| ts::string_value(v, s)),
         }
     };
-    Some(UrlEntry { route, target, at: pos(s, call) })
+    Some(UrlEntry { list: list_of(call, s), route, target, at: pos(s, call) })
 }
 
 /// `app.include_router(items.router, prefix="/items")`, `app.register_blueprint(bp, url_prefix="/auth")`.
@@ -394,23 +477,49 @@ fn django_routes(idx: &Index, infos: &[FileInfo]) -> Vec<Route> {
         .filter_map(|p| by_path.get(p.as_path()).copied())
         .collect();
     let mut out = Vec::new();
-    let mut walk = Walk { seen: vec![false; infos.len()], stack: vec![false; infos.len()], sources: Sources::new(idx), methods: HashMap::new() };
+    let used = infos.iter().flat_map(|f| f.urls.iter().map(move |e| (f, e))).filter_map(|(f, e)| match &e.target {
+        UrlTarget::List { list: UrlList::Named(name), .. } => named_list(idx, infos, &by_path, f, name),
+        _ => None,
+    });
+    let mut walk = Walk { seen: vec![false; infos.len()], stack: Vec::new(), used: used.collect(), sources: Sources::new(idx), methods: HashMap::new() };
     // Then every urls file nobody includes (a project without settings, a second site).
     roots.extend(url_files.iter().copied());
     for r in roots {
         if !walk.seen[r] {
-            walk_urls(idx, infos, &by_path, r, "", "", 0, &mut walk, &mut out);
+            walk_urls(idx, infos, &by_path, (r, UrlList::main()), "", "", &mut walk, &mut out);
         }
     }
     out
 }
 
-/// The urls files reached so far (not walked again as roots), and the ones on the current
+/// The list `name` names in a urls file: its own, an imported one, or that of an imported
+/// urls module.
+fn named_list(idx: &Index, infos: &[FileInfo], by_path: &HashMap<&Path, usize>, info: &FileInfo, name: &str) -> Option<(usize, UrlList)> {
+    if let Some((path, var)) = resolve_target(idx, &info.path, &info.imports, name) {
+        if let Some(&i) = by_path.get(path.as_path()) {
+            let list = UrlList::Named(var);
+            if infos[i].urls.iter().any(|e| e.list == list) {
+                return Some((i, list));
+            }
+        }
+    }
+    let module = match info.imports.iter().rev().find(|(b, ..)| b == name) {
+        Some((_, module, Some(name))) => join_module(module, name),
+        Some((_, module, None)) => module.clone(),
+        None => return None,
+    };
+    let i = *by_path.get(resolve_module(idx, &info.path, &module)?.as_path())?;
+    Some((i, UrlList::main()))
+}
+
+/// The urls files reached so far (not walked again as roots), and the lists on the current
 /// include chain (an include cycle stops there). The same urlconf included under two
 /// prefixes is walked once per prefix.
 struct Walk<'a> {
     seen: Vec<bool>,
-    stack: Vec<bool>,
+    stack: Vec<(usize, UrlList)>,
+    /// The lists that others include, with their files.
+    used: HashSet<(usize, UrlList)>,
     sources: Sources<'a>,
     /// The methods of the views met so far.
     methods: HashMap<(PathBuf, String), Vec<String>>,
@@ -421,20 +530,27 @@ fn walk_urls(
     idx: &Index,
     infos: &[FileInfo],
     by_path: &HashMap<&Path, usize>,
-    i: usize,
+    from: (usize, UrlList),
     prefix: &str,
     ns: &str,
-    depth: usize,
     walk: &mut Walk<'_>,
     out: &mut Vec<Route>,
 ) {
-    if depth > 8 || walk.stack[i] {
+    if walk.stack.len() > 8 || walk.stack.contains(&from) {
         return;
     }
-    walk.seen[i] = true;
-    walk.stack[i] = true;
-    let info = &infos[i];
+    let (i, list) = &from;
+    let info = &infos[*i];
+    let main = *list == UrlList::main();
+    walk.seen[*i] |= main;
+    walk.stack.push(from.clone());
     for e in &info.urls {
+        // How a list that nothing here includes gets into `urlpatterns` is not known: its
+        // addresses are shown without what a call may add to them.
+        let own = e.list == *list || main && matches!(e.list, UrlList::Named(_)) && !walk.used.contains(&(*i, e.list.clone()));
+        if !own {
+            continue;
+        }
         let at = Loc { path: info.path.clone(), line: e.at.0, col: e.at.1 };
         match &e.target {
             UrlTarget::View { handler, name } => {
@@ -462,11 +578,22 @@ fn walk_urls(
             UrlTarget::Include { module, namespace } => {
                 let Some(child) = resolve_module(idx, &info.path, module).and_then(|p| by_path.get(p.as_path()).copied()) else { continue };
                 let ns = joined(ns, namespace.clone().or_else(|| infos[child].app_name.clone()));
-                walk_urls(idx, infos, by_path, child, &format!("{prefix}{}", e.route), &ns, depth + 1, walk, out);
+                walk_urls(idx, infos, by_path, (child, UrlList::main()), &format!("{prefix}{}", e.route), &ns, walk, out);
+            }
+            UrlTarget::List { list, namespace } => {
+                let to = match list {
+                    UrlList::Named(name) => named_list(idx, infos, by_path, info, name),
+                    UrlList::Inside(_) => Some((*i, list.clone())),
+                };
+                let Some(to) = to else { continue };
+                // A list has no name of its own, a urls module may.
+                let app = infos[to.0].app_name.clone().filter(|_| to.0 != *i && to.1 == UrlList::main());
+                let ns = joined(ns, namespace.clone().or(app));
+                walk_urls(idx, infos, by_path, to, &format!("{prefix}{}", e.route), &ns, walk, out);
             }
         }
     }
-    walk.stack[i] = false;
+    walk.stack.pop();
 }
 
 /// The namespace `inner` inside `ns`.
@@ -484,10 +611,23 @@ fn router_routes(infos: &[FileInfo], info: &FileInfo, expr: &str, prefix: &str, 
     let of = |f: &FileInfo, expr: &str| resolve_target(idx, &f.path, &f.imports, expr);
     let Some((file, var)) = of(info, expr) else { return Vec::new() };
     let Some((router, at)) = infos.iter().find(|f| f.path == file).and_then(|f| f.routers.get(&var)) else { return Vec::new() };
+    // The router and those whose registrations it takes over.
+    let mut routers = vec![(file.clone(), var)];
+    let mut i = 0;
+    while i < routers.len() {
+        for f in infos {
+            for (to, other) in &f.extends {
+                if of(f, to).as_ref() == Some(&routers[i]) {
+                    routers.extend(of(f, other).filter(|o| !routers.contains(o)));
+                }
+            }
+        }
+        i += 1;
+    }
     let mut registers = Vec::new();
     for f in infos {
         for r in &f.registers {
-            if of(f, &r.router).is_some_and(|(p, v)| p == file && v == var) {
+            if of(f, &r.router).is_some_and(|r| routers.contains(&r)) {
                 registers.extend(sources.file(&f.path).map(|read| (read, r)));
             }
         }

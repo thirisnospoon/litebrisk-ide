@@ -190,7 +190,7 @@ fn def(n: Node, decorators: Vec<String>, s: &str) -> Option<Def> {
     Some(Def { name: ts::text(name, s).into(), decorators, at: line_col(s, name.start_byte()) })
 }
 
-fn join_module(module: &str, name: &str) -> String {
+pub(crate) fn join_module(module: &str, name: &str) -> String {
     if module.ends_with('.') {
         format!("{module}{name}")
     } else {

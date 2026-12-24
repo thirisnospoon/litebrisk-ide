@@ -375,6 +375,44 @@ fn routers_of_rest_framework() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
+/// The addresses of a project as `/a/ GET,POST ns:name`.
+fn listed(idx: &Index) -> Vec<String> {
+    idx.routes.iter().map(|r| format!("{} {} {}", r.path, r.methods.join(","), r.name.clone().unwrap_or("-".into()))).collect()
+}
+
+#[test]
+fn lists_of_addresses_in_include() {
+    let root = project(
+        "urllists",
+        &[
+            ("site/settings.py", "ROOT_URLCONF = \"site.urls\"\n"),
+            (
+                "site/urls.py",
+                "from django.urls import include, path\nfrom rest_framework.routers import SimpleRouter\nfrom blog import urls as blog_urls\nfrom blog.urls import feeds\n\nrouter = SimpleRouter()\nrouter.register(\"notes\", Notes, basename=\"note\")\n\napi = [\n    path(\"a/\", a, name=\"a\"),\n    path(\"deep/\", include([path(\"b/\", b)] + router.urls)),\n]\nlanguages = [path(\"lang/\", lang)]\nurlpatterns = [\n    path(\"v1/\", include(api)),\n    path(\"v2/\", include((api, \"two\"))),\n    path(\"blog/\", include(blog_urls)),\n    path(\"feeds/\", include(feeds)),\n    path(\"loop/\", include(loop)),\n    *router.urls,\n]\nloop = [path(\"x/\", include(loop)), path(\"y/\", y)]\nurlpatterns += wrapped(languages)\n",
+            ),
+            ("blog/__init__.py", ""),
+            ("blog/urls.py", "app_name = \"blog\"\nfeeds = [path(\"rss/\", rss)]\nurlpatterns = [path(\"\", index, name=\"index\")]\n"),
+        ],
+    );
+    assert_eq!(
+        listed(&Index::scan(&root)),
+        [
+            "/blog/  blog:index",
+            "/feeds/rss/  -",
+            "/lang/  -",
+            "/loop/y/  -",
+            "/notes/  note-list",
+            "/v1/a/  a",
+            "/v1/deep/b/  -",
+            "/v1/deep/notes/  note-list",
+            "/v2/a/  two:a",
+            "/v2/deep/b/  -",
+            "/v2/deep/notes/  two:note-list",
+        ]
+    );
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 const SHOP: &[(&str, &str)] = &[
     (
         "app/main.py",
